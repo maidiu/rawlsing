@@ -982,4 +982,78 @@ class ContinuingLifeCourt(unittest.TestCase):
                     "profiles":report["profiles"]},sort_keys=True))
 
 
+
+    def test_budgeted_operator_entry_and_whole_epoch_report(self):
+        from importlib.util import spec_from_file_location,module_from_spec
+        from unittest.mock import patch
+        import sys
+        folder=Path(__file__).parent/"um_sorok_organism"
+        def module(name,path):
+            spec=spec_from_file_location(name,path)
+            mod=module_from_spec(spec);spec.loader.exec_module(mod);return mod
+        wire=module("um_sorok_organism.r67_wire",folder/"live_psychological_llm.py")
+        with patch.dict(sys.modules,{"um_sorok_organism.live_psychological_llm":wire}):
+            lab=module("um_sorok_organism.r67_lab",folder/"inference_lab.py")
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);db=root/"life.sqlite";rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
+                endpoint="https://example.invalid/chat/completions"
+                def budget(label):
+                    return lab.LiveBudget(journal=root/label,max_calls=7,max_wire_bytes=10000000,
+                        input_token_ceiling=100000,completion_token_limit=1000,input_nanos_per_token=2,
+                        output_nanos_per_token=5,max_budget_nanos=2000000,sourcefree_live_authorized=True,
+                        profiles={"reference":{"model":"fixture","endpoint":endpoint,
+                            "input_token_ceiling":100000,"completion_token_limit":1000,
+                            "input_nanos_per_token":2,"output_nanos_per_token":5}})
+                b=budget("allowance");foreign=budget("foreign")
+                common=dict(endpoint=endpoint,model="fixture",api_key="not-a-key",
+                            allow_private_actor_data=True)
+                modes={"HISTORICAL":{"reference_profile":"reference","provider_options":{
+                         "reference":{**common,"sourcefree_checkpoint_attested":True}}},
+                       "LIVE":{"reference_profile":"reference","provider_options":{
+                         "reference":{**common,"sourcefree_live_attested":True,"compact_exact_packet":True}}}}
+                def open_life(rt,budget):
+                    return lab.open_budgeted_continuing_life(rt,root/"operator","mother",
+                        owner_head="604f3d1a51a21c53523a2040b30e234b556785fa",budget=budget,
+                        mode_options=modes,sourcefree_attested=True,period_catalog=catalog,
+                        family_sources=(sid,),mii_module=mii)
+                first=joined.LifeCheckpoint(sid);second=joined.LifeCheckpoint(sid,resumed=True);live=Live()
+                def transport(self,payload):
+                    req=json.loads(payload["messages"][1]["content"])
+                    if "mode" in req:result=(first if len(first.requests)<4 else second).call(req)
+                    else:result=live.call(wire.expand_live_wire_request(req))
+                    return {"choices":[{"message":{"content":json.dumps(result)}}],
+                            "usage":{"prompt_tokens":200,"completion_tokens":50}}
+                life=open_life(rt,b)
+                try:
+                    with patch.object(wire.ExplicitJSONLLMProvider,"_request",transport):
+                        for _ in range(3):life.historical_checkpoint()
+                        life.finish_history();life.independent_absent_beat()
+                    report=lab.continuing_life_economic_report(life,b)
+                    self.assertEqual(report["operator"]["historical_receipts"],4)
+                    self.assertEqual(report["operator"]["live_receipts"],1)
+                    self.assertEqual(report["profiles"]["reference"]["owner_operations_returned"],5)
+                    with self.assertRaisesRegex(ValueError,"BUDGET_BINDING"):
+                        lab.continuing_life_economic_report(life,foreign)
+                finally:life.close();rt.close()
+                rt=ConstitutiveRuntime(str(db))
+                with self.assertRaisesRegex(RecursionRefusal,"FOREIGN_BINDING"):open_life(rt,foreign)
+                life=open_life(rt,b)
+                try:
+                    with patch.object(wire.ExplicitJSONLLMProvider,"_request",transport):
+                        life.resume_history();life.finish_history()
+                    report=lab.continuing_life_economic_report(life,b)
+                    self.assertEqual(report["operator"]["historical_receipts"],6)
+                    self.assertEqual(report["operator"]["live_receipts"],1)
+                    self.assertFalse(report["operator"]["held"])
+                    self.assertEqual(report["profiles"]["reference"]["owner_operations_returned"],7)
+                    self.assertEqual(report["profiles"]["reference"]["known_rate_estimate_nanos"],4550)
+                    self.assertEqual(report["profiles"]["reference"]["unlinked"],0)
+                    self.assertEqual(rt.snapshot("nadia")["age_days"],170)
+                    self.assertEqual(b.calls,7)
+                    self.assertEqual(foreign.calls,0)
+                    print("R67_BUDGETED_OPERATOR",json.dumps({"operator":report["operator"],
+                        "profiles":report["profiles"]},sort_keys=True))
+                finally:life.close();rt.close()
+
+
 if __name__=="__main__":unittest.main()

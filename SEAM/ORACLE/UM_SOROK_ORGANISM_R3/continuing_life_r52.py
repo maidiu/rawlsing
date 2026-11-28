@@ -21,7 +21,7 @@ GRADE="SOURCEFREE_CONTINUING_LIFE_OPERATOR_NOT_PRODUCTION_AUTHORITY"
 class ContinuingLife:
     def __init__(self,runtime,directory,actor,*,historical_provider,live_provider,
                  sourcefree_attested=False,period_catalog=None,family_sources=(),
-                 selective_memory_context=False,mii_module=None):
+                 selective_memory_context=False,mii_module=None,inference_binding=None):
         require(sourcefree_attested is True,"LIFE_EXPLICIT_SOURCEFREE_ONLY")
         require(hasattr(historical_provider,"call") and hasattr(live_provider,"call"),
                 "LIFE_EXPLICIT_PROVIDERS")
@@ -31,7 +31,8 @@ class ContinuingLife:
         self.directory=Path(directory);self.directory.mkdir(parents=True,exist_ok=True)
         self.actor=actor;self.config=detached({"period_catalog":period_catalog or {},
             "family_sources":sorted(set(family_sources)),
-            "selective_memory_context":selective_memory_context})
+            "selective_memory_context":selective_memory_context,
+            **({"inference_binding":inference_binding} if inference_binding is not None else {})})
         self.db=sqlite3.connect(self.directory/"operator.sqlite")
         try:
             with self.lock():
