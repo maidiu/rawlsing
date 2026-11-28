@@ -1,5 +1,58 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## PM R008 — scoped terminal common-tree receiving (2026-11-28)
+
+Current ledger exact Git **blob `34860520c4fb04fa94a30657aab943117067be4d`**; machine CIC `3f288f43963227643fbd894ad258b2299a135994`. 204 PR records, 742 relationships, 144 original identities; 187 criteria/58 clusters/719 frozen routes. Construction {"UNEXAMINED":132,"PARTIAL_CONSTRUCTION":52,"FIRST_DRAFT_IMPLEMENTED":2,"INTEGRATED_FIRST_DRAFT":1}, clusters {"UNEXAMINED":31,"PARTIAL_CONSTRUCTION":27}. Assessment is not organism completeness. User reports PM mid-round comments were not relayed; no attribution of independent worker convergence to PM intervention.
+
+- [R87 #1442](https://github.com/maidiu/rawlsing/pull/1442) `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`: R87 actual two-parent convergence of R86 cef2c4d0 and NEIGHBOR b7cb6399, exact tree 04b9f71ad8ce38f17456c6c8b18382ecf4c47883. Three differentiated 536-day developmental histories, 114 events each, hostile psychological repairs, independently acquired collective routines and withdrawal/resumption, material provisioning and historical/live budget operator retained; principal exact suites 773 CO, 773 NEIGHBOR and 51 combined each mode, all six workflows successful. Older #1431's two named failures pass on R87, not retroactive repair of historical tree. [Combined exact job](https://github.com/maidiu/rawlsing/actions/runs/46166431895/job/141044881532).
+- [NEIGHBOR #1438](https://github.com/maidiu/rawlsing/pull/1438) `b7cb63999693886405aa121aa9db40b2e33fc6c0`: R008 #1438 joins ordinary reproductive and market allocation, elastic encounter, independent ensemble contribution/acquisition, own pause/resume, differentiated access and forged invitation refusal, and budgeted continuing operator. Small 2–4 actor vocal/support scope; joined 49 each mode, inherited 773 each mode (CO and NEIGHBOR reported and workflow terminal success). Parent to R87. [Exact joined job](https://github.com/maidiu/rawlsing/actions/runs/46162310768/job/141032118059).
+- [Economy #1378](https://github.com/maidiu/rawlsing/pull/1378) `5b366be350eadca78f8a2b97bfa611e7b867fb57`: R008 R68 legacy P2/P3 capture compatibility correction, exact normal and optimized 737 each, formerly failing tests pass. R67 focused 32 each and separate current-owner intake remain prior exact evidence, not R68 reruns. Reusable sourcefree historical/live/history budget and expenditure custody, selective history, adaptive allocation and owner-native intake. Specialist local remaining planned construction 0 per terminal return. Actual provider adequacy/cost, native and production recovery held. [Exact R68 job](https://github.com/maidiu/rawlsing/actions/runs/46162083174/job/141031410064).
+
+Controlled sourcefree matched histories and bounded small vocal ensembles, not generalized group production, real human consent, native survey-conditioned adulthood, scientific/real-provider adequacy, production recovery or independent/protected acceptance. Full R008 intermediate historical and functional crosswalk remains held. No further foundational construction identified by workers for their scoped frontier. Old #1431 remains exact historical RED; both named tests pass at R87, not retroactive repair. Prior #1378 record and 6 evidence/review pairs conserved. Related criterion witnesses CO-CIC-024.02, CO-CIC-024.03, CO-CIC-024.06, CO-CIC-032.01, NEIGHBOR-CIC-014.01, NEIGHBOR-CIC-014.03, NEIGHBOR-CIC-014.05, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.03. Independent/protected receiving, full canonical and 27-task reconciliation, intermediate R008 source crosswalk and HOME incorporation held; no protected edits or independent rerun. No new general construction round justified merely by receiving.
+
+### Proposed matching paired terminal amendment — competent PROGRAMMA owner only
+Protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd; existing MD a565e6239ee730bf8aae796d1c5afb35207b1e93 and JSON f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. Proposed MD addition above and JSON member:
+
+```json
+{
+  "sorok_pm_r008_scoped_terminal": {
+    "pm_cut": "3b00e826b1e0196e20d3fbbe508773a4091ca734",
+    "ledger_blob": "34860520c4fb04fa94a30657aab943117067be4d",
+    "cic_blob": "3f288f43963227643fbd894ad258b2299a135994",
+    "common_head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "parents": [
+      "cef2c4d09ede3bf732a5cdaf1c1726c853ef8ee6",
+      "b7cb63999693886405aa121aa9db40b2e33fc6c0"
+    ],
+    "execution": [
+      {
+        "pr": 1442,
+        "head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+        "receipt": "https://github.com/maidiu/rawlsing/actions/runs/46166431895/job/141044881532",
+        "protected_received": false
+      },
+      {
+        "pr": 1438,
+        "head": "b7cb63999693886405aa121aa9db40b2e33fc6c0",
+        "receipt": "https://github.com/maidiu/rawlsing/actions/runs/46162310768/job/141032118059",
+        "protected_received": false
+      },
+      {
+        "pr": 1378,
+        "head": "5b366be350eadca78f8a2b97bfa611e7b867fb57",
+        "receipt": "https://github.com/maidiu/rawlsing/actions/runs/46162083174/job/141031410064",
+        "protected_received": false
+      }
+    ],
+    "construction": "SCOPED_SOURCEFREE_FIRST_DRAFT_EXECUTED",
+    "receiving": "HELD",
+    "intermediate_crosswalk": "HELD"
+  }
+}
+```
+No protected lease.
+
+
 ## PM R008 — mid-round exact observation / continuing frontier (2026-11-28)
 
 Current ledger exact Git **blob `513ef19ab0641e8417d4c58a8aa7caddcc49ca6e`**; machine CIC `33995f2dc1bd0986d4d8baa96b93ff4b84240d24`. Five interim events added; existing 202 primary PR records/722 relations, 187 criteria/58 clusters/719 frozen routes and all construction assessments unchanged. NOT full R008 functional crosswalk. [PM input](https://github.com/maidiu/rawlsing/blob/1e18991b5d7a249edb362afbd15c897175843dba/SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CURRENT_ROUND.md).
