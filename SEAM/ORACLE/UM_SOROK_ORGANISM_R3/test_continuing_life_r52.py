@@ -451,8 +451,8 @@ class ContinuingLifeCourt(unittest.TestCase):
         secret="The sound was mine, but doing it here felt difficult."
         rehearsal="I can stop and be quiet for a while."
         obj="make room for a quieter pause"
-        for nominate in (True,False):
-            with self.subTest(nominate=nominate),tempfile.TemporaryDirectory() as d:
+        for nominate,private_op in ((True,"REST"),(False,"REST"),(True,"ORIENT")):
+            with self.subTest(nominate=nominate,private_op=private_op),tempfile.TemporaryDirectory() as d:
                 root=Path(d);db=root/"life.sqlite"
                 def continue_actual(rt,reopen):
                     entry=deepcopy(rt.ledger.actor("nadia")[1]);proj=entry["projects"][0]["id"]
@@ -476,7 +476,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                     def sing():return {"action":"SING","project_id":proj}
                     def course():
                         return policy([{"action":"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",
-                                        "project_course_actions":["REST"]},sing(),action("WAIT")])
+                                        "project_course_actions":[private_op]},sing(),action("WAIT")])
                     def rows(r,plan):
                         ctx=r["context"];t=ctx["clock"];out=[]
                         for i,(who,p,span) in enumerate(plan):
@@ -561,7 +561,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                                                ("nadia",policy([sing()],[affect("APPROACH")]),0)])
                             if n==2:
                                 p=policy([action("WAIT")],[{"private_construct":"NOTICE_END",
-                                    "augment":{"possible_object":obj,"means":["REST"]}}])
+                                    "augment":{"possible_object":obj,"means":[private_op]}}])
                                 if nominate:
                                     m=r["context"]["actor_contexts"]["nadia"]["accessible_memories"][0]
                                     p["private_rehearsal"]={"affect":"REQUIRED","memory_ref":m["id"],
@@ -571,12 +571,12 @@ class ContinuingLifeCourt(unittest.TestCase):
                             if n==3:
                                 ends=[e for e in r["context"]["actor_contexts"]["nadia"]["possible_ends"]
                                       if e.get("genesis_family")=="ACTUAL_PRIVATE_REHEARSAL"]
-                                rules=([{"action":"REST","pool":"possible_end_trials","option_match":{
+                                rules=([{"action":private_op,"pool":"possible_end_trials","option_match":{
                                     "possible_end_ref":ends[0]["id"]}}] if ends else [])+[action("WAIT")]
                                 takeup={"private_construct":"TAKE_UP_END","match":{"possible_object":obj},
-                                        "augment":{"means":["REST"]}}
+                                        "augment":{"means":[private_op]}}
                                 return rows(r,[("nadia",policy(rules),0),
-                                    ("nadia",policy([action("REST")],[takeup]),0),("nadia",course(),0)])
+                                    ("nadia",policy([action(private_op)],[takeup]),0),("nadia",course(),0)])
                             raise AssertionError("unexpected historical call")
                     class LiveCourse:
                         def __init__(self):self.calls=[]
@@ -598,6 +598,40 @@ class ContinuingLifeCourt(unittest.TestCase):
                         self.assertEqual({a["course_orientation"] for a in aff},{"APPROACH","WITHHOLD"})
                         if nominate:self.assertEqual(child["memories"][0]["ordinary_affect_memory"]["affect_ref"],
                             next(a["id"] for a in aff if a["course_orientation"]=="WITHHOLD"))
+                        if nominate and private_op=="REST":
+                            # R83 hostile read courts: the subject really formed
+                            # this memory in the joined runtime. Perturb only
+                            # detached read-model copies, never native ledger.
+                            from um_sorok_organism.reflective_regulation import offer_private_rehearsals
+                            clock=rt.ledger.world()[1]["clock"]
+                            m=child["memories"][0];src=m["ordinary_affect_memory"]
+                            def linked(a):
+                                return [o for o in offer_private_rehearsals(a,clock,"workshop",["WAIT","REST","ORIENT"])
+                                        if o["memory_ref"]==m["id"] and o.get("affect_ref")]
+                            original=linked(child);self.assertEqual(len(original),1)
+                            with self.subTest(hostile="unrelated-history-does-not-erase-access"):
+                                long=deepcopy(child)
+                                for i in range(257):
+                                    e="irrelevant:"+str(i)
+                                    long["evidence_paths"].append({"event":e,"experience_ref":e})
+                                    long["lived_genesis_episodes"].append({"event_ref":e,"actor":"nadia","experience_ref":e})
+                                for i in range(129):
+                                    long["expectations"].append({"id":"irrelevant:"+str(i),"actor":"nadia","affective_organizations":[]})
+                                self.assertEqual(linked(long),original)
+                            with self.subTest(hostile="unrelated-affect-must-not-borrow-memory"):
+                                mixed=deepcopy(child)
+                                for ex in mixed["expectations"]:
+                                    for a in list(ex.get("affective_organizations",[])):
+                                        if a["id"]==src["affect_ref"]:
+                                            other=deepcopy(a);other["id"]="different-affect-same-event"
+                                            other["basis"]["formation_source"]="OTHER_QUALIFIED_FAMILY"
+                                            ex["affective_organizations"].append(other)
+                                self.assertEqual(linked(mixed),original)
+                            with self.subTest(hostile="duplicate-source-is-not-a-witness"):
+                                doubled=deepcopy(child)
+                                doubled["evidence_paths"].append(deepcopy(next(p for p in child["evidence_paths"]
+                                    if p["event"]==src["event_ref"])))
+                                self.assertEqual(linked(doubled),[])
                         s.historical_checkpoint()
                         child=rt.ledger.actor("nadia")[1]
                         self.assertEqual(len(child["projects"]),1)
@@ -614,7 +648,17 @@ class ContinuingLifeCourt(unittest.TestCase):
                             p=child["projects"][1]
                             self.assertEqual(p["takeup_evidence"]["private_takeup_basis"]["ordinary_affect_memory"],
                                              child["memories"][0]["ordinary_affect_memory"])
-                            self.assertEqual(p["operational_history"][-1]["operation"],"REST")
+                            self.assertEqual(p["operational_history"][-1]["operation"],private_op)
+                            if private_op=="REST":
+                                from um_sorok_organism.reflective_regulation import ordinary_private_project_site
+                                from um_sorok_organism.constitution import materialize,actor_access
+                                w=cold.ledger.world()[1]
+                                self.assertTrue(ordinary_private_project_site(materialize(child,w),p,actor_access(child,w)))
+                                with self.subTest(hostile="source-severance-must-withhold-private-project"):
+                                    broken=deepcopy(child)
+                                    src=p["takeup_evidence"]["private_takeup_basis"]["ordinary_affect_memory"]
+                                    broken["evidence_paths"]=[x for x in broken["evidence_paths"] if x["event"]!=src["event_ref"]]
+                                    self.assertFalse(ordinary_private_project_site(materialize(broken,w),p,actor_access(broken,w)))
                         else:self.assertEqual(child["projects"][0]["operational_history"][-1]["operation"],"SING")
                         s.finish_history()
                         self.assertEqual(cold.ledger.events()[:len(prefix)],prefix)
@@ -652,7 +696,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                         self.assertEqual(cold.ledger.events()[:len(actual)],actual)
                         result=cold.ledger.actor("nadia")[1]
                         p=result["projects"][-1]
-                        self.assertEqual(p["operational_history"][-1]["operation"],"REST" if nominate else "SING")
+                        self.assertEqual(p["operational_history"][-1]["operation"],private_op if nominate else "SING")
                         s.historical_checkpoint()
                         before_period=deepcopy(cold.ledger.world()[1])
                         father=deepcopy(cold.ledger.actor("father")[1])
@@ -677,7 +721,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                         self.assertEqual(cold.ledger.actor("father")[1]["memories"],father["memories"])
                         result=cold.ledger.actor("nadia")[1];p=result["projects"][-1]
                         self.assertEqual(result["memories"],child_before["memories"])
-                        self.assertEqual(p["operational_history"][-1]["operation"],"REST" if nominate else "SING")
+                        self.assertEqual(p["operational_history"][-1]["operation"],private_op if nominate else "SING")
                         self.assertEqual(cold.ledger.events()[:len(actual)],actual)
                         # R82: the same actual family can return to personally
                         # experienced sites, form independent reciprocal routines,
@@ -714,7 +758,7 @@ class ContinuingLifeCourt(unittest.TestCase):
                         self.assertEqual(cold.ledger.events()[:len(before_pair_events)],before_pair_events)
                         result=cold.ledger.actor("nadia")[1];p=result["projects"][-1]
                         self.assertEqual(result["memories"],child_before["memories"])
-                        self.assertEqual(p["operational_history"][-1]["operation"],"REST" if nominate else "SING")
+                        self.assertEqual(p["operational_history"][-1]["operation"],private_op if nominate else "SING")
                         s.finish_history()
                         self.assertTrue(cold.verify()["valid"])
                         self.assertTrue(all(x["status"]=="RETURNED" for x in s.receipts()))
@@ -730,6 +774,82 @@ class ContinuingLifeCourt(unittest.TestCase):
                 result=mod.EarlyOrdinaryPractice().productive_ordinary_arm(db,True,transfer=True,affect=True,
                     private=nominate,antecedent=True,continuation=continue_actual,reciprocal_antecedent=True)
                 self.assertEqual(len(result["projects"]),1+int(nominate))
+
+
+    def test_R84_pending_birth_cannot_be_swallowed_by_detail_or_interval_plus_detail(self):
+        from modern_generation_port_r28 import ModernDevelopmentOwner
+        from developmental_recursion.contracts import EventProposal
+        for span in (0,1):
+            with self.subTest(span=span),tempfile.TemporaryDirectory() as d:
+                root=Path(d);rt,sid,_,_=joined.JoinedGenerationCourt.setup(self,root/"life.sqlite")
+                owner=ModernDevelopmentOwner(rt,"mother",root/"ops.sqlite",
+                    family_sources=(sid,),sourcefree_attested=True,qualified_interval_cuts=True)
+                def step(name,clock,who,pol,*,interval=0,family=None,op="CONTINUE_ACTOR_LIFE"):
+                    c={"policies":pol}
+                    if family:c["family"]={"source_seal_id":sid,**family}
+                    q=EventProposal(name,clock,op,(owner.source_ref,),(who,),c,
+                                    {"mode":"ACTUAL","span":interval} if interval else None)
+                    return owner.realize(name,q,owner.snapshot())
+                try:
+                    step("care",1,"father",{"father":policy([joined.care("mother")])})
+                    step("intersection",2,"mother",{"mother":policy([action("WAIT")])},
+                         family={"kind":"INTERSECTION","pathway_id":"retained"})
+                    step("conception",3,"father",{"father":policy([joined.care("mother")])},
+                         family={"kind":"CONCEPTION"})
+                    self.assertEqual(rt.ledger.world()[1]["family_genesis"]["stage"],"CONCEPTION_ADMITTED")
+                    if span==0:step("ordinary-before-birth",4,"mother",{"mother":policy([action("REST")])})
+                    before=rt.ledger.events()
+                    with self.assertRaisesRegex(RecursionRefusal,"GEN_UNPLANNED_CONDITIONAL_BIRTH"):
+                        step("would-swallow-birth",5,"father",{"father":policy([action("REST")])},interval=span)
+                    self.assertEqual(rt.ledger.events(),before)
+                    self.assertNotIn("nadia",rt.ledger.actors())
+                    step("qualified-birth",5,"mother",{},interval=5-owner.snapshot().clock,
+                         family={"kind":"BIRTH"},op="REALIZE_FAMILY_BIRTH")
+                    self.assertIn("nadia",rt.ledger.actors())
+                    self.assertEqual(rt.ledger.events()[:len(before)],before)
+                    self.assertTrue(rt.verify()["valid"])
+                finally:owner.close();rt.close()
+
+    def test_R84_due_occasion_and_live_presence_cannot_bypass_interval_guard(self):
+        from modern_generation_port_r28 import ModernDevelopmentOwner
+        from developmental_recursion.contracts import EventProposal
+        from neighbor_runtime import NeighborEncounter
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);rt=ConstitutiveRuntime(str(root/"life.sqlite"))
+            rt.ledger.initialize(blank_world(),[adult("a","A"),adult("b","B")])
+            owner=ModernDevelopmentOwner(rt,"a",root/"ops.sqlite",
+                    sourcefree_attested=True,qualified_interval_cuts=True)
+            def step(name,who,pol):
+                q=EventProposal(name,owner.snapshot().clock+1,"CONTINUE_ACTOR_LIFE",
+                                (owner.source_ref,),(who,),{"policies":{who:pol}})
+                return owner.realize(name,q,owner.snapshot())
+            try:
+                step("pledge","a",policy([action("PLEDGE_CARE",{"world_request":{"addressed_party_ref":"b"}})]))
+                due=rt.ledger.world()[1]["scheduled_obligations"][0]
+                rt.background(due["due_clock"]-owner.snapshot().clock)
+                prefix=rt.ledger.events()
+                with self.assertRaisesRegex(RecursionRefusal,"GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE"):
+                    step("wrong-bearer","b",policy([action("REST")]))
+                self.assertEqual(rt.ledger.events(),prefix)
+                actual=step("independent-bearer","a",policy([action("REST")]))
+                self.assertEqual(actual.objective["attempt"],"REST")
+                self.assertEqual(rt.ledger.world()[1]["scheduled_obligations"][0]["status"],"PENDING")
+                n=NeighborEncounter(rt,"visitor",mii_module=mii)
+                n.install_sourcefree_conditions({"grade":"SOURCEFREE_TEST_ONLY",
+                    "user_conditions":{"home":{"light":"lit","sightline":"unobstructed","hearing":True,
+                        "sound_path":"audible","legibility":"readable"}},
+                    "actor_conditions":{a:{"facing":"entrance","visual":True,"light":"lit",
+                        "sightline":"unobstructed","hearing":True,"sound_path":"audible"}
+                        for a in ("a","b")}},request_id="geometry")
+                self.assertEqual(n.contribute("enter","MOVE",destination="home")["status"],"PERFORMED")
+                prefix=rt.ledger.events()
+                with self.assertRaisesRegex(RecursionRefusal,"GEN_PRESENT_VISITOR_REQUIRES_LIVE_OWNER"):
+                    step("historical-during-visit","a",policy([action("REST")]))
+                self.assertEqual(rt.ledger.events(),prefix)
+                self.assertEqual(n.contribute("leave","LEAVE")["status"],"PERFORMED")
+                step("after-visitor-departure","a",policy([action("REST")]))
+                self.assertTrue(rt.verify()["valid"])
+            finally:owner.close();rt.close()
 
 
     def test_R82_familiar_destination_is_actor_local_not_world_permission(self):
@@ -752,6 +872,25 @@ class ContinuingLifeCourt(unittest.TestCase):
                 self.assertEqual(opts[0]["world_request"]["material_object_ref"],"hall")
                 self.assertEqual(destinations("b"),[])
                 self.assertNotIn("workshop",[v["world_request"]["material_object_ref"] for v in opts])
+                # Hostile detached read: actual familiar site with an ambiguous
+                # origin must not become valid by last-write-wins/set collapse.
+                from copy import deepcopy
+                from um_sorok_organism.constitution import materialize,actor_access
+                from um_sorok_organism.practical_difference import familiar_destination_rows
+                world=rt.ledger.world()[1];actual=rt.ledger.actor("a")[1]
+                source=opts[0]["familiar_destination_basis"];origin=source["event_ref"]
+                def grounds(a):return familiar_destination_rows(materialize(a,world),actor_access(a,world))
+                self.assertIn(source,grounds(actual))
+                for fault in ("duplicate-path","duplicate-episode","forged-episode-id"):
+                    with self.subTest(fault=fault):
+                        detached=deepcopy(actual)
+                        if fault=="duplicate-path":
+                            detached["evidence_paths"].append(deepcopy(next(v for v in detached["evidence_paths"] if v["event"]==origin)))
+                        elif fault=="duplicate-episode":
+                            detached["lived_genesis_episodes"].append(deepcopy(next(v for v in detached["lived_genesis_episodes"] if v["event_ref"]==origin)))
+                        else:
+                            next(v for v in detached["lived_genesis_episodes"] if v["event_ref"]==origin)["id"]="fabricated"
+                        self.assertNotIn(origin,[v["event_ref"] for v in grounds(detached)])
                 # An action label by itself cannot silently pick a destination.
                 rt.semantic=ValidatingSemanticService(ConditionalPolicy({"a":policy([action("MOVE")])}))
                 self.assertIsNone(rt.plan("a").object_ref)
