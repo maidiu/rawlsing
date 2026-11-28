@@ -153,10 +153,12 @@ def routine_exercise_receipt(actor,experience,event_ref):
     sel=experience.get('own_practical_selection') or {}
     refs=sel.get('selected_project_refs',[])
     partner=experience.get('reciprocated_partner')
-    # Until the plural-source matcher qualifies actual shared exercises,
-    # do not misrepresent an ensemble as a solitary or dyadic routine.
-    if experience.get('own_ensemble_occasion'):return None
-    if (experience.get('actor')!=aid or (op not in ROUTINE_OPS and not (op in JOINT_ROUTINE_COMPLEMENTS and partner))
+    group=experience.get('own_ensemble_group_basis')
+    # An ensemble cannot become a solitary or dyadic routine through an
+    # incomplete sensory receipt or an independently refused contribution.
+    if experience.get('own_ensemble_occasion') and not group:return None
+    if (experience.get('actor')!=aid or (op not in ROUTINE_OPS and not (op in JOINT_ROUTINE_COMPLEMENTS and partner)
+            and not (group and op in ('SING','JOIN','MAKE_SPACE')))
             or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True
             or type(clock) is not int or clock<0
@@ -179,7 +181,15 @@ def routine_exercise_receipt(actor,experience,event_ref):
     if felt.get('attempted_operation')!=op or felt.get('objective_result_not_inferred') is not True:
         return None
     recipient=(sel.get('world_request') or {}).get('addressed_party_ref')
-    if partner is not None:
+    if group:
+        members=group.get('members')
+        if (partner is not None or recipient is not None or project.get('addressed_party_ref') is not None
+                or op not in ('SING','JOIN','MAKE_SPACE')
+                or type(members) is not list or not 3<=len(members)<=5 or members!=sorted(set(members))
+                or aid not in members or type(group.get('ensemble_occurrence_ref')) is not str
+                or rows[0].get('objective_outcome')!='PLURAL_VOCAL_ACTIVITY_PERFORMED'):
+            return None
+    elif partner is not None:
         # An actual independently selected addressed project and personally
         # encountered coactivity, not an invitation, presence or support label.
         if (op not in JOINT_ROUTINE_COMPLEMENTS or type(partner) is not str
@@ -221,6 +231,8 @@ def routine_exercise_receipt(actor,experience,event_ref):
     return {'actor':aid,'project_ref':project['id'],'operation':op,'location':site,
             'recipient':recipient,'food_origin':origin,
             **({'market_seller':market_seller} if market_seller else {}),
+            **({'coactivity_group':copy(group['members']),
+                'ensemble_occurrence_ref':group['ensemble_occurrence_ref']} if group else {}),
             **({'coactivity_partner':partner} if partner else {}),'event_ref':event_ref,'experience_ref':experience['ref'],
             'clock':clock,'not_future_undertaking_or_observed_daily_history':True}
 
@@ -257,12 +269,14 @@ def possible_recurrent_routines(actor,experience,event_ref):
     keys=('actor','project_ref','operation','location','recipient','food_origin')
     if current.get('coactivity_partner'):keys+=('coactivity_partner',)
     if current.get('market_seller'):keys+=('market_seller',)
+    if current.get('coactivity_group'):keys+=('coactivity_group',)
     paths=actor.get('evidence_paths',[])
     prior=[]
     for path in reversed(paths):
         row=path.get('routine_exercise_analytic_only')
         if (not isinstance(row,dict) or not all(row.get(k)==current[k] for k in keys)
                 or row.get('coactivity_partner')!=current.get('coactivity_partner')
+                or row.get('coactivity_group')!=current.get('coactivity_group')
                 or row.get('event_ref')!=path.get('event')
                 or row.get('experience_ref')!=path.get('experience_ref')
                 or type(row.get('clock')) is not int
@@ -319,6 +333,7 @@ def admit_recurrent_routine(actor,experience,event_ref,candidate):
          'recipient':basis['recipient'],'food_origin':basis['food_origin'],
          **({'market_seller':basis['market_seller']} if basis.get('market_seller') else {}),
          **({'coactivity_partner':basis['coactivity_partner']} if basis.get('coactivity_partner') else {}),
+         **({'coactivity_group':copy(basis['coactivity_group'])} if basis.get('coactivity_group') else {}),
          **({'food_units_per_active_day':food} if food is not None else {}),'admitted_clock':clock,'through_clock':clock+days,
          'hours_per_active_day':hours,'provisional_exposure_fraction':fraction,
          'basis':copy(basis),'grade':LIVED_CLASS,
@@ -353,12 +368,27 @@ def register_admitted_routine(world,actor,report,event_ref):
              'routine_project_ref':project['id'],'hours_per_active_day':row['hours_per_active_day'],
              'provisional_exposure_fraction':row['provisional_exposure_fraction']}
     if row.get('coactivity_partner'):process['coactivity_partner']=row['coactivity_partner']
+    if row.get('coactivity_group'):
+        group=row['coactivity_group']
+        # Requalify every shared anchor from actual world occurrence;
+        # registration cannot substitute a group of mere co-present actors.
+        for exercise in row['basis']['exercises']:
+            rows=[q for q in world.get('ensemble_occurrences',[])
+                  if q['id']==exercise.get('ensemble_occurrence_ref')]
+            if (len(rows)!=1 or rows[0]['joined_actor_refs']!=group
+                    or rows[0]['location']!=site or rows[0]['clock']!=exercise['clock']
+                    or not any(c['actor']==aid and c['status']=='PERFORMED' and c['action']==op
+                               for c in rows[0]['actual_contributions'])):
+                raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        process['coactivity_group']=copy(group)
     if op in ('CARE','FEED'):process['recipient']=row['recipient']
     if op in ('FEED','EAT','BUY_FOOD'):process.update({'supply_origin':row['food_origin'],
                             'food_units_per_active_day':row['food_units_per_active_day']})
     if op=='BUY_FOOD':process['market_seller']=row['market_seller']
     if process['kind']=='QUALIFIED_ROUTINE_PRACTICE':
         process.update({'operation':op,'mode':'SOLO_COMPONENT_PRACTICE'})
+        if row.get('coactivity_group'):
+            process['mode']='PLURAL_COMPONENT_PRACTICE'
         if row.get('coactivity_partner'):
             process.update({'mode':'RECIPROCAL_COMPONENT_PRACTICE',
                             'coactivity_partner':row['coactivity_partner']})
@@ -408,6 +438,8 @@ def live_routine_situational_reason(world,actors,process):
     if row.get('revisions'):
         state=row['revisions'][-1]['effective_dose']['state']
         if state!='ACTIVE':return 'ACTOR_ROUTINE_'+state
+    if row['process'].get('coactivity_group') and project.get('addressed_party_ref') is not None:
+        return 'PARTICULAR_PLURAL_PROJECT_NO_LONGER_UNADDRESSED'
     if row['process'].get('coactivity_partner'):
         if project.get('addressed_party_ref')!=row['process']['coactivity_partner']:
             return 'PARTICULAR_COACTIVITY_COUNTERPART_CHANGED'
@@ -726,4 +758,33 @@ def match_reciprocal_routine_claims(world,claims):
                         'not_future_individual_assent_or_synchronized_daily_occurrence':True}
     for i in joint:
         if i not in matched:held.setdefault(i,'NO_UNAMBIGUOUS_INDEPENDENT_RECIPROCAL_ROUTINE')
+    # Distinct plural contributions must all independently stand, with
+    # the same roster, site and at least three exact common actual occasions.
+    # Do not reinterpret a missing member as two bilateral courses.
+    groups={}
+    for i,raw,lived,_ in claims:
+        if lived and raw.get('coactivity_group'):
+            key=(raw['location'],tuple(raw['coactivity_group']))
+            groups.setdefault(key,[]).append((i,raw))
+    for (site,members),rows in sorted(groups.items()):
+        by_actor={}
+        for i,raw in rows:by_actor.setdefault(raw['actor'],[]).append((i,raw))
+        sources=[registry[raw['source_ref']] for _,raw in rows]
+        common=set.intersection(*(set(q['basis_event_refs']) for q in sources))
+        if (set(by_actor)!=set(members) or any(len(v)!=1 for v in by_actor.values())
+                or len(common)<3 or not any(q['operation']=='SING' for q in sources)
+                or any(q['operation'] not in ('SING','JOIN','MAKE_SPACE') for q in sources)):
+            for i,_ in rows:held[i]='NO_COMPLETE_INDEPENDENT_PLURAL_ROUTINE'
+            continue
+        hours=min(raw['hours_per_active_day'] for _,raw in rows)
+        fraction=min(raw['provisional_exposure_fraction'] for _,raw in rows)
+        refs=sorted(raw['source_ref'] for _,raw in rows)
+        group_ref=stable_id('plural_routine_group',{'sources':refs,'shared_exercises':sorted(common)})
+        for i,raw in rows:
+            matched[i]={**raw,'hours_per_active_day':hours,'provisional_exposure_fraction':fraction,
+                'plural_routine_group_ref':group_ref,
+                'matched_group_source_refs':[q for q in refs if q!=raw['source_ref']],
+                'unmatched_own_claim_hours_per_day':round(raw['hours_per_active_day']*
+                    raw['provisional_exposure_fraction']-hours*fraction,5),
+                'not_future_individual_assent_or_synchronized_daily_occurrence':True}
     return matched,held

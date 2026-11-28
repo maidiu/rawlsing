@@ -1160,6 +1160,22 @@ class ConstitutiveRuntime:
                             and (aid!=actor_id or requested_action is None)
                             else None),
                         'actor_access_grade':GRADE}
+            if (personally_done and personally_done['status']=='PERFORMED'
+                    and personally_done['action'] in ('SING','JOIN','MAKE_SPACE')
+                    and summary.get('outcome')=='PLURAL_VOCAL_ACTIVITY_PERFORMED'):
+                # Only this person's sensory receipt can warrant the
+                # particular constellation. Unidentified sounds, unheard
+                # performers and mere presence cannot authorize a group.
+                members=sorted(x['actor'] for x in summary['ensemble_contributions']
+                    if x['status']=='PERFORMED' and x['action']!='REFUSE')
+                heard={c.get('source_actor') for c in personal_cues
+                    if c.get('ensemble_occurrence_ref')==summary['ensemble_occurrence_ref']
+                    and c.get('kind') in ('performed_sing','performed_ensemble_sing',
+                                         'performed_ensemble_join','performed_ensemble_make_space')}
+                if set(members)-{aid}<=heard and aid in members:
+                    experience['own_ensemble_group_basis']={'members':members,
+                        'ensemble_occurrence_ref':summary['ensemble_occurrence_ref'],
+                        'no_shared_motive_or_future_participation':True}
             # A proposed utterance aim is not an experienced or spoken word.
             # Actual lexical content arrives only through the settled cue.
             if experience['own_practical_selection'] is not None:

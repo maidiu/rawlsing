@@ -242,7 +242,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     raise ValueError('ROUTINE_UNKNOWN_COMPONENT_OR_SITE')
                 if raw.get('mode','ARRANGEMENT_UNRESOLVED') not in (
                         'SOLO_COMPONENT_PRACTICE','ASSISTED_COMPONENT_PRACTICE',
-                        'ARRANGEMENT_UNRESOLVED','RECIPROCAL_COMPONENT_PRACTICE'):
+                        'ARRANGEMENT_UNRESOLVED','RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE'):
                     raise ValueError('ROUTINE_UNQUALIFIED_SUPPORT')
                 ok,why=eligible(actors[a]['body'],operation)
                 if not ok:
@@ -256,6 +256,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             mode=raw.get('mode','ARRANGEMENT_UNRESOLVED')
             if mode=='RECIPROCAL_COMPONENT_PRACTICE' and (not lived_source or not raw.get('coactivity_partner')):
                 raise ValueError('RECIPROCAL_ROUTINE_REQUIRES_ACTOR_LOCAL_SOURCE')
+            if mode=='PLURAL_COMPONENT_PRACTICE' and (not lived_source or not raw.get('coactivity_group')):
+                raise ValueError('PLURAL_ROUTINE_REQUIRES_ACTOR_LOCAL_SOURCE')
             if mode=='ASSISTED_COMPONENT_PRACTICE':
                 supporter=raw.get('support_actor')
                 if (type(supporter) is not str or
@@ -325,8 +327,11 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # half unqualified too. No substitution or unilateral assistance.
         lost_pairs={raw['reciprocal_routine_pair_ref'] for i,raw,_,_ in claims
                     if i in removed and raw.get('reciprocal_routine_pair_ref')}
+        lost_groups={raw['plural_routine_group_ref'] for i,raw,_,_ in claims
+                     if i in removed and raw.get('plural_routine_group_ref')}
         for i,raw,_,amount in claims:
-            if i not in removed and raw.get('reciprocal_routine_pair_ref') in lost_pairs:
+            if i not in removed and (raw.get('reciprocal_routine_pair_ref') in lost_pairs
+                    or raw.get('plural_routine_group_ref') in lost_groups):
                 removed.add(i);fraction_by_actor[raw['actor']]-=amount
                 hold_joint(i,raw,'RECIPROCAL_COUNTERPART_TIME_UNRESOLVED')
         still_over={a for a,x in fraction_by_actor.items() if x>ACTIVE_HOURS+1e-9}
@@ -552,7 +557,9 @@ def apply_period_allocation(world,actors,allocation):
                 'modeled_hours':round(hours,5),
                 'nominal_rest_expenditure_model':hours*.00012,
                 **({'reciprocal_routine_pair_ref':proc['reciprocal_routine_pair_ref']}
-                   if proc.get('reciprocal_routine_pair_ref') else {})})
+                   if proc.get('reciprocal_routine_pair_ref') else {}),
+                **({'plural_routine_group_ref':proc['plural_routine_group_ref']}
+                   if proc.get('plural_routine_group_ref') else {})})
     lived_practice_loads=[]
     for aid,claims in sorted(lived_practice_by_actor.items()):
         claims.sort(key=lambda c:c['source_ref'])
