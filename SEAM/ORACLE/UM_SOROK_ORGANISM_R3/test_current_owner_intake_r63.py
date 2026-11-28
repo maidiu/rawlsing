@@ -101,6 +101,8 @@ class CurrentOwnerIntake(unittest.TestCase):
         from um_sorok_organism.types import adult,blank_world
         from neighbor_runtime import NeighborEncounter
         from live_turn_port_r38 import LiveTurnSession
+        # The owner fixture sets up the exact inherited P6 import path.
+        import test_neighbor_material_support_r17
         import mii
         folder=Path(__file__).parent/"um_sorok_organism"
         def module(name,path):
