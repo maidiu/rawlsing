@@ -7,6 +7,7 @@ from collections import Counter, deque
 from pathlib import Path
 from time import perf_counter_ns
 from threading import Lock
+from uuid import uuid4
 import json
 import os
 import re
@@ -356,13 +357,14 @@ class LiveBudget:
                     "input_ceiling":a,"output_limit":b,"input_rate":c,"output_rate":e,
                     "reserve":a*c+b*e}
         self.pending_profile=None
+        self.identity=uuid4().hex
         self.calls=0;self.wire_bytes=0;self.reserved=0;self.estimated_reported=0
         self.stopped=False;self.pending=False
         # One shared allowance across historical and live providers in this process.
         # Reject overlap rather than racing or borrowing another call's reservation.
         self.dispatch_lock=Lock()
         self.path=Path(journal)
-        _local_write(self.path,{"schema":"RAWLSING_LIVE_BUDGET_V1",
+        _local_write(self.path,{"schema":"RAWLSING_LIVE_BUDGET_V1","budget_identity":self.identity,
              "max_calls":self.max_calls,"max_wire_bytes":self.max_wire_bytes,
              "reserve_per_call_nanos":self.reserve,"max_budget_nanos":self.max_budget,
              "input_token_ceiling":self.input_ceiling,"completion_token_limit":self.output_limit,
@@ -468,6 +470,7 @@ class _BudgetedWireMixin:
                 n=self.budget.calls-before
                 receipt["attempts"]=n
                 receipt["budget_profile"]=self.budget_profile
+                receipt["budget_identity"]=self.budget.identity
                 receipt["budget_request_sha256"]=digest(payload) if n else None
                 receipt["budget_attempt"]=self.budget.calls if n else None
                 receipt["budget_disposition"]=("RESERVATION_UNCERTAIN" if n and self.budget.stopped else
@@ -841,6 +844,7 @@ def reconcile_budget_owner_receipts(budget,*,historical_receipts=(),live_receipt
                     raise ValueError("LAB_ACCOUNTING_UNKNOWN_OWNER_ATTEMPT")
                 a=attempts[i]
                 if (a["owner_disposition"]!="UNLINKED" or m.get("attempts")!=1
+                        or m.get("budget_identity")!=budget.identity
                         or m.get("budget_profile")!=a["budget_profile"]
                         or m.get("budget_request_sha256")!=a["wire_sha256"]):
                     raise ValueError("LAB_ACCOUNTING_OWNER_LINK")
@@ -911,6 +915,79 @@ def paired_owner_review(workload,seq,*,mode,budget,reference_receipt,candidate_r
             "reference_receipt":digest(reference_receipt),"candidate_receipt":digest(candidate_receipt),
             "accounted_attempts":linked,"quality_verdict":quality_verdict,
             "quality_evidence_digest":quality_evidence_digest})}
+
+
+
+def open_budgeted_continuing_life(runtime,directory,actor,*,owner_head,budget,mode_options,
+                                sourcefree_attested=False,period_catalog=None,family_sources=(),
+                                selective_memory_context=True,mii_module=None):
+    """Compose the existing owner/operator and inference machinery, not a scheduler.
+
+    Both modes share exactly one explicit single-process allowance. The mode
+    configurations, reviewed qualifications and allowance identity are bound
+    to existing operator custody, so a cold reopen cannot silently change
+    economics or reinterpret an ambiguous operation. No default endpoint,
+    credentials, network call, model qualification or spend/export authority.
+    """
+    from continuing_life_r52 import ContinuingLife
+    if sourcefree_attested is not True or not isinstance(budget,LiveBudget):
+        raise ValueError("LAB_CONTINUING_LIFE_AUTHORIZATION")
+    if type(mode_options) is not dict or set(mode_options)!={"HISTORICAL","LIVE"}:
+        raise ValueError("LAB_CONTINUING_LIFE_MODES")
+    providers={};binding={}
+    for mode,options in sorted(mode_options.items()):
+        if (type(options) is not dict or set(options)-{"reference_profile","provider_options",
+                "qualifications","metrics_capacity","demand_envelope","sourcefree_envelope_dispatch"}):
+            raise ValueError("LAB_CONTINUING_LIFE_OPTIONS")
+        p=CombinedAllocationProvider(mode,owner_head=owner_head,budget=budget,
+                sourcefree_allocation_authorized=True,**options)
+        providers[mode]=p
+        binding[mode]={"reference":p.reference,"profile_identities":copy(p.identities),
+            "exact_qualifications_digest":digest(p.routes),
+            "envelope_digest":p.envelope.digest if p.envelope else None,
+            "experimental_dispatch":p.envelope_dispatch}
+    return ContinuingLife(runtime,directory,actor,historical_provider=providers["HISTORICAL"],
+        live_provider=providers["LIVE"],sourcefree_attested=True,period_catalog=period_catalog,
+        family_sources=family_sources,selective_memory_context=selective_memory_context,
+        mii_module=mii_module,inference_binding={"owner_head":_head(owner_head),
+            "budget_identity":budget.identity,"modes":binding})
+
+
+def continuing_life_economic_report(life,budget):
+    """Read existing operator/epoch/turn custody; no parallel ledger or dispatch.
+
+    The allowance is still process-bound. A different or restarted allowance
+    cannot masquerade as the one bound to this continuing-life instance.
+    Missing owner links remain cost-bearing and visible.
+    """
+    if not isinstance(budget,LiveBudget):raise TypeError("LAB_BUDGET_REQUIRED")
+    with life.lock():
+        binding=life.config.get("inference_binding")
+        if not binding or binding.get("budget_identity")!=budget.identity:
+            raise ValueError("LAB_CONTINUING_LIFE_BUDGET_BINDING")
+        state=life.load()
+        # A held resume may have created the next epoch before the operator
+        # could commit its mode change. Read existing custody there too.
+        maximum=state["epoch"]+(1 if state["pending"] is not None else 0)
+        history=[];live=[]
+        def read(path,table,order):
+            if not path.exists():return []
+            import sqlite3
+            with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as db:
+                return [json.loads(row[0]) for row in db.execute(
+                    "SELECT receipt FROM "+table+" ORDER BY "+order)]
+        for p in sorted(life.directory.glob("epoch-*")):
+            if not p.is_dir() or not re.fullmatch("epoch-[0-9]{6}",p.name) or int(p.name[6:])>maximum:
+                raise ValueError("LAB_CONTINUING_LIFE_UNEXPECTED_EPOCH")
+            history.extend(read(p/"ops.sqlite","checkpoint_attempts","id"))
+        live=read(life.directory/"live.sqlite","turns","rowid")
+        report=reconcile_budget_owner_receipts(budget,historical_receipts=history,live_receipts=live)
+        actual=life.native()
+        report.update(operator={"mode":state["mode"],"epoch":state["epoch"],
+            "pending":state["pending"],"held":state["pending"] is not None or actual!=state["expected"],
+            "native_head":actual,"historical_receipts":len(history),"live_receipts":len(live),
+            "owner_head":binding["owner_head"]})
+        return report
 
 
 def save_report(path,report):
