@@ -1421,6 +1421,221 @@ class ContinuingLifeCourt(unittest.TestCase):
 
 
 
+    def test_adaptive_paired_whole_life_including_actual_live_and_resumed_history(self):
+        from importlib.util import spec_from_file_location,module_from_spec
+        from unittest.mock import patch
+        import sqlite3,sys
+        folder=Path(__file__).parent/"um_sorok_organism"
+        def module(name,path):
+            spec=spec_from_file_location(name,path)
+            mod=module_from_spec(spec);spec.loader.exec_module(mod);return mod
+        wire=module("um_sorok_organism.r64_wire",folder/"live_psychological_llm.py")
+        with patch.dict(sys.modules,{"um_sorok_organism.live_psychological_llm":wire}):
+            lab=module("um_sorok_organism.r64_lab",folder/"inference_lab.py")
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);head="604f3d1a51a21c53523a2040b30e234b556785fa"
+                endpoint="https://example.invalid/chat/completions"
+                modes=("HISTORICAL","LIVE")
+                def profile(name,rate):
+                    return dict(model=name,endpoint=endpoint,input_token_ceiling=100000,
+                        completion_token_limit=1000,input_nanos_per_token=rate,output_nanos_per_token=rate)
+                def budget(label):
+                    return lab.LiveBudget(journal=root/label,max_calls=60,max_wire_bytes=100000000,
+                        input_token_ceiling=100000,completion_token_limit=1000,input_nanos_per_token=5,
+                        output_nanos_per_token=5,max_budget_nanos=40000000,sourcefree_live_authorized=True,
+                        profiles={"reference":profile("reference",5),"economy":profile("economy",1)})
+                def opts(name,mode):
+                    return dict(model=name,endpoint=endpoint,api_key="not-a-key",allow_private_actor_data=True,
+                        **({"sourcefree_checkpoint_attested":True} if mode=="HISTORICAL"
+                        else {"sourcefree_live_attested":True,"compact_exact_packet":True}))
+                def router(mode,b,reference="reference",env=None,dispatch=False):
+                    return lab.CombinedAllocationProvider(mode,owner_head=head,budget=b,
+                        reference_profile=reference,provider_options={n:opts(n,mode)
+                        for n in ("reference","economy")},sourcefree_allocation_authorized=True,
+                        demand_envelope=env,sourcefree_envelope_dispatch=dispatch)
+                def setup(label,n):
+                    path=root/label;path.mkdir()
+                    rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,path/"life.sqlite",
+                        extra_projects={"father":[{"object":"ordinary "+("x"*n),
+                                                  "means":["REST"],"priority":.1}]})
+                    return path,rt,sid,catalog
+                class History:
+                    def __init__(self,sid):
+                        self.a=joined.LifeCheckpoint(sid);self.b=joined.LifeCheckpoint(sid,resumed=True)
+                    def call(self,r):
+                        return (self.a if len(self.a.requests)<4 else self.b).call(r)
+                def execute(path,rt,sid,catalog,hp,lp):
+                    s=ContinuingLife(rt,path/"operator","mother",historical_provider=hp,live_provider=lp,
+                        sourcefree_attested=True,period_catalog=catalog,family_sources=(sid,),
+                        selective_memory_context=True,mii_module=mii)
+                    try:
+                        for _ in range(3):s.historical_checkpoint()
+                        s.finish_history();s.independent_absent_beat();s.resume_history();s.finish_history()
+                        self.assertEqual(rt.snapshot("nadia")["age_days"],170)
+                        self.assertTrue(rt.verify()["valid"])
+                        self.assertFalse(s.status()["held"])
+                        return rt.ledger.events()
+                    finally:s.close();rt.close()
+                def capture_course(label,n):
+                    path,rt,sid,catalog=setup(label,n)
+                    c=lab.WorkloadCapture(source_head=head,fixture=label,sourcefree_fixture_attested=True)
+                    native=execute(path,rt,sid,catalog,
+                        lab.CombinedCaptureProvider(History(sid),c,"HISTORICAL"),
+                        lab.CombinedCaptureProvider(Live(),c,"LIVE"))
+                    return c.document(owner_state_sha256=lab.digest(native)),native
+                def receipts(path):
+                    historical=[]
+                    for epoch in ("epoch-000000","epoch-000001"):
+                        with sqlite3.connect(path/"operator"/epoch/"ops.sqlite") as cx:
+                            historical.extend(json.loads(x[0]) for x in cx.execute(
+                                "SELECT receipt FROM checkpoint_attempts ORDER BY id"))
+                    with sqlite3.connect(path/"operator"/"live.sqlite") as cx:
+                        live=[json.loads(x[0]) for x in cx.execute("SELECT receipt FROM turns ORDER BY rowid")]
+                    return {"HISTORICAL":historical,"LIVE":live}
+                def actual_arm(label,n,b,reference="reference",envelopes=None,dispatch=False):
+                    path,rt,sid,catalog=setup(label,n);history=History(sid);live=Live()
+                    providers={m:router(m,b,reference,(envelopes or {}).get(m),dispatch) for m in modes}
+                    sent=[]
+                    def answer(self,payload):
+                        req=json.loads(payload["messages"][1]["content"])
+                        if "mode" in req:
+                            mode="HISTORICAL";result=history.call(req)
+                        else:
+                            mode="LIVE";result=live.call(wire.expand_live_wire_request(req))
+                        sent.append((mode,payload["model"],lab.size(payload)))
+                        return {"choices":[{"message":{"content":json.dumps(result)}}],
+                                "usage":{"prompt_tokens":200,"completion_tokens":50}}
+                    with patch.object(wire.ExplicitJSONLLMProvider,"_request",answer):
+                        native=execute(path,rt,sid,catalog,providers["HISTORICAL"],providers["LIVE"])
+                    return native,receipts(path),sent
+                b=budget("calibration");ids={m:{n:router(m,b).profile_identity(n)
+                        for n in ("reference","economy")} for m in modes}
+                courses={m:[] for m in modes}
+                for label,n,partition in (("fit-low",1,"FIT"),("fit-high",90,"FIT"),("heldout",35,"HOLDOUT")):
+                    tape,base=capture_course(label,n)
+                    arms={}
+                    for arm in ("reference","economy"):
+                        native,rec,sent=actual_arm(label+"-"+arm,n,b,reference=arm)
+                        self.assertEqual(native,base);self.assertEqual(len(sent),7)
+                        arms[arm]=rec
+                    for mode in modes:
+                        reviews=[]
+                        task=lab.CHECKPOINT_TASK if mode=="HISTORICAL" else lab.LIVE_TURN_TASK
+                        rows=[q for q in tape["payload"]["rows"] if q["task"]==task]
+                        for row,ref,cand in zip(rows,arms["reference"][mode],arms["economy"][mode]):
+                            review=lab.paired_owner_review(tape,row["seq"],mode=mode,budget=b,
+                                reference_receipt=ref,candidate_receipt=cand,
+                                reference_identity=ids[mode]["reference"],candidate_identity=ids[mode]["economy"],
+                                quality_verdict="ADEQUATE",quality_evidence_digest=lab.digest(
+                                    {"fixture_only_native_equality":lab.digest(base),"seq":row["seq"]}))
+                            reviews.append(review)
+                        self.assertEqual(len(reviews),len(rows))
+                        courses[mode].append({"workload":tape,"partition":partition,"reviews":reviews})
+                env={m:lab.CombinedDemandEnvelope(mode=m,owner_head=head,reference_profile="reference",
+                    candidate_profile="economy",reference_identity=ids[m]["reference"],
+                    candidate_identity=ids[m]["economy"],courses=courses[m],
+                    sourcefree_review_attested=True) for m in modes}
+                novel,base=capture_course("novel",55)
+                decisions=[]
+                for row in novel["payload"]["rows"]:
+                    mode="HISTORICAL" if row["task"]==lab.CHECKPOINT_TASK else "LIVE"
+                    decisions.append((mode,env[mode].assess(row["packet"])))
+                self.assertIn(("LIVE","NOVEL_WITHIN_REVIEWED_ENVELOPE"),decisions)
+                self.assertTrue(any(m=="HISTORICAL" and v=="NOVEL_WITHIN_REVIEWED_ENVELOPE"
+                    for m,v in decisions[1:]))
+                b2=budget("novel-budget")
+                shadow,shadow_rec,shadow_sent=actual_arm("novel-shadow",55,b2,envelopes=env)
+                active,active_rec,active_sent=actual_arm("novel-active",55,b2,envelopes=env,dispatch=True)
+                self.assertEqual(shadow,base);self.assertEqual(active,base)
+                self.assertTrue(all(x[1]=="reference" for x in shadow_sent))
+                self.assertTrue(any(x[:2]==("LIVE","economy") for x in active_sent))
+                self.assertTrue(any(x[:2]==("HISTORICAL","economy") for x in active_sent))
+                report=lab.reconcile_budget_owner_receipts(b2,
+                    historical_receipts=shadow_rec["HISTORICAL"]+active_rec["HISTORICAL"],
+                    live_receipts=shadow_rec["LIVE"]+active_rec["LIVE"])
+                self.assertEqual(sum(p["owner_operations_returned"] for p in report["profiles"].values()),14)
+                self.assertTrue(all(p["unlinked"]==p["unknown_usage_attempts"]==0 for p in report["profiles"].values()))
+                print("R64_WHOLE_LIFE_ADAPTIVE",json.dumps({"decisions":decisions,
+                    "qualified_shapes":{m:env[m].summary()["qualified_shapes"] for m in modes},
+                    "native_events":len(base),"shadow_sent":shadow_sent,"active_sent":active_sent,
+                    "profiles":report["profiles"]},sort_keys=True))
+
+
+
+    def test_budgeted_operator_entry_and_whole_epoch_report(self):
+        from importlib.util import spec_from_file_location,module_from_spec
+        from unittest.mock import patch
+        import sys
+        folder=Path(__file__).parent/"um_sorok_organism"
+        def module(name,path):
+            spec=spec_from_file_location(name,path)
+            mod=module_from_spec(spec);spec.loader.exec_module(mod);return mod
+        wire=module("um_sorok_organism.r67_wire",folder/"live_psychological_llm.py")
+        with patch.dict(sys.modules,{"um_sorok_organism.live_psychological_llm":wire}):
+            lab=module("um_sorok_organism.r67_lab",folder/"inference_lab.py")
+            with tempfile.TemporaryDirectory() as d:
+                root=Path(d);db=root/"life.sqlite";rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
+                endpoint="https://example.invalid/chat/completions"
+                def budget(label):
+                    return lab.LiveBudget(journal=root/label,max_calls=7,max_wire_bytes=10000000,
+                        input_token_ceiling=100000,completion_token_limit=1000,input_nanos_per_token=2,
+                        output_nanos_per_token=5,max_budget_nanos=2000000,sourcefree_live_authorized=True,
+                        profiles={"reference":{"model":"fixture","endpoint":endpoint,
+                            "input_token_ceiling":100000,"completion_token_limit":1000,
+                            "input_nanos_per_token":2,"output_nanos_per_token":5}})
+                b=budget("allowance");foreign=budget("foreign")
+                common=dict(endpoint=endpoint,model="fixture",api_key="not-a-key",
+                            allow_private_actor_data=True)
+                modes={"HISTORICAL":{"reference_profile":"reference","provider_options":{
+                         "reference":{**common,"sourcefree_checkpoint_attested":True}}},
+                       "LIVE":{"reference_profile":"reference","provider_options":{
+                         "reference":{**common,"sourcefree_live_attested":True,"compact_exact_packet":True}}}}
+                def open_life(rt,budget):
+                    return lab.open_budgeted_continuing_life(rt,root/"operator","mother",
+                        owner_head="604f3d1a51a21c53523a2040b30e234b556785fa",budget=budget,
+                        mode_options=modes,sourcefree_attested=True,period_catalog=catalog,
+                        family_sources=(sid,),mii_module=mii)
+                first=joined.LifeCheckpoint(sid);second=joined.LifeCheckpoint(sid,resumed=True);live=Live()
+                def transport(self,payload):
+                    req=json.loads(payload["messages"][1]["content"])
+                    if "mode" in req:result=(first if len(first.requests)<4 else second).call(req)
+                    else:result=live.call(wire.expand_live_wire_request(req))
+                    return {"choices":[{"message":{"content":json.dumps(result)}}],
+                            "usage":{"prompt_tokens":200,"completion_tokens":50}}
+                life=open_life(rt,b)
+                try:
+                    with patch.object(wire.ExplicitJSONLLMProvider,"_request",transport):
+                        for _ in range(3):life.historical_checkpoint()
+                        life.finish_history();life.independent_absent_beat()
+                    report=lab.continuing_life_economic_report(life,b)
+                    self.assertEqual(report["operator"]["historical_receipts"],4)
+                    self.assertEqual(report["operator"]["live_receipts"],1)
+                    self.assertEqual(report["profiles"]["reference"]["owner_operations_returned"],5)
+                    with self.assertRaisesRegex(ValueError,"BUDGET_BINDING"):
+                        lab.continuing_life_economic_report(life,foreign)
+                finally:life.close();rt.close()
+                rt=ConstitutiveRuntime(str(db))
+                with self.assertRaisesRegex(RecursionRefusal,"FOREIGN_BINDING"):open_life(rt,foreign)
+                life=open_life(rt,b)
+                try:
+                    with patch.object(wire.ExplicitJSONLLMProvider,"_request",transport):
+                        life.resume_history();life.finish_history()
+                    report=lab.continuing_life_economic_report(life,b)
+                    self.assertEqual(report["operator"]["historical_receipts"],6)
+                    self.assertEqual(report["operator"]["live_receipts"],1)
+                    self.assertFalse(report["operator"]["held"])
+                    self.assertEqual(report["profiles"]["reference"]["owner_operations_returned"],7)
+                    self.assertEqual(report["profiles"]["reference"]["known_rate_estimate_nanos"],4550)
+                    self.assertEqual(report["profiles"]["reference"]["unlinked"],0)
+                    self.assertEqual(rt.snapshot("nadia")["age_days"],170)
+                    self.assertEqual(b.calls,7)
+                    self.assertEqual(foreign.calls,0)
+                    print("R67_BUDGETED_OPERATOR",json.dumps({"operator":report["operator"],
+                        "profiles":report["profiles"]},sort_keys=True))
+                finally:life.close();rt.close()
+
+
+
 class JoinedRoutineContinuityCourt(unittest.TestCase):
     """Actual independently acquired practice across generation/live/generation.
 
@@ -2084,5 +2299,195 @@ class MaterialReplenishmentCourt(unittest.TestCase):
                 self.assertTrue(rt.verify()["valid"])
                 print("R008_MATERIAL_REPLENISHMENT",4,4,2)
             finally:rt.close()
+
+
+
+class CollectiveEnsembleLifeCourt(unittest.TestCase):
+    """Actual plural event, independent roles, no shared psychic subject.
+
+    Three independently selected courses meet in one event, a fourth
+    independently refuses, and later compression requires all three sources.
+    Pausing one contribution does not revise anyone else's project.
+    """
+    def test_actual_ensemble_acquisition_and_independent_pause(self):
+        roster=("a","b","c","d")
+        class History:
+            def __init__(self):self.requests=[];self.coarse=False
+            def call(self,r):
+                self.requests.append(r);ctx=r["context"];clock=ctx["clock"];n=len(self.requests)
+                if r["mode"]=="TERMINAL":return {"retrospective":retro(r),"prospective":None}
+                def nominate(a):
+                    return {"offer":"historically_possible_recurrent_routines","construct":"RECURRENT_ROUTINE",
+                         "match":{"basis":{"project_ref":a+"-music","coactivity_group":["a","b","c"]}},
+                         "augment":{"window_days":90,"hours_per_active_day":2.,
+                                    "provisional_exposure_fraction":.5}}
+                def e(label,offset,aid,policies,span=0):
+                    return event(ctx,str(n)+":"+label,clock+offset,aid,policies,span=span)
+                def rest(a):return {a:policy([action("REST")])}
+                def song(i):
+                    return e("ensemble-"+str(i),i,"a",{
+                        "a":policy([{"action":"SING","pool":"ensemble_options",
+                            "option_match":{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
+                                            "project_id":"a-music"}}],[nominate("a")]),
+                        "b":policy([action("SING",{"project_id":"b-music"})],[nominate("b")]),
+                        "c":policy([action("MAKE_SPACE",{"project_id":"c-music"})],[nominate("c")]),
+                        "d":policy([action("REFUSE")])})
+                rows=([e("ordinary",7,"a",rest("a"),6),e("rest-b",8,"b",rest("b")),
+                       e("rest-c",9,"c",rest("c"))] if self.coarse else [song(i) for i in (1,2,3)])
+                return {"retrospective":retro(r),"prospective":rows}
+        class Live:
+            def __init__(self):self.requests=[];self.mode="PAUSE"
+            def call(self,r):
+                self.requests.append(r);a=r["principal"]
+                rules=([{"offer":"historically_possible_routine_revisions",
+                         "construct":"RECURRENT_ROUTINE_REVISION","match":{"basis":{"project_ref":"c-music"}},
+                         "augment":{"mode":self.mode,"interpretive_hypothesis":"Revise my contribution."}}]
+                       if a=="c" else [])
+                return {"policies":{a:policy([action("REST")],rules)}}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);db=root/"life.sqlite";rt=ConstitutiveRuntime(str(db))
+            actors=[adult(a,a.upper()) for a in roster]
+            for a in actors:
+                if a["id"]!="d":
+                    a["projects"]=[{"id":a["id"]+"-music",
+                         "object":"sing" if a["id"]!="c" else "make room for the music",
+                         "means":["SING" if a["id"]!="c" else "MAKE_SPACE"],"status":"active","priority":.8}]
+            rt.ledger.initialize(blank_world(),actors);hist=History();live=Live()
+            def open_life():return ContinuingLife(rt,root/"operator","a",historical_provider=hist,
+                      live_provider=live,sourcefree_attested=True,mii_module=mii)
+            def w():return rt.ledger.world()[1]
+            def routine(a):return rt.snapshot(a)["projects"][0]["recurrent_routines"][0]
+            def period_check(start,active):
+                periods=[x for x in w()["historical_periods"] if x["start"]>=start]
+                self.assertEqual(sum(x["end"]-x["start"] for x in periods),6)
+                for row in periods:
+                    self.assertEqual({p["actor"] for p in row["processes"]},set(active))
+                    if active:
+                        group_refs={p["plural_routine_group_ref"] for p in row["processes"]}
+                        self.assertEqual(len(group_refs),1)
+                        self.assertEqual(len(row["lived_practice_loads"]),3)
+                        self.assertTrue(all(len(p["matched_group_source_refs"])==2 for p in row["processes"]))
+                        self.assertTrue(all(x["realized_rest_expenditure_model"]>0
+                                            for x in row["lived_practice_loads"]))
+                    else:
+                        self.assertEqual(row.get("lived_practice_loads",[]),[])
+                        self.assertTrue(any(x["reason"]=="NO_COMPLETE_INDEPENDENT_PLURAL_ROUTINE"
+                                            for x in row["situationally_withheld_processes"]))
+            def revise(s,mode):
+                live.mode=mode
+                for _ in range(8):
+                    s.independent_absent_beat()
+                    if routine("c").get("revisions") and routine("c")["revisions"][-1]["mode"]==mode:return
+                self.fail("C never independently selected a revision")
+            s=open_life()
+            try:
+                s.historical_checkpoint()
+                occurrences=w()["ensemble_occurrences"]
+                self.assertEqual(len(occurrences),3)
+                for row in occurrences:
+                    self.assertEqual(row["joined_actor_refs"],["a","b","c"])
+                    self.assertEqual({x["actor"]:x["action"] for x in row["actual_contributions"]},
+                                     {"a":"SING","b":"SING","c":"MAKE_SPACE","d":"REFUSE"})
+                refs={a:routine(a)["id"] for a in roster[:3]}
+                self.assertEqual(len(set(refs.values())),3)
+                self.assertEqual(set(w()["routine_source_registry"]),set(refs.values()))
+                anchors=[w()["routine_source_registry"][refs[a]]["basis_event_refs"] for a in roster[:3]]
+                self.assertEqual(anchors[0],anchors[1]);self.assertEqual(anchors[1],anchors[2])
+                for a in roster[:3]:
+                    self.assertEqual(routine(a)["coactivity_group"],["a","b","c"])
+                self.assertFalse(rt.snapshot("d")["projects"])
+                hist.coarse=True;start=w()["clock"];s.historical_checkpoint();period_check(start,roster[:3])
+                s.finish_history();revise(s,"PAUSE");prefix=deepcopy(rt.ledger.events())
+            finally:s.close();rt.close()
+            rt=ConstitutiveRuntime(str(db));s=open_life()
+            try:
+                start=w()["clock"];s.resume_history();period_check(start,())
+                self.assertEqual(rt.ledger.events()[:len(prefix)],prefix)
+                s.finish_history();revise(s,"RESUME")
+                start=w()["clock"];s.resume_history();period_check(start,roster[:3])
+                self.assertEqual(set(w()["routine_source_registry"]),set(refs.values()))
+                self.assertFalse(routine("a").get("revisions"));self.assertFalse(routine("b").get("revisions"))
+                self.assertEqual([x["mode"] for x in routine("c")["revisions"]],["PAUSE","RESUME"])
+                self.assertTrue(rt.verify()["valid"]);self.assertFalse(s.status()["held"])
+                print("R008_COLLECTIVE_ENSEMBLE",len(occurrences),len(refs),len(hist.requests),len(live.requests))
+            finally:s.close();rt.close()
+
+
+
+class CollectiveSensoryBoundaryCourt(unittest.TestCase):
+    """One combined live response, three separately authored choices.
+
+    Neither the public ensemble occurrence nor another actor's policy is an
+    entitlement to a complete private sensory receipt or future routine.
+    """
+    def test_live_ensemble_differentiated_access_and_direct_bypass_refused(self):
+        from live_turn_port_r38 import LiveTurnSession
+        from um_sorok_organism.types import Attempt
+        from um_sorok_organism.world import register_recursive_encounter_paths,resolve
+        class Provider:
+            def __init__(self):self.calls=[]
+            def call(self,r):
+                self.calls.append(r)
+                self.asserted_principal=r["principal"]
+                return {"policies":{
+                    "a":policy([{"action":"SING","pool":"ensemble_options",
+                        "option_match":{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
+                                        "project_id":"a-music"}}]),
+                    "b":policy([action("SING",{"project_id":"b-music"})]),
+                    "c":policy([action("SING",{"project_id":"c-music"})])}}
+        for blocked in (True,False):
+            with self.subTest(blocked=blocked),tempfile.TemporaryDirectory() as d:
+                root=Path(d);rt=ConstitutiveRuntime(str(root/"life.sqlite"))
+                people=[adult(a,a.upper()) for a in ("a","b","c")]
+                for a in people:a["projects"]=[{"id":a["id"]+"-music",
+                    "object":"sing","means":["SING"],"status":"active","priority":.8}]
+                w=blank_world()
+                observer,source=("c","a") if blocked else ("b","c")
+                spec={"grade":"SOURCEFREE_TEST_ONLY","source_ref":"fictional:ensemble-channel",
+                    "paths":[{"observer":observer,"source_actor":source,"location":"home",
+                        "from_clock":0,"through_clock":10,"hearing":not blocked,
+                        "sound_path":"blocked" if blocked else "audible","visual":blocked,
+                        "light":"lit","sightline":"unobstructed" if blocked else "blocked",
+                        "facing":"source" if blocked else "away"}]}
+                register_recursive_encounter_paths(w,{x["id"]:x for x in people},spec)
+                rt.ledger.initialize(w,people)
+                provider=Provider();session=LiveTurnSession(rt,provider,root/"live.sqlite",sourcefree_attested=True)
+                try:
+                    initial=deepcopy(rt.ledger.world())
+                    forged=Attempt("a","SING",practical_selection={"selected_ensemble_invitation":
+                              {"invited_actor_refs":["b","c"],"clock":0,"location":"home"}})
+                    with self.assertRaisesRegex(ValueError,"DIRECT_COACTOR_BYPASS_REFUSED"):
+                        resolve(initial[1],{a:rt.snapshot(a) for a in ("a","b","c")},forged)
+                    self.assertEqual(initial,rt.ledger.world())
+                    n=session.bind_neighbor("visitor",mii_module=mii)
+                    out=session.owner_actor_beat(n,"a")
+                    self.assertEqual(len(provider.calls),1)
+                    self.assertEqual(provider.asserted_principal,"a")
+                    evt=rt.ledger.latest_event()["envelope"]["payload"]
+                    world=rt.ledger.world()[1];row=world["ensemble_occurrences"][-1]
+                    exp=evt["private_actor_experience_receipts"]
+                    if blocked:
+                        self.assertEqual(row["joined_actor_refs"],["a","b"])
+                        self.assertEqual({x["actor"] for x in row["actual_contributions"]},{"a","b"})
+                        self.assertTrue(any(x["actor"]=="c" and
+                            x["status"]=="INVITATION_NOT_SENSORILY_QUALIFIED"
+                            for x in evt["coactor_policy_receipt"]["invitation_dispositions"]))
+                        self.assertFalse(any(x.get("own_ensemble_group_basis") for x in exp.values()))
+                    else:
+                        self.assertEqual(row["joined_actor_refs"],["a","b","c"])
+                        self.assertEqual(exp["a"]["own_ensemble_group_basis"]["members"],["a","b","c"])
+                        self.assertEqual(exp["c"]["own_ensemble_group_basis"]["members"],["a","b","c"])
+                        self.assertNotIn("own_ensemble_group_basis",exp["b"])
+                        self.assertFalse(any(x.get("source_actor")=="c" and
+                            x.get("ensemble_occurrence_ref")==row["id"] for x in exp["b"]["perceived_cues"]))
+                    self.assertEqual(world["public_history"][-1]["outcome"],"SING_PERFORMED")
+                    self.assertNotIn("ensemble_contributions",world["public_history"][-1])
+                    self.assertFalse(world.get("routine_source_registry"))
+                    receipts=session.custody.receipts()
+                    self.assertEqual(len(receipts),1)
+                    self.assertEqual(receipts[0]["outcome"],"ACTUAL_TURN_COMMITTED")
+                    self.assertTrue(rt.verify()["valid"])
+                    print("R008_ENSEMBLE_SENSORY",blocked,len(row["joined_actor_refs"]),len(receipts))
+                finally:session.close();rt.close()
 
 if __name__=="__main__":unittest.main()

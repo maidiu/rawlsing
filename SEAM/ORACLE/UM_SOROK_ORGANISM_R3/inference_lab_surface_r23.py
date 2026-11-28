@@ -43,7 +43,13 @@ PURCHASE_PINS={**COUNTER_PINS,
 ENSEMBLE_PINS={**PURCHASE_PINS,
     R3+"/um_sorok_organism/runtime.py":"38dd0ed3e4bf0f09e0be92d9585edcbd1a03df82",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS)
+PLURAL_PINS={**ENSEMBLE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"6ec92140cd386e92d20f277628f773fc2c5e5c91",
+}
+PLURAL_OPT_IN_PINS={**PLURAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"6e758b098bd2902d49f780fae37ab64a51c8313f",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 

@@ -418,6 +418,7 @@ class ConstitutiveRuntime:
             # alternatives, not merely operation names. It also accepts the
             # older action-only policy with explicitly unresolved purposes.
             # A model policy is NOT a conscious iceberg manager.
+            ensemble_options=[]
             for o in options:
                 if o.get('action')=='FEED':
                     # Same actor-owned practical selector; no new semantic call.
@@ -445,7 +446,7 @@ class ConstitutiveRuntime:
                                 grounds_status='CURRENT_PLURAL_VOCAL_INVITATION',
                                 binding_status='EXACT_PRESENT_OTHERS_NOT_ASSENT',
                                 invited_actor_refs=present)
-                            alternatives.append(row)
+                            ensemble_options.append(row)
                 elif o.get('action')=='EAT' and requesting_actor is None:
                     o.setdefault('practical_alternatives',[]).extend(
                         offer_self_meal_source_alternatives(world,e,o))
@@ -479,6 +480,7 @@ class ConstitutiveRuntime:
                 'accessible':{k:v for k,v in asdict(e).items() if k!='inaccessible_count'},
                 'situated':situated,'options':options,
                 'practical_options':flat_alternatives,
+                **({'ensemble_options':copy(ensemble_options)} if ensemble_options else {}),
                 **({'addressed_lexical_options':copy(addressed_options)} if addressed_options else {}),
                 'possible_end_trials':flat_trials,
                 'private_rehearsal_options':copy(private_options),
@@ -542,7 +544,7 @@ class ConstitutiveRuntime:
             if requested_option is not None:
                 if type(requested_option) is not str:
                     raise ValueError('INVALID_PRACTICAL_OPTION_ID')
-                matches=[a for a in flat_alternatives+addressed_options
+                matches=[a for a in flat_alternatives+addressed_options+ensemble_options
                          if a['option_id']==requested_option]
                 if len(matches)!=1:
                     raise ValueError('UNKNOWN_OR_AMBIGUOUS_PRACTICAL_OPTION_ID')
@@ -597,6 +599,8 @@ class ConstitutiveRuntime:
             option_id=proposed.get('practical_option_id')
             if action=='SPEAK' and option_id is not None:
                 alternatives=alternatives+addressed_options
+            if action=='SING' and option_id is not None:
+                alternatives=alternatives+ensemble_options
             if option_id is not None:
                 if type(option_id) is not str:
                     raise ValueError('INVALID_PRACTICAL_OPTION_ID')
@@ -1160,6 +1164,22 @@ class ConstitutiveRuntime:
                             and (aid!=actor_id or requested_action is None)
                             else None),
                         'actor_access_grade':GRADE}
+            if (personally_done and personally_done['status']=='PERFORMED'
+                    and personally_done['action'] in ('SING','JOIN','MAKE_SPACE')
+                    and summary.get('outcome')=='PLURAL_VOCAL_ACTIVITY_PERFORMED'):
+                # Only this person's sensory receipt can warrant the
+                # particular constellation. Unidentified sounds, unheard
+                # performers and mere presence cannot authorize a group.
+                members=sorted(x['actor'] for x in summary['ensemble_contributions']
+                    if x['status']=='PERFORMED' and x['action']!='REFUSE')
+                heard={c.get('source_actor') for c in personal_cues
+                    if c.get('ensemble_occurrence_ref')==summary['ensemble_occurrence_ref']
+                    and c.get('kind') in ('performed_sing','performed_ensemble_sing',
+                                         'performed_ensemble_join','performed_ensemble_make_space')}
+                if set(members)-{aid}<=heard and aid in members:
+                    experience['own_ensemble_group_basis']={'members':members,
+                        'ensemble_occurrence_ref':summary['ensemble_occurrence_ref'],
+                        'no_shared_motive_or_future_participation':True}
             # A proposed utterance aim is not an experienced or spoken word.
             # Actual lexical content arrives only through the settled cue.
             if experience['own_practical_selection'] is not None:
