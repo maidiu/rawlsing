@@ -2273,4 +2273,82 @@ class CollectiveEnsembleLifeCourt(unittest.TestCase):
                 print("R008_COLLECTIVE_ENSEMBLE",len(occurrences),len(refs),len(hist.requests),len(live.requests))
             finally:s.close();rt.close()
 
+
+
+class CollectiveSensoryBoundaryCourt(unittest.TestCase):
+    """One combined live response, three separately authored choices.
+
+    Neither the public ensemble occurrence nor another actor's policy is an
+    entitlement to a complete private sensory receipt or future routine.
+    """
+    def test_live_ensemble_differentiated_access_and_direct_bypass_refused(self):
+        from live_turn_port_r38 import LiveTurnSession
+        from um_sorok_organism.types import Attempt
+        from um_sorok_organism.world import register_recursive_encounter_paths,resolve
+        class Provider:
+            def __init__(self):self.calls=[]
+            def call(self,r):
+                self.calls.append(r)
+                self.asserted_principal=r["principal"]
+                return {"policies":{
+                    "a":policy([{"action":"SING","pool":"ensemble_options",
+                        "option_match":{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
+                                        "project_id":"a-music"}}]),
+                    "b":policy([action("SING",{"project_id":"b-music"})]),
+                    "c":policy([action("SING",{"project_id":"c-music"})])}}
+        for blocked in (True,False):
+            with self.subTest(blocked=blocked),tempfile.TemporaryDirectory() as d:
+                root=Path(d);rt=ConstitutiveRuntime(str(root/"life.sqlite"))
+                people=[adult(a,a.upper()) for a in ("a","b","c")]
+                for a in people:a["projects"]=[{"id":a["id"]+"-music",
+                    "object":"sing","means":["SING"],"status":"active","priority":.8}]
+                w=blank_world()
+                observer,source=("c","a") if blocked else ("b","c")
+                spec={"grade":"SOURCEFREE_TEST_ONLY","source_ref":"fictional:ensemble-channel",
+                    "paths":[{"observer":observer,"source_actor":source,"location":"home",
+                        "from_clock":0,"through_clock":10,"hearing":not blocked,
+                        "sound_path":"blocked" if blocked else "audible","visual":blocked,
+                        "light":"lit","sightline":"unobstructed" if blocked else "blocked",
+                        "facing":"source" if blocked else "away"}]}
+                register_recursive_encounter_paths(w,{x["id"]:x for x in people},spec)
+                rt.ledger.initialize(w,people)
+                provider=Provider();session=LiveTurnSession(rt,provider,root/"live.sqlite",sourcefree_attested=True)
+                try:
+                    initial=deepcopy(rt.ledger.world())
+                    forged=Attempt("a","SING",practical_selection={"selected_ensemble_invitation":
+                              {"invited_actor_refs":["b","c"],"clock":0,"location":"home"}})
+                    with self.assertRaisesRegex(ValueError,"DIRECT_COACTOR_BYPASS_REFUSED"):
+                        resolve(initial[1],{a:rt.snapshot(a) for a in ("a","b","c")},forged)
+                    self.assertEqual(initial,rt.ledger.world())
+                    n=session.bind_neighbor("visitor",mii_module=mii)
+                    out=session.owner_actor_beat(n,"a")
+                    self.assertEqual(len(provider.calls),1)
+                    self.assertEqual(provider.asserted_principal,"a")
+                    evt=rt.ledger.latest_event()["envelope"]["payload"]
+                    world=rt.ledger.world()[1];row=world["ensemble_occurrences"][-1]
+                    exp=evt["private_actor_experience_receipts"]
+                    if blocked:
+                        self.assertEqual(row["joined_actor_refs"],["a","b"])
+                        self.assertEqual({x["actor"] for x in row["actual_contributions"]},{"a","b"})
+                        self.assertTrue(any(x["actor"]=="c" and
+                            x["status"]=="INVITATION_NOT_SENSORILY_QUALIFIED"
+                            for x in evt["coactor_policy_receipt"]["invitation_dispositions"]))
+                        self.assertFalse(any(x.get("own_ensemble_group_basis") for x in exp.values()))
+                    else:
+                        self.assertEqual(row["joined_actor_refs"],["a","b","c"])
+                        self.assertEqual(exp["a"]["own_ensemble_group_basis"]["members"],["a","b","c"])
+                        self.assertEqual(exp["c"]["own_ensemble_group_basis"]["members"],["a","b","c"])
+                        self.assertNotIn("own_ensemble_group_basis",exp["b"])
+                        self.assertFalse(any(x.get("source_actor")=="c" and
+                            x.get("ensemble_occurrence_ref")==row["id"] for x in exp["b"]["perceived_cues"]))
+                    self.assertEqual(world["public_history"][-1]["outcome"],"SING_PERFORMED")
+                    self.assertNotIn("ensemble_contributions",world["public_history"][-1])
+                    self.assertFalse(world.get("routine_source_registry"))
+                    receipts=session.custody.receipts()
+                    self.assertEqual(len(receipts),1)
+                    self.assertEqual(receipts[0]["outcome"],"ACTUAL_TURN_COMMITTED")
+                    self.assertTrue(rt.verify()["valid"])
+                    print("R008_ENSEMBLE_SENSORY",blocked,len(row["joined_actor_refs"]),len(receipts))
+                finally:session.close();rt.close()
+
 if __name__=="__main__":unittest.main()

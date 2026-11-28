@@ -1356,6 +1356,10 @@ def resolve(*args,**kwargs):
     """Deprecated direct function: solo only. The trusted research runtime
     uses IndependentWorldAuthority with an installed other-actor policy.
     """
-    if kwargs.get('committed_human_event') is not None or kwargs.get('human_vocal') is not None or kwargs.get('partner_attempt') is not None or kwargs.get('ensemble_attempts') or len(args)>=4 and args[3] is not None:
+    attempt=args[2] if len(args)>=3 else kwargs.get('attempt')
+    if (kwargs.get('committed_human_event') is not None or kwargs.get('human_vocal') is not None
+            or kwargs.get('partner_attempt') is not None or kwargs.get('ensemble_attempts')
+            or len(args)>=4 and args[3] is not None
+            or isinstance(attempt,Attempt) and attempt.practical_selection.get('selected_ensemble_invitation')):
         raise ValueError('DIRECT_COACTOR_BYPASS_REFUSED')
     return _resolve_untrusted_core(*args,**kwargs)
