@@ -40,7 +40,10 @@ COUNTER_PINS={**JOINED_PINS,
 PURCHASE_PINS={**COUNTER_PINS,
     R3+"/um_sorok_organism/runtime.py":"114df1f8e559b35b017370d3561a4df5204366a6",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS)
+ENSEMBLE_PINS={**PURCHASE_PINS,
+    R3+"/um_sorok_organism/runtime.py":"38dd0ed3e4bf0f09e0be92d9585edcbd1a03df82",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 

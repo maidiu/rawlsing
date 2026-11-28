@@ -426,6 +426,26 @@ class ConstitutiveRuntime:
                         source_options=[v for v in source_options
                             if v['world_request']['addressed_party_ref']==requesting_actor]
                     o.setdefault('practical_alternatives',[]).extend(source_options)
+                elif o.get('action')=='SING' and requesting_actor is None:
+                    # Explicit invitation to a bounded ensemble of actually
+                    # perceived actors, never inferred participation.
+                    present=sorted({c['source_actor'] for c in e.cues
+                                    if c.get('kind')=='coactor_present'
+                                    and c.get('source_actor') in actors})
+                    if 2<=len(present)<=4:
+                        alternatives=o.setdefault('practical_alternatives',[])
+                        for q in list(alternatives):
+                            if (q.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE'
+                                    or q.get('binding_status')!='NO_ADDRESSED_PARTY'
+                                    or q.get('project_id') is None
+                                    or q['world_request'].get('material_object_ref') is not None):
+                                continue
+                            row=copy(q);row.update(
+                                option_id=stable_id('ensemble_invitation',{'base':q['option_id'],'members':present}),
+                                grounds_status='CURRENT_PLURAL_VOCAL_INVITATION',
+                                binding_status='EXACT_PRESENT_OTHERS_NOT_ASSENT',
+                                invited_actor_refs=present)
+                            alternatives.append(row)
                 elif o.get('action')=='EAT' and requesting_actor is None:
                     o.setdefault('practical_alternatives',[]).extend(
                         offer_self_meal_source_alternatives(world,e,o))
@@ -766,6 +786,15 @@ class ConstitutiveRuntime:
                 practical['selected_speech_address']={'recipient':bound_target,
                     'presence_cue_ref':selected_alternative['speech_address_presence_ref'],
                     'option_ref':selected_alternative['option_id']}
+            if selected_alternative and selected_alternative.get('grounds_status')=='CURRENT_PLURAL_VOCAL_INVITATION':
+                if (action!='SING' or requesting_actor is not None or trial_choice is not None
+                        or proposed.get('practical_option_id')!=selected_alternative['option_id']
+                        or len(selected_refs)!=1 or bound_target is not None or bound_object is not None):
+                    raise ValueError('ENSEMBLE_EXACT_INVITATION_REQUIRED')
+                practical['selected_ensemble_invitation']={
+                    'invited_actor_refs':copy(selected_alternative['invited_actor_refs']),
+                    'option_ref':selected_alternative['option_id'],
+                    'clock':world['clock'],'location':e.location}
             if action in ('ACCEPT_MEETING','COUNTER_MEETING','MEET_VISITOR'):
                 if (trial_choice is not None or not selected_alternative
                         or selected_alternative.get('binding_status')!='EXACT_CURRENT_HUMAN_MEETING_SIGN'
@@ -871,6 +900,8 @@ class ConstitutiveRuntime:
         """
         other=self._actor_plan(principal.target,world,actors,None,
                       principal.actor,principal.action)[0]
+        if principal.practical_selection.get('ensemble_response_request') and other.target not in (None,principal.actor):
+            raise ValueError('ENSEMBLE_RESPONSE_ADDRESSEE_CONFLICT')
         other.target=principal.actor
         return other
 
@@ -944,6 +975,8 @@ class ConstitutiveRuntime:
         if object_ref is not None and principal.object_ref not in (None,object_ref):
             raise ValueError('CALLER_OBJECT_CONFLICTS_WITH_ACTOR_SELECTION')
         if object_ref is not None:principal.object_ref=object_ref
+        if principal.practical_selection.get('selected_ensemble_invitation') and (target is not None or object_ref is not None):
+            raise ValueError('ENSEMBLE_CANNOT_BE_EXTERNALLY_REBOUND')
         # A caller never supplies another actor's response. The world owner
         # obtains it from the installed independently constituted actor policy.
         human_vocal = None
@@ -957,6 +990,9 @@ class ConstitutiveRuntime:
         else:
             actual,partner,coactor_policy_receipt=self.authority.resolve(
                 world,actors,principal,committed_human_event=history[-1])
+        ensemble_plans={}
+        if coactor_policy_receipt and 'ensemble_attempts' in coactor_policy_receipt:
+            ensemble_plans={x['actor']:Attempt(**x) for x in coactor_policy_receipt['ensemble_attempts']}
         resolved=asdict(actual)
         summary=resolved['world_delta']['event']
         primary_cue_ref=world['cues'][-1]['id']
@@ -1008,7 +1044,7 @@ class ConstitutiveRuntime:
                 apply_body(actors[aid],'WAIT','IMPOSED' if summary['action']=='IMPOSE' else 'PARTIAL')
         activity_effects={}
         for row in resolved['performed']:
-            chosen=principal if row['actor']==actor_id else partner
+            chosen=principal if row['actor']==actor_id else ensemble_plans.get(row['actor'],partner)
             if chosen is None:continue
             activity_effects[row['actor']]=record_activity_afterlife(actors[row['actor']],
                 row['action'],row['status'],summary['outcome'],chosen.basis,objective_ref,
@@ -1026,6 +1062,12 @@ class ConstitutiveRuntime:
             personal_cues=[x for x in access.cues
                            if x['id']==primary_cue_ref or (correspondence_cue is not None
                                and aid==actor_id and x['id']==correspondence_cue['id'])]
+            if summary.get('ensemble_occurrence_ref'):
+                # Each source emits its own outward sign; sensory filtering
+                # belongs to actor_access. No privileged group roster.
+                personal_cues += [x for x in access.cues
+                    if x.get('ensemble_occurrence_ref')==summary['ensemble_occurrence_ref']
+                    and x['id']!=primary_cue_ref]
             if participated:
                 # The presently co-situated other can be sensed without
                 # revealing their motives or private biography. The earlier
@@ -1069,7 +1111,7 @@ class ConstitutiveRuntime:
             # Only this actor's actual selection—not the pooled action
             # opportunity—may qualify an undertaken project. For a target
             # who merely suffers the act, there is no actor-authored project.
-            actor_attempt=(principal if aid==actor_id else partner)
+            actor_attempt=(principal if aid==actor_id else ensemble_plans.get(aid,partner))
             own_selection=(copy(actor_attempt.purpose_selection)
                  if personally_done and actor_attempt is not None
                  else {'status':'NO_ACTOR_AUTHORED_ATTEMPT','project_id':None})
@@ -1101,6 +1143,8 @@ class ConstitutiveRuntime:
             experience={'actor':aid,'clock':world['clock'],
                         'location':access.location,
                         'reciprocated_partner':reciprocal,
+                        **({'own_ensemble_occasion':True} if summary.get('ensemble_occurrence_ref')
+                            and personally_done else {}),
                         'ref':stable_id('experience',{'actor':aid,'event':objective_ref,
                                          'cues':personal_cues,'participated':participated,
                                          'felt_enactment':felt_enactment}),
@@ -1591,6 +1635,9 @@ class ConstitutiveRuntime:
         return {'receipt':committed['id'],'clock':world['clock'],'actor':actor_id,
             'attempt':principal.action,'selection_grade':principal.intention,
             'coactor':partner.action if partner else None,'status':resolved['status'],
+            **({'ensemble_occurrence_ref':summary['ensemble_occurrence_ref'],
+                'ensemble_contributions':copy(summary['ensemble_contributions'])}
+               if summary.get('ensemble_occurrence_ref') else {}),
             'objective_outcome':resolved['objective_description'],
             # An opted-in utterance (even if blocked) is never an untyped
             # visual tip; only the actual finite acoustic projection applies.

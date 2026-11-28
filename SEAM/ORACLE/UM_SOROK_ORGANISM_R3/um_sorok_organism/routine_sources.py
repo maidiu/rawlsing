@@ -153,6 +153,9 @@ def routine_exercise_receipt(actor,experience,event_ref):
     sel=experience.get('own_practical_selection') or {}
     refs=sel.get('selected_project_refs',[])
     partner=experience.get('reciprocated_partner')
+    # Until the plural-source matcher qualifies actual shared exercises,
+    # do not misrepresent an ensemble as a solitary or dyadic routine.
+    if experience.get('own_ensemble_occasion'):return None
     if (experience.get('actor')!=aid or (op not in ROUTINE_OPS and not (op in JOINT_ROUTINE_COMPLEMENTS and partner))
             or experience.get('status')!='PERFORMED'
             or experience.get('participated') is not True

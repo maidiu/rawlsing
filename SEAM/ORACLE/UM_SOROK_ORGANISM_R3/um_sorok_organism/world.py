@@ -484,7 +484,7 @@ def _exact_material_delta(before, delta, error):
     return stored
 
 
-def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt|None=None, *, human_vocal=None):
+def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt|None=None, *, human_vocal=None, ensemble_attempts=()):
     """Contributions must be independently supplied by a trusted runtime planner.
     The world never accepts a caller-provided consent boolean. Consent is not
     required for IMPOSITION; imposed consequences do not imply willing contribution.
@@ -529,6 +529,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                          'as_willing':'REFUSE' not in partner_attempt.action})
         effects[partner_attempt.actor]={'action':partner_attempt.action,'bodily':partner_valid}
     performed.insert(0,{'actor':aid,'action':attempt.action,'status':status,'as_willing':True})
+    ensemble_occurrence=None
+    if ensemble_attempts and (partner_attempt is not None or human_vocal is not None
+            or attempt.action!='SING' or attempt.target is not None
+            or not attempt.practical_selection.get('selected_ensemble_invitation')):
+        raise ValueError('ENSEMBLE_WORLD_CONTRACT')
     if not allowed:
         output='BODILY_'+reason
     elif material_gate['decision']=='BLOCKED':
@@ -946,6 +951,34 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 output='JOINT_ACTIVITY_PERFORMED'
         else:
             status='PARTIAL';output='INDEPENDENT_COACTOR_DID_NOT_JOIN'
+    elif attempt.action=='SING' and attempt.practical_selection.get('selected_ensemble_invitation'):
+        # Independent contributions settle once in the same clock beat.
+        # A blocked/refused contribution is not a member of a shared act.
+        joined=[aid]
+        for other in ensemble_attempts:
+            gate=evaluate_material_conjunction(world,other.actor,loc,other.action)
+            if gate['readset']:
+                world.setdefault('material_gate_audit',[]).append({
+                    'clock':world['clock']+1,'actor':other.actor,'operation':other.action,
+                    'objective_rule_evaluation':copy(gate),'not_actor_self_knowledge':True})
+            ok=eligible(actors[other.actor]['body'],other.action)[0]
+            permitted=ok and world['positions'].get(other.actor)==loc and gate['decision']=='ALLOWED'
+            # Some inherited gates return a default NOT_APPLICABLE decision.
+            permitted=ok and world['positions'].get(other.actor)==loc and gate['decision'] not in ('BLOCKED','UNRESOLVED')
+            row={'actor':other.actor,'action':other.action,
+                 'status':'PERFORMED' if permitted else 'BLOCKED',
+                 'as_willing':other.action!='REFUSE'}
+            performed.append(row);effects[other.actor]={'action':other.action,'bodily':permitted}
+            if permitted and other.action!='REFUSE':joined.append(other.actor)
+        ensemble_occurrence=stable_id('ensemble_occurrence',{'world':world['id'],
+            'clock':world['clock']+1,'principal':aid,'contributions':performed})
+        world.setdefault('ensemble_occurrences',[]).append({
+            'id':ensemble_occurrence,'clock':world['clock']+1,'location':loc,
+            'principal':aid,'invited_actor_refs':copy(attempt.practical_selection['selected_ensemble_invitation']['invited_actor_refs']),
+            'actual_contributions':copy(performed),'joined_actor_refs':sorted(joined),
+            'no_shared_motive_or_future_assent':True,'grade':GRADE})
+        output=('PLURAL_VOCAL_ACTIVITY_PERFORMED' if len(joined)>=3 else
+                'LIMITED_VOCAL_CONTRIBUTIONS_PERFORMED' if len(joined)==2 else 'SOLO_PRACTICE')
     elif attempt.action in ('SING','PRACTICE','MAKE_SPACE'):
         output='SOLO_PRACTICE'
     elif attempt.action=='SIGNAL':
@@ -1050,6 +1083,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             and last_claim and last_claim.get('kind')=='FOOD_PURCHASE'
             and last_claim.get('buyer')==aid and last_claim.get('clock')==world['clock']-1):
         event_summary['material_purchase_basis']=copy(last_claim)
+    if ensemble_occurrence:
+        event_summary['ensemble_occurrence_ref']=ensemble_occurrence
+        event_summary['ensemble_contributions']=copy(performed)
     if actual_meeting_ref is not None:
         event_summary['meeting_ref']=actual_meeting_ref
         event_summary['human_meeting_event_ref']=human_vocal['user_event_ref']
@@ -1071,7 +1107,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
         perceptible_outcome='ATE_FOOD'
-    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis')}
+    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
     # New cues are actual public world consequences, not actor introspection.
@@ -1093,6 +1129,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         transfer_sign['human_offer_event_ref']=human_vocal['user_event_ref']
         event_summary['human_food_transfer_cue_ref']=transfer_sign['id']
         public_event['human_food_transfer_cue_ref']=transfer_sign['id']
+    if ensemble_occurrence:
+        # Source-specific signs precede the principal sign, which remains
+        # last for inherited visitor readers. No other's private selection.
+        for row in performed[1:]:
+            if row['status']!='PERFORMED':continue
+            cue=add_cue(world,'performed_ensemble_'+row['action'].lower(),
+                ['ensemble_contribution',row['action'].lower()],location=loc,
+                modality='auditory' if row['action']=='SING' else 'visual',
+                description='An actual '+row['action'].lower()+' contribution.',
+                source_actor=row['actor'])
+            cue['ensemble_occurrence_ref']=ensemble_occurrence
     if inspected_public_notice is not None:
         # The personally received cue contains only what the institution
         # actually put on its public notice, not its private causal archive.
@@ -1196,6 +1243,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             'grade':'SOURCEFREE_RESEARCH_PROVISIONAL'})
         sign['actor_accessible_target_ref']=target
         sign['public_person_directed_act_not_private_intention']=True
+    if ensemble_occurrence:
+        sign['ensemble_occurrence_ref']=ensemble_occurrence
+        sign['ensemble_contribution_not_shared_intention']=True
     witnesses=[a for a in actors if world['positions'].get(a)==loc]
     # World-level efficacy is NOT the actor's own explanatory model. Even an
     # independently authored coactor response does not make the principal's
@@ -1207,6 +1257,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             attempt.action in COOPERATIVE and
             partner_attempt.action in COOPERATIVE[attempt.action] and
             status=='PERFORMED') else [])
+    if ensemble_occurrence:
+        genuinely_joined.extend(row['actor'] for row in performed[1:]
+                               if row['status']=='PERFORMED' and row['action']!='REFUSE')
     if human_vocal is not None and output == 'JOINT_ACTIVITY_PERFORMED':
         genuinely_joined.append(human_vocal['visitor_ref'])
     arrangement=objective_arrangement(
@@ -1234,7 +1287,43 @@ class IndependentWorldAuthority:
     def resolve(self,world,actors,principal:Attempt, *, committed_human_event=None):
         if principal.actor not in actors:raise ValueError('UNREGISTERED_ACTOR')
         partner=None;policy_receipt=None
-        if (principal.action in COOPERATIVE and principal.target in actors
+        ensemble=[]
+        invitation=principal.practical_selection.get('selected_ensemble_invitation')
+        if invitation is not None:
+            from dataclasses import replace
+            from .constitution import actor_access
+            loc=world['positions'][principal.actor]
+            accessible=sorted({q['source_actor'] for q in actor_access(actors[principal.actor],world).cues
+                            if q.get('kind')=='coactor_present' and q.get('source_actor') in actors})
+            invitees=invitation.get('invited_actor_refs')
+            if (principal.action!='SING' or principal.target is not None or principal.object_ref is not None
+                    or principal.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                    or invitation.get('clock')!=world['clock'] or invitation.get('location')!=loc
+                    or invitation.get('option_ref')!=principal.practical_selection.get('option_id')
+                    or invitees!=accessible or not 2<=len(accessible)<=4):
+                raise ValueError('ENSEMBLE_INVITATION_NOT_CURRENT')
+            dispositions=[]
+            if (eligible(actors[principal.actor]['body'],'SING')[0]
+                    and evaluate_material_conjunction(world,principal.actor,loc,'SING')['decision'] not in ('BLOCKED','UNRESOLVED')):
+                for other in invitees:
+                    path=recursive_encounter_channels(world,other,principal.actor,loc)
+                    if (path is not None and not path['audible']) or actors[other]['body']['sensor']<.05:
+                        dispositions.append({'actor':other,'status':'INVITATION_NOT_SENSORILY_QUALIFIED'})
+                        continue
+                    request=replace(principal,target=other,practical_selection={
+                        **principal.practical_selection,'ensemble_response_request':True})
+                    candidate=self.__planner(request,copy(world),copy(actors))
+                    if (not isinstance(candidate,Attempt) or candidate.actor!=other
+                            or candidate.target!=principal.actor or candidate.action not in COOPERATIVE['SING']|{'REFUSE'}
+                            or candidate.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):
+                        raise ValueError('ENSEMBLE_INDEPENDENT_POLICY_INVALID')
+                    ensemble.append(candidate)
+                    dispositions.append({'actor':other,'status':'INDEPENDENT_ATTEMPT',
+                        'actor_state_hash':digest(actors[other]),'action':candidate.action})
+            policy_receipt={'ensemble_attempts':[x.document() for x in ensemble],
+                'invitation_dispositions':dispositions,'world_state_hash':digest(world),
+                'policy_grade':'SOURCEFREE_INDEPENDENT_PLURAL_PROSPECTIVE'}
+        if (invitation is None and principal.action in COOPERATIVE and principal.target in actors
                 and principal.target!=principal.actor and
                 world['positions'].get(principal.actor)==world['positions'].get(principal.target)
                 and eligible(actors[principal.actor]['body'],principal.action)[0]):
@@ -1255,7 +1344,8 @@ class IndependentWorldAuthority:
         human_vocal = (qualified_human_vocal_receipt(
             world, actors[principal.actor], principal, committed_human_event)
             if committed_human_event is not None else None)
-        out=_resolve_untrusted_core(world,actors,principal,partner,human_vocal=human_vocal)
+        out=_resolve_untrusted_core(world,actors,principal,partner,human_vocal=human_vocal,
+                                    ensemble_attempts=ensemble)
         return out,partner,policy_receipt
 
 
@@ -1263,6 +1353,6 @@ def resolve(*args,**kwargs):
     """Deprecated direct function: solo only. The trusted research runtime
     uses IndependentWorldAuthority with an installed other-actor policy.
     """
-    if kwargs.get('committed_human_event') is not None or kwargs.get('human_vocal') is not None or kwargs.get('partner_attempt') is not None or len(args)>=4 and args[3] is not None:
+    if kwargs.get('committed_human_event') is not None or kwargs.get('human_vocal') is not None or kwargs.get('partner_attempt') is not None or kwargs.get('ensemble_attempts') or len(args)>=4 and args[3] is not None:
         raise ValueError('DIRECT_COACTOR_BYPASS_REFUSED')
     return _resolve_untrusted_core(*args,**kwargs)

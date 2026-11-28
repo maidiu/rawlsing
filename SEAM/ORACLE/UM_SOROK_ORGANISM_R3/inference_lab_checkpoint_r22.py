@@ -56,7 +56,7 @@ class CaptureCheckpoint:
         self.provider=provider;self.capture=capture
 
     def call(self,request):
-        return self.capture.invoke(self,CHECKPOINT_TASK,request)
+        return self.capture.invoke(self.provider,CHECKPOINT_TASK,request)
 
     def propose(self,task,packet):
         if task!=CHECKPOINT_TASK:raise ValueError("R22_TASK")
