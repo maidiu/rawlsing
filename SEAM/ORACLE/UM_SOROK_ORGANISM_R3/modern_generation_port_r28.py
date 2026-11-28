@@ -226,7 +226,7 @@ def rich_meaning_check(kind,v):
     elif kind=="ACTIVITY_AFFECT":
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
                 text(v["affect_name"],120) and text(v["personal_sense"]) and
-                v["course_orientation"] in ("APPROACH","WITHHOLD"),"GEN_ACTIVITY_AFFECT")
+                v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),"GEN_ACTIVITY_AFFECT")
     elif kind=="ORDINARY_AFFECT_MEMORY":
         require(exact_keys(v,("content","cue_terms")) and text(v["content"])
                 and isinstance(v["cue_terms"],list) and 1<=len(v["cue_terms"])<=12
@@ -248,11 +248,11 @@ def rich_meaning_check(kind,v):
         require(exact_keys(v,("window_days","hours_per_active_day","provisional_exposure_fraction"),
                            ("food_units_per_active_day",)) and
                 type(v["window_days"]) is int and 1<=v["window_days"]<=90 and
-                type(v["hours_per_active_day"]) in (int,float) and 0<v["hours_per_active_day"]<=4 and
-                type(v["provisional_exposure_fraction"]) in (int,float) and 0<v["provisional_exposure_fraction"]<=1 and
+                all(type(v[k]) in (int,float) and isfinite(v[k]) and 0<v[k]<=limit
+                    for k,limit in (("hours_per_active_day",4),("provisional_exposure_fraction",1))) and
                 ("food_units_per_active_day" not in v or
                  type(v["food_units_per_active_day"]) in (int,float) and
-                 0<v["food_units_per_active_day"]<=1 and
+                 isfinite(v["food_units_per_active_day"]) and 0<v["food_units_per_active_day"]<=1 and
                  round(v["food_units_per_active_day"],5)==v["food_units_per_active_day"]),
                 "GEN_ROUTINE_DOSE")
     elif kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
@@ -291,22 +291,24 @@ def rich_candidate(kind,q,v):
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
     if kind=="RECURRENT_ROUTINE":
-        require(q.get("kind")=="ACQUIRE_RECURRENT_ROUTINE" and
-                (("food_units_per_active_day" in v)==(q["basis"]["operation"] in ("FEED","EAT","BUY_FOOD"))) and
-                v["window_days"]<=q["maximum_window_days"] and
-                v["hours_per_active_day"]<=q["maximum_hours_per_active_day"] and
-                ("food_units_per_active_day" not in v or
-                 v["food_units_per_active_day"]<=q["maximum_food_units_per_active_day"]),
-                "GEN_ROUTINE_UNOFFERED_DOSE")
+        require(q.get("kind")=="ACQUIRE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_OFFER")
+        food=q["basis"]["operation"] in ("FEED","EAT","BUY_FOOD")
+        if (food!=("food_units_per_active_day" in v) or
+                v["window_days"]>q["maximum_window_days"] or
+                v["hours_per_active_day"]>q["maximum_hours_per_active_day"] or
+                (food and v["food_units_per_active_day"]>q["maximum_food_units_per_active_day"])):
+            return None
         return {"kind":"ACQUIRE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     if kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
-        require(q.get("kind")=="REVISE_RECURRENT_ROUTINE" and v["mode"] in q["allowed_modes"],
-                "GEN_ROUTINE_UNOFFERED_REVISION")
+        require(q.get("kind")=="REVISE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_REVISION_OFFER")
+        if v["mode"] not in q["allowed_modes"]:return None
         if v["mode"]=="RESIZE":
             ceiling={k:x for k,x in q["original_ceiling"].items() if k!="state"}
-            require(set(v["dose"])==set(ceiling) and
-                    all(x<=ceiling[k] for k,x in v["dose"].items()),
-                    "GEN_ROUTINE_UNOFFERED_RESIZE")
+            d=v["dose"]
+            if (set(d)!=set(ceiling) or any(d[k]>ceiling[k] for k in d)
+                    or ("food_units_per_active_day" in d and round(d["food_units_per_active_day"],5)!=d["food_units_per_active_day"])
+                    or {"state":"ACTIVE",**d}==q["basis"]["prior_effective_dose"]):
+                return None
         return {"kind":"REVISE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     raise RecursionRefusal("GEN_UNKNOWN_RICH_CONSTRUCTION")
 
@@ -488,6 +490,9 @@ class ConditionalPolicy:
                         c={"kind":"MEMORY","ordinary_affect_memory_basis":q,**detached(extra)}
                     elif construct in TYPED_FORMATION_OFFERS:
                         c=rich_candidate(construct,q,detached(extra))
+                        if c is None:
+                            self.routes["typed_conditional_offer_unmet"]+=1
+                            continue
                     elif construct=="LEXICAL_PROJECT_REVALUATION":
                         c={"kind":"REORGANIZE_PROJECT","project_id":q["project_id"],
                            "lexical_revaluation_basis":q["lexical_revaluation_basis"],**detached(extra)}
@@ -951,7 +956,7 @@ class CheckpointProvider:
                                  "instruction_bytes","packet_bytes","response_content_bytes","usage","elapsed_ns",
                                  "budget_attempt","budget_disposition","budget_profile","allocation_profile",
                                  "allocation_basis","allocation_owner_head","allocation_qualification_digest",
-                                 "allocation_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
+                                 "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
                                  "alias_count","structured_field_count")}
             self.owner.record_checkpoint_update(aid,**rec)
