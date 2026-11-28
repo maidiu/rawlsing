@@ -1946,4 +1946,115 @@ class MaterialReplenishmentCourt(unittest.TestCase):
                 print("R008_MATERIAL_REPLENISHMENT",4,4,2)
             finally:rt.close()
 
+
+
+class CollectiveEnsembleLifeCourt(unittest.TestCase):
+    """Actual plural event, independent roles, no shared psychic subject.
+
+    Three independently selected courses meet in one event, a fourth
+    independently refuses, and later compression requires all three sources.
+    Pausing one contribution does not revise anyone else's project.
+    """
+    def test_actual_ensemble_acquisition_and_independent_pause(self):
+        roster=("a","b","c","d")
+        class History:
+            def __init__(self):self.requests=[];self.coarse=False
+            def call(self,r):
+                self.requests.append(r);ctx=r["context"];clock=ctx["clock"];n=len(self.requests)
+                if r["mode"]=="TERMINAL":return {"retrospective":retro(r),"prospective":None}
+                def nominate(a):
+                    return {"offer":"historically_possible_recurrent_routines","construct":"RECURRENT_ROUTINE",
+                         "match":{"basis":{"project_ref":a+"-music","coactivity_group":["a","b","c"]}},
+                         "augment":{"window_days":90,"hours_per_active_day":2.,
+                                    "provisional_exposure_fraction":.5}}
+                def e(label,offset,aid,policies,span=0):
+                    return event(ctx,str(n)+":"+label,clock+offset,aid,policies,span=span)
+                def rest(a):return {a:policy([action("REST")])}
+                def song(i):
+                    return e("ensemble-"+str(i),i,"a",{
+                        "a":policy([action("SING",{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
+                                                  "project_id":"a-music"})],[nominate("a")]),
+                        "b":policy([action("SING",{"project_id":"b-music"})],[nominate("b")]),
+                        "c":policy([action("MAKE_SPACE",{"project_id":"c-music"})],[nominate("c")]),
+                        "d":policy([action("REFUSE")])})
+                rows=([e("ordinary",7,"a",rest("a"),6),e("rest-b",8,"b",rest("b")),
+                       e("rest-c",9,"c",rest("c"))] if self.coarse else [song(i) for i in (1,2,3)])
+                return {"retrospective":retro(r),"prospective":rows}
+        class Live:
+            def __init__(self):self.requests=[];self.mode="PAUSE"
+            def call(self,r):
+                self.requests.append(r);a=r["principal"]
+                rules=([{"offer":"historically_possible_routine_revisions",
+                         "construct":"RECURRENT_ROUTINE_REVISION","match":{"basis":{"project_ref":"c-music"}},
+                         "augment":{"mode":self.mode,"interpretive_hypothesis":"Revise my contribution."}}]
+                       if a=="c" else [])
+                return {"policies":{a:policy([action("REST")],rules)}}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);db=root/"life.sqlite";rt=ConstitutiveRuntime(str(db))
+            actors=[adult(a,a.upper()) for a in roster]
+            for a in actors:
+                if a["id"]!="d":
+                    a["projects"]=[{"id":a["id"]+"-music",
+                         "object":"sing" if a["id"]!="c" else "make room for the music",
+                         "means":["SING" if a["id"]!="c" else "MAKE_SPACE"],"status":"active","priority":.8}]
+            rt.ledger.initialize(blank_world(),actors);hist=History();live=Live()
+            def open_life():return ContinuingLife(rt,root/"operator","a",historical_provider=hist,
+                      live_provider=live,sourcefree_attested=True,mii_module=mii)
+            def w():return rt.ledger.world()[1]
+            def routine(a):return rt.snapshot(a)["projects"][0]["recurrent_routines"][0]
+            def period_check(start,active):
+                periods=[x for x in w()["historical_periods"] if x["start"]>=start]
+                self.assertEqual(sum(x["end"]-x["start"] for x in periods),6)
+                for row in periods:
+                    self.assertEqual({p["actor"] for p in row["processes"]},set(active))
+                    if active:
+                        group_refs={p["plural_routine_group_ref"] for p in row["processes"]}
+                        self.assertEqual(len(group_refs),1)
+                        self.assertEqual(len(row["lived_practice_loads"]),3)
+                        self.assertTrue(all(len(p["matched_group_source_refs"])==2 for p in row["processes"]))
+                        self.assertTrue(all(x["realized_rest_expenditure_model"]>0
+                                            for x in row["lived_practice_loads"]))
+                    else:
+                        self.assertEqual(row.get("lived_practice_loads",[]),[])
+                        self.assertTrue(any(x["reason"]=="NO_COMPLETE_INDEPENDENT_PLURAL_ROUTINE"
+                                            for x in row["situationally_withheld_processes"]))
+            def revise(s,mode):
+                live.mode=mode
+                for _ in range(8):
+                    s.independent_absent_beat()
+                    if routine("c").get("revisions") and routine("c")["revisions"][-1]["mode"]==mode:return
+                self.fail("C never independently selected a revision")
+            s=open_life()
+            try:
+                s.historical_checkpoint()
+                occurrences=w()["ensemble_occurrences"]
+                self.assertEqual(len(occurrences),3)
+                for row in occurrences:
+                    self.assertEqual(row["joined_actor_refs"],["a","b","c"])
+                    self.assertEqual({x["actor"]:x["action"] for x in row["actual_contributions"]},
+                                     {"a":"SING","b":"SING","c":"MAKE_SPACE","d":"REFUSE"})
+                refs={a:routine(a)["id"] for a in roster[:3]}
+                self.assertEqual(len(set(refs.values())),3)
+                self.assertEqual(set(w()["routine_source_registry"]),set(refs.values()))
+                anchors=[w()["routine_source_registry"][refs[a]]["basis_event_refs"] for a in roster[:3]]
+                self.assertEqual(anchors[0],anchors[1]);self.assertEqual(anchors[1],anchors[2])
+                for a in roster[:3]:
+                    self.assertEqual(routine(a)["coactivity_group"],["a","b","c"])
+                self.assertFalse(rt.snapshot("d")["projects"])
+                hist.coarse=True;start=w()["clock"];s.historical_checkpoint();period_check(start,roster[:3])
+                s.finish_history();revise(s,"PAUSE");prefix=deepcopy(rt.ledger.events())
+            finally:s.close();rt.close()
+            rt=ConstitutiveRuntime(str(db));s=open_life()
+            try:
+                start=w()["clock"];s.resume_history();period_check(start,())
+                self.assertEqual(rt.ledger.events()[:len(prefix)],prefix)
+                s.finish_history();revise(s,"RESUME")
+                start=w()["clock"];s.resume_history();period_check(start,roster[:3])
+                self.assertEqual(set(w()["routine_source_registry"]),set(refs.values()))
+                self.assertFalse(routine("a").get("revisions"));self.assertFalse(routine("b").get("revisions"))
+                self.assertEqual([x["mode"] for x in routine("c")["revisions"]],["PAUSE","RESUME"])
+                self.assertTrue(rt.verify()["valid"]);self.assertFalse(s.status()["held"])
+                print("R008_COLLECTIVE_ENSEMBLE",len(occurrences),len(refs),len(hist.requests),len(live.requests))
+            finally:s.close();rt.close()
+
 if __name__=="__main__":unittest.main()

@@ -962,8 +962,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     'clock':world['clock']+1,'actor':other.actor,'operation':other.action,
                     'objective_rule_evaluation':copy(gate),'not_actor_self_knowledge':True})
             ok=eligible(actors[other.actor]['body'],other.action)[0]
-            permitted=ok and world['positions'].get(other.actor)==loc and gate['decision']=='ALLOWED'
-            # Some inherited gates return a default NOT_APPLICABLE decision.
+            # Inherited gates can return a default NOT_APPLICABLE decision.
             permitted=ok and world['positions'].get(other.actor)==loc and gate['decision'] not in ('BLOCKED','UNRESOLVED')
             row={'actor':other.actor,'action':other.action,
                  'status':'PERFORMED' if permitted else 'BLOCKED',
@@ -1103,6 +1102,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # must not publish the actor's private financial/material explanation.
     # A blocked act is observable as an unfinished attempt, not an accounting diagnosis.
     perceptible_outcome=(output if status=='PERFORMED' else 'ATTEMPT_NOT_COMPLETED')
+    if ensemble_occurrence:
+        # Perceiving the principal alone does not reveal which others
+        # responded. Each additional contribution has a separate sign.
+        perceptible_outcome='SING_PERFORMED'
     if selected_self_meal_receipt is not None:
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
