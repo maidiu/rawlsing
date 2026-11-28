@@ -115,10 +115,14 @@ def policy_check(policy):
                     and all(text(v,80) for v in rule["project_course_actions"]) and
                     set(rule)=={"action","project_course_actions"},"GEN_PROJECT_COURSE_RANK")
         if "pool" in rule:
-            require(rule["pool"] in ("practical_options","addressed_lexical_options","possible_end_trials") and
+            require(rule["pool"] in ("practical_options","addressed_lexical_options","possible_end_trials","ensemble_options") and
                     "option_match" in rule,"GEN_ACTION_POOL")
             if rule["pool"]=="addressed_lexical_options":
                 require(rule["action"]=="SPEAK" and text(rule.get("speech_intent"),500),"GEN_LEXICAL_ADDRESS_INTENT")
+            if rule["pool"]=="ensemble_options":
+                require(rule["action"]=="SING" and "speech_intent" not in rule and
+                        rule["option_match"].get("grounds_status")=="CURRENT_PLURAL_VOCAL_INVITATION",
+                        "GEN_ENSEMBLE_POLICY")
             if rule["pool"]=="possible_end_trials":
                 require("speech_intent" not in rule and "project_id" not in rule,"GEN_TRIAL_POLICY")
         if "rank_by" in rule:

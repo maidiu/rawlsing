@@ -1972,8 +1972,9 @@ class CollectiveEnsembleLifeCourt(unittest.TestCase):
                 def rest(a):return {a:policy([action("REST")])}
                 def song(i):
                     return e("ensemble-"+str(i),i,"a",{
-                        "a":policy([action("SING",{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
-                                                  "project_id":"a-music"})],[nominate("a")]),
+                        "a":policy([{"action":"SING","pool":"ensemble_options",
+                            "option_match":{"grounds_status":"CURRENT_PLURAL_VOCAL_INVITATION",
+                                            "project_id":"a-music"}}],[nominate("a")]),
                         "b":policy([action("SING",{"project_id":"b-music"})],[nominate("b")]),
                         "c":policy([action("MAKE_SPACE",{"project_id":"c-music"})],[nominate("c")]),
                         "d":policy([action("REFUSE")])})
