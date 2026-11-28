@@ -526,9 +526,25 @@ class EarlyOrdinaryPractice(unittest.TestCase):
                         if clocks:ranked.append((max(clocks),o))
                     self.assertTrue(ranked)
                     return {'task':task,'practical_option_id':max(ranked,key=lambda x:x[0])[1]['option_id']}
+                # The continuing solo concern and an explicitly invited
+                # ensemble are different practical courses of the same end.
+                # These childhood courts require the former, not an inferred
+                # invitation to every present Other. Retain the new offers
+                # and verify that each has a corresponding solo ground.
+                def ordinary_solo_courses():
+                    rows=[o for o in p['practical_options']
+                          if o['operation']=='SING' and o.get('project_id')]
+                    solo=[o for o in rows if o.get('grounds_status')!='CURRENT_PLURAL_VOCAL_INVITATION']
+                    for other in rows:
+                        if other.get('grounds_status')!='CURRENT_PLURAL_VOCAL_INVITATION':continue
+                        self.assertEqual(other['binding_status'],'EXACT_PRESENT_OTHERS_NOT_ASSENT')
+                        self.assertEqual(len([o for o in solo
+                            if o['project_id']==other['project_id']
+                            and o['world_request']==other['world_request']]),1)
+                        self.assertGreaterEqual(len(other['invited_actor_refs']),2)
+                    return solo
                 if phase['name']=='material_practice':
-                    a=[o for o in p['practical_options'] if o['operation']=='SING'
-                       and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     self.assertEqual(len(a),1)
                     return {'task':task,'practical_option_id':a[0]['option_id']}
                 if phase['name']=='private_rehearsal':
@@ -551,14 +567,14 @@ class EarlyOrdinaryPractice(unittest.TestCase):
                     return {'task':task,'practical_option_id':rows[0]['option_id']}
                 if phase['name']=='private_home':
                     self.assertFalse(any(o['operation']=='REST' and o.get('project_id') for o in p['practical_options']))
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     self.assertEqual(len(a),1)
                     return {'task':task,'practical_option_id':a[0]['option_id']}
                 if phase['name']=='private_conduct':
                     rows=[o for o in p['practical_options'] if o['operation']=='REST' and o.get('project_id')]
                     self.assertEqual(len(rows),int(bool(private)))
                     if rows:return {'task':task,'practical_option_id':rows[0]['option_id']}
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     self.assertEqual(len(a),1)
                     return {'task':task,'practical_option_id':a[0]['option_id']}
                 if phase['name']=='transfer_probe':
@@ -567,7 +583,7 @@ class EarlyOrdinaryPractice(unittest.TestCase):
                     self.assertTrue(all(not o.get('project_id') for o in a))
                     return {'task':task,'practical_option_id':a[0]['option_id']}
                 if phase['name'] in ('home_affect','local_affect','local_opposition','affect_choice','home_choice','local_alone','higher_affect','higher_choice'):
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     self.assertEqual(len(a),1)
                     rows=a[0].get('course_affective_organizations',[])
                     if phase['name']=='affect_choice':
@@ -590,16 +606,16 @@ class EarlyOrdinaryPractice(unittest.TestCase):
                     if phase['name']=='local_alone':self.assertEqual(rows,[])
                     return {'task':task,'practical_option_id':a[0]['option_id']}
                 if phase['name']=='transferred':
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     self.assertEqual(len(a),int(bool(transfer)))
                     return {'task':task,'practical_option_id':a[0]['option_id']} if a else {'task':task,'action':'WAIT'}
                 if phase['name']=='recovery':
                     return {'task':task,'action':'REST'}
                 if phase['name']=='after_period':
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     return {'task':task,'practical_option_id':a[0]['option_id']} if a else {'task':task,'action':'REST'}
                 if phase['name']=='project':
-                    a=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id')]
+                    a=ordinary_solo_courses()
                     if not admit_end:
                         self.assertEqual(a,[])
                         return {'task':task,'action':'WAIT'}
