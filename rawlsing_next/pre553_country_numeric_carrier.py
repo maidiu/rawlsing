@@ -590,17 +590,30 @@ def _build_limits(incidence,country_variable,block_rows,pending_budget,min_free)
         raise CountryCarrierError("invalid disk reserve")
 
 
-def _feed_writers(incidence,country_variable,writers,require_current):
+def _feed_writers(incidence,country_variable,writers,require_current,*,
+                  on_progress=None,progress_interval=1024,rows_expected=None):
     """One content-bound selected source scan; never a full-wave expanded estate."""
+    if progress_interval is None or type(progress_interval) is not int or progress_interval<1:
+        raise CountryCarrierError("invalid scan progress interval")
     _live(require_current)
     source=incidence.verify_source_identity()
     metadata=incidence.physical_metadata_digest
     values=tuple(_CODEC.decode(json.loads(key)) for key in writers)
     cells=[]
     previous=0
+    country_keys=tuple(writers)
+    processed=0
     country_index=next(i for i,v in enumerate(incidence.variables) if v.name==country_variable)
     width=len(incidence.variables)
+    def report(terminal=False):
+        state=dict(phase="SOURCE_SCAN_PROGRESS",rows_processed=processed,
+                   rows_expected=rows_expected,countries=len(country_keys),
+                   country_keys=country_keys)
+        if terminal:
+            state["terminal"]=True
+        on_progress(state)
     def accept():
+        nonlocal processed
         if len(cells)!=width:
             raise CountryCarrierError("selected source row incomplete")
         country=cells[country_index]
@@ -609,6 +622,10 @@ def _feed_writers(incidence,country_variable,writers,require_current):
         if writer is None:
             raise CountryCarrierError("selected stream returned unrequested country")
         writer.append(cells)
+        processed+=1
+        if (on_progress is not None and rows_expected is not None
+                and processed%progress_interval==0 and processed!=rows_expected):
+            report()
     stream=(incidence.iter_country_cells(country_variable,values[0]) if len(values)==1
             else incidence.iter_countries_cells(country_variable,values))
     for cell in stream:
@@ -629,6 +646,8 @@ def _feed_writers(incidence,country_variable,writers,require_current):
     if incidence.verify_source_identity()!=source or incidence.physical_metadata_digest!=metadata:
         raise CountryCarrierError("source changed during country build")
     _live(require_current)
+    if on_progress is not None:
+        report(terminal=True)
 
 
 def build_country(incidence: PhysicalSourceIncidence, *, country_variable: str,
@@ -1606,7 +1625,9 @@ def build_country_set(incidence,*,country_variable,root,require_current,
                 writers[item]=_CountryWriter(incidence,country_variable,item,path_for(item),
                     require_current,block_rows,budget,min_free_bytes)
             progress(phase="SOURCE_SCAN",countries=len(batch))
-            _feed_writers(incidence,country_variable,writers,require_current)
+            _feed_writers(incidence,country_variable,writers,require_current,
+                          on_progress=on_progress,
+                          rows_expected=sum(inventory["observed"][item] for item in batch))
             # No country is published before the bounded source scan has
             # completed and all selected row counts are known exact.
             if any(w.count!=inventory["observed"][k] for k,w in writers.items()):
