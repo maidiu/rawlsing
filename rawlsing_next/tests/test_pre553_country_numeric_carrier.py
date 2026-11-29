@@ -486,6 +486,27 @@ class CountryNumeric(unittest.TestCase):
                 self.assertIsInstance(compact.public_objects.lane.bodies,_CountryEventBodies)
                 self.assertEqual(compact.release_ref,direct.release_ref)
                 self.assertEqual(compact.replay_manifest.ref,direct.replay_manifest.ref)
+                # Independent I02-only preparation and cold reopen: no issued
+                # workload, query catalog or test-only decision resolver.
+                from rawlsing_next.pre553_country_numeric_carrier import prepare_country_release
+                private=Path(d)/"preparation"
+                private.mkdir(mode=0o700)
+                prep=private/"headers.gz"
+                kw=dict(require_source_current=lambda:True,require_preparation_current=lambda:True,
+                        preparation_path=prep)
+                identity,pin=prepare_country_release(path,rec,subset,**kw)
+                self.assertEqual(identity.release_ref,compact.release_ref)
+                self.assertEqual(identity.replay_ref,compact.replay_manifest.ref)
+                self.assertEqual(prepare_country_release(path,rec,subset,preparation_pin=pin,**kw),
+                                 (identity,pin))
+                with self.assertRaisesRegex(CountryCarrierError,"retention not current"):
+                    prepare_country_release(path,rec,subset,**{**kw,"require_preparation_current":lambda:False})
+                with self.assertRaisesRegex(CountryCarrierError,"construction permission not current"):
+                    prepare_country_release(path,rec,subset,**{**kw,"require_source_current":lambda:False})
+                with self.assertRaisesRegex(CountryCarrierError,"existing artifact"):
+                    prepare_country_release(path,rec,subset,**kw)
+                with self.assertRaises(CountryCarrierError):
+                    prepare_country_release(path,rec,subset,preparation_pin=replace(pin,artifact_sha256="0"*64),**kw)
                 from rawlsing_next.pre553_c11_integrity import _PackedClosureRefs
                 from rawlsing_next.pre553_empirical_objects import URN_PREFIX,RespondentEvent
                 packed=compact.replay_manifest.closure_refs

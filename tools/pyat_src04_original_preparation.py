@@ -1,8 +1,10 @@
 """SRC04 original country C11 preparation, not a physical rebuild.
 
-The existing MainMac source-read grant is bound exactly as in the successful
-physical runner. It is NOT a U43 or retained-preparation grant. An independently
-held original-workload/retention provider is mandatory for save/restore.
+The exact existing SRC04 source/C11 construction grant authorizes runtime
+I02, NOT persistent preparation (LOCAL_RUNTIME_ONLY) or new I03/I05.
+construct runs I02 without a workload; prepare/reopen use an independently
+issued, exact local retention decision, not a workload provider.
+Legacy save/restore remains available for independently issued investigations.
 Never publish private artifacts, grant files, response records or pin preimages.
 """
 from __future__ import annotations
@@ -17,6 +19,47 @@ CODEBOOK="2feaf9af9a01766e0c9a307dd79166ba13f771a9a52e445dbde5f365b7646cde"
 RECEIPTS="25167e0bc8943ea758090b68ea2b669b441e1ef77809e95ded142d9ad77cefed"
 COUNTRIES={1:1143,2:1270,3:1300,4:1277,6:1195,7:717,8:435}
 RESERVE=8*1024**3
+GRANT="d8f13c67af276175266168e9af1a91e28fd543fcecadc1e79112a9854b4a8139"
+ADAPTER_BLOB="4481bb9fb23b6a615cfac25d54bccdcb51dbecca"
+CONSTRUCTION_PURPOSE="FULL_SRC04_ORIGINAL_C11_CONSTRUCTION"
+CONSTRUCTION_CONSUMER="EXISTING_PRE553_SOURCE_BACKED_C11"
+CONSTRUCTION_SCOPE={"SOURCE_NATIVE_RESPONSE_INCIDENCE","NO_SEMANTIC_ADOPTION",
+                    "SRC04","FULL_SRC04_C11_CONSTRUCTION"}
+RUNTIME_LIMITS={"export":"DENY","rowwise_response_artifacts":"DENY",
+                "retention":"LOCAL_RUNTIME_ONLY","source_bytes_in_git":"DENY"}
+
+def construction_decision(decision,request):
+    require(request.host=="USER_LOCAL_MAC" and request.purpose==CONSTRUCTION_PURPOSE
+            and request.consumer_use==CONSTRUCTION_CONSUMER
+            and set(request.semantic_use_scope)==CONSTRUCTION_SCOPE
+            and dict(decision.retention_export_limits)==RUNTIME_LIMITS,
+            "EXACT_HISTORICAL_SRC04_RUNTIME_CONSTRUCTION_SCOPE_REQUIRED")
+    return True
+
+def retention_binding(request,decision,receipt,projection_id,preparation,pin_file):
+    # Pure expected material, NOT an issuer. The actual independent owner
+    # must issue/pin its decision including these exact values and user ruling.
+    return {"schema":"PYAT_SRC04_LOCAL_I02_PREPARATION_RETENTION@1",
+            "source_id":"SRC04","source_sha256":SOURCE,"config_canonical_sha256":CANONICAL_CONFIG,
+            "source_decision_ref":decision.decision_ref.as_dict(),"host":request.host,
+            "purpose":CONSTRUCTION_PURPOSE,"country_key":receipt.country_key,
+            "physical_sha256":receipt.sha256,"projection_identity":projection_id,
+            "preparation_path":str(preparation.resolve()),"pin_path":str(pin_file.resolve()),
+            "operations":["LOCAL_I02_PREPARE","LOCAL_I02_REOPEN"],
+            "currentness":"CURRENT_GRANTED","revocation":"NONE_RECORDED",
+            "limits":{"export":"DENY","response_bodies":"DENY","new_investigation":"DENY",
+                      "retention":"LOCAL_PREPARATION_HEADERS_AND_PIN_ONLY"}}
+
+def check_retention(path,expected_sha,expected_binding):
+    require(path is not None and expected_sha is not None,
+            "HOLD_LOCAL_I02_RETENTION_DECISION_NOT_ISSUED")
+    record=checked_json(path,expected_sha)
+    require(type(record) is dict and set(record)==set(expected_binding)|{"issuer","user_decision_ref"}
+            and all(record[k]==v for k,v in expected_binding.items())
+            and record["issuer"]=="HUMAN_USER_VIA_EXISTING_PYAT_HQ"
+            and type(record["user_decision_ref"]) is str and bool(record["user_decision_ref"].strip()),
+            "LOCAL_I02_RETENTION_DECISION_SCOPE_OR_CURRENTNESS_MISMATCH")
+    return True
 
 def require(ok,code):
     if not ok:raise RuntimeError(code)
@@ -60,7 +103,7 @@ def load_provider(path,expected):
 
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument("phase",choices=("preflight","save","restore"))
+    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path,required=True)
     a.add_argument("--codebook",type=Path,required=True)
@@ -73,6 +116,8 @@ def main():
     a.add_argument("--pin-sha256")
     a.add_argument("--save-receipt-sha256",help="Independently held save receipt hash for cold parity")
     a.add_argument("--workload-purpose",help="Exact independently issued U43 purpose, distinct from source-read purpose")
+    a.add_argument("--retention-decision",type=Path)
+    a.add_argument("--retention-decision-sha256")
     a.add_argument("--provider",type=Path)
     a.add_argument("--provider-sha256")
     args=a.parse_args()
@@ -82,11 +127,19 @@ def main():
             ==args.expected_head,"EXACT_CODE_HEAD_REQUIRED")
     require(subprocess.run(["git","-C",str(repo),"diff","--quiet","HEAD","--","rawlsing_next","tools"],
                 check=False).returncode==0,"DIRTY_EXECUTABLE_SOURCE")
-    sys.path.insert(0,str(repo));sys.path.insert(0,str(args.binding_dir.resolve()))
+    # Pin the exact independently reviewed historical binding implementation
+    # and grant before importing any local adapter code.
+    bd=args.binding_dir.resolve()
+    adapter_bytes=(bd/"existing_grant_binding.py").read_bytes()
+    git_blob=hashlib.sha1(b"blob "+str(len(adapter_bytes)).encode()+b"\0"+adapter_bytes).hexdigest()
+    require(git_blob==ADAPTER_BLOB,"EXACT_HISTORICAL_GRANT_ADAPTER_REQUIRED")
+    require(digest(bd/"fixtures/SRC04_FULL_SOURCE_GRANT.json")==GRANT,"EXACT_HISTORICAL_GRANT_REQUIRED")
+    sys.path.insert(0,str(repo));sys.path.insert(0,str(bd))
     from rawlsing_next.pre553_r157_projection_adapter import (
         load_source_config,canonical_config_hash,source_read_request_from_config,
         _assert_current,build_governed_c11_projection,row_native_keys_from_transport)
-    from rawlsing_next.pre553_country_numeric_carrier import CountryReader,CountryReceipt,CountryWorkloadSession
+    from rawlsing_next.pre553_country_numeric_carrier import (
+        CountryReader,CountryReceipt,CountryWorkloadSession,prepare_country_release)
     from rawlsing_next.pre553_source_backed_c11_facade import ExactPhysicalCellStream
     from rawlsing_next.pre553_r5_codec import R5TypedValueCodec
     from rawlsing_next.pre553_issued_workload import NativeWorkload,OriginalWaveIdentity,admit
@@ -112,9 +165,14 @@ def main():
           consumer_use=bound.request.consumer_use,semantic_use_scope=bound.request.semantic_use_scope)
     require(request==bound.request and request.source_sha256==SOURCE
             and bound.status=="REQUEST_ONLY_ALLOWED","EXACT_EXISTING_SRC04_GRANT_REQUIRED")
+    original_decision=resolver.resolve_current(request)
+    _assert_current(original_decision,request)
+    construction_decision(original_decision,request)
     def source_current():
-        _assert_current(resolver.resolve_current(request),request)
-        return True
+        decision=resolver.resolve_current(request)
+        _assert_current(decision,request)
+        require(decision==original_decision,"SOURCE_CONSTRUCTION_DECISION_DRIFT")
+        return construction_decision(decision,request)
     source_current()
     rows=checked_json(args.physical_root/"country_receipts.json",RECEIPTS)["receipts"]
     codec=R5TypedValueCodec()
@@ -152,16 +210,6 @@ def main():
     if args.phase=="preflight":
         print("PREFLIGHT_ONLY__NO_C11_PREPARATION_OR_SCIENCE_CLAIM",flush=True)
         return
-    provider=load_provider(args.provider,args.provider_sha256)
-    require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
-    require(args.private_output is not None and args.pin_file is not None,
-            "PRIVATE_PREPARATION_AND_SEPARATE_PIN_DESTINATIONS_REQUIRED")
-    private_dir(args.private_output)
-    private_dir(args.pin_file.parent)
-    require(args.private_output.resolve()!=args.pin_file.parent.resolve()
-            and not args.pin_file.resolve().is_relative_to(args.private_output.resolve()),
-            "INDEPENDENT_PIN_DIRECTORY_REQUIRED")
-    require(shutil.disk_usage(args.private_output).free>=RESERVE,"INSUFFICIENT_DISK_RESERVE")
     path,receipt,ordinals=carriers[args.country]
     native_keys=None
     if key_slot is not None:
@@ -176,6 +224,85 @@ def main():
           "respondents":len(projection.respondents),"response_slots":len(projection.response_slots),
           "routing_incidences":len(projection.routing),"projection_identity":projection_id,
           "seconds":time.monotonic()-t}),flush=True)
+    if args.phase=="project":
+        print("PROJECT_ONLY__NO_I02_RELEASE_OR_SCIENCE_CLAIM",flush=True)
+        return
+    if args.phase=="construct":
+        # Existing public compact I02 path: source grant expressly authorizes
+        # construction, but NOT durable rowwise artifacts or new inquiry.
+        t=time.monotonic();cpu=time.process_time()
+        with CountryReader(path,receipt,require_current=source_current) as reader:
+            repo,release=reader.native_repository(projection,current_authorities=projection.authority_snapshots)
+            identity=reader._certified_identity
+            require(identity is not None and repo.resolve_release_exact(identity.release_ref) is release,
+                    "NO_EXACT_I02_RELEASE")
+            reader.verify_full()
+            source_current()
+            print(json.dumps({"phase":"I02_CONSTRUCT_EXECUTED__LOCAL_RUNTIME_ONLY",
+                "country":args.country,"code_head":args.expected_head,
+                "physical_sha256":receipt.sha256,"physical_bytes":receipt.bytes,
+                "release_identity":identity.as_dict(),"public_object_count":len(release.public_objects),
+                "replay_closure_count":len(release.replay_manifest.closure_refs),
+                "seconds":time.monotonic()-t,"cpu_seconds":time.process_time()-cpu,
+                "preparation_saved":False,"investigation_executed":False}),flush=True)
+        return
+    require(args.private_output is not None and args.pin_file is not None,
+            "PRIVATE_PREPARATION_AND_SEPARATE_PIN_DESTINATIONS_REQUIRED")
+    preparation=args.private_output/f"SRC04-country-{args.country}.headers.gz"
+    require(args.private_output.resolve()!=args.pin_file.parent.resolve()
+            and not args.pin_file.resolve().is_relative_to(args.private_output.resolve()),
+            "INDEPENDENT_PIN_DIRECTORY_REQUIRED")
+    if args.phase in ("retention-binding","prepare","reopen"):
+        expected=retention_binding(request,original_decision,receipt,projection_id,preparation,args.pin_file)
+        if args.phase=="retention-binding":
+            # No grant, no data artifact, no self-authorization.
+            print(json.dumps({"phase":"UNISSUED_RETENTION_BINDING_REQUEST","binding":expected}),flush=True)
+            return
+        def retention_current():
+            source_current()
+            return check_retention(args.retention_decision,args.retention_decision_sha256,expected)
+        retention_current()
+        private_dir(args.private_output);private_dir(args.pin_file.parent)
+        require(shutil.disk_usage(args.private_output).free>=RESERVE,"INSUFFICIENT_DISK_RESERVE")
+        pin=None
+        if args.phase=="prepare":
+            require(not preparation.exists() and not args.pin_file.exists()
+                    and not (args.private_output/"prepare.receipt.json").exists(),
+                    "UNRECEIPTED_OR_ALREADY_EXISTING_PREPARATION__NO_OVERWRITE")
+        else:
+            require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
+                    "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
+            old=checked_json(args.private_output/"prepare.receipt.json",args.save_receipt_sha256)
+            pin=CountryPreparationPin(**checked_json(args.pin_file,args.pin_sha256))
+        t=time.monotonic();cpu=time.process_time()
+        identity,produced=prepare_country_release(path,receipt,projection,
+            require_source_current=source_current,require_preparation_current=retention_current,
+            preparation_path=preparation,preparation_pin=pin)
+        retention_current()
+        if args.phase=="prepare":
+            save_new(args.pin_file,dataclasses.asdict(produced))
+        else:
+            require(produced==pin and old["release_identity"]==identity.as_dict()
+                    and old["physical_sha256"]==receipt.sha256
+                    and old["preparation_sha256"]==produced.artifact_sha256,
+                    "FRESH_PROCESS_EXACT_I02_PARITY_FAILURE")
+        summary={"phase":"I02_"+args.phase.upper()+"_EXECUTED__NO_INVESTIGATION",
+                 "country":args.country,"code_head":args.expected_head,
+                 "physical_sha256":receipt.sha256,"physical_bytes":receipt.bytes,
+                 "preparation_bytes":produced.artifact_bytes,"preparation_sha256":produced.artifact_sha256,
+                 "pin_sha256":digest(args.pin_file),"pin_bytes":args.pin_file.stat().st_size,
+                 "routing_proof_present":produced.routing_proof is not None,
+                 "release_identity":identity.as_dict(),"seconds":time.monotonic()-t,
+                 "cpu_seconds":time.process_time()-cpu,"investigation_executed":False}
+        retention_current()
+        target=args.private_output/f"{args.phase}.receipt.json"
+        save_new(target,summary)
+        print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
+        return
+    provider=load_provider(args.provider,args.provider_sha256)
+    require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
+    private_dir(args.private_output);private_dir(args.pin_file.parent)
+    require(shutil.disk_usage(args.private_output).free>=RESERVE,"INSUFFICIENT_DISK_RESERVE")
     # The provider is an independently trusted local adapter to the actual
     # competent issuer. It must not construct a decision from this workload.
     # Returned retention callback checks original C11 sidecar + pin retention

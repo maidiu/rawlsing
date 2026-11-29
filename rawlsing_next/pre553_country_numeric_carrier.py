@@ -878,6 +878,51 @@ class CountryReader:
         self._verify()
         return repo, release
 
+def prepare_country_release(path,receipt,projection,*,require_source_current,
+                            require_preparation_current,preparation_path,
+                            preparation_pin=None,omit_groups=True,omit_occurrences=True):
+    """Construct or reopen one compact I02 release, with NO investigative workload.
+
+    The caller's independent source/construction and retention owners must
+    affirm current scope. No query permission, detached repository, fact or
+    S2-F product is returned. The private I02 producer is unchanged.
+    """
+    from ._pre553_country_preparation import _CountryPreparation
+    from .pre553_source_backed_c11_facade import (
+        GovernedC11Projection,_build_source_backed_c11_repository)
+    if (type(projection) is not GovernedC11Projection
+            or type(receipt) is not CountryReceipt
+            or projection.expected_source_sha256!=receipt.source_sha256
+            or not callable(require_source_current)
+            or not callable(require_preparation_current)):
+        raise CountryCarrierError("exact construction and independent retention required")
+    if preparation_path is None:
+        raise CountryCarrierError("explicit preparation path required")
+    if Path(path).resolve()==Path(preparation_path).resolve():
+        raise CountryCarrierError("preparation cannot replace physical carrier")
+    def current():
+        if require_source_current() is not True:
+            raise CountryCarrierError("construction permission not current")
+        if require_preparation_current() is not True:
+            raise CountryCarrierError("preparation retention not current")
+        return True
+    current()
+    prep=_CountryPreparation(preparation_path,preparation_pin,
+                             omit_groups=omit_groups,omit_occurrences=omit_occurrences)
+    with CountryReader(path,receipt,require_current=current) as reader:
+        repo,release=_build_source_backed_c11_repository(
+            reader._native_stream(projection),projection,
+            current_authorities=projection.authority_snapshots,
+            _country_preparation=prep)
+        identity=reader._certified_identity
+        if (identity is None or type(prep.pin) is not CountryPreparationPin
+                or repo.resolve_release_exact(identity.release_ref) is not release):
+            raise CountryCarrierError("I02 preparation lacks exact certified identity")
+        reader.verify_full()
+        current()
+        return identity,prep.pin
+
+
 @dataclass(frozen=True)
 class _CountryPhysicalStream(ExactPhysicalCellStream):
     """Recognized only by the incumbent facade; no generic user-supplied body factory."""
@@ -1342,7 +1387,13 @@ class CountryWorkloadSession:
         if type(source) is not _CountryPhysicalStream or source.reader is not self._reader:
             raise CountryCarrierError("country session source reader mismatch")
         source._verify_binding()
-        authorities=tuple(authorities)
+        # Original construction-only preparation is independent of the
+        # later query catalog. U43 still admits that entire catalog and the
+        # native executor consumes its actual runtime authorities. The I02
+        # country branch validates only the packaged projection closure.
+        # Sourcefree legacy preparation retains its historical key contract.
+        authorities=(tuple(projection.authority_snapshots) if self._original_wave is not None
+                     else tuple(authorities))
         if self._entry is not None:
             pin=getattr(self._reader,"_certified_projection_pin",None)
             if type(pin) is _CountryProjectionPin and pin.matches(projection,authorities):
