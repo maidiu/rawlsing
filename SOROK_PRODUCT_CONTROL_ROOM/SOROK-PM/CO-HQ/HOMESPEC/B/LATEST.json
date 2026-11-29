@@ -1,8 +1,8 @@
 {
   "schema": "HOMESPEC_COMMON_R2",
   "worker": "SORACLE-CO-B",
-  "revision": "B-R09",
-  "status": "EXTRACTION_IN_PROGRESS",
+  "revision": "B-R10",
+  "status": "INDEPENDENT_EXTRACTION_COMPLETE",
   "frozen_home": {
     "repository": "maidiu/rawlsing",
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -60,9 +60,9 @@
     }
   ],
   "predecessor": {
-    "revision": "B-R08",
-    "commit": "f7661eaa88b00937032ad3dcd06e9f00ba5943da",
-    "pointer_blob": "a08c159ce8a2c7077e3febc999967f20d472ddaf"
+    "revision": "B-R09",
+    "commit": "52f4d331f87bcfa4b61cd30354c2bf22d56b960e",
+    "pointer_blob": "5a15c1f6ba24f3f2c79c42750cc52e95adcc66b1"
   },
   "counts": {
     "requirements": 194,
@@ -73,7 +73,10 @@
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-R09",
+    "revision": "B-R10",
+    "candidate_revision": "B-R10",
+    "stage": "INDEPENDENT_EXTRACTION_COMPLETE",
+    "scope": "Author initial extraction of frozen active HOME, L1–1068 all twelve movements and front matter, plus selected applicable governing/historical custody. Not semantic no-drop across older corpus or independent acceptance.",
     "completed_source_tranches": [
       {
         "lines": [
@@ -168,21 +171,83 @@
     ],
     "outstanding_source_tranches": [],
     "actual_unresolved_extraction_and_review_work": [
-      "All frozen active HOME blocks dispositioned at initial author extraction. Final cumulative verification and governing/historical custody next.",
-      "XII source-stated courts and theoretical questions conserved separately from runtime requirements. Repeated collision formulations cross-reference existing identities.",
-      "Cross-movement overlap and granularity/source-basis adjudication remain for review; no wholesale normalization.",
-      "No A inspection, implementation grading, protected receiving or scientific claim."
+      "A has not been inspected. No reciprocal review until user authorizes exchange.",
+      "Every frozen active block dispositioned, not proof of full semantic adequacy. Attack cross-movement overlaps, generic parent consequence/ownership in late partitions, source-basis judgments, compound conditions, actual causal dependence, counterfeit minimum thresholds and full-realization scope.",
+      "Older 59,524-word predecessor, complete nine-pass archive and 707KB/374-file/757-ID corpus not exhaustively semantically adjudicated. Historical reading retraction binding. Restore or explicitly dispose consequential predecessor-only demands through competent HOME custody if found. No reactivation by citation.",
+      "Late repeated-demand conservation references are not new direct anchors/requirements; direct source links verified. G4 may normalize cross-worker schemas and identities after review.",
+      "HQ_CURRENTNESS_HOLD: no protected PROGRAMMA/CIC/O-Index/SOROKUDA receiving, no full live engineering/test/reviewer/lease reconciliation or accreditation. Candidate-only commission, existing competent receiving required.",
+      "No implementation grades, new code, executed organism tests, native or scientific authority."
     ],
     "estimated_remaining_substantial_turns": {
       "range": [
-        1,
-        3
+        2,
+        4
       ],
-      "assumptions": "Cumulative verification/custody and separate adversarial review/repair, subject to counterpart readiness."
+      "assumptions": "After explicit authorization and independently conserved matching source cuts: reciprocal review, response/correction, reviewer verification, then competent receiving; may exceed range."
     },
-    "next_eligible_operation": "Cumulative record/source verification and exact governing/historical custody. Conserve candidate before any A exchange.",
+    "next_eligible_operation": "Do not inspect A until explicitly released. Then verify immutable same-source candidates, reciprocal source→spec and spec→source review, preserve findings/disagreement, author correction and reviewer verification; later G4 receiving.",
     "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
-    "candidate_revision": "B-R09"
+    "mechanical_validation": {
+      "verified_candidate_commit": "52f4d331f87bcfa4b61cd30354c2bf22d56b960e",
+      "scope": "Mechanical author check, not semantic adequacy, organism tests or independent review.",
+      "partition_files_verified": 12,
+      "counts": {
+        "requirements": 194,
+        "conditions": 1193,
+        "capabilities": 38,
+        "source_blocks": 556,
+        "source_blocks_total": 556
+      },
+      "claims": 1885,
+      "conservation_reference_links": 37,
+      "errors": 0,
+      "checks": [
+        "exact partition blobs",
+        "all 556 nonblank source block identities",
+        "unique requirement/capability/condition/coverage/claim IDs",
+        "exact anchor commit/path/line/excerpt",
+        "bidirectional direct parent and subordinate source links",
+        "requirement/capability dependencies",
+        "necessary derivations",
+        "full-realization constituent references"
+      ],
+      "pr_1371": {
+        "head": "1b040e100c07d4100b87389fd03cf8542a154f65",
+        "state": "open",
+        "merged": false
+      },
+      "source_basis": {
+        "EXPLICIT": 188,
+        "NECESSARILY_DERIVED": 6
+      },
+      "claim_disposition_counts": {
+        "NAVIGATION": 108,
+        "HISTORICAL_OR_SUPPLEMENTARY": 96,
+        "THEORETICAL_ILLUSTRATIVE_GOVERNING_OR_UNRESOLVED_SCOPE": 53,
+        "GOVERNING_MANDATE": 41,
+        "CONTEXTUAL_OR_CORROBORATING_ANCHOR": 80,
+        "EXTRACTED_FUNCTIONAL_CLAIM": 1244,
+        "INTERPRETIVE_SCOPE_NOTE": 63,
+        "THEORETICAL_EXPLANATION": 62,
+        "ILLUSTRATIVE_EXAMPLE": 41,
+        "NECESSARILY_DERIVED_FUNCTIONAL_CLAIM": 35,
+        "CONSTITUTIVE_DISTINCTION_OR_PROHIBITION": 7,
+        "UNRESOLVED_THEORETICAL_QUESTION": 14,
+        "VALIDATION_APPARATUS_NOT_RUNTIME_REQUIREMENT": 24,
+        "CONSERVATION_CROSS_REFERENCE_NOT_NEW_REQUIREMENT": 17
+      }
+    }
   },
-  "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
+  "authority": "Candidate only; historical corpus and protected receiving holds; no A consultation, implementation grades or scientific claim.",
+  "status_scope": "Author initial extraction of frozen active HOME, L1–1068 all twelve movements and front matter, plus selected applicable governing/historical custody. Not semantic no-drop across older corpus or independent acceptance.",
+  "extraction_checkpoint_files": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/independent-extraction-checkpoint.json",
+      "blob": "3b435dd4b53062b935d69084c3bdd8dcece5b22f"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/independent-extraction-checkpoint.md",
+      "blob": "837a8f416efb519b7ebb2c8f797f156bf78c1061"
+    }
+  ]
 }
