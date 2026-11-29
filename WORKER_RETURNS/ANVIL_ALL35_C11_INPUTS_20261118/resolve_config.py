@@ -192,5 +192,214 @@ def main():
     return 0
 
 
+
+# G4 source-to-C11 operational consultation. Metadata and factual intake only;
+# runtime authority remains with the existing source/construction owner.
+INDEX_COMMIT = "ad3386b718fd9ace234a00dab3b32ee51039b77f"
+INDEX_PATH = "WORKER_RETURNS/ANVIL_ALL35_R157_CONFIG_MATERIALIZATION_20261118/CONFIG_INDEX.json"
+INDEX_SHA = "d6741f8e7d084f031d0b762f4f8b6465dc35eb73d7ab6ffc64598123174a1f27"
+G4_SEAMS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl"
+COMPONENTS = {"ROADMAP:S01.2", "ROADMAP:S01.4", "ROADMAP:S03.1", "ROADMAP:S03.2", "S-C11"}
+MODES = ("metadata", "testonly", "construct", "prepare", "query")
+EVENT_PREFIX = "G4_CURRENTNESS_R1 "
+
+
+def exact_sha(s):
+    return isinstance(s, str) and len(s) == 40 and all(c in "0123456789abcdef" for c in s)
+
+
+def load_metadata_index(raw):
+    if sha_bytes(raw) != INDEX_SHA:
+        raise ResolveRefusal("CONFIG_INDEX_HASH_DRIFT")
+    d = json.loads(raw)
+    rows = d["rows"]
+    ids = [r["source_id"] for r in rows]
+    if (d.get("schema") != "ANVIL_ALL35_R157_CONFIG_INDEX@1"
+            or ids != [f"SRC{i:02d}" for i in range(1, 36)]
+            or len({r["source_config"]["revision_ref"] for r in rows}) != 35
+            or any(r["identity"]["source_id"] != r["source_id"]
+                   or not r["qualified_metadata"] for r in rows)):
+        raise ResolveRefusal("CONFIG_INDEX_IDENTITY_OR_SCOPE_DRIFT")
+    return {r["source_id"]: r for r in rows}
+
+
+def source_id(name, index):
+    key = "".join(c for c in name.lower() if c.isalnum())
+    # These two aliases are confirmed against the existing SRC02/SRC04 bundles.
+    alias = {"afro5": "SRC02", "afrobarometerround5": "SRC02",
+             "arabbar1": "SRC04", "arabbarometerwave1": "SRC04"}
+    sid = alias.get(key, key.upper())
+    if sid not in index:
+        raise ResolveRefusal(f"UNKNOWN_SOURCE_ALIAS:{name}")
+    return sid
+
+
+def metadata_spec(row):
+    return {"source_id": row["source_id"], "identity": row["identity"],
+            "declared_shape": row["declared_shape"], "metadata_pin": row["source_config"],
+            "metadata_status": "INDEXED_PIN_NOT_RUNTIME_SELECTION",
+            "q2_input_status": row["q2_input_status"],
+            "original_source_bodies_read": False}
+
+
+def scope_applies(scope, sid, mode):
+    return (scope.get("operation") == "source-to-C11"
+            and scope.get("source_id") in (sid, "*")
+            and scope.get("mode") in (mode, "*"))
+
+
+def parse_return(comment, pr):
+    # Comment authorship is not independent qualification or owner adoption.
+    if comment.get("author_association") not in ("OWNER", "MEMBER", "COLLABORATOR"):
+        return []
+    result = []
+    for line in comment.get("body", "").splitlines():
+        if not line.startswith(EVENT_PREFIX):
+            continue
+        try:
+            event = json.loads(line[len(EVENT_PREFIX):])
+            if (event["pr"] != pr or not exact_sha(event["head"])
+                    or not exact_sha(event["predecessor"])
+                    or event["component"] not in COMPONENTS
+                    or event["kind"] not in ("development", "test_pass", "test_fail",
+                                              "defect", "rejected", "superseded",
+                                              "review", "configuration", "authority")
+                    or not isinstance(event["scope"], dict)
+                    or not isinstance(event["dependencies"], dict)
+                    or not event["evidence"] or not event["delta"]):
+                continue
+            result.append({**event, "evidence_status": "AUTHOR_REPORTED",
+                           "comment_url": comment["html_url"],
+                           "comment_body_sha256": sha_bytes(comment["body"].encode())})
+        except (KeyError, TypeError, ValueError):
+            continue
+    return result
+
+
+def check_selection(spec, state, live, events, mode):
+    sid = spec["source_id"]
+    holds = []
+    frontiers = dict(state.get("development_frontiers", {}))
+    for pr, observed in live.items():
+        prior = frontiers.get(pr, {})
+        relevant = [e for e in events if str(e["pr"]) == pr and e["head"] == observed
+                    and scope_applies(e["scope"], sid, mode)]
+        if prior.get("head") != observed:
+            frontiers[pr] = {**prior, "observed_head": observed, "registration": relevant}
+            if not relevant:
+                holds.append(f"UNREGISTERED_RELEVANT_HEAD:{pr}:{observed}")
+    key = f"{sid}:{mode}"
+    selection = state.get("operational_selection", {}).get(key)
+    qualifications = state.get("qualification", {}).get(key, [])
+    if not selection:
+        holds.append("OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED")
+    else:
+        closure = selection.get("closure", {})
+        head = closure.get("implementation_sha")
+        meta = spec["metadata_pin"]
+        if (closure.get("source_sha256") != spec["identity"]["source_sha256"]
+                or closure.get("base_file_sha256") != meta["file_sha256"]
+                or closure.get("base_canonical_sha256") != meta["canonical_sha256"]):
+            holds.append("STALE_OR_FOREIGN_METADATA_PIN")
+        if (not exact_sha(head) or not closure.get("entrypoint")
+                or not closure.get("runtime_config_sha256")
+                or not closure.get("dependencies") or not selection.get("owner_receipt")):
+            holds.append("INCOMPLETE_SELECTED_CLOSURE")
+        grade = "TEST_ONLY" if mode == "testonly" else "ORIGINAL_SOURCE"
+        matches = [q for q in qualifications if q.get("closure") == closure
+                   and q.get("scope") == key and q.get("source_class") == grade
+                   and q.get("status") == "INDEPENDENTLY_REVIEWED"
+                   and q.get("verdict") == "ACCEPT_SCOPED" and q.get("receipt")]
+        if not matches:
+            holds.append("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED")
+        affected = {head, *closure.get("dependencies", {}).values()}
+        adverse = list(state.get("adverse_evidence", [])) + events
+        for e in adverse:
+            if (e.get("head") in affected and scope_applies(e.get("scope", {}), sid, mode)
+                    and e.get("kind") in ("test_fail", "defect", "rejected", "superseded")):
+                holds.append(f"ADVERSE_EVIDENCE:{e['kind']}:{e['head']}")
+        # This is a read-only planner, not an authority verifier or dispatcher.
+        # Even a structurally consistent selection must pass the incumbent
+        # independently current source/retention/workload provider at execution.
+        holds.append("LIVE_EXISTING_OWNER_AUTHORITY_CHECK_REQUIRED")
+    return {"development_frontiers": frontiers, "qualification": qualifications,
+            "operational_selection": selection,
+            "protected_baseline": state.get("protected_baseline"),
+            "source_specific": state.get("source_specific", {}).get(sid, {}),
+            "holds": sorted(set(holds)), "execution_authorized": False}
+
+
+def gh_json(endpoint, paginate=False):
+    cmd = ["gh", "api", endpoint]
+    if paginate:
+        cmd += ["--paginate", "--slurp"]
+    return json.loads(subprocess.check_output(cmd, stderr=subprocess.PIPE))
+
+
+def read_live(state):
+    observed, events = {}, []
+    for pr in state["development_frontiers"]:
+        p = gh_json(f"repos/maidiu/rawlsing/pulls/{int(pr)}")
+        head = p["head"]["sha"]
+        if not exact_sha(head):
+            raise ResolveRefusal("INVALID_LIVE_HEAD")
+        observed[pr] = head
+        since = state["registration_since"]
+        pages = gh_json(f"repos/maidiu/rawlsing/issues/{int(pr)}/comments?since={since}&per_page=100", True)
+        for page in pages:
+            for c in page:
+                events.extend(parse_return(c, int(pr)))
+    return observed, events
+
+
+def operational_main():
+    ap = argparse.ArgumentParser(description="G4 metadata and source-to-C11 selection consultation")
+    ap.add_argument("--operation", choices=("source-to-C11",), required=True)
+    ap.add_argument("--source")
+    ap.add_argument("--all", action="store_true")
+    ap.add_argument("--mode", choices=MODES, default="metadata")
+    ap.add_argument("--g4-root", type=Path, default=REPO)
+    ap.add_argument("--out-dir", type=Path)
+    args = ap.parse_args()
+    index = load_metadata_index(git_bytes(INDEX_COMMIT, INDEX_PATH))
+    if args.all:
+        if args.mode != "metadata" or args.source:
+            raise ResolveRefusal("ALL35_METADATA_ONLY")
+        print(json.dumps({"status": "INDEX_PINS_RESOLVED", "resolved": 35,
+                          "rows": [metadata_spec(row) for row in index.values()]}))
+        return 0
+    if not args.source:
+        raise ResolveRefusal("SOURCE_REQUIRED")
+    sid = source_id(args.source, index)
+    spec = metadata_spec(index[sid])
+    if args.out_dir:
+        # Use the existing materializer; no alternate config parser.
+        materialized = resolve_one(HERE / "bundles" / f"{sid}.json", args.out_dir)
+        if materialized["file_sha256"] != spec["metadata_pin"]["file_sha256"]:
+            raise ResolveRefusal("MATERIALIZED_METADATA_NOT_SELECTED_PIN")
+        spec["materialization"] = materialized
+    if args.mode == "metadata":
+        print(json.dumps({"status": "INDEX_PIN_RESOLVED", **spec}, sort_keys=True))
+        return 0
+    try:
+        raw = subprocess.check_output(["git", "-C", str(args.g4_root), "show",
+                                      "HEAD:" + G4_SEAMS], stderr=subprocess.PIPE)
+        seam = next(r for r in map(json.loads, raw.splitlines()) if r["edge_id"] == "S-C11")
+        state = seam["operational_currentness_r1"]
+        try:
+            live, events = read_live(state)
+            plan = check_selection(spec, state, live, events, args.mode)
+        except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+            plan = check_selection(spec, state, {}, [], args.mode)
+            plan["holds"].append("LIVE_GITHUB_INTAKE_UNAVAILABLE:" + type(exc).__name__)
+        plan["holds"].extend(plan["source_specific"].get("holds_by_mode", {}).get(args.mode, []))
+    except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError) as exc:
+        plan = {"holds": ["G4_OPERATIONAL_SEAM_RECORD_UNAVAILABLE:" + type(exc).__name__],
+                "execution_authorized": False}
+    print(json.dumps({"status": "HQ_CURRENTNESS_HOLD", **spec, **plan}, sort_keys=True))
+    return 2
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    import sys
+    raise SystemExit(operational_main() if "--operation" in sys.argv else main())
