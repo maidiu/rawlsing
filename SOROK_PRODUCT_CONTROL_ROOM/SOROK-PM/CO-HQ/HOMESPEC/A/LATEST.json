@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A07R1",
+  "revision": "A08T1",
   "predecessor_revision": {
-    "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100",
-    "revision": "A07",
-    "blob": "5540b402ac6f74f4495cda7ec62f469e9e3875a0"
+    "commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+    "revision": "A07R1",
+    "blob": "135fd46d59c70fd218c44feee0f0e58e04244aa1"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -86,17 +86,18 @@
     "A07-Q05 Dense L467,476,516,561,585,629,635,637,681,720,791,793,855,875,877: Target remaining compounds only where constituent statuses could differ; verify that actual causal witnesses reject nominal/scripted substitutes.",
     "A07-Q06 Validation and theory: Keep proposed evidence apparatus distinct; 25 explicit validation and 30 theoretical records count only new VII–XII typed records, not exhaustive inventory of earlier proofs/open questions.",
     "A07-Q07 L5,1039,1053–1065: Scope is frozen active HOME, not entire predecessor/707KB historical dossier or full chats; preserve historical completeness HOLD and reading-certification retraction.",
-    "Independent A/B review not begun; no implementation crosswalk, grades or protected receiving."
+    "Independent A/B review not begun; no implementation crosswalk, grades or protected receiving.",
+    "A08T1 corrected selected early/VII issues; complete late scope/composition and independent freeze."
   ],
   "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
-  "next_eligible_operation": "Targeted independent whole-HOME semantic challenge and cross-passage reconciliation; conserve complete independent candidate before B interpretation. Then reciprocal adversarial review and competent G4 receiving.",
+  "next_eligible_operation": "A08T2 VIII–XII and joined source routes; verify cumulative effective projection and freeze independent candidate.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
     "blocks": 556,
     "claims": 1774,
     "retained_aggregates": 39,
-    "adjudicable_conditions": 1040,
+    "adjudicable_conditions": 1042,
     "new_leaves": 183,
     "refined": 39
   },
@@ -512,6 +513,15 @@
     ],
     "all_applicable_boundary_leaves_binding": true
   },
-  "extraction_state": "FIRST_PASS_ENTIRE_ACTIVE_HOME_READBACK_VERIFIED_SEMANTIC_ADJUDICATION_PENDING",
-  "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json"
+  "extraction_state": "AUTHOR_CHALLENGE_PARTIAL_OPERATIVE_DELTA",
+  "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
+  "operative_amendments": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.md",
+      "revision": "A08T1",
+      "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW"
+    }
+  ]
 }
