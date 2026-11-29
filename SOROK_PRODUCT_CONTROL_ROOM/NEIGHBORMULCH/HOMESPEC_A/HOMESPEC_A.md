@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R011-DUEL04
+
+Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–04](A_DUEL_02.md) in order. R011 corrects further source-inconsistent inferences; previous notices and original R007 base conserved below. [Structured root](HOMESPEC_A.json).
+
 # ACTIVE REVISION NOTICE — A-R010-DUEL03
 
 Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02 including DUEL03](A_DUEL_02.md) in exact order. New direct-user age, phenomenal enclosure and retrospective interpretation boundaries govern. No wholesale rewrite or additional ledger.
