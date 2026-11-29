@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin 7ceff9338465402ef4038d2df2e5a6b2f3a5c43a
-          git worktree add --detach /tmp/g4-receiving 7ceff9338465402ef4038d2df2e5a6b2f3a5c43a
+          git fetch --depth=1 origin d35f044a2f77af91882bf44106bcb9cebbe7e22b
+          git worktree add --detach /tmp/g4-receiving d35f044a2f77af91882bf44106bcb9cebbe7e22b
           for source in Afro5; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
@@ -62,11 +62,11 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          git fetch --depth=1 origin c1785c5c966b02593896cee77b0716408018d7a6
-          git worktree add --detach /tmp/g4-current-target c1785c5c966b02593896cee77b0716408018d7a6
+          git fetch --depth=1 origin b27ef12958e3760c36bc6aff890ae57083ea5b4b
+          git worktree add --detach /tmp/g4-current-target b27ef12958e3760c36bc6aff890ae57083ea5b4b
           python -m pip install pytest pandas pyreadstat pyarrow duckdb
           cd /tmp/g4-current-target
-          test "$(git rev-parse HEAD)" = c1785c5c966b02593896cee77b0716408018d7a6
+          test "$(git rev-parse HEAD)" = b27ef12958e3760c36bc6aff890ae57083ea5b4b
           python -m pytest -q -o addopts= -p no:cacheprovider \
             rawlsing_next/tests/test_pre553_s04_observation_silence.py \
             rawlsing_next/tests/test_pre553_s04_determinicity_cycle.py \
