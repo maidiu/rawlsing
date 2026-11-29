@@ -1,3 +1,48 @@
+# R2 — CONSTRUCTION FIRST (supersedes the R1 execution order below)
+
+**Do not wait for an I03/I05 workload provider.** MainMac's exact R1 first refusal is #1444 comment 7248305972, before projection or I02; final R1 sourcefree CI passed. Actual recovered historical source/C11 grant at 0da27d740236d24d925945eaaeebb4bb85ce12bc, WORKER_RETURNS/ANVIL_ALL35_EXISTING_GRANT_ADMISSION_20261118/fixtures/SRC04_FULL_SOURCE_GRANT.json, SHA256 d8f13c67af276175266168e9af1a91e28fd543fcecadc1e79112a9854b4a8139. Adapter blob 4481bb9fb23b6a615cfac25d54bccdcb51dbecca; exact grant purpose FULL_SRC04_ORIGINAL_C11_CONSTRUCTION, scope FULL_SRC04_C11_CONSTRUCTION, consumer EXISTING_PRE553_SOURCE_BACKED_C11. Adapter limits LOCAL_RUNTIME_ONLY, rowwise_response_artifacts DENY, export DENY. Therefore runtime construction is authorized at the exact incumbent grant scope; new permanent header/pin retention is separately held, not new investigative permission. No new authority is issued by this commission.
+
+## Execute now
+
+Use the existing args array and exact local paths below, but fetch current #1443 HEAD and set --expected-head to the pinned R2 revision in #1444. Separate fresh worktree; use the exact historical adapter and grant (the runner checks their pinned bytes). If local adapter differs, recover the exact independently reviewed source from the pinned historical commit, without modifying existing grant custody. Do not wait for a provider. Use existing MainMac 6 GiB sampled tree RSS supervisor and 8 GiB disk reserve. In separate fresh processes, run:
+
+```sh
+python -m tools.pyat_src04_original_preparation preflight "${args[@]}"
+python -m tools.pyat_src04_original_preparation project "${args[@]}"
+python -m tools.pyat_src04_original_preparation construct "${args[@]}"
+```
+
+construct invokes CountryReader.native_repository → incumbent compact I02, preserves actual authority closure, returns exact release/replay/census and cost only, no retained response artifacts and no I03. A semantic DEFER/UNKNOWN refusal must be reported exactly, not converted to ALLOW. Do not infer actual respondent routing or weights. No original SAV reopen. A project pass is not an I02 pass. No new investigation necessary. Do not repeat the old save command or wait for #1002's U43 provider to construct.
+
+## Prepare/reopen independent of inquiries
+
+The historical adapter expressly limits retention to LOCAL_RUNTIME_ONLY; do not reinterpret that as indefinite persistent permission. Obtain an actual narrow direct human/competent-owner decision for local compact headers, independently held producer pin and receipt on MainMac. Do not ask for a workload grant. No new estimator, raw body archive, export, standing unrelated-source permission, or S2-F publication. Generate expected binding material (NOT a grant) using:
+
+```sh
+PREP="$HOME/Desktop/ANVIL_SRC04_C11_PREPARATION_PRIVATE/country-8-r2"
+PIN="$HOME/Desktop/ANVIL_SRC04_C11_PREPARATION_CUSTODY/country-8-r2.json"
+dest=(--private-output "$PREP" --pin-file "$PIN")
+python -m tools.pyat_src04_original_preparation retention-binding "${args[@]}" "${dest[@]}"
+```
+
+Existing human/owner decision and independently retained pin are the trust root, following the exact-byte pattern of the historical grant. The owner supplies a private JSON record of that exact binding plus issuer HUMAN_USER_VIA_EXISTING_PYAT_HQ and actual nonempty user_decision_ref; the owner independently pins its SHA-256, not the executing worker authenticating its own grant. Record includes exact source decision ref, source/config SHA, country physical hash, projection identity, local destinations, operation scope, currentness and revocation. No provider module. The runner rechecks source and the retention record each time; changed/revoked bytes refuse. No private evidence to GitHub.
+
+Once that specific retention decision is independently issued, set RETENTION and RETENTION_SHA to actual owner-supplied file and SHA. Run:
+
+```sh
+auth=(--retention-decision "$RETENTION" --retention-decision-sha256 "$RETENTION_SHA")
+python -m tools.pyat_src04_original_preparation prepare "${args[@]}" "${dest[@]}" "${auth[@]}"
+# Independently receive actual pin and prepare.receipt.json; retain their digests.
+python -m tools.pyat_src04_original_preparation reopen "${args[@]}" "${dest[@]}" "${auth[@]}" \
+  --pin-sha256 "$PIN_SHA" --save-receipt-sha256 "$PREPARE_RECEIPT_SHA"
+```
+
+Both use the incumbent private _CountryPreparation through new prepare_country_release. Return exact release/replay identity, sidecar bytes, independent pin bytes and wall/CPU/RSS. A fresh-process equality of release and replay is construction parity, not empirical I03 parity. Later original session uses the same I02 producer authority key (projection closure only), while U43 still separately admits the actual investigative catalog. No query-specific authority required in construction. No original grouped cache or S2-F publication promoted. Sourcefree CI only until MainMac actual evidence. Keep old R1 failed attempt. Run country 8 first; other countries after actual semantic and resource evidence.
+
+---
+
+# R1 historical instructions (retained; investigative save/restore only)
+
 # MainMac — SRC04 retained-country C11 operational trial
 
 **Candidate runner, not permission or original-source qualification.** User selected construction and no guesswork. This is the next stage after the actual successful physical carrier return, NOT another physical build. Base R13 df8759163b5c51441b2829ddc7c916b95b9a40a3 (#1440, run 46126744526 8/8 sourcefree). See #1007 comments 7247879156 and 7247932968; corrected physical-only status. Source 2a48ba4b2f23d022a2dfe4b8a0cc685febbd82579b5434f9ecd96ed4c1243d18. Existing seven DBs, 7337 rows, 181 variables, 1269760 bytes. No source rebuild. No WVS7 until its exact grant is operative. No all35 sweep.
