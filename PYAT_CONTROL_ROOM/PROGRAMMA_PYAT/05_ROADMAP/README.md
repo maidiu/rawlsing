@@ -266,7 +266,11 @@ Actual generated SAV 800 source/400 country rows, physical width 41, governed wi
 <!-- PROGRAMMA_PYAT_CAPABILITY_CURRENT_FIRST_LOOK_START -->
 ## FIRST CONSULTATION: WHAT PYAT ALREADY HAS / WHAT ACTUALLY REMAINS
 
-### 2026-11-29 — R3 functional succession, pre-FIELD-FORGE first (candidate)
+### Live R4 successor reconciliation (during R3 court, 2026-11-29)
+
+[Live R4 #1443](https://github.com/maidiu/rawlsing/pull/1443) `b27ef12958e3760c36bc6aff890ae57083ea5b4b` is one direct descendant of original R3 `c1785c5c966b02593896cee77b0716408018d7a6`; actual G4 run46306502381 correctly held on changed HEAD, not a pipeline failure. Five changed paths, no rawlsing_next production path changed. R4 implements the previously missing prepare.receipt.json/pin → existing U43 investigation ingress via incumbent runner and private independently pinned packet/current decision reader, original preparation retained. Owner sourcefree workflows [46306236626](https://github.com/maidiu/rawlsing/actions/runs/46306236626) and [46306240191](https://github.com/maidiu/rawlsing/actions/runs/46306240191) both success. Original R3 completion unchanged; no actual original R4 inquiry, no independently issued country packet/decision located. Original result persistence/S2F separate. FIELD-AUTHORITY [reciprocal tranche](https://github.com/maidiu/rawlsing/issues/1444#issuecomment-7261843775) supplies source-static recipe, not permission. All seven succession pointers now target R4; R3 below is historical. No automatic promotion.
+
+### 2026-11-29 — R3 functional succession, pre-FIELD-FORGE first (historical inspection preceding R4)
 
 User correction: discover function lineages, compare newest relevant implementations and adjacent compatibility, conserve older/parallel versions and their defects, then select explicitly. The previous R2 `8ca2ce37e39a4775b41627000ac9567ab9543540` fixture selections are mechanism witnesses, not contemporary functional preference. Existing G4 seam rows now carry `functional_succession_r3` (7 bounded seams, 20 component references, 27 historical parity references); no new IDs. **Current inspected integrated target** [#1443](https://github.com/maidiu/rawlsing/pull/1443) `c1785c5c966b02593896cee77b0716408018d7a6`: Git ancestry confirms #1295 +299/0, #1315 +232/0, R17 +61/0; exact file/blob witnesses and remaining gaps in S-C11/S-I03/S-I05/S-BATCH/S-F1F4/ASTRA:IF:N3:N10E:2/S-F6. Not blanket newest-wins, not new owner selection, not full scientific coverage.
 
