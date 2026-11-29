@@ -85,7 +85,7 @@
     "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination."
   ],
   "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
-  "next_eligible_operation": "Reciprocal A/B adversarial exchange against exact frozen source, only when B independent candidate is likewise conserved. No implementation crosswalk until competent receiving.",
+  "next_eligible_operation": "Apply and verify targeted corrections to A08F effective specification before reciprocal B review; route exact user instruction to NEIGHBOR-UX and PM/G4 through authorized receiving.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -516,7 +516,7 @@
     ],
     "all_applicable_boundary_leaves_binding": true
   },
-  "extraction_state": "AUTHOR_CANDIDATE_FROZEN_BEFORE_AB_REVIEW",
+  "extraction_state": "AUTHOR_FREEZE_WITH_BINDING_USER_CORRECTIONS_PENDING_EFFECTIVE_REPAIR",
   "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
   "operative_amendments": [
     {
@@ -540,5 +540,10 @@
     }
   ],
   "effective_corrections": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
-  "freeze_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json"
+  "freeze_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json",
+  "pending_direct_user_corrections": {
+    "revision": "A08F-U01",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
+    "status": "BINDING_USER_CORRECTIONS_RECORDED_EFFECTIVE_FIELDS_PENDING_REPAIR"
+  }
 }
