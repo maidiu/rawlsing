@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A03N4",
+  "revision": "A04",
   "predecessor_revision": {
-    "commit": "be5039fc41ed31669a03763a85fbf3b5d9558c25",
-    "revision": "A03N3",
-    "blob": "77992b04d30670602a54f3b6afdbfb210c56ca0c"
+    "commit": "42b8f931d2935b3828df4a0532e4719918a0b95a",
+    "revision": "A03N4",
+    "blob": "2e0d1bdcd32e321555d09c6319ed3c9bb0f3d1e8"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -31,13 +31,17 @@
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
       "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
       "revision": "A03N4-P3"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
+      "revision": "A04"
     }
   ],
   "completed_source_tranches": [
-    "L1–456, front matter and I–VI, independent author extraction"
+    "L1–580 I–VII"
   ],
   "outstanding_source_tranches": [
-    "VII L457–580",
     "VIII L581–715",
     "IX L716–786",
     "X L787–870",
@@ -47,17 +51,18 @@
   "actual_unresolved_work": [
     "Whole-HOME semantic audit, further splitting of any remaining compound claims where implementation states differ, specific theoretical tensions, cross-passage source reconciliation; no semantic completeness claimed.",
     "Independent A/B review and CIC receiving not begun; no implementation grades.",
-    "HQ_CURRENTNESS_HOLD for protected authority and paired records."
+    "HQ_CURRENTNESS_HOLD for protected authority and paired records.",
+    "Whole-HOME semantic reconciliation, fine granularity in remaining compound clauses, and minimum witness scope adjudication; independent B review not begun."
   ],
   "estimated_remaining_substantial_turns": "3–5 extraction/synthesis turns, then 2–4 adversarial review/revision turns; provisional.",
-  "next_eligible_operation": "Extract VII in corrected leaf schema, preserve identities and reconcile L72/VI distinctions with care, authority, recognition, love and emancipation.",
+  "next_eligible_operation": "Extract VIII then IX–XII from frozen source.",
   "counts": {
-    "requirements": 83,
-    "capabilities": 16,
-    "blocks": 235,
-    "claims": 1031,
+    "requirements": 102,
+    "capabilities": 20,
+    "blocks": 302,
+    "claims": 1174,
     "retained_aggregates": 39,
-    "adjudicable_conditions": 498,
+    "adjudicable_conditions": 609,
     "new_leaves": 183,
     "refined": 39
   },
