@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R012-DUEL05
+
+Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–05](A_DUEL_02.md) in order. R012 reconciles stale parent fields and positive-function scopes. Prior notices and R007 base retained below. [Structured root](HOMESPEC_A.json).
+
 # ACTIVE REVISION NOTICE — A-R011-DUEL04
 
 Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–04](A_DUEL_02.md) in order. R011 corrects further source-inconsistent inferences; previous notices and original R007 base conserved below. [Structured root](HOMESPEC_A.json).

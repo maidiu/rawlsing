@@ -317,7 +317,7 @@
         }
       ],
       "dependency_interpretation": "Existing requirement_id and capability dependency lists are constitutive related-function references (including reciprocal feedback, shared boundaries and full-scope dependencies), NOT a DAG, mandatory coexecution list, prerequisite to every local minimum, owner claim or independent implementation demand. R105's guarded junctions give actual temporal directions; local source-qualified conditions determine applicability. G4 may normalize cross-worker representation later.",
-      "active_revision": "A-R011-DUEL04",
+      "active_revision": "A-R012-DUEL05",
       "active_review_partitions": [
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
@@ -332,17 +332,17 @@
         },
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-          "blob": "ea6653c68a8bec4cdd4e7273c16b9ee86ecde3af",
+          "blob": "b7d0cb44ea3253b0b376908bff0609c827f1bf38",
           "readable_projection": {
             "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-            "blob": "4feb3f0ddd903e38fb9c3d06966f9dbfb813efc4"
+            "blob": "a46c6097161a48f2b723d1a74ec61f3d84798f20"
           },
           "mandatory": true,
-          "application_contract": "No new files. Existing A_DUEL_02.jsonl contains DUEL02, DUEL03, DUEL04 in sequence. Apply DUEL01 then all REQUIREMENT_AMENDMENT records in A_DUEL_02 in order; preserve exact old source and constituent identities, merged source claims and closure. New findings qualify earlier adjudications only at named scope; no independent grade. Direct-user corrections remain operative.",
-          "source_predecessor": "14528dcb99354fc6ebc4c412ad52d435072eba88"
+          "application_contract": "Existing A_DUEL_02.jsonl holds DUEL02→03→04→05 sequentially; apply DUEL01 first then all ordered REQUIREMENT_AMENDMENT records, dotted fields including array indices and JSON-structural equality for prior array-valued fields, retain IDs, source links and closure. R040 positive capability plus constitutive constraint in existing kind field; subordinate boundary status retained. No new ledger or implementation grade.",
+          "source_predecessor": "e9ead15cd9dc45c0246324f0e2cae7e386e6e489"
         }
       ],
-      "revision_note": "Immutable R007 base; apply DUEL01 then expanded DUEL02 (DUEL02→03→04). R011 self-cross-walk corrections and scoped retractions active; prior records and identities retained. A08F-U01-03 and direct-user adult-only/enclosure/retrospective authority remain binding.",
+      "revision_note": "Immutable R007 base; mandatory DUEL01 then expanded DUEL02→03→04→05. R012 reconciles stale ancillary fields and restores distinctive positive functions; prior records/IDs and direct-user determinations conserved.",
       "direct_user_receipts": [
         {
           "id": "NA-D02-U01",
@@ -51883,34 +51883,33 @@
           "new_reciprocal_correction_claims": 31
         }
       },
-      "active_revision": "A-R011-DUEL04",
+      "active_revision": "A-R012-DUEL05",
       "active_review_partition": {
         "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-        "blob": "ea6653c68a8bec4cdd4e7273c16b9ee86ecde3af",
+        "blob": "b7d0cb44ea3253b0b376908bff0609c827f1bf38",
         "readable_projection": {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-          "blob": "4feb3f0ddd903e38fb9c3d06966f9dbfb813efc4"
+          "blob": "a46c6097161a48f2b723d1a74ec61f3d84798f20"
         },
         "mandatory": true,
-        "application_contract": "No new files. Existing A_DUEL_02.jsonl contains DUEL02, DUEL03, DUEL04 in sequence. Apply DUEL01 then all REQUIREMENT_AMENDMENT records in A_DUEL_02 in order; preserve exact old source and constituent identities, merged source claims and closure. New findings qualify earlier adjudications only at named scope; no independent grade. Direct-user corrections remain operative.",
-        "source_predecessor": "14528dcb99354fc6ebc4c412ad52d435072eba88"
+        "application_contract": "Existing A_DUEL_02.jsonl holds DUEL02→03→04→05 sequentially; apply DUEL01 first then all ordered REQUIREMENT_AMENDMENT records, dotted fields including array indices and JSON-structural equality for prior array-valued fields, retain IDs, source links and closure. R040 positive capability plus constitutive constraint in existing kind field; subordinate boundary status retained. No new ledger or implementation grade.",
+        "source_predecessor": "e9ead15cd9dc45c0246324f0e2cae7e386e6e489"
       },
       "duel_progress": {
         "status": "RECIPROCAL_REVIEW_IN_PROGRESS",
         "counts": {
-          "A_amendments": 18,
-          "changed_constituents": 11,
+          "A_amendments": 16,
+          "changed_constituents": 5,
+          "changed_fields": 39,
           "added_constituents": 0,
-          "new_or_corrective_findings": 10,
-          "B_responses": 4,
-          "scoped_B_verifications": 8,
-          "correspondences": 6,
-          "source_links": 43
+          "findings": 7,
+          "corresponding_B_findings_received": 5,
+          "source_links": 18
         },
         "effective_constituent_count": 556,
         "overlay_application": "AUTHOR_IN_MEMORY_ORDERED_APPLICATION_CHECK_PASS",
-        "independent_verification": "R011 pending B; eight effective B minima verified only in named scope; no whole-specification certification",
-        "next": "B receive R011 and verify actual amendments; review remaining B R014 constituent corrections and historical residuals, then converge only against HOME."
+        "independent_verification": "R011/R012 pending B exact review; B R015 findings received at corresponding A scope only",
+        "next": "B exact review R011/R012, remaining constituent/parent coherence and historical residual source checks against HOME, converge through competent receiving."
       }
     }
   ]
