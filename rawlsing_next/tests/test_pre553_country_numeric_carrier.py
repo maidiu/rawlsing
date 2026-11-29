@@ -1153,7 +1153,7 @@ class CountryNumeric(unittest.TestCase):
             from tools.pyat_forge_tranche import bind_recipe,issuance_request,PinnedResultUse
             # Fixture recipe has exact native target fields, never inferred IDs.
             test_recipe={"id":"T","axes":["X","Y"],"operation":"same_case_joint",
-                         "recipe_sha256":"b"*64}
+                         "recipe_sha256":"b"*64,"discovery":{"fixture":True}}
             self.assertIn(query.ref,bind_recipe(test_recipe,workload))
             with self.assertRaisesRegex(RuntimeError,"HELD_RECIPE"):
                 bind_recipe({**test_recipe,"operation":"held_candidate"},workload)
