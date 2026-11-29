@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
-  "next_eligible_operation": "Receive B response to A09D3 and late verdicts, independently verify exact corrections and remaining joint RŪḤ, binding-tip/relevance routes; preserve direct user U01 and competent G4 receiving. No wholesale review.",
+  "next_eligible_operation": "Enter succession bank; address user U02 and conduct targeted source-authority repair before ordinary reciprocal closure.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "ALL_ACTIVE_MOVEMENTS_TARGETED_REVIEW; LATE_B_OVERLAY_INDEPENDENTLY_REPLAYED; RECIPROCAL_CLOSURE_PENDING",
+  "duel_state": "USER_AUTHORITY_RECONCILIATION_HOLD_AFFECTED_SCOPES; CONSERVE_DUEL",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -588,5 +588,16 @@
   "duel_third_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl",
   "duel_third_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl",
   "duel_third_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json",
-  "duel_late_B_receiving": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl"
+  "duel_late_B_receiving": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
+  "succession_bank": {
+    "revision": "A09D3R3-U02-SUCCESSION",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/00_START_HERE.md",
+    "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/MANIFEST.json",
+    "predecessor_cut": "bde8814ebc6805b715f689b0f4caa055b0b8e35b"
+  },
+  "latest_direct_user_authority_challenge": {
+    "revision": "A09D3R3-U02",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
+    "status": "BINDING_CORRECTIONS_RECORDED_EFFECTIVE_REPAIR_PENDING"
+  }
 }
