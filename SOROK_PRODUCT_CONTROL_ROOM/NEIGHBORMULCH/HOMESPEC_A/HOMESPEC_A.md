@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R009-DUEL02
+
+Apply [DUEL01](A_DUEL_01.md) then [DUEL02](A_DUEL_02.md) as mandatory active corrections. A08F-U01-03 is direct-user authority, not paraphrase of HOME. See [structured root](HOMESPEC_A.json). Earlier notice and base follow for conservation.
+
 # ACTIVE REVISION NOTICE — A-R008-DUEL01
 
 **The R007 text below is the immutable pre-duel base. Apply [A_DUEL_01.md](A_DUEL_01.md) / [A_DUEL_01.jsonl](A_DUEL_01.jsonl) as mandatory active corrections.** The original base remains at commit `214e7c2fcac906a9b4fe842a06abd3aa5be2415d`. Author overlay application mechanically checked; independent verification pending.
