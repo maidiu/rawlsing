@@ -3602,5 +3602,78 @@
       "registration": "https://github.com/maidiu/rawlsing/pull/1445#issuecomment-7251518759",
       "p0_registration": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-7251519093"
     }
+  },
+  "g4_pre_forge_functional_succession_r3": {
+    "status": "PROPOSED_SOURCE_STATIC_AND_USER_REPORTED_NATIVE",
+    "target": "c1785c5c966b02593896cee77b0716408018d7a6",
+    "base_protected": "827714e83743056939894a39736d72ea16bdc6dd",
+    "source_record": "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl",
+    "seams": [
+      "S-C11",
+      "S-I03",
+      "S-I05",
+      "S-BATCH",
+      "S-F1F4",
+      "ASTRA:IF:N3:N10E:2",
+      "S-F6"
+    ],
+    "component_refs": 20,
+    "parity_refs": 27,
+    "ancestry": {
+      "1225": {
+        "head": "358d558086946fb0e7a8681e8813ccd10fecfc38",
+        "ahead": 380,
+        "behind": 349
+      },
+      "1231": {
+        "head": "b29aa8d4a569d5fc579bdd87f1b1ff03204926b4",
+        "ahead": 380,
+        "behind": 355
+      },
+      "1295": {
+        "head": "172413fcf049a4a5aaefe0b81fe72a2480e8907e",
+        "ahead": 299,
+        "behind": 0
+      },
+      "1315": {
+        "head": "291019ca70635a85dbb12d99b7cad0f979ad6f27",
+        "ahead": 232,
+        "behind": 0
+      },
+      "1397": {
+        "head": "f4ba0e505a34c0baca271b8ab787b7032e56ed7e",
+        "ahead": 61,
+        "behind": 0
+      }
+    },
+    "native_receipt": {
+      "grade": "USER_WORKER_REPORTED_EXECUTED_AT_SHA__PRIVATE_CUSTODY_NOT_INDEPENDENTLY_READ",
+      "head": "c1785c5c966b02593896cee77b0716408018d7a6",
+      "url": "https://github.com/maidiu/rawlsing/issues/1444#issuecomment-7251659431",
+      "countries": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8
+      ],
+      "rows": 7337,
+      "physical_bytes": 1269760,
+      "headers_bytes": 58753570,
+      "retained_total_bytes": 60068049,
+      "construct_seconds": 765.365,
+      "prepare_seconds": 830.854,
+      "reopen_seconds": 202.833,
+      "peak_rss_bytes": 260710400,
+      "runtime_file_sha256": "dd5cf699070eaf3c528d97bd126d7bfd8166a7885010b0b95202cdf00ab34421",
+      "runtime_canonical_sha256": "ba886d87763fdeb4d91df784b9672d6604081c9eaf81fd9ef6b3d334d4a387e0",
+      "release_replay": "7/7 matched per country; see exact public return, private pins not inspected",
+      "original_i03": false
+    },
+    "remaining": "Existing #1444 bounded consumer proposal; original U43 and S2F; sourcefree scoped latest-head compatibility and actual historical function parity remain incomplete",
+    "user_mandate": "functional succession both directions, newest compatible target, preserve older and flawed, especially pre-FORGE",
+    "protected_receiving": "HELD"
   }
 }
