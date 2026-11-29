@@ -1468,7 +1468,7 @@ class CountryNativeEconomics(unittest.TestCase):
         native_output=captured.pop()
         self._cas_publication_court(root,products,native_output,baseline)
         self._risk_replay_factoring_court(root,native_output,baseline,common,baseline_reader)
-        self._fresh_proof_court(root,native_output,run,queries,baseline)
+        self._fresh_proof_court(root,native_output,run,queries,baseline,workload)
         del native_output
         # Actual process termination, not an exception which unwinds the
         # native session. Keep the original controlled interruption court.
@@ -1848,7 +1848,7 @@ class CountryNativeEconomics(unittest.TestCase):
             "changed_object_refused":True,"single_native_projection":True,
             "grade":"MATCHED_ACTUAL_NATIVE_CENSUS_NOT_PERSISTENT_PREPARATION"}),flush=True)
 
-    def _fresh_proof_court(self,root,output,run,queries,baseline):
+    def _fresh_proof_court(self,root,output,run,queries,baseline,workload):
         """Compare actual native replay reconstruction, not a simulated digest."""
         import os
         from rawlsing_next import pre553_durable_empirical_closure as durable
@@ -1867,17 +1867,26 @@ class CountryNativeEconomics(unittest.TestCase):
             return result
         changed=[]
         def corrupt_after_publish(pin,pub):
+            self.assertEqual(len(seen),1,"exactly one direct I03 must precede corruption")
             result=seen[0]
             before=result.source_scope_mode
             alternative=next(x for x in sorted(SOURCE_SCOPE_MODES) if x!=before)
             object.__setattr__(result,"source_scope_mode",alternative)
             changed.append((result,before))
-        # One partial operation; no additional native work can obscure the
-        # discrepancy between its published and returned proof.
+        # The immutable Batch schedule is hash ordered, not QUERY-first.
+        # End the partial run at its first actual QUERY, allowing preceding
+        # DISCOVERY units. Publish once at that boundary so no subsequent
+        # operation can obscure the published-versus-returned proof drift.
+        release,=output.release_identities
+        manifest=delivery._manifest(workload,release.release_ref)
+        through_first_query=next(i for i,u in enumerate(manifest.units,1)
+                                 if u.job_kind=="QUERY")
+        self.assertLess(through_first_query,len(manifest.units))
         try:
             with patch.object(CarrierNeutralResearchExecutor,"execute_i03",capture03):
                 with self.assertRaisesRegex(delivery.SavedDeliveryError,"CHECKPOINT_FINAL_CENSUS_DRIFT"):
-                    run(root/"r11-drift",max_units=1,checkpoint_every=1,
+                    run(root/"r11-drift",max_units=through_first_query,
+                        checkpoint_every=through_first_query,
                         checkpoint_observer=corrupt_after_publish)
         finally:
             for item,before in changed:object.__setattr__(item,"source_scope_mode",before)
