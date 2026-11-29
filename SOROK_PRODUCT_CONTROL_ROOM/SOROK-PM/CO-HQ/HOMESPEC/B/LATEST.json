@@ -1,7 +1,7 @@
 {
   "schema": "HOMESPEC_COMMON_R2",
   "worker": "SORACLE-CO-B",
-  "revision": "B-R05",
+  "revision": "B-R06",
   "status": "EXTRACTION_IN_PROGRESS",
   "frozen_home": {
     "repository": "maidiu/rawlsing",
@@ -25,22 +25,31 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.md",
       "blob": "40550ff306ed28d5ea76c21203c6cef11f23dbfe"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json",
+      "blob": "753e366c06db4405da6e5c491c4bd233f00d0dbe"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.md",
+      "blob": "070686a3f56ba19a1e8a94b808b569724ec054e5"
     }
   ],
   "predecessor": {
-    "revision": "B-R04",
-    "commit": "843b9b8466c71ecb296002ab373c87c3cd2e4c78"
+    "revision": "B-R05",
+    "commit": "7063b855dfa22b9a9514d6e30a3cc84985884ca2",
+    "pointer_blob": "5b36dfd2218dbded4784e87877039f9e7f102fac"
   },
   "counts": {
-    "requirements": 82,
-    "conditions": 572,
-    "capabilities": 17,
-    "source_blocks": 185,
+    "requirements": 109,
+    "conditions": 689,
+    "capabilities": 21,
+    "source_blocks": 235,
     "source_blocks_total": 556
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-R05",
+    "revision": "B-R06",
     "completed_source_tranches": [
       {
         "lines": [
@@ -80,16 +89,27 @@
         "nonblank_blocks": 69,
         "requirements": 35,
         "capabilities": 6
+      },
+      {
+        "lines": [
+          365,
+          456
+        ],
+        "movements": [
+          "VI"
+        ],
+        "nonblank_blocks": 50,
+        "requirements": 27,
+        "capabilities": 4
       }
     ],
     "outstanding_source_tranches": [
       {
         "lines": [
-          365,
+          457,
           1068
         ],
         "movements": [
-          "VI",
           "VII",
           "VIII",
           "IX",
@@ -100,22 +120,21 @@
       }
     ],
     "actual_unresolved_extraction_and_review_work": [
-      "R03/R04 corrected by targeted source-basis and atomization refinement; all previous IDs conserved. No A review, CIC crosswalk or implementation assessment.",
-      "First-pass semantic claim dispositions L1–364 remain revisable. Dense distinctions, scope of illustrated forms and parent/capability thresholds still require semantic audit across VI–XII, then adversarial review. Mechanical reciprocity does not establish correct source meaning.",
-      "Specific theoretical questions: general genesis/energy/affect mediation law; distributional and biocultural calibration; unconscious causal warrant; exact context-specific formation and resolution grain. No invented solutions.",
-      "R051/R047, R064/R014 and R069/R036 retain different functional scopes provisionally; adjudicate against remaining HOME, merge/split only with identity ancestry.",
-      "No source-level disagreement with A established (uninspected)."
+      "Earlier B-R05 partitions preserved unchanged; VI source claims independently decomposed and routed.",
+      "R083–R109 extend rather than replace earlier broad requirements; resolve cross-movement functional ancestry after full independent extraction; no wholesale normalization.",
+      "Distinguish source-stated SC-07 R0/R1, K0/K1/Kbad and equal-information/budget comparisons as validation apparatus, not runtime variant demand. Additional owner justified only by actual effect; sourcefree outcome not population law.",
+      "Exact semantic adjudication, scientific warrant and A/B review outstanding. No implementation grading or CIC receiving."
     ],
     "estimated_remaining_substantial_turns": {
       "range": [
         4,
         7
       ],
-      "assumptions": "VI–XII remain, approximately three to five substantial independent passes including earlier source-basis and atomization refinements, plus reciprocal review/repair. May exceed range if semantic disputes or source density require."
+      "assumptions": "VII–XII independent extraction plus semantic consolidation and later A/B review; no fixed quota."
     },
-    "next_eligible_operation": "Extract VI L365–456, then VII L457–580; conserve relational-field effects, six differently owned realities and directed psychic relation/slow motif formation without reducing them to dyadic attributes. Continue independent extraction.",
+    "next_eligible_operation": "Movement VII L457–580: care as means of injury, category authority, framework metabolism, possessive contradiction, home, Horizon and emancipation distinctions.",
     "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
-    "candidate_revision": "B-R05"
+    "candidate_revision": "B-R06"
   },
   "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
 }
