@@ -1,5 +1,5 @@
 {
-  "revision": "B-D06-SUCCESSION",
+  "revision": "B-D06R2-SUCCESSION",
   "date": "2026-11-29",
   "role": "SORACLE-CO-B HOMESPEC",
   "predecessor_cut": "6e13616c061c7de5cc8987c5db5f7b7b448aa7cd",
@@ -104,6 +104,12 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl",
       "blob": "bd2e2cdfee1725b98f8aebe0214e03638cca28f6",
       "application": "MANDATORY AFTER B-D05-R1. FIELD_AMENDMENT expected-before exact replay across all record types. Retained aggregates not independent grades; subordinate children are existing parent decompositions, not new permanent functions. Dependency lists and capability essential_dependencies are related-function navigation and scoped causal conditions, NOT universal conjunctions or startup/build-order DAG; read actual propositions, scope and source for when a condition is necessary. Preserve causal precedence, independent material settlement and actor access, conditional enrichment, developmental emergence and feedback. No new schema or evidence procedure."
+    },
+    {
+      "revision": "B-D06-R2",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl",
+      "blob": "f37403792ceff12489e4c855efb34722452ce416",
+      "application": "MANDATORY AFTER B-D06-R1. Exact ordered FIELD_AMENDMENT replacements of existing parent and SOURCE_COVERAGE records. No new requirement or grade. F01 already corrected D06. F02/F03 operative repairs. Evidence scope and U02 binding."
     }
   ],
   "review_files": [
@@ -151,9 +157,14 @@
     "scope": "Targeted A09D5 reciprocal delta review (R16/R53/R67/R118/R144/R146/R147/R148) against HOME; B dependency scope, parent/leaf/classification, two exact inherited crosswalks, direct mandates and specific courts. Not full independent replay of A or exhaustive B leaf audit."
   },
   "latest_A_at_publication": {
-    "commit": "e0f5161124a2e9412f02edc1a30e10bc43415cd7",
-    "blob": "df00984a47b3a1298da709e9f00dda4e87cc3668",
-    "revision": "A09D6"
+    "revision": "A09D6",
+    "commit": "c19c8732054c161581a42e6513346a5b95ac18e3",
+    "pointer_blob": "df00984a47b3a1298da709e9f00dda4e87cc3668",
+    "receipt": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D6_RECIPROCAL_B_D04_D05_RECEIVING.md",
+      "blob": "bd79fe4f3146949b855f761bec2c453a9b64d247",
+      "commit": "0c82707961a2884911a918a67ddab74519e4dc9d"
+    }
   },
   "authority_inputs": [
     {
@@ -169,14 +180,14 @@
   ],
   "entrypoint": {
     "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/SUCCESSION/2026.11.29.B-D06/00_START_HERE.md",
-    "blob": "581718b41e08afa5e5457d46501b3a038b517421"
+    "blob": "607c73d957fcdfdcda219001adf76bde5759aedc"
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D06",
-    "stage": "SOURCE_TARGETED_RECIPROCAL_DELTA_CONSERVED_PENDING_A_AND_G4_RECEIVING",
-    "prior_fields_replayed": 233,
-    "new_fields": 37,
+    "revision": "B-D06R2",
+    "stage": "SCOPED_RECIPROCAL_A09D6_RESIDUALS_REPAIRED_PENDING_COMPETENT_RECEIVING",
+    "prior_fields_replayed": 270,
+    "new_fields": 5,
     "touched_existing_records": {
       "REQUIREMENT": 15,
       "CAPABILITY": 2,
@@ -195,11 +206,28 @@
     "replay_errors": 0,
     "scope": "Targeted A09D5 reciprocal delta review (R16/R53/R67/R118/R144/R146/R147/R148) against HOME; B dependency scope, parent/leaf/classification, two exact inherited crosswalks, direct mandates and specific courts. Not full independent replay of A or exhaustive B leaf audit.",
     "remaining": [
-      "Independent A verification of B-D04/D05/D06, actual consequential disagreements only; competent CO/NEIGHBOR/PM/G4 source/identity and cross-owner receiving. No generic normalization or broad self-audit without new evidence.",
-      "HQ_CURRENTNESS_HOLD: protected PROGRAMMA/CURRENT_PROGRESS pair R39 + MII addendum not updated; no protected writer lease/full code and execution/reviewer/CIC reconciliation. Proposed exact B-D06 and A09D5 delta to competent receiving; no grading, code changes or runtime tests."
+      "A exact review of D06/R2 residual corrections including six local subconditions and crosswalks; B's A09D5 review targeted, not full replay; no new broad audit unless actual HOME conflict. Competent CO/NEIGHBOR/PM/G4 source/identity and cross-owner receiving remains.",
+      "HQ_CURRENTNESS_HOLD: protected paired progress R39+MII addendum unmodified; no writer lease or whole code/test/reviewer/CIC reconciliation. Proposed intake A09D5+A09D6/B-D06R2 exact delta; no engineering or grades."
     ],
-    "next_eligible_operation": "Receive A latest exact verdict on B and any material HOME delta; resolve demonstrated discrepancies and send candidate pair to competent G4, preserving both histories. Do not repeat D01–D06 or load all files into conversation."
+    "next_eligible_operation": "Receive A exact D06/R2 verdict, reconcile demonstrated material defects with HOME, then competent G4/CIC receiving; stop broad self-audit.",
+    "round_D06_total_fields": 42,
+    "targeted_prior_fields_replayed_for_R2": 11,
+    "prior_route_and_witness_replacements_replayed": 17,
+    "independent_A_receiving": {
+      "revision": "A09D6",
+      "receipt": {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D6_RECIPROCAL_B_D04_D05_RECEIVING.md",
+        "blob": "bd79fe4f3146949b855f761bec2c453a9b64d247",
+        "commit": "0c82707961a2884911a918a67ddab74519e4dc9d"
+      },
+      "scope": "Independent B-D05 replay 233 fields/17 route-witness patches; nine scoped source decisions; no whole-spec acceptance. F01 corrected D06; F02 operative D06/full R2; F03 R2 R168/H-L1005."
+    }
   },
   "application": "Verify entrypoint blob, source/base/overlay blobs by pinned cut or current branch with exact hash. Live DUEL/LATEST.json governs successor delta; never restore bank over a changed pointer. No bulk context load.",
-  "note": "GitHub durable succession bank; not native Library deposit or protected authority."
+  "note": "GitHub durable succession bank; prior exact cut preserved; no native Library deposit or protected authority.",
+  "previous_bank": {
+    "commit": "c19c8732054c161581a42e6513346a5b95ac18e3",
+    "manifest_blob": "6455c5bfa2c2ae6cbb2a4f00e247a6dd540a74b0",
+    "entrypoint_blob": "581718b41e08afa5e5457d46501b3a038b517421"
+  }
 }
