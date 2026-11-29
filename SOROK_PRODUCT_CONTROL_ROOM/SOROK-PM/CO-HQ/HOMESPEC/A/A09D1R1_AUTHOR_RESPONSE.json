@@ -1,0 +1,45 @@
+{
+  "record_type": "AUTHOR_RESPONSE",
+  "revision": "A09D1R1",
+  "findings": [
+    "CO-A-D1-F04",
+    "CO-A-D1-F06",
+    "CO-A-D1-F10",
+    "CO-A-D1-F13",
+    "CO-A-D1-F14",
+    "CO-A-D1-F15"
+  ],
+  "responses": [
+    {
+      "finding": "CO-A-D1-F04",
+      "response": "PARTIALLY_RESOLVED",
+      "detail": "R19 explicit positive route; R30/R32 joint scope still to be reviewed."
+    },
+    {
+      "finding": "CO-A-D1-F06",
+      "response": "ACCEPTED_AND_CORRECTED",
+      "detail": "R15 threshold distinguishes caregiver afterlife from smallest child acquisition."
+    },
+    {
+      "finding": "CO-A-D1-F10",
+      "response": "ACCEPTED_AND_CORRECTED",
+      "detail": "R29/R147 positive operative semantic contribution and scoped minimum."
+    },
+    {
+      "finding": "CO-A-D1-F13",
+      "response": "ACCEPTED_AND_CORRECTED_A_SIDE",
+      "detail": "R106 restores mandatory mother-first."
+    },
+    {
+      "finding": "CO-A-D1-F14",
+      "response": "ACCEPTED_AND_CORRECTED_A_SIDE",
+      "detail": "R148 restores required projection."
+    },
+    {
+      "finding": "CO-A-D1-F15",
+      "response": "PARTIALLY_RESOLVED",
+      "detail": "R144/R161 effective A scope/conditions changed; exact NEIGHBOR owner intake and B counterpart correction still required."
+    }
+  ],
+  "verification": "Author field preconditions built from exact frozen bases + A08F effective read projection; checked all minimum IDs are adjudicable. Independent review pending."
+}
