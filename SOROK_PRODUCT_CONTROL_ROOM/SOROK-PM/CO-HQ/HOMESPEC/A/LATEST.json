@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A08T1",
+  "revision": "A08T1R1",
   "predecessor_revision": {
-    "commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
-    "revision": "A07R1",
-    "blob": "135fd46d59c70fd218c44feee0f0e58e04244aa1"
+    "commit": "ee84bde49c94422d0129bdcd6a1db7ec566c478e",
+    "revision": "A08T1",
+    "blob": "23a7ff2ef561be94b98ee4d60b3fdfe47f6757be"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -519,9 +519,10 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
       "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.md",
-      "revision": "A08T1",
+      "revision": "A08T1R1",
       "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
-      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW"
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+      "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f"
     }
   ]
 }
