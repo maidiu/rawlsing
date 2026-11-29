@@ -1040,7 +1040,10 @@ def stage_construct(context: RunnerContext, events: Path) -> None:
             require_current=context.resolver.require_current,
             country_keys=selected_keys,
             retained_receipts=retained,
-            max_open_countries=1,
+            # WVS7 has many country partitions. Keep the established carrier
+            # builder, but batch up to its supported 64 countries per source
+            # pass instead of replaying the full SAV once per country.
+            max_open_countries=64,
             pending_bytes=64 * 1024 * 1024,
             min_free_bytes=DISK_RESERVE,
             on_progress=lambda state: _emit(context, events, **state),
