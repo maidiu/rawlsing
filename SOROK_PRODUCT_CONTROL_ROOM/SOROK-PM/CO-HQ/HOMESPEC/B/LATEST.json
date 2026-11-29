@@ -1,7 +1,7 @@
 {
   "schema": "HOMESPEC_COMMON_R2",
   "worker": "SORACLE-CO-B",
-  "revision": "B-R08",
+  "revision": "B-R09",
   "status": "EXTRACTION_IN_PROGRESS",
   "frozen_home": {
     "repository": "maidiu/rawlsing",
@@ -49,23 +49,31 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.md",
       "blob": "9c73f4862db43517c4f79bb16d308444580765cf"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json",
+      "blob": "a861be7dd4c1cb8343d60dcdd0bdcfce4ff1fbec"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.md",
+      "blob": "c9bb9162923f05f42caf3f8888a9977aa60125c9"
     }
   ],
   "predecessor": {
-    "revision": "B-R07",
-    "commit": "14de1a71ada97afe24c175bc8c68cb9ec0304e92",
-    "pointer_blob": "81f288572d35bb55d46f37e307732cc73ff89e79"
+    "revision": "B-R08",
+    "commit": "f7661eaa88b00937032ad3dcd06e9f00ba5943da",
+    "pointer_blob": "a08c159ce8a2c7077e3febc999967f20d472ddaf"
   },
   "counts": {
-    "requirements": 172,
-    "conditions": 1039,
-    "capabilities": 33,
-    "source_blocks": 403,
+    "requirements": 194,
+    "conditions": 1193,
+    "capabilities": 38,
+    "source_blocks": 556,
     "source_blocks_total": 556
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-R08",
+    "revision": "B-R09",
     "completed_source_tranches": [
       {
         "lines": [
@@ -142,9 +150,7 @@
         "nonblank_blocks": 101,
         "requirements": 28,
         "capabilities": 6
-      }
-    ],
-    "outstanding_source_tranches": [
+      },
       {
         "lines": [
           787,
@@ -154,24 +160,29 @@
           "X",
           "XI",
           "XII"
-        ]
+        ],
+        "nonblank_blocks": 153,
+        "requirements": 22,
+        "capabilities": 5
       }
     ],
+    "outstanding_source_tranches": [],
     "actual_unresolved_extraction_and_review_work": [
-      "VIII–IX initial extraction, prior partitions immutable. Cross-movement identity and adequacy remain adjudicable.",
-      "Generation cadence and historical owner evidence separate from function. No implementation grade.",
-      "Remaining X–XII and governing/historical custody; no A inspection."
+      "All frozen active HOME blocks dispositioned at initial author extraction. Final cumulative verification and governing/historical custody next.",
+      "XII source-stated courts and theoretical questions conserved separately from runtime requirements. Repeated collision formulations cross-reference existing identities.",
+      "Cross-movement overlap and granularity/source-basis adjudication remain for review; no wholesale normalization.",
+      "No A inspection, implementation grading, protected receiving or scientific claim."
     ],
     "estimated_remaining_substantial_turns": {
       "range": [
         1,
         3
       ],
-      "assumptions": "Remaining independent extraction and later reciprocal review, no quota."
+      "assumptions": "Cumulative verification/custody and separate adversarial review/repair, subject to counterpart readiness."
     },
-    "next_eligible_operation": "X–XII, exact governing/historical custody and independent extraction gate.",
+    "next_eligible_operation": "Cumulative record/source verification and exact governing/historical custody. Conserve candidate before any A exchange.",
     "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
-    "candidate_revision": "B-R08"
+    "candidate_revision": "B-R09"
   },
   "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
 }
