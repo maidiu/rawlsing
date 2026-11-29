@@ -1,6 +1,6 @@
-# NEIGHBOR HOMESPEC B — NB-R005
+# NEIGHBOR HOMESPEC B — NB-R006
 Status: EXTRACTION_IN_PROGRESS. Derived from HOMESPEC_B.jsonl and its exact-blob partitions. No implementation grade or A consultation.
-Post-tranche integrity normalization: explicit full-realization constituent ID resolution, dense-source claim-specific excerpts, source-basis correction for derived heterogeneous composition and proposed-spine circuit, shared adjudication identities for repeated demands, and physical partitioning of one authoritative logical specification. No new source tranche or counterpart consultation.
+Post-tranche integrity normalization: explicit full-realization constituent ID resolution, 51 dense-source claim-specific excerpts, source-basis correction for derived heterogeneous composition and proposed-spine circuit, shared adjudication identities for repeated demands, and physical partitioning of one authoritative logical specification. No new source tranche or counterpart consultation. R006 corrects checkpoint count and rechecks unchanged HOME and live OATH.
 Frozen [HOME](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md), blob 951fae9c22dc39dd526a635b047dc33e5aaa57bf.
 
 ## NB-C01 — Encounter: An independently living person as the object of acquaintance
