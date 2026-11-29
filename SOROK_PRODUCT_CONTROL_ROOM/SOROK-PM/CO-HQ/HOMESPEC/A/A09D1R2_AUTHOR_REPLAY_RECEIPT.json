@@ -1,0 +1,28 @@
+{
+  "record_type": "AUTHOR_REPLAY_AND_CORRESPONDENCE_RECEIPT",
+  "revision": "A09D1R2",
+  "reviewed_A": "816ef9c2742f5906356f1c53138678bb2df68dd5",
+  "preduel_B": {
+    "commit": "723ca7c640a1e1da7230fda01c13863a5c8d1a64",
+    "pointer_blob": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+    "revision": "B-R10"
+  },
+  "readback": {
+    "findings_blob": "4019df3ca9a5f0e2b4e3a6e8f26d90ad017060f3",
+    "amendment_blob": "33e7d94ac87e784292fe3b8177bd4bc1e9a9b026",
+    "projection_blob": "2e5cbc66e47cfba509ef68d5a92289cf8e6fae8b",
+    "response_blob": "51590af5086f1418b02df335960427c8b5a7a8ce",
+    "scope": "Replayed 16 A09D1R1 amendments onto the exact A08F effective projection + four immutable base partitions containing the eight affected requirements; checked before-values, effective projection, valid adjudicable minimum/boundary/alternative leaf references. 0 errors. This does not repeat full A08T1/T2 application, establish semantic correctness, or independently verify author fixes."
+  },
+  "counts": {
+    "findings": 18,
+    "critical": 6,
+    "amendments": 16,
+    "touched_requirements": 8,
+    "provisional_correspondences": 8,
+    "mutually_adjudicated_correspondences": 0,
+    "independently_verified_corrections": 0
+  },
+  "remaining": "F02/F12/F16/F18 and full R30/R32 route require author refinement. B responses pending. U01 competent NEIGHBOR/PM/G4 receiving pending. No complete movement-level coverage claim. Next VI–VIII, then remaining IX–XII and whole-HOME challenge. Preserve historical no-drop and protected HQ_CURRENTNESS_HOLD.",
+  "estimated_remaining_substantial_turns": "At least 2–4 further review tranches plus reciprocal correction/readback turns, contingent on actual discrepancies and B response. No deadline or off-turn work promised."
+}
