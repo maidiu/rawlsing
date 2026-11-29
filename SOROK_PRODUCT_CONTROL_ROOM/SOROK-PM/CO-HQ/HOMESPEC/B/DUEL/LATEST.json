@@ -1,6 +1,6 @@
 {
-  "revision": "B-D02",
-  "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_B_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
+  "revision": "B-D03",
+  "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -191,38 +191,44 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_RUH_RELATIONAL_REPRODUCTION_REVIEW.md",
       "blob": "2d2a5f1902c96241803d98faa11930846f452e72"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_RUH_PRODUCTIVE_TIME_AND_EPISTEMIC_LIFE_REVIEW.jsonl",
+      "blob": "27c9c55baaccf218606a697ac8d9de1d5eac96a3"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_RUH_PRODUCTIVE_TIME_AND_EPISTEMIC_LIFE_REVIEW.md",
+      "blob": "b9d148c9103ca2b0f10b1f999bc2fdd9c8f4a197"
     }
   ],
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D02",
-    "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_B_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
-    "reviewed_domains": [
-      "Targeted V L222–361, VI L365–455, VII L457–577; residual IV and VIII–XII not exhausted.",
-      "Selected nine-pass historical L39–43,67,79–85,101,105,115,149,153–177.",
-      "A09D1R2 findings and A09D1R1 effective projection; U01 documented intake; no full independent replay."
-    ],
-    "new_findings": 11,
-    "prior_B_findings": 12,
-    "A_findings_responses": 18,
-    "author_amendment_fields": 47,
-    "touched_B_requirements": 35,
-    "composition_routes": 7,
-    "source_routes": 131,
-    "independently_verified_B_corrections": 0,
+    "revision": "B-D03",
+    "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
+    "new_findings": 10,
+    "cumulative_B_findings": 33,
+    "A_second_findings_responses": 14,
+    "A_first_duel_correction_reviews": 12,
+    "author_amendment_fields": 13,
+    "touched_requirements": 12,
+    "source_routes": 71,
+    "composition_routes": 5,
+    "scoped_condition_witnesses": 8,
+    "prior_B_fields_replayed": 47,
+    "replay_errors": 0,
     "closed_joint_findings": 0,
+    "reviewed_scope": "VIII–IX targeted active source L585–783, X–XII selected epistemic/owner/validation passages L791–1067, historical L285–342 and A09D2R2 corrections/response. Not exhaustive leaf/source no-drop; historical source not newly scientific authority.",
     "unresolved": [
-      "A responses and B overlay independent verification pending; residual IV/V–VII and VIII–XII review; no semantic no-drop claim.",
-      "U01 original chats not independently retrieved; NEIGHBOR competent receiving and privacy held.",
-      "HQ_CURRENTNESS_HOLD on protected PROGRAMMA/G4/CIC and paired progress; no implementation grades or engine changes."
+      "Residual IV–VII fine-grain claims, VIII upstream historical owner/source crosswalk and generation cadence full scope, IX–XII residual attribution/control/validation and whole-HOME reconciliation.",
+      "A reciprocal verification of B D02/D03 pending; A R12 recognition/love and R40 split unresolved; temporal junction and U01 cross-owner scope require competent receiving.",
+      "HQ_CURRENTNESS_HOLD: no protected writer authority or full exact engineering/test/reviewer/CIC reconciliation. Protected R39 plus MII addendum unchanged in inspected pair; proposed PM/G4 receiving is exact B-D03 specification delta after reciprocal review. No engineering change or grade."
     ],
-    "next_eligible_operation": "Read exact A responses, review VIII–XII and residual IV, verify reciprocal corrections and whole-first composition; then competent G4 candidate receiving.",
-    "estimated_remaining_substantial_turns": "2–4 substantive review/repair tranches plus reciprocal verification as needed."
+    "next_eligible_operation": "Receive A exact subsequent review, independently verify effective changes; complete targeted remaining IX–XII/IV source claims and validation obligations; adjudicate remaining discrepancies and prepare single competent G4 receiving without duplicate functional IDs."
   },
   "predecessor_duel": {
-    "revision": "B-D01",
-    "commit": "f3d2d39004b29fef32acb56f82c87afe7c798efa",
-    "pointer_blob": "2518b58bbb2ef7f75ed8ab13893c8432c3867f63"
+    "revision": "B-D02",
+    "commit": "110799105de22c6f09788785a5099e323d949202",
+    "pointer_blob": "938bd81035def9668dbe9c1599658383909081d2"
   },
   "effective_B_candidate": {
     "base_revision": "B-R10",
@@ -234,14 +240,20 @@
         "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
         "blob": "96b2e2961f908214f972302f3cceca91e688e205",
         "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements; effective replacements supplied. COMPOSITION_ADJUDICATION_ROUTE is non-gradeable, not a new permanent identity. Original B-R10 LATEST and partitions remain immutable."
+      },
+      {
+        "revision": "B-D03-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+        "blob": "b565a1164abe77c3e3dd69c47da4af51d2dd42cc",
+        "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements after B-D02-R1. SCOPED_CONDITION_WITNESS applies to existing constituent IDs, composition routes non-gradeable. Original B-R10 unchanged."
       }
     ]
   },
   "counterpart_current_reviewed": {
-    "revision": "A09D1R2",
-    "commit": "2f47918813815f2330474f5319c1eb753d919b53",
-    "pointer_blob": "b87b0e5d0161ba146bae1b1122c23444ba5053e8",
-    "findings_blob": "4019df3ca9a5f0e2b4e3a6e8f26d90ad017060f3",
-    "effective_projection_blob": "2e5cbc66e47cfba509ef68d5a92289cf8e6fae8b"
+    "revision": "A09D2R2",
+    "commit": "de19d13432f0a6efd492e52ea2c57124b8912b95",
+    "pointer_blob": "bfa4d5b6b9500357bbaaaa4cbe073a0fb065cb3b",
+    "findings_blob": "4e0b3f415267848fa81ca3a211bdd17adad3ad31",
+    "effective_projection_blob": "f474b8d8b05602e268915bf7e1593ceada3037ef"
   }
 }
