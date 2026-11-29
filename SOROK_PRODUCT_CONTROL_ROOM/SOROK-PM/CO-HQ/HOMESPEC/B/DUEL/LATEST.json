@@ -1,6 +1,6 @@
 {
-  "revision": "B-D01",
-  "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS",
+  "revision": "B-D02",
+  "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_B_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -183,152 +183,65 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D01_RUH_WHOLE_FIRST_REVIEW.md",
       "blob": "396eed837a9fcc76c7f72d9f1dd48c799112b1bc"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_RUH_RELATIONAL_REPRODUCTION_REVIEW.jsonl",
+      "blob": "70b97c43bb637c5c67164e4f30c1c87cb1c0a2bc"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_RUH_RELATIONAL_REPRODUCTION_REVIEW.md",
+      "blob": "2d2a5f1902c96241803d98faa11930846f452e72"
     }
   ],
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D01",
-    "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS",
+    "revision": "B-D02",
+    "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_B_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
     "reviewed_domains": [
-      "HOME I–III organizing historical movement, embodied genesis, care, expenditure, effective material power (selected effective records A R01–R29 and B R003–R033)",
-      "Cross-movement targeted review IV–V generative possibility and differential integration (A R39, B R035/R037/R040/R041/R047/R048–052), VII care/authority/framework/emancipation (A R85/R90/R96/R102, B R110/R111/R112/R115/R118/R121/R124/R136/R138), VIII stability/reproduction (A R110/R113, B R151–154), XI–XII constitutive whole and generative fusion (A R146/R156/R157/R160/R162, B R185/R193/R194). These are complementary passage checks, not completed review of all those movements.",
-      "Nine-pass historical source L11–119 selected passages: production of producer, pre-object movement, new vulnerability, objectification/appropriation, contradictory reproduction and use of life; historical status only."
+      "Targeted V L222–361, VI L365–455, VII L457–577; residual IV and VIII–XII not exhausted.",
+      "Selected nine-pass historical L39–43,67,79–85,101,105,115,149,153–177.",
+      "A09D1R2 findings and A09D1R1 effective projection; U01 documented intake; no full independent replay."
     ],
-    "not_yet_reviewed": [
-      "Comprehensive block/condition-level reciprocal adjudication of all remaining domains including ordinary-life detail, all actor-local psychodynamics and expression, independent relational networks and directional relations/motifs, institutional and Horizon distinctions, adult/child entrances, event/action/portal and perception, research and V2 authority, scientific and validation scope. I–III residual fine-grain source claim review remains; this turn's findings are cross-domain targeted rather than exhaustive."
-    ],
-    "findings": {
-      "raised": 12,
-      "counterpart_review_findings": 11,
-      "self_challenge_findings": 11,
-      "authority_intakes": 3,
-      "independently_verified_corrections": 0,
-      "closed": 0
-    },
-    "responses": "B accepts in principle its identified defects as proposed correction; no operative amendments yet, no A response, no correction independently verified. Three A08F-U01 authority items are separately received as documented intake, original chats not independently recovered; no theory disagreement inferred from those.",
-    "reconciliation": [
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "complementary_scope_and_composition",
-        "A": [
-          "CO-A-R01",
-          "CO-A-R02",
-          "CO-A-R04",
-          "CO-A-R156"
-        ],
-        "B": [
-          "B-CO-R003",
-          "B-CO-R004",
-          "B-CO-R193"
-        ],
-        "meaning": "A R02 gives production/reproduction explicit identity; B splits autonomous life and joined circuit. Common composite threshold F001, not additive grades."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "broader_and_narrower_decomposition",
-        "A": [
-          "CO-A-R10",
-          "CO-A-R11",
-          "CO-A-R12"
-        ],
-        "B": [
-          "B-CO-R010",
-          "B-CO-R011",
-          "B-CO-R012",
-          "B-CO-R013",
-          "B-CO-R016",
-          "B-CO-R017"
-        ],
-        "meaning": "B splits bodily regulation from embodied ontology, A conation encompasses expectation and striving; conserve scope and causal precedence, not one ID per name."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "complementary_constituent_conditions",
-        "A": [
-          "CO-A-R15",
-          "CO-A-R16",
-          "CO-A-R85",
-          "CO-A-R162"
-        ],
-        "B": [
-          "B-CO-R019",
-          "B-CO-R021",
-          "B-CO-R110",
-          "B-CO-R111"
-        ],
-        "meaning": "Independent child learning, actual care, reciprocal role change distinct scopes. F005."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "complementary_constituent_conditions",
-        "A": [
-          "CO-A-R11",
-          "CO-A-R23",
-          "CO-A-R24",
-          "CO-A-R25",
-          "CO-A-R26",
-          "CO-A-R113"
-        ],
-        "B": [
-          "B-CO-R012",
-          "B-CO-R025",
-          "B-CO-R026",
-          "B-CO-R028",
-          "B-CO-R029",
-          "B-CO-R152",
-          "B-CO-R153"
-        ],
-        "meaning": "Same broad material genealogy, uneven role/cost/appropriation. F004."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "broader_and_narrower_decomposition",
-        "A": [
-          "CO-A-R39",
-          "CO-A-R21"
-        ],
-        "B": [
-          "B-CO-R048",
-          "B-CO-R049",
-          "B-CO-R050",
-          "B-CO-R051"
-        ],
-        "meaning": "B differentiates historical integration, authority, simultaneous activity and reciprocal genesis; A explicit scoped leaves. F008; do not collapse conflict into integration."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "complementary_constituent_conditions",
-        "A": [
-          "CO-A-R90",
-          "CO-A-R96",
-          "CO-A-R102"
-        ],
-        "B": [
-          "B-CO-R118",
-          "B-CO-R121",
-          "B-CO-R124",
-          "B-CO-R144"
-        ],
-        "meaning": "Transduction, feedback, framework capture and possible generative appropriation. F012."
-      },
-      {
-        "status": "PROVISIONAL_CORRESPONDENCE",
-        "kind": "same_core_with_stronger_minimum_in_A",
-        "A": [
-          "CO-A-R160"
-        ],
-        "B": [
-          "B-CO-R194"
-        ],
-        "meaning": "A explicit antecedent efficacy and actual AB+C consumer; B differentiated later condition and independent accounts. F006; retain one underlying fusion identity at eventual competent receiving."
-      }
-    ],
+    "new_findings": 11,
+    "prior_B_findings": 12,
+    "A_findings_responses": 18,
+    "author_amendment_fields": 47,
+    "touched_B_requirements": 35,
+    "composition_routes": 7,
+    "source_routes": 131,
+    "independently_verified_B_corrections": 0,
+    "closed_joint_findings": 0,
     "unresolved": [
-      "A effective fields for U01 pending in inspected pointer; consult exact successor before reviewing affected requirements. Full replay of amendment application not performed; base and overlay identities verified and relevant effective fields inspected.",
-      "No exact A review of B yet received/inspected in this pass. No new protected receiving or implementation grade. Historic corpus semantic completeness held."
+      "A responses and B overlay independent verification pending; residual IV/V–VII and VIII–XII review; no semantic no-drop claim.",
+      "U01 original chats not independently retrieved; NEIGHBOR competent receiving and privacy held.",
+      "HQ_CURRENTNESS_HOLD on protected PROGRAMMA/G4/CIC and paired progress; no implementation grades or engine changes."
     ],
-    "next_eligible_operation": "Continue independently authorized review: resolve A successor U01 effective correction fields, inspect counterpart findings if present, apply targeted B author correction overlay preserving frozen B-R10, then next substantial source domain V–VII (PFF depths, differential integration, directed relation/motif, relational afterlife, authority/emancipation) with exact source/condition-level examination. Recheck F001–F012 against exact corrected revisions and preserve disagreements.",
-    "estimated_remaining_substantial_turns": "At least 3–6 further substantial turns for remaining source-domain review, responses and independent verification; scope depends on findings, no quota or completion claim.",
-    "receiving": "HQ_CURRENTNESS_HOLD on protected PROGRAMMA/CURRENT_PROGRESS and G4/CIC receiving, exact live implementation/tests/rights not reconciled in this theoretical commission. Proposed receiving delta: B-D01 exact two pre-duel cuts and open material findings, no implementation/scientific grade; competent PM/G4 route after reviewed corrections."
+    "next_eligible_operation": "Read exact A responses, review VIII–XII and residual IV, verify reciprocal corrections and whole-first composition; then competent G4 candidate receiving.",
+    "estimated_remaining_substantial_turns": "2–4 substantive review/repair tranches plus reciprocal verification as needed."
+  },
+  "predecessor_duel": {
+    "revision": "B-D01",
+    "commit": "f3d2d39004b29fef32acb56f82c87afe7c798efa",
+    "pointer_blob": "2518b58bbb2ef7f75ed8ab13893c8432c3867f63"
+  },
+  "effective_B_candidate": {
+    "base_revision": "B-R10",
+    "base_commit": "573fe8577ff52e881341b28c37cf46c2b389aa96",
+    "base_pointer_blob": "0a19329a78c8ba1b311979ec26e02d5d2f4edf0",
+    "mandatory_ordered_overlays": [
+      {
+        "revision": "B-D02-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+        "blob": "96b2e2961f908214f972302f3cceca91e688e205",
+        "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements; effective replacements supplied. COMPOSITION_ADJUDICATION_ROUTE is non-gradeable, not a new permanent identity. Original B-R10 LATEST and partitions remain immutable."
+      }
+    ]
+  },
+  "counterpart_current_reviewed": {
+    "revision": "A09D1R2",
+    "commit": "2f47918813815f2330474f5319c1eb753d919b53",
+    "pointer_blob": "b87b0e5d0161ba146bae1b1122c23444ba5053e8",
+    "findings_blob": "4019df3ca9a5f0e2b4e3a6e8f26d90ad017060f3",
+    "effective_projection_blob": "2e5cbc66e47cfba509ef68d5a92289cf8e6fae8b"
   }
 }
