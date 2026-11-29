@@ -1,11 +1,11 @@
-# NEIGHBOR HOMESPEC B — NB-R003
+# NEIGHBOR HOMESPEC B — NB-R004
 Status: EXTRACTION_IN_PROGRESS. Derived from HOMESPEC_B.jsonl. No implementation grade or A consultation.
-User Turn 1 normalization; all previous IDs retained, 13 independently distinguishable subordinate conditions added; exact source propositions, explicit source-basis/interpretive threshold separation, per-block claim ledger and stronger circuit thresholds. No new tranche. #1332 successor d48a12741418e9e8e5da91c036f40b99db90bb23 has identical HOME blob/text; frozen cut retained.
+Independent expansion through Movements IV–VI at unchanged frozen HOME. Prior requirement/constituent identities retained; complementary lines extend R016/R017/R025/R030/R033. New R034–R065, including distinct attention opportunity cost. Capability-level minima strengthened. No A consultation, CIC mapping, implementation grading or engineering.
 Frozen [HOME](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md), blob 951fae9c22dc39dd526a635b047dc33e5aaa57bf.
 
 ## NB-C01 — Encounter: An independently living person as the object of acquaintance
 The visitor approaches a particular independently continuing Other through an intelligible occasion; acquaintance is neither owed nor manufactured.
-Minimum: Independent antecedent life and a genuine situated occasion; no guaranteed relational outcome.
+Minimum: Admitted independent person/history and truthful particular antecedent → real socially available opportunity → participant selection and actual encounter → separate valuation and continued independent life; neither disclosure of fiction nor isolated refusal alone suffices.
 Full: A person whose own history can generate variable beginnings, continuations and endings; positive enjoyment and changing interest are possible without optimization.
 Dependencies: Actual independent Other/world; truthful entrance; actor-owned valuation.
 Tensions: Authored artifact versus internal causal independence; genuine human attachment versus fictional ontology.
@@ -97,7 +97,7 @@ Open: Actual human enjoyment requires evidence beyond simulated mechanics.
 
 ## NB-C02 — Encounter: Artistic invitation and ordinary acquaintance
 An actual experience worth attending to, not a procedural exposition or moral test.
-Minimum: An intelligible, playable ordinary meeting where mundane pleasure, interest or no affinity are possible.
+Minimum: Actual ordinary availability distribution and situated occasion → legible artistic entry or continuing participation → performed expressive/practical/quiet company, separately experienced → finite ending/continuation and possible significance or none; pleasant prose alone is insufficient.
 Full: Provenance-sensitive varied occasions, ordinary rhythms, changing significance, multi-scale experience and uncoerced cessation.
 Dependencies: C01; material time; real human authorship; surface and relational organs.
 Tensions: Artistic framing versus selection distortion; enjoyment not guaranteed by theory.
@@ -213,7 +213,7 @@ Open: None separately identified.
 
 ## NB-C03 — Portal: Thin historically grounded real-human participation
 The actual human supplies their own mind while the fictional world supplies a lawful local body and position.
-Minimum: A real user can undertake meaningful locally feasible activity without an invented psychological avatar.
+Minimum: Lawfully grounded local shell → human-authored feasible attempt → actual independent material/institutional consequence and returned control; human psyche not replaced and real exit retained. Static profile insufficient.
 Full: A causally grounded local shell with institutions, rights, material resources, bodily reach, social visibility, time and actual human authored agency; explicit ontology and exits.
 Dependencies: World material/institutional facts; human authorship.
 Tensions: The local shell cannot silently become a free-agent personality.
@@ -242,7 +242,7 @@ Open: Extent of minimal provenance depends on world.
 
 ## NB-C04 — Portal: Exact SES homology and differentiated economic life
 A source-defensible identical defined initial structural position creates comparable practical exposure without identity of life or access to another's accounts.
-Minimum: Defensible equality on explicitly defined SES dimensions including relative purchase burden; actual own material consequence.
+Minimum: Explicit warranted SES homology → actual equivalent defined opportunities/purchase burden → separately controlled negotiation/expenditure → persistent divergent history with qualified knowledge only; matched price or identical balances insufficient.
 Full: Multidimensional homologous starting position, separate histories, private finances, independently evolving constraint and consequential negotiation.
 Dependencies: World-owned material position; C03; qualified upstream world conditions.
 Tensions: Exactness applies to definition, not all conditions; exact source-qualified SES definition remains unresolved.
@@ -317,7 +317,7 @@ Open: None separately identified.
 
 ## NB-C05 — Portal: Translation, social legibility and authored communication
 Different historical minds meet through bounded local realization of actual human expression, retaining misunderstanding, disagreement and learning.
-Minimum: Actual authored communication distinguishable from world-local outward utterance and recipient belief.
+Minimum: Actual human expression → honest bounded local realization → independent recipient access, fallible interpretation and historically situated learning/assessment → consequences without forged biography or assigned culture; translation text alone insufficient.
 Full: Context-sensitive translation including no homology, pragmatic and cultural loss, real authored skills, false claims, contested local expectations and fallible social consequences.
 Dependencies: Human authorship; local language/institutions; recipient access and appraisal.
 Tensions: No cultural totality, credential fabrication or biography substitution.
@@ -368,7 +368,7 @@ Open: None separately identified.
 
 ### NB-R016 — Claims, evidence, competence and reputation
 Preserve authored self-presentation, truthful local realization, demonstrated competence, reputation and the Other's belief as distinct causal objects.
-Source: [L76](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L76), [L80](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L80), [L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84), [L92](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L92) (EXPLICIT). 
+Source: [L76](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L76), [L80](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L80), [L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84), [L92](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L92), [L140](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L140) (EXPLICIT). 
 Kind: positive_capability; preserved_distinction; role: essential_mechanism
 Conditions: Actual utterance and separately available evidence/skill.
 Operation: Allow lying, exaggeration, humor, refusal, unverifiable claims and actual demonstrations; let each recipient form fallible beliefs with future practical effects.
@@ -382,22 +382,24 @@ Constituent conditions:
 - **NB-R016.C3** Claimed biography or skill is not sufficient to confer performance, credential or durable trait. ([L80](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L80); EXPLICIT)
 - **NB-R016.C4** Another person's evaluation can be mistaken independently of competence. ([L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84); EXPLICIT)
 - **NB-R016.C5** A mistaken assessment can have actual consequences for later invitations and obligations without becoming world truth. ([L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84); EXPLICIT)
-Minimum genuine circuit (author adjudication): Actual self-presentation or demonstration → qualified outward event and participant access → separate fallible appraisal/reputation → possible later action without changing objective competence or credentials unless separately evidenced. A stored claim or generic trust update is insufficient.
-Full specified realization: Across claims, lies, jokes, refusals and genuine textual/physical demonstrations, distinguish actual evidence, local ability, biography, social reputation and fallible recipient belief; carry effects forward without generalizing isolated performances to permanent identity.
+- **NB-R016.C6** Actual authored reasoning, translation, question, argument, joke, confession or refusal can itself perform a medium-native act; synthetic avatar skill cannot nullify its actual intelligible content. ([L140](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L140); EXPLICIT)
+- **NB-R016.C7** A claim that an excellent explanation was given is not the actual explanation; locally authorized capacity does not establish external biography. ([L140](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L140); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual self-presentation or demonstration → qualified outward event and participant access → separate fallible appraisal/reputation → possible later action without changing objective competence or credentials unless separately evidenced. A stored claim or generic trust update is insufficient. Conversely, actual intelligible text-native reasoning or expressive content must be able to operate as performed activity rather than be vetoed by an unrelated avatar trait.
+Full specified realization: Across claims, lies, jokes, refusals and genuine textual/physical demonstrations, distinguish actual evidence, local ability, biography, social reputation and fallible recipient belief; carry effects forward without generalizing isolated performances to permanent identity. Medium-native expressive and intellectual acts must actually be performed through the words; a synthetic avatar skill list may not override their content.
 Falsifiers: Claimed virtuosity automatically plays music; one good answer proves an entire education.
 Scope: Any self-presentation or social reputation.
 Open: None separately identified.
 
 ## NB-C06 — Portal: Embodied agency, cost and unequal exposure
 The local body can enact, fail, be lucky and sacrifice materially, without equating simulated costs with extra-game exposure.
-Minimum: Performed outcome can differ from claimed ability; own local expenditure has a real later constraint; exit is possible.
+Minimum: Human-selected actual practical attempt or expenditure → local feasibility/means/chance and actual outcome → separate observer assessment and materially binding future local possibilities → free real exit/limited absence maintenance. Narrative outcome insufficient.
 Full: Differentiated body, actual human faculties, luck, results and assessments; costly local choices, actual social consequences, limited absence maintenance and unpunished extra-game exit.
 Dependencies: C03,C04; world event/rights; medium and Other perception.
 Tensions: Risk and sacrifice are real within the fiction, not literal embodiment of deprivation.
 
 ### NB-R017 — Embodied attempts and feasible performance
 Make represented body and world conditions determine actual feasible performance distinct from grammatical description or actual human bodily power.
-Source: [L82](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L82), [L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84) (EXPLICIT). 
+Source: [L82](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L82), [L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84), [L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138), [L158](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L158) (EXPLICIT). 
 Kind: positive_capability; causal_dependency; role: essential_mechanism
 Conditions: Local physical conditions, access/tools/rest, qualified competence and opportunity.
 Operation: Resolve attempts with actual bodily/world constraints, chance and possible success, inconvenience, inability or danger.
@@ -411,8 +413,10 @@ Constituent conditions:
 - **NB-R017.C3** Worldly luck and local conditions can alter success independently of durable competence. ([L84](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L84); EXPLICIT)
 - **NB-R017.C4** An attempted act can succeed, fail, cause inconvenience or danger under the local conditions. ([L82](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L82); EXPLICIT)
 - **NB-R017.C5** An asserted effortless performance does not settle the actual outcome. ([L82](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L82); EXPLICIT)
+- **NB-R017.C6** A declared practical purpose is only an attempt until the visitor makes a materially relevant contribution and actual independent world conditions settle performance. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+- **NB-R017.C7** World counterforce can make a human attempt fail, be ignored or change another's possibilities; it must not be a punitive response to the human's intention. ([L158](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L158); EXPLICIT)
 Minimum genuine circuit (author adjudication): Actual intended embodied operation → local body, means, access and conditions adjudicate attempt → actual result/time/consequence → changed future affordances; varying load/access can change result independently of prose fluency. A narrated success/failure is insufficient.
-Full specified realization: Resolve varied practical attempts through reach, load, tool, access, time, rest, skill and chance as applicable; outcomes can differ across local conditions and actual contributed procedure, not mere stylistic confidence.
+Full specified realization: Resolve varied practical attempts through reach, load, tool, access, time, rest, skill and chance as applicable; outcomes can differ across local conditions and actual contributed procedure, not mere stylistic confidence. Distinguish declared purpose from materially or intellectually relevant performed contribution; actual counterforce and another's response need not reward good intentions.
 Falsifiers: Text assertion 'effortlessly fixed' automatically repairs object.
 Scope: Physical acts; no inference of real bodily ability.
 Open: None separately identified.
@@ -464,7 +468,7 @@ Open: None separately identified.
 
 ## NB-C07 — World: Independent actual and underdetermined world
 Already admitted conditions constrain later activity and admission, while unresolved particulars can be settled by legitimate causal needs.
-Minimum: A world fact constrains events before visitor attention, and late resolution cannot follow the visitor's desired meaning.
+Minimum: Admitted partial world and independent history → actual causal need and constrained admissibility → lawful shared/local admission or conflict hold → material consequence and continuing independent use before/without attention. Fact labels or compatible invented story insufficient.
 Full: Binding common and local history, constrained unresolved alternatives, independent materialization triggers, truthful shared identity and conflict handling.
 Dependencies: Independent world authority; historical/source constraints; branch histories.
 Tensions: Independence is not infinite precomputation or narrative plausibility.
@@ -537,7 +541,7 @@ Open: Common reference-day protocol remains unsettled.
 
 ## NB-C08 — World: Historical occurrence, access and forward obligation
 The object/event can be actual without anyone knowing; memory, testimony and interpretation are different historical objects.
-Minimum: A performed/public event binds later world consequences independent of beliefs.
+Minimum: Actual world truth/status and performed history → differentiated qualified access and receipt → actor-specific belief/memory/reinterpretation → actual future constraints or action without rewriting event. Labels or transcript insufficient.
 Full: Separate world existence/absence/unresolved/access, personal receipts and memory, later reinterpretation, lawful displayed action and traceable chronology.
 Dependencies: C07; actor and visitor epistemic access; phenomenal presentation.
 Tensions: Displayed event is not disposable prose; true facts need not matter psychologically.
@@ -590,7 +594,7 @@ Open: None separately identified.
 
 ### NB-R025 — Displayed acts create forward historical obligations
 Require publicly rendered acts to correspond to actually feasible performed events that bind future history, while their meaning remains contestable.
-Source: [L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112) (EXPLICIT). 
+Source: [L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112), [L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150) (EXPLICIT). 
 Kind: causal_dependency; constitutive_constraint; role: essential_boundary
 Conditions: Lawful objects, posture/access, opportunity, clock and actual action.
 Operation: Make visible outward conduct a durable occurrence with actual temporal/material consequences and observer-specific access/possible memory.
@@ -604,15 +608,16 @@ Constituent conditions:
 - **NB-R025.C3** Performed action consumes time and has its actual material consequences. ([L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112); EXPLICIT)
 - **NB-R025.C4** Observers may receive and retain the same occurrence differently. ([L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112); EXPLICIT)
 - **NB-R025.C5** A displayed occurrence binds the future even if its meaning changes or later becomes inconvenient. ([L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112); EXPLICIT)
-Minimum genuine circuit (author adjudication): Lawful world antecedents → actual performed action with elapsed time and material consequence → outward presentation and qualified individual receipt → continuing future constraints, even under changed meaning. A transcript or retroactive event log detached from actual state is insufficient.
-Full specified realization: Across speech, gesture and material activity, ensure feasible actual event, time and world consequence precede or ground public assertion; observers' receipts differ, and future activity remains bound even if interpretations or narrative interests change.
+- **NB-R025.C6** Only the portion of an authored utterance actually spoken before interruption becomes public speech history; unspoken remainder cannot enter another's memory as speech. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+Minimum genuine circuit (author adjudication): Lawful world antecedents → actual performed action with elapsed time and material consequence → outward presentation and qualified individual receipt → continuing future constraints, even under changed meaning. A transcript or retroactive event log detached from actual state is insufficient. For speech, interruptible actual performance must bind only the spoken part and its qualified receipts.
+Full specified realization: Across speech, gesture and material activity, ensure feasible actual event, time and world consequence precede or ground public assertion; observers' receipts differ, and future activity remains bound even if interpretations or narrative interests change. Spoken portions of interrupted utterances are the admitted speech; unspoken portions never become heard quotations.
 Falsifiers: Beautiful paragraph invents a catch then later denies it was an event.
 Scope: Any represented actual action.
 Open: None separately identified.
 
 ## NB-C09 — World: Objectified labor, material exchange and plural value
 Objects embody actual human activity and material rights; their meanings emerge in historically differentiated relations.
-Minimum: A thing can be used or exchanged under actual rights and costs with different personal meanings.
+Minimum: Historically produced object with distinct rights → actual use/exchange under those rights → changed material/custody/obligation condition → independently mediated significance and later possibilities. Symbolism or affection inventory insufficient.
 Full: Different acts and rights, production/maintenance/control, embodied skill, title, alienation and ordinary achievements, changing relational significance and material consequences.
 Dependencies: C07,C08; social institutions; actor-owned historical mediation.
 Tensions: Objectification not automatically alienation; value is not a universal symbol.
@@ -688,7 +693,7 @@ Open: None separately identified.
 
 ## NB-C10 — World: Structural historical causation, plural inputs and ordinary duration
 Historically mediated objective conditions and finite-resolution development produce actual possibilities without assigning identical fates.
-Minimum: A material or institutional change alters a specific person's feasible activity via real exposure, without automatically prescribing meaning.
+Minimum: Qualified or authored material conditions → same continuing world/person constitution → specific structural exposure and ordinary history → differentiated actual affordance/action/receipt and possible development; mere time skip or rich prompt insufficient.
 Full: Upstream elasticity; qualified evidence versus authored/unknown input, structural heterogeneity, differentiated public-event exposure, multi-causal participation, faithful compression and ordinary life.
 Dependencies: Qualified source/world handoff; C07,C08,C09; separate CO psychology.
 Tensions: No reconstruction of real respondent life; no universal causality from aggregate or public headline.
@@ -718,7 +723,7 @@ Open: None separately identified.
 
 ### NB-R030 — Upstream elasticity and qualified empirical enrichment
 Permit fully operative thin/authored worlds and substantively enrich richer historically qualified worlds without converting empirical repertoire evidence into private belief, assigned conduct or permission.
-Source: [L5](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5), [L122](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L122), [L126](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L126) (EXPLICIT). 
+Source: [L5](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5), [L122](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L122), [L126](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L126), [L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201), [L203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203) (EXPLICIT). 
 Kind: causal_dependency; constitutive_constraint; positive_capability; role: essential_condition
 Conditions: Known, hypothetical/authored, unknown or source-qualified world input; World/SEAM mediates access.
 Operation: Let qualified institutional access, objective conditions and repertoire distributions alter actual world affordances and historical opportunities; let UX encounter actual world and actor receipt rather than raw survey fields.
@@ -733,8 +738,14 @@ Constituent conditions:
 - **NB-R030.C4** Qualified joint, partial-bound or rare-alternative evidence does not disclose private beliefs or determine conduct. ([L5](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5); EXPLICIT)
 - **NB-R030.C5** UX receives actual admitted world/encounter evidence, not raw survey facts as private knowledge. ([L5](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5); EXPLICIT)
 - **NB-R030.C6** Historically qualified institutional-access change and repertoire redistribution remain distinct from actual individual knowledge. ([L5](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5); EXPLICIT)
-Minimum genuine circuit (author adjudication): Thin or rich qualified input → same continuing world/person constitution and independently operative conditions → actual encounter, access and person-specific appropriation → materially differentiated consequences where input differs. Neither separate shallow mode nor enriched prompt description suffices.
-Full specified realization: Keep no-survey/thin/authored worlds operative and qualified richer structural and repertoire information materially consequential via World/SEAM; maintain distinctions of institution, repertoire, actor knowledge and permission. Movement VI will further specify input modes and historical entrances.
+- **NB-R030.C7** Thin biography, supplied fictional respondent analogue, probabilistically sampled pseudorespondent, authored worlds without surveys and rich Rawlsing inputs share one constitutive ontology and continuing psychology. ([L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201); EXPLICIT)
+- **NB-R030.C8** Missing empirical evidence reduces source-specific historical claims, not the psychological architecture or Other's independence. ([L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201); EXPLICIT)
+- **NB-R030.C9** Rich input must materially enrich historical-psychological abduction as well as independent world conditions and subsequent activity/experience; no silent thinning into prompt description. ([L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201); EXPLICIT)
+- **NB-R030.C10** Qualified respondent-coherent configurations, objective positions, material/relational powers, interfield contradictions, structural pressures and possibility landscapes remain differentiated influences, not automatic actions. ([L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201); EXPLICIT)
+- **NB-R030.C11** Unknown, authored, hypothetical and qualified source statuses must remain distinguishable; attitude evidence does not become objective fact. ([L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201); EXPLICIT)
+- **NB-R030.C12** Thin history does not permit visitor-centered invention, omniscience or altered consent; rich context changes actual world and life. ([L203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203); EXPLICIT)
+Minimum genuine circuit (author adjudication): Different thin, authored, respondent-analogue and qualified rich input conditions → one continuing person/world ontology → historically admitted differences in material possibilities and psychological formation where evidence warrants → actual differentiated recruitment, activity, experience or future history without changing access/consent by input mode. Merely sharing an interface, adding source labels or enriching prose is insufficient.
+Full specified realization: Keep no-survey/thin/authored worlds operative and qualified richer structural and repertoire information materially consequential via World/SEAM; maintain distinctions of institution, repertoire, actor knowledge and permission. Movement VI will further specify input modes and historical entrances. The same psychology supports thin biography, supplied fictional analogue, sampled pseudorespondents, authored worlds and richest Rawlsing; source grades stay distinct, richness materially changes abduction/recruitment/affordances/development, and thinness never changes the ontology or grants access.
 Falsifiers: Survey association gives visitor Nadia's private belief; thin world substitutes flatter psyche; rich evidence decorative.
 Scope: Upstream seam, no PYAT engineering recommendation made.
 Open: Source qualification belongs to competent upstream owner; no grade assessed.
@@ -787,14 +798,14 @@ Open: Scientific and phenomenal adequacy not reducible to single witness.
 
 ## NB-C11 — Constitutive composition: Heterogeneous and contradictory encounter constitution
 The whole composes independently operative forces without assimilating their authority, and can produce a new relation or preserve a real limit.
-Minimum: At least one actual encounter can express several independently operative conflicting determinants, including an unresolved opposition that affects what follows rather than being reconciled by explanation.
+Minimum: Distinct historically operative determinations → actual combined encounter → novel relation or irreducible opposition with real effects → continuing possibilities retain their separate causal force. Conflict narration insufficient.
 Full: The full specified encounter circuit allows independent and interacting material, social, bodily, psychological, human-authorship and phenomenal forces to compose new relationships while conserving differences and contradictions across histories. Not every opposition must produce a synthesis or a visible dramatic event.
 Dependencies: Independent actor, material world, body, institutions, human authorship and phenomenal medium; see requirement-level relations.
 Tensions: The precise constitution of some cross-organ contradictions is left open by HOME; later movements and CO correspondence may further qualify this condition.
 
 ### NB-R033 — Conserve heterogeneous causal powers and noncancellable contradiction
 Compose the material world, body, institutions, distinct actor histories, actual human authorship and phenomenal medium without reducing one to another or forcing their contradictions into a single coherent relationship or master explanation.
-Source: [L24](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L24), [L26](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L26), [L1621](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1621) (NECESSARILY_DERIVED). The functional translation of the theoretical methodological claim is necessarily derived: if powers are irreducible and intersections generate actual relations or retain limits, encounter operation must preserve their separate causal efficacy.
+Source: [L24](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L24), [L26](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L26), [L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233), [L1621](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1621) (NECESSARILY_DERIVED). The functional translation of the theoretical methodological claim is necessarily derived: if powers are irreducible and intersections generate actual relations or retain limits, encounter operation must preserve their separate causal efficacy.
 Kind: preserved_distinction; causal_dependency; constitutive_constraint; role: essential_condition
 Conditions: Distinct determinations can intersect in one encounter while retaining different powers and histories.
 Operation: Permit combined determinations to generate actual new relations, outcomes or changed possibilities, and preserve incompatible or unequal effects when their contradiction has no lawful resolution.
@@ -809,12 +820,794 @@ Constituent conditions:
 - **NB-R033.C4** The encounter cannot be reduced to a single master contradiction or explanation. ([L26](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L26); EXPLICIT)
 - **NB-R033.C5** Deeper constitutive organization must conserve and enrich the concrete contradictions and possibilities of Nadia's life, not erase resistant determinations. ([L1621](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1621); EXPLICIT)
 - **NB-R033.C6** A resistant case must remain operative where conceptual simplification cannot lawfully cancel its causal force. ([L24](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L24); EXPLICIT)
+- **NB-R033.C7** Conflicting acquired organizations may reinforce, inhibit or coexist across separate spheres without being forced into an integrated self-explanation or a morally correct response. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
 Minimum genuine circuit (author adjudication): Independent material, bodily, social, historical and expressive determinations → actual encounter → combined or conflicting consequences → subsequent possibilities reflect both novel relations and unreconciled constraints. A conflict label or explanatory monologue with no operative divergence is insufficient.
-Full specified realization: Allow independently operative material, embodied, institutional, psychological, human and phenomenal determinations to combine and diverge across history; preserve actual new relations and unresolved oppositions, not explanatory coherence at cost of resistant conditions.
+Full specified realization: Allow independently operative material, embodied, institutional, psychological, human and phenomenal determinations to combine and diverge across history; preserve actual new relations and unresolved oppositions, not explanatory coherence at cost of resistant conditions. Contradictory commitments may coexist across separate spheres and become operative without conscious inner conflict or compulsory moral resolution.
 Falsifiers: A shared relationship score collapses conflicting participant experiences; an explanatory master narrative erases material constraint or a resistant case; contradiction is merely narrated while subsequent possibilities are identical.
 Scope: Cross-organ condition, not a standalone master mechanism; actual application varies by situation.
 Open: The precise constitution of some cross-organ contradictions is left open by HOME; later movements and CO correspondence may further qualify this condition.
 Interpretive judgment: The functional translation of the theoretical methodological claim is necessarily derived: if powers are irreducible and intersections generate actual relations or retain limits, encounter operation must preserve their separate causal efficacy.
+
+## NB-C12 — Agency: Situated human action, shared time and retained control
+Actual authored participation through expressive and practical action in an independently active world.
+Minimum: Actual human selection → lawful performed component(s) under material/time/floor constraints → independently settled consequence → return control at unchosen consequential alternatives; routine compression requires actual learned delegation.
+Full: Meaningful operation of R034–R040 across separate and overlapping SAY/DO/ATTEND, avowal, task grain, selected material method, duration and interruption, actual conversation, clarity vs prompt magic. Human-owned choice and world counterforce both survive.
+Dependencies: Grounded portal and world; actual Others; perceptual access; persistent history.
+Tensions: Exact control grain remains situational.
+
+### NB-R034 — Situated overlapping SAY, DO and ATTEND
+Permit the human to attempt expressive, practical and perceptual activity separately and in concurrent combinations, with actual shared time, bodily limits and independently adjudicated effects.
+Source: [L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136), [L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Situated local body, means, world and other people; actual human authorship.
+Operation: Interpret actual intended contributions, resolve overlapping outward attempts and available sensory acts through one lived temporal situation; preserve independent reception and consequences.
+Consequence: The human can joke while working, notice something while speaking, or remain silent while the social world changes.
+Ownership: Human owns intentions and chosen attempts; world owns feasibility/time; each actor owns response and receipt.
+Distinctions: Saying vs doing vs attending; concurrent attempt vs ordered message sequence; intention vs occurrence.
+Dependencies: NB-R010: Grounded human participation. | NB-R017: Material feasibility governs DO. | NB-R025: Actual performed events bind history. | NB-R038: Shared time and competing activity.
+Constituent conditions:
+- **NB-R034.C1** The visitor can make a verbal contribution that actually participates in the encounter. ([L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136); EXPLICIT)
+- **NB-R034.C2** The visitor can attempt an actual practical act under material conditions. ([L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136); EXPLICIT)
+- **NB-R034.C3** The visitor can direct attention to available sensory evidence independently of touching or moving it. ([L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136); EXPLICIT)
+- **NB-R034.C4** Speech, bodily action and attention can overlap when feasible rather than being forced into serial turns. ([L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136); EXPLICIT)
+- **NB-R034.C5** Different parts of the same concurrent act can be received by different people or not received. ([L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148); EXPLICIT)
+- **NB-R034.C6** Silence can coexist with ongoing conversation and other people's activity without being a command for the world to stop. ([L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136); EXPLICIT)
+Minimum genuine circuit (author adjudication): An actual concurrent attempted speech and bodily/attentional act → one shared situation with lawful time, access and limits → independently settled performed components and differentiated recipient receipts → persistent actual consequences. A sequential text generator pretending overlap or assuming every intended component occurred is insufficient.
+Full specified realization: Support separate and concurrent speech, practical action, directed perception and silence; vary bodily feasibility, timing, interruption and recipient exposure so some components can occur, be missed, be misunderstood or fail while others succeed. Preserve one historically binding situation rather than force all modalities into one completed response.
+Falsifiers: DO or ATTEND is only a story directive; every action waits for a complete assistant turn; silence halts the Other's independent activity.
+Scope: Ordinary encounters; not a requirement for specific buttons or simultaneous unlimited tasks.
+Open: None separately identified.
+
+### NB-R035 — User-owned avowal and independently adjudicated expression
+Preserve the real human's authored present intention or first-person avowal without either replacing their private psyche or treating the professed state as objective cause, successful performance or another person's reception.
+Source: [L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138) (EXPLICIT). 
+Kind: preserved_distinction; constitutive_constraint; role: essential_boundary
+Conditions: User-authored intention, self-description or outward attempt; finite knowledge of actual private psychology.
+Operation: Retain what was professed as such; separate chosen outward action, actual expression/result, recipient appraisal and unestablished private causes.
+Consequence: The human can be sincere, conflicted, mistaken, joking or exaggerating; actual apology may be interrupted, misheard or fail to repair anything.
+Ownership: Human owns authored avowal and chosen effort; independent world/Other settle outward act and reception; platform has no authoritative private psyche.
+Distinctions: Avowal vs objective inner cause; intention vs performed result vs listener belief vs repair.
+Dependencies: NB-R010: No generated discretionary user psyche. | NB-R016: Claim/evidence distinctions. | NB-R025: Only performed events bind world.
+Constituent conditions:
+- **NB-R035.C1** An authored first-person intention or feeling is preserved as the human's avowal rather than overridden by a synthetic hidden motive. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+- **NB-R035.C2** Professed sincerity does not establish an objective private psychological cause. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+- **NB-R035.C3** A chosen outward attempt does not guarantee completion or its intended physical or social consequence. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+- **NB-R035.C4** The actual expressive quality and the other person's belief remain independently settled. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+- **NB-R035.C5** A genuine desire to apologize does not guarantee repair of the relation. ([L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138); EXPLICIT)
+Minimum genuine circuit (author adjudication): Human avows an intention and chooses actual outward speech/action → feasible performance may differ from intended result → another actor receives and interprets independently → actual consequence without the service secretly replacing avowal or certifying its private cause. A sentiment label plus scripted sincere apology is insufficient.
+Full specified realization: Preserve authored avowals across intention, feeling, desire, joking or conflicted self-presentation; distinguish private unknowability, outward choice, realized expression, listener belief and world/relational consequence under success, interruption, misunderstanding and no repair.
+Falsifiers: System overwrites professed concern with its inferred selfishness; sincere apology guarantees forgiveness; unsaid intended words become a public event.
+Scope: Actual real human, not the generated Other's internal recruitment.
+Open: Private cause of the actual human cannot be independently ascertained from text.
+
+### NB-R036 — Historically learned practical delegation and return of control
+Let broad human instructions enter actual activity at an appropriate grain; compress familiar low-salience procedure only where shared history and the actual situation license delegation, and return control at consequential unchosen alternatives.
+Source: [L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142), [L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146) (EXPLICIT). 
+Kind: positive_capability; constitutive_constraint; causal_dependency; role: essential_mechanism
+Conditions: Actual chosen broad task, material particulars, shared competence and learned division of agency, uncertain or consequential forks.
+Operation: Expose relevant local affordances and settle only legitimately delegated steps; identify real alternatives where further user selection is needed; resume from human choice.
+Consequence: Routine can become fluent over shared history, while novel, costly, contested or expressive decisions remain the human's.
+Ownership: Human chooses consequential action; world supplies conditions; independent Others have own aims/requests; shared history grounds routine.
+Distinctions: Procedural compression vs moral choice; established routine vs first encounter; task competence vs learned delegation.
+Dependencies: NB-R010: Human retains discretionary authorship. | NB-R017: Actual task requires feasible means. | NB-R032: Historical compression is not fabrication. | NB-R037: Methods can materially differ.
+Constituent conditions:
+- **NB-R036.C1** An underspecified broad task can open actual practical activity rather than silently complete all its steps. ([L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142); EXPLICIT)
+- **NB-R036.C2** Historically acquired shared routine can license compression of familiar low-salience procedure. ([L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142); EXPLICIT)
+- **NB-R036.C3** The relevant history includes the learned division of practical agency, not only individual proficiency. ([L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142); EXPLICIT)
+- **NB-R036.C4** Compression cannot choose moral character, emotional stance, disputed labor allocation or expressive self-presentation for the visitor. ([L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142); EXPLICIT)
+- **NB-R036.C5** When real materially consequential alternatives have not been selected, return control to the human before committing an outcome. ([L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146); EXPLICIT)
+- **NB-R036.C6** An established plan may license compression where the situation actually supplies the needed choice. ([L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146); EXPLICIT)
+Minimum genuine circuit (author adjudication): Human broad attempt → actual situation reveals procedure and historically warranted delegation or an unresolved consequential alternative → compress only authorized low-salience steps, otherwise return control → selected method performs with actual effects. Same broad instruction under new versus learned routine can require different granularity. A fixed task menu or auto-completion with optional confirmation is insufficient.
+Full specified realization: Support first-time activity, learned shared routine, established plans and novel material/social forks; vary granularity as competence, joint expectations, task salience and actual alternatives change. Preserve human selection of resource use, disputed labor, expression and commitments; do not require micro-step input where history supports delegation.
+Falsifiers: Automatically carries all heavy bags for the user; asks meaningless confirmation for every routine movement; uses generic task proficiency to silently choose another person's labor.
+Scope: Broad ordinary tasks and consequential choices; no mandatory grocery/dinner tutorial.
+Open: Exact grain of consequential choices is context-dependent, not fixed by token or click count.
+
+### NB-R037 — Practical method changes material and social consequence
+Expose and honor materially relevant choices of how to perform an act; different feasible methods can change effort, risk, time, others' remaining work, perceptibility and later recollection even under the same intention.
+Source: [L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144), [L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; role: essential_condition
+Conditions: Actual objects, routes, loads, time, people and feasible methods.
+Operation: Admit chosen concrete contribution, adjudicate its material effect and the independent remaining work/experience of other people.
+Consequence: Generosity can be enacted in many ways with different actual burdens; a failed or partial contribution need not become complete assistance.
+Ownership: Human selects method; world owns physical state; Others own their remaining work, perception and memory.
+Distinctions: Generous purpose vs method vs actual material transfer of work vs social interpretation.
+Dependencies: NB-R017: World-feasible actual performance. | NB-R036: Human selection of consequential alternatives. | NB-R024: Personal receipt and later recollection separate.
+Constituent conditions:
+- **NB-R037.C1** Actual practical alternatives must be available to the human where load, fragility, distance or shared labor make them consequential. ([L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144); EXPLICIT)
+- **NB-R037.C2** Different selected methods must be capable of changing actual physical outcomes and elapsed effort/time. ([L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144); EXPLICIT)
+- **NB-R037.C3** The chosen method can change what another person must subsequently do. ([L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144); EXPLICIT)
+- **NB-R037.C4** The performed method can differ in what another person can perceive or later remember. ([L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144); EXPLICIT)
+- **NB-R037.C5** Materially consequential choices of ingredients, allocation or affected persons must not be silently made for the human. ([L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146); EXPLICIT)
+Minimum genuine circuit (author adjudication): Same broad purpose and actual material task → different human-selected feasible methods → different actual work allocation/risk/time or remaining material state → possible different independently acquired participant receipt. A narrated heroic action with an unchanged material result is insufficient.
+Full specified realization: Support variation across load, route, fragility, available resources, safety, affected people and shared labor; actual partial completion, refusal, unsafe attempts and multiple feasible methods can produce different consequences without changing the initial stated purpose. Examples are pressure cases, not required scenes.
+Falsifiers: Twelve bags teleport regardless of chosen load; choice of heavy bag affects only praise; dinner auto-consumes scarce food without selected authority.
+Scope: Material action wherever method matters, including mundane cooperative tasks.
+Open: None separately identified.
+
+### NB-R038 — Action-relative time and overlapping social activity
+Make temporal grain follow actual activity rather than text length; ongoing bodily, expressive and perceptual activities can overlap, and other people's concurrent concerns change available response and access.
+Source: [L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; role: essential_condition
+Conditions: Multiple simultaneous actions, ongoing activities, available time and bodily orientation.
+Operation: Advance actual time according to performed action, settle lawful overlap and independent participant activities/attention.
+Consequence: A short utterance may take time; a longer instruction may describe compressed activity; one participant may hear but not see another's action.
+Ownership: World time and actual performers; each participant's sensory access.
+Distinctions: Input tokens vs elapsed activity; duration vs sequence; observed sign vs intended discretion.
+Dependencies: NB-R034: Concurrent modalities. | NB-R017: Actual embodied action. | NB-R039: Speech duration/floor. | NB-R041: Attention access.
+Constituent conditions:
+- **NB-R038.C1** Elapsed time must depend on actual attempted/performed activity rather than the number of entered words. ([L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148); EXPLICIT)
+- **NB-R038.C2** One person's entered actions may overlap one another where feasible. ([L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148); EXPLICIT)
+- **NB-R038.C3** Other participants' independent ongoing activity and attention may affect which components they receive. ([L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148); EXPLICIT)
+- **NB-R038.C4** A desire to be discreet cannot decide whether an outward movement is detectable. ([L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual concurrent activities with different duration and access → shared elapsed time and overlap → independently settled receipt and continuing schedules. Changing prose length alone must not substitute for changing actual duration; serial callbacks with cosmetic timestamps are insufficient.
+Full specified realization: Vary duration by practical and social activity, permit lawful concurrent/partial attempts, and conserve independent obligations, interruption and attention across different speech lengths and movements. No exact universal seconds-per-action prescribed.
+Falsifiers: Every text turn consumes fixed time or token-proportional time; one character acts only after all prior text has completed; discreteness is guaranteed by user adverb.
+Scope: Shared situation time; longer-term time and reachability specified in later movement X.
+Open: Exact temporal resolution is situational.
+
+### NB-R039 — Conversation as timeful floor and partial speech
+Constitute conversation as actual social activity with duration, turn-taking, interruption, floor rights and competing objects of attention, not guaranteed completion or exhaustive response to typed messages.
+Source: [L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Planned utterance, actual speaking opportunity, listener attention/availability, other persons and ongoing activity.
+Operation: Admit the actually spoken portion; allow interruption/refusal or selectively attending/responding; return control at a meaningful fork.
+Consequence: The visitor may have said less than intended; the Other can attend to a peripheral issue, answer one question, decline a reply or end the exchange.
+Ownership: Human chooses intended utterance; world/participants settle performed speech and floor; listener owns receipt/response.
+Distinctions: Typed plan vs spoken event; hearing vs answering; conversation vs assistant query.
+Dependencies: NB-R025: Actual speech event binds only what occurred. | NB-R034: Social and practical acts can overlap. | NB-R038: Duration follows actual activity. | NB-R035: Intention does not determine result.
+Constituent conditions:
+- **NB-R039.C1** Only actually spoken words before interruption become public speech history. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+- **NB-R039.C2** Independent fatigue, arrival, refusal or another activity can interrupt or curtail speech. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+- **NB-R039.C3** A listener can hear several questions but answer only one, or understand a joke and decline acknowledgement. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+- **NB-R039.C4** Conversation must retain floor rights and competing objects of attention. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+- **NB-R039.C5** Return human control at a meaningful conversational fork rather than fabricate complete speech and guaranteed satisfying response. ([L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150); EXPLICIT)
+Minimum genuine circuit (author adjudication): Authored multi-part utterance → actual duration/floor/independent interruption → partial or complete public speech and qualified listener receipt → listener's own selective response or silence → returned control and bound history. Truncating display text while the actor receives the whole hidden message is counterfeit.
+Full specified realization: Support long and short utterances, overlap, interruption, refusal, selective answers, misunderstood or unacknowledged jokes, competing speakers/activities and meaningful return of control. Spoken history and recipients' memories must correspond to actual accessible speech, not entered text.
+Falsifiers: Unspoken paragraph appears in actor memory; all questions are answered regardless of time/interest; listener reacts to invisible text.
+Scope: One or several participants; collective scene details later VII.
+Open: None separately identified.
+
+### NB-R040 — Linguistic clarity without physical prompt magic
+Let actual linguistic clarity and persuasion matter through determinable intent and performed speech while forbidding surface eloquence alone to determine physical efficacy, strength, force or permission; clarify consequential ambiguity.
+Source: [L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156) (EXPLICIT). 
+Kind: preserved_distinction; constitutive_constraint; role: essential_boundary
+Conditions: Equivalent intended physical operation, actual world conditions, possibly ambiguous instruction or socially effective speech.
+Operation: Keep physical adjudication invariant under irrelevant paraphrase; settle real differences in intent or spoken content through the relevant operation; return bounded clarification or conservative action at consequential ambiguity.
+Consequence: The user can express real ingenuity or persuasion without better prompting magically strengthening the local body.
+Ownership: Human wording/content; world feasibility; Other hears actual words and appraises them.
+Distinctions: Physical force vs stylistic fluency; determinate intent vs persuasion; uncertainty vs invented choice.
+Dependencies: NB-R017: Physical outcome grounded in actual means. | NB-R016: Actual verbal competence can matter. | NB-R036: Consequential ambiguity calls for retained control.
+Constituent conditions:
+- **NB-R040.C1** Irrelevant paraphrase of the same performed physical lift under the same conditions must not make it safer. ([L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156); EXPLICIT)
+- **NB-R040.C2** Genuine clarity can make intended operation more determinable. ([L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156); EXPLICIT)
+- **NB-R040.C3** Persuasive speech can affect a listener through its actual content rather than prompt ornament. ([L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156); EXPLICIT)
+- **NB-R040.C4** Consequential uncertainty can require bounded clarification or conservative action instead of invented intent. ([L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156); EXPLICIT)
+Minimum genuine circuit (author adjudication): Equivalent physical attempt under equivalent actual body/load/world → same relevant feasibility constraints despite wording; changed actual operation or spoken persuasion can instead change appropriate consequences; unresolved consequential ambiguity is not silently authored. A general prose filter or deterministic same-response rule is insufficient.
+Full specified realization: Distinguish semantic specificity, actual procedure, verbal persuasion, physical feasibility and unresolved reference across equivalent and substantively different instructions; preserve human control where ambiguity changes material or expressive consequence.
+Falsifiers: Ornate prompt wins strength/permission; system chooses an ambiguous placement with consequential effects; all paraphrases treated identically even when their actual speech effect differs.
+Scope: Physical operation and actual spoken content; no requirement of identical stochastic draw in every unrealized run.
+Open: None separately identified.
+
+## NB-C13 — Agency: Situated attending and partial perceptual achievement
+Actual sensory activity, distinct from touching/acting and from interpretation, can yield incomplete but useful evidence.
+Minimum: Actual world evidence → limited actual access/time and optional movement → lawful partial/full receipt or nonreceipt → interpretation/possible aid and independently noticed outward effects. A menu item or all-or-nothing reveal is insufficient.
+Full: R041, R042 and R065: distinct bodily/perceptual acts, access constraints, partial achievement, later lawful inspection/aid, independent detectability and actual opportunity cost without collectible completion.
+Dependencies: World existence and action, temporal overlap, presentation, accessibility.
+Tensions: No exhaustive inspection inventory or compulsory completion.
+
+### NB-R041 — Attending as situated access distinct from action and inference
+Let ATTEND yield qualified perceptual evidence under bodily, temporal and material access, without automatically touching, moving, reading or informing another person; outward components may themselves be noticed.
+Source: [L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Actual object/sign, distance, orientation, light, occlusion, task, bodily capacity and time.
+Operation: Adjudicate actual sensory access and outward movement separately from private intent; admit only available evidence and independent observer receipts/inferences.
+Consequence: The human can notice a document without reading it, look without touching, or act on a private observation without transmitting it telepathically.
+Ownership: World/sign, human attention/interpretation, outward bodily action, Other's access and belief.
+Distinctions: Look vs touch; recognition vs movement; noticed document vs read text; intent vs sign vs receipt vs inference vs consequence.
+Dependencies: NB-R023: World existence distinct from access. | NB-R034: ATTEND is an actual contribution. | NB-R038: Time and overlap govern access. | NB-R047: Assertion provenance.
+Constituent conditions:
+- **NB-R041.C1** Looking at a thing does not perform touching, taking or moving it. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+- **NB-R041.C2** Noticing a document does not grant access to its unread small print. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+- **NB-R041.C3** Actual distance, orientation, light, occlusion, ongoing task, bodily capacity and time qualify available evidence. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+- **NB-R041.C4** A private act of attention can change the human's later judgment without directly transmitting that attention or judgment to Nadia. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+- **NB-R041.C5** An outward glance, movement, whisper or interruption may be detectable by another actor only through actual access. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+- **NB-R041.C6** Separate private intention, outward act, available sign, recipient receipt, inference and objective consequence. ([L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual world feature and human ATTEND → access constrained by position/time/body → qualified evidence and any separately performed outward movement → human interpretation and independent Other receipt/inference → later consequence only through actual events. An inspection command revealing full object or automatically informing Nadia is insufficient.
+Full specified realization: Support ordinary noticing, directed observation, recognition, reading where feasible, partial or inaccessible detail and detectable or undetected outward movement; differentiate material operations and participant-specific receipts/inference across concurrent tasks and actual sensory conditions.
+Falsifiers: Look at closed drawer teleports its contents into view; private consideration counts as stealing; every glance becomes Other knowledge.
+Scope: Material/sensory access in finite text medium; detailed phenomenal selection specified separately.
+Open: None separately identified.
+
+### NB-R042 — Partial perceptual achievement and lawful interpretive aids
+Conserve partially completed attention when interrupted; permit the human to use accessible notes, explanations or translation of evidence actually received without supplying inaccessible information or selecting their interpretation.
+Source: [L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154) (EXPLICIT). 
+Kind: positive_capability; constitutive_constraint; role: essential_mechanism
+Conditions: Actual inspectable evidence, interruption, possible movement or changed access; visitor's medium/access needs.
+Operation: Admit the portion actually perceived, retain incompleteness, permit later lawful inspection or aid on received portion; settle observable movement independently.
+Consequence: The visitor can learn some facts and not others, resume later or interpret evidence imperfectly; aid can improve understanding without replacing perception or judgment.
+Ownership: Human's attention/interpretation; world controls evidence; accessibility support; Other observes actual movement.
+Distinctions: Partial achievement vs null/full inspection; explanation of received evidence vs illicit completion; perception vs inference vs concealment.
+Dependencies: NB-R041: Qualified access. | NB-R039: Actual interruption. | NB-R046: Accessible presentation. | NB-R023: Unobserved evidence remains unobserved.
+Constituent conditions:
+- **NB-R042.C1** Interrupted inspection must preserve the particular evidence actually received rather than replace it with all or nothing. ([L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154); EXPLICIT)
+- **NB-R042.C2** Further detail may require actual time, movement, light or permission. ([L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154); EXPLICIT)
+- **NB-R042.C3** Movement toward inspection can be observable even if no requested text is successfully read. ([L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154); EXPLICIT)
+- **NB-R042.C4** Notes, translation and accessible explanation may help understanding of the portion actually received. ([L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154); EXPLICIT)
+- **NB-R042.C5** Interpretive aids must not complete missing inspection, invent the visitor's inference or substitute a morally chosen response. ([L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual inspection begins under partial access → interruption occurs → particular evidence subset persists → a later lawful new action or aid can change available detail/understanding without inventing receipt → independently observed movement and future consequences remain distinct. Showing a partial text mask while hidden full text informs the user or Other is insufficient.
+Full specified realization: Support varying partial recognition, interruption, resumed inspection, increased/decreased access and aid on lawfully received evidence; preserve what was not seen, movement detectability and the human's independent interpretive choice.
+Falsifiers: Returns whole bill after interruption; erases actually seen words; translation fills unread text or imposes political meaning.
+Scope: Finite available sensory evidence; not a mandated note-taking interface.
+Open: None separately identified.
+
+### NB-R065 — Attention has practical opportunity cost and no collectible completion
+Let ordinary attention and inspection consume actual time and compete with other activity, allowing waiting, moving, asking, specialized recognition or returning later to change accessible knowledge without completing a hidden inventory.
+Source: [L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; preserved_distinction; role: essential_mechanism
+Conditions: Actual time, ordinary environment, competing projects, other actors' independently continuing commitments.
+Operation: Allow human to allocate attention among available activities; settle actual elapsed time, changed access and lost or retained opportunities independently of moral judgment.
+Consequence: Pursuit of detail can enrich knowledge or cost company; waiting can yield mundane new evidence but not guaranteed completion.
+Ownership: Human owns attention selection; world and Others own continuing schedules and access conditions.
+Distinctions: Attention vs inventory completion; time spent vs learning; actual opportunity cost vs punitive narration.
+Dependencies: NB-R041: Situated access. | NB-R038: Time follows activity. | NB-R009: Finite encounter can end for real commitment. | NB-R042: Partial inspection and later access.
+Constituent conditions:
+- **NB-R065.C1** Waiting can yield ordinary available evidence as attention shifts without automatically completing a hidden inventory. ([L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180); EXPLICIT)
+- **NB-R065.C2** Movement, handling, asking, specialized recognition or later return can change what is knowable through actual operations. ([L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180); EXPLICIT)
+- **NB-R065.C3** Inspection consumes actual time and can foreclose a distinct opportunity or shared activity. ([L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180); EXPLICIT)
+- **NB-R065.C4** Independent world/Other commitments can produce a missed opportunity without moral rebuke or engineered punishment. ([L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual opportunity and independent schedule → human chooses attention/time allocation → actual partial/new evidence and elapsed time → other feasible opportunities change or remain → no inventory reward or automatic punitive interpretation. A timer or completion counter with unchanged world opportunities is insufficient.
+Full specified realization: Support waiting, directed attention, movement, asking, acquired knowledge and later return through actual temporal/material/social access; opportunities may be lost, retained or acquired, with ordinary non-dramatic consequences and no finite collectibles loop.
+Falsifiers: Repeated LOOK eventually unlocks all hidden lore regardless of access; bus waits while visitor inspects; system invents rebuke to punish curiosity.
+Scope: Ordinary competing activities and perceptual exploration, not mandatory bus scenario.
+Open: None separately identified.
+
+## NB-C14 — Phenomenal experience: Lived phenomenal field and differentiated accessible recognition
+An actual finite experiential surface mediates a common world through situated learned recognition and accessible representation.
+Minimum: Actual scene and signs → qualified sensory/attentional access and ordinary/learned discrimination → legible gestalt/available evidence → actual participation, with no manufactured novelty or gate on obvious signals.
+Full: R043, R044, R046: ordinary lived texture, basic and fine recognition, modality/history/attention differences, equivalent evidence where warranted, accommodations without new events or private inference.
+Dependencies: World, body, attention, expression, real-human governance.
+Tensions: Artistic and accessibility adequacy cannot be proved by evidence transport alone.
+
+### NB-R043 — Lived phenomenal gestalt and ordinary nonclue environment
+Present the world as a finite lived perceptual field with ordinary atmosphere, occupied bodies, material affordances and noninstrumental detail, not an inventory of clickable clues or omniscient explanation.
+Source: [L164](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L164), [L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Actual world state and participant's location, available senses, current action and learned recognition.
+Operation: Select and convey accessible scene relations and ordinary details at an appropriate perceptual grain, allowing salient or peripheral features to enter without making them diagnostic prizes.
+Consequence: The visitor can orient, act and experience the mundane texture of a room or ordinary company before interpreting particular objects.
+Ownership: World facts; observer access and history; renderer's finite presentation.
+Distinctions: Actual object vs named detail vs alleged psychological clue; lived scene vs exhaustive inventory.
+Dependencies: NB-R020: World actual before attention. | NB-R041: Bodily access bounds evidence. | NB-R044: Differentiated recognition. | NB-R008: Companionship has experiential value.
+Constituent conditions:
+- **NB-R043.C1** Represent an accessible scene as a lived gestalt including relevant spatial, sensory, social and practical relations. ([L164](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L164); EXPLICIT)
+- **NB-R043.C2** Ordinary objects and sounds can be present without being clue-bearing or specially meaningful. ([L164](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L164); EXPLICIT)
+- **NB-R043.C3** Naming a feature must not make it objectively diagnostic merely because the renderer selected it. ([L164](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L164); EXPLICIT)
+- **NB-R043.C4** Presentation must be legible enough to support human activity without explaining the meaning of every sign. ([L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual occupied/material scene → observer-position and access-limited selection → coherent legible spatial/social/sensory field → human can orient and take a consequential feasible action or enjoy ordinary presence without discovering a scripted clue. A menu of inspectable props or scene prose detached from actual world is insufficient.
+Full specified realization: Convey differing ordinary rooms, outdoor/social situations, sound, broad light, disorder, occupied bodies, odors and actual practical possibilities as accessible; allow peripheral detail, quietness, no hidden lore and lawful action. A textual medium may convey equivalent available evidence without pretending to supply impossible literal sensation.
+Falsifiers: All named objects are collectible character secrets; environment merely mood-text with no practical grounding; scene contains facts not available from observer position.
+Scope: Phenomenal representation through text; sensory examples not mandatory media modalities.
+Open: Experiential quality is a separate adequacy condition, not a mechanical scene inventory.
+
+### NB-R044 — Historically learned differentiated perception without manufactured novelty
+Let actual access, learned recognition, ordinary salience, current attention and actor-specific familiarity alter what the visitor can discriminate, without manufacturing evidence or unnecessary uniqueness.
+Source: [L166](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L166), [L168](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L168), [L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174), [L176](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L176), [L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; causal_dependency; role: essential_mechanism
+Conditions: Actual sensory cue and access; qualified evidence of learned recognition, ordinary capacity and allocation of attention.
+Operation: Mediate perception through these distinct conditions; admit ordinary available signals without artificial skill gates; vary discrimination where history or access differs and allow identical experience where relevant conditions match.
+Consequence: Acquaintance and practical expertise can enrich actual perception while correct noticing need not reveal psychological cause or produce novel insight.
+Ownership: World and actual expressive signs; observer's history/attention; qualified presentation.
+Distinctions: Basic salience vs fine discrimination vs actor-specific recognition vs culture vs causal interpretation; personalized evidence vs invented evidence.
+Dependencies: NB-R041: Qualified sensory evidence. | NB-R043: Finite phenomenal surface. | NB-R024: Acquired history and receipt. | NB-R061: Actual expressive manifestation.
+Constituent conditions:
+- **NB-R044.C1** Acquired practical familiarity can allow recognition of real features otherwise not differentiated by a novice. ([L166](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L166); EXPLICIT)
+- **NB-R044.C2** Equivalent relevant access, attention and recognition can yield the same visible event; no mandatory novelty per branch. ([L168](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L168); EXPLICIT)
+- **NB-R044.C3** A requested hidden tell cannot be surfaced unless an actual expressive sign occurs. ([L168](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L168); EXPLICIT)
+- **NB-R044.C4** Learned attention can improve perceptual accuracy while interpretive understanding remains narrow or mistaken. ([L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174); EXPLICIT)
+- **NB-R044.C5** Ordinary unmistakable salience need not require an inferred exceptional acuity score. ([L176](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L176); EXPLICIT)
+- **NB-R044.C6** Specific familiarity or fine discrimination cannot overcome actual physical inaccessibility. ([L176](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L176); EXPLICIT)
+- **NB-R044.C7** Detection of an existing cue is distinct from discrimination of its timing/intensity. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+- **NB-R044.C8** Actor-specific recognition is distinct from cultural interpretation and causal attribution. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+- **NB-R044.C9** Do not suppress plainly available evidence solely because no inferred personal acuity trait exists. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+Minimum genuine circuit (author adjudication): Same actual scene with accessible and inaccessible cues → ordinary baseline salience plus independently warranted differences in learned recognition/current attention → materially different or identical qualified perception as warranted → subsequent human action/interpretation without certifying hidden cause. A global empathy score, arbitrary hidden clue or personalized wording without access/recognition mediation is insufficient.
+Full specified realization: Vary basic salience, unusual fine discrimination, modality-specific capacities, actor familiarity, cultural recognition, actual position and attention independently; permit accurate noticing with mistaken interpretation, equivalent visible evidence across different psychologies, and no new clue under repeated attention. Missing personal evidence cannot gate plain salience.
+Falsifiers: Every visitor gets unique revelations; closed-door words appear for perceptive player; novice cannot see obvious tears; precise gesture recognition proves cause.
+Scope: Observer histories may be actual human evidence, not generated trait profiles; separate accessibility.
+Open: How much personal evidence warrants inferred recognition remains subject to real-human governance and qualified uncertainty.
+
+### NB-R046 — Accessibility as lawful presentation rather than inferred acuity
+Allow the real human to receive accessible alternative presentation of lawfully available evidence without changing the actor's actual expression, manufacturing inaccessible evidence or inferring a medical/psychological identity.
+Source: [L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_boundary
+Conditions: Human's requested accommodation, preference or medium constraint; actual available sensory evidence.
+Operation: Change the form of communication to improve access to that evidence while preserving the original event and actor-specific access conditions.
+Consequence: More humans can participate and interpret without being judged by a global perceptiveness or diagnostic score.
+Ownership: Human requests/preferences; renderer presentation; world/actor expression unchanged.
+Distinctions: Accessible communication vs fine acuity vs diagnosis; conveyed truth vs performed sign.
+Dependencies: NB-R044: Acquired acuity and ordinary salience differ. | NB-R042: Aid on received evidence. | NB-R049: Real-human data authority.
+Constituent conditions:
+- **NB-R046.C1** A human may request alternate presentation of lawfully available evidence due to disability, neurodivergence, medium constraint or preference. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+- **NB-R046.C2** Accommodation can change how available truth is conveyed without changing what Nadia actually expressed. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+- **NB-R046.C3** Requested accommodation does not establish an external diagnosis or a private psychological essence. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+- **NB-R046.C4** Absence of inferred acuity cannot suppress plainly available evidence. ([L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178); EXPLICIT)
+Minimum genuine circuit (author adjudication): Same actual available sign → standard or requested alternate presentation → human can access relevant evidence without changing the world event or inferring new diagnosis/acuity. A more detailed hidden-evidence mode or diagnostic personalization is insufficient.
+Full specified realization: Support context-appropriate accessible presentation for varied human needs/preferences while keeping baseline salience, access and acquired fine discrimination distinct; preserve no unauthorized sensory or private-motive disclosure. HOME does not prescribe particular accessibility controls.
+Falsifiers: Accommodation generates a more expressive actor gesture; hidden signs revealed as accessibility reward; request sets medical/personality label.
+Scope: Real human interface, not CO diagnosis or universal literal sensory equivalence.
+Open: Specific forms of accessible representation require design and human adequacy judgment.
+
+## NB-C15 — Phenomenal experience: Perspectival mediation, truthful assertion and real-human epistemic authority
+Perspective can enrich or narrow experience without conferring objective authority or permitting self-validating profiling.
+Minimum: Actual available feature → qualified presentation/recognition with exposure provenance → human independent interpretation and possible learning → actual available counterevidence can revise perspective; any platform inference remains consent-bound, separate from Other knowledge.
+Full: R045, R047–R050: perspectival valuation, assertion form, intervention provenance and actual acquisition, informed real-user authority and resistant evidence. Distinguish optional transparency proposal from constitutive requirements.
+Dependencies: World facts, actor expression, qualified access, actual human choice and platform governance.
+Tensions: Measure of adequate resistance and presentation voice remains open; no compulsory profiling.
+
+### NB-R045 — Perspectival valuation without canonicalizing the viewer's eye
+Allow historically situated first impressions and acquired attentional regimes to color the textual experience while retaining their provenance as appearances or interpretations, not objective facts or actor motives.
+Source: [L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170), [L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; role: essential_condition
+Conditions: Actual available features and visitor's qualified prior recognition, class/practical formation and current attention.
+Operation: Convey subjective appearance where warranted; preserve distinction from objective fact, allow other available features and interpretations to resist it.
+Consequence: Greater familiarity may yield more discriminating perception yet also narrowing; different viewers can experience the same actual room differently.
+Ownership: Human perspective/interpretation, world fact, actor's actual motive, presentation mediation.
+Distinctions: Subjective adjective vs canonical property; perception accuracy vs interpretation adequacy; observer formation vs Other history.
+Dependencies: NB-R043: Finite lived field. | NB-R044: Historically differentiated perception. | NB-R047: Assertion form. | NB-R050: World resistance to narrowing.
+Constituent conditions:
+- **NB-R045.C1** A historically situated descriptive impression can be conveyed as appearance rather than canonical property of the world. ([L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170); EXPLICIT)
+- **NB-R045.C2** The visitor's classed or practical valuation must not establish Nadia's motive. ([L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170); EXPLICIT)
+- **NB-R045.C3** A learned attentional regime can make a real feature salient or peripheral and can narrow available interpretation. ([L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170); EXPLICIT)
+- **NB-R045.C4** Increased perceptual accuracy and increased adequacy of interpretation must remain independently variable. ([L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174); EXPLICIT)
+Minimum genuine circuit (author adjudication): Same actual feature → qualified different perceptual histories yield different appearances/attention → human interprets and can encounter disconfirming evidence without world fact or actor motive changing to fit the impression. Adjective personalization with no provenance distinction is insufficient.
+Full specified realization: Allow variation of first impressions, classed/practical meaning, salience and interpretation across observers and history, including accurate fine recognition coupled with incorrect generalization. Keep world truth and actor-private causation distinct and permit perspective to change.
+Falsifiers: 'Messy' becomes authoritative world/property or Nadia character; familiar gesture proves political explanation; personalized adjective silently promoted to objective fact.
+Scope: Phenomenal and interpretive mediation; no invented private human motive.
+Open: Exact balance of situated voice and source-form clarity remains artistic.
+
+### NB-R047 — Qualified assertions and nonomniscient expressive evidence
+Make the presentation distinguish lawfully observed fact, testimony, appearance, inference, independently established fact, uncertainty and inaccessible cause; preserve genuine emotional signs without promising privileged psychological confirmation.
+Source: [L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184), [L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186) (EXPLICIT). 
+Kind: preserved_distinction; constitutive_constraint; positive_capability; role: essential_boundary
+Conditions: Actual world facts, actor speech and outward signs, visitor access, narrator mediation.
+Operation: Convey only the warranted assertion form and available sign; keep private causes and objective fact separate from testimony or interpretation; allow correct or mistaken human interpretation to remain unconfirmed.
+Consequence: The visitor can read meaningful expression or be wrong without receiving an authoritative diagnosis or compulsory correction.
+Ownership: World fact authority; actor testimony/expression; observer inference; renderer limited presentation.
+Distinctions: Visible fact vs said fact vs independent verification; appearance vs inner cause; actual evidence vs diagnosis.
+Dependencies: NB-R023: Qualified access. | NB-R043: Legible surface. | NB-R044: Detection does not certify cause. | NB-R060: Expression is independently performed.
+Constituent conditions:
+- **NB-R047.C1** A visible fact can be asserted only when lawfully available. ([L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184); EXPLICIT)
+- **NB-R047.C2** An actor's statement establishes that testimony occurred, not automatic truth of its content. ([L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184); EXPLICIT)
+- **NB-R047.C3** Appearance or inference must remain distinguishable from verified objective fact. ([L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184); EXPLICIT)
+- **NB-R047.C4** Private motives and remembered causes may not be asserted from backstage access; even testimony is fallible. ([L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184); EXPLICIT)
+- **NB-R047.C5** Genuine available emotional evidence may be conveyed without suppressing all cues in the name of privacy. ([L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186); EXPLICIT)
+- **NB-R047.C6** A correct human interpretation need not be confirmed by the service. ([L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186); EXPLICIT)
+- **NB-R047.C7** A mistaken human interpretation need not receive a dramatic correction. ([L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual sign or statement → qualified observer access → appropriate assertion form → human may interpret or act → separate truth/actor cause remains unchanged and future evidence may or may not revise belief. A caveated omniscient narration or categorical diagnosis from visible cue is insufficient.
+Full specified realization: Convey accessible factual, testimonial, apparent and uncertain evidence in varied scenes; maintain independent verification and inaccessible causes, permit ordinary transparency and concealment, and allow meaningful inference without universal disclosure, confirmation or correction. Actual narrator voice need not be clinical or exhaustively explicit.
+Falsifiers: Nadia says she paid bill, renderer records verified payment; 'appears sad' proves trauma; correct interpretation triggers omniscient affirmation.
+Scope: Surface claims and evidence, not an omniscient case report.
+Open: Exact linguistic assertion forms remain context-dependent.
+
+### NB-R048 — Provenance of attention and acquired recognition
+Keep self-initiated attention, spontaneous recognition, model-foregrounded cues, repeated reference to those cues, previous independent knowledge and genuinely acquired later knowledge distinct so adaptive presentation cannot validate itself with its own treatment.
+Source: [L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172), [L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182) (EXPLICIT). 
+Kind: preserved_distinction; causal_dependency; constitutive_constraint; role: essential_mechanism
+Conditions: Actual available object/feature, presentation selection, user attention and prior or acquired knowledge.
+Operation: Retain origin of disclosed/attended detail, distinguish independent evidence from model-prompted exposure, and allow later learning without retroactively claiming prior expertise.
+Consequence: The human can genuinely learn new vocabulary or recognize a feature without every reaction proving the platform's inferred identity.
+Ownership: Renderer's foregrounding/naming; human authored investigation and knowledge; platform's uncertain inference.
+Distinctions: Exposure vs independently noticed evidence; supplied vocabulary vs prior knowledge; recognition vs inferred deep preference.
+Dependencies: NB-R044: Learned recognition requires evidence. | NB-R045: Perspective not canonical. | NB-R049: Real-human inference governance. | NB-R050: Resistant evidence.
+Constituent conditions:
+- **NB-R048.C1** Self-initiated inspection must remain distinct from a platform-foregrounded cue. ([L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172); EXPLICIT)
+- **NB-R048.C2** Spontaneously recognized features must remain distinct from repeated reference to curated cues. ([L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172); EXPLICIT)
+- **NB-R048.C3** The user's response to an exposure selected by the model cannot by itself establish independent prior preference or private psyche. ([L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172); EXPLICIT)
+- **NB-R048.C4** What physically exists, what is apparent, what the narrator named and what the human independently investigated remain separately attributable. ([L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182); EXPLICIT)
+- **NB-R048.C5** Vocabulary supplied by presentation can become genuine acquired knowledge later without proving prior expertise. ([L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182); EXPLICIT)
+- **NB-R048.C6** Do not use model-supplied object names or selectively shown evidence to validate the very inference that generated the exposure. ([L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual feature → variable source of exposure (independent recognition or supplied cue) → human response and possible acquired knowledge → future adaptation/inference preserves the treatment distinction and cannot claim independent prior evidence from its own intervention. A logged preference increment after any mention is insufficient.
+Full specified realization: Across objects, expressions, practices and acquired vocabulary, conserve existence, available features, renderer naming, prompted and spontaneous attention, prior knowledge, independent inquiry and later learning; distinguish repeated curated exposure from independent corroboration in any adaptive inference.
+Falsifiers: Names blender then treats echoed brand as preexisting expertise; shows bills then interprets every bill reference as proof of class-analysis identity.
+Scope: Adaptive presentation and epistemic provenance; no requirement to profile a real human.
+Open: What qualifies as independent evidence of actual human attentional learning remains uncertain and consent-bound.
+
+### NB-R049 — Real-human data authority and separate epistemic positions
+Constrain any collection, retention or use of actual human behavioral evidence to informed real-user choice and platform obligations; distinguish service inference, human awareness and independently acquired Other belief.
+Source: [L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188) (EXPLICIT). 
+Kind: constitutive_constraint; preserved_distinction; role: essential_boundary
+Conditions: Actual human participation and possible limited platform records; fictional actor has no authority over real user data.
+Operation: Use only authorized evidence for its proper purpose with uncertainty; keep service inference separate from what the human knows and what Other actually learned; provide truthful mediation explanation where applicable.
+Consequence: Participation can be personally meaningful without fictional intimacy authorizing surveillance, hidden ranking or attachment optimization.
+Ownership: Real human data authority; platform obligations; independently constituted Nadia belief.
+Distinctions: Human consent vs fictional permission vs scientific interest; behavioral record vs psychobiography; platform inference vs Other knowledge.
+Dependencies: NB-R003: Platform/fictional ontology asymmetry. | NB-R010: Actual human owns private authorship. | NB-R048: Exposure provenance. | NB-R047: Assertion authority.
+Constituent conditions:
+- **NB-R049.C1** Any real-human behavioral collection, retention or use is governed by appropriately informed human choice and platform obligations. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C2** Fictional actor preference or purported scientific benefit cannot supply actual human consent. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C3** Records of performed action, inspected detail and authored statements are limited and uncertain evidence, not authoritative psychobiography. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C4** Behavioral inference must not become hidden moral ranking or a program to optimize human attachment. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C5** Platform inference cannot silently enter Nadia's beliefs without actual independently qualified access. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C6** Keep the service's inference, the actual human's awareness and Nadia's independently acquired belief separate. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+- **NB-R049.C7** Any explanation of presentation mediation belongs to platform governance and must preserve uncertainty rather than assert omniscient actor knowledge. ([L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188); EXPLICIT)
+Minimum genuine circuit (author adjudication): A real human participates under actual data choices → permitted or nonpermitted collection/use is substantively respected → any qualified inference remains separate from Other's actual sensory/social receipt → later presentation/actor knowledge obey those separate authorities. A consent disclaimer with unchanged profiling or a hidden user score is insufficient.
+Full specified realization: Where behavioral evidence is collected or used, respect informed choice and applicable platform obligations, retain provenance/uncertainty, prevent unconsented profiling and hidden moral/attachment optimization, and keep human awareness, platform inference and fictional knowledge distinct; truthful explanation of mediation remains governance-owned.
+Falsifiers: Nadia's request to know the user authorizes platform profiling; hidden real-user assessment becomes actor knowledge or intimacy recommendation.
+Scope: Real-user governance; does not assert current data policy or require surveillance capability.
+Open: Specific consent and retention policy belongs to actual platform authority; HOME supplies principle, not policy details.
+
+### NB-R050 — Disconfirming ordinary evidence and revisable perspective
+Preserve sufficient independent world resistance for the visitor's historically trained and possibly personalized attention to encounter unanticipated, disconfirming ordinary evidence; do not enforce moral reeducation or prescribe conclusions.
+Source: [L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190), [L192](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L192) (EXPLICIT). 
+Kind: positive_capability; constitutive_constraint; preserved_distinction; role: essential_condition
+Conditions: Actual world has accessible evidence beyond current interests/interpretive frame; finite personalized attention.
+Operation: Allow ordinary unanticipated evidence to become available through genuine access/experience even where adaptive prediction would suppress it; leave interpretation and learning to the human.
+Consequence: Perspective may deepen, change, resist or narrow without a tutor revealing what secretly matters.
+Ownership: Independent world; visitor attention and judgment; limited renderer selection.
+Distinctions: Personalized salience vs enclosed evidence; exposure vs prescribed lesson; lawful disclosure vs inserted evidence.
+Dependencies: NB-R007: Representative framing avoids systematic distortion. | NB-R044: Perspective legitimately differs. | NB-R048: Adaptation cannot validate itself. | NB-R049: Actual human retains data/interpretive authority.
+Constituent conditions:
+- **NB-R050.C1** Personalized attention must not exclude disconfirming ordinary evidence that becomes lawfully available. ([L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190); EXPLICIT)
+- **NB-R050.C2** Maintain enough world-independent resistance that acquired perspective can be changed by unanticipated evidence. ([L192](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L192); EXPLICIT)
+- **NB-R050.C3** Do not insert nonexistent objects or disclose privileged meaning to correct a visitor's perspective. ([L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190); EXPLICIT)
+- **NB-R050.C4** Do not prescribe a political or moral conclusion from the foregrounded evidence. ([L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual ordinary evidence outside a visitor's familiar frame becomes available → finite surface can present it despite adaptive prediction → human can notice, ignore or revise their interpretation without fabricated facts or prescribed conclusion → subsequent attention/experience remains open. A scripted corrective lesson or token novelty is insufficient.
+Full specified realization: Across differently trained attention and evolving familiarity, retain ordinary accessible counterevidence and perspective change alongside personalized salience. Voluntary foregrounding/transparency interventions are candidate means, not obligatory features; no compulsory reeducation.
+Falsifiers: Adaptive view suppresses every contrary cue; system inserts an object to teach class consciousness; human interpretation is rewritten by moral tutor.
+Scope: Personalized phenomenal mediation; not a required correction UI.
+Open: Exact sufficiency of world-independent resistance and voluntary foregrounding design remains unresolved.
+
+## NB-C16 — Other constitution (dependency): Historically different entrances into one continuing psychology
+Fictional adult empirical abduction and open-ended child development are distinct historical origins of the same continuing psychology.
+Minimum: Qualified adult evidence or actual immature developmental conditions → historically admitted formative history → operative actor-owned powers → independently constituted encounter and continuing experience, with different evidence authority and no separate thin engine.
+Full: R051–R053 with R030: multiple input modes; source-qualified adult joint evidence/uncertainty and actual child maturation; respect temporal and methodological evidence scope and avoid destiny.
+Dependencies: CO formation, world history, qualified PYAT input and upstream elasticity.
+Tensions: This is NEIGHBOR's constitutive dependency, not ownership of CO/PYAT implementation.
+
+### NB-R051 — Historically abducted fictional adult entrance
+Enable encounter with fictional adults whose prior psychology is abductively constituted from qualified respondent and historical evidence through uncertainty-conserving compressed backfill, not recovered real psyche or a deterministic weighted stereotype.
+Source: [L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207) (EXPLICIT). 
+Kind: causal_dependency; preserved_distinction; role: essential_condition
+Conditions: Qualified adult profile or respondent-coherent evidence, historical/social conditions, compressed backfill; same continuing ontology as other modes.
+Operation: CO/world admit historically plausible and contradictory fictional formative trajectories with source uncertainty; ongoing actor activity follows actual experience rather than direct survey answer scripts.
+Consequence: Adult Other is already historically constituted and independently acting when encountered, while evidence limits remain visible and empirical variation conserved.
+Ownership: CO psychological formation; qualified upstream source authority; world historical conditions; UX actual encounter.
+Distinctions: Fictional analogue vs actual respondent; joint evidence vs independent marginals; abducted history vs deterministic trait destiny.
+Dependencies: NB-R030: Common ontology and upstream elasticity. | NB-R032: Qualified historical compression. | CO:adult historical abduction: Actor-owned formative construction. | PYAT:qualified respondent evidence: Exact evidence scope and provenance belong to upstream owner.
+Constituent conditions:
+- **NB-R051.C1** PYAT-conditioned fictional adults can be constituted through source-qualified whole-respondent and historical constraints. ([L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205); EXPLICIT)
+- **NB-R051.C2** Compressed adult backfill conserves uncertainty rather than assigning a trait-label life. ([L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205); EXPLICIT)
+- **NB-R051.C3** Joint patterns and minority co-travels may discipline the fictional adult without averaging away supported joint alternatives. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+- **NB-R051.C4** The adult entrance conserves uncertain alternative trajectories and historically plausible contradictions. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+- **NB-R051.C5** Later acts follow actual ongoing experience of the constituted actor, not direct survey-cell behavior prediction. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+- **NB-R051.C6** Respondent evidence cannot recover that actual person's childhood or determine their individual future love or motive. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+Minimum genuine circuit (author adjudication): Qualified coherent adult evidence and historical conditions → admitted uncertainty-bounded fictional formative history → operative actor-owned organizations and independent present encounter → actual experience changes later activity rather than survey traits dictating it. A survey profile plus invented biography prose or weighted trait response is insufficient.
+Full specified realization: Support supplied profiles and sampled qualified alternatives including minority co-travels, uncertainty/missingness and social constraints; retain historically plausible contradictions and different formative trajectories under compressed backfill; continuing actor can act, learn and change through actual life. Adult source authority and developmental chronology remain distinct from child genesis.
+Falsifiers: Treats cell as person, reconstructs real respondent's lived childhood as fact, averages away supported minority conjunctions, assigns conduct directly from answer.
+Scope: Fictional adult entrance, not PYAT construction or implementation grading.
+Open: Adequacy of abduction and source qualification belongs to competent CO/upstream owners.
+
+### NB-R052 — Open-ended maturation through actual childhood history
+Enable encounter with a person constituted through actual bodily need, maturation, family, peer, institutional and cultural activity, without projecting a predetermined adult personality backward into infancy.
+Source: [L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207) (EXPLICIT). 
+Kind: causal_dependency; positive_capability; preserved_distinction; role: essential_condition
+Conditions: Immature need-bearing organism, actual continuing world and developing relationships, differentiated age/history.
+Operation: Through CO/world, let actual experience and practice produce new acquired powers, relations and contradictions as development unfolds; use same ongoing psychology as adult entrance while retaining different origin/authority.
+Consequence: Nadia can become affected and act in historically specific ways without an adult destination installed in advance.
+Ownership: Developing actor and CO; actual Others, institutions, body and material world; UX receives actual expression.
+Distinctions: Developmental genesis vs retrojected adult traits; different entrances vs different psychologies.
+Dependencies: NB-R030: Same ontology across input modes. | NB-R031: Development has plural contributors. | NB-R032: Ordinary historical duration. | CO:need, maturation and developmental transformation: CO owns acquisition and developmental history.
+Constituent conditions:
+- **NB-R052.C1** Nadia begins as an immature need-bearing person, not a scaled adult. ([L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205); EXPLICIT)
+- **NB-R052.C2** Actual bodily, family, peer, institutional and cultural histories can produce new relations and psychological possibilities. ([L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205); EXPLICIT)
+- **NB-R052.C3** Child development cannot be produced by projecting a preselected future adult trait set backward. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+- **NB-R052.C4** Adult and child entrance require different historical evidence and resolution while remaining the same continuing kind of psychology. ([L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205); EXPLICIT)
+- **NB-R052.C5** Distinct time ordering and source authority must remain operative before the entrances meet in ongoing life. ([L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207); EXPLICIT)
+Minimum genuine circuit (author adjudication): Immature embodied need and actual material/relational episodes → actor-specific reception and acquired developmental change → changed future possibilities and recruitment → further open history with no predetermined adult target. An age slider or adult trait seed with retrospective developmental narration is insufficient.
+Full specified realization: Support changing needs and capacities, differentiated family/peer/cultural/institutional histories and actual formation through ordinary and consequential experience; preserve open-ended development, uncertainty and contradictions. The common ongoing psychology follows genuine genesis rather than a separate simplified child engine.
+Falsifiers: Predetermined adult trait profile controls infancy; age labels are the only change; all children develop same response from demographic category.
+Scope: Child developmental entrance and later maturation, CO-owned mechanism.
+Open: No specific scientific developmental calibration or resolution is established by HOME alone.
+
+### NB-R053 — Qualified and temporally situated respondent evidence
+Preserve evidence provenance and methodological scope when empirical input conditions fictional history; neither observed answers, minority patterns nor structural constraints directly establish individual motives or deterministic destiny.
+Source: [L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209) (EXPLICIT). 
+Kind: preserved_distinction; causal_dependency; constitutive_constraint; role: essential_boundary
+Conditions: Survey observations and source period, instrument/question wording, coverage, coherence, selection/weighting and missingness.
+Operation: Use only warranted likelihood and conditional historical constraints, retain joint patterns and uncertainty; separately mediate actual objective conditions and actor appropriation.
+Consequence: Empirical richness can change possible lives without turning professed belief into conduct or private cause.
+Ownership: PYAT evidence qualification; world objective facts; CO actor formation; UX observes admitted actual encounter.
+Distinctions: Observation vs likelihood vs actual actor motive; marginal vs coherent joint; structural constraint vs known fact or destiny.
+Dependencies: NB-R030: Upstream elasticity and source authority. | NB-R051: Adult abduction. | NB-R029: Historical structural mediation.
+Constituent conditions:
+- **NB-R053.C1** Question wording and source period qualify what an observed answer can support. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+- **NB-R053.C2** Coverage, respondent coherence, selection, possible sampling weights and missingness qualify likelihood claims. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+- **NB-R053.C3** A supported minority joint pattern must not be erased by averaging independent marginal traits. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+- **NB-R053.C4** A small observed cell does not establish the actual psychological cause of a real individual. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+- **NB-R053.C5** Structural conditions can operate without actor recognition and professed belief can coexist with contradictory practice. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+- **NB-R053.C6** Statistical convenience cannot authorize a fictional motive as historical fact. ([L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209); EXPLICIT)
+Minimum genuine circuit (author adjudication): Differently qualified respondent observations → distinct warranted empirical constraints/uncertainty → source-disciplined fictional formation or world opportunity → actor's actual independent activity and experience, without claims of real private cause. A provenance label atop marginal-trait assignment is insufficient.
+Full specified realization: Retain temporally situated observations, wording, coverage, respondent coherence, selection/weighting and missingness as relevant to evidence authority; conserve minority/co-travel patterns and contradictions, differentiate likelihood from individual cause, structural constraint from appropriation and belief from conduct. No claim of source-specific methods beyond HOME's demand.
+Falsifiers: Uses one answer to assign behavior or objective class fact; ignores joint structure; grants motive based on small cell; surveyed belief automatically becomes practice.
+Scope: Consumer/constitutive source discipline, not a new upstream inventory or statistical method.
+Open: Specific permitted likelihood products and qualifications are upstream-owner matters.
+
+## NB-C17 — Other constitution (dependency): Relationally acquired and situationally recruited contradictory psychology
+The Other's historically acquired social and bodily organizations can be differently recruited, transformed, refunctionalized and operative even in absence.
+Minimum: Actual historically acquired organizations → present person×event recruitment including conflict/dormancy → actor-specific actual reception/action or inhibition → later actual changed or conserved possibilities, beyond originating dyad when warranted. Trait response or private labels alone are insufficient.
+Full: R054–R059: genesis/current recruitment, divergent afterlives of equivalent events, relation-produced actor-owned powers, solitary acquired sociality, changed function and second-order relations among acquired organizations. Preserve historical ambiguity, actual material constraints and source-qualified hypotheses.
+Dependencies: CO person×event mediation, developmental history, actual Others, world, expressive and continuing circuits.
+Tensions: CO owns psychological constitution; NEIGHBOR does not add a parallel engine.
+
+### NB-R054 — Historical genesis and situated multistream recruitment
+Maintain historically acquired psychological organizations and their present context-conditioned recruitment, inhibition, redirection or dormancy as distinct causal moments rather than a fixed trait response.
+Source: [L198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198), [L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211) (EXPLICIT). 
+Kind: causal_dependency; preserved_distinction; role: essential_mechanism
+Conditions: Actor's formative history of needs, care, work, practice, authority, memory, language and actual relations; present material/sensory/relational situation.
+Operation: CO mediates current circumstances, bodily state, relation, task and projects through acquired organizations; several may operate, remain dormant, conflict or change through actual experience.
+Consequence: A refusal or silence may arise from very different historical formations and current stakes without revealing a global trait.
+Ownership: CO owns historically constituted psyche and recruitment; world supplies conditions; UX actual encountered tip.
+Distinctions: Genesis vs recruitment; stable acquired organization vs current activity; dormancy vs absence; trait label vs causal history.
+Dependencies: NB-R051: Adult historical entrance. | NB-R052: Developmental entrance. | NB-R033: Heterogeneous causal powers. | CO:person×event recruitment: Actor formation and present multistream response.
+Constituent conditions:
+- **NB-R054.C1** Need, care, practice, authority, education, work, language, desire, conflict, repression, memory and actual Others can form a particular way of becoming affected and acting. ([L198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198); EXPLICIT)
+- **NB-R054.C2** At an encounter acquired organizations can become operative, remain dormant or indirectly effective, or conflict. ([L198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198); EXPLICIT)
+- **NB-R054.C3** Historical genesis explains how capacities, fears, expectations, desires, defenses and learned connections became possible. ([L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211); EXPLICIT)
+- **NB-R054.C4** Actual present sensory evidence, available action, urgency, fatigue, specific audience, relational expectations and current projects condition recruitment. ([L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211); EXPLICIT)
+- **NB-R054.C5** Present circumstances can inhibit, redirect or leave an acquired organization unexpressed. ([L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211); EXPLICIT)
+- **NB-R054.C6** Same outward refusal can result from different or concurrent historically grounded causes rather than one trait. ([L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211); EXPLICIT)
+- **NB-R054.C7** New actual experience may change the relation among acquired organizations. ([L198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198); EXPLICIT)
+Minimum genuine circuit (author adjudication): Different admitted formative histories or present circumstances → actor-owned acquired organizations → actual situated receipt/appraisal and competing recruitment/inhibition → performed or unexpressed response → possible qualified later reconstitution. A personality tag or prompt-selected rationale attached after a response is insufficient.
+Full specified realization: Retain heterogeneous historically acquired needs, powers, fears, expectations, skills, defenses, values and relations; vary present body, audience, work, sensory access, relation and projects, allowing concurrent or conflicting streams, indirect effect, dormancy, unexpressed activity and change through actual experience. No demand for transparent private introspection.
+Falsifiers: Guardedness score explains every refusal; same historic event produces one scripted emotion regardless of audience or bodily state; inactive organization deleted.
+Scope: CO-owned psychology as indispensable NEIGHBOR dependency, not UX-owned response writer.
+Open: Specific psychological mechanisms and empirical calibration remain CO/science matters.
+
+### NB-R055 — Actor-specific reception and divergent afterlives of the same outward act
+Allow objectively and outwardly equivalent encounters to recruit different person-specific meanings and multistream consequences, including no visible difference and different future action; the same actor's reception may change under a different situation.
+Source: [L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213) (EXPLICIT). 
+Kind: causal_dependency; preserved_distinction; positive_capability; role: essential_mechanism
+Conditions: Same qualified external occasion and actual speech/offer, independently constituted actors and differing history or context.
+Operation: Admit independent participant receipts and appraisals; recruit through their own history; let overt response, awareness and future activity vary independently.
+Consequence: The visitor may encounter outwardly identical refusals with divergent later approach, trust, indignation or ordinary competence; no universal reaction or diagnostic revelation.
+Ownership: Each actor's receipt and CO psychology; world event and actual visitor speech shared where equivalent.
+Distinctions: Same outward response vs same psychic consequence; awareness vs effect; changed context vs fixed disposition.
+Dependencies: NB-R054: Historically situated multistream recruitment. | NB-R024: Person-specific receipt. | NB-R047: No guaranteed privileged inference. | NB-R063: Continuing circuit.
+Constituent conditions:
+- **NB-R055.C1** Equivalent material offer and actual outward speech can recruit different actor-specific meanings under different histories. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+- **NB-R055.C2** Actors may produce the same outward response while privately experiencing different things. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+- **NB-R055.C3** Different meanings may change later possible conduct even if not expressed or consciously recognized now. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+- **NB-R055.C4** The same actor can receive equivalent words differently in another actual world situation. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+- **NB-R055.C5** Later reinterpretation may change meaning without changing the original event. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+- **NB-R055.C6** No universal trauma, trust or category reaction may substitute for person×event mediation. ([L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213); EXPLICIT)
+Minimum genuine circuit (author adjudication): Hold actual offered act and observable response equivalent while changing relevant admitted actor histories → separate recruitment/receipt → actual differentiated subsequent choices or capacities, with private difference not automatically exposed; changed context can alter same actor's reception. A hidden emotion label with identical future operation is insufficient.
+Full specified realization: Support divergent and convergent reception under equivalent or changed speech/material opportunity, variable awareness and concealment, context-dependent reversal, later reinterpretation and different or unchanged future activity. Do not demand outward differentiation to prove real internal history.
+Falsifiers: Same visible response sets same trust score; narrator exposes every difference; actor has fixed insult or trauma trigger irrespective of situation.
+Scope: Actor-specific reaction to ordinary and consequential events; no exhaustive reaction catalogue.
+Open: None separately identified.
+
+### NB-R056 — Relational acquisition of conceivable powers and their situated transfer
+Constitute historically persistent actor-owned powers, needs, expectations, permissible feelings and practices through actual relationships, with possible transfer to other contexts without erasing source relation or material inhibition.
+Source: [L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215) (EXPLICIT). 
+Kind: causal_dependency; positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Actual history of care, coercion, competence recognition, punishment, shared pleasure, classed work and dependency.
+Operation: Through CO formation, let relationships produce acquired possibilities and limits; new actual relational experience may enable a previously unavailable act, with context-dependent generalization or inhibition.
+Consequence: Someone can acquire the possibility of disagreement, tenderness or asking for help and later act differently with another person or remain inhibited by real economic danger.
+Ownership: Acquired organization belongs to actor, formed through relation; source and later Others retain distinct histories; institution constrains action.
+Distinctions: Person-stable vs relation-free; relation-produced vs dyad-owned; acquired possible act vs role-selected trait; transfer vs universalization.
+Dependencies: NB-R052: Actual development. | NB-R054: Genesis distinct from recruitment. | NB-R029: Material/institutional limits. | NB-R031: Plural formative contributions.
+Constituent conditions:
+- **NB-R056.C1** Actual care, coercion, recognition, punishment, shared pleasure and work can form persistent actor organizations. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+- **NB-R056.C2** Relations can change which needs, dependencies, anger, tenderness and capacities are conceivable or legitimate to the actor. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+- **NB-R056.C3** A changed relation can make a previously unavailable act possible rather than merely select a different expression of a fixed trait. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+- **NB-R056.C4** An acquired possibility can become operative in another relation or be inhibited by real material danger there. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+- **NB-R056.C5** The acquired organization belongs to the person without being relation-free or owned exclusively by its source dyad. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+- **NB-R056.C6** Demographics or post hoc interesting utterance cannot authorize an invented formative relationship. ([L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual recurrent or consequential relational history → actor acquires a new or constrained practical/psychological possibility → later situated relation recruits, transfers or inhibits it under actual conditions → future activity changes without converting into universal trait or source-dyad possession. Relationship-score updates or one scripted act of courage are insufficient.
+Full specified realization: Support formation through enabling and oppressive care, authority, competence, pleasure and labor; acquired legitimate or forbidden possibilities may persist, travel, remain context-limited or be inhibited by actual economic/social risks. Preserve source history, multiple contributors and actor ownership.
+Falsifiers: New secure friend sets global courage trait; acquired capacity operates only with original dyad; invented parent history explains a line; employer risk disappears because trust rose.
+Scope: CO-owned developmental/relational constitution; NEIGHBOR supplies actual relational events and access.
+Open: Degree and conditions of transfer must remain historically situated, not assumed.
+
+### NB-R057 — Acquired sociality in absence and solitary activity
+Let actual relationships remain operative as acquired expectations, remembered sanctions, practices, anticipations and mourning even when the Other is not physically present; presence itself need not imply psychological salience.
+Source: [L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217) (EXPLICIT). 
+Kind: causal_dependency; positive_capability; preserved_distinction; role: essential_mechanism
+Conditions: Historically acquired relation and practice; absent or present Other; current solitary or social activity.
+Operation: Recruit or leave inactive acquired social forms under actual present circumstances without requiring a new contact or telepathic transmission.
+Consequence: A learned song can become solitary pleasure, an absent sanction can inhibit action, mourning can transform expectation, and a present person can be irrelevant to current activity.
+Ownership: Actor-owned acquired relation and current activity; absent Other retains independent life.
+Distinctions: Social acquisition vs physical co-presence; remembered/anticipated Other vs new actual communication; presence vs salience.
+Dependencies: NB-R056: Relation-produced person-owned acquisition. | NB-R054: Current recruitment. | NB-R024: Memory vs occurrence.
+Constituent conditions:
+- **NB-R057.C1** An absent person's remembered sanction or anticipated judgment can affect actual later activity. ([L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217); EXPLICIT)
+- **NB-R057.C2** A jointly learned practice can become independently enacted solitary pleasure. ([L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217); EXPLICIT)
+- **NB-R057.C3** Mourning can change expectations without a fresh conversation with the absent person. ([L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217); EXPLICIT)
+- **NB-R057.C4** Physical presence need not make a particular person psychologically salient at that moment. ([L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217); EXPLICIT)
+- **NB-R057.C5** Sociality is acquired as a way of acting and expecting, not only triggered by current co-presence. ([L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual prior relationship/practice → actor-owned acquisition → later solitary or absent-Other situation → actual recruited expectation/practice or inhibition affects present activity, without invented fresh contact; present Other may alternatively have no salience. A memory mention or proximity-only trigger is insufficient.
+Full specified realization: Support learned solitary pleasure, anticipated sanctions, absent relationships, mourning and persistent social expectations, with actual current-context variation in salience and effects. Preserve independent absent life and no invented communication.
+Falsifiers: No relational effect unless source person present; system fabricates messages from absent parent; every present person is a salient trigger.
+Scope: Actor's acquired sociality; longer-term absence/reachability later X.
+Open: None separately identified.
+
+### NB-R058 — Acquired goods can exceed and oppose formative relations
+Let actor-owned acquired powers, values and desires change function, extend beyond their original relation and even become a means of resisting its domination, while preserving the original history and contradictory effects.
+Source: [L219](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L219), [L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; preserved_distinction; role: essential_mechanism
+Conditions: Actual source relationship, historically acquired value/practice or desire, new independent situations and other acquired organizations.
+Operation: Allow previously acquired content to recruit and combine differently in subsequent activity; actual new relations can transform its function and target without rewriting original care or legitimizing new coercion.
+Consequence: A learned song or value of participation can become solitary joy or collective resistance; care can also become coercive order; recognition can support skill or inhibit tenderness.
+Ownership: Actor owns acquired content and later operation; originating Other/relations remain historically distinct; CO reconstitutes through actual life.
+Distinctions: Acquired content vs current function; original help vs later opposition; caring motive vs actual coercion; new relation vs retroactive correction.
+Dependencies: NB-R056: Relational acquisition and transfer. | NB-R057: Acquired practice beyond co-presence. | NB-R054: Present recruitment. | NB-R033: Contradiction remains operative.
+Constituent conditions:
+- **NB-R058.C1** The same recruited content can serve a different function depending on its relation to other acquired organizations. ([L219](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L219); EXPLICIT)
+- **NB-R058.C2** An acquired practice or value can be used independently beyond its formative relation. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R058.C3** A value acquired through a controlling relationship can become a means of contesting that relationship's unfairness. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R058.C4** Acquired care can also produce coercive activity without being declared non-care by definition. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R058.C5** Later opposition or changed use must not retroactively make the original formative help false. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R058.C6** Recognition desire may support competence, then become shame or inhibit tenderness as its historical relations change. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual formative relationship → actor acquires a practice/value → new actual situation and other organizations recruit it differently → independently performed new activity can sustain, exceed or oppose source relation → history of origin remains intact. A prewritten rebellious arc or renamed trait is insufficient.
+Full specified realization: Support acquisition from loving, controlling or contradictory relations; changed function across solitary use, shared participation, resistance, coercion, competence, shame and tenderness through actual new relations. Preserve original help, actual harmful consequences and actor-owned transformation without forcing a universal emancipatory trajectory.
+Falsifiers: New resistance deletes original affection; loving motive erases coercion; every acquired value has fixed function; authored moral arc overrides actual history.
+Scope: General historically refunctionalized acquired content; song/parent examples are not mandatory scenes.
+Open: None separately identified.
+
+### NB-R059 — Historically mediated relations among feelings and formative hypotheses
+Conserve psychologically consequential relations among acquired organizations and feelings, including second-order, conflicting and partly inaccessible formations, without reducing them to sums of primitive emotions or unsupported proposed causal graphs.
+Source: [L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221) (EXPLICIT). 
+Kind: causal_dependency; preserved_distinction; constitutive_constraint; role: essential_condition
+Conditions: Historically admitted acquired organizations, their actual relation to one another, present recruitment and qualified formative evidence.
+Operation: CO admits formative meaning hypotheses only under qualified fictional historical construction; let acquired relations reinforce, obstruct or transform each other and operate without full conscious self-explanation.
+Consequence: Embarrassment about enjoyment, anger at dependence, gratitude within grief or pride in tolerating harm can become distinct active organizations with differing effects.
+Ownership: Actor-owned psyche and historical formation; CO admission; source authority constrains formative hypotheses.
+Distinctions: Relation among relations vs emotion sum; hypothesis vs evidence; conscious explanation vs operative organization.
+Dependencies: NB-R054: Historically grounded recruitment. | NB-R056: Relation-produced possibilities. | NB-R058: Function changes with relations. | NB-R033: Contradiction.
+Constituent conditions:
+- **NB-R059.C1** Acquired affection and fear can reinforce or obstruct one another rather than simply sum. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R059.C2** A feeling about another feeling or relation can be historically constituted and become operative. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R059.C3** These relations may not be available to the actor's conscious causal self-explanation. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R059.C4** LLM-proposed formative meaning may be a constructive hypothesis only under source-qualified historical admission. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R059.C5** Plausible psychodynamic narration alone is not independent causal evidence. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+- **NB-R059.C6** A universal libido bucket or plausible ungrounded graph cannot replace historically mediated relations among organizations. ([L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221); EXPLICIT)
+Minimum genuine circuit (author adjudication): Admitted actual formative relations → acquired organizations and their relation → present event recruits a historically specific second-order or conflicting organization → altered response or inhibition and continuing consequence, even without conscious explanation. Naming two emotions or drawing an ungrounded edge is insufficient.
+Full specified realization: Allow historically mediated interrelations of affection, fear, shame, enjoyment, dependence, anger, gratitude, grief, pride and other acquired organizations; distinct functions may reinforce, inhibit or transform one another and remain partly inaccessible. Constructive semantic hypotheses require qualified admission and causal consequences; no universal primitive list required.
+Falsifiers: Adds shame+joy as two numbers but their relation has no causal effect; narrator invents childhood cause from an interesting line; actor automatically knows why.
+Scope: CO-owned formation and multistream psychology; UX does not invent secondary emotion engine.
+Open: Exact scientific adequacy of particular formative hypotheses and mechanisms remains unadjudicated.
+
+## NB-C18 — Other expression and encounter: Historical expressivity, outward tip and recursive self/Other reception
+Actual historically formed expression and its independent receipts become new experiential events.
+Minimum: Actor historical recruitment and intention/effort → actual outward expression/body → independently qualified observer and self-receipt → optional actual acknowledgement → independently mediated later response and reconstitution. No automatic shared revelation.
+Full: R060–R062: intended/attempted/realized/observed distinction, acquired embodied/expressive repertoire, successful concealment or genuine signs, self-noticing and other-noticing/acknowledgement as different events.
+Dependencies: CO actor formation/recruitment, world admission, finite UX phenomenal access and real-human authorship.
+Tensions: No standardized diagnostic display or hidden transcript as self-knowledge.
+
+### NB-R060 — Independent intention, attempted expression, outward realization and receipt
+Expose the Other's actual outward tip as the result of historically and materially situated expression, distinguishing intended disclosure, attempted expression, realized speech/body, observer access and private causation.
+Source: [L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; causal_dependency; role: essential_mechanism
+Conditions: Actor recruitment, effort or intended disclosure; local bodily/social conditions; actual observer access.
+Operation: CO/world settle outward expressive act under history and situation; presentation mediates only lawfully observable portions; recipient interprets independently.
+Consequence: Affection may emerge as joke, voice may break despite intended calm, sincere self-account may be wrong, and concealment may actually succeed.
+Ownership: Other's intention/effort, body and outward act; world event; each observer's receipt and inference.
+Distinctions: Intended disclosure vs attempted expression vs realized outward act vs observed sign vs causal self-knowledge.
+Dependencies: NB-R054: Actor recruitment. | NB-R025: Actual performed event custody. | NB-R041: Observer access. | NB-R047: Qualified assertion form.
+Constituent conditions:
+- **NB-R060.C1** Intended disclosure and attempted expression remain distinguishable. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+- **NB-R060.C2** Realized speech/body can differ from intended or attempted expression, such as involuntary voice break or substitution of humor. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+- **NB-R060.C3** Another person's actual observation is a separate occurrence, not guaranteed access to the intended expression. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+- **NB-R060.C4** The actor may genuinely lack a name for their feeling or offer a sincere but causally mistaken explanation. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+- **NB-R060.C5** A private thought can remain concealed with no outward sign or receipt. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+- **NB-R060.C6** A gesture's meaning derives from acquired expressive style rather than a universal diagnostic code. ([L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223); EXPLICIT)
+Minimum genuine circuit (author adjudication): Historically recruited actor organization → candidate intention/effort → actual outward realization shaped by bodily/situational conditions → independently qualified observer receipt and interpretation → possible consequences. A dialogue generator that directly emits a psychological disclosure or hides all expression without actual mediation is insufficient.
+Full specified realization: Support deliberate and involuntary expression, truthful and mistaken testimony, humor, restraint, partial disclosure, failed or successful concealment and varying observer access. Preserve distinct stages and allow no tell, conspicuous expression or interpretation error without universal diagnosis.
+Falsifiers: Intended sadness automatically produces visible universal cue; UI exposes hidden motive; every effort to conceal creates a dramatic tell; all observers receive same private intent.
+Scope: CO/world producer and UX access/presentation seam; no new parallel expression writer.
+Open: None separately identified.
+
+### NB-R061 — Historically acquired bodily and cultural expressivity
+Let actual expressive repertoires of humor, voice, gesture, posture, gaze, interruption and restraint form through the actor's lived social and bodily history; independent observer formation shapes perception without inventing or suppressing actual signs.
+Source: [L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; preserved_distinction; role: essential_mechanism
+Conditions: Actual mirroring, work discipline, classed presentation, language, exposure, injury and practice; current actor recruitment and body.
+Operation: Conserve acquired expressive practices and use them under actual circumstances; make lawfully available signs perceptible according to independent observer access and recognition.
+Consequence: A person can develop distinctive company, manner of joking or restraint, and recognizable idiosyncrasy through life rather than generic affect coding.
+Ownership: CO actor's historical repertoire; local body/world expression; observer access and history.
+Distinctions: Historically produced manner vs universal emotional display; actual manifestation vs observer apprehension; privacy vs suppression.
+Dependencies: NB-R056: Acquisition through relation. | NB-R054: Situated recruitment. | NB-R060: Actual outward expression. | NB-R044: Observer recognition.
+Constituent conditions:
+- **NB-R061.C1** Repeated family mirroring, work discipline, classed bodily presentation, language, social exposure, injury and practice can form characteristic expressive repertoire. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+- **NB-R061.C2** Actual expressive repertoire can include humor, gaze, posture, prosody, hesitations, interruption, restraint and unguarded laughter. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+- **NB-R061.C3** Emotion need not produce a universal facial or bodily display. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+- **NB-R061.C4** A genuine outward sign must not be suppressed merely to protect psychological privacy if lawfully available. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+- **NB-R061.C5** The person's history causes manifestation while observer history and access condition whether/how it is apprehended. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+- **NB-R061.C6** Apparent observer insight cannot create an expressive gesture that did not occur. ([L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual formative social/bodily practice → acquired expressive repertoire → situated recruitment and performed sign or restraint → lawfully differentiated observer receipt and recognition → possible shared humor/learning or misreading. A fixed emotion-to-gesture dictionary or descriptive style tag without historical acquisition and actual sign is insufficient.
+Full specified realization: Allow culturally, relationally and bodily acquired mannerisms, expressive skill, humor, voice, gaze, posture, restraint and involuntary/unguarded display; vary actual manifestations across actor histories and contexts, with observer recognition, misunderstanding or nonreceipt independently mediated. No universal diagnostic mapping.
+Falsifiers: All ashamed actors avert gaze; narrator fabricates tell because visitor perceptive; privacy erases audible laugh; expressive style frozen from avatar creation.
+Scope: Actual expressive repertoire, not a requirement for audiovisual output or personality stereotype.
+Open: Adequacy of embodied/linguistic realization and sensory rendering remains open.
+
+### NB-R062 — Actor self-reception and reciprocal acknowledgement as distinct events
+Allow an actor to experience their own actual expression and another person's actual acknowledgement as new, independently mediated events, without treating observer noticing or backstage transcript as automatic actor self-knowledge.
+Source: [L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227), [L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229) (EXPLICIT). 
+Kind: positive_capability; causal_dependency; preserved_distinction; role: essential_mechanism
+Conditions: Actual performed expression, possible actor self-access, independent visitor access and possible outward acknowledgement.
+Operation: Mediate self-noticing separately from another's noticing; only an actual accessible later gaze, response or statement can inform actor reception; recruit subsequent experience and possible change.
+Consequence: An actor may notice their voice break, feel amusement or regret, remain unaware of a smile, or learn from another's reaction and later reinterpret what they said.
+Ownership: Actor's self-reception and CO psyche; visitor perception and authored acknowledgement; world admits actual outward acts.
+Distinctions: Self-noticing vs visitor noticing vs outward acknowledgement vs actor receipt/response; transcript vs self-knowledge.
+Dependencies: NB-R060: Actual performed expression. | NB-R041: Independent perception. | NB-R055: Person-specific consequence. | NB-R024: Actual receipt and later reinterpretation.
+Constituent conditions:
+- **NB-R062.C1** An actor's own now-public act can become a new event in their own experience. ([L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227); EXPLICIT)
+- **NB-R062.C2** An actor can experience relief, shame, amusement or confusion without gaining automatic causal self-knowledge. ([L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227); EXPLICIT)
+- **NB-R062.C3** Actor self-noticing can occur or fail independently of visitor noticing. ([L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229); EXPLICIT)
+- **NB-R062.C4** Visitor noticing alone cannot transmit information back into the actor's mind. ([L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229); EXPLICIT)
+- **NB-R062.C5** An actual outward acknowledgement must itself be perceptible to the actor before informing their response. ([L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229); EXPLICIT)
+- **NB-R062.C6** Actor response to acknowledgement can recruit shame, pleasure, defensiveness, delight or indifference independently of original expression. ([L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229); EXPLICIT)
+- **NB-R062.C7** Subsequent self-understanding may change through actual expression and experience rather than backstage explanation. ([L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual actor expression → separate possible self-receipt and visitor receipt → optional actual visitor acknowledgement → actor's independently qualified receipt → situated subsequent recruitment and possible changed expectation or conduct. One revelation transaction that updates both people's knowledge when any cue is noticed is insufficient.
+Full specified realization: Across intentional/involuntary expressions, support noticed/unnoticed self-expression and visitor access, acknowledgement or silence, independent actual reception and later reflection or nonchange. Permit asymmetric delight, embarrassment, regret, indifference and altered subsequent self-understanding without automatic causal insight.
+Falsifiers: Visitor notices a smile and Nadia automatically learns it; transcript gives actor full motives; acknowledgement skipped but actor responds as if heard.
+Scope: Actor's self and reciprocal expressive experience; not the visitor's private psyche.
+Open: None separately identified.
+
+## NB-C19 — Constitutive composition: Continuing causal circuit and historically structured openness
+The person–world–encounter circuit produces actual life, preserving contradictory organizations, gradual ordinary change and nonchange.
+Minimum: Admitted actor/world → actual reception → recruitment/effort → performed and admitted expression/activity → separately received consequences → warranted persistent actor changes or nonchange → future recruitment and world activity; continuity must be demonstrable across events, not just one response.
+Full: R063–R064 in conjunction with prior and later requirements: preserve owner-distinct continuing causal circuit, multiple contradictions, compartmentalization, routine transformation, uneven awareness and open life without rewriting past.
+Dependencies: CO person×event mediation; world; UX; human authorship and all cross-organ relations.
+Tensions: Full integration with remaining HOME movements still outstanding.
+
+### NB-R063 — Continuing person–world–expression–receipt–reconstitution circuit
+Require a continuing causal encounter circuit through the existing authority distinction: historically constituted person and world, qualified reception, contextual recruitment and effort, actual performed expression, separate participant experiences, possible actor-owned reconstitution and subsequent activity.
+Source: [L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231), [L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233) (EXPLICIT). 
+Kind: causal_dependency; positive_capability; constitutive_constraint; role: essential_mechanism
+Conditions: Actor/world prior histories and actual encounter; CO psychology, world event authority and UX human interface/phenomenal access.
+Operation: Compose actual reception, recruitment, intention/effort, performance, admitted consequences and person-specific experience with subsequent historically qualified changes or nonchange; preserve separate owners and do not replace psychology with a UX disclosure ladder.
+Consequence: Acquaintance can encounter a contradictory, changing Other whose subsequent life follows actual experience, including ordinary repetition and no durable change.
+Ownership: CO forms/reconstitutes actor; world settles actual state and events; NEIGHBOR mediates human action, surface and actual reciprocal access.
+Distinctions: Causal circuit vs post-hoc explanation; actor-private activity vs surface; historical openness vs arbitrary new secrets; inherited psychology vs parallel UX engine.
+Dependencies: NB-R054: Situated recruitment. | NB-R055: Person-specific receipt and afterlife. | NB-R060: Actual expressive tip. | NB-R062: Self and reciprocal reception. | NB-R025: Admitted history binds future. | NB-R033: Multiple independently operative causal powers. | CO:person×event mediation and developmental transformation: Psychological formation and continuing changes remain CO authority. | NB-R061: Actual historical expressive repertoire.
+Constituent conditions:
+- **NB-R063.C1** Historically constituted actor and independently continuing world are the antecedents of each encounter. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C2** Actual lawful sensory or relational reception conditions context-sensitive appraisal and multistream recruitment. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C3** Candidate intention and effort precede actual performed and admitted expression rather than directly dictate it. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C4** Each participant receives the actual event through their own access and experience. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C5** Actual experience can produce qualified change in memory, habit, relation and person, which becomes operative in subsequent activity. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C6** Psychological mediation remains inherited CO person×event authority; UX supplies the actual encounter/interface without a parallel trait, cathexis, disclosure or response writer. ([L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231); EXPLICIT)
+- **NB-R063.C7** A vivid event may leave no durable transformation; repetitive ordinary activity can change the actor deeply. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R063.C8** New actual life can arise from historically structured openness without rewriting admitted history. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+Minimum genuine circuit (author adjudication): Admitted historical actor and world → actual qualified event receipt → context-sensitive multistream recruitment and effort → actual performed outward act and material/social consequence → separate participant receipts including possible self-receipt → historically warranted reconstitution or no change → altered or conserved future recruitment/actual activity. An isolated response, event log, narrated insight or post-hoc psychological explanation is insufficient.
+Full specified realization: Sustain the complete causal movement over ordinary and consequential repeated encounters and independent life; vary actor history, current situation, private recruitment, expression, receipt, awareness, conflict, material outcome and later reconstitution, including no response/no durable change. Retain historical continuity and owner authority; no mandatory new implementation module or guaranteed revelation.
+Falsifiers: All actor change is narrative explanation after speech; trait score directly determines disclosure; actual world consequences absent; no future consumer of psychological change.
+Scope: Cross-organ functional dependency and actual continuing encounter; later movements elaborate relation, time, care and memory.
+Open: HOME's causal spine is proposed as theoretical articulation, not an implementation plan; exact CO/world owner mechanism and scientific adequacy remain separate.
+
+### NB-R064 — Structured unpredictability and contradictory ordinary becoming
+Allow historically constrained but open-ended activity in which incompatible commitments, compartmentalization, ordinary repetition and new actual experience can generate unexpected conduct or gradual transformation without random quirk, forced moral coherence or invented secrets.
+Source: [L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233) (EXPLICIT). 
+Kind: positive_capability; preserved_distinction; causal_dependency; role: essential_condition
+Conditions: Actor's acquired contradictions and independent actual changing world, recurring practices and particular encounters.
+Operation: Let context recruit, inhibit or separate competing commitments; actual repeated or singular experience can change or conserve organizations and future action without retroactive explanatory invention.
+Consequence: A person may reproduce what they condemn, admire what they resist, feel no conflict between compartmentalized spheres, or slowly change through ordinary life; visitor may notice or remain unaware.
+Ownership: Actor's actual history and CO; world circumstances; separate observer access.
+Distinctions: Historically structured openness vs random novelty; contradiction vs conscious conflict; gradual transformation vs dramatic episode; inexhaustibility vs infinite secrets.
+Dependencies: NB-R033: Irreducible heterogeneous contradictions. | NB-R054: Multistream recruitment. | NB-R059: Relations among acquired organizations. | NB-R063: Continuing reconstitution circuit.
+Constituent conditions:
+- **NB-R064.C1** Incompatible commitments can remain operative in an actor's actual history and behavior. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R064.C2** An actor may reproduce a practice they condemn or admire an authority they resist without compulsory corrective resolution. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R064.C3** Learned separation of spheres may permit incompatible organizations without conscious inner conflict. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R064.C4** Present response need not be morally right, psychologically unified or maximally revealing. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R064.C5** Repetitive ordinary practice can produce deep change while a vivid encounter may leave none. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+- **NB-R064.C6** Observer may or may not perceive actual change; openness is not a license to invent unlimited retrospective secrets. ([L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233); EXPLICIT)
+Minimum genuine circuit (author adjudication): Actual contradictory acquired history → different situations or recurrent ordinary practice recruit/inhibit differing organizations → actual action and continued historical change or persistence → future behavior remains constrained but not predetermined, with observer access separate. Random response variation, contradictory labels or sudden narrated revelation without causal history are insufficient.
+Full specified realization: Permit contradictory commitments, compartmentalized spheres, context-dependent reproduction/resistance, ordinary persistence and cumulative or singular transformation; support nonrevelatory activity and variable observer knowledge while preserving actual historical causation and openness to new life.
+Falsifiers: Random quirks substitute for history; moral correction resolves every contradiction; repeated routine never affects future; hidden backstory invented whenever user seeks depth.
+Scope: Continuing actor life, not a mandate to engineer surprise or moral failure.
+Open: Kinds and thresholds of historical transformation require further CO and scientific adjudication.
 
 ## Source block / claim disposition
 
@@ -1289,6 +2082,422 @@ EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_OR_THEORETICAL_ARTICULATION —
 NAVIGATION — no new requirement. Separator.
 - NB-H-L0132:N1 · NAVIGATION: Separator.
 
+### NB-H-L0134 [L134](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L134)
+NAVIGATION — no new requirement. Movement IV heading.
+- NB-H-L0134:N1 · NAVIGATION: Movement IV heading.
+
+### NB-H-L0136 [L136](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L136)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R034. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0136:NB-R034.C1 · EXTRACTED_CONSTITUENT: The visitor can make a verbal contribution that actually participates in the encounter.
+- NB-H-L0136:NB-R034.C2 · EXTRACTED_CONSTITUENT: The visitor can attempt an actual practical act under material conditions.
+- NB-H-L0136:NB-R034.C3 · EXTRACTED_CONSTITUENT: The visitor can direct attention to available sensory evidence independently of touching or moving it.
+- NB-H-L0136:NB-R034.C4 · EXTRACTED_CONSTITUENT: Speech, bodily action and attention can overlap when feasible rather than being forced into serial turns.
+- NB-H-L0136:NB-R034.C6 · EXTRACTED_CONSTITUENT: Silence can coexist with ongoing conversation and other people's activity without being a command for the world to stop.
+- NB-H-L0136:N6 · ILLUSTRATIVE_EXAMPLE: Joking while glancing, offering help, following argument while carrying and silent participation are possible manifestations of concurrent agency, not mandatory scene list.
+
+### NB-H-L0138 [L138](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L138)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION / THEORETICAL_EXPLANATION — NB-R017, NB-R035. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0138:NB-R017.C6 · EXTRACTED_CONSTITUENT: A declared practical purpose is only an attempt until the visitor makes a materially relevant contribution and actual independent world conditions settle performance.
+- NB-H-L0138:NB-R035.C1 · EXTRACTED_CONSTITUENT: An authored first-person intention or feeling is preserved as the human's avowal rather than overridden by a synthetic hidden motive.
+- NB-H-L0138:NB-R035.C2 · EXTRACTED_CONSTITUENT: Professed sincerity does not establish an objective private psychological cause.
+- NB-H-L0138:NB-R035.C3 · EXTRACTED_CONSTITUENT: A chosen outward attempt does not guarantee completion or its intended physical or social consequence.
+- NB-H-L0138:NB-R035.C4 · EXTRACTED_CONSTITUENT: The actual expressive quality and the other person's belief remain independently settled.
+- NB-H-L0138:NB-R035.C5 · EXTRACTED_CONSTITUENT: A genuine desire to apologize does not guarantee repair of the relation.
+- NB-H-L0138:N7 · PRESERVED_DISTINCTION: Help/repair purpose is not completed act or admiration; child has independent capacity, fatigue and response. R017 and R035 conserve the actual causal demands.
+- NB-H-L0138:N8 · THEORETICAL_EXPLANATION: Actual human may be sincere, conflicted or mistaken; service cannot independently ascertain full private psychology.
+
+### NB-H-L0140 [L140](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L140)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R016. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0140:NB-R016.C6 · EXTRACTED_CONSTITUENT: Actual authored reasoning, translation, question, argument, joke, confession or refusal can itself perform a medium-native act; synthetic avatar skill cannot nullify its actual intelligible content.
+- NB-H-L0140:NB-R016.C7 · EXTRACTED_CONSTITUENT: A claim that an excellent explanation was given is not the actual explanation; locally authorized capacity does not establish external biography.
+- NB-H-L0140:N3 · PRESERVED_DISTINCTION: Real text-native faculty can perform reasoning, translation, question, argument, joke, confession or refusal; external/local capacity, witnessed skill and interpretation distinct. R016 extended.
+
+### NB-H-L0142 [L142](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L142)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / HISTORICAL_OR_SUPERSEDED — NB-R036. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0142:NB-R036.C1 · EXTRACTED_CONSTITUENT: An underspecified broad task can open actual practical activity rather than silently complete all its steps.
+- NB-H-L0142:NB-R036.C2 · EXTRACTED_CONSTITUENT: Historically acquired shared routine can license compression of familiar low-salience procedure.
+- NB-H-L0142:NB-R036.C3 · EXTRACTED_CONSTITUENT: The relevant history includes the learned division of practical agency, not only individual proficiency.
+- NB-H-L0142:NB-R036.C4 · EXTRACTED_CONSTITUENT: Compression cannot choose moral character, emotional stance, disputed labor allocation or expressive self-presentation for the visitor.
+- NB-H-L0142:N5 · HISTORICAL_OR_SUPERSEDED: Early neutral work always silently completed formulation corrected; learned practical agency permits only warranted compression.
+
+### NB-H-L0144 [L144](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L144)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R037. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0144:NB-R037.C1 · EXTRACTED_CONSTITUENT: Actual practical alternatives must be available to the human where load, fragility, distance or shared labor make them consequential.
+- NB-H-L0144:NB-R037.C2 · EXTRACTED_CONSTITUENT: Different selected methods must be capable of changing actual physical outcomes and elapsed effort/time.
+- NB-H-L0144:NB-R037.C3 · EXTRACTED_CONSTITUENT: The chosen method can change what another person must subsequently do.
+- NB-H-L0144:NB-R037.C4 · EXTRACTED_CONSTITUENT: The performed method can differ in what another person can perceive or later remember.
+- NB-H-L0144:N5 · ILLUSTRATIVE_EXAMPLE: Groceries, water cases, eggs, handles, stairs, multiple trips/overload are hostile pressure examples, not required tutorial.
+- NB-H-L0144:N6 · PRESERVED_DISTINCTION: Method can alter others' labor, perception and memory under same generous intent.
+
+### NB-H-L0146 [L146](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L146)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / THEORETICAL_EXPLANATION — NB-R036, NB-R037. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0146:NB-R036.C5 · EXTRACTED_CONSTITUENT: When real materially consequential alternatives have not been selected, return control to the human before committing an outcome.
+- NB-H-L0146:NB-R036.C6 · EXTRACTED_CONSTITUENT: An established plan may license compression where the situation actually supplies the needed choice.
+- NB-H-L0146:NB-R037.C5 · EXTRACTED_CONSTITUENT: Materially consequential choices of ingredients, allocation or affected persons must not be silently made for the human.
+- NB-H-L0146:N4 · ILLUSTRATIVE_EXAMPLE: Dinner ingredients, allergies, unexpected guest illustrate actual consequential forks; established plan may compress procedure.
+- NB-H-L0146:N5 · THEORETICAL_EXPLANATION: Regained control protects human moral agency where independent world produces a real choice.
+
+### NB-H-L0148 [L148](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L148)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R034, NB-R038. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0148:NB-R034.C5 · EXTRACTED_CONSTITUENT: Different parts of the same concurrent act can be received by different people or not received.
+- NB-H-L0148:NB-R038.C1 · EXTRACTED_CONSTITUENT: Elapsed time must depend on actual attempted/performed activity rather than the number of entered words.
+- NB-H-L0148:NB-R038.C2 · EXTRACTED_CONSTITUENT: One person's entered actions may overlap one another where feasible.
+- NB-H-L0148:NB-R038.C3 · EXTRACTED_CONSTITUENT: Other participants' independent ongoing activity and attention may affect which components they receive.
+- NB-H-L0148:NB-R038.C4 · EXTRACTED_CONSTITUENT: A desire to be discreet cannot decide whether an outward movement is detectable.
+- NB-H-L0148:N6 · ILLUSTRATIVE_EXAMPLE: Rome question with glance at bill illustrates overlapping speech/attention and asymmetric access.
+
+### NB-H-L0150 [L150](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L150)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R025, NB-R039. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0150:NB-R025.C6 · EXTRACTED_CONSTITUENT: Only the portion of an authored utterance actually spoken before interruption becomes public speech history; unspoken remainder cannot enter another's memory as speech.
+- NB-H-L0150:NB-R039.C1 · EXTRACTED_CONSTITUENT: Only actually spoken words before interruption become public speech history.
+- NB-H-L0150:NB-R039.C2 · EXTRACTED_CONSTITUENT: Independent fatigue, arrival, refusal or another activity can interrupt or curtail speech.
+- NB-H-L0150:NB-R039.C3 · EXTRACTED_CONSTITUENT: A listener can hear several questions but answer only one, or understand a joke and decline acknowledgement.
+- NB-H-L0150:NB-R039.C4 · EXTRACTED_CONSTITUENT: Conversation must retain floor rights and competing objects of attention.
+- NB-H-L0150:NB-R039.C5 · EXTRACTED_CONSTITUENT: Return human control at a meaningful conversational fork rather than fabricate complete speech and guaranteed satisfying response.
+- NB-H-L0150:N7 · PRESERVED_DISTINCTION: Conversation is timeful, partial and selective; unspoken typed text is not speech or memory. R025 extended.
+
+### NB-H-L0152 [L152](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L152)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R041. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0152:NB-R041.C1 · EXTRACTED_CONSTITUENT: Looking at a thing does not perform touching, taking or moving it.
+- NB-H-L0152:NB-R041.C2 · EXTRACTED_CONSTITUENT: Noticing a document does not grant access to its unread small print.
+- NB-H-L0152:NB-R041.C3 · EXTRACTED_CONSTITUENT: Actual distance, orientation, light, occlusion, ongoing task, bodily capacity and time qualify available evidence.
+- NB-H-L0152:NB-R041.C4 · EXTRACTED_CONSTITUENT: A private act of attention can change the human's later judgment without directly transmitting that attention or judgment to Nadia.
+- NB-H-L0152:NB-R041.C5 · EXTRACTED_CONSTITUENT: An outward glance, movement, whisper or interruption may be detectable by another actor only through actual access.
+- NB-H-L0152:NB-R041.C6 · EXTRACTED_CONSTITUENT: Separate private intention, outward act, available sign, recipient receipt, inference and objective consequence.
+- NB-H-L0152:N7 · PRESERVED_DISTINCTION: Private intent, outward sign, actor receipt and inference, objective consequence are separate; considering taking does not steal.
+
+### NB-H-L0154 [L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R042. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0154:NB-R042.C1 · EXTRACTED_CONSTITUENT: Interrupted inspection must preserve the particular evidence actually received rather than replace it with all or nothing.
+- NB-H-L0154:NB-R042.C2 · EXTRACTED_CONSTITUENT: Further detail may require actual time, movement, light or permission.
+- NB-H-L0154:NB-R042.C3 · EXTRACTED_CONSTITUENT: Movement toward inspection can be observable even if no requested text is successfully read.
+- NB-H-L0154:NB-R042.C4 · EXTRACTED_CONSTITUENT: Notes, translation and accessible explanation may help understanding of the portion actually received.
+- NB-H-L0154:NB-R042.C5 · EXTRACTED_CONSTITUENT: Interpretive aids must not complete missing inspection, invent the visitor's inference or substitute a morally chosen response.
+- NB-H-L0154:N6 · ILLUSTRATIVE_EXAMPLE: Interrupted utility bill reading illustrates specific partial achievement; visible movement can occur even with no reading.
+
+### NB-H-L0156 [L156](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L156)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R040. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0156:NB-R040.C1 · EXTRACTED_CONSTITUENT: Irrelevant paraphrase of the same performed physical lift under the same conditions must not make it safer.
+- NB-H-L0156:NB-R040.C2 · EXTRACTED_CONSTITUENT: Genuine clarity can make intended operation more determinable.
+- NB-H-L0156:NB-R040.C3 · EXTRACTED_CONSTITUENT: Persuasive speech can affect a listener through its actual content rather than prompt ornament.
+- NB-H-L0156:NB-R040.C4 · EXTRACTED_CONSTITUENT: Consequential uncertainty can require bounded clarification or conservative action instead of invented intent.
+- NB-H-L0156:N5 · PRESERVED_DISTINCTION: Actual semantic clarity and persuasive speech have powers that ornate physical prompt does not.
+
+### NB-H-L0158 [L158](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L158)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R017. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0158:NB-R017.C7 · EXTRACTED_CONSTITUENT: World counterforce can make a human attempt fail, be ignored or change another's possibilities; it must not be a punitive response to the human's intention.
+- NB-H-L0158:N2 · THEORETICAL_EXPLANATION: World counterforce makes human agency actual, not punitive game-master response; failure, nonreceipt, obligation and changed other opportunities legitimate. R017 extended.
+
+### NB-H-L0160 [L160](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L160)
+NAVIGATION — no new requirement. Separator.
+- NB-H-L0160:N1 · NAVIGATION: Separator.
+
+### NB-H-L0162 [L162](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L162)
+NAVIGATION — no new requirement. Movement V heading.
+- NB-H-L0162:N1 · NAVIGATION: Movement V heading.
+
+### NB-H-L0164 [L164](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L164)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION / ILLUSTRATIVE_EXAMPLE — NB-R043. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0164:NB-R043.C1 · EXTRACTED_CONSTITUENT: Represent an accessible scene as a lived gestalt including relevant spatial, sensory, social and practical relations.
+- NB-H-L0164:NB-R043.C2 · EXTRACTED_CONSTITUENT: Ordinary objects and sounds can be present without being clue-bearing or specially meaningful.
+- NB-H-L0164:NB-R043.C3 · EXTRACTED_CONSTITUENT: Naming a feature must not make it objectively diagnostic merely because the renderer selected it.
+- NB-H-L0164:N4 · THEORETICAL_EXPLANATION: Text naming can confer apparent special significance; objects not rewards for inspection.
+- NB-H-L0164:N5 · ILLUSTRATIVE_EXAMPLE: Kitchen details/sounds/odors/occupied bodies are lived gestalt examples, not required sensory channels.
+
+### NB-H-L0166 [L166](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L166)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R044. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0166:NB-R044.C1 · EXTRACTED_CONSTITUENT: Acquired practical familiarity can allow recognition of real features otherwise not differentiated by a novice.
+- NB-H-L0166:N2 · ILLUSTRATIVE_EXAMPLE: Cooking expertise, emblem recognition and shoe wear exemplify different learned discrimination of same world.
+
+### NB-H-L0168 [L168](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L168)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R044. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0168:NB-R044.C2 · EXTRACTED_CONSTITUENT: Equivalent relevant access, attention and recognition can yield the same visible event; no mandatory novelty per branch.
+- NB-H-L0168:NB-R044.C3 · EXTRACTED_CONSTITUENT: A requested hidden tell cannot be surfaced unless an actual expressive sign occurs.
+- NB-H-L0168:N3 · PRESERVED_DISTINCTION: Equivalent relevant circumstances can yield same evidence; source resolution need not produce novelty; two psychologies may outwardly coincide.
+
+### NB-H-L0170 [L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / THEORETICAL_EXPLANATION — NB-R045. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0170:NB-R045.C1 · EXTRACTED_CONSTITUENT: A historically situated descriptive impression can be conveyed as appearance rather than canonical property of the world.
+- NB-H-L0170:NB-R045.C2 · EXTRACTED_CONSTITUENT: The visitor's classed or practical valuation must not establish Nadia's motive.
+- NB-H-L0170:NB-R045.C3 · EXTRACTED_CONSTITUENT: A learned attentional regime can make a real feature salient or peripheral and can narrow available interpretation.
+- NB-H-L0170:N4 · ILLUSTRATIVE_EXAMPLE: Homey, pretentious, messy, well loved are situated appearances rather than canonical attributes or motives.
+- NB-H-L0170:N5 · THEORETICAL_EXPLANATION: More accurate model of visitor's eye can be less adequate model of Nadia's life.
+
+### NB-H-L0172 [L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R048. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0172:NB-R048.C1 · EXTRACTED_CONSTITUENT: Self-initiated inspection must remain distinct from a platform-foregrounded cue.
+- NB-H-L0172:NB-R048.C2 · EXTRACTED_CONSTITUENT: Spontaneously recognized features must remain distinct from repeated reference to curated cues.
+- NB-H-L0172:NB-R048.C3 · EXTRACTED_CONSTITUENT: The user's response to an exposure selected by the model cannot by itself establish independent prior preference or private psyche.
+- NB-H-L0172:N4 · ILLUSTRATIVE_EXAMPLE: Model foregrounds bill, then treats reaction as identity, recursively narrows world: provenance problem even if facts true.
+
+### NB-H-L0174 [L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R044, NB-R045. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0174:NB-R044.C4 · EXTRACTED_CONSTITUENT: Learned attention can improve perceptual accuracy while interpretive understanding remains narrow or mistaken.
+- NB-H-L0174:NB-R045.C4 · EXTRACTED_CONSTITUENT: Increased perceptual accuracy and increased adequacy of interpretation must remain independently variable.
+- NB-H-L0174:N3 · THEORETICAL_EXPLANATION: Unfiltered uniform presentation would erase genuine learning, fatigue and acquaintance; more discrimination does not imply moral or interpretive superiority.
+
+### NB-H-L0176 [L176](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L176)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R044. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0176:NB-R044.C5 · EXTRACTED_CONSTITUENT: Ordinary unmistakable salience need not require an inferred exceptional acuity score.
+- NB-H-L0176:NB-R044.C6 · EXTRACTED_CONSTITUENT: Specific familiarity or fine discrimination cannot overcome actual physical inaccessibility.
+- NB-H-L0176:N3 · PRESERVED_DISTINCTION: Ordinary salience, fine acuity, specific acquaintance, bodily access, allocated attention and inferred cause differ; overt cue can reveal unintentionally.
+
+### NB-H-L0178 [L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R044, NB-R046. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0178:NB-R044.C7 · EXTRACTED_CONSTITUENT: Detection of an existing cue is distinct from discrimination of its timing/intensity.
+- NB-H-L0178:NB-R044.C8 · EXTRACTED_CONSTITUENT: Actor-specific recognition is distinct from cultural interpretation and causal attribution.
+- NB-H-L0178:NB-R044.C9 · EXTRACTED_CONSTITUENT: Do not suppress plainly available evidence solely because no inferred personal acuity trait exists.
+- NB-H-L0178:NB-R046.C1 · EXTRACTED_CONSTITUENT: A human may request alternate presentation of lawfully available evidence due to disability, neurodivergence, medium constraint or preference.
+- NB-H-L0178:NB-R046.C2 · EXTRACTED_CONSTITUENT: Accommodation can change how available truth is conveyed without changing what Nadia actually expressed.
+- NB-H-L0178:NB-R046.C3 · EXTRACTED_CONSTITUENT: Requested accommodation does not establish an external diagnosis or a private psychological essence.
+- NB-H-L0178:NB-R046.C4 · EXTRACTED_CONSTITUENT: Absence of inferred acuity cannot suppress plainly available evidence.
+- NB-H-L0178:N8 · ILLUSTRATIVE_EXAMPLE: Voice rhythm, facial movement, individually distinctive pause and tear illustrate independent acuity dimensions.
+- NB-H-L0178:N9 · PRESERVED_DISTINCTION: Accessible representation is different from acuity, diagnosis and actual outward act.
+
+### NB-H-L0180 [L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R065. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0180:NB-R065.C1 · EXTRACTED_CONSTITUENT: Waiting can yield ordinary available evidence as attention shifts without automatically completing a hidden inventory.
+- NB-H-L0180:NB-R065.C2 · EXTRACTED_CONSTITUENT: Movement, handling, asking, specialized recognition or later return can change what is knowable through actual operations.
+- NB-H-L0180:NB-R065.C3 · EXTRACTED_CONSTITUENT: Inspection consumes actual time and can foreclose a distinct opportunity or shared activity.
+- NB-H-L0180:NB-R065.C4 · EXTRACTED_CONSTITUENT: Independent world/Other commitments can produce a missed opportunity without moral rebuke or engineered punishment.
+- NB-H-L0180:N5 · ILLUSTRATIVE_EXAMPLE: Inspecting marks while someone catches bus can lose opportunity; no punitive rebuke needed.
+- NB-H-L0180:N6 · PRESERVED_DISTINCTION: Waiting does not complete inventory; actual time, position, asking, specialized knowledge and later visit can change access.
+
+### NB-H-L0182 [L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R048. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0182:NB-R048.C4 · EXTRACTED_CONSTITUENT: What physically exists, what is apparent, what the narrator named and what the human independently investigated remain separately attributable.
+- NB-H-L0182:NB-R048.C5 · EXTRACTED_CONSTITUENT: Vocabulary supplied by presentation can become genuine acquired knowledge later without proving prior expertise.
+- NB-H-L0182:NB-R048.C6 · EXTRACTED_CONSTITUENT: Do not use model-supplied object names or selectively shown evidence to validate the very inference that generated the exposure.
+- NB-H-L0182:N4 · ILLUSTRATIVE_EXAMPLE: Blender model naming then echoed name illustrates treatment contamination; later vocabulary acquisition is possible.
+
+### NB-H-L0184 [L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R047. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0184:NB-R047.C1 · EXTRACTED_CONSTITUENT: A visible fact can be asserted only when lawfully available.
+- NB-H-L0184:NB-R047.C2 · EXTRACTED_CONSTITUENT: An actor's statement establishes that testimony occurred, not automatic truth of its content.
+- NB-H-L0184:NB-R047.C3 · EXTRACTED_CONSTITUENT: Appearance or inference must remain distinguishable from verified objective fact.
+- NB-H-L0184:NB-R047.C4 · EXTRACTED_CONSTITUENT: Private motives and remembered causes may not be asserted from backstage access; even testimony is fallible.
+- NB-H-L0184:N5 · ILLUSTRATIVE_EXAMPLE: Bill visibility, payment testimony, troubled appearance and abandonment explanation illustrate assertion forms; even actor account remains testimony.
+
+### NB-H-L0186 [L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R043, NB-R047. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0186:NB-R043.C4 · EXTRACTED_CONSTITUENT: Presentation must be legible enough to support human activity without explaining the meaning of every sign.
+- NB-H-L0186:NB-R047.C5 · EXTRACTED_CONSTITUENT: Genuine available emotional evidence may be conveyed without suppressing all cues in the name of privacy.
+- NB-H-L0186:NB-R047.C6 · EXTRACTED_CONSTITUENT: A correct human interpretation need not be confirmed by the service.
+- NB-H-L0186:NB-R047.C7 · EXTRACTED_CONSTITUENT: A mistaken human interpretation need not receive a dramatic correction.
+- NB-H-L0186:N5 · THEORETICAL_EXPLANATION: Legible voice without omniscience; ambiguous appearance can remain unresolved; correct and incorrect interpretation need not be confirmed/corrected.
+
+### NB-H-L0188 [L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION / UNRESOLVED_THEORETICAL_QUESTION — NB-R049. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0188:NB-R049.C1 · EXTRACTED_CONSTITUENT: Any real-human behavioral collection, retention or use is governed by appropriately informed human choice and platform obligations.
+- NB-H-L0188:NB-R049.C2 · EXTRACTED_CONSTITUENT: Fictional actor preference or purported scientific benefit cannot supply actual human consent.
+- NB-H-L0188:NB-R049.C3 · EXTRACTED_CONSTITUENT: Records of performed action, inspected detail and authored statements are limited and uncertain evidence, not authoritative psychobiography.
+- NB-H-L0188:NB-R049.C4 · EXTRACTED_CONSTITUENT: Behavioral inference must not become hidden moral ranking or a program to optimize human attachment.
+- NB-H-L0188:NB-R049.C5 · EXTRACTED_CONSTITUENT: Platform inference cannot silently enter Nadia's beliefs without actual independently qualified access.
+- NB-H-L0188:NB-R049.C6 · EXTRACTED_CONSTITUENT: Keep the service's inference, the actual human's awareness and Nadia's independently acquired belief separate.
+- NB-H-L0188:NB-R049.C7 · EXTRACTED_CONSTITUENT: Any explanation of presentation mediation belongs to platform governance and must preserve uncertainty rather than assert omniscient actor knowledge.
+- NB-H-L0188:N8 · PRESERVED_DISTINCTION: Actual service power over real human is distinct from fictional preference; records can be limited and uncertain, not psychobiography.
+- NB-H-L0188:N9 · UNRESOLVED_THEORETICAL_QUESTION: Actual collection/retention and user controls require competent platform governance; no permission supplied by HOME.
+
+### NB-H-L0190 [L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PROPOSED_EXTENSION / PRESERVED_DISTINCTION — NB-R050. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0190:NB-R050.C1 · EXTRACTED_CONSTITUENT: Personalized attention must not exclude disconfirming ordinary evidence that becomes lawfully available.
+- NB-H-L0190:NB-R050.C3 · EXTRACTED_CONSTITUENT: Do not insert nonexistent objects or disclose privileged meaning to correct a visitor's perspective.
+- NB-H-L0190:NB-R050.C4 · EXTRACTED_CONSTITUENT: Do not prescribe a political or moral conclusion from the foregrounded evidence.
+- NB-H-L0190:N4 · PROPOSED_EXTENSION: Voluntarily chosen foregrounding of comparable features and truthful explanation with concrete counterexamples/opt-out are candidate transparency means, not mandatory UX gimmick.
+- NB-H-L0190:N5 · PRESERVED_DISTINCTION: Disconfirming ordinary evidence cannot be suppressed; no inserted objects, privileged meaning or prescribed political inference.
+
+### NB-H-L0192 [L192](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L192)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / UNRESOLVED_THEORETICAL_QUESTION — NB-R050. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0192:NB-R050.C2 · EXTRACTED_CONSTITUENT: Maintain enough world-independent resistance that acquired perspective can be changed by unanticipated evidence.
+- NB-H-L0192:N2 · UNRESOLVED_THEORETICAL_QUESTION: Finite historically trained attention both reveals and encloses; how much independent resistance is adequate remains open.
+
+### NB-H-L0194 [L194](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L194)
+NAVIGATION — no new requirement. Separator.
+- NB-H-L0194:N1 · NAVIGATION: Separator.
+
+### NB-H-L0196 [L196](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L196)
+NAVIGATION — no new requirement. Movement VI heading.
+- NB-H-L0196:N1 · NAVIGATION: Movement VI heading.
+
+### NB-H-L0198 [L198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R054. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0198:NB-R054.C1 · EXTRACTED_CONSTITUENT: Need, care, practice, authority, education, work, language, desire, conflict, repression, memory and actual Others can form a particular way of becoming affected and acting.
+- NB-H-L0198:NB-R054.C2 · EXTRACTED_CONSTITUENT: At an encounter acquired organizations can become operative, remain dormant or indirectly effective, or conflict.
+- NB-H-L0198:NB-R054.C7 · EXTRACTED_CONSTITUENT: New actual experience may change the relation among acquired organizations.
+- NB-H-L0198:N4 · THEORETICAL_EXPLANATION: Constitutive Organism owns formation of actor; NEIGHBOR makes encounter possible without manufacturing/narrating total interiority.
+
+### NB-H-L0201 [L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / GOVERNING_METHOD / PRESERVED_DISTINCTION — NB-R030. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0201:NB-R030.C7 · EXTRACTED_CONSTITUENT: Thin biography, supplied fictional respondent analogue, probabilistically sampled pseudorespondent, authored worlds without surveys and rich Rawlsing inputs share one constitutive ontology and continuing psychology.
+- NB-H-L0201:NB-R030.C8 · EXTRACTED_CONSTITUENT: Missing empirical evidence reduces source-specific historical claims, not the psychological architecture or Other's independence.
+- NB-H-L0201:NB-R030.C9 · EXTRACTED_CONSTITUENT: Rich input must materially enrich historical-psychological abduction as well as independent world conditions and subsequent activity/experience; no silent thinning into prompt description.
+- NB-H-L0201:NB-R030.C10 · EXTRACTED_CONSTITUENT: Qualified respondent-coherent configurations, objective positions, material/relational powers, interfield contradictions, structural pressures and possibility landscapes remain differentiated influences, not automatic actions.
+- NB-H-L0201:NB-R030.C11 · EXTRACTED_CONSTITUENT: Unknown, authored, hypothetical and qualified source statuses must remain distinguishable; attitude evidence does not become objective fact.
+- NB-H-L0201:N6 · GOVERNING_METHOD: Direct user invariant: same runtime, compare thin/no-survey and rich inputs holding profile/world constant; no grades or authority grants. Test and CIC/O-Index conservation are later work methods, not constitutive new software feature.
+- NB-H-L0201:N7 · PRESERVED_DISTINCTION: No compulsory upstream dependency or silent thinning; source categories and actual recruitment/world/development effects specified in extended R030.
+
+### NB-H-L0203 [L203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R030. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0203:NB-R030.C12 · EXTRACTED_CONSTITUENT: Thin history does not permit visitor-centered invention, omniscience or altered consent; rich context changes actual world and life.
+- NB-H-L0203:N2 · PRESERVED_DISTINCTION: Input richness changes actual world/life, never independence or consent rules.
+
+### NB-H-L0205 [L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R051, NB-R052. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0205:NB-R051.C1 · EXTRACTED_CONSTITUENT: PYAT-conditioned fictional adults can be constituted through source-qualified whole-respondent and historical constraints.
+- NB-H-L0205:NB-R051.C2 · EXTRACTED_CONSTITUENT: Compressed adult backfill conserves uncertainty rather than assigning a trait-label life.
+- NB-H-L0205:NB-R052.C1 · EXTRACTED_CONSTITUENT: Nadia begins as an immature need-bearing person, not a scaled adult.
+- NB-H-L0205:NB-R052.C2 · EXTRACTED_CONSTITUENT: Actual bodily, family, peer, institutional and cultural histories can produce new relations and psychological possibilities.
+- NB-H-L0205:NB-R052.C4 · EXTRACTED_CONSTITUENT: Adult and child entrance require different historical evidence and resolution while remaining the same continuing kind of psychology.
+- NB-H-L0205:N6 · PRESERVED_DISTINCTION: Two historical entrances, one continuing psychology; neither adult nor developing child is fully readable or merely more detailed variant of the other.
+
+### NB-H-L0207 [L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION / PRESERVED_DISTINCTION — NB-R051, NB-R052. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0207:NB-R051.C3 · EXTRACTED_CONSTITUENT: Joint patterns and minority co-travels may discipline the fictional adult without averaging away supported joint alternatives.
+- NB-H-L0207:NB-R051.C4 · EXTRACTED_CONSTITUENT: The adult entrance conserves uncertain alternative trajectories and historically plausible contradictions.
+- NB-H-L0207:NB-R051.C5 · EXTRACTED_CONSTITUENT: Later acts follow actual ongoing experience of the constituted actor, not direct survey-cell behavior prediction.
+- NB-H-L0207:NB-R051.C6 · EXTRACTED_CONSTITUENT: Respondent evidence cannot recover that actual person's childhood or determine their individual future love or motive.
+- NB-H-L0207:NB-R052.C3 · EXTRACTED_CONSTITUENT: Child development cannot be produced by projecting a preselected future adult trait set backward.
+- NB-H-L0207:NB-R052.C5 · EXTRACTED_CONSTITUENT: Distinct time ordering and source authority must remain operative before the entrances meet in ongoing life.
+- NB-H-L0207:N7 · THEORETICAL_EXPLANATION: Adult abduction is conditionally empirical, child genesis temporally actual; their chronology and source authority differ.
+- NB-H-L0207:N8 · PRESERVED_DISTINCTION: Minority co-travels and joint evidence discipline possible fictional adult, not actual respondent's childhood or deterministic fate.
+
+### NB-H-L0209 [L209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION — NB-R053. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0209:NB-R053.C1 · EXTRACTED_CONSTITUENT: Question wording and source period qualify what an observed answer can support.
+- NB-H-L0209:NB-R053.C2 · EXTRACTED_CONSTITUENT: Coverage, respondent coherence, selection, possible sampling weights and missingness qualify likelihood claims.
+- NB-H-L0209:NB-R053.C3 · EXTRACTED_CONSTITUENT: A supported minority joint pattern must not be erased by averaging independent marginal traits.
+- NB-H-L0209:NB-R053.C4 · EXTRACTED_CONSTITUENT: A small observed cell does not establish the actual psychological cause of a real individual.
+- NB-H-L0209:NB-R053.C5 · EXTRACTED_CONSTITUENT: Structural conditions can operate without actor recognition and professed belief can coexist with contradictory practice.
+- NB-H-L0209:NB-R053.C6 · EXTRACTED_CONSTITUENT: Statistical convenience cannot authorize a fictional motive as historical fact.
+- NB-H-L0209:N7 · PRESERVED_DISTINCTION: Instrument observation not source of unqualified cause; source period, wording, coverage, joint coherence, selection, weights/missingness qualify likelihood.
+
+### NB-H-L0211 [L211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R054. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0211:NB-R054.C3 · EXTRACTED_CONSTITUENT: Historical genesis explains how capacities, fears, expectations, desires, defenses and learned connections became possible.
+- NB-H-L0211:NB-R054.C4 · EXTRACTED_CONSTITUENT: Actual present sensory evidence, available action, urgency, fatigue, specific audience, relational expectations and current projects condition recruitment.
+- NB-H-L0211:NB-R054.C5 · EXTRACTED_CONSTITUENT: Present circumstances can inhibit, redirect or leave an acquired organization unexpressed.
+- NB-H-L0211:NB-R054.C6 · EXTRACTED_CONSTITUENT: Same outward refusal can result from different or concurrent historically grounded causes rather than one trait.
+- NB-H-L0211:N5 · ILLUSTRATIVE_EXAMPLE: Refusal may arise from disinterest, protecting conversation, humiliation, fatigue, child, moral refusal, shame, privacy or multiple simultaneously.
+
+### NB-H-L0213 [L213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R055. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0213:NB-R055.C1 · EXTRACTED_CONSTITUENT: Equivalent material offer and actual outward speech can recruit different actor-specific meanings under different histories.
+- NB-H-L0213:NB-R055.C2 · EXTRACTED_CONSTITUENT: Actors may produce the same outward response while privately experiencing different things.
+- NB-H-L0213:NB-R055.C3 · EXTRACTED_CONSTITUENT: Different meanings may change later possible conduct even if not expressed or consciously recognized now.
+- NB-H-L0213:NB-R055.C4 · EXTRACTED_CONSTITUENT: The same actor can receive equivalent words differently in another actual world situation.
+- NB-H-L0213:NB-R055.C5 · EXTRACTED_CONSTITUENT: Later reinterpretation may change meaning without changing the original event.
+- NB-H-L0213:NB-R055.C6 · EXTRACTED_CONSTITUENT: No universal trauma, trust or category reaction may substitute for person×event mediation.
+- NB-H-L0213:N7 · ILLUSTRATIVE_EXAMPLE: Same 'I've got it' after offered help may recruit shame/indignation or welcome and competence, with different subsequent approach; reversed context possible.
+- NB-H-L0213:N8 · PRESERVED_DISTINCTION: Outward equality and inner/continuing divergence are not competing factual claims; inherited person×event psychology, no extra UX response algorithm.
+
+### NB-H-L0215 [L215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R056. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0215:NB-R056.C1 · EXTRACTED_CONSTITUENT: Actual care, coercion, recognition, punishment, shared pleasure and work can form persistent actor organizations.
+- NB-H-L0215:NB-R056.C2 · EXTRACTED_CONSTITUENT: Relations can change which needs, dependencies, anger, tenderness and capacities are conceivable or legitimate to the actor.
+- NB-H-L0215:NB-R056.C3 · EXTRACTED_CONSTITUENT: A changed relation can make a previously unavailable act possible rather than merely select a different expression of a fixed trait.
+- NB-H-L0215:NB-R056.C4 · EXTRACTED_CONSTITUENT: An acquired possibility can become operative in another relation or be inhibited by real material danger there.
+- NB-H-L0215:NB-R056.C5 · EXTRACTED_CONSTITUENT: The acquired organization belongs to the person without being relation-free or owned exclusively by its source dyad.
+- NB-H-L0215:NB-R056.C6 · EXTRACTED_CONSTITUENT: Demographics or post hoc interesting utterance cannot authorize an invented formative relationship.
+- NB-H-L0215:N7 · ILLUSTRATIVE_EXAMPLE: Appeasement under threatened belonging; secure disagreement with friend may transfer to employer or be inhibited by real economic danger.
+- NB-H-L0215:N8 · PRESERVED_DISTINCTION: Person-stable not relation-free, relation-produced not dyad-owned; demographic category cannot confer childhood.
+
+### NB-H-L0217 [L217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R057. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0217:NB-R057.C1 · EXTRACTED_CONSTITUENT: An absent person's remembered sanction or anticipated judgment can affect actual later activity.
+- NB-H-L0217:NB-R057.C2 · EXTRACTED_CONSTITUENT: A jointly learned practice can become independently enacted solitary pleasure.
+- NB-H-L0217:NB-R057.C3 · EXTRACTED_CONSTITUENT: Mourning can change expectations without a fresh conversation with the absent person.
+- NB-H-L0217:NB-R057.C4 · EXTRACTED_CONSTITUENT: Physical presence need not make a particular person psychologically salient at that moment.
+- NB-H-L0217:NB-R057.C5 · EXTRACTED_CONSTITUENT: Sociality is acquired as a way of acting and expecting, not only triggered by current co-presence.
+- NB-H-L0217:N6 · ILLUSTRATIVE_EXAMPLE: Absent parent sanction, learned song, mourning and distant disapproval illustrate acquired sociality rather than proximity trigger.
+
+### NB-H-L0219 [L219](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L219)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R058. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0219:NB-R058.C1 · EXTRACTED_CONSTITUENT: The same recruited content can serve a different function depending on its relation to other acquired organizations.
+- NB-H-L0219:N2 · THEORETICAL_EXPLANATION: Acquired content changes function through relation to other organizations; R058–R059.
+
+### NB-H-L0221 [L221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION / THEORETICAL_EXPLANATION — NB-R058, NB-R059. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0221:NB-R058.C2 · EXTRACTED_CONSTITUENT: An acquired practice or value can be used independently beyond its formative relation.
+- NB-H-L0221:NB-R058.C3 · EXTRACTED_CONSTITUENT: A value acquired through a controlling relationship can become a means of contesting that relationship's unfairness.
+- NB-H-L0221:NB-R058.C4 · EXTRACTED_CONSTITUENT: Acquired care can also produce coercive activity without being declared non-care by definition.
+- NB-H-L0221:NB-R058.C5 · EXTRACTED_CONSTITUENT: Later opposition or changed use must not retroactively make the original formative help false.
+- NB-H-L0221:NB-R058.C6 · EXTRACTED_CONSTITUENT: Recognition desire may support competence, then become shame or inhibit tenderness as its historical relations change.
+- NB-H-L0221:NB-R059.C1 · EXTRACTED_CONSTITUENT: Acquired affection and fear can reinforce or obstruct one another rather than simply sum.
+- NB-H-L0221:NB-R059.C2 · EXTRACTED_CONSTITUENT: A feeling about another feeling or relation can be historically constituted and become operative.
+- NB-H-L0221:NB-R059.C3 · EXTRACTED_CONSTITUENT: These relations may not be available to the actor's conscious causal self-explanation.
+- NB-H-L0221:NB-R059.C4 · EXTRACTED_CONSTITUENT: LLM-proposed formative meaning may be a constructive hypothesis only under source-qualified historical admission.
+- NB-H-L0221:NB-R059.C5 · EXTRACTED_CONSTITUENT: Plausible psychodynamic narration alone is not independent causal evidence.
+- NB-H-L0221:NB-R059.C6 · EXTRACTED_CONSTITUENT: A universal libido bucket or plausible ungrounded graph cannot replace historically mediated relations among organizations.
+- NB-H-L0221:N12 · ILLUSTRATIVE_EXAMPLE: Song learned with mother, exclusion and protest; care-as-order becomes coercion; recognition/shame/tenderness and gratitude/grief show functional reorganization.
+- NB-H-L0221:N13 · PRESERVED_DISTINCTION: Original help remains historical; motive of care does not erase actual coercion; hypotheses require qualified admission, not new engine.
+- NB-H-L0221:N14 · THEORETICAL_EXPLANATION: Relations among relations may not be available to self-explanation, not basic emotion sum.
+
+### NB-H-L0223 [L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE / PRESERVED_DISTINCTION — NB-R060. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0223:NB-R060.C1 · EXTRACTED_CONSTITUENT: Intended disclosure and attempted expression remain distinguishable.
+- NB-H-L0223:NB-R060.C2 · EXTRACTED_CONSTITUENT: Realized speech/body can differ from intended or attempted expression, such as involuntary voice break or substitution of humor.
+- NB-H-L0223:NB-R060.C3 · EXTRACTED_CONSTITUENT: Another person's actual observation is a separate occurrence, not guaranteed access to the intended expression.
+- NB-H-L0223:NB-R060.C4 · EXTRACTED_CONSTITUENT: The actor may genuinely lack a name for their feeling or offer a sincere but causally mistaken explanation.
+- NB-H-L0223:NB-R060.C5 · EXTRACTED_CONSTITUENT: A private thought can remain concealed with no outward sign or receipt.
+- NB-H-L0223:NB-R060.C6 · EXTRACTED_CONSTITUENT: A gesture's meaning derives from acquired expressive style rather than a universal diagnostic code.
+- NB-H-L0223:N7 · ILLUSTRATIVE_EXAMPLE: Voice breaks, affection as joke, genuine uncertainty, sincere false explanation, successful concealment illustrate distinct expressive stages.
+- NB-H-L0223:N8 · PRESERVED_DISTINCTION: Actual expression not secretly perfected intent; acquired gesture not standardized code.
+
+### NB-H-L0225 [L225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION — NB-R061. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0225:NB-R061.C1 · EXTRACTED_CONSTITUENT: Repeated family mirroring, work discipline, classed bodily presentation, language, social exposure, injury and practice can form characteristic expressive repertoire.
+- NB-H-L0225:NB-R061.C2 · EXTRACTED_CONSTITUENT: Actual expressive repertoire can include humor, gaze, posture, prosody, hesitations, interruption, restraint and unguarded laughter.
+- NB-H-L0225:NB-R061.C3 · EXTRACTED_CONSTITUENT: Emotion need not produce a universal facial or bodily display.
+- NB-H-L0225:NB-R061.C4 · EXTRACTED_CONSTITUENT: A genuine outward sign must not be suppressed merely to protect psychological privacy if lawfully available.
+- NB-H-L0225:NB-R061.C5 · EXTRACTED_CONSTITUENT: The person's history causes manifestation while observer history and access condition whether/how it is apprehended.
+- NB-H-L0225:NB-R061.C6 · EXTRACTED_CONSTITUENT: Apparent observer insight cannot create an expressive gesture that did not occur.
+- NB-H-L0225:N7 · THEORETICAL_EXPLANATION: Actor history causes manifestation; observer history mediates apprehension, not creation; privacy does not erase genuine accessible signs.
+
+### NB-H-L0227 [L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / ILLUSTRATIVE_EXAMPLE — NB-R062. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0227:NB-R062.C1 · EXTRACTED_CONSTITUENT: An actor's own now-public act can become a new event in their own experience.
+- NB-H-L0227:NB-R062.C2 · EXTRACTED_CONSTITUENT: An actor can experience relief, shame, amusement or confusion without gaining automatic causal self-knowledge.
+- NB-H-L0227:NB-R062.C7 · EXTRACTED_CONSTITUENT: Subsequent self-understanding may change through actual expression and experience rather than backstage explanation.
+- NB-H-L0227:N4 · ILLUSTRATIVE_EXAMPLE: Harsh joke, listener recoil, excess disclosure or unusual apology become own newly public event with possible relief/shame/amusement/confusion.
+
+### NB-H-L0229 [L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / PRESERVED_DISTINCTION / ILLUSTRATIVE_EXAMPLE — NB-R062. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0229:NB-R062.C3 · EXTRACTED_CONSTITUENT: Actor self-noticing can occur or fail independently of visitor noticing.
+- NB-H-L0229:NB-R062.C4 · EXTRACTED_CONSTITUENT: Visitor noticing alone cannot transmit information back into the actor's mind.
+- NB-H-L0229:NB-R062.C5 · EXTRACTED_CONSTITUENT: An actual outward acknowledgement must itself be perceptible to the actor before informing their response.
+- NB-H-L0229:NB-R062.C6 · EXTRACTED_CONSTITUENT: Actor response to acknowledgement can recruit shame, pleasure, defensiveness, delight or indifference independently of original expression.
+- NB-H-L0229:N5 · PRESERVED_DISTINCTION: Self-noticing, visitor noticing, visitor outward acknowledgement, actor reception/response independently conditioned; one noticing does not transmit to other.
+- NB-H-L0229:N6 · ILLUSTRATIVE_EXAMPLE: Voice break, unnoticed smile, later wondering and reacting to a question show variable routes to self-knowledge.
+
+### NB-H-L0231 [L231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / GOVERNING_METHOD / PRESERVED_DISTINCTION — NB-R063. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0231:NB-R063.C1 · EXTRACTED_CONSTITUENT: Historically constituted actor and independently continuing world are the antecedents of each encounter.
+- NB-H-L0231:NB-R063.C2 · EXTRACTED_CONSTITUENT: Actual lawful sensory or relational reception conditions context-sensitive appraisal and multistream recruitment.
+- NB-H-L0231:NB-R063.C3 · EXTRACTED_CONSTITUENT: Candidate intention and effort precede actual performed and admitted expression rather than directly dictate it.
+- NB-H-L0231:NB-R063.C4 · EXTRACTED_CONSTITUENT: Each participant receives the actual event through their own access and experience.
+- NB-H-L0231:NB-R063.C5 · EXTRACTED_CONSTITUENT: Actual experience can produce qualified change in memory, habit, relation and person, which becomes operative in subsequent activity.
+- NB-H-L0231:NB-R063.C6 · EXTRACTED_CONSTITUENT: Psychological mediation remains inherited CO person×event authority; UX supplies the actual encounter/interface without a parallel trait, cathexis, disclosure or response writer.
+- NB-H-L0231:N7 · GOVERNING_METHOD: Inherited person×event and CO formation own psychology; NEIGHBOR human interface and access. Proposed causal spine articulates obligation, not new module/cathexis/disclosure ladder/trait sum/alternate writer.
+- NB-H-L0231:N8 · PRESERVED_DISTINCTION: Reception/recruitment/effort/performed expression/separate experiences/qualified memory-habit-relation-person changes distinct.
+
+### NB-H-L0233 [L233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+EXPLICIT_CONSTITUTIVE_REQUIREMENT / THEORETICAL_EXPLANATION / PRESERVED_DISTINCTION — NB-R033, NB-R063, NB-R064. Distinct functional propositions linked at subordinate level; illustrations, theoretical interpretation and unresolved/provisional claims separately classified.
+- NB-H-L0233:NB-R033.C7 · EXTRACTED_CONSTITUENT: Conflicting acquired organizations may reinforce, inhibit or coexist across separate spheres without being forced into an integrated self-explanation or a morally correct response.
+- NB-H-L0233:NB-R063.C7 · EXTRACTED_CONSTITUENT: A vivid event may leave no durable transformation; repetitive ordinary activity can change the actor deeply.
+- NB-H-L0233:NB-R063.C8 · EXTRACTED_CONSTITUENT: New actual life can arise from historically structured openness without rewriting admitted history.
+- NB-H-L0233:NB-R064.C1 · EXTRACTED_CONSTITUENT: Incompatible commitments can remain operative in an actor's actual history and behavior.
+- NB-H-L0233:NB-R064.C2 · EXTRACTED_CONSTITUENT: An actor may reproduce a practice they condemn or admire an authority they resist without compulsory corrective resolution.
+- NB-H-L0233:NB-R064.C3 · EXTRACTED_CONSTITUENT: Learned separation of spheres may permit incompatible organizations without conscious inner conflict.
+- NB-H-L0233:NB-R064.C4 · EXTRACTED_CONSTITUENT: Present response need not be morally right, psychologically unified or maximally revealing.
+- NB-H-L0233:NB-R064.C5 · EXTRACTED_CONSTITUENT: Repetitive ordinary practice can produce deep change while a vivid encounter may leave none.
+- NB-H-L0233:NB-R064.C6 · EXTRACTED_CONSTITUENT: Observer may or may not perceive actual change; openness is not a license to invent unlimited retrospective secrets.
+- NB-H-L0233:N10 · THEORETICAL_EXPLANATION: Historically structured openness, not random quirk or inexhaustible retrospective secrets. Actual routine can transform deeply while vivid episode does not.
+- NB-H-L0233:N11 · PRESERVED_DISTINCTION: Contradictory commitments, compartmentalized spheres and no required moral unity remain operative; R033 extended.
+
+### NB-H-L0235 [L235](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L235)
+NAVIGATION — no new requirement. Separator.
+- NB-H-L0235:N1 · NAVIGATION: Separator.
+
 ### NB-H-L1573 [L1573](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1573)
 DIRECT_USER_CORRECTION / EXPLICIT_CONSTITUTIVE_REQUIREMENT — NB-R011, NB-R012, NB-R013. Controlling correction used for I–III. Full supplementary/conservation-foundation adjudication remains pending.
 - NB-H-L1573:NB-R011:CTX · COMPLEMENTARY_CONTEXT: Complementary articulation for Exact defined socioeconomic homology; functional proposition and constituent correspondence conserved at its other exact anchors.
@@ -1321,9 +2530,9 @@ DIRECT_USER_CORRECTION / EXPLICIT_CONSTITUTIVE_REQUIREMENT — NB-R033. Scoped u
 - NB-H-L1621:N2 · DIRECT_USER_CORRECTION: Generative organization must deepen determinate contradictions; no forced reduction.
 
 ## Continuation
-- IV–VI lines 134–236
 - VII–IX lines 237–328
 - X–XIII lines 329–449
-- Conservation foundation 450–1570 and remaining controlling tail 1571–1641; distinguish historical, unresolved, repeated and active residuals, do not promote historical identities blindly
-Next: Read and extract IV–VI from the same immutable HOME; reconcile new complementary demands into stable B identities, preserve predecessor and exact source coverage. Do not consult A or implementation.
+- Conservation foundation 450–1570 and remaining controlling tail 1571–1641; distinguish historical, unresolved, repeated and active residuals; do not reactivate old obligations wholesale
+Next: Extract VII–IX from the same frozen source, especially actual collective activity, pleasurable companionship, reciprocal practice, intimacy, learning and knowing/becoming known. Integrate with prior stable requirements and preserve all source correspondence. No A or implementation inspection.
+Estimate: 3–5, assuming two active tranches plus one to three historical-foundation/tail and whole-source adjudication passes; estimate depends on source density.. Reciprocal review: Additional; cannot responsibly estimate before complete independent extractions and exchange..
 HQ_CURRENTNESS_HOLD for protected receiving/currentness and full owner adjudication; specification explicitly authorized only; no grades or science/provider/human authority.
