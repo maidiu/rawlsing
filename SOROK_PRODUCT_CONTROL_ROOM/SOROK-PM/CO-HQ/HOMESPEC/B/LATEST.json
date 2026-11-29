@@ -1,7 +1,7 @@
 {
   "schema": "HOMESPEC_COMMON_R2",
   "worker": "SORACLE-CO-B",
-  "revision": "B-R06",
+  "revision": "B-R07",
   "status": "EXTRACTION_IN_PROGRESS",
   "frozen_home": {
     "repository": "maidiu/rawlsing",
@@ -33,23 +33,31 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.md",
       "blob": "070686a3f56ba19a1e8a94b808b569724ec054e5"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json",
+      "blob": "5670916cb2e847f1c06887c07680418dde818f26"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.md",
+      "blob": "16de3b0452ea6898160fb0b296631ad82e1264fb"
     }
   ],
   "predecessor": {
-    "revision": "B-R05",
-    "commit": "7063b855dfa22b9a9514d6e30a3cc84985884ca2",
-    "pointer_blob": "5b36dfd2218dbded4784e87877039f9e7f102fac"
+    "revision": "B-R06",
+    "commit": "2642c3dca5808d5c1c235fa7bdb7ca6e186e5b43",
+    "pointer_blob": "76fb7e98b6cea0e7470745f60da2e081a76287a5"
   },
   "counts": {
-    "requirements": 109,
-    "conditions": 689,
-    "capabilities": 21,
-    "source_blocks": 235,
+    "requirements": 144,
+    "conditions": 827,
+    "capabilities": 27,
+    "source_blocks": 302,
     "source_blocks_total": 556
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-R06",
+    "revision": "B-R07",
     "completed_source_tranches": [
       {
         "lines": [
@@ -101,16 +109,27 @@
         "nonblank_blocks": 50,
         "requirements": 27,
         "capabilities": 4
+      },
+      {
+        "lines": [
+          457,
+          580
+        ],
+        "movements": [
+          "VII"
+        ],
+        "nonblank_blocks": 67,
+        "requirements": 35,
+        "capabilities": 6
       }
     ],
     "outstanding_source_tranches": [
       {
         "lines": [
-          457,
+          581,
           1068
         ],
         "movements": [
-          "VII",
           "VIII",
           "IX",
           "X",
@@ -120,21 +139,22 @@
       }
     ],
     "actual_unresolved_extraction_and_review_work": [
-      "Earlier B-R05 partitions preserved unchanged; VI source claims independently decomposed and routed.",
-      "R083–R109 extend rather than replace earlier broad requirements; resolve cross-movement functional ancestry after full independent extraction; no wholesale normalization.",
-      "Distinguish source-stated SC-07 R0/R1, K0/K1/Kbad and equal-information/budget comparisons as validation apparatus, not runtime variant demand. Additional owner justified only by actual effect; sourcefree outcome not population law.",
-      "Exact semantic adjudication, scientific warrant and A/B review outstanding. No implementation grading or CIC receiving."
+      "Earlier B-R05/R06 partitions preserved unchanged; VII source claims independently decomposed and routed.",
+      "R110–R144 extend earlier broad care, relational topology, material authority, affect and interpretation requirements; preserve overlaps until final semantic consolidation rather than prematurely merge.",
+      "Source-stated authority/identification court and framework contrasts conserved as validation apparatus, not new software modes. Theological and song examples carry historical/interpretive intelligence without becoming universal runtime obligations.",
+      "Specific unresolved questions: sufficient historical evidence for care-transduction, relation direction, reification, practical ultimacy, independent composition and framework causal attribution; no universal outcome law or clinical/metaphysical claims.",
+      "Independent semantic adequacy still unverified; no A inspection, implementation grading or CIC receiving."
     ],
     "estimated_remaining_substantial_turns": {
       "range": [
-        4,
-        7
+        3,
+        6
       ],
-      "assumptions": "VII–XII independent extraction plus semantic consolidation and later A/B review; no fixed quota."
+      "assumptions": "VIII–XII independent extraction (2–3 substantial passes) and later semantic/adversarial adjudication (1–3+ passes), contingent on counterpart readiness and source density; no quota."
     },
-    "next_eligible_operation": "Movement VII L457–580: care as means of injury, category authority, framework metabolism, possessive contradiction, home, Horizon and emancipation distinctions.",
+    "next_eligible_operation": "Movement VIII L581–716: two historical entrances, distinct adult/household/child generative objects, actual productive interval, compression, historical completion versus production, clocks and independent life. Then IX and X.",
     "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
-    "candidate_revision": "B-R06"
+    "candidate_revision": "B-R07"
   },
   "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
 }
