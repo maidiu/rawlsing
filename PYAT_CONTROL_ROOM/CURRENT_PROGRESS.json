@@ -3440,16 +3440,37 @@
     "scope": "EXECUTED_AT_SHA metadata/index and author sourcefree structural selection court; candidate only",
     "resolver": {
       "pr": 1445,
-      "sha": "e50d6ba7b23be94c9db1ec56b812de8125b763dc",
+      "sha": "22d8b8b7a82957cded512688492d86c85f6a7064",
       "path": "WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py",
-      "test_run": 46223024905,
-      "job": 141221761593,
+      "test_run": 46223520101,
+      "job": 141223309874,
       "tests": 10,
       "metadata_pins": 35,
       "status": "EXECUTED_AT_SHA",
       "independent_review": "NOT_CLAIMED",
       "selection": "NONE",
-      "permission": "NO_GRANT"
+      "permission": "NO_GRANT",
+      "prior_executed_sha": "e50d6ba7b23be94c9db1ec56b812de8125b763dc",
+      "live_join_receipt": {
+        "pr": 1445,
+        "sha": "22d8b8b7a82957cded512688492d86c85f6a7064",
+        "predecessor": "e50d6ba7b23be94c9db1ec56b812de8125b763dc",
+        "registration": "https://github.com/maidiu/rawlsing/pull/1445#issuecomment-7250478904",
+        "p0_registration": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-7250479248",
+        "test_run": 46223520101,
+        "job": 141223309874,
+        "tests": 10,
+        "metadata_pins": 35,
+        "live_source_holds": [
+          "SRC02",
+          "SRC04"
+        ],
+        "selection": "NONE",
+        "permission": "NO_GRANT",
+        "guard": "PASS 782/150/62/82",
+        "status": "EXECUTED_AT_SHA",
+        "independent_review": "NOT_CLAIMED"
+      }
     },
     "seam": "S-C11.operational_currentness_r1",
     "components": [
@@ -3463,6 +3484,6 @@
     "protected_head": "827714e83743056939894a39736d72ea16bdc6dd",
     "review": "NOT_CLAIMED",
     "g4_receiving": "PROPOSED",
-    "remaining": "actual live intake demonstration; independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving"
+    "remaining": "independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving"
   }
 }
