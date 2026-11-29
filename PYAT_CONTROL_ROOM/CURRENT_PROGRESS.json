@@ -3484,6 +3484,18 @@
     "protected_head": "827714e83743056939894a39736d72ea16bdc6dd",
     "review": "NOT_CLAIMED",
     "g4_receiving": "PROPOSED",
-    "remaining": "independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving"
+    "remaining": "independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving",
+    "r2_trial_selection": {
+      "status": "PROPOSED",
+      "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+      "scopes": [
+        "S-C11 source-to-C11 TEST_ONLY",
+        "S-I05 DHIKR-to-FF01 TEST_ONLY"
+      ],
+      "user_commission": 7250320512,
+      "scope": "bounded worker trial not owner adoption",
+      "qualification": "NOT_EXECUTED_AT_THIS_SELECTION",
+      "protected": "UNCHANGED"
+    }
   }
 }
