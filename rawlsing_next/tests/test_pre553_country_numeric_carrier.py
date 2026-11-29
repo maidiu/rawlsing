@@ -1150,6 +1150,32 @@ class CountryNumeric(unittest.TestCase):
                     release_identity=identity,host=host,purpose=purpose)
                 self.assertEqual(record_doc,material(rr.resolve_current(w.decision_ref)))
                 self.assertEqual(packet_doc["release_identity"],identity.as_dict())
+            from tools.pyat_forge_tranche import bind_recipe,issuance_request,PinnedResultUse
+            # Fixture recipe has exact native target fields, never inferred IDs.
+            test_recipe={"id":"T","axes":["X","Y"],"operation":"same_case_joint",
+                         "recipe_sha256":"b"*64}
+            self.assertIn(query.ref,bind_recipe(test_recipe,workload))
+            with self.assertRaisesRegex(RuntimeError,"HELD_RECIPE"):
+                bind_recipe({**test_recipe,"operation":"held_candidate"},workload)
+            with self.assertRaisesRegex(RuntimeError,"NATIVE_BINDING_HELD"):
+                bind_recipe({**test_recipe,"axes":["absent"]},workload)
+            request_doc=issuance_request({"T":test_recipe},projection,receipt,identity,
+                         country=1,host=host,purpose=purpose)
+            self.assertEqual(set(request_doc["field_bindings"]),{"x","y"})
+            self.assertEqual(request_doc["release_identity"],identity.as_dict())
+            self.assertIn("NO_AUTHORITY_MINTED",request_doc["limits"])
+            owner_binding={"test":"original-shaped fixture"}
+            owner={"schema":"PYAT_ORIGINAL_COUNTRY_RESULT_USE@1","binding":owner_binding,
+                  "operations":["LOCAL_RESULT_RETAIN"],"currentness":"CURRENT_GRANTED",
+                  "issuer":"HUMAN_USER_VIA_EXISTING_PYAT_HQ","user_decision_ref":"TEST_ONLY_FIXTURE",
+                  "limits":{"export":"DENY","source_access":"DENY"}}
+            op,op_sha=write_private("result-use.json",owner)
+            guard=PinnedResultUse(op,op_sha)
+            self.assertTrue(guard(owner_binding,"LOCAL_RESULT_RETAIN"))
+            self.assertFalse(guard(owner_binding,"LOCAL_RESULT_SERVE"))
+            self.assertFalse(guard({"different":1},"LOCAL_RESULT_RETAIN"))
+            op.unlink()
+            with self.assertRaises(Exception):guard(owner_binding,"LOCAL_RESULT_RETAIN")
             allowed=True
             calls=[]
             def result_use(binding,action):

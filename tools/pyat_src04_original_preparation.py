@@ -223,7 +223,7 @@ def investigate_prepared(path,receipt,preparation,pin,identity,cases,*,
 
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","investigate","forge"))
+    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","investigate","forge","forge-request"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path,required=True)
     a.add_argument("--qualified-runtime-config",type=Path,
@@ -251,6 +251,8 @@ def main():
     a.add_argument("--forge-plan-sha256")
     a.add_argument("--field-authority-archive",type=Path)
     a.add_argument("--product-root",type=Path)
+    a.add_argument("--issuer-request-output",type=Path)
+    a.add_argument("--recipe-id",action="append",default=[])
     args=a.parse_args()
     os.umask(0o077)
     repo=Path(__file__).resolve().parents[1]
@@ -441,7 +443,7 @@ def main():
         save_new(target,summary)
         print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
         return
-    if args.phase in ("investigate","forge"):
+    if args.phase in ("investigate","forge","forge-request"):
         from tools.pyat_country_issued_packet import load_packet
         require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
         require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
@@ -449,7 +451,8 @@ def main():
         require(not args.provider and not args.provider_sha256,
                 "DATA_ONLY_INVESTIGATION_REQUIRES_ISSUED_PACKETS_NOT_PROVIDER")
         n=len(args.issued_packet)
-        require(n>0 and n==len(args.issued_packet_sha256)==len(args.issued_decision)
+        require((n>0 or args.phase=="forge-request")
+                and n==len(args.issued_packet_sha256)==len(args.issued_decision)
                 ==len(args.issued_decision_sha256),
                 "HOLD_EXACT_INDEPENDENT_ISSUED_PACKET_AND_CURRENT_DECISION_REQUIRED")
         private_dir(args.private_output);private_dir(args.pin_file.parent)
@@ -463,6 +466,27 @@ def main():
             source_current()
             return check_retention(args.retention_decision,args.retention_decision_sha256,expected)
         retention_current()
+        if args.phase=="forge-request":
+            from tools.pyat_forge_tranche import recipes_from_archive,issuance_request,result_use_requests
+            require(args.issuer_request_output is not None,"PRIVATE_ISSUER_REQUEST_DESTINATION_REQUIRED")
+            recipes=recipes_from_archive(args.field_authority_archive)
+            dossier=issuance_request(recipes,projection,receipt,identity,country=args.country,
+                host=request.host,purpose=args.workload_purpose,recipe_ids=args.recipe_id)
+            if n:
+                require(args.product_root is not None,"EXACT_RESULT_STORE_ROOT_REQUIRED")
+                loaded=tuple(load_packet(p,ps,d,ds,projection=projection,physical_receipt=receipt,
+                    release_identity=identity,host=request.host,purpose=args.workload_purpose)
+                    for p,ps,d,ds in zip(args.issued_packet,args.issued_packet_sha256,
+                                         args.issued_decision,args.issued_decision_sha256))
+                dossier["result_use_requests"]=result_use_requests(recipes,loaded,args.recipe_id,
+                    receipt=receipt,identity=identity,host=request.host,purpose=args.workload_purpose,
+                    root_dir=args.product_root)
+            retention_current()
+            save_new(args.issuer_request_output,dossier)
+            print(json.dumps({"phase":"FORGE_ISSUER_REQUEST_ONLY","country":args.country,
+                 "request_sha256":digest(args.issuer_request_output),"authority_issued":False,
+                 "query_executed":False}),flush=True)
+            return
         cases=tuple(load_packet(p,ps,d,ds,projection=projection,physical_receipt=receipt,
                     release_identity=identity,host=request.host,purpose=args.workload_purpose)
                     for p,ps,d,ds in zip(args.issued_packet,args.issued_packet_sha256,

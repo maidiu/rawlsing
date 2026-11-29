@@ -13,7 +13,7 @@ from zipfile import ZipFile
 from rawlsing_next.pre553_empirical_objects import exact_ref,canonical_json
 from rawlsing_next.pre553_issued_workload import admit
 from rawlsing_next.pre553_saved_durable_delivery import (
-    publish_executed_original_country,read_country_s04_selected)
+    publish_executed_original_country,read_country_s04_selected,read_country_i05_roles_selected)
 from tools.pyat_country_issued_packet import _read_pinned,MAX_RECORD_BYTES
 
 FA_ARCHIVE="bf90c1433c8c95a102abc7e39e19c2020ac414294242a8aad0bf3602387a1033"
@@ -56,7 +56,7 @@ def bind_recipe(recipe,workload):
     require(recipe["operation"]!="held_candidate","FA_HELD_RECIPE_NOT_EXECUTABLE")
     slots={}
     for slot in workload.projection.response_slots:
-        slots.setdefault(slot.slot.name.casefold(),set()).add(slot.question_binding.native_question_ref.key)
+        slots.setdefault(slot.slot.name.casefold(),set()).add(exact_ref(slot.question_binding.native_question_ref).key)
     expected=[]
     for field in recipe["axes"]:
         found=slots.get(field.casefold(),set())
@@ -75,6 +75,72 @@ def bind_recipe(recipe,workload):
     require(bool(exact),"FA_EXACT_JOINT_OR_DISTRIBUTION_NOT_ISSUED")
     require(not workload.discoveries or "discovery" in recipe,"FA_DISCOVERY_NOT_SELECTED")
     return tuple(exact)
+
+def issuance_request(recipes,projection,receipt,identity,*,country,host,purpose,recipe_ids=()):
+    """Actual exact native field/risk request material, not a grant or query.
+
+    Inspect only the already constructed projection, not SAV or event bodies.
+    One pass over the routing section establishes the available scope census.
+    Do not reinterpret UNKNOWN as eligible or synthesize a recorded risk.
+    """
+    from collections import Counter
+    from rawlsing_next.pre553_issued_workload import material
+    ids=tuple(recipe_ids) or tuple(recipes)
+    require(len(ids)==len(set(ids)) and set(ids)<=set(recipes),"EXACT_FA_RECIPE_SELECTION_REQUIRED")
+    names={name.casefold() for rid in ids for name in recipes[rid]["axes"]}
+    fields={};route_to_names={}
+    for slot in projection.response_slots:
+        name=slot.slot.name.casefold()
+        if name not in names:continue
+        require(name not in fields,"AMBIGUOUS_FA_PHYSICAL_FIELD:"+name)
+        q=slot.question_binding
+        native=exact_ref(q.native_question_ref)
+        fields[name]={"physical_slot":material(slot.slot),"native_question_ref":native.as_dict(),
+                      "question_binding_ref":q.ref.as_dict(),
+                      "value_rules":[{"physical_key":v.physical_key,"response_state":v.response_state}
+                                     for v in slot.values],
+                      "routing_census":[]}
+        for ref in (native.key,q.ref.key):
+            route_to_names.setdefault(ref,set()).add(name)
+    counters={name:Counter() for name in fields}
+    for row in projection.routing:
+        for name in route_to_names.get(exact_ref(row.question_or_target_ref).key,()):
+            key=(exact_ref(row.risk_set_ref).key,row.routing_state,row.applicability_state)
+            counters[name][key]+=1
+    for name,census in counters.items():
+        fields[name]["routing_census"]=[{"risk_ref_key":k[0],"routing_state":k[1],
+                    "applicability_state":k[2],"incidences":n} for k,n in sorted(census.items())]
+    return {"schema":"PYAT_FORGE_ISSUER_REQUEST_NOT_A_DECISION@1",
+            "tranche_sha256":FA_TRANCHE,"country":country,"host":host,"purpose":purpose,
+            "source_sha256":receipt.source_sha256,"physical_sha256":receipt.sha256,
+            "country_key":receipt.country_key,"projection_identity":projection.cache_identity,
+            "release_identity":identity.as_dict(),
+            "native_universe_refs":[u.ref.as_dict() for u in projection.universes],
+            "field_bindings":fields,"recipes":[{"recipe":recipes[rid],
+                "missing_native_fields":[n for n in recipes[rid]["axes"] if n.casefold() not in fields],
+                "status":"HELD_SOURCE_STATIC_RECIPE" if recipes[rid]["operation"]=="held_candidate"
+                          else "REQUEST_ONLY__INDEPENDENT_ISSUER_AND_RISK_REQUIRED"} for rid in ids],
+            "limits":["NO_AUTHORITY_MINTED","NO_ORIGINAL_QUERY_EXECUTED","NO_ROW_VALUES",
+                      "UNKNOWN_NOT_ELIGIBLE","NO_SPECIAL_CODE_COLLAPSE","NO_CROSS_COUNTRY_POOLING"]}
+
+
+def result_use_requests(recipes,cases,recipe_ids,*,receipt,identity,host,purpose,root_dir):
+    """Exact material for the competent result-use owner, not its decision."""
+    from rawlsing_next.pre553_saved_durable_delivery import _country_binding
+    require(len(recipe_ids)==len(cases) and len(set(recipe_ids))==len(recipe_ids),
+            "EXACT_RECIPE_PACKET_ASSIGNMENT_REQUIRED")
+    result=[]
+    for rid,(workload,resolver,wave) in zip(recipe_ids,cases):
+        recipe=recipes[rid]
+        bind_recipe(recipe,workload)
+        record=admit(workload,resolver,host=host,purpose=purpose,allow_test_only=False,expected_wave=wave)
+        result.append({"binding":{"country":_country_binding(record,workload,identity.release_ref,receipt),
+             "result_store_root":str(Path(root_dir).resolve()),
+             "recipe":{"tranche_sha256":FA_TRANCHE,"recipe_id":rid,"recipe_sha256":recipe["recipe_sha256"]}},
+             "requested_operations":["LOCAL_RESULT_RETAIN","LOCAL_RESULT_SERVE"],
+             "status":"REQUEST_ONLY__NO_RESULT_USE_DECISION"})
+    return result
+
 
 class PinnedResultUse:
     """Independently pinned local owner record, same custody model as R4.
@@ -106,8 +172,9 @@ def run_forge(args,*,path,receipt,preparation,pin,identity,cases,host,purpose,
     require(shutil.disk_usage(args.product_root).free>=RESERVE,"INSUFFICIENT_DISK_RESERVE")
     bindings=[]
     for item,(w,rr,wave) in zip(plan,cases):
-        require(type(item) is dict and set(item)=={"recipe_id","result_use_path","result_use_sha256",
-                "retained","receipt_path"},"EXACT_FORGE_PLAN_ROW_REQUIRED")
+        required={"recipe_id","result_use_path","result_use_sha256","retained","receipt_path"}
+        require(type(item) is dict and required<=set(item)<=required|{"discovery_reads"},
+                "EXACT_FORGE_PLAN_ROW_REQUIRED")
         recipe=recipes[item["recipe_id"]]
         query_refs=bind_recipe(recipe,w)
         record=admit(w,rr,host=host,purpose=purpose,allow_test_only=False,expected_wave=wave)
@@ -137,6 +204,17 @@ def run_forge(args,*,path,receipt,preparation,pin,identity,cases,host,purpose,
             expected_release_ref=identity.release_ref,country_receipt=receipt,workload=w,resolver=rr,
             host=host,purpose=purpose,requests=tuple((ref,None) for ref in refs),
             original_delivery_current=use,recipe_binding=rb)
+        for d in item.get("discovery_reads",()):
+            require(type(d) is dict and set(d)=={"discovery_authority_ref","requests"},
+                    "EXACT_I05_ROLE_PLAN_REQUIRED")
+            retained=read_country_i05_roles_selected(saved["closure_path"],expected_root=saved["root_identity"],
+                expected_release_ref=identity.release_ref,country_receipt=receipt,workload=w,resolver=rr,
+                host=host,purpose=purpose,discovery_authority_ref=exact_ref(d["discovery_authority_ref"]),
+                requests=tuple((exact_ref(x["candidate_receipt_ref"]),x["query_role"]) for x in d["requests"]),
+                original_delivery_current=use,recipe_binding=rb)
+            print(json.dumps({"phase":"FORGE_SELECTED_I05_ROLES","recipe":rb["recipe_id"],
+                "root_identity":retained.root_identity,"roles":len(retained.reads),
+                "blobs_read":retained.blobs_read,"native_units_reexecuted":0}),flush=True)
         counts["reused"]+=1
         print(json.dumps({"phase":"FORGE_SELECTED_RETAINED_READ","recipe":rb["recipe_id"],
              "country":args.country,"root_identity":selected.root_identity,
@@ -154,6 +232,11 @@ def run_forge(args,*,path,receipt,preparation,pin,identity,cases,host,purpose,
                 "decision_ref":w.decision_ref.as_dict(),"envelope_sha256":executed.result.envelope_sha256,
                 "native_seconds":seconds,"publication_seconds":pub.publication_seconds,
                 "publication":pub.receipt.as_dict(),"s2e_census":pub.batch_census,
+                "discovery_role_inputs":[{"discovery_authority_ref":d.discovery_authority_ref.as_dict(),
+                   "candidate_receipt_refs":[x.ref.as_dict() for x in d.receipts]}
+                   for d in (executed.result.outputs_by_unit[u.unit_hash]
+                     for u in executed.result.manifest.units if u.job_kind=="DISCOVERY"
+                     and u.unit_hash in executed.result.outputs_by_unit)],
                 "requested_projections":"S04_NATIVE_JOINT_RETAINED__EXACT_DOMAIN_SELECTION_SEPARATELY_REQUIRED"}
         save_new(Path(item["receipt_path"]),record)
         counts["executed"]+=1
