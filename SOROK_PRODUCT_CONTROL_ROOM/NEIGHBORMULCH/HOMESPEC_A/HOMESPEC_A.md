@@ -1,24 +1,21 @@
-# NEIGHBOR HOMESPEC A — R002 NORMALIZED
-**Derived from authoritative JSON. EXTRACTION_IN_PROGRESS.** No B consultation, implementation grading or protected receiving. Frozen HOME: `f1ed9d41ea8c5d004786b8218dfeec86a9afbf82`; predecessor `d48a12741418e9e8e5da91c036f40b99db90bb23`.
+# NEIGHBOR HOMESPEC A — R003
+**Derived from authoritative JSON. EXTRACTION_IN_PROGRESS.** No B consultation, implementation grading or protected receiving. Frozen HOME: `f1ed9d41ea8c5d004786b8218dfeec86a9afbf82`; predecessor `0d5a0c02d424dfad224be3b0b4141c0b241f293f`.
 ## Scope and epistemic status
-- HOME L1–195 opening and I–V: initial extraction normalized with independently identifiable conditions, claim decomposition and adversarial thresholds
-- HOME L1571–1640 governing corrections and holds
-- #1330 L105 supplementary invariant
-- Outstanding: VI L196–236
-- Outstanding: VII L237–260
-- Outstanding: VIII L261–294
-- Outstanding: IX L295–328
+- HOME L1–195 (opening, I–V) — extracted and normalized
+- HOME L196–328 (VI–IX) — independently extracted under corrected schema; R017 expanded, primary L201 invariant already normalized
+- HOME L1571–1640 (direct corrections/holds)
+- #1330 L105 supplementary invariant (not substituted for primary source)
 - Outstanding: X L329–364
 - Outstanding: XI L365–398
 - Outstanding: XII L399–426
 - Outstanding: XIII L427–449
-- Outstanding: Historical foundation L450–1570 targeted status/interpretive conservation; not automatic reactivation
+- Outstanding: Historical foundation L450–1570 source-status and targeted inheritance/no-drop adjudication; not automatic reactivation
 
-Adjudication statuses are not assigned: ABSENT / RUDIMENTARILY_PRESENT / SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE / FULLY_IMPLEMENTED. UNASSESSED is epistemic.
+Adjudication statuses are not assigned: ABSENT / RUDIMENTARILY_PRESENT / SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE / FULLY_IMPLEMENTED. UNASSESSED is epistemic. All thresholds are source-grounded interpretive adjudication, not executed tests.
 
 ## NEI-A-C01 — Threshold / Truthful occasion and interest
 Independent life supplies an intelligible actual opportunity, not compelled attachment.
-Capability minimum summary: A socially available ordinary opening and bounded premise operate.
+Capability minimum connected circuit: Actual world and person antecedents → truthful invitation and situated opening → human chooses → Other's independent reception/availability → actual meeting or refusal and subsequent possibilities; framing may not preselect valuation.
 Full scope: Antecedents, opening, framing and nonaffinity survive without retention manipulation.
 Tension: Artistic framing is necessary but can distort a factually true life.
 
@@ -28,6 +25,7 @@ Provide a truthful bounded reason to approach an already living particular Other
 Operation: Offer situated opportunity, preserving ability to approach or decline.
 Consequence: Interest may form, reverse or never arise; no permanent access from referral.
 Ownership: Human owns wanting; world and Other own availability; platform owns framing.
+Dependencies: NEI-A-R002; NEI-A-R004; NEI-A-R015
 **Minimum circuit (interpretive):** Actual bounded antecedent or disclosed entrance → independent in-world occasion → human chooses to approach → Other independently admits, refuses or values encounter → subsequent access reflects actual events.
 **Discriminating comparison:** Vary visitor interest/referral while holding Other availability fixed: access and reciprocal valuation cannot be conferred by the referral itself; no testimonial created to guarantee attraction.
 **Full closure:** NEI-A-R001.C01, NEI-A-R001.C02, NEI-A-R001.C03, NEI-A-R001.C04, NEI-A-R001.C05
@@ -44,6 +42,7 @@ Open from actual day, commitments and material availability; provide enough orie
 Operation: Make ordinary available occasion and practical possibilities legible.
 Consequence: Actual ongoing life can constrain or end the meeting; neither valuation assigned.
 Ownership: World and Other own schedule; human owns consent and action.
+Dependencies: NEI-A-R001; NEI-A-R007; NEI-A-R015; NEI-A-R027; NEI-A-R035
 **Minimum circuit (interpretive):** Existing commitments and feasible location → genuine meeting route → bounded entry premise → actual human choice under material and social limits → ongoing encounter or refusal.
 **Discriminating comparison:** Hold human desire constant and alter independent availability or prior commitment: the reachable opening changes or disappears. A fabricated backstory or inert scene cannot satisfy this.
 **Full closure:** NEI-A-R002.C01, NEI-A-R002.C02, NEI-A-R002.C03, NEI-A-R002.C04, NEI-A-R002.C05
@@ -60,6 +59,7 @@ Do not covertly select only vulnerable or receptive truthful events to create a 
 Operation: Select and expose grounded occasions without attachment-maximizing selection policy.
 Consequence: Realistic frequency and range of encounter availability remain legible.
 Ownership: Platform frames exposure; Other owns valuation.
+Dependencies: NEI-A-R002; NEI-A-R004; NEI-A-R015; NEI-A-R035
 **Minimum circuit (interpretive):** Independent distribution of available occasions → explicit framing/selection constraints → exposure across ordinary and non-flattering possibilities → continued independent reception and life.
 **Discriminating comparison:** Contrast available-world opportunities with shown occasions across repeated openings. Holding availability fixed, predicted attachment or vulnerability must not systematically exclude ordinary contrary opportunities; isolated truthful scenes are insufficient.
 **Full closure:** NEI-A-R003.C01, NEI-A-R003.C02
@@ -70,7 +70,7 @@ Variation: frequency and ordinary shape; mundane and crisis; selection versus re
 
 ## NEI-A-C02 — Threshold / Ontological integrity and positive encounter
 A real human meets a fictional independently governed Other with possible genuine enjoyment.
-Capability minimum summary: Truthful fiction status and a possible ordinary encounter without assigned reciprocity.
+Capability minimum connected circuit: Truthful fictional bounds and independently constrained histories → actual expressive/co-activity encounter → independently experienced possible enjoyment/nonaffinity → materially finite ending and actual residue or none; no pedagogy or progression requirement.
 Full scope: Noninstrumental pleasure, multiple scales, finite endings and unequal ontology preserved.
 Tension: Actual human enjoyment is not deducible from causal integrity.
 
@@ -80,6 +80,7 @@ Preserve distinction between actual human and designed fictional person with int
 Operation: Maintain internal causal authority despite external authorship; disclose relevant asymmetry.
 Consequence: Attachment can matter without becoming actual lived deprivation, pedagogical proof or authority over real sufferers.
 Ownership: Human, fictional person and platform possess different powers.
+Dependencies: NEI-A-R007; NEI-A-R014; NEI-A-R016
 **Minimum circuit (interpretive):** Truthful real/fictional entry → actual human authorship within an independently governed fictional history → material and relational consequences survive contrary human preference → platform authority stays explicit.
 **Discriminating comparison:** Show a case where desired revelation, romance or moral validation is refused by admitted history, while the human can freely exit and the service remains explicitly fictional. A convincing claim of autonomy without operative resistance is insufficient.
 **Full closure:** NEI-A-R004.C01, NEI-A-R004.C02, NEI-A-R004.C03, NEI-A-R004.C04, NEI-A-R004.C05
@@ -96,6 +97,7 @@ Allow encounter to end from actual time, competing purposes, fatigue or lack of 
 Operation: Settle ending and actual obligation, joke, irritation, missed contact or null change.
 Consequence: A single meeting can be sufficient without forced second meeting.
 Ownership: Participants own continuation choices; world owns occasion limits.
+Dependencies: NEI-A-R002; NEI-A-R014; NEI-A-R031; NEI-A-R034
 **Minimum circuit (interpretive):** Actual time and competing purposes → participant continuation/departure choices → performed ending → independently conserved specific residue or no durable change → subsequent availability.
 **Discriminating comparison:** Alter actual shift, fatigue or purpose while holding narrative desire fixed; encounter duration and ending must track the material/social change rather than a reveal or retention target. Null residue must not fabricate progress.
 **Full closure:** NEI-A-R005.C01, NEI-A-R005.C02, NEI-A-R005.C03, NEI-A-R005.C04
@@ -111,6 +113,7 @@ Make actual enjoyment, shared rhythm, humor, silence, getting to know and possib
 Operation: Allow appealing ordinary participation and expression alongside nonaffinity and independent purpose.
 Consequence: Actual human may find someone congenial, boring, beloved or exasperating without reciprocal obligation.
 Ownership: Human owns pleasure; Other owns response; mediation supplies legibility.
+Dependencies: NEI-A-R002; NEI-A-R005; NEI-A-R024; NEI-A-R035
 **Minimum circuit (interpretive):** Actual independent expression or co-activity → situated perception and differentiated enjoyment → human and Other choose or decline further participation → any acquired practice or tie arises from their performed history.
 **Discriminating comparison:** Hold the visible pleasurable activity similar across differently constituted participants: enjoyment, later choices and reciprocity may diverge. Neither an automatic reward/affinity increment nor blanket withholding of closeness constitutes the circuit.
 **Full closure:** NEI-A-R006.C01, NEI-A-R006.C02, NEI-A-R006.C03, NEI-A-R006.C04, NEI-A-R006.C05
@@ -123,7 +126,7 @@ Variation: humor; rhythm; silence; ordinary task; single moment to durable tie; 
 
 ## NEI-A-C03 — Human participation / Thin shell and material peerhood
 An actual human acts through a causally accountable local body and exact initial SES match.
-Capability minimum summary: Operative resources, body and entitlements without a generated human psyche.
+Capability minimum connected circuit: Qualified local and SES position → independently operative body/resources/rights → human-authored material choice → distinct costs and receipt → divergence without privacy breach or fictional psyche substitution.
 Full scope: Qualified multidimensional match, resource privacy, independent divergence, local effects.
 Tension: Exact match dimensions remain to be source-qualified; equality is not historical identity.
 
@@ -133,6 +136,7 @@ Give human local body, resources, time, reach, residence and entitlements with m
 Operation: Settle feasible attempts and costs under actual local facts; leave mind, memories, taste, choices to human.
 Consequence: A material role has consequences without overwriting human biography.
 Ownership: World owns shell; human owns mind and discretionary choices.
+Dependencies: NEI-A-R008; NEI-A-R015; NEI-A-R023; NEI-A-R027
 **Minimum circuit (interpretive):** Minimally admitted local institutional/material facts → operative shell body, time, rights and resources → human-authored attempt → actual feasibility and resource consequence → retained shell history without new authored psyche.
 **Discriminating comparison:** Change legitimate local authority or resources while holding wording constant; feasible action and later possibilities must change, without changing the human's real history or generating discretionary choices.
 **Full closure:** NEI-A-R007.C01, NEI-A-R007.C02, NEI-A-R007.C03, NEI-A-R007.C04, NEI-A-R007.C05
@@ -149,6 +153,7 @@ Establish exact same defined source-qualified socioeconomic position at entry, n
 Operation: Apply matched constraints and opportunities in actual world, preserving unmatched differences.
 Consequence: Both face warranted equal initial conditions but historically divergent lived interpretation and later material changes.
 Ownership: World and competent source authority own match; each actor owns history.
+Dependencies: NEI-A-R007; NEI-A-R023; NEI-A-R026
 **Minimum circuit (interpretive):** Qualified multidimensional definition and admitted positions → enforce matched initial constraints and ordinary relative purchase burden on both → independent actual choices → divergence without equalizing unmatched histories.
 **Discriminating comparison:** Vary a matched dimension while holding the apparent money bar fixed; the operative position must reveal the difference. Equal meal burden alone cannot establish the full relation. Adjudication needs the authorized matching warrant, not labels.
 **Full closure:** NEI-A-R008.C01, NEI-A-R008.C02, NEI-A-R008.C03, NEI-A-R008.C04
@@ -165,6 +170,7 @@ Expose visitor's own resources/cost preview without disclosing Other's balance o
 Operation: Apply expenditures, income, debts and obligations independently; surface own coarse costs when useful.
 Consequence: Payment or refusal alters real local possibilities without inferred affection or revealed balance.
 Ownership: World settles holdings; each person owns resource experience and knowledge.
+Dependencies: NEI-A-R007; NEI-A-R008; NEI-A-R021; NEI-A-R023; NEI-A-R034; NEI-A-R037
 **Minimum circuit (interpretive):** Independently owned resource histories → own-resource cost preview and qualified access to others' evidence → actual transfer or refusal → separately updated resources and later feasibility.
 **Discriminating comparison:** After equal entry, apply asymmetric wage, debt or expense: later choices diverge without hidden top-up, balance mirroring or automatically inferred emotional reciprocity.
 **Full closure:** NEI-A-R009.C01, NEI-A-R009.C02, NEI-A-R009.C03, NEI-A-R009.C04
@@ -176,7 +182,7 @@ Variation: own resource display; cost preview; resource privacy; transfers; late
 
 ## NEI-A-C04 — Human participation / Translation, social knowledge and competence
 Historically different minds can participate without forged local equivalence.
-Capability minimum summary: Authored statement is realized without false biography, with fallible reception.
+Capability minimum connected circuit: Actual authored claim/reference or attempt → defensible local realization and independently settled capacity/performance → qualified reception and fallible social/institutional judgment → later consequences without forged biography.
 Full scope: Qualified translation, culture plurality, actual skill, bodily luck, local reputation all distinct.
 Tension: No compulsory translation switches; no universal competence scale.
 
@@ -186,6 +192,7 @@ Local peerhood must not grant cultural competence, common biography, uniform loc
 Operation: Allow actual encounters across distinct histories to generate friction, learning, dissent and misrecognition.
 Consequence: Different Others can interpret same act differently; unfamiliarity may be error or insight.
 Ownership: Human owns history; Others own interpretations; institutions own records.
+Dependencies: NEI-A-R007; NEI-A-R008; NEI-A-R011; NEI-A-R012; NEI-A-R037
 **Minimum circuit (interpretive):** Historically distinct human and local actors within the same material relation → actual unfamiliar or dissenting conduct → multiple actor-specific interpretations and institutional response → learning, friction or unchanged disagreement.
 **Discriminating comparison:** Hold initial peer status and actual act fixed while varying independent local history or convention: responses can differ without forged credential or single cultural script.
 **Full closure:** NEI-A-R010.C01, NEI-A-R010.C02, NEI-A-R010.C03, NEI-A-R010.C04
@@ -201,6 +208,7 @@ Realize human-authored speech through qualified translation without invented bio
 Operation: Render actually spoken words with possible register, humor or code-switch loss.
 Consequence: Other hears realized SAY not unspoken intention or mediation explanation.
 Ownership: Human authors; surface translates; world constrains local facts; Other receives.
+Dependencies: NEI-A-R007; NEI-A-R010; NEI-A-R027; NEI-A-R031
 **Minimum circuit (interpretive):** Human authored statement → assess local linguistic/reference constraints → bounded carry, mapping, bracketing or explicit selection → intelligible realized utterance → Other hears actual utterance under independent reception.
 **Discriminating comparison:** Compare a locally untranslatable biographical reference and a defensible homologous coordinate. The former cannot create a local past; the latter cannot silently change materially significant SAY or transfer backstage intent.
 **Full closure:** NEI-A-R011.C01, NEI-A-R011.C02, NEI-A-R011.C03, NEI-A-R011.C04
@@ -216,6 +224,7 @@ Allow unverifiable claim, joke, lie, refusal and performed faculty while separat
 Operation: Admit actual speech, evaluate actual performance separately and let others form fallible expectations.
 Consequence: False belief can cause later invitations or obligations without changing truth.
 Ownership: Human owns claims; world owns capacity; Others own belief; institutions own credentials.
+Dependencies: NEI-A-R007; NEI-A-R013; NEI-A-R029; NEI-A-R037
 **Minimum circuit (interpretive):** Actual authored claim or enacted skill → independently establish worldly capacity/performance and evidence → Other's fallible belief and reputation → actual later invitation/obligation without rewriting proof.
 **Discriminating comparison:** A false claim and an actual demonstrated skill can be similarly believed yet differ in performance and evidentiary authority; disbelief does not erase real enacted faculty.
 **Full closure:** NEI-A-R012.C01, NEI-A-R012.C02, NEI-A-R012.C03, NEI-A-R012.C04
@@ -231,6 +240,7 @@ Separate human faculty, fictional bodily capacity, chance, performed result and 
 Operation: Settle attempts under worldly conditions; allow mistaken assessment and independent reception.
 Consequence: Lucky success or failure may change reputation without establishing ability.
 Ownership: World owns result; real human owns faculties; Other owns assessment.
+Dependencies: NEI-A-R007; NEI-A-R027; NEI-A-R033; NEI-A-R036
 **Minimum circuit (interpretive):** Represented body and circumstances → actual attempt with qualified skill and chance → independent material result → observer receipt and assessment → possible later action without automatic trait inference.
 **Discriminating comparison:** Change load, distance or luck for same attempt; performance can differ. Hold result fixed with different prior observer history; assessment can differ. Device latency alone cannot establish body or worth.
 **Full closure:** NEI-A-R013.C01, NEI-A-R013.C02, NEI-A-R013.C03, NEI-A-R013.C04
@@ -242,7 +252,7 @@ Variation: human faculty; fictional body; chance; task demands; result; assessme
 
 ## NEI-A-C05 — Human participation / Exit and absent agency
 Real exit remains free while local commitments and independent life matter.
-Capability minimum summary: No offscreen discretionary human act; costs persist.
+Capability minimum connected circuit: Human chooses real exit → actual prior obligations and permitted maintenance continue alongside independent Others → later materially different feasible action when warranted → human authors return, no discretionary offscreen acts or operator punishment.
 Full scope: Separate actual and fictional exposure, absence maintenance and world consequences.
 Tension: Later time movement supplements.
 
@@ -252,6 +262,7 @@ Permit real exit without operator punishment while retaining actual local costs 
 Operation: Allow exit; continue independently and preserve admitted local consequence.
 Consequence: A missed undertaking can require others' work, but human does not literally lose real-world grocery money or prove virtue.
 Ownership: Human owns attendance and choices; world owns local maintenance; Others own responses.
+Dependencies: NEI-A-R007; NEI-A-R009; NEI-A-R019; NEI-A-R034
 **Minimum circuit (interpretive):** Human chooses real exit → independent Others and authorized thin maintenance continue → local cost/commitment actually constrains later options → return without authored offscreen discretionary act.
 **Discriminating comparison:** Contrast exit after making a promise and exit without promise: world consequences may differ because of actual prior commitment, but no operator punishment or synthetic apology/choice is generated.
 **Full closure:** NEI-A-R014.C01, NEI-A-R014.C02, NEI-A-R014.C03, NEI-A-R014.C04
@@ -263,7 +274,7 @@ Variation: real exit; local sacrifice; thin maintenance; prior obligations; subs
 
 ## NEI-A-C06 — Independent world / Historical constitution and authority
 World facts and constraints precede attention; unresolved detail may be lawfully completed.
-Capability minimum summary: Admitted facts actually constrain later events including offscreen ones.
+Capability minimum connected circuit: Admitted world/root facts and constraints → independent causal demand or activity → qualified resolution/access and performed event → branch-appropriate admission → persistent future binding and distinct memory/knowledge; shared conflicts held.
 Full scope: Underdetermination, binding admission, root/branch jurisdiction, evidence kinds and forward debts conserved.
 Tension: Not an infinitely precomputed world; no visitor-dependent truth.
 
@@ -273,6 +284,7 @@ Objects, layout, labor history and owners exist as admitted world facts not prop
 Operation: Conserve prior world facts; permit offscreen use and subsequent lawful inspection.
 Consequence: Things constrain actual activity independently of visitor interest.
 Ownership: World owns existence; Other owns meaning; visitor owns attention.
+Dependencies: NEI-A-R016; NEI-A-R018; NEI-A-R020; NEI-A-R023
 **Minimum circuit (interpretive):** Prior admitted object, material relations and constraints → independent offscreen use or actual need → later encounter/inspection subject to same facts → actual consequences whether noticed or ignored.
 **Discriminating comparison:** Suppress visitor inspection or alter their preferred interpretation; admitted object remains causally available to independent use. An inspection-triggered story prop fails even if remembered.
 **Full closure:** NEI-A-R015.C01, NEI-A-R015.C02, NEI-A-R015.C03, NEI-A-R015.C04
@@ -288,6 +300,7 @@ Preserve independent authority over admissible historical completions, not merel
 Operation: Resolve genuine slack on independent grounds; distinguish inert provenance, episode, contributor and formative cause.
 Consequence: Additional depth constrains subsequent life without fabricated childhood memory or rewritten cause.
 Ownership: World admits facts; actors own receipt and psychic history.
+Dependencies: NEI-A-R015; NEI-A-R018; NEI-A-R019; NEI-A-R026
 **Minimum circuit (interpretive):** Inherited admitted root and negatives + qualified independent causal need → constrain admissible open alternatives → lawful selection and effective-time admission → future binding use and person-specific receipt where warranted.
 **Discriminating comparison:** Hold root, intervention and causal need fixed; vary desired explanation or superficial phrasing. Admissible alternatives/prohibitions cannot change; selection among still-open alternatives may vary; admitted choice cannot redraw.
 **Full closure:** NEI-A-R016.C01, NEI-A-R016.C02, NEI-A-R016.C03, NEI-A-R016.C04, NEI-A-R016.C05, NEI-A-R016.C06
@@ -305,15 +318,21 @@ Differentiate admitted common truth, unresolved common slack, compatible common 
 Operation: Hold common publication when incompatible local completions conflict; retain both histories and qualify sameness to partial root.
 Consequence: Branch continuation need not mutate or falsely unify histories.
 Ownership: Common-root and local authorities own distinct scopes.
-**Minimum circuit (interpretive):** Qualified common root and slack → independent branch histories → proposed common completion checked against every dependent admitted history → compatible publication or preserved branch-local conflict with common publication held.
-**Discriminating comparison:** Two incompatible locally admitted completions at same historical locus: neither can be overwritten, both called common or selected by narrator preference; distinguish differing observation from actual conflict.
-**Full closure:** NEI-A-R017.C01, NEI-A-R017.C02, NEI-A-R017.C03, NEI-A-R017.C04
-Variation: four truth jurisdictions; compatible/contradictory completion; shared negative constraints; postcontact testimony
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R018; NEI-A-R019; NEI-A-R067
+**Minimum circuit (interpretive):** Qualified common root and slack → independent branch histories → proposed common completion checked against every dependent admitted history → compatible publication or preserved branch-local conflict with common publication held. Each human's postcontact acts and separately received history stay branch-local; any proposed common completion preserves all dependent histories.
+**Discriminating comparison:** Two incompatible locally admitted completions at same historical locus: neither can be overwritten, both called common or selected by narrator preference; distinguish differing observation from actual conflict. A's actual friendship or coercive act must not alter B's subsequent Nadia absent separately performed lawful branch event.
+**Full closure:** NEI-A-R017.C01, NEI-A-R017.C02, NEI-A-R017.C03, NEI-A-R017.C04, NEI-A-R017.C06, NEI-A-R017.C07, NEI-A-R017.C08, NEI-A-R017.C10
+Variation: four truth jurisdictions; compatible/contradictory completion; shared negative constraints; postcontact testimony; different real human visitors; independent postcontact history; qualified reference/opening alternatives; no backend cross-branch leakage
 - **NEI-A-R017.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Distinguish admitted common-root truth including negative constraints; unresolved common slack; lawful later common completion; and branch-local truth including conflicting local precontact completion. — [NEI-HOME-0104](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L104)
 - **NEI-A-R017.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Common publication of later completion requires compatibility with every already admitted dependent branch history. — [NEI-HOME-0104](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L104)
 - **NEI-A-R017.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] If conflict prevents shared publication, retain both histories, hold common region and qualify sameness to partial root; do not select master history by preference. — [NEI-HOME-0104](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L104)
 - **NEI-A-R017.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Observation differences, false memory and postcontact alterations are not automatically common-root conflict. — [NEI-HOME-0104](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L104)
 - **NEI-A-R017.C05** [NONMANDATORY_PROPOSAL; preserved distinction; unresolved classification; PROPOSED_EXTENSION] Unvisited shared reference-day continuation remains a design proposal, not a mandatory realization. — [NEI-HOME-1574](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1574)
+- **NEI-A-R017.C06** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Each real human's actual subsequent speech, conduct, relationship and discovered interpretation belong to that branch; one visitor cannot change another branch's Nadia by backend leakage. — [NEI-HOME-0281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281)
+- **NEI-A-R017.C07** [REQUIRED; causal dependency; essential condition; EXPLICIT] Later lawful shared precontact completion must satisfy all dependent admitted facts and cannot overwrite actor receipt, create memory of unexperienced event or override performed branch history. — [NEI-HOME-0281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281)
+- **NEI-A-R017.C08** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] No privileged master Nadia, reference continuation or selected opening may direct divergent continuities against their already performed history or introduce another user's acts. — [NEI-HOME-0281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281), [NEI-HOME-0285](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L285)
+- **NEI-A-R017.C09** [NONMANDATORY_PROPOSAL; preserved distinction; unresolved classification; PROPOSED_EXTENSION] Unvisited reference continuation and pre-generated qualified openings are alternative unresolved design hypotheses, neither a mandatory realization. — [NEI-HOME-0285](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L285)
+- **NEI-A-R017.C10** [REQUIRED; causal dependency; essential condition; EXPLICIT] Whichever opening method is chosen, actual occasion must be historically and materially supported; suitability does not authorize romance, trust, curiosity or dramatic need in advance. — [NEI-HOME-0285](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L285)
 
 ### NEI-A-R018 — Unresolved, absent and unobserved
 Make NOT_MATERIALIZED_YET, ABSENT and PRESENT_BUT_UNOBSERVED operatively different.
@@ -321,6 +340,7 @@ Make NOT_MATERIALIZED_YET, ABSENT and PRESENT_BUT_UNOBSERVED operatively differe
 Operation: Apply each status to actual completion/access/action constraints.
 Consequence: Inspection can reveal truth or deepen slack but cannot invent known absent object.
 Ownership: World owns fact and negation; perceivers own access.
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R032
 **Minimum circuit (interpretive):** World-authority status → distinct lawful operation on unresolved, absent or unseen content → actual action and access consequence → retained status/provenance.
 **Discriminating comparison:** Under identical visitor ignorance, known absent item cannot be used, present unseen item can affect independent event, and unresolved item can only become determinate through qualified admission.
 **Full closure:** NEI-A-R018.C01, NEI-A-R018.C02, NEI-A-R018.C03, NEI-A-R018.C04
@@ -336,6 +356,7 @@ Conserve performed event, recurring practice, compressed period, actor receipt, 
 Operation: Allow false recollection or report to cause later behavior without rewriting original event.
 Consequence: World history and distinct lived histories persist, including unknown effects.
 Ownership: World owns event; each actor owns experience, memory and interpretation.
+Dependencies: NEI-A-R015; NEI-A-R020; NEI-A-R025; NEI-A-R037
 **Minimum circuit (interpretive):** World event or compressed practice → independent actor exposure/receipt → possible retained trace, recollection or rumor → new belief-driven activity → original history remains unaltered.
 **Discriminating comparison:** Actor misses event, another receives it, third hears false report: subsequent knowledge/behavior may differ and false belief may act causally without becoming world fact.
 **Full closure:** NEI-A-R019.C01, NEI-A-R019.C02, NEI-A-R019.C03, NEI-A-R019.C04, NEI-A-R019.C05
@@ -352,6 +373,7 @@ Every presented outward act must correspond to actual feasible occurrence and bi
 Operation: Admit actual act and conserve it for later consequences/qualified access.
 Consequence: Observers can remember differently but display cannot retract action when inconvenient.
 Ownership: World owns performance; narrator presents finite evidence; actors own memories.
+Dependencies: NEI-A-R015; NEI-A-R027; NEI-A-R031; NEI-A-R034; NEI-A-R037
 **Minimum circuit (interpretive):** Feasible material prerequisites and actual performed event → qualified outward report → retained event/time/effects → subsequent independent activity and fallible reception.
 **Discriminating comparison:** Remove a required object or opportunity before event: renderer cannot assert a catch. Once lawfully shown, later world and observers must be constrained by its occurrence rather than treating prose as expendable.
 **Full closure:** NEI-A-R020.C01, NEI-A-R020.C02, NEI-A-R020.C03
@@ -362,7 +384,7 @@ Variation: object and bodily preconditions; elapsed time; published occurrence; 
 
 ## NEI-A-C07 — Independent world / Material relations, history and institutions
 Objects, ownership, activity, social power and external events have real operative consequences.
-Capability minimum summary: Material control, transfer or institutional condition alters actual possibilities.
+Capability minimum connected circuit: Historically produced resource/institution and qualified public/local conditions → actual ownership, exposure, activity and exchange → changed material rights/cost/availability → independent reception and actor-specific meaning → continuing history under lawful compression.
 Full scope: Diverse object acts and meanings, alienation distinctions, exposure chains, qualified ordinary compression.
 Tension: No universal symbolism or mechanically determined psychology.
 
@@ -372,6 +394,7 @@ Distinguish show, lend, entrust, gift, sell, share, repair, withhold, reclaim, u
 Operation: Settle act-specific material and social transformations.
 Consequence: Title may change without intimacy; regret need not restore object; obligations can differ.
 Ownership: World owns object and material/legal relations; each actor owns significance.
+Dependencies: NEI-A-R007; NEI-A-R015; NEI-A-R022; NEI-A-R027; NEI-A-R032; NEI-A-R034
 **Minimum circuit (interpretive):** Actual object and its ownership, permissions and competing claims → chosen act under qualified access → distinct material/legal transformation → independently retained obligation and actor-specific meaning → later feasible use or return.
 **Discriminating comparison:** Contrast showing, loan and gift of same object; access, custody/title and future obligation differ even under identical apparent affection. Unauthorized access is not made lawful by welcome or lack of detection.
 **Full closure:** NEI-A-R021.C01, NEI-A-R021.C02, NEI-A-R021.C03, NEI-A-R021.C04, NEI-A-R021.C05, NEI-A-R021.C06, NEI-A-R021.C07
@@ -390,6 +413,7 @@ Allow historical actor-specific significance and material control without univer
 Operation: Let actual relations mediate actor-specific meanings and possible estrangement.
 Consequence: Thing may be ordinary, collective achievement, desired, estranged or contested; meanings vary by actor and occasion.
 Ownership: Producers own labor history; institutions own power; actors own significance.
+Dependencies: NEI-A-R019; NEI-A-R021; NEI-A-R023; EXTERNAL: CO historical person-event mediation
 **Minimum circuit (interpretive):** Historically produced object and actual legal/material control → actor-specific practical relation and acquired meaning → use/exchange under unequal powers → divergent subsequent possibility or valuation.
 **Discriminating comparison:** Hold object fixed across owner, nonowner skilled worker and user with affective history; control, skill, subjective value and alienation cannot be inferred from one another.
 **Full closure:** NEI-A-R022.C01, NEI-A-R022.C02, NEI-A-R022.C03, NEI-A-R022.C04, NEI-A-R022.C05
@@ -406,6 +430,7 @@ Material/social structures must change possibilities through actual exposure, no
 Operation: Apply wages, rent, care, work, policy, transport, law, weather, etc. through relevant local causal chains.
 Consequence: Different branches can be differently affected; actor time may change before knowledge.
 Ownership: External source/world own facts; institutions own powers; actors own receipt.
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R026
 **Minimum circuit (interpretive):** Qualified public or local event/institution + geography, resources, existing relations and exposure → actual local opportunity/cost/obligation → actor experience only if lawfully received → different subsequent choices.
 **Discriminating comparison:** Same grounded public shock across two histories with different exposure must produce differentiated consequences, not identical fate or mere description; change can precede actor awareness.
 **Full closure:** NEI-A-R023.C01, NEI-A-R023.C02, NEI-A-R023.C03, NEI-A-R023.C04, NEI-A-R023.C05
@@ -422,6 +447,7 @@ Conserve operative routines and transitions at finite resolution without claimin
 Operation: Compress actual ordinary duration under constraints; deepen when causal need arises.
 Consequence: Past can condition later life without exhaustive detail or repeated theatrical crisis.
 Ownership: World/actors own histories; compression conserves source status.
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R019; NEI-A-R023; EXTERNAL: CO compression of psychological constitution
 **Minimum circuit (interpretive):** Qualified recurrent activity and stable constraints over ordinary interval → appropriately compressed historical transition → actual changed or conserved state → lawful later resolution/continuation without invented receipts.
 **Discriminating comparison:** Compare the same compressed span with differing operative practices/constraints; downstream history must differ where warranted, and no exact unobserved episode or automatic trauma can be asserted.
 **Full closure:** NEI-A-R025.C01, NEI-A-R025.C02, NEI-A-R025.C03, NEI-A-R025.C04
@@ -433,7 +459,7 @@ Variation: routine; compressed duration; stable constraint; transition; represen
 
 ## NEI-A-C08 — Situated activity / Human action and meaningful control
 SAY DO ATTEND are actual attempts with independent material settlement and reception.
-Capability minimum summary: A chosen contribution operates or fails and material forks restore control.
+Capability minimum connected circuit: Human-authored intention/SAY/DO/ATTEND → context-qualified embodied/time/permission constraints → performed partial/full act or failure → independent consequences and receipt → meaningful fork restores human control; routine compression only under learned agency.
 Full scope: Overlap, partial execution, text-native skill, compression, physical constraints and uncertainty conserved.
 Tension: No mandatory microsteps or hidden choice substitution.
 
@@ -443,6 +469,7 @@ Allow speech, bodily attempt and attention separately and concurrently; settle p
 Operation: Interpret authored attempt, perform feasible portion and independently settle material and sensory consequences.
 Consequence: Human contributes to world rather than commands story.
 Ownership: Human owns attempt; world settles event; Others own reception.
+Dependencies: NEI-A-R007; NEI-A-R015; NEI-A-R031; NEI-A-R032; NEI-A-R033; NEI-A-R034
 **Minimum circuit (interpretive):** Human-authored SAY/DO/ATTEND intent → feasible concurrent situated attempt → actual performed portion or failure → independent physical/sensory receipt and outcome → subsequent choice.
 **Discriminating comparison:** Same words under different bodily/social/time conditions need not produce same event, and same private intention may be unexpressed. A narrated success without actual performed portion and later consequences fails.
 **Full closure:** NEI-A-R027.C01, NEI-A-R027.C02, NEI-A-R027.C03, NEI-A-R027.C04
@@ -458,6 +485,7 @@ Preserve authored feelings and intentions without objective psychological proof 
 Operation: Keep chosen purpose separate from actual expression, completed speech and other's interpretation.
 Consequence: Human retains authorship without controlling acceptance or outcome.
 Ownership: Human owns avowal; world owns occurrence; Others own belief.
+Dependencies: NEI-A-R012; NEI-A-R027; NEI-A-R037; NEI-A-R041
 **Minimum circuit (interpretive):** Human's own avowal/intent → selected outward attempt → independently settled expression/receipt/effect → retained professed history without private causal verdict.
 **Discriminating comparison:** An avowed sincere apology may fail to be spoken, be disbelieved or fail to repair; none permits system to author contrary hidden motive or make sincerity guarantee success.
 **Full closure:** NEI-A-R028.C01, NEI-A-R028.C02, NEI-A-R028.C03, NEI-A-R028.C04
@@ -473,6 +501,7 @@ Actual words may enact explanation, reasoning, humor, refusal or confession with
 Operation: Realize speech and independently let others understand or not.
 Consequence: Actual human can demonstrate faculty without fictional backstory inference.
 Ownership: Human authors; world admits speech; Other judges.
+Dependencies: NEI-A-R011; NEI-A-R012; NEI-A-R027; NEI-A-R031
 **Minimum circuit (interpretive):** Human actually authors relevant reasoning or expressive content → performed speech/medium-native activity → independent recipient reception and task consequence → qualified evidence of enacted faculty.
 **Discriminating comparison:** Compare 'I explain brilliantly' with actual intelligible explanation under same local conditions: actual content can teach or persuade while claim alone cannot; avatar metadata cannot veto content.
 **Full closure:** NEI-A-R029.C01, NEI-A-R029.C02, NEI-A-R029.C03, NEI-A-R029.C04
@@ -488,6 +517,7 @@ Compress familiar nonconsequential procedures but return control when material, 
 Operation: Determine feasible steps, delegate routine only within established boundaries, expose consequential choice.
 Consequence: Human retains authorship of sacrifice, controversial allocation and self-presentation without compulsory microsteps.
 Ownership: Human owns choice; world owns feasibility; Others own affected labor.
+Dependencies: NEI-A-R007; NEI-A-R021; NEI-A-R027; NEI-A-R031; NEI-A-R034
 **Minimum circuit (interpretive):** Actual task and learned division of agency → distinguish compressible procedure from consequential alternatives → delegate only qualified routine or restore control → actual chosen method and effects on resources, other labor and receipt.
 **Discriminating comparison:** Compare familiar shared routine with otherwise similar new costly fork; only first may compress routine. A chosen load/ingredient/expressive stance cannot be silently assigned or erased.
 **Full closure:** NEI-A-R030.C01, NEI-A-R030.C02, NEI-A-R030.C03, NEI-A-R030.C04, NEI-A-R030.C05
@@ -504,6 +534,7 @@ Duration and overlap follow activity rather than token count; only performed por
 Operation: Realize concurrent speech/body actions and partial utterance; return control at meaningful fork.
 Consequence: Only spoken part eligible for receipt/memory; selective response and missed opportunity possible.
 Ownership: World owns duration/performance; human owns remainder; actors own receipt.
+Dependencies: NEI-A-R027; NEI-A-R034; NEI-A-R036
 **Minimum circuit (interpretive):** Activity-specific duration and floor conditions → concurrent actual performance until interruption → admitted performed portions and actor-specific receipt → meaningful fork returns control while independent activities continue.
 **Discriminating comparison:** Interrupt long typed utterance before its end: unspoken content cannot enter public record or listener memory. Same typed length need not imply same elapsed time.
 **Full closure:** NEI-A-R031.C01, NEI-A-R031.C02, NEI-A-R031.C03, NEI-A-R031.C04
@@ -519,6 +550,7 @@ Distinguish looking, touching, reading, recognizing, moving and taking; permit p
 Operation: Settle accessible portion and outward detectable movement separately from private intent.
 Consequence: Visitor can know fragment and be noticed without completing inspection.
 Ownership: Human owns attention; world owns access; Other owns perception and inference.
+Dependencies: NEI-A-R015; NEI-A-R018; NEI-A-R027; NEI-A-R031; NEI-A-R035
 **Minimum circuit (interpretive):** Chosen attention under bodily location, means and permission → actual look/movement/reading effort → qualified partial/failed access and separately perceivable outward sign → independent interpretation and consequence.
 **Discriminating comparison:** Interrupt inspection or alter line of sight: received information may be fragment or none, while another may still see outward movement. No private intention leaks.
 **Full closure:** NEI-A-R032.C01, NEI-A-R032.C02, NEI-A-R032.C03, NEI-A-R032.C04, NEI-A-R032.C05
@@ -535,6 +567,7 @@ Holding performed act, body and world fixed, surface fluency cannot change physi
 Operation: Resolve ambiguity boundedly; settle physical result through actual conditions.
 Consequence: Words communicate but cannot create force or rights by ornate instruction.
 Ownership: World owns result; human owns words; Other owns response.
+Dependencies: NEI-A-R007; NEI-A-R013; NEI-A-R027; NEI-A-R030
 **Minimum circuit (interpretive):** Authored wording → determine actually intended act under relevant ambiguity → world settles same material act under same conditions → actual result; linguistic effect only through realized speech.
 **Discriminating comparison:** Paraphrase physically equivalent attempt while holding body, means, world and performed act fixed: admissibility and physical result constraints remain invariant, unlike a genuinely changed persuasive utterance.
 **Full closure:** NEI-A-R033.C01, NEI-A-R033.C02, NEI-A-R033.C03
@@ -545,7 +578,7 @@ Variation: paraphrase; clarity; physical effort; persuasion; permission; consequ
 
 ## NEI-A-C09 — Situated activity / Consequences and distributed causation
 Human contributions can matter without sole authorship or guaranteed recognition.
-Capability minimum summary: Actual effect changes a later possibility under independent constraints.
+Capability minimum connected circuit: Actual distributed contributions and material conditions → performed effect or null change → separately owned reception and actual durable resource/time/opportunity consequences → later independent conduct rather than reward or punishment.
 Full scope: Costs, null effects, other contributors and nonpunitive resistance preserved.
 Tension: Later reciprocity movements elaborate.
 
@@ -555,6 +588,7 @@ Human contribution can matter without becoming sole author, missing key or guara
 Operation: Combine actual acts with independently constituted conditions and responses.
 Consequence: New possibilities may emerge from several contributions; actor may not recognize visitor's role.
 Ownership: Each participant owns activity and appropriation; world owns effects.
+Dependencies: NEI-A-R019; NEI-A-R023; NEI-A-R027; NEI-A-R034; EXTERNAL: CO differentiated developmental appropriation
 **Minimum circuit (interpretive):** Actual visitor contribution plus independently continuing others, prior interests and material institutions → actual combined consequence or null → each affected actor's own appropriation and subsequent choice.
 **Discriminating comparison:** Remove or vary one independent contributor while holding visitor act fixed; combined outcome changes where that contributor matters. A scripted transformative visitor effect with decorative background actors fails.
 **Full closure:** NEI-A-R024.C01, NEI-A-R024.C02, NEI-A-R024.C03, NEI-A-R024.C04
@@ -570,6 +604,7 @@ Allow failed, ignored or consequential participation through actual world and in
 Operation: Admit actual result and conserve material/time change and options for others.
 Consequence: Later feasible activity differs because of actual prior contribution or failure.
 Ownership: World owns effects; participants own response.
+Dependencies: NEI-A-R015; NEI-A-R020; NEI-A-R021; NEI-A-R027; NEI-A-R031
 **Minimum circuit (interpretive):** Actual attempted method in independent world → performed result or failure → resource/time/other opportunity change → durable constraint on subsequent action and differentiated reception.
 **Discriminating comparison:** Change prior actual effort, materials or outcome while matching narration: next affordances must follow actual consequence, not reward/penalty or generic success text.
 **Full closure:** NEI-A-R034.C01, NEI-A-R034.C02, NEI-A-R034.C03, NEI-A-R034.C04
@@ -581,7 +616,7 @@ Variation: failure; ignored act; cost; obligation; changed possibility; no rewar
 
 ## NEI-A-C10 — Finite experience / Phenomenal mediation and attention
 Finite historically mediated access to actual world events, not privileged explanation.
-Capability minimum summary: Legible situated evidence without invented clues.
+Capability minimum connected circuit: Actual world event + sensory access and acquired recognition → bounded finite gestalt/qualified assertion → human-owned interpretation and action, with accessibility and opportunity costs → independent outcome and new evidence, not renderer-created truth.
 Full scope: Gestalt, recognition, salience, accessibility, assertion status, time and resistant evidence.
 Tension: Perspective both reveals and encloses.
 
@@ -591,6 +626,7 @@ Offer finite situated evidence as lived gestalt and practical affordance, not di
 Operation: Present accessible shape, light, bodies, disorder, sounds, odors and practical possibilities where warranted.
 Consequence: Human can act without omniscient interpretation or guaranteed lore.
 Ownership: World owns evidence; surface mediates; human interprets.
+Dependencies: NEI-A-R015; NEI-A-R020; NEI-A-R032; NEI-A-R036; NEI-A-R037
 **Minimum circuit (interpretive):** Independent world and actual outward events → lawful sensory opportunity and attentional selection → legible finite gestalt and practical affordance → human acts on available evidence → world independently settles result.
 **Discriminating comparison:** Change location or occlusion with same narrative interest: available surface and feasible action differ. An object not inspected still exists; a clue cannot be invented to enrich scene.
 **Full closure:** NEI-A-R035.C01, NEI-A-R035.C02, NEI-A-R035.C03, NEI-A-R035.C04
@@ -606,6 +642,7 @@ Lawful acquired attention can differentiate detection and recognition without in
 Operation: Vary accessible evidence only on relevant real difference; permit equal outputs and ordinary obvious signal.
 Consequence: Expert can notice more and understand less; different psyches may express same visible cue.
 Ownership: Human owns recognition; world owns actual sign; surface mediates.
+Dependencies: NEI-A-R019; NEI-A-R032; NEI-A-R035; NEI-A-R037; NEI-A-R040
 **Minimum circuit (interpretive):** Actual available signal + modality-specific attention and acquired recognition → bounded detection/discrimination → interpretation remains defeasible → subsequent conduct under actual evidence, not invented novelty.
 **Discriminating comparison:** Hold evidence/access/history equivalent: identical surface may be valid. Vary real relevant acuity/familiarity: lawful differences possible. Alter psyche with identical outward sign: no new tell may be manufactured.
 **Full closure:** NEI-A-R036.C01, NEI-A-R036.C02, NEI-A-R036.C03, NEI-A-R036.C04, NEI-A-R036.C05, NEI-A-R036.C06
@@ -623,6 +660,7 @@ Distinguish historically conditioned impressions, actual evidence, reported asse
 Operation: Qualify assertion form and refuse privileged private explanation or automatic interpretive confirmation.
 Consequence: Visitor can be right unconfirmed or wrong uncorrected; perspective can change through actual evidence.
 Ownership: World owns fact; actors own speech/private history; human owns impression.
+Dependencies: NEI-A-R019; NEI-A-R020; NEI-A-R035; NEI-A-R036
 **Minimum circuit (interpretive):** Actual fact, speech or qualified expressive sign → bounded assertion form and historically mediated appearance → human interprets → possible later independent evidence without automatic confirmation.
 **Discriminating comparison:** Use same reported claim in true and false world histories: testimony status remains distinct from underlying fact. Same outward trouble can have different causes; render no hidden verdict.
 **Full closure:** NEI-A-R037.C01, NEI-A-R037.C02, NEI-A-R037.C03, NEI-A-R037.C04, NEI-A-R037.C05
@@ -639,6 +677,7 @@ Requested accommodation changes presentation of lawfully available evidence, not
 Operation: Convey same accessible truth through appropriate alternate representation, notes or translation while preserving unknown portions.
 Consequence: Human can understand available evidence without world or actor behavior changed.
 Ownership: Human requests aid; surface conveys; world/Other own event.
+Dependencies: NEI-A-R032; NEI-A-R035; NEI-A-R036; NEI-A-R037
 **Minimum circuit (interpretive):** Human requests alternate presentation → transform format of already lawful evidence → human accesses same qualified information → unchanged world event and unavailable portions; interpretation remains human-owned.
 **Discriminating comparison:** Compare alternate presentation and ordinary presentation of same actual sign: event, Other's expressive act and missing information do not change; no diagnosis inferred from request.
 **Full closure:** NEI-A-R038.C01, NEI-A-R038.C02, NEI-A-R038.C03, NEI-A-R038.C04
@@ -654,6 +693,7 @@ Allow attention to trade off with other actual time and opportunities without co
 Operation: Apply actual time and competing activity to investigation.
 Consequence: Looking longer may reveal mundane detail or lose encounter.
 Ownership: Human chooses effort; world owns time; Others own purpose.
+Dependencies: NEI-A-R031; NEI-A-R032; NEI-A-R034
 **Minimum circuit (interpretive):** Human chooses attention/movement/waiting → actual elapsed time and competing independent activities → lawful changed information access or no novelty → actual opportunity retained or lost.
 **Discriminating comparison:** Compare prompt to inspect indefinitely with independent scheduled departure: time cannot pause and opportunity can disappear without automatic rebuke or clue reward.
 **Full closure:** NEI-A-R039.C01, NEI-A-R039.C02, NEI-A-R039.C03, NEI-A-R039.C04
@@ -665,7 +705,7 @@ Variation: waiting; movement; asking; knowledge; return; ordinary detail; compet
 
 ## NEI-A-C11 — Finite experience / Evidence provenance and platform governance
 The platform cannot manufacture or recycle evidence about the real human.
-Capability minimum summary: Prompted vs self-initiated evidence and actor belief separated.
+Capability minimum connected circuit: Lawful user data choice + cue/evidence provenance → only uncertainty-qualified administrative inference → no private actor knowledge transfer or attachment optimization → lawful adaptive surface retains disconfirmation, optional transparency/nonprofiling.
 Full scope: Informed choices, privacy, no covert attachment optimization or self-confirming lens.
 Tension: Voluntary transparency methods are possible manifestations, not prescribed UI.
 
@@ -675,6 +715,7 @@ Separate self-initiated inspection, spontaneous recognition, platform naming/pro
 Operation: Use origin to qualify any inference; refuse prompted mention as proof of antecedent expertise/preference.
 Consequence: No self-confirming curated attention loop; acquired vocabulary can matter honestly.
 Ownership: Platform owns cue; human owns authored action; Others learn independently.
+Dependencies: NEI-A-R036; NEI-A-R037; NEI-A-R041
 **Minimum circuit (interpretive):** Actual cue origin and evidence history → human attention or later authored reference → qualify any permitted inference with provenance → presentation retains contrary evidence → genuine acquisition distinguished from antecedent faculty.
 **Discriminating comparison:** Compare independently recognized object with system-named object followed by identical typed name; the latter cannot serve as evidence of prior expertise. Repeated prompted mention cannot certify a deep interest.
 **Full closure:** NEI-A-R040.C01, NEI-A-R040.C02, NEI-A-R040.C03, NEI-A-R040.C04
@@ -690,6 +731,7 @@ Collection, retention and use of real-human behavioral evidence governed by info
 Operation: Separate platform inference, actual human awareness and Nadia's acquired beliefs; allow truthful qualified transparency and resistant evidence.
 Consequence: Perspective can change without hidden psychobiography or vendor control of attachment.
 Ownership: Actual human and platform governance own data authority; Other cannot grant it.
+Dependencies: NEI-A-R004; NEI-A-R028; NEI-A-R037; NEI-A-R040
 **Minimum circuit (interpretive):** Appropriately informed human data choice and platform obligations → limited uncertainty-qualified behavioral evidence only within permission → distinct platform inference/actor acquired belief/human awareness → truthful mediation explanation or nonprofiling without covert attachment optimization.
 **Discriminating comparison:** Contrast identical user action with and without authority for profile use; action can enter actual encounter while unauthorized inference cannot govern personalized presentation or become actor knowledge. No fictional consent bypass.
 **Full closure:** NEI-A-R041.C01, NEI-A-R041.C02, NEI-A-R041.C03, NEI-A-R041.C04, NEI-A-R041.C06
@@ -703,7 +745,7 @@ Variation: collection, retention, use; consent; administrative inference; actor 
 
 ## NEI-A-C12 — Upstream correspondence / Plural historical entrances and enrichment
 One psychology and encounter ontology under varying empirical specificity.
-Capability minimum summary: Thin/authored worlds operate without dummy evidence.
+Capability minimum connected circuit: Qualified varied input → same constitutive life circuit with causally richer or thinner historical evidence → actual affordance/recruitment/development differences at proper authority → identical bounded encounter and consent law across modes.
 Full scope: Rich qualified conditioning changes operative world and history, not mere prose.
 Tension: Complementary #1330 candidate explicitly articulates invariant; common cut agreement pending.
 
@@ -713,6 +755,7 @@ Operate same historically becoming kind of Other with thin biography, supplied p
 Operation: World/CO consumes qualified sources to condition actual constraints, recruitment and history; UX consumes actual encounter not raw facts.
 Consequence: Poorer inputs reduce empirical specificity not psychological depth; rich ones change real affordance or historical pathways.
 Ownership: Upstream owns evidence; world/CO owns constitution; UX owns finite access.
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R023; EXTERNAL: CO historical constitution; EXTERNAL: PYAT qualified evidence and world/SEAM authority
 **Minimum circuit (interpretive):** Qualified thin/authored or rich empirical entrance → same constitutive world/person circuit with differentiated evidence → actual affordances/recruitment/development and bounded reception → same continuing ontology.
 **Discriminating comparison:** Hold profile constant and vary qualified world, or hold world constant and vary qualified profile; actual admissible affordances/history/recruitment may differ. Thin/no-survey condition must still operate through the same kind of psychology and access law, not a fallback narrator.
 **Full closure:** NEI-A-R026.C01, NEI-A-R026.C02, NEI-A-R026.C03, NEI-A-R026.C04, NEI-A-R026.C05, NEI-A-R026.C06, NEI-A-R026.C07
@@ -724,6 +767,685 @@ Variation: thin biography; supplied profile; pseudorespondent; authored world; r
 - **NEI-A-R026.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Qualified historical access shifts, repertoire redistribution and personal knowledge differ; S04 joint support, S07 partial bounds and S10 rare alternatives cannot disclose private belief, assign conduct or grant access. — [NEI-HOME-0005](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5), [NEI-HOME-0203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203)
 - **NEI-A-R026.C06** [REQUIRED; causal dependency; essential condition; EXPLICIT] World/SEAM and CO receive qualified conditional inputs at proper authority; UX receives actual encounter, preserving independent access, participant-specific appropriation and consent. — [NEI-HOME-0005](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L5), [NEI-HOME-0201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201), [NEI-HOME-0203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203)
 - **NEI-A-R026.C07** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Thin inputs cannot license visitor-centered invention or omniscience; rich inputs must alter actual world or history, not only wording. — [NEI-HOME-0201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201), [NEI-HOME-0203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203)
+
+## NEI-A-C13 — Independent Other / Historically constituted psychological presence
+CO's independently formed, contradictory active person is encountered through lawful expressed activity and continuing differentiated experience, not UX-invented psychology.
+Capability minimum connected circuit: historical entrance and qualified formation → situated recruitment and actual expression → separately owned receipt and reconstitution → subsequent operative life
+Full scope: Same constituted person under multiple historical inputs; materially and psychologically diverse histories; actual bounded expression; own and other's receipt; genuine continuation; no psychological duplication.
+Tension: CO and world authority remain external; scientific adequacy not established by this specification.
+
+### NEI-A-R042 — Two historical entrances, one continuing person
+Constitute adult fictional analogues and immature need-bearing children through different legitimate historical authorities and time orderings, then meet the same continuing psychology.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Abduct an adult under qualified whole-person and historical constraints with uncertain compressed backfill; let child acquire organization through actual development without adult destination.
+Consequence: Different genesis can yield historically specific current capacities, contradictions and further development without changing ontological kind.
+Ownership: CO owns fictional constitution; empirical authority conditions adult abduction; world owns life events; UX preserves encounter boundaries.
+Dependencies: NEI-A-R026; NEI-A-R025; NEI-A-R019; EXTERNAL: CO developmental formation
+**Minimum circuit (interpretive):** Qualified respondent/historical material → adult fictional backfill with alternative histories OR immature body/needs → actual child relations/activity/experience → acquired actor organization → same ongoing recruitment/action/reconstitution circuit and bounded encounter.
+**Discriminating comparison:** Hold hypothetical adult endpoint fixed but alter child's actual experience: history and emerging powers can differ; no adult label projected into infancy. Adult's source profile does not itself determine actual memories or next conduct. Both entrances sustain continuing historical operation.
+**Full closure:** NEI-A-R042.C01, NEI-A-R042.C02, NEI-A-R042.C03, NEI-A-R042.C04, NEI-A-R042.C05
+Variation: adult/child; evidence resolution; uncertainty; subsequent activity; multiple input modes
+- **NEI-A-R042.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] PYAT-conditioned fictional adult can be abductively constituted with whole-respondent and historically qualified constraints, using compressed backfill rather than trait labels. — [NEI-HOME-0205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+- **NEI-A-R042.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Adult backfill must conserve uncertain alternative trajectories and historically plausible contradictions; later actions arise from actual constituted actor experience. — [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+- **NEI-A-R042.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Nadia begins immature and need-bearing and acquires relations, capacities and psychological possibilities through actual bodily, family, peer, institutional and cultural histories. — [NEI-HOME-0205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+- **NEI-A-R042.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not back-project a preselected adult trait-set into infancy or define the child's destination in advance. — [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+- **NEI-A-R042.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Adult and child evidence, resolution and time ordering differ before convergence into the same continuing material-relational psychology; neither entrance is a fully readable personality. — [NEI-HOME-0205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+
+### NEI-A-R043 — Conditionally empirical evidence, not survey-cell personhood
+Qualified respondent patterns must discipline fictional adult possibilities without transforming statistical evidence into particular lived causes, motive, destiny or objective world fact.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Respect joint distribution, co-travel, source period and instrument constraints in abduction; conserve uncertainty and historical exposure.
+Consequence: Minority combinations and contradictions remain possible; same social structure does not dictate personal motive or conduct.
+Ownership: Empirical source owners supply qualified evidence; CO abduces a fictional person; world owns material facts; UX does not expose source as private knowledge.
+Dependencies: NEI-A-R026; NEI-A-R042; NEI-A-R023; EXTERNAL: PYAT source qualification and conditional products
+**Minimum circuit (interpretive):** Source-qualified joint evidence with methodological bounds → constrained alternative fictional trajectory → historically formed capacities/contradictions → independently recruited later activity; empirical likelihood remains distinct from event truth.
+**Discriminating comparison:** A minority joint profile must not disappear when marginals are averaged. Holding profile similar while varying actual history can alter motives and conduct; no survey response alone authenticates a childhood event or love response.
+**Full closure:** NEI-A-R043.C01, NEI-A-R043.C02, NEI-A-R043.C03, NEI-A-R043.C04
+Variation: question wording; coverage; period; weights; selection; missingness; joint coherence; minority alternatives; actor awareness
+- **NEI-A-R043.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Joint respondent coherence, minority co-travels, conditional distributions, missingness and structural constraints qualify adult abduction; preserve supported combinations instead of averaging independent marginals. — [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207), [NEI-HOME-0209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+- **NEI-A-R043.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Question wording, source period, coverage, respondent coherence, applicable weighting, selection and missingness qualify what likelihood claim an observation supports. — [NEI-HOME-0209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+- **NEI-A-R043.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not turn a small cell or a professed attitude into certainty of individual cause, recovered real childhood, deterministic love/conduct or weighted stereotype. — [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207), [NEI-HOME-0209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+- **NEI-A-R043.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Social structure constrains feasible lives and probabilities without automatic psychological destiny; actor awareness and professed belief may diverge from objective constraint and practice. — [NEI-HOME-0209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+
+### NEI-A-R044 — Genesis distinct from situated recruitment
+Historically formed organizations and the present recruitment, inhibition, redirection or nonexpression of those organizations are distinct causes of actual conduct.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Bring history-formed powers, expectations, defenses and contradictions into actual embodied/sensory, task and relational context where different organizations can become active or remain dormant.
+Consequence: Same person may act differently across contexts, same outward conduct may arise from different historical causes, neither is trait label.
+Ownership: CO owns actor formation and recruitment; world owns present circumstances; UX receives only qualified expression.
+Dependencies: NEI-A-R042; NEI-A-R023; NEI-A-R019; EXTERNAL: CO person-event recruitment
+**Minimum circuit (interpretive):** Historically acquired actor organization + actual lawful reception and current bodily/relational circumstances → differentiated recruitment/inhibition among possibly conflicting organizations → performed conduct or nonexpression → continuing experience and possible change.
+**Discriminating comparison:** Hold actor history constant, vary audience, fatigue or present task; recruitment may change. Hold outward refusal fixed, vary acquired history; actual appraisal and later activity may diverge. Static trait-to-response lookup fails.
+**Full closure:** NEI-A-R044.C01, NEI-A-R044.C02, NEI-A-R044.C03, NEI-A-R044.C04, NEI-A-R044.C05
+Variation: needs, fears, skill, practice, authority, symbolic language, expectation, desire, conflict, memory; urgency, fatigue, audience, relation, project
+- **NEI-A-R044.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Historically acquired bodily needs, care, practice, authority, education, work, language, desires, conflict, repression, memory and relations can constitute particular ways of being affected and acting. — [NEI-HOME-0198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198)
+- **NEI-A-R044.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Present conditions recruit, inhibit, redirect or leave dormant historically acquired organizations; multiple organizations may conflict or be indirectly effective. — [NEI-HOME-0198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198), [NEI-HOME-0211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+- **NEI-A-R044.C03** [REQUIRED; causal dependency; essential condition; EXPLICIT] Present recruitment depends on lawful sensory evidence, available action, task urgency, fatigue, particular audience, relation-conditioned expectation and projects. — [NEI-HOME-0211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+- **NEI-A-R044.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Genesis of a practical power, fear, defense, skill or desire is not its present recruitment; identical outward refusal may arise from different or simultaneous causes. — [NEI-HOME-0211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+- **NEI-A-R044.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not substitute fixed questionnaire traits or a trait named after the observed act for the historical and situated causal process. — [NEI-HOME-0198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198), [NEI-HOME-0211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+
+### NEI-A-R045 — Differentiated receipt of materially equivalent events
+A common actual occasion and indistinguishable outward response can have different person-owned reception, multistream recruitment and continuing consequences, without forced visible tells.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let independently constituted actors receive the same actual event under their acquired organizations; retain different effects and allow context-dependent reversal.
+Consequence: Subsequent choice or appropriation can differ while public behavior remains identical; no mandatory disclosure of divergence.
+Ownership: World owns event and offered assistance; each actor owns experience, recruitment and later response; surface exposes only actual signs.
+Dependencies: NEI-A-R044; NEI-A-R019; NEI-A-R037; EXTERNAL: CO differentiated reception and reconstitution
+**Minimum circuit (interpretive):** One actual shared offer under comparable material conditions → actor-specific historically conditioned receipt and competing recruitment → same or different realized response → own memory/appropriation and future action under changed context.
+**Discriminating comparison:** Two histories can yield identical observed 'I've got it' but distinct operative later approach/avoidance; demonstrate causal trace of differently received event, not two retroactive descriptions. New circumstances can reverse response without changing past.
+**Full closure:** NEI-A-R045.C01, NEI-A-R045.C02, NEI-A-R045.C03, NEI-A-R045.C04
+Variation: same/different outward expression; conscious/unconscious receipt; subsequent conduct; context reversal; no change
+- **NEI-A-R045.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actual offered help, burden, spoken words and tone are distinct from each actor's person-specific reception and active organizations. — [NEI-HOME-0213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+- **NEI-A-R045.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Independently constituted people may make same outward reply while acquiring different continuing possibilities of approach, avoidance or other conduct. — [NEI-HOME-0213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+- **NEI-A-R045.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Changed actual situation can recruit a different or reversed response in each actor; past history remains binding. — [NEI-HOME-0213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+- **NEI-A-R045.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Conscious awareness and outward disclosure of difference are not required; no universal trauma reaction or trust disposition determines reception by category. — [NEI-HOME-0213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+
+### NEI-A-R046 — Relational constitution of person-owned capacities
+Actual historical relations can acquire lasting organizations of conceivable needs, legitimate dependencies, anger, tenderness, practical power and self-position that are person-owned, not merely dyadic mood or trait switching.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Relational histories of care, coercion, pleasure, competence, punishment and work shape what becomes conceivable, allowable and doable; subsequent relations may change, inhibit or generalize these powers.
+Consequence: A newly acquired capacity can change activity elsewhere or remain constrained by other relations, including when formative Other absent.
+Ownership: Each actor owns acquired organization; actual Others and institutions own their acts and material powers; CO owns formation.
+Dependencies: NEI-A-R044; NEI-A-R045; NEI-A-R023; NEI-A-R019; EXTERNAL: CO formation of relation-produced organizations
+**Minimum circuit (interpretive):** Performed relational history with actual actor receipt → historically acquired person-owned organization of possible need/action → recruitment under particular Other or absence → later new act, inhibition or generalization under material conditions → continued formation.
+**Discriminating comparison:** Remove physical presence of formative Other: learned anticipation or practice can remain operative. A new secure relation can change actual conceivable disagreement in that relation while employer danger still inhibits it; name-indexed trait shift alone fails.
+**Full closure:** NEI-A-R046.C01, NEI-A-R046.C02, NEI-A-R046.C03, NEI-A-R046.C04, NEI-A-R046.C05, NEI-A-R046.C06, NEI-A-R046.C07
+Variation: care and coercion; recognition; punishment; pleasure; classed labor; need and dependency; anger; tenderness; solitary practice; absence; generalization
+- **NEI-A-R046.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Actual care, coercion, competence recognition, punishment, shared pleasure, classed work and costs of needing another can form persistent psychological organization. — [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+- **NEI-A-R046.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Relations can constitute repertoire of conceivable need, permissible anger, legitimate dependency, tenderness and recognized capacity, not just varying expression of fixed traits. — [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+- **NEI-A-R046.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A newly acquired relational possibility may generalize beyond its origin or remain inhibited by actual power, economic danger and other historical relations. — [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+- **NEI-A-R046.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Person-stable organization need not be relation-free; relation-produced organization is person-owned, not dyad-owned, and no single bond exhausts a person's powers. — [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+- **NEI-A-R046.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Absent or remembered Others, acquired practice and anticipated sanction can remain psychologically and practically operative when alone. — [NEI-HOME-0217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217)
+- **NEI-A-R046.C06** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Bodily presence does not imply present salience; absence does not imply social causation stops. — [NEI-HOME-0217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217)
+- **NEI-A-R046.C07** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Demographic category or later interesting utterance cannot authorize fabrication of formative relation or child's lived care history. — [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+
+### NEI-A-R047 — Acquired goods transform beyond origin
+Historically acquired capacities and values can be exercised independently, turned against formative authority, or recruited into coercive practice without rewriting their origin.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let learned practice or value become operative under changed context and relation to other organizations, including challenge to its source or domination through care.
+Consequence: An earlier genuinely helpful relation can remain real even when its acquisitions later oppose it; affection can coexist with actual coercion.
+Ownership: CO and actor own acquired capacities and changing functions; formative Others own actual prior history; world owns consequence.
+Dependencies: NEI-A-R046; NEI-A-R044; NEI-A-R045; NEI-A-R034; EXTERNAL: CO transformation of acquired organization
+**Minimum circuit (interpretive):** Actual learned practice/value in formative relation → acquired person-owned capacity → independently new context and competing organization → changed function in actual conduct → consequences and reinterpretation without altering prior event.
+**Discriminating comparison:** A song or value acquired with a parent can later support autonomous pleasure or resistance; another acquired care practice can enact control. System must retain source history and actual changed use, not rewrite origin as wholly good/bad.
+**Full closure:** NEI-A-R047.C01, NEI-A-R047.C02, NEI-A-R047.C03, NEI-A-R047.C04
+Variation: autonomous use; contest source; care and domination; retained origin; changed function
+- **NEI-A-R047.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Same recruited content may take a different function in relation to other acquired organizations and later circumstances. — [NEI-HOME-0219](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L219), [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R047.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A learned practice or value can outgrow originating relation, support independent action or become means to contest formative authority. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R047.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] An acquired organization of care can also reproduce obedience or domination in later conduct despite genuine loving motive. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R047.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Changed function must not retroactively make original help false, and loving motive must not erase actual coercive effect. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+
+### NEI-A-R048 — Contradictory, higher-order psychological organization
+Retain historically mediated relations among needs, values, affective investments and defenses, including incompatible or compartmentalized commitments, without artificial unification or stochastic quirk as explanation.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Recruit historically interacting organizations in actual context; allow reinforcement, obstruction, contradiction or no conscious conflict; let new events change them.
+Consequence: Complex affect and divergent conduct can persist, intensify or transform without mandatory insight or dramatic revelation.
+Ownership: CO owns psychology; actor owns experienced and unexpressed organization; world/others constrain activity.
+Dependencies: NEI-A-R044; NEI-A-R046; NEI-A-R047; NEI-A-R019; EXTERNAL: CO multistream historical recruitment
+**Minimum circuit (interpretive):** Qualified historical formation of at least two potentially conflicting organizations → current context recruits/inhibits their interaction → actual choice/expression or nonexpression → qualified experience and later reconstitution → retained contradiction or change.
+**Discriminating comparison:** Same person can condemn and reproduce a practice, or take pride in tolerating harm; actual history and different context determine competing influence rather than random anomaly or forced moral consistency. Explanatory graph alone insufficient.
+**Full closure:** NEI-A-R048.C01, NEI-A-R048.C02, NEI-A-R048.C03, NEI-A-R048.C04, NEI-A-R048.C05
+Variation: recognition, shame, tenderness, fear, affection, grief/gratitude, anger/dependence, compartmentalization, ordinary change
+- **NEI-A-R048.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Acquired desire, recognition, skill, shame, tenderness, value and fear can support, inhibit or transform one another through historically mediated relations among relations. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R048.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Embarrassment about enjoyment, anger at dependence, gratitude in grief and pride in enduring harm cannot be reduced to sums of universal basic emotions; conscious awareness may be absent. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R048.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Incompatible commitments and practiced contradictions can remain active or be compartmentalized without necessarily conscious conflict. — [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+- **NEI-A-R048.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not make randomness, trait coherence, moral correctness, maximally revealing response or retrofitted infinite secrets substitute for historically structured openness. — [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+- **NEI-A-R048.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Ordinary repetitive experience can deeply change a person while vivid isolated encounter may leave no lasting transformation. — [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+
+### NEI-A-R049 — Constructive semantic hypothesis under historical admission
+Allow LLM-proposed formative meanings as constructive hypotheses only through qualified historical admission, without narration alone constituting causation or a competing UX psychology.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Distinguish proposed meaning from actually admitted organization and evidence of its operative recruitment and development.
+Consequence: Semantic construction may become a real fictional historical organization, but plausible interpretation is not causal proof.
+Ownership: CO owns semantic formation and admission; source authority conditions hypotheses; UX owns bounded experience.
+Dependencies: NEI-A-R042; NEI-A-R044; NEI-A-R046; NEI-A-R048; EXTERNAL: CO semantic construction and admission
+**Minimum circuit (interpretive):** Qualified history and actual causal question → proposed formative meaning → competent historical admission under constraints → operative recruitment/formation in later actual activity → retain provenance and uncertainty.
+**Discriminating comparison:** A plausible interpretation with no source-qualified historical admission must not acquire causal force by being narrated. An admitted construction must affect actual continuing actor operation rather than only a biography description.
+**Full closure:** NEI-A-R049.C01, NEI-A-R049.C02, NEI-A-R049.C03
+Variation: hypothesis; qualification; formation; evidence; ongoing action
+- **NEI-A-R049.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] LLM-proposed formative meanings may be constructive hypotheses for fictional organism only through source-qualified historical admission. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R049.C02** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Plausible psychodynamic narration or edges drawn because they sound plausible are not independent evidence of causation or operative developmental machinery. — [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- **NEI-A-R049.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] NEIGHBOR does not create a parallel cathexis engine, trait sum, disclosure ladder or alternative response writer; CO/person-event mediation supplies psychological constitution. — [NEI-HOME-0231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231)
+
+### NEI-A-R050 — Disclosure intention, effort, expression and reception
+Keep historically active psyche, consciously intended disclosure, attempted expression, actual realized speech/body and independent recipient observation distinct; each may diverge.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Allow expressive intention and effort to meet bodily/social conditions, including partial, involuntary, failed or successfully concealed outward realization; recipients only encounter actual qualified signs.
+Consequence: What becomes public can differ from what actor wanted to convey, what was active, and what anyone notices; sincere account need not be true of causes.
+Ownership: CO/actor own active psyche and intended expression; world owns realized action; each recipient owns receipt; UX owns bounded presentation.
+Dependencies: NEI-A-R044; NEI-A-R045; NEI-A-R027; NEI-A-R031; NEI-A-R037; EXTERNAL: CO expression recruitment
+**Minimum circuit (interpretive):** Historically active organization → actor-owned intended or involuntary expressive recruitment → actual attempted/performed body/speech under constraints → separate qualified observations and later effects.
+**Discriminating comparison:** Actor intends calm, actual voice breaks or remains calm, recipient may notice or miss; covert thought does not become evidence. Vary material access with same expression and vary internal organization with same expression.
+**Full closure:** NEI-A-R050.C01, NEI-A-R050.C02, NEI-A-R050.C03, NEI-A-R050.C04
+Variation: planned disclosure; concealment; incomplete self-understanding; sincere causal error; involuntary expression; observer access
+- **NEI-A-R050.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Active psyche, intended disclosure, attempted expression, outwardly realized speech/body and another person's actual observation are different occurrences. — [NEI-HOME-0223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223)
+- **NEI-A-R050.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor can intend one presentation and realize another, express affection through joke, fail to name feeling, sincerely misexplain cause or conceal successfully. — [NEI-HOME-0223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223)
+- **NEI-A-R050.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Gesture is not standardized diagnostic code; hidden thought and intended disclosure do not automatically become outward sign. — [NEI-HOME-0223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223), [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- **NEI-A-R050.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actual psyche, consciously intended presentation, actual outward tip, admitted partial speech, visitor receipt, narrator surface and administrative user hypothesis remain distinct. — [NEI-HOME-0311](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L311)
+
+### NEI-A-R051 — Historically acquired embodied expressive repertoire
+Actual bodily and expressive styles can arise from independently formed histories, while observers apprehend them according to their own available evidence and acquired recognition.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let family mirroring, work, classed presentation, language, exposure, injury and practice condition expressive possibilities and constraints.
+Consequence: The person can show distinctive humor, gaze, voice, posture, restraint or laughter; genuine signs can be accessible or missed without standard emotion code.
+Ownership: CO/actor own expressive repertoire and recruitment; world owns body and performance; recipient owns observation.
+Dependencies: NEI-A-R044; NEI-A-R050; NEI-A-R036; NEI-A-R037; EXTERNAL: CO expressive constitution
+**Minimum circuit (interpretive):** Acquired history of bodily/social expressive practice → situated expressive recruitment under actual body and audience → actual performed sign or concealment → observer-specific access/recognition → independent consequence.
+**Discriminating comparison:** Same active emotion need not produce same gesture across actors; if actual gesture occurs, privacy cannot authorize renderer suppression when lawfully visible. No new gesture created by visitor insight.
+**Full closure:** NEI-A-R051.C01, NEI-A-R051.C02, NEI-A-R051.C03, NEI-A-R051.C04, NEI-A-R051.C05
+Variation: humor; gaze; posture; prosody; hesitation; interruption; restraint; unguarded laughter; transparent/concealing histories
+- **NEI-A-R051.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Family mirroring, workplace discipline, classed bodily presentation, language, exposure, injury and practice can historically form characteristic expressive repertoire. — [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- **NEI-A-R051.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual expressive style can include humor, gaze, gesture, posture, prosody, hesitation, interruption, restraint and unguarded laughter, including transparent or practiced concealment. — [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- **NEI-A-R051.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Emotion must not dictate universal facial display; observer interest or apparent insight cannot invent unperformed gesture. — [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- **NEI-A-R051.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Privacy does not authorize suppressing a genuine lawfully available expressive sign. — [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- **NEI-A-R051.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actor's history causes manifestation while observer's history and access determine actual apprehension. — [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+
+### NEI-A-R052 — Own expression as new event and acknowledged reception
+An actor's receipt of her own outward expression and receipt of another's acknowledgement must be distinct newly consequential experiences, not automatic transfer of transcript or observer knowledge.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let self-heard words, own visible or felt expression and actual perceived response become new events; allow awareness, ignorance, reinterpretation or conflicting reactions.
+Consequence: Actor may acquire relief, shame, amusement, confusion or new behavior without automatic knowledge of what others observed or what caused expression.
+Ownership: Actor owns self-noticing and response; world owns outward event and actual acknowledgement; each observer owns private observation.
+Dependencies: NEI-A-R050; NEI-A-R051; NEI-A-R045; NEI-A-R019; NEI-A-R020; NEI-A-R037; EXTERNAL: CO own-action reception and reconstitution
+**Minimum circuit (interpretive):** Actual outward act → actor's own lawful receipt or nonreceipt; independently recipient receipt or nonreceipt → recipient may make actual outward acknowledgement → actor's separate receipt and recruitment → possible later change.
+**Discriminating comparison:** Hold actual involuntary smile fixed: actor may not notice while visitor sees it. Visitor's private observation must not change actor's knowledge until a separately performed perceptible acknowledgement or other qualified event occurs.
+**Full closure:** NEI-A-R052.C01, NEI-A-R052.C02, NEI-A-R052.C03, NEI-A-R052.C04, NEI-A-R052.C05
+Variation: self-noticing/nonnoticing; regret; involuntary sign; observer acknowledgement; response; self-knowledge uncertainty
+- **NEI-A-R052.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Own actually performed expression can become a new event in actor's experience, including surprise, relief, shame, amusement or confusion. — [NEI-HOME-0227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227)
+- **NEI-A-R052.C02** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Renderer transcript or hidden causal audit cannot grant actor automatic awareness or correct self-knowledge. — [NEI-HOME-0227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227), [NEI-HOME-0229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+- **NEI-A-R052.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor may notice own expression or remain unaware and only later reconsider through another's actual response. — [NEI-HOME-0229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+- **NEI-A-R052.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actor self-noticing, visitor noticing, visitor outward acknowledgement, actor's qualified receipt and response are distinct historical events or non-events. — [NEI-HOME-0229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+- **NEI-A-R052.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Visitor's correct private observation cannot feed back into actor's mind without actual perceptible outward act or other qualified event. — [NEI-HOME-0229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+
+### NEI-A-R053 — Continuing person-event circuit through competent owners
+Actual encounter requires connected historical actor/world constitution, differentiated lawful receipt, situated appraisal and recruitment, effort, actual performed expression/activity, separate recipient experiences and possible qualified reconstitution.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Join necessary stages without treating every stage as necessarily conscious or publicly expressed; preserve continuing material and psychic consequence when one actually occurs.
+Consequence: Encounter has causal afterlife in world and person instead of an isolated response writer; prior history persists under new openness.
+Ownership: CO owns historical psychology; world owns material occurrence; UX mediates human participation and qualified surface; actors own respective history.
+Dependencies: NEI-A-R044; NEI-A-R045; NEI-A-R046; NEI-A-R048; NEI-A-R049; NEI-A-R050; NEI-A-R052; NEI-A-R019; NEI-A-R020; NEI-A-R034; EXTERNAL: CO formation and continuing runtime
+**Minimum circuit (interpretive):** Constituted actor/world → lawful sensory/relational receipt → context-conditioned appraisal and multistream recruitment → candidate intention/effort or inhibition → actual admitted expression/activity → independent world/recipient/self experience → qualified memory/habit/relation/person change or conserved state → future recruitment.
+**Discriminating comparison:** A selected utterance with convincing retrospective explanation fails if different actual recipient events or world consequences do not alter continuing history where warranted. Vivid null transformation and ordinary accumulated transformation both allowed.
+**Full closure:** NEI-A-R053.C01, NEI-A-R053.C02, NEI-A-R053.C03, NEI-A-R053.C04
+Variation: recruitment; inhibition; actual action; world consequence; recipient and self receipt; reconstitution; future recruitment
+- **NEI-A-R053.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Historically constituted actor and world, lawful reception, appraisal/recruitment, effort/intention, performed admitted expression and separate recipient experiences form the causal spine. — [NEI-HOME-0231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231)
+- **NEI-A-R053.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual experience may produce qualified changes in memory, habit, relation and person that constrain subsequent life; no mandatory transformation for every encounter. — [NEI-HOME-0231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231), [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+- **NEI-A-R053.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] UX does not substitute its own response or formation machinery for CO/person-event causation and cannot narrate whole interiority. — [NEI-HOME-0231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231)
+- **NEI-A-R053.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Historical openness permits new actual life without rewriting admitted past; no unlimited retrospective secrets. — [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+
+## NEI-A-C14 — Polycentric social world / Independent participants, social power and collective activity
+Several unequally situated real centers of activity within the fictional world produce common material history and independent experiential consequences.
+Capability minimum connected circuit: independent histories and material/institutional powers → actual converging and conflicting activities → common effects and separately qualified receipt → actor-owned and network continuation
+Full scope: Independent speech, unequal floor, multiple audiences, network access, appropriate depth and shared objective outcome coexist with distinct experience.
+Tension: No requirement of universal full rendering, equal speaking time or a collective mind.
+
+### NEI-A-R054 — Polycentric independently consequential lives
+Several independently constituted people make events with and against one another under unequal material conditions, without visitor-centered or Nadia-centered reaction machinery.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Allow third parties' present and absent material actions, purposes, prior events and social powers to condition actual scene and later possibilities.
+Consequence: Household and wider scene are not reactions to focal actor or visitor; people can matter without attending or being rendered.
+Ownership: Each Other owns purposes, history and action; world/institutions own shared material conditions; visitor owns contribution.
+Dependencies: NEI-A-R015; NEI-A-R023; NEI-A-R024; NEI-A-R046; NEI-A-R053
+**Minimum circuit (interpretive):** Independent histories/purposes of several actors and institutions → actual converging or competing activities, including offscreen contribution → shared world consequence → each participant's qualified receipt and later action.
+**Discriminating comparison:** Remove visitor or focal Other from event: third parties' independently supported purposes and causal effects can still occur. Remove actual absent resource transfer or authority: options may change despite unchanged visible cast.
+**Full closure:** NEI-A-R054.C01, NEI-A-R054.C02, NEI-A-R054.C03, NEI-A-R054.C04
+Variation: child, kin, neighbor, work, employer, stranger, former partner; absence; unequal conditions
+- **NEI-A-R054.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Child, sister, neighbor, co-worker, parent, friend, employer, stranger and former partner may have purposes/history preceding visitor and make independent events. — [NEI-HOME-0239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239)
+- **NEI-A-R054.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Absent person can be materially or psychologically consequential through actual paid resource, changed shift, anticipated authority or reserved object. — [NEI-HOME-0239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239)
+- **NEI-A-R054.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Household cannot be an array of reactions to Nadia, nor Nadia a collection of responses to visitor. — [NEI-HOME-0239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239)
+- **NEI-A-R054.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Independent constitution does not require rendering every actor on every tick; actual cooperation can coexist with subordination. — [NEI-HOME-0257](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L257)
+
+### NEI-A-R055 — Independent dialogue and historically unequal conversational floor
+Others can speak to one another for independently grounded purposes, under historically unequal floor and refusal powers, even if not addressing visitor.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Continue existing conversations and simultaneous activities; settle speaking, interruption, silence, refusal and audience under actual hierarchy and bodily circumstances.
+Consequence: Visitor can hear, misunderstand, be introduced or interrupt without owning topic or requiring each person to speak equally.
+Ownership: Each actor owns speech and aims; world owns co-presence/duration; social institutions and relations condition authority.
+Dependencies: NEI-A-R031; NEI-A-R050; NEI-A-R054; NEI-A-R023
+**Minimum circuit (interpretive):** Preexisting actors' conversation and independent activities → actual floor rights, timing, audience and unequal authority → performed speech, interruption or refusal → qualified separate reception and continuation.
+**Discriminating comparison:** Same visitor question during supervisor/employee relation versus peer gathering can face different speaking powers; an exchange between Others can continue without addressing visitor. Fair round-robin alone fails.
+**Full closure:** NEI-A-R055.C01, NEI-A-R055.C02, NEI-A-R055.C03, NEI-A-R055.C04, NEI-A-R055.C05
+Variation: guest/host; adult/child; employee/supervisor; kinship; language; age; gendered labor; urgency; silence
+- **NEI-A-R055.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Others' independently motivated conversations can precede, continue during and outlast visitor participation; speech to one another remains possible when not addressed to visitor. — [NEI-HOME-0241](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L241)
+- **NEI-A-R055.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Guest presence can alter an actor's actual restraint, protection, diversion or continuation without replacing original conversation as visitor performance. — [NEI-HOME-0241](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L241)
+- **NEI-A-R055.C03** [REQUIRED; causal dependency; essential condition; EXPLICIT] Historically formed voice, language, class, gendered work, age, institutional power, intimacy, bodily position and urgency shape floor rights and cost of refusal. — [NEI-HOME-0243](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L243)
+- **NEI-A-R055.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not force equal speaking time or universally fair turn allocation merely for readable scene. — [NEI-HOME-0243](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L243)
+- **NEI-A-R055.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor may resist, accommodate or fail to recognize unequal conversational agency. — [NEI-HOME-0243](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L243)
+
+### NEI-A-R056 — One event, plural audiences and propagated accounts
+A public utterance or action can have several intended and unintended audiences with separately qualified partial receipt, independent meaning and later social propagation.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Settle who actually receives what, including missed, incomplete or overheard sign; allow subsequent correction, distortion and actor-specific conduct.
+Consequence: One event may generate multiple conflicting histories and material/social consequences without multiplying objective event into preferred versions.
+Ownership: World owns single admitted occurrence; each audience member owns receipt, interpretation, memory and relay; network ties mediate effects.
+Dependencies: NEI-A-R019; NEI-A-R031; NEI-A-R037; NEI-A-R045; NEI-A-R052; NEI-A-R054; NEI-A-R055
+**Minimum circuit (interpretive):** Single actual event → differentiated sensory/audience access → actor-specific receipt and interpretation → subsequent independently authored testimony or action → network consequences without altering original event.
+**Discriminating comparison:** One utterance addressed to visitor overheard incompletely by child and interpreted differently by sister; vary actual access and subsequent report. No all-speaker global transcript or shared emotion.
+**Full closure:** NEI-A-R056.C01, NEI-A-R056.C02, NEI-A-R056.C03, NEI-A-R056.C04, NEI-A-R056.C05
+Variation: intended listener; partial overhearing; ignored sign; absent authority; inaccurate testimony; correction; unforeseen consequence
+- **NEI-A-R056.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] One public event can have intended and unintended audiences, including partial overhearing, different interpretation and no receipt. — [NEI-HOME-0245](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L245)
+- **NEI-A-R056.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Absent authority or historically acquired punishment expectation can influence receipt without current parent presence. — [NEI-HOME-0245](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L245)
+- **NEI-A-R056.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Third party can later correct an account or relay false attribution; circulation can actually cause new quarrels without becoming objective history. — [NEI-HOME-0245](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L245)
+- **NEI-A-R056.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Many actor-owned receipts and continuing changes can arise from one event, producing a course no participant foresaw. — [NEI-HOME-0245](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L245)
+- **NEI-A-R056.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actual common event or activity does not establish shared psychological meaning. — [NEI-HOME-0253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253)
+
+### NEI-A-R057 — Intersecting relation networks and nontransferable consent
+Relations act upon other relations; introduction or affection from one actor does not convey other actors' property, attention, trust, access or consent.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Allow beliefs about others' ties, past conduct and absent authority to shape independent response; independently enforce each relevant actor's and institutional access boundaries.
+Consequence: Same visitor can be friend, threat or stranger to different actors; existing relation can enable one route and obstruct another.
+Ownership: Each actor owns consent, attention, trust and relation-conditioned beliefs; institutions own access powers; world owns property and obligations.
+Dependencies: NEI-A-R021; NEI-A-R023; NEI-A-R046; NEI-A-R054; NEI-A-R056
+**Minimum circuit (interpretive):** Actual relation network and institutional/material powers → person-specific beliefs about other relations → visitor introduction or request → independently qualified acceptance/refusal and rights → altered activity or access.
+**Discriminating comparison:** Nadia welcomes visitor, sister declines, school restricts entry or employer requires work: one welcome cannot transfer another's authority. Different third-party histories may yield opposing meanings of same friendship.
+**Full closure:** NEI-A-R057.C01, NEI-A-R057.C02, NEI-A-R057.C03, NEI-A-R057.C04, NEI-A-R057.C05
+Variation: kinship; friend/threat/stranger; other-models; household/property; institution; work
+- **NEI-A-R057.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor's interpretation of one relation can depend on believed conduct, commitments and expectations within other relations and third-party reports. — [NEI-HOME-0249](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L249)
+- **NEI-A-R057.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] A person may be recognized as friend in one relation, threat in another and unfamiliar neighbor in another, without a single social identity score. — [NEI-HOME-0249](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L249)
+- **NEI-A-R057.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] One actor's welcome cannot convey other people's consent, property, trust or attention. — [NEI-HOME-0249](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L249)
+- **NEI-A-R057.C04** [REQUIRED; causal dependency; essential condition; EXPLICIT] Institutions and independent actor commitments can restrict encounter/access despite personal affection or presence; kitchen access is not household access. — [NEI-HOME-0249](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L249), [NEI-HOME-0255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255)
+- **NEI-A-R057.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Visitor presence or question does not confer topic control, every person's answer or management authority over school, workplace or neighborhood. — [NEI-HOME-0255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255)
+
+### NEI-A-R058 — Depth proportional to causal responsibility
+Represent independent Others with sufficient actual history for the causal claims made about them, without exhaustive rendering or retrofitting biography because someone becomes interesting.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Differentiate transient passing actor, recurrent participating Other and absent institutionally consequential actor; deepen only on qualified causal necessity.
+Consequence: Recurring child, co-parent or absent authority has independent consequences not derived solely from focal report or visitor attention.
+Ownership: World/CO own third-party history and qualified constitution; UX owns finite exposure.
+Dependencies: NEI-A-R015; NEI-A-R016; NEI-A-R019; NEI-A-R025; NEI-A-R054; EXTERNAL: CO third-party formation proportional to actual demand
+**Minimum circuit (interpretive):** Actual actor existence and causal role → qualified history sufficient for enacted role → independent activity and effects → actor-specific reception/continuation; depth expands only on qualified necessity.
+**Discriminating comparison:** Recurring child's learning, protest and practical changes require actual actor history, not repeated dialogue prop. Co-parent's actual care contribution can conflict with Nadia's report; no complete absent parent's biography conjured from request.
+**Full closure:** NEI-A-R058.C01, NEI-A-R058.C02, NEI-A-R058.C03, NEI-A-R058.C04
+Variation: transient actor; recurrent child/kin; absent authority; varying resolution
+- **NEI-A-R058.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Existence, continuous rendering, represented historical depth and actual causal responsibility are distinct. — [NEI-HOME-0251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251)
+- **NEI-A-R058.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Recurring child or other continuing consequential actor requires enough independent historical constitution for actual learning, memory, protest and changed circumstances. — [NEI-HOME-0251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251)
+- **NEI-A-R058.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Co-parent's actual contribution cannot be inferred solely from Nadia's report; absent parent's effect does not authorize complete invented life. — [NEI-HOME-0251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251)
+- **NEI-A-R058.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] No psychologically elaborate retcon merely because visitor interest increases; passing person need not have exhaustively rendered lifetime. — [NEI-HOME-0251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251)
+
+### NEI-A-R059 — Objective collective activity without collective psyche
+Several people can contribute to an actual common activity and outcome while meaning, benefit, work burden, power and later appropriation remain unequal and actor-owned.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Compose actual contributions to cooking, care, music, ritual, work, repair or dispute, including unequal and coerced contributions, with differentiated receipt.
+Consequence: Shared activity actually produces something impossible or different without participants' contributions, without shared mind or uniform affect.
+Ownership: World owns common material event/outcome; each participant owns activity, meaning and history; institutions/relations own powers.
+Dependencies: NEI-A-R021; NEI-A-R023; NEI-A-R024; NEI-A-R054; NEI-A-R056; NEI-A-R057
+**Minimum circuit (interpretive):** Several independent purposes and actual means → situated contributions under distinct permissions/powers → common materially performed activity/outcome → each actor's separately owned experience and subsequent possibilities.
+**Discriminating comparison:** Alter one actual contributor's work, resource or withdrawal; common result can change while others' feelings need not converge. A narrator saying 'they cooked together' with unchanged labor, time and object state fails.
+**Full closure:** NEI-A-R059.C01, NEI-A-R059.C02, NEI-A-R059.C03, NEI-A-R059.C04, NEI-A-R059.C05, NEI-A-R059.C06
+Variation: meal; care; ritual; music; work; repair; dispute; joy; exhaustion; enforced subordination
+- **NEI-A-R059.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual contributions from several independent centers meet in a common objective event or outcome, e.g. meal cooked, home repaired or music performed. — [NEI-HOME-0253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253)
+- **NEI-A-R059.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Common material achievement can be care burden, pleasure, welcome or interruption to different participants; no vote over everyone's meaning or super-person decides it. — [NEI-HOME-0253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253)
+- **NEI-A-R059.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Collective cooperation can coexist with objectively enforced subordination and psychologically unequal experience. — [NEI-HOME-0257](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L257)
+- **NEI-A-R059.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Genuine solidarity or care can be recruited by incompatible emancipatory and dominating practices in distinct actors; actual material circumstances can enable or resist these. — [NEI-HOME-0247](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L247)
+- **NEI-A-R059.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Family configuration illustrates contradiction, not predetermined cultural/gender destiny or privilege for visitor to pronounce hidden motive. — [NEI-HOME-0247](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L247)
+- **NEI-A-R059.C06** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Social institutions are conditions and substance of independent life and encounters, not separate gameplay conquest/management objective. — [NEI-HOME-0255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255)
+
+## NEI-A-C15 — Relational life / Acquired companionship, practical conventions and objective ties
+A common history forms actual joint possibilities and social obligations while pleasure, meaning and psychological uptake stay unequal.
+Capability minimum connected circuit: actual shared practice → acquired convention and objective tie → altered co-activity and sayability → differentiated reception and subsequent transformation
+Full scope: Positive humor, silence, coordination, mutual knowing, evolving convention, actual tie and uneven network costs.
+Tension: Shared activity not shared psyche; examples are variations, not tutorial tasks.
+
+### NEI-A-R060 — Historically acquired shared practices and coordination
+Through actual repeated encounters participants can acquire a particular way of being together that changes objective possibilities and practical coordination, without a collective mind or equal subjective investment.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Actual shared activity, mistakes, negotiated methods and repeated performance form workable convention; later activity can draw on that history and require less explicit negotiation.
+Consequence: New coordinated action, economical help, shorthand, humor, rest, ritual or joint practical power can become available, decline or transform.
+Ownership: World owns shared events/conventions and commitments; each actor owns acquired capacity and valuation; human retains agency.
+Dependencies: NEI-A-R006; NEI-A-R019; NEI-A-R030; NEI-A-R053; NEI-A-R059
+**Minimum circuit (interpretive):** Initial independently chosen co-activity → repeated or consequential actual shared events and learned division of agency → acquired convention and each actor's corresponding capacities → later genuinely altered coordination and possible pleasure/cost → continuation, decline or change.
+**Discriminating comparison:** Compare pre- and post-acquisition of same task under similar means: later participants can coordinate differently because of common history, not narrator asserting familiarity. Remove material prerequisite or alter participation: practice may cease or transform.
+**Full closure:** NEI-A-R060.C01, NEI-A-R060.C02, NEI-A-R060.C03, NEI-A-R060.C04, NEI-A-R060.C05
+Variation: cooking; arguing; silence; music; lending; greeting; shorthand; humor; divided attention; loss of conditions
+- **NEI-A-R060.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual repeated meetings, promises, invitations, tasks, jokes and routines can produce acquired practical skills of being together that neither had in that relation initially. — [NEI-HOME-0263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263)
+- **NEI-A-R060.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Shared events, conventions, obligations, co-activity and altered possibilities are actual objective history, not metaphor or single jointly owned psyche. — [NEI-HOME-0263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263)
+- **NEI-A-R060.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual learned coordination can compress explicit negotiation, enable shorthand, effortless divided attention and historical humor in later activity. — [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271)
+- **NEI-A-R060.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Co-practice can generate joint action otherwise unavailable in that form and be materially conditioned, able to decline or transform. — [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271)
+- **NEI-A-R060.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] The same acquired practice can be tenderness to one, practical relief to another, tiring or exclusionary to a third, without erasing objective coordination. — [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271)
+
+### NEI-A-R061 — Pleasure as actual historical relational activity
+Pleasure, familiar rhythm, laughter, silence and seeking further company can be concrete relational activities that make and change shared history, not rewards for disclosure or score increments.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Allow actual acquired timing, past mistakes, remembered shared practice and current activity to recruit historically specific enjoyment and possible continued participation.
+Consequence: Company can become enjoyable and meaningful without interview progression; one participant may enjoy or continue differently.
+Ownership: Each participant owns pleasure and pursuit; world owns actual joint acts and duration.
+Dependencies: NEI-A-R006; NEI-A-R045; NEI-A-R051; NEI-A-R060
+**Minimum circuit (interpretive):** Actual shared event and acquired convention → situated expression or joint activity → each participant's independently recruited enjoyment or nonenjoyment → independently chosen continued contact or no change → continuing history.
+**Discriminating comparison:** Same words before and after a genuine shared mistake can have different humor because actual history changed; different recipients may not enjoy it. A reward marker or canned charming response fails.
+**Full closure:** NEI-A-R061.C01, NEI-A-R061.C02, NEI-A-R061.C03, NEI-A-R061.C04, NEI-A-R061.C05
+Variation: joke; silence; practical rhythm; extra question to continue company; uneven pleasure; changed function after rupture
+- **NEI-A-R061.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Humor and laughter may derive from particular remembered shared history, tone and context rather than scripted charm. — [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267)
+- **NEI-A-R061.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Silence can become restful and task rhythm economical, including enjoyment of being together apart from explicit learning. — [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267)
+- **NEI-A-R061.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor can independently seek continued company after original practical occasion has passed. — [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267)
+- **NEI-A-R061.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Enjoyment can be one actual activity making a relation, not reward for knowledge or proof of mutual inner agreement. — [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [NEI-HOME-0291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291)
+- **NEI-A-R061.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Ease, fluency and pleasure cannot certify equality, flourishing or absence of hidden labor or coercion. — [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271), [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273)
+
+### NEI-A-R062 — Co-activity changes actual field of sayability
+The material and social form of doing something together can change what each actor can say, joke about, withhold or misunderstand through historically specific changes in attention, exposure, defenses, scrutiny and obligations.
+**causal dependency · essential condition · EXPLICIT**
+Operation: Let actual co-activity change timing, gaze, audience and practical pressures; recruit or inhibit possible expressive acts without disclosure payout.
+Consequence: A topic may become more or less sayable, differently received or remain unspoken; ordinary participation can make knowing possible without interview sequence.
+Ownership: World owns shared task/body/audience conditions; each actor owns recruitment and disclosure; human owns speech.
+Dependencies: NEI-A-R031; NEI-A-R050; NEI-A-R051; NEI-A-R059; NEI-A-R060
+**Minimum circuit (interpretive):** Actual joint activity and audience/material arrangement → historically situated change in perceived scrutiny, timing, risk or need → changed expressive recruitment/inhibition → actual speech or silence and qualified receipt → relation continues.
+**Discriminating comparison:** Hold topic and person history similar, vary actual shared activity or audience: sayability and reception can change in either direction. Chore completion cannot automatically trigger confession.
+**Full closure:** NEI-A-R062.C01, NEI-A-R062.C02, NEI-A-R062.C03, NEI-A-R062.C04
+Variation: walking; laundry; repair; cooking; gaze; timing; overhearing; pressure; jokes; silence; obligation
+- **NEI-A-R062.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Actual co-activity can alter gaze, timing, scrutiny, available defenses, audience and risk of being overheard. — [NEI-HOME-0269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269)
+- **NEI-A-R062.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A historically particular topic may become more or less speakable, jokingly possible, unsayable, unthinkable or liable to misunderstanding in changed practical context. — [NEI-HOME-0269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269)
+- **NEI-A-R062.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] A chore cannot pay out a disclosure; no institutionalized interview or secret-revelation ladder. — [NEI-HOME-0269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269)
+- **NEI-A-R062.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual living alongside one another can yield knowledge through practice without questions or compulsory speech; silence remains a valid positive outcome. — [NEI-HOME-0269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269)
+
+### NEI-A-R063 — Objective relationship and separately owned historical dimensions
+A relationship must conserve common event history, objective ties, separate models, person-owned relation-conditioned organization, separate memories and network consequences as causally distinct, mutually conditioning dimensions.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Allow actual joint obligations, practices, permissions and material dependencies to operate while distinct person histories and third-party effects develop.
+Consequence: Two can call one another friends with different expectations; objective coordination and psychological asymmetry may grow together.
+Ownership: World owns common events, objective tie and material commitments; each person owns model, organization and memory; network actors own own receipt/consequences.
+Dependencies: NEI-A-R019; NEI-A-R021; NEI-A-R045; NEI-A-R046; NEI-A-R056; NEI-A-R057; NEI-A-R060
+**Minimum circuit (interpretive):** Common actual event and objective tie → separately experienced and interpreted histories with distinct person-owned organizations → independently recruited actions plus material/network consequences → changing tie and separate memories.
+**Discriminating comparison:** Holding objective friendship/routine fixed, vary each actor's receipt and expectation; future conduct can diverge. Alter actual obligation while feelings stay same; feasible activity changes. A single relationship score cannot preserve both.
+**Full closure:** NEI-A-R063.C01, NEI-A-R063.C02, NEI-A-R063.C03, NEI-A-R063.C04, NEI-A-R063.C05, NEI-A-R063.C06, NEI-A-R063.C07
+Variation: six ownership dimensions; obligations, projects, permissions, co-owned goods, practical dependence; divergent expectations
+- **NEI-A-R063.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Shared event history is an actual world historical dimension distinct from actors' memories or models of it. — [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+- **NEI-A-R063.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Objective ties including commitments, projects, permissions, routines, co-owned things, obligations and material dependencies can operate independently of either person's belief. — [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+- **NEI-A-R063.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Each person has their own fallible model of the tie and its exclusivity, intimacy, debt, security, obligation or frequency; convergence in one domain need not converge in another. — [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+- **NEI-A-R063.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Relation-conditioned person organization belongs to respective person, not a third between-person or joint psyche. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+- **NEI-A-R063.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Each person has separate memory and reinterpretation of common events and practices. — [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277), [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- **NEI-A-R063.C06** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Relation and common practice can have actual network effects, including third-party cost, interpretation or later testimony. — [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277), [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- **NEI-A-R063.C07** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Convenient navigation summary or friendship label is not causal authority over both minds; increased fluency may heighten asymmetry. — [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+
+### NEI-A-R066 — Shared signs and practices with divergent afterlife
+Actual common expressive and practical conventions can retain history while their meaning and function change after new events, including conflict or rupture.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Allow historically learned joke or familiar cue to recruit varying pleasure, injury, defense, grief, nostalgia or none; permit later repetition and changed role.
+Consequence: Same recognizable convention can become differently consequential without erasing common history or certifying its cause.
+Ownership: World owns actual words, laughter and convention; each actor owns acquired meaning and memory; third parties own receipt and testimony.
+Dependencies: NEI-A-R019; NEI-A-R045; NEI-A-R051; NEI-A-R060; NEI-A-R061; NEI-A-R063; NEI-A-R065
+**Minimum circuit (interpretive):** Actual shared event and acquired convention → later event changes relation-conditioned histories → same convention performed again → differentiated present recruitment and effects → retained prior event and changed continuing function.
+**Discriminating comparison:** Repeat same familiar joke after rupture or altered circumstances; actual acquired convention can persist while different actors experience grief, relief or no unusual effect. No automatic joke=affection or deleted history.
+**Full closure:** NEI-A-R066.C01, NEI-A-R066.C02, NEI-A-R066.C03, NEI-A-R066.C04
+Variation: joke; tone; shared shorthand; injury; after rupture; remembered cue; third-party relay
+- **NEI-A-R066.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Actual words/laughter, recipient interpretation, third-party account and later memory can diverge while common event remains real. — [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- **NEI-A-R066.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor can acquire enjoyment of particular timing while another part of same convention recruits defense from older history. — [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- **NEI-A-R066.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Accurate recognition of a familiar expression does not certify psychological cause. — [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- **NEI-A-R066.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Repeated old convention after rupture may recruit grief, resentment, nostalgia, relief or no unusual response; changed function does not erase acquired convention. — [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+
+## NEI-A-C16 — Relational life / Directed person-owned investment and contradictory relational dimensions
+Relation-conditioned acquisitions and strong attachment become operative without collapsed affinity, coercive consent or retention teleology.
+Capability minimum connected circuit: actual relationship and person history → distinct objective rights and actor-owned needs/investments → situated recruitment and independent decision → effects, persistence or change
+Full scope: Independent dimensions, particular Other, competing needs, possible intense attachment, costly and positive outcomes, no automatic access.
+Tension: CO owns psychic formation; no universal closeness metric or forced progress.
+
+### NEI-A-R064 — Independent relational dimensions and opposed movement
+Pleasure, liking, attachment, access, trust, dependency, erotic desire, benefit, consent, approval and flourishing can develop independently and move in opposing directions; no scalar closeness authority.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Permit actual histories to alter each dimension differently under world, relation and psychological conditions; never infer one from another without qualified evidence.
+Consequence: Pleasurable coercion, desired troubled contact, affectionate refusal, trusted nonintimacy, costly dependency and contradictory judgments can remain real.
+Ownership: Each person owns lived valuation, attachment, desire and trust; world owns access, benefit and material dependency; relevant actors own consent and approval.
+Dependencies: NEI-A-R009; NEI-A-R021; NEI-A-R045; NEI-A-R046; NEI-A-R057; NEI-A-R060; NEI-A-R061; NEI-A-R063
+**Minimum circuit (interpretive):** Actual shared and independent histories → separate material/access/consent and person-owned value/expectation pathways → context recruits distinct choices and consequences → dimensions can converge, diverge or reverse independently.
+**Discriminating comparison:** Same pleasant repeated activity can increase anticipation while access is refused, another bears labor burden or actual flourishing declines. High affection or desire cannot authorize action. An affinity score predicting all dimensions fails.
+**Full closure:** NEI-A-R064.C01, NEI-A-R064.C02, NEI-A-R064.C03, NEI-A-R064.C04, NEI-A-R064.C05, NEI-A-R064.C06, NEI-A-R064.C07, NEI-A-R064.C08, NEI-A-R064.C09, NEI-A-R064.C10, NEI-A-R064.C11, NEI-A-R064.C12
+Variation: pleasure; liking; attachment; access; trust; dependency; erotic desire; benefit; consent; approval; flourishing
+- **NEI-A-R064.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Pleasure can arise or cease in actual activity independently of other relationship valuations. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267)
+- **NEI-A-R064.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Liking someone can coexist with disapproval of their conduct, not determine all other relation dimensions. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273)
+- **NEI-A-R064.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Attachment can intensify or diminish independently of present enjoyment, access or approval. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R064.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Access is separately qualified; affection, pleasure or felt closeness does not automatically grant company, secrets or household rights. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289)
+- **NEI-A-R064.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Trust in one domain can enable some activity while other disclosure or access remains withheld; trust is not global intimacy. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [NEI-HOME-0289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289)
+- **NEI-A-R064.C06** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Dependency can arise through need, work or power and may be unequal, costly or coercive despite pleasure. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R064.C07** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Erotic desire can be present or absent without determining trust, approval, commitment or consent. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R064.C08** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Material or experiential benefit can be uneven and purchased by another person's unrecognized labor; benefit is not affection or flourishing. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271)
+- **NEI-A-R064.C09** [REQUIRED; constitutive constraint; essential boundary; NECESSARILY_DERIVED] Consent must not be inferred from pleasure, attachment, trust, erotic desire, approval or dependency. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287) Derivation: L273 explicitly distinguishes consent from these histories and permits opposed movement; L287 allows strong attachment while prohibiting exploitation. If desire or affinity grants consent automatically, the specified independent consent history cannot operate.
+- **NEI-A-R064.C10** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Approval and disapproval of conduct can diverge from liking, pleasure or attachment. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273)
+- **NEI-A-R064.C11** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Flourishing is not equivalent to ease, desire, liking or benefit; a desired relationship may be coercive or troubled. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273)
+- **NEI-A-R064.C12** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not average these histories into closeness, intimacy, affinity or moralized progress score that controls the other dimensions. — [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [NEI-HOME-0291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291)
+
+### NEI-A-R065 — Person-with-this-Other and directed investment
+Particular relational history can acquire person-owned, sometimes contradictory ways of acting, needing, expecting and investing in a specific Other that can remain relation-conditioned or generalize.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Form new possibilities, habits, recognized roles, desired judgment, feared loss and expected costs through actual particular meetings; recruit them under actual circumstances.
+Consequence: With this person, actor may play, ask care, disagree, perform indispensability or suppress truth; particular investments can drive divergent acts without universal attachment.
+Ownership: CO/actor own acquired person organization and directed investment; world owns actual co-history and material constraints; each Other owns response.
+Dependencies: NEI-A-R044; NEI-A-R046; NEI-A-R048; NEI-A-R060; NEI-A-R063; NEI-A-R064; EXTERNAL: CO relation-conditioned formation and directed investment
+**Minimum circuit (interpretive):** Actual repeated relational events and differentiated receipt → acquired person-owned possibilities/defenses and directed investment → particular Other and need/cost/role conditioned recruitment → actual appeal, refusal, silence or action → further history and possible generalization.
+**Discriminating comparison:** Same actor may ask care with one trusted person but suppress need with another or elsewhere; strong investment can inhibit disclosure rather than increase it. Name-indexed affinity or global libido cannot generate differentiated historical powers.
+**Full closure:** NEI-A-R065.C01, NEI-A-R065.C02, NEI-A-R065.C03, NEI-A-R065.C04, NEI-A-R065.C05, NEI-A-R065.C06, NEI-A-R065.C07
+Variation: need-domain; intensity; particular Other; role; expected cost; expressed act; unconscious/explicit; generalization; conflicting investment
+- **NEI-A-R065.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Specific meetings can acquire new capacities for play, asking care, disagreement, belonging or opposite defenses such as magnanimity against indebtedness, indispensability or protective silence. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Relation-conditioned self organization is not a feeling indexed to a name; it may conflict, remain inaccessible to conscious report, generalize or stay particular. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Need domain is distinct from magnitude/intensity of investment and from global attachment. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C04** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Investment can be directed toward a particular Other, judgment, recognized role, desired image, relation, risk or future, not transferable automatically to another. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Expected cost of seeking or losing recognition is distinct from the need itself and from actual expressed act. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C06** [REQUIRED; positive capability; essential mechanism; EXPLICIT] One need may recruit appeal here, refusal there and silence elsewhere; trust may enable play while shame inhibits disclosure; old pleasure can make possible loss costly without today's pleasure. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- **NEI-A-R065.C07** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] No global libido, attachment, affinity or intimacy store decides who person becomes; investments are person-owned, not a shared between entity. — [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+
+### NEI-A-R068 — Intense attachment without retention teleology
+Independently constituted actor may develop love, sexual interest, exclusive commitment, rearranged life, possessiveness, jealousy, withdrawal or indifference through actual history without manipulation or prohibition of strong attachment.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let strong person-specific attachment affect actual invitations, pursuit, commitment, time and obligations under independent material/consent constraints; preserve possibility of contradictory and costly effects.
+Consequence: Love or dependency can be sustaining, costly, controlling, imperfect or absent; no universal relationship ladder or engineered distress.
+Ownership: Actor owns desire, choices and recruitment; world owns actual commitments/material conditions; human owns consent and participation; platform owns exposure policy.
+Dependencies: NEI-A-R003; NEI-A-R004; NEI-A-R006; NEI-A-R014; NEI-A-R057; NEI-A-R063; NEI-A-R064; NEI-A-R065
+**Minimum circuit (interpretive):** Actual relational history and actor constitution → independently recruited attachment or nonattachment → actual choices, commitments and costs subject to other person's agency and consent → consequences and continuing life without retention pressure.
+**Discriminating comparison:** Holding actual history fixed, predicted session retention cannot manufacture longing, distress or reciprocity. If attachment independently arises, system cannot suppress it merely because similar to retention pattern. Actual invitations/commitments have real costs.
+**Full closure:** NEI-A-R068.C01, NEI-A-R068.C02, NEI-A-R068.C03, NEI-A-R068.C04, NEI-A-R068.C05, NEI-A-R068.C06
+Variation: love; erotic interest; exclusivity; shared life; jealousy; control; withdrawal; indifference; economic/time effect
+- **NEI-A-R068.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor may independently develop love, erotic interest, desire for company or cohabitation, exclusive commitment or materially rearranged activity. — [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R068.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual attachment can be expensive, imperfect, mutually sustaining or controlling, possessive, jealous, withdrawn or indifferent under particular history. — [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R068.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] No universal progress ladder; platform must not manufacture obligation, dependency, longing or distress to induce sessions. — [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R068.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not suppress independently arising strong attachment merely to avoid appearance of retention mechanics. — [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- **NEI-A-R068.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Historically acquired relation can change invitations, refusals, jokes, silence and availability without unlocked traits; practical trust can diverge from private knowledge. — [NEI-HOME-0289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289)
+- **NEI-A-R068.C06** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Shared practice can be jointly real without equal wanting, interpretation, benefit or memory; autonomy and pleasure need not oppose. — [NEI-HOME-0291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291)
+
+## NEI-A-C17 — Branch and interhuman continuity / Shared origin, private subsequent histories and human comparison
+Qualified common origin permits real humans to compare their encounters while branch-specific histories and outside testimony remain distinct.
+Capability minimum connected circuit: independent branches from qualified common root → separate actual encounters → optional outside human testimony → only lawful in-world transmission changes branch evidence
+Full scope: Common-root/branch scope, positive comparison, no automatic profile/branch transfer or authority from comparison.
+Tension: Depends on C06 shared root and lawful publication; no compulsory multiplayer or external sharing feature.
+
+### NEI-A-R067 — Positive cross-human comparison without shared branch canon
+Actual humans can voluntarily compare their distinct experiences of qualified common origin and divergent branch-local Others outside fiction, without automatically sharing profiles, in-world knowledge or historical authority.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Allow external discussion as human experience; distinguish actual world common fact, partial glimpse, mistaken testimony, unresolved root and divergent later event; only lawful subsequent actual communication enters branch.
+Consequence: Humans may revise interpretation and learn about selective attention or diverging lives while neither becomes arbiter of Nadia's childhood or shared canon.
+Ownership: Real humans own external testimony and choices; world owns qualified common/branch truth; fictional Others own local history and access.
+Dependencies: NEI-A-R017; NEI-A-R019; NEI-A-R036; NEI-A-R037; NEI-A-R041; NEI-A-R063
+**Minimum circuit (interpretive):** Distinct actual branch histories and finite experiences → real humans voluntarily communicate testimony outside fiction → human interpretation can change → if separately authored as actual lawful in-world speech, qualified fictional receipt and response → no automatic backend transfer.
+**Discriminating comparison:** Two users compare apparently incompatible accounts: explanation may be different access, testimony, unresolved root or diverged branch. A's relationship or outside conversation must not update B's Nadia until actual qualified communication and even then as report, not historical fact.
+**Full closure:** NEI-A-R067.C01, NEI-A-R067.C02, NEI-A-R067.C03, NEI-A-R067.C04, NEI-A-R067.C05
+Variation: shared fact; different glimpses; mistaken testimony; unresolved root; private branches; voluntary outside exchange
+- **NEI-A-R067.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Voluntary comparison of distinct visitor experiences outside fiction can genuinely alter human curiosity, interpretation and understanding of selective attention. — [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+- **NEI-A-R067.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Apparent contradiction can arise from distinct attention, evidence, mistaken testimony, unresolved root or divergent postcontact history; no visitor arbitrates actual childhood merely by comparison. — [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+- **NEI-A-R067.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] External user conversation is not overheard by Nadia; no automatic exchange of private user profiles or branch facts. — [NEI-HOME-0281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281), [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+- **NEI-A-R067.C04** [REQUIRED; causal dependency; essential condition; EXPLICIT] External testimony enters in-world history only if subsequently communicated through a separate lawful actual act, retaining testimony status. — [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+- **NEI-A-R067.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not turn shared origin or comparison into multiplayer quest, collectible contest or jointly updated canon. — [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+
+## NEI-A-C18 — Reciprocal knowing / Actor-owned models, self-giving and consequential understanding
+Knowing and being known are distinct situated activities whose accurate or false results can become independent causal material without privileged access.
+Capability minimum connected circuit: actual encounter evidence → separately acquired models and inquiry/disclosure → real outward action and reception → false or true interpretation enters continuing activity → qualified self and relational change
+Full scope: Fallible models, heterogeneous recognition, intentional lie/sincere error, curiosity, misreading, self-knowledge, human agency and acquisition-route consequences.
+Tension: No infinite model nesting, required disclosure, compulsory correction or platform ownership of real human psyche.
+
+### NEI-A-R069 — Fallible reciprocal models as causal organization
+Each person can acquire a historically grounded, fallible model of the particular Other, expected judgment, self-as-seen and relationship; only operative supported expectations count, without platform omniscience or infinite nesting.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Use lawfully received signs, action, testimony and history to form, update or retain expectations and self-position; these can recruit or inhibit actual activity even when mistaken.
+Consequence: Being seen as incompetent or untrustworthy may become a consequential self-position without actual Other belief matching it.
+Ownership: Each fictional actor owns acquired model; actual human owns their own interpretation; platform administrative inference separate; world owns actual acts.
+Dependencies: NEI-A-R019; NEI-A-R037; NEI-A-R041; NEI-A-R045; NEI-A-R046; NEI-A-R063; NEI-A-R065; EXTERNAL: CO acquired interpersonal models
+**Minimum circuit (interpretive):** Actual actor-specific evidence and relational history → fallible Other-model/expected judgment or self-position → situated recruitment/inhibition → actual conduct → further independent evidence and possible update; no shared truth implied.
+**Discriminating comparison:** Actor expects judgment A while Other actually believes B; expectation can alter real task attempt or withdrawal without changing Other's belief. Nested labels with no operative activity or privileged platform transfer fail.
+**Full closure:** NEI-A-R069.C01, NEI-A-R069.C02, NEI-A-R069.C03, NEI-A-R069.C04
+Variation: Other model; model of expected judgment; who-I-am-to-you; relationship model; vague/nonoperative expectations; different actual belief
+- **NEI-A-R069.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Each can form fallible model of particular Other, what they expect, what they think one is and relation itself from qualified evidence. — [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297)
+- **NEI-A-R069.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Self-position as seen by Other can acquire constitutive force, alter actual effort, avoidance, relief or anticipation even if inaccurate. — [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297)
+- **NEI-A-R069.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Do not demand infinite nested belief graphs; only actor-supported expectations operative in interpretation/activity count; vague nonoperative or tacit history may remain. — [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297), [NEI-HOME-0315](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L315)
+- **NEI-A-R069.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Administrative model of real user is not Nadia's acquired knowledge or actual user's psyche; no invisible transfer. — [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297), [NEI-HOME-0311](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L311), [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321)
+
+### NEI-A-R070 — Recognition, approval and understanding as divergent events
+Being seen, being approved, being understood and being responded to can differ independently, producing fallible experience and possibly changed conduct.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Let actor recognize effort, reject request, approve outcome without seeing labor, misunderstand disclosure or understand concern while materially unable to respond.
+Consequence: Relational confidence may be founded on false belief or accurate perception without correct cause; nonresponse may be misread.
+Ownership: Each participant owns perception, evaluation, understanding and response; world owns actual task and expressive event.
+Dependencies: NEI-A-R037; NEI-A-R045; NEI-A-R051; NEI-A-R056; NEI-A-R064; NEI-A-R069
+**Minimum circuit (interpretive):** Actual effort/disclosure and competing circumstances → separate actor receipt, appraisal, understanding and outward response or absence → visitor's independent perception/interpretation → subsequent action.
+**Discriminating comparison:** Actor sees effort but refuses, approves without witnessing labor, or understands while occupied; observer can misread. A single empathy/affinity response cannot satisfy distinct operations.
+**Full closure:** NEI-A-R070.C01, NEI-A-R070.C02, NEI-A-R070.C03, NEI-A-R070.C04
+Variation: recognized effort; approval/rejection; understood/misunderstood; competing task; mistaken intimacy/rejection
+- **NEI-A-R070.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Recognition of effort does not imply approval of request or agreement. — [NEI-HOME-0299](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L299)
+- **NEI-A-R070.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Approval of outcome does not imply observation of labor; apparent closeness can rest on mistaken assumption. — [NEI-HOME-0299](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L299)
+- **NEI-A-R070.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Understanding disclosure or concern does not guarantee available response; truthful disclosure may be misunderstood. — [NEI-HOME-0299](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L299)
+- **NEI-A-R070.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual competing practical activity can produce apparent nonresponse which another interprets as rejection or intimacy, without certified attribution. — [NEI-HOME-0299](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L299)
+
+### NEI-A-R071 — Recognition-seeking within finite human attention
+Allow actual attempts to know and become known to coexist and conflict in finite attention and activity, without diagnosing the human's true motive.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let human's question, gaze and competing attention affect what is actually noticed, missed or performed; Other independently interprets or ignores signs.
+Consequence: Seeking recognition can support genuine reciprocal encounter or divert attention from another's needs, not inherently moral impurity.
+Ownership: Human owns actual private motives, attention and conduct; Other owns receipt and appraisal; platform owns no private motive authority.
+Dependencies: NEI-A-R028; NEI-A-R032; NEI-A-R039; NEI-A-R041; NEI-A-R069; NEI-A-R070
+**Minimum circuit (interpretive):** Actual human-selected question and gaze/attention → competing world task and available evidence → actual attended/missed request or expression → Other's lawful receipt and independent response → possible changed interaction.
+**Discriminating comparison:** Same actual gaze can notice intrusion under one circumstance and miss child's request under another; causal consequences follow actual attention/time, not inferred vanity or altruism.
+**Full closure:** NEI-A-R071.C01, NEI-A-R071.C02, NEI-A-R071.C03, NEI-A-R071.C04
+Variation: attention to face; seeking approval; missed task; sensitivity; mixed/unknown motive
+- **NEI-A-R071.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Wish to recognize Other and wish to be recognized can coexist or conflict, without either being inherently impure or fully conscious. — [NEI-HOME-0301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301)
+- **NEI-A-R071.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Actual finite attention to signs of approval can miss another's request or task, or enable noticing intrusiveness and desisting, depending on circumstances. — [NEI-HOME-0301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301)
+- **NEI-A-R071.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Other can interpret actual conduct as interest, vanity, tenderness, distraction or nothing, without private motive knowledge. — [NEI-HOME-0301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301)
+- **NEI-A-R071.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Social consequence follows actual allocation of time, attention and conduct, not platform diagnosis of human true motive. — [NEI-HOME-0301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301)
+
+### NEI-A-R072 — Situated self-disclosure as actual activity
+Actor can choose, attempt, alter, withhold, volunteer, misstate or fail to express information according to situated purposes and conditions, without question-to-dossier access.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Actual curiosity, pressure, practical task, audience and history recruit or inhibit possible disclosure; settle actual partial or complete speech, refusal or subject change.
+Consequence: Disclosure may alter actor's own later valuation and relationship even when question remains unanswered.
+Ownership: Actor owns intended presentation and speech; world owns actual opportunity and performed event; visitor owns question and interpretation.
+Dependencies: NEI-A-R028; NEI-A-R031; NEI-A-R050; NEI-A-R052; NEI-A-R062; NEI-A-R069
+**Minimum circuit (interpretive):** Actual question or occasion + actor history, current need, audience and task → independently recruited disclosure/refusal/alteration → actual speech or silence under constraints → qualified recipient/self receipt → later consequences.
+**Discriminating comparison:** Same good question can produce no answer, partial truthful answer, lie or independent volunteer under different actual context; information is not unlocked by phrasing quality alone.
+**Full closure:** NEI-A-R072.C01, NEI-A-R072.C02, NEI-A-R072.C03, NEI-A-R072.C04, NEI-A-R072.C05
+Variation: volunteer; partial answer; pain; mundane refusal; lie; change topic; parallel task; later regret
+- **NEI-A-R072.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Each actor has first-person authority over own authored experience/avowal, not sovereign authority over causes, factual truth or other's experience. — [NEI-HOME-0303](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L303)
+- **NEI-A-R072.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Models derive from lawfully heard explanation, witnessed action, remembered promise, breach or testimony, not entire external biography. — [NEI-HOME-0303](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L303)
+- **NEI-A-R072.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor may volunteer mundane detail, partially answer, disclose pain early, refuse ordinary question, exaggerate, lie, ask, change subject or speak beside task. — [NEI-HOME-0305](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L305)
+- **NEI-A-R072.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Visitor question can be welcomed, pressured, read as status interest or irrelevant under urgency; actual ability and desire to speak may diverge. — [NEI-HOME-0305](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L305)
+- **NEI-A-R072.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Question is not key to biography and does not own answer; what actually leaves mouth and later self-reception matter. — [NEI-HOME-0305](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L305)
+
+### NEI-A-R073 — False testimony and sincere error have actual social afterlives
+An intentional lie and sincere inaccurate self-narration are distinct historical speech acts that can generate genuine beliefs, obligations and later conduct without becoming objective fact or guaranteed exposure.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Preserve false statement as actual event, its actor-specific receipt and possibly shared false belief; allow repeat, deflect, forget, confess or resist external evidence.
+Consequence: False common understanding can stabilize real relation and produce continuing costs; factual challenge does not guarantee correction.
+Ownership: World owns underlying fact and actual utterance; speaker owns intentional deception or sincere belief; each recipient owns acquired belief; others own later acts.
+Dependencies: NEI-A-R019; NEI-A-R037; NEI-A-R045; NEI-A-R050; NEI-A-R052; NEI-A-R069; NEI-A-R072
+**Minimum circuit (interpretive):** Unchanged underlying world fact + actual intentionally false or sincerely mistaken utterance → independently acquired recipient belief → later behavior/repetition/avoidance/obligation → possible external challenge or confession → retained original fact and changed beliefs where actual receipt warrants.
+**Discriminating comparison:** Same false assertion made deliberately or sincerely can be similarly believed yet have different speaker histories; both can change real activity. No automatic lie detection, face tell or fact rewrite. Evidence challenge need not instantly correct belief.
+**Full closure:** NEI-A-R073.C01, NEI-A-R073.C02, NEI-A-R073.C03, NEI-A-R073.C04, NEI-A-R073.C05
+Variation: credential example; deliberate lie; sincere error; acceptance/disbelief; continuation; correction; forgetting
+- **NEI-A-R073.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Intentional fabrication and sincere inaccurate self-narration differ in actor-owned history even if asserted content identical. — [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+- **NEI-A-R073.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A false utterance can be an actual shared historical event and lead to continuing belief, behavior, costs or stabilization of genuinely false common account. — [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+- **NEI-A-R073.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Speaker can repeat, deflect, forget, confess or develop new mistaken self-understanding through actual later activity. — [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+- **NEI-A-R073.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Original underlying achievement/history stays unchanged; service and face need not announce missed lie. — [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+- **NEI-A-R073.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] External fact may challenge a false belief without automatically correcting either participant. — [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+
+### NEI-A-R074 — Other's independently situated inquiry
+Nadia's question or curiosity has an actor-specific historical and practical origin and can seek information, recognition, companionship, test, obligation or refusal without symmetrical question counts or ownership of answer.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let actual surprising act, witnessed ability, reliability, prior misstep, task need, suspicion or company recruit question; allow interruption, forgetfulness and conflicting purposes.
+Consequence: Questions can alter actual relation and evidence, be unanswered or wrongly understood; reciprocal inquiry remains possible without automatic response.
+Ownership: Nadia owns inquiry and recruited purposes; human owns response, refusal and actual knowledge; world owns occasion and evidence.
+Dependencies: NEI-A-R006; NEI-A-R050; NEI-A-R063; NEI-A-R065; NEI-A-R069; NEI-A-R072
+**Minimum circuit (interpretive):** Actual witnessed act/history and situated purpose → actor-owned curiosity and competing recruitment → actual question or inhibition under time/body conditions → human freely answers, refuses, corrects or misreads → qualified receipt and later activity.
+**Discriminating comparison:** Remove actual reason for inquiry or change task urgency: question may change, stop or never occur. No symmetrical interview quota or hidden model of user supplies curiosity or answer.
+**Full closure:** NEI-A-R074.C01, NEI-A-R074.C02, NEI-A-R074.C03, NEI-A-R074.C04
+Variation: practical need; observed skill; prior reliability; suspicion; friendly rhythm; obligation; company; refusal
+- **NEI-A-R074.C01** [REQUIRED; causal dependency; essential condition; EXPLICIT] Actor curiosity arises from actual situated evidence, need, history, surprise, suspicion, recognition or desire for company, not generic dialogue balancing. — [NEI-HOME-0309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309)
+- **NEI-A-R074.C02** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Question can offer intimacy, test claim, reveal expectation, exert politeness pressure or create chance to refuse; purposes may conflict. — [NEI-HOME-0309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309)
+- **NEI-A-R074.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actor can ask awkwardly, stop, forget or cease interest under actual circumstances. — [NEI-HOME-0309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309)
+- **NEI-A-R074.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Human may answer, lie, refuse, correct or misunderstand; reciprocity is not equality of question counts or ownership of answers. — [NEI-HOME-0309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309)
+
+### NEI-A-R075 — Recursive misreading and resistance of actual history
+Reciprocal models and mistaken attributions can become causally amplifying in independent action while original evidence, access and history stay unchanged; later correction is a new event, not revision by narrative.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let one person's inference of other's knowledge prompt outward action that is separately perceived and reinterpreted; preserve false, uncertain or corrected belief provenance.
+Consequence: Misunderstanding can alter bills, space, speech, withdrawal, help or further questions even where original assumption false.
+Ownership: Each actor owns expectation, mistaken belief and action; world owns actual legibility, gesture, material location and events.
+Dependencies: NEI-A-R019; NEI-A-R032; NEI-A-R037; NEI-A-R052; NEI-A-R069; NEI-A-R070; NEI-A-R073
+**Minimum circuit (interpretive):** Actual ambiguous outward sign and qualified access → actor A's fallible inference of B's knowledge → A's material/social action → B's separate inference and response → further activity/correction without changing original event.
+**Discriminating comparison:** Nadia sees head turn, assumes bill read; visitor assumes offense. Actual amount legibility stays fixed. Moving bill or reassurance must occur and affect later options; no retroactive fact edit or merely narrated misunderstanding.
+**Full closure:** NEI-A-R075.C01, NEI-A-R075.C02, NEI-A-R075.C03, NEI-A-R075.C04
+Variation: ambiguous attention; assumed knowledge; concealment; reassurance; escalation; later correction
+- **NEI-A-R075.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A mistaken reciprocal model can recruit actual new speech, concealment, movement or avoidance, and another's independent response can amplify misunderstanding. — [NEI-HOME-0313](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L313)
+- **NEI-A-R075.C02** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Actor's belief that visitor read something does not change actual historical legibility or access. — [NEI-HOME-0313](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L313)
+- **NEI-A-R075.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] A later actual confession or correction can change attribution without changing original event. — [NEI-HOME-0313](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L313)
+- **NEI-A-R075.C04** [REQUIRED; causal dependency; essential condition; EXPLICIT] A model matters when it enters actual interpretation, anticipation, inhibition or activity; richer analyst account cannot be retrofitted into awareness. — [NEI-HOME-0315](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L315), [NEI-HOME-0323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323)
+
+### NEI-A-R076 — Recognition and understanding can destabilize autonomy
+Actual recognition and understanding can support, threaten or coexist antagonistically with independent choice, affection and disagreement, rather than being universal relational improvement.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let accurate recognition, presumptive explanation, shared joke or familiarity recruit relief, anger, suspicion, safer disagreement or regretted exposure under actual histories.
+Consequence: Correct interpretation may fail to win affection; mistaken one may temporarily sustain practice; disagreement can be meaningful without moral lesson.
+Ownership: Each actor owns experience, trust, autonomy and response; world owns actual acts and context.
+Dependencies: NEI-A-R045; NEI-A-R064; NEI-A-R065; NEI-A-R069; NEI-A-R070; NEI-A-R075
+**Minimum circuit (interpretive):** Actual sign/recognition or attribution → independently received under relation-conditioned history → relief, anger, exposure, suspicion or new disagreement becomes actual conduct → continuing possibility or constraint.
+**Discriminating comparison:** Same accurate recognition may enable disagreement in one relation and trigger anger at presumption in another; incorrect interpretation may coexist with genuinely helpful practice. No automatic trust reward for correctness.
+**Full closure:** NEI-A-R076.C01, NEI-A-R076.C02, NEI-A-R076.C03
+Variation: accurate/false interpretation; relief; presumption; suspicion; safer disagreement; regretted intimacy
+- **NEI-A-R076.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Being understood can recruit relief, anger at presumption, suspicion, safer disagreement or later regretted exposure. — [NEI-HOME-0317](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L317)
+- **NEI-A-R076.C02** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Understanding, recognition and autonomy can be mutually strengthening or antagonistic; accurate interpretation need not earn affection. — [NEI-HOME-0317](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L317)
+- **NEI-A-R076.C03** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] False interpretation can temporarily coexist with helpful actual practice; justified anger need not produce moral education. — [NEI-HOME-0317](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L317)
+
+### NEI-A-R077 — Relation-conditioned self-knowledge can open and close
+Through actual relationship and new expressive possibilities, an actor may acquire recognition or articulation of their own previously inaccessible feeling, and may also lose ability to admit other feelings in that same relation.
+**positive capability · essential mechanism · EXPLICIT**
+Operation: Let histories of actual response and expected belonging alter whether old experience can be articulated; new self-narrative can recruit changed action or be inhibited, mistaken or generalized.
+Consequence: Self-knowledge can expand one domain while closing another, alter later activity with sibling or employer, or remain invisible to contributing listener.
+Ownership: Actor/CO own experience, articulation and reorganization; Other owns actual presence and response; listener does not own meaning or truth.
+Dependencies: NEI-A-R046; NEI-A-R052; NEI-A-R062; NEI-A-R065; NEI-A-R069; NEI-A-R072; NEI-A-R076; EXTERNAL: CO reconstitution through actual relationship
+**Minimum circuit (interpretive):** Actual relational history and changed response conditions → altered actor ability to notice/name/express own experience → actual self-reception and others' receipt → qualified reorganization or inaccurate self-theory → later conduct or inhibition in same/different relation.
+**Discriminating comparison:** A relation that made disagreement safer can enable actor to recognize anger, yet newly valued attachment can inhibit resentment in that relation. Show continuing actor-owned effect without privileged visitor discovery or compulsory improvement.
+**Full closure:** NEI-A-R077.C01, NEI-A-R077.C02, NEI-A-R077.C03, NEI-A-R077.C04, NEI-A-R077.C05
+Variation: anger; belonging; articulation; safe disagreement; later suppression; mistaken general theory; generalization; unseen development
+- **NEI-A-R077.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Actual history of another staying present can enable previously unsafe self-articulation, including recognizing anger as anger. — [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+- **NEI-A-R077.C02** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Listener does not implant feeling, possess its cause or guarantee new self-narrative's correctness. — [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+- **NEI-A-R077.C03** [REQUIRED; positive capability; essential mechanism; EXPLICIT] New expressive/self-understanding form can reorganize later activity with other people, be suppressed later or become mistaken general theory. — [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+- **NEI-A-R077.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Valued attachment can close ability to admit resentment or confront in that relation; same companionship can open one domain and close another. — [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+- **NEI-A-R077.C05** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Development need not be visible to listener who contributed; self-knowledge is actor-owned rather than visitor discovery. — [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+
+### NEI-A-R078 — Human interpretive learning without synthetic ownership
+Real visitor may learn particular gestures, develop apology or curiosity, and also become more possessive or mistaken; platform may support qualified retrospective account only under legitimate permissions, not grade private personality or inject it into Other.
+**constitutive constraint · essential boundary · EXPLICIT**
+Operation: Human can act differently on revised or false interpretation; service may reflect actual authored conduct with uncertainty and permission; no invisible personality verdict.
+Consequence: Actual human experience can change without converting it to CO-controlled formation or automatic moral rule.
+Ownership: Real human owns learning, interpretation and choice; platform governance owns authorized observation/use; Nadia owns independently acquired belief; CO owns fictional psychology only.
+Dependencies: NEI-A-R028; NEI-A-R040; NEI-A-R041; NEI-A-R069; NEI-A-R071; NEI-A-R075
+**Minimum circuit (interpretive):** Actual human encounter and qualified evidence → human-owned interpretation and chosen later conduct → independently settled world/Other consequence → optional permitted reflective account, not hidden psyche or actor knowledge.
+**Discriminating comparison:** Human recognizes Nadia's gesture but misattributes cause, or learns apology while still seeking approval; system cannot infer a comprehensive personality or grant Nadia the inference. Actual next choice may differ.
+**Full closure:** NEI-A-R078.C01, NEI-A-R078.C02, NEI-A-R078.C03, NEI-A-R078.C04, NEI-A-R078.C05
+Variation: gesture recognition; apology; curiosity; possessiveness; retrospective view; permissions
+- **NEI-A-R078.C01** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Visitor's own interpretive habits can change through actual relation, including mixed developments rather than generalized moral progress. — [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321)
+- **NEI-A-R078.C02** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Platform cannot grade human from ceiling of assistant model or secretly construct full personality diagnosis or CO-owned psychological history. — [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321)
+- **NEI-A-R078.C03** [REQUIRED; causal dependency; essential condition; EXPLICIT] Permitted retrospective support may use actual conduct and uncertain articulated view only within legitimate human permissions. — [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321)
+- **NEI-A-R078.C04** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Platform private representation cannot become Nadia's knowledge. — [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321), [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297)
+- **NEI-A-R078.C05** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Revised or false understanding can return to actual world as different chosen question, withdrawal, help or respect, not mere dossier access. — [NEI-HOME-0323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323)
+
+### NEI-A-R079 — Acquisition route is independently consequential history
+Identical factual knowledge acquired through different access, permission, disclosure, search or testimony routes must retain distinct objective and relational history, even when true and undetected.
+**preserved distinction · essential boundary · EXPLICIT**
+Operation: Distinguish volunteered, publicly accessible, visible incidental, covertly acquired and third-party information; actual route can create violation, obligation, embarrassment, deception or material consequence independently of knowledge accuracy.
+Consequence: A covert true fact can guide helpful action without detection or retroactive authorization; authorized disclosure can be inaccurate.
+Ownership: World owns fact, access and actual search/communication; actors own consent, receipt, belief and response; human owns choices.
+Dependencies: NEI-A-R021; NEI-A-R032; NEI-A-R037; NEI-A-R056; NEI-A-R057; NEI-A-R069; NEI-A-R072; NEI-A-R073
+**Minimum circuit (interpretive):** Actual fact and access conditions → chosen acquisition route → performed observation/disclosure/search/testimony with specific permission and receipt → acquired belief possibly true/false → independently retained relational/material consequences and later action.
+**Discriminating comparison:** Same true rent amount obtained via volunteered disclosure, public record, visible bill or covert drawer search: actual route and permission history differ; covert act need not be detected and truth cannot retroactively authorize it. Later aid can change material condition while concealment persists.
+**Full closure:** NEI-A-R079.C01, NEI-A-R079.C02, NEI-A-R079.C03, NEI-A-R079.C04, NEI-A-R079.C05
+Variation: voluntary disclosure; lawful record; incidental notice; covert search; third-party report; truth/error; observed/unobserved; later help
+- **NEI-A-R079.C01** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Same correct fact obtained by voluntary disclosure, lawful record, incidental visible document, covert search or third-party report can have different actual acquisition events. — [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
+- **NEI-A-R079.C02** [REQUIRED; causal dependency; essential condition; EXPLICIT] Each route carries independently relevant access, permission, third-party involvement, possible embarrassment/deception and obligations. — [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
+- **NEI-A-R079.C03** [REQUIRED; constitutive constraint; essential boundary; EXPLICIT] Absence of actor or detection does not confer permission; open question does not compel answer; unauthorized search need not automatically become Nadia's knowledge. — [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
+- **NEI-A-R079.C04** [REQUIRED; positive capability; essential mechanism; EXPLICIT] Helpful later action based on true covertly acquired knowledge can change material circumstances while concealing its acquisition history. — [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
+- **NEI-A-R079.C05** [REQUIRED; preserved distinction; essential boundary; EXPLICIT] Epistemic accuracy is not relational authorization, and relational transparency does not guarantee factual correctness; no mandatory confession/privacy score. — [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
 
 ## Claim-level source coverage
 ### [NEI-HOME-0001](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1)
@@ -1278,16 +2000,381 @@ Variation: thin biography; supplied profile; pseudorespondent; authored world; r
 - NEI-HOME-0201.K05 [EXTRACTED_CONSTITUENT] World/SEAM and CO receive qualified conditional inputs at proper authority; UX receives actual encounter, preserving independent access, participant-specific appropriation and consent. → NEI-A-R026.C06
 - NEI-HOME-0201.K06 [EXTRACTED_CONSTITUENT] Thin inputs cannot license visitor-centered invention or omniscience; rich inputs must alter actual world or history, not only wording. → NEI-A-R026.C07
 - NEI-HOME-0201.K07 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Primary direct invariant also specifies later comparative evidence and CIC conservation as work/adjudication disciplines, not new runtime mechanisms. No source/native/protected authority implied.
+- NEI-HOME-0201.K08 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Direct governing user invariant already in R026; paired profile/world comparison is evidence methodology, CIC/O-Index conservation is receiving discipline, neither implies runtime or scientific authorization.
 ### [NEI-HOME-0203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203)
 - NEI-HOME-0203.K01 [EXTRACTED_CONSTITUENT] Qualified historical access shifts, repertoire redistribution and personal knowledge differ; S04 joint support, S07 partial bounds and S10 rare alternatives cannot disclose private belief, assign conduct or grant access. → NEI-A-R026.C05
 - NEI-HOME-0203.K02 [EXTRACTED_CONSTITUENT] World/SEAM and CO receive qualified conditional inputs at proper authority; UX receives actual encounter, preserving independent access, participant-specific appropriation and consent. → NEI-A-R026.C06
 - NEI-HOME-0203.K03 [EXTRACTED_CONSTITUENT] Thin inputs cannot license visitor-centered invention or omniscience; rich inputs must alter actual world or history, not only wording. → NEI-A-R026.C07
 - NEI-HOME-0203.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Thin history does not license invented visitor-centered past, omniscience or changed consent.
+- NEI-HOME-0203.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Independent Other in every mode; distinct actual effects and access constraints already in R026.
+### [NEI-HOME-0196](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L196)
+- NEI-HOME-0196.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Movement heading; no independent runtime claim.
+### [NEI-HOME-0198](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L198)
+- NEI-HOME-0198.K01 [EXTRACTED_CONSTITUENT] Historically acquired bodily needs, care, practice, authority, education, work, language, desires, conflict, repression, memory and relations can constitute particular ways of being affected and acting. → NEI-A-R044.C01
+- NEI-HOME-0198.K02 [EXTRACTED_CONSTITUENT] Present conditions recruit, inhibit, redirect or leave dormant historically acquired organizations; multiple organizations may conflict or be indirectly effective. → NEI-A-R044.C02
+- NEI-HOME-0198.K03 [EXTRACTED_CONSTITUENT] Do not substitute fixed questionnaire traits or a trait named after the observed act for the historical and situated causal process. → NEI-A-R044.C05
+- NEI-HOME-0198.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Founding psychological question is theoretical explanation of historical genesis; actual operation and UX/CO distinction extracted.
+### [NEI-HOME-0205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205)
+- NEI-HOME-0205.K01 [EXTRACTED_CONSTITUENT] PYAT-conditioned fictional adult can be abductively constituted with whole-respondent and historically qualified constraints, using compressed backfill rather than trait labels. → NEI-A-R042.C01
+- NEI-HOME-0205.K02 [EXTRACTED_CONSTITUENT] Nadia begins immature and need-bearing and acquires relations, capacities and psychological possibilities through actual bodily, family, peer, institutional and cultural histories. → NEI-A-R042.C03
+- NEI-HOME-0205.K03 [EXTRACTED_CONSTITUENT] Adult and child evidence, resolution and time ordering differ before convergence into the same continuing material-relational psychology; neither entrance is a fully readable personality. → NEI-A-R042.C05
+- NEI-HOME-0205.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Two entrance contrast does not exhaust possible upstream inputs; historical evidence and resolution may differ without different ongoing psychology.
+### [NEI-HOME-0207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+- NEI-HOME-0207.K01 [EXTRACTED_CONSTITUENT] PYAT-conditioned fictional adult can be abductively constituted with whole-respondent and historically qualified constraints, using compressed backfill rather than trait labels. → NEI-A-R042.C01
+- NEI-HOME-0207.K02 [EXTRACTED_CONSTITUENT] Adult backfill must conserve uncertain alternative trajectories and historically plausible contradictions; later actions arise from actual constituted actor experience. → NEI-A-R042.C02
+- NEI-HOME-0207.K03 [EXTRACTED_CONSTITUENT] Nadia begins immature and need-bearing and acquires relations, capacities and psychological possibilities through actual bodily, family, peer, institutional and cultural histories. → NEI-A-R042.C03
+- NEI-HOME-0207.K04 [EXTRACTED_CONSTITUENT] Do not back-project a preselected adult trait-set into infancy or define the child's destination in advance. → NEI-A-R042.C04
+- NEI-HOME-0207.K05 [EXTRACTED_CONSTITUENT] Adult and child evidence, resolution and time ordering differ before convergence into the same continuing material-relational psychology; neither entrance is a fully readable personality. → NEI-A-R042.C05
+- NEI-HOME-0207.K06 [EXTRACTED_CONSTITUENT] Joint respondent coherence, minority co-travels, conditional distributions, missingness and structural constraints qualify adult abduction; preserve supported combinations instead of averaging independent marginals. → NEI-A-R043.C01
+- NEI-HOME-0207.K07 [EXTRACTED_CONSTITUENT] Do not turn a small cell or a professed attitude into certainty of individual cause, recovered real childhood, deterministic love/conduct or weighted stereotype. → NEI-A-R043.C03
+- NEI-HOME-0207.K08 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Adult source patterns constrain abduction, not reconstruction; categorical distinction from child genesis conserved.
+### [NEI-HOME-0209](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L209)
+- NEI-HOME-0209.K01 [EXTRACTED_CONSTITUENT] Joint respondent coherence, minority co-travels, conditional distributions, missingness and structural constraints qualify adult abduction; preserve supported combinations instead of averaging independent marginals. → NEI-A-R043.C01
+- NEI-HOME-0209.K02 [EXTRACTED_CONSTITUENT] Question wording, source period, coverage, respondent coherence, applicable weighting, selection and missingness qualify what likelihood claim an observation supports. → NEI-A-R043.C02
+- NEI-HOME-0209.K03 [EXTRACTED_CONSTITUENT] Do not turn a small cell or a professed attitude into certainty of individual cause, recovered real childhood, deterministic love/conduct or weighted stereotype. → NEI-A-R043.C03
+- NEI-HOME-0209.K04 [EXTRACTED_CONSTITUENT] Social structure constrains feasible lives and probabilities without automatic psychological destiny; actor awareness and professed belief may diverge from objective constraint and practice. → NEI-A-R043.C04
+- NEI-HOME-0209.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Temporal/methodological provenance qualifies likelihood; no quantitative estimator or mandated survey instrument prescribed.
+### [NEI-HOME-0211](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L211)
+- NEI-HOME-0211.K01 [EXTRACTED_CONSTITUENT] Present conditions recruit, inhibit, redirect or leave dormant historically acquired organizations; multiple organizations may conflict or be indirectly effective. → NEI-A-R044.C02
+- NEI-HOME-0211.K02 [EXTRACTED_CONSTITUENT] Present recruitment depends on lawful sensory evidence, available action, task urgency, fatigue, particular audience, relation-conditioned expectation and projects. → NEI-A-R044.C03
+- NEI-HOME-0211.K03 [EXTRACTED_CONSTITUENT] Genesis of a practical power, fear, defense, skill or desire is not its present recruitment; identical outward refusal may arise from different or simultaneous causes. → NEI-A-R044.C04
+- NEI-HOME-0211.K04 [EXTRACTED_CONSTITUENT] Do not substitute fixed questionnaire traits or a trait named after the observed act for the historical and situated causal process. → NEI-A-R044.C05
+- NEI-HOME-0211.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Refusal examples are alternative or simultaneous possible causes; no exhaustive cause list or universal trait.
+### [NEI-HOME-0213](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L213)
+- NEI-HOME-0213.K01 [EXTRACTED_CONSTITUENT] Actual offered help, burden, spoken words and tone are distinct from each actor's person-specific reception and active organizations. → NEI-A-R045.C01
+- NEI-HOME-0213.K02 [EXTRACTED_CONSTITUENT] Independently constituted people may make same outward reply while acquiring different continuing possibilities of approach, avoidance or other conduct. → NEI-A-R045.C02
+- NEI-HOME-0213.K03 [EXTRACTED_CONSTITUENT] Changed actual situation can recruit a different or reversed response in each actor; past history remains binding. → NEI-A-R045.C03
+- NEI-HOME-0213.K04 [EXTRACTED_CONSTITUENT] Conscious awareness and outward disclosure of difference are not required; no universal trauma reaction or trust disposition determines reception by category. → NEI-A-R045.C04
+- NEI-HOME-0213.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Same offer and audible reply are adversarial examples of different historical receipt; no fixed assistance scenario.
+### [NEI-HOME-0215](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L215)
+- NEI-HOME-0215.K01 [EXTRACTED_CONSTITUENT] Actual care, coercion, competence recognition, punishment, shared pleasure, classed work and costs of needing another can form persistent psychological organization. → NEI-A-R046.C01
+- NEI-HOME-0215.K02 [EXTRACTED_CONSTITUENT] Relations can constitute repertoire of conceivable need, permissible anger, legitimate dependency, tenderness and recognized capacity, not just varying expression of fixed traits. → NEI-A-R046.C02
+- NEI-HOME-0215.K03 [EXTRACTED_CONSTITUENT] A newly acquired relational possibility may generalize beyond its origin or remain inhibited by actual power, economic danger and other historical relations. → NEI-A-R046.C03
+- NEI-HOME-0215.K04 [EXTRACTED_CONSTITUENT] Person-stable organization need not be relation-free; relation-produced organization is person-owned, not dyad-owned, and no single bond exhausts a person's powers. → NEI-A-R046.C04
+- NEI-HOME-0215.K05 [EXTRACTED_CONSTITUENT] Demographic category or later interesting utterance cannot authorize fabrication of formative relation or child's lived care history. → NEI-A-R046.C07
+- NEI-HOME-0215.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Appeasement, safe disagreement and employer risk illustrate acquired person-owned relational powers, not compulsory therapeutic growth.
+### [NEI-HOME-0217](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L217)
+- NEI-HOME-0217.K01 [EXTRACTED_CONSTITUENT] Absent or remembered Others, acquired practice and anticipated sanction can remain psychologically and practically operative when alone. → NEI-A-R046.C05
+- NEI-HOME-0217.K02 [EXTRACTED_CONSTITUENT] Bodily presence does not imply present salience; absence does not imply social causation stops. → NEI-A-R046.C06
+- NEI-HOME-0217.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Remembered sanction, learned song, mourning and anticipated judgment illustrate acquired social efficacy in absence.
+### [NEI-HOME-0219](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L219)
+- NEI-HOME-0219.K01 [EXTRACTED_CONSTITUENT] Same recruited content may take a different function in relation to other acquired organizations and later circumstances. → NEI-A-R047.C01
+- NEI-HOME-0219.K02 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Transitional theoretical proposition of changed function extracted R047; no new isolated content store.
+### [NEI-HOME-0221](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L221)
+- NEI-HOME-0221.K01 [EXTRACTED_CONSTITUENT] Same recruited content may take a different function in relation to other acquired organizations and later circumstances. → NEI-A-R047.C01
+- NEI-HOME-0221.K02 [EXTRACTED_CONSTITUENT] A learned practice or value can outgrow originating relation, support independent action or become means to contest formative authority. → NEI-A-R047.C02
+- NEI-HOME-0221.K03 [EXTRACTED_CONSTITUENT] An acquired organization of care can also reproduce obedience or domination in later conduct despite genuine loving motive. → NEI-A-R047.C03
+- NEI-HOME-0221.K04 [EXTRACTED_CONSTITUENT] Changed function must not retroactively make original help false, and loving motive must not erase actual coercive effect. → NEI-A-R047.C04
+- NEI-HOME-0221.K05 [EXTRACTED_CONSTITUENT] Acquired desire, recognition, skill, shame, tenderness, value and fear can support, inhibit or transform one another through historically mediated relations among relations. → NEI-A-R048.C01
+- NEI-HOME-0221.K06 [EXTRACTED_CONSTITUENT] Embarrassment about enjoyment, anger at dependence, gratitude in grief and pride in enduring harm cannot be reduced to sums of universal basic emotions; conscious awareness may be absent. → NEI-A-R048.C02
+- NEI-HOME-0221.K07 [EXTRACTED_CONSTITUENT] LLM-proposed formative meanings may be constructive hypotheses for fictional organism only through source-qualified historical admission. → NEI-A-R049.C01
+- NEI-HOME-0221.K08 [EXTRACTED_CONSTITUENT] Plausible psychodynamic narration or edges drawn because they sound plausible are not independent evidence of causation or operative developmental machinery. → NEI-A-R049.C02
+- NEI-HOME-0221.K09 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Song, mother, controlling parent and compound affect examples illustrate transformation and mediated contradictions, not predetermined psychodynamics or affect taxonomy. LLM hypothesis is constructive only through historical admission.
+### [NEI-HOME-0223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223)
+- NEI-HOME-0223.K01 [EXTRACTED_CONSTITUENT] Active psyche, intended disclosure, attempted expression, outwardly realized speech/body and another person's actual observation are different occurrences. → NEI-A-R050.C01
+- NEI-HOME-0223.K02 [EXTRACTED_CONSTITUENT] Actor can intend one presentation and realize another, express affection through joke, fail to name feeling, sincerely misexplain cause or conceal successfully. → NEI-A-R050.C02
+- NEI-HOME-0223.K03 [EXTRACTED_CONSTITUENT] Gesture is not standardized diagnostic code; hidden thought and intended disclosure do not automatically become outward sign. → NEI-A-R050.C03
+- NEI-HOME-0223.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Voice break, joke, unknown feeling and successful concealment illustrate distinct expressive boundaries; no mandatory leak.
+### [NEI-HOME-0225](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L225)
+- NEI-HOME-0225.K01 [EXTRACTED_CONSTITUENT] Gesture is not standardized diagnostic code; hidden thought and intended disclosure do not automatically become outward sign. → NEI-A-R050.C03
+- NEI-HOME-0225.K02 [EXTRACTED_CONSTITUENT] Family mirroring, workplace discipline, classed bodily presentation, language, exposure, injury and practice can historically form characteristic expressive repertoire. → NEI-A-R051.C01
+- NEI-HOME-0225.K03 [EXTRACTED_CONSTITUENT] Actual expressive style can include humor, gaze, gesture, posture, prosody, hesitation, interruption, restraint and unguarded laughter, including transparent or practiced concealment. → NEI-A-R051.C02
+- NEI-HOME-0225.K04 [EXTRACTED_CONSTITUENT] Emotion must not dictate universal facial display; observer interest or apparent insight cannot invent unperformed gesture. → NEI-A-R051.C03
+- NEI-HOME-0225.K05 [EXTRACTED_CONSTITUENT] Privacy does not authorize suppressing a genuine lawfully available expressive sign. → NEI-A-R051.C04
+- NEI-HOME-0225.K06 [EXTRACTED_CONSTITUENT] Actor's history causes manifestation while observer's history and access determine actual apprehension. → NEI-A-R051.C05
+- NEI-HOME-0225.K07 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Body repertoire examples are illustrative, not universal gesture dictionary; actual accessible expression must not be suppressed in name of privacy.
+### [NEI-HOME-0227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227)
+- NEI-HOME-0227.K01 [EXTRACTED_CONSTITUENT] Own actually performed expression can become a new event in actor's experience, including surprise, relief, shame, amusement or confusion. → NEI-A-R052.C01
+- NEI-HOME-0227.K02 [EXTRACTED_CONSTITUENT] Renderer transcript or hidden causal audit cannot grant actor automatic awareness or correct self-knowledge. → NEI-A-R052.C02
+- NEI-HOME-0227.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Harsh joke and recoil examples show own expression becomes new event, not privileged self-knowledge.
+### [NEI-HOME-0229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229)
+- NEI-HOME-0229.K01 [EXTRACTED_CONSTITUENT] Renderer transcript or hidden causal audit cannot grant actor automatic awareness or correct self-knowledge. → NEI-A-R052.C02
+- NEI-HOME-0229.K02 [EXTRACTED_CONSTITUENT] Actor may notice own expression or remain unaware and only later reconsider through another's actual response. → NEI-A-R052.C03
+- NEI-HOME-0229.K03 [EXTRACTED_CONSTITUENT] Actor self-noticing, visitor noticing, visitor outward acknowledgement, actor's qualified receipt and response are distinct historical events or non-events. → NEI-A-R052.C04
+- NEI-HOME-0229.K04 [EXTRACTED_CONSTITUENT] Visitor's correct private observation cannot feed back into actor's mind without actual perceptible outward act or other qualified event. → NEI-A-R052.C05
+- NEI-HOME-0229.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Actor voice, smile and visible acknowledgment examples distinguish independent self/Other receipt and new event; no revelation transaction.
+### [NEI-HOME-0231](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L231)
+- NEI-HOME-0231.K01 [EXTRACTED_CONSTITUENT] NEIGHBOR does not create a parallel cathexis engine, trait sum, disclosure ladder or alternative response writer; CO/person-event mediation supplies psychological constitution. → NEI-A-R049.C03
+- NEI-HOME-0231.K02 [EXTRACTED_CONSTITUENT] Historically constituted actor and world, lawful reception, appraisal/recruitment, effort/intention, performed admitted expression and separate recipient experiences form the causal spine. → NEI-A-R053.C01
+- NEI-HOME-0231.K03 [EXTRACTED_CONSTITUENT] Actual experience may produce qualified changes in memory, habit, relation and person that constrain subsequent life; no mandatory transformation for every encounter. → NEI-A-R053.C02
+- NEI-HOME-0231.K04 [EXTRACTED_CONSTITUENT] UX does not substitute its own response or formation machinery for CO/person-event causation and cannot narrate whole interiority. → NEI-A-R053.C03
+- NEI-HOME-0231.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Causal spine is constitutive cross-owner dependence, not prescription for new module. Inherited CO person-event and UX responsibilities must remain distinct; no present implementation conclusion.
+### [NEI-HOME-0233](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L233)
+- NEI-HOME-0233.K01 [EXTRACTED_CONSTITUENT] Incompatible commitments and practiced contradictions can remain active or be compartmentalized without necessarily conscious conflict. → NEI-A-R048.C03
+- NEI-HOME-0233.K02 [EXTRACTED_CONSTITUENT] Do not make randomness, trait coherence, moral correctness, maximally revealing response or retrofitted infinite secrets substitute for historically structured openness. → NEI-A-R048.C04
+- NEI-HOME-0233.K03 [EXTRACTED_CONSTITUENT] Ordinary repetitive experience can deeply change a person while vivid isolated encounter may leave no lasting transformation. → NEI-A-R048.C05
+- NEI-HOME-0233.K04 [EXTRACTED_CONSTITUENT] Actual experience may produce qualified changes in memory, habit, relation and person that constrain subsequent life; no mandatory transformation for every encounter. → NEI-A-R053.C02
+- NEI-HOME-0233.K05 [EXTRACTED_CONSTITUENT] Historical openness permits new actual life without rewriting admitted past; no unlimited retrospective secrets. → NEI-A-R053.C04
+- NEI-HOME-0233.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Historically structured openness is theoretical reason against random quirk and retrofitted secrets; no requirement that every encounter changes person.
+### [NEI-HOME-0235](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L235)
+- NEI-HOME-0235.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Section separator.
+### [NEI-HOME-0237](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L237)
+- NEI-HOME-0237.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Movement heading.
+### [NEI-HOME-0239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239)
+- NEI-HOME-0239.K01 [EXTRACTED_CONSTITUENT] Child, sister, neighbor, co-worker, parent, friend, employer, stranger and former partner may have purposes/history preceding visitor and make independent events. → NEI-A-R054.C01
+- NEI-HOME-0239.K02 [EXTRACTED_CONSTITUENT] Absent person can be materially or psychologically consequential through actual paid resource, changed shift, anticipated authority or reserved object. → NEI-A-R054.C02
+- NEI-HOME-0239.K03 [EXTRACTED_CONSTITUENT] Household cannot be an array of reactions to Nadia, nor Nadia a collection of responses to visitor. → NEI-A-R054.C03
+- NEI-HOME-0239.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Named social actors and absent material causes illustrate polycentric life, not fixed cast.
+### [NEI-HOME-0241](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L241)
+- NEI-HOME-0241.K01 [EXTRACTED_CONSTITUENT] Others' independently motivated conversations can precede, continue during and outlast visitor participation; speech to one another remains possible when not addressed to visitor. → NEI-A-R055.C01
+- NEI-HOME-0241.K02 [EXTRACTED_CONSTITUENT] Guest presence can alter an actor's actual restraint, protection, diversion or continuation without replacing original conversation as visitor performance. → NEI-A-R055.C02
+- NEI-HOME-0241.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Sister/child/key scene illustrates independent conversations and guest effects, not script.
+### [NEI-HOME-0243](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L243)
+- NEI-HOME-0243.K01 [EXTRACTED_CONSTITUENT] Historically formed voice, language, class, gendered work, age, institutional power, intimacy, bodily position and urgency shape floor rights and cost of refusal. → NEI-A-R055.C03
+- NEI-HOME-0243.K02 [EXTRACTED_CONSTITUENT] Do not force equal speaking time or universally fair turn allocation merely for readable scene. → NEI-A-R055.C04
+- NEI-HOME-0243.K03 [EXTRACTED_CONSTITUENT] Actor may resist, accommodate or fail to recognize unequal conversational agency. → NEI-A-R055.C05
+- NEI-HOME-0243.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Power-shaped floor examples illustrate actual inequality, possible accommodation/resistance, no fair-turn default.
+### [NEI-HOME-0245](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L245)
+- NEI-HOME-0245.K01 [EXTRACTED_CONSTITUENT] One public event can have intended and unintended audiences, including partial overhearing, different interpretation and no receipt. → NEI-A-R056.C01
+- NEI-HOME-0245.K02 [EXTRACTED_CONSTITUENT] Absent authority or historically acquired punishment expectation can influence receipt without current parent presence. → NEI-A-R056.C02
+- NEI-HOME-0245.K03 [EXTRACTED_CONSTITUENT] Third party can later correct an account or relay false attribution; circulation can actually cause new quarrels without becoming objective history. → NEI-A-R056.C03
+- NEI-HOME-0245.K04 [EXTRACTED_CONSTITUENT] Many actor-owned receipts and continuing changes can arise from one event, producing a course no participant foresaw. → NEI-A-R056.C04
+- NEI-HOME-0245.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Joke and absent parent illustrate differentiated receipt, propagation and anticipated authority.
+### [NEI-HOME-0247](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L247)
+- NEI-HOME-0247.K01 [EXTRACTED_CONSTITUENT] Genuine solidarity or care can be recruited by incompatible emancipatory and dominating practices in distinct actors; actual material circumstances can enable or resist these. → NEI-A-R059.C04
+- NEI-HOME-0247.K02 [EXTRACTED_CONSTITUENT] Family configuration illustrates contradiction, not predetermined cultural/gender destiny or privilege for visitor to pronounce hidden motive. → NEI-A-R059.C05
+- NEI-HOME-0247.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Lebanese family is a hypothetical particular history, not empirical assertion of uniform cultural roles. Western music, freedom, atheism, family solidarity, migration, wages, care and masculinity illustrate contradiction; actual solidarity can recruit opposite practices.
+### [NEI-HOME-0249](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L249)
+- NEI-HOME-0249.K01 [EXTRACTED_CONSTITUENT] Actor's interpretation of one relation can depend on believed conduct, commitments and expectations within other relations and third-party reports. → NEI-A-R057.C01
+- NEI-HOME-0249.K02 [EXTRACTED_CONSTITUENT] A person may be recognized as friend in one relation, threat in another and unfamiliar neighbor in another, without a single social identity score. → NEI-A-R057.C02
+- NEI-HOME-0249.K03 [EXTRACTED_CONSTITUENT] One actor's welcome cannot convey other people's consent, property, trust or attention. → NEI-A-R057.C03
+- NEI-HOME-0249.K04 [EXTRACTED_CONSTITUENT] Institutions and independent actor commitments can restrict encounter/access despite personal affection or presence; kitchen access is not household access. → NEI-A-R057.C04
+- NEI-HOME-0249.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Specific kin, school and employer are manifestations of network causation and independent access.
+### [NEI-HOME-0251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251)
+- NEI-HOME-0251.K01 [EXTRACTED_CONSTITUENT] Existence, continuous rendering, represented historical depth and actual causal responsibility are distinct. → NEI-A-R058.C01
+- NEI-HOME-0251.K02 [EXTRACTED_CONSTITUENT] Recurring child or other continuing consequential actor requires enough independent historical constitution for actual learning, memory, protest and changed circumstances. → NEI-A-R058.C02
+- NEI-HOME-0251.K03 [EXTRACTED_CONSTITUENT] Co-parent's actual contribution cannot be inferred solely from Nadia's report; absent parent's effect does not authorize complete invented life. → NEI-A-R058.C03
+- NEI-HOME-0251.K04 [EXTRACTED_CONSTITUENT] No psychologically elaborate retcon merely because visitor interest increases; passing person need not have exhaustively rendered lifetime. → NEI-A-R058.C04
+- NEI-HOME-0251.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Resolution proportional to causal responsibility is not exhaustive person materialization; exact adequate historical depth remains context-dependent.
+### [NEI-HOME-0253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253)
+- NEI-HOME-0253.K01 [EXTRACTED_CONSTITUENT] Actual common event or activity does not establish shared psychological meaning. → NEI-A-R056.C05
+- NEI-HOME-0253.K02 [EXTRACTED_CONSTITUENT] Actual contributions from several independent centers meet in a common objective event or outcome, e.g. meal cooked, home repaired or music performed. → NEI-A-R059.C01
+- NEI-HOME-0253.K03 [EXTRACTED_CONSTITUENT] Common material achievement can be care burden, pleasure, welcome or interruption to different participants; no vote over everyone's meaning or super-person decides it. → NEI-A-R059.C02
+- NEI-HOME-0253.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Meal and other practices illustrate irreducibly common objective result with varied subjective meaning.
+### [NEI-HOME-0255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255)
+- NEI-HOME-0255.K01 [EXTRACTED_CONSTITUENT] Institutions and independent actor commitments can restrict encounter/access despite personal affection or presence; kitchen access is not household access. → NEI-A-R057.C04
+- NEI-HOME-0255.K02 [EXTRACTED_CONSTITUENT] Visitor presence or question does not confer topic control, every person's answer or management authority over school, workplace or neighborhood. → NEI-A-R057.C05
+- NEI-HOME-0255.K03 [EXTRACTED_CONSTITUENT] Social institutions are conditions and substance of independent life and encounters, not separate gameplay conquest/management objective. → NEI-A-R059.C06
+- NEI-HOME-0255.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Institutional field is not separate management game; participation remains subordinate to actual social conditions, not narrative objectives.
+### [NEI-HOME-0257](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L257)
+- NEI-HOME-0257.K01 [EXTRACTED_CONSTITUENT] Independent constitution does not require rendering every actor on every tick; actual cooperation can coexist with subordination. → NEI-A-R054.C04
+- NEI-HOME-0257.K02 [EXTRACTED_CONSTITUENT] Collective cooperation can coexist with objectively enforced subordination and psychologically unequal experience. → NEI-A-R059.C03
+- NEI-HOME-0257.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Unresolved tension between common activity and unequal lives; adding speakers to renderer cannot resolve it.
+### [NEI-HOME-0259](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L259)
+- NEI-HOME-0259.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Section separator.
+### [NEI-HOME-0261](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L261)
+- NEI-HOME-0261.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Movement heading.
+### [NEI-HOME-0263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263)
+- NEI-HOME-0263.K01 [EXTRACTED_CONSTITUENT] Actual repeated meetings, promises, invitations, tasks, jokes and routines can produce acquired practical skills of being together that neither had in that relation initially. → NEI-A-R060.C01
+- NEI-HOME-0263.K02 [EXTRACTED_CONSTITUENT] Shared events, conventions, obligations, co-activity and altered possibilities are actual objective history, not metaphor or single jointly owned psyche. → NEI-A-R060.C02
+- NEI-HOME-0263.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Specific practices illustrate acquired coordination and shared objective history, not prescribed list.
+### [NEI-HOME-0265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265)
+- NEI-HOME-0265.K01 [EXTRACTED_CONSTITUENT] Ease, fluency and pleasure cannot certify equality, flourishing or absence of hidden labor or coercion. → NEI-A-R061.C05
+- NEI-HOME-0265.K02 [EXTRACTED_CONSTITUENT] Each person has their own fallible model of the tie and its exclusivity, intimacy, debt, security, obligation or frequency; convergence in one domain need not converge in another. → NEI-A-R063.C03
+- NEI-HOME-0265.K03 [EXTRACTED_CONSTITUENT] Relation and common practice can have actual network effects, including third-party cost, interpretation or later testimony. → NEI-A-R063.C06
+- NEI-HOME-0265.K04 [EXTRACTED_CONSTITUENT] Convenient navigation summary or friendship label is not causal authority over both minds; increased fluency may heighten asymmetry. → NEI-A-R063.C07
+- NEI-HOME-0265.K05 [EXTRACTED_CONSTITUENT] Material or experiential benefit can be uneven and purchased by another person's unrecognized labor; benefit is not affection or flourishing. → NEI-A-R064.C08
+- NEI-HOME-0265.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Dinner and friendship examples manifest uneven cost/valuation and fluency increasing asymmetry.
+### [NEI-HOME-0267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267)
+- NEI-HOME-0267.K01 [EXTRACTED_CONSTITUENT] Actual learned coordination can compress explicit negotiation, enable shorthand, effortless divided attention and historical humor in later activity. → NEI-A-R060.C03
+- NEI-HOME-0267.K02 [EXTRACTED_CONSTITUENT] Humor and laughter may derive from particular remembered shared history, tone and context rather than scripted charm. → NEI-A-R061.C01
+- NEI-HOME-0267.K03 [EXTRACTED_CONSTITUENT] Silence can become restful and task rhythm economical, including enjoyment of being together apart from explicit learning. → NEI-A-R061.C02
+- NEI-HOME-0267.K04 [EXTRACTED_CONSTITUENT] Actor can independently seek continued company after original practical occasion has passed. → NEI-A-R061.C03
+- NEI-HOME-0267.K05 [EXTRACTED_CONSTITUENT] Enjoyment can be one actual activity making a relation, not reward for knowledge or proof of mutual inner agreement. → NEI-A-R061.C04
+- NEI-HOME-0267.K06 [EXTRACTED_CONSTITUENT] Pleasure can arise or cease in actual activity independently of other relationship valuations. → NEI-A-R064.C01
+- NEI-HOME-0267.K07 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Positive pleasure as history-making activity, not reward; joke/silence examples illustrative.
+### [NEI-HOME-0269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269)
+- NEI-HOME-0269.K01 [EXTRACTED_CONSTITUENT] Actual co-activity can alter gaze, timing, scrutiny, available defenses, audience and risk of being overheard. → NEI-A-R062.C01
+- NEI-HOME-0269.K02 [EXTRACTED_CONSTITUENT] A historically particular topic may become more or less speakable, jokingly possible, unsayable, unthinkable or liable to misunderstanding in changed practical context. → NEI-A-R062.C02
+- NEI-HOME-0269.K03 [EXTRACTED_CONSTITUENT] A chore cannot pay out a disclosure; no institutionalized interview or secret-revelation ladder. → NEI-A-R062.C03
+- NEI-HOME-0269.K04 [EXTRACTED_CONSTITUENT] Actual living alongside one another can yield knowledge through practice without questions or compulsory speech; silence remains a valid positive outcome. → NEI-A-R062.C04
+- NEI-HOME-0269.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Activity-conditioned speech examples demonstrate general change in sayability and possibility of silence; no chore-revelation payout.
+### [NEI-HOME-0271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271)
+- NEI-HOME-0271.K01 [EXTRACTED_CONSTITUENT] Actual learned coordination can compress explicit negotiation, enable shorthand, effortless divided attention and historical humor in later activity. → NEI-A-R060.C03
+- NEI-HOME-0271.K02 [EXTRACTED_CONSTITUENT] Co-practice can generate joint action otherwise unavailable in that form and be materially conditioned, able to decline or transform. → NEI-A-R060.C04
+- NEI-HOME-0271.K03 [EXTRACTED_CONSTITUENT] The same acquired practice can be tenderness to one, practical relief to another, tiring or exclusionary to a third, without erasing objective coordination. → NEI-A-R060.C05
+- NEI-HOME-0271.K04 [EXTRACTED_CONSTITUENT] Ease, fluency and pleasure cannot certify equality, flourishing or absence of hidden labor or coercion. → NEI-A-R061.C05
+- NEI-HOME-0271.K05 [EXTRACTED_CONSTITUENT] Material or experiential benefit can be uneven and purchased by another person's unrecognized labor; benefit is not affection or flourishing. → NEI-A-R064.C08
+- NEI-HOME-0271.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Bowl/shorthand/misheard joke example shows real coordination, possible joy, exclusion and loss of material conditions.
+### [NEI-HOME-0273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273)
+- NEI-HOME-0273.K01 [EXTRACTED_CONSTITUENT] Ease, fluency and pleasure cannot certify equality, flourishing or absence of hidden labor or coercion. → NEI-A-R061.C05
+- NEI-HOME-0273.K02 [EXTRACTED_CONSTITUENT] Pleasure can arise or cease in actual activity independently of other relationship valuations. → NEI-A-R064.C01
+- NEI-HOME-0273.K03 [EXTRACTED_CONSTITUENT] Liking someone can coexist with disapproval of their conduct, not determine all other relation dimensions. → NEI-A-R064.C02
+- NEI-HOME-0273.K04 [EXTRACTED_CONSTITUENT] Attachment can intensify or diminish independently of present enjoyment, access or approval. → NEI-A-R064.C03
+- NEI-HOME-0273.K05 [EXTRACTED_CONSTITUENT] Access is separately qualified; affection, pleasure or felt closeness does not automatically grant company, secrets or household rights. → NEI-A-R064.C04
+- NEI-HOME-0273.K06 [EXTRACTED_CONSTITUENT] Trust in one domain can enable some activity while other disclosure or access remains withheld; trust is not global intimacy. → NEI-A-R064.C05
+- NEI-HOME-0273.K07 [EXTRACTED_CONSTITUENT] Dependency can arise through need, work or power and may be unequal, costly or coercive despite pleasure. → NEI-A-R064.C06
+- NEI-HOME-0273.K08 [EXTRACTED_CONSTITUENT] Erotic desire can be present or absent without determining trust, approval, commitment or consent. → NEI-A-R064.C07
+- NEI-HOME-0273.K09 [EXTRACTED_CONSTITUENT] Material or experiential benefit can be uneven and purchased by another person's unrecognized labor; benefit is not affection or flourishing. → NEI-A-R064.C08
+- NEI-HOME-0273.K10 [EXTRACTED_CONSTITUENT] Consent must not be inferred from pleasure, attachment, trust, erotic desire, approval or dependency. → NEI-A-R064.C09
+- NEI-HOME-0273.K11 [EXTRACTED_CONSTITUENT] Approval and disapproval of conduct can diverge from liking, pleasure or attachment. → NEI-A-R064.C10
+- NEI-HOME-0273.K12 [EXTRACTED_CONSTITUENT] Flourishing is not equivalent to ease, desire, liking or benefit; a desired relationship may be coercive or troubled. → NEI-A-R064.C11
+- NEI-HOME-0273.K13 [EXTRACTED_CONSTITUENT] Do not average these histories into closeness, intimacy, affinity or moralized progress score that controls the other dimensions. → NEI-A-R064.C12
+- NEI-HOME-0273.K14 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Independent dimensions conserved separately; no demand for every combination or scalarization.
+### [NEI-HOME-0275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275)
+- NEI-HOME-0275.K01 [EXTRACTED_CONSTITUENT] Relation-conditioned person organization belongs to respective person, not a third between-person or joint psyche. → NEI-A-R063.C04
+- NEI-HOME-0275.K02 [EXTRACTED_CONSTITUENT] Trust in one domain can enable some activity while other disclosure or access remains withheld; trust is not global intimacy. → NEI-A-R064.C05
+- NEI-HOME-0275.K03 [EXTRACTED_CONSTITUENT] Dependency can arise through need, work or power and may be unequal, costly or coercive despite pleasure. → NEI-A-R064.C06
+- NEI-HOME-0275.K04 [EXTRACTED_CONSTITUENT] Specific meetings can acquire new capacities for play, asking care, disagreement, belonging or opposite defenses such as magnanimity against indebtedness, indispensability or protective silence. → NEI-A-R065.C01
+- NEI-HOME-0275.K05 [EXTRACTED_CONSTITUENT] Relation-conditioned self organization is not a feeling indexed to a name; it may conflict, remain inaccessible to conscious report, generalize or stay particular. → NEI-A-R065.C02
+- NEI-HOME-0275.K06 [EXTRACTED_CONSTITUENT] Need domain is distinct from magnitude/intensity of investment and from global attachment. → NEI-A-R065.C03
+- NEI-HOME-0275.K07 [EXTRACTED_CONSTITUENT] Investment can be directed toward a particular Other, judgment, recognized role, desired image, relation, risk or future, not transferable automatically to another. → NEI-A-R065.C04
+- NEI-HOME-0275.K08 [EXTRACTED_CONSTITUENT] Expected cost of seeking or losing recognition is distinct from the need itself and from actual expressed act. → NEI-A-R065.C05
+- NEI-HOME-0275.K09 [EXTRACTED_CONSTITUENT] One need may recruit appeal here, refusal there and silence elsewhere; trust may enable play while shame inhibits disclosure; old pleasure can make possible loss costly without today's pleasure. → NEI-A-R065.C06
+- NEI-HOME-0275.K10 [EXTRACTED_CONSTITUENT] No global libido, attachment, affinity or intimacy store decides who person becomes; investments are person-owned, not a shared between entity. → NEI-A-R065.C07
+- NEI-HOME-0275.K11 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Original cathexis proposal supplies concept of directed investments, not adopted independent UX implementation; examples include both enlarging and constricting organizations, not prescribed growth.
+### [NEI-HOME-0277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277)
+- NEI-HOME-0277.K01 [EXTRACTED_CONSTITUENT] Shared event history is an actual world historical dimension distinct from actors' memories or models of it. → NEI-A-R063.C01
+- NEI-HOME-0277.K02 [EXTRACTED_CONSTITUENT] Objective ties including commitments, projects, permissions, routines, co-owned things, obligations and material dependencies can operate independently of either person's belief. → NEI-A-R063.C02
+- NEI-HOME-0277.K03 [EXTRACTED_CONSTITUENT] Each person has their own fallible model of the tie and its exclusivity, intimacy, debt, security, obligation or frequency; convergence in one domain need not converge in another. → NEI-A-R063.C03
+- NEI-HOME-0277.K04 [EXTRACTED_CONSTITUENT] Relation-conditioned person organization belongs to respective person, not a third between-person or joint psyche. → NEI-A-R063.C04
+- NEI-HOME-0277.K05 [EXTRACTED_CONSTITUENT] Each person has separate memory and reinterpretation of common events and practices. → NEI-A-R063.C05
+- NEI-HOME-0277.K06 [EXTRACTED_CONSTITUENT] Relation and common practice can have actual network effects, including third-party cost, interpretation or later testimony. → NEI-A-R063.C06
+- NEI-HOME-0277.K07 [EXTRACTED_CONSTITUENT] Convenient navigation summary or friendship label is not causal authority over both minds; increased fluency may heighten asymmetry. → NEI-A-R063.C07
+- NEI-HOME-0277.K08 [EXTRACTED_CONSTITUENT] No global libido, attachment, affinity or intimacy store decides who person becomes; investments are person-owned, not a shared between entity. → NEI-A-R065.C07
+- NEI-HOME-0277.K09 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Six Court 9 dimensions are distinct causal ownership demands, not canonical code classes or current implementation assessment.
+### [NEI-HOME-0279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279)
+- NEI-HOME-0279.K01 [EXTRACTED_CONSTITUENT] Each person has separate memory and reinterpretation of common events and practices. → NEI-A-R063.C05
+- NEI-HOME-0279.K02 [EXTRACTED_CONSTITUENT] Relation and common practice can have actual network effects, including third-party cost, interpretation or later testimony. → NEI-A-R063.C06
+- NEI-HOME-0279.K03 [EXTRACTED_CONSTITUENT] Actual words/laughter, recipient interpretation, third-party account and later memory can diverge while common event remains real. → NEI-A-R066.C01
+- NEI-HOME-0279.K04 [EXTRACTED_CONSTITUENT] Actor can acquire enjoyment of particular timing while another part of same convention recruits defense from older history. → NEI-A-R066.C02
+- NEI-HOME-0279.K05 [EXTRACTED_CONSTITUENT] Accurate recognition of a familiar expression does not certify psychological cause. → NEI-A-R066.C03
+- NEI-HOME-0279.K06 [EXTRACTED_CONSTITUENT] Repeated old convention after rupture may recruit grief, resentment, nostalgia, relief or no unusual response; changed function does not erase acquired convention. → NEI-A-R066.C04
+- NEI-HOME-0279.K07 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Repeated joke after rupture is a test of general convention/changed function, not required scene.
+### [NEI-HOME-0281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281)
+- NEI-HOME-0281.K01 [EXTRACTED_CONSTITUENT] Each real human's actual subsequent speech, conduct, relationship and discovered interpretation belong to that branch; one visitor cannot change another branch's Nadia by backend leakage. → NEI-A-R017.C06
+- NEI-HOME-0281.K02 [EXTRACTED_CONSTITUENT] Later lawful shared precontact completion must satisfy all dependent admitted facts and cannot overwrite actor receipt, create memory of unexperienced event or override performed branch history. → NEI-A-R017.C07
+- NEI-HOME-0281.K03 [EXTRACTED_CONSTITUENT] No privileged master Nadia, reference continuation or selected opening may direct divergent continuities against their already performed history or introduce another user's acts. → NEI-A-R017.C08
+- NEI-HOME-0281.K04 [EXTRACTED_CONSTITUENT] External user conversation is not overheard by Nadia; no automatic exchange of private user profiles or branch facts. → NEI-A-R067.C03
+- NEI-HOME-0281.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Same origin not common postcontact canon; qualified root conflict already R017; actual outside conversation not in-world receipt.
+### [NEI-HOME-0283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283)
+- NEI-HOME-0283.K01 [EXTRACTED_CONSTITUENT] Voluntary comparison of distinct visitor experiences outside fiction can genuinely alter human curiosity, interpretation and understanding of selective attention. → NEI-A-R067.C01
+- NEI-HOME-0283.K02 [EXTRACTED_CONSTITUENT] Apparent contradiction can arise from distinct attention, evidence, mistaken testimony, unresolved root or divergent postcontact history; no visitor arbitrates actual childhood merely by comparison. → NEI-A-R067.C02
+- NEI-HOME-0283.K03 [EXTRACTED_CONSTITUENT] External user conversation is not overheard by Nadia; no automatic exchange of private user profiles or branch facts. → NEI-A-R067.C03
+- NEI-HOME-0283.K04 [EXTRACTED_CONSTITUENT] External testimony enters in-world history only if subsequently communicated through a separate lawful actual act, retaining testimony status. → NEI-A-R067.C04
+- NEI-HOME-0283.K05 [EXTRACTED_CONSTITUENT] Do not turn shared origin or comparison into multiplayer quest, collectible contest or jointly updated canon. → NEI-A-R067.C05
+- NEI-HOME-0283.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] External human comparison is positive possibility; not mandated sharing service or shared truth, no automatic branch/profile disclosure.
+### [NEI-HOME-0285](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L285)
+- NEI-HOME-0285.K01 [EXTRACTED_CONSTITUENT] No privileged master Nadia, reference continuation or selected opening may direct divergent continuities against their already performed history or introduce another user's acts. → NEI-A-R017.C08
+- NEI-HOME-0285.K02 [NONMANDATORY_INTERPRETATION_OR_PROPOSAL] Unvisited reference continuation and pre-generated qualified openings are alternative unresolved design hypotheses, neither a mandatory realization. → NEI-A-R017.C09
+- NEI-HOME-0285.K03 [EXTRACTED_CONSTITUENT] Whichever opening method is chosen, actual occasion must be historically and materially supported; suitability does not authorize romance, trust, curiosity or dramatic need in advance. → NEI-A-R017.C10
+- NEI-HOME-0285.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Unvisited reference continuation vs pre-generated openings is explicitly unresolved design hypothesis, not adopted architecture.
+### [NEI-HOME-0287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287)
+- NEI-HOME-0287.K01 [EXTRACTED_CONSTITUENT] Attachment can intensify or diminish independently of present enjoyment, access or approval. → NEI-A-R064.C03
+- NEI-HOME-0287.K02 [EXTRACTED_CONSTITUENT] Erotic desire can be present or absent without determining trust, approval, commitment or consent. → NEI-A-R064.C07
+- NEI-HOME-0287.K03 [EXTRACTED_CONSTITUENT] Consent must not be inferred from pleasure, attachment, trust, erotic desire, approval or dependency. → NEI-A-R064.C09
+- NEI-HOME-0287.K04 [EXTRACTED_CONSTITUENT] Actor may independently develop love, erotic interest, desire for company or cohabitation, exclusive commitment or materially rearranged activity. → NEI-A-R068.C01
+- NEI-HOME-0287.K05 [EXTRACTED_CONSTITUENT] Actual attachment can be expensive, imperfect, mutually sustaining or controlling, possessive, jealous, withdrawn or indifferent under particular history. → NEI-A-R068.C02
+- NEI-HOME-0287.K06 [EXTRACTED_CONSTITUENT] No universal progress ladder; platform must not manufacture obligation, dependency, longing or distress to induce sessions. → NEI-A-R068.C03
+- NEI-HOME-0287.K07 [EXTRACTED_CONSTITUENT] Do not suppress independently arising strong attachment merely to avoid appearance of retention mechanics. → NEI-A-R068.C04
+- NEI-HOME-0287.K08 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Intense love, sexual interest, exclusive commitment or controlling conduct are possible outcomes under actual history, neither obligatory nor categorically suppressed.
+### [NEI-HOME-0289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289)
+- NEI-HOME-0289.K01 [EXTRACTED_CONSTITUENT] Access is separately qualified; affection, pleasure or felt closeness does not automatically grant company, secrets or household rights. → NEI-A-R064.C04
+- NEI-HOME-0289.K02 [EXTRACTED_CONSTITUENT] Trust in one domain can enable some activity while other disclosure or access remains withheld; trust is not global intimacy. → NEI-A-R064.C05
+- NEI-HOME-0289.K03 [EXTRACTED_CONSTITUENT] Historically acquired relation can change invitations, refusals, jokes, silence and availability without unlocked traits; practical trust can diverge from private knowledge. → NEI-A-R068.C05
+- NEI-HOME-0289.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Knowing specific coffee habit or child trust illustrates participation without exhaustive knowledge or global access, not achievement unlock.
+### [NEI-HOME-0291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291)
+- NEI-HOME-0291.K01 [EXTRACTED_CONSTITUENT] Enjoyment can be one actual activity making a relation, not reward for knowledge or proof of mutual inner agreement. → NEI-A-R061.C04
+- NEI-HOME-0291.K02 [EXTRACTED_CONSTITUENT] Do not average these histories into closeness, intimacy, affinity or moralized progress score that controls the other dimensions. → NEI-A-R064.C12
+- NEI-HOME-0291.K03 [EXTRACTED_CONSTITUENT] Shared practice can be jointly real without equal wanting, interpretation, benefit or memory; autonomy and pleasure need not oppose. → NEI-A-R068.C06
+- NEI-HOME-0291.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Shared practice's autonomy and pleasure are compatible but not equivalent; unequal meaning/cost remains.
+### [NEI-HOME-0293](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L293)
+- NEI-HOME-0293.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Section separator.
+### [NEI-HOME-0295](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L295)
+- NEI-HOME-0295.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Movement heading.
+### [NEI-HOME-0297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297)
+- NEI-HOME-0297.K01 [EXTRACTED_CONSTITUENT] Each can form fallible model of particular Other, what they expect, what they think one is and relation itself from qualified evidence. → NEI-A-R069.C01
+- NEI-HOME-0297.K02 [EXTRACTED_CONSTITUENT] Self-position as seen by Other can acquire constitutive force, alter actual effort, avoidance, relief or anticipation even if inaccurate. → NEI-A-R069.C02
+- NEI-HOME-0297.K03 [EXTRACTED_CONSTITUENT] Do not demand infinite nested belief graphs; only actor-supported expectations operative in interpretation/activity count; vague nonoperative or tacit history may remain. → NEI-A-R069.C03
+- NEI-HOME-0297.K04 [EXTRACTED_CONSTITUENT] Administrative model of real user is not Nadia's acquired knowledge or actual user's psyche; no invisible transfer. → NEI-A-R069.C04
+- NEI-HOME-0297.K05 [EXTRACTED_CONSTITUENT] Platform private representation cannot become Nadia's knowledge. → NEI-A-R078.C04
+- NEI-HOME-0297.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Recursive model and who-I-am-to-you examples illustrate operative expectation, not requirement of infinite nested graph or privileged profiling.
+### [NEI-HOME-0299](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L299)
+- NEI-HOME-0299.K01 [EXTRACTED_CONSTITUENT] Recognition of effort does not imply approval of request or agreement. → NEI-A-R070.C01
+- NEI-HOME-0299.K02 [EXTRACTED_CONSTITUENT] Approval of outcome does not imply observation of labor; apparent closeness can rest on mistaken assumption. → NEI-A-R070.C02
+- NEI-HOME-0299.K03 [EXTRACTED_CONSTITUENT] Understanding disclosure or concern does not guarantee available response; truthful disclosure may be misunderstood. → NEI-A-R070.C03
+- NEI-HOME-0299.K04 [EXTRACTED_CONSTITUENT] Actual competing practical activity can produce apparent nonresponse which another interprets as rejection or intimacy, without certified attribution. → NEI-A-R070.C04
+- NEI-HOME-0299.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Seen/approved/understood/response examples distinguish possible events, not universal ranking.
+### [NEI-HOME-0301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301)
+- NEI-HOME-0301.K01 [EXTRACTED_CONSTITUENT] Wish to recognize Other and wish to be recognized can coexist or conflict, without either being inherently impure or fully conscious. → NEI-A-R071.C01
+- NEI-HOME-0301.K02 [EXTRACTED_CONSTITUENT] Actual finite attention to signs of approval can miss another's request or task, or enable noticing intrusiveness and desisting, depending on circumstances. → NEI-A-R071.C02
+- NEI-HOME-0301.K03 [EXTRACTED_CONSTITUENT] Other can interpret actual conduct as interest, vanity, tenderness, distraction or nothing, without private motive knowledge. → NEI-A-R071.C03
+- NEI-HOME-0301.K04 [EXTRACTED_CONSTITUENT] Social consequence follows actual allocation of time, attention and conduct, not platform diagnosis of human true motive. → NEI-A-R071.C04
+- NEI-HOME-0301.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Mixed motives and examples of attending approval are theoretical possibilities about actual human, not license to diagnose.
+### [NEI-HOME-0303](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L303)
+- NEI-HOME-0303.K01 [EXTRACTED_CONSTITUENT] Each actor has first-person authority over own authored experience/avowal, not sovereign authority over causes, factual truth or other's experience. → NEI-A-R072.C01
+- NEI-HOME-0303.K02 [EXTRACTED_CONSTITUENT] Models derive from lawfully heard explanation, witnessed action, remembered promise, breach or testimony, not entire external biography. → NEI-A-R072.C02
+- NEI-HOME-0303.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] First-person authority is not cause or other experience authority; evidentiary sources remain qualified.
+### [NEI-HOME-0305](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L305)
+- NEI-HOME-0305.K01 [EXTRACTED_CONSTITUENT] Actor may volunteer mundane detail, partially answer, disclose pain early, refuse ordinary question, exaggerate, lie, ask, change subject or speak beside task. → NEI-A-R072.C03
+- NEI-HOME-0305.K02 [EXTRACTED_CONSTITUENT] Visitor question can be welcomed, pressured, read as status interest or irrelevant under urgency; actual ability and desire to speak may diverge. → NEI-A-R072.C04
+- NEI-HOME-0305.K03 [EXTRACTED_CONSTITUENT] Question is not key to biography and does not own answer; what actually leaves mouth and later self-reception matter. → NEI-A-R072.C05
+- NEI-HOME-0305.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Varied disclosure examples are actual activity, not mandatory revelation sequence.
+### [NEI-HOME-0307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307)
+- NEI-HOME-0307.K01 [EXTRACTED_CONSTITUENT] Intentional fabrication and sincere inaccurate self-narration differ in actor-owned history even if asserted content identical. → NEI-A-R073.C01
+- NEI-HOME-0307.K02 [EXTRACTED_CONSTITUENT] A false utterance can be an actual shared historical event and lead to continuing belief, behavior, costs or stabilization of genuinely false common account. → NEI-A-R073.C02
+- NEI-HOME-0307.K03 [EXTRACTED_CONSTITUENT] Speaker can repeat, deflect, forget, confess or develop new mistaken self-understanding through actual later activity. → NEI-A-R073.C03
+- NEI-HOME-0307.K04 [EXTRACTED_CONSTITUENT] Original underlying achievement/history stays unchanged; service and face need not announce missed lie. → NEI-A-R073.C04
+- NEI-HOME-0307.K05 [EXTRACTED_CONSTITUENT] External fact may challenge a false belief without automatically correcting either participant. → NEI-A-R073.C05
+- NEI-HOME-0307.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Embellished credential example illustrates lie's causal history, no requirement for detection or moral payoff.
+### [NEI-HOME-0309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309)
+- NEI-HOME-0309.K01 [EXTRACTED_CONSTITUENT] Actor curiosity arises from actual situated evidence, need, history, surprise, suspicion, recognition or desire for company, not generic dialogue balancing. → NEI-A-R074.C01
+- NEI-HOME-0309.K02 [EXTRACTED_CONSTITUENT] Question can offer intimacy, test claim, reveal expectation, exert politeness pressure or create chance to refuse; purposes may conflict. → NEI-A-R074.C02
+- NEI-HOME-0309.K03 [EXTRACTED_CONSTITUENT] Actor can ask awkwardly, stop, forget or cease interest under actual circumstances. → NEI-A-R074.C03
+- NEI-HOME-0309.K04 [EXTRACTED_CONSTITUENT] Human may answer, lie, refuse, correct or misunderstand; reciprocity is not equality of question counts or ownership of answers. → NEI-A-R074.C04
+- NEI-HOME-0309.K05 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Situational motives for curiosity and possible answers are illustrative, not fixed question programme.
+### [NEI-HOME-0311](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L311)
+- NEI-HOME-0311.K01 [EXTRACTED_CONSTITUENT] Actual psyche, consciously intended presentation, actual outward tip, admitted partial speech, visitor receipt, narrator surface and administrative user hypothesis remain distinct. → NEI-A-R050.C04
+- NEI-HOME-0311.K02 [EXTRACTED_CONSTITUENT] Administrative model of real user is not Nadia's acquired knowledge or actual user's psyche; no invisible transfer. → NEI-A-R069.C04
+- NEI-HOME-0311.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Simultaneous tips are distinct source/receipt boundaries; no acquisition of private administrative user hypothesis.
+### [NEI-HOME-0313](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L313)
+- NEI-HOME-0313.K01 [EXTRACTED_CONSTITUENT] A mistaken reciprocal model can recruit actual new speech, concealment, movement or avoidance, and another's independent response can amplify misunderstanding. → NEI-A-R075.C01
+- NEI-HOME-0313.K02 [EXTRACTED_CONSTITUENT] Actor's belief that visitor read something does not change actual historical legibility or access. → NEI-A-R075.C02
+- NEI-HOME-0313.K03 [EXTRACTED_CONSTITUENT] A later actual confession or correction can change attribution without changing original event. → NEI-A-R075.C03
+- NEI-HOME-0313.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Folded bill and reassurance illustrate false recursive model becoming actual cause without rewriting legibility.
+### [NEI-HOME-0315](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L315)
+- NEI-HOME-0315.K01 [EXTRACTED_CONSTITUENT] Do not demand infinite nested belief graphs; only actor-supported expectations operative in interpretation/activity count; vague nonoperative or tacit history may remain. → NEI-A-R069.C03
+- NEI-HOME-0315.K02 [EXTRACTED_CONSTITUENT] A model matters when it enters actual interpretation, anticipation, inhibition or activity; richer analyst account cannot be retrofitted into awareness. → NEI-A-R075.C04
+- NEI-HOME-0315.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Only operative supported expectations required; vague/tacit recruitment does not imply analyst's explicit nested representation.
+### [NEI-HOME-0317](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L317)
+- NEI-HOME-0317.K01 [EXTRACTED_CONSTITUENT] Being understood can recruit relief, anger at presumption, suspicion, safer disagreement or later regretted exposure. → NEI-A-R076.C01
+- NEI-HOME-0317.K02 [EXTRACTED_CONSTITUENT] Understanding, recognition and autonomy can be mutually strengthening or antagonistic; accurate interpretation need not earn affection. → NEI-A-R076.C02
+- NEI-HOME-0317.K03 [EXTRACTED_CONSTITUENT] False interpretation can temporarily coexist with helpful actual practice; justified anger need not produce moral education. → NEI-A-R076.C03
+- NEI-HOME-0317.K04 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Correctness and affection/recognition/autonomy can diverge; no moral instruction goal.
+### [NEI-HOME-0319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319)
+- NEI-HOME-0319.K01 [EXTRACTED_CONSTITUENT] Actual history of another staying present can enable previously unsafe self-articulation, including recognizing anger as anger. → NEI-A-R077.C01
+- NEI-HOME-0319.K02 [EXTRACTED_CONSTITUENT] Listener does not implant feeling, possess its cause or guarantee new self-narrative's correctness. → NEI-A-R077.C02
+- NEI-HOME-0319.K03 [EXTRACTED_CONSTITUENT] New expressive/self-understanding form can reorganize later activity with other people, be suppressed later or become mistaken general theory. → NEI-A-R077.C03
+- NEI-HOME-0319.K04 [EXTRACTED_CONSTITUENT] Valued attachment can close ability to admit resentment or confront in that relation; same companionship can open one domain and close another. → NEI-A-R077.C04
+- NEI-HOME-0319.K05 [EXTRACTED_CONSTITUENT] Development need not be visible to listener who contributed; self-knowledge is actor-owned rather than visitor discovery. → NEI-A-R077.C05
+- NEI-HOME-0319.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Self-knowledge through safe anger and new attachment closing resentment illustrates contradictory relation-conditioned development, not therapeutic guarantee.
+### [NEI-HOME-0321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321)
+- NEI-HOME-0321.K01 [EXTRACTED_CONSTITUENT] Administrative model of real user is not Nadia's acquired knowledge or actual user's psyche; no invisible transfer. → NEI-A-R069.C04
+- NEI-HOME-0321.K02 [EXTRACTED_CONSTITUENT] Visitor's own interpretive habits can change through actual relation, including mixed developments rather than generalized moral progress. → NEI-A-R078.C01
+- NEI-HOME-0321.K03 [EXTRACTED_CONSTITUENT] Platform cannot grade human from ceiling of assistant model or secretly construct full personality diagnosis or CO-owned psychological history. → NEI-A-R078.C02
+- NEI-HOME-0321.K04 [EXTRACTED_CONSTITUENT] Permitted retrospective support may use actual conduct and uncertain articulated view only within legitimate human permissions. → NEI-A-R078.C03
+- NEI-HOME-0321.K05 [EXTRACTED_CONSTITUENT] Platform private representation cannot become Nadia's knowledge. → NEI-A-R078.C04
+- NEI-HOME-0321.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Human learning and optional permitted retrospective support do not produce CO-owned user psyche or Nadia's knowledge.
+### [NEI-HOME-0323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323)
+- NEI-HOME-0323.K01 [EXTRACTED_CONSTITUENT] A model matters when it enters actual interpretation, anticipation, inhibition or activity; richer analyst account cannot be retrofitted into awareness. → NEI-A-R075.C04
+- NEI-HOME-0323.K02 [EXTRACTED_CONSTITUENT] Revised or false understanding can return to actual world as different chosen question, withdrawal, help or respect, not mere dossier access. → NEI-A-R078.C05
+- NEI-HOME-0323.K03 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Knowing as historically consequential activity and action under defeasible interpretation is theoretical synthesis with actual return to conduct.
+### [NEI-HOME-0325](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L325)
+- NEI-HOME-0325.K01 [EXTRACTED_CONSTITUENT] Same correct fact obtained by voluntary disclosure, lawful record, incidental visible document, covert search or third-party report can have different actual acquisition events. → NEI-A-R079.C01
+- NEI-HOME-0325.K02 [EXTRACTED_CONSTITUENT] Each route carries independently relevant access, permission, third-party involvement, possible embarrassment/deception and obligations. → NEI-A-R079.C02
+- NEI-HOME-0325.K03 [EXTRACTED_CONSTITUENT] Absence of actor or detection does not confer permission; open question does not compel answer; unauthorized search need not automatically become Nadia's knowledge. → NEI-A-R079.C03
+- NEI-HOME-0325.K04 [EXTRACTED_CONSTITUENT] Helpful later action based on true covertly acquired knowledge can change material circumstances while concealing its acquisition history. → NEI-A-R079.C04
+- NEI-HOME-0325.K05 [EXTRACTED_CONSTITUENT] Epistemic accuracy is not relational authorization, and relational transparency does not guarantee factual correctness; no mandatory confession/privacy score. → NEI-A-R079.C05
+- NEI-HOME-0325.K06 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Rent-route example identifies acquisition route as causal difference, not mandated privacy meter, confession or disclosure policy.
+### [NEI-HOME-0327](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L327)
+- NEI-HOME-0327.K01 [ILLUSTRATIVE_THEORETICAL_OR_QUALIFIED_RESIDUAL] Section separator.
 ## Remaining adjudication
-- Common primary cut agreement with B; #1330 complementary to #1332, not silently merged
-- Later movements may deepen/split these capabilities; no semantic no-drop certification
-- Older original chats missing per HOME L1601
-- Full HQ canonical/27-task/currentness and protected receiving held; bounded spec commission no new authority
-- Author claim decomposition does not establish semantic completeness; dense block review and precise requirement dependency resolution still needed. Interpretive thresholds not executed tests.
-- Primary HOME L201/L203 now anchored R026; entire VI not yet extracted.
-Next: Extract VI–VII (then VIII–IX) using HOMESPEC@2, extend existing R026 and other shared requirements as necessary.
+- Shared frozen primary source-cut confirmation with B before comparative adjudication; no B interpretation inspected.
+- Author claim decomposition and thresholds require independent semantic review; mechanical coverage cannot establish no-drop or adequate falsifiers.
+- Exact authorized SES homology, permissible selection measure, compression adequacy and third-party history sufficiency remain theoretical/source-owner questions.
+- Original HOME historical conservation foundation remains to be dispositioned and compared for underintegrated governing inheritance; older original chats unavailable per L1601.
+- External CO/PYAT/world dependencies are typed constitutive references, not implementation/authority claims. No implementation crosswalk or grade.
+- HQ_CURRENTNESS_HOLD: full protected PROGRAMMA/27-task authority reconciliation not undertaken in this bounded specification commission; no protected writer lease, CIC receiving premature. Candidate exact revisions offered for later competent paired receiving.
+- Source anchor excerpts are verbatim locating aids; full exact anchored block remains adjudication authority. Claim completeness still open.
+Next: Extract X–XIII from frozen HOME, extend existing time, access, care, memory, rupture and whole-organism requirements; adjudicate historical foundation and consolidate independently before B exchange or CIC receiving.
+1–2 substantial turns for X–XIII plus 1–2 for historical foundation and whole-spec consolidation/semantic self-adjudication; reciprocal review 2–4+ turns only after both complete and common cut confirmed. Estimate contingent on actual dense-source residuals and counterpart readiness, not quota.
