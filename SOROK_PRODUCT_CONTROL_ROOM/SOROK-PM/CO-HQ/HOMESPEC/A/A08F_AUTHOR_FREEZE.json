@@ -1,0 +1,214 @@
+{
+  "record_type": "INDEPENDENT_AUTHOR_CANDIDATE_FREEZE",
+  "revision": "A08F",
+  "home": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+  },
+  "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+  "base_partitions": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
+      "previous_blob": "b130afe2f7439364f980857c58bc446e31e0cad9",
+      "revision": "A03N4-P1",
+      "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+      "derived_blob": "f3e0c36fedb4b64dbdefdafffad103d6967aba96",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
+      "previous_blob": "aae91dd76c19743533ef85618f1f4d3f4613ddac",
+      "revision": "A03N4-P2",
+      "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+      "derived_blob": "05e7630dfb8952c3ecbc10e442da273a6b63dacd",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
+      "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
+      "revision": "A03N4-P3",
+      "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+      "derived_blob": "a433fc8c3daef2f0083b4ca68416cbb74af304fb",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
+      "revision": "A04",
+      "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+      "derived_blob": "2f7c931eb6e4de6dcec412224f333979fbaa1649",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.md",
+      "revision": "A05",
+      "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+      "derived_blob": "04ae88f668035f577cfe37acbe4de798da94cb0e",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.md",
+      "revision": "A06",
+      "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+      "derived_blob": "cb2c18b22888f88b3c5bd2fed0ccbac5e9efe26b",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.md",
+      "revision": "A07",
+      "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+      "derived_blob": "3429938d2f69496eb403fcac2ec72bed008e5890",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    }
+  ],
+  "ordered_operative_amendments": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.md",
+      "revision": "A08T1R1",
+      "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+      "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f",
+      "blob": "8d1fb587d962a388c649cd91723fe7aa416265d6",
+      "immutable_commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.md",
+      "revision": "A08T2",
+      "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+      "blob": "09e93de93be97784610b10180d7f1b28a95eac99",
+      "immutable_commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c"
+    }
+  ],
+  "counts": {
+    "requirements": 164,
+    "capabilities": 32,
+    "blocks": 556,
+    "claims": 1780,
+    "retained_aggregates": 39,
+    "adjudicable_conditions": 1043,
+    "validation_obligation_records": 28,
+    "theoretical_question_records": 30,
+    "amendments": 112,
+    "touched_requirement_ids": 64,
+    "new_conditions": 3,
+    "source_findings": 18,
+    "independently_reviewed": 0,
+    "collision_routes": 13
+  },
+  "new_condition_ids": [
+    "CO-A-R12.C08",
+    "CO-A-R88.C08",
+    "CO-A-R160.C13"
+  ],
+  "changed_requirement_ids": [
+    "CO-A-R08",
+    "CO-A-R100",
+    "CO-A-R101",
+    "CO-A-R102",
+    "CO-A-R105",
+    "CO-A-R106",
+    "CO-A-R109",
+    "CO-A-R110",
+    "CO-A-R113",
+    "CO-A-R115",
+    "CO-A-R116",
+    "CO-A-R117",
+    "CO-A-R119",
+    "CO-A-R12",
+    "CO-A-R126",
+    "CO-A-R127",
+    "CO-A-R128",
+    "CO-A-R129",
+    "CO-A-R136",
+    "CO-A-R137",
+    "CO-A-R138",
+    "CO-A-R143",
+    "CO-A-R144",
+    "CO-A-R147",
+    "CO-A-R148",
+    "CO-A-R15",
+    "CO-A-R150",
+    "CO-A-R152",
+    "CO-A-R153",
+    "CO-A-R154",
+    "CO-A-R156",
+    "CO-A-R157",
+    "CO-A-R158",
+    "CO-A-R159",
+    "CO-A-R160",
+    "CO-A-R161",
+    "CO-A-R162",
+    "CO-A-R163",
+    "CO-A-R164",
+    "CO-A-R17",
+    "CO-A-R24",
+    "CO-A-R40",
+    "CO-A-R42",
+    "CO-A-R45",
+    "CO-A-R52",
+    "CO-A-R56",
+    "CO-A-R73",
+    "CO-A-R81",
+    "CO-A-R84",
+    "CO-A-R85",
+    "CO-A-R86",
+    "CO-A-R87",
+    "CO-A-R88",
+    "CO-A-R89",
+    "CO-A-R90",
+    "CO-A-R91",
+    "CO-A-R92",
+    "CO-A-R93",
+    "CO-A-R94",
+    "CO-A-R95",
+    "CO-A-R96",
+    "CO-A-R97",
+    "CO-A-R98",
+    "CO-A-R99"
+  ],
+  "scope": "Independent author first extraction and targeted whole-active-HOME semantic challenge; frozen before counterpart consultation. No implementation grade, no independent semantic acceptance, no claim of exhaustive historical dossier conservation.",
+  "mechanical_readback": {
+    "base_blobs_match": true,
+    "exact_home_match": true,
+    "operation_prior_preconditions": "PASS",
+    "all_unique_ids": "PASS",
+    "source_correspondence_bidirectional": "PASS",
+    "minimum_and_full_leaf_refs": "PASS",
+    "capability_projection_recomputation": "PASS",
+    "validation_source_links": "PASS",
+    "thirteen_distinct_collision_routes": "PASS",
+    "errors": []
+  },
+  "effective_projection": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+  "application_contract": {
+    "order": [
+      "Load immutable A07R1 seven partitions, in listed order.",
+      "Apply A08T1R1 then A08T2 SEMANTIC_AMENDMENT records, in file order. AMEND_CONDITION: assert prior named fields then replace set fields on condition. ADD_CONDITION: add condition, its parent requirement anchor, source coverage linked requirement and reciprocal claim exactly as specified. REPLACE_MINIMUM: assert complete prior minimum_circuit then assign set and update minimum_genuine_realization. SET_REQUIREMENT_SCOPE: assign only named fields.",
+      "For amended condition source claims preserve original claim text and add author_reviewed_proposition, author_reviewed_basis, author_review_revision. For new typed validation courts, add source coverage claim with ID <source_block_id>/<validation_id>, exact source_claim_id and source_anchor, null requirement/condition, disposition VALIDATION_OBLIGATION_NOT_ORGANISM_FUNCTION.",
+      "Recompute each touched requirement's full_realization_condition_ids from its ADJUDICABLE leaves and always_binding_boundary_ids from those with essential boundary role; do not impose actual instantiation of every positive alternative. Use the exact effective projection for new full_specified_realization, minimum, scoped alternative witnesses, conditional scopes and amended fields. Recompute owning capability minimum/full leaf lists and add new source anchors. Preserve all other base fields and original source claims. No extra grade from aggregate or composition routing.",
+      "Use A08F_EFFECTIVE_CORRECTIONS as read projection of changed fields, not a competing inventory. Unchanged records inherit A07R1 unchanged. G4 may materialize shared schema later."
+    ]
+  },
+  "residuals": [
+    "A08 is an author challenge, not independent no-drop verification. Untested semantic ambiguities and compound conditions may remain.",
+    "Mother-first proposal, generation-V3 cadence, representation comparisons, optional research and surface translation require scope-sensitive adjudication; source-grounded alternatives preserved.",
+    "The exact predecessor historical dossier and source-completeness hold, scientific validation and rights remain unresolved. No codebase inspection, CIC assessment, organism engineering or implementation grading occurred.",
+    "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination."
+  ],
+  "receiving": {
+    "status": "HQ_CURRENTNESS_HOLD",
+    "scope": "Protected PROGRAMMA/CURRENT_PROGRESS and G4/CIC receiving, full historical source and operational estate reconciliation not established. Candidate-only custody.",
+    "proposed_delta": "PM/G4 receive A08F exact candidate, preserved base/patch lineage, author corrections and independent-review pending status; route into existing CIC only after reciprocal exchange, without grade or new permanent IDs."
+  },
+  "next": "Reciprocal A/B adversarial exchange against exact frozen source, only when B independent candidate is likewise conserved. No implementation crosswalk until competent receiving."
+}

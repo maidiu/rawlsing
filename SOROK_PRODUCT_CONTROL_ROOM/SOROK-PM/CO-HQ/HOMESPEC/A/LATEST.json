@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A08T2",
+  "revision": "A08F",
   "predecessor_revision": {
-    "commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba",
-    "revision": "A08T1R1",
-    "blob": "a27ad5f541a96cb7a16627fad8737de41d022909"
+    "commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c",
+    "revision": "A08T2",
+    "blob": "351999ae1761c14bca27795ee20706ced26542db"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -79,21 +79,30 @@
   ],
   "outstanding_source_tranches": [],
   "actual_unresolved_work": [
-    "Effective readback and author freeze.",
-    "Independent adversarial semantic adequacy, remaining compounds and source-specific theory open.",
-    "G4 receiving and historical source completeness held."
+    "A08 is an author challenge, not independent no-drop verification. Untested semantic ambiguities and compound conditions may remain.",
+    "Mother-first proposal, generation-V3 cadence, representation comparisons, optional research and surface translation require scope-sensitive adjudication; source-grounded alternatives preserved.",
+    "The exact predecessor historical dossier and source-completeness hold, scientific validation and rights remain unresolved. No codebase inspection, CIC assessment, organism engineering or implementation grading occurred.",
+    "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination."
   ],
   "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
-  "next_eligible_operation": "Publish effective readback and freeze independent candidate, no B yet.",
+  "next_eligible_operation": "Reciprocal A/B adversarial exchange against exact frozen source, only when B independent candidate is likewise conserved. No implementation crosswalk until competent receiving.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
     "blocks": 556,
-    "claims": 1777,
+    "claims": 1780,
     "retained_aggregates": 39,
     "adjudicable_conditions": 1043,
     "new_leaves": 183,
-    "refined": 39
+    "refined": 39,
+    "validation_obligation_records": 28,
+    "theoretical_question_records": 30,
+    "amendments": 112,
+    "touched_requirement_ids": 64,
+    "new_conditions": 3,
+    "source_findings": 18,
+    "independently_reviewed": 0,
+    "collision_routes": 13
   },
   "retained_aggregate_ancestry": [
     {
@@ -507,7 +516,7 @@
     ],
     "all_applicable_boundary_leaves_binding": true
   },
-  "extraction_state": "AUTHOR_CHALLENGE_OPERATIVE_DELTAS_CONSERVED_PENDING_EFFECTIVE_READBACK",
+  "extraction_state": "AUTHOR_CANDIDATE_FROZEN_BEFORE_AB_REVIEW",
   "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
   "operative_amendments": [
     {
@@ -525,7 +534,11 @@
       "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.md",
       "revision": "A08T2",
       "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
-      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW"
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+      "blob": "09e93de93be97784610b10180d7f1b28a95eac99",
+      "immutable_commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c"
     }
-  ]
+  ],
+  "effective_corrections": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+  "freeze_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json"
 }
