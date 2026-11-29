@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
-  "next_eligible_operation": "Enter succession bank; address user U02 and conduct targeted source-authority repair before ordinary reciprocal closure.",
+  "next_eligible_operation": "Apply targeted A effective field corrections from crosswalk; B receives qualifications to prior review, no independent closure.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "USER_AUTHORITY_RECONCILIATION_HOLD_AFFECTED_SCOPES; CONSERVE_DUEL",
+  "duel_state": "HOME_REVIEW_CROSSWALK_CONSERVED_A_FIELD_REPAIRS_PENDING",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -599,5 +599,6 @@
     "revision": "A09D3R3-U02",
     "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
     "status": "BINDING_CORRECTIONS_RECORDED_EFFECTIVE_REPAIR_PENDING"
-  }
+  },
+  "home_review_crosswalk": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl"
 }
