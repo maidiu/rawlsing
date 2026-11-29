@@ -1,6 +1,6 @@
-# CO-A A03N3-P1 — normalized partition 1 (derived)
+# CO-A A03N4-P1 — normalized partition 1 (derived)
 
-Independent extraction in progress. Frozen HOME 1b040e100c07d4100b87389fd03cf8542a154f65. Prior partition at 99dd8068d7152bfa5cf29d716bd6528947951902, blob e1140530f9030702a242ec493de87aca654eee25. Candidate-local IDs; no implementation or B review. Retained aggregate IDs are not graded separately from their adjudicable children. Minimum circuit is scoped; full demands resolve to all leaf IDs and their source-grounded variability.
+Independent extraction in progress. Frozen HOME 1b040e100c07d4100b87389fd03cf8542a154f65. Prior partition at 99dd8068d7152bfa5cf29d716bd6528947951902, blob e1140530f9030702a242ec493de87aca654eee25. Candidate-local IDs; no implementation or B review. Retained aggregate IDs are not graded separately from their adjudicable children. Minimum circuit names specific adjudicable leaf IDs; all applicable boundary leaves remain binding; full demands resolve to all leaf IDs and their source-grounded variability.
 
 ## CO-A-C01 — Continuing life and recursive production
 
@@ -356,7 +356,7 @@ Dependencies: CO-A-R01, CO-A-R04, CO-A-R09
 
 Minimum circuit: Run same life grammar for a thin/no-survey actor and a qualified rich actor through actual abduction/recruitment, settlement and continuation; vary profile and world separately and ensure missing evidence does not replace psychology or rich detail merely decorate prose.
 
-Minimum IDs: CO-A-R08.C01, CO-A-R08.C02, CO-A-R08.C03, CO-A-R08.C04, CO-A-R08.C06. Applicable boundary leaves: CO-A-R08.C02, CO-A-R08.C03, CO-A-R08.C05.
+Minimum IDs: CO-A-R08.C01.01, CO-A-R08.C01.05, CO-A-R08.C02, CO-A-R08.C03, CO-A-R08.C04, CO-A-R08.C06. Applicable boundary leaves: CO-A-R08.C02, CO-A-R08.C03, CO-A-R08.C05.
 
 Full realization IDs: CO-A-R08.C02, CO-A-R08.C03, CO-A-R08.C04, CO-A-R08.C05, CO-A-R08.C06, CO-A-R08.C01.01, CO-A-R08.C01.02, CO-A-R08.C01.03, CO-A-R08.C01.04, CO-A-R08.C01.05.
 
@@ -404,7 +404,7 @@ Dependencies: CO-A-R08, CO-A-R05, CO-A-R24
 
 Minimum circuit: Change one qualified upstream structural condition at fixed actor history and one actor profile at fixed world; show independently grounded practical consequences and historically qualified formation changes without attitude-to-fact or predetermined psychic fate.
 
-Minimum IDs: CO-A-R09.C01, CO-A-R09.C02, CO-A-R09.C04. Applicable boundary leaves: CO-A-R09.C04, CO-A-R09.C05.
+Minimum IDs: CO-A-R09.C01.01, CO-A-R09.C01.02, CO-A-R09.C02.01, CO-A-R09.C04. Applicable boundary leaves: CO-A-R09.C04, CO-A-R09.C05.
 
 Full realization IDs: CO-A-R09.C03, CO-A-R09.C04, CO-A-R09.C05, CO-A-R09.C01.01, CO-A-R09.C01.02, CO-A-R09.C01.03, CO-A-R09.C01.04, CO-A-R09.C01.05, CO-A-R09.C02.01, CO-A-R09.C02.02, CO-A-R09.C02.03.
 
@@ -499,7 +499,7 @@ Dependencies: CO-A-R01, CO-A-R11, CO-A-R15
 
 Minimum circuit: Alter a distinct material bodily condition through actual provision, expenditure or development and show readiness/constraint changes independently of motive; a contrasting bodily process has different temporal/causal behavior, including dependence on actual care.
 
-Minimum IDs: CO-A-R10.C02, CO-A-R10.C03, CO-A-R10.C04. Applicable boundary leaves: CO-A-R10.C04, CO-A-R10.C05, CO-A-R10.C06.
+Minimum IDs: CO-A-R10.C02, CO-A-R10.C03.03, CO-A-R10.C03.04, CO-A-R10.C04. Applicable boundary leaves: CO-A-R10.C04, CO-A-R10.C05, CO-A-R10.C06.
 
 Full realization IDs: CO-A-R10.C01, CO-A-R10.C02, CO-A-R10.C04, CO-A-R10.C05, CO-A-R10.C06, CO-A-R10.C03.01, CO-A-R10.C03.02, CO-A-R10.C03.03, CO-A-R10.C03.04, CO-A-R10.C03.05, CO-A-R10.C03.06, CO-A-R10.C03.07.
 
@@ -542,7 +542,7 @@ Dependencies: CO-A-R10, CO-A-R04, CO-A-R24
 
 Minimum circuit: Real activity expends bodily resources and changes at least one independently varying experienced or practical return; demonstrate divergent cost/meaning in subsequent activity under controlled contrast, rather than independent fields with no causal use.
 
-Minimum IDs: CO-A-R11.C01, CO-A-R11.C02, CO-A-R11.C03. Applicable boundary leaves: CO-A-R11.C04.
+Minimum IDs: CO-A-R11.C01, CO-A-R11.C02.01, CO-A-R11.C02.03, CO-A-R11.C02.04, CO-A-R11.C03. Applicable boundary leaves: CO-A-R11.C04.
 
 Full realization IDs: CO-A-R11.C01, CO-A-R11.C03, CO-A-R11.C04, CO-A-R11.C02.01, CO-A-R11.C02.02, CO-A-R11.C02.03, CO-A-R11.C02.04.
 
@@ -592,7 +592,7 @@ Dependencies: CO-A-R03, CO-A-R10, CO-A-R16, CO-A-R19
 
 Minimum circuit: From actual bodily need/orientation and lived contrast, enable a tentative target-specific orientation or trial without prior stable motive; contrast no object/unknown expectation versus acquired anticipation and actual striving; later effects must differ historically.
 
-Minimum IDs: CO-A-R12.C01, CO-A-R12.C02, CO-A-R12.C03, CO-A-R12.C04. Applicable boundary leaves: CO-A-R12.C06, CO-A-R12.C07, CO-A-R12.C02.01, CO-A-R12.C02.02, CO-A-R12.C02.03, CO-A-R12.C05.01, CO-A-R12.C05.02, CO-A-R12.C05.03, CO-A-R12.C05.04, CO-A-R12.C05.05.
+Minimum IDs: CO-A-R12.C01, CO-A-R12.C02.01, CO-A-R12.C02.02, CO-A-R12.C02.03, CO-A-R12.C03, CO-A-R12.C04. Applicable boundary leaves: CO-A-R12.C06, CO-A-R12.C07, CO-A-R12.C02.01, CO-A-R12.C02.02, CO-A-R12.C02.03, CO-A-R12.C05.01, CO-A-R12.C05.02, CO-A-R12.C05.03, CO-A-R12.C05.04, CO-A-R12.C05.05.
 
 Full realization IDs: CO-A-R12.C01, CO-A-R12.C03, CO-A-R12.C04, CO-A-R12.C06, CO-A-R12.C07, CO-A-R12.C02.01, CO-A-R12.C02.02, CO-A-R12.C02.03, CO-A-R12.C05.01, CO-A-R12.C05.02, CO-A-R12.C05.03, CO-A-R12.C05.04, CO-A-R12.C05.05.
 
@@ -682,7 +682,7 @@ Dependencies: CO-A-R10, CO-A-R15, CO-A-R16, CO-A-R17
 
 Minimum circuit: From different actual histories with common biological grammar, acquire qualitatively different operations and demonstrate differing later exercise and further acquisition; hold age or speech fluency fixed so a hidden adult repertoire cannot pass.
 
-Minimum IDs: CO-A-R13.C01, CO-A-R13.C02, CO-A-R13.C04. Applicable boundary leaves: CO-A-R13.C03.
+Minimum IDs: CO-A-R13.C01, CO-A-R13.C02.01, CO-A-R13.C02.02, CO-A-R13.C04. Applicable boundary leaves: CO-A-R13.C03.
 
 Full realization IDs: CO-A-R13.C01, CO-A-R13.C03, CO-A-R13.C04, CO-A-R13.C02.01, CO-A-R13.C02.02, CO-A-R13.C02.03, CO-A-R13.C02.04, CO-A-R13.C02.05.
 
@@ -764,7 +764,7 @@ Dependencies: CO-A-R02, CO-A-R04, CO-A-R10, CO-A-R16, CO-A-R24
 
 Minimum circuit: Actual independent caregiver response enables or substitutes for child-owned performance; vary actual aid/receipt and demonstrate qualified child later exercise or no-change and caregiver separate later effect; intent alone cannot pass.
 
-Minimum IDs: CO-A-R15.C01, CO-A-R15.C02, CO-A-R15.C03, CO-A-R15.C04. Applicable boundary leaves: none separately classified.
+Minimum IDs: CO-A-R15.C01, CO-A-R15.C02.01, CO-A-R15.C02.02, CO-A-R15.C02.04, CO-A-R15.C03, CO-A-R15.C04. Applicable boundary leaves: none separately classified.
 
 Full realization IDs: CO-A-R15.C01, CO-A-R15.C03, CO-A-R15.C04, CO-A-R15.C05, CO-A-R15.C02.01, CO-A-R15.C02.02, CO-A-R15.C02.03, CO-A-R15.C02.04.
 
@@ -808,7 +808,7 @@ Dependencies: CO-A-R13, CO-A-R15, CO-A-R18, CO-A-R24
 
 Minimum circuit: Actual pedagogical/practical activity and actor-owned trial create a qualified means that changes later independently exercised conduct under changed setting; vary uptake or remove actual practice while preserving teacher intent and show no unearned ability.
 
-Minimum IDs: CO-A-R16.C01, CO-A-R16.C02, CO-A-R16.C03. Applicable boundary leaves: CO-A-R16.C05.
+Minimum IDs: CO-A-R16.C01.01, CO-A-R16.C01.04, CO-A-R16.C02, CO-A-R16.C03. Applicable boundary leaves: CO-A-R16.C05.
 
 Full realization IDs: CO-A-R16.C02, CO-A-R16.C03, CO-A-R16.C04, CO-A-R16.C05, CO-A-R16.C01.01, CO-A-R16.C01.02, CO-A-R16.C01.03, CO-A-R16.C01.04.
 
@@ -854,7 +854,7 @@ Dependencies: CO-A-R13, CO-A-R16, CO-A-R20
 
 Minimum circuit: A socially supplied actual method becomes independently performed actor-local internal operation and changes conduct or further end generation; contrast source teacher absent, rejected or changed setting, and distinguish fluent self-account from actual regulation.
 
-Minimum IDs: CO-A-R17.C01, CO-A-R17.C02, CO-A-R17.C03, CO-A-R17.C04. Applicable boundary leaves: CO-A-R17.C03, CO-A-R17.C02.01, CO-A-R17.C02.02, CO-A-R17.C02.03, CO-A-R17.C02.04, CO-A-R17.C02.05, CO-A-R17.C02.06.
+Minimum IDs: CO-A-R17.C01, CO-A-R17.C02.03, CO-A-R17.C02.04, CO-A-R17.C03, CO-A-R17.C04. Applicable boundary leaves: CO-A-R17.C03, CO-A-R17.C02.01, CO-A-R17.C02.02, CO-A-R17.C02.03, CO-A-R17.C02.04, CO-A-R17.C02.05, CO-A-R17.C02.06.
 
 Full realization IDs: CO-A-R17.C01, CO-A-R17.C03, CO-A-R17.C04, CO-A-R17.C05, CO-A-R17.C02.01, CO-A-R17.C02.02, CO-A-R17.C02.03, CO-A-R17.C02.04, CO-A-R17.C02.05, CO-A-R17.C02.06.
 
@@ -1023,7 +1023,7 @@ Dependencies: CO-A-R04, CO-A-R07, CO-A-R12, CO-A-R16
 
 Minimum circuit: An actual event recruits plural historically qualified streams; independently vary receipt/afterlife so current response may change without durable acquisition or qualified persistent form affects later activity; no compulsory winner or state update.
 
-Minimum IDs: CO-A-R21.C01, CO-A-R21.C02, CO-A-R21.C03. Applicable boundary leaves: CO-A-R21.C02, CO-A-R21.C05.
+Minimum IDs: CO-A-R21.C01, CO-A-R21.C02, CO-A-R21.C03.01, CO-A-R21.C03.03. Applicable boundary leaves: CO-A-R21.C02, CO-A-R21.C05.
 
 Full realization IDs: CO-A-R21.C01, CO-A-R21.C02, CO-A-R21.C04, CO-A-R21.C05, CO-A-R21.C03.01, CO-A-R21.C03.02, CO-A-R21.C03.03.
 
@@ -1076,7 +1076,7 @@ Dependencies: CO-A-R03, CO-A-R10, CO-A-R24, CO-A-R28
 
 Minimum circuit: Hold actor skill and desire fixed, vary actual means or enforceable access and observe independent settlement and later available course; let a real action change channel, not only belief about access.
 
-Minimum IDs: CO-A-R23.C01, CO-A-R23.C02, CO-A-R23.C03, CO-A-R23.C04. Applicable boundary leaves: CO-A-R23.C04, CO-A-R23.C05.
+Minimum IDs: CO-A-R23.C01.01, CO-A-R23.C01.02, CO-A-R23.C01.05, CO-A-R23.C02, CO-A-R23.C03, CO-A-R23.C04. Applicable boundary leaves: CO-A-R23.C04, CO-A-R23.C05.
 
 Full realization IDs: CO-A-R23.C02, CO-A-R23.C03, CO-A-R23.C04, CO-A-R23.C05, CO-A-R23.C01.01, CO-A-R23.C01.02, CO-A-R23.C01.03, CO-A-R23.C01.04, CO-A-R23.C01.05.
 
@@ -1120,7 +1120,7 @@ Dependencies: CO-A-R03, CO-A-R15, CO-A-R16, CO-A-R23
 
 Minimum circuit: Contrast actual helped versus independent contextual performance and hold skill fixed under altered material support/rights; independent settlement, expected effect and appraisal differ with consequences for later practice.
 
-Minimum IDs: CO-A-R24.C01, CO-A-R24.C02, CO-A-R24.C03, CO-A-R24.C04, CO-A-R24.C05. Applicable boundary leaves: CO-A-R24.C04.
+Minimum IDs: CO-A-R24.C01, CO-A-R24.C02.01, CO-A-R24.C02.02, CO-A-R24.C02.03, CO-A-R24.C02.04, CO-A-R24.C03, CO-A-R24.C04, CO-A-R24.C05. Applicable boundary leaves: CO-A-R24.C04.
 
 Full realization IDs: CO-A-R24.C01, CO-A-R24.C03, CO-A-R24.C04, CO-A-R24.C05, CO-A-R24.C02.01, CO-A-R24.C02.02, CO-A-R24.C02.03, CO-A-R24.C02.04.
 
@@ -1286,7 +1286,7 @@ Dependencies: CO-A-R03, CO-A-R20, CO-A-R23, CO-A-R24
 
 Minimum circuit: Hold outward nonperformance fixed across at least two actually different causes with distinct subsequent operational consequences; independently remove objective bar or change acquired apprehension and preserve their possible divergence.
 
-Minimum IDs: CO-A-R28.C01, CO-A-R28.C02, CO-A-R28.C03. Applicable boundary leaves: CO-A-R28.C04.
+Minimum IDs: CO-A-R28.C01.01, CO-A-R28.C01.02, CO-A-R28.C02.03, CO-A-R28.C02.04, CO-A-R28.C03. Applicable boundary leaves: CO-A-R28.C04.
 
 Full realization IDs: CO-A-R28.C03, CO-A-R28.C04, CO-A-R28.C01.01, CO-A-R28.C01.02, CO-A-R28.C01.03, CO-A-R28.C01.04, CO-A-R28.C01.05, CO-A-R28.C01.06, CO-A-R28.C02.01, CO-A-R28.C02.02, CO-A-R28.C02.03, CO-A-R28.C02.04.
 

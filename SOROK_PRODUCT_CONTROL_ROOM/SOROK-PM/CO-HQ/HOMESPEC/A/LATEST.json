@@ -2,10 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A03N3",
+  "revision": "A03N4",
   "predecessor_revision": {
-    "commit": "99dd8068d7152bfa5cf29d716bd6528947951902",
-    "revision": "A03E1"
+    "commit": "be5039fc41ed31669a03763a85fbf3b5d9558c25",
+    "revision": "A03N3",
+    "blob": "77992b04d30670602a54f3b6afdbfb210c56ca0c"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -16,20 +17,20 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
-      "previous_blob": "e1140530f9030702a242ec493de87aca654eee25",
-      "revision": "A03N3-P1"
+      "previous_blob": "b130afe2f7439364f980857c58bc446e31e0cad9",
+      "revision": "A03N4-P1"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
-      "previous_blob": "2efd1fa358bb4c7d5f9f6bb06174304f2c60de02",
-      "revision": "A03N3-P2"
+      "previous_blob": "aae91dd76c19743533ef85618f1f4d3f4613ddac",
+      "revision": "A03N4-P2"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
-      "previous_blob": "938068630375e8d63079b103b665b7b092bcd0b2",
-      "revision": "A03N3-P3"
+      "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
+      "revision": "A03N4-P3"
     }
   ],
   "completed_source_tranches": [
@@ -439,5 +440,37 @@
         "CO-A-R81.C02.06"
       ]
     }
-  ]
+  ],
+  "minimum_scope": {
+    "explicit_leaf_only": true,
+    "changed_requirement_ids": [
+      "CO-A-R08",
+      "CO-A-R09",
+      "CO-A-R10",
+      "CO-A-R11",
+      "CO-A-R12",
+      "CO-A-R13",
+      "CO-A-R15",
+      "CO-A-R16",
+      "CO-A-R17",
+      "CO-A-R21",
+      "CO-A-R23",
+      "CO-A-R24",
+      "CO-A-R28",
+      "CO-A-R39",
+      "CO-A-R40",
+      "CO-A-R41",
+      "CO-A-R43",
+      "CO-A-R45",
+      "CO-A-R47",
+      "CO-A-R50",
+      "CO-A-R52",
+      "CO-A-R53",
+      "CO-A-R56",
+      "CO-A-R60",
+      "CO-A-R61",
+      "CO-A-R81"
+    ],
+    "all_applicable_boundary_leaves_binding": true
+  }
 }

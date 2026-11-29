@@ -1,6 +1,6 @@
-# CO-A A03N3-P2 — normalized partition 2 (derived)
+# CO-A A03N4-P2 — normalized partition 2 (derived)
 
-Independent extraction in progress. Frozen HOME 1b040e100c07d4100b87389fd03cf8542a154f65. Prior partition at 99dd8068d7152bfa5cf29d716bd6528947951902, blob 2efd1fa358bb4c7d5f9f6bb06174304f2c60de02. Candidate-local IDs; no implementation or B review. Retained aggregate IDs are not graded separately from their adjudicable children. Minimum circuit is scoped; full demands resolve to all leaf IDs and their source-grounded variability.
+Independent extraction in progress. Frozen HOME 1b040e100c07d4100b87389fd03cf8542a154f65. Prior partition at 99dd8068d7152bfa5cf29d716bd6528947951902, blob 2efd1fa358bb4c7d5f9f6bb06174304f2c60de02. Candidate-local IDs; no implementation or B review. Retained aggregate IDs are not graded separately from their adjudicable children. Minimum circuit names specific adjudicable leaf IDs; all applicable boundary leaves remain binding; full demands resolve to all leaf IDs and their source-grounded variability.
 
 ## CO-A-C08 — New objects, analogies, generative means and changing functions
 
@@ -412,7 +412,7 @@ Dependencies: CO-A-R06, CO-A-R07, CO-A-R21, CO-A-R22, CO-A-R26, CO-A-R38
 
 Minimum circuit: Under actual overlapping activity histories, contrast coexistence, material competition and historically acquired psychic conflict, showing distinct later operation; directed durable relation or defense only after qualified formation, not merely inconsistent goals.
 
-Minimum IDs: CO-A-R39.C01, CO-A-R39.C02, CO-A-R39.C03. Applicable boundary leaves: CO-A-R39.C05.
+Minimum IDs: CO-A-R39.C01, CO-A-R39.C02.01, CO-A-R39.C02.03, CO-A-R39.C02.04, CO-A-R39.C03. Applicable boundary leaves: CO-A-R39.C05.
 
 Full realization IDs: CO-A-R39.C01, CO-A-R39.C03, CO-A-R39.C04, CO-A-R39.C05, CO-A-R39.C02.01, CO-A-R39.C02.02, CO-A-R39.C02.03, CO-A-R39.C02.04, CO-A-R39.C02.05.
 
@@ -457,7 +457,7 @@ Dependencies: CO-A-R04, CO-A-R21, CO-A-R22, CO-A-R38, CO-A-R39
 
 Minimum circuit: At fixed public act, vary one qualified simultaneous current and demonstrate actual change to tone, attention, practical premise or subsequent activity without changing chosen act; sever its causal ground and distinguish from mere hidden annotation or additive vote.
 
-Minimum IDs: CO-A-R40.C01, CO-A-R40.C02, CO-A-R40.C03, CO-A-R40.C05. Applicable boundary leaves: CO-A-R40.C04.
+Minimum IDs: CO-A-R40.C01.04, CO-A-R40.C01.05, CO-A-R40.C02, CO-A-R40.C03, CO-A-R40.C05. Applicable boundary leaves: CO-A-R40.C04.
 
 Full realization IDs: CO-A-R40.C02, CO-A-R40.C03, CO-A-R40.C04, CO-A-R40.C05, CO-A-R40.C01.01, CO-A-R40.C01.02, CO-A-R40.C01.03, CO-A-R40.C01.04, CO-A-R40.C01.05.
 
@@ -501,7 +501,7 @@ Dependencies: CO-A-R04, CO-A-R17, CO-A-R21, CO-A-R40
 
 Minimum circuit: Hold standing self-account fixed while qualified historical operation changes actual conduct; contrast accessible but unrecruited material and inaccessible causally effective formation, then bind actual expression and distinguish short carryover from acquired change.
 
-Minimum IDs: CO-A-R41.C01, CO-A-R41.C02, CO-A-R41.C03, CO-A-R41.C04. Applicable boundary leaves: CO-A-R41.C03, CO-A-R41.C05, CO-A-R41.C01.01, CO-A-R41.C01.02, CO-A-R41.C01.03, CO-A-R41.C01.04.
+Minimum IDs: CO-A-R41.C01.01, CO-A-R41.C01.02, CO-A-R41.C01.03, CO-A-R41.C01.04, CO-A-R41.C02, CO-A-R41.C03, CO-A-R41.C04. Applicable boundary leaves: CO-A-R41.C03, CO-A-R41.C05, CO-A-R41.C01.01, CO-A-R41.C01.02, CO-A-R41.C01.03, CO-A-R41.C01.04.
 
 Full realization IDs: CO-A-R41.C02, CO-A-R41.C03, CO-A-R41.C04, CO-A-R41.C05, CO-A-R41.C01.01, CO-A-R41.C01.02, CO-A-R41.C01.03, CO-A-R41.C01.04.
 
@@ -595,7 +595,7 @@ Dependencies: CO-A-R11, CO-A-R12, CO-A-R21, CO-A-R22, CO-A-R38, CO-A-R39, CO-A-R
 
 Minimum circuit: Actual acquired affective relation takes another feeling, relation or response as object and changes subsequent experience/action; vary the historical relation at equal simple affect labels or valence, and distinguish material settlement, consent and felt meaning.
 
-Minimum IDs: CO-A-R43.C01, CO-A-R43.C02, CO-A-R43.C03, CO-A-R43.C04. Applicable boundary leaves: CO-A-R43.C04.01, CO-A-R43.C04.02, CO-A-R43.C04.03, CO-A-R43.C04.04, CO-A-R43.C04.05.
+Minimum IDs: CO-A-R43.C01, CO-A-R43.C02, CO-A-R43.C03, CO-A-R43.C04.01, CO-A-R43.C04.02, CO-A-R43.C04.03, CO-A-R43.C04.05. Applicable boundary leaves: CO-A-R43.C04.01, CO-A-R43.C04.02, CO-A-R43.C04.03, CO-A-R43.C04.04, CO-A-R43.C04.05.
 
 Full realization IDs: CO-A-R43.C01, CO-A-R43.C02, CO-A-R43.C03, CO-A-R43.C05, CO-A-R43.C06, CO-A-R43.C04.01, CO-A-R43.C04.02, CO-A-R43.C04.03, CO-A-R43.C04.04, CO-A-R43.C04.05.
 
@@ -732,7 +732,7 @@ Dependencies: CO-A-R05, CO-A-R07, CO-A-R21, CO-A-R39, CO-A-R40, CO-A-R41
 
 Minimum circuit: Previously qualified acquired form under actual inhibition has indirect effect on a later current while remaining unexpressed; contrast genuine extinction, dormant/nonrecruited and unknown states with different later effects or no effect, without conserved quantity.
 
-Minimum IDs: CO-A-R45.C01, CO-A-R45.C02, CO-A-R45.C03, CO-A-R45.C05. Applicable boundary leaves: CO-A-R45.C05, CO-A-R45.C06, CO-A-R45.C01.01, CO-A-R45.C01.02, CO-A-R45.C01.03, CO-A-R45.C01.04, CO-A-R45.C02.01, CO-A-R45.C02.02, CO-A-R45.C02.03, CO-A-R45.C02.04, CO-A-R45.C02.05, CO-A-R45.C02.06.
+Minimum IDs: CO-A-R45.C01.02, CO-A-R45.C01.03, CO-A-R45.C01.04, CO-A-R45.C02.02, CO-A-R45.C02.05, CO-A-R45.C02.06, CO-A-R45.C03, CO-A-R45.C05. Applicable boundary leaves: CO-A-R45.C05, CO-A-R45.C06, CO-A-R45.C01.01, CO-A-R45.C01.02, CO-A-R45.C01.03, CO-A-R45.C01.04, CO-A-R45.C02.01, CO-A-R45.C02.02, CO-A-R45.C02.03, CO-A-R45.C02.04, CO-A-R45.C02.05, CO-A-R45.C02.06.
 
 Full realization IDs: CO-A-R45.C03, CO-A-R45.C04, CO-A-R45.C05, CO-A-R45.C06, CO-A-R45.C01.01, CO-A-R45.C01.02, CO-A-R45.C01.03, CO-A-R45.C01.04, CO-A-R45.C02.01, CO-A-R45.C02.02, CO-A-R45.C02.03, CO-A-R45.C02.04, CO-A-R45.C02.05, CO-A-R45.C02.06.
 
@@ -815,7 +815,7 @@ Dependencies: CO-A-R06, CO-A-R41, CO-A-R45, CO-A-R46
 
 Minimum circuit: With objective event fixed, vary actor-local recall/access and claim grounds independently; lawful articulation differs without fabricated ignorance or world fact; actual fallible account may guide action while truth remains independent.
 
-Minimum IDs: CO-A-R47.C01, CO-A-R47.C02, CO-A-R47.C03. Applicable boundary leaves: CO-A-R47.C02, CO-A-R47.C04, CO-A-R47.C01.01, CO-A-R47.C01.02, CO-A-R47.C01.03, CO-A-R47.C01.04, CO-A-R47.C01.05.
+Minimum IDs: CO-A-R47.C01.01, CO-A-R47.C01.02, CO-A-R47.C01.03, CO-A-R47.C01.04, CO-A-R47.C01.05, CO-A-R47.C02, CO-A-R47.C03. Applicable boundary leaves: CO-A-R47.C02, CO-A-R47.C04, CO-A-R47.C01.01, CO-A-R47.C01.02, CO-A-R47.C01.03, CO-A-R47.C01.04, CO-A-R47.C01.05.
 
 Full realization IDs: CO-A-R47.C02, CO-A-R47.C03, CO-A-R47.C04, CO-A-R47.C01.01, CO-A-R47.C01.02, CO-A-R47.C01.03, CO-A-R47.C01.04, CO-A-R47.C01.05.
 
@@ -937,7 +937,7 @@ Dependencies: CO-A-R05, CO-A-R06, CO-A-R41, CO-A-R45, CO-A-R46, CO-A-R47
 
 Minimum circuit: An actual later actor association or self-account differs from independently established original cause yet changes later action; contrast another's reading and actual causal contribution with fixed past, without rewarding narrative by rewriting history.
 
-Minimum IDs: CO-A-R50.C01, CO-A-R50.C02, CO-A-R50.C03. Applicable boundary leaves: CO-A-R50.C03, CO-A-R50.C01.01, CO-A-R50.C01.02, CO-A-R50.C01.03, CO-A-R50.C01.04, CO-A-R50.C01.05, CO-A-R50.C01.06, CO-A-R50.C01.07.
+Minimum IDs: CO-A-R50.C01.01, CO-A-R50.C01.02, CO-A-R50.C01.04, CO-A-R50.C01.05, CO-A-R50.C01.06, CO-A-R50.C01.07, CO-A-R50.C02, CO-A-R50.C03. Applicable boundary leaves: CO-A-R50.C03, CO-A-R50.C01.01, CO-A-R50.C01.02, CO-A-R50.C01.03, CO-A-R50.C01.04, CO-A-R50.C01.05, CO-A-R50.C01.06, CO-A-R50.C01.07.
 
 Full realization IDs: CO-A-R50.C02, CO-A-R50.C03, CO-A-R50.C01.01, CO-A-R50.C01.02, CO-A-R50.C01.03, CO-A-R50.C01.04, CO-A-R50.C01.05, CO-A-R50.C01.06, CO-A-R50.C01.07.
 
@@ -1035,7 +1035,7 @@ Dependencies: CO-A-R13, CO-A-R17, CO-A-R40, CO-A-R41, CO-A-R43, CO-A-R51
 
 Minimum circuit: Hold current affective conflict fixed, vary actual acquired expressive history/bodily-social setting; independent actor-produced gesture, timing or prosody changes lawfully and can affect later self/Other activity; observer adaptation cannot invent occurrence.
 
-Minimum IDs: CO-A-R52.C01, CO-A-R52.C02, CO-A-R52.C03, CO-A-R52.C05. Applicable boundary leaves: CO-A-R52.C04, CO-A-R52.C05, CO-A-R52.C06.
+Minimum IDs: CO-A-R52.C01.01, CO-A-R52.C01.02, CO-A-R52.C02.01, CO-A-R52.C02.02, CO-A-R52.C02.04, CO-A-R52.C02.05, CO-A-R52.C03, CO-A-R52.C05. Applicable boundary leaves: CO-A-R52.C04, CO-A-R52.C05, CO-A-R52.C06.
 
 Full realization IDs: CO-A-R52.C03, CO-A-R52.C04, CO-A-R52.C05, CO-A-R52.C06, CO-A-R52.C01.01, CO-A-R52.C01.02, CO-A-R52.C01.03, CO-A-R52.C01.04, CO-A-R52.C01.05, CO-A-R52.C02.01, CO-A-R52.C02.02, CO-A-R52.C02.03, CO-A-R52.C02.04, CO-A-R52.C02.05.
 
@@ -1080,7 +1080,7 @@ Dependencies: CO-A-R06, CO-A-R41, CO-A-R42, CO-A-R47, CO-A-R52
 
 Minimum circuit: Hold exact actual emitted occurrence fixed and vary observer's physical/modality-specific opportunity or acquired recognition; only receipt/interpretation changes; hold visible evidence fixed while true private cause varies and show inference cannot revise source event.
 
-Minimum IDs: CO-A-R53.C01, CO-A-R53.C02, CO-A-R53.C03, CO-A-R53.C04. Applicable boundary leaves: CO-A-R53.C01, CO-A-R53.C04, CO-A-R53.C05.
+Minimum IDs: CO-A-R53.C01, CO-A-R53.C02.01, CO-A-R53.C02.03, CO-A-R53.C02.04, CO-A-R53.C03, CO-A-R53.C04. Applicable boundary leaves: CO-A-R53.C01, CO-A-R53.C04, CO-A-R53.C05.
 
 Full realization IDs: CO-A-R53.C01, CO-A-R53.C03, CO-A-R53.C04, CO-A-R53.C05, CO-A-R53.C02.01, CO-A-R53.C02.02, CO-A-R53.C02.03, CO-A-R53.C02.04, CO-A-R53.C02.05.
 
@@ -1217,7 +1217,7 @@ Dependencies: CO-A-R41, CO-A-R43, CO-A-R47, CO-A-R50, CO-A-R52, CO-A-R53, CO-A-R
 
 Minimum circuit: Hold actor and objective fact fixed, vary addressee, actual shared task or authority/privacy conditions; actor independently selects actual distinct speech/non-speech act, listener receipt settles separately and may alter later relation/belief without rewriting objective fact.
 
-Minimum IDs: CO-A-R56.C01, CO-A-R56.C02, CO-A-R56.C03, CO-A-R56.C04, CO-A-R56.C05. Applicable boundary leaves: CO-A-R56.C06, CO-A-R56.C02.01, CO-A-R56.C02.02, CO-A-R56.C02.03, CO-A-R56.C02.04, CO-A-R56.C02.05.
+Minimum IDs: CO-A-R56.C01.02, CO-A-R56.C01.03, CO-A-R56.C01.04, CO-A-R56.C01.05, CO-A-R56.C01.06, CO-A-R56.C02.01, CO-A-R56.C02.02, CO-A-R56.C02.03, CO-A-R56.C02.04, CO-A-R56.C02.05, CO-A-R56.C03.01, CO-A-R56.C03.02, CO-A-R56.C03.06, CO-A-R56.C04, CO-A-R56.C05. Applicable boundary leaves: CO-A-R56.C06, CO-A-R56.C02.01, CO-A-R56.C02.02, CO-A-R56.C02.03, CO-A-R56.C02.04, CO-A-R56.C02.05.
 
 Full realization IDs: CO-A-R56.C04, CO-A-R56.C05, CO-A-R56.C06, CO-A-R56.C01.01, CO-A-R56.C01.02, CO-A-R56.C01.03, CO-A-R56.C01.04, CO-A-R56.C01.05, CO-A-R56.C01.06, CO-A-R56.C02.01, CO-A-R56.C02.02, CO-A-R56.C02.03, CO-A-R56.C02.04, CO-A-R56.C02.05, CO-A-R56.C03.01, CO-A-R56.C03.02, CO-A-R56.C03.03, CO-A-R56.C03.04, CO-A-R56.C03.05, CO-A-R56.C03.06, CO-A-R56.C03.07.
 
