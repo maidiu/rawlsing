@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "At least 1–2 further major source-domain review turns plus 2–4 reciprocal response/verification turns, conditional on actual findings.",
-  "next_eligible_operation": "Review B exact subsequent amendments/responses if present, verify against actual source; advance IX–XII; targeted R12/R40 splits and temporal junction; then reciprocal closure and receiving.",
+  "next_eligible_operation": "Apply targeted A amendments including B-D02 responses and pending compounds; verify exact replay; then reciprocal closure.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "SECOND_TRANCHE_AUTHOR_REPLAY_VERIFIED_RECIPROCAL_REVIEW_OPEN",
+  "duel_state": "THIRD_TRANCHE_FINDINGS_AND_B_SCOPED_CORRECTION_VERDICTS_CONSERVED",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -571,5 +571,8 @@
   "duel_second_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json",
   "duel_second_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl",
   "duel_second_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl",
-  "duel_second_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json"
+  "duel_second_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json",
+  "duel_third_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl",
+  "duel_B_verification": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl",
+  "duel_third_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json"
 }
