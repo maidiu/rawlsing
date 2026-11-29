@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A06",
+  "revision": "A07",
   "predecessor_revision": {
-    "commit": "2642c3dca5808d5c1c235fa7bdb7ca6e186e5b43",
-    "revision": "A05",
-    "blob": "462149bf53089862fbfac67df5661038db2fd84b"
+    "commit": "3f8566ee36ce0ee78f21dafb459608ca11d8f856",
+    "revision": "A06",
+    "blob": "1c06c0b51dd9ff674871694cbba513094dd2f865"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -46,15 +46,17 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.md",
       "revision": "A06"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.md",
+      "revision": "A07"
     }
   ],
   "completed_source_tranches": [
-    "L1–870 I–X"
+    "L1–1068 governing constitution and I–XII first extraction"
   ],
-  "outstanding_source_tranches": [
-    "XI L871–955",
-    "XII L956–1068"
-  ],
+  "outstanding_source_tranches": [],
   "actual_unresolved_work": [
     "Whole-HOME semantic audit, further splitting of any remaining compound claims where implementation states differ, specific theoretical tensions, cross-passage source reconciliation; no semantic completeness claimed.",
     "Independent A/B review and CIC receiving not begun; no implementation grades.",
@@ -62,17 +64,19 @@
     "Whole-HOME semantic reconciliation, fine granularity in remaining compound clauses, and minimum witness scope adjudication; independent B review not begun.",
     "Whole-HOME semantic reconciliation, finer granularity in compound clauses, minimum witness scope adjudication. No B review or implementation crosswalk.",
     "Whole-HOME semantic reconciliation, finer granularity and minimum witness scope adjudication.",
-    "No B review or implementation crosswalk."
+    "No B review or implementation crosswalk.",
+    "Whole-HOME independent semantic reconciliation across movements, minimum leaf scope/compound claims, causal ordering and nonredundancy. Prior I–VI coverage was requirement-led and needs targeted source-first gap challenge, not wholesale normalization.",
+    "A/B review not begun; implementation crosswalk and G4 receiving deferred; predecessor/dossier semantic completeness held, not reactivated as current HOME."
   ],
   "estimated_remaining_substantial_turns": "3–5 extraction/synthesis turns, then 2–4 adversarial review/revision turns; provisional.",
-  "next_eligible_operation": "Extract XI–XII, then whole-source author synthesis and resolve outstanding functional mappings before B.",
+  "next_eligible_operation": "Read back complete partition estate, independent author semantic adequacy challenge and cross-passage reconciliation before counterpart review.",
   "counts": {
-    "requirements": 145,
-    "capabilities": 28,
-    "blocks": 445,
-    "claims": 1577,
+    "requirements": 164,
+    "capabilities": 32,
+    "blocks": 556,
+    "claims": 1774,
     "retained_aggregates": 39,
-    "adjudicable_conditions": 939,
+    "adjudicable_conditions": 1040,
     "new_leaves": 183,
     "refined": 39
   },
@@ -487,5 +491,6 @@
       "CO-A-R81"
     ],
     "all_applicable_boundary_leaves_binding": true
-  }
+  },
+  "extraction_state": "FIRST_PASS_ENTIRE_ACTIVE_HOME_CONSERVED_SEMANTIC_ADJUDICATION_PENDING"
 }
