@@ -3486,7 +3486,7 @@
     "g4_receiving": "PROPOSED",
     "remaining": "independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving",
     "r2_trial_selection": {
-      "status": "PROPOSED",
+      "status": "EXECUTED_AT_SHA",
       "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
       "scopes": [
         "S-C11 source-to-C11 TEST_ONLY",
@@ -3494,8 +3494,30 @@
       ],
       "user_commission": 7250320512,
       "scope": "bounded worker trial not owner adoption",
-      "qualification": "NOT_EXECUTED_AT_THIS_SELECTION",
-      "protected": "UNCHANGED"
+      "qualification": "AUTHOR_SOURCEFREE_EXECUTED_NOT_INDEPENDENT",
+      "protected": "UNCHANGED",
+      "receipt": {
+        "resolver_sha": "b9e29a88251834e4b382e329f9c34b91a9c84ae0",
+        "runtime_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+        "receiving_test_cut": "9d2876648b0d86614dbdba91fee5b018c8eebc4a",
+        "run": 46230374997,
+        "job": 141244620198,
+        "scope": "sourcefree author trial; 11 structural selection tests, SAV+DTA bridge 2 tests, DHIKR->FF01 1 test; 35 metadata pins; not original qualification",
+        "status": "EXECUTED_AT_SHA"
+      }
+    },
+    "src04_provisional_dispatch": {
+      "status": "PROPOSED_G4_INTAKE_EXISTING_DISPATCH",
+      "implementation_sha": "c1785c5c966b02593896cee77b0716408018d7a6",
+      "owner_receipt": {
+        "url": "https://github.com/maidiu/rawlsing/issues/1444#issuecomment-7249405896",
+        "comment_id": 7249405896,
+        "author": "maidiu",
+        "updated_at": "2026-11-29T02:24:14Z",
+        "scope": "MainMac country8 construction first; author dispatch under existing historical grant; no independent qualification or adoption"
+      },
+      "scope": "MainMac country8 preflight/project/construct; current authority remains in original runner",
+      "prior_adverse_pin_correction": "8f8dc08b491e9e20b8ddb7a1c3df4155ef8033d4 original R2; 2b60e762 test-only correction"
     }
   }
 }
