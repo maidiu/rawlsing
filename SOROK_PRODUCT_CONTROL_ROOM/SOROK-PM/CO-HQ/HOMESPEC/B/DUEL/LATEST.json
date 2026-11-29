@@ -1,6 +1,6 @@
 {
-  "revision": "B-D04",
-  "stage": "SOURCE_CORRECTIVE_RECEIVING_AUTHOR_AMENDED_PENDING_RECIPROCAL_REVIEW",
+  "revision": "B-D05",
+  "stage": "ORIGINAL_HOMESPEC_TARGETED_SOURCE_REINTERROGATION_CORRECTED_PENDING_RECIPROCAL_RECEIVING",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -203,26 +203,36 @@
   ],
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D04",
-    "stage": "SOURCE_CORRECTIVE_RECEIVING_AUTHOR_AMENDED_PENDING_RECIPROCAL_REVIEW",
-    "prior_fields_replayed": 60,
-    "new_fields": 68,
-    "requirements": 61,
-    "existing_route_and_witness_repairs": 16,
-    "prior_B_findings_rechecked": 33,
-    "A_findings_received": 44,
-    "replay_errors": 0,
-    "scope": "Read all effective B minimum witnesses, all A09D4 dispositions and replacement witnesses; checked targeted consequential HOME passages, not exhaustive full-field/leaf audit. No new requirements or review bureaucracy.",
-    "unresolved": [
-      "A independent receiving of B-D04 and final targeted residual full-field/leaf scope, inherited historical owner/source crosswalk and exact cross-owner U01/U02 scope. A R12.C07 and R40.C01.04/.05 have distinct child leaves in A09D3R1; scoped source inspection supports split, not unresolved absence. G4 ancestry/identity reconciliation remains.",
-      "HQ_CURRENTNESS_HOLD for protected PROGRAMMA paired CURRENT_PROGRESS and G4/CIC receiving; no protected writer lease, full code/test/reviewer reconciliation or engineering/science grade. Proposed receiving: exact B-D04 candidate delta with A09D4, scope-qualified findings and retained courts."
+    "revision": "B-D05",
+    "stage": "ORIGINAL_HOMESPEC_TARGETED_SOURCE_REINTERROGATION_CORRECTED_PENDING_RECIPROCAL_RECEIVING",
+    "scope": "All 194 effective requirement parent propositions and full-realization summaries inspected in domain tranches, capability minimum/full aggregation reviewed, targeted original constituent, falsifier and reciprocal source-claim examination against exact HOME passages. Not every one of 1193 leaf propositions, every dense source claim or all old historical material independently reread; no exhaustive semantic adequacy certification.",
+    "prior_fields_replayed": 128,
+    "new_fields": 105,
+    "touched_existing_records": {
+      "REQUIREMENT": 41,
+      "CAPABILITY": 5,
+      "SOURCE_COVERAGE": 22
+    },
+    "scoped_witness_repairs": 1,
+    "errors": 0,
+    "important_corrections": [
+      "Actual practiced acquisition plus explicit model-level later consumer L101/L159 preserved; no exercise of every acquired power.",
+      "Exact inherited historical crosswalk L585 promoted from historical custody alone to operative conservation without live parity.",
+      "Source-stated held-axis and expressive courts retained as validation not separate runtime grades; topology comparisons remain mandatory at their claim scope.",
+      "U02 chronology full-scope and generation-V3 cadence full-scope.",
+      "D04 generalization witness corrected: analogy may be untried, generalization is not merely analogy.",
+      "Original leaf source dispositions updated together with amendments; explicit source classification corrected where HOME directly states."
     ],
-    "next_eligible_operation": "Reciprocal targeted verification of actual corrected fields and remaining real disagreements; competent G4 receiving after convergence. Do not repeat broad extraction or invent additional administrative requirements."
+    "unresolved": [
+      "Further targeted review of all remaining original leaf wording, dependency/role assignments and dense source claims where consequential; not a wholesale extraction. A's independent receiving of effective B-D04/D05 not established in this turn.",
+      "HQ_CURRENTNESS_HOLD: protected PROGRAMMA/CURRENT_PROGRESS paired records not edited; no authorized writer lease, full current implementation/test/reviewer reconciliation or G4/CIC receiving. Exact B-D05 source delta proposed for competent CO/PM/G4 receiving after reciprocal review. No PYAT decisions, engineering grades or new organism code."
+    ],
+    "next_eligible_operation": "Target real remaining discrepancies and receive counterpart correction assessment; no new inventory, proof bureaucracy or repeated broad reconstruction."
   },
   "predecessor_duel": {
-    "revision": "B-D03",
-    "commit": "6e8e23a314c2d93f738b5b7dd677be5f2016317b",
-    "pointer_blob": "ab1bb7ad659c9df1dd6d8be9e3ef96318ebc19e2"
+    "revision": "B-D04",
+    "commit": "b97d206acb82803837d091498d9b5d0c99b1b326",
+    "pointer_blob": "1aaf049084ef69e80940e910eb1cea3966c38d4a"
   },
   "effective_B_candidate": {
     "base_revision": "B-R10",
@@ -246,6 +256,12 @@
         "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
         "blob": "ccbd16d4f9c9ca8603833489fd5c797e5785ecce",
         "application": "MANDATORY AFTER B-D03-R1. FIELD_AMENDMENT exact ordered replacements. COMPOSITION_ROUTE_AMENDMENT and SCOPED_WITNESS_AMENDMENT replace named field of existing record by exact before-value; no new identity. REVIEW_FINDING_DISPOSITION supersedes prior judgment scope, not historical record. Current user corrections U02 authoritative; HOME anchors contextual not claim frozen text contains later mandate. Interpret every minimum as a scoped actual capability witness, not a mandatory plot or sole evidence procedure. All applicable source boundaries and explicit HOME proof courts remain binding. Later use or change required only at its claimed scope. Source-specific alternative realizations are not sequential requirements."
+      },
+      {
+        "revision": "B-D05-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+        "blob": "c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae",
+        "application": "MANDATORY AFTER B-D04-R1. Existing FIELD_AMENDMENT exact expected-before replacements apply by target_id to existing REQUIREMENT, CAPABILITY and SOURCE_COVERAGE records (explicit target_record_type; replay over all existing record identities, not only requirements). No new identity. SCOPED_WITNESS_AMENDMENT replaces prior existing witness field. Original source and independent candidate preserved. Explicit source-prescribed courts retained at evidential scope. User chronology overlays distinguished from frozen HOME."
       }
     ]
   },
