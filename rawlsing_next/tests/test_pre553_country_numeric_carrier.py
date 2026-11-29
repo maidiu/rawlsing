@@ -11,6 +11,21 @@ from rawlsing_next.pre553_country_numeric_carrier import (
 )
 
 class CountryNumeric(unittest.TestCase):
+    def test_original_preparation_requires_independent_retention_and_wave(self):
+        from rawlsing_next.pre553_country_numeric_carrier import CountryWorkloadSession,CountryCarrierError
+        from rawlsing_next.pre553_issued_workload import OriginalWaveIdentity
+        wave=OriginalWaveIdentity("SRC04","fixture-only","AB","1")
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",original_wave=wave)
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",original_wave=wave,
+                require_preparation_retention=lambda:True,reuse_query_preparation=True)
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",require_preparation_retention=lambda:True)
+
     def test_event_preimage_split_is_exact_independent_canonical_hash(self):
         from rawlsing_next.pre553_source_backed_c11_facade import _event_identity_hashes,SourceBackedC11FacadeError
         from rawlsing_next.pre553_empirical_objects import semantic_hash,Pre553IntegrityError
@@ -471,6 +486,27 @@ class CountryNumeric(unittest.TestCase):
                 self.assertIsInstance(compact.public_objects.lane.bodies,_CountryEventBodies)
                 self.assertEqual(compact.release_ref,direct.release_ref)
                 self.assertEqual(compact.replay_manifest.ref,direct.replay_manifest.ref)
+                # Independent I02-only preparation and cold reopen: no issued
+                # workload, query catalog or test-only decision resolver.
+                from rawlsing_next.pre553_country_numeric_carrier import prepare_country_release
+                private=Path(d)/"preparation"
+                private.mkdir(mode=0o700)
+                prep=private/"headers.gz"
+                kw=dict(require_source_current=lambda:True,require_preparation_current=lambda:True,
+                        preparation_path=prep)
+                identity,pin=prepare_country_release(path,rec,subset,**kw)
+                self.assertEqual(identity.release_ref,compact.release_ref)
+                self.assertEqual(identity.replay_ref,compact.replay_manifest.ref)
+                self.assertEqual(prepare_country_release(path,rec,subset,preparation_pin=pin,**kw),
+                                 (identity,pin))
+                with self.assertRaisesRegex(CountryCarrierError,"retention not current"):
+                    prepare_country_release(path,rec,subset,**{**kw,"require_preparation_current":lambda:False})
+                with self.assertRaisesRegex(CountryCarrierError,"construction permission not current"):
+                    prepare_country_release(path,rec,subset,**{**kw,"require_source_current":lambda:False})
+                with self.assertRaisesRegex(CountryCarrierError,"existing artifact"):
+                    prepare_country_release(path,rec,subset,**kw)
+                with self.assertRaises(CountryCarrierError):
+                    prepare_country_release(path,rec,subset,preparation_pin=replace(pin,artifact_sha256="0"*64),**kw)
                 from rawlsing_next.pre553_c11_integrity import _PackedClosureRefs
                 from rawlsing_next.pre553_empirical_objects import URN_PREFIX,RespondentEvent
                 packed=compact.replay_manifest.closure_refs
@@ -1044,6 +1080,69 @@ class CountryNumeric(unittest.TestCase):
                     executor.execute_i05(discovery_authority_ref=discovery.ref,group_scope=group)
                 finally:
                     group.close()
+            # Generated-fixture original-shaped admission witness ONLY.
+            # The actual R3 producer and U43/I03/I05 are not mocked.
+            import dataclasses, os
+            from tools.pyat_country_issued_packet import PACKET_SCHEMA,load_packet
+            from tools.pyat_src04_original_preparation import held_preparation_identity,investigate_prepared
+            from rawlsing_next.pre553_country_numeric_carrier import prepare_country_release
+            from rawlsing_next.pre553_issued_workload import OriginalWaveIdentity,material,admit
+            from unittest.mock import patch
+            from rawlsing_next import pre553_source_backed_c11_facade as facade
+            prepared=p/"prepared.gz"
+            identity,pin=prepare_country_release(path,receipt,projection,
+                require_source_current=lambda:True,require_preparation_current=lambda:True,
+                preparation_path=prepared)
+            pin_sha=hashlib.sha256(canonical(dataclasses.asdict(pin))).hexdigest()
+            old={"phase":"I02_PREPARE_EXECUTED__NO_INVESTIGATION","investigation_executed":False,
+                 "country":1,"physical_sha256":receipt.sha256,"physical_bytes":receipt.bytes,
+                 "preparation_sha256":pin.artifact_sha256,"preparation_bytes":pin.artifact_bytes,
+                 "pin_sha256":pin_sha,"release_identity":identity.as_dict()}
+            self.assertEqual(held_preparation_identity(old,pin,country=1,receipt=receipt,pin_sha=pin_sha),identity)
+            with self.assertRaisesRegex(RuntimeError,"RECEIPT_OR_ABI"):
+                held_preparation_identity({**old,"preparation_bytes":0},pin,country=1,receipt=receipt,pin_sha=pin_sha)
+            wave=OriginalWaveIdentity("SRC04","GENERATED-FIXTURE-NOT-ORIGINAL","fixture","1")
+            def write_private(name,value):
+                target=p/name
+                data=canonical(value)
+                target.write_bytes(data);os.chmod(target,0o600)
+                return target,hashlib.sha256(data).hexdigest()
+            packets=[]
+            for j,(reqs,disc) in enumerate(((requests[:1],()),(requests[1:],ds))):
+                w=replace(workload,decision_ref=_ref("TEST_ONLY_DECISION",f"r4-fixture-{j}"),
+                          requests=reqs,discoveries=disc,original_wave_identity=wave)
+                rec=replace(record,decision_ref=w.decision_ref,scope="ORIGINAL_SOURCE_GRANTED",
+                    original_wave_identity=wave,expected_jobs=operation_jobs(reqs,disc),
+                    envelope_sha256=semantic_hash(w.envelope()))
+                env=w.envelope();env.pop("projection")
+                packet={"schema":PACKET_SCHEMA,"physical_sha256":receipt.sha256,
+                        "country_key":receipt.country_key,"projection_identity":projection.cache_identity,
+                        "release_identity":identity.as_dict(),"decision_ref":w.decision_ref.as_dict(),"envelope":env}
+                pp,ps=write_private(f"packet{j}.json",packet)
+                dp,ds_sha=write_private(f"decision{j}.json",material(rec))
+                loaded=load_packet(pp,ps,dp,ds_sha,projection=projection,physical_receipt=receipt,
+                                   release_identity=identity,host=host,purpose=purpose)
+                self.assertEqual(loaded[0].envelope(),w.envelope())
+                self.assertEqual(admit(loaded[0],loaded[1],host=host,purpose=purpose,expected_wave=wave),rec)
+                packets.append(loaded)
+                with self.assertRaisesRegex(Exception,"PIN_MISMATCH"):
+                    load_packet(pp,"0"*64,dp,ds_sha,projection=projection,physical_receipt=receipt,
+                                release_identity=identity,host=host,purpose=purpose)
+            got=[]
+            with patch.object(facade,"_validate_country_produced_release",
+                              wraps=facade._validate_country_produced_release) as builds:
+                investigate_prepared(path,receipt,prepared,pin,identity,packets,host=host,purpose=purpose,
+                    source_current=lambda:True,retention_current=lambda:True,
+                    on_result=lambda x,t:got.append(x))
+                self.assertLessEqual(builds.call_count,1)
+            self.assertEqual(sum(len(x.result.receipts) for x in got),3)
+            self.assertTrue(all(x.result.summary.full_coverage and x.release_identity==identity for x in got))
+            self.assertEqual(hashlib.sha256(prepared.read_bytes()).hexdigest(),pin.artifact_sha256)
+            (p/"decision0.json").unlink()
+            with self.assertRaises(Exception):
+                investigate_prepared(path,receipt,prepared,pin,identity,packets,host=host,purpose=purpose,
+                    source_current=lambda:True,retention_current=lambda:True,
+                    on_result=lambda *_:self.fail("withdrawn decision executed"))
             pub=execute_publish_country(workload,resolver,host=host,purpose=purpose,
                 country_path=path,country_receipt=receipt,root_dir=products)
             self.assertTrue(pub.complete)

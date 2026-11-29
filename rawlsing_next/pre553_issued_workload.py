@@ -1098,12 +1098,21 @@ def _execute_issued_workload(workload: NativeWorkload, resolver: CurrentDecision
         if source.source_sha256 != record.source_sha256:
             raise WorkloadAdmissionError("SOURCE_FACTORY_RETURNED_WRONG_EDITION")
         check_current()
-        # Bounded sourcefree country opt-in only. Original sources and other
-        # carriers retain the incumbent admission path until qualified.
+        # Original session entry still uses the ordinary independently
+        # admitted original envelope. No TEST_ONLY prepared-envelope or
+        # saved-product publication authority is inherited.
         from rawlsing_next.pre553_country_numeric_carrier import _CountryPhysicalStream,CountryWorkloadSession
-        if _country_session is not None and (type(_country_session) is not CountryWorkloadSession
-                or record.scope!="TEST_ONLY_SOURCEFREE"):
-            raise WorkloadAdmissionError("EXACT_SOURCEFREE_COUNTRY_SESSION_REQUIRED")
+        if _country_session is not None:
+            if type(_country_session) is not CountryWorkloadSession:
+                raise WorkloadAdmissionError("EXACT_COUNTRY_SESSION_REQUIRED")
+            wave=_country_session._original_wave
+            if wave is None:
+                if record.scope!="TEST_ONLY_SOURCEFREE":
+                    raise WorkloadAdmissionError("EXACT_SOURCEFREE_COUNTRY_SESSION_REQUIRED")
+            elif (record.scope!="ORIGINAL_SOURCE_GRANTED" or allow_test_only
+                    or expected_wave!=wave or record.original_wave_identity!=wave
+                    or not callable(_country_session._require_preparation_retention)):
+                raise WorkloadAdmissionError("EXACT_ORIGINAL_COUNTRY_SESSION_REQUIRED")
         if _country_scope is not None and type(source) is not _CountryPhysicalStream:
             raise WorkloadAdmissionError("COUNTRY_ADMISSION_REQUIRES_LIVE_COUNTRY_STREAM")
         if (_country_scope is None and type(source) is _CountryPhysicalStream

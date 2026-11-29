@@ -2041,7 +2041,7 @@ def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBin
     return tuple(result)
 
 
-def _packed_routing(doc,questions,respondents,*,active_rows):
+def _packed_routing(doc,questions,respondents,*,active_rows,selected_rows=None):
     """Use the existing R17 rule-grain producer on exact R157 config inputs.
 
     The incumbent expanded producer supplies each real representative.
@@ -2058,6 +2058,8 @@ def _packed_routing(doc,questions,respondents,*,active_rows):
             if selector!="ALL" and any(row<1 or row>active_rows for row in rows):
                 raise SourceConfigurationFactoryError(
                     "routing row selector is outside the active source row range")
+            if selected_rows is not None:
+                rows=(row for row in rows if row in selected_rows)
             dependencies=tuple(_ref(x) for x in rule.get("dependency_refs",()))
             # Universe is part of the shared template. Never coalesce
             # disjoint runs or reorder the original issued incidence.
@@ -2106,6 +2108,7 @@ def build_governed_c11_projection(
     row_count: int | None = None,
     row_native_keys: Mapping[int, ExactRef | TypedAbsence] | None = None,
     packed_routing: bool = False,
+    country_row_ordinals: tuple[int, ...] | None = None,
 ) -> GovernedC11Projection:
     """Construct the actual ``GovernedC11Projection`` from a validated config.
 
@@ -2119,6 +2122,16 @@ def build_governed_c11_projection(
     doc = _doc(config)
     active_sha, active_rows, artifact_id, study_id, release_id = _active_identity(
         doc, source_sha256=source_sha256, row_count=row_count)
+    selected_rows=None
+    if country_row_ordinals is not None:
+        if (not packed_routing or type(country_row_ordinals) is not tuple
+                or not country_row_ordinals
+                or any(type(row) is not int or not 1<=row<=active_rows
+                       for row in country_row_ordinals)
+                or tuple(sorted(set(country_row_ordinals)))!=country_row_ordinals):
+            raise SourceConfigurationBindingError(
+                "country projection requires exact sorted distinct original row ordinals and packed routing")
+        selected_rows=frozenset(country_row_ordinals)
     authority_snapshots = tuple(
         AuthoritySnapshot(**payload) for payload in doc["authority"]["snapshots"])
     universes = tuple(EmpiricalUniverse(**payload) for payload in doc["universe"]["universes"])
@@ -2130,7 +2143,12 @@ def build_governed_c11_projection(
     row_bindings = tuple(
         RowRespondentBinding(row, respondent.ref)
         for row, respondent in enumerate(respondents, 1)
+        if selected_rows is None or row in selected_rows
     )
+    # Keep the full original row-indexed roster only for the routing
+    # producer; the actual country projection retains selected respondents.
+    country_respondents=(respondents if selected_rows is None else
+                         tuple(respondents[row-1] for row in country_row_ordinals))
     binding = doc["binding"]
     if binding["identity_class"] == IDENTITY_CLASS_FIXTURE:
         fixture = binding["fixture_provenance"]
@@ -2152,13 +2170,15 @@ def build_governed_c11_projection(
         instrument_release_id=instrument_id,
         source_snapshot_retention_ref=snapshot_ref,
         universes=universes,
-        respondents=respondents,
+        respondents=country_respondents,
         row_bindings=row_bindings,
         questions=tuple(questions_by_id.values()),
         response_slots=_response_slots(doc, questions_by_id),
         coordinate_slots=_coordinate_slots(doc),
-        routing=(_packed_routing if packed_routing else _routing)(
-            doc, questions_by_id, respondents, active_rows=active_rows),
+        routing=(_packed_routing(doc,questions_by_id,respondents,
+                     active_rows=active_rows,selected_rows=selected_rows)
+                 if packed_routing else _routing(doc,questions_by_id,respondents,
+                     active_rows=active_rows)),
         weight_slots=_weight_slots(doc),
         authority_snapshots=authority_snapshots,
         source_relations=_source_relations(doc),
