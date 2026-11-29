@@ -16,6 +16,10 @@ SOURCE="2a48ba4b2f23d022a2dfe4b8a0cc685febbd82579b5434f9ecd96ed4c1243d18"
 CONFIG="5e107de4baf43f11a2a3e739e05481d8008de6f90951e86a170fb4d804ef3ff5"
 CANONICAL_CONFIG="28630f26b491dcbce411667e3ad285ea42b40abf2d0176056a8a15d1ecad768d"
 CODEBOOK="2feaf9af9a01766e0c9a307dd79166ba13f771a9a52e445dbde5f365b7646cde"
+# Independently reviewed original runtime config, not metadata-only v2.
+QUALIFIED_RUNTIME="ba886d87763fdeb4d91df784b9672d6604081c9eaf81fd9ef6b3d334d4a387e0"
+QUALIFIED_RESPONSE_SLOTS=frozenset(range(3,182))-{27,158}
+QUALIFIED_COORDINATE_SLOTS=frozenset((1,2,158))
 RECEIPTS="25167e0bc8943ea758090b68ea2b669b441e1ef77809e95ded142d9ad77cefed"
 COUNTRIES={1:1143,2:1270,3:1300,4:1277,6:1195,7:717,8:435}
 RESERVE=8*1024**3
@@ -101,11 +105,74 @@ def load_provider(path,expected):
     require(callable(getattr(mod,"bind_country",None)),"PROVIDER_BIND_COUNTRY_REQUIRED")
     return mod
 
+def source_local_slice(document, selected_response, selected_coordinate):
+    """Recover accepted October SRC04 full_runner._slice_config.
+
+    Historical source 303a57851785557fff8229e29a5554717168cbd1,
+    campaign_src04_completion/release/full_runner.py:556-576.
+    Withhold unissued canonical material, not source-native observations.
+    Preserve physical slots, authority snapshots and typed routing.
+    """
+    from copy import deepcopy
+    doc=deepcopy(document)
+    doc["response_slots"]=[s for s in doc["response_slots"]
+                           if s["slot"]["ordinal"] in selected_response]
+    doc["coordinate_slots"]=[s for s in doc["coordinate_slots"]
+                             if s["slot"]["ordinal"] in selected_coordinate]
+    require({s["slot"]["ordinal"] for s in doc["response_slots"]}==selected_response
+            and {s["slot"]["ordinal"] for s in doc["coordinate_slots"]}==selected_coordinate,
+            "QUALIFIED_SOURCE_LOCAL_SLOT_SELECTION_MISMATCH")
+    qids={s["question_id"] for s in doc["response_slots"]}
+    doc["questions"]=[s for s in doc["questions"] if s["question_id"] in qids]
+    doc["routing"]=[s for s in doc["routing"] if s["question_id"] in qids]
+    doc["supported_scope"]["supported_question_ids"]=[
+        x for x in doc["supported_scope"]["supported_question_ids"] if x in qids]
+    withheld=0
+    for section in doc["response_slots"]:
+        for value in section["values"]:
+            if value.get("canonical_value") is not None or value.get("transform_authority_ref") is not None:
+                withheld+=1
+            value["canonical_value"]=None
+            value["transform_authority_ref"]=None
+            value["extra_authority_refs"]=[]
+    for question in doc["questions"]:
+        if "typed_absence_state" not in question["canonical_question_ref_or_typed_absence"]:
+            withheld+=1
+        question["canonical_question_ref_or_typed_absence"]={
+            "typed_absence_state":"NOT_AUTHORIZED","detail":None}
+    require(not doc["weight_slots"] and all(
+        s.get("canonical_coordinate_ref") is None
+        and all(v.get("canonical_value") is None for v in s.get("values",()))
+        for s in doc["coordinate_slots"]), "UNQUALIFIED_COORDINATE_OR_WEIGHT_MATERIAL")
+    return doc,withheld
+
+def qualified_source_local_config(path):
+    from rawlsing_next.pre553_r157_projection_adapter import (
+        SourceConfig,load_source_config,canonical_config_hash)
+    require(path.is_file(),"HOLD_EXACT_HISTORICAL_SRC04_RUNTIME_CONFIG_NOT_FOUND")
+    cfg=load_source_config(path)
+    require(canonical_config_hash(cfg)==QUALIFIED_RUNTIME
+            and cfg.source_id=="SRC04" and cfg.identity_class=="ORIGINAL_SOURCE"
+            and cfg.active_source_sha256==SOURCE and cfg.active_row_count==7337,
+            "HOLD_HISTORICAL_SRC04_RUNTIME_CONFIG_PIN_MISMATCH")
+    require(len(cfg.document["physical_slots"])==181
+            and len(cfg.document["response_slots"])==178
+            and len(cfg.document["coordinate_slots"])==3
+            and any(s["slot"]=={"ordinal":27,"name":"q217"}
+                    for s in cfg.document["response_slots"]),
+            "HISTORICAL_SRC04_RUNTIME_SCOPE_MISMATCH")
+    doc,withheld=source_local_slice(cfg.to_dict(),QUALIFIED_RESPONSE_SLOTS,
+                                   QUALIFIED_COORDINATE_SLOTS)
+    return SourceConfig(doc),withheld
+
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path,required=True)
+    a.add_argument("--qualified-runtime-config",type=Path,
+        default=Path.home()/"Library/Application Support/Rawlsing/campaign-src04-full/runtime/SRC04.full.runtime.config.json",
+        help="Exact independently reviewed historical local runtime configuration; never publish its contents")
     a.add_argument("--codebook",type=Path,required=True)
     a.add_argument("--binding-dir",type=Path,required=True)
     a.add_argument("--physical-root",type=Path,required=True,
@@ -211,6 +278,17 @@ def main():
         print("PREFLIGHT_ONLY__NO_C11_PREPARATION_OR_SCIENCE_CLAIM",flush=True)
         return
     path,receipt,ordinals=carriers[args.country]
+    # Base configuration still binds the source grant; use the independently
+    # qualified historical runtime configuration for source-local projection.
+    cfg,withheld=qualified_source_local_config(args.qualified_runtime_config)
+    require(cfg.document["respondents"].get("source_native_key_slot")==key_slot,
+            "QUALIFIED_RUNTIME_NATIVE_KEY_SCOPE_MISMATCH")
+    print(json.dumps({"phase":"HISTORICALLY_QUALIFIED_SOURCE_LOCAL_BINDING_SELECTED",
+        "runtime_config_canonical_sha256":QUALIFIED_RUNTIME,
+        "selected_config_canonical_sha256":canonical_config_hash(cfg),
+        "response_slots":177,"coordinate_slots":3,"held_response_slot":"q217",
+        "held_physical_slot_retained":True,"canonical_material_withheld":withheld,
+        "new_authority_issued":False}),flush=True)
     native_keys=None
     if key_slot is not None:
         stream=ExactPhysicalCellStream(SOURCE,7337,lambda:iter(keys_cells))
