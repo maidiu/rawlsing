@@ -1,0 +1,121 @@
+{
+  "schema": "HOMESPEC_COMMON_R2",
+  "worker": "SORACLE-CO-B",
+  "revision": "B-R05",
+  "status": "EXTRACTION_IN_PROGRESS",
+  "frozen_home": {
+    "repository": "maidiu/rawlsing",
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md"
+  },
+  "active_partitions": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json",
+      "blob": "518734d2e4421b9bb55778988cf19cc04ced71f1"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.md",
+      "blob": "8c178e1d05c053001a0d43ec061053a940edaa8d"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json",
+      "blob": "4f40f0eb67efd12acb4c9c3b93f618e2a1f0d4fb"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.md",
+      "blob": "40550ff306ed28d5ea76c21203c6cef11f23dbfe"
+    }
+  ],
+  "predecessor": {
+    "revision": "B-R04",
+    "commit": "843b9b8466c71ecb296002ab373c87c3cd2e4c78"
+  },
+  "counts": {
+    "requirements": 82,
+    "conditions": 572,
+    "capabilities": 17,
+    "source_blocks": 185,
+    "source_blocks_total": 556
+  },
+  "checkpoint": {
+    "record_type": "CHECKPOINT",
+    "revision": "B-R05",
+    "completed_source_tranches": [
+      {
+        "lines": [
+          1,
+          168
+        ],
+        "movements": [
+          "Front matter",
+          "I",
+          "II",
+          "III"
+        ],
+        "nonblank_blocks": 91,
+        "requirements": 34,
+        "capabilities": 8
+      },
+      {
+        "lines": [
+          169,
+          221
+        ],
+        "movements": [
+          "IV"
+        ],
+        "nonblank_blocks": 25,
+        "requirements": 13,
+        "capabilities": 3
+      },
+      {
+        "lines": [
+          222,
+          364
+        ],
+        "movements": [
+          "V"
+        ],
+        "nonblank_blocks": 69,
+        "requirements": 35,
+        "capabilities": 6
+      }
+    ],
+    "outstanding_source_tranches": [
+      {
+        "lines": [
+          365,
+          1068
+        ],
+        "movements": [
+          "VI",
+          "VII",
+          "VIII",
+          "IX",
+          "X",
+          "XI",
+          "XII"
+        ]
+      }
+    ],
+    "actual_unresolved_extraction_and_review_work": [
+      "R03/R04 corrected by targeted source-basis and atomization refinement; all previous IDs conserved. No A review, CIC crosswalk or implementation assessment.",
+      "First-pass semantic claim dispositions L1–364 remain revisable. Dense distinctions, scope of illustrated forms and parent/capability thresholds still require semantic audit across VI–XII, then adversarial review. Mechanical reciprocity does not establish correct source meaning.",
+      "Specific theoretical questions: general genesis/energy/affect mediation law; distributional and biocultural calibration; unconscious causal warrant; exact context-specific formation and resolution grain. No invented solutions.",
+      "R051/R047, R064/R014 and R069/R036 retain different functional scopes provisionally; adjudicate against remaining HOME, merge/split only with identity ancestry.",
+      "No source-level disagreement with A established (uninspected)."
+    ],
+    "estimated_remaining_substantial_turns": {
+      "range": [
+        4,
+        7
+      ],
+      "assumptions": "VI–XII remain, approximately three to five substantial independent passes including earlier source-basis and atomization refinements, plus reciprocal review/repair. May exceed range if semantic disputes or source density require."
+    },
+    "next_eligible_operation": "Extract VI L365–456, then VII L457–580; conserve relational-field effects, six differently owned realities and directed psychic relation/slow motif formation without reducing them to dyadic attributes. Continue independent extraction.",
+    "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "candidate_revision": "B-R05"
+  },
+  "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
+}

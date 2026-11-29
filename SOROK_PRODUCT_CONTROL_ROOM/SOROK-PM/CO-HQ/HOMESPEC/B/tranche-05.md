@@ -1,14 +1,18 @@
-# CO-B HOMESPEC — B-R04 / Movement V
+# CO-B HOMESPEC B-R05 — Movement V
 
-Derived from tranche-05.json. Predecessor B-R03 `1ef884da583a0d8d54fdfa76a8a8042f35793d9f`; frozen L222–364. 35 new requirements, 251 subordinate propositions, 69 source blocks; cumulative 82 requirements, 530 conditions. Author extraction, not semantic certification or implementation grades.
+Derived from tranche-05.json. Source cut unchanged. Predecessor B-R04 at `843b9b8466c71ecb296002ab373c87c3cd2e4c78`. 35 requirements; 272 subordinate propositions. Cumulative 82 requirements, 572 conditions, 185 blocks. Initial author extraction; semantic adjudication outstanding. No implementation grades.
 
-## B-CO-C12 — Differential integration and multiple activities
+## B-CO-C12 — Simultaneously active psyche: Differential integration and multiple activities
 
 Historically distinct practices and orientations can coexist, compete materially, conflict psychically, organize higher-order relations or remain unrelated; no compulsory coherence.
 
 Minimum: At least two actually acquired organizations remain independently efficacious, with their relation historically warranted rather than imposed; contrast real dependency and simple coexistence.
 
 Full: Vary conjunction, nonrelation, material collision, felt contradiction, durable relation, compartmentalization, slow motif, domain-specific hierarchy and subsequent recruitment without compulsory synthesis.
+
+Essential dependencies: R005/R008/R014/R015/R047; later relational field and motifs (B-CO-R005, B-CO-R008, B-CO-R014, B-CO-R015, B-CO-R028, B-CO-R003, B-CO-R018, B-CO-R021, B-CO-R038, B-CO-R047)
+
+Scope/tension: General integration neither universal nor absent; no fixed typology.
 
 ### B-CO-R048 — Differential historical integration
 
@@ -26,9 +30,8 @@ Distinctions: Coexisting practices vs competing time vs felt contradiction vs du
 
 Minimum circuit: Use two independently acquired practices in actual subsequent life; vary whether their conditions merely coexist, compete for time or are made conditional on one another, then distinguish experienced conflict and later durable integration/compartmentalization only if historically earned.
 
-Full dimensions: Vary nonrelation, juxtaposition, time competition, objective conditional dependency, felt contradiction, acquired compartmentalization and enduring motif, including no durable integration; each must have distinct causal afterlife when qualified.
+Full dimensions (all listed constituent IDs applicable within scope): Vary nonrelation, juxtaposition, time competition, objective conditional dependency, felt contradiction, acquired compartmentalization and enduring motif, including no durable integration; each must have distinct causal afterlife when qualified.
 
-Constituent conditions (all applicable for full):
 - B-CO-R048.01 — Permit distinct acquired activities to coexist without meaningful conflict. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
 - B-CO-R048.02 — Allow objective time competition without necessarily forming a durable psychic contradiction. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
 - B-CO-R048.03 — Allow actual conditional care or another material dependency to change the relation between activities. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
@@ -62,9 +65,8 @@ Distinctions: Material hierarchy vs psychological authority; current precedence 
 
 Minimum circuit: Trace a particular historically qualified dependency or activity authority into an actual restriction on another course; vary context or later history and show its domain-specific persistence, weakening or recurrence without fixed global rank.
 
-Full dimensions: Vary material/psychological authority, domains, recurrence, temporary and lasting influence; no default typological or universal hierarchy.
+Full dimensions (all listed constituent IDs applicable within scope): Vary material/psychological authority, domains, recurrence, temporary and lasting influence; no default typological or universal hierarchy.
 
-Constituent conditions (all applicable for full):
 - B-CO-R049.01 — Allow particular materially or psychologically acquired hierarchy to have actual effects. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
 - B-CO-R049.02 — Allow relative authority of an activity to weaken or recur through subsequent history. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
 - B-CO-R049.03 — Allow authority to remain domain-specific without a universal ranked pyramid. ([L226](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L226))
@@ -94,9 +96,8 @@ Distinctions: Action accomplishment vs personal sense; multiple currents vs addi
 
 Minimum circuit: Hold the exact performed act fixed across historically qualified different activity relations; trace different effects into attention, personal sense or next recruitment, and independently vary consequences while at least one nonselected activity remains causally operative.
 
-Full dimensions: Vary simultaneous activities, enjoyment/fear, care/failed obligation, love/self-protection, absence or presence of conscious conflict, temporary constraint, later revaluation and no synthesis.
+Full dimensions (all listed constituent IDs applicable within scope): Vary simultaneous activities, enjoyment/fear, care/failed obligation, love/self-protection, absence or presence of conscious conflict, temporary constraint, later revaluation and no synthesis.
 
-Constituent conditions (all applicable for full):
 - B-CO-R050.01 — Allow the same act to participate in several actual activities with distinct objects. ([L230](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L230))
 - B-CO-R050.02 — Allow technical accomplishment and personal sense to diverge. ([L230](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L230))
 - B-CO-R050.03 — Allow later consequence to alter what the original act becomes for the actor without changing the occurrence. ([L230](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L230))
@@ -129,9 +130,8 @@ Distinctions: Recruitment vs genesis; old relation vs new means; competence/desi
 
 Minimum circuit: Use an actually acquired practice in current activity; let independent consequences or new means change which function it performs in a later activity while the original Other remains unchanged. Compare history where use fails to refunction it.
 
-Full dimensions: Vary exercise as competence, object of desire, recognition, self-experience and combinations; distinguish changed capacity to recruit from changed original relation; no compulsory refunctioning.
+Full dimensions (all listed constituent IDs applicable within scope): Vary exercise as competence, object of desire, recognition, self-experience and combinations; distinguish changed capacity to recruit from changed original relation; no compulsory refunctioning.
 
-Constituent conditions (all applicable for full):
 - B-CO-R051.01 — Use historically acquired organization as a condition of present activity. ([L232](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L232))
 - B-CO-R051.02 — Let actual activity and consequences alter what the organization can do subsequently. ([L232](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L232))
 - B-CO-R051.03 — Allow a new means of exercise to transform an older relational orientation without change in the original Other. ([L232](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L232))
@@ -146,13 +146,17 @@ Dependencies: B-CO-R003, B-CO-R021, B-CO-R038, B-CO-R047, B-CO-R048, B-CO-R050.
 
 Open: Specific change depends on history and actual use.
 
-## B-CO-C13 — Situated recruitment, composition and access fields
+## B-CO-C13 — Simultaneously active psyche: Situated recruitment, composition and access fields
 
 A current is a situated operation through actually available objects and historical organization, not a stored property. Depth, conscious availability, present operation and expression are nonidentical.
 
 Minimum: Let source-qualified historical organization and received evidence jointly determine current operation; vary one and distinguish actual effects beyond overt action.
 
 Full: Vary historical depth, conscious field, current configuration, expression, access/modality, simultaneous streams, suppression, carryover and durable formation; prove differences in later actual activity.
+
+Essential dependencies: R003/R006/R014/R021/R025/R034; independent world/access (B-CO-R006, B-CO-R014, B-CO-R025, B-CO-R050, B-CO-R051, B-CO-R003, B-CO-R008, B-CO-R016, B-CO-R021, B-CO-R034, B-CO-R043, B-CO-R024, B-CO-R030)
+
+Scope/tension: No universal field pipeline, automatic memory retrieval or net pressure.
 
 ### B-CO-R052 — Current as historically situated operative relation
 
@@ -170,9 +174,8 @@ Distinctions: Current vs stored label/energy/direction; direct expression vs ind
 
 Minimum circuit: Vary a qualified historical relation or situated object while holding another course fixed; demonstrate at least one changed actual practical premise, salience or later activity through the current even if outward choice remains unchanged.
 
-Full dimensions: Vary directing activity, sustaining practice, premise generation, salience of another relation, outcome significance, restriction and indirect efficacy; direction-only case is not full.
+Full dimensions (all listed constituent IDs applicable within scope): Vary directing activity, sustaining practice, premise generation, salience of another relation, outcome significance, restriction and indirect efficacy; direction-only case is not full.
 
-Constituent conditions (all applicable for full):
 - B-CO-R052.01 — Allow a current to contribute a direction of actual activity. ([L228](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L228))
 - B-CO-R052.02 — Allow a current to sustain an existing practice. ([L228](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L228))
 - B-CO-R052.03 — Allow a current to generate a practical premise. ([L228](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L228))
@@ -206,9 +209,8 @@ Distinctions: Historical depth vs standing conscious field vs presently operativ
 
 Minimum circuit: Hold conscious account and outward occurrence fixed while qualified depth/current organization varies and trace actual differing next operation; also allow an available conscious form to remain unrecruited. No leakage of inaccessible depth into first-person claim.
 
-Full dimensions: Vary D/C/B/A, historical availability, current relevance, indirect inaccessible efficacy, actual newly articulated meaning and later effect; no one-way pipeline or interchangeable prompts.
+Full dimensions (all listed constituent IDs applicable within scope): Vary D/C/B/A, historical availability, current relevance, indirect inaccessible efficacy, actual newly articulated meaning and later effect; no one-way pipeline or interchangeable prompts.
 
-Constituent conditions (all applicable for full):
 - B-CO-R053.01 — Keep historical depth D distinct from standing conscious field C. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
 - B-CO-R053.02 — Keep standing conscious field C distinct from presently operative configuration B. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
 - B-CO-R053.03 — Keep presently operative configuration B distinct from expressed manifestation A. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
@@ -243,9 +245,8 @@ Distinctions: Fast carryover vs durable acquisition; immediate response vs objec
 
 Minimum circuit: After a qualified event, allow a transient changed configuration to affect an actual subsequent beat, while durable state remains unchanged; contrast with independently qualified durable formation that later recruits. Do not assign an objective event from actor affect.
 
-Full dimensions: Vary immediate streams, next-beat carryover, enduring expectation/striving, mediator/tension/practice, memory/access and extended rupture process, allowing no change and independent settlement.
+Full dimensions (all listed constituent IDs applicable within scope): Vary immediate streams, next-beat carryover, enduring expectation/striving, mediator/tension/practice, memory/access and extended rupture process, allowing no change and independent settlement.
 
-Constituent conditions (all applicable for full):
 - B-CO-R054.01 — Let fast PFF/session carryover alter next beat without durable acquisition. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
 - B-CO-R054.02 — Keep immediate response distinct from actual world settlement. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
 - B-CO-R054.03 — Keep need/expectation/striving distinct from immediate response and durable mediator/tension/practice. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236))
@@ -277,9 +278,8 @@ Distinctions: Occurrence vs embodied access vs modality vs personal evidence vs 
 
 Minimum circuit: Hold objective event fixed, vary qualified actor organization and actual modality/access; let only personally receivable evidence condition recruitment or indirect effect. Then let an actual response change availability for a later beat without fabricating world event or conscious interpretation.
 
-Full dimensions: Vary actual occurrence, perceptual modality, bodily access, partial reception, focal attention, explicit category, historical ancestry, current configuration, suppression/deferral/carryover/formation and response feedback.
+Full dimensions (all listed constituent IDs applicable within scope): Vary actual occurrence, perceptual modality, bodily access, partial reception, focal attention, explicit category, historical ancestry, current configuration, suppression/deferral/carryover/formation and response feedback.
 
-Constituent conditions (all applicable for full):
 - B-CO-R055.01 — Allow event and actor state mutually to condition uptake/recruitment. ([L236](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L236), [L240](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L240))
 - B-CO-R055.02 — Allow a sensed sign to become consequential before focal attention. ([L240](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L240))
 - B-CO-R055.03 — Allow a sensed sign to become consequential before explicit categorization. ([L240](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L240))
@@ -314,9 +314,8 @@ Distinctions: Outward sentence vs selection grounds vs current effects; personal
 
 Minimum circuit: Run three functional contrasts: hold exact outward occurrence fixed while changing qualified histories; hold selection grounds fixed while changing independent settlement; remove the personally received cue. In each, trace actual appropriate effect or qualified no effect, never infer missing effect from narrative.
 
-Full dimensions: Vary concurrent activity, material feasibility, rest/pleasure/irritation/longing/inattention, alternate joint activity, tone/attention/later conditions, independent outcome, removed cue, quiet satisfaction/transient anger/failed cooperation/no change.
+Full dimensions (all listed constituent IDs applicable within scope): Vary concurrent activity, material feasibility, rest/pleasure/irritation/longing/inattention, alternate joint activity, tone/attention/later conditions, independent outcome, removed cue, quiet satisfaction/transient anger/failed cooperation/no change.
 
-Constituent conditions (all applicable for full):
 - B-CO-R056.01 — Permit material impossibility, unfinished work, rest, active pleasure, irritation, withheld longing or inattention to remain distinguishable reasons for an outward refusal. ([L238](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L238))
 - B-CO-R056.02 — Allow actual alternate joint activity or newly significant object where history and conditions qualify it. ([L238](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L238))
 - B-CO-R056.03 — Do not infer contributing history from exact outward sentence alone. ([L238](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L238))
@@ -334,13 +333,17 @@ Dependencies: B-CO-R024, B-CO-R030, B-CO-R050, B-CO-R052, B-CO-R055.
 
 Open: No exact distribution of reasons asserted.
 
-## B-CO-C14 — Historically formed affect and positive vitality
+## B-CO-C14 — Simultaneously active psyche: Historically formed affect and positive vitality
 
 Affect has particular historically formed objects, bodily and practical relations, including relations to other feelings, not a simple emotional mixture.
 
 Minimum: Vary historically formed object relation while holding immediate outcome or feeling label fixed; track distinct affective and practical consequences.
 
 Full: Vary bodily state, liking, wanting, consent, safety, object, other feelings, meaning, loyalty, positive life, learning and null formation.
+
+Essential dependencies: R012/R013/R018/R041/R043; social relations and expression (B-CO-R012, B-CO-R013, B-CO-R018, B-CO-R050, B-CO-R055, B-CO-R015, B-CO-R020, B-CO-R044, B-CO-R005, B-CO-R028, B-CO-R041)
+
+Scope/tension: No universal adult affect matrix, compulsory wound or emotion-as-scalar theory.
 
 ### B-CO-R057 — Differentiated affective relations and outcomes
 
@@ -358,15 +361,16 @@ Distinctions: Liking vs wanting; desire vs consent; pleasure vs safety; loyalty 
 
 Minimum circuit: Vary qualified affective object relation while holding actual outcome or observed intensity fixed; show independent wanting/liking and consent/safety boundaries and distinct later action or meaning. Include high intensity without durable acquisition.
 
-Full dimensions: Vary body, pleasure/displeasure, wanting, significance, witness, feeling account, loyalty, technical success, local consent/safety and formation; no fixed mapping or mandatory net result.
+Full dimensions (all listed constituent IDs applicable within scope): Vary body, pleasure/displeasure, wanting, significance, witness, feeling account, loyalty, technical success, local consent/safety and formation; no fixed mapping or mandatory net result.
 
-Constituent conditions (all applicable for full):
 - B-CO-R057.01 — Distinguish bodily change from pleasure/displeasure. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.02 — Allow wanting and liking to diverge, including wanting what was disliked. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.03 — Do not infer consent from desire. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.04 — Do not infer safety from pleasure. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
-- B-CO-R057.05 — Keep personally significant object distinct from feeling and experienced relations among activities. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
-- B-CO-R057.06 — Allow concern for witness and interpretation of feeling to differ from the feeling itself. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
+- B-CO-R057.05 — Keep the historically significant object of affect distinct from bodily/affective feeling. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
+- B-CO-R057.05a — Allow the experienced relation among simultaneous activities to be an affectively consequential object, independently of the technical result. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
+- B-CO-R057.06 — Allow concern for a witness to change affective significance independently of immediate feeling. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
+- B-CO-R057.06a — Keep the person's interpretation of feeling distinct from the feeling itself. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.07 — Allow durable loyalty with little current intensity. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.08 — Allow lived response to diverge from technical success. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R057.09 — Allow minor event to be formative and intense event to leave no durable change. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
@@ -395,9 +399,8 @@ Distinctions: Emotion as object vs two labels; learned relation vs universal fac
 
 Minimum circuit: Through actual history, establish a specific relation in which one feeling or symbol becomes object of another; vary its historical object relation while keeping component affect labels fixed and demonstrate different actual later expression, remembrance or action. No preinstalled complex-emotion menu.
 
-Full dimensions: Vary historically acquired object relations, anticipated loss, other feelings, symbols, self-response, shame, resentment, grief, delight, power and culturally specific practices; allow absence or change, no universal childhood wound or adult matrix.
+Full dimensions (all listed constituent IDs applicable within scope): Vary historically acquired object relations, anticipated loss, other feelings, symbols, self-response, shame, resentment, grief, delight, power and culturally specific practices; allow absence or change, no universal childhood wound or adult matrix.
 
-Constituent conditions (all applicable for full):
 - B-CO-R058.01 — Allow another feeling, relation, anticipated loss, symbol or own response to become object of an affect. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242), [L343](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L343))
 - B-CO-R058.02 — Require higher-order affective relation to arise through particular history rather than a universal matrix or label sum. ([L339](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L339), [L353](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L353))
 - B-CO-R058.03 — Allow a treasured absence, remembered joy and acquired remembrance practice to mediate bittersweetness without equating it to weighted sadness plus pleasure. ([L345](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L345))
@@ -430,9 +433,8 @@ Distinctions: Positive activity vs compensatory symptom; structural condition vs
 
 Minimum circuit: Allow a positively meaningful actual activity to develop and condition later interests under an oppressive material arrangement, without adding a fabricated wound; vary actual activity or cultural means and trace consequence independent of user reward.
 
-Full dimensions: Vary pleasure, creativity, play, humor, sexuality, aesthetic activity and ordinary excess with or without oppression/compensation; preserve real constraint and individual separateness.
+Full dimensions (all listed constituent IDs applicable within scope): Vary pleasure, creativity, play, humor, sexuality, aesthetic activity and ordinary excess with or without oppression/compensation; preserve real constraint and individual separateness.
 
-Constituent conditions (all applicable for full):
 - B-CO-R059.01 — Allow erotic, aesthetic, humorous or playful activity without compensatory wound. ([L242](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L242))
 - B-CO-R059.02 — Allow new pleasure to form spontaneously in activity without being an escape from repression. ([L264](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L264))
 - B-CO-R059.03 — Preserve dominated person's agency, pleasure, beauty and ordinary excess without swallowing them in structural explanation. ([L339](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L339))
@@ -446,13 +448,17 @@ Dependencies: B-CO-R005, B-CO-R012, B-CO-R028, B-CO-R041, B-CO-R057.
 
 Open: Governing Spirit protects positive life; no universal etiological law.
 
-## B-CO-C15 — Causal afterlives, memory and productive negation
+## B-CO-C15 — Historical persistence: Causal afterlives, memory and productive negation
 
 Events remain settled while their actor-owned traces, access, causal function, self-account, rupture and disposition can change or disappear; unknown is not absent.
 
 Minimum: A qualified event or practice affects later activity through its specific trace or accessible memory; vary access and suppression separately, allow genuine loss/no change.
 
 Full: Vary event memory, tacit practice, recall/knowledge/claim, rupture, durable middle states, active/private/dormant/suppressed/attenuated/extinct/unknown status, source-qualified causal contingency and reinterpretation.
+
+Essential dependencies: R007/R008/R014/R021/R036; actor-local access and settled world (B-CO-R008, B-CO-R014, B-CO-R016, B-CO-R036, B-CO-R053, B-CO-R055, B-CO-R021, B-CO-R009, B-CO-R054, B-CO-R051, B-CO-R007, B-CO-R005, B-CO-R052, B-CO-R025, B-CO-R059, B-CO-R027)
+
+Scope/tension: No conserved psychic energy, universal wound or exhaustive unconscious inference.
 
 ### B-CO-R060 — Distinct accessibility, existence and recruitment states
 
@@ -470,9 +476,8 @@ Distinctions: Stored trace vs current vs memory vs first-person claim; suppresse
 
 Minimum circuit: Compare same outward omission across actually qualified inaccessible but indirectly active form, absent acquisition and genuine withholding; perturb the mediated relation and trace differing later effects without inventing an unconscious cause from absence.
 
-Full dimensions: Vary all named availability/existence/recruitment distinctions, indirect efficacy, remembered fact and wrong causal account, later revaluation and reflection; keep unknown distinct from actor absence.
+Full dimensions (all listed constituent IDs applicable within scope): Vary all named availability/existence/recruitment distinctions, indirect efficacy, remembered fact and wrong causal account, later revaluation and reflection; keep unknown distinct from actor absence.
 
-Constituent conditions (all applicable for full):
 - B-CO-R060.01 — Distinguish not acquired from acquired but unavailable. ([L246](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L246))
 - B-CO-R060.02 — Distinguish not received from received but not focal. ([L246](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L246))
 - B-CO-R060.03 — Distinguish inaccessible from contextually inapplicable. ([L246](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L246))
@@ -508,9 +513,8 @@ Distinctions: Event referent vs tacit causal trace; actual event vs recall; repl
 
 Minimum circuit: Qualify a real prior event/practice; compare event memory without continued practical effect and learned operation that actually shapes later conduct despite unavailable origin recall. Vary receipt/practice and trace difference, not transcript repetition.
 
-Full dimensions: Vary event memory, nondeclarative bodily/practical groove, recall of origin, forgetting, fading influence, later effective exercise and no durable mark.
+Full dimensions (all listed constituent IDs applicable within scope): Vary event memory, nondeclarative bodily/practical groove, recall of origin, forgetting, fading influence, later effective exercise and no durable mark.
 
-Constituent conditions (all applicable for full):
 - B-CO-R061.01 — Permit source-bounded event-referential memory. ([L253](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L253))
 - B-CO-R061.02 — Permit nondeclarative acquired bodily/practical trace without accessible recollection of origin. ([L253](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L253))
 - B-CO-R061.03 — Do not treat transcript repetition as establishing event memory or acquired trace. ([L253](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L253))
@@ -542,9 +546,8 @@ Distinctions: Remembering vs recall availability vs knowledge vs linguistic expr
 
 Minimum circuit: Hold actual event fixed; vary actual actor receipt and recall/claim authorization independently, permitting recall without accurate belief or articulation and true event without memory. Refuse unsupported first-person claim without declaring actor ignorance solely from system evidence gap.
 
-Full dimensions: Vary recall, belief truth, language, claim permission and access; world truth independent and audit ignorance not actor state.
+Full dimensions (all listed constituent IDs applicable within scope): Vary recall, belief truth, language, claim permission and access; world truth independent and audit ignorance not actor state.
 
-Constituent conditions (all applicable for full):
 - B-CO-R062.01 — Keep objective event true independently of remembering or forgetting. ([L254](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L254))
 - B-CO-R062.02 — Distinguish remembered event from present recall availability. ([L254](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L254))
 - B-CO-R062.03 — Do not infer true belief from accessible memory. ([L254](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L254))
@@ -577,9 +580,8 @@ Distinctions: Frightening label vs rupture vs wound vs metabolization; injury vs
 
 Minimum circuit: Compare two actually received injurious histories with different qualified later processes, including no durable wound; where rupture persists, vary subsequent actual activity and show changed or recurrent effects while retaining original event and independently qualifying memory/response/recruitment.
 
-Full dimensions: Vary injury, qualification of rupture, wound formation, persistence, recurrence, raw/partial/no resolution, later response and memory, attractor changes and no transformation; no automatic moral benefit.
+Full dimensions (all listed constituent IDs applicable within scope): Vary injury, qualification of rupture, wound formation, persistence, recurrence, raw/partial/no resolution, later response and memory, attractor changes and no transformation; no automatic moral benefit.
 
-Constituent conditions (all applicable for full):
 - B-CO-R063.01 — Distinguish frightening label from actual historically qualified rupture. ([L255](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L255))
 - B-CO-R063.02 — Distinguish rupture from wound and metabolization. ([L255](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L255))
 - B-CO-R063.03 — Allow enduring rupture to persist or recur. ([L255](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L255))
@@ -612,9 +614,8 @@ Distinctions: Mediator vs tension vs practice vs remembered episode; explicit ce
 
 Minimum circuit: From a qualified history, distinguish later practiced use without episode recall, latent unresolved tension despite explicit certainty and revised mediator after actual subsequent action. Each effect must have own historical warrant, not inferred from a memory or declaration.
 
-Full dimensions: Vary separately persistent mediator/tension/practice, remembered episode, inaccessible origin, conscious account and later revision/retention; no forced persistent state from immediate response.
+Full dimensions (all listed constituent IDs applicable within scope): Vary separately persistent mediator/tension/practice, remembered episode, inaccessible origin, conscious account and later revision/retention; no forced persistent state from immediate response.
 
-Constituent conditions (all applicable for full):
 - B-CO-R064.01 — Keep historical mediator, tension and practice distinct from remembered episode. ([L256](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L256))
 - B-CO-R064.02 — Allow practice to remain operative when genesis is forgotten. ([L256](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L256))
 - B-CO-R064.03 — Allow latent contradiction despite actor's explicit certainty. ([L256](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L256))
@@ -644,9 +645,8 @@ Distinctions: Contingent selection vs legality; recorded causal coordinate vs ar
 
 Minimum circuit: Select among independently lawful alternatives; preserve actual chosen past when replaying same causal history and reject a proposal whose opportunity or access is unlawful even if chance selects it. An RNG seed alone is insufficient if history/authority drifts.
 
-Full dimensions: Vary lawful alternatives, named causal coordinates/streams, continuation/replay and new counterhistory; no randomness creating persons, childhood, access or causation.
+Full dimensions (all listed constituent IDs applicable within scope): Vary lawful alternatives, named causal coordinates/streams, continuation/replay and new counterhistory; no randomness creating persons, childhood, access or causation.
 
-Constituent conditions (all applicable for full):
 - B-CO-R065.01 — Restrict source-qualified randomness to already lawful contingencies. ([L257](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L257))
 - B-CO-R065.02 — Do not let chance conjure person, childhood, opportunity, new causation or authority. ([L257](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L257))
 - B-CO-R065.03 — Conserve recorded named streams and stable causal coordinates sufficiently that replay of same history does not produce a different past. ([L257](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L257))
@@ -676,9 +676,8 @@ Distinctions: Expressed vs active indirectly; temporary dormant vs stable suppre
 
 Minimum circuit: Given the same outward silence, separately qualify private/indirect efficacy, stable suppression, genuine extinction and unknown/no recorded form; vary an actual mediating pathway and show differential later effect without treating inactive flag as proof of no influence or requiring every form to update each tick.
 
-Full dimensions: Vary every source-listed status and transitions between them, preserving evidence basis, causal effects, valid extinction and no durable owner effect while material life continues; no flux-per-minute or numerical conservation.
+Full dimensions (all listed constituent IDs applicable within scope): Vary every source-listed status and transitions between them, preserving evidence basis, causal effects, valid extinction and no durable owner effect while material life continues; no flux-per-minute or numerical conservation.
 
-Constituent conditions (all applicable for full):
 - B-CO-R066.01 — Distinguish a form directly expressed and causally active from mere outward expression. ([L274](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L274))
 - B-CO-R066.02 — Allow private/indirect causal activity despite outward inhibition. ([L275](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L275))
 - B-CO-R066.03 — Distinguish temporary occlusion, contextual dormancy and present nonrecruitment from extinction. ([L276](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L276))
@@ -687,7 +686,9 @@ Constituent conditions (all applicable for full):
 - B-CO-R066.06 — Allow actual extinction of a previously operative form. ([L278](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L278))
 - B-CO-R066.07 — Allow displacement or genuine transformation into different historical function. ([L278](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L278))
 - B-CO-R066.08 — Conserve historically existent but no longer functional organization without forcing current efficacy. ([L279](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L279))
-- B-CO-R066.09 — Distinguish unobserved, unmodeled or source-unknown from established actor state. ([L280](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L280))
+- B-CO-R066.09 — Distinguish an unobserved form/event from a demonstrated absent actor effect. ([L280](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L280))
+- B-CO-R066.09a — Distinguish an unmodeled aspect of life from demonstrated actor absence. ([L280](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L280))
+- B-CO-R066.09b — Preserve source-unknown as an epistemic state rather than assign actor existence or extinction. ([L280](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L280))
 - B-CO-R066.10 — Allow event with no new durable actor-owner effect while life continues or old pattern reproduced. ([L281](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L281))
 - B-CO-R066.11 — Do not use inactive/excluded-set flag to rule out indirect causal pathways. ([L283](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L283))
 - B-CO-R066.12 — Do not require every latent configuration to consume full computation or flux each tick. ([L283](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L283))
@@ -716,9 +717,8 @@ Distinctions: Productive negation vs hidden energy; suppression vs decay/extinct
 
 Minimum circuit: Hold external restriction fixed across different received histories; allow differentiated actual effects and later activity, including indirect defensive effect, genuine extinction or no formation. Trace specific mediating relation; no assumed pressure must reappear elsewhere.
 
-Full dimensions: Vary formation/reproduction/deformation, preservation through negation, inhibition, rerouting, attenuation and absence of expected response; distinct effects of same restriction and spontaneous positive life; no numeric energy conservation or universal resolution.
+Full dimensions (all listed constituent IDs applicable within scope): Vary formation/reproduction/deformation, preservation through negation, inhibition, rerouting, attenuation and absence of expected response; distinct effects of same restriction and spontaneous positive life; no numeric energy conservation or universal resolution.
 
-Constituent conditions (all applicable for full):
 - B-CO-R067.01 — Use causal-historical accountability rather than numerically conserved libido or hidden energy accounting. ([L262](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L262), [L270](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L270))
 - B-CO-R067.02 — Allow same restriction to produce distinct actual organizations or no durable form across histories. ([L264](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L264))
 - B-CO-R067.03 — Allow active contradiction without dramatic outward expression. ([L264](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L264))
@@ -754,9 +754,8 @@ Distinctions: Historical cause vs structural resemblance vs personal association
 
 Minimum circuit: Hold objective event and qualified actual cause fixed while varying actor association or later self-narrative and Other reading; let an actually formed account change later conduct without certifying its truth or creating a wound. No effect inferred solely from resemblance.
 
-Full dimensions: Vary all eight named determinations, mistaken/sincere accounts, independent other reading and actual subsequent effect; distinguish actual causal contribution from resonance and association.
+Full dimensions (all listed constituent IDs applicable within scope): Vary all eight named determinations, mistaken/sincere accounts, independent other reading and actual subsequent effect; distinguish actual causal contribution from resonance and association.
 
-Constituent conditions (all applicable for full):
 - B-CO-R068.01 — Keep objective occurrence distinct from actual causal contribution. ([L262](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L262))
 - B-CO-R068.02 — Keep structural resonance distinct from actual causal contribution and actor association. ([L262](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L262))
 - B-CO-R068.03 — Keep actor association distinct from actor account and self-myth. ([L262](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L262))
@@ -772,13 +771,17 @@ Dependencies: B-CO-R007, B-CO-R027, B-CO-R053, B-CO-R060, B-CO-R061, B-CO-R067.
 
 Open: Scientific adequacy of particular causal accounts remains separate.
 
-## B-CO-C16 — Expressive body, actual performance and recursive reception
+## B-CO-C16 — Embodied expression: Expressive body, actual performance and recursive reception
 
 Historically acquired expressive repertoire gives psychic activity an embodied public consequence, sometimes beyond intent; occurrence, observer access, interpretation and actor self-reception are independent.
 
 Minimum: A changed acquired repertoire produces a lawful difference in realized conduct under qualified setting; exact occurrence remains fixed for observer contrast; only actual performance can enter self-reception.
 
 Full: Vary actor history/body/social conditions, intended/unintended expression, control/leakage/opacity, modality, observer opportunity, private cause, actual output, self-reception and response selectivity.
+
+Essential dependencies: R003/R020/R027/R036/R043/R044; NEIGHBOR owns reciprocal observation and realization (B-CO-R003, B-CO-R036, B-CO-R060, B-CO-R061, B-CO-R044, B-CO-R050, B-CO-R052, B-CO-R011, B-CO-R015, B-CO-R019, B-CO-R020, B-CO-R053, B-CO-R009, B-CO-R027, B-CO-R055, B-CO-R030)
+
+Scope/tension: No emotion decoder, invented clue, opacity gate, automatic self-knowledge or personality type stereotype.
 
 ### B-CO-R069 — Privately lived event versus unperformed possibility and compressed unknown
 
@@ -796,9 +799,8 @@ Distinctions: Private actual vs possible; source-qualified interval vs particula
 
 Minimum circuit: Compare same outward silence with actual qualified rehearsal, acquired inhibition without rehearsal and neither; demonstrate a later difference only where actual historical conditions warrant it, without inventing an unperformed episode from later act or treating compressed record as exhaustive.
 
-Full dimensions: Vary possibility/proposal/operation/lived occurrence/memory/understanding/performance/formation, private/public and source grain; actual event remains fixed after revaluation.
+Full dimensions (all listed constituent IDs applicable within scope): Vary possibility/proposal/operation/lived occurrence/memory/understanding/performance/formation, private/public and source grain; actual event remains fixed after revaluation.
 
-Constituent conditions (all applicable for full):
 - B-CO-R069.01 — Distinguish possible and proposed activity from actually operative and personally lived activity. ([L297](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L297))
 - B-CO-R069.02 — Distinguish lived activity from remembered and consciously understood activity. ([L297](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L297))
 - B-CO-R069.03 — Distinguish actual performance from durable change. ([L297](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L297))
@@ -832,9 +834,8 @@ Distinctions: Expression vs total current; intention vs performed occurrence; ob
 
 Minimum circuit: Vary actual historical organization or embodied expressive conditions while keeping declared intent fixed; allow lawful realized conduct to differ, then settle independently receivable event and possible later effect. Inferred feeling cannot author the expression or actor history.
 
-Full dimensions: Vary speech/body, partial intent, honest mistaken account, hesitation, leakage, accidental or unreadable cue, independent observer response and further activity; no transparent tip or fixed state-to-animation rule.
+Full dimensions (all listed constituent IDs applicable within scope): Vary speech/body, partial intent, honest mistaken account, hesitation, leakage, accidental or unreadable cue, independent observer response and further activity; no transparent tip or fixed state-to-animation rule.
 
-Constituent conditions (all applicable for full):
 - B-CO-R070.01 — Allow body and speech to express historical organization beyond actor's full communicative intention. ([L299](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L299))
 - B-CO-R070.02 — Let actual expression create new event with actor self-reception and independent social consequences. ([L299](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L299))
 - B-CO-R070.03 — Permit hesitation without deliberate concealment. ([L299](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L299))
@@ -867,16 +868,24 @@ Distinctions: Repertoire vs type lookup; bodily/social situation vs current affe
 
 Minimum circuit: Hold qualified current affect fixed; vary actual history of expressive practice or current bodily/social setting and show different possible/admitted gestures, voice or timing. Later actually received consequences can reshape repertoire, not just renderer style.
 
-Full dimensions: Vary modalities, developmental/body conditions, family/culture, shame/play, being watched, relationship, maturation, self-regulation, spontaneous novelty, familiar pattern and change; no stock gender/culture/type decoder.
+Full dimensions (all listed constituent IDs applicable within scope): Vary modalities, developmental/body conditions, family/culture, shame/play, being watched, relationship, maturation, self-regulation, spontaneous novelty, familiar pattern and change; no stock gender/culture/type decoder.
 
-Constituent conditions (all applicable for full):
 - B-CO-R071.01 — Allow evolving historically situated vocal/prosodic expressive repertoire. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
-- B-CO-R071.02 — Allow gaze, facial mobility/reserve and bodily posture to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
-- B-CO-R071.03 — Allow gesture, laughter, stillness and hesitation to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.02 — Allow gaze habit to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.02a — Allow facial mobility or reserve to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.02b — Allow posture to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.03 — Allow gesture to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.03a — Allow laughter to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.03b — Allow stillness to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
+- B-CO-R071.03c — Allow hesitation and timing to be historically shaped. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
 - B-CO-R071.04 — Allow ways of carrying actual work while speaking and social forms of showing/limiting expression. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
 - B-CO-R071.05 — Allow developmental and bodily maturation/conditions to shape reachable expressive forms. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
-- B-CO-R071.06 — Allow family/cultural practice, learned shame/play and received consequences of being watched to shape repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
-- B-CO-R071.07 — Allow particular relationship history, learned self-regulation and spontaneous novelty to change repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.06 — Allow family and cultural practice to shape particular actor's expressive repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.06a — Allow historically learned shame or play to shape expressive repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.06b — Allow actual consequences of being watched to change later expressive possibilities. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.07 — Allow particular relationship history to change expressive repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.07a — Allow learned self-regulation to change expressive repertoire. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
+- B-CO-R071.07b — Allow spontaneous historically situated expressive novelty. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
 - B-CO-R071.08 — Allow recurring actor-specific mannerism to become familiar to an Other through actual history. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
 - B-CO-R071.09 — Allow increased self-consciousness or changed relationship to modify pattern. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
 - B-CO-R071.10 — Do not substitute innate character-type lookup, gender/culture stereotype or universal emotion decoder. ([L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306))
@@ -905,9 +914,8 @@ Distinctions: Felt affect vs expressed emotion; desire to hide vs actual conceal
 
 Minimum circuit: Hold underlying affect and desire to hide fixed, vary historically acquired control and setting; actual admitted vocal/facial/body output may leak, remain opaque or display an unfelt appearance, and only admitted conduct can produce later receipt. No single opacity scalar.
 
-Full dimensions: Vary voluntary/partial/involuntary/habitual control, failed concealment, effortless concealment, performance, modality-specific leakage, reflexive smile, honest uncertain report and no cue.
+Full dimensions (all listed constituent IDs applicable within scope): Vary voluntary/partial/involuntary/habitual control, failed concealment, effortless concealment, performance, modality-specific leakage, reflexive smile, honest uncertain report and no cue.
 
-Constituent conditions (all applicable for full):
 - B-CO-R072.01 — Allow private current to affect gesture without communicative intention. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
 - B-CO-R072.02 — Allow managed, partly controlled, performed, involuntary, habitual or nonfocal expressive conduct as distinguishable possibilities. ([L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304))
 - B-CO-R072.03 — Allow intended concealment to fail. ([L308](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L308))
@@ -943,9 +951,8 @@ Distinctions: Actual occurrence vs projection; positive actor-specific extrapola
 
 Minimum circuit: Vary actor history/body while affect fixed and verify actual occurrence changes lawfully; then hold exact admitted occurrence fixed and vary observer opportunity; hold observer evidence fixed while varying true private cause. Only access/interpretation may differ in latter two, never occurrence or cause.
 
-Full dimensions: Apply three HOME contrasts across gesture/voice/timing/control, ordinary legibility/leakage/opacity/no cue, and observer modality/attention; no observer-created clue or inferred cause rewriting.
+Full dimensions (all listed constituent IDs applicable within scope): Apply three HOME contrasts across gesture/voice/timing/control, ordinary legibility/leakage/opacity/no cue, and observer modality/attention; no observer-created clue or inferred cause rewriting.
 
-Constituent conditions (all applicable for full):
 - B-CO-R073.01 — Require actual actor/world realization before observer-personalized phenomenal projection. ([L310](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L310))
 - B-CO-R073.02 — Require lawful expression reasonably extrapolable from this particular actor, not merely noncontradictory. ([L310](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L310))
 - B-CO-R073.03 — Hold current affective conflict fixed while varying qualified expressive history and current bodily/social setting; compare actual admitted conduct. ([L312](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L312))
@@ -977,9 +984,8 @@ Distinctions: Emitted cue vs perceived cue vs interpretation; acuity vs familiar
 
 Minimum circuit: With actual cue fixed, vary observer opportunity or historically acquired recognition; demonstrate lawful difference in perception and interpretation while occurrence and actor cause remain unchanged. Allow false confident inference, no cue invention or private leak.
 
-Full dimensions: Vary ordinary notice, fine modality-specific acuity, attention, familiarity, recognition repertoire, interpretive calibration and false confidence independently where relevant; no global score or actor private state leakage.
+Full dimensions (all listed constituent IDs applicable within scope): Vary ordinary notice, fine modality-specific acuity, attention, familiarity, recognition repertoire, interpretive calibration and false confidence independently where relevant; no global score or actor private state leakage.
 
-Constituent conditions (all applicable for full):
 - B-CO-R074.01 — Allow ordinary non-obliviousness and unusually fine modality-specific acuity as distinct possible properties. ([L314](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L314))
 - B-CO-R074.02 — Allow attention to vary independently of acuity. ([L314](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L314))
 - B-CO-R074.03 — Allow acquired recognition repertoire and familiarity to affect perception of actually emitted cue. ([L314](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L314))
@@ -1011,9 +1017,8 @@ Distinctions: Feeling vs naming vs causal account vs intended sentence vs realiz
 
 Minimum circuit: Qualify an intended candidate not performed and a separately actual realized expression; only latter can become new self-received event. Vary actor's actual self-access and history and follow subsequent changed or unchanged organization; audit trace cannot supply awareness.
 
-Full dimensions: Vary felt/unnamed, wrongly named cause, unperformable intention, unexpected actual utterance/body conduct, receipt and subsequent affect/meaning/formation; no omniscient insight.
+Full dimensions (all listed constituent IDs applicable within scope): Vary felt/unnamed, wrongly named cause, unperformable intention, unexpected actual utterance/body conduct, receipt and subsequent affect/meaning/formation; no omniscient insight.
 
-Constituent conditions (all applicable for full):
 - B-CO-R075.01 — Distinguish feeling without naming from naming with mistaken cause. ([L321](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L321))
 - B-CO-R075.02 — Allow intended sentence that actor cannot say. ([L321](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L321))
 - B-CO-R075.03 — Allow actual utterance actor did not expect to hear themselves say. ([L321](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L321))
@@ -1046,9 +1051,8 @@ Distinctions: Response coverage vs uptake vs concern; brevity vs ignorance/indif
 
 Minimum circuit: Hold received and understood topics fixed while varying qualified fatigue/task/strategy; allow actual subset of replies and distinguish subsequent activity based on unreplied-to topic from absent uptake. Do not polish or fabricate stammers.
 
-Full dimensions: Vary topic receipt, understanding, concern, time/effort/fatigue, task occupancy/strategy, selective response, uncertainty, silence and no response; genuine jaggedness has historical reason.
+Full dimensions (all listed constituent IDs applicable within scope): Vary topic receipt, understanding, concern, time/effort/fatigue, task occupancy/strategy, selective response, uncertainty, silence and no response; genuine jaggedness has historical reason.
 
-Constituent conditions (all applicable for full):
 - B-CO-R076.01 — Allow actor to understand more topics than actually answered. ([L323](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L323))
 - B-CO-R076.02 — Allow concern for more topics than actually addressed. ([L323](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L323))
 - B-CO-R076.03 — Allow time, effort, fatigue, strategic restraint or other activity to constrain actual reply. ([L323](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L323))
@@ -1065,13 +1069,17 @@ Dependencies: B-CO-R030, B-CO-R053, B-CO-R055, B-CO-R069, B-CO-R070.
 
 Open: No fixed response coverage metric.
 
-## B-CO-C17 — Situated disclosure and nonappropriative interaction
+## B-CO-C17 — Embodied expression: Situated disclosure and nonappropriative interaction
 
 Disclosure, concealment and sideways speech are situated actor-owned practical performances; their relational conditions, actual effects and interface boundaries remain separate.
 
 Minimum: Vary addressee/activity/power/privacy with objective fact fixed; actor may actually articulate, lie, refuse or remain uncertain according to acquired organization, and listener receipt settles separately.
 
 Full: Vary cathexis, readiness, topic knowledge, context, actual performance, listener uptake, durable change, uncertainty, ordinary life, and noncommodification.
+
+Essential dependencies: R004/R009/R014/R036/R043; C16, later relational field (B-CO-R019, B-CO-R024, B-CO-R030, B-CO-R053, B-CO-R056, B-CO-R072, B-CO-R076, B-CO-R003, B-CO-R009, B-CO-R055, B-CO-R070, B-CO-R075, B-CO-R027, B-CO-R069, B-CO-R004, B-CO-R005, B-CO-R059, B-CO-R062, B-CO-R073)
+
+Scope/tension: No trust unlock, manufactured intimacy, private-state leakage or monetized human intensity.
 
 ### B-CO-R077 — Relation-specific conditions of speakability
 
@@ -1089,16 +1097,22 @@ Distinctions: Ability to speak vs willingness/trust; desire to be known vs actua
 
 Minimum circuit: Hold objective fact and actor history fixed; vary addressee, shared activity, witnesses, power and qualified self-access independently, allowing lawful differences in actual available articulation without changing fact or using storyteller intimacy target.
 
-Full dimensions: Vary relation-specific investment, shame/status risk, fatigue/anger, desire to be known, anticipated reception, help, authority/privacy, prior reciprocity, addressee, task and self-uncertainty; no single trust threshold.
+Full dimensions (all listed constituent IDs applicable within scope): Vary relation-specific investment, shame/status risk, fatigue/anger, desire to be known, anticipated reception, help, authority/privacy, prior reciprocity, addressee, task and self-uncertainty; no single trust threshold.
 
-Constituent conditions (all applicable for full):
 - B-CO-R077.01 — Let relation-specific psychic investment affect actual speakability. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.02 — Let shame and status risk affect actual speakability. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.03 — Let fatigue and anger affect speakability independently of relation trust. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.04 — Let desire to be known and anticipated reception affect speech without requiring disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.05 — Let need for help and authority affect possible disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.06 — Let privacy, prior reciprocity and specific addressee affect possible disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R077.07 — Let task occupancy and uncertain self-access constrain articulation. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.02 — Allow historically acquired shame to affect actual speakability. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.02a — Allow actual or anticipated status risk to affect actual speakability independently of shame. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.03 — Allow bodily fatigue to affect speakability independently of relation trust. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.03a — Allow anger to affect speakability independently of fatigue or relation trust. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.04 — Allow desire to be known to affect speech without requiring disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.04a — Allow anticipated reception by the particular listener to affect speech independently of desire to be known. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.05 — Allow need for help to affect speakability. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.05a — Allow actual or apprehended authority relations to affect possible disclosure independently of need for help. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.06 — Allow privacy conditions to affect possible disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.06a — Allow prior reciprocal history to affect possible disclosure. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.06b — Allow the particular addressee to affect possible disclosure without requiring a general trust threshold. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.07 — Allow competing task occupancy to constrain actual articulation. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
+- B-CO-R077.07a — Allow uncertain self-access to constrain actual articulation independently of task occupancy. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
 - B-CO-R077.08 — Do not infer actor's ability to formulate from analyst knowledge. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
 - B-CO-R077.09 — Allow shared side-by-side activity to create conversational possibility inhibited by direct questioning. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
 - B-CO-R077.10 — Allow painful disclosure to stranger earlier than mundane preference to partner. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
@@ -1128,9 +1142,8 @@ Distinctions: Relation access vs ask vs readiness vs actual articulation vs upta
 
 Minimum circuit: Compare same relational access with different actual asks/readiness and actual utterance/no utterance; where utterance performed, vary listener access independently and qualify durable effects separately. No step inferred solely from prior step.
 
-Full dimensions: Vary each six transitions, including failure/nontransition, partial articulation, independently missed or misunderstood uptake, no change; no intimacy optimization.
+Full dimensions (all listed constituent IDs applicable within scope): Vary each six transitions, including failure/nontransition, partial articulation, independently missed or misunderstood uptake, no change; no intimacy optimization.
 
-Constituent conditions (all applicable for full):
 - B-CO-R078.01 — Distinguish relational access from intention to ask. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
 - B-CO-R078.02 — Distinguish intention to ask from psychological readiness. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
 - B-CO-R078.03 — Distinguish readiness from actual articulation. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
@@ -1162,15 +1175,15 @@ Distinctions: Truth vs sincerity; intentional lie vs sincere false self-story; p
 
 Minimum circuit: Hold one objective fact fixed and vary historical speech conditions, permitting distinct actual performances; independently settle listener receipt and possible false belief/burden or no effect. A rendered confession or lie label without actor history and consequences is insufficient.
 
-Full dimensions: Vary truthful disclosure, intentional fabrication, partial story, joke, uncertainty, refusal, silence, accidental overdisclosure and sincere false self-account, independent uptake and durable effects; no automatic trust unlock.
+Full dimensions (all listed constituent IDs applicable within scope): Vary truthful disclosure, intentional fabrication, partial story, joke, uncertainty, refusal, silence, accidental overdisclosure and sincere false self-account, independent uptake and durable effects; no automatic trust unlock.
 
-Constituent conditions (all applicable for full):
 - B-CO-R079.01 — Allow truthful disclosure as actual situated performance. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
 - B-CO-R079.02 — Allow intentional lie/fabrication distinct from sincere false self-narrative. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332), [L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
 - B-CO-R079.03 — Allow incomplete story or partial truth as distinct actual performance. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332), [L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
 - B-CO-R079.04 — Allow joke/humor as situated practical move. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332), [L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
 - B-CO-R079.05 — Allow truthful uncertainty or inability to formulate, including 'I don't know'. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
-- B-CO-R079.06 — Allow refusal and accidental overdisclosure as distinct performances. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332), [L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
+- B-CO-R079.06 — Allow refusal as distinct actor-owned performance. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332), [L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
+- B-CO-R079.06a — Allow accidental overdisclosure distinct from intended truthful disclosure or refusal. ([L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332))
 - B-CO-R079.07 — Allow silence to enact care or resistance according to actual history. ([L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334))
 - B-CO-R079.08 — Allow lie to produce real false belief and later practical burden without rewriting objective history. ([L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
 - B-CO-R079.09 — Do not infer source-qualified psychodynamic genesis from rendered confession or high trust. ([L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
@@ -1199,9 +1212,8 @@ Distinctions: Situated actor choice vs storyteller target; uncertain access vs d
 
 Minimum circuit: With visitor demand for intimacy unchanged, vary actor's actual situation and history and allow different lawful selections including continued task/refusal; do not override choice for narrative appeal or make opacity absolute. Verify independent effects rather than scripted intimacy.
 
-Full dimensions: Vary shared task, power, privacy, relation, uncertainty, refusal/affection, boredom and visitor-independent life; no forced intimacy or universal concealment.
+Full dimensions (all listed constituent IDs applicable within scope): Vary shared task, power, privacy, relation, uncertainty, refusal/affection, boredom and visitor-independent life; no forced intimacy or universal concealment.
 
-Constituent conditions (all applicable for full):
 - B-CO-R080.01 — Select response through lawfully situated actor rather than storyteller seeking intimacy. ([L336](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L336))
 - B-CO-R080.02 — Do not use high trust as automatic reward for disclosure. ([L341](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L341))
 - B-CO-R080.03 — Allow actor to love visitor, refuse intimacy, behave cruelly, become bored or remain occupied with unseen Others according to actual history. ([L347](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L347))
@@ -1231,9 +1243,8 @@ Distinctions: Possible human event vs reward route; noncoercion vs sanitization;
 
 Minimum circuit: With actual historical situation fixed, alter hypothetical user reward/retention incentive; actor-owned course and actual causal conditions must not be authored to unlock human intensity or manufacture dependency. Ordinary event can yield greater causal afterlife than dramatic event.
 
-Full dimensions: Vary adult lawful friendship/intimacy, care/grief, intoxicants, betrayal, unpleasantness and ordinary routine; distinguish person activity from commercial targeting; permit moral imperfection without coercive product design.
+Full dimensions (all listed constituent IDs applicable within scope): Vary adult lawful friendship/intimacy, care/grief, intoxicants, betrayal, unpleasantness and ordinary routine; distinguish person activity from commercial targeting; permit moral imperfection without coercive product design.
 
-Constituent conditions (all applicable for full):
 - B-CO-R081.01 — Distinguish historically lawful fictional adult event from gameplay reward, content route or monetized collectible. ([L347](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L347))
 - B-CO-R081.02 — Do not arrange friendship, sex, intoxicants, betrayal, manipulation, care, grief or ordinary unpleasantness as achievement targets. ([L347](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L347))
 - B-CO-R081.03 — Do not manufacture dependency for revenue. ([L347](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L347))
@@ -1265,9 +1276,8 @@ Distinctions: Tip vs consciousness vs explanatory account; construction record v
 
 Minimum circuit: Given an analyst-known history inaccessible to actor/observer, allow qualified newly formed meaning to enter actual expression only where actor available and performed; hold exact public occurrence while changing private record, refusing leakage while allowing legitimate expression.
 
-Full dimensions: Vary private depth, conscious availability, actual operative configuration, new articulation and independent reception; public tip may reveal, mislead or omit without publishing causal record.
+Full dimensions (all listed constituent IDs applicable within scope): Vary private depth, conscious availability, actual operative configuration, new articulation and independent reception; public tip may reveal, mislead or omit without publishing causal record.
 
-Constituent conditions (all applicable for full):
 - B-CO-R082.01 — Keep public tip distinct from conscious mind and complete explanation. ([L361](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L361))
 - B-CO-R082.02 — Require actor-owned expression and independently qualified reception for actual public consequence. ([L361](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L361))
 - B-CO-R082.03 — Do not publish whole iceberg or infer personal availability from complete construction causal account. ([L361](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L361))
@@ -1386,8 +1396,10 @@ Open: Further X/XI specify access and surface boundaries.
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow wanting and liking to diverge, including wanting what was disliked. (B-CO-R057.02)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not infer consent from desire. (B-CO-R057.03)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not infer safety from pleasure. (B-CO-R057.04)
-- EXTRACTED_FUNCTIONAL_CLAIM: Keep personally significant object distinct from feeling and experienced relations among activities. (B-CO-R057.05)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow concern for witness and interpretation of feeling to differ from the feeling itself. (B-CO-R057.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Keep the historically significant object of affect distinct from bodily/affective feeling. (B-CO-R057.05)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow the experienced relation among simultaneous activities to be an affectively consequential object, independently of the technical result. (B-CO-R057.05a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow concern for a witness to change affective significance independently of immediate feeling. (B-CO-R057.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Keep the person's interpretation of feeling distinct from the feeling itself. (B-CO-R057.06a)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow durable loyalty with little current intensity. (B-CO-R057.07)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow lived response to diverge from technical success. (B-CO-R057.08)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow minor event to be formative and intense event to leave no durable change. (B-CO-R057.09)
@@ -1469,7 +1481,7 @@ Open: Further X/XI specify access and surface boundaries.
 - EXTRACTED_FUNCTIONAL_CLAIM: Keep structural resonance distinct from actual causal contribution and actor association. (B-CO-R068.02)
 - EXTRACTED_FUNCTIONAL_CLAIM: Keep actor association distinct from actor account and self-myth. (B-CO-R068.03)
 - EXTRACTED_FUNCTIONAL_CLAIM: Keep another person's reading independent of actor self-account. (B-CO-R068.04)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow a subsequent self-narrative to acquire actual later effect without certifying historical cause or universal wound. (B-CO-R068.05)
+- NECESSARILY_DERIVED_FUNCTIONAL_CLAIM: Allow a subsequent self-narrative to acquire actual later effect without certifying historical cause or universal wound. (B-CO-R068.05)
 - HISTORICAL_OR_SUPPLEMENTARY: SOROK 71 recurrent resonance and variable self-mythologization preserves distinct sources of causal force; first-law metaphor not energy accounting.
 
 ### H-L0264 [L264](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L264)
@@ -1516,7 +1528,9 @@ Open: Further X/XI specify access and surface boundaries.
 - EXTRACTED_FUNCTIONAL_CLAIM: Conserve historically existent but no longer functional organization without forcing current efficacy. (B-CO-R066.08)
 
 ### H-L0280 [L280](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L280)
-- EXTRACTED_FUNCTIONAL_CLAIM: Distinguish unobserved, unmodeled or source-unknown from established actor state. (B-CO-R066.09)
+- EXTRACTED_FUNCTIONAL_CLAIM: Distinguish an unobserved form/event from a demonstrated absent actor effect. (B-CO-R066.09)
+- EXTRACTED_FUNCTIONAL_CLAIM: Distinguish an unmodeled aspect of life from demonstrated actor absence. (B-CO-R066.09a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Preserve source-unknown as an epistemic state rather than assign actor existence or extinction. (B-CO-R066.09b)
 
 ### H-L0281 [L281](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L281)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow event with no new durable actor-owner effect while life continues or old pattern reproduced. (B-CO-R066.10)
@@ -1574,8 +1588,13 @@ Open: Further X/XI specify access and surface boundaries.
 
 ### H-L0304 [L304](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L304)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow evolving historically situated vocal/prosodic expressive repertoire. (B-CO-R071.01)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow gaze, facial mobility/reserve and bodily posture to be historically shaped. (B-CO-R071.02)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow gesture, laughter, stillness and hesitation to be historically shaped. (B-CO-R071.03)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow gaze habit to be historically shaped. (B-CO-R071.02)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow facial mobility or reserve to be historically shaped. (B-CO-R071.02a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow posture to be historically shaped. (B-CO-R071.02b)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow gesture to be historically shaped. (B-CO-R071.03)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow laughter to be historically shaped. (B-CO-R071.03a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow stillness to be historically shaped. (B-CO-R071.03b)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow hesitation and timing to be historically shaped. (B-CO-R071.03c)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow ways of carrying actual work while speaking and social forms of showing/limiting expression. (B-CO-R071.04)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow private current to affect gesture without communicative intention. (B-CO-R072.01)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow managed, partly controlled, performed, involuntary, habitual or nonfocal expressive conduct as distinguishable possibilities. (B-CO-R072.02)
@@ -1583,8 +1602,12 @@ Open: Further X/XI specify access and surface boundaries.
 
 ### H-L0306 [L306](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L306)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow developmental and bodily maturation/conditions to shape reachable expressive forms. (B-CO-R071.05)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow family/cultural practice, learned shame/play and received consequences of being watched to shape repertoire. (B-CO-R071.06)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow particular relationship history, learned self-regulation and spontaneous novelty to change repertoire. (B-CO-R071.07)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow family and cultural practice to shape particular actor's expressive repertoire. (B-CO-R071.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow historically learned shame or play to shape expressive repertoire. (B-CO-R071.06a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow actual consequences of being watched to change later expressive possibilities. (B-CO-R071.06b)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow particular relationship history to change expressive repertoire. (B-CO-R071.07)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow learned self-regulation to change expressive repertoire. (B-CO-R071.07a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow spontaneous historically situated expressive novelty. (B-CO-R071.07b)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow recurring actor-specific mannerism to become familiar to an Other through actual history. (B-CO-R071.08)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow increased self-consciousness or changed relationship to modify pattern. (B-CO-R071.09)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not substitute innate character-type lookup, gender/culture stereotype or universal emotion decoder. (B-CO-R071.10)
@@ -1650,19 +1673,27 @@ Open: Further X/XI specify access and surface boundaries.
 
 ### H-L0332 [L332](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L332)
 - EXTRACTED_FUNCTIONAL_CLAIM: Let relation-specific psychic investment affect actual speakability. (B-CO-R077.01)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let shame and status risk affect actual speakability. (B-CO-R077.02)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let fatigue and anger affect speakability independently of relation trust. (B-CO-R077.03)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let desire to be known and anticipated reception affect speech without requiring disclosure. (B-CO-R077.04)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let need for help and authority affect possible disclosure. (B-CO-R077.05)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let privacy, prior reciprocity and specific addressee affect possible disclosure. (B-CO-R077.06)
-- EXTRACTED_FUNCTIONAL_CLAIM: Let task occupancy and uncertain self-access constrain articulation. (B-CO-R077.07)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow historically acquired shame to affect actual speakability. (B-CO-R077.02)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow actual or anticipated status risk to affect actual speakability independently of shame. (B-CO-R077.02a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow bodily fatigue to affect speakability independently of relation trust. (B-CO-R077.03)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow anger to affect speakability independently of fatigue or relation trust. (B-CO-R077.03a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow desire to be known to affect speech without requiring disclosure. (B-CO-R077.04)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow anticipated reception by the particular listener to affect speech independently of desire to be known. (B-CO-R077.04a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow need for help to affect speakability. (B-CO-R077.05)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow actual or apprehended authority relations to affect possible disclosure independently of need for help. (B-CO-R077.05a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow privacy conditions to affect possible disclosure. (B-CO-R077.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow prior reciprocal history to affect possible disclosure. (B-CO-R077.06a)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow the particular addressee to affect possible disclosure without requiring a general trust threshold. (B-CO-R077.06b)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow competing task occupancy to constrain actual articulation. (B-CO-R077.07)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow uncertain self-access to constrain actual articulation independently of task occupancy. (B-CO-R077.07a)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not infer actor's ability to formulate from analyst knowledge. (B-CO-R077.08)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow truthful disclosure as actual situated performance. (B-CO-R079.01)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow intentional lie/fabrication distinct from sincere false self-narrative. (B-CO-R079.02)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow incomplete story or partial truth as distinct actual performance. (B-CO-R079.03)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow joke/humor as situated practical move. (B-CO-R079.04)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow truthful uncertainty or inability to formulate, including 'I don't know'. (B-CO-R079.05)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow refusal and accidental overdisclosure as distinct performances. (B-CO-R079.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow refusal as distinct actor-owned performance. (B-CO-R079.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow accidental overdisclosure distinct from intended truthful disclosure or refusal. (B-CO-R079.06a)
 - HISTORICAL_OR_SUPPLEMENTARY: SOROK 40 identifies simultaneous conditions of ability to speak, no trust threshold.
 
 ### H-L0334 [L334](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L334)
@@ -1691,7 +1722,7 @@ Open: Further X/XI specify access and surface boundaries.
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow intentional lie/fabrication distinct from sincere false self-narrative. (B-CO-R079.02)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow incomplete story or partial truth as distinct actual performance. (B-CO-R079.03)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow joke/humor as situated practical move. (B-CO-R079.04)
-- EXTRACTED_FUNCTIONAL_CLAIM: Allow refusal and accidental overdisclosure as distinct performances. (B-CO-R079.06)
+- EXTRACTED_FUNCTIONAL_CLAIM: Allow refusal as distinct actor-owned performance. (B-CO-R079.06)
 - EXTRACTED_FUNCTIONAL_CLAIM: Allow lie to produce real false belief and later practical burden without rewriting objective history. (B-CO-R079.08)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not infer source-qualified psychodynamic genesis from rendered confession or high trust. (B-CO-R079.09)
 - EXTRACTED_FUNCTIONAL_CLAIM: Do not use high trust as automatic reward for disclosure. (B-CO-R080.02)
@@ -1750,10 +1781,10 @@ Open: Further X/XI specify access and surface boundaries.
 
 ## Checkpoint
 
-- B-R03 normalizes R01–R02; B-R04 adds V. Semantic adequacy remains author-initial; no reciprocal review or implementation assessment.
-- Cross-movement consolidation: R051/R047, R064/R014 and R069/R036 have different scope (reciprocal genesis, middle-state afterlife and private-event source boundary respectively); assess whether later HOME warrants merge or further split, conserving identities.
-- Dense lists retain source-specific distinctions but some conditions still group related forms (e.g. R057, R071, R077); assess whether further independently variable dimensions need separate IDs, not assume completed atomization.
-- R03 requirement-level source_basis defaulted EXPLICIT; apply focused basis adjudication and dense-claim audit before final independent extraction. R04 R068 is necessarily derived; functional acceptance contrasts not new source obligations.
-- The source's inherited owner references do not license current implementation assessment. No A consultation or CIC receiving.
+- R03/R04 corrected by targeted source-basis and atomization refinement; all previous IDs conserved. No A review, CIC crosswalk or implementation assessment.
+- First-pass semantic claim dispositions L1–364 remain revisable. Dense distinctions, scope of illustrated forms and parent/capability thresholds still require semantic audit across VI–XII, then adversarial review. Mechanical reciprocity does not establish correct source meaning.
+- Specific theoretical questions: general genesis/energy/affect mediation law; distributional and biocultural calibration; unconscious causal warrant; exact context-specific formation and resolution grain. No invented solutions.
+- R051/R047, R064/R014 and R069/R036 retain different functional scopes provisionally; adjudicate against remaining HOME, merge/split only with identity ancestry.
+- No source-level disagreement with A established (uninspected).
 
-Next: Movement VI L365–456: independent Others, reachability, six differently owned realities, personal relational field and earned directed psychic relations/slow motifs; continue VII after coherent checkpoint.
+Next: Extract VI L365–456, then VII L457–580; conserve relational-field effects, six differently owned realities and directed psychic relation/slow motif formation without reducing them to dyadic attributes. Continue independent extraction.
