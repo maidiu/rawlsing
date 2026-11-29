@@ -1,0 +1,196 @@
+{
+  "record_type": "DUEL_CHECKPOINT",
+  "revision": "A09D1",
+  "common_home": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+  },
+  "historical_ruh": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/RUH_HISTORICAL_NINE_PASS_SOURCE_20261126.md",
+    "blob": "1ab7688ff01218bb230c98771e595bdc1fce1a6d",
+    "authority": "Historical evidence, targeted passages only, no independent scientific certification."
+  },
+  "independent_cuts": {
+    "A": {
+      "freeze_commit": "f7661eaa88b00937032ad3dcd06e9f00ba5943da",
+      "exchange_commit": "723ca7c640a1e1da7230fda01c13863a5c8d1a64",
+      "pointer_blob": "736c5ce195de639330f8a0832228c75e667c5464",
+      "partitions": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
+          "previous_blob": "b130afe2f7439364f980857c58bc446e31e0cad9",
+          "revision": "A03N4-P1",
+          "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+          "derived_blob": "f3e0c36fedb4b64dbdefdafffad103d6967aba96",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
+          "previous_blob": "aae91dd76c19743533ef85618f1f4d3f4613ddac",
+          "revision": "A03N4-P2",
+          "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+          "derived_blob": "05e7630dfb8952c3ecbc10e442da273a6b63dacd",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
+          "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
+          "revision": "A03N4-P3",
+          "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+          "derived_blob": "a433fc8c3daef2f0083b4ca68416cbb74af304fb",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
+          "revision": "A04",
+          "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+          "derived_blob": "2f7c931eb6e4de6dcec412224f333979fbaa1649",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.md",
+          "revision": "A05",
+          "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+          "derived_blob": "04ae88f668035f577cfe37acbe4de798da94cb0e",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.md",
+          "revision": "A06",
+          "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+          "derived_blob": "cb2c18b22888f88b3c5bd2fed0ccbac5e9efe26b",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+          "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.md",
+          "revision": "A07",
+          "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+          "derived_blob": "3429938d2f69496eb403fcac2ec72bed008e5890",
+          "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+        }
+      ],
+      "amendments": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+          "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.md",
+          "revision": "A08T1R1",
+          "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+          "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+          "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f",
+          "blob": "8d1fb587d962a388c649cd91723fe7aa416265d6",
+          "immutable_commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+          "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.md",
+          "revision": "A08T2",
+          "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+          "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+          "blob": "09e93de93be97784610b10180d7f1b28a95eac99",
+          "immutable_commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c"
+        }
+      ],
+      "effective_corrections_blob": "ee33bd68e1909f4ccffa1ece7b00c249510a14dd",
+      "user_correction_blob": "8c6aca869c0b09d85d7f3d81cec2bf52e10936b0"
+    },
+    "B": {
+      "exchange_commit": "723ca7c640a1e1da7230fda01c13863a5c8d1a64",
+      "pointer_blob": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+      "revision": "B-R10",
+      "partitions": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json",
+          "blob": "518734d2e4421b9bb55778988cf19cc04ced71f1"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.md",
+          "blob": "8c178e1d05c053001a0d43ec061053a940edaa8d"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json",
+          "blob": "4f40f0eb67efd12acb4c9c3b93f618e2a1f0d4fb"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.md",
+          "blob": "40550ff306ed28d5ea76c21203c6cef11f23dbfe"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json",
+          "blob": "753e366c06db4405da6e5c491c4bd233f00d0dbe"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.md",
+          "blob": "070686a3f56ba19a1e8a94b808b569724ec054e5"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json",
+          "blob": "5670916cb2e847f1c06887c07680418dde818f26"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.md",
+          "blob": "16de3b0452ea6898160fb0b296631ad82e1264fb"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json",
+          "blob": "0bfcd50be09c64f8f135d678495bc35577faa7dd"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.md",
+          "blob": "9c73f4862db43517c4f79bb16d308444580765cf"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json",
+          "blob": "a861be7dd4c1cb8343d60dcdd0bdcfce4ff1fbec"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.md",
+          "blob": "c9bb9162923f05f42caf3f8888a9977aa60125c9"
+        }
+      ],
+      "checkpoint": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/independent-extraction-checkpoint.json",
+          "blob": "3b435dd4b53062b935d69084c3bdd8dcece5b22f"
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/independent-extraction-checkpoint.md",
+          "blob": "837a8f416efb519b7ebb2c8f797f156bf78c1061"
+        }
+      ]
+    }
+  },
+  "verification": "All seven A JSONL partitions and two ordered amendment blobs verified; twelve B active partition blobs verified; same HOME and PR1371 unchanged. Prior A projection checks not rerun this turn. No B additional overlay listed at pinned cut.",
+  "scope": "Targeted first substantive review: I–V motive genesis, body and power, private activity, psychodynamics, plus complementary VII/XI–XII and direct user corrections VIII/X. Not exhaustive movement review.",
+  "findings": [
+    "CO-A-D1-F01",
+    "CO-A-D1-F02",
+    "CO-A-D1-F03",
+    "CO-A-D1-F04",
+    "CO-A-D1-F05",
+    "CO-A-D1-F06",
+    "CO-A-D1-F07",
+    "CO-A-D1-F08",
+    "CO-A-D1-F09",
+    "CO-A-D1-F10",
+    "CO-A-D1-F11",
+    "CO-A-D1-F12",
+    "CO-A-D1-F13",
+    "CO-A-D1-F14",
+    "CO-A-D1-F15",
+    "CO-A-D1-F16",
+    "CO-A-D1-F17",
+    "CO-A-D1-F18"
+  ],
+  "remaining": "A repairs, B author responses, independent exact correction verification, full VI–VIII and IX–XII review and whole-HOME reconciliation. No implementation grading or organism engineering.",
+  "authority": "HQ_CURRENTNESS_HOLD: protected receiving, exact whole-estate code/test/owner authority, paired progress not reconciled. SOROK-PM/G4 receive exact dual-cut and candidate findings, route U01 to competent CO/NEIGHBOR, then authorized paired progress. Historical no-drop and theory unresolved.",
+  "next": "Apply own targeted correction overlay and route findings to B; continue VI–VIII next."
+}

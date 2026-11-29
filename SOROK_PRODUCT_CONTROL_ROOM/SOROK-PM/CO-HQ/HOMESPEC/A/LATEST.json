@@ -85,7 +85,7 @@
     "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination."
   ],
   "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
-  "next_eligible_operation": "Apply and verify targeted corrections to A08F effective specification before reciprocal B review; route exact user instruction to NEIGHBOR-UX and PM/G4 through authorized receiving.",
+  "next_eligible_operation": "Apply own targeted correction overlay and route findings to B; continue VI–VIII next.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -545,5 +545,8 @@
     "revision": "A08F-U01",
     "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
     "status": "BINDING_USER_CORRECTIONS_RECORDED_EFFECTIVE_FIELDS_PENDING_REPAIR"
-  }
+  },
+  "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
+  "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
+  "duel_state": "FIRST_ADVERSARIAL_FINDINGS_CONSERVED_AUTHOR_REPAIRS_PENDING"
 }
