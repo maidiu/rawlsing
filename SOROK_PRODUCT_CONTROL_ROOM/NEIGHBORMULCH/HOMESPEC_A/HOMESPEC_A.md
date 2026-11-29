@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R010-DUEL03
+
+Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02 including DUEL03](A_DUEL_02.md) in exact order. New direct-user age, phenomenal enclosure and retrospective interpretation boundaries govern. No wholesale rewrite or additional ledger.
+
 # ACTIVE REVISION NOTICE — A-R009-DUEL02
 
 Apply [DUEL01](A_DUEL_01.md) then [DUEL02](A_DUEL_02.md) as mandatory active corrections. A08F-U01-03 is direct-user authority, not paraphrase of HOME. See [structured root](HOMESPEC_A.json). Earlier notice and base follow for conservation.

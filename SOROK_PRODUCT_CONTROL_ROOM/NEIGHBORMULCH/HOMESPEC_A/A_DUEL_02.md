@@ -269,3 +269,460 @@ B response to DUEL01/02 and independent exact A verification; full VII–IX, X�
 HQ_CURRENTNESS_HOLD: comprehensive 27-task and paired protected PROGRAMMA reconciliation and writer lease not established; user-authorized candidate review only. No engineering or implementation grades.
 
 Existing SOROK HOME/CIC/O-index receiving and paired CURRENT_PROGRESS to record exact A08F-U01-03 and candidate amendments upon competent PM/G4 receiving; positive three-way selection, historically variable composition, in-play opacity with governance separate; no grade change.
+
+---
+
+# A-R010-DUEL03 — corrective HOME cross-walk and VII–IX
+
+This appended revision supersedes only explicitly corrected propositions and judgments. Existing DUEL02 remains historical/effective except where changed. No additional ledger.
+
+## Direct user determinations
+
+> The human user never encounters Nadia as a child.
+
+> Her generated developmental history and her continuing human-facing life are distinct historical domains.
+
+> The necessarily limited phenomenal surface has three dynamically proportioned constituents:
+> 1. Material selected because it bends toward the user's demonstrated patterns of attention.
+> 2. Material whose inclusion is not determined by that bending, but which affords opportunities for its undoing.
+> 3. Neutral phenomenal material.
+> The proportions may change historically according to the user's patterns of activity.
+> The user should not be informed within the experience that this process is occurring.
+
+> The possibility of the user becoming enclosed within a progressively reinforced reflection of themselves is part of the intended experiential contradiction. So is the possibility of overcoming that enclosure through their own activity.
+
+> The independent reality of Nadia must remain irreducible to the user's phenomenal access to her.
+
+> Retrospective psychological interpretation does not constitute privileged access to why Nadia actually responded as she did.
+> Her subsequent explanations may be convenient, mistaken, defensive, partial, contradictory or increasingly differentiated and tentative.
+> They may become new operative historical causes without accurately explaining earlier activity.
+
+## New and corrected findings
+
+### NA-D03-F001 — DIRECT_USER_SCOPE_CORRECTION
+
+NEI-A-R002, NEI-A-R042, NEI-A-R089, NEI-A-R090, NB-R005, NB-R052, NB-R119, NB-R120, NB-R121
+
+Both child-development specifications lack explicit human-facing adult-Nadia boundary. Adolescent family illustration and infant care cannot be construed as user gameplay with child Nadia. HOME L369/373's visitor-child examples concern Nadia's child, not child Nadia.
+
+Add adult-only human encounter boundary to entrance and developmental requirements; childhood is generated historical antecedent. Preserve other child participants and qualified fallible adult testimony.
+
+HOME [L32](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L32), [L42](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L42), [L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207), [L247](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L247), [L369](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L369), [L373](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L373)
+
+### NA-D03-F002 — SHARED_INFERENTIAL_NARROWING
+
+NEI-A-R036, NEI-A-R040, NEI-A-R041, NB-R044, NB-R048, NB-R049, NB-R050, NB-R102
+
+Both DUEL02 three-way corrections preserve resistance but do not explicitly preserve progressively reinforced self-enclosure as legitimate experiential possibility. 'Resistant evidence' cannot require protective balance in every scene.
+
+Historically changing relative proportions may reinforce a reflection of the human; own activity can afford its undoing, no guaranteed correction or automatic balancing. Keep all three positive selection grounds and actual independent world. In-play opacity and separate governance.
+
+HOME [L166](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L166), [L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170), [L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172), [L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174), [L180](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L180), [L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188), [L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190), [L192](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L192)
+
+### NA-D03-F003 — INTERFACE_AUTHORITY
+
+NEI-A-R037, NEI-A-R052, NEI-A-R073, NEI-A-R077, NEI-A-R097, NB-R047, NB-R062, NB-R090, NB-R095, NB-R096, NB-R101, NB-R132, NB-R133
+
+No retrospective explanation grants actual earlier-cause access. Both contain qualified fallible testimony, but must conserve new explanatory act as causal historical acquisition without certification of earlier cause, including contradictory and tentative interpretation.
+
+Link retrospective CO interpretation and later own-explanation to qualified actual expression/receipt/new operative causes; no omniscient UX or guaranteed self-knowledge. Direct-user clarification controls.
+
+HOME [L184](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L184), [L223](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L223), [L227](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L227), [L229](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L229), [L303](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L303), [L307](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L307), [L319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319), [L401](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L401), [L403](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L403), [L405](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L405)
+
+### NA-D03-F004 — SHARED_FALSE_MINIMUM
+
+NEI-A-R015, NEI-A-R018, NB-R020, NB-R023
+
+Our NA-D01-F006 and B's accepted correction require actual constraint/use for positive hidden fact. L100 expressly permits inert admitted particulars. This conflates world existence with exercised causation.
+
+Independently admitted fact binds applicable future events even if inert now. Positive claim of actual causal use requires actual use; neither visitor discovery nor current downstream effect required for existence.
+
+HOME [L98](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L98), [L100](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L100), [L106](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L106), [L108](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L108)
+
+### NA-D03-F005 — SHARED_FALSE_MINIMUM
+
+NEI-A-R019, NB-R024
+
+Accepted B R024 still says receipt/retention can be exposure OR retained acquisition. Receipt is not retention. A earlier minimum also bundles these.
+
+Positive receipt requires actual experience; retention requires conserved actor-owned trace/acquisition, recollection and later reinterpretation distinct. Event custody without receipt valid.
+
+HOME [L110](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L110), [L112](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L112), [L401](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L401)
+
+### NA-D03-F006 — SHARED_VALIDATION_SCOPE_ERROR
+
+NEI-A-R026, NB-R030
+
+NA-D01-F011's reduced minimum permits B 'one thin or enriched entrance operates through same mechanism' without establishing convergence; A's full text incorrectly makes controlled variation a functional constituent. L201 explicitly mandates testing.
+
+One mode establishes local functionality, both input classes operating through same mechanism establish convergence; rich inputs enrich abduction AND independent world. Explicit controlled comparative test remains mandated evidence, not runtime requirement.
+
+HOME [L201](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L201), [L203](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L203), [L205](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L205), [L207](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L207)
+
+### NA-D03-F007 — SELF_CORRECTION_AND_COMPLEMENT
+
+NEI-A-R008, NB-R011
+
+A previously required an actual resource-conditioned choice for initial match; HOME says equality exists at entry. B corrected scope but should not inherit this witness as a constituent.
+
+Match must be operative before spending; actual resource-conditioned choice may demonstrate it but is not definitional. Exact accepted dimensions/relative burden still govern.
+
+HOME [L68](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L68), [L70](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L70), [L72](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L72), [L1573](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L1573)
+
+### NA-D03-F008 — SELF_CORRECTION
+
+NEI-A-R038, NB-R046
+
+A minimum said human accesses same qualified information following accommodation; presentation is not actual reception. B corrected local conveyance without mandatory response, stronger.
+
+Actual alternative conveyance of available evidence establishes accommodation operation. Receipt/comprehension and human interpretation separate.
+
+HOME [L154](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L154), [L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178), [L186](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L186)
+
+### NA-D03-F009 — FALSE_MINIMUM
+
+NEI-A-R063, NEI-A-R064, NEI-A-R066, NB-R078
+
+B-R078 remains unamended at inspected effective cut: requires distinct subsequent behavior across domains. HOME expressly allows same shared dinner, asymmetrical meanings, increasing fluency and different costs without outward divergence.
+
+Actual common practice, separately owned cost/meaning/expectation; divergence when claimed must be operative at its actual scope, not compulsory different later behavior.
+
+HOME [L265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [L271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271), [L273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [L277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277), [L279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279), [L291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291)
+
+### NA-D03-F010 — FALSE_MINIMUM
+
+NEI-A-R017, NEI-A-R067, NB-R086
+
+B-R086 still requires independent changes and divergent future activity. HOME requires distinct branch-local continuities, not necessarily different acts or change. Same root cannot imply global person; equivalent branch events are lawful.
+
+Actual independent postcontact histories, separately binding even if content coincides or neither changes durably; no forced difference or later common completion.
+
+HOME [L104](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L104), [L281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281), [L283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283), [L285](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L285)
+
+### NA-D03-F011 — SHARED_MINIMUM_OVERREACH
+
+NEI-A-R060, NEI-A-R063, NB-R077
+
+Both accepted historical coordination requires later actual joint performance for acquired capacity. HOME distinguishes acquired altered possibilities and actual subsequent use. Later performance is necessary when claiming operation of fluent coordination, not every acquisition.
+
+Preserve actual common formation and acquired practical possibility; assess later causal use separately; no compulsory return or later successful performance merely to recognize acquisition.
+
+HOME [L263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263), [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271), [L289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289)
+
+### NA-D03-F012 — COMPLEMENTARY_SCOPE
+
+NEI-A-R054, NEI-A-R055, NEI-A-R058, NEI-A-R059, NB-R066, NB-R067, NB-R073, NB-R074
+
+B's amended local minima now distinguish independent causal intersection and actual Other-to-Other exchange, but full polycentric capacity must not be mistaken for a required multi-person scene or exhaustive third-party life history. A R055 threshold requires two actual Others to claim positive Other-to-Other dialogue, not all encounters.
+
+Keep actual independent prior and continuing purposes; separate positive collective causation and local dyadic encounter; floor authority may constrain silence. Depth proportional to claims, no requirement every scene has third parties.
+
+HOME [L239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239), [L241](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L241), [L243](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L243), [L251](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L251), [L253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253), [L255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255), [L257](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L257)
+
+### NA-D03-F013 — COMPLEMENTARY_SCOPE
+
+NEI-A-R069, NEI-A-R074, NEI-A-R075, NB-R091, NB-R097, NB-R099, NB-R103
+
+B correctly separates completed reciprocal return after D02-F009. Do not infer that each one-sided model or curiosity needs completed return. HOME's 'possibility of two differently constituted people exercising inquiry' and actual false model effects govern.
+
+Local inquiry/interpretation actual when claimed, directional receipt and actual return only for completed reciprocal circuit; actual mutual knowing can remain asymmetrical, wrong, unreturned.
+
+HOME [L297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297), [L309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309), [L313](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L313), [L315](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L315), [L323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323)
+
+### NA-D03-F014 — INFERENTIAL_BOUNDARY
+
+NEI-A-R071, NEI-A-R078, NB-R094, NB-R102
+
+B-R094 actual finite allocation changes cost/access; user-private recognition-seeking cannot be inferred as verified motive. R102 correctly offers opportunity, but no claim actual learning solely from presentation.
+
+Preserve actual allocation, competing opportunities and qualified human-owned reports/conduct; learned orientation may change without user self-report. Distinguish evidence of user activity from psyche diagnosis.
+
+HOME [L301](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L301), [L321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321), [L323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323)
+
+## A amendments
+
+### NEI-A-R002
+
+Direct user fixes first encounter age boundary. HOME actual opening does not require response.
+
+minimum_genuine_realization.causal_circuit: Actual ordinary adult Nadia occasion supported by current actor/world conditions → legible location, relation and possible next attempt. A bounded consented mundane prelude may establish ordinary initial facts; no unmade discretionary future choice. Actual independent response, refusal or departure is conditional; a meeting offer can remain unanswered.
+
+NEI-A-R002.C07 The human user never encounters Nadia as a child. First and subsequent human-facing encounters with Nadia are in her adult continuing life; generated child/adolescent history is constitutive antecedent, not visitor-participation gameplay.
+
+### NEI-A-R006
+
+HOME establishes positive pleasure as possibility, not mandatory observed response or deeper relationship. Preserve meaningful experiential opportunity and actual quality distinct.
+
+minimum_genuine_realization.causal_circuit: Actual particular independently constituted company is made legibly available through speech, shared work or quiet presence; possible enjoyment, knowing and closeness are not guaranteed and do not require Nadia's answer, actual human satisfaction or relation progress. Evidence of felt enjoyment requires actual actor experience or human-authored evidence, not renderer assertion. A scene unplayable through design failure is distinct from honest nonaffinity.
+
+### NEI-A-R008
+
+Exact structural equivalence exists at first entry, before any purchase/choice; prior threshold improperly makes a demonstration a constituent of matching.
+
+minimum_genuine_realization.causal_circuit: An explicitly warranted multidimensional SES relation is actually instantiated in both entry positions, including same ordinary relative purchase burden, with relevant operative material constraints. No transaction, choice or later divergence necessary to constitute entry equivalence. Testing a resource-conditioned choice can demonstrate the match but is not part of its definition.
+
+### NEI-A-R015
+
+HOME explicitly permits inert historical particulars. DUEL01's actual downstream constraint threshold can overexclude real unacted-upon facts.
+
+minimum_genuine_realization.causal_circuit: Independently admitted world particular exists under world-owned historical authority and remains binding for any applicable later activity or specification; no actual visitor discovery or downstream change necessary for existence. Positive causal-use claim separately requires actual constraint/use. Inert record with no authority over possible admission or action fails.
+
+### NEI-A-R018
+
+Correct A and prior F006 to distinguish independent existence from actual causal exercise.
+
+minimum_genuine_realization.causal_circuit: Admitted-hidden status: independently existing fact binds any applicable subsequent specification or use, even if never accessed or currently inert. Negative status: admitted absence excludes incompatible fact/act. Unresolved status: qualified need may yield lawful completion or retained hold under inherited constraints. Positive actual causal effect requires actual operative use/constraint, not mere existence; assess statuses separately.
+
+### NEI-A-R019
+
+Prior threshold and B-R024 receipt-or-retention wording can award memory from reception. HOME expressly distinguishes them.
+
+minimum_genuine_realization.causal_circuit: Occurrence requires admitted event/practice/qualified period. Receipt requires actual actor-specific exposure and experience. Retention requires actually conserved actor-owned trace, acquisition or remembered belief, not receipt alone. Recollection, testimony and reinterpretation each require actual operation when claimed; no compulsory later outward act or accurate cause.
+
+### NEI-A-R026
+
+L201 explicitly orders comparative tests; that instruction is not optional, but testing is evidence not a constituent of the runtime.
+
+minimum_genuine_realization.causal_circuit: Thin/no-survey, authored and rich qualified entrances use the same constitutive life mechanism. Qualified rich evidence substantially conditions historical abduction AND independently operative world conditions, with effects through actual activity/experience; single local mode may establish its own operativity but cannot establish same-mechanism convergence. No survey dependency or silent thinning. HOME L201 explicitly directs thin/rich same-runtime tests varying profile and world independently; this is a validation obligation, not a runtime behavior or mandatory scenario.
+
+full_specified_realization.closure_rule: All required source modes use the same continuing constitution; rich evidence enriches abduction and independent world constraints. Preserve HOME L201's explicitly ordered comparative validation (vary profile/world with other fixed) as evidence obligation, not additional organism functionality.
+
+### NEI-A-R037
+
+Direct user and HOME distinguish later self-explanation from actual earlier cause.
+
+NEI-A-R037.C07 A later actor-owned explanation of prior response is actual testimony or self-interpretive activity, not privileged access to the causal organization that produced the earlier response. It may be convenient, mistaken, defensive, partial, contradictory or increasingly differentiated and tentative; if received/presented, preserve its qualified authority and possible new effects rather than certifying its cause.
+
+### NEI-A-R038
+
+Our previous minimum conflated successful presentation with actual human access/receipt. HOME authorizes format change of available evidence, not certified uptake.
+
+minimum_genuine_realization.causal_circuit: Requested accommodation actually changes conveyance of already lawfully available evidence, retaining event, access scope and uncertainty. This establishes presentational operation, not guaranteed actual human reception, comprehension, diagnosis or interpretation.
+
+### NEI-A-R040
+
+Direct user reinforces the constitutive possibility of progressive self-enclosure; previous DUEL02 could be read as requiring a corrective balance.
+
+minimum_genuine_realization.causal_circuit: Finite actual world-grounded selection operates across three distinct rationales: demonstrated bending-towards, independently warranted opportunities for undoing that bending, and neutral ordinary material. Historically changing proportions can produce progressively reinforced self-reflection/enclosure or opportunities for undoing through the human's own activity; no guaranteed balance, per-scene triplet, correction or awareness. The positive dynamic law requires selection actually responsive to qualified user patterns, not static ratios or tags. Preserve treatment provenance and actual perceptibility; no manufactured evidence, engineered attachment or compulsory corrective pedagogy.
+
+NEI-A-R040.C04 Preserve the three dynamically proportioned selection rationales across the experience, including the possibility of progressively reinforced self-enclosure. Independent undoing opportunities and neutral ordinary material must remain possible and operative; no requirement of an epistemically protective mix in each scene or a guaranteed recovery.
+
+NEI-A-R040.C11 Progressive self-enclosure is a constitutive possibility of historical phenomenal mediation: repeated actual attention and subsequent selection may reinforce a narrow reflection of the human, even while every displayed detail is world-valid. Do not automatically rebalance or treat increasing enclosure itself as failure. The actual independent world remains irreducible and qualified access is not reauthored.
+
+NEI-A-R040.C12 Undoing can arise through the human's own activity: noticing, pursuing, asking, acting on or reinterpreting independently warranted material can change the historically operative orientation and subsequent presentation. The system affords possibility, not guaranteed awakening, prescribed anti-bias trajectory or externally owned correction.
+
+### NEI-A-R041
+
+L190 no right to prevent resistant evidence does not prescribe frequency or prohibit actual historical enclosure.
+
+NEI-A-R041.C06 Do not close off the possibility of world-independent resistance or falsify access, nor dictate the user's political inference. This does not impose a minimum resistant-detail ratio on every scene, automatic rebalancing or prohibition of historically reinforced enclosure; R040 governs dynamic composition and own-activity undoing.
+
+### NEI-A-R042
+
+Direct user fixes distinct historical domains; no child-Nadia encounter; retain actual immature developmental constitution and one continuing psychology.
+
+minimum_genuine_realization.causal_circuit: Qualified adult backfill or actual immature formative history produces historically grounded operative acquisition through the same continuing psychology. Nadia's generated immature history is prior to human-facing adult encounters; no predetermined adulthood, child-Nadia gameplay, compulsory new change during a visitor encounter or presentation of hidden childhood as direct access. Each entrance assessed at own scope; convergence requires actual same continuing psychology.
+
+NEI-A-R042.C06 Nadia's generated developmental history and continuing human-facing adult life are distinct historical domains with continuity of actual acquired constitution. The real visitor never encounters child Nadia or authors her childhood through gameplay; adult Nadia may recount, misremember or reinterpret childhood through qualified actual testimony, without granting direct access.
+
+### NEI-A-R046
+
+B-D03-F008 source-specific transfer. Actual operative acquisition distinct from genealogy, without requiring transfer in every case.
+
+minimum_genuine_realization.causal_circuit: Actual formative relational history produces a person-owned acquired possibility operative in relevant appraisal, anticipation, effort, inhibition or practice. When cross-context transfer is claimed, the same historically acquired organization actually operates under the new conditions, not a separately invented similar trait; no mandatory transfer or overt performance.
+
+NEI-A-R046.C03 A historically acquired possibility may remain particular, become operative beyond origin or be inhibited by actual power and other relations. When transfer is claimed, preserve the actual same acquired organization and its new context-conditioned causal role, rather than reconstruct similar conduct from a new label.
+
+### NEI-A-R056
+
+NB-D03-F002 and HOME: multiple independent receipts may be equivalent. Difference is positive evidence only for claimed differentiation.
+
+minimum_genuine_realization.causal_circuit: One actual occurrence with multiple separately qualified audience accesses/receipts or nonreceipts. They may be equivalent; positive differential reception requires actual difference at claimed scope, not forced contrast. Any later transmission is a separate actual act; belief and changed conduct separately conditional.
+
+### NEI-A-R060
+
+Recheck accepted D01-F002: HOME distinguishes acquired joint possibility and actual later use; not all acquisitions must be exercised.
+
+minimum_genuine_realization.causal_circuit: Actual jointly performed practice can form complementary relation-specific method/expectation in independently acting participants. To establish use of acquired coordination, the same actual acquired method becomes operative in later joint activity. Acquisition itself can be real before later exercise, provided the new practical possibility is historically acquired and operative/available under actual conditions; no preinstalled teamwork, compulsory second encounter, speed gain or mutual pleasure.
+
+### NEI-A-R061
+
+NB-D02-F008 correct: continuation from duty alone does not establish enjoyment; HOME specifically says 'simply to continue being together'.
+
+minimum_genuine_realization.causal_circuit: Actual particular expressive act, shared history or practice recruits actual enjoyment/restful company, or independently sought continuation grounded in enjoyment or positively anticipated company. Mere duty, fear, dependence or unrelated practical need is not positive pleasure. No mandatory reciprocal joy, laughter, actual visitor satisfaction, later change or repeat meeting.
+
+### NEI-A-R073
+
+NB-D03-F003: qualify local lie versus sustained false shared account; preserve possible continuation without success.
+
+minimum_genuine_realization.causal_circuit: Actual intentional fabrication or sincere inaccurate self-account occurs as actor-owned utterance; underlying truth fixed. Qualified uptake can cause belief and later behavior, separately conditional. When shared false account stabilization is claimed, actual jointly sustained expectation or conduct is causally shaped by that false account; mere identical labels insufficient. Neither detection nor later correction required.
+
+### NEI-A-R075
+
+NB-D02-F009: actual path back is not completed return; do not turn illustrative reciprocal amplification into obligatory encounter.
+
+minimum_genuine_realization.causal_circuit: One fallible model actually shapes appraisal, effort, inhibition or act establishes local causal model operation. Directional influence needs actual qualified receipt/effect in another. Completed reciprocal return when claimed requires that other's model-conditioned actual act/event enter first participant's own qualified experience/recruitment. No mandatory completed return for every encounter or local knowing, no mutual agreement, visible correction or infinite nesting.
+
+### NEI-A-R078
+
+Actual human learning not guaranteed by available evidence. HOME names positive human experience and human ownership; no private diagnosis.
+
+minimum_genuine_realization.causal_circuit: Actual particular encounter offers qualified evidence and meaningful human-owned opportunities to notice, interpret, inquire or participate. A human-authored report or changed actual conduct may supply qualified evidence of learning without certifying private change; presentation alone establishes opportunity, not actual understanding. No mandatory reflection, corrected interpretation or subsequent act.
+
+### NEI-A-R085
+
+NB-D02-F003 correct: independent response is not proof of independent initiative.
+
+minimum_genuine_realization.causal_circuit: Channel-specific actual message attempt/fragment/send has independently qualified sender, occasion and transport/receipt; a positive independent-initiative claim requires actual initiative arising from actor's own history/purpose rather than response alone. Noncontact and selective response lawful, not evidence of initiative. No contact quota or compelled receipt.
+
+### NEI-A-R088
+
+NB-D02-F004: local material care vs collective reproduction. HOME expressly includes invisible contributors, not compulsory plurality in each act.
+
+minimum_genuine_realization.causal_circuit: Local actual care need, means and contribution or effective failure changes actual recipient condition or continuing material possibility, with contributor cost. Where care is collectively produced, distinct independent contributions and conditions actually enter common material effect, with unequal costs and separate receipt; no plurality forced on single direct care act or assumed from contributor labels.
+
+### NEI-A-R089
+
+Direct user historical domain: infant Nadia only generated prior history, other child participants not forbidden.
+
+NEI-A-R089.C07 Stage-specific infant/child development of Nadia belongs to generated antecedent history, never to direct human visitor encounter with child Nadia. Adult Nadia's actual child and other independently constituted children may participate in the adult-facing world under their own age, rights, capacity and receipt boundaries.
+
+### NEI-A-R090
+
+Distinguish possible end from desire and preserve child reference; visitor in HOME may influence Nadia's child, not child Nadia.
+
+minimum_genuine_realization.causal_circuit: Actual situated activity/exposure makes a previously unavailable end thinkable, or produces new desire (distinct achievements). Material means, actual attempt, outcome and acquired capacity remain separate. Visitor can contribute to aspiration of Nadia's child in adult-facing world, not generate child Nadia's history by visiting it. No forced pursuit, sole authorship or unchanged-interest proof.
+
+### NEI-A-R097
+
+Direct CO–NEIGHBOR retrospective interface; old facts and new interpretive causal history both operative.
+
+minimum_genuine_realization.causal_circuit: Admitted event, actual actor-specific receipt and qualified retention remain distinct. A later actor-owned reinterpretation is a new situated activity that can actually alter appraisal, recruitment, relations or subsequent conduct without accurately identifying the earlier cause or changing occurrence. No mandatory later reinterpretation for retention, accurate self-explanation or visitor knowledge of private causation.
+
+NEI-A-R097.C09 Subsequent psychological self-explanations of earlier acts may be convenient, mistaken, defensive, partial, contradictory or increasingly differentiated and tentative; as actual new historical activity they may themselves condition later recruitment and becoming, even when false as explanations of the earlier response. Neither CO hindsight nor renderer may promote them to privileged earlier-cause access for the actor or human visitor.
+
+### NEI-A-R102
+
+HOME distinguishes first wish, possible end, desire and capacity; prior minimum can conflate 'thinkable or desired'.
+
+minimum_genuine_realization.causal_circuit: Actual practice, imitation, pleasure or material contrast produces a new possible end or desire in actor-owned history. Thinkability, recognized desire, available means, skill, actual attempt and achieved result remain separately adjudicable; new practical end not merely preexisting motive eligibility. No compulsory overt pursuit.
+
+## B finding responses
+
+- NB-D02-F001 ACCEPT_WITH_SCOPE: L331–339 separate clocks; A R080 already permits stable continuing history. R031/R080/R087 govern separate clocks and shell; no mandatory return or changed history.
+
+- NB-D02-F002 ACCEPT_B_CORRECTION: L337 incompatible earlier entry may be refused. A R082 already states refusal and conditional offer distinctly.
+
+- NB-D02-F003 ACCEPTED_AND_CORRECTED: L349 independent initiative not proven by response or noncontact.
+
+- NB-D02-F004 ACCEPTED_AND_CORRECTED: L367–371 actual collective material cause distinct from local care, stage-qualified acquisition, no user visit to child Nadia.
+
+- NB-D02-F005 ACCEPTED_AND_CORRECTED: L373/415 distinguish thinkable new end, desire and pursuit.
+
+- NB-D02-F006 ACCEPT_B_CORRECTION: L379/395 objective effect distinct from valuation/knowledge. A R092/R096 already preserve this.
+
+- NB-D02-F007 ACCEPT_WITH_SCOPE: L401/413/421 retention, recurrence, new self-interpretation and acquisition distinct; A R101 already separates single acquisition and objective recurrence. R097/019 strengthened.
+
+- NB-D02-F008 ACCEPTED_AND_CORRECTED: L267 specifically continued company; duty alone cannot prove pleasure.
+
+- NB-D02-F009 ACCEPTED_AND_CORRECTED: L313 actual recursive influence; completed return separate from local/directional operation.
+
+- NB-D03-F001 ACCEPT_WITH_SCOPE: L239/241/251 R054/R055/R058 already specify actual independent histories and continuing exchange; no multi-actor scene quota.
+
+- NB-D03-F002 ACCEPTED_AND_CORRECTED: L245 separately governed plural receipt may be equivalent; no compulsory divergence.
+
+- NB-D03-F003 ACCEPTED_AND_CORRECTED: L245/307 actual false utterance vs uptake vs stabilized joint conduct.
+
+- NB-D03-F004 ACCEPT_WITH_SCOPE: L247/253 actual solidarity and opposite practical effects when claimed; no required different response. A R059/R064 already conserve contradiction.
+
+- NB-D03-F005 ACCEPT_WITH_SCOPE: L263/277 objective tie and each actor's expectation distinct; actual later exercise not acquisition itself.
+
+- NB-D03-F006 ACCEPTED_AND_CORRECTED: L297/299/301/317/321 human opportunity vs private appraisal; no hidden grade.
+
+- NB-D03-F007 ACCEPT_B_CORRECTION: L325 A R079 already separates failed/true/mistaken acquisition and authority; no compulsory route comparison.
+
+- NB-D03-F008 ACCEPTED_AND_CORRECTED: L215/217/221 actual same acquired power operative beyond origin when claimed, not required transfer for every acquisition.
+
+## Prior A finding verification / corrected adjudications
+
+- NA-D01-F001 VERIFIED_SCOPED: R021 actual selector authority, not just set invariance; L102.
+
+- NA-D01-F002 VERIFIED_SCOPED: R005/R022 preserve both alternative reference/opening designs; L285.
+
+- NA-D01-F003 VERIFIED_SCOPED: R031 sole direct cause distinct from distributed formation; L124/395; no sole total authorship of child aspiration.
+
+- NA-D01-F004 VERIFIED_SCOPED: R027 unauthorized material success distinct from title/detection; L114–120.
+
+- NA-D01-F005 VERIFIED_SCOPED: R012 local preview/expenditure separate; L72/86.
+
+- NA-D01-F006 SUPERSEDE_SHARED_DEFECT: R020/023 accepted our overrestrictive current causal-use witness; L100 expressly permits inert. NA-D03-F004.
+
+- NA-D01-F007 VERIFIED_LOCAL_RESIDUAL: R022 common root and conditional completion corrected; R086 residual requires divergence, NA-D03-F010.
+
+- NA-D01-F008 SUPERSEDE_SHARED_DEFECT: R024 receipt OR retention still conflates; L110. NA-D03-F005.
+
+- NA-D01-F009 VERIFIED_SCOPED: R025 actual occurrence and conditional display/receipt; L112/150.
+
+- NA-D01-F010 VERIFIED_SCOPED: R029 material institutional effect before awareness; L122/126.
+
+- NA-D01-F011 SUPERSEDE_SHARED_DEFECT: R030 one-mode evidence cannot establish convergence; explicit L201 test is evidence mandate. NA-D03-F006.
+
+- NA-D01-F012 VERIFIED_SCOPED: R007 actual selection, R008 opportunity not guaranteed pleasure; L40/50/52/58.
+
+- NA-D01-F013 VERIFIED_SCOPED_UNRESOLVED_SCOPE: R011 full match accepted dimensions and relative burden, no invented scope; L68/70.
+
+- NA-D01-F014 VERIFIED_SCOPED: R018 actual faculty/embodied result, optional observer; L80/82/84/140.
+
+- NA-D01-F015 VERIFIED_SCOPED: R032 actual costs, roles and differential exposure within compressed time; L128/130/339/375.
+
+- NA-D02-F001 VERIFIED_PREVIOUS_SCOPE_REOPENED_BY_USER: R043/044/048/049/050/102 three-way correction present; new self-enclosure clarification NA-D03-F002.
+
+- NA-D02-F002 VERIFIED_SCOPED: R034/038/039 separate modes, concurrence and partial speech; R149 additional amendment not independently inspected in detail.
+
+- NA-D02-F003 VERIFIED_SCOPED: R035 avowal separate from outward act.
+
+- NA-D02-F004 VERIFIED_SCOPED: R036/037 return before consequential choice, no mandatory completion or replay.
+
+- NA-D02-F005 VERIFIED_SCOPED: R041/042/065 retain partial, time without novelty; R148 additional amendment not independently examined in detail.
+
+- NA-D02-F006 VERIFIED_SCOPED: R045/046/047 no compulsory later act or private valuation.
+
+- NA-D02-F007 VERIFIED_PREVIOUS_SCOPE_REOPENED_BY_USER: R051/052/053 local source and formation separate; adult-only user encounter missing. NA-D03-F001.
+
+- NA-D02-F008 VERIFIED_SCOPED: R054/055/064 actual private recruitment not forced divergence.
+
+- NA-D02-F009 VERIFIED_SCOPED: R056/057/058/059 same acquisition transfer when claimed; no compulsory expression.
+
+- NA-D02-F010 VERIFIED_SCOPED: R060/061/062 separate manifestation and receipt; cross-reference R147 present; R098/R147 detailed amendment verification pending.
+
+- NA-D02-F011 VERIFIED_SCOPED: R063 actual guarded directed life, null not positive formation.
+
+- NA-D02-F012 VERIFIED_SCOPED: R053/059 distinguish observation, fictional hypothesis and admitted operation.
+
+## VII–IX correspondences
+
+- NEI-A-R054, NEI-A-R055, NEI-A-R058 ↔ NB-R066, NB-R067, NB-R068, NB-R073: Independent life, Other-to-Other speech, unequal floor and qualified depth.
+
+- NEI-A-R056, NEI-A-R073 ↔ NB-R069, NB-R070, NB-R096: One event, plural receipt, actual relay, sustained false shared account.
+
+- NEI-A-R057, NEI-A-R059 ↔ NB-R071, NB-R072, NB-R074, NB-R075: Contradictory solidarity, networks, shared material result and actual human contribution.
+
+- NEI-A-R060, NEI-A-R061, NEI-A-R062 ↔ NB-R076, NB-R077, NB-R079, NB-R080: Acquired coordination vs later use, particular pleasure vs duty, coactivity reshapes expressibility.
+
+- NEI-A-R063, NEI-A-R064, NEI-A-R065, NEI-A-R066 ↔ NB-R078, NB-R081, NB-R082, NB-R083, NB-R084, NB-R085: Objective tie and six ownership dimensions, directed investment, refunctioning; B R078 residual.
+
+- NEI-A-R017, NEI-A-R067, NEI-A-R068 ↔ NB-R086, NB-R087, NB-R088, NB-R089: Shared root/private continuities, voluntary comparison and practical familiarity vs attachment; B R086 residual.
+
+- NEI-A-R069, NEI-A-R070, NEI-A-R071 ↔ NB-R090, NB-R091, NB-R092, NB-R093, NB-R094: Fallible self-position, recognition/approval/understanding, attention and private motive boundary.
+
+- NEI-A-R072, NEI-A-R073, NEI-A-R074, NEI-A-R075 ↔ NB-R095, NB-R096, NB-R097, NB-R098, NB-R099, NB-R103: Self-giving, inquiry, false testimony, simultaneous tips and completed reciprocal return distinct.
+
+- NEI-A-R076, NEI-A-R077, NEI-A-R078, NEI-A-R079 ↔ NB-R100, NB-R101, NB-R102, NB-R104: Destabilizing recognition, relation-conditioned self-knowledge, human learning and acquisition route.
+
+## Remaining
+
+Comprehensive X–XIII effective B review beyond its incoming findings, historical residual comparative source-authority review, targeted original-source recovery if actual material conflict, independent exact B verification of A-R010 corrections, remaining B cross-tranche amendments R147–149 in detail, convergence and competent receiving.
+
+HQ_CURRENTNESS_HOLD: no protected writer lease or comprehensive 27-task paired PROGRAMMA reconciliation. Bounded specification review only; no implementation grading or code work.
+
+Competent PM/G4 receiving should conserve adult-only Nadia encounter, dynamic self-enclosure/own-activity undoing, retrospective interpretation authority, exact L201 test mandate and corrected inert-world/retention/coordination scopes in existing paired progress and HOME/CIC receiving without grade promotion.
