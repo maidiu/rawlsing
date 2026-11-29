@@ -1138,6 +1138,80 @@ class CountryNumeric(unittest.TestCase):
             self.assertEqual(sum(len(x.result.receipts) for x in got),3)
             self.assertTrue(all(x.result.summary.full_coverage and x.release_identity==identity for x in got))
             self.assertEqual(hashlib.sha256(prepared.read_bytes()).hexdigest(),pin.artifact_sha256)
+            # R5: retain the actual original-shaped GENERATED result once,
+            # add an independent tranche to the same CAS, and read selected
+            # native S04 without a second native computation.
+            from rawlsing_next.pre553_saved_durable_delivery import (
+                publish_executed_original_country,read_country_s04_selected,
+                SavedDeliveryError)
+            from tools.pyat_country_issued_packet import export_owner_packet
+            for w,rr,_ in packets:
+                packet_doc,record_doc=export_owner_packet(w,rr,physical_receipt=receipt,
+                    release_identity=identity,host=host,purpose=purpose)
+                self.assertEqual(record_doc,material(rr.resolve_current(w.decision_ref)))
+                self.assertEqual(packet_doc["release_identity"],identity.as_dict())
+            from tools.pyat_forge_tranche import bind_recipe,issuance_request,PinnedResultUse
+            # Fixture recipe has exact native target fields, never inferred IDs.
+            test_recipe={"id":"T","axes":["X","Y"],"operation":"same_case_joint",
+                         "recipe_sha256":"b"*64,"discovery":{"fixture":True}}
+            self.assertIn(query.ref,bind_recipe(test_recipe,workload))
+            with self.assertRaisesRegex(RuntimeError,"HELD_RECIPE"):
+                bind_recipe({**test_recipe,"operation":"held_candidate"},workload)
+            with self.assertRaisesRegex(RuntimeError,"NATIVE_BINDING_HELD"):
+                bind_recipe({**test_recipe,"axes":["absent"]},workload)
+            request_doc=issuance_request({"T":test_recipe},projection,receipt,identity,
+                         country=1,host=host,purpose=purpose)
+            self.assertEqual(set(request_doc["field_bindings"]),{"x","y"})
+            self.assertEqual(request_doc["release_identity"],identity.as_dict())
+            self.assertIn("NO_AUTHORITY_MINTED",request_doc["limits"])
+            owner_binding={"test":"original-shaped fixture"}
+            owner={"schema":"PYAT_ORIGINAL_COUNTRY_RESULT_USE@1","binding":owner_binding,
+                  "operations":["LOCAL_RESULT_RETAIN"],"currentness":"CURRENT_GRANTED",
+                  "issuer":"HUMAN_USER_VIA_EXISTING_PYAT_HQ","user_decision_ref":"TEST_ONLY_FIXTURE",
+                  "limits":{"export":"DENY","source_access":"DENY"}}
+            op,op_sha=write_private("result-use.json",owner)
+            guard=PinnedResultUse(op,op_sha)
+            self.assertTrue(guard(owner_binding,"LOCAL_RESULT_RETAIN"))
+            self.assertFalse(guard(owner_binding,"LOCAL_RESULT_SERVE"))
+            self.assertFalse(guard({"different":1},"LOCAL_RESULT_RETAIN"))
+            op.unlink()
+            with self.assertRaises(Exception):guard(owner_binding,"LOCAL_RESULT_RETAIN")
+            allowed=True
+            calls=[]
+            def result_use(binding,action):
+                calls.append(action)
+                return allowed and binding["result_store_root"]==str(products.resolve())
+            recipe={"tranche_sha256":"a"*64,"recipe_id":"fixture-A","recipe_sha256":"b"*64}
+            original_pubs=[]
+            for k,(execution,(w,rr,_)) in enumerate(zip(got,packets)):
+                rb={**recipe,"recipe_id":f"fixture-{k}"}
+                with self.assertRaises(SavedDeliveryError):
+                    publish_executed_original_country(execution,w,rr,host=host,purpose=purpose,
+                        country_receipt=receipt,root_dir=products,recipe_binding=rb,
+                        original_delivery_current=None)
+                original_pubs.append(publish_executed_original_country(execution,w,rr,
+                    host=host,purpose=purpose,country_receipt=receipt,root_dir=products,
+                    recipe_binding=rb,original_delivery_current=result_use))
+            self.assertTrue(all(x.complete for x in original_pubs))
+            self.assertNotEqual(original_pubs[0].receipt.root_identity,original_pubs[1].receipt.root_identity)
+            w,rr,_=packets[0];pub0=original_pubs[0]
+            options=dict(expected_root=pub0.receipt.root_identity,expected_release_ref=identity.release_ref,
+                country_receipt=receipt,workload=w,resolver=rr,host=host,purpose=purpose,
+                requests=((w.requests[0].query_ref,None),),recipe_binding={**recipe,"recipe_id":"fixture-0"})
+            with self.assertRaises(SavedDeliveryError):
+                read_country_s04_selected(pub0.receipt.root_path,**options)
+            with patch.object(facade,"_validate_country_produced_release",
+                              side_effect=AssertionError("cold retained read rebuilt C11")):
+                selected=read_country_s04_selected(pub0.receipt.root_path,**options,
+                    original_delivery_current=result_use)
+                self.assertEqual(len(selected.reads),1)
+                self.assertEqual(selected.root_identity,pub0.receipt.root_identity)
+            allowed=False
+            with self.assertRaises(SavedDeliveryError):
+                read_country_s04_selected(pub0.receipt.root_path,**options,
+                    original_delivery_current=result_use)
+            self.assertIn("LOCAL_RESULT_RETAIN",calls)
+            self.assertIn("LOCAL_RESULT_SERVE",calls)
             (p/"decision0.json").unlink()
             with self.assertRaises(Exception):
                 investigate_prepared(path,receipt,prepared,pin,identity,packets,host=host,purpose=purpose,

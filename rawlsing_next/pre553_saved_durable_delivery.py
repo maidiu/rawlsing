@@ -49,7 +49,9 @@ def _record(workload, resolver, host, purpose, *, prepared=None,country_scope=No
               admit(workload, resolver, host=host, purpose=purpose,allow_test_only=True)
               if prepared is None else _admit(workload,resolver,host=host,purpose=purpose,
                     allow_test_only=True,prepared=prepared))
-    _require(record.scope == "TEST_ONLY_SOURCEFREE",
+    _require(record.scope == "TEST_ONLY_SOURCEFREE" or
+             (record.scope == "ORIGINAL_SOURCE_GRANTED"
+              and type(country_scope) is _OriginalCountryDeliveryScope),
              "S2F_ORIGINAL_RETENTION_AND_SERVING_AUTHORITY_HELD")
     return record
 
@@ -748,6 +750,100 @@ def _country_binding(record, workload, release, receipt):
             "projection_identity":workload.projection.cache_identity}
 
 
+class _OriginalCountryDeliveryScope:
+    """Separate exact current use of retained results; never issues permission.
+
+    The caller supplies an independently authenticated owner resolver for this
+    binding and action. U43 is independently admitted and checked as before.
+    Historical closure bytes and the I02 preparation grant confer no rights.
+    """
+    def __init__(self,workload,resolver,*,host,purpose,receipt,release,root_dir,
+                 recipe_binding,current,action):
+        _require(callable(current),"HOLD_ORIGINAL_RESULT_USE_DECISION_REQUIRED")
+        _require(type(recipe_binding) is dict and set(recipe_binding)=={
+                 "tranche_sha256","recipe_id","recipe_sha256"},"EXACT_FORGE_RECIPE_BINDING_REQUIRED")
+        self.scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,
+            allow_test_only=False,expected_wave=workload.original_wave_identity)
+        self.record=self.scope.record
+        _require(self.record.scope=="ORIGINAL_SOURCE_GRANTED","ORIGINAL_ISSUED_WORKLOAD_REQUIRED")
+        self.binding=canonical_json({
+            "country":_country_binding(self.record,workload,release,receipt),
+            "result_store_root":str(Path(root_dir).resolve()),
+            "recipe":recipe_binding})
+        self.current=current
+        self.action=action
+        self.current_only()
+
+    def _use(self):
+        import json
+        _require(self.current(json.loads(self.binding),self.action) is True,
+                 "HOLD_ORIGINAL_RESULT_USE_NOT_CURRENT")
+
+    def current_only(self):
+        record=self.scope.current_only()
+        self._use()
+        return record
+
+    def check(self):
+        record=self.scope.check()
+        self._use()
+        return record
+
+
+def publish_executed_original_country(executed,workload,resolver,*,host,purpose,
+        country_receipt,root_dir,recipe_binding,original_delivery_current):
+    """Retain an actual already-executed R4 result in incumbent FIABC/CAS.
+
+    No extra native execution, source decode, or C11 preparation. Original
+    result retention is independently checked before any durable publication.
+    """
+    from rawlsing_next.pre553_country_numeric_carrier import CountryExecution
+    _require(type(executed) is CountryExecution,"ACTUAL_COUNTRY_EXECUTION_REQUIRED")
+    result,identity=executed.result,executed.release_identity
+    scope=_OriginalCountryDeliveryScope(workload,resolver,host=host,purpose=purpose,
+        receipt=country_receipt,release=identity.release_ref,root_dir=root_dir,
+        recipe_binding=recipe_binding,current=original_delivery_current,action="LOCAL_RESULT_RETAIN")
+    record=scope.record
+    _require(identity.source_artifact_ref.content_hash==record.source_sha256
+             and result.route_results==() and result.decision_ref==record.decision_ref
+             and result.envelope_sha256==record.envelope_sha256
+             and result.source_sha256==record.source_sha256 and result.scope==record.scope
+             and result.manifest==_manifest(workload,identity.release_ref),
+             "ORIGINAL_RESULT_EXECUTION_OR_RELEASE_DRIFT")
+    census=result.exact_s2e_output_census(require_complete=True,runtime_catalog=workload.catalog)
+    _require(census.complete and census.manifest_hash==result.manifest.manifest_hash,
+             "ORIGINAL_RESULT_CENSUS_DRIFT")
+    direct=tuple(result.outputs_by_unit[u.unit_hash] for u in result.manifest.units
+                 if u.job_kind=="QUERY" and u.unit_hash in result.outputs_by_unit)
+    discoveries=tuple(result.outputs_by_unit[u.unit_hash] for u in result.manifest.units
+                      if u.job_kind=="DISCOVERY" and u.unit_hash in result.outputs_by_unit)
+    first_reads=_s04_manifest(workload,direct)
+    output=NativeEmpiricalOutput(
+        source_identity=_country_binding(record,workload,identity.release_ref,country_receipt),
+        release_identities=(identity,),i03_results=direct,i05_result=None,i05_results=discoveries,
+        object_graph=_graph(workload,direct,discoveries),
+        typed_states={"saved_batch_manifest":result.manifest.semantic_projection(),
+            "saved_batch_receipts":[r.projection() for r in result.receipts],
+            "saved_batch_census":census.as_dict(),"saved_batch_complete":True,
+            "s04_first_reads":first_reads,"forge_recipe_binding":recipe_binding})
+    scope.check()
+    started=monotonic()
+    receipt=publish_empirical_closure(output,root_dir,compact_manifest=True,
+        factor_replay_risk_members=True,evidence_grade="S2_ORIGINAL_ISSUED_SCOPE_CANDIDATE")
+    scope.check()
+    return SavedPublication(receipt,0.0,monotonic()-started,census.as_dict(),identity)
+
+
+def _original_selected_scope(workload,resolver,*,host,purpose,receipt,release,
+                             closure_path,recipe_binding,current):
+    path=Path(closure_path).resolve()
+    _require(path.parent.name=="closures" and path.is_dir(),
+             "EXACT_COUNTRY_CLOSURE_DIRECTORY_REQUIRED")
+    return _OriginalCountryDeliveryScope(workload,resolver,host=host,purpose=purpose,
+        receipt=receipt,release=release,root_dir=path.parent.parent,
+        recipe_binding=recipe_binding,current=current,action="LOCAL_RESULT_SERVE")
+
+
 @dataclass(frozen=True)
 class CountryResumePin:
     """External S2-F root, exact certified release and country file pin.
@@ -938,11 +1034,17 @@ class SelectedCountryS04Reads:
 
 
 def _selected_country_binding(closure_path,*,expected_root,expected_release_ref,
-                              country_receipt,workload,resolver,host,purpose):
+                              country_receipt,workload,resolver,host,purpose,
+                              original_delivery_current=None,recipe_binding=None):
     """One independently current country admission and authenticated manifest."""
-    scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
-    record=_record(workload,resolver,host,purpose,country_scope=scope)
     release=exact_ref(expected_release_ref)
+    if original_delivery_current is None:
+        scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
+    else:
+        scope=_original_selected_scope(workload,resolver,host=host,purpose=purpose,
+            receipt=country_receipt,release=release,closure_path=closure_path,
+            recipe_binding=recipe_binding,current=original_delivery_current)
+    record=_record(workload,resolver,host,purpose,country_scope=scope)
     binding=_country_binding(record,workload,release,country_receipt)
     archive=_SelectedI03Archive(closure_path,expected_root=expected_root)
     _require(canonical_json(archive.native["source_identity"])==canonical_json(binding),
@@ -955,6 +1057,10 @@ def _selected_country_binding(closure_path,*,expected_root,expected_release_ref,
     _require(canonical_json(states["saved_batch_manifest"])==canonical_json(manifest.semantic_projection()),
              "ARCHIVE_BATCH_MANIFEST_DRIFT")
     _require(states.get("saved_batch_complete") is True,"SELECTED_COUNTRY_COMPLETE_PUBLICATION_REQUIRED")
+    if type(scope) is _OriginalCountryDeliveryScope:
+        _require(archive.core.get("evidence_grade")=="S2_ORIGINAL_ISSUED_SCOPE_CANDIDATE"
+                 and canonical_json(states.get("forge_recipe_binding"))==canonical_json(recipe_binding),
+                 "ORIGINAL_RETAINED_RECIPE_OR_GRADE_DRIFT")
     return scope,record,archive,manifest,states
 
 
@@ -985,7 +1091,8 @@ def _verify_selected_country_units(manifest,receipts,outputs,states,workload):
              "SELECTED_S2E_FULL_PREIMAGE_DRIFT")
 
 def read_country_s04_selected(closure_path,*,expected_root,expected_release_ref,
-                              country_receipt,workload,resolver,host,purpose,requests):
+                              country_receipt,workload,resolver,host,purpose,requests,
+                              original_delivery_current=None,recipe_binding=None):
     """Cold request-scoped reading from existing S2-F CAS without full hydration.
 
     Uses the full independent U43 decision and external root. Verifies only
@@ -1003,7 +1110,8 @@ def read_country_s04_selected(closure_path,*,expected_root,expected_release_ref,
         plan.append((ExactRef(ref.kind,ref.object_id,ref.content_hash),index))
     scope,record,archive,manifest,states=_selected_country_binding(
         closure_path,expected_root=expected_root,expected_release_ref=expected_release_ref,
-        country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose)
+        country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose,
+        original_delivery_current=original_delivery_current,recipe_binding=recipe_binding)
     units={u.job_ref.key:u for u in manifest.units if u.job_kind=="QUERY"}
     _require(set(archive.direct)<=set(units) and set(states["s04_first_reads"])==set(archive.direct),
              "ARCHIVE_NATIVE_OUTPUT_CENSUS_DRIFT")
@@ -1055,7 +1163,8 @@ class SelectedCountryI05RoleReads:
 
 def read_country_i05_roles_selected(closure_path,*,expected_root,expected_release_ref,
                                     country_receipt,workload,resolver,host,purpose,
-                                    discovery_authority_ref,requests):
+                                    discovery_authority_ref,requests,
+                                    original_delivery_current=None,recipe_binding=None):
     """Cold receive selected roles of one issued I05 frontier without full open.
 
     Authenticate the complete pinned manifest and the complete selected I05
@@ -1077,7 +1186,8 @@ def read_country_i05_roles_selected(closure_path,*,expected_root,expected_releas
         plan.append((ExactRef(candidate.kind,candidate.object_id,candidate.content_hash),role))
     scope,record,archive,manifest,states=_selected_country_binding(
         closure_path,expected_root=expected_root,expected_release_ref=expected_release_ref,
-        country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose)
+        country_receipt=country_receipt,workload=workload,resolver=resolver,host=host,purpose=purpose,
+        original_delivery_current=original_delivery_current,recipe_binding=recipe_binding)
     units={u.job_ref.key:u for u in manifest.units if u.job_kind=="DISCOVERY"}
     _require(ref.key in units,"DISCOVERY_NOT_IN_RETAINED_WORKLOAD")
     unit=units[ref.key]

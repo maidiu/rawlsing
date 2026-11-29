@@ -1535,6 +1535,7 @@ def publish_empirical_closure(
     failpoint: Any | None = None,
     compact_manifest: bool = False,
     factor_replay_risk_members: bool = False,
+    evidence_grade: str = EVIDENCE_GRADE,
 ) -> PublishReceipt:
     """Publish one complete native output closure exactly once.
 
@@ -1546,6 +1547,13 @@ def publish_empirical_closure(
         raise DurableEmpiricalClosureError("explicit compact manifest selection required")
     if type(factor_replay_risk_members) is not bool:
         raise DurableEmpiricalClosureError("explicit replay risk factoring selection required")
+    if evidence_grade != EVIDENCE_GRADE:
+        if (evidence_grade != "S2_ORIGINAL_ISSUED_SCOPE_CANDIDATE"
+                or output.source_identity.get("scope") != "ORIGINAL_SOURCE_GRANTED"
+                or output.source_identity.get("schema") != "PYAT_COUNTRY_U43_S2F_DELIVERY@1"):
+            raise DurableEmpiricalClosureError("unsupported original-scope evidence grade")
+    elif output.source_identity.get("scope") == "ORIGINAL_SOURCE_GRANTED":
+        raise DurableEmpiricalClosureError("original scope must not be labelled sourcefree")
     started = time.monotonic()
     root = Path(root_dir)
     root.mkdir(parents=True, exist_ok=True)
@@ -1594,7 +1602,7 @@ def publish_empirical_closure(
         "schema": DURABLE_CLOSURE_SCHEMA,
         "contract": DURABLE_CLOSURE_CONTRACT_ID,
         "contract_sha": DURABLE_CLOSURE_CONTRACT_SHA,
-        "evidence_grade": EVIDENCE_GRADE,
+        "evidence_grade": evidence_grade,
         "rights_state": RIGHTS_STATE,
         "source_access_state": SOURCE_ACCESS_STATE,
         "native_result": _native_envelope(output),
@@ -1611,7 +1619,7 @@ def publish_empirical_closure(
         "ab_contract": {
             "packet": "S2-F",
             "old_obligations": ["P2-07"],
-            "evidence_grade": EVIDENCE_GRADE,
+            "evidence_grade": evidence_grade,
             "incoming_s2e_accepted": False,
             "full_integrated_s2f": "HOLD_DEPENDENCY",
             "scientific_authority": "SEPARATE_OWNER_NOT_MINTED",
@@ -1640,7 +1648,7 @@ def publish_empirical_closure(
         "publication": {
             "closure_identity": closure_identity,
             "root_identity": root_identity,
-            "evidence_grade": EVIDENCE_GRADE,
+            "evidence_grade": evidence_grade,
         },
         "core": core,
     }
@@ -1654,6 +1662,7 @@ def publish_empirical_closure(
     final_dir = closures_dir / f"closure-{closure_identity}"
     receipt_kwargs = dict(
         root_path=str(final_dir),
+        evidence_grade=evidence_grade,
         closure_identity=closure_identity,
         root_identity=root_identity,
         object_count=len(object_entries),
