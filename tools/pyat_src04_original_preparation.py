@@ -192,7 +192,8 @@ def held_preparation_identity(old,pin,*,country,receipt,pin_sha):
     return identity
 
 def investigate_prepared(path,receipt,preparation,pin,identity,cases,*,
-                         host,purpose,source_current,retention_current,on_result):
+                         host,purpose,source_current,retention_current,on_result,
+                         before_case=None,on_case=None):
     """One live repository; independently admit each distinct native workload.
 
     I02 authenticates the old sidecar and exact release before the first unit.
@@ -206,19 +207,23 @@ def investigate_prepared(path,receipt,preparation,pin,identity,cases,*,
             preparation_path=preparation,preparation_pin=pin,
             original_wave=wave,require_preparation_retention=retention_current,
             omit_preparation_group_plane=True,omit_preparation_occurrence_plane=True) as session:
-        for workload,resolver,_ in cases:
+        for index,(workload,resolver,_) in enumerate(cases):
+            if before_case is not None and before_case(index,workload,resolver):
+                continue
             t=time.monotonic()
             executed=session.execute(workload,resolver,host=host,purpose=purpose)
             require(executed.release_identity==identity and session.preparation_pin==pin,
                     "INVESTIGATIVE_RESTORE_IDENTITY_DRIFT")
             require(retention_current() is True and source_current() is True,
                     "INVESTIGATIVE_CUSTODY_CHANGED")
-            on_result(executed,time.monotonic()-t)
+            seconds=time.monotonic()-t
+            if on_case is not None:on_case(index,workload,resolver,executed,seconds)
+            on_result(executed,seconds)
             del executed
 
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","investigate"))
+    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","investigate","forge"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path,required=True)
     a.add_argument("--qualified-runtime-config",type=Path,
@@ -242,6 +247,10 @@ def main():
     a.add_argument("--issued-packet-sha256",action="append",default=[])
     a.add_argument("--issued-decision",type=Path,action="append",default=[])
     a.add_argument("--issued-decision-sha256",action="append",default=[])
+    a.add_argument("--forge-plan",type=Path)
+    a.add_argument("--forge-plan-sha256")
+    a.add_argument("--field-authority-archive",type=Path)
+    a.add_argument("--product-root",type=Path)
     args=a.parse_args()
     os.umask(0o077)
     repo=Path(__file__).resolve().parents[1]
@@ -432,7 +441,7 @@ def main():
         save_new(target,summary)
         print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
         return
-    if args.phase=="investigate":
+    if args.phase in ("investigate","forge"):
         from tools.pyat_country_issued_packet import load_packet
         require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
         require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
@@ -470,9 +479,15 @@ def main():
                 "unit_count":len(result.receipts),"output_ref_count":len(result.output_refs),
                 "full_coverage":result.summary.full_coverage,"seconds":seconds,
                 "empirical_output_persisted":False,"respondent_values_emitted":False}),flush=True)
-        investigate_prepared(path,receipt,preparation,pin,identity,cases,host=request.host,
-                            purpose=args.workload_purpose,source_current=source_current,
-                            retention_current=retention_current,on_result=report)
+        if args.phase=="forge":
+            from tools.pyat_forge_tranche import run_forge
+            run_forge(args,path=path,receipt=receipt,preparation=preparation,pin=pin,identity=identity,
+                cases=cases,host=request.host,purpose=args.workload_purpose,
+                source_current=source_current,retention_current=retention_current)
+        else:
+            investigate_prepared(path,receipt,preparation,pin,identity,cases,host=request.host,
+                                purpose=args.workload_purpose,source_current=source_current,
+                                retention_current=retention_current,on_result=report)
         return
     provider=load_provider(args.provider,args.provider_sha256)
     require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")

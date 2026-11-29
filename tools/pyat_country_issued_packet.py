@@ -119,3 +119,25 @@ def load_packet(path, packet_sha, record_path, record_sha, *, projection,
         original_u_root=envelope["original_u_root"],
         expected_frontier_root=envelope["expected_frontier_root"], original_wave_identity=wave)
     return workload, resolver, wave
+
+
+def export_owner_packet(workload,resolver,*,physical_receipt,release_identity,host,purpose):
+    """Mechanical return for the competent existing issuer, not an issuer.
+    The owner supplies a real issued workload and independently current
+    resolver; actual U43 admission is mandatory before serialization.
+    Retain the packet and decision pins separately in independent custody.
+    """
+    from rawlsing_next.pre553_issued_workload import admit
+    record=admit(workload,resolver,host=host,purpose=purpose,allow_test_only=False,
+                 expected_wave=workload.original_wave_identity)
+    _require(record.scope=="ORIGINAL_SOURCE_GRANTED"
+             and record.source_sha256==physical_receipt.source_sha256
+             and release_identity.source_artifact_ref.content_hash==record.source_sha256,
+             "EXACT_ISSUED_COUNTRY_OWNER_BINDING_REQUIRED")
+    envelope=workload.envelope()
+    envelope.pop("projection")
+    return ({"schema":PACKET_SCHEMA,"physical_sha256":physical_receipt.sha256,
+             "country_key":physical_receipt.country_key,
+             "projection_identity":workload.projection.cache_identity,
+             "release_identity":release_identity.as_dict(),
+             "decision_ref":workload.decision_ref.as_dict(),"envelope":envelope},material(record))
