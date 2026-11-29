@@ -1,0 +1,443 @@
+{
+  "record_type": "CHECKPOINT",
+  "schema_version": "HOMESPEC_COMMON_R1",
+  "schema_revision": "CO-A-normalized-3",
+  "revision": "A03N3",
+  "predecessor_revision": {
+    "commit": "99dd8068d7152bfa5cf29d716bd6528947951902",
+    "revision": "A03E1"
+  },
+  "home": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+  },
+  "partitions": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
+      "previous_blob": "e1140530f9030702a242ec493de87aca654eee25",
+      "revision": "A03N3-P1"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
+      "previous_blob": "2efd1fa358bb4c7d5f9f6bb06174304f2c60de02",
+      "revision": "A03N3-P2"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
+      "previous_blob": "938068630375e8d63079b103b665b7b092bcd0b2",
+      "revision": "A03N3-P3"
+    }
+  ],
+  "completed_source_tranches": [
+    "L1–456, front matter and I–VI, independent author extraction"
+  ],
+  "outstanding_source_tranches": [
+    "VII L457–580",
+    "VIII L581–715",
+    "IX L716–786",
+    "X L787–870",
+    "XI L871–955",
+    "XII L956–1068"
+  ],
+  "actual_unresolved_work": [
+    "Whole-HOME semantic audit, further splitting of any remaining compound claims where implementation states differ, specific theoretical tensions, cross-passage source reconciliation; no semantic completeness claimed.",
+    "Independent A/B review and CIC receiving not begun; no implementation grades.",
+    "HQ_CURRENTNESS_HOLD for protected authority and paired records."
+  ],
+  "estimated_remaining_substantial_turns": "3–5 extraction/synthesis turns, then 2–4 adversarial review/revision turns; provisional.",
+  "next_eligible_operation": "Extract VII in corrected leaf schema, preserve identities and reconcile L72/VI distinctions with care, authority, recognition, love and emancipation.",
+  "counts": {
+    "requirements": 83,
+    "capabilities": 16,
+    "blocks": 235,
+    "claims": 1031,
+    "retained_aggregates": 39,
+    "adjudicable_conditions": 498,
+    "new_leaves": 183,
+    "refined": 39
+  },
+  "retained_aggregate_ancestry": [
+    {
+      "parent": "CO-A-R03.C03",
+      "children": [
+        "CO-A-R03.C03.01",
+        "CO-A-R03.C03.02",
+        "CO-A-R03.C03.03"
+      ]
+    },
+    {
+      "parent": "CO-A-R03.C04",
+      "children": [
+        "CO-A-R03.C04.01",
+        "CO-A-R03.C04.02",
+        "CO-A-R03.C04.03",
+        "CO-A-R03.C04.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R04.C08",
+      "children": [
+        "CO-A-R04.C08.01",
+        "CO-A-R04.C08.02",
+        "CO-A-R04.C08.03",
+        "CO-A-R04.C08.04",
+        "CO-A-R04.C08.05",
+        "CO-A-R04.C08.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R08.C01",
+      "children": [
+        "CO-A-R08.C01.01",
+        "CO-A-R08.C01.02",
+        "CO-A-R08.C01.03",
+        "CO-A-R08.C01.04",
+        "CO-A-R08.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R09.C01",
+      "children": [
+        "CO-A-R09.C01.01",
+        "CO-A-R09.C01.02",
+        "CO-A-R09.C01.03",
+        "CO-A-R09.C01.04",
+        "CO-A-R09.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R09.C02",
+      "children": [
+        "CO-A-R09.C02.01",
+        "CO-A-R09.C02.02",
+        "CO-A-R09.C02.03"
+      ]
+    },
+    {
+      "parent": "CO-A-R10.C03",
+      "children": [
+        "CO-A-R10.C03.01",
+        "CO-A-R10.C03.02",
+        "CO-A-R10.C03.03",
+        "CO-A-R10.C03.04",
+        "CO-A-R10.C03.05",
+        "CO-A-R10.C03.06",
+        "CO-A-R10.C03.07"
+      ]
+    },
+    {
+      "parent": "CO-A-R11.C02",
+      "children": [
+        "CO-A-R11.C02.01",
+        "CO-A-R11.C02.02",
+        "CO-A-R11.C02.03",
+        "CO-A-R11.C02.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R12.C02",
+      "children": [
+        "CO-A-R12.C02.01",
+        "CO-A-R12.C02.02",
+        "CO-A-R12.C02.03"
+      ]
+    },
+    {
+      "parent": "CO-A-R12.C05",
+      "children": [
+        "CO-A-R12.C05.01",
+        "CO-A-R12.C05.02",
+        "CO-A-R12.C05.03",
+        "CO-A-R12.C05.04",
+        "CO-A-R12.C05.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R13.C02",
+      "children": [
+        "CO-A-R13.C02.01",
+        "CO-A-R13.C02.02",
+        "CO-A-R13.C02.03",
+        "CO-A-R13.C02.04",
+        "CO-A-R13.C02.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R15.C02",
+      "children": [
+        "CO-A-R15.C02.01",
+        "CO-A-R15.C02.02",
+        "CO-A-R15.C02.03",
+        "CO-A-R15.C02.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R16.C01",
+      "children": [
+        "CO-A-R16.C01.01",
+        "CO-A-R16.C01.02",
+        "CO-A-R16.C01.03",
+        "CO-A-R16.C01.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R17.C02",
+      "children": [
+        "CO-A-R17.C02.01",
+        "CO-A-R17.C02.02",
+        "CO-A-R17.C02.03",
+        "CO-A-R17.C02.04",
+        "CO-A-R17.C02.05",
+        "CO-A-R17.C02.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R21.C03",
+      "children": [
+        "CO-A-R21.C03.01",
+        "CO-A-R21.C03.02",
+        "CO-A-R21.C03.03"
+      ]
+    },
+    {
+      "parent": "CO-A-R23.C01",
+      "children": [
+        "CO-A-R23.C01.01",
+        "CO-A-R23.C01.02",
+        "CO-A-R23.C01.03",
+        "CO-A-R23.C01.04",
+        "CO-A-R23.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R24.C02",
+      "children": [
+        "CO-A-R24.C02.01",
+        "CO-A-R24.C02.02",
+        "CO-A-R24.C02.03",
+        "CO-A-R24.C02.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R28.C01",
+      "children": [
+        "CO-A-R28.C01.01",
+        "CO-A-R28.C01.02",
+        "CO-A-R28.C01.03",
+        "CO-A-R28.C01.04",
+        "CO-A-R28.C01.05",
+        "CO-A-R28.C01.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R28.C02",
+      "children": [
+        "CO-A-R28.C02.01",
+        "CO-A-R28.C02.02",
+        "CO-A-R28.C02.03",
+        "CO-A-R28.C02.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R39.C02",
+      "children": [
+        "CO-A-R39.C02.01",
+        "CO-A-R39.C02.02",
+        "CO-A-R39.C02.03",
+        "CO-A-R39.C02.04",
+        "CO-A-R39.C02.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R40.C01",
+      "children": [
+        "CO-A-R40.C01.01",
+        "CO-A-R40.C01.02",
+        "CO-A-R40.C01.03",
+        "CO-A-R40.C01.04",
+        "CO-A-R40.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R41.C01",
+      "children": [
+        "CO-A-R41.C01.01",
+        "CO-A-R41.C01.02",
+        "CO-A-R41.C01.03",
+        "CO-A-R41.C01.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R43.C04",
+      "children": [
+        "CO-A-R43.C04.01",
+        "CO-A-R43.C04.02",
+        "CO-A-R43.C04.03",
+        "CO-A-R43.C04.04",
+        "CO-A-R43.C04.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R45.C01",
+      "children": [
+        "CO-A-R45.C01.01",
+        "CO-A-R45.C01.02",
+        "CO-A-R45.C01.03",
+        "CO-A-R45.C01.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R45.C02",
+      "children": [
+        "CO-A-R45.C02.01",
+        "CO-A-R45.C02.02",
+        "CO-A-R45.C02.03",
+        "CO-A-R45.C02.04",
+        "CO-A-R45.C02.05",
+        "CO-A-R45.C02.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R47.C01",
+      "children": [
+        "CO-A-R47.C01.01",
+        "CO-A-R47.C01.02",
+        "CO-A-R47.C01.03",
+        "CO-A-R47.C01.04",
+        "CO-A-R47.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R50.C01",
+      "children": [
+        "CO-A-R50.C01.01",
+        "CO-A-R50.C01.02",
+        "CO-A-R50.C01.03",
+        "CO-A-R50.C01.04",
+        "CO-A-R50.C01.05",
+        "CO-A-R50.C01.06",
+        "CO-A-R50.C01.07"
+      ]
+    },
+    {
+      "parent": "CO-A-R52.C01",
+      "children": [
+        "CO-A-R52.C01.01",
+        "CO-A-R52.C01.02",
+        "CO-A-R52.C01.03",
+        "CO-A-R52.C01.04",
+        "CO-A-R52.C01.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R52.C02",
+      "children": [
+        "CO-A-R52.C02.01",
+        "CO-A-R52.C02.02",
+        "CO-A-R52.C02.03",
+        "CO-A-R52.C02.04",
+        "CO-A-R52.C02.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R53.C02",
+      "children": [
+        "CO-A-R53.C02.01",
+        "CO-A-R53.C02.02",
+        "CO-A-R53.C02.03",
+        "CO-A-R53.C02.04",
+        "CO-A-R53.C02.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R56.C01",
+      "children": [
+        "CO-A-R56.C01.01",
+        "CO-A-R56.C01.02",
+        "CO-A-R56.C01.03",
+        "CO-A-R56.C01.04",
+        "CO-A-R56.C01.05",
+        "CO-A-R56.C01.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R56.C02",
+      "children": [
+        "CO-A-R56.C02.01",
+        "CO-A-R56.C02.02",
+        "CO-A-R56.C02.03",
+        "CO-A-R56.C02.04",
+        "CO-A-R56.C02.05"
+      ]
+    },
+    {
+      "parent": "CO-A-R56.C03",
+      "children": [
+        "CO-A-R56.C03.01",
+        "CO-A-R56.C03.02",
+        "CO-A-R56.C03.03",
+        "CO-A-R56.C03.04",
+        "CO-A-R56.C03.05",
+        "CO-A-R56.C03.06",
+        "CO-A-R56.C03.07"
+      ]
+    },
+    {
+      "parent": "CO-A-R60.C01",
+      "children": [
+        "CO-A-R60.C01.01",
+        "CO-A-R60.C01.02"
+      ]
+    },
+    {
+      "parent": "CO-A-R60.C02",
+      "children": [
+        "CO-A-R60.C02.01",
+        "CO-A-R60.C02.02"
+      ]
+    },
+    {
+      "parent": "CO-A-R60.C03",
+      "children": [
+        "CO-A-R60.C03.01",
+        "CO-A-R60.C03.02",
+        "CO-A-R60.C03.03"
+      ]
+    },
+    {
+      "parent": "CO-A-R61.C02",
+      "children": [
+        "CO-A-R61.C02.01",
+        "CO-A-R61.C02.02",
+        "CO-A-R61.C02.03",
+        "CO-A-R61.C02.04"
+      ]
+    },
+    {
+      "parent": "CO-A-R71.C04",
+      "children": [
+        "CO-A-R71.C04.01",
+        "CO-A-R71.C04.02",
+        "CO-A-R71.C04.03",
+        "CO-A-R71.C04.04",
+        "CO-A-R71.C04.05",
+        "CO-A-R71.C04.06"
+      ]
+    },
+    {
+      "parent": "CO-A-R81.C02",
+      "children": [
+        "CO-A-R81.C02.01",
+        "CO-A-R81.C02.02",
+        "CO-A-R81.C02.03",
+        "CO-A-R81.C02.04",
+        "CO-A-R81.C02.05",
+        "CO-A-R81.C02.06"
+      ]
+    }
+  ]
+}
