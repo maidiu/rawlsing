@@ -319,7 +319,8 @@ def check_selection(spec, state, live, events, mode):
                    and q.get("verdict") == "ACCEPT_SCOPED" and q.get("receipt")]
         if not matches:
             holds.append("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED")
-        affected = {head, *(v for v in (closure.get("dependencies") or {}).values() if exact_sha(v))}
+        deps = closure.get("dependencies")
+        affected = {head, *(v for v in (deps if isinstance(deps, dict) else {}).values() if exact_sha(v))}
         adverse = list(state.get("adverse_evidence", [])) + events
         for e in adverse:
             if (e.get("head") in affected and scope_applies(e.get("scope", {}), sid, mode)
@@ -402,6 +403,9 @@ def operational_main():
         try:
             live, events = read_live(state)
             plan = check_selection(spec, state, live, events, args.mode)
+            current = gh_json("repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"]
+            if current != state["protected_baseline"]["head"]:
+                plan["holds"].append("PROTECTED_BASELINE_DRIFT:" + current)
         except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
             plan = check_selection(spec, state, {}, [], args.mode)
             plan["holds"].append("LIVE_GITHUB_INTAKE_UNAVAILABLE:" + type(exc).__name__)

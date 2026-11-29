@@ -4,6 +4,8 @@ on:
     branches: [agent/pyat-g4-operational-currentness-source-c11-r1]
 permissions:
   contents: read
+  pull-requests: read
+  issues: read
 jobs:
   operational-consultation:
     runs-on: ubuntu-latest
@@ -22,3 +24,17 @@ jobs:
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source Afro5 --mode metadata
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode metadata
           python -c 'import json; d=json.load(open("/tmp/g4-metadata.json")); assert d["resolved"]==35; print("ALL35_METADATA_PINS_RESOLVED=35")'
+
+      - name: Execute joined G4 consultation against live GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=1 origin e0264bd9d2b629affe30932e55f5f99a8e114fb0
+          git worktree add --detach /tmp/g4-receiving e0264bd9d2b629affe30932e55f5f99a8e114fb0
+          for source in Afro5 ArabBar1; do
+            rc=0
+            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
+            test "$rc" -eq 2
+            python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="HQ_CURRENTNESS_HOLD"; assert d["execution_authorized"] is False; assert d["operational_selection"] is None; assert d["source_specific"]; assert not any(x.startswith("LIVE_GITHUB_INTAKE_UNAVAILABLE") for x in d["holds"]); f=d["development_frontiers"]["1445"]; assert f["observed_head"]==sys.argv[2]; assert any(e["kind"]=="development" and e["head"]==sys.argv[2] for e in f["registration"]); print("G4_JOINED_HOLD",d["source_id"],d["holds"],"REGISTERED_HEAD",f["observed_head"])' "/tmp/g4-$source.json" "$GITHUB_SHA"
+          done
+          node /tmp/g4-receiving/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/verify_g4_once_currentness.mjs
