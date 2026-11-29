@@ -258,7 +258,8 @@ def parse_return(comment, pr):
             continue
         try:
             event = json.loads(line[len(EVENT_PREFIX):])
-            if (event["pr"] != pr or not exact_sha(event["head"])
+            if ((pr is not None and event["pr"] != pr) or not isinstance(event["pr"], int)
+                    or not exact_sha(event["head"])
                     or not exact_sha(event["predecessor"])
                     or event["component"] not in COMPONENTS
                     or event["kind"] not in ("development", "test_pass", "test_fail",
@@ -266,6 +267,7 @@ def parse_return(comment, pr):
                                               "review", "configuration", "authority")
                     or not isinstance(event["scope"], dict)
                     or not isinstance(event["dependencies"], dict)
+                    or not all(exact_sha(v) for v in event["dependencies"].values())
                     or not event["evidence"] or not event["delta"]):
                 continue
             result.append({**event, "evidence_status": "AUTHOR_REPORTED",
@@ -282,11 +284,13 @@ def check_selection(spec, state, live, events, mode):
     frontiers = dict(state.get("development_frontiers", {}))
     for pr, observed in live.items():
         prior = frontiers.get(pr, {})
-        relevant = [e for e in events if str(e["pr"]) == pr and e["head"] == observed
-                    and scope_applies(e["scope"], sid, mode)]
+        reported = [e for e in events if str(e["pr"]) == pr and e["head"] == observed]
+        frontiers[pr] = {**prior, "observed_head": observed, "registration": reported}
         if prior.get("head") != observed:
-            frontiers[pr] = {**prior, "observed_head": observed, "registration": relevant}
-            if not relevant:
+            predecessor = prior.get("head")
+            if not any(e["kind"] == "development"
+                       and (predecessor is None or e["predecessor"] == predecessor)
+                       for e in reported):
                 holds.append(f"UNREGISTERED_RELEVANT_HEAD:{pr}:{observed}")
     key = f"{sid}:{mode}"
     selection = state.get("operational_selection", {}).get(key)
@@ -303,7 +307,10 @@ def check_selection(spec, state, live, events, mode):
             holds.append("STALE_OR_FOREIGN_METADATA_PIN")
         if (not exact_sha(head) or not closure.get("entrypoint")
                 or not closure.get("runtime_config_sha256")
-                or not closure.get("dependencies") or not selection.get("owner_receipt")):
+                or not isinstance(closure.get("dependencies"), dict)
+                or not closure.get("dependencies")
+                or not all(exact_sha(v) for v in closure["dependencies"].values())
+                or not selection.get("owner_receipt")):
             holds.append("INCOMPLETE_SELECTED_CLOSURE")
         grade = "TEST_ONLY" if mode == "testonly" else "ORIGINAL_SOURCE"
         matches = [q for q in qualifications if q.get("closure") == closure
@@ -312,7 +319,7 @@ def check_selection(spec, state, live, events, mode):
                    and q.get("verdict") == "ACCEPT_SCOPED" and q.get("receipt")]
         if not matches:
             holds.append("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED")
-        affected = {head, *closure.get("dependencies", {}).values()}
+        affected = {head, *(v for v in (closure.get("dependencies") or {}).values() if exact_sha(v))}
         adverse = list(state.get("adverse_evidence", [])) + events
         for e in adverse:
             if (e.get("head") in affected and scope_applies(e.get("scope", {}), sid, mode)
@@ -338,13 +345,19 @@ def gh_json(endpoint, paginate=False):
 
 def read_live(state):
     observed, events = {}, []
-    for pr in state["development_frontiers"]:
+    since = state["registration_since"]
+    # New PRs are registered at existing P0 operating register #1097.
+    pages = gh_json(f"repos/maidiu/rawlsing/issues/1097/comments?since={since}&per_page=100", True)
+    for page in pages:
+        for c in page:
+            events.extend(parse_return(c, None))
+    registered_prs = {str(e["pr"]) for e in events if e["kind"] == "development"}
+    for pr in sorted(set(state["development_frontiers"]) | registered_prs):
         p = gh_json(f"repos/maidiu/rawlsing/pulls/{int(pr)}")
         head = p["head"]["sha"]
         if not exact_sha(head):
             raise ResolveRefusal("INVALID_LIVE_HEAD")
         observed[pr] = head
-        since = state["registration_since"]
         pages = gh_json(f"repos/maidiu/rawlsing/issues/{int(pr)}/comments?since={since}&per_page=100", True)
         for page in pages:
             for c in page:

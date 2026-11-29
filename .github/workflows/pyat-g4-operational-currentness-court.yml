@@ -1,0 +1,24 @@
+name: G4 bounded source-to-C11 consultation court
+on:
+  push:
+    branches: [agent/pyat-g4-operational-currentness-source-c11-r1]
+permissions:
+  contents: read
+jobs:
+  operational-consultation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch only the immutable metadata index commit
+        run: git fetch --depth=1 origin ad3386b718fd9ace234a00dab3b32ee51039b77f
+      - name: Execute exact resolver court and all35 dry resolution
+        run: |
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/tests/test_operational_currentness.py -v
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --all --mode metadata > /tmp/g4-metadata.json
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source Afro5 --mode metadata
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode metadata
+          python -c 'import json; d=json.load(open("/tmp/g4-metadata.json")); assert d["resolved"]==35; print("ALL35_METADATA_PINS_RESOLVED=35")'

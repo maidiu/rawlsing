@@ -1,0 +1,103 @@
+"""Operational metadata/selection court; no respondent bodies or grants."""
+import copy
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+P = Path(__file__).resolve().parents[1] / "resolve_config.py"
+sp = importlib.util.spec_from_file_location("resolver", P)
+m = importlib.util.module_from_spec(sp)
+sp.loader.exec_module(m)
+A, B, C, D = (x * 40 for x in "abcd")
+SCOPE = {"source_id": "SRC02", "operation": "source-to-C11", "mode": "construct"}
+SPEC = {"source_id": "SRC02", "identity": {"source_sha256": "source"},
+        "metadata_pin": {"file_sha256": "file", "canonical_sha256": "canonical"}}
+CLOSURE = {"implementation_sha": A, "entrypoint": "existing.py",
+           "source_sha256": "source", "base_file_sha256": "file",
+           "base_canonical_sha256": "canonical", "runtime_config_sha256": "runtime",
+           "dependencies": {"adapter": D}}
+KEY = "SRC02:construct"
+
+def state():
+    return {"development_frontiers": {"1": {"head": A}},
+            "operational_selection": {KEY: {"closure": copy.deepcopy(CLOSURE), "owner_receipt": "owner"}},
+            "qualification": {KEY: [{"closure": copy.deepcopy(CLOSURE), "scope": KEY,
+              "status": "INDEPENDENTLY_REVIEWED", "verdict": "ACCEPT_SCOPED",
+              "source_class": "ORIGINAL_SOURCE", "receipt": "review"}]},
+            "protected_baseline": {"head": C}}
+
+def event(kind="development", head=B, pr=1, scope=SCOPE):
+    return {"kind": kind, "pr": pr, "head": head, "predecessor": A,
+            "component": "S-C11", "scope": scope, "dependencies": {"adapter": D},
+            "delta": "material change", "evidence": "exact return"}
+
+def plan(st=None, live=None, events=()):
+    return m.check_selection(SPEC, state() if st is None else st,
+                             {"1": A} if live is None else live, list(events), "construct")
+
+class Court(unittest.TestCase):
+    def test_actual_index_and_aliases(self):
+        index = m.load_metadata_index(m.git_bytes(m.INDEX_COMMIT, m.INDEX_PATH))
+        self.assertEqual(len(index), 35)
+        self.assertEqual(m.source_id("Afro5", index), "SRC02")
+        self.assertEqual(m.source_id("ArabBar1", index), "SRC04")
+        self.assertTrue(all(not m.metadata_spec(r)["original_source_bodies_read"] for r in index.values()))
+        with self.assertRaises(m.ResolveRefusal):
+            m.load_metadata_index(b"{}")
+
+    def test_parallel_and_registered_head_does_not_replace_selection(self):
+        p = plan(live={"1": B, "2": C}, events=[event(), event(head=C, pr=2)])
+        self.assertEqual(p["operational_selection"]["closure"]["implementation_sha"], A)
+        self.assertEqual(p["protected_baseline"]["head"], C)
+        self.assertEqual(p["development_frontiers"]["2"]["observed_head"], C)
+        self.assertEqual(p["holds"], ["LIVE_EXISTING_OWNER_AUTHORITY_CHECK_REQUIRED"])
+
+    def test_unregistered_drift(self):
+        self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + B, plan(live={"1": B})["holds"])
+
+    def test_wrong_predecessor(self):
+        e = event(); e["predecessor"] = C
+        self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + B, plan(live={"1": B}, events=[e])["holds"])
+
+    def test_failed_selected_and_dependency_immediately_hold(self):
+        for head in (A, D):
+            for kind in ("test_fail", "defect", "rejected", "superseded"):
+                p = plan(events=[event(kind, head)])
+                self.assertIn(f"ADVERSE_EVIDENCE:{kind}:{head}", p["holds"])
+
+    def test_failed_parallel_preserved_not_selected(self):
+        p = plan(live={"1": B}, events=[event(), event("test_fail")])
+        self.assertEqual(len(p["development_frontiers"]["1"]["registration"]), 2)
+        self.assertFalse(any(h.startswith("ADVERSE_EVIDENCE") for h in p["holds"]))
+
+    def test_stale_config_and_dependency(self):
+        st = state(); st["operational_selection"][KEY]["closure"]["base_file_sha256"] = "old"
+        self.assertIn("STALE_OR_FOREIGN_METADATA_PIN", plan(st)["holds"])
+        st = state(); st["operational_selection"][KEY]["closure"]["dependencies"]["adapter"] = C
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+
+    def test_stale_review_and_sourcefree_promotion(self):
+        st = state(); st["qualification"][KEY][0]["closure"]["implementation_sha"] = B
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+        st = state(); st["qualification"][KEY][0]["source_class"] = "TEST_ONLY"
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+        self.assertFalse(plan(st)["execution_authorized"])
+
+    def test_unreceived_latest_and_test_pass_do_not_select(self):
+        st = state(); st["operational_selection"] = {}; st["qualification"] = {}
+        p = plan(st, {"1": B}, [event(), event("test_pass")])
+        self.assertIsNone(p["operational_selection"])
+        self.assertIn("OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED", p["holds"])
+        self.assertFalse(p["execution_authorized"])
+
+    def test_report_is_never_independent_review(self):
+        e = event("review"); e["evidence_status"] = "INDEPENDENTLY_REVIEWED"
+        c = {"author_association": "OWNER", "body": m.EVENT_PREFIX + json.dumps(e),
+             "html_url": "https://github.com/maidiu/rawlsing/pull/1#issuecomment-1"}
+        self.assertEqual(m.parse_return(c, 1)[0]["evidence_status"], "AUTHOR_REPORTED")
+        c["author_association"] = "NONE"
+        self.assertEqual(m.parse_return(c, 1), [])
+
+if __name__ == "__main__":
+    unittest.main()
