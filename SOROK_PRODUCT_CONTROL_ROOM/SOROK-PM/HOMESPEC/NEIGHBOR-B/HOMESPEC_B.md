@@ -1,3 +1,379 @@
+# NEIGHBOR HOMESPEC B — NB-R013-HOME-CORRECTION
+
+HOME governs the specification. Mandatory corrective amendments appended to the existing DUEL03 partition; apply after original DUEL03. No new ledger or document.
+
+## Direct user determinations
+
+### NB-HC-F001
+The human user never encounters Nadia as a child.
+
+Her generated developmental history and her continuing human-facing life are distinct historical domains.
+
+### NB-HC-F002
+The necessarily limited phenomenal surface has three dynamically proportioned constituents:
+
+1. Material selected because it bends toward the user's demonstrated patterns of attention.
+2. Material whose inclusion is not determined by that bending, but which affords opportunities for its undoing.
+3. Neutral phenomenal material.
+
+The proportions may change historically according to the user's patterns of activity.
+
+The user should not be informed within the experience that this process is occurring.
+
+Do not flatten this into conventional personalization, neutral presentation, corrective moral pedagogy or a binary opposition between personalization and independent reality.
+
+The possibility of the user becoming enclosed within a progressively reinforced reflection of themselves is part of the intended experiential contradiction. So is the possibility of overcoming that enclosure through their own activity.
+
+The independent reality of Nadia must remain irreducible to the user's phenomenal access to her.
+
+### NB-HC-F003
+Retrospective psychological interpretation does not constitute privileged access to why Nadia actually responded as she did.
+
+Her subsequent explanations may be convenient, mistaken, defensive, partial, contradictory or increasingly differentiated and tentative.
+
+They may become new operative historical causes without accurately explaining earlier activity.
+
+Do not give the human user an omniscient psychological perspective that the organism itself does not possess.
+
+## Material corrections and prior finding dispositions
+
+### NB-HC-F001 — SOURCE_AUTHORITY_CONFLICT
+Both candidates fail to explicitly separate Nadia's generated immature development from the adult-only human-facing encounter. HOME's adolescent example describes a formative family history; child-visitor examples concern a child in Nadia's social world, explicitly her child at L373. Current direct user settles boundary, not previously inferred age cutoff.
+
+Human visitor never encounters Nadia as child; generated formative history remains actual CO/world history, may become known only through qualified adult-facing routes, and other children may be actual independent participants. No retroactive entry into child-Nadia, no fixed adult age/date beyond user determination.
+
+
+
+### NB-HC-F002 — LOST_CONTRADICTION
+B-R050.C1 and A-R041.C06 can be read as mandatory presentation of every accessible contrary detail; earlier B-F013 correction emphasized a resistant pathway but underarticulated progressive enclosure as intended possibility. HOME L192 is explicit that the lens both reveals and encloses; L190 prohibits eliminating the opportunity for resistance, not every omission. Direct user settles the three-way law and lawful increasing self-reflection.
+
+Maintain finite dynamically proportioned bending, independent undoing opportunity, neutral selection; actual enclosure can intensify historically and remain unnoticed, while user activity can overcome it without automatic correction. Do not require every contrary detail, fixed ratio, systematic equal exposure, warning or moral inference. Preserve ordinary basic salience rule as distinct from exhaustive rendering; separate selection from physical access and actual receipt.
+
+- NB-D01-F013: QUALIFIED_NOT_RETRACTED — Positive learning-to-presentation feedback remains required; no general guarantee against enclosure or disclosure of mechanism. Prior scoped verification of A-DUEL01/02 does not certify new explicit enclosure formulation.
+
+### NB-HC-F003 — LOST_DISTINCTION
+B separates appearance and testimony but R133's minimum reads as a serial revaluation→defense/audience→later conduct and does not explicitly prevent retrospectively explained cause from becoming privileged knowledge. Existing B R055/R062/R101 and A analogues conserve uncertainty but need explicit causal status of later explanations and CO owner seam. Current direct user settles this distinction.
+
+Retrospective interpretation is a new situated actor-owned activity, possibly private, tentative, defensive, partial, contradictory or false. Actual operative afterlife does not prove earlier cause. Actor/visitor/narrator/administrative hypothesis separate. No categorical prohibition on sincerely informative explanation, tentative expression or legitimate analysis within its proper source authority.
+
+
+
+### NB-HC-F004 — UNSUPPORTED_REQUIREMENT
+My DUEL02 F008 claimed independently sought continuation must be grounded in pleasure or positively anticipated company. HOME L267 explicitly distinguishes asking simply to continue being together; L273 a troubled encounter may be genuinely desired. Pleasure and desire for company are distinct. A's acceptance of the earlier null-only criticism was valid but my subsequent hedonic gate was too strong.
+
+Retain positive actual enjoyment for pleasure claims, and independently recruited continuation for its own relation-specific reasons as a separate positive function. No requirement that desire for company is hedonic or disinterested. Practical obligation alone not proof of enjoyment, but may coexist with desired company.
+
+- NB-D02-F008: PARTIALLY_RETRACTED — Reject the additional requirement that continued company must be recruited by pleasure to count as the distinct capacity of seeking company. Retain only the valid distinction that seeking is not proof of enjoyment.
+- NB-D01-F001: QUALIFIED — Lawful absence is not positive enjoyment evidence; A's correction not deficient merely for preserving independently sought company as another positive capacity.
+
+### NB-HC-F005 — FALSE_EQUIVALENCE
+My prior F012/F009 distinguished actual completed reciprocal return from a possible path, correctly for claims about completed episodes. But the criticism of A-R075 as a capacity minimum overreached: HOME says reciprocity is possibility of two independently constituted people exercising inquiry, and a model matters when actually operative. No completed return mandated to establish reciprocal architecture or local causal model. A correction requiring independent received second event must not be hardened into a quota.
+
+Preserve local actor-owned model, separately qualified possible two-direction influence and actual reciprocal episode when claimed. Demonstrating completed feedback is a possible evidence design for richer circuit, not obligatory runtime sequence. No synthetic certification of actual human internal recruitment.
+
+- NB-D01-F012: QUALIFIED — Retain positive operative models, independent ownership and actual return when claiming completed historical feedback; retract implication that A local model minimum itself requires completed loop.
+- NB-D02-F009: PARTIALLY_RETRACTED — A qualified operative path back can establish availability of reciprocal capacity; actual return necessary only to claim that a specific reciprocal effect occurred. Do not require particular completed episode as product scenario.
+
+### NB-HC-F006 — UNSUPPORTED_REQUIREMENT
+DUEL03 F008's insistence on the SAME acquired organization may be mistaken for an immutable state/identity requirement. HOME explicitly allows the acquired good to change its function, scope and relation to other organizations; sometimes a new capacity emerges. It requires historically grounded causal inheritance, not literal representational identity or universal transfer.
+
+Conserve qualified causal ancestry and actual operative historical inheritance; the original organization may be retained, reworked, combined or transformed. Do not assert necessary one-to-one state identity, fixed transfer algorithm or particular demonstration.
+
+- NB-D03-F008: QUALIFIED — Retain actual historical causal inheritance across contexts; retract literal immutable organization identity as a sufficiency condition.
+
+### NB-HC-F007 — MINIMUM_CONFLATED_WITH_FULL
+B-R005 minimum requires successful human understanding/chosen attempt, R009 requires later contact possible, R043 implies actual use/enjoyment, and R146 serializes actual participation. A opportunity formulations stronger; A-R038 also reads as guaranteeing actual human access. HOME requires legibility and meaningful opportunity, not guarantee of comprehension, enjoyment, second meeting or successful communication. HOME explicitly distinguishes unplayable failure from lawful friction; finite scales independently sufficient.
+
+Actual intelligible opportunity and competent conveyance, not mandatory human uptake/behavior. Preserve honest awkwardness, actual worldly friction, permanent endings and possible positive company. Experiential quality remains substantive, not proved by ontology or minimum opportunity alone.
+
+
+
+### NB-HC-F008 — MINIMUM_CONFLATED_WITH_FULL
+Several surviving B serial minima require actual recipient uptake, later changed conduct, actual exit, postcontact divergence, attendance/breach, expiry or return to credit earlier genuine functions. These are not mandatory outcomes in HOME. A accommodation and other minima still need source distinction of conveyance/receipt; no new UX success condition.
+
+Separate locally genuine translation/performance, attribution, material sacrifice, real exit freedom, significance, unequal investments, branch-local independence, appointment authority, route and message transport from conditional later operation. Full still requires the actual constituent capabilities, including potential divergence/expiry/return, not compulsory scenarios.
+
+
+
+### NB-HC-F009 — UNSUPPORTED_REQUIREMENT
+Earlier author correction NB-R021 may be read as invariance of actual selected outcome rather than HOME's explicit invariance of historical authority/admissible causal constraints; source-conditioned alternatives may vary. DUEL02 single-event formation wording could license a durable pattern from one datum. HOME explicitly forbids that and distinguishes pattern, tendency and self-interpretation.
+
+Preserve selection source conditioning without deterministic cross-run identity; actual causally relevant human interventions may matter. Single event can constitute an actual acquisition only where historically warranted, not establish objective recurring pattern or inferred lasting tendency merely by label.
+
+- NB-D02-F007: QUALIFIED — Single-event actual formative change distinguished from enduring tendency or recurring pattern inferred from one isolated datum; no general single-event sufficiency for durable tendency.
+
+## Active corrections
+
+### NB-R005
+**full_specified_realization:** Offer varied actual mundane meeting routes conditioned by current time, location, commitments, Other and human-local position; make feasible attempts legible even under distraction/refusal; keep prelude limited and avoid guaranteeing second meeting or dramatic outcome. Reference-day continuation vs pre-generated qualified opening remains open; actual day support, no master-world overwrite. R022/R086/R108. Human-facing entry is to adult Nadia only, not the formative childhood domain. Legitimate other-child encounters remain available under actual relationships and ordinary authority (R052/R119–121).
+
+**minimum_genuine_realization:** Actual current world and actor activity yield socially available, intelligible situated opportunity with human-owned possible attempt, attendance or refusal. Independent world and actor settle actual participation if chosen. No guaranteed actual comprehension, attraction, response or second meeting; unplayable scene not equivalent to legitimate friction.
+
+
+
+### NB-R052
+**full_specified_realization:** Support changing needs and capacities, differentiated family/peer/cultural/institutional histories and actual formation through ordinary and consequential experience; preserve open-ended development, uncertainty and contradictions. The common ongoing psychology follows genuine genesis rather than a separate simplified child engine. The generated childhood/adolescent developmental history is distinct from continuing human-facing adult life. Actual maturation remains constitutive; it does not authorize the user to enter a scene as a visitor to child Nadia.
+
+- NB-R052.C6: The actual human user never encounters Nadia as a child; the generated childhood history and continuing human-facing adult life are distinct historical domains.
+- NB-R052.C7: Childhood history can remain causally operative in adult encounters and become partially known through actual qualified evidence, testimony or present activity, without direct human entry into the formative domain.
+
+### NB-R071
+**full_specified_realization:** Care, protection, absent provision/authority, cultural/aesthetic formation and contradictory loyalty across particular families; no prescribed Lebanese biography. Concern, objective support, domination, affected-person receipt and visitor interpretation distinct; no cultural script. Adolescent Nadia example is generated formative history, not a playable childhood encounter.
+
+
+
+### NB-R086
+**full_specified_realization:** Distinct actual branch relations and consequences, qualified common completion or hold, no memory fabrication or master state; no assumed fully resolved identical past. Branch-local human-facing histories cannot start by encountering child Nadia; shared root may include her generated childhood.
+
+**minimum_genuine_realization:** Qualified common precontact root constrains distinct postcontact branch-local histories; each actual human's activity and local person's history bind only its own branch. Actual divergence can occur and no cross-leak; identical responses or temporarily equivalent states lawful. No mandatory behavioral divergence for every branch.
+
+
+
+### NB-R108
+**full_specified_realization:** Independent immutable and genuinely unsettled contingent events, prospective expiry and actual wait/cost; no entitlement to retrospective entry; conditional holding/re-resolution remains hypothesis. No deferred/retrospective human entry into Nadia's childhood; temporal hypothesis does not reopen that domain.
+
+
+
+### NB-R119
+**full_specified_realization:** Need-bearing child, changing developmental capacity, caregiver skill/fatigue, multiple contributors and own pleasure; no uniform moral or developmental fate. Stage-qualified child development applies to Nadia's generated formative history and other independently constituted children; not direct visitor encounter with child Nadia.
+
+
+
+### NB-R120
+**full_specified_realization:** Crying/waiting/reaching/touch/absence, supply, labor constraints, sibling contribution, loving or coerced participation, variable outcomes and no universal attachment fate. Connect distinct contributor paths, common outcome, separate experience and possible future use. Stage-qualified child development applies to Nadia's generated formative history and other independently constituted children; not direct visitor encounter with child Nadia.
+
+
+
+### NB-R121
+**full_specified_realization:** Music, school, profession or other ends; cost, transport, care, lost wages, exclusion; valued hope and realistic constraints can coexist; no guaranteed uptake. Visitor encouragement examples concern Nadia's child or other actual child in adult-facing social field, not visitor participation in Nadia's generated childhood.
+
+
+
+### NB-R143
+**full_specified_realization:** All L433 aspects retain distinct authority and guarded junctions. Across continuing histories, independent life supplies ordinary opportunities; independently authored contributions can produce common practice and separate receipt/acquisition; acquired convention and person-owned investments can later alter actual joint activity, enjoyment, expressive reachability, reciprocal inquiry and practical familiarity. Qualified surface makes actual available changes experienceable; authored human learning/action can return to participation, and permitted mediation can change without excluding resistance. Material/network consequences and independent life continue unwitnessed. No sovereign center, compulsory development or affection. Full requires these actual causal connections wherever applicable, not merely adjacent features. The whole human-facing encounter is with adult Nadia; earlier generated developmental history conditions that encounter without itself becoming a playable human domain. The positive experiential circuit includes actual possibility of narrowed self-reflection and user-authored undoing under R050, not a mandatory pedagogical transformation or omniscient summary. Do not treat a retrospective interpretation, computational explanation or presented manifestation as omniscient evidence of original psychological cause. Subsequent account itself has actual independent causal afterlife when operative. Full reciprocity requires genuinely operative reciprocal possibilities, not compulsory demonstrated return in every history. Claims of actual completed reciprocal historical effect still require actual causal occurrence rather than availability alone.
+
+
+
+### NB-R044
+**full_specified_realization:** Vary basic salience, unusual fine discrimination, modality-specific capacities, actor familiarity, cultural recognition, actual position and attention independently; permit accurate noticing with mistaken interpretation, equivalent visible evidence across different psychologies, and no new clue under repeated attention. Missing personal evidence cannot gate plain salience. The finite phenomenal selection/experience joins R048/R050's three grounds and changing proportions without changing world facts, bodily access, actor action or human-private meaning. No forced awareness or transformation. Physical access, acquired discrimination and selection among accessible material remain distinct. Equivalent access may yield distinct finite selections under R050; no mandatory novelty, and absence of inferred acuity alone does not disqualify ordinary salience. Neither basic salience nor lawful access requires exhaustive presentation.
+
+
+
+### NB-R045
+**full_specified_realization:** Allow variation of first impressions, classed/practical meaning, salience and interpretation across observers and history, including accurate fine recognition coupled with incorrect generalization. Keep world truth and actor-private causation distinct and permit perspective to change. A classed adjective may be a possible situated appearance; no certification of actual visitor private valuation absent authored evidence. A08F-U01-03 remains R048/R050. A lens may become more accurately attuned and simultaneously more enclosing; genuine historical narrowing is not itself a defect. No correction of the human's actual interpretation is owed.
+
+
+
+### NB-R048
+**full_specified_realization:** Across objects, expression, cultural/practical activity and acquired vocabulary, retain existence, apparentness, narrator naming, independent inquiry, prior knowledge, prompted response and later learning. Legitimately permitted learned mediation changes from actual qualified evidence/activity, remains defeasible and can be altered by resistant ordinary evidence. No compulsory profiling, collection, fixed algorithm or comparison UI; actor-local knowledge separate. A08F-U01-03 requires positive learned attention-conditioned selection, genuine later learning distinct from antecedent preference. The actual user's patterns can be constituted partly through prior supplied exposure; qualified feedback may progressively reinforce the lens, without converting that treatment into proof of independent antecedent preferences or authoritative psyche. Valid provenance-aware updating is not prohibited merely because a cue was supplied.
+- NB-R048.C6: Model-supplied names and selectively shown evidence cannot by themselves validate antecedent preference/expertise or an authoritative user-psyche inference that generated the exposure; provenance-qualified later learned attention may nevertheless inform further selection.
+
+
+### NB-R050
+**minimum_genuine_realization:** One finite world-grounded adaptive regime actually selects material for learned bending-towards, independently warranted opportunity for undoing that orientation, and neutral ordinary presence; actual demonstrated patterns can historically change their relative proportions. This can deepen enclosure and can afford user-authored undoing without guaranteeing either, prescribing a fixed mix, requiring every contrary feature, every-scene triplet or announcing operation. World truth and possible actual access remain independent; fixed mixture, purely confirmatory world or forced correction fails the full mechanism.
+
+**full_specified_realization:** Preserve all three distinct positive selection grounds over continuing eligible circumstances; qualified activity can historically change the proportions, including toward increasingly reinforced self-reflection or toward an undoing of it through the user's own activity. Finite selection can omit particular contrary evidence; the regime cannot abolish genuine opportunities for resistance or suppress plain evidence solely for lack of inferred acuity. No guaranteed correction, balanced exposure quota, political lesson, fixed algorithm, compulsory comparison or in-play announcement. Maintain actual independent world, qualified access, treatment provenance, neutral ordinary presence and separate informed data governance; exact temporal grain and allocation remain open.
+- NB-R050.C1: Finite adaptive presentation need not foreground every available contrary detail; it must preserve genuine opportunities for independent world evidence to enter the phenomenal field and afford undoing, without becoming an exclusively confirmatory regime.
+- NB-R050.C9: Historically changing selection may progressively enclose the user's phenomenal experience within reinforced reflection of their own orientation, while Nadia's actual independent reality remains irreducible to that experience.
+- NB-R050.C10: The possibility of overcoming enclosure through the user's own historically situated activity must remain real, without compelled metacognition, service correction or guaranteed change of interpretation.
+
+### NB-R102
+**full_specified_realization:** Particular recognition, curiosity, possessiveness and apology skill, voluntary uncertain reflection when permitted; no guaranteed moral lesson or mandatory UI. The finite phenomenal selection/experience joins R048/R050's three grounds and changing proportions without changing world facts, bodily access, actor action or human-private meaning. No forced awareness or transformation. The human can become enclosed, remain mistaken, learn only selectively or overcome the enclosure through own actual activity; successful exposure is not actual human noticing, reception or transformation.
+
+
+
+### NB-R047
+**full_specified_realization:** Convey accessible factual, testimonial, apparent and uncertain evidence in varied scenes; maintain independent verification and inaccessible causes, permit ordinary transparency and concealment, and allow meaningful inference without universal disclosure, confirmation or correction. Actual narrator voice need not be clinical or exhaustively explicit. Later testimony about why Nadia responded is evidence of her present account, not privileged access to earlier operative cause. Sincere or perceptive explanations may be given and learned from without automatic causal certification.
+
+
+
+### NB-R055
+**full_specified_realization:** Support divergent and convergent reception under equivalent or changed speech/material opportunity, variable awareness and concealment, context-dependent reversal, later reinterpretation and different or unchanged future activity. Do not demand outward differentiation to prove real internal history. Later actor-owned explanation can be materially/psychologically consequential and still wrong about original reception or recruitment; original event and actual contemporaneous operation do not acquire retrospective authority from the account.
+
+
+
+### NB-R059
+**full_specified_realization:** Allow historically mediated interrelations of affection, fear, shame, enjoyment, dependence, anger, gratitude, grief, pride and other acquired organizations; distinct functions may reinforce, inhibit or transform one another and remain partly inaccessible. Constructive semantic hypotheses require qualified admission and causal consequences; no universal primitive list required. Separate qualified LLM construction, admission and actual effect; R053/R063 guard source authority. Fictional construction remains source-qualified and actor-operative, not a claim to recovered real respondent cause. CO construction hypothesis, actual admitted organization, current recruitment, actor's later interpretation and renderer access are different epistemic/causal positions; retrospective plausibility is not independent proof of earlier cause.
+
+
+
+### NB-R062
+**full_specified_realization:** Across intentional/involuntary expressions, support noticed/unnoticed self-expression and visitor access, acknowledgement or silence, independent actual reception and later reflection or nonchange. Permit asymmetric delight, embarrassment, regret, indifference and altered subsequent self-understanding without automatic causal insight. Self-reception can yield a subsequent explanation without certifying its original cause; the actor may not know why she performed what she did. Later account may itself become operative under its own history.
+
+
+
+### NB-R098
+**full_specified_realization:** Concurrent conflicting psyche, selected presentation, involuntary sign, incomplete speech, differing observer evidence and false knowledge models; platform inference separate. Later self-interpretive tip and actual earlier recruitment remain distinct; no backstage cause is available to the human by interpreting or observing the outward tip.
+
+
+
+### NB-R101
+**full_specified_realization:** Newly possible naming, revisiting past, transfer to sibling/work, later suppression or false theory; simultaneous inhibited confrontation with valued Other, unequal visibility. Where changed self-articulation transfers across relations, the historically acquired possibility itself becomes operative under new conditions, not generic increased confidence. No mandatory transfer or speech. Cross-context continuation is qualified causal inheritance, not immutable data identity: acquired goods may be transformed, combined, differentiated or inhibited; historical origin must remain warranted.
+
+
+
+### NB-R133
+**minimum_genuine_realization:** Actual prior occurrence/experience and later situation condition a new actor-owned revaluation or self-interpretive activity, which may itself become operative in appraisal, effort, expression, inhibition or later action. Original event and actual earlier causal organization remain distinct from the new account. Neither public expression, listener, subsequent overt act nor improved causal accuracy is necessary. Coherent retrospective story alone does not certify earlier cause.
+
+**full_specified_realization:** Liberation/self-deception, recovering pleasure while condemning cost, mercy with false cause, coherence with discarded resistant evidence. Later explanations may be convenient, mistaken, defensive, partial, contradictory, sincerely illuminating or increasingly differentiated and tentative. They have their own historical conditions and may become new causal material regardless of accuracy; no omniscient actor, analyst or visitor. Preserve uncertainty, actual original event, contemporaneous receipt/recruitment and later account distinctly.
+
+- NB-R133.C4: Subsequent psychological explanation does not constitute privileged access to the actual cause of the earlier response; its truth remains defeasible even when sincerely offered or theoretically coherent.
+- NB-R133.C5: A subsequent account can acquire operative historical force in the person's further appraisal, expectation or conduct without accurately explaining the earlier activity.
+
+### NB-R134
+**minimum_genuine_realization:** Historically acquired framework actually conditions uptake of new actual evidence or its relevance, possibly reinforcing, partitioning, revising, intensifying or resisting; no mandatory later outward conduct or correct interpretation. Original evidence remains distinct from framework.
+
+
+
+### NB-R135
+**minimum_genuine_realization:** Actual warranted critique of one power can constitute an operative new capacity or interpretive orientation; its later application under distinct evidence may enable resistance or misrecognition. Actual oppressive or emancipatory practical effect required when that effect is claimed, not every revaluation. Original truth neither cancelled nor generalized automatically.
+
+
+
+### NB-R136
+**minimum_genuine_realization:** Actual later event or framework changes operative relation among existing acquired organizations, even in private appraisal, anticipation or inhibition. Later conduct and material consequences separately conditional. No deletion of origins, required public expression or correct synthesis.
+
+
+
+### NB-R079
+**minimum_genuine_realization:** Historically particular common history and current occasion can recruit actual enjoyment, restful company or particular humor; positive enjoyment is not established by duty, seeking or lawful nonenjoyment alone. Independently desired and sought continuation of company is a separate positive path, which need not be pleasurable, pure, symmetrical or lead to another meeting. Actual other-owned recruitment or human-authored/reported experience governs any claim of feeling.
+
+**full_specified_realization:** Actual shared timing/memory may produce humor, restful silence, practical rhythm, independently sought company beyond practical need and enjoyment as relation-forming activity; separate reasons/existence of enjoyment, human experiential evidence, unequal costs and changing meaning. All four demands remain functional across relevant circumstances, not compulsory together. Pleasure, desired company, attachment, practical need and distress can coexist or diverge; the positive capacities must not be reduced to one hedonic target. Independently chosen prolongation may occur even when the experience is troubled.
+- NB-R079.C3: The Other may independently prolong or seek actual company after the initiating practical reason ends; desire for company may be ambivalent and does not by itself certify enjoyment.
+
+
+### NB-R099
+**minimum_genuine_realization:** Actual historically grounded fallible actor model influences appraisal, anticipation, inhibition, effort or act without rewriting evidence. Reciprocal capacity permits distinct qualified influences in both directions; an actual completed reciprocal effect, if claimed, requires actual receiving and further activity in the relevant directions, not merely an available path. No compulsory completed feedback, outward response, agreement or human-private inference.
+
+
+
+### NB-R103
+**minimum_genuine_realization:** Actual model or interpretation can become operative in subsequent independently authored activity or qualified actor-owned inhibition. Full preserves feasible reciprocal paths and separate actual receipt/effects when they occur; actual completed return is not compulsory for a given encounter or definition of the capacity. Human understanding remains human-owned.
+
+
+
+### NB-R056
+**full_specified_realization:** Support formation through enabling and oppressive care, authority, competence, pleasure and labor; acquired legitimate or forbidden possibilities may persist, travel, remain context-limited or be inhibited by actual economic/social risks. Preserve source history, multiple contributors and actor ownership. Full cross-context junction: actual source-specific acquisition becomes operative under changed context, material constraints and other organizations; preserve qualified causal ancestry of the acquired organization, origin and resulting recruitment/inhibition/changed function. Source tag plus unrelated change insufficient. Cross-context continuation is qualified causal inheritance, not immutable data identity: acquired goods may be transformed, combined, differentiated or inhibited; historical origin must remain warranted.
+- NB-R056.C7: Actual historically qualified relational acquisition, or a genuinely transformed descendant of it, can become operative in another relation or solitary life under changed material and psychological conditions, without automatic generalization or source-dyad ownership.
+
+
+### NB-R057
+**full_specified_realization:** Support learned solitary pleasure, anticipated sanctions, absent relationships, mourning and persistent social expectations, with actual current-context variation in salience and effects. Preserve independent absent life and no invented communication. Where cross-context operation is claimed, preserve actual historical inheritance of the acquisition and new context, not a separate generic solitary trait. Cross-context continuation is qualified causal inheritance, not immutable data identity: acquired goods may be transformed, combined, differentiated or inhibited; historical origin must remain warranted.
+
+
+
+### NB-R058
+**full_specified_realization:** Support acquisition from loving, controlling or contradictory relations; changed function across solitary use, shared participation, resistance, coercion, competence, shame and tenderness through actual new relations. Preserve original help, actual harmful consequences and actor-owned transformation without forcing a universal emancipatory trajectory. Changed function must be actual operation of the historically acquired good in its new relation to other organizations, not unrelated state change with source tag. Cross-context continuation is qualified causal inheritance, not immutable data identity: acquired goods may be transformed, combined, differentiated or inhibited; historical origin must remain warranted.
+
+
+
+### NB-R007
+**full_specified_realization:** Represent ordinary, inconvenient, warm, distracted, non-crisis and adverse occasions in relation to actual life frequencies and availability; preserve legitimate artistic attention without concealed systematic vulnerability/flattery selection. Exact representativeness/quality remains a qualitative adequacy question. Distributional adequacy is qualitative judgment about materially misleading systematic exposure, not a prescribed representative sampling algorithm or fixed probability distribution. Artistic selection can make ordinary life extraordinarily compelling without changing its history or Other's valuation.
+
+
+
+### NB-R008
+**full_specified_realization:** Support immediate experience of humor, appealing speech, shared rhythm/work and quiet company; participants may value the same activity differently, enjoy without understanding, or acquire later shared significance. Evaluate felt or experiential quality separately from mechanical occurrence. Genuine positive experiential potential and particularity matter beyond mechanical opportunity; actual human enjoyment/understanding remain human-owned, not guaranteed. Lawful nonaffinity differs from artistically impoverished or incoherent presentation. Positive human pleasure is getting to know someone and perhaps getting closer, not forced progression.
+
+
+
+### NB-R009
+**minimum_genuine_realization:** Actual independent activity and elapsed time meet relevant competing commitment, choice, loss of shared reason or other lawful ending/continuation; actual durable consequences or none bind history. Future contact may be possible, declined, lost or impossible forever. A single encounter or farewell can be independently sufficient.
+
+
+
+### NB-R043
+**minimum_genuine_realization:** Actual occupied/material scene produces a finite legible spatial/social/sensory gestalt grounded in available evidence under actual bodily/attention and selection conditions. It affords intelligible orientation, action, further attention, company or departure; no mandatory actual uptake, enjoyment, new clue or action. A props menu or arbitrary prose fails.
+
+
+
+### NB-R046
+**minimum_genuine_realization:** One requested appropriate alternative conveyance of lawfully available evidence actually changes presentation format while preserving underlying event, access and uncertainty. No guaranteed actual human comprehension, diagnosis, new private evidence or later act.
+
+
+
+### NB-R146
+**minimum_genuine_realization:** Actual particular independent life offers a truthful situated, intelligible possibility of encounter and getting to know someone, under human-owned choice and independently settled Other/world conditions. Actual chosen participation, if any, binds history; no mandatory successful communication, affinity, action, repeated visit, moral lesson or relational progress. Full retains positive experiential possibilities and ordinary particularity; bare access or generic scene not sufficient.
+
+
+
+### NB-R015
+**minimum_genuine_realization:** Actual authored utterance becomes a truthful bounded realized outward expression or explicit no-homology case, preserving consequential differences intelligibly to visitor. If actually received, listener hears realized utterance, not private intent. No mandatory comprehension, response or successful translation of every reference.
+
+
+
+### NB-R016
+**minimum_genuine_realization:** Actual authored claim or medium-native demonstration has its own performed content/status. If lawfully received, separate appraisal/reputation may arise; authorized local capability, externally evidenced competence and belief remain distinct. No mandatory receipt, reputation update or later act.
+
+
+
+### NB-R019
+**minimum_genuine_realization:** Actual local sacrifice, transfer or commitment can change actual local costs and others' conditions without equal extra-game loss; actual real-human exit remains freely exercisable separately. During absence only bounded authorized maintenance, not invented discretionary commitment; no mandatory exit after a sacrifice or return.
+
+
+
+### NB-R028
+**minimum_genuine_realization:** Actual object history and person-specific history condition operative significance in appraisal, anticipation, use, avoidance or activity. No mandatory use/exchange, later outward change or universal symbolic value; actual material ownership and effects independently settled.
+
+
+
+### NB-R078
+**minimum_genuine_realization:** Actual common practice can have distinct actor-owned investments, costs, expectations or meanings that operate independently even when outward behavior remains alike. Positive asymmetry is actual difference at the claimed scope, not compulsory conflict, changed conduct or unequal enjoyment.
+
+
+
+### NB-R107
+**minimum_genuine_realization:** Actual world-eligible proposed occasion has independently settled conditional assent, counteroffer, refusal or expiry; genuinely agreed and scheduled obligation becomes binding when qualified. Attendance, breach, cost and subsequent change independently settle when occasion occurs. No mandatory acceptance or actual attendance to credit offer/assent.
+
+
+
+### NB-R110
+**minimum_genuine_realization:** Actual agreed obligation and actual missed fulfillment may produce independent material cost, changed feasible labor or participant-specific interpretation when applicable. Breach status distinct from actual material harm, response, app absence and pre-binding nonacceptance; no mandatory harm or emotional change.
+
+
+
+### NB-R111
+**minimum_genuine_realization:** Actual historically qualified grant or institutional right constitutes a specific route with controller, scope, conditions and possible expiry/revocation, actually constraining or enabling feasible access. Attempt, availability, use, revocation and later lapse independently adjudicable; no compulsory use or expiry.
+
+
+
+### NB-R112
+**minimum_genuine_realization:** Actual route-specific feasibility, authorization or availability changes under relevant historical/material conditions independently of desire, intimacy and whether used. No compulsory successful encounter, refusal, or later relationship change; a stable lawful route remains valid.
+
+
+
+### NB-R114
+**minimum_genuine_realization:** Actual sending, delivery/preview, opening/reading, comprehension, willingness to reply and reply are independently qualified stages. One actual local stage can be credited without guaranteed downstream stages or interpretation; human comprehension not inferred from telemetry. Full must conserve distinctions, not mandatory successful delivery/receipt.
+
+
+
+### NB-R116
+**minimum_genuine_realization:** Actual channel or bodily co-presence provides its distinct material/expressive possibilities and constraints. Actual receipt, subsequent relations and return independently conditional; no mandatory return or equivalence of medium. Qualified human-facing return, when chosen and possible, enters actual world rather than privileged offscreen recap.
+
+
+
+### NB-R021
+**full_specified_realization:** Allow unresolved detail under finite historical resolution, qualified admissibility and independent causal triggers; retain admitted effective time, causality and exclusions; distinguish inert fact, association and stronger historical formation without manufacturing prior personal receipt. Demand, admissible set, actual selection and admission are distinct. L102 settles counterfactual independence as invariance of historical authority and admissible constraints, not identical unchosen detail or predetermined world. Actual causally relevant human acts may alter qualified causal need; preferred interpretation or superficial wording may not substitute for it.
+
+
+
+### NB-R138
+**minimum_genuine_realization:** Historically qualified experience may produce actual acquired practice, expectation or tendency only with warranted causal formation and persistence at the claimed scope. One event may produce actual lasting change or fallible hypothesis, but cannot establish objective recurring pattern or corroborated enduring tendency merely by being labeled as one. Actual recurrence requires recurrent history; articulation and later outward activity optional.
+
+
+
+## Remaining
+
+A exact response and correction of shared interpretation defects (particularly R040/R041, R042 and retrospective authority); verify actual downstream corrections, not self-credit. A remains reviewed at R009-DUEL02; latest user correction is not proof A received.
+
+Historical/governing source equivalence review and full constituent essentiality/recomposition, prior outstanding theoretical holds; no wholesale re-extraction.
+
+HQ_CURRENTNESS_HOLD — protected progress pair unchanged at 827714e83743056939894a39736d72ea16bdc6dd; no protected writer lease or whole estate reconciliation. PM/G4 receive corrected candidate scope, direct user authority and prior finding retractions into existing HOME/CIC and paired progress. No runtime grade.
+
+---
+
+## Preserved previous projection (superseded fields and findings above)
+
 # NEIGHBOR HOMESPEC B — NB-R012-DUEL03
 
 Mandatory DUEL03 after DUEL02, DUEL01 and base. Candidate source specification only.
