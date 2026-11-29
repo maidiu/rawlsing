@@ -2,7 +2,7 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A09D5A",
+  "revision": "A09D5B",
   "predecessor_revision": {
     "commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c",
     "revision": "A08T2",
@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
-  "next_eligible_operation": "Repair later original propositions, malformed source claims and retained courts; receive B-D04 at exact scope.",
+  "next_eligible_operation": "Readback/replay original A09D5A/B; check B-D04 selected scope and unresolved review.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "SECOND_HOME_CROSSWALK_EARLY_ORIGINAL_FIELDS_AMENDED_LATER_REPAIRS_PENDING",
+  "duel_state": "SECOND_HOME_CROSSWALK_ORIGINAL_FIELDS_AND_SOURCE_REPAIRS_COMMITTED_AUTHOR_REPLAY_PENDING",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -587,6 +587,11 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
       "revision": "A09D5A",
       "application": "After A09D4B, apply ordered FIELD_AMENDMENT and existing SEMANTIC_AMENDMENT AMEND_CONDITION by exact prior value. Keep identities and original claim text; annotate mapped source claims with author_reviewed_proposition and revision for changed leaf fields, as in A08F contract. Recompute derived minimum/capability projections. No change to HOME or B."
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+      "revision": "A09D5B",
+      "application": "After A09D5A apply exact ordered FIELD_AMENDMENT and AMEND_CONDITION. SOURCE_CLAIM_AMENDMENT asserts exact predecessor claim and replaces it at same claim_id; update linked requirement list where needed. SOURCE_CLAIM_SPLIT retains parent aggregate and adds child claim links. VALIDATION_FIELD_AMENDMENT asserts/replaces existing validation field. For other changed condition claims preserve original wording and annotate author_reviewed_proposition/revision; direct user correction distinct from frozen HOME. Recompute owning capability min/full projections and source correspondences; no additional permanent CIC identities. R118 supporting cross-passage conditions use existing primary claim routes; L660 adds precise child correspondence, not new source claims for every previously routed supporting passage."
     }
   ],
   "duel_author_response": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json",
