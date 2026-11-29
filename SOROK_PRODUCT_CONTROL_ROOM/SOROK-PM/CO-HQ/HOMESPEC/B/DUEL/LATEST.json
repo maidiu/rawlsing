@@ -1,6 +1,6 @@
 {
   "revision": "B-D06R2",
-  "stage": "SCOPED_RECIPROCAL_A09D6_RESIDUALS_REPAIRED_PENDING_COMPETENT_RECEIVING",
+  "stage": "RECIPROCAL_REVIEW_COMPLETE_AT_DOCUMENTARY_CANDIDATE_SCOPE_READY_FOR_COMPETENT_RECEIVING",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -204,7 +204,7 @@
   "checkpoint": {
     "record_type": "CHECKPOINT",
     "revision": "B-D06R2",
-    "stage": "SCOPED_RECIPROCAL_A09D6_RESIDUALS_REPAIRED_PENDING_COMPETENT_RECEIVING",
+    "stage": "RECIPROCAL_REVIEW_COMPLETE_AT_DOCUMENTARY_CANDIDATE_SCOPE_READY_FOR_COMPETENT_RECEIVING",
     "prior_fields_replayed": 270,
     "new_fields": 5,
     "touched_existing_records": {
@@ -225,10 +225,10 @@
     "replay_errors": 0,
     "scope": "Targeted A09D5 reciprocal delta review (R16/R53/R67/R118/R144/R146/R147/R148) against HOME; B dependency scope, parent/leaf/classification, two exact inherited crosswalks, direct mandates and specific courts. Not full independent replay of A or exhaustive B leaf audit.",
     "remaining": [
-      "A exact review of D06/R2 residual corrections including six local subconditions and crosswalks; B's A09D5 review targeted, not full replay; no new broad audit unless actual HOME conflict. Competent CO/NEIGHBOR/PM/G4 source/identity and cross-owner receiving remains.",
-      "HQ_CURRENTNESS_HOLD: protected paired progress R39+MII addendum unmodified; no writer lease or whole code/test/reviewer/CIC reconciliation. Proposed intake A09D5+A09D6/B-D06R2 exact delta; no engineering or grades."
+      "Competent G4/CIC/CO/NEIGHBOR/PM exact-source receiving; conserve two documentary residual dispositions during existing source intake, no separate duel.",
+      "HQ_CURRENTNESS_HOLD protected paired progress and engineering estate, historical semantic source-completeness and science; no writer lease."
     ],
-    "next_eligible_operation": "Receive A exact D06/R2 verdict, reconcile demonstrated material defects with HOME, then competent G4/CIC receiving; stop broad self-audit.",
+    "next_eligible_operation": "Competent G4/CIC/CO/NEIGHBOR/PM receiving of exact A09D7/B-D06R2 pair, including two documentary provenance cleanup proposals; do not reopen reciprocal duel absent new material source-backed contradiction.",
     "round_D06_total_fields": 42,
     "targeted_prior_fields_replayed_for_R2": 11,
     "prior_route_and_witness_replacements_replayed": 17,
@@ -367,6 +367,164 @@
       ],
       "judgment": "No new consequential HOME-backed discrepancy in these selected fields. No additional operative overlay or permanent identity justified. Await actual A D06/R2 reciprocal verdict, then competent receiving; this judgment is bounded, not blanket semantic certification.",
       "receiving": "Existing #1302 proposed intake comment 7263262671; protected paired update remains held, no writer lease. This is an additional checkpoint on existing B pointer, not another round or modification of A."
+    },
+    "final_independent_A_review": {
+      "date": "2026-11-29",
+      "reviewer": "SORACLE-CO-B HOMESPEC",
+      "verdict": "RECEIVE_A09D7R1_SCOPED_COMPLETE_RECIPROCAL_REVIEW; READY_FOR_COMPETENT_HOMESPEC_RECEIVING",
+      "reviewed": {
+        "cut": "2161ae71efce7f92356de6b526737cbe4b42c42a",
+        "A_pointer": "2393c50b2fda7e1976616c6e774bb65e24a83e1c",
+        "A_revision": "A09D7",
+        "B_pointer": "a8ae6586772a039a7b1dd44d366932ea06baf8df",
+        "B_revision": "B-D06R2",
+        "HOME_commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+        "HOME_blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca",
+        "A_receipt_blob": "3c3962df198e7f6afc1138eef774821b81cf3e49",
+        "A08F_application_contract_blob": "96c13b9038b11cd06ed886b35827a8ac15c97cd5"
+      },
+      "reconstruction": {
+        "base_partition_blobs": [
+          "d55f149dd88add6db109ec7c54b27cc5106e8777",
+          "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+          "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+          "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+          "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+          "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+          "c780b7d4c4a7e80a5921da4d3492952caedd1cc7"
+        ],
+        "ordered_overlay_blobs": [
+          "8d1fb587d962a388c649cd91723fe7aa416265d6",
+          "09e93de93be97784610b10180d7f1b28a95eac99",
+          "33e7d94ac87e784292fe3b8177bd4bc1e9a9b026",
+          "5cef18dc459f3b866819ccc34afeffd20240f9d2",
+          "5009850e889e66dfd073762caceee062a49dad68",
+          "c36387e79ad76e3cac74f3cdae753cfd767b347a",
+          "930d22ae46303a8ef855232bad740ddb29cb3551",
+          "94034eaa6cd4ae71709eb699875ef67cd2ba70ca",
+          "891d188dd1c5aec161203d9cf2211c1a5f63cc96",
+          "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e",
+          "1178531c4d73efadd35109b467696ffc19d25fd1"
+        ],
+        "A08F_projection_blob": "ee33bd68e1909f4ccffa1ece7b00c249510a14dd",
+        "operations_by_overlay": [
+          60,
+          55,
+          16,
+          20,
+          30,
+          3,
+          19,
+          21,
+          26,
+          31,
+          8
+        ],
+        "total_operations": 289,
+        "requirements": 164,
+        "capabilities": 32,
+        "source_blocks": 556,
+        "base_source_claims": 1774,
+        "effective_unique_source_claims": 1791,
+        "validation_records": 28,
+        "conditions_including_aggregates": 1095,
+        "adjudicable_leaves": 1051,
+        "prior_assertion_errors": 0,
+        "duplicate_condition_ids": 0,
+        "duplicate_claim_ids": 0,
+        "missing_named_witness_ids": 0,
+        "full_leaf_list_mismatches": 0,
+        "invalid_claim_condition_routes": 0,
+        "unmapped_adjudicable_leaves": 0,
+        "unclassified_claims": 0,
+        "base_source_anchor_excerpt_mismatches": 0,
+        "projection_discrepancies_explained": {
+          "composition_units": 56,
+          "conditional_design_proposals": 63,
+          "full_specified_realization": 9,
+          "disposition": "Use the exact A08F changed-field projection as required by the explicit freeze contract; independently replayed minimum/condition/full-leaf projections agree. Composition/default fields and scope text are published projection additions, not prior-assertion failures."
+        },
+        "split_transition_note": "Five initial EXTRACTED vs AGGREGATE_RETAINED_SEE_CHILDREN flags arose from treating predecessor_disposition as a precondition rather than the explicitly prescribed transition. Reopened the actual split notes and applied retained aggregate disposition plus child routes; exact prior condition IDs matched. Final rerun zero prior errors. Not a repo test or persisted replay script."
+      },
+      "substantive_review": {
+        "scope": "Read all 164 effective parent propositions; screened all base source block anchors and claim classifications; examined selected constituent fields, accumulated D01–D03 independent findings and A author responses, preceding B targeted source dispositions and final A D7 delta. Independent complete operative-field replay and routing checks; substantive adjudication of consequential differences, not independent line-by-line semantic rereading of every one of 1051 leaves or the historical nine-pass dossier. A/B denominators not completeness or implementation grades.",
+        "final_dispositions": [
+          {
+            "target": "A09D7R1 R103.C11 / 585.1",
+            "basis": "EXPLICIT HOME",
+            "anchors": [
+              20,
+              585,
+              587
+            ],
+            "verdict": "RECEIVE_SCOPED",
+            "reason": "Exact entire original35/C11/I03-I05 F1-F4/FIELD-FORGE/F6-F7/N9/N10E/N10W/N11/N12 crosswalk preserved. No unconditional upstream dependency, no current parity or source-science authorization."
+          },
+          {
+            "target": "A09D7R1 R148.C11 / 885.1",
+            "basis": "EXPLICIT HOME",
+            "anchors": [
+              885,
+              939,
+              943,
+              945
+            ],
+            "verdict": "RECEIVE_SCOPED",
+            "reason": "All ten inherited owner/function correspondences retained. Joined read projection is actual functional consumption without new write rights or rival constitution; negative cases already preserved by R148.C02/C03. Documentary boundary not separately gradeable runtime organ."
+          },
+          {
+            "target": "A R160 / A09D4B-P21",
+            "basis": "EXPLICIT HOME",
+            "anchors": [
+              997,
+              1003
+            ],
+            "verdict": "RECEIVE_SCOPED",
+            "reason": "Separate A/B actual recruitment, actual joint production AB, later actual C, changed interpretation OR operation OR access, legitimate null comparison, wrong account historically operative, no invented AB engine. Reject inference that compulsory different outward action or universal fusion is necessary."
+          }
+        ],
+        "prior_independent_findings": "33 accumulated B findings F001–F033 and A responses examined; preserve prior scoped correction adjudications. No new material constitutive discrepancy demonstrated in final exact cut. Outstanding cross-owner receiving, historical conservation and scientific/engineering questions not waived."
+      },
+      "documentary_residuals": [
+        {
+          "id": "B-FINAL-A-DOC01",
+          "basis": "EXPLICIT HOME",
+          "anchors": [
+            647,
+            649,
+            945
+          ],
+          "existing_claims": [
+            "A-HOME-L0647/647.1",
+            "A-HOME-L0649/649.1"
+          ],
+          "observed": "Both remain HISTORICAL_SOURCE only, despite explicit 'recover and actively use' and 'do not rediscover' directives.",
+          "proposed_receiving": "In existing source coverage classify as GOVERNING_DISCIPLINE for active inheritance use and owner/parity consultation; conserve exact named lineage and link applicable existing R41/R46/R47/R73/R82/R117/R148 and CIC source routes. No new permanent function or new round. G4/CO competent source receiver may apply exact classification correction at intake.",
+          "materiality": "Documentary/governing provenance; existing operative functions and OATH already conserve substantive constraint, not a blocker to candidate receiving."
+        },
+        {
+          "id": "B-FINAL-A-DOC02",
+          "basis": "EXPLICIT HOME plus scoped routing inference",
+          "anchors": [
+            72,
+            228,
+            236
+          ],
+          "existing_claim": "A-HOME-L0072/N1",
+          "observed": "One inherited PENDING_CROSS_PASSAGE_RECONCILIATION claim for provisional power/pressure/flow vocabulary.",
+          "proposed_receiving": "Conserve as provisional theoretical vocabulary/non-fixed taxonomy; actual functional definitions already explicitly extracted in R12.C05 and individual power/pressure/flow leaves, R21/R23/R24/R40. Record cross-passage resolution in existing claim record rather than creating a new identity.",
+          "materiality": "Documentary route cleanup; no remaining functional omission demonstrated."
+        }
+      ],
+      "receiving": {
+        "B_reciprocal": "A09D7 independently received exact B-D06R2 at a8ae6586; all 275 field and 17 route/witness replacements with zero mismatches as reported by A; three A09D6 residuals resolved. B now receives A09D7R1 exact delta. No additional B operative amendment.",
+        "G4_PR": 1302,
+        "G4_head": "bf09b05188a1eea8779f58119ef117a0614cbeef",
+        "PM_current_round_blob": "34ae9ded921a24217181186d8d5f77c4bc0980d7",
+        "prior_intake_comment": 7263262671,
+        "authority_hold": "HQ_CURRENTNESS_HOLD: protected paired progress R39+MII MD a565e6239ee730bf8aae796d1c5afb35207b1e93 / JSON f2081d41452a5fb5d7061fcf340af725e4ee07af; whole code/test/reviewer/owner estate, protected writer lease and independent G4/CIC identity consolidation remain unreceived. No grade, code, science, protected claims."
+      },
+      "termination": "Independent reciprocal review complete at consequential documentary candidate scope; recommend ending duel and receiving pair now. Not a claim of exhaustive leaf-level semantic no-drop or historical source certification. New material source-backed dispute may reopen targeted item only; no further generalized A/B review required for this intake."
     }
   },
   "predecessor_duel": {
