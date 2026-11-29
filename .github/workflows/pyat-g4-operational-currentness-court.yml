@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin e0264bd9d2b629affe30932e55f5f99a8e114fb0
-          git worktree add --detach /tmp/g4-receiving e0264bd9d2b629affe30932e55f5f99a8e114fb0
+          git fetch --depth=1 origin 9d2876648b0d86614dbdba91fee5b018c8eebc4a
+          git worktree add --detach /tmp/g4-receiving 9d2876648b0d86614dbdba91fee5b018c8eebc4a
           for source in Afro5 ArabBar1; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
@@ -38,3 +38,26 @@ jobs:
             python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="HQ_CURRENTNESS_HOLD"; assert d["execution_authorized"] is False; assert d["operational_selection"] is None; assert d["source_specific"]; assert not any(x.startswith("LIVE_GITHUB_INTAKE_UNAVAILABLE") for x in d["holds"]); f=d["development_frontiers"]["1445"]; assert f["observed_head"]==sys.argv[2]; assert any(e["kind"]=="development" and e["head"]==sys.argv[2] for e in f["registration"]); print("G4_JOINED_HOLD",d["source_id"],d["holds"],"REGISTERED_HEAD",f["observed_head"])' "/tmp/g4-$source.json" "$GITHUB_SHA"
           done
           node /tmp/g4-receiving/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/verify_g4_once_currentness.mjs
+
+      - name: Execute selected sourcefree operations through same resolver
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          git fetch --depth=1 origin 8ca2ce37e39a4775b41627000ac9567ab9543540
+          git worktree add --detach /tmp/g4-selected-runtime 8ca2ce37e39a4775b41627000ac9567ab9543540
+          python -m pip install pytest pandas pyreadstat pyarrow duckdb
+          for operation in source-to-C11 DHIKR-to-FF01; do
+            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation "$operation" --source TEST_ONLY --mode testonly --g4-root /tmp/g4-receiving --runtime-root /tmp/g4-selected-runtime > "/tmp/g4-$operation.json"
+            python - "$operation" <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+          op=sys.argv[1]
+          d=json.load(open("/tmp/g4-"+op+".json"))
+          assert d["status"]=="PROVISIONAL_TRIAL_SELECTED" and d["execution_authorized"]
+          assert not d["production_certified"] and not d["independently_qualified_at_scope"]
+          c=d["command"]
+          print("SELECTED_OPERATION",op,c,flush=True)
+          subprocess.run(c["argv"], cwd=c["cwd"], env={**os.environ,**c["environment"]}, check=True)
+          PY
+          done

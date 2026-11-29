@@ -199,7 +199,8 @@ INDEX_COMMIT = "ad3386b718fd9ace234a00dab3b32ee51039b77f"
 INDEX_PATH = "WORKER_RETURNS/ANVIL_ALL35_R157_CONFIG_MATERIALIZATION_20261118/CONFIG_INDEX.json"
 INDEX_SHA = "d6741f8e7d084f031d0b762f4f8b6465dc35eb73d7ab6ffc64598123174a1f27"
 G4_SEAMS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl"
-COMPONENTS = {"ROADMAP:S01.2", "ROADMAP:S01.4", "ROADMAP:S03.1", "ROADMAP:S03.2", "S-C11"}
+COMPONENTS = {"ROADMAP:S01.2", "ROADMAP:S01.4", "ROADMAP:S03.1", "ROADMAP:S03.2", "S-C11", "S-I05", "ROADMAP:S04.3", "ROADMAP:S04.5", "ROADMAP:S06.1"}
+OPERATIONS = {"source-to-C11": "S-C11", "DHIKR-to-FF01": "S-I05"}
 MODES = ("metadata", "testonly", "construct", "prepare", "query")
 EVENT_PREFIX = "G4_CURRENTNESS_R1 "
 
@@ -242,8 +243,8 @@ def metadata_spec(row):
             "original_source_bodies_read": False}
 
 
-def scope_applies(scope, sid, mode):
-    return (scope.get("operation") == "source-to-C11"
+def scope_applies(scope, sid, mode, operation="source-to-C11"):
+    return (scope.get("operation") in (operation, "*")
             and scope.get("source_id") in (sid, "*")
             and scope.get("mode") in (mode, "*"))
 
@@ -278,8 +279,7 @@ def parse_return(comment, pr):
     return result
 
 
-def check_selection(spec, state, live, events, mode):
-    sid = spec["source_id"]
+def frontier_view(state, live, events):
     holds = []
     frontiers = dict(state.get("development_frontiers", {}))
     for pr, observed in live.items():
@@ -292,6 +292,12 @@ def check_selection(spec, state, live, events, mode):
                        and (predecessor is None or e["predecessor"] == predecessor)
                        for e in reported):
                 holds.append(f"UNREGISTERED_RELEVANT_HEAD:{pr}:{observed}")
+    return frontiers, holds
+
+
+def check_selection(spec, state, live, events, mode):
+    sid = spec["source_id"]
+    frontiers, holds = frontier_view(state, live, events)
     key = f"{sid}:{mode}"
     selection = state.get("operational_selection", {}).get(key)
     qualifications = state.get("qualification", {}).get(key, [])
@@ -366,15 +372,143 @@ def read_live(state):
     return observed, events
 
 
+def qualification_matches(selection, qualifications, key):
+    """Evidence is separate from selection, and trial never implies certification."""
+    c = selection.get("closure", {})
+    return any(q.get("closure") == c and q.get("scope") == key
+               and q.get("source_class") == c.get("source_class")
+               and q.get("status") == "INDEPENDENTLY_REVIEWED"
+               and q.get("verdict") == "ACCEPT_SCOPED" and q.get("receipt")
+               for q in qualifications)
+
+
+def selected_trial(state, live, events, operation, runtime_root, receipt_reader):
+    """Common positive selection for sourcefree courts at existing owner entrypoints.
+    No arbitrary commands from PR registration; no native authority is issued here.
+    The selected immutable checkout binds the entire dependency tree.
+    """
+    frontiers, holds = frontier_view(state, live, events)
+    key = "TEST_ONLY:testonly"
+    sel = state.get("operational_selection", {}).get(key)
+    quals = state.get("qualification", {}).get(key, [])
+    result = {"development_frontiers": frontiers, "qualification": quals,
+              "operational_selection": sel, "protected_baseline": state.get("protected_baseline"),
+              "execution_authorized": False, "production_certified": False,
+              "source_class": "TEST_ONLY", "operation": operation}
+    if not sel:
+        holds.append("OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED")
+    else:
+        c = sel.get("closure", {})
+        receipt = sel.get("owner_receipt", {})
+        classification = sel.get("selection_class")
+        if classification not in ("PROVISIONAL_TRIAL", "CERTIFIED_PRODUCTION"):
+            holds.append("EXPLICIT_SELECTION_CLASS_REQUIRED")
+        if classification == "CERTIFIED_PRODUCTION":
+            # A generated fixture is never a production execution grant.
+            holds.append("TEST_ONLY_CANNOT_BECOME_PRODUCTION")
+        if (sel.get("selection_authority") != "G4_WORKER_BOUNDED_TEST_UNDER_USER_COMMISSION"
+                or c.get("source_class") != "TEST_ONLY" or c.get("operation") != operation):
+            holds.append("TRIAL_SCOPE_OR_AUTHORITY_MISMATCH")
+        if not isinstance(receipt, dict) or not receipt_reader(receipt):
+            holds.append("CURRENT_BOUNDED_USER_COMMISSION_NOT_VERIFIED")
+        head, tree = c.get("implementation_sha"), c.get("tree_sha")
+        entry, node = c.get("entrypoint"), c.get("pytest_node")
+        if (not exact_sha(head) or not exact_sha(tree) or not exact_sha(c.get("entrypoint_blob"))
+                or c.get("dependencies") != {"whole_checkout_tree": tree}
+                or not isinstance(entry, str) or not entry.startswith("rawlsing_next/tests/")
+                or Path(entry).is_absolute() or ".." in Path(entry).parts
+                or not entry.endswith(".py") or not isinstance(node, str)
+                or not node.startswith("test_") or not node.isidentifier()):
+            holds.append("INCOMPLETE_OR_INCOMPATIBLE_TRIAL_CLOSURE")
+        else:
+            try:
+                def git(*args):
+                    return subprocess.check_output(["git", "-C", str(runtime_root), *args],
+                                                   stderr=subprocess.PIPE, text=True).strip()
+                if git("rev-parse", "HEAD") != head or git("rev-parse", "HEAD^{tree}") != tree:
+                    holds.append("SELECTED_RUNTIME_HEAD_OR_TREE_MISMATCH")
+                if git("rev-parse", "HEAD:" + entry) != c["entrypoint_blob"]:
+                    holds.append("SELECTED_ENTRYPOINT_BLOB_MISMATCH")
+                if git("status", "--porcelain", "--untracked-files=all"):
+                    holds.append("SELECTED_RUNTIME_WORKTREE_DIRTY")
+            except (OSError, subprocess.CalledProcessError):
+                holds.append("SELECTED_RUNTIME_CHECKOUT_UNAVAILABLE")
+        affected = {head, tree}
+        for e in list(state.get("adverse_evidence", [])) + events:
+            if (e.get("head") in affected and scope_applies(e.get("scope", {}), "TEST_ONLY", "testonly", operation)
+                    and e.get("kind") in ("test_fail", "defect", "rejected", "superseded")):
+                holds.append(f"ADVERSE_EVIDENCE:{e['kind']}:{e['head']}")
+        result["selection_class"] = classification
+        result["independently_qualified_at_scope"] = qualification_matches(sel, quals, key)
+        if not holds:
+            result["execution_authorized"] = True
+            result["command"] = {"cwd": str(Path(runtime_root).resolve()),
+                "argv": ["python", "-m", "pytest", "-q", "-o", "addopts=", "-p", "no:cacheprovider",
+                         entry + "::" + node],
+                "environment": {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": "."}}
+    result["holds"] = sorted(set(holds))
+    result["status"] = "PROVISIONAL_TRIAL_SELECTED" if result["execution_authorized"] else "HQ_CURRENTNESS_HOLD"
+    return result
+
+
+def current_trial_commission(receipt):
+    # Narrow actual user commission for sourcefree engineering witness only.
+    # Owner affiliation alone cannot authenticate a new scientific grant.
+    if (receipt.get("comment_id") != 7250320512 or receipt.get("author") != "maidiu"
+            or receipt.get("updated_at") != "2026-11-29T03:53:20Z"):
+        return False
+    try:
+        c = gh_json("repos/maidiu/rawlsing/issues/comments/7250320512")
+        return (c["user"]["login"] == receipt["author"] and c["author_association"] == "OWNER"
+                and c["updated_at"] == receipt["updated_at"]
+                and "exercise a second-family fixture through existing generic machinery where available" in c["body"]
+                and "No new source/scientific permission or owner usurpation" in c["body"])
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError):
+        return False
+
+
+def load_operation_state(root, operation):
+    raw = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + G4_SEAMS],
+                                  stderr=subprocess.PIPE)
+    seam = next(r for r in map(json.loads, raw.splitlines()) if r["edge_id"] == OPERATIONS[operation])
+    state = seam["operational_currentness_r1"]
+    if state.get("operation", operation) != operation:
+        raise ResolveRefusal("OPERATION_SEAM_MISMATCH")
+    return state
+
+
+def trial_main(args):
+    try:
+        state = load_operation_state(args.g4_root, args.operation)
+        live, events = read_live(state)
+        plan = selected_trial(state, live, events, args.operation, args.runtime_root, current_trial_commission)
+        current = gh_json("repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"]
+        if current != state["protected_baseline"]["head"]:
+            plan["holds"].append("PROTECTED_BASELINE_DRIFT:" + current)
+            plan["execution_authorized"] = False
+            plan["status"] = "HQ_CURRENTNESS_HOLD"
+            plan.pop("command", None)
+    except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError, TypeError) as exc:
+        plan = {"status": "HQ_CURRENTNESS_HOLD", "holds": ["LIVE_TRIAL_CLOSURE_UNAVAILABLE:" + type(exc).__name__],
+                "execution_authorized": False, "production_certified": False}
+    print(json.dumps(plan, sort_keys=True))
+    return 0 if plan["execution_authorized"] else 2
+
+
 def operational_main():
     ap = argparse.ArgumentParser(description="G4 metadata and source-to-C11 selection consultation")
-    ap.add_argument("--operation", choices=("source-to-C11",), required=True)
+    ap.add_argument("--operation", choices=tuple(OPERATIONS), required=True)
     ap.add_argument("--source")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--mode", choices=MODES, default="metadata")
     ap.add_argument("--g4-root", type=Path, default=REPO)
+    ap.add_argument("--runtime-root", type=Path, default=REPO)
     ap.add_argument("--out-dir", type=Path)
     args = ap.parse_args()
+    if args.source == "TEST_ONLY" and args.mode == "testonly" and not args.all:
+        return trial_main(args)
+    if args.operation != "source-to-C11":
+        raise ResolveRefusal("ONLY_EXPLICIT_TESTONLY_SELECTION_ESTABLISHED_FOR_OPERATION")
     index = load_metadata_index(git_bytes(INDEX_COMMIT, INDEX_PATH))
     if args.all:
         if args.mode != "metadata" or args.source:

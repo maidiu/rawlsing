@@ -99,5 +99,18 @@ class Court(unittest.TestCase):
         c["author_association"] = "NONE"
         self.assertEqual(m.parse_return(c, 1), [])
 
+class TrialCourt(unittest.TestCase):
+    def test_no_production_promotion_or_unissued_trial(self):
+        st = {"development_frontiers": {}, "operational_selection": {},
+              "protected_baseline": {"head": C}}
+        p = m.selected_trial(st, {}, [], "source-to-C11", Path("."), lambda _: False)
+        self.assertFalse(p["execution_authorized"])
+        self.assertFalse(p["production_certified"])
+        st["operational_selection"]["TEST_ONLY:testonly"] = {
+            "selection_class": "CERTIFIED_PRODUCTION", "closure": {"source_class": "TEST_ONLY"}}
+        p = m.selected_trial(st, {}, [], "source-to-C11", Path("."), lambda _: True)
+        self.assertIn("TEST_ONLY_CANNOT_BECOME_PRODUCTION", p["holds"])
+        self.assertFalse(p["execution_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
