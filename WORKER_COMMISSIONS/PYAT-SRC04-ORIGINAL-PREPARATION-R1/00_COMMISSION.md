@@ -1,3 +1,23 @@
+# R4 — INVESTIGATE EXISTING R3 PREPARATIONS (Agent A; candidate)
+
+R3 MainMac all seven construct/prepare/reopen passed (#1444 7251659431). Keep existing exact R3 artifacts, pin and retention paths. No SAV rebuild or new sidecar. R4 changes none of the producer ABI owners. New phase consumes actual prepare.receipt.json and independent pin, checks release/replay, invokes existing CountryWorkloadSession/U43/I03/I05/Batch. Several independent packets can share one live repository. No original S2F publication or empirical result persistence.
+
+Prior Q103 saved-stream decision binds historical full-wave release/universe/replay, not the R3 country releases. Existing R03 v2 compiler is TEST_ONLY. No current competent original country issuer located; do not create a grant from an executor query. Competent owner supplies actual current IssuedWorkloadRecord material (all exact fields) and actual NativeWorkload envelope with projection omitted (the operator recreates the existing exact projection). Both private files 0600 and separately pinned by independent custody. Record must be the authoritative current local record, not a historical copy; owner withdraws/replaces on revocation. External live resolver remains an existing provider responsibility. Full envelope hash, source/science/host/purpose/wave/jobs checked by incumbent U43. Packet transport: schema PYAT_COUNTRY_EXISTING_ISSUED_ENVELOPE@1, physical_sha256, country_key, projection_identity, release_identity (actual prepare receipt), decision_ref, envelope (all NativeWorkload.envelope keys except projection). No job invention.
+
+Use previous R3 args/dest/auth with new exact HEAD; add one or more groups of four issued-packet options (same host/wave/purpose). --save-receipt-sha256 refers here to actual prepare.receipt.json.
+
+```sh
+python -m tools.pyat_src04_original_preparation investigate "${args[@]}" "${dest[@]}" "${auth[@]}" \
+  --pin-sha256 "$PIN_SHA" --save-receipt-sha256 "$PREPARE_RECEIPT_SHA" \
+  --workload-purpose "$ISSUED_PURPOSE" \
+  --issued-packet "$PACKET" --issued-packet-sha256 "$PACKET_SHA" \
+  --issued-decision "$CURRENT_DECISION" --issued-decision-sha256 "$CURRENT_DECISION_SHA"
+```
+
+Existing 6 GiB/8 GiB supervisor. If actual owner packet/decision missing, report precise hold. Native runtime only; stdout identities/coverage/time, no counts/values. Actual original durable S2F/S04/FF01 requires separate authority and compatible delivery grade. Compare cold first and subsequent distinct workload without rebuilding. Agent B attack exact ingress, original lifetime cost and next cumulative product, not sidecar redesign.
+
+---
+
 # R3 — RECOVER THE HISTORICALLY QUALIFIED SOURCE-LOCAL CONFIGURATION (supersedes R2 projection input)
 
 MainMac #1444 comment 7249279754: all seven projections passed but actual I02 refused canonical material under exact DEFER. Source and local retention authorization passed. Do NOT promote DEFER to ALLOW. The independently accepted original SRC04 release at ba41253681212be14a0cde009afb99d77e14935e had 177 response slots +3 coordinates, zero canonical response/coordinate values, zero positive non-replay authority; q217 held at 38 unbound cells, all routing UNKNOWN. Historical full_runner.py:556–576 at 303a57851785557fff8229e29a5554717168cbd1 explicitly selects qualified fields and withholds unapproved canonical material. Same runner's 644–679 invokes observed-domain income binding before selection. Independent reviewer at e21f28f2657027bfde37d27e5fe5dad2f7fd3908 qualified actual local runtime config canonical SHA ba886d87763fdeb4d91df784b9672d6604081c9eaf81fd9ef6b3d334d4a387e0, path ~/Library/Application Support/Rawlsing/campaign-src04-full/runtime/SRC04.full.runtime.config.json. This includes the already qualified four income-domain bindings; do not reconstruct them on every open.

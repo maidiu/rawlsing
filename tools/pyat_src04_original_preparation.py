@@ -165,9 +165,60 @@ def qualified_source_local_config(path):
                                    QUALIFIED_COORDINATE_SLOTS)
     return SourceConfig(doc),withheld
 
+def held_preparation_identity(old,pin,*,country,receipt,pin_sha):
+    """Bind actual construction receipt to independent pin before I03/I05."""
+    from rawlsing_next.pre553_durable_empirical_closure import ReleaseIdentity
+    from rawlsing_next.pre553_empirical_objects import canonical_json
+    from rawlsing_next._pre553_country_preparation import _abi
+    require(type(old) is dict and old.get("phase")=="I02_PREPARE_EXECUTED__NO_INVESTIGATION"
+            and old.get("investigation_executed") is False
+            and old.get("country")==country
+            and old.get("physical_sha256")==receipt.sha256
+            and old.get("physical_bytes")==receipt.bytes
+            and old.get("preparation_sha256")==pin.artifact_sha256
+            and old.get("preparation_bytes")==pin.artifact_bytes
+            and old.get("pin_sha256")==pin_sha
+            and pin.owner_abi==_abi(),"HELD_PREPARATION_RECEIPT_OR_ABI_MISMATCH")
+    identity=ReleaseIdentity.from_dict(old["release_identity"])
+    require(identity.as_dict()==old["release_identity"]
+            and identity.source_artifact_ref is not None
+            and identity.source_artifact_ref.content_hash==receipt.source_sha256
+            and pin.release_identity==canonical_json({
+                "release":identity.release_ref.as_dict(),"replay":identity.replay_ref.as_dict(),
+                "source":identity.source_artifact_ref.as_dict(),
+                "source_manifest":identity.source_release_manifest_hash,
+                "semantic_release":identity.semantic_release_hash}),
+            "HELD_PREPARATION_RELEASE_OR_REPLAY_MISMATCH")
+    return identity
+
+def investigate_prepared(path,receipt,preparation,pin,identity,cases,*,
+                         host,purpose,source_current,retention_current,on_result):
+    """One live repository; independently admit each distinct native workload.
+
+    I02 authenticates the old sidecar and exact release before the first unit.
+    No second preparation, cached permission, output publication or new grant.
+    """
+    from rawlsing_next.pre553_country_numeric_carrier import CountryWorkloadSession
+    require(bool(cases) and callable(on_result),"ISSUED_INVESTIGATION_REQUIRED")
+    wave=cases[0][2]
+    require(all(w==wave for _,_,w in cases),"ISSUED_WAVE_DRIFT")
+    with CountryWorkloadSession(path,receipt,require_current=source_current,
+            preparation_path=preparation,preparation_pin=pin,
+            original_wave=wave,require_preparation_retention=retention_current,
+            omit_preparation_group_plane=True,omit_preparation_occurrence_plane=True) as session:
+        for workload,resolver,_ in cases:
+            t=time.monotonic()
+            executed=session.execute(workload,resolver,host=host,purpose=purpose)
+            require(executed.release_identity==identity and session.preparation_pin==pin,
+                    "INVESTIGATIVE_RESTORE_IDENTITY_DRIFT")
+            require(retention_current() is True and source_current() is True,
+                    "INVESTIGATIVE_CUSTODY_CHANGED")
+            on_result(executed,time.monotonic()-t)
+            del executed
+
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore"))
+    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","investigate"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path,required=True)
     a.add_argument("--qualified-runtime-config",type=Path,
@@ -187,6 +238,10 @@ def main():
     a.add_argument("--retention-decision-sha256")
     a.add_argument("--provider",type=Path)
     a.add_argument("--provider-sha256")
+    a.add_argument("--issued-packet",type=Path,action="append",default=[])
+    a.add_argument("--issued-packet-sha256",action="append",default=[])
+    a.add_argument("--issued-decision",type=Path,action="append",default=[])
+    a.add_argument("--issued-decision-sha256",action="append",default=[])
     args=a.parse_args()
     os.umask(0o077)
     repo=Path(__file__).resolve().parents[1]
@@ -376,6 +431,48 @@ def main():
         target=args.private_output/f"{args.phase}.receipt.json"
         save_new(target,summary)
         print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
+        return
+    if args.phase=="investigate":
+        from tools.pyat_country_issued_packet import load_packet
+        require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
+        require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
+                "INDEPENDENT_HELD_PIN_AND_PREPARE_RECEIPT_SHA_REQUIRED")
+        require(not args.provider and not args.provider_sha256,
+                "DATA_ONLY_INVESTIGATION_REQUIRES_ISSUED_PACKETS_NOT_PROVIDER")
+        n=len(args.issued_packet)
+        require(n>0 and n==len(args.issued_packet_sha256)==len(args.issued_decision)
+                ==len(args.issued_decision_sha256),
+                "HOLD_EXACT_INDEPENDENT_ISSUED_PACKET_AND_CURRENT_DECISION_REQUIRED")
+        private_dir(args.private_output);private_dir(args.pin_file.parent)
+        old=checked_json(args.private_output/"prepare.receipt.json",args.save_receipt_sha256)
+        pin=CountryPreparationPin(**checked_json(args.pin_file,args.pin_sha256))
+        identity=held_preparation_identity(old,pin,country=args.country,
+                                            receipt=receipt,pin_sha=args.pin_sha256)
+        require(preparation.is_file(),"PINNED_PREPARATION_MISSING")
+        expected=retention_binding(request,original_decision,receipt,projection_id,preparation,args.pin_file)
+        def retention_current():
+            source_current()
+            return check_retention(args.retention_decision,args.retention_decision_sha256,expected)
+        retention_current()
+        cases=tuple(load_packet(p,ps,d,ds,projection=projection,physical_receipt=receipt,
+                    release_identity=identity,host=request.host,purpose=args.workload_purpose)
+                    for p,ps,d,ds in zip(args.issued_packet,args.issued_packet_sha256,
+                                         args.issued_decision,args.issued_decision_sha256))
+        require(all(w.atlas_id=="SRC04" for _,_,w in cases),"EXACT_SRC04_WAVE_REQUIRED")
+        def report(executed,seconds):
+            result=executed.result
+            # U43 already checks S2E output conservation.
+            print(json.dumps({"phase":"ORIGINAL_PREPARED_NATIVE_BATCH_EXECUTED__RUNTIME_ONLY",
+                "country":args.country,"code_head":args.expected_head,
+                "release_identity":executed.release_identity.as_dict(),
+                "decision_ref":result.decision_ref.as_dict(),
+                "envelope_sha256":result.envelope_sha256,
+                "unit_count":len(result.receipts),"output_ref_count":len(result.output_refs),
+                "full_coverage":result.summary.full_coverage,"seconds":seconds,
+                "empirical_output_persisted":False,"respondent_values_emitted":False}),flush=True)
+        investigate_prepared(path,receipt,preparation,pin,identity,cases,host=request.host,
+                            purpose=args.workload_purpose,source_current=source_current,
+                            retention_current=retention_current,on_result=report)
         return
     provider=load_provider(args.provider,args.provider_sha256)
     require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
