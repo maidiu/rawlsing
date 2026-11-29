@@ -1,5 +1,5 @@
-# NEIGHBOR HOMESPEC B — NB-R008
-Status: EXTRACTION_IN_PROGRESS. All active movements initially extracted; foundation and tail pending. Author-only, no implementation grade.
+# NEIGHBOR HOMESPEC B — NB-R009
+Status: EXTRACTION_IN_PROGRESS. Active movements and current HOME historical/governing registers extracted and conserved; independent semantic review pending. Author-only, no implementation grade.
 Complete initial active-theory extraction through X–XIII, lines 329–449. Prior three partitions unchanged. Source-first clause ledger; R105–R146/C27–C33. Historical and governing material next; no counterpart or implementation inspection.
 Frozen [HOME](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md), blob 951fae9c22dc39dd526a635b047dc33e5aaa57bf.
 
@@ -5045,8 +5045,65 @@ DIRECT_USER_CORRECTION / EXPLICIT_CONSTITUTIVE_REQUIREMENT — NB-R033. Scoped u
 - NB-H-L1621:NB-R033.C5 · NECESSARILY_DERIVED_CONSTITUENT: Deeper constitutive organization must conserve and enrich the concrete contradictions and possibilities of Nadia's life, not erase resistant determinations.
 - NB-H-L1621:N2 · DIRECT_USER_CORRECTION: Generative organization must deepen determinate contradictions; no forced reduction.
 
+## Source-graded active residuals (R147–R149)
+These extend existing capability identities and are necessary implications corroborated by active HOME, not revivals of arbitrary historical product design.
+
+### NB-R147 — Candidate expression is not an experienced event (extends NB-C33)
+World-owned fact admission or retrieval precedes authoritative presentation; narration cannot instantiate an otherwise unsupported fact. A proposed but rejected expression cannot create actor embarrassment or a relationship event by being generated alone. Variation of rendered language does not retrospectively establish a private motive. Only actual performed and admitted output can enter historical receipt and subsequent causal reconstitution.
+Source: [L817](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L817), [L865](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L865), [L868](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L868), [L917](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L917) (NECESSARILY_DERIVED). H029/H077/H080/H129 are conserved laws/inherited distinctions. Active L112, L223, L227, L231 and L433 require actual performance and qualified receipt; candidate-only reentry would counterfeit that causal history. No proposal pipeline mandated.
+- Constituents:
+  - NB-R147.C1: World-owned fact admission or retrieval precedes authoritative presentation; narration cannot instantiate an otherwise unsupported fact. ([L817](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L817))
+  - NB-R147.C2: A proposed but rejected expression cannot create actor embarrassment or a relationship event by being generated alone. ([L865](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L865))
+  - NB-R147.C3: Variation of rendered language does not retrospectively establish a private motive. ([L868](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L868))
+  - NB-R147.C4: Only actual performed and admitted output can enter historical receipt and subsequent causal reconstitution. ([L917](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L917))
+- Minimum: Proposed fact or expressive candidate → independently settled world admission and actual performance or rejection → only actual lawful occurrence receives actor-specific receipt and potential reconstitution; rejected candidate can affect no participant as a performed event. Internal proposal log or a plausible final transcript is insufficient.
+- Full: Differentiate existing/retrieved/admitted facts, proposed or rejected expressive alternatives, partially performed and actual emitted speech/actions, qualified receipt and subsequent effect; no inferred past motive from renderer variation, no claim that every proposal has no internal deliberative relevance.
+- Falsifier: Rejected candidate becomes actual apology or embarrassment; rendering invents world fact or proves prior motive.
+- Dependencies: NB-R025, NB-R047, NB-R060, NB-R062, NB-R063, NB-R098, NB-R143, NB-R144
+
+### NB-R148 — Situated temporal knowledge and accumulated ordinary attention cost (extends NB-C14)
+Several individually brief acts of attention can accumulate actual duration and change competing opportunities. The human should ordinarily experience plausible passage rather than a universal exact-duration preview for each act. Exact calendar/clock knowledge requires actual lawful access to a time cue; otherwise approximate experienced passage remains distinct from world clock truth.
+Source: [L831](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L831), [L833](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L833), [L834](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L834) (NECESSARILY_DERIVED). Historical H043/H045/H046 are banked laws. Active L148, L154, L180 and L333 distinguish actual duration, finite access and world/external clocks; situated temporal knowledge is the specific surviving phenomenological implication. No fixed timer UI imposed.
+- Constituents:
+  - NB-R148.C1: Several individually brief acts of attention can accumulate actual duration and change competing opportunities. ([L831](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L831))
+  - NB-R148.C2: The human should ordinarily experience plausible passage rather than a universal exact-duration preview for each act. ([L833](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L833))
+  - NB-R148.C3: Exact calendar/clock knowledge requires actual lawful access to a time cue; otherwise approximate experienced passage remains distinct from world clock truth. ([L834](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L834))
+- Minimum: Actual activity under shared world clock → finite sensory access to passage or time cue → qualified approximate or exact temporal knowledge → human choice while cumulative elapsed activity changes actual competing opportunities. Token clock or omniscient timer with no world effect fails.
+- Full: Vary glance, repeated brief observations, extended action and actual clock access; preserve plausible duration, approximate passage and exact knowledge only when warranted. Ordinary exact-duration previews not required; lawful assistance or accessibility remains distinguishable.
+- Falsifier: Every action has omniscient exact cost forecast; repeated brief actions take no world time; exact clock visible despite inaccessible cue.
+- Dependencies: NB-R038, NB-R041, NB-R043, NB-R047, NB-R065, NB-R106
+
+### NB-R149 — Human-authored expressive delivery and partial compound plans (extends NB-C12)
+Human may choose attempted tone, volume, pace, gesture, posture and manner of expression as part of actual authored participation. Intended delivery and convincing receipt are distinct; another person's appraisal is not user-authoritative. Compound prose states a plan; interrupted or infeasible later steps do not become performed history.
+Source: [L796](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L796), [L797](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L797), [L798](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L798) (NECESSARILY_DERIVED). H008–H010 banked laws specify fine-grained human agency; active L136–L150 require actual SAY/DO/ATTEND, chosen intent and partial performance. Rich human-authored manner is necessary for actual expressive participation, not permission to author another's receipt.
+- Constituents:
+  - NB-R149.C1: Human may choose attempted tone, volume, pace, gesture, posture and manner of expression as part of actual authored participation. ([L796](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L796))
+  - NB-R149.C2: Intended delivery and convincing receipt are distinct; another person's appraisal is not user-authoritative. ([L797](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L797))
+  - NB-R149.C3: Compound prose states a plan; interrupted or infeasible later steps do not become performed history. ([L798](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L798))
+- Minimum: Human authors expressive manner and compound intended act → actual body/time/floor and independent circumstances settle performed components → separate recipient access/appraisal and actual consequences; unperformed later components remain unperformed. Canned manner label or prose-guaranteed reaction fails.
+- Full: Vary chosen delivery, volume, pace, gesture, posture, overlapping task, interrupted/partial execution and independent receipt; actual expressive difference may matter while successful persuasion or sincerity appraisal remains independently governed.
+- Falsifier: Human says 'convincingly' and actor believes by fiat; all plan steps performed despite interruption; manner selection only cosmetic.
+- Dependencies: NB-R034, NB-R035, NB-R036, NB-R038, NB-R039, NB-R040, NB-R060, NB-R098
+
+## Historical and governing source disposition
+The source foundation and tail are conserved in the exact-blob partitions 05 and 06, not a competing permanent inventory. Original rows, identities, grades, source anchors and contextual route/disposition are retained for every nonblank block. Technical records are custody only; predecessor mapping semantic claims remain held. A historical question is not proof of missing functionality.
+
+- predecessor_sections: 197
+- user_theory_propositions: 104
+- harvest_headings: 190
+- historical_questions: 123
+- oindex_identities: 144
+- sorokuda_leads: 300
+- predecessor_versions: 10
+- governing_blocks: 50
+- foundation_meta: 26
+
+### Governing distinctions
+- Exact SES and own-resource evidence, bounded prelude, actual opening, positive free knowing/closeness, nonreduction of contradiction and UX/CO jurisdiction remain controlling.
+- Prior source author mappings, historical proposed tests, open questions, product policy and technical source identities do not constitute new organism demands.
+- The present independent specification is a separately authorized candidate. No source deletion, protected admission, new world writer, implementation grading or counterpart review.
+
 ## Continuation
-- Source-conservation foundation 450–1570 and governing tail 1571–1641; classify historical evidence, live residuals, outside scope, holds and method
-- Whole-source independent author adequacy reconciliation
-Next: Adjudicate historical foundation and controlling tail without reactivating historic code/status inventories or validation courts as constitutive demands. No counterpart inspection.
+- No unread active movement or unaccounted current HOME source block. Independent author semantic adequacy pass on source-first propositions, especially historical residual correspondence, prior section mapping semantic claims and compound conditions; then reciprocal A/B review under explicit next instruction.
+Next: Targeted independent whole-specification semantic adequacy check and historical residual review; no automatic A inspection. If complete independent candidate accepted for exchange by user/PM, begin reciprocal review, then competent G4 CIC correspondence. No implementation grading.
 HQ_CURRENTNESS_HOLD for protected receiving/currentness and full owner adjudication; specification explicitly authorized only; no grades or science/provider/human authority.
