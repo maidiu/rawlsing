@@ -1,3 +1,194 @@
+# NEIGHBOR HOMESPEC B — NB-R015-HOME-REINTERROGATION
+
+Mandatory R015 amendments after R014, R013, DUEL03, DUEL02, DUEL01 and base. Original field interrogation, not independent closure.
+
+## Source-grounded findings
+
+### NB-R015-F001 — UNSUPPORTED_REQUIREMENT
+Original R017 minimum and C6 still demand a materially relevant contribution and changed future affordance even for a genuine failed attempt. HOME distinguishes purpose, attempt, performance and intended consequence, and explicitly allows failure, being ignored and no consequential further effect.
+
+Credit actual situated attempt and its adjudicated result, including failure/no further effect; a claimed completed contribution needs actual materially relevant performance.
+
+HOME: L82, L138, L158
+
+### NB-R015-F002 — UNSUPPORTED_REQUIREMENT
+R036's current minimum and original conditions make historically qualified shared delegation appear necessary even for a first unfamiliar task. HOME explicitly distinguishes an initial broad task which opens practical choices from acquired shared delegation, and allows a currently established plan to supply procedure.
+
+Separate entry to novel activity, actual situation/plan-supplied procedure, historically acquired routine, and return at unresolved consequential forks.
+
+HOME: L142, L144, L146
+
+### NB-R015-F003 — UNSUPPORTED_REQUIREMENT
+Original R037.C2 requires changes to physical outcomes AND elapsed effort/time. HOME's choice of method can affect another's work, receipt, memory, risk or material result; it does not require each consequential method to vary all these coordinates.
+
+One or more actually relevant dimensions can differ; same endpoint/time can coexist with different contributions, labor or received sign.
+
+HOME: L144, L146
+
+### NB-R015-F004 — LOST_DISTINCTION
+R050's corrected minimum/full and C6–C10 preserve the three-way surface, yet original requirement/conditions/operation still define the function primarily as allowing resistant evidence. This residual description could direct a binary personalized/corrective implementation; R044/R046 basic salience is not a requirement to present every physically available detail.
+
+Make the active requirement and operation themselves express three selection grounds and variable proportions, with enclosure and possible user-authored undoing; preserve ordinary perceptual access without compulsory foregrounding. Direct user authority is already received; exact allocations remain open.
+
+HOME: L166, L168, L170, L172, L174, L176, L178, L182, L188, L190, L192
+
+### NB-R015-F005 — LOST_CAUSAL_RELATION
+R063's minimum was corrected to a guarded nonserial circuit, but its original requirement and operation still prescribe receipt, intention/effort, performed expression and recipient experience as if necessary stages. R143.C1 similarly says one episode must connect all aspects, including possible transformation; HOME explicitly says the aspects are noncollapsible and some only constrain or enable.
+
+Specify guarded causal connections at the level of claims and actual operation, not mandatory passage through all stages in every episode. Preserve full circuit capability and exact owner distinctions.
+
+HOME: L211, L213, L223, L227, L229, L231, L233, L433, L436
+
+### NB-R015-F006 — UNSUPPORTED_REQUIREMENT
+Original ancillary conditions retain exemplary antecedents as if mandatory: R067 requires prior exchange even for new Other-to-Other activity; R070 requires prior event even for false attribution to something that never occurred; R095 requires a received question even for volunteered self-giving; R087's original condition presupposes differing histories rather than possible differences and optional external comparison. R077's falsifier treats persistence of an acquired convention when material conditions disappear as failure, although unavailable practice may remain historically retained.
+
+Retain these antecedents only when claiming the corresponding continuing/received/operative phenomenon; remove obligatory scenario-specific preconditions and qualify the lost-condition falsifier.
+
+HOME: L241, L245, L263, L271, L283, L289, L303, L305
+
+### NB-R015-F007 — FALSE_MINIMUM
+R099's current minimum can be met by any local fallible model, duplicating R091 and obscuring its particular false-receipt attribution. R103's amended minimum permits purely private inhibition as evidence of returning understanding to the shared world; HOME L323 explicitly locates this stronger positive claim in action. Previous correction of compulsory completed reciprocal feedback was warranted, but it overgeneralized local model sufficiency.
+
+Distinguish local model R091/R093, actual operative mistaken attribution R099, actual return through authored activity R103, and completed mutual amplification/return if separately claimed. No requirement to act upon every belief.
+
+HOME: L297, L309, L313, L315, L323
+
+### NB-R015-F008 — MINIMUM_CONFLATED_WITH_FULL
+R119's original condition demands repeated responsiveness even for an actual individual care-reception claim. Its C4 'visitor is not sole cause' can be read as universal prohibition on a specific contribution, rather than HOME's explicit plural developmental illustration. R031 already distinguishes direct contribution from total authorship.
+
+Single actual developmentally available receipt distinct from recurrent responsiveness forming expectation; conserve plural material/social formation and child's independent appropriation without universal causal quota.
+
+HOME: L369, L371, L373
+
+### NB-R015-F009 — VALIDATION_RUNTIME_CONFLATION
+R123 minimum says actual practice must produce a defeasible normative assessment. HOME L381 expressly leaves flourishing contestable and says this is not licence to install hidden expert evaluation. Preserving evaluative dimensions is a runtime constitution; performing expert normative assessment is not required runtime functionality.
+
+Preserve separate actual actor valuations, material effects, rights, practical capacities and coercive/reproductive conditions; contestable evaluation remains possible, not a required software judgement.
+
+HOME: L377, L379, L381
+
+### NB-R015-F010 — UNSUPPORTED_REQUIREMENT
+R129's condition/minimum makes actual actor choices and distinct received meanings antecedents or necessary consequences of every intense event; HOME includes involuntary illness, injury and loss. R137 minimum requires apology/restitution or another response after rupture, though HOME permits unresolved endings and no restored relation. Ordinary life must continue; neither a compulsory aftermath scene nor a repair attempt is necessary.
+
+Actual occurrence and applicable constraints/effects persist; choices, consent and receipt separately adjudicate where relevant. Rupture binds objective/relational history independently of repair; actual repair has its own stronger scope.
+
+HOME: L391, L393, L395, L411, L417
+
+## Active corrections
+
+### NB-R017
+**minimum_genuine_realization:** An actual authored embodied attempt is adjudicated under the actual local body, means, access, relevant skill, chance and circumstances; actual performance, failure, inability, interruption or absence of further effect is binding at its own scope. A declared purpose does not establish that a contribution occurred. Claimed successful help or repair requires actual materially relevant performance, not merely a fluent assertion. Changed future affordances are required when claimed, not every attempt.
+- NB-R017.C6: A declared practical purpose proposes a situated attempt; actual materially relevant performance and independently settled conditions are needed to credit completed contribution, but a genuine failed, interrupted or ignored attempt need not accomplish the contribution or change future affordances.
+
+### NB-R036
+**conditions:** ["Actual broad instruction and world-supported task; current context/established plan may supply procedure. Historically learned shared competence and division of agency qualify the learned-delegation path, not entry to every task. Actual consequential unselected alternatives may require return of control."]
+
+**minimum_genuine_realization:** Novel broad task: an authored instruction opens actual situated practical activity and exposes material particulars/feasible choices without silently completing unchosen consequential steps. Where the current situation supplies a legitimate established plan, routine procedure can be compressed. Learned delegation is a distinct positive achievement: historically acquired division of practical agency actually permits familiar low-salience procedure to be compressed. At a real consequential unselected fork return control; no mandatory task completion or confirmation of every step.
+
+**full_specified_realization:** Support first-time activity, learned shared routine, established plans and novel material/social forks; vary granularity as competence, joint expectations, task salience and actual alternatives change. Preserve human selection of resource use, disputed labor, expression and commitments; do not require micro-step input where history supports delegation. Positive learned delegation requires acquired common procedure actually changing which steps can be delegated; universal autoexecution fails. Novel task entry does not require prior common routine; context-supplied established plan and acquired shared delegation remain distinguishable paths.
+- NB-R036.C2: Historically acquired shared routine can license compression of familiar low-salience procedure; an actually established plan can separately supply procedure without presupposing a previously acquired shared routine.
+
+### NB-R037
+
+- NB-R037.C2: Different feasible methods can have different actual consequences in one or more relevant dimensions—physical result, elapsed effort/time, risk, resource use, others' remaining work or perceptibility. No mandatory difference in every dimension or compulsory replay of alternatives.
+
+### NB-R050
+**requirement:** Constitute the necessarily limited phenomenal surface through three dynamically proportioned selection grounds: bending toward demonstrated human attention patterns; material included on grounds not determined by that bending and affording possible undoing; and neutral phenomenal material. Historical proportions may change with actual user activity, including progressively reinforced enclosure and possible user-authored overcoming, without in-experience announcement or alteration of independent world reality.
+
+**conditions:** ["Actually available world-grounded phenomenal material; finite presentation; qualified evidence of demonstrated activity patterns, with exposure provenance and legitimate human-data authority. No required contrary cue, balance or triplet in each scene."]
+
+**operation:** Actually select from all three distinct grounds across the regime and allow the relative proportions to change historically in response to demonstrated user patterns. Bending does not create world facts; undoing material need not be recognized or teach a lesson; neutral material is not disguised correction. Do not announce this process during the encounter. Ordinary access and actual human-owned inquiry remain meaningful even in narrowing presentation.
+
+**falsifiers:** ["Only personalized and corrective selection, no genuine neutral selection ground; permanently fixed mix despite historically operative patterns; fabricated evidence or privileged explanation to confirm/correct a viewer; regime eliminates the actual possibility of undoing; in-experience announcement or pedagogy of the adaptation mechanism. No failure inferred solely from a locally confirmatory selection or lack of user transformation."]
+
+
+### NB-R044
+**full_specified_realization:** Vary basic salience, unusual fine discrimination, modality-specific capacities, actor familiarity, cultural recognition, actual position and attention independently; permit accurate noticing with mistaken interpretation, equivalent visible evidence across different psychologies, and no new clue under repeated attention. Missing personal evidence cannot gate plain salience. The finite phenomenal selection/experience joins R048/R050's three grounds and changing proportions without changing world facts, bodily access, actor action or human-private meaning. No forced awareness or transformation. Physical access, acquired discrimination and selection among accessible material remain distinct. Equivalent access may yield distinct finite selections under R050; no mandatory novelty, and absence of inferred acuity alone does not disqualify ordinary salience. Neither basic salience nor lawful access requires exhaustive presentation. L176–178's prohibition is against making ordinary perceptual competence dependent on inferred exceptional acuity. It does not require exhaustive presentation of all physically accessible detail; finite three-way selection is independently governed by R050.
+- NB-R044.C9: A missing inferred exceptional acuity trait cannot by itself make a plainly available signal perceptually inaccessible; distinguish basic perceptual eligibility from finite actual foregrounding under R050.
+
+### NB-R046
+
+- NB-R046.C4: Do not withhold basic perceptual access solely for lack of an inferred acuity trait; appropriate requested conveyance does not require foregrounding all available world details or exposing inaccessible evidence.
+
+### NB-R063
+**requirement:** Conserve the continuing constitutive encounter circuit across the existing person×event/CO, world, expression and UX owners: historically conditioned reception or initiative, situated appraisal/recruitment, possible candidate intention or effort, actual expression/activity when performed, separate qualified receipt, possible reconstitution and future operative acquisition. These are differently conditioned possible junctions, not necessary co-occurring stages.
+
+**operation:** Historically constituted context conditions actual recruitment, including private or inhibited activity and independently situated initiative. Actual performed/admitted events bind history and may change world conditions without all observers receiving them. Each actual qualified receipt can have a distinct afterlife. Actual reconstitution where it occurs may condition future recruitment; no forced intention, outward expression, receipt, development or same-episode completion.
+
+**falsifiers:** ["Narrative explanation substitutes for actual actor operation; trait score directly determines disclosure; performed material event fails to bind world history; actual acquired organization is inert and unavailable for future recruitment; all events forced through one serial chain. An episode without expression, particular receipt or durable change is not itself a defect."]
+
+
+### NB-R143
+**consequence:** The eleven noncollapsible aspects of L433 are operative at their proper scope, authority and causal order where implicated; they need not all co-occur in an episode. Distinct constraints, enabling relations and contingent causal junctions preserve historical continuity without a sovereign causal center.
+- NB-R143.C1: Across the living encounter system, actual history, bodies, attempts, performance, access, recruitment, expression, perspectives, models, outcomes, potential transformation and finite presentation retain their distinct authorities and applicable connections. No single episode must exercise every aspect.
+- NB-R143.C5: When distinct actual material or psychological powers intersect, preserve their unequal effects, irreducible conditions and any actual newly constituted relation; do not substitute an unsupported higher-order explanation. L448's instruction to derive/trace/conserve is the theorist's MULCH method, not a mandatory runtime explanatory procedure.
+
+### NB-R067
+**conditions:** ["Independently constituted participants and actual situated purposes. Prior actual exchange required only when claiming continuation of that exchange, not for a newly initiated Other-to-Other interaction."]
+
+**operation:** Admit independently addressed speech/activity, whether new or continued from actual history; if a visitor arrives, qualify actual access and participant responses without transferring authority over the exchange.
+
+
+### NB-R070
+**conditions:** ["An actual report/correction or other communication grounded in its speaker's available history, including sincerely mistaken or fabricated reference to an event that never occurred. Alleged event truth and actual report occurrence separate."]
+
+**operation:** Admit actual report/correction, separately settle qualified receipt/nonreceipt and belief, then possible continuing action. No prior objective occurrence required for false attribution.
+
+
+### NB-R077
+**falsifiers:** ["Instant shared skill after a scene flag or preinstalled individual habits masquerading as acquired joint method; claimed present exercise ignores lost material conditions; a later event erases actual prior acquisition merely because present practice becomes unavailable. Retained or remembered convention despite lost means is not by itself failure."]
+
+
+### NB-R087
+**conditions:** ["Qualified common origin and separately constituted visitor histories, potentially similar or different; voluntary actual human exchange only where it occurs. No mandatory external conversation or platform communication feature."]
+
+
+### NB-R095
+**conditions:** ["Actor's own situated history, concern, activity, audience and circumstances; actual received question only for the question-conditioned path. Volunteered expression can originate independently."]
+
+
+### NB-R099
+**minimum_genuine_realization:** A historically warranted actor-owned fallible attribution concerning another's actual receipt, view or response is operative in appraisal, anticipation, inhibition or action despite its mismatch with independently settled reality. Generic true model operation alone belongs to R091/R093. Actual material/expressive afterlife requires a resulting act or binding practical effect when claimed; actual mutual amplification requires independent operative misattributions and relevant causal return, not mere coexistence. Reciprocal capacity does not demand completed return in each history.
+
+
+### NB-R103
+**minimum_genuine_realization:** The stronger practical-return claim is established when an acquired or revised fallible understanding actually conditions a subsequent independently authored/performed contribution in the shared world (question, withdrawal that affects participation, changed offer/help or other act). Relevant result and receipt separately settle, including nonreceipt or no desired consequence. Private appraisal or inhibition with no actual shared-world operation is genuine local psychology under R091/R093/R099, but does not by itself establish this particular return. No requirement that every model produce action or that the Other respond.
+
+**full_specified_realization:** Questions, withdrawal, changed help and other practices, accurate/false interpretation, new response and possible nonchange across ongoing history. Preserve actual model-conditioned shared-world activity when claimed, not only a possible route or private appraisal. Actual reciprocal return and further learning remain conditional; silence or withdrawal can be actual shared-world activity when situated and causally operative.
+
+
+### NB-R119
+**conditions:** ["Actual care event or nonresponse with developmentally available infant/child receipt. Repeated practical responsiveness is the specified formative route for acquired bodily anticipation; repeated receipt is not a prerequisite for recognizing one care episode. Adult contributor experience separately grounded."]
+
+**full_specified_realization:** Need-bearing child, changing developmental capacity, caregiver skill/fatigue, multiple contributors and own pleasure; no uniform moral or developmental fate. Stage-qualified child development applies to Nadia's generated formative history and other independently constituted children; not direct visitor encounter with child Nadia. L369/371 repeated practical responsiveness can form anticipation over time; a first actual care receipt is not thereby incomplete at its own scope. Plural developmental formation is not a rule that no single specific visitor contribution can be proximate cause of a particular effect (R031).
+- NB-R119.C4: Child interest can emerge through teacher, media, siblings, own pleasure and visitor encouragement; the visitor's contribution cannot be credited as sole authorship of the whole aspiration/history by default. Specific actual direct effects remain possible under independent conditions (R031).
+
+### NB-R123
+**minimum_genuine_realization:** A concrete actual practice preserves separately grounded actor valuation, actual bodily/material effect and applicable rights, practical alternatives, coercion and reproductive conditions, allowing their agreement or conflict without one standing in for another. No system-generated normative assessment, diagnosis, health verdict or scalar flourishing result required. A person's own judgment can be an actual actor-owned event; flourishing D003 remains open.
+
+
+### NB-R129
+**conditions:** ["Historically qualified embodied/material event and applicable physical, legal, interpersonal and platform constraints; actor choice/consent separately qualified where relevant, not a universal antecedent to illness, injury, loss or grief."]
+
+**minimum_genuine_realization:** An actual qualified intense bodily/relational event occurs under its relevant conditions and its actual effects bind continuing material and actor histories. Actor choices, consent, reception, meaning and consequence remain separately adjudicated when applicable, including involuntary event, nonrecognition and unchanged relation. Ordinary material obligations do not vanish; no compulsory witnessed aftermath, subsequent encounter or particular affect.
+
+
+### NB-R137
+**minimum_genuine_realization:** Actual rupture/offense or change in practical relation binds the relevant objective/relational history, including altered or terminated access, obligations or ongoing trust where applicable. No apology, restitution, response or later meeting is required. If repair occurs, credit its actual effects separately; neither accepted apology, affection nor restitution erases the offense or restores every former right.
+
+
+## Remaining
+
+A independently review R013–R015 and correct downstream R061 hedonic restriction; receive subsequent A exact amendments. Historical/governing source equivalence of original predecessor bodies, remaining finer constituent scrutiny and eventual combined A/B reconciliation remain pending.
+
+Exact SES definition, flourishing, temporal collision, phenomenal proportional calibration remain open. No implementation crosswalk.
+
+HQ_CURRENTNESS_HOLD — protected progress pair at 827714e83743056939894a39736d72ea16bdc6dd, blobs a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; whole contemporary 27-task estate and protected writer lease not established. PM/G4 receive exact corrected candidate and prior-finding qualifications into existing HOME/CIC and paired progress when authorized. No implementation grade.
+
+---
+
+## Preserved prior projection (superseded fields above)
+
 # NEIGHBOR HOMESPEC B — NB-R014-RECIPROCAL-CORRECTION
 
 Mandatory R014 after R013 in the existing DUEL03 partition. No new ledger.
