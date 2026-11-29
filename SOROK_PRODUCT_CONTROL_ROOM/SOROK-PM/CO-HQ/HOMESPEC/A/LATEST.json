@@ -2,8 +2,8 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A09D6",
-  "predecessor_revision": "A09D5",
+  "revision": "A09D7",
+  "predecessor_revision": "A09D6",
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
     "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
@@ -81,8 +81,8 @@
     "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination.",
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
-  "estimated_remaining_substantial_turns": "One focused reciprocal turn plus competent receiving if no consequential new source-backed defect.",
-  "next_eligible_operation": "B to receive three exact A09D6 residuals and independently review A09D5 D5A/D5B delta. A receive actual new result only, then competent G4/CIC receiving. No repeat extraction or broad normalization.",
+  "estimated_remaining_substantial_turns": "Competent receiving; at most targeted source correction if an actual discrepancy emerges.",
+  "next_eligible_operation": "Competent G4/CO or B inspect only A09D7R1 two explicit crosswalk boundaries, then receive pair through existing CIC/O-Index and PM. No broad re-audit or normalization absent consequential source-backed discrepancy.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -588,6 +588,13 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
       "revision": "A09D5B",
       "application": "After A09D5A apply exact ordered FIELD_AMENDMENT and AMEND_CONDITION. SOURCE_CLAIM_AMENDMENT asserts exact predecessor claim and replaces it at same claim_id; update linked requirement list where needed. SOURCE_CLAIM_SPLIT retains parent aggregate and adds child claim links. VALIDATION_FIELD_AMENDMENT asserts/replaces existing validation field. For other changed condition claims preserve original wording and annotate author_reviewed_proposition/revision; direct user correction distinct from frozen HOME. Recompute owning capability min/full projections and source correspondences; no additional permanent CIC identities. R118 supporting cross-passage conditions use existing primary claim routes; L660 adds precise child correspondence, not new source claims for every previously routed supporting passage."
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl",
+      "revision": "A09D7R1",
+      "blob": "1178531c4d73efadd35109b467696ffc19d25fd1",
+      "commit": "b51b42075c68a5aaa0ebceafcc8087d720106426",
+      "application": "MANDATORY AFTER A09D5B; exact field and source-claim replacements. Two existing-parent conservation boundaries; recompute derived full scope, no separate runtime grades or permanent functions."
     }
   ],
   "duel_author_response": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json",
@@ -745,5 +752,23 @@
     ],
     "pending": "B correction receiving and independent review of A09D5 exact overlays; then competent PM/G4 intake.",
     "authority": "HQ_CURRENTNESS_HOLD for protected paired progress and engineering estate; no grades, engineering, tests, or protected changes."
+  },
+  "reciprocal_receiving_D7": {
+    "receipt": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7_RECIPROCAL_B_D06R2_DISPOSITION.md",
+      "blob": "3c3962df198e7f6afc1138eef774821b81cf3e49",
+      "commit": "d4f4ef59314a511001989f23e9279dc9b03afa06"
+    },
+    "B_revision": "B-D06R2",
+    "B_pointer": "a8ae6586772a039a7b1dd44d366932ea06baf8df",
+    "field_replay": 275,
+    "route_witness_replay": 17,
+    "prior_errors": 0,
+    "disposition": "RECEIVE_SCOPED_B_D06R2; A09D6 three residuals resolved; new A crosswalk boundaries pending competent nonauthor receiving.",
+    "A_amendment": {
+      "blob": "1178531c4d73efadd35109b467696ffc19d25fd1",
+      "commit": "b51b42075c68a5aaa0ebceafcc8087d720106426"
+    },
+    "authority": "HQ_CURRENTNESS_HOLD protected paired records and engineering estate."
   }
 }
