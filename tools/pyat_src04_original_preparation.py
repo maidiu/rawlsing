@@ -71,6 +71,8 @@ def main():
     a.add_argument("--private-output",type=Path)
     a.add_argument("--pin-file",type=Path)
     a.add_argument("--pin-sha256")
+    a.add_argument("--save-receipt-sha256",help="Independently held save receipt hash for cold parity")
+    a.add_argument("--workload-purpose",help="Exact independently issued U43 purpose, distinct from source-read purpose")
     a.add_argument("--provider",type=Path)
     a.add_argument("--provider-sha256")
     args=a.parse_args()
@@ -151,6 +153,7 @@ def main():
         print("PREFLIGHT_ONLY__NO_C11_PREPARATION_OR_SCIENCE_CLAIM",flush=True)
         return
     provider=load_provider(args.provider,args.provider_sha256)
+    require(bool(args.workload_purpose),"EXACT_ISSUED_WORKLOAD_PURPOSE_REQUIRED")
     require(args.private_output is not None and args.pin_file is not None,
             "PRIVATE_PREPARATION_AND_SEPARATE_PIN_DESTINATIONS_REQUIRED")
     private_dir(args.private_output)
@@ -179,6 +182,7 @@ def main():
     # on this host, purpose, exact receipt, projection and private destination.
     packet=provider.bind_country(config=cfg,projection=projection,receipt=receipt,
           source_read_request=request,source_read_resolver=resolver,
+          workload_host=request.host,workload_purpose=args.workload_purpose,
           preparation_dir=args.private_output.resolve(),pin_path=args.pin_file.resolve())
     require(type(packet) is tuple and len(packet)==4,"ORIGINAL_PROVIDER_PACKET_REQUIRED")
     workload,workload_resolver,wave,retention_current=packet
@@ -188,7 +192,7 @@ def main():
     require(workload.projection.cache_identity==projection_id,
             "ISSUED_PROJECTION_DIFFERS_FROM_EXACT_COUNTRY_CONFIG")
     # Use the actual authorized workload, not a rebuilt/self-issued envelope.
-    record=admit(workload,workload_resolver,host=request.host,purpose=request.purpose,
+    record=admit(workload,workload_resolver,host=request.host,purpose=args.workload_purpose,
                  allow_test_only=False,expected_wave=wave)
     require(record.scope=="ORIGINAL_SOURCE_GRANTED" and retention_current() is True,
             "HOLD_ORIGINAL_C11_PREPARATION_RETENTION_NOT_CURRENT")
@@ -198,7 +202,9 @@ def main():
         require(not preparation.exists() and not args.pin_file.exists(),
                 "UNRECEIPTED_OR_ALREADY_EXISTING_PREPARATION__NO_OVERWRITE")
     else:
-        require(args.pin_sha256 is not None,"INDEPENDENT_HELD_PIN_SHA_REQUIRED")
+        require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
+                "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
+        old=checked_json(args.private_output/"save.receipt.json",args.save_receipt_sha256)
         pin=CountryPreparationPin(**checked_json(args.pin_file,args.pin_sha256))
         require(preparation.is_file(),"PINNED_PREPARATION_MISSING")
     t=time.monotonic()
@@ -206,12 +212,12 @@ def main():
             preparation_path=preparation,preparation_pin=pin,
             omit_preparation_group_plane=True,omit_preparation_occurrence_plane=True,
             original_wave=wave,require_preparation_retention=retention_current) as session:
-        execution=session.execute(workload,workload_resolver,host=request.host,purpose=request.purpose)
+        execution=session.execute(workload,workload_resolver,host=request.host,purpose=args.workload_purpose)
         proof=execution.result.exact_s2e_output_census(runtime_catalog=workload.catalog)
         produced=session.preparation_pin
         require(type(produced) is CountryPreparationPin,"NO_ACTUAL_PREPARATION_PIN")
         require(retention_current() is True and source_current(),"RETENTION_CHANGED")
-        admit(workload,workload_resolver,host=request.host,purpose=request.purpose,
+        admit(workload,workload_resolver,host=request.host,purpose=args.workload_purpose,
               allow_test_only=False,expected_wave=wave)
         if args.phase=="save":save_new(args.pin_file,dataclasses.asdict(produced))
         else:require(produced==pin,"RESTORED_PRODUCER_PIN_DRIFT")
@@ -225,15 +231,16 @@ def main():
           "routing_proof_present":produced.routing_proof is not None,
           "release_identity":execution.release_identity.as_dict(),
           "output_census":proof.as_dict(),"seconds":time.monotonic()-t}
-        save_new(args.private_output/f"{args.phase}.receipt.json",summary)
         if args.phase=="restore":
-            old=json.loads((args.private_output/"save.receipt.json").read_text())
             require(old["release_identity"]==summary["release_identity"]
                     and old["output_census"]==summary["output_census"]
                     and old["physical_sha256"]==summary["physical_sha256"]
                     and old["preparation_sha256"]==summary["preparation_sha256"],
                     "FRESH_PROCESS_EXACT_PARITY_FAILURE")
-        print(json.dumps({k:v for k,v in summary.items() if k not in ("output_census","release_identity")}),flush=True)
+        save_receipt=args.private_output/f"{args.phase}.receipt.json"
+        save_new(save_receipt,summary)
+        print(json.dumps({**{k:v for k,v in summary.items() if k not in ("output_census","release_identity")},
+                          "receipt_sha256":digest(save_receipt)}),flush=True)
 
 if __name__=="__main__":
     main()
