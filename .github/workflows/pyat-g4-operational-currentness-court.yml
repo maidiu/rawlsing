@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin 5e220157a03d7197f38fe2667134f4c244a1fbae
-          git worktree add --detach /tmp/g4-receiving 5e220157a03d7197f38fe2667134f4c244a1fbae
+          git fetch --depth=1 origin 7ceff9338465402ef4038d2df2e5a6b2f3a5c43a
+          git worktree add --detach /tmp/g4-receiving 7ceff9338465402ef4038d2df2e5a6b2f3a5c43a
           for source in Afro5; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
@@ -39,47 +39,38 @@ jobs:
           done
           node /tmp/g4-receiving/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/verify_g4_once_currentness.mjs
 
-      - name: Execute selected sourcefree operations through same resolver
+      - name: Reconcile actual native completion and current successor IDs
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          git fetch --depth=1 origin 8ca2ce37e39a4775b41627000ac9567ab9543540
-          git worktree add --detach /tmp/g4-selected-runtime 8ca2ce37e39a4775b41627000ac9567ab9543540
-          python -m pip install pytest pandas pyreadstat pyarrow duckdb
-          for operation in source-to-C11 DHIKR-to-FF01 PREV3-contextual-SEAM L01-world-consumer; do
-            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation "$operation" --source TEST_ONLY --mode testonly --g4-root /tmp/g4-receiving --runtime-root /tmp/g4-selected-runtime > "/tmp/g4-$operation.json"
-            python - "$operation" <<'PY'
-          import json, os, subprocess, sys
-          from pathlib import Path
-          op=sys.argv[1]
-          d=json.load(open("/tmp/g4-"+op+".json"))
-          assert d["status"]=="PROVISIONAL_TRIAL_SELECTED" and d["execution_authorized"]
-          assert not d["production_certified"] and not d["independently_qualified_at_scope"]
-          c=d["command"]
-          print("SELECTED_OPERATION",op,c,flush=True)
-          subprocess.run(c["argv"], cwd=c["cwd"], env={**os.environ,**c["environment"]}, check=True)
-          PY
+          for identity in S-I03 ROADMAP:S04.1 G3A:FUNCTION:G1A-FUNC-005 S-I05 S-BATCH S-F1F4 ASTRA:IF:N3:N10E:2 S-F6 S-C11; do
+            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation functional-succession --seam "$identity" --g4-root /tmp/g4-receiving > /tmp/g4-succession.json
+            python -c 'import json; d=json.load(open("/tmp/g4-succession.json")); assert d["status"]=="BOUNDED_SUCCESSION_TARGET_CURRENT"; assert not d["execution_authorized"]; print("SUCCESSION",d["seam"],d["live_target_head"])'
           done
-
-      - name: Resolve existing original owner trial without touching private inputs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: |
-          git fetch --depth=1 origin c1785c5c966b02593896cee77b0716408018d7a6
-          git worktree add --detach /tmp/g4-src04-r3 c1785c5c966b02593896cee77b0716408018d7a6
-          rc=0
-          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode construct --g4-root /tmp/g4-receiving --runtime-root /tmp/g4-src04-r3 --local-root /tmp/g4-no-private-inputs > /tmp/g4-src04-owner.json || rc=$?
-          test "$rc" -eq 2
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode construct --g4-root /tmp/g4-receiving > /tmp/g4-src04-owner.json
           python - <<'PY'
           import json
           d=json.load(open("/tmp/g4-src04-owner.json"))
-          assert d["status"]=="PROVISIONAL_OWNER_DISPATCH_PLAN_LOCAL_HOLD", d["holds"]
-          assert d["invocation_available"] and not d["invocation_ready"]
-          assert not d["production_certified"] and not d["execution_authorized"]
-          assert len(d["invocation_plan"])==3
-          assert all(x["argv"][2]=="tools.pyat_src04_original_preparation" for x in d["invocation_plan"])
-          assert len([x for x in d["holds"] if x.startswith("LOCAL_CUSTODY_MISSING:")])==5
-          print("ORIGINAL_OWNER_PLAN",d["status"],d["holds"],[x["phase"] for x in d["invocation_plan"]])
+          assert d["status"]=="OWNER_REPORTED_COMPLETED__REUSE_EXISTING_RELEASES", d["holds"]
+          assert not d["invocation_available"] and not d["execution_authorized"]
+          assert "invocation_plan" not in d and d["completion"]["countries"]==[1,2,3,4,6,7,8]
+          assert d["next_operation_holds"] and not d["completion"]["original_i03"]
+          print("COMPLETED_OWNER_REPORT",d["status"],d["next_operation_holds"])
           PY
+      - name: Current target bounded pre-FORGE compatibility court
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          git fetch --depth=1 origin c1785c5c966b02593896cee77b0716408018d7a6
+          git worktree add --detach /tmp/g4-current-target c1785c5c966b02593896cee77b0716408018d7a6
+          python -m pip install pytest pandas pyreadstat pyarrow duckdb
+          cd /tmp/g4-current-target
+          test "$(git rev-parse HEAD)" = c1785c5c966b02593896cee77b0716408018d7a6
+          python -m pytest -q -o addopts= -p no:cacheprovider \
+            rawlsing_next/tests/test_pre553_s04_observation_silence.py \
+            rawlsing_next/tests/test_pre553_s04_determinicity_cycle.py \
+            rawlsing_next/tests/test_pre553_s04_partially_identified_repertoire.py \
+            rawlsing_next/tests/test_pre553_s04_uncertain_repertoire.py \
+            rawlsing_next/tests/test_pre553_forge_ddm_relay_r3.py \
+            rawlsing_next/tests/test_pyat1007_saved_durable_three_series.py

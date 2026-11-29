@@ -201,6 +201,7 @@ INDEX_SHA = "d6741f8e7d084f031d0b762f4f8b6465dc35eb73d7ab6ffc64598123174a1f27"
 G4_SEAMS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl"
 COMPONENTS = {"ROADMAP:S01.2", "ROADMAP:S01.4", "ROADMAP:S03.1", "ROADMAP:S03.2", "S-C11", "S-I05", "ROADMAP:S04.3", "ROADMAP:S04.5", "ROADMAP:S06.1"}
 G4_COMPONENTS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/COMPONENT_STATUS.jsonl"
+G4_PARITY = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/FUNCTION_PARITY.jsonl"
 MODES = ("metadata", "testonly", "construct", "prepare", "query")
 EVENT_PREFIX = "G4_CURRENTNESS_R1 "
 
@@ -416,7 +417,9 @@ def selected_trial(state, live, events, operation, runtime_root, receipt_reader)
     result = {"development_frontiers": frontiers, "qualification": quals,
               "operational_selection": sel, "protected_baseline": state.get("protected_baseline"),
               "execution_authorized": False, "production_certified": False,
-              "source_class": "TEST_ONLY", "operation": operation}
+              "source_class": "TEST_ONLY", "operation": operation,
+              "functional_succession": state.get("functional_succession"),
+              "trial_is_contemporary_preference": False}
     if not sel:
         holds.append("OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED")
     else:
@@ -507,6 +510,7 @@ def load_operation_state(root, operation):
     state["operation"] = operation
     state["_valid_components"] = {r["edge_id"] for r in seams} | {r["id"] for r in rows(G4_COMPONENTS)}
     state["_seam_id"] = seam["edge_id"]
+    state["functional_succession"] = seam.get("functional_succession_r3")
     return state
 
 
@@ -544,7 +548,30 @@ def current_owner_dispatch(receipt, closure):
         return False
 
 
-def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local_root, receipt_reader):
+def current_owner_completion(receipt, closure):
+    """Verify the exact public owner report, not local source data or execution authority."""
+    try:
+        cid = int(receipt["comment_id"])
+        c = gh_json(f"repos/maidiu/rawlsing/issues/comments/{cid}")
+        body = c["body"]
+        return (receipt["grade"] == "USER_WORKER_REPORTED_EXECUTED_AT_SHA__PRIVATE_CUSTODY_NOT_INDEPENDENTLY_READ"
+                and c["id"] == cid and c["html_url"] == receipt["url"]
+                and c["user"]["login"] == receipt["author"]
+                and c["author_association"] == "OWNER"
+                and c["updated_at"] == receipt["updated_at"]
+                and receipt["head"] == closure["implementation_sha"]
+                and receipt["head"] in body and receipt["runtime_file_sha256"] in body
+                and receipt["runtime_canonical_sha256"] == closure["runtime_config_sha256"]
+                and receipt["runtime_canonical_sha256"] in body
+                and receipt["countries"] == [1, 2, 3, 4, 6, 7, 8]
+                and "For codes 1, 2, 3, 4, 6, 7, and 8, construct → prepare → fresh-process reopen all passed." in body
+                and "release/replay identities matched per country" in body
+                and receipt["original_i03"] is False and "No I03 query ran." in body)
+    except (KeyError, TypeError, ValueError, OSError, subprocess.CalledProcessError):
+        return False
+
+
+def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local_root, receipt_reader, completion_reader=current_owner_completion):
     """Expose the incumbent owner-gated trial, not a source-read decision.
     Selection, actual runtime authorization and production certification are separate.
     No private source bytes are opened by G4.
@@ -592,6 +619,18 @@ def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local
                 and e.get("kind") in ("test_fail", "defect", "rejected", "superseded")):
             fatal.append(f"ADVERSE_EVIDENCE:{e['kind']}:{e['head']}")
     holds = list(fatal)
+    if sel and "completion" in sel:
+        receipt = sel["completion"]
+        if not isinstance(receipt, dict) or not completion_reader(receipt, c):
+            holds.append("OWNER_COMPLETION_RECEIPT_NOT_VERIFIED")
+        out["completion"] = receipt
+        out["next_operation_holds"] = out["source_specific"].get("holds_by_mode", {}).get("query", [])
+        out["functional_succession"] = state.get("functional_succession")
+        out["holds"] = sorted(set(holds))
+        out["status"] = ("HQ_CURRENTNESS_HOLD" if holds else
+                         "OWNER_REPORTED_COMPLETED__REUSE_EXISTING_RELEASES")
+        # Completed construction is not a fresh dispatch or permission to query.
+        return out
     if not fatal:
         out["required_checkout"] = {"sha": head, "tree_sha": tree, "entrypoint_blob": c["entrypoint_blob"]}
         out["owner_gate"] = c["owner_gate"]
@@ -634,10 +673,59 @@ def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local
     return out
 
 
+def succession_record(root, identity):
+    """Resolve only existing seam/component/parity identities; no parallel catalogue."""
+    def rows(path):
+        data = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + path],
+                                       stderr=subprocess.PIPE)
+        return list(map(json.loads, data.splitlines()))
+    seams = rows(G4_SEAMS)
+    direct = [r for r in seams if r["edge_id"] == identity]
+    if not direct:
+        refs = [r.get("functional_succession_ref") for path, key in
+                ((G4_COMPONENTS, "id"), (G4_PARITY, "obligation_id"))
+                for r in rows(path) if r[key] == identity]
+        refs = [r for r in refs if r]
+        if len(refs) != 1:
+            raise ResolveRefusal("SUCCESSION_IDENTITY_NOT_RECONCILED:" + identity)
+        direct = [r for r in seams if r["edge_id"] == refs[0]["seam"]
+                  and r.get("functional_succession_r3", {}).get("observed_target") == refs[0]["target"]]
+    if len(direct) != 1 or not direct[0].get("functional_succession_r3"):
+        raise ResolveRefusal("SUCCESSION_IDENTITY_NOT_RECONCILED:" + identity)
+    return direct[0]["edge_id"], direct[0]["functional_succession_r3"]
+
+
+def succession_view(seam, record, observed_head, protected_head):
+    holds = []
+    if record.get("observed_target") != observed_head:
+        holds.append("SUCCESSION_TARGET_DRIFT:" + str(observed_head))
+    if record.get("protected_baseline") != protected_head:
+        holds.append("PROTECTED_BASELINE_DRIFT:" + str(protected_head))
+    return {"status": "HQ_CURRENTNESS_HOLD" if holds else "BOUNDED_SUCCESSION_TARGET_CURRENT",
+            "seam": seam, "record": record, "live_target_head": observed_head,
+            "live_protected_head": protected_head, "holds": holds,
+            "execution_authorized": False, "production_certified": False,
+            "exhaustive_frontier_check": False}
+
+
+def succession_main(args):
+    try:
+        seam, record = succession_record(args.g4_root, args.seam)
+        head = gh_json(f"repos/maidiu/rawlsing/pulls/{int(record['target_pr'])}")["head"]["sha"]
+        protected = gh_json("repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"]
+        plan = succession_view(seam, record, head, protected)
+    except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError, TypeError) as exc:
+        plan = {"status": "HQ_CURRENTNESS_HOLD", "holds": ["SUCCESSION_RECORD_UNAVAILABLE:" + str(exc)],
+                "execution_authorized": False, "production_certified": False}
+    print(json.dumps(plan, sort_keys=True))
+    return 2 if plan["holds"] else 0
+
+
 def operational_main():
     ap = argparse.ArgumentParser(description="G4 metadata and source-to-C11 selection consultation")
     ap.add_argument("--operation", required=True, help="Exact operation registered in existing G4 seam")
     ap.add_argument("--source")
+    ap.add_argument("--seam", help="Existing G4 seam, component or parity identity for functional succession")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--mode", choices=MODES, default="metadata")
     ap.add_argument("--g4-root", type=Path, default=REPO)
@@ -645,6 +733,12 @@ def operational_main():
     ap.add_argument("--local-root", type=Path, default=Path.home())
     ap.add_argument("--out-dir", type=Path)
     args = ap.parse_args()
+    if args.operation == "functional-succession":
+        if not args.seam or args.source or args.all:
+            raise ResolveRefusal("EXACT_G4_ID_REQUIRED")
+        return succession_main(args)
+    if args.seam:
+        raise ResolveRefusal("SEAM_REQUIRES_FUNCTIONAL_SUCCESSION")
     if args.source == "TEST_ONLY" and args.mode == "testonly" and not args.all:
         return trial_main(args)
     if args.operation != "source-to-C11":
@@ -695,7 +789,7 @@ def operational_main():
         plan = {"holds": ["G4_OPERATIONAL_SEAM_RECORD_UNAVAILABLE:" + type(exc).__name__],
                 "execution_authorized": False}
     print(json.dumps({"status": "HQ_CURRENTNESS_HOLD", **spec, **plan}, sort_keys=True))
-    return 0 if plan.get("invocation_ready") else 2
+    return 0 if (plan.get("invocation_ready") or plan.get("status") == "OWNER_REPORTED_COMPLETED__REUSE_EXISTING_RELEASES") else 2
 
 
 if __name__ == "__main__":

@@ -139,5 +139,24 @@ class ContinuousChainCourt(unittest.TestCase):
             p = plan(live={"1": C}, events=events)
             self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + C, p["holds"])
 
+class SuccessionCourt(unittest.TestCase):
+    def test_target_and_protected_drift_are_not_newest_wins(self):
+        r = {"observed_target": A, "protected_baseline": B}
+        self.assertEqual(m.succession_view("S-I03", r, A, B)["status"], "BOUNDED_SUCCESSION_TARGET_CURRENT")
+        p = m.succession_view("S-I03", r, C, B)
+        self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+        self.assertIn("SUCCESSION_TARGET_DRIFT:" + C, p["holds"])
+        self.assertFalse(p["execution_authorized"])
+        self.assertFalse(m.succession_view("S-I03", r, A, B)["production_certified"])
+
+    def test_completed_owner_receipt_cannot_fall_through_to_rerun(self):
+        st = state()
+        st["operational_selection"][KEY]["selection_class"] = "PROVISIONAL_OWNER_DISPATCH"
+        st["operational_selection"][KEY]["completion"] = {"head": A}
+        p = m.selected_owner_dispatch(SPEC, st, {}, [], "construct", Path("."), Path("."), lambda *_: False, lambda *_: False)
+        self.assertIn("OWNER_COMPLETION_RECEIPT_NOT_VERIFIED", p["holds"])
+        self.assertNotIn("invocation_plan", p)
+        self.assertFalse(p["execution_authorized"])
+
 if __name__ == "__main__":
     unittest.main()
