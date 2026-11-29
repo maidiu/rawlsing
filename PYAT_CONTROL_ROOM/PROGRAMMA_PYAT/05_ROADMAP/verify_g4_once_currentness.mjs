@@ -19,9 +19,18 @@ function antiAbsence(claims){
  const held=[];for(const c of claims){if(c.proposed_status!=="MISSING")continue;let txt=(c.function||"").toLowerCase();for(const [id,pattern,owner] of known){if(new RegExp(pattern,"i").test(txt))held.push({id,status:"FALSE_ABSENCE_REUSE_OWNER_CHECK_REQUIRED",proposed:c.function,existing_owner:owner,consumer_specific_delta:c.consumer_specific_delta||null});}}
  return held;
 }
+function validateOperationalState(s){
+ const errors=[];if(!s)return ["G4_OPERATIONAL_RECORD_MISSING"];
+ for(const k of ["development_frontiers","qualification","operational_selection","protected_baseline"])if(!s[k]||typeof s[k]!=="object")errors.push("G4_OPERATIONAL_DIMENSION_MISSING_"+k);
+ const sha=v=>typeof v==="string"&&/^[0-9a-f]{40}$/.test(v);
+ for(const [pr,f] of Object.entries(s.development_frontiers||{}))if(!sha(f.head)||!f.evidence)errors.push("G4_FRONTIER_PIN_MISSING_"+pr);
+ for(const [key,sel] of Object.entries(s.operational_selection||{})){const c=sel.closure||{};const qs=s.qualification?.[key]||[];const stable=v=>JSON.stringify(v,Object.keys(v||{}).sort());if(!sel.owner_receipt||!sha(c.implementation_sha)||!c.runtime_config_sha256||!c.dependencies||!qs.some(q=>q.status==="INDEPENDENTLY_REVIEWED"&&q.verdict==="ACCEPT_SCOPED"&&q.receipt&&q.scope===key&&q.source_class===(key.endsWith(":testonly")?"TEST_ONLY":"ORIGINAL_SOURCE")&&stable(q.closure)===stable(c)&&Object.entries(c.dependencies).every(([k,v])=>q.closure?.dependencies?.[k]===v)&&Object.keys(q.closure?.dependencies||{}).length===Object.keys(c.dependencies).length))errors.push("G4_SELECTION_QUALIFICATION_MISSING_"+key);}
+ if(!sha(s.protected_baseline?.head))errors.push("G4_PROTECTED_PIN_MISSING");
+ return errors;
+}
 function validateRows(index,parity,components,seams,manifest){
  const specs=[[index,"id",782],[parity,"obligation_id",150],[components,"id",62],[seams,"edge_id",82]];
- const failures=[];for(const [rows,key,count] of specs){if(rows.length!==count)failures.push("G4_EXPECTED_"+count+"_FOUND_"+rows.length);if(new Set(rows.map(x=>x[key])).size!==rows.length)failures.push("DUPLICATE_"+key)}
+ const failures=[...validateOperationalState(seams.find(x=>x.edge_id==="S-C11")?.operational_currentness_r1)];for(const [rows,key,count] of specs){if(rows.length!==count)failures.push("G4_EXPECTED_"+count+"_FOUND_"+rows.length);if(new Set(rows.map(x=>x[key])).size!==rows.length)failures.push("DUPLICATE_"+key)}
  if(index.filter(x=>x.kind==="GUIDE_SECTION").length!==11)failures.push("SECTION_COUNT");
  if(index.filter(x=>x.kind==="GUIDE_SECTION"&&!x.g4_once_20261120).length)failures.push("CHAPTER_CROSSWALK_LOST");
  if(parity.some(x=>!x.g4_once_20261120))failures.push("FUNCTION_EVIDENCE_LANE_LOST");
