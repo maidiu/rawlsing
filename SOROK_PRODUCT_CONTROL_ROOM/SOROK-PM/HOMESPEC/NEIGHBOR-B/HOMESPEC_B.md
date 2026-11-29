@@ -1,3 +1,347 @@
+# NEIGHBOR HOMESPEC B — NB-R012-DUEL03
+
+Mandatory DUEL03 after DUEL02, DUEL01 and base. Candidate source specification only.
+
+## Author responses to A DUEL02
+
+- NA-D02-F002: Separate independent modes, overlap, duration, speech, floor and partial compound plan R149.
+
+- NA-D02-F003: Private avowal is not necessarily a public event or proof of cause.
+
+- NA-D02-F004: Return at meaningful fork independently of task completion; one actual method-dependent consequence suffices.
+
+- NA-D02-F005: Partial achievement, elapsed cost and qualified time knowledge are separately operative.
+
+- NA-D02-F006: Assertion and appearance distinct from interpretation and subsequent action.
+
+- NA-D02-F007: Separate adult abduction, immature acquisition and ongoing psychology; no compulsory downstream change.
+
+- NA-D02-F008: Private operative differences and contradictions need not produce different outward actions.
+
+- NA-D02-F009: Acquisition, absent-Other recruitment, changed function and higher-order relations distinguish actual operation from outward act.
+
+- NA-D02-F010: Separate candidate, actual private rehearsal, involuntary expression, performance, self and Other receipt; R147 retains existing boundary.
+
+- NA-D02-F011: Guarded directed junctions replace mandatory serial pipeline; positive life and reconstitution separately established.
+
+- NA-D02-F012: Separate source observation, fictional hypothesis, admission and actual acquisition; no parallel UX engine.
+
+## New material findings
+
+### NB-D03-F001 — MISSING_INTERCONSTITUTION
+B minima risk independent scripted chatter or require later change for narrow causal participation. A-R054 stronger actual intersection; A-R055 must preserve continuing history rather than speaker IDs.
+
+Actual independent centers condition common situation; Other-to-Other activity has own historical purpose; depth proportional to actual causal claim.
+
+### NB-D03-F002 — FALSE_MINIMUM
+B forces later choice/consequence or changed conduct; A stronger. Unequal speech power can operate in unexpressed inhibition; plural independently qualified receipt can be equivalent.
+
+Actual asymmetrical power/cost conditions speech possibility; separately qualified receipt, difference when claimed.
+
+### NB-D03-F003 — LOST_CAUSAL_RELATION
+B serializes relay→belief→later behavior, deception→belief→later conduct. A better separates fact/statement/belief; both need actual coordinated practice when claiming a sustained shared false account.
+
+Separate actual false speech, relay, uptake and actual jointly sustained conduct/expectation shaped by false account; no mandatory correction.
+
+### NB-D03-F004 — LOST_CONTRADICTION
+Both preserve solidarity recruited by emancipatory and dominating practices; B local threshold overdemands different outward acts and recipient response. Actual investment and opposed practical powers must be separately operative when claimed.
+
+Actor-owned concern actually conditions appraisal/effort; full contradictory solidarity preserves real practices/constraints supporting and restricting possibilities, independent valuation.
+
+### NB-D03-F005 — MINIMUM_CONFLATED_WITH_FULL
+B-R076 bundles objective tie, reciprocal expectation and later act. A separates ownership dimensions; integrated proof must distinguish tie from belief.
+
+Local actual tie/convention and actor-owned expectation separately adjudicable; full connects without forced reciprocity.
+
+### NB-D03-F006 — FALSE_MINIMUM
+B demands downstream act/response where understanding or attention actually operates; A stronger. Neither platform conduct nor apparent learning certifies human private appraisal.
+
+Actual evidence/actor-local reception or human-authored account separately; actual allocation of attention changes cost/access independently of motive; distinct recognition, approval, understanding, availability.
+
+### NB-D03-F007 — LOST_DISTINCTION
+B requires several routes and same correct proposition; A permits actual failed acquisition. Distinct routes remain consequential even if fact unavailable or mistaken.
+
+One actual acquisition attempt/event with own access, authority, receipt/nonreceipt and historical custody; comparative diversity and truth distinct.
+
+### NB-D03-F008 — MISSING_INTERCONSTITUTION
+Both conserve socially acquired powers and changed function but isolated state changes may be credited without the SAME historical acquisition actually operating beyond formative relation. Source genealogy alone does not prove transfer.
+
+Actual source-specific acquisition operates in another relation or solitary context under new material/psychological conditions when transfer claimed. No universal transfer or mandatory outward act.
+
+## Active DUEL03 amendments
+
+### NB-R034
+**minimum_genuine_realization:** One actual human-authored SAY, DO or ATTEND attempt has separately settled performance/access under actual world conditions. Positive overlap requires two actually concurrent components with shared duration and separately settled performance/receipt where accessible; no obligatory concurrency for each mode, observer or subsequent change.
+
+**full_specified_realization:** Support separate and concurrent speech, practical action, directed perception and silence; vary bodily feasibility, timing, interruption and recipient exposure so some components can occur, be missed, be misunderstood or fail while others succeed. Preserve one historically binding situation rather than force all modalities into one completed response. Individual modes and positive concurrent composition separately creditable; chosen silence may coexist with ongoing independent activity.
+
+
+
+### NB-R038
+**minimum_genuine_realization:** One actual activity has material duration that constrains ongoing possibility or calendar independently of text length. Positive overlap separately requires two feasible activities sharing actual time, not cosmetic ordering; others' receipt independently qualified.
+
+
+
+### NB-R039
+**minimum_genuine_realization:** Speech performance: actual authored words performed within material duration and floor constraints; only spoken portion enters public history. Selective response separately requires an independently settled response, nonresponse or partial answer. Return control at actual consequential fork including interruption or abandonment. No mandatory interruption, reply or fork per utterance.
+
+
+
+### NB-R149
+**minimum_genuine_realization:** Actual human-authored expressive delivery or compound plan enters situated attempt; body/time/floor and circumstances settle each component independently. Unperformed later acts cannot enter history. Recipient receipt/appraisal conditional, not required to credit authored attempt.
+
+
+
+### NB-R035
+**minimum_genuine_realization:** Private avowal: actual authored present intention or feeling preserved as avowed without synthetic replacement or objective causal certification. If outward expression chosen, separately settle content, actual delivery, recipient access and belief. No mandatory public speech, response or repair.
+
+**full_specified_realization:** Preserve authored avowals across intention, feeling, desire, joking or conflicted self-presentation; distinguish private unknowability, outward choice, realized expression, listener belief and world/relational consequence under success, interruption, misunderstanding and no repair. Actual content of medium-native explanation/joke/refusal can perform that act; a claim of performing it is not performance (R016/R034).
+
+
+
+### NB-R036
+**minimum_genuine_realization:** Actual broad human attempt meets world-supported task and historically qualified delegation. Familiar authorized low-salience steps may be compressed; if consequential unselected alternatives arise, return control before committing them. Actual returned choice suffices locally even if human declines or abandons task.
+
+**full_specified_realization:** Support first-time activity, learned shared routine, established plans and novel material/social forks; vary granularity as competence, joint expectations, task salience and actual alternatives change. Preserve human selection of resource use, disputed labor, expression and commitments; do not require micro-step input where history supports delegation. Positive learned delegation requires acquired common procedure actually changing which steps can be delegated; universal autoexecution fails.
+
+
+
+### NB-R037
+**minimum_genuine_realization:** One actually selected feasible method settles method-dependent physical result, resource, effort, risk, time or remaining work. Distinguishable alternatives must actually be consequential where available, not all exercised. Receipt separately conditional. Comparison is evidence design, not mandatory replay.
+
+
+
+### NB-R041
+**minimum_genuine_realization:** Actual feature and chosen attention under body/location/time constraints yield qualified accessible evidence or effective access limitation. Positive perception requires actual available evidence, not denied access alone. Movement, human interpretation and Other receipt separately conditional; no mandatory later act or observer.
+
+
+
+### NB-R042
+**minimum_genuine_realization:** Actual inspection yields particular subset of lawful evidence retained when interrupted or limited. Positive interpretive aid helps with actually received portion without completing missing inspection. Further movement, inspection, interpretation and observer receipt separately conditional.
+
+
+
+### NB-R065
+**minimum_genuine_realization:** Actual allocation of attention consumes material time or changes access under independent commitments; missed opportunity may occur without new evidence. Positive evidence acquisition requires received detail when claimed; no inventory completion, rebuke or mandatory novelty.
+
+
+
+### NB-R148
+**minimum_genuine_realization:** Actual activity and accumulated duration affect competing opportunity under world clock. Experienced passage or exact clock knowledge separately requires qualified available temporal evidence; no mandatory exact cue, later choice or new evidence for elapsed cost.
+
+
+
+### NB-R045
+**minimum_genuine_realization:** Actual accessible feature is presented through qualified situated appearance/salience without promoting characterization to canonical object property, Nadia motive or verified human-private valuation. Equivalent portrayal lawful; differentiated attention may operate without contrasting scene or later act.
+
+**full_specified_realization:** Allow variation of first impressions, classed/practical meaning, salience and interpretation across observers and history, including accurate fine recognition coupled with incorrect generalization. Keep world truth and actor-private causation distinct and permit perspective to change. A classed adjective may be a possible situated appearance; no certification of actual visitor private valuation absent authored evidence. A08F-U01-03 remains R048/R050.
+
+
+
+### NB-R046
+**minimum_genuine_realization:** One requested lawful accommodation actually changes conveyance of available evidence while preserving event, access and uncertainty; no diagnosis, additional hidden evidence or later human act required.
+
+
+
+### NB-R047
+**minimum_genuine_realization:** Actual lawfully available fact, testimony, appearance or inference is presented with appropriate source authority; local qualified assertion suffices for its kind, full includes all kinds. Human interpretation, response and correction separate; no backstage causal certification.
+
+
+
+### NB-R051
+**minimum_genuine_realization:** Source-qualified whole-profile/historical constraints discipline actual admitted uncertainty-bounded fictional formation producing historically grounded actor-owned organization operative in present recruitment or possibility. No mandatory later new change; not recovery of real respondent life.
+
+**full_specified_realization:** Support supplied profiles and sampled qualified alternatives including minority co-travels, uncertainty/missingness and social constraints; retain historically plausible contradictions and different formative trajectories under compressed backfill; continuing actor can act, learn and change through actual life. Adult source authority and developmental chronology remain distinct from child genesis. Same continuing psychology as immature entrance R052/R063; empirical enrichment and world conditioning R030.
+
+
+
+### NB-R052
+**minimum_genuine_realization:** Immature embodied need and actual stage-available experience produce acquired developmental organization or possibility operative beyond immediate response. No predetermined adulthood, compulsory overt later act or transformation every episode. Same continuing psychology as R051.
+
+
+
+### NB-R053
+**minimum_genuine_realization:** Actual methodologically and temporally qualified respondent observation constrains admissible likelihood/fictional hypothesis or independent material condition under its source authority. Positive enriched formation requires actual admission and operative consequence at own scope, not source label. No later act or known real private motive required.
+
+**full_specified_realization:** Retain temporally situated observations, wording, coverage, respondent coherence, selection/weighting and missingness as relevant to evidence authority; conserve minority/co-travel patterns and contradictions, differentiate likelihood from individual cause, structural constraint from appropriation and belief from conduct. No claim of source-specific methods beyond HOME's demand. Observation, empirical constraint, fictional hypothesis, admission and acquisition distinct; independent profile/world variation evidentiary under R030. Empirical observation does not establish an individual respondent's real historical psychological cause.
+
+
+
+### NB-R054
+**minimum_genuine_realization:** Actual history-formed organization recruited, inhibited, redirected or operative in appraisal/effort under actual bodily, material and relational context. Expression and reconstitution separately conditional; inert rationale fails.
+
+
+
+### NB-R055
+**minimum_genuine_realization:** Actual event and actor-specific history produce operative particular reception, appraisal, recruitment or inhibition; same outward response and subsequent conduct can remain lawful. Positive differentiated reception requires actual difference at claimed inner-operation scope, not alternate emotion labels or compulsory outward change.
+
+
+
+### NB-R064
+**minimum_genuine_realization:** Actual historically acquired incompatible organizations operate in situated appraisal, recruitment, inhibition, compartmentalization or activity. No compulsory conscious conflict, different response or later change. Positive development separately requires acquisition R142; variation without constitutive cause fails.
+
+
+
+### NB-R056
+**minimum_genuine_realization:** Actual formative relational history produces newly available or constrained actor-owned power operative in present recruitment, inhibition or anticipation. Positive situated transfer separately requires actual operation under another relation's conditions; no compulsory performance or universal generalization.
+
+**full_specified_realization:** Support formation through enabling and oppressive care, authority, competence, pleasure and labor; acquired legitimate or forbidden possibilities may persist, travel, remain context-limited or be inhibited by actual economic/social risks. Preserve source history, multiple contributors and actor ownership. Full cross-context junction: actual source-specific acquisition becomes operative under changed context, material constraints and other organizations; preserve same qualified acquired organization, origin and resulting recruitment/inhibition/changed function. Source tag plus unrelated change insufficient.
+
+- NB-R056.C7: Actual source-specific relational acquisition can become operative in another relation or solitary life under changed material and psychological conditions without automatic generalization or source-dyad ownership.
+
+### NB-R057
+**minimum_genuine_realization:** Actual acquisition from social history becomes operative in solitary/absent-Other appraisal, anticipation, pleasure, effort or inhibition without fabricated contact. No compulsory outward act or current salience from presence alone.
+
+**full_specified_realization:** Support learned solitary pleasure, anticipated sanctions, absent relationships, mourning and persistent social expectations, with actual current-context variation in salience and effects. Preserve independent absent life and no invented communication. Where cross-context operation is claimed, preserve same actual historical acquisition and new context, not a separate generic solitary trait.
+
+
+
+### NB-R058
+**minimum_genuine_realization:** Actual historically acquired practice/value changes function in relation to other acquired organizations in a new situation, operative in appraisal, inhibition, effort or action beyond or against source. Action required when claiming practical opposition/material consequence, not for refunctionalization itself. Origin binding.
+
+**full_specified_realization:** Support acquisition from loving, controlling or contradictory relations; changed function across solitary use, shared participation, resistance, coercion, competence, shame and tenderness through actual new relations. Preserve original help, actual harmful consequences and actor-owned transformation without forcing a universal emancipatory trajectory. Changed function must be actual operation of the historically acquired good in its new relation to other organizations, not unrelated state change with source tag.
+
+
+
+### NB-R059
+**minimum_genuine_realization:** Higher-order relation: actual historically formed relation among acquired organizations operates in situated appraisal, anticipation, inhibition or activity without compulsory outward expression or self-explanation. Semantic construction separately distinguishes candidate meaning, qualified fictional admission and operative acquisition. Plausible edge/proposal insufficient.
+
+**full_specified_realization:** Allow historically mediated interrelations of affection, fear, shame, enjoyment, dependence, anger, gratitude, grief, pride and other acquired organizations; distinct functions may reinforce, inhibit or transform one another and remain partly inaccessible. Constructive semantic hypotheses require qualified admission and causal consequences; no universal primitive list required. Separate qualified LLM construction, admission and actual effect; R053/R063 guard source authority. Fictional construction remains source-qualified and actor-operative, not a claim to recovered real respondent cause.
+
+- NB-R059.C7: LLM proposal may become operative fictional formative organization only through qualified admission and constitutive use; neither proposal nor fictional admission establishes a real respondent's psychological cause.
+
+### NB-R060
+**minimum_genuine_realization:** Historically situated expressive capacity yields actual selected or involuntary outward manifestation under bodily/social conditions; intended disclosure and attempt separately qualified if present, not obligatory antecedents. Actual concealment/restraint independently creditable, observer optional. Candidate/rehearsal not public event (R147).
+
+**full_specified_realization:** Support deliberate and involuntary expression, truthful and mistaken testimony, humor, restraint, partial disclosure, failed or successful concealment and varying observer access. Preserve distinct stages and allow no tell, conspicuous expression or interpretation error without universal diagnosis. Actual private rehearsal can condition actor-local recruitment without public speech; only performed admitted expression can be publicly received.
+
+- NB-R060.C7: Actor's actual private rehearsal or inhibition can be operative without public speech; a generated but rejected candidate is not evidence that even private rehearsal occurred.
+
+### NB-R061
+**minimum_genuine_realization:** Actually acquired expressive repertoire operates in manifestation or situated restraint. Positive manifestation requires actual sign; observation and learning separately qualified. No universal dictionary, invented tell or compulsory audience.
+
+
+
+### NB-R062
+**minimum_genuine_realization:** Self-receipt: actual own expression enters actor's own situated experience and may recruit appraisal without visitor noticing. Acknowledgement separately requires actual outward visitor response and qualified actor receipt, not mere visitor noticing. No guaranteed self-knowledge or subsequent change.
+
+
+
+### NB-R098
+**minimum_genuine_realization:** Actual independently governed expressive/epistemic positions remain distinct through performed expression or private inhibition, with qualified recipient portion and renderer assertion settled separately. Intention, bodily manifestation, speech, visitor notice and actor belief about notice need not all occur.
+
+
+
+### NB-R147
+**minimum_genuine_realization:** Candidate expression/fact does not become experienced public event until independently admitted/performed as applicable. Rejected output cannot cause public receipt; actual independently settled private rehearsal/appraisal may have actor-local effects, but generated alternative alone does not prove rehearsal.
+
+
+
+### NB-R063
+**minimum_genuine_realization:** Historically constituted actor/world plus qualified actual receipt OR independent situated initiative → operative appraisal/recruitment/inhibition/settlement actually conditions activity or retained history → applicable effect or binding constraint. Positive reconstitution separately requires actual qualified change with future operative availability; null cannot prove positive life or formation. Outward performance, conscious intention and each receipt conditional.
+
+**full_specified_realization:** Sustain the complete causal movement over ordinary and consequential repeated encounters and independent life; vary actor history, current situation, private recruitment, expression, receipt, awareness, conflict, material outcome and later reconstitution, including no response/no durable change. Retain historical continuity and owner authority; no mandatory new implementation module or guaranteed revelation. Preserve directed guarded junctions: history/context condition recruitment; independent initiative may originate activity; actual performed event may cause material effect absent receipt; each qualified receipt may condition actor-local recruitment/change; private/inhibited operation requires actual settlement; later acquisition conditions future recruitment. CO owns constitution; NEIGHBOR encounter/interface.
+- NB-R063.C3: Candidate intention or effort, when present, is distinct from actual performed/admitted expression; involuntary expression, private rehearsal and inhibition have their own actual causal paths.
+- NB-R063.C9: Independently situated initiative can recruit actual activity without visitor prompt or newly received social event; resulting material or actor-local consequence remains binding.
+
+### NB-R066
+**minimum_genuine_realization:** At least two separately governed centers' actual purposes, contributions or independent constraints intersect in a common situation or continuing possibility; one may be absent. Actual effect need not require visitor or developmental change. Labels/extra speakers fail.
+
+
+
+### NB-R067
+**minimum_genuine_realization:** Actual Other-to-Other exchange arises from own situated history and purpose, not visitor address or generic chatter. Prior exchange can continue or change on entry under independently settled floor/attention; no compulsory visitor entry or later act. Actual performed exchange required, not inert backstory.
+
+
+
+### NB-R073
+**minimum_genuine_realization:** Third party's actual causal contribution, receipt or continuing capacity has proportionately qualified own history. For recurring formative actor, actual learning/memory or changed circumstances bind relevant future activity. Transient participation needs no exhaustive biography or development.
+
+
+
+### NB-R068
+**minimum_genuine_realization:** Actual power relation, embodied access or urgency changes feasible speech, floor, interruption or refusal cost, even absent overt refusal or later consequence. Positive unequal floor requires actual asymmetry, not equal turns with labels.
+
+
+
+### NB-R069
+**minimum_genuine_realization:** One actual public act has independently qualified receipt/nonreceipt for multiple audiences; access, received portions and appraisal separately governed, possibly equivalent. Positive differentiated receipt requires actual difference at claimed scope, not later conduct or visible reaction.
+
+
+
+### NB-R070
+**minimum_genuine_realization:** Actual actor-to-actor relay of testimony has source, qualified content/receipt and independent truth status. Propagation as belief needs actual uptake; network behavioral effect needs actual change or constraint. No obligatory belief or later act for transmission.
+
+
+
+### NB-R096
+**minimum_genuine_realization:** Actual intentionally false utterance or sincere inaccurate self-account performed with distinct speaker history and unchanged fact. Belief and effects separately settle. Positive shared false-account stabilization requires actual continuing conduct or jointly sustained expectation shaped by false account, not identical labels. No mandatory detection/correction.
+
+**full_specified_realization:** Embellishment, deflection, repetition, forgetting, confession, invisible lie, stable false belief and independently challenged or persistent error; no prescribed moral resolution. Speaker's own continuing account can acquire costs, deflection, forgetting, altered self-expectation or confession independently of recipient knowledge.
+
+
+
+### NB-R071
+**minimum_genuine_realization:** Actual qualified family/cultural history produces actor-owned investment operative in judgment, anticipation, inhibition or activity, without mandatory different outward acts or response. Contradictory solidarity when claimed requires distinct actual practices/constraints sustaining and restricting another's possibilities, independent effect and valuation.
+
+**full_specified_realization:** Care, protection, absent provision/authority, cultural/aesthetic formation and contradictory loyalty across particular families; no prescribed Lebanese biography. Concern, objective support, domination, affected-person receipt and visitor interpretation distinct; no cultural script.
+
+- NB-R071.C5: Shared relational concern can be operative in opposed practices that sustain and restrict actual possibilities; common concern does not erase distinct powers or prove equivalent meanings.
+
+### NB-R072
+**minimum_genuine_realization:** Actual third-party relation, testimony or independent authority conditions actor-owned interpretation or actual feasible/authorized activity; separately owned rights and consent remain operative. No mandatory new response or network cascade.
+
+
+
+### NB-R076
+**minimum_genuine_realization:** Actual common event, convention, commitment, shared object or co-activity establishes binding objective tie or available practical possibility without requiring either person name/equally remember it. Separately, acquired actor-owned expectation shapes anticipation, effort or act; reciprocal expectation requires both when claimed. No compulsory later meeting.
+
+
+
+### NB-R090
+**minimum_genuine_realization:** Participant's actual qualified evidence supports actor-owned fallible belief or interpretation. Human-private understanding not inferred as fact from conduct; authored account may be preserved. Distinct epistemic positions; subsequent act optional.
+
+
+
+### NB-R092
+**minimum_genuine_realization:** Actual qualified recognition, approval, understanding and response availability separately settled in concrete occasion. Local achievement need not require others or later act; human interpretation human-owned.
+
+
+
+### NB-R094
+**minimum_genuine_realization:** Actual finite attention/time allocation changes accessible evidence or competing opportunity under real conditions. Recognition-seeking motive human-owned; Other receipt, inference and later consequence conditional. No compulsory missed request, response or verdict.
+
+
+
+### NB-R100
+**minimum_genuine_realization:** Actual recognition or understanding independently enters situated appraisal, anticipation, inhibition or expressive possibility. No compulsory outward response or new durable change. Claimed strengthened/threatened autonomy requires actual operative effect; accuracy does not confer affection.
+
+
+
+### NB-R104
+**minimum_genuine_realization:** Actual acquisition attempt or event has own route, access/permission, qualified evidence or nonreceipt and historical custody, even unsuccessful or mistaken. Knowledge, truth, detection, later help and relational change separately qualified. Full includes distinct routes without replay of same proposition.
+
+
+
+### NB-R101
+**full_specified_realization:** Newly possible naming, revisiting past, transfer to sibling/work, later suppression or false theory; simultaneous inhibited confrontation with valued Other, unequal visibility. Where changed self-articulation transfers across relations, the historically acquired possibility itself becomes operative under new conditions, not generic increased confidence. No mandatory transfer or speech.
+
+
+
+## Remaining
+
+A verify B DUEL01–03; A respond to B DUEL02–03; B exact review subsequent amendments. No new A amendment at start of turn.
+
+Historical/governing conservation: original predecessor sections, hypotheses, cross-lineage propositions and source authority. Comprehensive constituent essentiality and final A/B correspondence pending.
+
+Temporal collision, SES, flourishing and phenomenal calibration unresolved.
+
+HQ_CURRENTNESS_HOLD — no protected writer lease or contemporary whole 27-task/paired progress reconciliation. Protected 827714e8 pair a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. Proposed PM/G4 intake: exact NB-R012, outstanding reciprocal verdicts, guarded source/actor/world junctions and local/full thresholds into existing HOME/CIC and paired progress; no runtime grade.
+
+---
+
+## Preserved predecessor projection (DUEL02, DUEL01 and base; superseded fields above)
+
 # NEIGHBOR HOMESPEC B — NB-R011-DUEL02
 
 Mandatory DUEL02 amendments after DUEL01 and base. Candidate source specification; not protected received.
