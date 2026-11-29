@@ -1,0 +1,136 @@
+{
+  "record_type": "AUTHOR_EXTRACTION_READBACK",
+  "revision": "A07R1",
+  "home": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+  },
+  "extraction_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100",
+  "readback_scope": "Seven own JSONL partitions, checked readable projection fields; no B or code assessment.",
+  "counts": {
+    "requirements": 164,
+    "capabilities": 32,
+    "blocks": 556,
+    "claims": 1774,
+    "retained_aggregates": 39,
+    "adjudicable_conditions": 1040,
+    "new_leaves": 183,
+    "refined": 39,
+    "validation_obligation_records": 25,
+    "theoretical_question_records": 30,
+    "independently_semantically_reviewed_blocks": 0,
+    "unmapped_functional_claims_VII_XII": 0
+  },
+  "readback": {
+    "all_nonblank_blocks": 556,
+    "bidirectional_requirement_and_condition_links": "PASS",
+    "dependency_membership_and_ancestry": "PASS",
+    "minimum_full_leaf_references": "PASS",
+    "new_validation_theory_source_references": "PASS",
+    "checked_projection_fields": "PASS",
+    "projection_errors": []
+  },
+  "partitions": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
+      "previous_blob": "b130afe2f7439364f980857c58bc446e31e0cad9",
+      "revision": "A03N4-P1",
+      "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+      "derived_blob": "f3e0c36fedb4b64dbdefdafffad103d6967aba96",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
+      "previous_blob": "aae91dd76c19743533ef85618f1f4d3f4613ddac",
+      "revision": "A03N4-P2",
+      "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+      "derived_blob": "05e7630dfb8952c3ecbc10e442da273a6b63dacd",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
+      "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
+      "revision": "A03N4-P3",
+      "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+      "derived_blob": "a433fc8c3daef2f0083b4ca68416cbb74af304fb",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
+      "revision": "A04",
+      "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+      "derived_blob": "2f7c931eb6e4de6dcec412224f333979fbaa1649",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.md",
+      "revision": "A05",
+      "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+      "derived_blob": "04ae88f668035f577cfe37acbe4de798da94cb0e",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.md",
+      "revision": "A06",
+      "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+      "derived_blob": "cb2c18b22888f88b3c5bd2fed0ccbac5e9efe26b",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.md",
+      "revision": "A07",
+      "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+      "derived_blob": "3429938d2f69496eb403fcac2ec72bed008e5890",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+    }
+  ],
+  "findings": [
+    {
+      "id": "A07-Q01",
+      "scope": "L1–456",
+      "question": "Earlier requirement-led dispositions need targeted source-first challenge of dense passages, not wholesale normalization."
+    },
+    {
+      "id": "A07-Q02",
+      "scope": "R84–R102",
+      "question": "VII machine minimum IDs include all positive leaves; scoped textual alternatives need precise selection where this could conflate minimum and full."
+    },
+    {
+      "id": "A07-Q03",
+      "scope": "R106, R110, R152, R156",
+      "question": "Distinguish independent parent feasibility from mother-first proposal, user generation cadence from general life invariants, and candidate call/cost envelope from required functionality."
+    },
+    {
+      "id": "A07-Q04",
+      "scope": "R146–R164 and prior dependencies",
+      "question": "XI–XII joined circuits and thirteen collisions conserve composition, not new owners. Reconcile genuine additional causal relation versus repetition, preserving exact source routes."
+    },
+    {
+      "id": "A07-Q05",
+      "scope": "Dense L467,476,516,561,585,629,635,637,681,720,791,793,855,875,877",
+      "question": "Target remaining compounds only where constituent statuses could differ; verify that actual causal witnesses reject nominal/scripted substitutes."
+    },
+    {
+      "id": "A07-Q06",
+      "scope": "Validation and theory",
+      "question": "Keep proposed evidence apparatus distinct; 25 explicit validation and 30 theoretical records count only new VII–XII typed records, not exhaustive inventory of earlier proofs/open questions."
+    },
+    {
+      "id": "A07-Q07",
+      "scope": "L5,1039,1053–1065",
+      "question": "Scope is frozen active HOME, not entire predecessor/707KB historical dossier or full chats; preserve historical completeness HOLD and reading-certification retraction."
+    }
+  ],
+  "source_scope": "Entire frozen active HOME first extraction; no semantic no-drop, independent acceptance, predecessor completeness, implementation grade or science claim.",
+  "next_eligible_operation": "Targeted independent whole-HOME semantic challenge and cross-passage reconciliation; conserve complete independent candidate before B interpretation. Then reciprocal adversarial review and competent G4 receiving.",
+  "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
+  "authority": "HQ_CURRENTNESS_HOLD for protected receiving, paired canonical progress and full historical/estate reconciliation; candidate conservation only."
+}

@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A07",
+  "revision": "A07R1",
   "predecessor_revision": {
-    "commit": "3f8566ee36ce0ee78f21dafb459608ca11d8f856",
-    "revision": "A06",
-    "blob": "1c06c0b51dd9ff674871694cbba513094dd2f865"
+    "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100",
+    "revision": "A07",
+    "blob": "5540b402ac6f74f4495cda7ec62f469e9e3875a0"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -18,39 +18,60 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.md",
       "previous_blob": "b130afe2f7439364f980857c58bc446e31e0cad9",
-      "revision": "A03N4-P1"
+      "revision": "A03N4-P1",
+      "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+      "derived_blob": "f3e0c36fedb4b64dbdefdafffad103d6967aba96",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.md",
       "previous_blob": "aae91dd76c19743533ef85618f1f4d3f4613ddac",
-      "revision": "A03N4-P2"
+      "revision": "A03N4-P2",
+      "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+      "derived_blob": "05e7630dfb8952c3ecbc10e442da273a6b63dacd",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.md",
       "previous_blob": "1e56e844f63e97c6ebc1e110d189c44e79b53d6f",
-      "revision": "A03N4-P3"
+      "revision": "A03N4-P3",
+      "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+      "derived_blob": "a433fc8c3daef2f0083b4ca68416cbb74af304fb",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
-      "revision": "A04"
+      "revision": "A04",
+      "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+      "derived_blob": "2f7c931eb6e4de6dcec412224f333979fbaa1649",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.md",
-      "revision": "A05"
+      "revision": "A05",
+      "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+      "derived_blob": "04ae88f668035f577cfe37acbe4de798da94cb0e",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.md",
-      "revision": "A06"
+      "revision": "A06",
+      "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+      "derived_blob": "cb2c18b22888f88b3c5bd2fed0ccbac5e9efe26b",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     },
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.md",
-      "revision": "A07"
+      "revision": "A07",
+      "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+      "derived_blob": "3429938d2f69496eb403fcac2ec72bed008e5890",
+      "immutable_commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
     }
   ],
   "completed_source_tranches": [
@@ -58,18 +79,17 @@
   ],
   "outstanding_source_tranches": [],
   "actual_unresolved_work": [
-    "Whole-HOME semantic audit, further splitting of any remaining compound claims where implementation states differ, specific theoretical tensions, cross-passage source reconciliation; no semantic completeness claimed.",
-    "Independent A/B review and CIC receiving not begun; no implementation grades.",
-    "HQ_CURRENTNESS_HOLD for protected authority and paired records.",
-    "Whole-HOME semantic reconciliation, fine granularity in remaining compound clauses, and minimum witness scope adjudication; independent B review not begun.",
-    "Whole-HOME semantic reconciliation, finer granularity in compound clauses, minimum witness scope adjudication. No B review or implementation crosswalk.",
-    "Whole-HOME semantic reconciliation, finer granularity and minimum witness scope adjudication.",
-    "No B review or implementation crosswalk.",
-    "Whole-HOME independent semantic reconciliation across movements, minimum leaf scope/compound claims, causal ordering and nonredundancy. Prior I–VI coverage was requirement-led and needs targeted source-first gap challenge, not wholesale normalization.",
-    "A/B review not begun; implementation crosswalk and G4 receiving deferred; predecessor/dossier semantic completeness held, not reactivated as current HOME."
+    "A07-Q01 L1–456: Earlier requirement-led dispositions need targeted source-first challenge of dense passages, not wholesale normalization.",
+    "A07-Q02 R84–R102: VII machine minimum IDs include all positive leaves; scoped textual alternatives need precise selection where this could conflate minimum and full.",
+    "A07-Q03 R106, R110, R152, R156: Distinguish independent parent feasibility from mother-first proposal, user generation cadence from general life invariants, and candidate call/cost envelope from required functionality.",
+    "A07-Q04 R146–R164 and prior dependencies: XI–XII joined circuits and thirteen collisions conserve composition, not new owners. Reconcile genuine additional causal relation versus repetition, preserving exact source routes.",
+    "A07-Q05 Dense L467,476,516,561,585,629,635,637,681,720,791,793,855,875,877: Target remaining compounds only where constituent statuses could differ; verify that actual causal witnesses reject nominal/scripted substitutes.",
+    "A07-Q06 Validation and theory: Keep proposed evidence apparatus distinct; 25 explicit validation and 30 theoretical records count only new VII–XII typed records, not exhaustive inventory of earlier proofs/open questions.",
+    "A07-Q07 L5,1039,1053–1065: Scope is frozen active HOME, not entire predecessor/707KB historical dossier or full chats; preserve historical completeness HOLD and reading-certification retraction.",
+    "Independent A/B review not begun; no implementation crosswalk, grades or protected receiving."
   ],
-  "estimated_remaining_substantial_turns": "3–5 extraction/synthesis turns, then 2–4 adversarial review/revision turns; provisional.",
-  "next_eligible_operation": "Read back complete partition estate, independent author semantic adequacy challenge and cross-passage reconciliation before counterpart review.",
+  "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
+  "next_eligible_operation": "Targeted independent whole-HOME semantic challenge and cross-passage reconciliation; conserve complete independent candidate before B interpretation. Then reciprocal adversarial review and competent G4 receiving.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -492,5 +512,6 @@
     ],
     "all_applicable_boundary_leaves_binding": true
   },
-  "extraction_state": "FIRST_PASS_ENTIRE_ACTIVE_HOME_CONSERVED_SEMANTIC_ADJUDICATION_PENDING"
+  "extraction_state": "FIRST_PASS_ENTIRE_ACTIVE_HOME_READBACK_VERIFIED_SEMANTIC_ADJUDICATION_PENDING",
+  "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json"
 }
