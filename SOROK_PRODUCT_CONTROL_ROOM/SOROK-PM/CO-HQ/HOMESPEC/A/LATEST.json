@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A08T1R1",
+  "revision": "A08T2",
   "predecessor_revision": {
-    "commit": "ee84bde49c94422d0129bdcd6a1db7ec566c478e",
-    "revision": "A08T1",
-    "blob": "23a7ff2ef561be94b98ee4d60b3fdfe47f6757be"
+    "commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba",
+    "revision": "A08T1R1",
+    "blob": "a27ad5f541a96cb7a16627fad8737de41d022909"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -79,25 +79,19 @@
   ],
   "outstanding_source_tranches": [],
   "actual_unresolved_work": [
-    "A07-Q01 L1–456: Earlier requirement-led dispositions need targeted source-first challenge of dense passages, not wholesale normalization.",
-    "A07-Q02 R84–R102: VII machine minimum IDs include all positive leaves; scoped textual alternatives need precise selection where this could conflate minimum and full.",
-    "A07-Q03 R106, R110, R152, R156: Distinguish independent parent feasibility from mother-first proposal, user generation cadence from general life invariants, and candidate call/cost envelope from required functionality.",
-    "A07-Q04 R146–R164 and prior dependencies: XI–XII joined circuits and thirteen collisions conserve composition, not new owners. Reconcile genuine additional causal relation versus repetition, preserving exact source routes.",
-    "A07-Q05 Dense L467,476,516,561,585,629,635,637,681,720,791,793,855,875,877: Target remaining compounds only where constituent statuses could differ; verify that actual causal witnesses reject nominal/scripted substitutes.",
-    "A07-Q06 Validation and theory: Keep proposed evidence apparatus distinct; 25 explicit validation and 30 theoretical records count only new VII–XII typed records, not exhaustive inventory of earlier proofs/open questions.",
-    "A07-Q07 L5,1039,1053–1065: Scope is frozen active HOME, not entire predecessor/707KB historical dossier or full chats; preserve historical completeness HOLD and reading-certification retraction.",
-    "Independent A/B review not begun; no implementation crosswalk, grades or protected receiving.",
-    "A08T1 corrected selected early/VII issues; complete late scope/composition and independent freeze."
+    "Effective readback and author freeze.",
+    "Independent adversarial semantic adequacy, remaining compounds and source-specific theory open.",
+    "G4 receiving and historical source completeness held."
   ],
   "estimated_remaining_substantial_turns": "1–2 targeted independent semantic synthesis/challenge turns, then 2–4 or more reciprocal review and repair turns, contingent on actual disagreements; receiving separate.",
-  "next_eligible_operation": "A08T2 VIII–XII and joined source routes; verify cumulative effective projection and freeze independent candidate.",
+  "next_eligible_operation": "Publish effective readback and freeze independent candidate, no B yet.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
     "blocks": 556,
-    "claims": 1774,
+    "claims": 1777,
     "retained_aggregates": 39,
-    "adjudicable_conditions": 1042,
+    "adjudicable_conditions": 1043,
     "new_leaves": 183,
     "refined": 39
   },
@@ -513,7 +507,7 @@
     ],
     "all_applicable_boundary_leaves_binding": true
   },
-  "extraction_state": "AUTHOR_CHALLENGE_PARTIAL_OPERATIVE_DELTA",
+  "extraction_state": "AUTHOR_CHALLENGE_OPERATIVE_DELTAS_CONSERVED_PENDING_EFFECTIVE_READBACK",
   "readback_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json",
   "operative_amendments": [
     {
@@ -522,7 +516,16 @@
       "revision": "A08T1R1",
       "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
       "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
-      "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f"
+      "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f",
+      "blob": "8d1fb587d962a388c649cd91723fe7aa416265d6",
+      "immutable_commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+      "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.md",
+      "revision": "A08T2",
+      "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+      "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW"
     }
   ]
 }
