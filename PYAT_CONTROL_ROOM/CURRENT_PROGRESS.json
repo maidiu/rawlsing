@@ -3440,11 +3440,11 @@
     "scope": "EXECUTED_AT_SHA metadata/index and author sourcefree structural selection court; candidate only",
     "resolver": {
       "pr": 1445,
-      "sha": "22d8b8b7a82957cded512688492d86c85f6a7064",
+      "sha": "2a2a4fdd544f4b7a083f421f4e14a642bd484589",
       "path": "WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py",
-      "test_run": 46223520101,
-      "job": 141223309874,
-      "tests": 10,
+      "test_run": 46231067992,
+      "job": 141246747584,
+      "tests": 14,
       "metadata_pins": 35,
       "status": "EXECUTED_AT_SHA",
       "independent_review": "NOT_CLAIMED",
@@ -3470,7 +3470,8 @@
         "guard": "PASS 782/150/62/82",
         "status": "EXECUTED_AT_SHA",
         "independent_review": "NOT_CLAIMED"
-      }
+      },
+      "prior_r1_sha": "22d8b8b7a82957cded512688492d86c85f6a7064"
     },
     "seam": "S-C11.operational_currentness_r1",
     "components": [
@@ -3484,7 +3485,7 @@
     "protected_head": "827714e83743056939894a39736d72ea16bdc6dd",
     "review": "NOT_CLAIMED",
     "g4_receiving": "PROPOSED",
-    "remaining": "independent selected closure and exact host authority; R3 original execution/current runtime custody; generic second family fixture; owner receiving",
+    "remaining": "owner-gated MainMac original SRC04 trial and exact SRC02 source/config/runner closure; actual owner-selected independently certified production and protected receiving; progressively integrate DHIKRYMULCH, HAQQMULCH and remaining estate through exact existing owner entrypoints; sourcefree trials not whole-pipeline qualification",
     "r2_trial_selection": {
       "status": "EXECUTED_AT_SHA",
       "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
@@ -3528,7 +3529,7 @@
       "scope": "12/12 resolver; 35 metadata pins; 3/3 sourcefree operation tests; actual SRC04 exact owner dispatch plan 3 phases, 5 absent local inputs, no original execution; no independent G5"
     },
     "progressive_trial_routes": {
-      "status": "PROPOSED",
+      "status": "EXECUTED_AT_SHA",
       "seams": [
         {
           "id": "OBSV:G1B-S28",
@@ -3543,7 +3544,63 @@
           "scope": "Existing L01 sourcefree world and empirical first consumer; historical #702 receipt distinct from author trial at composite checkout; no real CURRENT world grant."
         }
       ],
-      "native_actor_authority": "NO_GRANT"
+      "native_actor_authority": "NO_GRANT",
+      "receipt": {
+        "status": "EXECUTED_AT_SHA",
+        "resolver_sha": "2a2a4fdd544f4b7a083f421f4e14a642bd484589",
+        "selected_runtime_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+        "receiving_test_cut": "5e220157a03d7197f38fe2667134f4c244a1fbae",
+        "run": 46231067992,
+        "job": 141246747584,
+        "sourcefree_selection_tests": 14,
+        "pipeline_witnesses": 5,
+        "operations": {
+          "source-to-C11": 2,
+          "DHIKR-to-FF01": 1,
+          "PREV3-contextual-SEAM": 1,
+          "L01-world-consumer": 1
+        },
+        "metadata_pins": 35,
+        "integrity_counts": [
+          782,
+          150,
+          62,
+          82
+        ],
+        "native_owner_plan": "SRC04 R3 3 phases, 5 local custody absences in CI; no original execution",
+        "independent_review": "NOT_CLAIMED",
+        "protected_receiving": "NOT_CLAIMED",
+        "registration": "https://github.com/maidiu/rawlsing/pull/1445#issuecomment-7251518759",
+        "p0_registration": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-7251519093"
+      }
+    },
+    "r2_final_execution": {
+      "status": "EXECUTED_AT_SHA",
+      "resolver_sha": "2a2a4fdd544f4b7a083f421f4e14a642bd484589",
+      "selected_runtime_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+      "receiving_test_cut": "5e220157a03d7197f38fe2667134f4c244a1fbae",
+      "run": 46231067992,
+      "job": 141246747584,
+      "sourcefree_selection_tests": 14,
+      "pipeline_witnesses": 5,
+      "operations": {
+        "source-to-C11": 2,
+        "DHIKR-to-FF01": 1,
+        "PREV3-contextual-SEAM": 1,
+        "L01-world-consumer": 1
+      },
+      "metadata_pins": 35,
+      "integrity_counts": [
+        782,
+        150,
+        62,
+        82
+      ],
+      "native_owner_plan": "SRC04 R3 3 phases, 5 local custody absences in CI; no original execution",
+      "independent_review": "NOT_CLAIMED",
+      "protected_receiving": "NOT_CLAIMED",
+      "registration": "https://github.com/maidiu/rawlsing/pull/1445#issuecomment-7251518759",
+      "p0_registration": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-7251519093"
     }
   }
 }
