@@ -495,6 +495,112 @@ def trial_main(args):
     return 0 if plan["execution_authorized"] else 2
 
 
+def current_owner_dispatch(receipt, closure):
+    """Recover an already issued owner dispatch; never authenticate a new grant."""
+    if (receipt.get("comment_id") != 7249405896 or receipt.get("author") != "maidiu"
+            or receipt.get("updated_at") != "2026-11-29T02:24:14Z"):
+        return False
+    try:
+        c = gh_json("repos/maidiu/rawlsing/issues/comments/7249405896")
+        return (c["user"]["login"] == receipt["author"] and c["author_association"] == "OWNER"
+                and c["updated_at"] == receipt["updated_at"]
+                and closure["implementation_sha"] in c["body"]
+                and "country8 construct" in c["body"]
+                and "No new I03 until separately issued" in c["body"])
+    except (KeyError, OSError, ValueError, subprocess.CalledProcessError):
+        return False
+
+
+def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local_root, receipt_reader):
+    """Expose the incumbent owner-gated trial, not a source-read decision.
+    Selection, actual runtime authorization and production certification are separate.
+    No private source bytes are opened by G4.
+    """
+    sid = spec["source_id"]
+    frontiers, fatal = frontier_view(state, live, events)
+    key = f"{sid}:{mode}"
+    sel = state.get("operational_selection", {}).get(key)
+    quals = state.get("qualification", {}).get(key, [])
+    c = sel.get("closure", {}) if sel else {}
+    receipt = sel.get("owner_receipt", {}) if sel else {}
+    out = {"development_frontiers": frontiers, "qualification": quals,
+           "operational_selection": sel, "protected_baseline": state.get("protected_baseline"),
+           "source_specific": state.get("source_specific", {}).get(sid, {}),
+           "selection_class": "PROVISIONAL_OWNER_DISPATCH", "execution_authorized": False,
+           "production_certified": False, "native_authority": "INCUMBENT_OWNER_GATE_REQUIRED",
+           "independently_qualified_at_scope": qualification_matches(sel or {}, quals, key),
+           "invocation_available": False, "invocation_ready": False}
+    meta = spec["metadata_pin"]
+    if (not sel or sel.get("selection_class") != "PROVISIONAL_OWNER_DISPATCH"
+            or sel.get("selection_authority") != "EXISTING_CONSTRUCTION_OWNER_DISPATCH__REPORTED_NOT_NEW_GRANT"
+            or c.get("source_class") != "ORIGINAL_SOURCE" or c.get("operation") != "source-to-C11"
+            or c.get("source_sha256") != spec["identity"]["source_sha256"]
+            or c.get("base_file_sha256") != meta["file_sha256"]
+            or c.get("base_canonical_sha256") != meta["canonical_sha256"]):
+        fatal.append("STALE_OR_FOREIGN_OWNER_DISPATCH_CLOSURE")
+    if not isinstance(receipt, dict) or not receipt_reader(receipt, c):
+        fatal.append("CURRENT_EXISTING_OWNER_DISPATCH_NOT_VERIFIED")
+    head, tree, entry = c.get("implementation_sha"), c.get("tree_sha"), c.get("entrypoint")
+    deps = c.get("dependencies")
+    inputs = c.get("inputs")
+    flags = ("--config", "--qualified-runtime-config", "--codebook", "--binding-dir", "--physical-root")
+    if (not exact_sha(head) or not exact_sha(tree) or not exact_sha(c.get("entrypoint_blob"))
+            or not isinstance(deps, dict) or deps.get("whole_checkout_tree") != tree
+            or not all(exact_sha(v) for v in deps.values())
+            or not c.get("runtime_config_sha256") or not c.get("owner_gate")
+            or not isinstance(entry, str) or not entry.startswith("tools/") or not entry.endswith(".py")
+            or ".." in Path(entry).parts or c.get("phases") != ["preflight", "project", "construct"]
+            or c.get("country") != 8 or not isinstance(inputs, dict) or set(inputs) != set(flags)
+            or any(not isinstance(v, str) or Path(v).is_absolute() or ".." in Path(v).parts for v in inputs.values())):
+        fatal.append("INCOMPLETE_OR_INCOMPATIBLE_OWNER_DISPATCH")
+    affected = {head, tree, *(deps.values() if isinstance(deps, dict) else [])}
+    for e in list(state.get("adverse_evidence", [])) + events:
+        if (e.get("head") in affected and scope_applies(e.get("scope", {}), sid, mode)
+                and e.get("kind") in ("test_fail", "defect", "rejected", "superseded")):
+            fatal.append(f"ADVERSE_EVIDENCE:{e['kind']}:{e['head']}")
+    holds = list(fatal)
+    if not fatal:
+        out["required_checkout"] = {"sha": head, "tree_sha": tree, "entrypoint_blob": c["entrypoint_blob"]}
+        out["owner_gate"] = c["owner_gate"]
+        out["host_scope"] = c["host_scope"]
+        out["limitations"] = c["limitations"]
+        try:
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(runtime_root), *args],
+                                               stderr=subprocess.PIPE, text=True).strip()
+            if git("rev-parse", "HEAD") != head or git("rev-parse", "HEAD^{tree}") != tree:
+                holds.append("SELECTED_RUNTIME_HEAD_OR_TREE_MISMATCH")
+            if git("rev-parse", "HEAD:" + entry) != c["entrypoint_blob"]:
+                holds.append("SELECTED_ENTRYPOINT_BLOB_MISMATCH")
+            if git("status", "--porcelain", "--untracked-files=all"):
+                holds.append("SELECTED_RUNTIME_WORKTREE_DIRTY")
+        except (OSError, subprocess.CalledProcessError):
+            holds.append("SELECTED_RUNTIME_CHECKOUT_UNAVAILABLE")
+        paths = {k: str((Path(local_root).expanduser() / inputs[k]).resolve()) for k in flags}
+        out["required_local_inputs"] = paths
+        for flag, path in paths.items():
+            if not Path(path).exists():
+                holds.append("LOCAL_CUSTODY_MISSING:" + flag)
+        # Exact command templates are useful even before local custody is recovered.
+        # The actual owner runner reauthenticates all input bytes and current source
+        # authority; G4 cannot substitute this advisory existence check for it.
+        args = ["--expected-head", head, "--country", str(c["country"])]
+        for flag in flags:
+            args += [flag, paths[flag]]
+        out["invocation_plan"] = [
+            {"cwd": str(Path(runtime_root).resolve()),
+             "argv": ["python", "-m", entry[:-3].replace("/", "."), phase, *args],
+             "phase": phase, "requires": "Existing MainMac supervisor; proceed only after previous phase passes"}
+            for phase in c["phases"]]
+        out["invocation_available"] = True
+        out["invocation_ready"] = not holds
+    out["holds"] = sorted(set(holds))
+    out["status"] = ("HQ_CURRENTNESS_HOLD" if fatal else
+                     "PROVISIONAL_OWNER_DISPATCH_PLAN" if not holds else
+                     "PROVISIONAL_OWNER_DISPATCH_PLAN_LOCAL_HOLD")
+    return out
+
+
 def operational_main():
     ap = argparse.ArgumentParser(description="G4 metadata and source-to-C11 selection consultation")
     ap.add_argument("--operation", choices=tuple(OPERATIONS), required=True)
@@ -503,6 +609,7 @@ def operational_main():
     ap.add_argument("--mode", choices=MODES, default="metadata")
     ap.add_argument("--g4-root", type=Path, default=REPO)
     ap.add_argument("--runtime-root", type=Path, default=REPO)
+    ap.add_argument("--local-root", type=Path, default=Path.home())
     ap.add_argument("--out-dir", type=Path)
     args = ap.parse_args()
     if args.source == "TEST_ONLY" and args.mode == "testonly" and not args.all:
@@ -536,19 +643,29 @@ def operational_main():
         state = seam["operational_currentness_r1"]
         try:
             live, events = read_live(state)
-            plan = check_selection(spec, state, live, events, args.mode)
+            selection = state.get("operational_selection", {}).get(f"{sid}:{args.mode}", {})
+            if selection.get("selection_class") == "PROVISIONAL_OWNER_DISPATCH":
+                plan = selected_owner_dispatch(spec, state, live, events, args.mode, args.runtime_root, args.local_root, current_owner_dispatch)
+            else:
+                plan = check_selection(spec, state, live, events, args.mode)
             current = gh_json("repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"]
             if current != state["protected_baseline"]["head"]:
                 plan["holds"].append("PROTECTED_BASELINE_DRIFT:" + current)
+                if plan.get("selection_class") == "PROVISIONAL_OWNER_DISPATCH":
+                    plan["status"] = "HQ_CURRENTNESS_HOLD"
+                    plan["invocation_available"] = False
+                    plan["invocation_ready"] = False
+                    plan.pop("invocation_plan", None)
         except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
             plan = check_selection(spec, state, {}, [], args.mode)
             plan["holds"].append("LIVE_GITHUB_INTAKE_UNAVAILABLE:" + type(exc).__name__)
-        plan["holds"].extend(plan["source_specific"].get("holds_by_mode", {}).get(args.mode, []))
+        if plan.get("selection_class") != "PROVISIONAL_OWNER_DISPATCH":
+            plan["holds"].extend(plan["source_specific"].get("holds_by_mode", {}).get(args.mode, []))
     except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError) as exc:
         plan = {"holds": ["G4_OPERATIONAL_SEAM_RECORD_UNAVAILABLE:" + type(exc).__name__],
                 "execution_authorized": False}
     print(json.dumps({"status": "HQ_CURRENTNESS_HOLD", **spec, **plan}, sort_keys=True))
-    return 2
+    return 0 if plan.get("invocation_ready") else 2
 
 
 if __name__ == "__main__":

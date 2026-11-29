@@ -112,5 +112,15 @@ class TrialCourt(unittest.TestCase):
         self.assertIn("TEST_ONLY_CANNOT_BECOME_PRODUCTION", p["holds"])
         self.assertFalse(p["execution_authorized"])
 
+class OwnerDispatchCourt(unittest.TestCase):
+    def test_no_owner_dispatch_or_stale_pin_never_supplies_command(self):
+        st = state()
+        st["operational_selection"][KEY]["selection_class"] = "PROVISIONAL_OWNER_DISPATCH"
+        p = m.selected_owner_dispatch(SPEC, st, {}, [], "construct", Path("."), Path("."), lambda *_: False)
+        self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+        self.assertFalse(p["invocation_available"])
+        self.assertNotIn("invocation_plan", p)
+        self.assertFalse(p["execution_authorized"])
+
 if __name__ == "__main__":
     unittest.main()

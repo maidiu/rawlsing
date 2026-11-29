@@ -29,9 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin 9d2876648b0d86614dbdba91fee5b018c8eebc4a
-          git worktree add --detach /tmp/g4-receiving 9d2876648b0d86614dbdba91fee5b018c8eebc4a
-          for source in Afro5 ArabBar1; do
+          git fetch --depth=1 origin 40c04d880d9da7b42b988c977bb8f6d438364f05
+          git worktree add --detach /tmp/g4-receiving 40c04d880d9da7b42b988c977bb8f6d438364f05
+          for source in Afro5; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
             test "$rc" -eq 2
@@ -61,3 +61,25 @@ jobs:
           subprocess.run(c["argv"], cwd=c["cwd"], env={**os.environ,**c["environment"]}, check=True)
           PY
           done
+
+      - name: Resolve existing original owner trial without touching private inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          git fetch --depth=1 origin c1785c5c966b02593896cee77b0716408018d7a6
+          git worktree add --detach /tmp/g4-src04-r3 c1785c5c966b02593896cee77b0716408018d7a6
+          rc=0
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode construct --g4-root /tmp/g4-receiving --runtime-root /tmp/g4-src04-r3 --local-root /tmp/g4-no-private-inputs > /tmp/g4-src04-owner.json || rc=$?
+          test "$rc" -eq 2
+          python - <<'PY'
+          import json
+          d=json.load(open("/tmp/g4-src04-owner.json"))
+          assert d["status"]=="PROVISIONAL_OWNER_DISPATCH_PLAN_LOCAL_HOLD", d["holds"]
+          assert d["invocation_available"] and not d["invocation_ready"]
+          assert not d["production_certified"] and not d["execution_authorized"]
+          assert len(d["invocation_plan"])==3
+          assert all(x["argv"][2]=="tools.pyat_src04_original_preparation" for x in d["invocation_plan"])
+          assert len([x for x in d["holds"] if x.startswith("LOCAL_CUSTODY_MISSING:")])==5
+          print("ORIGINAL_OWNER_PLAN",d["status"],d["holds"],[x["phase"] for x in d["invocation_plan"]])
+          PY
