@@ -3518,6 +3518,32 @@
       },
       "scope": "MainMac country8 preflight/project/construct; current authority remains in original runner",
       "prior_adverse_pin_correction": "8f8dc08b491e9e20b8ddb7a1c3df4155ef8033d4 original R2; 2b60e762 test-only correction"
+    },
+    "r2_owner_plan_receipt": {
+      "resolver_sha": "d32d4b27ac102d727f3d18c0d5aeaa06ba289214",
+      "receiving_test_cut": "40c04d880d9da7b42b988c977bb8f6d438364f05",
+      "run": 46230710098,
+      "job": 141245642388,
+      "status": "EXECUTED_AT_SHA",
+      "scope": "12/12 resolver; 35 metadata pins; 3/3 sourcefree operation tests; actual SRC04 exact owner dispatch plan 3 phases, 5 absent local inputs, no original execution; no independent G5"
+    },
+    "progressive_trial_routes": {
+      "status": "PROPOSED",
+      "seams": [
+        {
+          "id": "OBSV:G1B-S28",
+          "operation": "PREV3-contextual-SEAM",
+          "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+          "scope": "Existing C6 contextual input, not actual N10W world/actor admission. Existing G4 S28 narrower sourcefree route; original predicate and status conserved."
+        },
+        {
+          "id": "ASTRA:REQ:N9:N10W",
+          "operation": "L01-world-consumer",
+          "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
+          "scope": "Existing L01 sourcefree world and empirical first consumer; historical #702 receipt distinct from author trial at composite checkout; no real CURRENT world grant."
+        }
+      ],
+      "native_actor_authority": "NO_GRANT"
     }
   }
 }

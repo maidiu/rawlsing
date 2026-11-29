@@ -30,7 +30,7 @@ function validateOperationalState(s){
 }
 function validateRows(index,parity,components,seams,manifest){
  const specs=[[index,"id",782],[parity,"obligation_id",150],[components,"id",62],[seams,"edge_id",82]];
- const failures=[...validateOperationalState(seams.find(x=>x.edge_id==="S-C11")?.operational_currentness_r1),...validateOperationalState(seams.find(x=>x.edge_id==="S-I05")?.operational_currentness_r1)];for(const [rows,key,count] of specs){if(rows.length!==count)failures.push("G4_EXPECTED_"+count+"_FOUND_"+rows.length);if(new Set(rows.map(x=>x[key])).size!==rows.length)failures.push("DUPLICATE_"+key)}
+ const active=seams.filter(x=>x.operational_currentness_r1);const operations=active.map(x=>x.operational_currentness_r1.operation);const failures=active.flatMap(x=>validateOperationalState(x.operational_currentness_r1));if(!operations.includes("source-to-C11")||!operations.includes("DHIKR-to-FF01")||new Set(operations).size!==operations.length||operations.some(x=>!x))failures.push("G4_OPERATION_ROUTE_IDENTITY_DRIFT");for(const [rows,key,count] of specs){if(rows.length!==count)failures.push("G4_EXPECTED_"+count+"_FOUND_"+rows.length);if(new Set(rows.map(x=>x[key])).size!==rows.length)failures.push("DUPLICATE_"+key)}
  if(index.filter(x=>x.kind==="GUIDE_SECTION").length!==11)failures.push("SECTION_COUNT");
  if(index.filter(x=>x.kind==="GUIDE_SECTION"&&!x.g4_once_20261120).length)failures.push("CHAPTER_CROSSWALK_LOST");
  if(parity.some(x=>!x.g4_once_20261120))failures.push("FUNCTION_EVIDENCE_LANE_LOST");
