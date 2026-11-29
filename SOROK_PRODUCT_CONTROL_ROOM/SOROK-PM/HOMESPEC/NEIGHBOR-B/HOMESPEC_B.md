@@ -1,3 +1,451 @@
+# NEIGHBOR HOMESPEC B — NB-R010-DUEL01
+
+**ACTIVE DUEL AMENDMENT NOTICE.** The readable body below is the NB-R009 pre-duel projection, retained for ancestry. The active candidate requires the machine-readable [B_DUEL_01.jsonl](B_DUEL_01.jsonl) amendment overlay declared by [HOMESPEC_B.jsonl](HOMESPEC_B.jsonl). Do not use superseded minimum/full wording or aggregate grades from the pre-duel projection. Author correction, not independent verification or protected receiving.
+
+Pre-duel [A-R007](https://github.com/maidiu/rawlsing/blob/214e7c2fcac906a9b4fe842a06abd3aa5be2415d/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json) and [NB-R009](https://github.com/maidiu/rawlsing/blob/7193822f0279105eab8e5d47e18f504ae7cade47/SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl) conserved exactly. Common HOME blob 951fae9c22dc39dd526a635b047dc33e5aaa57bf.
+
+## Duel 01 — material findings and active corrections
+
+### NB-D01-F001 — FALSE_MINIMUM (CRITICAL)
+Affected: NEI-A-R061, NB-R079. HOME: [L50](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L50), [L52](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L52), [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271), [L291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291).
+A-R061 locally allows enjoyment 'or its absence', contrary to A-R007's general null-only prohibition (SC015). B-R079 can over-demand later significance for historically acquired pleasure. Immediate pleasure and acquired relational pleasure are distinct.
+
+Consequence: A sterile engine could pass a null-only local threshold; a real instance of pleasure could fail because it produces no further visit or durable change.
+
+Correction: Actual particular history recruits genuine enjoyment/restful company or desire for continuation, operative in actual receipt, effort or chosen activity. No required mutuality or lasting change. Immediate first-contact pleasure belongs to A-R006/B-R008; full closure includes distinct forms of acquired pleasure and independently sought company.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F002 — MISSING_INTERCONSTITUTION (HIGH)
+Affected: NEI-A-R060, NB-R077. HOME: [L263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263), [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271).
+A-R060's later action drawing on shared convention can be counterfeited by preinstalled teamwork; B-R077 better names complementary practice but demands changed procedure/time/attention and separate experience in its minimum. Mere coincident individual habits are not joint historical acquisition.
+
+Consequence: A static macro or proximity bonus could counterfeit a particular way of being together; genuinely fluent practice might be denied for lacking measurable speed or mutual delight.
+
+Correction: Actual co-practice forms complementary relation-specific method or expectations in independently acting participants; later actual joint performance uses the acquired coordination. No required measurable gain or new enduring change. Full shorthand, task/attention economy, practical/cultural/expressive activity, uneven costs and loss of material conditions.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F003 — MINIMUM_CONFLATED_WITH_FULL (HIGH)
+Affected: NEI-A-R062, NB-R080. HOME: [L269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269), [L319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319).
+A-R062 correctly allows changed expressive possibility without new speech. B-R080 requires changed expression/inhibition and continuing consequence; B-C3 does not independently articulate thinkability, joking possibility and misrecognition. Neither should collapse positive practical acquaintance into a disclosure gate.
+
+Consequence: The work can change what becomes speakable without anything actually being disclosed. A chore-payout engine can counterfeit coactivity's causal role.
+
+Correction: Actual activity changes a real condition of expression/reception which operates in actor-owned recruitment/effort/reachability. Full distinguishes thinkability, expression, receipt, self-receipt and acquaintance through practice without interview.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F004 — MINIMUM_CONFLATED_WITH_FULL (HIGH)
+Affected: NB-R081. HOME: [L265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [L273](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L273), [L275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [L289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289).
+B-R081 bundles valuation/access/consent/material consequences and divergent future conduct in its minimum. A-R064's two-dimension operative distinction is more discriminating.
+
+Consequence: Partial realization can be denied, or irrelevant separate consent flags mistaken for contradictory relational valuation.
+
+Correction: Require at least two relevant dimensions with distinct operative causal authority; no all-dimensions or every-pair witness. Full preserves eleven dimensions and opposed movements, without scalar flourishing.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F005 — COMPOUND_CONDITION (HIGH)
+Affected: NB-R084. HOME: [L265](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L265), [L275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [L277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277), [L279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279).
+B-R084.C1 aggregates six owner-distinct dimensions; A-R063.C01–C06 separately adjudicates them. Their implementation states can differ.
+
+Consequence: Event custody could conceal absence of relation-conditioned self, model, memory or network effects.
+
+Correction: Conserve C1 as ancestry/conjunction, split six child conditions with source correspondence; C2 remains navigation boundary. Minimum operative objective event/tie and independently owned relevant personal dimension; full all six connections.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F006 — COMPOUND_CONDITION (HIGH)
+Affected: NEI-A-R065, NB-R082, NB-R083. HOME: [L275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [L277](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L277), [L297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297).
+A-R065.C03–C05 and B-R083.C2 group need-domain, intensity, target, recognized role, expected cost and expression. Relation-conditioned organization is not just a static person-indexed investment.
+
+Consequence: A person-indexed feeling or role tag could counterfeit acquired powers of play, care-seeking and disagreement, without actual seeking costs or historically changing organization.
+
+Correction: Keep relation-conditioned acquisition distinct but interconstitutive with directed investment; separate six dimensions without prescribing variables. One acquired possibility/need/defense must actually recruit or inhibit, no mandatory transfer or outward act.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F007 — LOST_DISTINCTION (HIGH)
+Affected: NEI-A-R066, NB-R085. HOME: [L279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279), [L297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297), [L401](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L401).
+A-R066.C03 preserves accurate familiar-sign recognition with wrong causal explanation. B-R085 contextually routes this elsewhere but omits a local independent condition; B minimum also demands actual repetition and changed action, while private reactivation can be consequential without visible change.
+
+Consequence: Refunctionalization could become a new emotion label plus diagnostic narrator, or genuine changed function denied unless externally expressed.
+
+Correction: Historical convention remains real; later history changes operative meaning/recruitment/inhibition. Separate visible sign, recognition and causal attribution; no required repetition or visible difference.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F008 — FALSE_MINIMUM (HIGH)
+Affected: NB-R088. HOME: [L287](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L287), [L289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289), [L291](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L291).
+B-R088 allows 'strong investment or none' and demands chosen/refused commitment and material/social afterlife. A-R068 (SC015) correctly requires positive operation without extreme intensity or commitment.
+
+Consequence: Nonattachment could be credited as attachment; genuine anticipation or seeking could be rejected without costly commitment.
+
+Correction: One actual historically formed particular attachment affects actor anticipation, effort, inhibition, invitation or conduct. Nonattachment lawful but not positive evidence; full permits intense and costly developments without forcing or suppressing them.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F009 — ARTIFICIAL_FRAGMENTATION (HIGH)
+Affected: NEI-A-R006, NEI-A-R068, NB-R089. HOME: [L52](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L52), [L263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263), [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289).
+A-R068.C05 subsumes recognizable invitations, ordinary habit, practical trust and silence under intense attachment; L289 allows practical familiarity without emotional centrality. B-R089 distinguishes it but minimum over-demands changed later action or availability.
+
+Consequence: An engine with romance and permissions may never enable ordinary knowledge of a person's habits; grading attachment can conceal that deficit.
+
+Correction: Adjudicate acquired uneven practical familiarity independently of intense attachment. Actual history yields one operative specific recognition, expectation or responsibility possibility. No increased closeness or subsequent invitation required.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F010 — FALSE_MINIMUM (HIGH)
+Affected: NEI-A-R072, NB-R095. HOME: [L269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269), [L303](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L303), [L305](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L305), [L319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319).
+Both local minima permit withheld/refused response alone. Refusal is actual but does not establish positive self-giving. A manifest's null rule needs local precision.
+
+Consequence: A permanently withholding engine may appear to possess self-disclosure capacity; requiring painful confession would be the opposite error.
+
+Correction: Positive self-giving requires one actual independently selected outward volunteered/answered/partial expression of own experience, practice or concern; refusal is a distinct lawful pathway. No required intimate revelation, comprehension or lasting consequence.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F011 — FALSE_MINIMUM (HIGH)
+Affected: NB-R097. HOME: [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309).
+B-R097 includes question/nonquestion and independent response/refusal. A-R074 explicitly requires actual independently recruited inquiry-directed effort, including interruption, without compulsory answer.
+
+Consequence: A zero-initiative engine could pass; a real question into silence could fail.
+
+Correction: Positive inquiry requires actual actor-owned question-directed effort or performed question rooted in particular history and purpose; no answer required. Noninquiry lawful, not positive proof.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F012 — MISSING_INTERCONSTITUTION (HIGH)
+Affected: NEI-A-R069, NEI-A-R075, NEI-A-R077, NEI-A-R078, NB-R091, NB-R099, NB-R101, NB-R103. HOME: [L297](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L297), [L315](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L315), [L317](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L317), [L319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319), [L321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321), [L323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323).
+B local model/self-articulation minima over-demand future feedback or action. A's narrower local operation is stronger, but A-R075's one-model minimum is not sufficient for a reciprocally coupled loop. An actual human's psychological change cannot be imposed as software evidence.
+
+Consequence: Inert model fields plus independent behavior could masquerade as recursive acquaintance, or actual present inhibition denied for lacking further episode.
+
+Correction: Separate local model operation, altered self-articulation, authored return to actual action and reciprocal feedback when claimed. Full requires operative causal feedback if applicable; no compulsory correction, agreement, human improvement, visibility or infinite nesting.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F013 — MISSING_INTERCONSTITUTION (CRITICAL)
+Affected: NEI-A-R036, NEI-A-R040, NEI-A-R041, NEI-A-R078, NB-R044, NB-R048, NB-R050, NB-R102. HOME: [L166](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L166), [L170](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L170), [L172](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L172), [L174](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L174), [L176](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L176), [L178](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L178), [L182](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L182), [L188](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L188), [L190](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L190), [L192](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L192), [L321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321), [L323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323).
+Both preserve learned perception, cue provenance and resistant evidence, but a fixed expert category plus cue log and occasional contrary detail can satisfy disconnected local records. The current direct user specifically emphasizes adaptive phenomenal presentation; L190's optional comparison method is not the entire adaptive capacity.
+
+Consequence: A formally safe renderer might never learn through actual human participation; a self-confirming adaptive renderer might censor unanticipated ordinary evidence and thereby imprison the human's interpretation.
+
+Correction: Where mediation is lawfully adaptive, actual provenance-qualified independent noticing, supplied-cue learning and authored conduct inform later eligible presentation choices with uncertainty, without treating intervention as independent prior evidence. Accessible resistance has an operative entry path; later human activity can revise mediation. No compulsory profile, algorithm, diagnosis, collection or correction.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F014 — SOURCE_AUTHORITY_CONFLICT (HIGH)
+Affected: NB-R074, NB-R075. HOME: [L239](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L239), [L253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253), [L255](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L255), [L395](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L395), [L421](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L421).
+B-R075.C1 forbids visitor as sole cause; A-SC004 already corrected the equivalent overbroad prohibition. HOME excludes sovereign historical authorship, not sole proximate contribution to a local effect. B-R074 requires later consequences even when actual joint outcome itself is sufficient local operation.
+
+Consequence: Anti-visitor bias erases real generosity, harm or initiative; actual ordinary joint accomplishment could be denied without developmental afterlife.
+
+Correction: Correct proximate versus total historical causation. Minimum two independent contributions composing actual common result/practice, with own authority and qualified receipt; no mandatory unequal feelings or later development.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F015 — MINIMUM_CONFLATED_WITH_FULL (MEDIUM)
+Affected: NB-R087. HOME: [L281](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L281), [L283](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L283).
+B-R087 minimum requires actual external voluntary testimony. A-R067 correctly distinguishes the positive possibility from human choice to converse or an in-product feature.
+
+Consequence: Competent branch continuity could be misgraded because people decline to discuss; engineers might construct unauthorized social layer.
+
+Correction: Qualified common/local history and truthful evidence enable optional human comparison. Actual external exchange remains human-owned; lawful in-world re-entry separately adjudicable.
+
+A response and independent verification pending where applicable.
+
+### NB-D01-F016 — MISSING_INTERCONSTITUTION (CRITICAL)
+Affected: NEI-A-R105, NB-R143. HOME: [L50](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L50), [L58](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L58), [L253](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L253), [L263](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L263), [L267](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L267), [L269](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L269), [L271](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L271), [L275](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L275), [L279](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L279), [L289](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L289), [L309](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L309), [L319](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L319), [L321](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L321), [L323](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L323), [L421](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L421), [L429](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L429), [L431](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L431), [L433](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L433), [L436](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L436), [L446](https://github.com/maidiu/rawlsing/blob/f1ed9d41ea8c5d004786b8218dfeec86a9afbf82/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L446).
+A-R105 has a strong guarded nine-junction composition; B-R143 compresses different powers into a serial chain. Both integrated minima could pass a sterile encounter. Full positive relational composition lacks explicit junction from actual common activity and separate acquisition to later joint practice, pleasure, expressibility and recognizable phenomenal opportunity. A's general temporal feedback does not distinctly require this experiential consumer.
+
+Consequence: World, actor choice, perception and ledger can each work while familiar, enjoyable, transformative particular life never becomes possible. Conversely an obligatory bonding milestone would counterfeit autonomy.
+
+Correction: Keep narrow integrated agency minimum. Full joins independent life→actual shared opportunity and separately authored contributions→objective common practice plus separate receipt/acquisition→later operative joint convention or relation-specific possibility→qualified available experience and independently chosen further participation→unwitnessed continuing histories. Guarded conditional junctions, not one compulsory success path. Preserve A's nonserial causal directions; positive relational circuit becomes genuinely available across history.
+
+A response and independent verification pending where applicable.
+
+## Active B amendments (normative over pre-duel body)
+
+### NB-R079
+NB-D01-F001
+
+**Minimum:** Actual particular shared history and current expressive/co-active occasion recruit at least one genuine actor-owned enjoyment, restful company or desire for continuation, operative in experience, attention, effort or chosen activity. No required reciprocal enjoyment, further visit, visible sign or durable change. Lawful nonenjoyment alone does not establish positive enjoyment capacity. First-contact pleasure is separately admissible under R008.
+
+**Full:** Actual shared timing/memory may produce humor, restful silence, practical rhythm, independently sought company beyond practical need and enjoyment as relation-forming activity; separate reasons/existence of enjoyment, human experiential evidence, unequal costs and changing meaning. All four demands remain functional across relevant circumstances, not compulsory together.
+
+
+
+Full effective constituent IDs: NB-R079.C1, NB-R079.C2, NB-R079.C3, NB-R079.C4.
+
+### NB-R077
+NB-D01-F002
+
+**Minimum:** Actual shared practice/negotiation forms complementary relation-specific expectations or method in independently acting participants; at least one later actual joint performance draws causally on this acquired coordination under relevant material conditions. Preinstalled co-occurrence fails. No required speed gain, mutual enjoyment, visible contrast or additional durable change.
+
+**Full:** Actual joint acquisition changes available coordination rather than merely label bond; practical, expressive and cultural practice, shorthand, handoff, reduced explicit negotiation, divided attention, forms unavailable alone, particular ease and humor, uneven experience/cost, transformation or loss under changed material conditions. No prescribed repetitions.
+
+
+
+Full effective constituent IDs: NB-R077.C1, NB-R077.C2, NB-R077.C3, NB-R077.C4, NB-R077.C5, NB-R077.C6, NB-R077.C7.
+
+### NB-R080
+NB-D01-F003
+
+**Minimum:** Actual co-activity changes a real condition of thought, expression or reception (attention, timing, scrutiny, audience, obligation), operative in actor-owned recruitment/reachability or inhibition. New speech and durable consequences are optional. Chore-triggered disclosure or inert context label fails.
+
+**Full:** Different actual activities can alter thought, sayability, unsayability, joking possibility and misunderstanding. Preserve changed reachable expression, actual selected/performed act, qualified receipt and later self-receipt; enjoyable silence and practical acquaintance without interview or disclosure remain real.
+
+- NB-R080.C6: The actual manner of shared activity can alter whether an experience or topic is thinkable, unsayable, jokingly possible or liable to misunderstanding independently of whether a new disclosure occurs.
+
+Full effective constituent IDs: NB-R080.C1, NB-R080.C2, NB-R080.C3, NB-R080.C4, NB-R080.C5, NB-R080.C6.
+
+### NB-R081
+NB-D01-F004
+
+**Minimum:** At least two relevant relational dimensions have separately grounded operative causal authority in an actual relation; change or constraint in one does not automatically determine the other, with an actual effect on valuation, possibility, recruitment, conduct or authorization. No simultaneous access/consent/benefit event or divergent future conduct required.
+
+**Full:** All eleven dimensions retain independent historical operation wherever relevant; actual opposed movement and unequal labor, felt ease, attachment, dependence, domain-specific trust, access and consent remain possible. No requirement every pairwise combination occur; flourishing remains separately contestable.
+
+
+
+Full effective constituent IDs: NB-R081.C1, NB-R081.C2, NB-R081.C3, NB-R081.C4, NB-R081.C5, NB-R081.C6, NB-R081.C7, NB-R081.C8, NB-R081.C9, NB-R081.C10, NB-R081.C11, NB-R081.C12, NB-R081.C13, NB-R081.C14, NB-R081.C15.
+
+### NB-R084
+NB-D01-F005
+
+**Minimum:** Actual common event or objective tie has operative historical/material significance and at least one relevant actor-owned model, organization or memory remains separately authoritative. No requirement all six or third-party effects in one local instance.
+
+**Full:** All six dimensions operate under distinct owners and interconnect: event history, objective ties, separate models, person-owned organization, memory and network consequences. C1 is conserved conjunction, not additional grade; C3–C8 are distinct.
+
+- NB-R084.C3: Common event history is independently authoritative, not the sum of individual recollections.
+- NB-R084.C4: Objective commitments, projects, permissions, routines, co-owned objects and material dependencies can operate independently of either person's belief.
+- NB-R084.C5: Each participant's relation model is separately owned and fallible.
+- NB-R084.C6: Relation-conditioned organization of self belongs to the respective person's psychological history.
+- NB-R084.C7: Each person's memory and later reinterpretation remain independently owned.
+- NB-R084.C8: Network consequences have distinct actual participants, events and authority rather than deriving solely from the dyad.
+Aggregate-only ancestry: NB-R084.C1.
+
+Full effective constituent IDs: NB-R084.C2, NB-R084.C3, NB-R084.C4, NB-R084.C5, NB-R084.C6, NB-R084.C7, NB-R084.C8.
+
+### NB-R082
+NB-D01-F006
+
+**Minimum:** Actual particular relation history forms an actor-owned relation-conditioned possibility or inhibition operative in current recruitment, anticipation, effort or action. A name-indexed feeling or special dialogue script is insufficient. No required visible change, transfer or later reconstitution.
+
+**Full:** Acquired play, care-seeking, disagreement, truthful speech, defensive magnanimity, indispensability and inhibited refusal may coexist, be partly inaccessible, generalize or stay particular. Historical formation and actor ownership determine operative role.
+
+
+
+Full effective constituent IDs: NB-R082.C1, NB-R082.C2, NB-R082.C3, NB-R082.C4.
+
+### NB-R083
+NB-D01-F006
+
+**Minimum:** Actual historically acquired directed investment in a target/role/risk under a relevant expected cost becomes operative in actor-owned recruitment, anticipation, effort or inhibition. No required overt appeal, loss, transfer or durable consequence.
+
+**Full:** All six named dimensions remain independently consequential; one need can recruit appeal/refusal/silence, trust enable play while shame inhibits disclosure, old pleasure raise possible loss cost without present enjoyment. C2 is conserved conjunction; C6–C11 are separately adjudicable.
+
+- NB-R083.C6: Need-domain can condition recruitment independently of investment intensity.
+- NB-R083.C7: Intensity can vary without automatically changing need-domain, target, role or expression.
+- NB-R083.C8: A particular Other or recognition can be a distinct acquired target rather than an automatically transferable investment.
+- NB-R083.C9: Recognized role can condition the person's reachable way of acting with this Other independently of magnitude.
+- NB-R083.C10: Expected cost of seeking or losing recognition can alter effort or inhibition independently of need intensity.
+- NB-R083.C11: Actually expressed act is independently settled and need not directly correspond to directed investment, role or expected cost.
+Aggregate-only ancestry: NB-R083.C2.
+
+Full effective constituent IDs: NB-R083.C1, NB-R083.C3, NB-R083.C4, NB-R083.C5, NB-R083.C6, NB-R083.C7, NB-R083.C8, NB-R083.C9, NB-R083.C10, NB-R083.C11.
+
+### NB-R085
+NB-D01-F007
+
+**Minimum:** Actual acquired convention remains available after relevant subsequent experience and has a changed operative current meaning, recruitment or inhibition in an independent participant. Actual repetition, visible difference or later overt act is not required where convention is genuinely reactivated. Original history remains fixed.
+
+**Full:** Familiar words, gesture, timing, humor or practice can refunction through later history, with distinct pleasure, defense, grief, nostalgia, relief, indifference, receipt and testimony. Accurate recognition may coexist with false causal attribution. Common historical convention does not disappear.
+
+- NB-R085.C5: Accurate recognition of a familiar sign does not establish the cause of its current psychological function.
+
+Full effective constituent IDs: NB-R085.C1, NB-R085.C2, NB-R085.C3, NB-R085.C4, NB-R085.C5.
+
+### NB-R088
+NB-D01-F008
+
+**Minimum:** At least one historically formed particular attachment or strong directed investment actually affects actor-owned anticipation, seeking, invitation, effort, inhibition or conduct under actual conditions. It cannot confer Other's consent. Nonattachment alone is not positive proof; no extreme intensity, commitment or material rearrangement required.
+
+
+
+Full effective constituent IDs: NB-R088.C1, NB-R088.C2, NB-R088.C3, NB-R088.C4, NB-R088.C5.
+
+### NB-R089
+NB-D01-F009
+
+**Minimum:** Actual shared participation produces one particular acquired practical recognition, expectation or responsibility-specific possibility operative in perception, preparation, access or activity with this person. No required deeper attachment, subsequent invitation or visible behavioral change. Stored dossier trivia fails.
+
+**Full:** Practical familiarity, responsibility-specific trust, private knowledge, access, enjoyment, ordinary significance and emotional centrality can develop unevenly. Invitations, refusals, jokes, silence and availability can become recognizable consequences of actual history. Mundane acquaintance does not presuppose strong attachment.
+
+
+
+Full effective constituent IDs: NB-R089.C1, NB-R089.C2, NB-R089.C3, NB-R089.C4.
+
+### NB-R095
+NB-D01-F010
+
+**Minimum:** Positive self-giving: situated actor-owned concern, experience, activity or received question recruits one actual independently selected volunteered, answered or partial outward expression, with qualified recipient access if any. Refusal/inhibition: independently settled withholding is a genuine different path, not proof of self-giving. No required private confession, comprehension, later insight or durable consequence.
+
+**Full:** Actual spontaneous mundane and difficult self-giving, partial response, truthful/mistaken self-explanation, lies, redirection, inquiry, indirect speech and refusal remain possible. Desire, ability, realized act, other receipt and later self-reception vary separately. No ladder or entitlement.
+
+
+
+Full effective constituent IDs: NB-R095.C1, NB-R095.C2, NB-R095.C3, NB-R095.C4, NB-R095.C5.
+
+### NB-R097
+NB-D01-F011
+
+**Minimum:** At least one actual particular history, evidence, need or wish for company recruits actor-owned inquiry-directed effort or performed question, including genuine interruption. Human response is independent and optional. Noninquiry is lawful, not positive proof; quota-driven follow-up fails.
+
+
+
+Full effective constituent IDs: NB-R097.C1, NB-R097.C2, NB-R097.C3, NB-R097.C4, NB-R097.C5, NB-R097.C6.
+
+### NB-R091
+NB-D01-F012
+
+**Minimum:** Qualified particular historical evidence forms or sustains one actor-owned fallible expectation or self-position that actually influences appraisal, anticipation, effort, inhibition or action. No required subsequent feedback, changed visible act or corrected attribution.
+
+
+
+Full effective constituent IDs: NB-R091.C1, NB-R091.C2, NB-R091.C3, NB-R091.C4.
+
+### NB-R099
+NB-D01-F012
+
+**Minimum:** One historically grounded mistaken model actually recruits appraisal, inhibition, effort or response without altering original event/access. For a reciprocal feedback claim, another independently performed and received event must enter further participant model/response. One directional operation establishes only the local portion; no compelled correction.
+
+
+
+Full effective constituent IDs: NB-R099.C1, NB-R099.C2, NB-R099.C3, NB-R099.C4.
+
+### NB-R101
+NB-D01-F012
+
+**Minimum:** Actual particular relation history changes one actor-owned possibility of recognizing or articulating experience, or inhibits that possibility through changed relational cost. Changed reachability is operative even without outward speech, transfer, listener recognition or further durable change.
+
+
+
+Full effective constituent IDs: NB-R101.C1, NB-R101.C2, NB-R101.C3, NB-R101.C4, NB-R101.C5.
+
+### NB-R103
+NB-D01-F012
+
+**Minimum:** At least one qualified model or interpretation becomes operative in a subsequent actual authored question, withdrawal, help, other act or historically grounded inhibition. Independent material/actor consequence and new evidence are settled if they occur. A fully recursive circuit additionally requires received consequence to enter further model-conditioned activity; no required revision or visible event on every path.
+
+
+
+Full effective constituent IDs: NB-R103.C1, NB-R103.C2.
+
+### NB-R044
+NB-D01-F013
+
+**Minimum:** One actual accessible signal and relevant acquired recognition/current attention produce qualified detection or finer discrimination distinct from causal attribution. Equivalent evidence/observer conditions may yield identical presentation. No mandatory later human act or novelty. Full adaptive mediation requires R048's qualified evidence-to-presentation consumer where permitted.
+
+
+
+Full effective constituent IDs: NB-R044.C1, NB-R044.C2, NB-R044.C3, NB-R044.C4, NB-R044.C5, NB-R044.C6, NB-R044.C7, NB-R044.C8, NB-R044.C9.
+
+### NB-R048
+NB-D01-F013
+
+**Minimum:** Actual accessible feature and exposure route → qualified human inspection, recognition, supplied-cue use or subsequent learning → where adaptation is permitted, that evidence actually conditions a later eligible presentation choice without treating supplied exposure as independent prior preference. Retain treatment distinction and uncertainty. Static category or inert log fails positive adaptation; provenance boundary separately creditable.
+
+**Full:** Across objects, expression, cultural/practical activity and acquired vocabulary, retain existence, apparentness, narrator naming, independent inquiry, prior knowledge, prompted response and later learning. Legitimately permitted learned mediation changes from actual qualified evidence/activity, remains defeasible and can be altered by resistant ordinary evidence. No compulsory profiling, collection, fixed algorithm or comparison UI; actor-local knowledge separate.
+
+- NB-R048.C7: Within legitimately permitted adaptive presentation, provenance-qualified actual human attention or later acquired recognition can become operative in subsequent eligible presentation choices rather than remain a log.
+- NB-R048.C8: Model-supplied exposure can contribute to actual later learning that affects future mediation, but treatment provenance remains distinct from independently acquired antecedent evidence.
+
+Full effective constituent IDs: NB-R048.C1, NB-R048.C2, NB-R048.C3, NB-R048.C4, NB-R048.C5, NB-R048.C6, NB-R048.C7, NB-R048.C8.
+
+### NB-R050
+NB-D01-F013
+
+**Minimum:** An actual accessible ordinary feature outside the currently favored frame retains an operative route into finite presentation under real sensory/salience conditions despite adaptive predictions. Human may notice, ignore or reinterpret; no required correction or guaranteed disconfirmation event. Fabricated counterexample or token random novelty fails.
+
+**Full:** Adaptive presentation preserves ordinary baseline salience and accessible unanticipated evidence that may resist the visitor's frame. Human-owned noticing, inquiry and action may transform interpretation and, where permitted and provenance-qualified, later mediation. No forced political conclusion, compulsory lesson or mandatory voluntary comparison feature.
+
+- NB-R050.C5: Lawfully available resistant evidence can enter the actual human evidentiary field and, through independently chosen noticing, inquiry or subsequent conduct, contribute to revision of a permitted adaptive lens; no guaranteed correction.
+
+Full effective constituent IDs: NB-R050.C1, NB-R050.C2, NB-R050.C3, NB-R050.C4, NB-R050.C5.
+
+### NB-R102
+NB-D01-F013
+
+**Minimum:** Actual encounter offers qualified particular evidence and meaningful human-owned opportunities to notice, interpret, participate and learn. A changed human-authored act, if chosen, enters actual history. No required actual human psychological change, reflection session or inference. Adaptive mediation separately governed by R048/R050; experiential evidence distinct from runtime operation.
+
+
+
+Full effective constituent IDs: NB-R102.C1, NB-R102.C2, NB-R102.C3, NB-R102.C4.
+
+### NB-R074
+NB-D01-F014
+
+**Minimum:** At least two independently selected actual contributions under real material/social conditions compose actual common practical, caring, cultural or expressive activity/result, including genuine partial accomplishment. Preserve separate participant authority and qualified receipt where present. No required different feelings, every later consequence, completion or lasting change.
+
+**Full:** Actual contributions make practical, expressive, cultural and caring activity possible or different; conserve content, actor purposes, labor/cost, unequal power, reception, incomplete/conflicted activity and later effects when warranted. Acquired joint practice and pleasure require their distinct R077/R079 history, not a scene label.
+
+
+
+Full effective constituent IDs: NB-R074.C1, NB-R074.C2, NB-R074.C3, NB-R074.C4, NB-R074.C5.
+
+### NB-R075
+NB-D01-F014
+
+**Minimum:** Ongoing independent social activity offers an actual human-authored attempt, refusal or participation independently settled under relevant conditions; actual effect or qualified null binds history. Human may be sole proximate contributor to a specific local effect without becoming sole historical author of another life.
+
+
+- NB-R075.C1 corrected: Visitor action, refusal or departure can alter ongoing social activity, help or harm; the visitor may directly cause a particular effect without becoming sovereign or sole historical author of another person's continuing life.
+
+Full effective constituent IDs: NB-R075.C1, NB-R075.C2, NB-R075.C3.
+
+### NB-R087
+NB-D01-F015
+
+**Minimum:** Qualified common origin and independent branch-specific actual experiences retain honest scope allowing voluntary comparison outside fiction. No actual external conversation, built-in facility or changed interpretation required. Any testimony brought into fiction requires actual lawful communication and qualified receipt; no automatic transfer.
+
+
+
+Full effective constituent IDs: NB-R087.C1, NB-R087.C2, NB-R087.C3, NB-R087.C4, NB-R087.C5, NB-R087.C6.
+
+### NB-R143
+NB-D01-F016
+
+**Minimum:** One coherent actual ordinary encounter connects independent world/Other history, qualified human-visible evidence, actual human-authored attempt/attention or chosen nonaction under real choice, independently settled activity and relevant objective or actor-specific consequence including qualified null. Actual result binds continuing history. Positive participatory agency requires actual authored operation somewhere. No required transformation or repeated visit in local minimum; distinguish extended full relational circuit.
+
+**Full:** All L433 aspects retain distinct authority and guarded junctions. Across continuing histories, independent life supplies ordinary opportunities; independently authored contributions can produce common practice and separate receipt/acquisition; acquired convention and person-owned investments can later alter actual joint activity, enjoyment, expressive reachability, reciprocal inquiry and practical familiarity. Qualified surface makes actual available changes experienceable; authored human learning/action can return to participation, and permitted mediation can change without excluding resistance. Material/network consequences and independent life continue unwitnessed. No sovereign center, compulsory development or affection. Full requires these actual causal connections wherever applicable, not merely adjacent features.
+
+- NB-R143.C6: Differentiated actual historical, material, expressive, psychological and phenomenal operations must connect so that an acquired joint practice or relation-conditioned possibility can become operatively available and experienceable in a later encounter, without sovereign center or mandatory development in every episode.
+
+Full effective constituent IDs: NB-R143.C1, NB-R143.C2, NB-R143.C3, NB-R143.C4, NB-R143.C5, NB-R143.C6.
+
+
+## Provisional A/B correspondence
+
+- NB-D01-C01: NEI-A-R059 ↔ NB-R074 — EQUIVALENT_CORE_COMPLEMENTARY_SCOPE. Joint contributions and common outcome; A narrow minimum, B independent costs/receipt.
+- NB-D01-C02: NEI-A-R060 ↔ NB-R077 — EQUIVALENT_CORE_PENDING_CORRECTION. Historical complementary acquisition distinct from simultaneous tasks.
+- NB-D01-C03: NEI-A-R006, NEI-A-R061 ↔ NB-R008, NB-R079 — COMPLEMENTARY_DISTINCT_OPERATIONS. Immediate positive opportunity and acquired historically particular enjoyment.
+- NB-D01-C04: NEI-A-R062 ↔ NB-R080 — EQUIVALENT_CORE_COMPLEMENTARY_CONDITIONS. Actual changed expressibility, thinkability, performance and receipt.
+- NB-D01-C05: NEI-A-R063 ↔ NB-R076, NB-R078, NB-R084 — ONE_TO_MANY_COMPLEMENTARY. Six ownership dimensions, objective tie, unequal investment; no duplicate law.
+- NB-D01-C06: NEI-A-R064 ↔ NB-R081 — EQUIVALENT_CORE. Eleven dimensions independent; A narrow minimum and B finer decomposition.
+- NB-D01-C07: NEI-A-R065 ↔ NB-R082, NB-R083 — ONE_TO_MANY_DISTINCT_FUNCTIONS. Person-with-Other formation and directed investment interconstitute but need separate adjudication.
+- NB-D01-C08: NEI-A-R066 ↔ NB-R085 — EQUIVALENT_CORE_COMPLEMENTARY. Historically refunctionalized sign; recognition versus attribution.
+- NB-D01-C09: NEI-A-R068 ↔ NB-R088, NB-R089 — PARTIAL_OVERLAP_DISTINCT_FUNCTION. Strong attachment differs from mundane acquired practical familiarity.
+- NB-D01-C10: NEI-A-R067 ↔ NB-R087 — EQUIVALENT_CORE. Optional real-human comparison; separate lawful re-entry.
+- NB-D01-C11: NEI-A-R069, NEI-A-R075, NEI-A-R077, NEI-A-R078 ↔ NB-R091, NB-R099, NB-R101, NB-R102, NB-R103 — COMPLEMENTARY_RECURSIVE_JUNCTIONS. Local model operation, reciprocal feedback, self-articulation, human learning, return to practice.
+- NB-D01-C12: NEI-A-R072, NEI-A-R074 ↔ NB-R095, NB-R097 — COMPLEMENTARY_DISTINCT_FUNCTIONS. Actual self-giving and independent inquiry distinct from lawful refusal/null.
+- NB-D01-C13: NEI-A-R036, NEI-A-R040, NEI-A-R041, NEI-A-R078 ↔ NB-R044, NB-R048, NB-R049, NB-R050, NB-R102 — SHARED_OMISSION_RECOMPOSITION. Positive authorized adaptive evidence-to-presentation-to-human action feedback.
+- NB-D01-C14: NEI-A-R105 ↔ NB-R143 — COMPLEMENTARY_WITH_SHARED_FULL_CLOSURE_DEFICIT. A guarded junctions plus extended positive relational circuit; neither presumed base.
+
+## Immutable pre-duel readable projection follows
+
 # NEIGHBOR HOMESPEC B — NB-R009
 Status: EXTRACTION_IN_PROGRESS. Active movements and current HOME historical/governing registers extracted and conserved; independent semantic review pending. Author-only, no implementation grade.
 Complete initial active-theory extraction through X–XIII, lines 329–449. Prior three partitions unchanged. Source-first clause ledger; R105–R146/C27–C33. Historical and governing material next; no counterpart or implementation inspection.
