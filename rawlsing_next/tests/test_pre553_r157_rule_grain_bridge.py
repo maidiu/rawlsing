@@ -68,6 +68,22 @@ class R157RuleGrainBridge(unittest.TestCase):
                     self.assertIs(type(packed.routing),facade._PackedRoutingFacts)
                     self.assertEqual(tuple(packed.routing),expanded.routing)
                     self.assertEqual(packed.cache_identity,expanded.cache_identity)
+                    selected=tuple(range(1,stream.row_count+1,2))
+                    scoped=adapter.build_governed_c11_projection(
+                        config,**options,packed_routing=True,country_row_ordinals=selected)
+                    bindings=tuple(b for b in expanded.row_bindings if b.row_ordinal in selected)
+                    refs={b.respondent_ref for b in bindings}
+                    expected_respondents=tuple(x for x in expanded.respondents if x.ref in refs)
+                    from rawlsing_next.pre553_empirical_objects import exact_ref
+                    expected_routes=tuple(x for x in expanded.routing if exact_ref(x.scoped_respondent_ref) in refs)
+                    self.assertEqual(scoped.row_bindings,bindings)
+                    self.assertEqual(scoped.respondents,expected_respondents)
+                    self.assertEqual(tuple(scoped.routing),expected_routes)
+                    self.assertEqual(scoped.cache_identity,replace(expanded,row_bindings=bindings,
+                        respondents=expected_respondents,routing=expected_routes).cache_identity)
+                    with self.assertRaises(adapter.SourceConfigurationBindingError):
+                        adapter.build_governed_c11_projection(config,**options,packed_routing=True,
+                            country_row_ordinals=(1,1))
                     adapter.verify_config_projection_binding(config,packed,**options)
                     # Exact current producer and release identity. The
                     # historical fixture release is not assumed current ABI.

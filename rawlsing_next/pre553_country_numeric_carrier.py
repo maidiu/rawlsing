@@ -1178,7 +1178,23 @@ class CountryWorkloadSession:
                  preparation_pin=None,reuse_query_preparation=False,
                  omit_preparation_group_plane=False,
                  reuse_query_constituents=False,
-                 omit_preparation_occurrence_plane=False):
+                 omit_preparation_occurrence_plane=False,
+                 original_wave=None,require_preparation_retention=None):
+        from .pre553_issued_workload import OriginalWaveIdentity
+        # The existing test-only entrance remains the default. Original
+        # preparation is a distinct explicit path through ordinary U43
+        # original admission and independently current retention custody.
+        if original_wave is not None:
+            if (type(original_wave) is not OriginalWaveIdentity
+                    or not callable(require_preparation_retention)
+                    or preparation_path is None
+                    or reuse_query_preparation or reuse_query_constituents):
+                raise CountryCarrierError(
+                    "original preparation requires exact wave, independent retention and ordinary query path")
+        elif require_preparation_retention is not None:
+            raise CountryCarrierError("original retention callback requires exact original wave")
+        self._original_wave=original_wave
+        self._require_preparation_retention=require_preparation_retention
         if type(reuse_query_constituents) is not bool:
             raise CountryCarrierError("explicit constituent reuse selection required")
         if reuse_query_constituents and not reuse_query_preparation:
@@ -1251,6 +1267,9 @@ class CountryWorkloadSession:
     def _check_custody(self):
         self._require_owner()
         _live(self._require_current)
+        if self._original_wave is not None:
+            if self._require_preparation_retention() is not True:
+                raise CountryCarrierError("original preparation retention not independently current")
         self._require_owner()
         if self._receipt_material(self._receipt)!=self._receipt_pin:
             raise CountryCarrierError("country workload session receipt changed")
@@ -1271,7 +1290,10 @@ class CountryWorkloadSession:
             self._check_custody()
             if self._active is not None:
                 raise CountryCarrierError("country workload session already active")
-            if (scope is None or scope.record.scope!="TEST_ONLY_SOURCEFREE"
+            expected_scope=("TEST_ONLY_SOURCEFREE" if self._original_wave is None
+                            else "ORIGINAL_SOURCE_GRANTED")
+            if (scope is None or scope.record.scope!=expected_scope
+                    or scope.expected_wave!=self._original_wave
                     or Path(path).resolve()!=self._path
                     or type(receipt) is not CountryReceipt
                     or self._receipt_material(receipt)!=self._receipt_pin):
@@ -1377,11 +1399,13 @@ class CountryWorkloadSession:
         self._busy=True
         try:
             self._check_custody()
-            scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
+            test_only=self._original_wave is None
+            scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,
+                allow_test_only=test_only,expected_wave=self._original_wave)
             result=_execute_country_workload(workload,resolver,country_path=self._path,
                 country_receipt=self._receipt,host=host,purpose=purpose,
-                require_country_current=self._check_custody,allow_test_only=True,
-                _country_scope=scope,_session=self)
+                require_country_current=self._check_custody,allow_test_only=test_only,
+                expected_wave=self._original_wave,_country_scope=scope,_session=self)
             self._published_preparation_pin=(None if self._preparation is None else self._preparation.pin)
             return result
         except BaseException:
@@ -1393,6 +1417,8 @@ class CountryWorkloadSession:
     def publish(self,workload,resolver,*,host,purpose,root_dir,**options):
         from .pre553_saved_durable_delivery import execute_publish_country
         self._require_owner()
+        if self._original_wave is not None:
+            raise CountryCarrierError("original S2-F publication remains held")
         if self._busy:
             raise CountryCarrierError("country workload session already active")
         self._busy=True

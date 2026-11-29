@@ -11,6 +11,21 @@ from rawlsing_next.pre553_country_numeric_carrier import (
 )
 
 class CountryNumeric(unittest.TestCase):
+    def test_original_preparation_requires_independent_retention_and_wave(self):
+        from rawlsing_next.pre553_country_numeric_carrier import CountryWorkloadSession,CountryCarrierError
+        from rawlsing_next.pre553_issued_workload import OriginalWaveIdentity
+        wave=OriginalWaveIdentity("SRC04","fixture-only","AB","1")
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",original_wave=wave)
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",original_wave=wave,
+                require_preparation_retention=lambda:True,reuse_query_preparation=True)
+        with self.assertRaises(CountryCarrierError):
+            CountryWorkloadSession("unused",None,require_current=lambda:True,
+                preparation_path="unused.gz",require_preparation_retention=lambda:True)
+
     def test_event_preimage_split_is_exact_independent_canonical_hash(self):
         from rawlsing_next.pre553_source_backed_c11_facade import _event_identity_hashes,SourceBackedC11FacadeError
         from rawlsing_next.pre553_empirical_objects import semantic_hash,Pre553IntegrityError
