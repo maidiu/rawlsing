@@ -2,7 +2,7 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A09D4B",
+  "revision": "A09D4",
   "predecessor_revision": {
     "commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c",
     "revision": "A08T2",
@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
-  "next_eligible_operation": "Read back and replay A09D4A/B; receive corrected review propositions in B and check consequential remaining non-minimum clauses, not wholesale audit.",
+  "next_eligible_operation": "B receives exact A09D4 review dispositions; resolve remaining source-specific effective scope and genuine disputes. No new broad normalization; use inferential discipline directly against HOME.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "HOME_CROSSWALK_A_REPAIRS_COMMITTED_REPLAY_PENDING",
+  "duel_state": "HOME_CROSSWALK_A_AUTHOR_REPLAY_VERIFIED_RECIPROCAL_RECEIVING_PENDING",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -610,5 +610,47 @@
     "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
     "status": "A09D4A_B_TARGETED_A_EFFECTIVE_REPAIR_COMMITTED; B_AND_COMPETENT_OWNER_RECEIVING_PENDING"
   },
-  "home_review_crosswalk": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl"
+  "home_review_crosswalk": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+  "home_crosswalk_readback": {
+    "commit": "499856410b0bb7738ec1afb0fc234db64f0866fb",
+    "source": {
+      "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+      "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+      "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+    },
+    "review_crosswalk": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+      "blob": "19a751a318cc845800cebac876afc44bc448d6e2",
+      "records": 44,
+      "dispositions": {
+        "QUALIFY": 20,
+        "RETAIN_WITH_SCOPE": 5,
+        "CORRECT": 4,
+        "RETAIN": 8,
+        "RETAIN_USER_CORRECTION": 3,
+        "PARTIAL_RETRACTION": 2,
+        "RETAIN_AS_EVIDENCE": 1,
+        "CORRECT_USER_SCOPE": 1
+      }
+    },
+    "amendments": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+        "blob": "930d22ae46303a8ef855232bad740ddb29cb3551",
+        "fields": 19
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+        "blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca",
+        "fields": 21
+      }
+    ],
+    "scope": "Scanned effective minimum witnesses of all 164 A requirements; cross-checked 44 prior A review propositions against relevant exact HOME text; targeted 28 B effective minimum records. Amended 32 A requirements, 40 fields, no new identities. Replayed prior A08F effective projection plus ordered duel/crosswalk overlays for all 164 requirements, exact prior assertions and full/minimum/boundary/alternative leaf references, zero errors. Not fresh A08T1/T2 base replay, exhaustive leaf/full-proposition semantic audit, independent review or B repair.",
+    "observed_B": {
+      "base_pointer": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+      "duel_pointer": "ab1bb7ad659c9df1dd6d8be9e3ef96318ebc19e2"
+    },
+    "observed_pr1371_head": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "remaining": "B receiving of retracted/qualified reviews and operative correction, independent review of A, consequential non-minimum/full fields not exhaustively audited, U01/U02 competent cross-owner receiving. No implementation grades or test claim. HQ_CURRENTNESS_HOLD for protected paired progress and authority; proposed PM/G4 receiving exact A09D4 delta."
+  }
 }
