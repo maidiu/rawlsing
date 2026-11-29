@@ -1,3 +1,219 @@
+# NEIGHBOR HOMESPEC B — NB-R016-HOME-REINTERROGATION
+
+Mandatory active R016 amendments after R015 and prior overlays; predecessor projection preserved below.
+
+## HOME determinations and interpretations
+
+### NB-R016-F001
+**HOME:** L1573 explicitly: 'the equivalence is not narrated'; only own resource-cost preview given. L68–72 establish exact defined SES relation, not its announcement.
+
+**Inference/correction:** R011/R012 lack explicit non-narration boundary; L1573 relegated to context. Correction: make it separately adjudicable, without inferring a complete external disclosure policy.
+
+Source: L68, L70, L72, L1573
+
+### NB-R016-F002
+**HOME:** L32 distinguishes particular antecedent from general curiosity/obligation/skepticism; L42/1575 authorize bounded mundane prelude; L446 permits interest never to arise.
+
+**Inference/correction:** R001 risks universal antecedent and selected entry; R006 requires access/obligation from prelude. Correction: conditional particular-interest path; actual bounded premise without forced resulting right, duty, or uptake.
+
+Source: L32, L40, L42, L44, L1574, L1575, L446
+
+### NB-R016-F003
+**HOME:** L68/72 distinguish initial homology, later material separation and no resynchronization; L86 illustrates foreclosure of a purchase, not universal effect.
+
+**Inference/correction:** R013 requires later feasible activity differ. Correction: establish actual material divergence independently of later affordability/choice; coincidental equality remains lawful.
+
+Source: L68, L72, L86
+
+### NB-R016-F004
+**HOME:** L98 objects may simply be ignored; L114 permits ordinary use/value; L120 produced human power and alienation are historically distinct.
+
+**Inference/correction:** R026 minimum forces use/repair or constraint and downstream material history. Correction: admit actual produced history, material and juridical relations before exercise; operative power/use/value separately evidenced.
+
+Source: L98, L114, L118, L120
+
+### NB-R016-F005
+**HOME:** L48 permits nothing durable beyond occurrence; L263/277 distinguish event history, objective ties, models, person-owned organization, memories and network effects.
+
+**Inference/correction:** R076 makes common event imply a durable tie or future operative condition; R084 requires event/tie plus private model even for event custody. Correction: each actual dimension separately credits, full connection where applicable; occurrence does not establish relation formation.
+
+Source: L48, L263, L265, L277, L289
+
+### NB-R016-F006
+**HOME:** L339 cost-conserving ordinary duration; L417 material ending may preclude reunion while history remains; L419 right to cease participation.
+
+**Inference/correction:** R109 demands subsequent use, R140 continuation of acquisitions in other life, R141 exercised exit. Correction: actual interval/ending/right valid at own scope; no forced later consumer, all memories preserved, activity after death, or compelled departure.
+
+Source: L339, L375, L417, L419
+
+### NB-R016-F007
+**HOME:** L375 separates consent, benefit, attachment and refusal; L383 permits dissent/protection; L385/395 permit help without recognition or relation change.
+
+**Inference/correction:** R122 requires chosen acceptance and valuation; R125 exercised dissent; R126 actual receipt, relation change and subsequent choice. Correction: material effect independent of consent/recognition; genuine agency availability distinct from exercise; actual help/knowledge/kinship separately evidenced.
+
+Source: L375, L377, L383, L385, L395
+
+### NB-R016-F008
+**HOME:** L387 permits difficult conduct and successful selfishness; L395 unrecognized harm; L393 separates fictional occurrence and platform representability.
+
+**Inference/correction:** R127 requires harm/advantage and divergent receipts; R129 R015 still lists platform constraints as event conditions. Correction: independently adjudicate attempted conduct and actual effects, separate world/event jurisdiction from lawful presentation, no required prohibited depiction.
+
+Source: L387, L389, L391, L393, L395
+
+### NB-R016-F009
+**HOME:** L401 separates occurrence, individual experience/retention, later understanding; L411 objective access/repair separate from trust/forgiveness; L112 occurrence binds regardless of receipt.
+
+**Inference/correction:** R132 minimum bundles receipt, trace and changed permission. Correction: objective afterlife does not require personal receipt; trace independently evidenced, later interpretation not verification of original cause or occurrence.
+
+Source: L112, L401, L403, L411
+
+### NB-R016-F010
+**HOME:** L52 glance/moment and longer scales independently sufficient; L429 illustrative; L299 separates seeing, approval, understanding and response availability.
+
+**Inference/correction:** R143 still requires human-authored operation in every valid encounter; R092 risks simultaneous valuation dimensions. Correction: distinguish coherent presented occasion, actual human receipt, exercised agency and extended reciprocity; each recognition/approval/understanding locally independent.
+
+Source: L32, L50, L52, L58, L158, L299, L429, L433, L436, L446
+
+## Active amendments
+
+### NB-R011
+**operation:** Set both local positions to the same defined socioeconomic relation including ordinary relative purchase burden; keep out-of-match conditions distinct. Establish the matched material relation without narrating equivalence during the encounter.
+
+**full_specified_realization:** Apply exact equivalence across every dimension of the accepted SES definition, including ordinary relative purchase burden; distinguish material opportunity, housing/work/transport or other accepted dimensions from unmatched care, legal and personal history. Do not inflate unresolved dimensions into claims of equality. Exact authorized SES coordinates and burden algebra remain competent owner questions; do not shrink scope for convenience or assume demographic identity. L68–70 initial intervention exists before expenditure. A later resource-conditioned choice can demonstrate the operative match but is not definitional; no claim that one meal proves entire equivalence. L1573: initial equivalence is not narrated; the visitor receives own cost/resource information, not an announcement of equality or Nadia's private balance. Explicit match definition and technical evidence remain owner-facing.
+
+**falsifiers:** ["Calls one same meal price exact SES; invents family obligations to align balances.","Narrator announces exact socioeconomic equivalence to visitor on entry."]
+- NB-R011.C7: Initial socioeconomic equivalence is not narrated to the visitor; own actionable local cost/resource information is available without an announcement of the match or disclosure of Nadia's finances.
+
+### NB-R012
+**full_specified_realization:** Support own coarse resource/cost evidence when useful, actual payments/splits/declines/transfers, independent consequences and negotiated social meanings; finance remains private absent qualified conversation/observation or other access. Separate preview, transaction, receipt and divergence; no re-equalization. L1573 own-resource preview is not narrated comparison; R011.C7 preserves non-narration.
+
+
+### NB-R001
+**conditions:** ["Independent Other and truthful socially situated opening; actual or disclosed fictional antecedent for claimed particular antecedent interest, not every encounter."]
+
+**minimum_genuine_realization:** Particular antecedent path: actual or disclosed fictional testimony/work/shared connection is available as provenance-bearing reason to approach a particular Other, without asserting private desire or acquaintance. Qualified entry may be offered without uptake. General curiosity, obligation or skepticism may support opening under R005 without personal testimonial.
+
+
+### NB-R006
+**minimum_genuine_realization:** Opening supplies bounded consent to actually established mundane fictional premise (place, introduction, incidental words, minor obligation or harmless prior acceptance/refusal). Premise binds history at its scope; access or obligation only where constituted. No mandatory prior exchange, right, duty or exercised entry, intimate history or future discretionary authorship.
+
+
+### NB-R013
+**minimum_genuine_realization:** Historically matched initial relation; independently admitted events can differentiate a relevant resource/obligation/structural state without rebalancing or privileged announcement. Differing later opportunity/affordability is a distinct stronger claim, not prerequisite of divergence; independent accounts may remain equal coincidentally. Unequal balances alone do not prove historically caused divergence.
+
+**full_specified_realization:** Persist independently developing pay, debt, expenditure and household obligations; actual subsequent opportunities and burdens diverge under different events, and knowledge of divergence requires qualified access. Actual divergence can precede or fail to change a particular subsequent opportunity; evidence of differing feasibility required only where claimed.
+
+
+### NB-R026
+**minimum_genuine_realization:** A historically qualified produced/maintained thing has actual material identity and relevant actual production, maintenance, possession, skill or juridical relations independently of visitor attention. Produced history need not await use. Claimed material power, actual use/repair or differentiated subjective significance each needs its own qualified operation; no compulsory transaction or psychological meaning.
+
+**full_specified_realization:** Differentiate ordinary achievements and historically specific alienation, labor/maintenance, skill, title, control and subjective value across things, housing and tools; actual practical access and effects follow their distinct histories and institutions. Actual production, maintenance and legal relations can exist before particular exercise. Distinguish existence of rights/affordances from exercise and effects.
+
+
+### NB-R076
+**conditions:** ["Actual shared history; objective tie and actor-owned expectation only where constituted."]
+
+**minimum_genuine_realization:** Actual common occurrence binds history even with no durable tie or expectation. Positive objective tie requires actual commitment, permission, convention, dependency or other constituted condition/possibility. Acquired expectation separately requires actual actor-owned formation and availability; reciprocity both when claimed. No compulsory obligation, retention or later exercise.
+- NB-R076.C3: Shared events remain historically true; actually constituted conventions, commitments and co-activity retain applicable conditions and consequences. Mere occurrence does not automatically create a lasting tie, expectation or future causal effect.
+
+### NB-R084
+**conditions:** ["Actual relevant shared history or independently owned relational dimension; tie, model, memory, organization and network effect only where each exists."]
+
+**minimum_genuine_realization:** One relational dimension may be locally established at its own authority: event custody independent of recollection, objective tie, actor-owned model/organization/memory, or network effect. Demonstrate separation at actual junctions. Common event alone is not evidence of tie or psyche. Full requires six independently operative dimensions and actual applicable connections, not all in one local instance.
+
+
+### NB-R109
+**minimum_genuine_realization:** Actual ordinary-life duration represented at qualified compressed grain conserves applicable elapsed time, labor/care, finite resources, obligations and effects. Retained history binds whether subsequently encountered or not. Claimed later consumer requires actual use at its own scope, not compulsory scene, development or invented microevent.
+
+
+### NB-R140
+**minimum_genuine_realization:** Actual separation, loss, rupture or death changes or terminates practical relation/access/authority; prior history remains true. Surviving actors' memories, skills, injuries and obligations persist where warranted, may fade/reorganize or become operative elsewhere. No compulsory retention, later enactment, activity by deceased or renewed meeting. Any return is a new actual event under accumulated history.
+
+
+### NB-R141
+**minimum_genuine_realization:** Irreversible branch history and genuine available right to cease/decline participation coexist without operator punishment, forced continuation or fabricated diegetic abandonment. Right need not be exercised. Actual departure when chosen separates governance and legitimate world effects; no forced forward participation.
+
+
+### NB-R122
+**conditions:** ["Actual gift/care/dependency or proposed arrangement; applicable alternatives and choice/consent separately established including constrained or absent freedom to refuse."]
+
+**minimum_genuine_realization:** Actual material benefit, burden, dependence or offered choice is settled at own scope; consent/refusal, valuation, attachment and alternatives independently established where applicable and may conflict or remain unknown. Chosen interdependence requires actual choice; benefit does not require free acceptance, awareness, gratitude or attachment. Gift affinity reward fails.
+
+
+### NB-R125
+**conditions:** ["Independent situated encounter and genuine human-authored options; disagreement/harm or judgment when implicated."]
+
+**minimum_genuine_realization:** Genuine situated possibility to criticize, disagree, refuse, depart or protect another where materially/socially feasible. Independence does not preempt that agency. Need not exercise it; actual dissent/protection requires actual authored contribution and independently settled result, no guaranteed success, relation change or moral verdict.
+
+
+### NB-R126
+**conditions:** ["Independent Other and actual participation or opportunity; knowledge, material help/harm, receipt and relation change only where claimed."]
+
+**minimum_genuine_realization:** Preserve independent possibilities of acquaintance, care, aid, exploitation, kinship and continued strangeness without progression. Claimed actual help/harm requires contribution and actual effect, not recipient identification or relation movement. Knowledge, care, affection and kinship each need their own warranted formation when claimed. No mandatory subsequent choice, gratitude, reciprocity or moral improvement.
+
+
+### NB-R127
+**minimum_genuine_realization:** Actual historically conditioned difficult/selfish/harmful conduct or attempt independently settled under material/social conditions. Claimed harm/advantage requires actual effect, not intent or label. Receipt, blame, interpretation and response independently qualified only where they occur. Undetected or unsuccessful conduct and no automatic moral correction lawful.
+
+
+### NB-R129
+**conditions:** ["Historically qualified embodied/material event under fictional physical, legal and interpersonal constraints; actor choice/consent qualified where relevant. Actual platform safety/moderation governs representability, not fictional causal powers."]
+
+**full_specified_realization:** Adult attraction/intimacy, illness, injury, grief, conflict, tenderness, intoxication and other specified experiences, within platform safety; desire/consent/safety/love/coercion distinct; ordinary life continues. L393 occurrence/representability distinction governs R129: fictional effects do not authorize disallowed representation, representation limits do not themselves settle fictional occurrence. No prohibited depiction required.
+
+
+### NB-R132
+**minimum_genuine_realization:** Actual occurrence remains independently true. Objective material/relational afterlife (e.g. changed permission) requires actual world/authority event, not recognition. Personal receipt and retained trace/habit separately established; receipt need not leave a trace, neither proves conscious recollection. Later revaluation is actual new actor-owned interpretation without rewriting or certifying supposed earlier event/cause. Credit each afterlife at its own scope.
+
+**full_specified_realization:** Habit, forgotten insult, old pleasure, recall/nonrecall, new meaning and future possibility. Later interpretation is an actual new activity, not certification of prior receipt, retention or cause; its own subsequent causal effect separately qualified. Objective changed permission is not a personal trace. Later interpretation may have real history even when supposed earlier event or cause is mistaken.
+
+
+### NB-R143
+**minimum_genuine_realization:** An actual independent person/world situation gives coherent qualified human-facing phenomenal occasion with genuinely situated agency available under actual constraints. A quiet initial moment before authored action can qualify; presentation not proof of human noticing, comprehension or pleasure. Exercised participation requires actual authored attempt/attention or consequential chosen nonaction, independently settled activity and applicable effects. Extended formation/completed reciprocal effects need their own actual evidence.
+
+**full_specified_realization:** All L433 aspects retain distinct authority and guarded junctions. Across continuing histories, independent life supplies ordinary opportunities; independently authored contributions can produce common practice and separate receipt/acquisition; acquired convention and person-owned investments can later alter actual joint activity, enjoyment, expressive reachability, reciprocal inquiry and practical familiarity. Qualified surface makes actual available changes experienceable; authored human learning/action can return to participation, and permitted mediation can change without excluding resistance. Material/network consequences and independent life continue unwitnessed. No sovereign center, compulsory development or affection. Full requires these actual causal connections wherever applicable, not merely adjacent features. The whole human-facing encounter is with adult Nadia; earlier generated developmental history conditions that encounter without itself becoming a playable human domain. The positive experiential circuit includes actual possibility of narrowed self-reflection and user-authored undoing under R050, not a mandatory pedagogical transformation or omniscient summary. Do not treat a retrospective interpretation, computational explanation or presented manifestation as omniscient evidence of original psychological cause. Subsequent account itself has actual independent causal afterlife when operative. Full reciprocity requires genuinely operative reciprocal possibilities, not compulsory demonstrated return in every history. Claims of actual completed reciprocal historical effect still require actual causal occurrence rather than availability alone. Local valid encounter, exercised agency and integrated capability across histories are distinct. No authored input, chosen silence, outcome, every constituent or completed feedback compulsory in each valid moment. Human receipt and learning separate from surface.
+
+
+### NB-R092
+**minimum_genuine_realization:** One actual qualified recognition, approval or understanding may occur without the other achievements or available outward response. Each needs its own evidence when claimed; preserve separate authority and constraints. Human-private understanding not established by presentation or Nadia's interpretation.
+
+
+## Reciprocal responses
+
+NA-D04-F001: VERIFIED_SCOPED_A_CORRECTION — A R061 correction verified; B R079 already separates pleasure/company.
+
+NA-D04-F002: NO_FURTHER_B_CHANGE_AT_STATED_SCOPE — R056/057/058/101 explicitly preserve qualified causal inheritance not immutable identity; no new B change.
+
+NA-D04-F003: NO_FURTHER_B_CHANGE_AT_STATED_SCOPE — R099/R103 R015 distinguish local operation, actual practical return and completed reciprocal effects; no new B change.
+
+NA-D04-F004: NO_FURTHER_B_CHANGE_AT_STATED_SCOPE — R113 active minimum already credits actual attempt or fragment/send independently of later transport/delivery/receipt/reply; L349–351.
+
+NA-D04-F005: ACCEPTED_AND_CORRECTED — R109 corrected in R016-F006.
+
+NA-D04-F006: ACCEPTED_AND_CORRECTED — R122 corrected in R016-F007.
+
+NA-D04-F007: ACCEPTED_AND_CORRECTED — R125/126 corrected in R016-F007.
+
+NA-D04-F008: ACCEPTED_AND_CORRECTED — R127 corrected; R129 representability distinction corrected in R016-F008; receipt/choice already repaired R015.
+
+NA-D04-F009: ACCEPTED_AND_CORRECTED — R137 already corrected R015; R140/141 corrected R016-F006.
+
+NA-D04-F010: ACCEPTED_AND_CORRECTED — R143 corrected R016-F010.
+
+Exact A DUEL04 R061 replacement separates positive enjoyment from independently desired troubled company without actual or anticipated pleasure; agrees HOME L267/273. B's prior hedonic gate retraction downstream corrected at this field scope.
+
+## Remaining
+
+A verify R015/R016 and L1573 correction; original predecessor-source equivalence and fine-grained constituent scope remain open; no implementation crosswalk.
+
+Exact SES definition, flourishing, time collision and phenomenal proportion calibration remain open.
+
+HQ_CURRENTNESS_HOLD — protected progress pair at 827714e83743056939894a39736d72ea16bdc6dd, blobs a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; whole contemporary 27-task estate and protected writer lease not established. PM/G4 receive exact corrected candidate and prior-finding qualifications into existing HOME/CIC and paired progress when authorized. No implementation grade.
+
+---
+
+## Conserved prior projection (superseded fields above)
+
 # NEIGHBOR HOMESPEC B — NB-R015-HOME-REINTERROGATION
 
 Mandatory R015 amendments after R014, R013, DUEL03, DUEL02, DUEL01 and base. Original field interrogation, not independent closure.
