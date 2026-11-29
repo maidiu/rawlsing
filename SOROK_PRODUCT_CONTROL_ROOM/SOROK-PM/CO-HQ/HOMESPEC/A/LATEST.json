@@ -2,7 +2,7 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A09D5B",
+  "revision": "A09D5",
   "predecessor_revision": {
     "commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c",
     "revision": "A08T2",
@@ -86,7 +86,7 @@
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
   "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
-  "next_eligible_operation": "Readback/replay original A09D5A/B; check B-D04 selected scope and unresolved review.",
+  "next_eligible_operation": "Receive B-D05 and A09D5 exact deltas reciprocally, check remaining actual discrepancies against HOME, then competent G4 receiving. No indefinite re-audit or extra normalization.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "SECOND_HOME_CROSSWALK_ORIGINAL_FIELDS_AND_SOURCE_REPAIRS_COMMITTED_AUTHOR_REPLAY_PENDING",
+  "duel_state": "SECOND_HOME_CROSSWALK_AUTHOR_REPLAY_VERIFIED_RECIPROCAL_REVIEW_PENDING",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -662,5 +662,56 @@
     },
     "observed_pr1371_head": "1b040e100c07d4100b87389fd03cf8542a154f65",
     "remaining": "B receiving of retracted/qualified reviews and operative correction, independent review of A, consequential non-minimum/full fields not exhaustively audited, U01/U02 competent cross-owner receiving. No implementation grades or test claim. HQ_CURRENTNESS_HOLD for protected paired progress and authority; proposed PM/G4 receiving exact A09D4 delta."
+  },
+  "second_home_crosswalk_readback": {
+    "revision": "A09D5",
+    "replayed_commit": "8ededa87de54913d36336b439b92ddae0fa5be34",
+    "home": {
+      "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+      "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+      "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+    },
+    "prior_crosswalk": "A09D4",
+    "scope": "Second author HOME crosswalk: inspected original/effective requirement and constituent propositions and falsifiers across all seven A partitions, targeted operations/full fields and exact relevant HOME passages; checked all 556 base source-block anchors and 1774 base claim dispositions; exact source anchor coverage is not exhaustive semantic claim completeness. This pass was not a fresh line-by-line historical dossier audit or independent acceptance.",
+    "amendments": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+        "blob": "891d188dd1c5aec161203d9cf2211c1a5f63cc96",
+        "commit": "c2583264f02a36511ac19bb18a9d808006bbad07",
+        "fields": 26
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+        "blob": "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e",
+        "commit": "8ededa87de54913d36336b439b92ddae0fa5be34",
+        "fields": 21
+      }
+    ],
+    "counts": {
+      "requirements": 164,
+      "affected_requirements": 29,
+      "fields": 47,
+      "source_claim_repairs": 8,
+      "new_source_claim_split": 1,
+      "new_validation_field_repair": 1,
+      "adjudicable_leaves": 1049,
+      "retained_aggregates": 44,
+      "base_source_blocks": 556
+    },
+    "author_replay": "Read back and replayed exact A08F effective projection and ordered duel/crosswalk overlays for all 164 requirements, 47 A09D5 field changes, eight malformed claim replacements, five total D3/D5 source claim splits and one validation field repair. Zero prior assertions, duplicate condition ID, parent/child, full/min/boundary/alternative leaf reference or checked base claim disposition/condition-ID errors. A08 original 112 operations and A08 added source/validation records not independently rematerialized in this replay. No claim of full reciprocal source-anchor semantics.",
+    "substantive_residuals": "A09D4 over-loosening of R16 repaired: actual received enacted practice and real later consumer for acquired efficacy (L101/L159), no required transfer/solo mastery. L312 three-arm expressive court restored, no God-perspective. R144 contradictory original operation replaced and U01 three-way positive mandate in operative leaf. R126 dual temporal grounding and R136 joined event recovered from malformed claim text. R118 split generalization/differentiation at L660; cross-passage antecedents routed through existing R16/R24/R34/R114, not extra grades. Prior A09D4 retractions/qualifications remain controlling at scoped level; this delta clarifies actual efficacy and explicit proof courts, no universal later effect.",
+    "B_observed": {
+      "base_pointer": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+      "duel_pointer": "56be78ccb25c398fe4d548f25a101967c76d59dc",
+      "revision": "B-D05",
+      "latest_overlay": {
+        "revision": "B-D05-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+        "blob": "c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae",
+        "application": "MANDATORY AFTER B-D04-R1. Existing FIELD_AMENDMENT exact expected-before replacements apply by target_id to existing REQUIREMENT, CAPABILITY and SOURCE_COVERAGE records (explicit target_record_type; replay over all existing record identities, not only requirements). No new identity. SCOPED_WITNESS_AMENDMENT replaces prior existing witness field. Original source and independent candidate preserved. Explicit source-prescribed courts retained at evidential scope. User chronology overlays distinguished from frozen HOME."
+      },
+      "scope": "Latest B-D05 105 FIELD_AMENDMENT author overlay inspected selectively (R021/R042/R106/R107/R168/R193/R194 relevant fields). Convergence on actual later consumer and explicit comparison courts. No full independent B-D05 replay, no B edits or closure."
+    },
+    "remaining": "No exhaustive historical-source no-drop certification or independent semantic closure. B/competent G4 receiving of A09D5 exact fields; check remaining genuinely consequential disagreements and owner/CIC provenance; do not repeat the same broad screening absent new evidence. Protected paired CURRENT_PROGRESS and engineering estate not reconciled, HQ_CURRENTNESS_HOLD. Proposed PM/G4 intake exact A09D4+A09D5 and B-D05; preserve direct U01/U02 user corrections. No engineering, grades or runtime test claims."
   }
 }
