@@ -2,7 +2,7 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A09D3R1",
+  "revision": "A09D3R2",
   "predecessor_revision": {
     "commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c",
     "revision": "A08T2",
@@ -85,8 +85,8 @@
     "B's interpretation not inspected. Next operation only reciprocal review on both frozen exact candidates, returning to HOME for disputes; competent G4 receiving after adversarial examination.",
     "A09D1 findings remain open for reciprocal review; see A09D1R1 response. A F02/F12/F16/F18, R30/R32 and competent cross-owner receiving outstanding."
   ],
-  "estimated_remaining_substantial_turns": "At least 1–2 further major source-domain review turns plus 2–4 reciprocal response/verification turns, conditional on actual findings.",
-  "next_eligible_operation": "Independently replay A09D3R1; conserve provisional IX-XII correspondence and remaining joint adequacy routes; reciprocal closure with B, then competent G4 receiving.",
+  "estimated_remaining_substantial_turns": "Approximately 2–4 substantive reciprocal adjudication/repair turns, contingent on B returns and actual unresolved disagreements; separate competent G4 receiving.",
+  "next_eligible_operation": "Receive B's exact subsequent review and correction overlays; independently replay and adjudicate residuals, prioritize reciprocal closure and joint causal thresholds. No further wholesale review; remaining source investigation only where contested. Then competent G4 reconciliation.",
   "counts": {
     "requirements": 164,
     "capabilities": 32,
@@ -549,7 +549,7 @@
   },
   "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
   "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
-  "duel_state": "THIRD_TRANCHE_AUTHOR_AMENDMENTS_COMMITTED_INDEPENDENT_REVIEW_PENDING",
+  "duel_state": "ALL_ACTIVE_MOVEMENTS_TARGETED_DUEL_REVIEW_RECIPROCAL_CLOSURE_PENDING",
   "additional_effective_amendments": [
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
@@ -580,5 +580,7 @@
   "duel_third_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl",
   "duel_B_verification": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl",
   "duel_third_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json",
-  "duel_third_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl"
+  "duel_third_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl",
+  "duel_third_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+  "duel_third_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json"
 }
