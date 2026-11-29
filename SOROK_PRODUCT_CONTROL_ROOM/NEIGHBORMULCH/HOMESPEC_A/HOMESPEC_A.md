@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R008-DUEL01
+
+**The R007 text below is the immutable pre-duel base. Apply [A_DUEL_01.md](A_DUEL_01.md) / [A_DUEL_01.jsonl](A_DUEL_01.jsonl) as mandatory active corrections.** The original base remains at commit `214e7c2fcac906a9b4fe842a06abd3aa5be2415d`. Author overlay application mechanically checked; independent verification pending.
+
 # NEIGHBOR HOMESPEC A — R007
 **INDEPENDENT_EXTRACTION_COMPLETE; AUTHOR WHOLE-HOME SELF-CHALLENGE COMPLETE.** Residual false-sufficiency audit included. Not independently adversarially reviewed. No B, implementation grading or protected receiving. Frozen HOME: `f1ed9d41ea8c5d004786b8218dfeec86a9afbf82`; R006 predecessor `80781b554c8ab4183369ea5841c16e8f090e5de8`.
 ## Scope and adjudication discipline

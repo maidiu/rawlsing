@@ -316,7 +316,22 @@
           "distinct": "World duration, local routine, actual commitment, temporal admission, channel transport, evidence and real-human calendar; no universal clock or required retroactive access."
         }
       ],
-      "dependency_interpretation": "Existing requirement_id and capability dependency lists are constitutive related-function references (including reciprocal feedback, shared boundaries and full-scope dependencies), NOT a DAG, mandatory coexecution list, prerequisite to every local minimum, owner claim or independent implementation demand. R105's guarded junctions give actual temporal directions; local source-qualified conditions determine applicability. G4 may normalize cross-worker representation later."
+      "dependency_interpretation": "Existing requirement_id and capability dependency lists are constitutive related-function references (including reciprocal feedback, shared boundaries and full-scope dependencies), NOT a DAG, mandatory coexecution list, prerequisite to every local minimum, owner claim or independent implementation demand. R105's guarded junctions give actual temporal directions; local source-qualified conditions determine applicability. G4 may normalize cross-worker representation later.",
+      "active_revision": "A-R008-DUEL01",
+      "active_review_partitions": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+          "blob": "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+          "commit": "266a4900abda7aa70d63a1fb834d860faddefeba",
+          "readable_projection": {
+            "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.md",
+            "blob": "096ba9b115a40ee2d7006a28584a5dd1e29f9b52"
+          },
+          "mandatory": true,
+          "application_contract": "A-R007 main and historical partition remain immutable. A_DUEL_01.jsonl is mandatory active correction overlay, A-R008-DUEL01. For each REQUIREMENT_AMENDMENT replace only named dotted fields; retain predecessor; replace listed constituent propositions in place, merge additional source anchors, append conditions, update full required IDs and variation; merge each reciprocal source claim with parent/condition anchor and source coverage linked IDs, aggregate capability closure using effective children. Source claims are author adjudication not independent accreditation. Do not read superseded minima in isolation. B-only records not altered; author response denotes correction conserved, not reviewer verification. Future G4 normalization remains deferred."
+        }
+      ],
+      "revision_note": "Immutable A-R007 requirement bodies remain as base; active A-R008-DUEL01 MUST apply the linked overlay. No base requirement identities or historical source partitions modified. See active_revision rather than base revision for effective status."
     },
     {
       "record_type": "CAPABILITY",
@@ -51836,6 +51851,35 @@
           "old_generated_claims_marked_superseded": 19,
           "new_reciprocal_correction_claims": 31
         }
+      },
+      "active_revision": "A-R008-DUEL01",
+      "active_review_partition": {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+        "blob": "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+        "commit": "266a4900abda7aa70d63a1fb834d860faddefeba",
+        "readable_projection": {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.md",
+          "blob": "096ba9b115a40ee2d7006a28584a5dd1e29f9b52"
+        },
+        "mandatory": true,
+        "application_contract": "A-R007 main and historical partition remain immutable. A_DUEL_01.jsonl is mandatory active correction overlay, A-R008-DUEL01. For each REQUIREMENT_AMENDMENT replace only named dotted fields; retain predecessor; replace listed constituent propositions in place, merge additional source anchors, append conditions, update full required IDs and variation; merge each reciprocal source claim with parent/condition anchor and source coverage linked IDs, aggregate capability closure using effective children. Source claims are author adjudication not independent accreditation. Do not read superseded minima in isolation. B-only records not altered; author response denotes correction conserved, not reviewer verification. Future G4 normalization remains deferred."
+      },
+      "duel_progress": {
+        "status": "RECIPROCAL_REVIEW_IN_PROGRESS",
+        "counts": {
+          "new_findings": 15,
+          "responses": 16,
+          "amendments": 12,
+          "changed_existing_constituents": 6,
+          "appended_constituents": 7,
+          "reciprocal_source_claims": 31,
+          "provisional_correspondences": 22
+        },
+        "effective_constituent_count": 544,
+        "overlay_application": "AUTHOR_IN_MEMORY_APPLICATION_CHECK_PASS",
+        "reciprocal_links_applied": 31,
+        "independent_verification": "PENDING",
+        "next": "B verify A exact amendments and respond to first-tranche findings. A advances IV–VI and independent-world/polycentric VII, with current B overlay applied, while conserving any disputes. No automatic closure."
       }
     }
   ]
