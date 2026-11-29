@@ -1,0 +1,441 @@
+{
+  "revision": "A09D5-SUCCESSION",
+  "repo": "maidiu/rawlsing",
+  "branch": "coordination/sorok-pm",
+  "source_cut": "3e589abab0e293e66c5ba1b8507c7cbaee1922f7",
+  "home": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+    "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+  },
+  "ruh": {
+    "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+    "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/RUH_HISTORICAL_NINE_PASS_SOURCE_20261126.md",
+    "blob": "1ab7688ff01218bb230c98771e595bdc1fce1a6d"
+  },
+  "previous_bank": {
+    "revision": "A09D3R3-U02-SUCCESSION",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/00_START_HERE.md",
+    "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/MANIFEST.json",
+    "predecessor_cut": "bde8814ebc6805b715f689b0f4caa055b0b8e35b",
+    "commit": "aa1ead74e36d7f0ec6129c9bd67eefec1f2328c0",
+    "manifest_blob": "f64c2a4378f93a3116061ffbac855eb8b91b740f",
+    "scope": "Historical intellectual and exact review inheritance, not current unfinished agenda."
+  },
+  "A": {
+    "pointer": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/LATEST.json",
+      "blob": "74f61891ac910ee3881ae94fbb2592a8429e4bae",
+      "commit": "3e589abab0e293e66c5ba1b8507c7cbaee1922f7"
+    },
+    "revision": "A09D5",
+    "partitions": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl",
+        "blob": "d55f149dd88add6db109ec7c54b27cc5106e8777",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl",
+        "blob": "fa8622999a16b512b69e6cb4c2dfa143fa38fd21",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl",
+        "blob": "96a76effa3da72e2406ca620a383ce73bfdb47ed",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
+        "blob": "a9b7e1540b8f09f263446d1be907ba77fc3d5446",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+        "blob": "075d7d32ed77d26114d7a907c47dc67fb95c20fc",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl",
+        "blob": "be043e4626507b4fe40e73bfb2a7c661d4b79375",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl",
+        "blob": "c780b7d4c4a7e80a5921da4d3492952caedd1cc7",
+        "commit": "a05d760dcb5ac1f1fe96a76bef96ba9a41a52100"
+      }
+    ],
+    "original_A08": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+        "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.md",
+        "revision": "A08T1R1",
+        "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+        "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+        "previous_blob": "61a2a8ea84a3e5626ea595ea0f99b6a0eeb7109f",
+        "blob": "8d1fb587d962a388c649cd91723fe7aa416265d6",
+        "immutable_commit": "9dbc0d818ecffa86fdd1a37576982b703542d9ba"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+        "readable": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.md",
+        "revision": "A08T2",
+        "base_commit": "c5a5b2e47970326ffdee02f63a435ae5c8bf7126",
+        "application": "MANDATORY_IDENTITY_PATCH_BEFORE_REVIEW",
+        "blob": "09e93de93be97784610b10180d7f1b28a95eac99",
+        "immutable_commit": "cb26c66bbf89d743443e7d1f21eef86ca8cebe1c"
+      }
+    ],
+    "effective_projection": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl",
+      "blob": "ee33bd68e1909f4ccffa1ece7b00c249510a14dd"
+    },
+    "freeze": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json",
+      "blob": "96c13b9038b11cd06ed886b35827a8ac15c97cd5"
+    },
+    "ordered_overlays": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+        "revision": "A09D1R1",
+        "projection": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_EFFECTIVE_CORRECTIONS.jsonl",
+        "application": "MANDATORY_AFTER_A08F; see contract in amendment file",
+        "blob": "33e7d94ac87e784292fe3b8177bd4bc1e9a9b026"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl",
+        "revision": "A09D2R1",
+        "projection": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_EFFECTIVE_CORRECTIONS.jsonl",
+        "application": "MANDATORY_AFTER_A09D1R1; exact prior assertions",
+        "blob": "5cef18dc459f3b866819ccc34afeffd20240f9d2"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl",
+        "revision": "A09D3R1",
+        "application": "MANDATORY_ORDERED_FIELD_AMENDMENTS_AFTER_A09D2R1; see manifest and effective replacements in file",
+        "blob": "5009850e889e66dfd073762caceee062a49dad68"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
+        "revision": "A09D3R3",
+        "application": "MANDATORY_ORDERED_FIELD_AMENDMENTS_AFTER_A09D3R1",
+        "blob": "c36387e79ad76e3cac74f3cdae753cfd767b347a"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+        "revision": "A09D4A",
+        "application": "MANDATORY_ORDERED_FIELD_AMENDMENTS_AFTER_A09D3R3; minimum_circuit updates minimum_genuine_realization; preserve IDs",
+        "blob": "930d22ae46303a8ef855232bad740ddb29cb3551"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+        "revision": "A09D4B",
+        "application": "MANDATORY_ORDERED_FIELD_AMENDMENTS_AFTER_A09D4A; minimum_circuit updates minimum_genuine_realization; preserve IDs",
+        "blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+        "revision": "A09D5A",
+        "application": "After A09D4B, apply ordered FIELD_AMENDMENT and existing SEMANTIC_AMENDMENT AMEND_CONDITION by exact prior value. Keep identities and original claim text; annotate mapped source claims with author_reviewed_proposition and revision for changed leaf fields, as in A08F contract. Recompute derived minimum/capability projections. No change to HOME or B.",
+        "blob": "891d188dd1c5aec161203d9cf2211c1a5f63cc96"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+        "revision": "A09D5B",
+        "application": "After A09D5A apply exact ordered FIELD_AMENDMENT and AMEND_CONDITION. SOURCE_CLAIM_AMENDMENT asserts exact predecessor claim and replaces it at same claim_id; update linked requirement list where needed. SOURCE_CLAIM_SPLIT retains parent aggregate and adds child claim links. VALIDATION_FIELD_AMENDMENT asserts/replaces existing validation field. For other changed condition claims preserve original wording and annotate author_reviewed_proposition/revision; direct user correction distinct from frozen HOME. Recompute owning capability min/full projections and source correspondences; no additional permanent CIC identities. R118 supporting cross-passage conditions use existing primary claim routes; L660 adds precise child correspondence, not new source claims for every previously routed supporting passage.",
+        "blob": "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e"
+      }
+    ],
+    "review_dispositions": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+      "blob": "19a751a318cc845800cebac876afc44bc448d6e2"
+    },
+    "review_routes": {
+      "duel_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json",
+      "duel_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl",
+      "duel_author_response": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json",
+      "duel_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "duel_replay_receipt": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_AUTHOR_REPLAY_RECEIPT.json",
+      "duel_second_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_REVIEW_FINDINGS.jsonl",
+      "duel_second_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json",
+      "duel_second_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl",
+      "duel_second_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "duel_second_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json",
+      "duel_third_findings": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl",
+      "duel_B_verification": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl",
+      "duel_third_checkpoint": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json",
+      "duel_third_author_responses": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl",
+      "duel_third_correspondence": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl",
+      "duel_third_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json",
+      "duel_late_B_receiving": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl"
+    },
+    "D4_receipt": {
+      "commit": "499856410b0bb7738ec1afb0fc234db64f0866fb",
+      "source": {
+        "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+        "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+        "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+      },
+      "review_crosswalk": {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl",
+        "blob": "19a751a318cc845800cebac876afc44bc448d6e2",
+        "records": 44,
+        "dispositions": {
+          "QUALIFY": 20,
+          "RETAIN_WITH_SCOPE": 5,
+          "CORRECT": 4,
+          "RETAIN": 8,
+          "RETAIN_USER_CORRECTION": 3,
+          "PARTIAL_RETRACTION": 2,
+          "RETAIN_AS_EVIDENCE": 1,
+          "CORRECT_USER_SCOPE": 1
+        }
+      },
+      "amendments": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl",
+          "blob": "930d22ae46303a8ef855232bad740ddb29cb3551",
+          "fields": 19
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl",
+          "blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca",
+          "fields": 21
+        }
+      ],
+      "scope": "Scanned effective minimum witnesses of all 164 A requirements; cross-checked 44 prior A review propositions against relevant exact HOME text; targeted 28 B effective minimum records. Amended 32 A requirements, 40 fields, no new identities. Replayed prior A08F effective projection plus ordered duel/crosswalk overlays for all 164 requirements, exact prior assertions and full/minimum/boundary/alternative leaf references, zero errors. Not fresh A08T1/T2 base replay, exhaustive leaf/full-proposition semantic audit, independent review or B repair.",
+      "observed_B": {
+        "base_pointer": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+        "duel_pointer": "ab1bb7ad659c9df1dd6d8be9e3ef96318ebc19e2"
+      },
+      "observed_pr1371_head": "1b040e100c07d4100b87389fd03cf8542a154f65",
+      "remaining": "B receiving of retracted/qualified reviews and operative correction, independent review of A, consequential non-minimum/full fields not exhaustively audited, U01/U02 competent cross-owner receiving. No implementation grades or test claim. HQ_CURRENTNESS_HOLD for protected paired progress and authority; proposed PM/G4 receiving exact A09D4 delta."
+    },
+    "D5_receipt": {
+      "revision": "A09D5",
+      "replayed_commit": "8ededa87de54913d36336b439b92ddae0fa5be34",
+      "home": {
+        "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
+        "path": "SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md",
+        "blob": "c5ef750c75c79f0bc3a0a664084c93aabd4d36ca"
+      },
+      "prior_crosswalk": "A09D4",
+      "scope": "Second author HOME crosswalk: inspected original/effective requirement and constituent propositions and falsifiers across all seven A partitions, targeted operations/full fields and exact relevant HOME passages; checked all 556 base source-block anchors and 1774 base claim dispositions; exact source anchor coverage is not exhaustive semantic claim completeness. This pass was not a fresh line-by-line historical dossier audit or independent acceptance.",
+      "amendments": [
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
+          "blob": "891d188dd1c5aec161203d9cf2211c1a5f63cc96",
+          "commit": "c2583264f02a36511ac19bb18a9d808006bbad07",
+          "fields": 26
+        },
+        {
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
+          "blob": "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e",
+          "commit": "8ededa87de54913d36336b439b92ddae0fa5be34",
+          "fields": 21
+        }
+      ],
+      "counts": {
+        "requirements": 164,
+        "affected_requirements": 29,
+        "fields": 47,
+        "source_claim_repairs": 8,
+        "new_source_claim_split": 1,
+        "new_validation_field_repair": 1,
+        "adjudicable_leaves": 1049,
+        "retained_aggregates": 44,
+        "base_source_blocks": 556
+      },
+      "author_replay": "Read back and replayed exact A08F effective projection and ordered duel/crosswalk overlays for all 164 requirements, 47 A09D5 field changes, eight malformed claim replacements, five total D3/D5 source claim splits and one validation field repair. Zero prior assertions, duplicate condition ID, parent/child, full/min/boundary/alternative leaf reference or checked base claim disposition/condition-ID errors. A08 original 112 operations and A08 added source/validation records not independently rematerialized in this replay. No claim of full reciprocal source-anchor semantics.",
+      "substantive_residuals": "A09D4 over-loosening of R16 repaired: actual received enacted practice and real later consumer for acquired efficacy (L101/L159), no required transfer/solo mastery. L312 three-arm expressive court restored, no God-perspective. R144 contradictory original operation replaced and U01 three-way positive mandate in operative leaf. R126 dual temporal grounding and R136 joined event recovered from malformed claim text. R118 split generalization/differentiation at L660; cross-passage antecedents routed through existing R16/R24/R34/R114, not extra grades. Prior A09D4 retractions/qualifications remain controlling at scoped level; this delta clarifies actual efficacy and explicit proof courts, no universal later effect.",
+      "B_observed": {
+        "base_pointer": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+        "duel_pointer": "56be78ccb25c398fe4d548f25a101967c76d59dc",
+        "revision": "B-D05",
+        "latest_overlay": {
+          "revision": "B-D05-R1",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+          "blob": "c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae",
+          "application": "MANDATORY AFTER B-D04-R1. Existing FIELD_AMENDMENT exact expected-before replacements apply by target_id to existing REQUIREMENT, CAPABILITY and SOURCE_COVERAGE records (explicit target_record_type; replay over all existing record identities, not only requirements). No new identity. SCOPED_WITNESS_AMENDMENT replaces prior existing witness field. Original source and independent candidate preserved. Explicit source-prescribed courts retained at evidential scope. User chronology overlays distinguished from frozen HOME."
+        },
+        "scope": "Latest B-D05 105 FIELD_AMENDMENT author overlay inspected selectively (R021/R042/R106/R107/R168/R193/R194 relevant fields). Convergence on actual later consumer and explicit comparison courts. No full independent B-D05 replay, no B edits or closure."
+      },
+      "remaining": "No exhaustive historical-source no-drop certification or independent semantic closure. B/competent G4 receiving of A09D5 exact fields; check remaining genuinely consequential disagreements and owner/CIC provenance; do not repeat the same broad screening absent new evidence. Protected paired CURRENT_PROGRESS and engineering estate not reconciled, HQ_CURRENTNESS_HOLD. Proposed PM/G4 intake exact A09D4+A09D5 and B-D05; preserve direct U01/U02 user corrections. No engineering, grades or runtime test claims."
+    }
+  },
+  "B": {
+    "base_pointer": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/LATEST.json",
+      "blob": "0a19329a78c8ba1b311979ec26e02d05d2f4edf0",
+      "commit": "3e589abab0e293e66c5ba1b8507c7cbaee1922f7"
+    },
+    "duel_pointer": {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/LATEST.json",
+      "blob": "56be78ccb25c398fe4d548f25a101967c76d59dc",
+      "commit": "3e589abab0e293e66c5ba1b8507c7cbaee1922f7"
+    },
+    "revision": "B-D05",
+    "base": "573fe8577ff52e881341b28c37cf46c2b389aa96",
+    "partitions": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json",
+        "blob": "518734d2e4421b9bb55778988cf19cc04ced71f1"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json",
+        "blob": "4f40f0eb67efd12acb4c9c3b93f618e2a1f0d4fb"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json",
+        "blob": "753e366c06db4405da6e5c491c4bd233f00d0dbe"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json",
+        "blob": "5670916cb2e847f1c06887c07680418dde818f26"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json",
+        "blob": "0bfcd50be09c64f8f135d678495bc35577faa7dd"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json",
+        "blob": "a861be7dd4c1cb8343d60dcdd0bdcfce4ff1fbec"
+      }
+    ],
+    "ordered_overlays": [
+      {
+        "revision": "B-D02-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+        "blob": "96b2e2961f908214f972302f3cceca91e688e205",
+        "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements; effective replacements supplied. COMPOSITION_ADJUDICATION_ROUTE is non-gradeable, not a new permanent identity. Original B-R10 LATEST and partitions remain immutable."
+      },
+      {
+        "revision": "B-D03-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
+        "blob": "b565a1164abe77c3e3dd69c47da4af51d2dd42cc",
+        "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements after B-D02-R1. SCOPED_CONDITION_WITNESS applies to existing constituent IDs, composition routes non-gradeable. Original B-R10 unchanged."
+      },
+      {
+        "revision": "B-D04-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
+        "blob": "ccbd16d4f9c9ca8603833489fd5c797e5785ecce",
+        "application": "MANDATORY AFTER B-D03-R1. FIELD_AMENDMENT exact ordered replacements. COMPOSITION_ROUTE_AMENDMENT and SCOPED_WITNESS_AMENDMENT replace named field of existing record by exact before-value; no new identity. REVIEW_FINDING_DISPOSITION supersedes prior judgment scope, not historical record. Current user corrections U02 authoritative; HOME anchors contextual not claim frozen text contains later mandate. Interpret every minimum as a scoped actual capability witness, not a mandatory plot or sole evidence procedure. All applicable source boundaries and explicit HOME proof courts remain binding. Later use or change required only at its claimed scope. Source-specific alternative realizations are not sequential requirements."
+      },
+      {
+        "revision": "B-D05-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl",
+        "blob": "c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae",
+        "application": "MANDATORY AFTER B-D04-R1. Existing FIELD_AMENDMENT exact expected-before replacements apply by target_id to existing REQUIREMENT, CAPABILITY and SOURCE_COVERAGE records (explicit target_record_type; replay over all existing record identities, not only requirements). No new identity. SCOPED_WITNESS_AMENDMENT replaces prior existing witness field. Original source and independent candidate preserved. Explicit source-prescribed courts retained at evidential scope. User chronology overlays distinguished from frozen HOME."
+      }
+    ],
+    "review_files": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D01_RUH_WHOLE_FIRST_REVIEW.jsonl",
+        "blob": "d77d8f0f6c691cab014c2b473b8309a99db94880"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D01_RUH_WHOLE_FIRST_REVIEW.md",
+        "blob": "396eed837a9fcc76c7f72d9f1dd48c799112b1bc"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_RUH_RELATIONAL_REPRODUCTION_REVIEW.jsonl",
+        "blob": "70b97c43bb637c5c67164e4f30c1c87cb1c0a2bc"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_RUH_RELATIONAL_REPRODUCTION_REVIEW.md",
+        "blob": "2d2a5f1902c96241803d98faa11930846f452e72"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_RUH_PRODUCTIVE_TIME_AND_EPISTEMIC_LIFE_REVIEW.jsonl",
+        "blob": "27c9c55baaccf218606a697ac8d9de1d5eac96a3"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_RUH_PRODUCTIVE_TIME_AND_EPISTEMIC_LIFE_REVIEW.md",
+        "blob": "b9d148c9103ca2b0f10b1f999bc2fdd9c8f4a197"
+      }
+    ],
+    "checkpoint": {
+      "record_type": "CHECKPOINT",
+      "revision": "B-D05",
+      "stage": "ORIGINAL_HOMESPEC_TARGETED_SOURCE_REINTERROGATION_CORRECTED_PENDING_RECIPROCAL_RECEIVING",
+      "scope": "All 194 effective requirement parent propositions and full-realization summaries inspected in domain tranches, capability minimum/full aggregation reviewed, targeted original constituent, falsifier and reciprocal source-claim examination against exact HOME passages. Not every one of 1193 leaf propositions, every dense source claim or all old historical material independently reread; no exhaustive semantic adequacy certification.",
+      "prior_fields_replayed": 128,
+      "new_fields": 105,
+      "touched_existing_records": {
+        "REQUIREMENT": 41,
+        "CAPABILITY": 5,
+        "SOURCE_COVERAGE": 22
+      },
+      "scoped_witness_repairs": 1,
+      "errors": 0,
+      "important_corrections": [
+        "Actual practiced acquisition plus explicit model-level later consumer L101/L159 preserved; no exercise of every acquired power.",
+        "Exact inherited historical crosswalk L585 promoted from historical custody alone to operative conservation without live parity.",
+        "Source-stated held-axis and expressive courts retained as validation not separate runtime grades; topology comparisons remain mandatory at their claim scope.",
+        "U02 chronology full-scope and generation-V3 cadence full-scope.",
+        "D04 generalization witness corrected: analogy may be untried, generalization is not merely analogy.",
+        "Original leaf source dispositions updated together with amendments; explicit source classification corrected where HOME directly states."
+      ],
+      "unresolved": [
+        "Further targeted review of all remaining original leaf wording, dependency/role assignments and dense source claims where consequential; not a wholesale extraction. A's independent receiving of effective B-D04/D05 not established in this turn.",
+        "HQ_CURRENTNESS_HOLD: protected PROGRAMMA/CURRENT_PROGRESS paired records not edited; no authorized writer lease, full current implementation/test/reviewer reconciliation or G4/CIC receiving. Exact B-D05 source delta proposed for competent CO/PM/G4 receiving after reciprocal review. No PYAT decisions, engineering grades or new organism code."
+      ],
+      "next_eligible_operation": "Target real remaining discrepancies and receive counterpart correction assessment; no new inventory, proof bureaucracy or repeated broad reconstruction."
+    },
+    "counterpart_review": {
+      "revision": "A09D4",
+      "commit": "6e8e23a314c2d93f738b5b7dd677be5f2016317b",
+      "pointer_blob": "4546ec7b21bf3e2f36442ff35755d02f8216a0f1",
+      "crosswalk_blob": "19a751a318cc845800cebac876afc44bc448d6e2",
+      "early_repairs_blob": "930d22ae46303a8ef855232bad740ddb29cb3551",
+      "later_repairs_blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca"
+    }
+  },
+  "user_authority": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
+      "blob": "8c6aca869c0b09d85d7f3d81cec2bf52e10936b0"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json",
+      "blob": "0be96f510c8019f01915853bc98f5131b95613df"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/01_USER_AUTHORITY.md",
+      "scope": "Current conversation inferential discipline and succession summary."
+    }
+  ],
+  "protected_progress": {
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "hold": "HQ_CURRENTNESS_HOLD; protected paired update and full implementation estate not reconciled; PM/G4 candidate intake only."
+  },
+  "payloads": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/00_START_HERE.md",
+      "blob": "a399258dd7a01adf723358421ebf695a0028ba09"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/01_USER_AUTHORITY.md",
+      "blob": "f2403c6932ec4488c13125d68e83fa73ad266b8d"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/02_STATE.md",
+      "blob": "b1c2ba78a0956bc5a7e333bf4f6cb26bd67e938c"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/03_INTELLECTUAL_AND_METHOD.md",
+      "blob": "301b45ca2e6004cdd21c43a13f556b8625600934"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/04_AGENDA.md",
+      "blob": "de1881758d3950dcf35ca617789677d645dec382"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/05_COPY_PASTE_LAUNCH.md",
+      "blob": "4edd59f22430446e29affbc6bf7cda2acbf35e67"
+    }
+  ],
+  "verification_scope": "Live A/B pointers, HOME blob and all 8 A /4 B overlay blobs reopened in succession turn; original partition identities and historical replay results conserved from pointer, not independently replayed again. New payloads verified after commit; no new semantic or implementation acceptance."
+}

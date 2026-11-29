@@ -610,10 +610,18 @@
   "duel_third_replay": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json",
   "duel_late_B_receiving": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl",
   "succession_bank": {
-    "revision": "A09D3R3-U02-SUCCESSION",
-    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/00_START_HERE.md",
-    "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/MANIFEST.json",
-    "predecessor_cut": "bde8814ebc6805b715f689b0f4caa055b0b8e35b"
+    "revision": "A09D5-SUCCESSION",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/00_START_HERE.md",
+    "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D5/MANIFEST.json",
+    "manifest_blob": "65588babfda1c02830f16fec77c4c891f9616f32",
+    "predecessor_cut": "3e589abab0e293e66c5ba1b8507c7cbaee1922f7",
+    "previous": {
+      "revision": "A09D3R3-U02-SUCCESSION",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/00_START_HERE.md",
+      "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/SUCCESSION/2026.11.29.A09D3R3_U02/MANIFEST.json",
+      "predecessor_cut": "bde8814ebc6805b715f689b0f4caa055b0b8e35b"
+    },
+    "scope": "A09D5 current successor; earlier U02 accession agenda superseded, historical bank preserved. No spec fields changed."
   },
   "latest_direct_user_authority_challenge": {
     "revision": "A09D3R3-U02",
