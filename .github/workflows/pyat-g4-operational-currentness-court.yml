@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin 40c04d880d9da7b42b988c977bb8f6d438364f05
-          git worktree add --detach /tmp/g4-receiving 40c04d880d9da7b42b988c977bb8f6d438364f05
+          git fetch --depth=1 origin 5e220157a03d7197f38fe2667134f4c244a1fbae
+          git worktree add --detach /tmp/g4-receiving 5e220157a03d7197f38fe2667134f4c244a1fbae
           for source in Afro5; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
@@ -47,7 +47,7 @@ jobs:
           git fetch --depth=1 origin 8ca2ce37e39a4775b41627000ac9567ab9543540
           git worktree add --detach /tmp/g4-selected-runtime 8ca2ce37e39a4775b41627000ac9567ab9543540
           python -m pip install pytest pandas pyreadstat pyarrow duckdb
-          for operation in source-to-C11 DHIKR-to-FF01; do
+          for operation in source-to-C11 DHIKR-to-FF01 PREV3-contextual-SEAM L01-world-consumer; do
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation "$operation" --source TEST_ONLY --mode testonly --g4-root /tmp/g4-receiving --runtime-root /tmp/g4-selected-runtime > "/tmp/g4-$operation.json"
             python - "$operation" <<'PY'
           import json, os, subprocess, sys

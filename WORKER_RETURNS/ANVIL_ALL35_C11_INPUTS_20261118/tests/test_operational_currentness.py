@@ -122,5 +122,22 @@ class OwnerDispatchCourt(unittest.TestCase):
         self.assertNotIn("invocation_plan", p)
         self.assertFalse(p["execution_authorized"])
 
+class ContinuousChainCourt(unittest.TestCase):
+    def test_two_registered_rounds_without_receiving_and_duplicate_crosspost(self):
+        first = event(head=B)
+        second = event(head=C); second["predecessor"] = B
+        p = plan(live={"1": C}, events=[first, second, copy.deepcopy(second)])
+        self.assertFalse(any(h.startswith("UNREGISTERED") for h in p["holds"]))
+        self.assertEqual(p["operational_selection"]["closure"]["implementation_sha"], A)
+        self.assertEqual(len(p["development_frontiers"]["1"]["registered_history"]), 1)
+
+    def test_conflicting_chain_and_missing_intermediate_hold(self):
+        first = event(head=B)
+        second = event(head=C); second["predecessor"] = B
+        conflicting = copy.deepcopy(second); conflicting["predecessor"] = D
+        for events in ([second], [first, second, conflicting]):
+            p = plan(live={"1": C}, events=events)
+            self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + C, p["holds"])
+
 if __name__ == "__main__":
     unittest.main()

@@ -200,7 +200,7 @@ INDEX_PATH = "WORKER_RETURNS/ANVIL_ALL35_R157_CONFIG_MATERIALIZATION_20261118/CO
 INDEX_SHA = "d6741f8e7d084f031d0b762f4f8b6465dc35eb73d7ab6ffc64598123174a1f27"
 G4_SEAMS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/CURRENT_SEAM_STATES.jsonl"
 COMPONENTS = {"ROADMAP:S01.2", "ROADMAP:S01.4", "ROADMAP:S03.1", "ROADMAP:S03.2", "S-C11", "S-I05", "ROADMAP:S04.3", "ROADMAP:S04.5", "ROADMAP:S06.1"}
-OPERATIONS = {"source-to-C11": "S-C11", "DHIKR-to-FF01": "S-I05"}
+G4_COMPONENTS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/COMPONENT_STATUS.jsonl"
 MODES = ("metadata", "testonly", "construct", "prepare", "query")
 EVENT_PREFIX = "G4_CURRENTNESS_R1 "
 
@@ -249,7 +249,7 @@ def scope_applies(scope, sid, mode, operation="source-to-C11"):
             and scope.get("mode") in (mode, "*"))
 
 
-def parse_return(comment, pr):
+def parse_return(comment, pr, valid_components=None):
     # Comment authorship is not independent qualification or owner adoption.
     if comment.get("author_association") not in ("OWNER", "MEMBER", "COLLABORATOR"):
         return []
@@ -262,7 +262,7 @@ def parse_return(comment, pr):
             if ((pr is not None and event["pr"] != pr) or not isinstance(event["pr"], int)
                     or not exact_sha(event["head"])
                     or not exact_sha(event["predecessor"])
-                    or event["component"] not in COMPONENTS
+                    or event["component"] not in (COMPONENTS if valid_components is None else valid_components)
                     or event["kind"] not in ("development", "test_pass", "test_fail",
                                               "defect", "rejected", "superseded",
                                               "review", "configuration", "authority")
@@ -279,19 +279,37 @@ def parse_return(comment, pr):
     return result
 
 
+def registered_chain(previous, observed, events):
+    """Traverse compact author-reported predecessor links between reconciliations.
+    Duplicate cross-posts do not create contradictory ancestry; forks at the
+    same HEAD do. GitHub observation is independent of author-reported ancestry.
+    """
+    links = {}
+    for e in events:
+        if e.get("kind") == "development":
+            links.setdefault(e["head"], set()).add(e["predecessor"])
+    if previous is None:
+        return len(links.get(observed, ())) == 1
+    cursor, seen = observed, set()
+    while cursor != previous:
+        if cursor in seen or len(links.get(cursor, ())) != 1:
+            return False
+        seen.add(cursor)
+        cursor = next(iter(links[cursor]))
+    return True
+
+
 def frontier_view(state, live, events):
     holds = []
     frontiers = dict(state.get("development_frontiers", {}))
     for pr, observed in live.items():
         prior = frontiers.get(pr, {})
-        reported = [e for e in events if str(e["pr"]) == pr and e["head"] == observed]
-        frontiers[pr] = {**prior, "observed_head": observed, "registration": reported}
-        if prior.get("head") != observed:
-            predecessor = prior.get("head")
-            if not any(e["kind"] == "development"
-                       and (predecessor is None or e["predecessor"] == predecessor)
-                       for e in reported):
-                holds.append(f"UNREGISTERED_RELEVANT_HEAD:{pr}:{observed}")
+        history = [e for e in events if str(e["pr"]) == pr]
+        reported = [e for e in history if e["head"] == observed]
+        frontiers[pr] = {**prior, "observed_head": observed, "registration": reported,
+                         "registered_history": [e for e in history if e["head"] != observed]}
+        if prior.get("head") != observed and not registered_chain(prior.get("head"), observed, history):
+            holds.append(f"UNREGISTERED_RELEVANT_HEAD:{pr}:{observed}")
     return frontiers, holds
 
 
@@ -353,11 +371,14 @@ def gh_json(endpoint, paginate=False):
 def read_live(state):
     observed, events = {}, []
     since = state["registration_since"]
+    operation = state.get("operation", "source-to-C11")
+    valid_components = state.get("_valid_components")
     # New PRs are registered at existing P0 operating register #1097.
     pages = gh_json(f"repos/maidiu/rawlsing/issues/1097/comments?since={since}&per_page=100", True)
     for page in pages:
         for c in page:
-            events.extend(parse_return(c, None))
+            events.extend(e for e in parse_return(c, None, valid_components)
+                          if e["scope"].get("operation") in (operation, "*"))
     registered_prs = {str(e["pr"]) for e in events if e["kind"] == "development"}
     for pr in sorted(set(state["development_frontiers"]) | registered_prs):
         p = gh_json(f"repos/maidiu/rawlsing/pulls/{int(pr)}")
@@ -368,7 +389,8 @@ def read_live(state):
         pages = gh_json(f"repos/maidiu/rawlsing/issues/{int(pr)}/comments?since={since}&per_page=100", True)
         for page in pages:
             for c in page:
-                events.extend(parse_return(c, int(pr)))
+                events.extend(e for e in parse_return(c, int(pr), valid_components)
+                              if e["scope"].get("operation") in (operation, "*"))
     return observed, events
 
 
@@ -468,12 +490,23 @@ def current_trial_commission(receipt):
 
 
 def load_operation_state(root, operation):
-    raw = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + G4_SEAMS],
-                                  stderr=subprocess.PIPE)
-    seam = next(r for r in map(json.loads, raw.splitlines()) if r["edge_id"] == OPERATIONS[operation])
-    state = seam["operational_currentness_r1"]
-    if state.get("operation", operation) != operation:
-        raise ResolveRefusal("OPERATION_SEAM_MISMATCH")
+    """Existing G4 seam rows are the route index, not a second catalogue."""
+    def rows(path):
+        raw = subprocess.check_output(["git", "-C", str(root), "show", "HEAD:" + path],
+                                      stderr=subprocess.PIPE)
+        return list(map(json.loads, raw.splitlines()))
+    seams = rows(G4_SEAMS)
+    active = [(r, r["operational_currentness_r1"]) for r in seams
+              if "operational_currentness_r1" in r]
+    matches = [(r, s) for r, s in active
+               if s.get("operation", "source-to-C11" if r["edge_id"] == "S-C11" else None) == operation]
+    if len(matches) != 1:
+        raise ResolveRefusal("OPERATION_SEAM_NOT_UNIQUE_OR_UNREGISTERED:" + operation)
+    seam, selected = matches[0]
+    state = dict(selected)
+    state["operation"] = operation
+    state["_valid_components"] = {r["edge_id"] for r in seams} | {r["id"] for r in rows(G4_COMPONENTS)}
+    state["_seam_id"] = seam["edge_id"]
     return state
 
 
@@ -603,7 +636,7 @@ def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local
 
 def operational_main():
     ap = argparse.ArgumentParser(description="G4 metadata and source-to-C11 selection consultation")
-    ap.add_argument("--operation", choices=tuple(OPERATIONS), required=True)
+    ap.add_argument("--operation", required=True, help="Exact operation registered in existing G4 seam")
     ap.add_argument("--source")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--mode", choices=MODES, default="metadata")
@@ -637,10 +670,7 @@ def operational_main():
         print(json.dumps({"status": "INDEX_PIN_RESOLVED", **spec}, sort_keys=True))
         return 0
     try:
-        raw = subprocess.check_output(["git", "-C", str(args.g4_root), "show",
-                                      "HEAD:" + G4_SEAMS], stderr=subprocess.PIPE)
-        seam = next(r for r in map(json.loads, raw.splitlines()) if r["edge_id"] == "S-C11")
-        state = seam["operational_currentness_r1"]
+        state = load_operation_state(args.g4_root, args.operation)
         try:
             live, events = read_live(state)
             selection = state.get("operational_selection", {}).get(f"{sid}:{args.mode}", {})
