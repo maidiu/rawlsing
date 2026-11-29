@@ -1,6 +1,6 @@
 {
-  "revision": "B-D03",
-  "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
+  "revision": "B-D04",
+  "stage": "SOURCE_CORRECTIVE_RECEIVING_AUTHOR_AMENDED_PENDING_RECIPROCAL_REVIEW",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -203,32 +203,26 @@
   ],
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D03",
-    "stage": "ADVERSARIAL_REVIEW_IN_PROGRESS_AUTHOR_CORRECTIONS_PENDING_RECIPROCAL_VERIFICATION",
-    "new_findings": 10,
-    "cumulative_B_findings": 33,
-    "A_second_findings_responses": 14,
-    "A_first_duel_correction_reviews": 12,
-    "author_amendment_fields": 13,
-    "touched_requirements": 12,
-    "source_routes": 71,
-    "composition_routes": 5,
-    "scoped_condition_witnesses": 8,
-    "prior_B_fields_replayed": 47,
+    "revision": "B-D04",
+    "stage": "SOURCE_CORRECTIVE_RECEIVING_AUTHOR_AMENDED_PENDING_RECIPROCAL_REVIEW",
+    "prior_fields_replayed": 60,
+    "new_fields": 68,
+    "requirements": 61,
+    "existing_route_and_witness_repairs": 16,
+    "prior_B_findings_rechecked": 33,
+    "A_findings_received": 44,
     "replay_errors": 0,
-    "closed_joint_findings": 0,
-    "reviewed_scope": "VIII–IX targeted active source L585–783, X–XII selected epistemic/owner/validation passages L791–1067, historical L285–342 and A09D2R2 corrections/response. Not exhaustive leaf/source no-drop; historical source not newly scientific authority.",
+    "scope": "Read all effective B minimum witnesses, all A09D4 dispositions and replacement witnesses; checked targeted consequential HOME passages, not exhaustive full-field/leaf audit. No new requirements or review bureaucracy.",
     "unresolved": [
-      "Residual IV–VII fine-grain claims, VIII upstream historical owner/source crosswalk and generation cadence full scope, IX–XII residual attribution/control/validation and whole-HOME reconciliation.",
-      "A reciprocal verification of B D02/D03 pending; A R12 recognition/love and R40 split unresolved; temporal junction and U01 cross-owner scope require competent receiving.",
-      "HQ_CURRENTNESS_HOLD: no protected writer authority or full exact engineering/test/reviewer/CIC reconciliation. Protected R39 plus MII addendum unchanged in inspected pair; proposed PM/G4 receiving is exact B-D03 specification delta after reciprocal review. No engineering change or grade."
+      "A independent receiving of B-D04 and final targeted residual full-field/leaf scope, inherited historical owner/source crosswalk and exact cross-owner U01/U02 scope. A R12.C07 and R40.C01.04/.05 have distinct child leaves in A09D3R1; scoped source inspection supports split, not unresolved absence. G4 ancestry/identity reconciliation remains.",
+      "HQ_CURRENTNESS_HOLD for protected PROGRAMMA paired CURRENT_PROGRESS and G4/CIC receiving; no protected writer lease, full code/test/reviewer reconciliation or engineering/science grade. Proposed receiving: exact B-D04 candidate delta with A09D4, scope-qualified findings and retained courts."
     ],
-    "next_eligible_operation": "Receive A exact subsequent review, independently verify effective changes; complete targeted remaining IX–XII/IV source claims and validation obligations; adjudicate remaining discrepancies and prepare single competent G4 receiving without duplicate functional IDs."
+    "next_eligible_operation": "Reciprocal targeted verification of actual corrected fields and remaining real disagreements; competent G4 receiving after convergence. Do not repeat broad extraction or invent additional administrative requirements."
   },
   "predecessor_duel": {
-    "revision": "B-D02",
-    "commit": "110799105de22c6f09788785a5099e323d949202",
-    "pointer_blob": "938bd81035def9668dbe9c1599658383909081d2"
+    "revision": "B-D03",
+    "commit": "6e8e23a314c2d93f738b5b7dd677be5f2016317b",
+    "pointer_blob": "ab1bb7ad659c9df1dd6d8be9e3ef96318ebc19e2"
   },
   "effective_B_candidate": {
     "base_revision": "B-R10",
@@ -246,14 +240,21 @@
         "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl",
         "blob": "b565a1164abe77c3e3dd69c47da4af51d2dd42cc",
         "application": "Apply ordered FIELD_AMENDMENT exact expected-before replacements after B-D02-R1. SCOPED_CONDITION_WITNESS applies to existing constituent IDs, composition routes non-gradeable. Original B-R10 unchanged."
+      },
+      {
+        "revision": "B-D04-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl",
+        "blob": "ccbd16d4f9c9ca8603833489fd5c797e5785ecce",
+        "application": "MANDATORY AFTER B-D03-R1. FIELD_AMENDMENT exact ordered replacements. COMPOSITION_ROUTE_AMENDMENT and SCOPED_WITNESS_AMENDMENT replace named field of existing record by exact before-value; no new identity. REVIEW_FINDING_DISPOSITION supersedes prior judgment scope, not historical record. Current user corrections U02 authoritative; HOME anchors contextual not claim frozen text contains later mandate. Interpret every minimum as a scoped actual capability witness, not a mandatory plot or sole evidence procedure. All applicable source boundaries and explicit HOME proof courts remain binding. Later use or change required only at its claimed scope. Source-specific alternative realizations are not sequential requirements."
       }
     ]
   },
   "counterpart_current_reviewed": {
-    "revision": "A09D2R2",
-    "commit": "de19d13432f0a6efd492e52ea2c57124b8912b95",
-    "pointer_blob": "bfa4d5b6b9500357bbaaaa4cbe073a0fb065cb3b",
-    "findings_blob": "4e0b3f415267848fa81ca3a211bdd17adad3ad31",
-    "effective_projection_blob": "f474b8d8b05602e268915bf7e1593ceada3037ef"
+    "revision": "A09D4",
+    "commit": "6e8e23a314c2d93f738b5b7dd677be5f2016317b",
+    "pointer_blob": "4546ec7b21bf3e2f36442ff35755d02f8216a0f1",
+    "crosswalk_blob": "19a751a318cc845800cebac876afc44bc448d6e2",
+    "early_repairs_blob": "930d22ae46303a8ef855232bad740ddb29cb3551",
+    "later_repairs_blob": "94034eaa6cd4ae71709eb699875ef67cd2ba70ca"
   }
 }
