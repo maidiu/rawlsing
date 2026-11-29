@@ -2,11 +2,11 @@
   "record_type": "CHECKPOINT",
   "schema_version": "HOMESPEC_COMMON_R1",
   "schema_revision": "CO-A-normalized-3",
-  "revision": "A04",
+  "revision": "A05",
   "predecessor_revision": {
-    "commit": "42b8f931d2935b3828df4a0532e4719918a0b95a",
-    "revision": "A03N4",
-    "blob": "2e0d1bdcd32e321555d09c6319ed3c9bb0f3d1e8"
+    "commit": "8b84c9d7bba3823a86da8ac9b3561ec98636bd11",
+    "revision": "A04",
+    "blob": "9d1934c2f87e34d27e6426d48d1f8d1701fa144d"
   },
   "home": {
     "commit": "1b040e100c07d4100b87389fd03cf8542a154f65",
@@ -36,13 +36,17 @@
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl",
       "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.md",
       "revision": "A04"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl",
+      "derived": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.md",
+      "revision": "A05"
     }
   ],
   "completed_source_tranches": [
-    "L1–580 I–VII"
+    "L1–715 I–VIII"
   ],
   "outstanding_source_tranches": [
-    "VIII L581–715",
     "IX L716–786",
     "X L787–870",
     "XI L871–955",
@@ -52,17 +56,18 @@
     "Whole-HOME semantic audit, further splitting of any remaining compound claims where implementation states differ, specific theoretical tensions, cross-passage source reconciliation; no semantic completeness claimed.",
     "Independent A/B review and CIC receiving not begun; no implementation grades.",
     "HQ_CURRENTNESS_HOLD for protected authority and paired records.",
-    "Whole-HOME semantic reconciliation, fine granularity in remaining compound clauses, and minimum witness scope adjudication; independent B review not begun."
+    "Whole-HOME semantic reconciliation, fine granularity in remaining compound clauses, and minimum witness scope adjudication; independent B review not begun.",
+    "Whole-HOME semantic reconciliation, finer granularity in compound clauses, minimum witness scope adjudication. No B review or implementation crosswalk."
   ],
   "estimated_remaining_substantial_turns": "3–5 extraction/synthesis turns, then 2–4 adversarial review/revision turns; provisional.",
-  "next_eligible_operation": "Extract VIII then IX–XII from frozen source.",
+  "next_eligible_operation": "Extract IX–X then XI–XII at frozen HOME; whole-source author synthesis before B.",
   "counts": {
-    "requirements": 102,
-    "capabilities": 20,
-    "blocks": 302,
-    "claims": 1174,
+    "requirements": 125,
+    "capabilities": 24,
+    "blocks": 369,
+    "claims": 1354,
     "retained_aggregates": 39,
-    "adjudicable_conditions": 609,
+    "adjudicable_conditions": 755,
     "new_leaves": 183,
     "refined": 39
   },
