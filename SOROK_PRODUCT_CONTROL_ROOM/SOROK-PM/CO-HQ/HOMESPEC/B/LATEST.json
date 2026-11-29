@@ -1,7 +1,7 @@
 {
   "schema": "HOMESPEC_COMMON_R2",
   "worker": "SORACLE-CO-B",
-  "revision": "B-R07",
+  "revision": "B-R08",
   "status": "EXTRACTION_IN_PROGRESS",
   "frozen_home": {
     "repository": "maidiu/rawlsing",
@@ -41,23 +41,31 @@
     {
       "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.md",
       "blob": "16de3b0452ea6898160fb0b296631ad82e1264fb"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json",
+      "blob": "0bfcd50be09c64f8f135d678495bc35577faa7dd"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.md",
+      "blob": "9c73f4862db43517c4f79bb16d308444580765cf"
     }
   ],
   "predecessor": {
-    "revision": "B-R06",
-    "commit": "2642c3dca5808d5c1c235fa7bdb7ca6e186e5b43",
-    "pointer_blob": "76fb7e98b6cea0e7470745f60da2e081a76287a5"
+    "revision": "B-R07",
+    "commit": "14de1a71ada97afe24c175bc8c68cb9ec0304e92",
+    "pointer_blob": "81f288572d35bb55d46f37e307732cc73ff89e79"
   },
   "counts": {
-    "requirements": 144,
-    "conditions": 827,
-    "capabilities": 27,
-    "source_blocks": 302,
+    "requirements": 172,
+    "conditions": 1039,
+    "capabilities": 33,
+    "source_blocks": 403,
     "source_blocks_total": 556
   },
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-R07",
+    "revision": "B-R08",
     "completed_source_tranches": [
       {
         "lines": [
@@ -121,17 +129,28 @@
         "nonblank_blocks": 67,
         "requirements": 35,
         "capabilities": 6
+      },
+      {
+        "lines": [
+          581,
+          786
+        ],
+        "movements": [
+          "VIII",
+          "IX"
+        ],
+        "nonblank_blocks": 101,
+        "requirements": 28,
+        "capabilities": 6
       }
     ],
     "outstanding_source_tranches": [
       {
         "lines": [
-          581,
+          787,
           1068
         ],
         "movements": [
-          "VIII",
-          "IX",
           "X",
           "XI",
           "XII"
@@ -139,22 +158,20 @@
       }
     ],
     "actual_unresolved_extraction_and_review_work": [
-      "Earlier B-R05/R06 partitions preserved unchanged; VII source claims independently decomposed and routed.",
-      "R110–R144 extend earlier broad care, relational topology, material authority, affect and interpretation requirements; preserve overlaps until final semantic consolidation rather than prematurely merge.",
-      "Source-stated authority/identification court and framework contrasts conserved as validation apparatus, not new software modes. Theological and song examples carry historical/interpretive intelligence without becoming universal runtime obligations.",
-      "Specific unresolved questions: sufficient historical evidence for care-transduction, relation direction, reification, practical ultimacy, independent composition and framework causal attribution; no universal outcome law or clinical/metaphysical claims.",
-      "Independent semantic adequacy still unverified; no A inspection, implementation grading or CIC receiving."
+      "VIII–IX initial extraction, prior partitions immutable. Cross-movement identity and adequacy remain adjudicable.",
+      "Generation cadence and historical owner evidence separate from function. No implementation grade.",
+      "Remaining X–XII and governing/historical custody; no A inspection."
     ],
     "estimated_remaining_substantial_turns": {
       "range": [
-        3,
-        6
+        1,
+        3
       ],
-      "assumptions": "VIII–XII independent extraction (2–3 substantial passes) and later semantic/adversarial adjudication (1–3+ passes), contingent on counterpart readiness and source density; no quota."
+      "assumptions": "Remaining independent extraction and later reciprocal review, no quota."
     },
-    "next_eligible_operation": "Movement VIII L581–716: two historical entrances, distinct adult/household/child generative objects, actual productive interval, compression, historical completion versus production, clocks and independent life. Then IX and X.",
+    "next_eligible_operation": "X–XII, exact governing/historical custody and independent extraction gate.",
     "durable_source": "1b040e100c07d4100b87389fd03cf8542a154f65",
-    "candidate_revision": "B-R07"
+    "candidate_revision": "B-R08"
   },
   "authority": "Candidate only; no A consultation, implementation grades or protected receiving."
 }
