@@ -432,6 +432,157 @@ def test_unlabelled_observed_numeric_convention_states_are_withheld_exactly():
     assert {item["source_issue_reason"] for item in holds} == {None}
 
 
+@pytest.mark.parametrize(
+    ("label", "expected_state", "disposition"),
+    [
+        (None, "INVALID_UNRESOLVED",
+         "UNSUPPORTED_OBSERVED_SUBSTANTIVE_NO_NATIVE_LABEL"),
+        ("Don't know", "INVALID_UNRESOLVED",
+         "UNSUPPORTED_OBSERVED_SUBSTANTIVE_SPECIAL_LABEL"),
+        ("Missing", "INVALID_UNRESOLVED",
+         "UNSUPPORTED_OBSERVED_SUBSTANTIVE_SPECIAL_LABEL"),
+        ("Not asked", "INVALID_UNRESOLVED",
+         "UNSUPPORTED_OBSERVED_SUBSTANTIVE_SPECIAL_LABEL"),
+        ("A normal answer", "SUBSTANTIVE_RESPONSE", None),
+    ],
+)
+def test_observed_substantive_parent_requires_exact_substantive_label(
+    label: str | None, expected_state: str, disposition: str | None,
+):
+    labels = {0.0: "Zero"}
+    if label is not None:
+        labels[7.0] = label
+    document = _config(
+        (7.0, 0.0, None),
+        labels,
+        response_states={7.0: "SUBSTANTIVE_RESPONSE"},
+    )
+    row = _row(labels=labels, kind="none")
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    value = values[7.0]
+    assert value["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert value["response_state"] == expected_state
+    if expected_state == "SUBSTANTIVE_RESPONSE":
+        assert value["canonical_value"] == "7.0"
+        assert value["transform_authority_ref"] is not None
+        assert result.derivation["slots"][0]["semantic_state_holds"] == []
+    else:
+        assert value["canonical_value"] is None
+        assert value["transform_authority_ref"] is None
+        holds = result.derivation["slots"][0]["semantic_state_holds"]
+        assert [(item["raw_value"], item["after_response_state"], item["disposition"])
+                for item in holds] == [(7.0, "INVALID_UNRESOLVED", disposition)]
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+
+
+def test_held_declared_missing_precedes_substantive_parent_refusal():
+    labels = {-5.0: "Missing", -1.0: "Don't -9:-2", 0.0: "Zero"}
+    document = _config(
+        (0.0, -1.0, None),
+        labels,
+        response_states={-1.0: "SUBSTANTIVE_RESPONSE"},
+    )
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-1.0: "NATIVE_USER_MISSING"},
+        source_issues=[{
+            "var_name": "q101", "code": "-1", "label": "Don't -9:-2",
+            "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+        }],
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    value = _by_raw(result)[-1.0]
+    assert value["missing_state"] == "FORMAT_USER_MISSING_RANGE"
+    assert value["source_missing_declaration"] == RANGE_DECLARATION
+    assert value["response_state"] == "INVALID_UNRESOLVED"
+    assert value["canonical_value"] is None
+    assert value["transform_authority_ref"] is None
+    holds = result.derivation["slots"][0]["semantic_state_holds"]
+    assert any(
+        item["raw_value"] == -1.0
+        and item["source_issue_reason"]
+        == "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD"
+        and item["after_response_state"] == "INVALID_UNRESOLVED"
+        for item in holds
+    )
+
+
+def test_all_physical_slots_receive_exact_codebook_declarations():
+    labels = {0.0: "Zero", 1.0: "One"}
+    document = _config((0.0, 1.0, None), labels)
+    template = copy.deepcopy(document["physical_slots"][1])
+    extras = (
+        (3, "meta_range", "inclusive_range", [-9.0, -1.0]),
+        (4, "meta_discrete", "discrete", [-99.0]),
+        (5, "meta_none", "none", []),
+    )
+    for ordinal, name, _kind, _values in extras:
+        slot = copy.deepcopy(template)
+        slot.update({
+            "ordinal": ordinal,
+            "name": name,
+            "label": f"Meta {name}",
+            "value_labels": {},
+            "missing_declarations": None,
+            "codebook_mapping": {
+                "var_name": name,
+                "row_hash": "e" * 64,
+                "status": "EXACT",
+            },
+            "disposition": "HELD_NONRESPONSE_FIXTURE",
+        })
+        document["physical_slots"].append(slot)
+    document["identity"]["source_column_count"] = 5
+    document["coverage"]["physical_slots_total"] = 5
+    document["coverage"]["physical_slots_included"] = [1, 2, 3, 4, 5]
+    document["coverage"]["physical_slots_excluded"] = []
+    rows = [
+        _row(labels=labels, kind="inclusive_range", values=[-5.0, -1.0]),
+        _row(labels={}, kind="discrete", values=[-5.0], var_name="country"),
+        _row(labels={}, kind="inclusive_range", values=[-9.0, -1.0],
+             var_name="meta_range"),
+        _row(labels={}, kind="discrete", values=[-99.0],
+             var_name="meta_discrete"),
+        _row(labels={}, kind="none", var_name="meta_none"),
+    ]
+    result = _compile(document, rows)
+    validate_source_config(result.document)
+    physical = {
+        slot["name"]: slot for slot in result.document["physical_slots"]
+    }
+    assert physical["q101"]["missing_declarations"] == [RANGE_DECLARATION]
+    assert physical["country"]["missing_declarations"] == [
+        {"kind": "discrete", "value": -5.0},
+    ]
+    assert physical["meta_range"]["missing_declarations"] == [
+        {"kind": "range", "lo": -9.0, "hi": -1.0},
+    ]
+    assert physical["meta_discrete"]["missing_declarations"] == [
+        {"kind": "discrete", "value": -99.0},
+    ]
+    assert physical["meta_none"]["missing_declarations"] == []
+    assert all(slot["missing_declarations"] is not None
+               for slot in result.document["physical_slots"])
+    assert result.derivation["physical_slots"] == {
+        "total": 5,
+        "with_native_declarations": 4,
+        "declarations_populated": 5,
+        "unaccounted": [],
+    }
+    assert result.derivation["totals"]["physical_slots_total"] == 5
+    assert result.derivation["totals"]["physical_slots_with_native_declarations"] == 4
+    assert result.derivation["totals"]["physical_slots_declarations_populated"] == 5
+    assert result.derivation["totals"]["physical_slots_unaccounted"] == 0
+    assert result.document["coordinate_slots"] == document["coordinate_slots"]
+    assert result.document["weight_slots"] == document["weight_slots"]
+    assert result.document["routing"] == document["routing"]
+
+
 def test_source_issue_metadata_is_refused_when_contradictory_or_unknown():
     labels = {-5.0: "Missing", -1.0: "Don't know", 0.0: "Zero"}
     document = _config(

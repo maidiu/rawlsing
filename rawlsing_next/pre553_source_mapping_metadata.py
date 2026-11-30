@@ -321,6 +321,10 @@ def _codebook_source_issues(
     return result
 
 
+def _is_semantic_hold(reason: str | None) -> bool:
+    return reason is not None and _SOURCE_ISSUE_REASONS.get(reason) == "SEMANTIC_HOLD"
+
+
 def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool) -> tuple[str, str]:
     """Return (response_state, disposition) without a numeric-code convention.
 
@@ -566,18 +570,29 @@ def _compile_response_slot(
         if not initial and before_response_state not in _RESPONSE_STATES:
             _fail("RESPONSE_STATE_UNKNOWN", var_name)
         issue_reason = issues.get(raw_number)
-        held = (issue_reason is not None
-                and _SOURCE_ISSUE_REASONS[issue_reason] == "SEMANTIC_HOLD")
+        held = _is_semantic_hold(issue_reason)
         declared_missing = expected_state != _OBSERVED_STATE
         if held:
             after_response_state = "INVALID_UNRESOLVED"
             disposition = "SOURCE_ISSUE_SEMANTIC_HOLD"
         elif (not initial and expected_state == _OBSERVED_STATE
               and before_response_state == "SUBSTANTIVE_RESPONSE"):
-            # The physical observation is substantive in the incumbent map.
-            # Do not invent a new substantive meaning for it here.
-            after_response_state = before_response_state
-            disposition = "PRESERVED_OBSERVED_SUBSTANTIVE"
+            # A prior substantive state is not by itself evidence for an
+            # unlabelled or special-labelled observed value.  Preserve it
+            # only when the exact label independently derives substantive.
+            label = labels.get(raw_number)
+            derived = (_response_state_from_label(label)
+                       if label is not None else None)
+            if derived == "SUBSTANTIVE_RESPONSE":
+                after_response_state = before_response_state
+                disposition = "EXACT_LABEL_SUPPORTS_OBSERVED_SUBSTANTIVE"
+            else:
+                after_response_state = "INVALID_UNRESOLVED"
+                disposition = (
+                    "UNSUPPORTED_OBSERVED_SUBSTANTIVE_NO_NATIVE_LABEL"
+                    if label is None
+                    else "UNSUPPORTED_OBSERVED_SUBSTANTIVE_SPECIAL_LABEL"
+                )
         else:
             after_response_state, disposition = _semantic_state_from_exact_label(
                 labels.get(raw_number), declared_missing=declared_missing,
@@ -630,6 +645,7 @@ def _compile_response_slot(
         before_declaration = item.get("source_missing_declaration")
         before_response_state = item.get("response_state")
         expected_state, declaration = _physical_binding_state(raw_number, declarations)
+        issue_reason = issues.get(raw_number)
         physical_changed = False
         if expected_state == _OBSERVED_STATE:
             if before_state != _OBSERVED_STATE or before_declaration is not None:
@@ -639,7 +655,8 @@ def _compile_response_slot(
                 item["missing_state"] = _OBSERVED_STATE
                 item["source_missing_declaration"] = None
         else:
-            if before_response_state == "SUBSTANTIVE_RESPONSE":
+            if (before_response_state == "SUBSTANTIVE_RESPONSE"
+                    and not _is_semantic_hold(issue_reason)):
                 _fail("SUBSTANTIVE_RESPONSE_CONTRADICTS_DECLARED_MISSING", f"{var_name}: {raw!r}")
             if before_response_state not in _RESPONSE_STATES:
                 _fail("RESPONSE_STATE_UNKNOWN", var_name)
@@ -818,6 +835,42 @@ def compile_source_mapping_successor(
         if key in physical_by_key:
             _fail("PHYSICAL_SLOT_DUPLICATE")
         physical_by_key[key] = payload
+    physical_with_declarations = 0
+    physical_populated = 0
+    physical_unaccounted: list[dict[str, Any]] = []
+    for key, payload in physical_by_key.items():
+        codebook_ref = payload.get("codebook_mapping")
+        if (not isinstance(codebook_ref, Mapping)
+                or codebook_ref.get("status") != "EXACT"):
+            physical_unaccounted.append({
+                "ordinal": key[0], "name": key[1], "var_name": None,
+                "reason": "NO_EXACT_CODEBOOK_ROW",
+            })
+            continue
+        var_name = codebook_ref.get("var_name")
+        if not isinstance(var_name, str) or not var_name:
+            physical_unaccounted.append({
+                "ordinal": key[0], "name": key[1], "var_name": None,
+                "reason": "CODEBOOK_VAR_NAME_INVALID",
+            })
+            continue
+        row = index.get(var_name)
+        if row is None:
+            physical_unaccounted.append({
+                "ordinal": key[0], "name": key[1], "var_name": var_name,
+                "reason": "CODEBOOK_ROW_ABSENT",
+            })
+            continue
+        declarations = _codebook_declarations(row, var_name)
+        _validate_declarations_against_physical(payload, var_name, declarations)
+        if declarations:
+            physical_with_declarations += 1
+        if payload.get("missing_declarations") is None:
+            payload["missing_declarations"] = [
+                copy.deepcopy(dict(item)) for item in declarations
+            ]
+        if payload.get("missing_declarations") is not None:
+            physical_populated += 1
     output_sections: list[dict[str, Any]] = []
     slot_summaries: list[dict[str, Any]] = []
     for section in document["response_slots"]:
@@ -835,12 +888,6 @@ def compile_source_mapping_successor(
         if row is None:
             _fail("RESPONSE_SLOT_CODEBOOK_ROW_ABSENT", var_name)
         output_section, summary = _compile_response_slot(payload, physical_slot, row)
-        if physical_slot.get("missing_declarations") is None:
-            # Provenance gap: the native declaration validated above belongs
-            # in the physical slot as well as in each response value binding.
-            physical_slot["missing_declarations"] = [
-                copy.deepcopy(dict(item)) for item in summary["declarations"]
-            ]
         output_sections.append(output_section)
         slot_summaries.append(summary)
     compilation_material = {
@@ -885,6 +932,10 @@ def compile_source_mapping_successor(
         "slots_with_declared_missing": sum(1 for item in slot_summaries if item["declarations"]),
         "semantic_states_withheld": sum(len(item["semantic_state_holds"]) for item in slot_summaries),
         "source_issues_consumed": sum(len(item["source_issues"]) for item in slot_summaries),
+        "physical_slots_total": len(document["physical_slots"]),
+        "physical_slots_with_native_declarations": physical_with_declarations,
+        "physical_slots_declarations_populated": physical_populated,
+        "physical_slots_unaccounted": len(physical_unaccounted),
     }
     derivation = {
         "schema": DERIVATION_SCHEMA,
@@ -917,6 +968,12 @@ def compile_source_mapping_successor(
             "file_sha256": hashlib.sha256(successor_file).hexdigest(),
         },
         "slots": slot_summaries,
+        "physical_slots": {
+            "total": len(document["physical_slots"]),
+            "with_native_declarations": physical_with_declarations,
+            "declarations_populated": physical_populated,
+            "unaccounted": physical_unaccounted,
+        },
         "totals": totals,
         "unresolved_policy": "OBSERVED_UNDECLARED_VALUES_REMAIN_UNBOUND_FOR_EXISTING_RAW_LANE",
     }

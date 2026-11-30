@@ -178,23 +178,23 @@ WVS7_POLICY = RunnerPolicy(
     country_variable="B_COUNTRY",
     default_private_output="/Users/matthewsmith/Desktop/ANVIL_WVS7_C11_PRIVATE_20261129/estate",
     config_successor_path=str(
-        REPO / "WVS7_LOCAL_PRIVATE/WVS7.source.config.mapping-successor.v3.json"
+        REPO / "WVS7_LOCAL_PRIVATE/WVS7.source.config.mapping-successor.v4.json"
     ),
     config_successor_file_sha256=(
-        "11992bce52be87a8433391a7085a38dab6ba1eb1a858dc08cd507e8daca9d608"
+        "91f03d21b3107395056fc3b9a79479e9343b551e067b2d8c69f409c5556d04cd"
     ),
     config_successor_canonical_sha256=(
-        "cf5295c7f2dde5dd4752581df09e0567d11b2990048dd349814c3c9203569b9a"
+        "dcbb5d685f5f893dec7e67a860c0c6dcab3d83bc49a2e3ca9cd7fe6c9ef03e94"
     ),
     mapping_compiler_id="PYAT_R157_NATIVE_MAPPING_METADATA_COMPILER@1.0.0",
     mapping_compilation_id=(
         "fe5d74830e567e3747966bde133656306b908a312c662c07742881eb0af968ba"
     ),
     mapping_derivation_path=str(
-        REPO / "WVS7_LOCAL_PRIVATE/WVS7.mapping-successor.v3.derivation.json"
+        REPO / "WVS7_LOCAL_PRIVATE/WVS7.mapping-successor.v4.derivation.json"
     ),
     mapping_derivation_sha256=(
-        "d9154c7a0031fc42f58e0194486caa81f102ad6094a61827ad86cbdd3fe1b597"
+        "9635b00212d2f7c6b1170b34054f640ba258ee6e1b118bde464e5982877f22ab"
     ),
 )
 
@@ -470,6 +470,28 @@ def _verify_mapping_derivation(policy: RunnerPolicy,
         if value != sum(len(slot.get(field) or ())
                         for slot in slots if isinstance(slot, Mapping)):
             raise RunnerError("MAPPING_DERIVATION_TOTALS_MISMATCH", name)
+    physical = derivation.get("physical_slots")
+    if not isinstance(physical, Mapping):
+        raise RunnerError("MAPPING_DERIVATION_PHYSICAL_CENSUS_MISSING")
+    active_physical = active["physical_slots"]
+    populated = sum(
+        1 for slot in active_physical
+        if slot.get("missing_declarations") is not None
+    )
+    with_declarations = sum(
+        1 for slot in active_physical if slot.get("missing_declarations")
+    )
+    observed = {
+        "total": len(active_physical),
+        "declarations_populated": populated,
+        "with_native_declarations": with_declarations,
+    }
+    for name, value in observed.items():
+        if physical.get(name) != value or totals.get(f"physical_slots_{name}") != value:
+            raise RunnerError("MAPPING_DERIVATION_PHYSICAL_CENSUS_MISMATCH", name)
+    if physical.get("unaccounted"):
+        raise RunnerError("MAPPING_DERIVATION_PHYSICAL_SLOT_UNACCOUNTED",
+                          json.dumps(physical["unaccounted"], sort_keys=True)[:500])
     return dict(derivation)
 
 

@@ -194,9 +194,23 @@ class WVS7LocalC11RunnerSourcefreeTests(unittest.TestCase):
             "csv_only_labels_json": "[]",
             "native_source_issues_json": "[]",
         }
+        country_row = {
+            "source": "World Values Survey",
+            "wave": "Wave 7",
+            "var_name": "country",
+            "native_value_labels_json": "{}",
+            "native_missing_kind": "none",
+            "native_missing_values_json": "[]",
+            "native_missing_declarations_json": json.dumps({
+                "raw_type": 0, "kind": "none", "values": [],
+            }),
+            "special_state_dispositions_json": "{}",
+            "csv_only_labels_json": "[]",
+            "native_source_issues_json": "[]",
+        }
         successor = compile_source_mapping_successor(
             parent,
-            [row],
+            [row, country_row],
             codebook_sha256=self.policy.codebook_sha256,
             parent_file_sha256=self.policy.config_file_sha256,
             expected_parent_file_sha256=self.policy.config_file_sha256,
