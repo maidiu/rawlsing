@@ -45,6 +45,7 @@ def _row(
     values: list[float] | None = None,
     dispositions: dict[float, str] | None = None,
     csv_only: list[dict[str, object]] | None = None,
+    source_issues: list[dict[str, object]] | None = None,
     var_name: str = "q101",
 ) -> dict[str, str]:
     raw_type = {
@@ -70,6 +71,7 @@ def _row(
             str(raw): disposition for raw, disposition in (dispositions or {}).items()
         }),
         "csv_only_labels_json": json.dumps(csv_only or []),
+        "native_source_issues_json": json.dumps(source_issues or []),
     }
 
 
@@ -174,6 +176,9 @@ def test_declared_native_user_missing_range_binds_exact_decoder_state_and_declar
     assert values[1.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
     assert any(value["raw_value"] is None and value["missing_state"] == "SYSTEM_MISSING"
                for value in result.document["response_slots"][0]["values"])
+    assert result.document["physical_slots"][0]["missing_declarations"] == [
+        RANGE_DECLARATION,
+    ]
 
 
 def test_declared_native_user_missing_point_binds_no_answer_distinctly():
@@ -271,6 +276,220 @@ def test_genuinely_unlabelled_raw_values_and_false_minus_999_inference_stay_unre
     assert 7.0 not in result.derivation["slots"][0]["declared_values_added"]
     assert -999.0 not in result.derivation["slots"][0]["declared_values_added"]
     assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+
+
+def test_held_source_literal_and_declaration_disagreement_withhold_semantic_state():
+    labels = {
+        -5.0: "Other missing; Multiple answers Mail (EVS)",
+        -4.0: "Not asked",
+        -3.0: "INAP; Father does not live in country",
+        -2.0: "No answer",
+        -1.0: "Don't -9:-2",
+        0.0: "No",
+        1.0: "Yes",
+    }
+    document = _config(
+        (0.0, 1.0, -5.0, -4.0, -3.0, -2.0, -1.0, None),
+        labels,
+        response_states={
+            -5.0: "MISSING", -4.0: "NOT_ASKED", -3.0: "INAPPLICABLE",
+            -2.0: "MISSING", -1.0: "DK",
+        },
+    )
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={raw: "NATIVE_USER_MISSING"
+                      for raw in (-5.0, -4.0, -3.0, -2.0, -1.0)},
+        source_issues=[
+            {
+                "var_name": "q101", "code": "-1", "label": "Don't -9:-2",
+                "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+            },
+            {
+                "var_name": "q101", "code": "-3",
+                "label": "INAP; Father does not live in country",
+                "reason": "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
+            },
+        ],
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    for raw in (-1.0, -3.0):
+        value = values[raw]
+        assert value["missing_state"] == "FORMAT_USER_MISSING_RANGE"
+        assert value["source_missing_declaration"] == RANGE_DECLARATION
+        assert value["response_state"] == "INVALID_UNRESOLVED"
+        assert value["canonical_value"] is None
+        assert value["transform_authority_ref"] is None
+    assert values[-4.0]["response_state"] == "NOT_ASKED"
+    assert values[-2.0]["response_state"] == "MISSING"
+    assert values[-5.0]["response_state"] == "MISSING"
+    holds = result.derivation["slots"][0]["semantic_state_holds"]
+    assert {(item["raw_value"], item["source_issue_reason"]) for item in holds} == {
+        (-1.0, "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD"),
+        (-3.0, "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD"),
+    }
+    assert result.derivation["totals"]["semantic_states_withheld"] == 2
+    assert result.derivation["totals"]["source_issues_consumed"] == 2
+
+
+def test_exact_inap_label_supports_inapplicable_without_numeric_convention():
+    labels = {-5.0: "Missing", -3.0: "INAP; No spouse", 0.0: "Zero"}
+    document = _config(
+        (0.0, -5.0, -3.0, None),
+        labels,
+        response_states={-5.0: "MISSING", -3.0: "MISSING"},
+    )
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING", -3.0: "NATIVE_USER_MISSING"},
+    )
+    result = _compile(document, [row])
+    values = _by_raw(result)
+    assert values[-3.0]["missing_state"] == "FORMAT_USER_MISSING_RANGE"
+    assert values[-3.0]["response_state"] == "INAPPLICABLE"
+    assert values[-5.0]["response_state"] == "MISSING"
+
+
+def test_observed_native_label_special_holds_are_not_promoted_to_missing_states():
+    labels = {-99.0: "Missing", -4.0: "Not asked", 0.0: "Low", 1.0: "High"}
+    document = _config(
+        (0.0, 1.0, -99.0, -4.0, None),
+        labels,
+        response_states={-99.0: "MISSING", -4.0: "NOT_ASKED"},
+    )
+    row = _row(
+        labels=labels,
+        kind="none",
+        dispositions={
+            -99.0: "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
+            -4.0: "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
+        },
+        source_issues=[
+            {
+                "var_name": "q101", "code": "-99", "label": "Missing",
+                "reason": "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
+            },
+            {
+                "var_name": "q101", "code": "-4", "label": "Not asked",
+                "reason": "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
+            },
+        ],
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    for raw in (-99.0, -4.0):
+        value = values[raw]
+        assert value["missing_state"] == "OBSERVED_STORAGE_VALUE"
+        assert value["source_missing_declaration"] is None
+        assert value["response_state"] == "INVALID_UNRESOLVED"
+        assert value["canonical_value"] is None
+        assert value["transform_authority_ref"] is None
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+    assert values[1.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+
+
+def test_unlabelled_observed_numeric_convention_states_are_withheld_exactly():
+    labels = {
+        -5.0: "Missing",
+        -2.0: "Obedience/Religious Faith",
+        -1.0: "-1",
+        0.0: "0",
+        1.0: "1",
+        2.0: "Determination, perseverance/Independence",
+    }
+    document = _config(
+        (0.0, 1.0, 2.0, -5.0, -2.0, -1.0, None),
+        labels,
+        response_states={-5.0: "MISSING", -2.0: "MISSING", -1.0: "DK"},
+    )
+    row = _row(
+        labels=labels,
+        kind="discrete",
+        values=[-5.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    assert values[-5.0]["missing_state"] == "FORMAT_USER_MISSING_VALUE"
+    assert values[-5.0]["response_state"] == "MISSING"
+    for raw in (-2.0, -1.0):
+        value = values[raw]
+        assert value["missing_state"] == "OBSERVED_STORAGE_VALUE"
+        assert value["source_missing_declaration"] is None
+        assert value["response_state"] == "INVALID_UNRESOLVED"
+        assert value["canonical_value"] is None
+        assert value["transform_authority_ref"] is None
+    holds = result.derivation["slots"][0]["semantic_state_holds"]
+    assert {item["raw_value"] for item in holds} == {-2.0, -1.0}
+    assert {item["source_issue_reason"] for item in holds} == {None}
+
+
+def test_source_issue_metadata_is_refused_when_contradictory_or_unknown():
+    labels = {-5.0: "Missing", -1.0: "Don't know", 0.0: "Zero"}
+    document = _config(
+        (0.0, -5.0, -1.0, None),
+        labels,
+        response_states={-5.0: "MISSING", -1.0: "DK"},
+    )
+    base = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING", -1.0: "NATIVE_USER_MISSING"},
+        source_issues=[{
+            "var_name": "q101", "code": "-1", "label": "Don't know",
+            "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+        }],
+    )
+
+    bad = copy.deepcopy(base)
+    bad["native_source_issues_json"] = json.dumps([{
+        "var_name": "q101", "code": "-1", "label": "Don't know",
+        "reason": "UNRECOGNIZED_FUTURE_ISSUE",
+    }])
+    _expect_refusal(document, [bad], "CODEBOOK_SOURCE_ISSUE_REASON_UNKNOWN")
+
+    bad = copy.deepcopy(base)
+    bad["native_source_issues_json"] = json.dumps([{
+        "var_name": "q101", "code": "-1", "label": "Different",
+        "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+    }])
+    _expect_refusal(document, [bad], "CODEBOOK_SOURCE_ISSUE_LABEL_CONFLICT")
+
+    bad = copy.deepcopy(base)
+    bad["native_source_issues_json"] = json.dumps([{
+        "var_name": "other", "code": "-1", "label": "Don't know",
+        "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+    }])
+    _expect_refusal(document, [bad], "CODEBOOK_SOURCE_ISSUE_VAR_CONFLICT")
+
+    bad = copy.deepcopy(base)
+    bad["native_source_issues_json"] = json.dumps([{
+        "var_name": "q101", "code": "9", "label": None,
+        "reason": "NATIVE_USER_MISSING_WITHOUT_NATIVE_LABEL",
+    }])
+    _expect_refusal(document, [bad], "CODEBOOK_SOURCE_ISSUE_DECLARATION_CONFLICT")
+
+    bad = copy.deepcopy(base)
+    bad["native_source_issues_json"] = json.dumps([
+        {
+            "var_name": "q101", "code": "-1", "label": "Don't know",
+            "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+        },
+        {
+            "var_name": "q101", "code": "-1", "label": "Don't know",
+            "reason": "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD",
+        },
+    ])
+    _expect_refusal(document, [bad], "CODEBOOK_SOURCE_ISSUE_DUPLICATE")
 
 
 def test_exact_native_minus_999_declaration_is_honored_without_numeric_heuristic():

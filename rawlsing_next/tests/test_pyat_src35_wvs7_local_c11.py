@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import tempfile
@@ -12,6 +13,11 @@ import pyreadstat
 from rawlsing_next.pre553_r157_projection_adapter import (
     canonical_config_hash,
     load_source_config,
+)
+from rawlsing_next.pre553_source_mapping_metadata import (
+    COMPILER_ID,
+    compile_source_mapping_successor,
+    serialize_source_config,
 )
 from rawlsing_next.tests.test_pyat940_s1b_support import make_config
 from tools.pyat_src35_wvs7_local_c11 import (
@@ -46,9 +52,12 @@ class WVS7LocalC11RunnerSourcefreeTests(unittest.TestCase):
         })
         pyreadstat.write_sav(frame, str(self.source))
         source_sha = _sha256_file(self.source)
+        # 7.0 is present in the physical source but deliberately absent from
+        # the response-value map, matching a genuinely unlabelled observed
+        # WVS7 value. Preparation must preserve it as INVALID_UNRESOLVED.
         document = make_config(
             source_format="SAV", active_source_sha256=source_sha,
-            row_count=len(frame), keyed=True, values=(0.0, 1.0, 7.0),
+            row_count=len(frame), keyed=True, values=(0.0, 1.0),
             original=True,
         )
         # This fixture has observations but deliberately no promoted
@@ -166,6 +175,86 @@ class WVS7LocalC11RunnerSourcefreeTests(unittest.TestCase):
             for path in (self.output / "preparations").glob("*.headers.gz")
         }
         self.assertEqual(headers_after, headers_before)
+
+    def _mapping_successor_policy(self) -> RunnerPolicy:
+        parent = json.loads(self.config_path.read_text())
+        row = {
+            "source": "World Values Survey",
+            "wave": "Wave 7",
+            "var_name": "q101",
+            "native_value_labels_json": json.dumps({
+                "1.0": "one", "7.0": "DK",
+            }),
+            "native_missing_kind": "none",
+            "native_missing_values_json": "[]",
+            "native_missing_declarations_json": json.dumps({
+                "raw_type": 0, "kind": "none", "values": [],
+            }),
+            "special_state_dispositions_json": "{}",
+            "csv_only_labels_json": "[]",
+            "native_source_issues_json": "[]",
+        }
+        successor = compile_source_mapping_successor(
+            parent,
+            [row],
+            codebook_sha256=self.policy.codebook_sha256,
+            parent_file_sha256=self.policy.config_file_sha256,
+            expected_parent_file_sha256=self.policy.config_file_sha256,
+            expected_parent_canonical_sha256=self.policy.config_canonical_sha256,
+            expected_source_id=self.policy.source_id,
+            expected_source_sha256=self.policy.source_sha256,
+            expected_codebook_sha256=self.policy.codebook_sha256,
+        )
+        successor_path = self.base / "successor.json"
+        successor_path.write_bytes(serialize_source_config(successor.document))
+        derivation_path = self.base / "successor.derivation.json"
+        derivation_path.write_text(
+            json.dumps(successor.derivation, indent=2, sort_keys=True) + "\n"
+        )
+        return dataclasses.replace(
+            self.policy,
+            config_successor_path=str(successor_path),
+            config_successor_file_sha256=hashlib.sha256(
+                successor_path.read_bytes()).hexdigest(),
+            config_successor_canonical_sha256=successor.canonical_sha256,
+            mapping_compiler_id=COMPILER_ID,
+            mapping_compilation_id=successor.derivation["mapping_compilation_id"],
+            mapping_derivation_path=str(derivation_path),
+            mapping_derivation_sha256=hashlib.sha256(
+                derivation_path.read_bytes()).hexdigest(),
+        )
+
+    def test_mapping_successor_chain_is_proved_and_unresolved_reopens(self) -> None:
+        policy = self._mapping_successor_policy()
+        paths = RunnerPaths.from_root(self.output)
+        context = _load_context(policy, paths)
+        self.assertIsNot(context.config, context.parent_config)
+        self.assertEqual(
+            context.config_chain["successor"]["mapping_compiler_id"],
+            COMPILER_ID,
+        )
+        built = supervise("construct", policy, paths, sample_seconds=0.05)
+        self.assertEqual(built["exit_code"], 0, built)
+        prepared = supervise("prepare", policy, paths, sample_seconds=0.05)
+        self.assertEqual(prepared["exit_code"], 0, prepared)
+        reopened = supervise("reopen", policy, paths, sample_seconds=0.05)
+        self.assertEqual(reopened["exit_code"], 0, reopened)
+        summary = json.loads((self.output / "reopen_summary.json").read_text())
+        self.assertEqual(summary["source_rows"], 6)
+        self.assertEqual(
+            summary["config_file_sha256"], policy.config_successor_file_sha256,
+        )
+        self.assertEqual(
+            summary["config_parent_file_sha256"], policy.config_file_sha256,
+        )
+        self.assertEqual(summary["mapping_compiler_id"], COMPILER_ID)
+        # The unlabelled observed 7 values were carried, not refused.
+        receipts = list((self.output / "prepare_receipts").glob("*.prepare.json"))
+        self.assertEqual(len(receipts), 2)
+        original = Path(policy.config_successor_path).read_bytes()
+        Path(policy.config_successor_path).write_bytes(original + b" ")
+        with self.assertRaises(Exception):
+            _load_context(policy, RunnerPaths.from_root(self.output))
 
     def test_decision_revocation_changed_config_and_source_refuse(self) -> None:
         context = _load_context(self.policy, RunnerPaths.from_root(self.output))

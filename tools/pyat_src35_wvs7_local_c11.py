@@ -15,6 +15,7 @@ snapshot is carried unchanged, including every held/unknown state.
 from __future__ import annotations
 
 import argparse
+import copy
 import dataclasses
 import datetime as dt
 import fcntl
@@ -59,6 +60,11 @@ from rawlsing_next.pre553_r157_projection_adapter import (  # noqa: E402
     load_source_config,
     row_native_keys_from_transport,
     source_read_request_from_config,
+    validate_source_config,
+)
+from rawlsing_next.pre553_source_mapping_metadata import (  # noqa: E402
+    DERIVATION_SCHEMA,
+    SUCCESSOR_NOTE_PREFIX,
 )
 from rawlsing_next.pre553_r5_codec import R5TypedValueCodec  # noqa: E402
 from rawlsing_next.pre553_source_backed_c11_facade import ExactPhysicalCellStream  # noqa: E402
@@ -68,6 +74,17 @@ RELEASE_SCHEMA = "PYAT_SRC35_WVS7_LOCAL_C11_RELEASE@1"
 PREPARE_SCHEMA = "PYAT_SRC35_WVS7_LOCAL_C11_PREPARATION@1"
 REOPEN_SCHEMA = "PYAT_SRC35_WVS7_LOCAL_C11_REOPEN@1"
 STATUS_SCHEMA = "PYAT_SRC35_WVS7_RUNNER_STATUS@1"
+CONFIG_CHAIN_SCHEMA = "PYAT_SRC35_WVS7_CONFIG_DELEGATION@1"
+_CONFIG_IDENTITY_FIELDS = (
+    "config_file_sha256",
+    "config_canonical_sha256",
+    "config_parent_file_sha256",
+    "config_parent_canonical_sha256",
+    "config_successor_file_sha256",
+    "config_successor_canonical_sha256",
+    "mapping_compiler_id",
+    "mapping_compilation_id",
+)
 
 LOCAL_CONSTRUCTION_PURPOSE = "LOCAL_WVS7_C11_SOURCE_CONSTRUCTION"
 LOCAL_CONSUMER_USE = "LOCAL_PRIVATE_SOURCE_BACKED_C11"
@@ -111,6 +128,13 @@ class RunnerPolicy:
     decision_path: str
     country_variable: str
     default_private_output: str
+    config_successor_path: str | None = None
+    config_successor_file_sha256: str | None = None
+    config_successor_canonical_sha256: str | None = None
+    mapping_compiler_id: str | None = None
+    mapping_compilation_id: str | None = None
+    mapping_derivation_path: str | None = None
+    mapping_derivation_sha256: str | None = None
     decision_schema: str = "LOCAL_SOURCE_CONSTRUCTION_DECISION@1"
     decision_issuer: str = "USER_DIRECT_DELEGATION_TO_CODEX_OPERATOR"
     decision_value: str = "CURRENT_GRANTED_LOCAL_CONSTRUCTION_ONLY"
@@ -153,6 +177,25 @@ WVS7_POLICY = RunnerPolicy(
     decision_path=str(REPO / "WVS7_LOCAL_PRIVATE/LOCAL_SOURCE_CONSTRUCTION_DECISION.json"),
     country_variable="B_COUNTRY",
     default_private_output="/Users/matthewsmith/Desktop/ANVIL_WVS7_C11_PRIVATE_20261129/estate",
+    config_successor_path=str(
+        REPO / "WVS7_LOCAL_PRIVATE/WVS7.source.config.mapping-successor.v3.json"
+    ),
+    config_successor_file_sha256=(
+        "11992bce52be87a8433391a7085a38dab6ba1eb1a858dc08cd507e8daca9d608"
+    ),
+    config_successor_canonical_sha256=(
+        "cf5295c7f2dde5dd4752581df09e0567d11b2990048dd349814c3c9203569b9a"
+    ),
+    mapping_compiler_id="PYAT_R157_NATIVE_MAPPING_METADATA_COMPILER@1.0.0",
+    mapping_compilation_id=(
+        "fe5d74830e567e3747966bde133656306b908a312c662c07742881eb0af968ba"
+    ),
+    mapping_derivation_path=str(
+        REPO / "WVS7_LOCAL_PRIVATE/WVS7.mapping-successor.v3.derivation.json"
+    ),
+    mapping_derivation_sha256=(
+        "d9154c7a0031fc42f58e0194486caa81f102ad6094a61827ad86cbdd3fe1b597"
+    ),
 )
 
 
@@ -280,6 +323,276 @@ def _within(path: Path, root: Path) -> bool:
         return False
 
 
+def _successor_note(notes: Any) -> Mapping[str, str]:
+    if not isinstance(notes, list):
+        raise RunnerError("CONFIG_SUCCESSOR_NOTES_INVALID")
+    matches = [
+        note for note in notes
+        if isinstance(note, str) and note.startswith(SUCCESSOR_NOTE_PREFIX)
+    ]
+    if len(matches) != 1:
+        raise RunnerError("CONFIG_SUCCESSOR_NOTE_REQUIRED",
+                          f"found {len(matches)} successor notes")
+    fields: dict[str, str] = {}
+    for item in matches[0][len(SUCCESSOR_NOTE_PREFIX):].split("|"):
+        key, separator, value = item.partition("=")
+        if not separator or not key or key in fields:
+            raise RunnerError("CONFIG_SUCCESSOR_NOTE_MALFORMED", matches[0])
+        fields[key] = value
+    required = {
+        "compiler", "parent_canonical_sha256", "parent_file_sha256",
+        "codebook_sha256", "mapping_compilation_id",
+    }
+    if set(fields) != required:
+        raise RunnerError("CONFIG_SUCCESSOR_NOTE_FIELDS_MISMATCH",
+                          ",".join(sorted(fields)))
+    return fields
+
+
+def _successor_physical_slots_preserved(parent: Mapping[str, Any],
+                                        active: Mapping[str, Any]) -> None:
+    parent_slots = parent["physical_slots"]
+    active_slots = active["physical_slots"]
+    if len(parent_slots) != len(active_slots):
+        raise RunnerError("CONFIG_SUCCESSOR_PHYSICAL_WIDTH_DRIFT")
+    for index, (before, after) in enumerate(zip(parent_slots, active_slots)):
+        if before == after:
+            continue
+        before_copy = copy.deepcopy(before)
+        after_copy = copy.deepcopy(after)
+        if (before_copy.get("missing_declarations") is None
+                and after_copy.get("missing_declarations") is not None):
+            before_copy.pop("missing_declarations", None)
+            after_copy.pop("missing_declarations", None)
+        if before_copy != after_copy:
+            raise RunnerError("CONFIG_SUCCESSOR_PHYSICAL_SLOT_DRIFT",
+                              f"slot {index}: {before.get('name')}")
+
+
+def _successor_evidence_preserved(parent: Mapping[str, Any],
+                                  active: Mapping[str, Any],
+                                  codebook_sha256: str) -> None:
+    before = copy.deepcopy(dict(parent.get("evidence") or {}))
+    after = copy.deepcopy(dict(active.get("evidence") or {}))
+    before_pins = list(before.pop("pinned_inputs", []) or [])
+    after_pins = list(after.pop("pinned_inputs", []) or [])
+    if before != after:
+        raise RunnerError("CONFIG_SUCCESSOR_EVIDENCE_DRIFT")
+    if before_pins != after_pins[:len(before_pins)]:
+        raise RunnerError("CONFIG_SUCCESSOR_EVIDENCE_PIN_DRIFT")
+    added = after_pins[len(before_pins):]
+    if len(added) != 1:
+        raise RunnerError("CONFIG_SUCCESSOR_EVIDENCE_PIN_DRIFT")
+    pin = added[0]
+    if (not isinstance(pin, Mapping)
+            or pin.get("kind") != "NATIVE_CODEBOOK_MAPPING_METADATA"
+            or pin.get("sha256") != codebook_sha256):
+        raise RunnerError("CONFIG_SUCCESSOR_CODEBOOK_PIN_MISMATCH")
+
+
+def _verify_mapping_derivation(policy: RunnerPolicy,
+                               parent: Mapping[str, Any],
+                               active: Mapping[str, Any],
+                               parent_file_sha256: str,
+                               parent_canonical_sha256: str,
+                               active_file_sha256: str,
+                               active_canonical_sha256: str,
+                               note: Mapping[str, str]) -> dict[str, Any] | None:
+    if policy.mapping_derivation_path is None:
+        return None
+    if not policy.mapping_derivation_sha256:
+        raise RunnerError("MAPPING_DERIVATION_PIN_REQUIRED")
+    path = Path(policy.mapping_derivation_path)
+    if not path.is_file():
+        raise RunnerError("MAPPING_DERIVATION_MISSING", str(path))
+    raw = path.read_bytes()
+    if _sha256_bytes(raw) != policy.mapping_derivation_sha256:
+        raise RunnerError("MAPPING_DERIVATION_SHA256_MISMATCH")
+    try:
+        derivation = json.loads(raw)
+    except Exception as exc:
+        raise RunnerError("MAPPING_DERIVATION_JSON_INVALID", str(path)) from exc
+    if not isinstance(derivation, Mapping):
+        raise RunnerError("MAPPING_DERIVATION_JSON_INVALID", str(path))
+    expected = {
+        "schema": DERIVATION_SCHEMA,
+        "compiler_id": policy.mapping_compiler_id,
+        "mapping_compilation_id": note["mapping_compilation_id"],
+    }
+    for key, value in expected.items():
+        if derivation.get(key) != value:
+            raise RunnerError("MAPPING_DERIVATION_FIELD_MISMATCH", key)
+    source = derivation.get("source")
+    parent_section = derivation.get("parent")
+    codebook = derivation.get("codebook")
+    successor = derivation.get("successor")
+    if not all(isinstance(x, Mapping)
+               for x in (source, parent_section, codebook, successor)):
+        raise RunnerError("MAPPING_DERIVATION_SECTION_MISSING")
+    checks = (
+        (source.get("source_id"), parent["identity"]["source_id"], "source_id"),
+        (source.get("source_sha256"), parent["identity"]["expected_source_sha256"],
+         "source_sha256"),
+        (parent_section.get("file_sha256"), parent_file_sha256,
+         "parent_file_sha256"),
+        (parent_section.get("canonical_sha256"), parent_canonical_sha256,
+         "parent_canonical_sha256"),
+        (codebook.get("sha256"), policy.codebook_sha256, "codebook_sha256"),
+        (successor.get("file_sha256"), active_file_sha256,
+         "successor_file_sha256"),
+        (successor.get("canonical_sha256"), active_canonical_sha256,
+         "successor_canonical_sha256"),
+        (successor.get("config_revision"), active["config_revision"],
+         "successor_config_revision"),
+        (successor.get("config_id"), active.get("config_id"),
+         "successor_config_id"),
+    )
+    for observed, expected_value, name in checks:
+        if observed != expected_value:
+            raise RunnerError("MAPPING_DERIVATION_FIELD_MISMATCH", name)
+    slots = derivation.get("slots")
+    if not isinstance(slots, list) or len(slots) != len(active["response_slots"]):
+        raise RunnerError("MAPPING_DERIVATION_SLOT_CENSUS_MISMATCH")
+    totals = derivation.get("totals")
+    if not isinstance(totals, Mapping):
+        raise RunnerError("MAPPING_DERIVATION_TOTALS_MISSING")
+    if totals.get("response_slots_processed") != len(active["response_slots"]):
+        raise RunnerError("MAPPING_DERIVATION_TOTALS_MISMATCH",
+                          "response_slots_processed")
+    slot_field = {
+        "existing_values_changed": "existing_values_changed",
+        "declared_values_added": "declared_values_added",
+        "semantic_states_withheld": "semantic_state_holds",
+        "source_issues_consumed": "source_issues",
+    }
+    for name, field in slot_field.items():
+        value = totals.get(name)
+        if value != sum(len(slot.get(field) or ())
+                        for slot in slots if isinstance(slot, Mapping)):
+            raise RunnerError("MAPPING_DERIVATION_TOTALS_MISMATCH", name)
+    return dict(derivation)
+
+
+def _resolve_config_chain(policy: RunnerPolicy) -> tuple[Any, Any, dict[str, Any]]:
+    """Load the parent and prove any exact mapping-successor delegation.
+
+    The parent grant remains the source-read authority.  A successor is only
+    accepted when its bytes, canonical identity, compiler note, derivation and
+    every non-response configuration section match the pinned parent.
+    """
+    parent_path = Path(policy.config_path)
+    parent_bytes = parent_path.read_bytes()
+    parent_file_sha = _sha256_bytes(parent_bytes)
+    if parent_file_sha != policy.config_file_sha256:
+        raise RunnerError("LOCAL_CONFIG_FILE_SHA256_MISMATCH")
+    parent = load_source_config(parent_path)
+    parent_canonical = canonical_config_hash(parent)
+    if parent_canonical != policy.config_canonical_sha256:
+        raise RunnerError("LOCAL_CONFIG_CANONICAL_SHA256_MISMATCH")
+    parent_chain = {
+        "path": str(parent_path),
+        "file_sha256": parent_file_sha,
+        "canonical_sha256": parent_canonical,
+        "config_revision": parent.document["config_revision"],
+    }
+    if policy.config_successor_path is None:
+        return parent, parent, {
+            "parent": parent_chain, "active": dict(parent_chain),
+            "successor": None, "derivation": None,
+        }
+    if not (policy.config_successor_file_sha256
+            and policy.config_successor_canonical_sha256
+            and policy.mapping_compiler_id):
+        raise RunnerError("CONFIG_SUCCESSOR_PINS_REQUIRED")
+    active_path = Path(policy.config_successor_path)
+    if active_path.resolve() == parent_path.resolve():
+        raise RunnerError("CONFIG_SUCCESSOR_MUST_DIFFER_FROM_PARENT")
+    active_bytes = active_path.read_bytes()
+    active_file_sha = _sha256_bytes(active_bytes)
+    if active_file_sha != policy.config_successor_file_sha256:
+        raise RunnerError("CONFIG_SUCCESSOR_FILE_SHA256_MISMATCH")
+    active = load_source_config(active_path)
+    validate_source_config(active.document)
+    active_canonical = canonical_config_hash(active)
+    if active_canonical != policy.config_successor_canonical_sha256:
+        raise RunnerError("CONFIG_SUCCESSOR_CANONICAL_SHA256_MISMATCH")
+    if active.document.get("config_revision") != (
+            parent.document.get("config_revision", 0) + 1):
+        raise RunnerError("CONFIG_SUCCESSOR_REVISION_MISMATCH")
+    note = _successor_note(active.document.get("notes"))
+    if note["parent_file_sha256"] != parent_file_sha:
+        raise RunnerError("CONFIG_SUCCESSOR_PARENT_FILE_PIN_MISMATCH")
+    if note["parent_canonical_sha256"] != parent_canonical:
+        raise RunnerError("CONFIG_SUCCESSOR_PARENT_CANONICAL_PIN_MISMATCH")
+    if note["codebook_sha256"] != policy.codebook_sha256:
+        raise RunnerError("CONFIG_SUCCESSOR_CODEBOOK_PIN_MISMATCH")
+    if note["compiler"] != policy.mapping_compiler_id:
+        raise RunnerError("CONFIG_SUCCESSOR_COMPILER_MISMATCH")
+    if (policy.mapping_compilation_id is not None
+            and note["mapping_compilation_id"] != policy.mapping_compilation_id):
+        raise RunnerError("CONFIG_SUCCESSOR_COMPILATION_ID_MISMATCH")
+    for section in ("identity", "binding", "authority", "universe",
+                    "respondents", "questions", "items", "coordinate_slots",
+                    "weight_slots", "slot_owner_sets", "routing",
+                    "source_relations", "replay", "supported_scope",
+                    "coverage", "residuals", "runtime"):
+        if parent.document.get(section) != active.document.get(section):
+            raise RunnerError("CONFIG_SUCCESSOR_SECTION_DRIFT", section)
+    for key in ("source_id", "expected_source_sha256", "source_row_count",
+                "source_column_count", "source_format"):
+        if parent.document["identity"].get(key) != active.document["identity"].get(key):
+            raise RunnerError("CONFIG_SUCCESSOR_SOURCE_IDENTITY_DRIFT", key)
+    if parent.document["binding"].get("source_sha256") != (
+            active.document["binding"].get("source_sha256")):
+        raise RunnerError("CONFIG_SUCCESSOR_SOURCE_SHA_DRIFT")
+    _successor_physical_slots_preserved(parent.document, active.document)
+    _successor_evidence_preserved(parent.document, active.document,
+                                  note["codebook_sha256"])
+    parent_notes = parent.document.get("notes") or []
+    active_notes = active.document.get("notes") or []
+    if (len(active_notes) != len(parent_notes) + 1
+            or active_notes[:len(parent_notes)] != parent_notes):
+        raise RunnerError("CONFIG_SUCCESSOR_NOTE_SEQUENCE_DRIFT")
+    parent_slots = {
+        (item["slot"]["ordinal"], item["slot"]["name"]): item
+        for item in parent.document["response_slots"]
+    }
+    active_slots = {
+        (item["slot"]["ordinal"], item["slot"]["name"]): item
+        for item in active.document["response_slots"]
+    }
+    if set(parent_slots) != set(active_slots):
+        raise RunnerError("CONFIG_SUCCESSOR_RESPONSE_SLOT_DRIFT")
+    for key, before in parent_slots.items():
+        after = active_slots[key]
+        if before.get("question_id") != after.get("question_id"):
+            raise RunnerError("CONFIG_SUCCESSOR_RESPONSE_QUESTION_DRIFT",
+                              str(key[1]))
+    derivation = _verify_mapping_derivation(
+        policy, parent.document, active.document, parent_file_sha,
+        parent_canonical, active_file_sha, active_canonical, note,
+    )
+    return parent, active, {
+        "parent": parent_chain,
+        "active": {
+            "path": str(active_path),
+            "file_sha256": active_file_sha,
+            "canonical_sha256": active_canonical,
+            "config_revision": active.document["config_revision"],
+            "mapping_compiler_id": note["compiler"],
+            "mapping_compilation_id": note["mapping_compilation_id"],
+            "mapping_derivation_sha256": policy.mapping_derivation_sha256,
+        },
+        "successor": {
+            "file_sha256": active_file_sha,
+            "canonical_sha256": active_canonical,
+            "mapping_compiler_id": note["compiler"],
+            "mapping_compilation_id": note["mapping_compilation_id"],
+        },
+        "derivation": derivation,
+    }
+
+
 @dataclass(frozen=True)
 class RunnerPaths:
     root: Path
@@ -332,6 +645,10 @@ class RunnerPaths:
     def reopen_summary(self) -> Path:
         return self.root / "reopen_summary.json"
 
+    @property
+    def config_chain(self) -> Path:
+        return self.root / "config_chain.json"
+
     def directories(self) -> tuple[Path, ...]:
         return (self.root, self.run, self.countries, self.preparations,
                 self.pins, self.releases, self.prepare_receipts)
@@ -380,14 +697,19 @@ class LocalDecisionResolver:
     scientific, semantic or query permission.
     """
 
-    def __init__(self, policy: RunnerPolicy, config: Any,
-                 request: Any, *, initial_config_signature: tuple[int, ...],
+    def __init__(self, policy: RunnerPolicy, parent_config: Any,
+                 active_config: Any, request: Any, *,
+                 initial_config_signature: tuple[int, ...],
+                 initial_successor_signature: tuple[int, ...] | None,
                  initial_source_signature: tuple[int, ...],
                  initial_codebook_signature: tuple[int, ...]) -> None:
         self.policy = policy
-        self.config = config
+        self.parent_config = parent_config
+        self.active_config = active_config
+        self.config = active_config
         self.request = request
         self._config_signature = initial_config_signature
+        self._successor_signature = initial_successor_signature
         self._source_signature = initial_source_signature
         self._codebook_signature = initial_codebook_signature
         self._last_decision_sha: str | None = None
@@ -445,30 +767,38 @@ class LocalDecisionResolver:
     def _check_signatures(self) -> None:
         _require(_stat_signature(Path(self.policy.config_path)) == self._config_signature,
                  "LOCAL_CONFIG_CHANGED_DURING_RUN")
+        if self.policy.config_successor_path is not None:
+            _require(self._successor_signature is not None
+                     and _stat_signature(Path(self.policy.config_successor_path))
+                     == self._successor_signature,
+                     "LOCAL_CONFIG_SUCCESSOR_CHANGED_DURING_RUN")
         _require(_stat_signature(Path(self.policy.source_path)) == self._source_signature,
                  "LOCAL_SOURCE_CHANGED_DURING_RUN")
         _require(_stat_signature(Path(self.policy.codebook_path)) == self._codebook_signature,
                  "LOCAL_CODEBOOK_CHANGED_DURING_RUN")
 
     def _issued(self, decision: Mapping[str, Any], digest: str) -> IssuedSourceReadDecision:
-        return IssuedSourceReadDecision(
-            decision_ref=ExactRef(
+        permission_refs = [
+            ExactRef(
                 "LOCAL_SOURCE_CONSTRUCTION_DECISION",
                 "urn:rawlsing:local:src35:construction-decision",
                 digest,
             ),
-            source_permission_refs=(
-                ExactRef(
-                    "LOCAL_SOURCE_CONSTRUCTION_DECISION",
-                    "urn:rawlsing:local:src35:construction-decision",
-                    digest,
-                ),
-                ExactRef(
-                    "LOCAL_SOURCE_CONFIGURATION",
-                    "urn:rawlsing:local:src35:source-configuration",
-                    self.policy.config_file_sha256,
-                ),
+            ExactRef(
+                "LOCAL_SOURCE_CONFIGURATION",
+                "urn:rawlsing:local:src35:source-configuration",
+                self.policy.config_file_sha256,
             ),
+        ]
+        if self.policy.config_successor_path is not None:
+            permission_refs.append(ExactRef(
+                "LOCAL_SOURCE_CONFIGURATION_MAPPING_SUCCESSOR",
+                "urn:rawlsing:local:src35:source-configuration-mapping-successor",
+                self.policy.config_successor_file_sha256,
+            ))
+        return IssuedSourceReadDecision(
+            decision_ref=permission_refs[0],
+            source_permission_refs=tuple(permission_refs),
             source_id=self.request.source_id,
             source_sha256=self.request.source_sha256,
             source_format=self.request.source_format,
@@ -505,13 +835,7 @@ class LocalDecisionResolver:
         return True
 
     def assert_static(self, *, full_source: bool = True) -> None:
-        config_path = Path(self.policy.config_path)
-        config_data = config_path.read_bytes()
-        _require(_sha256_bytes(config_data) == self.policy.config_file_sha256,
-                 "LOCAL_CONFIG_FILE_SHA256_MISMATCH")
-        config = load_source_config(config_path)
-        _require(canonical_config_hash(config) == self.policy.config_canonical_sha256,
-                 "LOCAL_CONFIG_CANONICAL_SHA256_MISMATCH")
+        parent, config, _chain = _resolve_config_chain(self.policy)
         _require(config.source_id == self.policy.source_id
                  and config.identity_class == "ORIGINAL_SOURCE"
                  and config.active_source_sha256 == self.policy.source_sha256
@@ -537,7 +861,14 @@ class LocalDecisionResolver:
         if full_source:
             _require(_sha256_file(source_path) == self.policy.source_sha256,
                      "LOCAL_SOURCE_SHA256_MISMATCH")
-        self._config_signature = _stat_signature(config_path)
+        self.parent_config = parent
+        self.active_config = config
+        self.config = config
+        self._config_signature = _stat_signature(Path(self.policy.config_path))
+        self._successor_signature = (
+            _stat_signature(Path(self.policy.config_successor_path))
+            if self.policy.config_successor_path is not None else None
+        )
         self._source_signature = _stat_signature(source_path)
         self._codebook_signature = _stat_signature(codebook_path)
         self._load_decision()
@@ -548,6 +879,8 @@ class RunnerContext:
     policy: RunnerPolicy
     paths: RunnerPaths
     config: Any
+    parent_config: Any
+    config_chain: Mapping[str, Any]
     resolver: LocalDecisionResolver
     request: Any
     head: str | None
@@ -564,11 +897,7 @@ def _load_context(policy: RunnerPolicy, paths: RunnerPaths) -> RunnerContext:
     _require(config_path.is_file() and source_path.is_file()
              and codebook_path.is_file() and Path(policy.decision_path).is_file(),
              "LOCAL_SOURCE_INPUTS_INCOMPLETE")
-    _require(_sha256_bytes(config_path.read_bytes()) == policy.config_file_sha256,
-             "LOCAL_CONFIG_FILE_SHA256_MISMATCH")
-    config = load_source_config(config_path)
-    _require(canonical_config_hash(config) == policy.config_canonical_sha256,
-             "LOCAL_CONFIG_CANONICAL_SHA256_MISMATCH")
+    parent_config, config, chain = _resolve_config_chain(policy)
     _require(config.source_id == policy.source_id
              and config.identity_class == "ORIGINAL_SOURCE"
              and config.active_source_sha256 == policy.source_sha256
@@ -599,20 +928,25 @@ def _load_context(policy: RunnerPolicy, paths: RunnerPaths) -> RunnerContext:
     host = decision.get("host")
     _require(type(host) is str and bool(host.strip()), "LOCAL_DECISION_HOST_REQUIRED")
     request = source_read_request_from_config(
-        config,
+        parent_config,
         host=host,
         purpose=policy.purpose,
         consumer_use=policy.consumer_use,
         semantic_use_scope=policy.semantic_use_scope,
     )
     resolver = LocalDecisionResolver(
-        policy, config, request,
+        policy, parent_config, config, request,
         initial_config_signature=_stat_signature(config_path),
+        initial_successor_signature=(
+            _stat_signature(Path(policy.config_successor_path))
+            if policy.config_successor_path is not None else None
+        ),
         initial_source_signature=_stat_signature(source_path),
         initial_codebook_signature=_stat_signature(codebook_path),
     )
     resolver.assert_static(full_source=False)
-    return RunnerContext(policy, paths, config, resolver, request, _git_head())
+    return RunnerContext(policy, paths, config, parent_config, chain,
+                         resolver, request, _git_head())
 
 
 def _receipt_entries(paths: RunnerPaths, policy: RunnerPolicy) -> dict[str, dict[str, Any]]:
@@ -819,6 +1153,65 @@ def _authority_states(config: Any) -> dict[str, str]:
     }
 
 
+def _config_identity(context: RunnerContext) -> dict[str, Any]:
+    chain = context.config_chain
+    active = chain["active"]
+    parent = chain["parent"]
+    successor = chain.get("successor")
+    identity = {
+        "config_file_sha256": active["file_sha256"],
+        "config_canonical_sha256": active["canonical_sha256"],
+        "config_parent_file_sha256": parent["file_sha256"],
+        "config_parent_canonical_sha256": parent["canonical_sha256"],
+        "config_successor_file_sha256": None,
+        "config_successor_canonical_sha256": None,
+        "mapping_compiler_id": None,
+        "mapping_compilation_id": None,
+        "config_chain_sha256": _sha256_bytes(_json_bytes(chain)),
+    }
+    if successor is not None:
+        identity.update({
+            "config_successor_file_sha256": successor["file_sha256"],
+            "config_successor_canonical_sha256": successor["canonical_sha256"],
+            "mapping_compiler_id": successor["mapping_compiler_id"],
+            "mapping_compilation_id": successor["mapping_compilation_id"],
+        })
+    return identity
+
+
+def _record_config_chain(context: RunnerContext) -> None:
+    """Record the exact parent->successor delegation in private operator state."""
+    chain = context.config_chain
+    derivation = chain.get("derivation") or {}
+    record = {
+        "schema": CONFIG_CHAIN_SCHEMA,
+        "at": _now(),
+        "source_id": context.policy.source_id,
+        "source_sha256": context.policy.source_sha256,
+        "codebook_sha256": context.policy.codebook_sha256,
+        "parent": chain["parent"],
+        "active": chain["active"],
+        "successor": chain.get("successor"),
+        "mapping_derivation_sha256": context.policy.mapping_derivation_sha256,
+        "mapping_compiler_id": context.policy.mapping_compiler_id,
+        "mapping_compilation_id": context.policy.mapping_compilation_id,
+        "derivation_totals": derivation.get("totals"),
+        "derivation_unresolved_policy": derivation.get("unresolved_policy"),
+        "delegation": {
+            "basis": "WVS7_PREPARATION_EXECUTION_COMMISSION.md",
+            "scope": "EXACT_PROVENANCE_PINNED_MAPPING_METADATA_DERIVATION_ONLY",
+            "parent_identity_preserved": True,
+            "authority_expansion": False,
+            "new_source_interpretation": False,
+            "scientific_result": False,
+        },
+        "authority_states": _authority_states(context.config),
+        "analysis_authority_issued": False,
+        "query_executed": False,
+    }
+    _atomic_replace(context.paths.config_chain, record)
+
+
 def _carrier_entry(context: RunnerContext, key: str) -> Mapping[str, Any]:
     entries = _receipt_entries(context.paths, context.policy)
     _assert_no_unreceipted_artifacts(context.paths, entries)
@@ -861,20 +1254,24 @@ def _existing_preparation_state(context: RunnerContext, key: str) -> dict[str, A
     _require(receipt.get("release_identity") == release.get("release_identity")
              and release.get("authority_states") == receipt.get("authority_states"),
              "PREPARATION_RELEASE_RECEIPT_DRIFT", key)
-    for field in ("source_id", "source_sha256", "config_file_sha256",
-                  "config_canonical_sha256", "codebook_sha256", "country_rows",
-                  "physical_sha256"):
+    identity = _config_identity(context)
+    static_fields = (
+        "source_id", "source_sha256", "codebook_sha256", "country_rows",
+        "physical_sha256", *_CONFIG_IDENTITY_FIELDS, "config_chain_sha256",
+    )
+    for field in static_fields:
         _require(release.get(field) == receipt.get(field),
                  "PREPARATION_STATIC_FIELD_DRIFT", f"{key}:{field}")
     carrier = _carrier_entry(context, key)["receipt"]
     _require(release.get("source_id") == context.policy.source_id
              and release.get("source_sha256") == context.policy.source_sha256
-             and release.get("config_file_sha256") == context.policy.config_file_sha256
-             and release.get("config_canonical_sha256") == context.policy.config_canonical_sha256
              and release.get("codebook_sha256") == context.policy.codebook_sha256
              and release.get("country_rows") == carrier.country_rows
              and release.get("physical_sha256") == carrier.sha256,
              "PREPARATION_BINDS_DIFFERENT_SOURCE_OR_CARRIER", key)
+    for field in (*_CONFIG_IDENTITY_FIELDS, "config_chain_sha256"):
+        _require(release.get(field) == identity[field],
+                 "PREPARATION_BINDS_DIFFERENT_CONFIG_CHAIN", f"{key}:{field}")
     pin_object = preparation_pin(pin_data)
     return {
         "state": "REUSE",
@@ -897,14 +1294,14 @@ def _write_preparation_receipts(context: RunnerContext, key: str,
     paths = context.paths
     preparation_path = paths.preparation_path(key)
     preparation_bytes = _private_bytes(preparation_path)
+    config_identity = _config_identity(context)
     release = {
         "schema": RELEASE_SCHEMA,
         "at": _now(),
         "stage": "prepare",
         "source_id": context.policy.source_id,
         "source_sha256": context.policy.source_sha256,
-        "config_file_sha256": context.policy.config_file_sha256,
-        "config_canonical_sha256": context.policy.config_canonical_sha256,
+        **config_identity,
         "codebook_sha256": context.policy.codebook_sha256,
         "decision_sha256": context.resolver.decision_sha256,
         "country_key": key,
@@ -923,8 +1320,7 @@ def _write_preparation_receipts(context: RunnerContext, key: str,
         "stage": "prepare",
         "source_id": release["source_id"],
         "source_sha256": release["source_sha256"],
-        "config_file_sha256": release["config_file_sha256"],
-        "config_canonical_sha256": release["config_canonical_sha256"],
+        **config_identity,
         "codebook_sha256": release["codebook_sha256"],
         "decision_sha256": release["decision_sha256"],
         "country_key": key,
@@ -967,14 +1363,14 @@ def _validate_country_carrier(context: RunnerContext,
 
 def stage_preflight(context: RunnerContext, events: Path) -> None:
     _prepare_directories(context.paths)
+    _record_config_chain(context)
     entries = _receipt_entries(context.paths, context.policy)
     _assert_no_unreceipted_artifacts(context.paths, entries)
     context.resolver.assert_static(full_source=True)
     _emit(context, events, phase="PREFLIGHT_COMPLETE",
           source_id=context.policy.source_id,
           source_sha256=context.policy.source_sha256,
-          config_file_sha256=context.policy.config_file_sha256,
-          config_canonical_sha256=context.policy.config_canonical_sha256,
+          **_config_identity(context),
           codebook_sha256=context.policy.codebook_sha256,
           decision_sha256=context.resolver.decision_sha256,
           source_rows_expected=context.policy.source_rows,
@@ -1086,6 +1482,7 @@ def stage_construct(context: RunnerContext, events: Path) -> None:
 
 def stage_prepare(context: RunnerContext, events: Path) -> None:
     _prepare_directories(context.paths)
+    _record_config_chain(context)
     entries = _receipt_entries(context.paths, context.policy)
     _assert_no_unreceipted_artifacts(context.paths, entries)
     context.resolver.assert_static(full_source=False)
@@ -1152,6 +1549,7 @@ def stage_prepare(context: RunnerContext, events: Path) -> None:
 
 def stage_reopen(context: RunnerContext, events: Path) -> None:
     _prepare_directories(context.paths)
+    _record_config_chain(context)
     entries = _receipt_entries(context.paths, context.policy)
     _assert_no_unreceipted_artifacts(context.paths, entries)
     context.resolver.assert_static(full_source=False)
@@ -1205,8 +1603,7 @@ def stage_reopen(context: RunnerContext, events: Path) -> None:
         "stage": "reopen",
         "source_id": context.policy.source_id,
         "source_sha256": context.policy.source_sha256,
-        "config_file_sha256": context.policy.config_file_sha256,
-        "config_canonical_sha256": context.policy.config_canonical_sha256,
+        **_config_identity(context),
         "codebook_sha256": context.policy.codebook_sha256,
         "decision_sha256": context.resolver.decision_sha256,
         "code_head": context.head,
@@ -1531,6 +1928,20 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("stage", choices=tuple(STAGES))
     parser.add_argument("--private-output", default=WVS7_POLICY.default_private_output)
     parser.add_argument("--config", default=WVS7_POLICY.config_path)
+    parser.add_argument("--config-successor",
+                        default=WVS7_POLICY.config_successor_path)
+    parser.add_argument("--config-successor-file-sha256",
+                        default=WVS7_POLICY.config_successor_file_sha256)
+    parser.add_argument("--config-successor-canonical-sha256",
+                        default=WVS7_POLICY.config_successor_canonical_sha256)
+    parser.add_argument("--mapping-compiler-id",
+                        default=WVS7_POLICY.mapping_compiler_id)
+    parser.add_argument("--mapping-compilation-id",
+                        default=WVS7_POLICY.mapping_compilation_id)
+    parser.add_argument("--mapping-derivation",
+                        default=WVS7_POLICY.mapping_derivation_path)
+    parser.add_argument("--mapping-derivation-sha256",
+                        default=WVS7_POLICY.mapping_derivation_sha256)
     parser.add_argument("--decision", default=WVS7_POLICY.decision_path)
     parser.add_argument("--codebook", default=WVS7_POLICY.codebook_path)
     parser.add_argument("--source", default=WVS7_POLICY.source_path)
@@ -1543,6 +1954,13 @@ def main(argv: list[str] | None = None) -> int:
         WVS7_POLICY,
         source_path=args.source,
         config_path=args.config,
+        config_successor_path=args.config_successor,
+        config_successor_file_sha256=args.config_successor_file_sha256,
+        config_successor_canonical_sha256=args.config_successor_canonical_sha256,
+        mapping_compiler_id=args.mapping_compiler_id,
+        mapping_compilation_id=args.mapping_compilation_id,
+        mapping_derivation_path=args.mapping_derivation,
+        mapping_derivation_sha256=args.mapping_derivation_sha256,
         decision_path=args.decision,
         codebook_path=args.codebook,
         default_private_output=args.private_output,

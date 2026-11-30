@@ -1158,7 +1158,11 @@ class _CountryEventBodies:
                 row=self.row_ordinals[self.respondent_codes[index]]
                 slot,position=self.slot_occurrences[self.question_codes[index]]
                 cell=self._cell(row,slot)
-                value=self.value_rules[slot.slot.ordinal][_cell_key(cell)]
+                value=self.value_rules[slot.slot.ordinal].get(_cell_key(cell))
+                if value is None:
+                    from .pre553_source_backed_c11_facade import (
+                        unresolved_response_value_rule)
+                    value=unresolved_response_value_rule(cell,slot)
                 occ=value.occurrences[position]
                 event=reconstruct(row,slot,cell,value,occ,self.row_respondents[row])
             except (IndexError,KeyError) as exc:
@@ -1175,9 +1179,14 @@ class _CountryEventBodies:
                     cell=self._cell(row,slot)
                     physical=_cell_key(cell)
                     rules=[r for r in slot.values if r.physical_key==physical]
-                    if len(rules)!=1:
+                    if not rules:
+                        from .pre553_source_backed_c11_facade import (
+                            unresolved_response_value_rule)
+                        value=unresolved_response_value_rule(cell,slot)
+                    elif len(rules)==1:
+                        value=rules[0]
+                    else:
                         raise CountryCarrierError("country event physical value lacks exact governed rule")
-                    value=rules[0]
                     for occ in value.occurrences:
                         candidate=reconstruct(row,slot,cell,value,occ,respondent)
                         if candidate.ref==expected:

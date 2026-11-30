@@ -46,6 +46,11 @@ _SPECIAL_DISPOSITIONS = frozenset({
     "ELICITED_UNCERTAINTY_NOT_USER_MISSING",
     "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
 })
+_SOURCE_ISSUE_REASONS = {
+    "NATIVE_USER_MISSING_WITHOUT_NATIVE_LABEL": "UNLABELLED_DECLARED_MISSING",
+    "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD": "SEMANTIC_HOLD",
+    "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD": "SEMANTIC_HOLD",
+}
 _SHA_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -153,7 +158,8 @@ def _response_state_from_label(label: str) -> str:
         return "MISSING"
     if "refus" in text:
         return "REFUSAL"
-    if "not applicable" in text or "inapplicable" in text or text == "inap":
+    if ("not applicable" in text or "inapplicable" in text
+            or re.search(r"\binap\b", text)):
         return "INAPPLICABLE"
     if "not asked" in text or "not available" in text:
         return "NOT_ASKED"
@@ -259,6 +265,79 @@ def _codebook_dispositions(row: Mapping[str, Any], var_name: str) -> dict[float,
             _fail("CODEBOOK_SPECIAL_DISPOSITION_UNKNOWN", f"{var_name}: {disposition!r}")
         result[value] = disposition
     return result
+
+
+def _codebook_source_issues(
+    row: Mapping[str, Any],
+    var_name: str,
+    labels: Mapping[float, str],
+    declarations: Sequence[Mapping[str, Any]],
+    dispositions: Mapping[float, str],
+) -> dict[float, str]:
+    """Read the source builder's exact held/unlabelled issue declarations.
+
+    The issue list is the source owner's statement that an exact label or
+    declaration must not be promoted.  Unknown reasons are refused rather than
+    silently ignored, so a future source defect cannot bypass this gate.
+    """
+    raw = _json_value(
+        row.get("native_source_issues_json"),
+        f"{var_name}.native_source_issues_json",
+        default=[],
+    )
+    if raw is None:
+        return {}
+    if not isinstance(raw, list):
+        _fail("CODEBOOK_SOURCE_ISSUES_NOT_LIST", var_name)
+    result: dict[float, str] = {}
+    for position, item in enumerate(raw):
+        path = f"{var_name}.native_source_issues_json[{position}]"
+        issue = _mapping(item, path)
+        if issue.get("var_name") != var_name:
+            _fail("CODEBOOK_SOURCE_ISSUE_VAR_CONFLICT", path)
+        code = _number(issue.get("code"), f"{path}.code")
+        reason = issue.get("reason")
+        if reason not in _SOURCE_ISSUE_REASONS:
+            _fail("CODEBOOK_SOURCE_ISSUE_REASON_UNKNOWN", f"{path}: {reason!r}")
+        if code in result:
+            _fail("CODEBOOK_SOURCE_ISSUE_DUPLICATE", f"{var_name}: {code}")
+        label = issue.get("label")
+        if label is not None and not isinstance(label, str):
+            _fail("CODEBOOK_SOURCE_ISSUE_LABEL_INVALID", path)
+        if _SOURCE_ISSUE_REASONS[reason] == "UNLABELLED_DECLARED_MISSING":
+            if label is not None or code in labels:
+                _fail("CODEBOOK_SOURCE_ISSUE_LABEL_PRESENT", f"{var_name}: {code}")
+            if _declaration_for(code, declarations) is None:
+                _fail("CODEBOOK_SOURCE_ISSUE_DECLARATION_CONFLICT", f"{var_name}: {code}")
+            if code in dispositions and dispositions[code] != "NATIVE_USER_MISSING":
+                _fail("CODEBOOK_SOURCE_ISSUE_DISPOSITION_CONFLICT", f"{var_name}: {code}")
+        else:
+            if label is None:
+                _fail("CODEBOOK_SOURCE_ISSUE_LABEL_ABSENT", f"{var_name}: {code}")
+            physical_label = labels.get(code)
+            if physical_label is not None and physical_label != label:
+                _fail("CODEBOOK_SOURCE_ISSUE_LABEL_CONFLICT", f"{var_name}: {code}")
+        result[code] = reason
+    return result
+
+
+def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool) -> tuple[str, str]:
+    """Return (response_state, disposition) without a numeric-code convention.
+
+    A recognized exact special label may be promoted.  A generic category
+    label on an observed non-substantive value is not evidence that the parent
+    state was correct, so it is withheld.  Declared user-missing values with
+    no label retain the generic MISSING state because the native declaration
+    itself is exact and no specific meaning is invented.
+    """
+    if label is not None:
+        derived = _response_state_from_label(label)
+        if derived == "SUBSTANTIVE_RESPONSE":
+            return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
+        return derived, "EXACT_NATIVE_LABEL"
+    if declared_missing:
+        return "MISSING", "DECLARED_USER_MISSING_WITHOUT_NATIVE_LABEL"
+    return "INVALID_UNRESOLVED", "NO_NATIVE_LABEL"
 
 
 def _declaration_for(raw: float, declarations: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
@@ -465,6 +544,7 @@ def _compile_response_slot(
     declarations = _codebook_declarations(row, var_name)
     labels = _codebook_labels(row, var_name)
     dispositions = _codebook_dispositions(row, var_name)
+    issues = _codebook_source_issues(row, var_name, labels, declarations, dispositions)
     _validate_special_dispositions(var_name, declarations, dispositions)
     _validate_csv_only_labels(row, var_name, declarations)
     _validate_labels_against_physical(physical_slot, var_name, labels)
@@ -477,6 +557,57 @@ def _compile_response_slot(
     existing_numeric: set[float] = set()
     output_values: list[dict[str, Any]] = []
     changed: list[dict[str, Any]] = []
+    semantic_holds: list[dict[str, Any]] = []
+
+    def apply_semantic_state(item: dict[str, Any], raw_number: float,
+                             expected_state: str, *, initial: bool = False) -> None:
+        """Withhold or exactly derive the response state before emission."""
+        before_response_state = item.get("response_state")
+        if not initial and before_response_state not in _RESPONSE_STATES:
+            _fail("RESPONSE_STATE_UNKNOWN", var_name)
+        issue_reason = issues.get(raw_number)
+        held = (issue_reason is not None
+                and _SOURCE_ISSUE_REASONS[issue_reason] == "SEMANTIC_HOLD")
+        declared_missing = expected_state != _OBSERVED_STATE
+        if held:
+            after_response_state = "INVALID_UNRESOLVED"
+            disposition = "SOURCE_ISSUE_SEMANTIC_HOLD"
+        elif (not initial and expected_state == _OBSERVED_STATE
+              and before_response_state == "SUBSTANTIVE_RESPONSE"):
+            # The physical observation is substantive in the incumbent map.
+            # Do not invent a new substantive meaning for it here.
+            after_response_state = before_response_state
+            disposition = "PRESERVED_OBSERVED_SUBSTANTIVE"
+        else:
+            after_response_state, disposition = _semantic_state_from_exact_label(
+                labels.get(raw_number), declared_missing=declared_missing,
+            )
+        if initial:
+            item["response_state"] = after_response_state
+            if held:
+                semantic_holds.append({
+                    "raw_value": raw_number,
+                    "source_issue_reason": issue_reason,
+                    "exact_label": labels.get(raw_number),
+                    "before_response_state": None,
+                    "after_response_state": after_response_state,
+                    "disposition": disposition,
+                })
+        elif after_response_state != before_response_state:
+            item["response_state"] = after_response_state
+            semantic_holds.append({
+                "raw_value": raw_number,
+                "source_issue_reason": issue_reason,
+                "exact_label": labels.get(raw_number),
+                "before_response_state": before_response_state,
+                "after_response_state": after_response_state,
+                "disposition": disposition,
+            })
+        if after_response_state != "SUBSTANTIVE_RESPONSE":
+            item["canonical_value"] = None
+            item["transform_authority_ref"] = None
+            item["extra_authority_refs"] = []
+
     for value in values:
         item = copy.deepcopy(dict(_mapping(value, f"{var_name}.response.values")))
         raw = item.get("raw_value")
@@ -499,40 +630,34 @@ def _compile_response_slot(
         before_declaration = item.get("source_missing_declaration")
         before_response_state = item.get("response_state")
         expected_state, declaration = _physical_binding_state(raw_number, declarations)
+        physical_changed = False
         if expected_state == _OBSERVED_STATE:
             if before_state != _OBSERVED_STATE or before_declaration is not None:
+                physical_changed = True
                 if before_response_state not in _RESPONSE_STATES:
                     _fail("RESPONSE_STATE_UNKNOWN", var_name)
-                if before_response_state != "SUBSTANTIVE_RESPONSE":
-                    item["response_state"] = "INVALID_UNRESOLVED"
                 item["missing_state"] = _OBSERVED_STATE
                 item["source_missing_declaration"] = None
-                changed.append({
-                    "raw_value": raw,
-                    "before_missing_state": before_state,
-                    "before_declaration": before_declaration,
-                    "before_response_state": before_response_state,
-                    "after_missing_state": item["missing_state"],
-                    "after_declaration": None,
-                    "after_response_state": item["response_state"],
-                })
         else:
             if before_response_state == "SUBSTANTIVE_RESPONSE":
                 _fail("SUBSTANTIVE_RESPONSE_CONTRADICTS_DECLARED_MISSING", f"{var_name}: {raw!r}")
             if before_response_state not in _RESPONSE_STATES:
                 _fail("RESPONSE_STATE_UNKNOWN", var_name)
             if before_state != expected_state or before_declaration != declaration:
+                physical_changed = True
                 item["missing_state"] = expected_state
                 item["source_missing_declaration"] = copy.deepcopy(dict(declaration))
-                changed.append({
-                    "raw_value": raw,
-                    "before_missing_state": before_state,
-                    "before_declaration": before_declaration,
-                    "before_response_state": before_response_state,
-                    "after_missing_state": expected_state,
-                    "after_declaration": dict(declaration),
-                    "after_response_state": before_response_state,
-                })
+        apply_semantic_state(item, raw_number, expected_state)
+        if physical_changed:
+            changed.append({
+                "raw_value": raw,
+                "before_missing_state": before_state,
+                "before_declaration": before_declaration,
+                "before_response_state": before_response_state,
+                "after_missing_state": item["missing_state"],
+                "after_declaration": item.get("source_missing_declaration"),
+                "after_response_state": item["response_state"],
+            })
         output_values.append(item)
     added: list[float] = []
     for raw_number in _declared_binding_values(declarations, var_name):
@@ -544,20 +669,18 @@ def _compile_response_slot(
         disposition = dispositions.get(raw_number)
         if disposition is not None and disposition != "NATIVE_USER_MISSING":
             _fail("DECLARED_VALUE_DISPOSITION_CONFLICT", f"{var_name}: {raw_number}")
-        label = labels.get(raw_number)
-        response_state = _response_state_from_label(label) if label is not None else "MISSING"
-        if response_state == "SUBSTANTIVE_RESPONSE":
-            response_state = "MISSING"
-        output_values.append({
+        item = {
             "raw_value": raw_number,
             "missing_state": expected_state,
             "source_missing_declaration": copy.deepcopy(dict(declaration)),
-            "response_state": response_state,
+            "response_state": None,
             "occurrences": copy.deepcopy(template),
             "canonical_value": None,
             "transform_authority_ref": None,
             "extra_authority_refs": [],
-        })
+        }
+        apply_semantic_state(item, raw_number, expected_state, initial=True)
+        output_values.append(item)
         added.append(raw_number)
     output_values.sort(key=lambda item: (
         1 if item.get("raw_value") is None else 0,
@@ -570,10 +693,15 @@ def _compile_response_slot(
         "codebook_var_name": var_name,
         "codebook_row_sha256": canonical_sha256(row),
         "declarations": [copy.deepcopy(dict(item)) for item in declarations],
+        "source_issues": [
+            {"raw_value": raw, "reason": reason}
+            for raw, reason in sorted(issues.items())
+        ],
         "response_value_count_before": len(values),
         "response_value_count_after": len(output_values),
         "existing_values_changed": changed,
         "declared_values_added": added,
+        "semantic_state_holds": semantic_holds,
     }
     return output_section, summary
 
@@ -707,6 +835,12 @@ def compile_source_mapping_successor(
         if row is None:
             _fail("RESPONSE_SLOT_CODEBOOK_ROW_ABSENT", var_name)
         output_section, summary = _compile_response_slot(payload, physical_slot, row)
+        if physical_slot.get("missing_declarations") is None:
+            # Provenance gap: the native declaration validated above belongs
+            # in the physical slot as well as in each response value binding.
+            physical_slot["missing_declarations"] = [
+                copy.deepcopy(dict(item)) for item in summary["declarations"]
+            ]
         output_sections.append(output_section)
         slot_summaries.append(summary)
     compilation_material = {
@@ -749,6 +883,8 @@ def compile_source_mapping_successor(
         "existing_values_changed": sum(len(item["existing_values_changed"]) for item in slot_summaries),
         "declared_values_added": sum(len(item["declared_values_added"]) for item in slot_summaries),
         "slots_with_declared_missing": sum(1 for item in slot_summaries if item["declarations"]),
+        "semantic_states_withheld": sum(len(item["semantic_state_holds"]) for item in slot_summaries),
+        "source_issues_consumed": sum(len(item["source_issues"]) for item in slot_summaries),
     }
     derivation = {
         "schema": DERIVATION_SCHEMA,
