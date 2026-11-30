@@ -1,4 +1,4 @@
-"""SRC04 original country C11 preparation, not a physical rebuild.
+"""GOLDDUST retained-country C11 preparation, with historical SRC04 entrance.
 
 The exact existing SRC04 source/C11 construction grant authorizes runtime
 I02, NOT persistent preparation (LOCAL_RUNTIME_ONLY) or new I03/I05.
@@ -95,14 +95,14 @@ def save_new(path,value):
     finally:
         Path(tmp).unlink(missing_ok=True)
 
-def load_provider(path,expected):
+def load_provider(path,expected,*,entrypoint="bind_country"):
     require(path is not None and expected is not None,"HOLD_MISSING_INDEPENDENT_ORIGINAL_WORKLOAD_RETENTION_PROVIDER")
     require(digest(path)==expected,"INDEPENDENT_PROVIDER_SHA_MISMATCH")
     spec=importlib.util.spec_from_file_location("src04_independent_provider",path)
     require(spec is not None and spec.loader is not None,"PROVIDER_IMPORT_REFUSED")
     mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod
     spec.loader.exec_module(mod)
-    require(callable(getattr(mod,"bind_country",None)),"PROVIDER_BIND_COUNTRY_REQUIRED")
+    require(callable(getattr(mod,entrypoint,None)),"REQUIRED_PROVIDER_ENTRYPOINT_MISSING")
     return mod
 
 def source_local_slice(document, selected_response, selected_coordinate):
@@ -373,23 +373,123 @@ def run_wvs_profile(args, repo):
         source_current=source_current,retention_current=retention_current)
 
 
+def load_bound_profile(path,expected):
+    """Load the data-only construction inputs, never a source permission."""
+    from rawlsing_next.pre553_r157_projection_adapter import load_source_config,canonical_config_hash
+    from rawlsing_next.pre553_country_numeric_carrier import CountryReceipt
+    require(path is not None and expected is not None,"INDEPENDENT_PROFILE_PIN_REQUIRED")
+    profile=checked_json(path,expected)
+    required={"schema","source_id","qualified_config_path","qualified_config_file_sha256",
+              "qualified_config_canonical_sha256","receipt_index_path","receipt_index_sha256",
+              "carrier_directory","partition_variable"}
+    require(type(profile) is dict and set(profile)==required and
+            profile["schema"]=="GOLDDUST_BOUND_SOURCE_INPUTS@1",
+            "BOUND_SOURCE_PROFILE_SCHEMA_MISMATCH")
+    for field in required:
+        require(type(profile[field]) is str and bool(profile[field].strip()),
+                "BOUND_PROFILE_FIELD_MISSING")
+    config_path=Path(profile["qualified_config_path"])
+    receipt_path=Path(profile["receipt_index_path"])
+    require(digest(config_path)==profile["qualified_config_file_sha256"],
+            "BOUND_CONFIG_FILE_SHA_MISMATCH")
+    config=load_source_config(config_path)
+    require(config.source_id==profile["source_id"] and config.identity_class=="ORIGINAL_SOURCE"
+            and canonical_config_hash(config)==profile["qualified_config_canonical_sha256"],
+            "BOUND_CONFIG_CANONICAL_OR_SOURCE_MISMATCH")
+    rows=checked_json(receipt_path,profile["receipt_index_sha256"])
+    require(type(rows) is dict and type(rows.get("receipts")) is list,
+            "BOUND_RECEIPT_INDEX_SCHEMA_MISMATCH")
+    root=Path(profile["carrier_directory"]).resolve()
+    require(root.is_dir(),"BOUND_CARRIER_DIRECTORY_REQUIRED")
+    pairs=[]
+    filenames=set()
+    for item in rows["receipts"]:
+        require(type(item) is dict and set(item)=={"path","receipt"},
+                "BOUND_RECEIPT_ENTRY_SCHEMA_MISMATCH")
+        name=Path(item["path"]).name
+        target=root/name
+        require(name and name not in filenames and target.is_file() and
+                not target.is_symlink() and target.resolve().parent==root,
+                "BOUND_CARRIER_PATH_MISMATCH")
+        filenames.add(name)
+        pairs.append((target,CountryReceipt(**item["receipt"])))
+    return profile,config,pairs
+
+
+def run_bound_profile(args,repo):
+    """One non-wave-specific retained-carrier runner; currentness is owner supplied.
+
+    The independently pinned construction authority adapter is a trust boundary,
+    not a profile compiler or issuer. It must bind the actual profile/config
+    identity and return independently current source and preparation checks.
+    One adapter can service any number of waves sharing an authority contract.
+    """
+    require(args.phase in ("preflight","project","construct","prepare","reopen"),
+            "BOUND_PROFILE_CONSTRUCTION_ONLY")
+    require(args.partition_key is not None,"EXACT_TYPED_PARTITION_KEY_REQUIRED")
+    profile,config,pairs=load_bound_profile(args.profile_file,args.profile_sha256)
+    provider=load_provider(args.construction_provider,args.construction_provider_sha256,
+                           entrypoint="bind_construction")
+    # Provider is separately pinned and responsible for checking the competent
+    # source decision for this host, purpose, config and original-source scope.
+    source_current,bind_retention=provider.bind_construction(profile=profile,
+        profile_sha256=args.profile_sha256,config=config)
+    require(callable(source_current) and source_current() is True,
+            "BOUND_SOURCE_AUTHORITY_NOT_CURRENT")
+    carriers,cells=authenticate_carrier_roster(config,pairs,
+        partition_variable=profile["partition_variable"],source_current=source_current,
+        collect_native_keys=args.phase!="preflight")
+    require(args.partition_key in carriers,"EXACT_TYPED_PARTITION_NOT_RECEIPTED")
+    if args.phase=="preflight":
+        print(json.dumps({"phase":"PHYSICAL_AUTHENTICATED","source":config.source_id,
+            "countries":len(carriers),"rows":sum(x[1].country_rows for x in carriers.values()),
+            "original_source_decoded":False}),flush=True)
+        return
+    selected=carriers[args.partition_key]
+    path,receipt,_=selected
+    projection=project_retained_country(config,selected,cells,source_current=source_current)
+    del cells
+    # A stable filesystem token, not a guessed numeric interpretation.
+    args.country=hashlib.sha256(args.partition_key.encode("utf8")).hexdigest()
+    retention_current=None
+    if args.phase in ("prepare","reopen"):
+        require(callable(bind_retention) and args.private_output is not None and
+                args.pin_file is not None,"INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
+        for target in (args.private_output,args.pin_file):
+            require(not target.resolve().is_relative_to(repo.resolve()) and
+                    not target.resolve().is_relative_to(Path(profile["carrier_directory"]).resolve()),
+                    "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
+        preparation=args.private_output/f"{config.source_id}-country-{args.country}.headers.gz"
+        retention_current=bind_retention(receipt=receipt,projection=projection,
+            preparation_path=preparation.resolve(),pin_path=args.pin_file.resolve())
+        require(callable(retention_current) and retention_current() is True,
+                "BOUND_PREPARATION_RETENTION_NOT_CURRENT")
+    return execute_country_phase(args,source_id=config.source_id,path=path,receipt=receipt,
+        projection=projection,source_current=source_current,retention_current=retention_current)
+
+
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore"))
     a.add_argument("--expected-head",required=True)
-    a.add_argument("--config",type=Path,required=True)
+    a.add_argument("--config",type=Path)
     a.add_argument("--qualified-runtime-config",type=Path,
         default=Path.home()/"Library/Application Support/Rawlsing/campaign-src04-full/runtime/SRC04.full.runtime.config.json",
         help="Exact independently reviewed historical local runtime configuration; never publish its contents")
-    a.add_argument("--codebook",type=Path,required=True)
+    a.add_argument("--codebook",type=Path)
     a.add_argument("--binding-dir",type=Path)
     a.add_argument("--profile",choices=("SRC04","SRC35"),default="SRC04")
+    a.add_argument("--profile-file",type=Path,help="Independently pinned data-only source inputs")
+    a.add_argument("--profile-sha256")
+    a.add_argument("--partition-key",help="Exact typed country_key from independently held receipt")
+    a.add_argument("--construction-provider",type=Path)
+    a.add_argument("--construction-provider-sha256")
     a.add_argument("--source",type=Path)
     a.add_argument("--decision",type=Path)
     a.add_argument("--decision-sha256")
     a.add_argument("--mapping-derivation",type=Path)
     a.add_argument("--physical-receipts-sha256")
-    a.add_argument("--physical-root",type=Path,required=True,
+    a.add_argument("--physical-root",type=Path,
                    help="Existing attempt-03 containing country_receipts.json and private/countries")
     a.add_argument("--country",type=int,default=8)
     a.add_argument("--private-output",type=Path)
@@ -408,6 +508,11 @@ def main():
             ==args.expected_head,"EXACT_CODE_HEAD_REQUIRED")
     require(subprocess.run(["git","-C",str(repo),"diff","--quiet","HEAD","--","rawlsing_next","tools"],
                 check=False).returncode==0,"DIRTY_EXECUTABLE_SOURCE")
+    if args.profile_file is not None:
+        sys.path.insert(0,str(repo))
+        return run_bound_profile(args,repo)
+    require(args.config is not None and args.codebook is not None and
+            args.physical_root is not None,"LEGACY_PROFILE_INPUTS_REQUIRED")
     if args.profile=="SRC35":
         sys.path.insert(0,str(repo))
         return run_wvs_profile(args,repo)
