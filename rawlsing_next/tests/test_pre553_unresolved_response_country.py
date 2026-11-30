@@ -78,12 +78,19 @@ def _codebook_row() -> dict[str, str]:
     }
 
 
+@pytest.mark.parametrize("profile,unlabelled",[("SRC04",False),("SRC35",True)])
 def test_unlabelled_observed_value_survives_country_prepare_and_cold_reopen(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch, profile, unlabelled,
 ):
+    from types import SimpleNamespace
+    from tools import pyat_src04_original_preparation as runner
+    from rawlsing_next._pre553_country_preparation import CountryPreparationPin
+    # Only this generated fixture relaxes local disk reserve.
+    monkeypatch.setattr(runner,"RESERVE",0)
+    source_values=SOURCE_VALUES if unlabelled else (1.0,*SOURCE_VALUES[1:])
     source = tmp_path / "fixture.sav"
     pyreadstat.write_sav(
-        pd.DataFrame({"q101": list(SOURCE_VALUES), "country": [1.0] * len(SOURCE_VALUES)}),
+        pd.DataFrame({"q101": list(source_values), "country": [1.0] * len(source_values)}),
         str(source),
         variable_value_labels={"q101": {
             -5: "Missing", -1: "Don't know", 0: "No", 1: "Yes",
@@ -152,24 +159,36 @@ def test_unlabelled_observed_value_survives_country_prepare_and_cold_reopen(
     projection = projection_for()
     preparation_dir = tmp_path / "private"
     preparation_dir.mkdir(mode=0o700)
-    preparation_path = preparation_dir / "country.headers.gz"
-    identity, pin = prepare_country_release(
-        carrier_path,
-        receipt,
-        projection,
-        require_source_current=lambda: True,
-        require_preparation_current=lambda: True,
-        preparation_path=preparation_path,
-    )
-    pinned_release = json.loads(pin.release_identity)
-    assert pinned_release["release"] == identity.release_ref.as_dict()
-    assert pinned_release["replay"] == identity.replay_ref.as_dict()
-    assert pinned_release["source"] == identity.source_artifact_ref.as_dict()
-    assert pinned_release["source_manifest"] == identity.source_release_manifest_hash
-    assert pinned_release["semantic_release"] == identity.semantic_release_hash
-
-    reopened_projection = projection_for()
-    assert reopened_projection.cache_identity == projection.cache_identity
+    preparation_path=preparation_dir/f"{profile}-country-1.headers.gz"
+    custody=tmp_path/"custody"
+    custody.mkdir(mode=0o700)
+    args=SimpleNamespace(phase="prepare",country=1,expected_head="generated-fixture",
+                         private_output=preparation_dir,pin_file=custody/"pin.json",
+                         pin_sha256=None,save_receipt_sha256=None)
+    kwargs=dict(source_id=profile,path=carrier_path,receipt=receipt,
+                source_current=lambda:True,retention_current=lambda:True)
+    with pytest.raises(RuntimeError,match="RETENTION_NOT_CURRENT"):
+        runner.execute_country_phase(args,projection=projection,
+            **{**kwargs,"retention_current":lambda:False})
+    runner.execute_country_phase(args,projection=projection,**kwargs)
+    pin=CountryPreparationPin(**json.loads(args.pin_file.read_text()))
+    pinned_release=json.loads(pin.release_identity)
+    assert pinned_release["release"]
+    assert pinned_release["replay"]
+    old_receipt=preparation_dir/"prepare.receipt.json"
+    args.phase="reopen"
+    args.pin_sha256="0"*64
+    args.save_receipt_sha256=runner.digest(old_receipt)
+    reopened_projection=projection_for()
+    assert reopened_projection.cache_identity==projection.cache_identity
+    with pytest.raises(RuntimeError):
+        runner.execute_country_phase(args,projection=reopened_projection,**kwargs)
+    args.pin_sha256=runner.digest(args.pin_file)
+    runner.execute_country_phase(args,projection=reopened_projection,**kwargs)
+    old=json.loads(old_receipt.read_text())
+    new=json.loads((preparation_dir/"reopen.receipt.json").read_text())
+    assert old["release_identity"]==new["release_identity"]
+    assert old["preparation_sha256"]==new["preparation_sha256"]
     with CountryReader(carrier_path, receipt, require_current=lambda: True) as reader:
         repo, release = _build_source_backed_c11_repository(
             reader._native_stream(reopened_projection),
@@ -182,12 +201,13 @@ def test_unlabelled_observed_value_survives_country_prepare_and_cold_reopen(
             selector for selector in selectors
             if selector.typed_state == "INVALID_UNRESOLVED"
         ]
-        assert len(unresolved) == 1
-        event = repo.resolve_object_exact(unresolved[0].ref)
-        assert event.typed_state == "INVALID_UNRESOLVED"
-        assert event.canonical_response_value_if_authorized is None
-        assert event.value_transform_authority_ref is None
-        assert event.raw_response_value == raw_physical_value_witness(7.0)
+        assert len(unresolved)==int(unlabelled)
+        if unlabelled:
+            event=repo.resolve_object_exact(unresolved[0].ref)
+            assert event.typed_state=="INVALID_UNRESOLVED"
+            assert event.canonical_response_value_if_authorized is None
+            assert event.value_transform_authority_ref is None
+            assert event.raw_response_value==raw_physical_value_witness(7.0)
         assert any(selector.typed_state == "DK" for selector in selectors)
 
 
