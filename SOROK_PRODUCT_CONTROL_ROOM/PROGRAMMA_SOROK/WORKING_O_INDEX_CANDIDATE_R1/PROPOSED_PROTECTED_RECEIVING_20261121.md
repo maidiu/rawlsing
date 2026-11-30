@@ -1,5 +1,76 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R2 supplement — paired proposed historical owner verification
+
+Proposed MD: “R2 supplement establishes actual byte-identical protected P2 BatchEngine/RecursionCycle consumption by the modern R87 owner and cold joined continuation at bounded sourcefree scope (CIC c05ec1706a34ea3e69242da9da504e212fb483d2, seven existing rows), not full V3/native or protected modern receiving; R52 independently corroborates research fixture with 100-day Nadia, adult-only product entry UNASSESSED. Existing protected R39/MII and authority remain unchanged.” Matching JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_r2_owner_inheritance_20261130": {
+    "status": "PROPOSED_ONLY",
+    "base_pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "c05ec1706a34ea3e69242da9da504e212fb483d2",
+    "criteria": [
+      "CO-CIC-001.01",
+      "CO-CIC-002.01",
+      "CO-CIC-023.03",
+      "CO-CIC-024.03",
+      "CO-CIC-018.05",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-019.01"
+    ],
+    "evidence": {
+      "scope": "Direct P2 historical succession and joined sourcefree owner continuity; prior R2 path uncertainty superseded at this exact scope",
+      "protected_original": {
+        "pr": 704,
+        "merge": "0b7d8ba33b5cd905963292357507ae7bbc2219de",
+        "protected_read": "827714e83743056939894a39736d72ea16bdc6dd",
+        "engine_blob": "a777692782003e05de6c46280b5861e97516dc90",
+        "model_cycle_blob": "231cab97b4bc5e2f40de3c45d179a68ba58585c5",
+        "path": "WORKER_RETURNS/SOROK-DEVELOPMENTAL-RECURSION-ENGINE-R1/developmental_recursion/",
+        "comparison": "Both exact blobs byte-identical at protected read and common R87. BatchEngine.run_batch L337 and owner.realize L434; RecursionCycle L179/390 calls actual engine.run_batch. Original P2 protected status not automatically inherited by modern candidate."
+      },
+      "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "source": [
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/modern_generation_port_r28.py",
+          "blob": "f74b64371d03671d458154969deb12d0405899e0",
+          "lines": "L1–28,806–895,1052–1098",
+          "role": "Imports and instantiates exact historical BatchEngine/RecursionCycle with ModernDevelopmentOwner; actual qualified background intervals, due and birth discontinuities, same-root handoff, holds before native write; prior-generation/live link is canonical ancestry not actor recollection."
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/continuing_life_r52.py",
+          "blob": "1c868a9b11a4f9fdd752d1209e950933aef71b2d",
+          "lines": "L126–159,220–249",
+          "role": "Actual history/live/history mode caller on same ConstitutiveRuntime, departure and terminal history derive absent interval, no duplicate scheduler."
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/test_continuing_life_r52.py",
+          "blob": "261e374534f2e6aac7b6a953e681272a099bc7f3",
+          "lines": "L22–86,266–332",
+          "role": "Cold actual native event prefix retained, present visitor history hold, repeated live request no duplicate calls, constructor order retained, resumed age 170; separate R56 live revaluation cold REST vs WAIT with acquired motif origin conserved and one call per arm."
+        }
+      ],
+      "execution": {
+        "job": 141044881532,
+        "normal": 51,
+        "optimized": 51,
+        "checkout_sha": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+        "receipt": "170 days, 2 epochs, 6 historical calls, 3 live calls, 37 native events, 12 operations; raw log named R52 and R56 OK. No new execution."
+      },
+      "adverse": "R52 L22–86 separately corroborates sourcefree fixture allowing visitor MOVE home when Nadia is 100 days old. Not production exposure or actual human rights; adult-only product boundary UNASSESSED; research fixture may be necessary to exercise history/live seam. Preserve R25 distinct negative.",
+      "grade": "SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE at bounded P2 owner reuse and sourcefree historical/live continuation; primary criterion grades unchanged",
+      "residual": "Not full V3/ADP/CAN/P2-P6 parity or protected adoption of modern port, real-provider quality, generalized calendar/dependency resolution, child product entry or universal actor-autonomy proof. Actual product entry owner and independent reviewer to resolve boundary; no engineering commission."
+    },
+    "protected_receiving": "NOT_RECEIVED",
+    "hold": "Full 27-task contemporary evidence/owner, full effective A/B overlay and historical parity, adult-only product entry, independent review and HOME incorporation HELD"
+  }
+}
+```
+
+
 ## HOMESPEC receiving R2 — matching proposed paired addition (2026-11-30)
 
 **HQ_CURRENTNESS_HOLD — no protected lease.** Proposed MD addition: “G4 R2 scoped first four HOMESPEC investigator returns, CIC blob caa9bd4fa12fb017e509f22b6a58751bb05a1a8e, 27 existing criteria; exact R87 named sourcefree private revaluation, ordinary developmental/reciprocal continuity, structural absence and correspondence, plus joined owner continuity execution; primary grades unchanged, adverse R25 research fixture permits infant co-presence, product adult-only firewall UNASSESSED; no general breach or calendar proof; preserve protected R39/MII and independent/native/source/human holds.” Matching JSON proposal (not applied):

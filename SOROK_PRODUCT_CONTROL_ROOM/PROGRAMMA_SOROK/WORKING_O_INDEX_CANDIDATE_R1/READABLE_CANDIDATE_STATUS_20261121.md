@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC R2 supplement — actual P2 owner reuse (2026-11-30)
+
+[Exact source and consumer verification](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-r2-supplement--independently-inspected-inherited-p2-owner-consumption-2026-11-30) in 7 existing rows, CIC `c05ec1706a34ea3e69242da9da504e212fb483d2`. Protected P2 engine and model-cycle blobs identical at R87, actual modern port and R52 caller inspected, exact joined sourcefree test verified. R52 corroborates research-fixture immature co-presence; adult-only production boundary still UNASSESSED. No new grade, protected write or native rights. See exact R2 and supplement, not historical uncertainty alone.
+
+
 ## HOMESPEC receiving R2 — four first investigator returns (2026-11-30)
 
 [Scoped developmental and temporal correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r2--developmental-efficacy-and-independent-relational-time-2026-11-30), machine CIC `caa9bd4fa12fb017e509f22b6a58751bb05a1a8e`. 27 existing criteria linked, old grades/records conserved. R61 private revaluation actual EAT vs WAIT, R66 embodied/social/private actual history, R25 absence/structural care and R29 opening/receipt; independent actor outbound initiation distinct, adult-only product firewall UNASSESSED after adverse sourcefree infant visitor fixture; joined historical/live execution observed. Four worker returns linked; not complete A/B replay or independent review. No new runtime test/protected authority. See paired proposal and exact remaining boundaries. R1 economy untouched.
