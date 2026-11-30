@@ -3734,9 +3734,22 @@
       "common_executor_frontier": {
         "pr": 1448,
         "head": "bbcd30b857202dea616a4bb845195f50ed7fe82d",
-        "status": "COMMITTED_CANDIDATE__CI_IN_PROGRESS_AT_OBSERVATION",
+        "status": "EXECUTED_AT_SHA__INHERITED_REGRESSION_ONLY__FOCUSED_COURT_PENDING",
         "reference": "S-C11.functional_succession_r3.golddust.common_executor.frontier",
-        "selection": "NONE"
+        "selection": "NONE",
+        "sourcefree_receipt": {
+          "id": 46533068925,
+          "job": 142251781764,
+          "head": "bbcd30b857202dea616a4bb845195f50ed7fe82d",
+          "status": "EXECUTED_AT_SHA_SUCCESS__INHERITED_REGRESSION_ONLY",
+          "actual_execution": [
+            "105 passed: test_universal_grammar.py, test_universal_workload.py, test_universal_source_projection.py, test_universal_source_byte_custody.py",
+            "37 passed, 1 skipped: test_r35_i01_physical_metadata.py, test_pre553_sr06_decoder_carrier.py, test_fiabc_r35_i03_physical_equivalence.py",
+            "Inherited R61 severance step succeeded"
+          ],
+          "missing_scope": "No execution of new common execute_country_phase or the added/changed GOLDDUST country numeric, rule-grain, WVS mapping and runner regression tests in this run; targeted court and B independent receiving pending.",
+          "native_execution": "NONE"
+        }
       },
       "g4_consultation_receipt": {
         "sha": "8dbc25d7527572d3789fc6d4c09fc9893b91e9f0",
@@ -3745,6 +3758,22 @@
         "job": 142251118164,
         "status": "EXECUTED_AT_SHA_SUCCESS",
         "scope": "G4 consultation, 35 metadata pins, existing identity guard, completed R3 owner receipt and WVS held profile, tracked branch drift; no native or paused FORGE execution"
+      },
+      "g4_latest_consultation_receipt": {
+        "sha": "1ded5986030253b730f0b2c5d9aa5e0aefc64664",
+        "g4_cut": "71c201b5235eb909d2b1e46e1fd45e3a29e79650",
+        "run": 46533072647,
+        "job": 142251793517,
+        "status": "EXECUTED_AT_SHA_SUCCESS",
+        "resolver_tests": 17,
+        "metadata_pins": 35,
+        "integrity_counts": [
+          782,
+          150,
+          62,
+          82
+        ],
+        "scope": "Actual alias WVS7->SRC35, completed owner report, live WVS branch and exact held profile, no native or paused FORGE execution"
       }
     }
   }
