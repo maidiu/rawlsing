@@ -4,5 +4,17 @@
   "manifest": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/SUCCESSION/2026.11.30.NB-R016/MANIFEST.json",
   "manifest_blob": "92472995c0b1627fe3aa03825329ee1b731dcef8",
   "active_B_revision": "NB-R016-HOME-REINTERROGATION",
-  "bank_observed_coordination_head": "2c5d509a5889b6734775d39c5a7b4fecef3b1098"
+  "bank_observed_coordination_head": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+  "live_continuation": {
+    "revision": "NB-R019-DUEL08-CONVERGENCE",
+    "predecessor_specification_commit": "c96a89c5a04faf6638052d9ee6cb16fa83effd38",
+    "root_path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl",
+    "root_blob": "4c8a8c94d741a5c54edad865235846658ea10b42",
+    "overlay_path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl",
+    "overlay_blob": "68956ffca24e0f589d45075b8f6539d8a407fded",
+    "readable_path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.md",
+    "readable_blob": "9f9b6f157a8e6bfb7947b1fecd7121eb26a7ecaa",
+    "status": "CANDIDATE_CONVERGENCE__SCOPED_FINAL_VERIFICATION_AND_RECEIVING_PENDING",
+    "note": "Dated R016 bank and manifest remain immutable. Resolve live branch and read active root/checkpoint and mandatory overlays; no generalized duel or exhaustive corpus gate."
+  }
 }

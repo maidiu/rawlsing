@@ -1,3 +1,39 @@
+# NEIGHBOR HOMESPEC B — NB-R019-DUEL08-CONVERGENCE
+
+**Substantive convergence candidate; stop generalized SAVAGE DUEL.** Three final B clause corrections, three A residuals verified, and exact DUEL07/08 receipts conserved. No new requirement, constituent, source claim or general review.
+
+## Final targeted corrections
+
+### NB-R036
+**requirement:** Let broad human instructions enter actual activity at an appropriate grain; compress legitimately delegated low-salience procedure where an actually established plan supplies the needed choices or historically acquired shared routine licenses delegation under the actual situation. Return control before committing consequential unchosen alternatives; prior shared history is not a prerequisite of all compression.
+
+### NB-R063
+**NB-R063.C4:** Each actual participant receipt, where it occurs, is independently qualified through that participant's own access and experience. Actual occurrence, perceptual availability and receipt are distinct; nonreceipt is possible and does not erase the event or its independently settled material effects.
+
+### NB-R013
+**minimum_genuine_realization:** Independent economic continuity: retain historically matched entry conditions and independently admitted later changes without automatic rebalancing or privileged announcement; accounts may remain equal coincidentally. Actual divergence requires a qualified causal change to a relevant resource/obligation/structural state, not merely unequal balances. Changed later feasibility or burden requires its own actual evidence where claimed. Other-directed intelligibility is a separate positive scope: when actual changed apprehension is claimed, historically changed material exposure and a qualified encounter must actually condition actor-owned practical or felt understanding or misrecognition of another's burden; for the real human, require their own avowal or qualified authored conduct evidencing the connection, not platform inference of private psyche. Own strain, the other's actual burden, and apprehension are distinct. Mere divergence or presentation does not establish this stronger function; neither actual divergence nor empathy, awareness, disclosure or a lesson is required in every history.
+
+## B independent verdict on A R015
+
+- R009.C05 other-directed intelligibility: verified at actual positive function scope.
+- R009.C01/C06 timely own counterfactual cost, independent expenditure ends, no relational reward pricing: verified.
+- R095 attempt/occurrence/effect and consent/legality/representation: verified.
+
+26 A and 19 B selected predecessor checks passed. No general structural or runtime certification. 24 A DUEL07/08 records conserved at original scope (including overlapping receipts, no duplicate closure credit). Remaining B corrections require only targeted reciprocal or competent receiving verification.
+
+## Remaining
+
+- A or competent G4/CIC reviewer to verify only three R019 B corrections against HOME; no generalized duel or additional historical-corpus gate. All three earlier objections to A resolved at reviewed R015 scopes.
+- Competent G4/CIC normalization and receiving, not implementation assessment; conserve exact SES dimension/burden definition, flourishing, temporal collision/reference day, phenomenal proportion calibration, original-chat/source-equivalence and deletion obligations at their own scope.
+
+HQ_CURRENTNESS_HOLD — protected integration/pre-main-reconciliation-r1 at 827714e83743056939894a39736d72ea16bdc6dd; no protected writer lease or full contemporary 27-task reconciliation. No protected paired CURRENT_PROGRESS update or runtime grade. Submit exact scoped candidate and unresolved obligations to #1302/#1333.
+
+**Next:** Stop generalized SAVAGE DUEL. Submit exact converged candidate to competent G4/CIC; only final scoped review of three R019 B changes remains, not a new general round.
+
+---
+
+## Preserved predecessor projection (active fields above govern)
+
 # NEIGHBOR HOMESPEC B — NB-R018-DUEL06-RECONCILIATION
 
 **Candidate convergence; targeted reciprocal verification and competent receiving pending.** User 2026-11-30: HOME → HOMESPEC. No exhaustive predecessor-corpus certification or generalized new review cycle. Earlier remaining-work passages below are historical and superseded by this active checkpoint.
