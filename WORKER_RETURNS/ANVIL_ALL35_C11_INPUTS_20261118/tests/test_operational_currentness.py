@@ -1,0 +1,182 @@
+"""Operational metadata/selection court; no respondent bodies or grants."""
+import copy
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+P = Path(__file__).resolve().parents[1] / "resolve_config.py"
+sp = importlib.util.spec_from_file_location("resolver", P)
+m = importlib.util.module_from_spec(sp)
+sp.loader.exec_module(m)
+A, B, C, D = (x * 40 for x in "abcd")
+SCOPE = {"source_id": "SRC02", "operation": "source-to-C11", "mode": "construct"}
+SPEC = {"source_id": "SRC02", "identity": {"source_sha256": "source"},
+        "metadata_pin": {"file_sha256": "file", "canonical_sha256": "canonical"}}
+CLOSURE = {"implementation_sha": A, "entrypoint": "existing.py",
+           "source_sha256": "source", "base_file_sha256": "file",
+           "base_canonical_sha256": "canonical", "runtime_config_sha256": "runtime",
+           "dependencies": {"adapter": D}}
+KEY = "SRC02:construct"
+
+def state():
+    return {"development_frontiers": {"1": {"head": A}},
+            "operational_selection": {KEY: {"closure": copy.deepcopy(CLOSURE), "owner_receipt": "owner"}},
+            "qualification": {KEY: [{"closure": copy.deepcopy(CLOSURE), "scope": KEY,
+              "status": "INDEPENDENTLY_REVIEWED", "verdict": "ACCEPT_SCOPED",
+              "source_class": "ORIGINAL_SOURCE", "receipt": "review"}]},
+            "protected_baseline": {"head": C}}
+
+def event(kind="development", head=B, pr=1, scope=SCOPE):
+    return {"kind": kind, "pr": pr, "head": head, "predecessor": A,
+            "component": "S-C11", "scope": scope, "dependencies": {"adapter": D},
+            "delta": "material change", "evidence": "exact return"}
+
+def plan(st=None, live=None, events=()):
+    return m.check_selection(SPEC, state() if st is None else st,
+                             {"1": A} if live is None else live, list(events), "construct")
+
+class Court(unittest.TestCase):
+    def test_actual_index_and_aliases(self):
+        index = m.load_metadata_index(m.git_bytes(m.INDEX_COMMIT, m.INDEX_PATH))
+        self.assertEqual(len(index), 35)
+        self.assertEqual(m.source_id("Afro5", index), "SRC02")
+        self.assertEqual(m.source_id("ArabBar1", index), "SRC04")
+        self.assertEqual(m.source_id("WVS7", index), "SRC35")
+        self.assertEqual(m.source_id("World Values Survey Wave 7", index), "SRC35")
+        self.assertTrue(all(not m.metadata_spec(r)["original_source_bodies_read"] for r in index.values()))
+        with self.assertRaises(m.ResolveRefusal):
+            m.load_metadata_index(b"{}")
+
+    def test_parallel_and_registered_head_does_not_replace_selection(self):
+        p = plan(live={"1": B, "2": C}, events=[event(), event(head=C, pr=2)])
+        self.assertEqual(p["operational_selection"]["closure"]["implementation_sha"], A)
+        self.assertEqual(p["protected_baseline"]["head"], C)
+        self.assertEqual(p["development_frontiers"]["2"]["observed_head"], C)
+        self.assertEqual(p["holds"], ["LIVE_EXISTING_OWNER_AUTHORITY_CHECK_REQUIRED"])
+
+    def test_unregistered_drift(self):
+        self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + B, plan(live={"1": B})["holds"])
+
+    def test_wrong_predecessor(self):
+        e = event(); e["predecessor"] = C
+        self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + B, plan(live={"1": B}, events=[e])["holds"])
+
+    def test_failed_selected_and_dependency_immediately_hold(self):
+        for head in (A, D):
+            for kind in ("test_fail", "defect", "rejected", "superseded"):
+                p = plan(events=[event(kind, head)])
+                self.assertIn(f"ADVERSE_EVIDENCE:{kind}:{head}", p["holds"])
+
+    def test_failed_parallel_preserved_not_selected(self):
+        p = plan(live={"1": B}, events=[event(), event("test_fail")])
+        self.assertEqual(len(p["development_frontiers"]["1"]["registration"]), 2)
+        self.assertFalse(any(h.startswith("ADVERSE_EVIDENCE") for h in p["holds"]))
+
+    def test_stale_config_and_dependency(self):
+        st = state(); st["operational_selection"][KEY]["closure"]["base_file_sha256"] = "old"
+        self.assertIn("STALE_OR_FOREIGN_METADATA_PIN", plan(st)["holds"])
+        st = state(); st["operational_selection"][KEY]["closure"]["dependencies"]["adapter"] = C
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+
+    def test_stale_review_and_sourcefree_promotion(self):
+        st = state(); st["qualification"][KEY][0]["closure"]["implementation_sha"] = B
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+        st = state(); st["qualification"][KEY][0]["source_class"] = "TEST_ONLY"
+        self.assertIn("EXACT_COMPATIBLE_QUALIFICATION_NOT_ESTABLISHED", plan(st)["holds"])
+        self.assertFalse(plan(st)["execution_authorized"])
+
+    def test_unreceived_latest_and_test_pass_do_not_select(self):
+        st = state(); st["operational_selection"] = {}; st["qualification"] = {}
+        p = plan(st, {"1": B}, [event(), event("test_pass")])
+        self.assertIsNone(p["operational_selection"])
+        self.assertIn("OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED", p["holds"])
+        self.assertFalse(p["execution_authorized"])
+
+    def test_report_is_never_independent_review(self):
+        e = event("review"); e["evidence_status"] = "INDEPENDENTLY_REVIEWED"
+        c = {"author_association": "OWNER", "body": m.EVENT_PREFIX + json.dumps(e),
+             "html_url": "https://github.com/maidiu/rawlsing/pull/1#issuecomment-1"}
+        self.assertEqual(m.parse_return(c, 1)[0]["evidence_status"], "AUTHOR_REPORTED")
+        c["author_association"] = "NONE"
+        self.assertEqual(m.parse_return(c, 1), [])
+
+class TrialCourt(unittest.TestCase):
+    def test_no_production_promotion_or_unissued_trial(self):
+        st = {"development_frontiers": {}, "operational_selection": {},
+              "protected_baseline": {"head": C}}
+        p = m.selected_trial(st, {}, [], "source-to-C11", Path("."), lambda _: False)
+        self.assertFalse(p["execution_authorized"])
+        self.assertFalse(p["production_certified"])
+        st["operational_selection"]["TEST_ONLY:testonly"] = {
+            "selection_class": "CERTIFIED_PRODUCTION", "closure": {"source_class": "TEST_ONLY"}}
+        p = m.selected_trial(st, {}, [], "source-to-C11", Path("."), lambda _: True)
+        self.assertIn("TEST_ONLY_CANNOT_BECOME_PRODUCTION", p["holds"])
+        self.assertFalse(p["execution_authorized"])
+
+class OwnerDispatchCourt(unittest.TestCase):
+    def test_no_owner_dispatch_or_stale_pin_never_supplies_command(self):
+        st = state()
+        st["operational_selection"][KEY]["selection_class"] = "PROVISIONAL_OWNER_DISPATCH"
+        p = m.selected_owner_dispatch(SPEC, st, {}, [], "construct", Path("."), Path("."), lambda *_: False)
+        self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+        self.assertFalse(p["invocation_available"])
+        self.assertNotIn("invocation_plan", p)
+        self.assertFalse(p["execution_authorized"])
+
+class ContinuousChainCourt(unittest.TestCase):
+    def test_two_registered_rounds_without_receiving_and_duplicate_crosspost(self):
+        first = event(head=B)
+        second = event(head=C); second["predecessor"] = B
+        p = plan(live={"1": C}, events=[first, second, copy.deepcopy(second)])
+        self.assertFalse(any(h.startswith("UNREGISTERED") for h in p["holds"]))
+        self.assertEqual(p["operational_selection"]["closure"]["implementation_sha"], A)
+        self.assertEqual(len(p["development_frontiers"]["1"]["registered_history"]), 1)
+
+    def test_conflicting_chain_and_missing_intermediate_hold(self):
+        first = event(head=B)
+        second = event(head=C); second["predecessor"] = B
+        conflicting = copy.deepcopy(second); conflicting["predecessor"] = D
+        for events in ([second], [first, second, conflicting]):
+            p = plan(live={"1": C}, events=events)
+            self.assertIn("UNREGISTERED_RELEVANT_HEAD:1:" + C, p["holds"])
+
+class SuccessionCourt(unittest.TestCase):
+    def test_target_and_protected_drift_are_not_newest_wins(self):
+        r = {"observed_target": A, "protected_baseline": B}
+        self.assertEqual(m.succession_view("S-I03", r, A, B)["status"], "BOUNDED_SUCCESSION_TARGET_CURRENT")
+        p = m.succession_view("S-I03", r, C, B)
+        self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+        self.assertIn("SUCCESSION_TARGET_DRIFT:" + C, p["holds"])
+        self.assertFalse(p["execution_authorized"])
+        self.assertFalse(m.succession_view("S-I03", r, A, B)["production_certified"])
+
+    def test_tracked_branch_drift_preserves_reference_and_refuses_promotion(self):
+        r = {"observed_target": A, "protected_baseline": B,
+             "tracked_development_branches": {"codex/wvs": C},
+             "golddust": {"priority": "GOLDDUST", "reference": {
+                 "physical_head": A, "logical_head": B, "original_grade": "OWNER_REPORTED"},
+                 "common_executor": {"status": "NOT_SELECTED"},
+                 "paused": {"disposition": "PAUSED"}}}
+        p = m.succession_view("S-C11", r, A, B, {"codex/wvs": C})
+        self.assertEqual(p["status"], "BOUNDED_SUCCESSION_TARGET_CURRENT")
+        self.assertEqual(p["common_executor"]["status"], "NOT_SELECTED")
+        for observed in ({}, {"codex/wvs": D}, {"codex/wvs": "bad"}):
+            p = m.succession_view("S-C11", r, A, B, observed)
+            self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+            self.assertTrue(any(h.startswith("SUCCESSION_DEVELOPMENT_BRANCH_DRIFT:") for h in p["holds"]))
+            self.assertEqual(p["immutable_execution_reference"]["logical_head"], B)
+            self.assertFalse(p["execution_authorized"])
+            self.assertFalse(p["production_certified"])
+
+    def test_completed_owner_receipt_cannot_fall_through_to_rerun(self):
+        st = state()
+        st["operational_selection"][KEY]["selection_class"] = "PROVISIONAL_OWNER_DISPATCH"
+        st["operational_selection"][KEY]["completion"] = {"head": A}
+        p = m.selected_owner_dispatch(SPEC, st, {}, [], "construct", Path("."), Path("."), lambda *_: False, lambda *_: False)
+        self.assertIn("OWNER_COMPLETION_RECEIPT_NOT_VERIFIED", p["holds"])
+        self.assertNotIn("invocation_plan", p)
+        self.assertFalse(p["execution_authorized"])
+
+if __name__ == "__main__":
+    unittest.main()

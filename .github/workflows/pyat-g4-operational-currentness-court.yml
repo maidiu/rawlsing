@@ -1,0 +1,85 @@
+name: G4 bounded source-to-C11 consultation court
+on:
+  push:
+    branches: [agent/pyat-g4-operational-currentness-source-c11-r1]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+jobs:
+  operational-consultation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch only the immutable metadata index commit
+        run: git fetch --depth=1 origin ad3386b718fd9ace234a00dab3b32ee51039b77f
+      - name: Execute exact resolver court and all35 dry resolution
+        run: |
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/tests/test_operational_currentness.py -v
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --all --mode metadata > /tmp/g4-metadata.json
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source Afro5 --mode metadata
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode metadata
+          python -c 'import json; d=json.load(open("/tmp/g4-metadata.json")); assert d["resolved"]==35; print("ALL35_METADATA_PINS_RESOLVED=35")'
+
+      - name: Execute joined G4 consultation against live GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --depth=1 origin 71c201b5235eb909d2b1e46e1fd45e3a29e79650
+          git worktree add --detach /tmp/g4-receiving 71c201b5235eb909d2b1e46e1fd45e3a29e79650
+          for source in Afro5; do
+            rc=0
+            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
+            test "$rc" -eq 2
+            python -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["status"]=="HQ_CURRENTNESS_HOLD"; assert d["execution_authorized"] is False; assert d["operational_selection"] is None; assert d["source_specific"]; assert not any(x.startswith("LIVE_GITHUB_INTAKE_UNAVAILABLE") for x in d["holds"]); f=d["development_frontiers"]["1445"]; assert f["observed_head"]==sys.argv[2]; assert any(e["kind"]=="development" and e["head"]==sys.argv[2] for e in f["registration"]); print("G4_JOINED_HOLD",d["source_id"],d["holds"],"REGISTERED_HEAD",f["observed_head"])' "/tmp/g4-$source.json" "$GITHUB_SHA"
+          done
+          node /tmp/g4-receiving/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/verify_g4_once_currentness.mjs
+
+      - name: Reconcile actual native completion and current successor IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          for identity in S-I03 ROADMAP:S04.1 G3A:FUNCTION:G1A-FUNC-005 S-I05 S-BATCH S-F1F4 ASTRA:IF:N3:N10E:2 S-F6 S-C11; do
+            python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation functional-succession --seam "$identity" --g4-root /tmp/g4-receiving > /tmp/g4-succession.json
+            python -c 'import json; d=json.load(open("/tmp/g4-succession.json")); assert d["status"]=="BOUNDED_SUCCESSION_TARGET_CURRENT"; assert not d["execution_authorized"]; print("SUCCESSION",d["seam"],d["live_target_head"])'
+          done
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source ArabBar1 --mode construct --g4-root /tmp/g4-receiving > /tmp/g4-src04-owner.json
+          python - <<'PY'
+          import json
+          d=json.load(open("/tmp/g4-src04-owner.json"))
+          assert d["status"]=="OWNER_REPORTED_COMPLETED__REUSE_EXISTING_RELEASES", d["holds"]
+          assert not d["invocation_available"] and not d["execution_authorized"]
+          assert "invocation_plan" not in d and d["completion"]["countries"]==[1,2,3,4,6,7,8]
+          assert d["next_operation_holds"] and not d["completion"]["original_i03"]
+          print("COMPLETED_OWNER_REPORT",d["status"],d["next_operation_holds"])
+          PY
+      - name: GOLDDUST original reference and held source profile, no paused FORGE execution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation functional-succession --seam S-C11 --g4-root /tmp/g4-receiving > /tmp/g4-golddust.json
+          rc=0
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source WVS7 --mode prepare --g4-root /tmp/g4-receiving > /tmp/g4-wvs.json || rc=$?
+          test "$rc" -eq 2
+          python - <<'PY'
+          import json
+          g=json.load(open("/tmp/g4-golddust.json"))
+          w=json.load(open("/tmp/g4-wvs.json"))
+          assert g["immutable_execution_reference"]["logical_head"]=="c1785c5c966b02593896cee77b0716408018d7a6"
+          assert g["immutable_execution_reference"]["physical_head"]=="df8759163b5c51441b2829ddc7c916b95b9a40a3"
+          assert len(g["record"]["golddust"]["reference"]["producer_abi_blobs"])==12
+          assert g["common_executor"]["status"]=="NOT_YET_SELECTED_OR_NATIVE_QUALIFIED"
+          assert not g["execution_authorized"] and not g["production_certified"]
+          assert w["source_id"]=="SRC35" and not w["execution_authorized"] and w["operational_selection"] is None
+          assert w["source_development_observed_head"]==g["live_development_branches"]["codex/wvs7-prepare-up-to-speed"]
+          p=w["source_specific"]
+          assert p["pilot"]["prepare_succeeded"] is False and p["pilot"]["volume_drop_attributed"] is False
+          assert len(p["abi_comparison"]["different"])==2
+          assert "COMMON_EXECUTOR_NOT_SELECTED" in w["holds"] and "SRC35_COUNTRY20_DISK_RESERVE_STOP__DISK_ATTRIBUTION_UNKNOWN" in w["holds"]
+          print("GOLDDUST_REFERENCE_AND_WVS_HOLD_RESOLVED",g["immutable_execution_reference"],w["holds"])
+          PY
