@@ -695,17 +695,35 @@ def succession_record(root, identity):
     return direct[0]["edge_id"], direct[0]["functional_succession_r3"]
 
 
-def succession_view(seam, record, observed_head, protected_head):
+def succession_view(seam, record, observed_head, protected_head, observed_branches=None):
     holds = []
     if record.get("observed_target") != observed_head:
         holds.append("SUCCESSION_TARGET_DRIFT:" + str(observed_head))
     if record.get("protected_baseline") != protected_head:
         holds.append("PROTECTED_BASELINE_DRIFT:" + str(protected_head))
-    return {"status": "HQ_CURRENTNESS_HOLD" if holds else "BOUNDED_SUCCESSION_TARGET_CURRENT",
-            "seam": seam, "record": record, "live_target_head": observed_head,
-            "live_protected_head": protected_head, "holds": holds,
-            "execution_authorized": False, "production_certified": False,
-            "exhaustive_frontier_check": False}
+    # A branch without a PR is still a development frontier. Drift is not
+    # permission to replace the immutable successful reference.
+    observed_branches = observed_branches or {}
+    for branch, expected in record.get("tracked_development_branches", {}).items():
+        actual = observed_branches.get(branch)
+        if not exact_sha(expected) or not exact_sha(actual) or actual != expected:
+            holds.append("SUCCESSION_DEVELOPMENT_BRANCH_DRIFT:" + branch + ":" + str(actual))
+    result = {"status": "HQ_CURRENTNESS_HOLD" if holds else "BOUNDED_SUCCESSION_TARGET_CURRENT",
+              "seam": seam, "record": record, "live_target_head": observed_head,
+              "live_protected_head": protected_head, "holds": holds,
+              "live_development_branches": observed_branches,
+              "execution_authorized": False, "production_certified": False,
+              "exhaustive_frontier_check": False}
+    if "golddust" in record:
+        g = record["golddust"]
+        result["work_priority"] = g["priority"]
+        result["immutable_execution_reference"] = {
+            "physical_head": g["reference"]["physical_head"],
+            "logical_head": g["reference"]["logical_head"],
+            "grade": g["reference"]["original_grade"]}
+        result["common_executor"] = g["common_executor"]
+        result["paused_downstream"] = g["paused"]["disposition"]
+    return result
 
 
 def succession_main(args):
@@ -713,7 +731,9 @@ def succession_main(args):
         seam, record = succession_record(args.g4_root, args.seam)
         head = gh_json(f"repos/maidiu/rawlsing/pulls/{int(record['target_pr'])}")["head"]["sha"]
         protected = gh_json("repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"]
-        plan = succession_view(seam, record, head, protected)
+        observed_branches = {branch: gh_json("repos/maidiu/rawlsing/branches/" + branch)["commit"]["sha"]
+                             for branch in record.get("tracked_development_branches", {})}
+        plan = succession_view(seam, record, head, protected, observed_branches)
     except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError, TypeError) as exc:
         plan = {"status": "HQ_CURRENTNESS_HOLD", "holds": ["SUCCESSION_RECORD_UNAVAILABLE:" + str(exc)],
                 "execution_authorized": False, "production_certified": False}
@@ -785,6 +805,25 @@ def operational_main():
             plan["holds"].append("LIVE_GITHUB_INTAKE_UNAVAILABLE:" + type(exc).__name__)
         if plan.get("selection_class") != "PROVISIONAL_OWNER_DISPATCH":
             plan["holds"].extend(plan["source_specific"].get("holds_by_mode", {}).get(args.mode, []))
+        # Only check the source's own branch here; an unrelated changed candidate
+        # cannot revoke the completed historical receipt of another source.
+        branch = plan.get("source_specific", {}).get("development", {}).get("branch")
+        expected = (state.get("functional_succession") or {}).get("tracked_development_branches", {}).get(branch)
+        if branch:
+            try:
+                actual = gh_json("repos/maidiu/rawlsing/branches/" + branch)["commit"]["sha"]
+                plan["source_development_observed_head"] = actual
+                if not exact_sha(expected) or not exact_sha(actual) or actual != expected:
+                    plan["holds"].append("SOURCE_DEVELOPMENT_BRANCH_DRIFT:" + branch + ":" + str(actual))
+            except (OSError, subprocess.CalledProcessError, ValueError, KeyError) as exc:
+                plan["holds"].append("SOURCE_DEVELOPMENT_BRANCH_UNAVAILABLE:" + branch + ":" + type(exc).__name__)
+            if any(h.startswith(("SOURCE_DEVELOPMENT_BRANCH_DRIFT:", "SOURCE_DEVELOPMENT_BRANCH_UNAVAILABLE:"))
+                   for h in plan["holds"]):
+                plan["status"] = "HQ_CURRENTNESS_HOLD"
+                plan["execution_authorized"] = False
+                plan["invocation_available"] = False
+                plan["invocation_ready"] = False
+                plan.pop("invocation_plan", None)
     except (OSError, subprocess.CalledProcessError, KeyError, StopIteration, ValueError) as exc:
         plan = {"holds": ["G4_OPERATIONAL_SEAM_RECORD_UNAVAILABLE:" + type(exc).__name__],
                 "execution_authorized": False}

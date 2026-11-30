@@ -149,6 +149,24 @@ class SuccessionCourt(unittest.TestCase):
         self.assertFalse(p["execution_authorized"])
         self.assertFalse(m.succession_view("S-I03", r, A, B)["production_certified"])
 
+    def test_tracked_branch_drift_preserves_reference_and_refuses_promotion(self):
+        r = {"observed_target": A, "protected_baseline": B,
+             "tracked_development_branches": {"codex/wvs": C},
+             "golddust": {"priority": "GOLDDUST", "reference": {
+                 "physical_head": A, "logical_head": B, "original_grade": "OWNER_REPORTED"},
+                 "common_executor": {"status": "NOT_SELECTED"},
+                 "paused": {"disposition": "PAUSED"}}}
+        p = m.succession_view("S-C11", r, A, B, {"codex/wvs": C})
+        self.assertEqual(p["status"], "BOUNDED_SUCCESSION_TARGET_CURRENT")
+        self.assertEqual(p["common_executor"]["status"], "NOT_SELECTED")
+        for observed in ({}, {"codex/wvs": D}, {"codex/wvs": "bad"}):
+            p = m.succession_view("S-C11", r, A, B, observed)
+            self.assertEqual(p["status"], "HQ_CURRENTNESS_HOLD")
+            self.assertTrue(any(h.startswith("SUCCESSION_DEVELOPMENT_BRANCH_DRIFT:") for h in p["holds"]))
+            self.assertEqual(p["immutable_execution_reference"]["logical_head"], B)
+            self.assertFalse(p["execution_authorized"])
+            self.assertFalse(p["production_certified"])
+
     def test_completed_owner_receipt_cannot_fall_through_to_rerun(self):
         st = state()
         st["operational_selection"][KEY]["selection_class"] = "PROVISIONAL_OWNER_DISPATCH"
