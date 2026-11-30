@@ -3730,6 +3730,21 @@
         "revision_note": "R24 user-GO author-candidate upstream S01-S05 parallel work order and exact-head SOURCEFREE #1292/#1295; protected status only following competent independent review and paired receiving. #997 body bridge already implemented; #1291 superseded speedup withdrawn; no native/science/actor source issuance.",
         "report_status": "PYAT_REV24_AUTHOR_CANDIDATE__USER_GO_PARALLEL_PREFF__NOT_PROTECTED_OR_G5_RECEIVED",
         "activity_mode": "K3_DOC_PHASE_TERMINAL_RECEIVED__ANVIL_ARCHITECTURE_INVESTIGATION_ELIGIBLE__P0_C11_ENGINEERING_SEPARATE"
+      },
+      "common_executor_frontier": {
+        "pr": 1448,
+        "head": "bbcd30b857202dea616a4bb845195f50ed7fe82d",
+        "status": "COMMITTED_CANDIDATE__CI_IN_PROGRESS_AT_OBSERVATION",
+        "reference": "S-C11.functional_succession_r3.golddust.common_executor.frontier",
+        "selection": "NONE"
+      },
+      "g4_consultation_receipt": {
+        "sha": "8dbc25d7527572d3789fc6d4c09fc9893b91e9f0",
+        "g4_cut": "06a3186869e5b70c57a8085b4f67770253f28294",
+        "run": 46532880509,
+        "job": 142251118164,
+        "status": "EXECUTED_AT_SHA_SUCCESS",
+        "scope": "G4 consultation, 35 metadata pins, existing identity guard, completed R3 owner receipt and WVS held profile, tracked branch drift; no native or paused FORGE execution"
       }
     }
   }
