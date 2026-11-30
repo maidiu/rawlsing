@@ -1,0 +1,476 @@
+from __future__ import annotations
+
+import copy
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from rawlsing_next.pre553_physical_decoder import classify_physical_value
+from rawlsing_next.pre553_r157_projection_adapter import (
+    canonical_config_hash,
+    load_source_config,
+    validate_source_config,
+)
+from rawlsing_next.pre553_source_backed_c11_facade import physical_value_binding_key
+from rawlsing_next.pre553_source_mapping_metadata import (
+    SourceMappingMetadataError,
+    compile_source_mapping_successor,
+    serialize_source_config,
+)
+from rawlsing_next.tests.test_pyat940_s1b_support import make_config
+from tools.compile_source_mapping_successor import main as compile_main
+
+
+SOURCE_SHA = "a" * 64
+CODEBOOK_SHA = "c" * 64
+OTHER_CODEBOOK_SHA = "d" * 64
+RANGE_DECLARATION = {"kind": "range", "lo": -5.0, "hi": -1.0}
+
+
+def _label_json(labels: dict[float, str]) -> str:
+    return json.dumps({str(raw): label for raw, label in labels.items()})
+
+
+def _values_json(values: list[float]) -> str:
+    return json.dumps(values)
+
+
+def _row(
+    *,
+    labels: dict[float, str] | None = None,
+    kind: str = "none",
+    values: list[float] | None = None,
+    dispositions: dict[float, str] | None = None,
+    csv_only: list[dict[str, object]] | None = None,
+    var_name: str = "q101",
+) -> dict[str, str]:
+    raw_type = {
+        "none": 0,
+        "discrete": 1,
+        "inclusive_range": -2,
+        "inclusive_range_plus_discrete": -3,
+    }[kind]
+    declaration_values = list(values or [])
+    return {
+        "source": "World Values Survey",
+        "wave": "Wave 7",
+        "var_name": var_name,
+        "native_value_labels_json": _label_json(labels or {}),
+        "native_missing_kind": kind,
+        "native_missing_values_json": _values_json(declaration_values),
+        "native_missing_declarations_json": json.dumps({
+            "raw_type": raw_type,
+            "kind": kind,
+            "values": declaration_values,
+        }),
+        "special_state_dispositions_json": json.dumps({
+            str(raw): disposition for raw, disposition in (dispositions or {}).items()
+        }),
+        "csv_only_labels_json": json.dumps(csv_only or []),
+    }
+
+
+def _config(
+    values: tuple[float | None, ...],
+    labels: dict[float, str],
+    *,
+    response_states: dict[float, str] | None = None,
+) -> dict[str, object]:
+    document = make_config(
+        source_format="SAV",
+        active_source_sha256=SOURCE_SHA,
+        row_count=len(values),
+        original=True,
+        values=values,
+        response_state_overrides={
+            str(raw): state for raw, state in (response_states or {}).items()
+        },
+    )
+    document = copy.deepcopy(document)
+    document["physical_slots"][0]["value_labels"] = {
+        str(raw): label for raw, label in labels.items()
+    }
+    return document
+
+
+def _compile(
+    document: dict[str, object],
+    rows: list[dict[str, str]],
+    **overrides: object,
+):
+    options = {
+        "codebook_sha256": CODEBOOK_SHA,
+        "expected_source_id": "SRC09",
+        "expected_source_sha256": SOURCE_SHA,
+    }
+    options.update(overrides)
+    return compile_source_mapping_successor(document, rows, **options)
+
+
+def _document_values(document: dict[str, object]) -> dict[float, dict[str, object]]:
+    return {
+        float(value["raw_value"]): value
+        for value in document["response_slots"][0]["values"]
+        if value["raw_value"] is not None
+    }
+
+
+def _by_raw(result) -> dict[float, dict[str, object]]:
+    return _document_values(result.document)
+
+
+def _expect_refusal(document, rows, code: str, **overrides: object) -> None:
+    with pytest.raises(SourceMappingMetadataError, match=code):
+        _compile(document, rows, **overrides)
+
+
+def test_declared_native_user_missing_range_binds_exact_decoder_state_and_declaration():
+    labels = {
+        -5.0: "Missing; Unknown",
+        -2.0: "No answer",
+        -1.0: "Don't know",
+        0.0: "No children",
+        1.0: "One child",
+        2.0: "Two children",
+    }
+    document = _config(
+        (0.0, 1.0, 2.0, -5.0, -2.0, -1.0, None),
+        labels,
+        response_states={-5.0: "MISSING", -2.0: "MISSING", -1.0: "DK"},
+    )
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={
+            -5.0: "NATIVE_USER_MISSING",
+            -2.0: "NATIVE_USER_MISSING",
+            -1.0: "NATIVE_USER_MISSING",
+        },
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    declarations = (RANGE_DECLARATION,)
+    for raw in (-5.0, -4.0, -3.0, -2.0, -1.0):
+        value = values[raw]
+        state, declaration = classify_physical_value(raw, declarations)
+        assert value["missing_state"] == state.value
+        assert value["source_missing_declaration"] == declaration
+        assert physical_value_binding_key(
+            raw, value["missing_state"], value["source_missing_declaration"],
+        ) == physical_value_binding_key(raw, state, declaration)
+    assert values[-5.0]["response_state"] == "MISSING"
+    assert values[-4.0]["response_state"] == "MISSING"
+    assert values[-3.0]["response_state"] == "MISSING"
+    assert values[-2.0]["response_state"] == "MISSING"
+    assert values[-1.0]["response_state"] == "DK"
+    assert values[0.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[0.0]["source_missing_declaration"] is None
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+    assert values[1.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+    assert any(value["raw_value"] is None and value["missing_state"] == "SYSTEM_MISSING"
+               for value in result.document["response_slots"][0]["values"])
+
+
+def test_declared_native_user_missing_point_binds_no_answer_distinctly():
+    labels = {-5.0: "Missing; Unknown", -2.0: "No answer", 0.0: "Zero", 1.0: "One"}
+    document = _config(
+        (0.0, 1.0, -2.0, None),
+        labels,
+        response_states={-2.0: "MISSING"},
+    )
+    row = _row(
+        labels=labels,
+        kind="discrete",
+        values=[-5.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+    result = _compile(document, [row])
+    validate_source_config(result.document)
+    values = _by_raw(result)
+    assert values[-5.0]["missing_state"] == "FORMAT_USER_MISSING_VALUE"
+    assert values[-5.0]["source_missing_declaration"] == {"kind": "discrete", "value": -5.0}
+    assert values[-2.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[-2.0]["source_missing_declaration"] is None
+    assert values[-2.0]["response_state"] == "MISSING"
+    assert values[0.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+
+
+def test_declared_range_plus_discrete_keeps_both_exact_shapes():
+    labels = {-5.0: "Missing; Unknown", -1.0: "Don't know", 9.0: "Other missing"}
+    document = _config(
+        (0.0, 9.0, -1.0, -5.0, None),
+        labels,
+        response_states={-5.0: "MISSING", -1.0: "DK", 9.0: "MISSING"},
+    )
+    row = _row(
+        labels=labels,
+        kind="inclusive_range_plus_discrete",
+        values=[-5.0, -1.0, 9.0],
+        dispositions={
+            -5.0: "NATIVE_USER_MISSING",
+            -1.0: "NATIVE_USER_MISSING",
+            9.0: "NATIVE_USER_MISSING",
+        },
+    )
+    result = _compile(document, [row])
+    declare = _by_raw(result)
+    assert declare[-3.0]["missing_state"] == "FORMAT_USER_MISSING_RANGE"
+    assert declare[-3.0]["source_missing_declaration"] == RANGE_DECLARATION
+    assert declare[9.0]["missing_state"] == "FORMAT_USER_MISSING_VALUE"
+    assert declare[9.0]["source_missing_declaration"] == {"kind": "discrete", "value": 9.0}
+    assert declare[0.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+
+
+def test_declared_label_text_is_validated_and_preserved_without_state_invention():
+    labels = {0.0: "Zero answer", 1.0: "One answer"}
+    document = _config((0.0, 1.0, None), labels)
+    codebook_labels = {0.0: "Zero answer ", 1.0: "One answer"}
+    row = _row(labels=codebook_labels, kind="none")
+    result = _compile(document, [row])
+    values = _by_raw(result)
+    assert values[0.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[0.0]["source_missing_declaration"] is None
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+    assert values[1.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+    assert result.document["physical_slots"][0]["value_labels"] == document["physical_slots"][0]["value_labels"]
+    assert result.derivation["slots"][0]["declared_values_added"] == []
+
+
+def test_genuinely_unlabelled_raw_values_and_false_minus_999_inference_stay_unresolved():
+    labels = {0.0: "No children", 1.0: "One child"}
+    document = _config(
+        (0.0, 1.0, 7.0, -999.0, None),
+        labels,
+        response_states={7.0: "INVALID_UNRESOLVED", -999.0: "INVALID_UNRESOLVED"},
+    )
+    row = _row(
+        labels=labels,
+        kind="none",
+        csv_only=[{
+            "var_name": "q101",
+            "code": "-999",
+            "csv_label": "Missing; Not available",
+            "native_user_missing": False,
+            "disposition": "CSV_ONLY_LABEL__NOT_NATIVE_USER_MISSING__HELD",
+        }],
+    )
+    result = _compile(document, [row])
+    values = _by_raw(result)
+    assert values[7.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[7.0]["source_missing_declaration"] is None
+    assert values[7.0]["response_state"] == "INVALID_UNRESOLVED"
+    assert values[-999.0]["missing_state"] == "OBSERVED_STORAGE_VALUE"
+    assert values[-999.0]["source_missing_declaration"] is None
+    assert values[-999.0]["response_state"] == "INVALID_UNRESOLVED"
+    assert 7.0 not in result.derivation["slots"][0]["declared_values_added"]
+    assert -999.0 not in result.derivation["slots"][0]["declared_values_added"]
+    assert values[0.0]["response_state"] == "SUBSTANTIVE_RESPONSE"
+
+
+def test_exact_native_minus_999_declaration_is_honored_without_numeric_heuristic():
+    labels = {-999.0: "No data", 1.0: "One"}
+    document = _config(
+        (1.0, -999.0, None),
+        labels,
+        response_states={-999.0: "MISSING"},
+    )
+    row = _row(
+        labels=labels,
+        kind="discrete",
+        values=[-999.0],
+        dispositions={-999.0: "NATIVE_USER_MISSING"},
+    )
+    result = _compile(document, [row])
+    value = _by_raw(result)[-999.0]
+    assert value["missing_state"] == "FORMAT_USER_MISSING_VALUE"
+    assert value["source_missing_declaration"] == {"kind": "discrete", "value": -999.0}
+
+
+def test_parent_is_immutable_and_successor_identity_is_deterministic():
+    labels = {-5.0: "Missing; Unknown", 0.0: "Zero", 1.0: "One"}
+    document = _config(
+        (0.0, 1.0, -5.0, None),
+        labels,
+        response_states={-5.0: "MISSING"},
+    )
+    before = copy.deepcopy(document)
+    before_canonical = canonical_config_hash(document)
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+    first = _compile(document, [row])
+    second = _compile(document, [row])
+    assert document == before
+    assert canonical_config_hash(document) == before_canonical
+    assert serialize_source_config(first.document) == serialize_source_config(second.document)
+    assert first.canonical_sha256 == second.canonical_sha256
+    assert first.file_sha256 == second.file_sha256
+    assert first.derivation["mapping_compilation_id"] == second.derivation["mapping_compilation_id"]
+    assert first.document["config_revision"] == 2
+    assert first.document["identity"] == document["identity"]
+    assert first.document["binding"] == document["binding"]
+    assert first.document["notes"][-1].startswith("MAPPING_METADATA_SUCCESSOR|")
+    assert first.document["evidence"]["pinned_inputs"][-1] == {
+        "kind": "NATIVE_CODEBOOK_MAPPING_METADATA",
+        "sha256": CODEBOOK_SHA,
+    }
+
+
+def test_successor_serializes_to_closed_schema_and_reloads(tmp_path: Path):
+    labels = {-5.0: "Missing; Unknown", 0.0: "Zero"}
+    document = _config((0.0, -5.0, None), labels, response_states={-5.0: "MISSING"})
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+    result = _compile(document, [row])
+    target = tmp_path / "successor.json"
+    target.write_bytes(serialize_source_config(result.document))
+    loaded = load_source_config(target)
+    assert loaded.document == result.document
+    assert canonical_config_hash(loaded) == result.canonical_sha256
+
+
+def test_contradictory_and_forged_metadata_are_refused():
+    labels = {-5.0: "Missing; Unknown", 0.0: "Zero"}
+    document = _config((0.0, -5.0, None), labels, response_states={-5.0: "MISSING"})
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+
+    bad = copy.deepcopy(row)
+    bad["native_missing_kind"] = "discrete"
+    _expect_refusal(document, [bad], "CODEBOOK_MISSING_KIND_CONFLICT")
+
+    bad = copy.deepcopy(row)
+    bad["native_missing_values_json"] = json.dumps([-4.0, -1.0])
+    _expect_refusal(document, [bad], "CODEBOOK_MISSING_VALUES_CONFLICT")
+
+    bad = copy.deepcopy(row)
+    bad["native_missing_declarations_json"] = json.dumps({
+        "raw_type": 1, "kind": "inclusive_range", "values": [-5.0, -1.0],
+    })
+    _expect_refusal(document, [bad], "CODEBOOK_MISSING_RAW_TYPE_CONFLICT")
+
+    bad = copy.deepcopy(row)
+    bad["native_missing_declarations_json"] = json.dumps({
+        "raw_type": -2, "kind": "inclusive_range", "values": [0.0, -1.0],
+    })
+    bad["native_missing_values_json"] = json.dumps([0.0, -1.0])
+    _expect_refusal(document, [bad], "CODEBOOK_RANGE_BOUNDS_REVERSED")
+
+    bad = copy.deepcopy(row)
+    bad["special_state_dispositions_json"] = json.dumps({"0": "NATIVE_USER_MISSING"})
+    _expect_refusal(document, [bad], "SPECIAL_DISPOSITION_MISSING_WITHOUT_DECLARATION")
+
+    bad = copy.deepcopy(row)
+    bad["special_state_dispositions_json"] = json.dumps({
+        "-5": "NATIVE_USER_MISSING", "-4": "NAMED_CATEGORY_NOT_USER_MISSING",
+    })
+    _expect_refusal(document, [bad], "SPECIAL_DISPOSITION_CONTRADICTS_DECLARATION")
+
+    bad = copy.deepcopy(row)
+    bad["native_value_labels_json"] = json.dumps({"-5": "Different missing", "0": "Zero"})
+    _expect_refusal(document, [bad], "CODEBOOK_PHYSICAL_LABEL_TEXT_CONFLICT")
+
+    bad = copy.deepcopy(row)
+    bad["var_name"] = "q101"
+    _expect_refusal(document, [row, bad], "CODEBOOK_DUPLICATE_VAR_NAME")
+
+    absent = copy.deepcopy(document)
+    absent["physical_slots"][0]["codebook_mapping"]["var_name"] = "absent"
+    _expect_refusal(absent, [row], "RESPONSE_SLOT_CODEBOOK_ROW_ABSENT")
+
+    substantive = copy.deepcopy(document)
+    for value in substantive["response_slots"][0]["values"]:
+        if value["raw_value"] == -5.0:
+            value["response_state"] = "SUBSTANTIVE_RESPONSE"
+            value["canonical_value"] = "-5"
+    _expect_refusal(substantive, [row], "SUBSTANTIVE_RESPONSE_CONTRADICTS_DECLARED_MISSING")
+
+    physical_conflict = copy.deepcopy(document)
+    physical_conflict["physical_slots"][0]["missing_declarations"] = [
+        {"kind": "range", "lo": -9.0, "hi": -1.0},
+    ]
+    _expect_refusal(physical_conflict, [row], "CODEBOOK_PHYSICAL_MISSING_DECLARATION_CONFLICT")
+
+    _expect_refusal(
+        document, [row], "PARENT_CONFIG_CANONICAL_PIN_MISMATCH",
+        expected_parent_canonical_sha256="f" * 64,
+    )
+    _expect_refusal(
+        document, [row], "SOURCE_ID_PIN_MISMATCH", expected_source_id="SRC35",
+    )
+    _expect_refusal(
+        document, [row], "SOURCE_SHA_PIN_MISMATCH", expected_source_sha256="b" * 64,
+    )
+    _expect_refusal(
+        document, [row], "CODEBOOK_SHA_PIN_MISMATCH",
+        expected_codebook_sha256=OTHER_CODEBOOK_SHA,
+    )
+    _expect_refusal(
+        document, [row], "CODEBOOK_SOURCE_LABEL_MISMATCH",
+        expected_codebook_source="Another source",
+    )
+    _expect_refusal(
+        document, [row], "CODEBOOK_WAVE_LABEL_MISMATCH",
+        expected_codebook_wave="Wave 8",
+    )
+
+
+def test_tool_emits_new_private_successor_without_touching_parent(tmp_path: Path):
+    labels = {-5.0: "Missing; Unknown", 0.0: "Zero"}
+    document = _config((0.0, -5.0, None), labels, response_states={-5.0: "MISSING"})
+    row = _row(
+        labels=labels,
+        kind="inclusive_range",
+        values=[-5.0, -1.0],
+        dispositions={-5.0: "NATIVE_USER_MISSING"},
+    )
+    config_path = tmp_path / "parent.config.json"
+    config_path.write_bytes(serialize_source_config(document))
+    parent_bytes = config_path.read_bytes()
+    codebook_path = tmp_path / "codebook.csv"
+    with codebook_path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(row))
+        writer.writeheader()
+        writer.writerow(row)
+    codebook_sha = hashlib.sha256(codebook_path.read_bytes()).hexdigest()
+    out_path = tmp_path / "successor.config.json"
+    derivation_path = tmp_path / "successor.derivation.json"
+    exit_code = compile_main([
+        "--config", str(config_path),
+        "--codebook", str(codebook_path),
+        "--out", str(out_path),
+        "--derivation-out", str(derivation_path),
+        "--expected-config-file-sha256", hashlib.sha256(parent_bytes).hexdigest(),
+        "--expected-config-canonical-sha256", canonical_config_hash(document),
+        "--expected-source-id", "SRC09",
+        "--expected-source-sha256", SOURCE_SHA,
+        "--expected-codebook-sha256", codebook_sha,
+        "--expected-codebook-source", "World Values Survey",
+        "--expected-codebook-wave", "Wave 7",
+    ])
+    assert exit_code == 0
+    assert config_path.read_bytes() == parent_bytes
+    assert out_path.is_file() and derivation_path.is_file()
+    successor = load_source_config(out_path)
+    assert successor.document["config_revision"] == 2
+    assert _document_values(successor.document)[-5.0]["missing_state"] == "FORMAT_USER_MISSING_RANGE"
+    derivation = json.loads(derivation_path.read_text())
+    assert derivation["parent"]["file_sha256"] == hashlib.sha256(parent_bytes).hexdigest()
+    assert derivation["successor"]["file_sha256"] == hashlib.sha256(out_path.read_bytes()).hexdigest()
