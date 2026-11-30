@@ -1,5 +1,139 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R3 — matching proposed paired receiving (2026-11-30)
+
+**HQ_CURRENTNESS_HOLD; no protected writer lease.** Proposed MD: “R3 G4 scoped candidate receiving of eight continuing HOMESPEC receipts, 81 existing CIC criteria and six ledger records; CIC 0da73e51defb1eec524ac60277f4449bcacf395d, ledger 35ac97fbe1be8d193534385a44d423308cc680ce. R87 actual sourcefree retrospective checkpoint, differentiated material power/afterlife, independent replacement cost, finite MII and separate collective histories; adult fallback and synthetic infant-entry adverse, MII three-ground and monetary-preview scoped negatives, historical C12 fork/modern distinction, #1091 original independent C05 projection grade but same-clock event-time authority and full original claim HELD. Preserve R39/MII, MI #907 protected factual correction, all task dependencies and original pause. No native/science/human/protected promotion.” Matching JSON proposal (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r3": {
+    "status": "PROPOSED_SCOPED_CANDIDATE_DOCUMENTARY_RECEIVING_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_progress_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_progress_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "0da73e51defb1eec524ac60277f4449bcacf395d",
+    "ledger_blob": "35ac97fbe1be8d193534385a44d423308cc680ce",
+    "criteria": [
+      "CO-CIC-001.01",
+      "CO-CIC-009.02",
+      "CO-CIC-012.02",
+      "CO-CIC-018.05",
+      "CO-CIC-024.03",
+      "CO-CIC-032.01",
+      "CO-CIC-033.01",
+      "CO-CIC-023.01",
+      "CO-CIC-023.04",
+      "CO-CIC-023.06",
+      "CO-CIC-023.07",
+      "NEIGHBOR-CIC-011.02",
+      "CO-CIC-007.02",
+      "CO-CIC-011.01",
+      "CO-CIC-011.02",
+      "CO-CIC-018.02",
+      "CO-CIC-018.03",
+      "CO-CIC-018.04",
+      "CO-CIC-020.01",
+      "CO-CIC-020.02",
+      "CO-CIC-020.03",
+      "CO-CIC-021.01",
+      "CO-CIC-022.01",
+      "CO-CIC-024.02",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-021.01",
+      "NEIGHBOR-CIC-003.01",
+      "NEIGHBOR-CIC-003.02",
+      "NEIGHBOR-CIC-017.04",
+      "NEIGHBOR-CIC-020.01",
+      "CO-CIC-019.01",
+      "CO-CIC-026.02",
+      "NEIGHBOR-CIC-008.01",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-009.02",
+      "NEIGHBOR-CIC-009.03",
+      "NEIGHBOR-CIC-009.04",
+      "NEIGHBOR-CIC-010.01",
+      "NEIGHBOR-CIC-010.02",
+      "CO-CIC-029.01",
+      "CO-CIC-030.01",
+      "CO-CIC-031.01",
+      "NEIGHBOR-CIC-001.01",
+      "NEIGHBOR-CIC-002.01",
+      "NEIGHBOR-CIC-002.03",
+      "NEIGHBOR-CIC-024.01",
+      "CO-CIC-014.01",
+      "CO-CIC-014.04",
+      "CO-CIC-029.03",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-012.03",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-016.01",
+      "NEIGHBOR-CIC-016.02",
+      "NEIGHBOR-CIC-022.01",
+      "CO-CIC-015.01",
+      "CO-CIC-015.02",
+      "CO-CIC-017.01",
+      "CO-CIC-017.02",
+      "CO-CIC-029.05",
+      "NEIGHBOR-CIC-014.02",
+      "NEIGHBOR-CIC-013.01",
+      "NEIGHBOR-CIC-013.03",
+      "NEIGHBOR-CIC-014.01",
+      "NEIGHBOR-CIC-014.03",
+      "NEIGHBOR-CIC-014.04",
+      "NEIGHBOR-CIC-014.05",
+      "CO-CIC-024.06",
+      "NEIGHBOR-CIC-005.01",
+      "NEIGHBOR-CIC-005.03",
+      "NEIGHBOR-CIC-015.01",
+      "NEIGHBOR-CIC-015.02",
+      "CO-CIC-016.03",
+      "CO-CIC-029.02",
+      "CO-CIC-012.01",
+      "CO-CIC-012.03",
+      "NEIGHBOR-CIC-013.02",
+      "CO-CIC-018.06",
+      "CO-CIC-034.01",
+      "NEIGHBOR-CIC-024.03"
+    ],
+    "worker_returns": {
+      "co_b": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293762799",
+      "nei_b": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293780035",
+      "co_a": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293790002",
+      "nei_a": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293793159",
+      "co_a_reciprocal": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293806616",
+      "co_b_material": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293879861",
+      "nei_a_iii": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293977806",
+      "nei_b_iii": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294026477"
+    },
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "execution_jobs": [
+      141044881443,
+      141044881539,
+      141044881532
+    ],
+    "prior_review_c05": {
+      "source": "4b33b8be1127c2186931a66f23e3a2b05feaf0a6",
+      "review": "24f532de43ab6d1ee8a6480a856ba6c6b56e7f53",
+      "grade": "ACCEPT_SCOPED_SOURCEFREE_C05_ACTOR_PROJECTION",
+      "full_claim": "NOT_ESTABLISHED",
+      "protected": false
+    },
+    "adverse": [
+      "Default survey-key heuristic not adult abduction",
+      "Inspected MII selector lacks independent undoing/three-ground regime",
+      "Integrated 291-day synthetic infant encounter; production gate UNASSESSED",
+      "Current inspected visitor monetary action path lacks cost preview; wider estate UNASSESSED"
+    ],
+    "whole_criterion_grades": "UNCHANGED",
+    "protected_receiving": "NOT_RECEIVED",
+    "independent_r87_review": "NOT_ESTABLISHED",
+    "hold": "HQ_CURRENTNESS_HOLD: complete contemporary 27-task evidence/owner/lease and actual full effective A/B replay, historical parity, actual HOME incorporation, independent criterion review and protected receiving not established. Protected pair unchanged. No substantive upstream PYAT adjudication or source/native/science/human grant."
+  }
+}
+```
+
+
 ## HOMESPEC R2 supplement — paired proposed historical owner verification
 
 Proposed MD: “R2 supplement establishes actual byte-identical protected P2 BatchEngine/RecursionCycle consumption by the modern R87 owner and cold joined continuation at bounded sourcefree scope (CIC c05ec1706a34ea3e69242da9da504e212fb483d2, seven existing rows), not full V3/native or protected modern receiving; R52 independently corroborates research fixture with 100-day Nadia, adult-only product entry UNASSESSED. Existing protected R39/MII and authority remain unchanged.” Matching JSON (not applied):
