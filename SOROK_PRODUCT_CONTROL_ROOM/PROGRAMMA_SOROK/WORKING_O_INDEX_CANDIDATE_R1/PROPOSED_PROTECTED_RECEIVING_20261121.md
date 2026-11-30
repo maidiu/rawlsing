@@ -1,5 +1,114 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC receiving R4 — matching proposed paired addition
+
+**HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R4 six HOMESPEC receipts, 70 existing criteria at CIC 5f54af39e8a161fe47970eceb369f175dae214c6, actual R31 retained facility despite inaccessible episode, R30/R79 private and historical afterlife, R21 new object-bound end; scoped CAN/PFF/V3/SDTF/MI/MIII inheritance, adverse relational acquisition and historical narrative/scheduler paths retained. No primary grade promotion, no protected or new organism execution; upstream native seam and HOME adoption held.” Matching JSON addition (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r4": {
+    "status": "PROPOSED_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "5f54af39e8a161fe47970eceb369f175dae214c6",
+    "criteria": [
+      "CO-CIC-004.02",
+      "CO-CIC-010.04",
+      "CO-CIC-012.01",
+      "CO-CIC-012.02",
+      "CO-CIC-012.03",
+      "CO-CIC-021.03",
+      "CO-CIC-029.02",
+      "CO-CIC-032.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-022.02",
+      "NEIGHBOR-CIC-023.01",
+      "CO-CIC-001.01",
+      "CO-CIC-006.03",
+      "CO-CIC-006.04",
+      "CO-CIC-006.06",
+      "CO-CIC-009.01",
+      "CO-CIC-009.02",
+      "CO-CIC-011.02",
+      "CO-CIC-013.01",
+      "CO-CIC-015.02",
+      "CO-CIC-018.02",
+      "CO-CIC-021.02",
+      "CO-CIC-024.03",
+      "NEIGHBOR-CIC-014.06",
+      "NEIGHBOR-CIC-018.02",
+      "CO-CIC-002.02",
+      "CO-CIC-003.01",
+      "CO-CIC-004.01",
+      "CO-CIC-006.01",
+      "CO-CIC-014.01",
+      "CO-CIC-027.01",
+      "CO-CIC-030.01",
+      "CO-CIC-032.02",
+      "CO-CIC-033.02",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-024.02",
+      "CO-CIC-007.01",
+      "CO-CIC-007.02",
+      "CO-CIC-007.04",
+      "CO-CIC-007.05",
+      "CO-CIC-008.02",
+      "CO-CIC-018.01",
+      "CO-CIC-020.01",
+      "CO-CIC-020.02",
+      "CO-CIC-020.03",
+      "CO-CIC-021.01",
+      "CO-CIC-022.01",
+      "CO-CIC-033.01",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-021.01",
+      "CO-CIC-022.02",
+      "NEIGHBOR-CIC-022.01",
+      "CO-CIC-024.02",
+      "CO-CIC-025.01",
+      "CO-CIC-025.03",
+      "NEIGHBOR-CIC-005.03",
+      "NEIGHBOR-CIC-006.01",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-006.04",
+      "CO-CIC-002.01",
+      "CO-CIC-016.03",
+      "NEIGHBOR-CIC-005.01",
+      "NEIGHBOR-CIC-005.02",
+      "NEIGHBOR-CIC-017.01",
+      "CO-CIC-008.01",
+      "CO-CIC-010.02",
+      "CO-CIC-027.04",
+      "NEIGHBOR-CIC-006.03",
+      "NEIGHBOR-CIC-006.05",
+      "NEIGHBOR-CIC-006.07"
+    ],
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294583312",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294619240",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294641586",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294645187",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294662512",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294688154"
+    ],
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "scopes": [
+      "Episodic accessibility versus acquired operative facility",
+      "Private reentry, rupture and joined temporal afterlife",
+      "CAN/PFF functional succession and noncausal projection",
+      "Social power, care as discipline, and actor-owned political practice",
+      "Alienation, framework metabolism and historical adverse succession",
+      "Protected SDTF structural machinery and modern material gate",
+      "Independent world depth, historical product chain and actual initiative",
+      "Object-mediated genesis of ends and independent material property"
+    ],
+    "evidence_boundary": "Direct G4 source/log verification where stated; remaining exact worker leads conserved at original attribution and scope, not comprehensive replay. NB IV PYAT C4/C5 current-head, actual joint handoff and upstream source authority claims are deliberately NOT newly adjudicated: exact receipt 7294619240 §2 routed for competent PYAT-G4/PROGRAMMA consultation; changed #1247 execution not inherited. HQ_CURRENTNESS_HOLD on complete authority/evidence, native seams, adult-only production gate, actual HOME incorporation, independent and protected receiving; no construction stop. R3 digest repair preserved, ledger unchanged."
+  }
+}
+```
+
+
 ## HOMESPEC R3 — matching proposed paired digest correction (2026-11-30)
 
 Proposed MD: “R3 candidate source-contract correction replaces initial RED ledger/CIC pair with 6b4fd9246d90a2157ec5eeba47efdacae6ff03bb / 5d992fe988ab1b2886141667b9abe34b3990b8ee; exact original LEDGER_DRIFT_HOLD retained. All R3 substantive scope and authority limits unchanged.” Matching JSON (not applied):

@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R4 — memory, rupture, social power and inherited structural machinery (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r4--memory-rupture-social-power-and-inherited-structural-machinery-2026-11-30), machine `5f54af39e8a161fe47970eceb369f175dae214c6`, 70 existing criteria. R31 accessible memory vs actual acquired facility, R30 loss/continuity, R79 joined afterlife, CAN/PFF historical distinction, social-power acquisition guard challenge, V3 scheduler/narrative negatives, protected SDTF capital, MI/MIII historical chain, R21 independent object and new end. Six receipts, exact evidence and residuals, no whole criterion promotion. NB PYAT §2 separately held for competent consultation; no new upstream decision. Ledger unchanged.
+
+
 ## HOMESPEC R3 documentary binding correction (2026-11-30)
 
 **Prior R3 documentary RED preserved.** Initial candidate `88dbfc98d6dc13c3c78e1873b1404463dd79b648`, [run 46533068860/job 142251781924](https://github.com/maidiu/rawlsing/actions/runs/46533068860/job/142251781924): existing O-Index checks and 144/742 readback passed, CIC refused `LEDGER_DRIFT_HOLD`. G4 omitted updating the source-contract digest when changing ledger. No validator modification. Current ledger exact Git **blob `6b4fd9246d90a2157ec5eeba47efdacae6ff03bb`**, CIC `5d992fe988ab1b2886141667b9abe34b3990b8ee`. Source contract now binds corrected ledger; six ledger R3 fields link existing refinement ID plus the immutable initial R3 source, not a circular current blob hash. Prior contract value and initial RED preserved in refinement record. 81 criteria, 12 scopes, 6 ledger records, all prior review/evidence and primary grades unchanged. Candidate only; successor CI required. No new organism execution, protected/source/science/human grant.
