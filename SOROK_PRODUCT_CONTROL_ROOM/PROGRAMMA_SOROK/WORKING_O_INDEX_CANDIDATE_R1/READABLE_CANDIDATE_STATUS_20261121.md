@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R2 — four first investigator returns (2026-11-30)
+
+[Scoped developmental and temporal correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r2--developmental-efficacy-and-independent-relational-time-2026-11-30), machine CIC `caa9bd4fa12fb017e509f22b6a58751bb05a1a8e`. 27 existing criteria linked, old grades/records conserved. R61 private revaluation actual EAT vs WAIT, R66 embodied/social/private actual history, R25 absence/structural care and R29 opening/receipt; independent actor outbound initiation distinct, adult-only product firewall UNASSESSED after adverse sourcefree infant visitor fixture; joined historical/live execution observed. Four worker returns linked; not complete A/B replay or independent review. No new runtime test/protected authority. See paired proposal and exact remaining boundaries. R1 economy untouched.
+
+
 ## PM R008 — scoped terminal common-tree receiving (2026-11-28)
 
 Current ledger exact Git **blob `34860520c4fb04fa94a30657aab943117067be4d`**; machine CIC `3f288f43963227643fbd894ad258b2299a135994`. 204 PR records, 742 relationships, 144 original identities; 187 criteria/58 clusters/719 frozen routes. Construction {"UNEXAMINED":132,"PARTIAL_CONSTRUCTION":52,"FIRST_DRAFT_IMPLEMENTED":2,"INTEGRATED_FIRST_DRAFT":1}, clusters {"UNEXAMINED":31,"PARTIAL_CONSTRUCTION":27}. Assessment is not organism completeness. User reports PM mid-round comments were not relayed; no attribution of independent worker convergence to PM intervention.

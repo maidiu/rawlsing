@@ -1,5 +1,10 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R2 — four first investigator returns (2026-11-30)
+
+[Scoped developmental and temporal correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r2--developmental-efficacy-and-independent-relational-time-2026-11-30), machine CIC `caa9bd4fa12fb017e509f22b6a58751bb05a1a8e`. 27 existing criteria linked, old grades/records conserved. R61 private revaluation actual EAT vs WAIT, R66 embodied/social/private actual history, R25 absence/structural care and R29 opening/receipt; independent actor outbound initiation distinct, adult-only product firewall UNASSESSED after adverse sourcefree infant visitor fixture; joined historical/live execution observed. Four worker returns linked; not complete A/B replay or independent review. No new runtime test/protected authority. See paired proposal and exact remaining boundaries. R1 economy untouched.
+
+
 ## HOMESPEC receiving R1 — economic independence (2026-11-30)
 
 First bounded A/B receiving, seven amendment records / 35 checks without mismatch. See [CIC economic correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r1--economic-independence-cost-and-other-directed-intelligibility-2026-11-30), machine blob `3d605dd8784404c967afe8a48fe50c5f15f2f3c6`, criterion NEIGHBOR-CIC-003.02. R87 bounded material economic settlement and feasibility witnesses; timely own cost preview, exact peer shell, privacy and other-directed changed apprehension not yet adjudicated. Preserve historical R30 adverse result, all identities, previous grades and reviews. No full CO or NEIGHBOR receiving, no renewed duel or general construction round. HQ_CURRENTNESS_HOLD: full canonical front-door/27-task authority reconciliation, full A/B source coverage and CO effective replay, exact SES definition, historic full parity, competent HOME incorporation, independent criterion review and protected paired receiving remain open. Existing documentary candidate only.

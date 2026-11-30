@@ -1,5 +1,69 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC receiving R2 — matching proposed paired addition (2026-11-30)
+
+**HQ_CURRENTNESS_HOLD — no protected lease.** Proposed MD addition: “G4 R2 scoped first four HOMESPEC investigator returns, CIC blob caa9bd4fa12fb017e509f22b6a58751bb05a1a8e, 27 existing criteria; exact R87 named sourcefree private revaluation, ordinary developmental/reciprocal continuity, structural absence and correspondence, plus joined owner continuity execution; primary grades unchanged, adverse R25 research fixture permits infant co-presence, product adult-only firewall UNASSESSED; no general breach or calendar proof; preserve protected R39/MII and independent/native/source/human holds.” Matching JSON proposal (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r2": {
+    "status": "PROPOSED_SCOPED_CANDIDATE_DOCUMENTARY_RECEIVING_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_progress_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_progress_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "caa9bd4fa12fb017e509f22b6a58751bb05a1a8e",
+    "criteria": [
+      "CO-CIC-012.02",
+      "CO-CIC-009.01",
+      "CO-CIC-011.02",
+      "CO-CIC-033.01",
+      "NEIGHBOR-CIC-022.01",
+      "CO-CIC-004.02",
+      "CO-CIC-006.06",
+      "CO-CIC-007.02",
+      "CO-CIC-010.04",
+      "CO-CIC-013.03",
+      "CO-CIC-023.02",
+      "CO-CIC-024.04",
+      "NEIGHBOR-CIC-020.01",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-017.01",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-017.04",
+      "NEIGHBOR-CIC-019.02",
+      "NEIGHBOR-CIC-019.03",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-018.02",
+      "NEIGHBOR-CIC-023.01",
+      "CO-CIC-001.01",
+      "CO-CIC-002.01",
+      "CO-CIC-023.03",
+      "CO-CIC-024.03",
+      "NEIGHBOR-CIC-019.01"
+    ],
+    "worker_returns": {
+      "co_a": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293334395",
+      "co_b": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293279858",
+      "co_b_add": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293341840",
+      "nei_a": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293367104",
+      "nei_b": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7293408729"
+    },
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "execution_jobs": [
+      141044881443,
+      141044881539,
+      141044881532
+    ],
+    "grade": "SCOPED_SOURCEFREE_WITNESSES; PRIMARY_CRITERION_GRADES_UNCHANGED",
+    "adverse": "R25 research fixture permits visitor co-presence with infant Nadia; product firewall UNASSESSED, not proved product bypass",
+    "protected_receiving": "NOT_RECEIVED",
+    "independent_review": "NOT_ESTABLISHED",
+    "hold": "HQ_CURRENTNESS_HOLD: competent whole 27-task contemporary evidence/owner/lease reconciliation, full A/B source/overlay replay, uninspected worker source, historical parity, actual HOME incorporation, independent review and protected receiving open."
+  }
+}
+```
+
+
 ## HOMESPEC economic correspondence R1 — matching proposed paired addition (2026-11-30)
 
 **HQ_CURRENTNESS_HOLD — no protected lease.** Proposed MD addition: “PM/G4 scoped HOMESPEC economic candidate intake: NEI-A-R009 × NB-R013, seven amendments and 35 predecessor/identity checks, zero mismatches, existing CIC NEIGHBOR-CIC-003.02 (blob 3d605dd8784404c967afe8a48fe50c5f15f2f3c6); R87 sourcefree material settlement/feasibility witness at exact SHA 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac, named tests in job 141044881539; whole criterion UNASSESSED, bounded material operation RUDIMENTARILY_PRESENT. No review/native/source/human or protected promotion, preserve previous R39/MII and adverse history.” Matching proposed JSON addition (not applied):
