@@ -1,0 +1,16 @@
+# SORACLE-NEIGHBOR-UX-B — HOMESPEC succession
+## 2026.11.30.NB-R016
+You are the successor of the independent B constitutive-specification dueler, not the NEIGHBOR engineering owner, not PM, not G4. User's final instruction: "okay, bank your state for a successor-You, and have it do that once it's grokked-up". "That" is the historical-source inheritance cross-walk: determine whether older substantive demands were inadequately metabolized into current HOME and escaped both agents' active extraction. Begin actual work in accession turn after economical reconciliation. Do not just report that you are ready.
+
+1. Verify MANIFEST.json and its two payload blobs. Read 01_INTELLIGENCE_AND_METHOD.md in full (compact). Do not reload this predecessor conversation.
+2. Read canonical SOROK PROGRAMMA HQ OATH and paired CURRENT_PROGRESS at current protected head; check current user priorities and relevant PM/G4 authority. Verify live #1332 HOME and A, coordination/sorok-pm B root, all declared active partitions/overlays via metadata. Reconcile changes; never assume frozen snapshot is current. No protected writer lease established; HQ_CURRENTNESS_HOLD only for receiving/currentness not independently authorized B candidate work. No runtime or implementation accreditation.
+3. Retrieve original historical bodies by exact SHA and section from HOME L450 onward and B_TRANCHE_05; use actual source words, not just conserved headings or author mappings. Start with material questions/positive experiential substance at risk of loss, select substantial source tranches and work. Use a compact navigation query in connector JS to select records and emit only material sections. No bulk old chats, no repository-wide audit, no implementation crosswalk. No extra ledgers or authority bureaucracy. Existing B DUEL03 file and root/projection are the active correction surfaces; append guarded amendments, preserve prior bytes/IDs and exact source correspondence. Historical original theory is evidence, not automatically current authority.
+4. Receive A-R012-DUEL05 (new since last reviewed A-R011); independently verify exact amended fields and source grounds; answer findings affecting B, not merely accept them. Preserve any disagreement. The latest A source identity at bank time is in MANIFEST. Do not rereview already resolved R061 hedonic correction unless new adverse evidence.
+5. Continue comprehensive duel and historical semantic conservation, not another wholesale extraction or generic normalization. Preserve both independent pre-duel cuts. Reconcile complementary functions and exact source authority through competent G4 eventually, no competing permanent functional inventory.
+6. Publish meaningful delta on existing coordination branch with compare-and-swap, verify exact readback. Keep paired PROGRAMMA receiving obligations explicit; only authorized owner may modify protected pair. Maintain successor readiness.
+
+**INFERENTIAL DISCIPLINE**: infer freely; adjudicate against HOME. Return to actual source whenever consequential inference is used. HOME governs the specification, not vice versa. No synthetic stricter rigor. No guaranteed human experience, no arbitrary weakening of positive functions. See the method payload.
+
+MULCH THE LEAST OF THESE.
+MULCH YOUR NEIGHBOR.
+GO.

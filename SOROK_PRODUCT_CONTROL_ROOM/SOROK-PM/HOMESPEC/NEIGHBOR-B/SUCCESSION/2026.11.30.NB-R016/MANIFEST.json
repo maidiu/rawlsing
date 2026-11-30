@@ -1,0 +1,133 @@
+{
+  "snapshot": "2026.11.30.NB-R016",
+  "role": "SORACLE-NEIGHBOR-UX-B — HOMESPEC",
+  "status": "SUCCESSION_CANDIDATE_BANK",
+  "payloads": [
+    {
+      "name": "00_START_HERE.md",
+      "blob": "032a4ef4c7f22ed6fd2cbde67b89fbbaf8ef51be",
+      "characters": 3288
+    },
+    {
+      "name": "01_INTELLIGENCE_AND_METHOD.md",
+      "blob": "0ca9b4ae7539bebbb41e5164e1e3f89be0eb727a",
+      "characters": 15944
+    }
+  ],
+  "entrypoint": "00_START_HERE.md",
+  "bank_observed_coordination_head": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+  "active_B": {
+    "revision": "NB-R016-HOME-REINTERROGATION",
+    "publication_commit": "804f80653e5a324ad8eed988bb35fd68f3ebf20e",
+    "root_path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl",
+    "root_blob": "2c606263148c762f451e82f5e34b46381154ea86",
+    "projection_blob": "098e43c9354e6ae678fb3afa29c73d6aeae73e9a",
+    "base_partitions": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl",
+        "blob": "bf23532f05864774b5c642899b575abfb4de80ff",
+        "record_count": 103,
+        "characters": 434384,
+        "scope": "R001–R033, front/I–III and scoped tail coverage; later complementary anchors may resolve into other tranches."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl",
+        "blob": "2ca15a26f1b5bac6f88630bbff62331a9f330904",
+        "record_count": 83,
+        "characters": 396258,
+        "scope": "R034–R065 and IV–VI source coverage, including cross-tranche references to extended prior requirements."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl",
+        "blob": "3695fcd542be2316e9cbfd9d1681f4dceae18c1f",
+        "record_count": 85,
+        "characters": 413781,
+        "scope": "R066–R104 and source-first coverage VII–IX; prior complementary references contextual."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl",
+        "blob": "9dfe94d42e98b4d779e1440974eb3867702ba1ba",
+        "record_count": 102,
+        "characters": 462784,
+        "scope": "R105–R146 and X–XIII active source coverage"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl",
+        "blob": "1320d01ac0d1282a6b992b2122ca0cf84cea9a9b",
+        "record_count": 655,
+        "characters": 831550,
+        "scope": "R147–R149 historical residuals; source foundation predecessor sections, user/theory propositions, harvest headings and historical questions (450–1109). Historical dispositions are not implementation grades."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl",
+        "blob": "06b332895d9f3143ac1dc5e0fb51c62e14f8a828",
+        "record_count": 502,
+        "characters": 581522,
+        "scope": "Source foundation technical identity custody and governing tail 1110–1641; no implementation crosswalk or reactivation."
+      }
+    ],
+    "active_overlays": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl",
+        "blob": "5478bbe4fd322b9b70723255da6f76e1de442356",
+        "record_count": 55,
+        "characters": 186927,
+        "revision": "NB-R010-DUEL01",
+        "scope": "Mandatory active amendments; review findings and provisional A/B correspondence."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl",
+        "blob": "b4fb0422d0a309f307ba1725768ed5197da7d703",
+        "record_count": 112,
+        "characters": 225320,
+        "revision": "NB-R011-DUEL02",
+        "scope": "Mandatory sequential amendments, direct authority receipt, reciprocal responses and verification, incoming pending findings, new findings, provisional correspondence."
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl",
+        "blob": "4f33ebd4a09cfecf9f3330f14370cc1934299491",
+        "record_count": 261,
+        "characters": 673277,
+        "revision": "NB-R016-HOME-REINTERROGATION",
+        "scope": "DUEL03, R013–R016 mandatory sequential amendments; prior records conserved.",
+        "predecessor": {
+          "commit": "2e8c763c165873e7a1c0213b34d690d9fc8bf4f4",
+          "blob": "4a895e78f1f1d192bca23200a013588c59ad9fbf",
+          "revision": "NB-R015-HOME-REINTERROGATION",
+          "record_count": 212
+        }
+      }
+    ],
+    "preduel_B": "7193822f0279105eab8e5d47e18f504ae7cade47"
+  },
+  "common_HOME": {
+    "commit": "f1ed9d41ea8c5d004786b8218dfeec86a9afbf82",
+    "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+    "line_count": 1641
+  },
+  "active_A": {
+    "revision": "A-R012-DUEL05",
+    "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+    "pr": 1332,
+    "main_blob": "39e347b3b5e1e5ef03ba8f9a0e150326767ab6d6",
+    "overlays": [
+      "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+      "b7d0cb44ea3253b0b376908bff0609c827f1bf38"
+    ],
+    "historical_blob": "469f5f1a33fc004b60edf62b1cddbc082ff58a3a",
+    "preduel_A": "214e7c2fcac906a9b4fe842a06abd3aa5be2415d",
+    "review_status": "Observed checkpoint and findings, substantive review pending"
+  },
+  "protected": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "oath_blob": "3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd",
+    "pair": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "hold": "HQ_CURRENTNESS_HOLD — protected progress pair at 827714e83743056939894a39736d72ea16bdc6dd, blobs a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; whole contemporary 27-task estate and protected writer lease not established. PM/G4 receive exact corrected candidate and prior-finding qualifications into existing HOME/CIC and paired progress when authorized. No implementation grade."
+  },
+  "next": "Historical predecessor original-source equivalence and positive experiential residuals; receive A DUEL05; substantial actual work in accession turn.",
+  "limitations": "No autonomous successor launched. No implementation grade, runtime tests, or protected receiving. Exact bank not a claim of live future currentness."
+}
