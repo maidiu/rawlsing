@@ -1,6 +1,6 @@
 {
-  "revision": "B-D06R2",
-  "stage": "RECIPROCAL_REVIEW_COMPLETE_AT_DOCUMENTARY_CANDIDATE_SCOPE_READY_FOR_COMPETENT_RECEIVING",
+  "revision": "B-D07-R1",
+  "stage": "ALL_A09D9_FINDINGS_ADJUDICATED_B_CORRECTIONS_COMMITTED_PENDING_A_EXACT_RECEIVING",
   "pre_duel_candidates": {
     "A": {
       "revision": "A08F",
@@ -203,8 +203,8 @@
   ],
   "checkpoint": {
     "record_type": "CHECKPOINT",
-    "revision": "B-D06R2",
-    "stage": "RECIPROCAL_REVIEW_COMPLETE_AT_DOCUMENTARY_CANDIDATE_SCOPE_READY_FOR_COMPETENT_RECEIVING",
+    "revision": "B-D07-R1",
+    "stage": "ALL_A09D9_FINDINGS_ADJUDICATED_B_CORRECTIONS_COMMITTED_PENDING_A_EXACT_RECEIVING",
     "prior_fields_replayed": 270,
     "new_fields": 5,
     "touched_existing_records": {
@@ -225,10 +225,10 @@
     "replay_errors": 0,
     "scope": "Targeted A09D5 reciprocal delta review (R16/R53/R67/R118/R144/R146/R147/R148) against HOME; B dependency scope, parent/leaf/classification, two exact inherited crosswalks, direct mandates and specific courts. Not full independent replay of A or exhaustive B leaf audit.",
     "remaining": [
-      "Competent G4/CIC/CO/NEIGHBOR/PM exact-source receiving; conserve two documentary residual dispositions during existing source intake, no separate duel.",
-      "HQ_CURRENTNESS_HOLD protected paired progress and engineering estate, historical semantic source-completeness and science; no writer lease."
+      "A independent exact receipt of B-D07-R1, followed by competent G4/CIC/PM/CO/NEIGHBOR integration into existing source and identity custody. Do not restart general adversarial review.",
+      "Protected paired PROGRAMMA receiving, historical no-drop and science remain held."
     ],
-    "next_eligible_operation": "Competent G4/CIC/CO/NEIGHBOR/PM receiving of exact A09D7/B-D06R2 pair, including two documentary provenance cleanup proposals; do not reopen reciprocal duel absent new material source-backed contradiction.",
+    "next_eligible_operation": "A inspect exact F01–F16 B-D07-R1 dispositions/amendments and receive actual delta, then consolidate through existing #1302 and PM. Reopen only demonstrated consequential HOME contradiction.",
     "round_D06_total_fields": 42,
     "targeted_prior_fields_replayed_for_R2": 11,
     "prior_route_and_witness_replacements_replayed": 17,
@@ -525,12 +525,227 @@
         "authority_hold": "HQ_CURRENTNESS_HOLD: protected paired progress R39+MII MD a565e6239ee730bf8aae796d1c5afb35207b1e93 / JSON f2081d41452a5fb5d7061fcf340af725e4ee07af; whole code/test/reviewer/owner estate, protected writer lease and independent G4/CIC identity consolidation remain unreceived. No grade, code, science, protected claims."
       },
       "termination": "Independent reciprocal review complete at consequential documentary candidate scope; recommend ending duel and receiving pair now. Not a claim of exhaustive leaf-level semantic no-drop or historical source certification. New material source-backed dispute may reopen targeted item only; no further generalized A/B review required for this intake."
+    },
+    "A09D9_receiving": {
+      "reviewed_A": {
+        "revision": "A09D9",
+        "pointer_blob": "b14ce27a02e67fea8d95020c3f9b47809e620a49",
+        "D8_receipt_blob": "7e3075ec947b96346e2ae64d88f1c6eb19162e22",
+        "D9_receipt_blob": "aa9a131f78f3069858ace9748d159b108330487c",
+        "D9R1_overlay_blob": "5d34991f71439b0b70367326b09b5a94b575ec23"
+      },
+      "overlay": {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl",
+        "blob": "01154ee3d10feabb7caefb5e7e05e8f725090494",
+        "commit": "4250e830d62752bcde7224f8f637a577f2f32924"
+      },
+      "counts": {
+        "prior_field_replacements": 275,
+        "new_field_replacements": 53,
+        "total": 328,
+        "retained_prior_route_witness_replacements": 17,
+        "findings": 16,
+        "additional_overlap": 1,
+        "A_own_source_replacements_received": 3
+      },
+      "verdict": "All sixteen accepted at their exact source-supported scope, including F09 equivalent alias conservation and F12 direct mandate with open algorithm; no forced agreement or new function. A09D9R1 own corrections received, exact prior three matching and no intervening prior overlay touches. A09D8/D9 supersede previous premature reciprocal closure, not prior actual evidence.",
+      "evidence": "53 new field operations constructed from replay of 275 exact predecessors and independently re-applied in fresh in-memory map, zero prior mismatch. Final overlay readback revised only F07 leaf/claim wording to distinguish U02 from frozen HOME; final exact replay pending readback check. No organism tests or implementation claims.",
+      "direct_sources": {
+        "U01": {
+          "blob": "8c6aca869c0b09d85d7f3d81cec2bf52e10936b0",
+          "scope": "Mandatory maternal-first constructive entrance; particular algorithm open."
+        },
+        "U02": {
+          "blob": "0be96f510c8019f01915853bc98f5131b95613df",
+          "scope": "No user encounter with Nadia as child, no numerical entry age or other-child ban/grant inferred; existing R168 scope binding."
+        }
+      },
+      "dispositions": [
+        {
+          "id": "F01",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P001"
+          ]
+        },
+        {
+          "id": "F02",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P002"
+          ]
+        },
+        {
+          "id": "F03",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P003"
+          ]
+        },
+        {
+          "id": "F04",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME",
+          "amendment_ids": [
+            "B-D07-P004",
+            "B-D07-P005"
+          ]
+        },
+        {
+          "id": "F05",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME_PLUS_ROUTING_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P006",
+            "B-D07-P007",
+            "B-D07-P008",
+            "B-D07-P009",
+            "B-D07-P010"
+          ]
+        },
+        {
+          "id": "F06",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME",
+          "amendment_ids": [
+            "B-D07-P011",
+            "B-D07-P012"
+          ]
+        },
+        {
+          "id": "F07",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME_PLUS_U02",
+          "amendment_ids": [
+            "B-D07-P013",
+            "B-D07-P014"
+          ]
+        },
+        {
+          "id": "F08",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME",
+          "amendment_ids": [
+            "B-D07-P015",
+            "B-D07-P016"
+          ]
+        },
+        {
+          "id": "F09",
+          "verdict": "ACCEPT_WITH_EQUIVALENT_CONSERVATION",
+          "basis": "SOURCE_GROUNDED_ROUTING_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P017",
+            "B-D07-P018"
+          ]
+        },
+        {
+          "id": "F10",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P019"
+          ]
+        },
+        {
+          "id": "F11",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME",
+          "amendment_ids": [
+            "B-D07-P020",
+            "B-D07-P021",
+            "B-D07-P022"
+          ]
+        },
+        {
+          "id": "F12",
+          "verdict": "ACCEPT_AND_CORRECT_OPEN_ALGORITHM",
+          "basis": "DIRECT_USER_U01",
+          "amendment_ids": [
+            "B-D07-P023"
+          ]
+        },
+        {
+          "id": "F13",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME_PLUS_ROUTING_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P024",
+            "B-D07-P025",
+            "B-D07-P026"
+          ]
+        },
+        {
+          "id": "F14",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P027",
+            "B-D07-P028",
+            "B-D07-P029"
+          ]
+        },
+        {
+          "id": "F15",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "SOURCE_GROUNDED_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P030",
+            "B-D07-P031"
+          ]
+        },
+        {
+          "id": "F16",
+          "verdict": "ACCEPT_AND_CORRECT",
+          "basis": "EXPLICIT_HOME_PLUS_ROUTING_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P032",
+            "B-D07-P033",
+            "B-D07-P034",
+            "B-D07-P035",
+            "B-D07-P036",
+            "B-D07-P037",
+            "B-D07-P038",
+            "B-D07-P039",
+            "B-D07-P040",
+            "B-D07-P041",
+            "B-D07-P042",
+            "B-D07-P043",
+            "B-D07-P044",
+            "B-D07-P045",
+            "B-D07-P046",
+            "B-D07-P047",
+            "B-D07-P048",
+            "B-D07-P049",
+            "B-D07-P050",
+            "B-D07-P051",
+            "B-D07-P052"
+          ]
+        },
+        {
+          "id": "OVERLAP_R190_R054",
+          "verdict": "ACCEPT_SCOPED_CROSS_REFERENCE",
+          "basis": "SOURCE_GROUNDED_ROUTING_INFERENCE",
+          "amendment_ids": [
+            "B-D07-P053"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Specific maternal-first construction algorithm (not order).",
+        "Other-child encounter authorization remains undecided by generic pedagogical examples; no user encounter with Nadia as child.",
+        "Existing representation, numerical fidelity, scientific calibration and causal scope questions retained; no manufactured agreement about implementation."
+      ],
+      "authority": "HQ_CURRENTNESS_HOLD protected paired progress R39+MII MD a565e6239ee730bf8aae796d1c5afb35207b1e93 / JSON f2081d41452a5fb5d7061fcf340af725e4ee07af; G4 #1302 observed bf09b05188a1eea8779f58119ef117a0614cbeef, PM R008 blob 34ae9ded921a24217181186d8d5f77c4bc0980d7. No protected writer lease, code/test/reviewer/owner estate or historical/science completeness certification."
     }
   },
   "predecessor_duel": {
-    "revision": "B-D06",
-    "commit": "c19c8732054c161581a42e6513346a5b95ac18e3",
-    "pointer_blob": "6db2a504563ebcfa1573eaaa3d0e45925a45c6a7"
+    "revision": "B-D06R2",
+    "commit": "84f44b0f0ce209279b34743eec7366fcb8fc0e1a",
+    "pointer_blob": "a3cacbd2b9d1c9c02b09b42d97931a7db6c4dadb"
   },
   "effective_B_candidate": {
     "base_revision": "B-R10",
@@ -572,36 +787,22 @@
         "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl",
         "blob": "f37403792ceff12489e4c855efb34722452ce416",
         "application": "MANDATORY AFTER B-D06-R1. Exact ordered FIELD_AMENDMENT replacements of existing parent and SOURCE_COVERAGE records. No new requirement or grade. F01 already corrected D06. F02/F03 operative repairs. Evidence scope and U02 binding."
+      },
+      {
+        "revision": "B-D07-R1",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl",
+        "blob": "01154ee3d10feabb7caefb5e7e05e8f725090494",
+        "commit": "4250e830d62752bcde7224f8f637a577f2f32924",
+        "application": "MANDATORY AFTER B-D06-R2. Exact FIELD_AMENDMENT expected-before replacements of existing fields across REQUIREMENT and SOURCE_COVERAGE. Retain original identities, including R177.09 as source alias, not separate full-realization grade. No new requirements, capabilities, constituent identities, or apparatus. F13/F14 share F16 source routes. Documentary proposal not protected receiving."
       }
     ]
   },
   "counterpart_current_reviewed": {
-    "commit": "6e13616c061c7de5cc8987c5db5f7b7b448aa7cd",
-    "pointer_blob": "d742bc0422ea75babe975c7ca3dffc03b0cd651e",
-    "revision": "A09D5",
-    "amendments": [
-      {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl",
-        "commit": "c2583264f02a36511ac19bb18a9d808006bbad07",
-        "blob": "891d188dd1c5aec161203d9cf2211c1a5f63cc96"
-      },
-      {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl",
-        "commit": "8ededa87de54913d36336b439b92ddae0fa5be34",
-        "blob": "307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e"
-      }
-    ],
-    "scope": "Targeted A09D5 reciprocal delta review (R16/R53/R67/R118/R144/R146/R147/R148) against HOME; B dependency scope, parent/leaf/classification, two exact inherited crosswalks, direct mandates and specific courts. Not full independent replay of A or exhaustive B leaf audit.",
-    "latest_receipt": {
-      "revision": "A09D6",
-      "commit": "c19c8732054c161581a42e6513346a5b95ac18e3",
-      "pointer_blob": "df00984a47b3a1298da709e9f00dda4e87cc3668",
-      "receipt": {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D6_RECIPROCAL_B_D04_D05_RECEIVING.md",
-        "blob": "bd79fe4f3146949b855f761bec2c453a9b64d247",
-        "commit": "0c82707961a2884911a918a67ddab74519e4dc9d"
-      }
-    }
+    "revision": "A09D9",
+    "pointer_blob": "b14ce27a02e67fea8d95020c3f9b47809e620a49",
+    "receipt_blob": "aa9a131f78f3069858ace9748d159b108330487c",
+    "A_final_source_overlay": "5d34991f71439b0b70367326b09b5a94b575ec23",
+    "disposition": "RECEIVE_SCOPED_A_FINAL_SOURCE_CLASSIFICATIONS_AND_RESPOND_ALL_16"
   },
   "succession_bank": {
     "revision": "B-D06R2-SUCCESSION",
