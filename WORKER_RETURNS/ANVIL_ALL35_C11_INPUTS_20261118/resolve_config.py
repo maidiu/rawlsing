@@ -227,9 +227,10 @@ def load_metadata_index(raw):
 
 def source_id(name, index):
     key = "".join(c for c in name.lower() if c.isalnum())
-    # These two aliases are confirmed against the existing SRC02/SRC04 bundles.
+    # Aliases are confirmed against pinned source metadata and existing owner evidence.
     alias = {"afro5": "SRC02", "afrobarometerround5": "SRC02",
-             "arabbar1": "SRC04", "arabbarometerwave1": "SRC04"}
+             "arabbar1": "SRC04", "arabbarometerwave1": "SRC04",
+             "wvs7": "SRC35", "worldvaluessurveywave7": "SRC35"}
     sid = alias.get(key, key.upper())
     if sid not in index:
         raise ResolveRefusal(f"UNKNOWN_SOURCE_ALIAS:{name}")

@@ -42,6 +42,8 @@ class Court(unittest.TestCase):
         self.assertEqual(len(index), 35)
         self.assertEqual(m.source_id("Afro5", index), "SRC02")
         self.assertEqual(m.source_id("ArabBar1", index), "SRC04")
+        self.assertEqual(m.source_id("WVS7", index), "SRC35")
+        self.assertEqual(m.source_id("World Values Survey Wave 7", index), "SRC35")
         self.assertTrue(all(not m.metadata_spec(r)["original_source_bodies_read"] for r in index.values()))
         with self.assertRaises(m.ResolveRefusal):
             m.load_metadata_index(b"{}")

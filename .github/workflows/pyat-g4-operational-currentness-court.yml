@@ -29,8 +29,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth=1 origin 06a3186869e5b70c57a8085b4f67770253f28294
-          git worktree add --detach /tmp/g4-receiving 06a3186869e5b70c57a8085b4f67770253f28294
+          git fetch --depth=1 origin 71c201b5235eb909d2b1e46e1fd45e3a29e79650
+          git worktree add --detach /tmp/g4-receiving 71c201b5235eb909d2b1e46e1fd45e3a29e79650
           for source in Afro5; do
             rc=0
             python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source "$source" --mode construct --g4-root /tmp/g4-receiving > "/tmp/g4-$source.json" || rc=$?
@@ -64,7 +64,7 @@ jobs:
         run: |
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation functional-succession --seam S-C11 --g4-root /tmp/g4-receiving > /tmp/g4-golddust.json
           rc=0
-          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source SRC35 --mode prepare --g4-root /tmp/g4-receiving > /tmp/g4-wvs.json || rc=$?
+          python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source WVS7 --mode prepare --g4-root /tmp/g4-receiving > /tmp/g4-wvs.json || rc=$?
           test "$rc" -eq 2
           python - <<'PY'
           import json
