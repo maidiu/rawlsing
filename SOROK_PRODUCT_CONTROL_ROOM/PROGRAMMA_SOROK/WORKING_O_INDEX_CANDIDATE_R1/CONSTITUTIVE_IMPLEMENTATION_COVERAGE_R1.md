@@ -1,5 +1,36 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R6 — compressed history, temporal guards and recoverability (2026-11-30)
+
+[CO-A continuing receipt](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295138979). Machine CIC `8d6566586a7a5a4749ccfad564683ad77b0bd8b4`, 30 existing criteria, 147 distinct cumulatively enriched (not completion). All 187/58/719 and prior grades/reviews conserved, inverse removal equality. Exact R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, joined job 141044881532 and CO job 141044881443 scoped logs/source verified; no fresh runtime execution.
+
+### Compressed ordinary time and materially differentiated child history
+
+CO-CIC-001.01, CO-CIC-007.02, CO-CIC-019.01, CO-CIC-019.03, CO-CIC-023.02, CO-CIC-024.02, CO-CIC-024.03, CO-CIC-024.04, CO-CIC-024.06, CO-CIC-032.01, NEIGHBOR-CIC-006.02, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-020.01, NEIGHBOR-CIC-020.03. A R109–120/B R151–155; distinct from R5 R81/R008 and R2 R66; R31 here reproduction, not NEIGHBOR R31 accessibility. **SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE at joined R31 reproduction sourcefree scope.** Actual two matched 300-day modeled histories, three 100-day intervals, five checkpoints, 13 actual surfaces and 68 local semantic tasks per arm. Prior care projects fixture-owned; actual early CARE/ORIENT, maternal registered wage periods 3 vs 0, actual received care 5 vs 6, father vs mother first address on Nadia's partial actual SIGNAL, maternal WAIT vs CARE, same age. Canonical checkpoint bytes 308463 vs 316717. Different material allocation has later personally differentiated consequence without claiming 300 individually lived days or independent choice of every antecedent. Stronger joined witness than aggregate estimate only; not separate new execution.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295138979; test_modern_generation_port_r28.py cd77bb79045f45bea50bc328b619a5387df82ece L312–368; joined job 141044881532 R31_REPRODUCTION normal/optimized directly inspected.
+
+**Residual:** Long ordinary lifespan and semantic adequacy, all caregiver/structural conditions, genuine provider and empirical labor science unestablished.
+
+### Temporal discontinuity and owner-specific actual occasions
+
+CO-CIC-002.01, CO-CIC-024.02, CO-CIC-024.03, CO-CIC-024.06, CO-CIC-025.01, CO-CIC-025.02, CO-CIC-025.03, CO-CIC-027.01, CO-CIC-032.01, NEIGHBOR-CIC-005.03, NEIGHBOR-CIC-006.02, NEIGHBOR-CIC-006.04, NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-019.01, NEIGHBOR-CIC-019.03. A R109–120/B R151–155; prior R2 continuity and R4 independent world. **SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE exact R84 and R44 guard/settlement scope.** R84 pending birth cannot be swallowed by detail or interval+detail; actual prefix unchanged and Nadia absent until explicit birth. Due occasion wrong bearer refuses, right bearer REST leaves obligation pending; present visitor blocks historical route, departure permits. R44 unsplit 9-day structural crossing refused unchanged; actual 0–3,3–6,6–9 split, care withheld during block, practice continues; no invented actor memory/evidence and later actual care blocked vs performed after expiry. Distinguish temporal agenda, objective allocation and actual selected activity. Explicit flag false uses legacy direct background per worker, do not transfer newer guards to all modes.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295138979; test_continuing_life_r52.py 261e374534f2e6aac7b6a953e681272a099bc7f3 L779–854; modern_generation_port_r28.py f74b64371d03671d458154969deb12d0405899e0 L806–939; worker continuity_clock.py 178431e89d493381a43165777dba37e60c8aaea0 L361–485,704–848; test_pre_encounter_history_r21.py 4ceed8470c6d618eff764e43a188913119a82190 L414–530; jobs 141044881532/443 named tests directly inspected.
+
+**Residual:** General calendar collision and human authority, all owner modes, interruption recoverability and later lawful resume; no universal scheduler completeness.
+
+### Provisional capability scope and interrupted multicuts
+
+CO-CIC-004.02, CO-CIC-010.02, CO-CIC-010.04, CO-CIC-024.03, CO-CIC-024.06, CO-CIC-025.01, CO-CIC-025.03, CO-CIC-032.01, CO-CIC-034.01, NEIGHBOR-CIC-005.03, NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-019.03. A R109–120/B R151–155; independent R5 partition issue distinct. **Two exact static source challenges; no executed failure or claim of external exploit.** Legacy recurring_provisional_growth actually invoked on effective period, helper permits practice_access/AGGREGATE_MODELED/warrants_scope_change=True, checks actor/form/locations; worker observes no in-helper registered source/received practice/allocated dose, upstream guards unverified. Distinguish legitimate provisional model from actor-operative capability authority; no externally reachable exploit asserted. Modern realize checks pending result NULL and holds GEN_AMBIGUOUS_PRIOR_OPERATION_HOLD; worker traces pending row then separate committed native cuts, later unplanned due may leave completed prefix with unapplied remainder. Birth/presence stronger preflight already established; no data loss or requirement to roll back legitimate completed history.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295138979; worker ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L10–37; runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1797–1804; development.py 58d1f944a4c788af3c8ac2e733f517f13127936c L1120–1173; modern_generation_port_r28.py f74b64371d03671d458154969deb12d0405899e0 L806–939; selected G4 source directly checked.
+
+**Residual:** Competent CO/REMONT owner compare unqualified flag vs separately qualified access and actual later recruitment, and qualified multi-cut due boundary interruption/resume/rebind with retained actual prefix and no duplicate activity. Static source challenges, not RED or engineering commission.
+
+Direct selected source/log verified; no new execution or whole overlay replay. CO-A's PYAT consultation leads conserved at original receipt; cross-seam authority and currentness require competent consultation, not newly adjudicated. Actual HOME incorporation, independent/protected receiving held. Existing ledger unchanged.
+
+
 ## HOMESPEC receiving R5 — initiative, ordinary time and generative acquisition (2026-11-30)
 
 Four receipts [1](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194) · [2](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600) · [3](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251) · [4](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295027838). Machine CIC `30cfa01c9803996b8e12e7abffa1899a1501ea8e`, 82 existing criteria, 143 distinct across recorded HOMESPEC enrichments (not completion). All 187/58/719 and prior primary grades/reviews conserved, inverse removal equality. Exact R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, scoped source/log jobs 141044881539/532/443, no fresh organism execution.

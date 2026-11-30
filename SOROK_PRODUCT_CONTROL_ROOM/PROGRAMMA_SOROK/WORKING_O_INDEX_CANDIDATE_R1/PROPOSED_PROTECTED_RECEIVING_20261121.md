@@ -1,5 +1,64 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC receiving R6 — matching proposed paired addition
+
+**HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R6 CO-A continued receiving, 30 criteria at CIC 8d6566586a7a5a4749ccfad564683ad77b0bd8b4; actual compressed 300-day material and caregiving differentiation, temporal guard and structural cuts; two static source challenges, not executed RED. No grade, native authority or new runtime execution.” Matching JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r6": {
+    "status": "PROPOSED_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "8d6566586a7a5a4749ccfad564683ad77b0bd8b4",
+    "criteria": [
+      "CO-CIC-001.01",
+      "CO-CIC-007.02",
+      "CO-CIC-019.01",
+      "CO-CIC-019.03",
+      "CO-CIC-023.02",
+      "CO-CIC-024.02",
+      "CO-CIC-024.03",
+      "CO-CIC-024.04",
+      "CO-CIC-024.06",
+      "CO-CIC-032.01",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-017.01",
+      "NEIGHBOR-CIC-020.01",
+      "NEIGHBOR-CIC-020.03",
+      "CO-CIC-002.01",
+      "CO-CIC-025.01",
+      "CO-CIC-025.02",
+      "CO-CIC-025.03",
+      "CO-CIC-027.01",
+      "NEIGHBOR-CIC-005.03",
+      "NEIGHBOR-CIC-006.04",
+      "NEIGHBOR-CIC-017.02",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-017.05",
+      "NEIGHBOR-CIC-019.01",
+      "NEIGHBOR-CIC-019.03",
+      "CO-CIC-004.02",
+      "CO-CIC-010.02",
+      "CO-CIC-010.04",
+      "CO-CIC-034.01"
+    ],
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295138979"
+    ],
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "scopes": [
+      "Compressed ordinary time and materially differentiated child history",
+      "Temporal discontinuity and owner-specific actual occasions",
+      "Provisional capability scope and interrupted multicuts"
+    ],
+    "evidence_boundary": "Direct selected source/log verified; no new execution or whole overlay replay. CO-A's PYAT consultation leads conserved at original receipt; cross-seam authority and currentness require competent consultation, not newly adjudicated. Actual HOME incorporation, independent/protected receiving held. Existing ledger unchanged."
+  }
+}
+```
+
+
 ## HOMESPEC receiving R5 — matching proposed paired addition
 
 **HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R5 four receipts, 82 criteria at CIC 30cfa01c9803996b8e12e7abffa1899a1501ea8e, local initiative vs asynchronous origination, fallible expectation, independently revocable ordinary use-time, nonidentical economies, acquired further acquisition and nonwinning efficacy. Full AB→C and public entry remain open; precision/motif qualification challenges not executed RED. No new grade/authority or runtime execution.” Matching JSON (not applied):

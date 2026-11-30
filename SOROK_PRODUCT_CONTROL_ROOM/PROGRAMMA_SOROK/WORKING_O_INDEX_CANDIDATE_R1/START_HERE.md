@@ -1,5 +1,10 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R6 — compressed history, temporal guards and recoverability (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r6--compressed-history-temporal-guards-and-recoverability-2026-11-30), machine `8d6566586a7a5a4749ccfad564683ad77b0bd8b4`, 30 existing criteria. Matched 300-day material allocation produces differentiated actual care/first address; R84 and R44 temporal guard/settlement; provisional scope and interrupted multi-cut recoverability static challenges, not executed defects. No primary grade promotion; existing ledger unchanged.
+
+
 ## HOMESPEC receiving R5 — initiative, ordinary time and generative acquisition (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r5--initiative-ordinary-time-and-generative-acquisition-2026-11-30), machine `30cfa01c9803996b8e12e7abffa1899a1501ea8e`, 82 criteria. P6 local question vs R87 lexical and outbound distinction; R48 fallible expectation; R81/R008 independently revocable routine; R54/R15 distinct economies; aggregate precision challenge; R55/R56 acquired further acquisition; R50 nonwinning efficacy vs externally invoked plan; corroborated motif acquisition challenge. No primary grade, new runtime/authority promotion, or duplicate proof count; ledger unchanged.
