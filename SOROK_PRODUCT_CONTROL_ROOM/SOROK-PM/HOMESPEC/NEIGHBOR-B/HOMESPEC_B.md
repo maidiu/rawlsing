@@ -1,3 +1,47 @@
+# NEIGHBOR HOMESPEC B — NB-R018-DUEL06-RECONCILIATION
+
+**Candidate convergence; targeted reciprocal verification and competent receiving pending.** User 2026-11-30: HOME → HOMESPEC. No exhaustive predecessor-corpus certification or generalized new review cycle. Earlier remaining-work passages below are historical and superseded by this active checkpoint.
+
+## DUEL06 reciprocal disposition
+
+All three A findings answered; 12 A scoped receipts retained (10 scoped without stated residual, two with parent/falsifier residuals). Two B parent-level amendments. Eight B scoped verdicts on A: five verified/no change, one verified with residual, two partial/open. No new constituent or source claim. Scope of A receipts remains exact R016; R017/R018 not blanket verified.
+
+### NB-R129
+**requirement:** Preserve qualified intense adult, bodily and relational occurrences, attempts and effects in continuing independently governed fictional life; permissible interaction and representation are separately constrained by platform safety, never a license for prohibited depiction or a commercial route.
+
+**operation:** Settle attempts separately from actual occurrences under relevant embodied, material, social and legal conditions; preserve actual consequences and continuing obligations even when unwitnessed or not representable. Qualify consent, legality, reception, and meaning independently where applicable. Apply platform safety and moderation to actual interaction and representation; no prohibited depiction, prescribed scene or intensity optimization is authorized.
+
+**consequence:** Actual effects and continuing ordinary-life obligations remain distinct from permissible presentation, awareness, subjective meaning, and legal or moral authorization. Desire, consent, safety, love, enjoyment and coercion remain separate. No compulsory witnessed aftermath or specific experience.
+
+**conditions:** ["Historically qualified bodily/material attempt or occurrence under independently settled physical, legal and social conditions. Distinguish occurrence from consent, legal authorization, and actual platform-permitted interaction or representation; preserve applicable constraints at each own scope."]
+
+**minimum_genuine_realization:** For an actual occurrence claim, independently settle actual event, applicable effects and their continuity under qualified bodily/material conditions; an attempted but unrealized act only establishes attempt and any effects of that attempt. Qualify consent, meaning, reception and rights separately where applicable, including involuntary or unreceived effects. Apply platform safety to interaction and representation separately; no mandatory depiction, witnessed aftermath, encounter or particular affect.
+
+**full_specified_realization:** Distinct applicable adult bodily, relational and affective possibilities, actual attempts versus occurrences, actual effects and ordinary-life continuity; distinct consent, legality, safety, desire, love, enjoyment and coercive context. Independently constrain actual interaction and representation by platform safety/moderation; unwitnessed or unrepresentable effects do not authorize prohibited depiction, nor does absence of depiction itself determine world occurrence. No collectible, prescribed event, diagnostic script or moral correction.
+
+**falsifiers:** ["An attempted but unrealized act is reported as an occurrence; depiction or consent is treated as proof of occurrence; actual effects are arbitrarily erased merely because they are not representable; intimacy is treated as proof of consent/love; intensity resets material history. No prohibited depiction or interaction is authorized."]
+
+### NB-R140
+**falsifiers:** ["Restart rewrites the first meeting in the same branch; changing relation status arbitrarily erases actual prior occurrence or causally warranted retained residues. Ordinary historically constituted forgetting, fading or reorganization is not arbitrary erasure; no mandatory memory retention or later enactment."]
+
+## Exact residuals and receiving
+
+- A independently adjudicate R017 two economic residuals and R018 two B author corrections; scoped prior A verification receipts conserved, not blanket verification of B R017/R018. A R095 attempt/occurrence wording residual.
+- Competent G4/CIC receiving and normalization: exact candidate, conditional positive functions vs boundaries, source/provenance and unresolved theoretical questions; no implementation grade.
+- Exact SES dimension/burden definition, flourishing, time collision/reference day, phenomenal proportion calibration remain unresolved, not universal scene requirements. Original chat/source equivalence and deletion authority remain held; targeted historical consultation only where active HOME warrants it.
+
+A R095: qualified operation and constituent correction verified at scope; distinguish actual attempted act from actual occurrence in minimum, and no universal legally authorized occurrence prerequisite. A R009: other-directed practical/affective intelligibility and precommitment counterfactual own-cost/independent expenditure purpose are not fully specified; R017-F001/F002 remain open. No mandated numeric HUD, empathy, comparative disclosure or new feature. The existing B R012/R013 amendments remain candidate.
+
+**Provenance correction:** R017 incorrectly named `804f80653e5a324ad8eed988bb35fd68f3ebf20e` as R016 predecessor. Retracted. Verified actual content commit `2c5d509a5889b6734775d39c5a7b4fecef3b1098`, unchanged root `2c606263148c762f451e82f5e34b46381154ea86`, overlay `4f33ebd4a09cfecf9f3330f14370cc1934299491`. Correction record NB-R018-PROVENANCE-R017 governs all affected historical entries; prior overlay bytes conserved.
+
+HQ_CURRENTNESS_HOLD — protected branch integration/pre-main-reconciliation-r1 at 827714e83743056939894a39736d72ea16bdc6dd; progress pair a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. No protected writer lease or full current 27-task reconciliation. PM/G4 competent receiving through #1302/#1333; proposed exact scoped candidate intake, no implementation/science/human grade.
+
+**Next:** Targeted A adjudication of remaining economic and occurrence distinctions, verification of exact B corrections, competent G4/CIC receiving; no corpus-completion gate or generalized review. No engineering/implementation grading.
+
+---
+
+## Preserved predecessor projection (active fields above govern)
+
 # NEIGHBOR HOMESPEC B — NB-R017-HISTORICAL-INHERITANCE
 
 Mandatory active R017 amendments after R016 and earlier overlays; predecessor projection preserved below. Scoped historical review, not an exhaustive predecessor inheritance certificate or implementation grade.
