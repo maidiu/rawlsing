@@ -87,7 +87,7 @@
     },
     "o_index": {
       "commit": "2257a2eb91c9b506b421c9821a2ff3177adf2e92",
-      "ledger_blob": "34860520c4fb04fa94a30657aab943117067be4d",
+      "ledger_blob": "6b4fd9246d90a2157ec5eeba47efdacae6ff03bb",
       "registry_blob": "f530cf193cc0f8c3d93324b5e2b865a4efa3bd34",
       "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/LIVE_RECEIVING_LEDGER.json",
       "original_functions": 144,
@@ -61177,7 +61177,19 @@
           "residual": "Matched competent history-only competitor, cost/quality, durable opposing motifs, nonverbal attention and named R54 execution recheck."
         }
       ],
-      "evidence_boundary": "Direct source and raw named log where stated; attributed worker leads remain explicit. No comprehensive A/B replay, native/independent R87/protected promotion. Full contemporary owner/evidence reconciliation held. Prior R1/R2 retained."
+      "evidence_boundary": "Direct source and raw named log where stated; attributed worker leads remain explicit. No comprehensive A/B replay, native/independent R87/protected promotion. Full contemporary owner/evidence reconciliation held. Prior R1/R2 retained.",
+      "documentary_binding_repair": {
+        "initial_candidate": "88dbfc98d6dc13c3c78e1873b1404463dd79b648",
+        "initial_cic": "0da73e51defb1eec524ac60277f4449bcacf395d",
+        "initial_ledger": "35ac97fbe1be8d193534385a44d423308cc680ce",
+        "previous_contract_ledger": "34860520c4fb04fa94a30657aab943117067be4d",
+        "corrected_contract_ledger": "6b4fd9246d90a2157ec5eeba47efdacae6ff03bb",
+        "failed_run": 46533068860,
+        "failed_job": 142251781924,
+        "observed_failure": "LEDGER_DRIFT_HOLD",
+        "disposition": "REPAIR_DIGEST_ONLY_WITH_NONCIRCULAR_IMMUTABLE_LEDGER_POINTER; VALIDATOR_UNCHANGED; new CI required",
+        "note": "Original R3 candidate published with stale ledger digest, prior failure preserved. Ledger links current refinement ID plus immutable initial R3 candidate and CIC blob; no mutual blob-hash requirement. No criterion, witness or grade change."
+      }
     }
   ]
 }

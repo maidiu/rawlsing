@@ -1,5 +1,29 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R3 — matching proposed paired digest correction (2026-11-30)
+
+Proposed MD: “R3 candidate source-contract correction replaces initial RED ledger/CIC pair with 6b4fd9246d90a2157ec5eeba47efdacae6ff03bb / 5d992fe988ab1b2886141667b9abe34b3990b8ee; exact original LEDGER_DRIFT_HOLD retained. All R3 substantive scope and authority limits unchanged.” Matching JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_r3_binding_correction_20261130": {
+    "status": "PROPOSED_DOCUMENTARY_BINDING_CORRECTION_ONLY",
+    "base_pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "5d992fe988ab1b2886141667b9abe34b3990b8ee",
+    "ledger_blob": "6b4fd9246d90a2157ec5eeba47efdacae6ff03bb",
+    "initial_r3": "88dbfc98d6dc13c3c78e1873b1404463dd79b648",
+    "initial_r3_ci": "LEDGER_DRIFT_HOLD",
+    "initial_r3_job": 142251781924,
+    "criterion_grades": "UNCHANGED",
+    "protected_receiving": "NOT_RECEIVED",
+    "no_new_authority": true
+  }
+}
+```
+
+
 ## HOMESPEC R3 — matching proposed paired receiving (2026-11-30)
 
 **HQ_CURRENTNESS_HOLD; no protected writer lease.** Proposed MD: “R3 G4 scoped candidate receiving of eight continuing HOMESPEC receipts, 81 existing CIC criteria and six ledger records; CIC 0da73e51defb1eec524ac60277f4449bcacf395d, ledger 35ac97fbe1be8d193534385a44d423308cc680ce. R87 actual sourcefree retrospective checkpoint, differentiated material power/afterlife, independent replacement cost, finite MII and separate collective histories; adult fallback and synthetic infant-entry adverse, MII three-ground and monetary-preview scoped negatives, historical C12 fork/modern distinction, #1091 original independent C05 projection grade but same-clock event-time authority and full original claim HELD. Preserve R39/MII, MI #907 protected factual correction, all task dependencies and original pause. No native/science/human/protected promotion.” Matching JSON proposal (not applied):
