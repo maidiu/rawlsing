@@ -1,5 +1,51 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R7 — matching proposed paired addition
+
+Proposed MD: “R7 exact candidate CIC b90c40647a2c913bf8eec9f49f37c52240b52cb5, 22 existing criteria, recorded direct user adult-only Nadia encounter; examined sourcefree operator entry/first surface does not qualify maturity, actual infant research fixtures not product bypass. Separate real invitation/identity, site/route rights, authored discrete acts, independent actor consequence, sensory receipt, mature entry and real service exit. R2/R13/R14 and integrated R87 receipts bounded; partial speech/decomposition and actual production authority unresolved. No primary grade or protected status change.” Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r7": {
+    "status": "PROPOSED_ONLY",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "b90c40647a2c913bf8eec9f49f37c52240b52cb5",
+    "criteria": [
+      "NEIGHBOR-CIC-001.01",
+      "NEIGHBOR-CIC-002.01",
+      "NEIGHBOR-CIC-002.03",
+      "NEIGHBOR-CIC-004.01",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-019.01",
+      "NEIGHBOR-CIC-020.01",
+      "CO-CIC-023.03",
+      "CO-CIC-023.08",
+      "CO-CIC-024.03",
+      "CO-CIC-027.01",
+      "CO-CIC-027.02",
+      "CO-CIC-027.03",
+      "CO-CIC-027.05",
+      "CO-CIC-027.06",
+      "CO-CIC-027.07",
+      "CO-CIC-016.01",
+      "NEIGHBOR-CIC-004.02",
+      "NEIGHBOR-CIC-007.01",
+      "NEIGHBOR-CIC-007.02",
+      "NEIGHBOR-CIC-007.03",
+      "NEIGHBOR-CIC-016.04"
+    ],
+    "refinement": "CIC-HOMESPEC-RECEIVING-20261130-R7",
+    "adult_nadia_product": "UNASSESSED; contrary sourcefree research path, not demonstrated product bypass",
+    "authored_contribution": "Bounded discrete act and independent consequence, not general human authorization or interrupted speech",
+    "protected_receiving": "NOT_RECEIVED",
+    "hold": "Product entry owner, HOME incorporation, full effective overlays, independent and protected review"
+  }
+}
+```
+
+
 ## HOMESPEC receiving R6 — matching proposed paired addition
 
 **HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R6 CO-A continued receiving, 30 criteria at CIC 8d6566586a7a5a4749ccfad564683ad77b0bd8b4; actual compressed 300-day material and caregiving differentiation, temporal guard and structural cuts; two static source challenges, not executed RED. No grade, native authority or new runtime execution.” Matching JSON (not applied):

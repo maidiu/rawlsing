@@ -1,5 +1,10 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R7 — actual encounter authority and independent contribution (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r7--actual-encounter-authority-and-independent-contribution-2026-11-30), machine `b90c40647a2c913bf8eec9f49f37c52240b52cb5`, 22 existing criteria, 160 distinct enriched cumulatively (not realization). Recorded adult-only Nadia boundary; actual operator-only R87 path and adverse infant fixture, not product bypass; authored discrete act vs independent consequence, interrupted speech/task decomposition unresolved. No new execution or grade promotion; ledger unchanged. Machine serialization compacted after transport failures, all prior values retained.
+
+
 ## HOMESPEC receiving R6 — compressed history, temporal guards and recoverability (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r6--compressed-history-temporal-guards-and-recoverability-2026-11-30), machine `8d6566586a7a5a4749ccfad564683ad77b0bd8b4`, 30 existing criteria. Matched 300-day material allocation produces differentiated actual care/first address; R84 and R44 temporal guard/settlement; provisional scope and interrupted multi-cut recoverability static challenges, not executed defects. No primary grade promotion; existing ledger unchanged.
