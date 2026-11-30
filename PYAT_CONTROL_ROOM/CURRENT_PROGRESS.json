@@ -3702,6 +3702,17 @@
       "run": 46306502381,
       "job": 141482941255,
       "disposition": "16/16 unit and identity guard PASS; live target drift correctly held; current cross-function tests skipped; no pipeline failure inferred"
+    },
+    "field_authority_input_disposition": {
+      "status": "REFERENCE_ONLY__INVALID_FOR_CURRENT_FORGE_INPUT",
+      "prior_receipt": "https://github.com/maidiu/rawlsing/issues/1444#issuecomment-7261843775",
+      "user_correction": "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7292249400",
+      "reason": "Predates ongoing FIELD-AUTHORITY schema refinement; direct user correction 2026-11-30",
+      "operational_selection": false,
+      "original_workload_issuance": false,
+      "successor": "NOT_ESTABLISHED__FIELD_AUTHORITY_OWNS_REFINEMENT",
+      "hold": "HQ_CURRENTNESS_HOLD__FIELD_AUTHORITY_CURRENT_SCHEMA_AND_RESOURCE",
+      "unaffected": "R3 original C11 preparation evidence and separately authorized FORGE engineering/fixtures"
     }
   }
 }
