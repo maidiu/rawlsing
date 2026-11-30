@@ -1,5 +1,92 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R5 — initiative, ordinary time and generative acquisition (2026-11-30)
+
+Four receipts [1](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194) · [2](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600) · [3](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251) · [4](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295027838). Machine CIC `30cfa01c9803996b8e12e7abffa1899a1501ea8e`, 82 existing criteria, 143 distinct across recorded HOMESPEC enrichments (not completion). All 187/58/719 and prior primary grades/reviews conserved, inverse removal equality. Exact R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, scoped source/log jobs 141044881539/532/443, no fresh organism execution.
+
+### Communicative initiative and lexical occurrence
+
+CO-CIC-002.01, CO-CIC-014.01, CO-CIC-014.02, CO-CIC-014.04, CO-CIC-029.03, CO-CIC-029.04, CO-CIC-027.01, NEIGHBOR-CIC-012.01, NEIGHBOR-CIC-012.02, NEIGHBOR-CIC-012.03, NEIGHBOR-CIC-012.04, NEIGHBOR-CIC-013.01, NEIGHBOR-CIC-016.02, NEIGHBOR-CIC-016.03. A R050–052/R056/R072/R074 × B R069/R095/R097/R098. **Historical P6 RP; current R39/R42 exact bounded execution.** Historical P6 actual question in silent reconsideration with supplied priorities; human elsewhere did not perceive, P2 unchanged; no historical raw rerun. R39 actual lexical occurrence before receipt, private marker absent, no automatic truth; R42 same words different address→different later activity/wage, source and named logs checked. No mandatory QUESTION opcode.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194; P6 test_house.py 334257d9c89ef1c532ff62ce252d158e47b2cc3b L194–284, situated.py 8b434ff2f1b96b13b02be59704518d622ebecbd6 L35–81,134–234; R39 d5f818248dbd82d10a5e87b35c1028b0e322261e L18–145, R42 2099a98c32ad4c946e783d0762ada1e958d9416e L17–130; job 141044881539.
+
+**Residual:** Historically acquired person-specific curiosity, independent response, self-disclosure and modern P6 consumer not established.
+
+### Epistemic afterlife and asynchronous origination
+
+CO-CIC-014.02, CO-CIC-021.01, CO-CIC-022.02, CO-CIC-029.05, CO-CIC-030.01, NEIGHBOR-CIC-010.01, NEIGHBOR-CIC-016.01, NEIGHBOR-CIC-016.03, NEIGHBOR-CIC-018.01, NEIGHBOR-CIC-018.02, NEIGHBOR-CIC-022.01. A R073/R075/R085 × B R096/R099/R103/R113; M6/ADP017. **R48 executed scoped belief; outbound absent only examined interface.** R48 identical notice/stock, dated gate blocks EAT, optional revision yields WAIT vs EAT/debit after same gate expires; original notice unchanged, cause unknown; source and named log checked. Not knowing lie or interpersonal model causal effect. M6 actor-safe claim permission distinct from lawful deliberate falsehood. Worker verifies send/delivery tied to user sender; ORIENT opening not independent actor send; local historical question not asynchronous transport.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194; R48 8ef45e6f1fb029d3ba7c05e889b1cc0407959c32 L2276–2370 job 141044881443; institutional_procedure_learning.py 374561fe2a4ad68715b0e5ef1b97dc4c16afa153 L247–347; M6 74d9701cdc7dabccf61eb5089498db290c1efd9c L276–355,644–777; neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L312–393.
+
+**Residual:** Actual actor outbound transport, speaker epistemic stance/presentation, interpersonal error and later actual effect, actual M6 consumer; wider estate unknown, no universal truth filter.
+
+### Particular affect versus attachment
+
+CO-CIC-013.01, CO-CIC-013.02, CO-CIC-013.03, CO-CIC-015.01, CO-CIC-017.02, CO-CIC-019.02, NEIGHBOR-CIC-002.02, NEIGHBOR-CIC-014.02, NEIGHBOR-CIC-014.06, NEIGHBOR-CIC-022.02. A R061/R065/R068 × B R079/R083/R088. **Worker scoped RP.** R66 conflicted attachment to earlier interest concerns own activity, not affection for particular person. R14 explicitly attachment_or_trust NOT_ESTABLISHED; actual particular co-regulation and conditional affect nearby capital.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194; R66 c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d L420–447,1139–1167; R14 094466f5560cf5f2265c80effb1fa6b22e4b5740 L226–263; expectation_afterlife.py 1505ad88b16005e51c7db42a1b810cda90499745 L175–405.
+
+**Residual:** Actual particular enjoyment/company, recognition cost and independent trust; no compulsory intimacy or visits.
+
+### Use-time and independently revocable routines
+
+CO-CIC-001.01, CO-CIC-002.01, CO-CIC-002.02, CO-CIC-007.02, CO-CIC-007.05, CO-CIC-017.01, CO-CIC-019.01, CO-CIC-024.02, CO-CIC-024.03, CO-CIC-024.04, CO-CIC-024.05, CO-CIC-024.06, CO-CIC-032.01, NEIGHBOR-CIC-006.02, NEIGHBOR-CIC-013.01, NEIGHBOR-CIC-014.03, NEIGHBOR-CIC-014.05, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-019.02, NEIGHBOR-CIC-020.03. A R109–112/B R151. **R81/R008 joined actual execution; broader life incomplete.** Raw R81 both independently nominate 15 active/5 held vs one-sided 0/20, 3 actual anchors and 5 historical calls each. R008 8/4/2 and plural 13/6/3 historical/live/epochs. Worker exact source: A–B/A–C separate sources/costs, pause/retire one pair without dropping other, renewed pair needs fresh actual anchors. Unmodeled time not rest, no daily assent or fictitious microevents; facility estimate not later performance.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600; test_continuing_life_r52.py 261e374534f2e6aac7b6a953e681272a099bc7f3 L911–1017,1645–1737,1851–1995, job 141044881532; ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53; historical_social_reproduction.py 211c6fdf252555f8aef42d3937a0b0e79b6eec34 L78–170,287–360,496–615; routine_sources.py 0e525490a23ac5f0f9da1a488c42ac91b61575f1 L410–706.
+
+**Residual:** All-scale ordinary world, equal totals different order and later effects, real human calendar rights unassessed.
+
+### Released attention and nonidentical economies
+
+CO-CIC-005.01, CO-CIC-009.02, CO-CIC-012.02, CO-CIC-018.02, CO-CIC-018.04, CO-CIC-024.05, CO-CIC-024.06, CO-CIC-029.02, CO-CIC-032.01, CO-CIC-034.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-024.03. A R113–120/B R152–155. **R54/R15 exact bounded controlled execution; effort not measured.** Actual imposed monitoring inhibited after care releases focal slot at fixed capacity, new Other receipt→memory→rehearsal→end/project→ORIENT vs WAIT. R15 same full/compact native chain within arm, 225 calls; worker aggregate bytes unreleased 8,874,319/8,533,535, released 8,904,802/8,559,189; raw named receipt seen, aggregates not resummed. More psychic capacity can require more bytes; transport savings not psychic effort. Mock tokens null, no bill. Worker repair increment .24→.34 same stock nominal .16 body cost, not lower labor.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600; R54 8cb0392735da1ca02a600f2e84365478b88d74f3 L14–188; R15 3ada61346fa7fe47efd7e14dc91db79c6fef9b28 L27–116 job 141044881443; attention_field.py 45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb L41–175.
+
+**Residual:** Same quality different actual time/attention/assistance, actual use of saved time, real provider and comparative semantic sufficiency.
+
+### Aggregate evidence precision challenge
+
+CO-CIC-024.03, CO-CIC-024.06, CO-CIC-032.01, CO-CIC-034.01, NEIGHBOR-CIC-024.03. CO-B IV §3 #1378 R66. **Static source formula challenge only.** Direct precision formula depends on len(episodes). Worker illustrative one vs ten partitions same 10 modeled days and actual events: facility equal, precision .13813 vs .20647. Not qualified native history counterexample; upstream guard may prevent equivalence. Generic days-based facility separate from cumulative motor hours.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600; mediated_efficacy.py f6fd30278525b93e5940566eb7f46230b9fc2aed L237–294; constitution.py a335159ecccaf5991a4ea0c14e8049ba8b5c83bd L746+.
+
+**Residual:** Matched valid split/unsplit packet/consumer, genuine new evidence vs representation only, no universal invariant or executed RED.
+
+### Acquired means of further acquisition
+
+CO-CIC-004.02, CO-CIC-005.01, CO-CIC-005.02, CO-CIC-006.03, CO-CIC-006.06, CO-CIC-009.02, CO-CIC-010.01, CO-CIC-010.02, CO-CIC-033.01, NEIGHBOR-CIC-006.03, NEIGHBOR-CIC-014.01. A R13/R16/R34/R83/R128 × B R015/R021/R037–42/R163. **R55/R56 and joined cultural execution.** R56 same later father-made object cold INSPECT vs WAIT, other maker/expired sign refuse, no motive minted; R55 same later INSPECT both arms, acquired arm alone generates possible end and later trial/uptake→new actual activity. Direct selected source and logs. Joined actual cultural reference→trial→project, setup acts requested per worker. Distinguish altered current act and same act yielding future possibility.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251; R55 d194b6071328e987c2347e93d255250173bd9703 L16–127; R56 36ee6ab0896f4de306cae8a61edc4397da841f91 L17–111; cultural_mediation.py cacc105604670ef0c773777b8cb6bf9f7ac2e24e L310–405; test_joined_generation_r33.py 876f68ea0fe7633933d35d0849fedc6a2dcfcd6e L366–414 jobs 141044881443/532.
+
+**Residual:** General maker/category/medium transfer, social checking method, symbolic range, genuine provider novelty; D002/SEAM21 worker leads.
+
+### Practical correspondence and nonwinning efficacy
+
+CO-CIC-006.03, CO-CIC-006.04, CO-CIC-010.01, CO-CIC-010.03, CO-CIC-010.04, CO-CIC-010.05, CO-CIC-011.01, CO-CIC-011.02, CO-CIC-013.01, CO-CIC-013.02, CO-CIC-018.01, CO-CIC-018.03, CO-CIC-018.04, CO-CIC-018.06, CO-CIC-033.01. A R34/R40/R81/R83/R160 × B R038–39/R047/R050/R056/R058/R105/R194. **R34/35 previously received; R50 direct source, worker named execution; AB→C unassessed.** Worker R34/35 REST workshop/EAT home shared relief, original means retained, separate later reinforcement/consolidation and actual exhaustion suspends same bridge. R50 two fixture-owned projects actual REST, opposed appraisals and unperformed SPEAK deferral qualify relation; cold SPEAK vs REST, no false speech or erased end. Direct selected source. Worker R42 second-order shame about relief changes REST vs WAIT with first-order affects conserved. Not independent genesis of both projects or true unconscious cause.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251; functional_correspondence.py 64fb3b639ab83839b25a2cea1a1aa907d68374e6 L84–437; test_r11_soracle_integrated.py 8ef45e6f1fb029d3ba7c05e889b1cc0407959c32 L208–303,411–530,1595–1743,2497–end; activity.py fe195de47fb3e766aaf1fb3698f330b2dca592bc L741–866.
+
+**Residual:** Independent A/B causal contributions to AB, later independent C contrast, actual R0/R1/K0/K1/Kbad court, no mandatory change every subfunction.
+
+### Learned composition versus external plan
+
+CO-CIC-005.01, CO-CIC-009.02, CO-CIC-011.01, CO-CIC-033.01, CO-CIC-034.01. A R17/R83/R160 × B R020/R038/R194. **Worker RP prospectability, autonomous method unknown.** Worker exact source ACQUIRE_COMPOSITION_METHOD qualifies two forms and ops and one current act. External research helper executes requested steps, not actor-originated learned method. One form can enable both ops, second merely owned; static limitation, not executed failure. Prospectability not mastery.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251; development.py 58d1f944a4c788af3c8ac2e733f517f13127936c L381–416; test_r3_pressure_genesis.py f436eca906417fb903e808f594b2aa6c374a669b L73–162; plans.py f472e75b8458e00297aa86b8594666ef1faefc01 L22–82; runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1805–1837.
+
+**Residual:** Independent causal contribution of both histories, autonomous actual method and later consequence; no new engine.
+
+### Corroborated norm-bearing motif admission
+
+CO-CIC-018.01, CO-CIC-020.02, CO-CIC-022.01, CO-CIC-033.01, NEIGHBOR-CIC-016.01, NEIGHBOR-CIC-021.01. A R90/B R118; R4 prior. **Two investigators corroborate static actual caller chain; no executed exploit.** CO-B traces actual runtime ambient cue→proposal→admit_motif, direct admit call checked, earlier G4 source verifies source_actor match while later recruitment excludes ambient. Later genre sign may activate underqualified norm-bearing acquisition. Generic co-presence can be lawful; not all motifs invalid.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295027838; runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1060–1090,1412–1440,1585; development.py 58d1f944a4c788af3c8ac2e733f517f13127936c L222–277,327–370; relational_metabolism.py 6b27594fb665ec045e9901809d971377d01f0327 L45–109,167–190,272–307.
+
+**Residual:** Matched ambient vs norm-bearing act and actual later consumer; CO/REMONT owner adjudication, no executed RED or engineering commission.
+
+Exact G4 source/log where stated; all other exact worker leads retained at attribution in receipts, no full overlay replay or new runtime execution. R4 upstream holds, actual HOME incorporation, independent/protected receiving held. Ledger unchanged.
+
+
 ## HOMESPEC receiving R4 — memory, rupture, social power and inherited structural machinery (2026-11-30)
 
 Six receipts/addenda [1](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294583312) · [2](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294619240) · [3](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294641586) · [4](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294645187) · [5](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294662512) · [6](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294688154). Machine CIC `5f54af39e8a161fe47970eceb369f175dae214c6`, 70 existing criteria; 187/58/719 and prior primary grades/reviews unchanged, inverse removal equality verified. Exact R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, scoped sourcefree logs 141044881539/532/443 inspected, no new organism execution. No complete effective-overlay replay. Existing ledger digest unchanged, R3 RED/fix conserved.

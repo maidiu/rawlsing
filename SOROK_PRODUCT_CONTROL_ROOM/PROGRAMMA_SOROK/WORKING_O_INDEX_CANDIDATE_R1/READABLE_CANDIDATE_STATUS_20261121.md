@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R5 — initiative, ordinary time and generative acquisition (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r5--initiative-ordinary-time-and-generative-acquisition-2026-11-30), machine `30cfa01c9803996b8e12e7abffa1899a1501ea8e`, 82 criteria. P6 local question vs R87 lexical and outbound distinction; R48 fallible expectation; R81/R008 independently revocable routine; R54/R15 distinct economies; aggregate precision challenge; R55/R56 acquired further acquisition; R50 nonwinning efficacy vs externally invoked plan; corroborated motif acquisition challenge. No primary grade, new runtime/authority promotion, or duplicate proof count; ledger unchanged.
+
+
 ## HOMESPEC receiving R4 — memory, rupture, social power and inherited structural machinery (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r4--memory-rupture-social-power-and-inherited-structural-machinery-2026-11-30), machine `5f54af39e8a161fe47970eceb369f175dae214c6`, 70 existing criteria. R31 accessible memory vs actual acquired facility, R30 loss/continuity, R79 joined afterlife, CAN/PFF historical distinction, social-power acquisition guard challenge, V3 scheduler/narrative negatives, protected SDTF capital, MI/MIII historical chain, R21 independent object and new end. Six receipts, exact evidence and residuals, no whole criterion promotion. NB PYAT §2 separately held for competent consultation; no new upstream decision. Ledger unchanged.

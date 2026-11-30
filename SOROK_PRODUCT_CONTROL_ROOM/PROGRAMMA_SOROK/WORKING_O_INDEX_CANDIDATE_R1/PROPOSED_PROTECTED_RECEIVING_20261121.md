@@ -1,5 +1,126 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC receiving R5 — matching proposed paired addition
+
+**HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R5 four receipts, 82 criteria at CIC 30cfa01c9803996b8e12e7abffa1899a1501ea8e, local initiative vs asynchronous origination, fallible expectation, independently revocable ordinary use-time, nonidentical economies, acquired further acquisition and nonwinning efficacy. Full AB→C and public entry remain open; precision/motif qualification challenges not executed RED. No new grade/authority or runtime execution.” Matching JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r5": {
+    "status": "PROPOSED_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "30cfa01c9803996b8e12e7abffa1899a1501ea8e",
+    "criteria": [
+      "CO-CIC-002.01",
+      "CO-CIC-014.01",
+      "CO-CIC-014.02",
+      "CO-CIC-014.04",
+      "CO-CIC-029.03",
+      "CO-CIC-029.04",
+      "CO-CIC-027.01",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-012.03",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-013.01",
+      "NEIGHBOR-CIC-016.02",
+      "NEIGHBOR-CIC-016.03",
+      "CO-CIC-021.01",
+      "CO-CIC-022.02",
+      "CO-CIC-029.05",
+      "CO-CIC-030.01",
+      "NEIGHBOR-CIC-010.01",
+      "NEIGHBOR-CIC-016.01",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-018.02",
+      "NEIGHBOR-CIC-022.01",
+      "CO-CIC-013.01",
+      "CO-CIC-013.02",
+      "CO-CIC-013.03",
+      "CO-CIC-015.01",
+      "CO-CIC-017.02",
+      "CO-CIC-019.02",
+      "NEIGHBOR-CIC-002.02",
+      "NEIGHBOR-CIC-014.02",
+      "NEIGHBOR-CIC-014.06",
+      "NEIGHBOR-CIC-022.02",
+      "CO-CIC-001.01",
+      "CO-CIC-002.02",
+      "CO-CIC-007.02",
+      "CO-CIC-007.05",
+      "CO-CIC-017.01",
+      "CO-CIC-019.01",
+      "CO-CIC-024.02",
+      "CO-CIC-024.03",
+      "CO-CIC-024.04",
+      "CO-CIC-024.05",
+      "CO-CIC-024.06",
+      "CO-CIC-032.01",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-014.03",
+      "NEIGHBOR-CIC-014.05",
+      "NEIGHBOR-CIC-017.01",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-019.02",
+      "NEIGHBOR-CIC-020.03",
+      "CO-CIC-005.01",
+      "CO-CIC-009.02",
+      "CO-CIC-012.02",
+      "CO-CIC-018.02",
+      "CO-CIC-018.04",
+      "CO-CIC-029.02",
+      "CO-CIC-034.01",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-024.03",
+      "CO-CIC-004.02",
+      "CO-CIC-005.02",
+      "CO-CIC-006.03",
+      "CO-CIC-006.06",
+      "CO-CIC-010.01",
+      "CO-CIC-010.02",
+      "CO-CIC-033.01",
+      "NEIGHBOR-CIC-006.03",
+      "NEIGHBOR-CIC-014.01",
+      "CO-CIC-006.04",
+      "CO-CIC-010.03",
+      "CO-CIC-010.04",
+      "CO-CIC-010.05",
+      "CO-CIC-011.01",
+      "CO-CIC-011.02",
+      "CO-CIC-018.01",
+      "CO-CIC-018.03",
+      "CO-CIC-018.06",
+      "CO-CIC-020.02",
+      "CO-CIC-022.01",
+      "NEIGHBOR-CIC-021.01"
+    ],
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7294988194",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295019600",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295026251",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295027838"
+    ],
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "scopes": [
+      "Communicative initiative and lexical occurrence",
+      "Epistemic afterlife and asynchronous origination",
+      "Particular affect versus attachment",
+      "Use-time and independently revocable routines",
+      "Released attention and nonidentical economies",
+      "Aggregate evidence precision challenge",
+      "Acquired means of further acquisition",
+      "Practical correspondence and nonwinning efficacy",
+      "Learned composition versus external plan",
+      "Corroborated norm-bearing motif admission"
+    ],
+    "evidence_boundary": "Exact G4 source/log where stated; all other exact worker leads retained at attribution in receipts, no full overlay replay or new runtime execution. R4 upstream holds, actual HOME incorporation, independent/protected receiving held. Ledger unchanged."
+  }
+}
+```
+
+
 ## HOMESPEC receiving R4 — matching proposed paired addition
 
 **HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R4 six HOMESPEC receipts, 70 existing criteria at CIC 5f54af39e8a161fe47970eceb369f175dae214c6, actual R31 retained facility despite inaccessible episode, R30/R79 private and historical afterlife, R21 new object-bound end; scoped CAN/PFF/V3/SDTF/MI/MIII inheritance, adverse relational acquisition and historical narrative/scheduler paths retained. No primary grade promotion, no protected or new organism execution; upstream native seam and HOME adoption held.” Matching JSON addition (not applied):
