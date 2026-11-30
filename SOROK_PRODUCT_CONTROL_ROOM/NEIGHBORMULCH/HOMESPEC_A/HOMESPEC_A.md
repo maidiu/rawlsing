@@ -1,3 +1,7 @@
+# Active revision notice — A-R014-DUEL07
+
+Apply [A_DUEL_01.jsonl](A_DUEL_01.jsonl) then [A_DUEL_02.jsonl](A_DUEL_02.jsonl) through DUEL07; [readable DUEL07](A_DUEL_02.md). R007 below remains immutable predecessor projection. R014 adjudicates B R017, corrects R009 C01/C04 and adds C05/C06, and governs continuation by HOME → HOMESPEC; 105 parents/558 constituents. Candidate only; exact scoped reciprocal verification and five narrow B residuals remain. No generalized historical certification or implementation grading.
+
 # ACTIVE REVISION NOTICE — A-R013-DUEL06
 
 Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–06](A_DUEL_02.md) in order. R013 resolves entry nonnarration scope, independent resource knowledge, occurrence/representability and scoped B R016 review. Prior R007 base and earlier notices conserved. [Structured root](HOMESPEC_A.json).
