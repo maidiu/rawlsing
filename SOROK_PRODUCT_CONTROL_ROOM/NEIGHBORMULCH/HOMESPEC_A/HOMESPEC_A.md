@@ -1,3 +1,7 @@
+# TERMINAL RECIPROCAL CONVERGENCE — A-R016-TERMINAL-RECIPROCAL
+
+No further generalized duel. Apply existing DUEL01 and DUEL02–08 operative amendments; terminal receipt only, all three B R019 corrections verified. Competent G4/CIC receiving pending. [Terminal receipt](A_DUEL_02.md).
+
 # ACTIVE REVISION NOTICE — A-R015-DUEL08
 
 Apply [DUEL01](A_DUEL_01.md) then [DUEL02–08](A_DUEL_02.md) in order. R014 economic corrections remain operative; R015 separates attempted and accomplished occurrence, verifies B R017/R018 at scoped fields and preserves three previously identified B residuals. No generalized extraction or historical audit. [Structured root](HOMESPEC_A.json).

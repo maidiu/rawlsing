@@ -1499,3 +1499,17 @@ HQ_CURRENTNESS_HOLD: protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd
 Submit convergence candidate to PM/G4 for existing HOME/CIC/O-index normalization and competent receiving of conditional positive scopes vs boundaries, exact sources and unresolved questions. A R014 economic correction already covers B R017 findings; A R015 R095 attempt/occurrence correction; B R129/R140 resolved at R018; B R036/R063/R013 residuals exact and pending; no implementation grade or protected promotion.
 
 **Next:** One bounded reciprocal verification/repair of these exact residuals only, then competent G4/CIC normalization and receiving. Stop general A/B review; no further round absent demonstrated consequential HOME deficiency or new user priority.
+
+# TERMINAL RECIPROCAL RECEIPT — A-R016-TERMINAL-RECIPROCAL
+
+**TERMINAL_RECIPROCAL_CONVERGENCE — READY FOR COMPETENT G4/CIC RECEIVING.** Exact A R015 and B R019 5a5a2387386529ca5952e64dc8b419f89cf003b1. No normative changes. All three remaining local residuals independently accepted; B verified A R015's three prior objections. 22 selected ordered predecessor comparisons passed, zero mismatches. No generalized further duel.
+
+- **NB-R036 — ACCEPT_SCOPED:** HOME L142/146: current established plan and historically acquired shared routine are distinct alternative grounds for legitimate low-salience procedural compression. Parent now agrees with C2/C6, minimum/full and return of control before consequential unchosen decisions. No mandatory prior shared history or microsteps.
+- **NB-R063.C4 — ACCEPT_SCOPED:** HOME L225/229/231/433/436: actual occurrence, availability, independent participant receipt and material effect distinct. New C4 qualifies each actual receipt where it occurs, admits nonreceipt without erasing event/effect, agrees with parent/minimum/full and falsifiers.
+- **NB-R013 — ACCEPT_SCOPED:** HOME L68–88/770/1573: minimum now distinguishes economic continuity, actual causal divergence, changed feasibility/burden and actual other-directed intelligibility. Actual stronger claim requires changed material exposure and qualified encounter conditioning actor-owned recognition/misrecognition, or qualified human avowal/authored conduct; no private human diagnosis, compulsory empathy, disclosure or universal divergence. Concordant with C5 and full scope.
+
+Receive A R015 operative specification plus terminal R016 review-only receipt, B R019 exact convergence candidate, all scoped reciprocal dispositions and retained theoretical/historical obligations into existing HOME/CIC/O-index and paired progress via competent owner. No grade or protected adoption implied.
+
+HQ_CURRENTNESS_HOLD: protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd; paired progress a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; full live 27-task estate and protected writer lease not established; #1302/#1333 remain open unmerged. Bounded documentary candidate only.
+
+TERMINAL_RECIPROCAL_CONVERGENCE__READY_FOR_COMPETENT_G4_CIC_RECEIVING. Stop SAVAGE DUEL. No further generalized review, historical corpus audit or construction commission; only competent receiving or demonstrated consequential HOME defect/new user mandate.

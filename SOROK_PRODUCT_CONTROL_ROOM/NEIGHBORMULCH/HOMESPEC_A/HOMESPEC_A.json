@@ -317,7 +317,7 @@
         }
       ],
       "dependency_interpretation": "Existing requirement_id and capability dependency lists are constitutive related-function references (including reciprocal feedback, shared boundaries and full-scope dependencies), NOT a DAG, mandatory coexecution list, prerequisite to every local minimum, owner claim or independent implementation demand. R105's guarded junctions give actual temporal directions; local source-qualified conditions determine applicability. G4 may normalize cross-worker representation later.",
-      "active_revision": "A-R015-DUEL08",
+      "active_revision": "A-R016-TERMINAL-RECIPROCAL",
       "active_review_partitions": [
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
@@ -332,17 +332,17 @@
         },
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-          "blob": "e0e1cc3026a778059e56f95ea8f1504dd530911e",
+          "blob": "a8c7825744d62dbe1f803211d7d36350c6151603",
           "readable_projection": {
             "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-            "blob": "be13b47e573d62f520ada516dd1e2121835ead06"
+            "blob": "21bbb1af112c111805606498f392da72c228632c"
           },
           "mandatory": true,
-          "application_contract": "Apply DUEL01 then DUEL02–08 in record order with exact predecessor field/constituent equality. R009 R014 correction remains effective; R095 C07 preserves identity. No new requirement, source block, or obligation. Prior checkpoints historical; unresolved historical material is not completion gate.",
-          "source_predecessor": "a2c2274fbb15ff1feb68806953ea1ebb64f3c84c"
+          "application_contract": "Apply existing DUEL01 and DUEL02–08 operative amendments in order; terminal receipt adds no normative changes. Preserve all earlier records, 105/558 identities. B R019 three exact corrections independently verified. No generic duel or historical corpus gate.",
+          "source_predecessor": "9cd777267c4e802313f3403d9b4ba3fc9bbc57e0"
         }
       ],
-      "revision_note": "Immutable R007 base; mandatory DUEL01 then expanded DUEL02–08. R015 corrects attempt/occurrence and reconciles selected B R017/R018; preserve all 105/558 identities; no generalized review.",
+      "revision_note": "Terminal reciprocal receipt only; operative A R015 unchanged; B R019 all three exact corrections verified; no new specification demands. Competent receiving pending.",
       "direct_user_receipts": [
         {
           "id": "NA-D02-U01",
@@ -51883,38 +51883,34 @@
           "new_reciprocal_correction_claims": 31
         }
       },
-      "active_revision": "A-R015-DUEL08",
+      "active_revision": "A-R016-TERMINAL-RECIPROCAL",
       "active_review_partition": {
         "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-        "blob": "e0e1cc3026a778059e56f95ea8f1504dd530911e",
+        "blob": "a8c7825744d62dbe1f803211d7d36350c6151603",
         "readable_projection": {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-          "blob": "be13b47e573d62f520ada516dd1e2121835ead06"
+          "blob": "21bbb1af112c111805606498f392da72c228632c"
         },
         "mandatory": true,
-        "application_contract": "Apply DUEL01 then DUEL02–08 in record order with exact predecessor field/constituent equality. R009 R014 correction remains effective; R095 C07 preserves identity. No new requirement, source block, or obligation. Prior checkpoints historical; unresolved historical material is not completion gate.",
-        "source_predecessor": "a2c2274fbb15ff1feb68806953ea1ebb64f3c84c"
+        "application_contract": "Apply existing DUEL01 and DUEL02–08 operative amendments in order; terminal receipt adds no normative changes. Preserve all earlier records, 105/558 identities. B R019 three exact corrections independently verified. No generic duel or historical corpus gate.",
+        "source_predecessor": "9cd777267c4e802313f3403d9b4ba3fc9bbc57e0"
       },
       "duel_progress": {
-        "status": "BOUNDED_CONVERGENCE_PENDING_EXACT_RECIPROCAL_AND_COMPETENT_RECEIVING",
+        "status": "TERMINAL_RECIPROCAL_CONVERGENCE__READY_FOR_COMPETENT_G4_CIC_RECEIVING",
         "counts": {
-          "A_amendments": 1,
-          "changed_fields": 4,
-          "changed_constituents": 1,
+          "A_amendments": 0,
+          "changed_fields": 0,
+          "changed_constituents": 0,
           "added_constituents": 0,
-          "source_links": 0,
-          "counterpart_verifications": 9,
-          "author_responses": 2,
+          "counterpart_verifications": 3,
           "new_residual_findings": 0,
-          "prior_B_residuals_resolved": 2,
-          "prior_B_residuals_open": 3,
-          "A_ordered_predecessor_checks": 145,
-          "B_selected_ordered_predecessor_checks": 53
+          "prior_B_residuals_resolved": 3,
+          "prior_B_residuals_open": 0,
+          "B_selected_ordered_predecessor_checks": 22
         },
         "effective_constituent_count": 558,
-        "overlay_application": "AUTHOR_IN_MEMORY_ORDERED_FIELD_AND_IDENTITY_CHECK_PASS",
-        "independent_verification": "B R018 scope conserves A R013 reviews; A R014/R015 B review and three B residual corrections pending",
-        "next": "One bounded reciprocal verification/repair of these exact residuals only, then competent G4/CIC normalization and receiving. Stop general A/B review; no further round absent demonstrated consequential HOME deficiency or new user priority."
+        "independent_verification": "B R019 reviewed exact A R015; A terminal receipt verified exact B R019 three corrections; scoped documentary convergence only",
+        "next": "TERMINAL_RECIPROCAL_CONVERGENCE__READY_FOR_COMPETENT_G4_CIC_RECEIVING. Stop SAVAGE DUEL. No further generalized review, historical corpus audit or construction commission; only competent receiving or demonstrated consequential HOME defect/new user mandate."
       }
     }
   ]
