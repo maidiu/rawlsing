@@ -1,0 +1,213 @@
+{
+  "edition": "2026.11.30.A-R012-DUEL05",
+  "role": "SORACLE-NEIGHBOR-UX-A — HOMESPEC",
+  "status": "SUCCESSION_BANK_ONLY__NO_PROTECTED_AUTHORITY",
+  "date": "2026-11-30",
+  "source_cut": {
+    "a": {
+      "revision": "A-R012-DUEL05",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "branch": "receiving/sorok-upstream-elastic-ux-20261124-r1",
+      "pr": 1332
+    },
+    "b": {
+      "revision": "NB-R016-HOME-REINTERROGATION",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "branch": "coordination/sorok-pm",
+      "semantic_review": "R016 delta located/read metadata and records, not independently adjudicated"
+    },
+    "home": {
+      "commit": "f1ed9d41ea8c5d004786b8218dfeec86a9afbf82",
+      "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md"
+    },
+    "protected": "827714e83743056939894a39736d72ea16bdc6dd"
+  },
+  "payloads": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/2026.11.30.A-R012-DUEL05/00_START_HERE.md",
+      "git_blob_sha": "ce46a5a26763ffea44f6f2fa0f4151eebb61f579"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/2026.11.30.A-R012-DUEL05/01_INHERITED_INTELLIGENCE.md",
+      "git_blob_sha": "db66bfc4e54eb7c5481dd0fbd0cfcbe5edb7b9e0"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/2026.11.30.A-R012-DUEL05/02_CONTINUATION.md",
+      "git_blob_sha": "bb7d643f752d0df2f5a1f13e6b161a8a153220d8"
+    }
+  ],
+  "referenced_existing_sources": [
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+      "commit": "f1ed9d41ea8c5d004786b8218dfeec86a9afbf82",
+      "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+      "scope": "immutable governing source; current working HOME also verified same blob at A-R012"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.md",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "096ba9b115a40ee2d7006a28584a5dd1e29f9b52",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "b7d0cb44ea3253b0b376908bff0609c827f1bf38",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "a46c6097161a48f2b723d1a74ec61f3d84798f20",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "39e347b3b5e1e5ef03ba8f9a0e150326767ab6d6",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.md",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "74b1a93e18c66f23c766788d799b55379e12d667",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.jsonl",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "469f5f1a33fc004b60edf62b1cddbc082ff58a3a",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.md",
+      "commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
+      "blob": "aee947a8c2aae85e65d0956901f836f074abe0a4",
+      "scope": "A authoritative existing payload; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "5478bbe4fd322b9b70723255da6f76e1de442356",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "b4fb0422d0a309f307ba1725768ed5197da7d703",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "4f33ebd4a09cfecf9f3330f14370cc1934299491",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "bf23532f05864774b5c642899b575abfb4de80ff",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "2ca15a26f1b5bac6f88630bbff62331a9f330904",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "3695fcd542be2316e9cbfd9d1681f4dceae18c1f",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "9dfe94d42e98b4d779e1440974eb3867702ba1ba",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "1320d01ac0d1282a6b992b2122ca0cf84cea9a9b",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "06b332895d9f3143ac1dc5e0fb51c62e14f8a828",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "2c606263148c762f451e82f5e34b46381154ea86",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.md",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "098e43c9354e6ae678fb3afa29c73d6aeae73e9a",
+      "scope": "B current source cut; do not bulk load"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/00_PROGRAMMA_SOROK.md",
+      "commit": "827714e83743056939894a39736d72ea16bdc6dd",
+      "blob": "3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd",
+      "scope": "OATH and canonical PROGRAMMA; retrieve live at succession"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/CURRENT_PROGRESS.md",
+      "commit": "827714e83743056939894a39736d72ea16bdc6dd",
+      "blob": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "scope": "protected progress pair, not contemporary full reconciliation"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/CURRENT_PROGRESS.json",
+      "commit": "827714e83743056939894a39736d72ea16bdc6dd",
+      "blob": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+      "scope": "protected progress pair"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CURRENT_ROUND.md",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "34ae9ded921a24217181186d8d5f77c4bc0980d7",
+      "scope": "PM receiving context; R008 scoped engineering endpoint distinct from HOMESPEC"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/MANDATE.md",
+      "commit": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
+      "blob": "1e5d0da46328a331542e7b1111c2573a1d1fa762",
+      "scope": "PM authority context"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json",
+      "commit": "723ca7c640a1e1da7230fda01c13863a5c8d1a64",
+      "blob": "8c6aca869c0b09d85d7f3d81cec2bf52e10936b0",
+      "scope": "exact direct-user correction A08F-U01-03; governs NEIGHBOR too"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+      "commit": "214e7c2fcac906a9b4fe842a06abd3aa5be2415d",
+      "blob": "91655aa6ad76e345d14dc613e4066b8afab854e8",
+      "scope": "frozen complete preduel R007; not current alone"
+    },
+    {
+      "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+      "commit": "c8153673a8d7c4ce787bc7329a139e394f664cf1",
+      "blob": "44443e6b6603ea92b94a8f707a5c3c2ed61c8be1",
+      "scope": "original R005 for targeted historical comparison"
+    }
+  ],
+  "integrity_scope": "New payloads exact Git blob readback; referenced existing A/B file identities verified from exact tree listings, selected roots/overlays/metadata and HOME/PROGRAMMA/progress inspected. No claim of rereading every referenced byte or independent semantic accreditation. Historical references inherited from exact records.",
+  "hold": "HQ_CURRENTNESS_HOLD: protected writer lease and contemporary 27-task paired progress reconciliation not established; no engineering or implementation grade",
+  "next": "Read 00_START_HERE.md; live reconcile B R016 delta and A-R012 review, L1573 priority, targeted historical and positive-scope residuals; converge through competent receiving."
+}
