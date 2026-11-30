@@ -1,5 +1,57 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R9 — matching proposed paired addition
+
+Proposed MD: R8 preserved; 28 existing criteria, 171 distinct cumulatively. Adult abduction, finite inverse capital, staged genealogy, blind assessment and alternative answer-bearing channels, historical translation and constitutional distinctions. Static challenges not executed defects; no grade promotion. Actual human/product authority, cross-PYAT adjudication, independent comparative adequacy, HOME incorporation and protected paired receiving. Machine `824317f15b2564016ec69e016898ec100c8e167a`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r9": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "824317f15b2564016ec69e016898ec100c8e167a",
+    "criteria": [
+      "NEIGHBOR-CIC-004.01",
+      "NEIGHBOR-CIC-004.03",
+      "NEIGHBOR-CIC-005.03",
+      "NEIGHBOR-CIC-023.02",
+      "NEIGHBOR-CIC-024.02",
+      "CO-CIC-023.08",
+      "CO-CIC-034.02",
+      "CO-CIC-003.02",
+      "CO-CIC-023.01",
+      "CO-CIC-023.03",
+      "CO-CIC-023.04",
+      "CO-CIC-023.06",
+      "CO-CIC-024.01",
+      "CO-CIC-024.02",
+      "CO-CIC-024.06",
+      "CO-CIC-026.01",
+      "NEIGHBOR-CIC-006.06",
+      "NEIGHBOR-CIC-011.01",
+      "CO-CIC-016.02",
+      "CO-CIC-023.02",
+      "CO-CIC-023.07",
+      "CO-CIC-024.03",
+      "CO-CIC-024.04",
+      "NEIGHBOR-CIC-020.01",
+      "NEIGHBOR-CIC-020.03",
+      "CO-CIC-001.03",
+      "CO-CIC-034.01",
+      "CO-CIC-034.03"
+    ],
+    "refinement": "CIC-HOMESPEC-RECEIVING-20261130-R9",
+    "delta": "R8 preserved; 28 existing criteria, 171 distinct cumulatively. Adult abduction, finite inverse capital, staged genealogy, blind assessment and alternative answer-bearing channels, historical translation and constitutional distinctions. Static challenges not executed defects; no grade promotion.",
+    "hold": "Actual human/product authority, cross-PYAT adjudication, independent comparative adequacy, HOME incorporation and protected paired receiving."
+  }
+}
+```
+
+
 ## HOMESPEC receiving R8 — matching proposed paired addition
 
 **HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R8 partial NEIGHBOR-A V historical actual antecedent/root/entry consumers and scoped MII profile control capital, 16 existing criteria at CIC 9f4d9c0d37d132af69c7a7dffe01ffe7e0018316; historical protected MII independent receipt conserved, modern public admission/privacy/research/deletion unestablished. No primary grade change or new execution. Existing protected R39+MII and MI factual correction unchanged.” Matching JSON (not applied):
