@@ -590,17 +590,30 @@ def _build_limits(incidence,country_variable,block_rows,pending_budget,min_free)
         raise CountryCarrierError("invalid disk reserve")
 
 
-def _feed_writers(incidence,country_variable,writers,require_current):
+def _feed_writers(incidence,country_variable,writers,require_current,*,
+                  on_progress=None,progress_interval=1024,rows_expected=None):
     """One content-bound selected source scan; never a full-wave expanded estate."""
+    if progress_interval is None or type(progress_interval) is not int or progress_interval<1:
+        raise CountryCarrierError("invalid scan progress interval")
     _live(require_current)
     source=incidence.verify_source_identity()
     metadata=incidence.physical_metadata_digest
     values=tuple(_CODEC.decode(json.loads(key)) for key in writers)
     cells=[]
     previous=0
+    country_keys=tuple(writers)
+    processed=0
     country_index=next(i for i,v in enumerate(incidence.variables) if v.name==country_variable)
     width=len(incidence.variables)
+    def report(terminal=False):
+        state=dict(phase="SOURCE_SCAN_PROGRESS",rows_processed=processed,
+                   rows_expected=rows_expected,countries=len(country_keys),
+                   country_keys=country_keys)
+        if terminal:
+            state["terminal"]=True
+        on_progress(state)
     def accept():
+        nonlocal processed
         if len(cells)!=width:
             raise CountryCarrierError("selected source row incomplete")
         country=cells[country_index]
@@ -609,6 +622,10 @@ def _feed_writers(incidence,country_variable,writers,require_current):
         if writer is None:
             raise CountryCarrierError("selected stream returned unrequested country")
         writer.append(cells)
+        processed+=1
+        if (on_progress is not None and rows_expected is not None
+                and processed%progress_interval==0 and processed!=rows_expected):
+            report()
     stream=(incidence.iter_country_cells(country_variable,values[0]) if len(values)==1
             else incidence.iter_countries_cells(country_variable,values))
     for cell in stream:
@@ -629,6 +646,8 @@ def _feed_writers(incidence,country_variable,writers,require_current):
     if incidence.verify_source_identity()!=source or incidence.physical_metadata_digest!=metadata:
         raise CountryCarrierError("source changed during country build")
     _live(require_current)
+    if on_progress is not None:
+        report(terminal=True)
 
 
 def build_country(incidence: PhysicalSourceIncidence, *, country_variable: str,
@@ -922,7 +941,6 @@ def prepare_country_release(path,receipt,projection,*,require_source_current,
         current()
         return identity,prep.pin
 
-
 @dataclass(frozen=True)
 class _CountryPhysicalStream(ExactPhysicalCellStream):
     """Recognized only by the incumbent facade; no generic user-supplied body factory."""
@@ -1140,7 +1158,11 @@ class _CountryEventBodies:
                 row=self.row_ordinals[self.respondent_codes[index]]
                 slot,position=self.slot_occurrences[self.question_codes[index]]
                 cell=self._cell(row,slot)
-                value=self.value_rules[slot.slot.ordinal][_cell_key(cell)]
+                value=self.value_rules[slot.slot.ordinal].get(_cell_key(cell))
+                if value is None:
+                    from .pre553_source_backed_c11_facade import (
+                        unresolved_response_value_rule)
+                    value=unresolved_response_value_rule(cell,slot)
                 occ=value.occurrences[position]
                 event=reconstruct(row,slot,cell,value,occ,self.row_respondents[row])
             except (IndexError,KeyError) as exc:
@@ -1157,9 +1179,14 @@ class _CountryEventBodies:
                     cell=self._cell(row,slot)
                     physical=_cell_key(cell)
                     rules=[r for r in slot.values if r.physical_key==physical]
-                    if len(rules)!=1:
+                    if not rules:
+                        from .pre553_source_backed_c11_facade import (
+                            unresolved_response_value_rule)
+                        value=unresolved_response_value_rule(cell,slot)
+                    elif len(rules)==1:
+                        value=rules[0]
+                    else:
                         raise CountryCarrierError("country event physical value lacks exact governed rule")
-                    value=rules[0]
                     for occ in value.occurrences:
                         candidate=reconstruct(row,slot,cell,value,occ,respondent)
                         if candidate.ref==expected:
@@ -1223,23 +1250,7 @@ class CountryWorkloadSession:
                  preparation_pin=None,reuse_query_preparation=False,
                  omit_preparation_group_plane=False,
                  reuse_query_constituents=False,
-                 omit_preparation_occurrence_plane=False,
-                 original_wave=None,require_preparation_retention=None):
-        from .pre553_issued_workload import OriginalWaveIdentity
-        # The existing test-only entrance remains the default. Original
-        # preparation is a distinct explicit path through ordinary U43
-        # original admission and independently current retention custody.
-        if original_wave is not None:
-            if (type(original_wave) is not OriginalWaveIdentity
-                    or not callable(require_preparation_retention)
-                    or preparation_path is None
-                    or reuse_query_preparation or reuse_query_constituents):
-                raise CountryCarrierError(
-                    "original preparation requires exact wave, independent retention and ordinary query path")
-        elif require_preparation_retention is not None:
-            raise CountryCarrierError("original retention callback requires exact original wave")
-        self._original_wave=original_wave
-        self._require_preparation_retention=require_preparation_retention
+                 omit_preparation_occurrence_plane=False):
         if type(reuse_query_constituents) is not bool:
             raise CountryCarrierError("explicit constituent reuse selection required")
         if reuse_query_constituents and not reuse_query_preparation:
@@ -1312,9 +1323,6 @@ class CountryWorkloadSession:
     def _check_custody(self):
         self._require_owner()
         _live(self._require_current)
-        if self._original_wave is not None:
-            if self._require_preparation_retention() is not True:
-                raise CountryCarrierError("original preparation retention not independently current")
         self._require_owner()
         if self._receipt_material(self._receipt)!=self._receipt_pin:
             raise CountryCarrierError("country workload session receipt changed")
@@ -1335,10 +1343,7 @@ class CountryWorkloadSession:
             self._check_custody()
             if self._active is not None:
                 raise CountryCarrierError("country workload session already active")
-            expected_scope=("TEST_ONLY_SOURCEFREE" if self._original_wave is None
-                            else "ORIGINAL_SOURCE_GRANTED")
-            if (scope is None or scope.record.scope!=expected_scope
-                    or scope.expected_wave!=self._original_wave
+            if (scope is None or scope.record.scope!="TEST_ONLY_SOURCEFREE"
                     or Path(path).resolve()!=self._path
                     or type(receipt) is not CountryReceipt
                     or self._receipt_material(receipt)!=self._receipt_pin):
@@ -1387,13 +1392,7 @@ class CountryWorkloadSession:
         if type(source) is not _CountryPhysicalStream or source.reader is not self._reader:
             raise CountryCarrierError("country session source reader mismatch")
         source._verify_binding()
-        # Original construction-only preparation is independent of the
-        # later query catalog. U43 still admits that entire catalog and the
-        # native executor consumes its actual runtime authorities. The I02
-        # country branch validates only the packaged projection closure.
-        # Sourcefree legacy preparation retains its historical key contract.
-        authorities=(tuple(projection.authority_snapshots) if self._original_wave is not None
-                     else tuple(authorities))
+        authorities=tuple(authorities)
         if self._entry is not None:
             pin=getattr(self._reader,"_certified_projection_pin",None)
             if type(pin) is _CountryProjectionPin and pin.matches(projection,authorities):
@@ -1450,13 +1449,11 @@ class CountryWorkloadSession:
         self._busy=True
         try:
             self._check_custody()
-            test_only=self._original_wave is None
-            scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,
-                allow_test_only=test_only,expected_wave=self._original_wave)
+            scope=_CountryAdmissionScope(workload,resolver,host=host,purpose=purpose,allow_test_only=True)
             result=_execute_country_workload(workload,resolver,country_path=self._path,
                 country_receipt=self._receipt,host=host,purpose=purpose,
-                require_country_current=self._check_custody,allow_test_only=test_only,
-                expected_wave=self._original_wave,_country_scope=scope,_session=self)
+                require_country_current=self._check_custody,allow_test_only=True,
+                _country_scope=scope,_session=self)
             self._published_preparation_pin=(None if self._preparation is None else self._preparation.pin)
             return result
         except BaseException:
@@ -1468,8 +1465,6 @@ class CountryWorkloadSession:
     def publish(self,workload,resolver,*,host,purpose,root_dir,**options):
         from .pre553_saved_durable_delivery import execute_publish_country
         self._require_owner()
-        if self._original_wave is not None:
-            raise CountryCarrierError("original S2-F publication remains held")
         if self._busy:
             raise CountryCarrierError("country workload session already active")
         self._busy=True
@@ -1683,7 +1678,9 @@ def build_country_set(incidence,*,country_variable,root,require_current,
                 writers[item]=_CountryWriter(incidence,country_variable,item,path_for(item),
                     require_current,block_rows,budget,min_free_bytes)
             progress(phase="SOURCE_SCAN",countries=len(batch))
-            _feed_writers(incidence,country_variable,writers,require_current)
+            _feed_writers(incidence,country_variable,writers,require_current,
+                          on_progress=on_progress,
+                          rows_expected=sum(inventory["observed"][item] for item in batch))
             # No country is published before the bounded source scan has
             # completed and all selected row counts are known exact.
             if any(w.count!=inventory["observed"][k] for k,w in writers.items()):
