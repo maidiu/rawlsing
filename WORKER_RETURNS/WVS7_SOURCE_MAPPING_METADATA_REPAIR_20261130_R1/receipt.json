@@ -1,0 +1,63 @@
+{
+  "boundaries": {
+    "actual_wvs7_prepare_run": false,
+    "authority_expansion": false,
+    "r157_authority_snapshots": "DEFER_OR_UNKNOWN_UNCHANGED",
+    "respondent_records_emitted": false,
+    "source_construction_run": false,
+    "source_reopened": false,
+    "unresolved_policy": "OBSERVED_UNDECLARED_VALUES_REMAIN_UNBOUND_FOR_EXISTING_RAW_LANE"
+  },
+  "branch": "codex/wvs7-r157-state-binding-repair",
+  "changed_files": [
+    "rawlsing_next/pre553_source_mapping_metadata.py",
+    "rawlsing_next/tests/test_pre553_source_mapping_metadata.py",
+    "tools/compile_source_mapping_successor.py",
+    "RETURN.md",
+    "WORKER_RETURNS/WVS7_SOURCE_MAPPING_METADATA_REPAIR_20261130_R1/receipt.json"
+  ],
+  "codebook": {
+    "rows": 613,
+    "sha256": "5f32106205d3114ecab9db41d70e66e5f6a4fef41671fa0af96a1f92c81724a1",
+    "source_label": "World Values Survey",
+    "wave_label": "Wave 7"
+  },
+  "compiler_id": "PYAT_R157_NATIVE_MAPPING_METADATA_COMPILER@1.0.0",
+  "derivation": {
+    "committed": false,
+    "file_sha256": "86e7e8b6d9dd5e6f56e9ab3a8af0e4dc613683b1ba5efa79dfd051bfbe9a5c0d",
+    "private_path": "WVS7_LOCAL_PRIVATE/WVS7.mapping-successor.v2.derivation.json"
+  },
+  "mapping_compilation_id": "a40140c8c48d4e95ff6bcdbbc98fb4a6292d9b48fd7d9fb1314ce3eb2c457ddf",
+  "parent_commit": "fb1aea04205b799d63680c956a292501cef55b9d",
+  "parent_config": {
+    "blob_sha": "6bd1cc470941969d060eaff98bedea4bcc6259fe",
+    "canonical_sha256": "0f072f5706364ef5063c1e60572585d953ca31ec3a0a0709ced60ec99725b539",
+    "config_revision": 1,
+    "file_sha256": "00ad786a351a0a2987b442489e1ca91154a8be32954cddd6f1eeb69e2196dbf9",
+    "private_path": "WVS7_LOCAL_PRIVATE/WVS7.source.config.json"
+  },
+  "product_commit": "0e969186ee9a06a4a769d94433ee32c820db4771",
+  "schema": "WVS7_SOURCE_MAPPING_METADATA_REPAIR_RECEIPT@1.0.0",
+  "successor_config": {
+    "canonical_sha256": "9121e2f041d5ba1ca49ce0f43363c253f302eefb30118f09d3d548748c5ee9b3",
+    "committed": false,
+    "config_revision": 2,
+    "file_sha256": "e46055f6d5ab1499e51e0d7f0eac2efecb19327a38adae4b5221b8213e5280de",
+    "private_path": "WVS7_LOCAL_PRIVATE/WVS7.source.config.mapping-successor.v2.json"
+  },
+  "tests": {
+    "command": "python3 -m pytest -q rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_r35_i01_physical_metadata.py rawlsing_next/tests/test_pre553_r157_rule_grain_bridge.py",
+    "result": "29 passed, 3 subtests passed"
+  },
+  "totals": {
+    "declared_values_added": 1989,
+    "existing_values_changed": 1460,
+    "response_slots_processed": 390,
+    "slots_with_declared_missing": 383,
+    "successor_format_user_missing_range_values": 3427,
+    "successor_format_user_missing_value_values": 22,
+    "successor_observed_values": 12566,
+    "successor_system_missing_values": 390
+  }
+}
