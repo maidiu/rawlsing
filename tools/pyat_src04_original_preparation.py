@@ -165,6 +165,73 @@ def qualified_source_local_config(path):
                                    QUALIFIED_COORDINATE_SLOTS)
     return SourceConfig(doc),withheld
 
+def authenticate_carrier_roster(config, carriers, *, partition_variable, source_current,
+                                collect_native_keys=True, expected_census=None):
+    """Shared R3 retained-carrier entrance. All geometry is bound input data.
+
+    carriers: exact (Path, CountryReceipt) pairs obtained from a pinned index.
+    Authority is independently checked by the caller and throughout each read.
+    No country semantics, source-native identity or missing rows are inferred.
+    """
+    from rawlsing_next.pre553_country_numeric_carrier import CountryReader, CountryReceipt
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    source_sha=config.active_source_sha256
+    source_rows=config.active_row_count
+    width=len(config.document["physical_slots"])
+    slot=config.document["respondents"].get("source_native_key_slot")
+    require(partition_variable in {x["name"] for x in config.document["physical_slots"]},
+            "PARTITION_NOT_IN_PHYSICAL_SOURCE")
+    roster=set()
+    indexed={}
+    cells=[]
+    for path,receipt in carriers:
+        require(type(receipt) is CountryReceipt and receipt.country_key not in indexed
+                and receipt.source_sha256==source_sha and receipt.source_rows==source_rows
+                and receipt.country_variable==partition_variable and receipt.country_rows>0,
+                "COUNTRY_RECEIPT_SCOPE_MISMATCH")
+        if expected_census is not None:
+            require(expected_census.get(receipt.country_key)==receipt.country_rows,
+                    "INDEPENDENT_COUNTRY_CENSUS_MISMATCH")
+        with CountryReader(path,receipt,require_current=source_current) as reader:
+            ordinals=tuple(reader.row_ordinals())
+            require(len(reader.variables)==width and len(ordinals)==receipt.country_rows
+                    and tuple(sorted(set(ordinals)))==ordinals
+                    and not roster.intersection(ordinals),"COUNTRY_CENSUS_MISMATCH")
+            roster.update(ordinals)
+            if collect_native_keys and slot is not None:
+                ordinal,name=slot["ordinal"],slot["name"]
+                require(reader.variables[ordinal]==name,"NATIVE_KEY_SLOT_MISMATCH")
+                for cols in reader.iter_columns(name):
+                    cells.extend(cols[name].cells(ordinal,name))
+        indexed[receipt.country_key]=(path,receipt,ordinals)
+    require(roster==set(range(1,source_rows+1)) and
+            (expected_census is None or set(indexed)==set(expected_census)),
+            "INCOMPLETE_OR_OVERLAPPING_ORIGINAL_ROSTER")
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    return indexed,cells
+
+
+def project_retained_country(config, selected, key_cells, *, source_current):
+    from rawlsing_next.pre553_r157_projection_adapter import (
+        build_governed_c11_projection,row_native_keys_from_transport)
+    from rawlsing_next.pre553_source_backed_c11_facade import ExactPhysicalCellStream
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    path,receipt,ordinals=selected
+    keys=None
+    if config.document["respondents"].get("source_native_key_slot") is not None:
+        stream=ExactPhysicalCellStream(config.active_source_sha256,
+                    config.active_row_count,lambda:iter(key_cells))
+        keys=row_native_keys_from_transport(config,stream=stream)
+    projection=build_governed_c11_projection(config,source_sha256=config.active_source_sha256,
+        row_count=config.active_row_count,row_native_keys=keys,packed_routing=True,
+        country_row_ordinals=ordinals)
+    require(tuple(x.row_ordinal for x in projection.row_bindings)==ordinals
+            and len(projection.respondents)==receipt.country_rows,
+            "COUNTRY_PROJECTION_ROW_BINDING_MISMATCH")
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    return projection
+
+
 def execute_country_phase(args, *, source_id, path, receipt, projection, source_current,
                           retention_binding_factory=None, retention_current=None):
     """One R3 logical construction/preparation/reopen body for bound source profiles."""
@@ -279,35 +346,21 @@ def run_wvs_profile(args, repo):
     source_current()
     entries=wvs._receipt_entries(paths,policy,expected_sha256=args.physical_receipts_sha256)
     wvs._assert_no_unreceipted_artifacts(paths,entries)
-    roster=set()
-    for entry in entries.values():
-        receipt=entry["receipt"]
-        with wvs.CountryReader(paths.root/entry["path"],receipt,require_current=source_current) as reader:
-            ordinals=tuple(reader.row_ordinals())
-            require(len(reader.variables)==policy.source_columns and
-                    len(ordinals)==receipt.country_rows and len(set(ordinals))==len(ordinals)
-                    and not roster.intersection(ordinals),"WVS_CARRIER_ROSTER_DRIFT")
-            roster.update(ordinals)
-    require(roster==set(range(1,policy.source_rows+1)),"WVS_INCOMPLETE_CARRIER_ROSTER")
-    keys=wvs._selected_keys(ctx,entries)
-    require(len(keys)==1,"EXACT_ONE_COUNTRY_REQUIRED")
-    entry=entries[keys[0]]
+    selected_keys=wvs._selected_keys(ctx,entries)
+    require(len(selected_keys)==1,"EXACT_ONE_COUNTRY_REQUIRED")
+    carriers,cells=authenticate_carrier_roster(ctx.config,
+        ((paths.root/e["path"],e["receipt"]) for e in entries.values()),
+        partition_variable=policy.country_variable,source_current=source_current,
+        collect_native_keys=args.phase!="preflight")
+    path,receipt,ordinals=carriers[selected_keys[0]]
     print(json.dumps({"phase":"PHYSICAL_PREFLIGHT","source":policy.source_id,
-        "countries":len(entries),"rows":len(roster),"original_source_decoded":False}),flush=True)
+        "countries":len(carriers),"rows":sum(x[1].country_rows for x in carriers.values()),
+        "original_source_decoded":False}),flush=True)
     if args.phase=="preflight":
         return
-    # The existing helper calls the same live resolver repeatedly. Bind its
-    # checks to the externally held decision hash, including native-key reads.
-    original_require=ctx.resolver.require_current
-    def pinned_require():
-        result=original_require()
-        require(ctx.resolver.decision_sha256==args.decision_sha256,"EXTERNAL_WVS_DECISION_PIN_MISMATCH")
-        return result
-    ctx.resolver.require_current=pinned_require
-    native_keys=wvs._load_native_keys(ctx,entries)
-    projection=wvs._projection_for_country(ctx,keys[0],entry,native_keys)
-    del native_keys
-    source_current()
+    projection=project_retained_country(ctx.config,carriers[selected_keys[0]],cells,
+                                        source_current=source_current)
+    del cells
     if args.phase in ("prepare","reopen"):
         require(args.private_output is not None and args.pin_file is not None,
                 "EXPLICIT_NEW_WVS_PREPARATION_AND_CUSTODY_REQUIRED")
@@ -316,7 +369,7 @@ def run_wvs_profile(args, repo):
                     not target.resolve().is_relative_to(repo.resolve()),
                     "WVS_PREPARATION_MUST_BE_OUTSIDE_EXISTING_ESTATE_AND_REPOSITORY")
     return execute_country_phase(args,source_id=policy.source_id,
-        path=paths.root/entry["path"],receipt=entry["receipt"],projection=projection,
+        path=path,receipt=receipt,projection=projection,
         source_current=source_current,retention_current=retention_current)
 
 
@@ -408,43 +461,36 @@ def main():
     source_current()
     rows=checked_json(args.physical_root/"country_receipts.json",RECEIPTS)["receipts"]
     codec=R5TypedValueCodec()
-    carriers={}
-    all_ordinals=set()
-    key_slot=cfg.document["respondents"].get("source_native_key_slot")
-    keys_cells=[]
     started=time.monotonic()
+    key_slot=cfg.document["respondents"].get("source_native_key_slot")
+    expected_census={}
+    selected_key=None
+    pairs=[]
     for item in rows:
         receipt=CountryReceipt(**item["receipt"])
         code=codec.decode(json.loads(receipt.country_key))
         require(type(code) in (float,int) and int(code)==code and int(code) in COUNTRIES,
                 "UNEXPECTED_COUNTRY_CODE")
-        code=int(code)
-        require(code not in carriers and receipt.source_sha256==SOURCE and receipt.source_rows==7337
-                and receipt.country_rows==COUNTRIES[code] and receipt.country_variable=="country",
-                "COUNTRY_RECEIPT_SCOPE_MISMATCH")
-        path=args.physical_root/"private/countries"/Path(item["path"]).name
-        with CountryReader(path,receipt,require_current=source_current) as reader:
-            ordinals=tuple(reader.row_ordinals())
-            require(len(reader.variables)==181 and len(ordinals)==receipt.country_rows
-                    and not all_ordinals.intersection(ordinals),"COUNTRY_CENSUS_MISMATCH")
-            all_ordinals.update(ordinals)
-            # Only the configured native identity column, never a full matrix.
-            if key_slot is not None and args.phase!="preflight":
-                require(reader.variables[key_slot["ordinal"]]==key_slot["name"],"NATIVE_KEY_SLOT_MISMATCH")
-                for cols in reader.iter_columns(key_slot["name"]):
-                    keys_cells.extend(cols[key_slot["name"]].cells(key_slot["ordinal"],key_slot["name"]))
-        carriers[code]=(path,receipt,ordinals)
-    require(set(carriers)==set(COUNTRIES) and all_ordinals==set(range(1,7338)),
-            "INCOMPLETE_OR_OVERLAPPING_ORIGINAL_ROSTER")
-    print(json.dumps({"phase":"PHYSICAL_AUTHENTICATED","source":"SRC04","countries":7,
-          "rows":len(all_ordinals),"physical_bytes":sum(x[1].bytes for x in carriers.values()),
+        require(receipt.country_key not in expected_census,
+                "DUPLICATE_COUNTRY_RECEIPT")
+        expected_census[receipt.country_key]=COUNTRIES[int(code)]
+        if int(code)==args.country:
+            require(selected_key is None,"DUPLICATE_SELECTED_COUNTRY")
+            selected_key=receipt.country_key
+        pairs.append((args.physical_root/"private/countries"/Path(item["path"]).name,receipt))
+    require(len(expected_census)==len(COUNTRIES) and selected_key is not None,
+            "EXACT_HISTORICAL_COUNTRY_CENSUS_REQUIRED")
+    carriers,keys_cells=authenticate_carrier_roster(cfg,pairs,partition_variable="country",
+        source_current=source_current,collect_native_keys=args.phase!="preflight",
+        expected_census=expected_census)
+    print(json.dumps({"phase":"PHYSICAL_AUTHENTICATED","source":"SRC04","countries":len(carriers),
+          "rows":sum(x[1].country_rows for x in carriers.values()),
+          "physical_bytes":sum(x[1].bytes for x in carriers.values()),
           "seconds":time.monotonic()-started}),flush=True)
     if args.phase=="preflight":
         print("PREFLIGHT_ONLY__NO_C11_PREPARATION_OR_SCIENCE_CLAIM",flush=True)
         return
-    path,receipt,ordinals=carriers[args.country]
-    # Base configuration still binds the source grant; use the independently
-    # qualified historical runtime configuration for source-local projection.
+    path,receipt,ordinals=carriers[selected_key]
     cfg,withheld=qualified_source_local_config(args.qualified_runtime_config)
     require(cfg.document["respondents"].get("source_native_key_slot")==key_slot,
             "QUALIFIED_RUNTIME_NATIVE_KEY_SCOPE_MISMATCH")
@@ -454,14 +500,10 @@ def main():
         "response_slots":177,"coordinate_slots":3,"held_response_slot":"q217",
         "held_physical_slot_retained":True,"canonical_material_withheld":withheld,
         "new_authority_issued":False}),flush=True)
-    native_keys=None
-    if key_slot is not None:
-        stream=ExactPhysicalCellStream(SOURCE,7337,lambda:iter(keys_cells))
-        native_keys=row_native_keys_from_transport(cfg,stream=stream)
     t=time.monotonic()
-    projection=build_governed_c11_projection(cfg,source_sha256=SOURCE,row_count=7337,
-          row_native_keys=native_keys,packed_routing=True,country_row_ordinals=ordinals)
-    del keys_cells,native_keys
+    projection=project_retained_country(cfg,carriers[selected_key],keys_cells,
+                                        source_current=source_current)
+    del keys_cells
     projection_id=projection.cache_identity
     print(json.dumps({"phase":"COUNTRY_PROJECTION_ASSEMBLED","country":args.country,
           "respondents":len(projection.respondents),"response_slots":len(projection.response_slots),
