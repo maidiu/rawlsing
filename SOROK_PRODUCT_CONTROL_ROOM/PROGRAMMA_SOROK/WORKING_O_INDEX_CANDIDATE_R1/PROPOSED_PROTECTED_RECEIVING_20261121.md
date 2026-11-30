@@ -1,5 +1,55 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC receiving R8 — matching proposed paired addition
+
+**HQ_CURRENTNESS_HOLD, no protected lease.** Proposed MD: “R8 partial NEIGHBOR-A V historical actual antecedent/root/entry consumers and scoped MII profile control capital, 16 existing criteria at CIC 9f4d9c0d37d132af69c7a7dffe01ffe7e0018316; historical protected MII independent receipt conserved, modern public admission/privacy/research/deletion unestablished. No primary grade change or new execution. Existing protected R39+MII and MI factual correction unchanged.” Matching JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r8": {
+    "status": "PROPOSED_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "9f4d9c0d37d132af69c7a7dffe01ffe7e0018316",
+    "criteria": [
+      "NEIGHBOR-CIC-001.01",
+      "NEIGHBOR-CIC-002.01",
+      "NEIGHBOR-CIC-002.03",
+      "NEIGHBOR-CIC-005.01",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-024.01",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-009.02",
+      "NEIGHBOR-CIC-009.04",
+      "NEIGHBOR-CIC-010.01",
+      "NEIGHBOR-CIC-010.02",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-016.03",
+      "NEIGHBOR-CIC-018.02",
+      "NEIGHBOR-CIC-024.02",
+      "NEIGHBOR-CIC-024.03"
+    ],
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295530963"
+    ],
+    "scope": "HISTORICAL_PRODUCT_ROOT_AND_MII_DERIVATIVE_CONTROLS_ONLY",
+    "historical_mii_review": "5eabd82074fab9318cb50838feeb6e78743dffdd",
+    "protected_mii_merge": "521ae459091c5d4e4009f442257d74d50b2c55db",
+    "modern_review": "NOT_ESTABLISHED",
+    "public_entry_privacy_research_deletion": "HELD",
+    "new_runtime_execution": false,
+    "primary_grade_change": false,
+    "protected_adoption": false,
+    "owner": "competent PROGRAMMA and HOME/product/privacy owners"
+  }
+}
+```
+
+HOME owner proposals pending incorporation; complete operational owner/lease and protected receiving held.
+
+
 ## HOMESPEC R7 — matching proposed paired addition
 
 Proposed MD: “R7 exact candidate CIC b90c40647a2c913bf8eec9f49f37c52240b52cb5, 22 existing criteria, recorded direct user adult-only Nadia encounter; examined sourcefree operator entry/first surface does not qualify maturity, actual infant research fixtures not product bypass. Separate real invitation/identity, site/route rights, authored discrete acts, independent actor consequence, sensory receipt, mature entry and real service exit. R2/R13/R14 and integrated R87 receipts bounded; partial speech/decomposition and actual production authority unresolved. No primary grade or protected status change.” Matching proposed JSON (not applied):

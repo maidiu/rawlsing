@@ -1,5 +1,10 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R8 — inherited product consumers and derivative privacy controls (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r8--inherited-product-consumers-and-derivative-privacy-controls-2026-11-30), machine `9f4d9c0d37d132af69c7a7dffe01ffe7e0018316`, 16 existing criteria, cumulative 160 unchanged (not completeness). Historical actual S44 sampled histories/shared objective act and P6/S45/S47 sourcefree entry consumers are reusable capital, not modern day-conditioned/adult product entry. Protected MII/P6 explicit profile controls and independent review retained; modern source differs, scoped profiles not authenticated accounts, stop-learning not stop-recording, reset not whole deletion. No primary grade, new runtime or protected promotion; ledger unchanged. A V partial: translation and constitutional/archival remainder plus CO-B V pending. R7 custody closure and new A V receipt precede this transaction.
+
+
 ## HOMESPEC receiving R7 — actual encounter authority and independent contribution (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r7--actual-encounter-authority-and-independent-contribution-2026-11-30), machine `b90c40647a2c913bf8eec9f49f37c52240b52cb5`, 22 existing criteria, 160 distinct enriched cumulatively (not realization). Recorded adult-only Nadia boundary; actual operator-only R87 path and adverse infant fixture, not product bypass; authored discrete act vs independent consequence, interrupted speech/task decomposition unresolved. No new execution or grade promotion; ledger unchanged. Machine serialization compacted after transport failures, all prior values retained.
