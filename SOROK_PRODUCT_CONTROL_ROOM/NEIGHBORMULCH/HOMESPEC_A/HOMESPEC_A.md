@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R015-DUEL08
+
+Apply [DUEL01](A_DUEL_01.md) then [DUEL02–08](A_DUEL_02.md) in order. R014 economic corrections remain operative; R015 separates attempted and accomplished occurrence, verifies B R017/R018 at scoped fields and preserves three previously identified B residuals. No generalized extraction or historical audit. [Structured root](HOMESPEC_A.json).
+
 # Active revision notice — A-R014-DUEL07
 
 Apply [A_DUEL_01.jsonl](A_DUEL_01.jsonl) then [A_DUEL_02.jsonl](A_DUEL_02.jsonl) through DUEL07; [readable DUEL07](A_DUEL_02.md). R007 below remains immutable predecessor projection. R014 adjudicates B R017, corrects R009 C01/C04 and adds C05/C06, and governs continuation by HOME → HOMESPEC; 105 parents/558 constituents. Candidate only; exact scoped reciprocal verification and five narrow B residuals remain. No generalized historical certification or implementation grading.

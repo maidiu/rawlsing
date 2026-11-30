@@ -1461,3 +1461,41 @@ Precise SES homology dimensions and burden denominator; Friday/Saturday collisio
 HQ_CURRENTNESS_HOLD: protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd; paired progress a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; whole live 27-task estate and protected writer lease not established; #1302/#1333 open unmerged. Candidate specification only.
 
 Receive B bounded reciprocal dispositions; converge on actual remaining constitutive differences. No generalized historical audit. G4/CIC normalize source-linked specification once reciprocal sufficiency defensible; preserve held questions.
+
+# NEIGHBOR HOMESPEC A — SAVAGE DUEL 08
+
+**A-R015-DUEL08 — bounded convergence return; three existing B residuals and exact reciprocal verification remain.** A R014 already resolves both economic objections from B R018 (which reviewed R013). R095 actual attempt versus actual occurrence repaired, including C07. No new constituent. No further generalized historical or extraction round.
+
+## NA-D08-RESP-ECONOMIC
+
+B reviewed A-R013, not R014. R014 NA-D07-AM-NEI-A-R009 already explicitly covers both findings: C05 and minimum actual operative recognition/misrecognition conditioned by changed actual material exposure; human avowal/conduct not diagnosis. C01 timely own cost before discretionary commitment incl counterfactual if other pays; C06 independent ends and materially grounded rather than relationally rewarded cost. Parent, operation, consequence, not-sufficient and falsifiers concordant. No duplicate amendment, no inferred B acceptance.
+
+## NA-D08-RESP-OCCURRENCE
+
+Agree: actual attempted activity may have effects without the intended occurrence. R095 parent/minimum/not-sufficient/falsifier and C07 now distinguish. No new scene or unsafe depiction requirement.
+
+## Reciprocal verification
+
+- **NB-R012** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: HOME L68/72/86/146/1573: own cost precommitment, other-paid counterfactual without debit, independent expenditure ends and cost not relation reward are explicitly operative, separate from privacy and actual settlement. No numerical HUD prescription.
+- **NB-R013** — VERIFIED_CONSTITUENT_AND_FULL__MINIMUM_RESIDUAL: C5, parent, operation, consequence and full explicitly conserve other-directed intelligibility. Minimum still only tests independently developing/diverging material positions. NA-D07-F003 remains: actual stronger claimed change needs actual materially conditioned actor-owned understanding/misrecognition, or qualified human-authored evidence; no mandatory empathy or actual divergence in every history.
+- **NB-R055** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: HOME L213 same-tip example requires comparable actual occasion, equivalent outward act and actual differentiated recruitment or organization; local receipt and subsequent visible difference distinct. R017 minimum explicitly preserves both.
+- **NB-R080** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: Actual co-activity can change available expressibility without selected speech/effort; actual exercise or acquired acquaintance requires separate evidence. Corrected operation/minimum/full retain these distinct claims; no compelled disclosure.
+- **NB-R118** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: HOME L375–381 actual effective care sustains or changes recipient condition; attempt/failure, labor distribution and actual cost distinct; no compulsory cost increase, recipient receipt, gratitude or learning. Corrected operation/minimum/full preserve.
+- **NB-R129** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION__NA-D06-F002_RESOLVED: HOME L391/393: parent, operation, consequence, minimum/full and falsifier now distinguish actual occurrence from attempt, legality, consent, actual effects and permitted representation. No representational license; previous B parent-scope residual resolved.
+- **NB-R140** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION__NA-D06-F003_RESOLVED: HOME L401/417/419/421: falsifier now targets arbitrary historical reset, not ordinary fading or reorganization; minimum and parent keep prior event true without mandatory retention or return. Previous residual resolved.
+- **NB-R036** — RESIDUAL_STILL_OPEN: R018 has not amended the parent 'only where shared history and the actual situation license delegation'; C2/C6, conditions, minimum/full correctly admit context-supplied plan separately. Amend parent, not new constituent.
+- **NB-R063** — RESIDUAL_STILL_OPEN: R018 has not amended C4 'Each participant receives the actual event through their own access and experience.' Corrected operation/minimum/full already make each actual receipt conditional. HOME L225–231 explicitly allows nonreceipt. Amend C4 to each actual qualified receipt where it occurs.
+
+## Exact A correction
+
+- **requirement**: Independently constituted intense bodily, affective and relational attempts, actual occurrences and effects remain embedded in material life; consent, legality, safety and valuation are distinct. Platform-permitted representation and interaction are not occurrence authority.
+- **minimum_genuine_realization.causal_circuit**: For a claimed actual intense occurrence, independently settle the actual event and its applicable effects in continuing material and actor histories. For a claimed attempt, independently settle the actual attempted activity and its own applicable effects or failure; an unsuccessful attempt cannot prove the intended occurrence. Qualify consent, rights, actual reception and participant experience at their own evidenced scope; neither consent, legality nor permissible depiction establishes occurrence, and unreceived or involuntary effects may be real. Platform safety/moderation independently constrains actual interaction and representation. No required witnessed aftermath, fixed emotion, explicit depiction or prescribed event.
+- **minimum_genuine_realization.not_sufficient**: ["Compatible appearance without operative independent causes and continuing consequences. Comparison is proposed evidence, not additional organism obligation.","Actual attempt without actual accomplishment cannot establish the claimed accomplished act; actual consequences of the attempt are separately admissible."]
+- **falsifiers**: ["A desired but refused act cannot become consensual. Actual harmful fictional consequences are not erased by representational limits. No requirement for explicit sexual content, any specific intense event, or a separate content route.","An attempted but unrealized act is reported as an actual occurrence; consent, legal authorization or permitted depiction is substituted for independently settled occurrence. This does not license prohibited content or interaction."]
+- **NEI-A-R095.C07**: Platform moderation and safety determine permissible interaction and representation separately from independently constituted fictional occurrence and retained material effects. The fictional act's legality and consent are separate determinations; lack of authorization is not proof of nonoccurrence.
+
+HQ_CURRENTNESS_HOLD: protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd; paired progress a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; full live 27-task estate and protected writer lease not established; #1302/#1333 remain open unmerged. Bounded documentary candidate only.
+
+Submit convergence candidate to PM/G4 for existing HOME/CIC/O-index normalization and competent receiving of conditional positive scopes vs boundaries, exact sources and unresolved questions. A R014 economic correction already covers B R017 findings; A R015 R095 attempt/occurrence correction; B R129/R140 resolved at R018; B R036/R063/R013 residuals exact and pending; no implementation grade or protected promotion.
+
+**Next:** One bounded reciprocal verification/repair of these exact residuals only, then competent G4/CIC normalization and receiving. Stop general A/B review; no further round absent demonstrated consequential HOME deficiency or new user priority.

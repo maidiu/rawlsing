@@ -317,7 +317,7 @@
         }
       ],
       "dependency_interpretation": "Existing requirement_id and capability dependency lists are constitutive related-function references (including reciprocal feedback, shared boundaries and full-scope dependencies), NOT a DAG, mandatory coexecution list, prerequisite to every local minimum, owner claim or independent implementation demand. R105's guarded junctions give actual temporal directions; local source-qualified conditions determine applicability. G4 may normalize cross-worker representation later.",
-      "active_revision": "A-R014-DUEL07",
+      "active_revision": "A-R015-DUEL08",
       "active_review_partitions": [
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl",
@@ -332,17 +332,17 @@
         },
         {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-          "blob": "baef1808c52c72cc374131b92da982654c73b83c",
+          "blob": "e0e1cc3026a778059e56f95ea8f1504dd530911e",
           "readable_projection": {
             "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-            "blob": "e5766c8550f2f644115a9347ce5338c4099ceb85"
+            "blob": "be13b47e573d62f520ada516dd1e2121835ead06"
           },
           "mandatory": true,
-          "application_contract": "Apply DUEL01 then DUEL02→03→04→05→06→07 in record order; guarded named fields and constituent propositions, reciprocal anchors/claims and effective required IDs. R009 adds C05/C06; preserve R007 and prior records. HOME → HOMESPEC; no generalized historical certification gate. No implementation grades.",
-          "source_predecessor": "21047d907f92125c24436925852e85f01d219f55"
+          "application_contract": "Apply DUEL01 then DUEL02–08 in record order with exact predecessor field/constituent equality. R009 R014 correction remains effective; R095 C07 preserves identity. No new requirement, source block, or obligation. Prior checkpoints historical; unresolved historical material is not completion gate.",
+          "source_predecessor": "a2c2274fbb15ff1feb68806953ea1ebb64f3c84c"
         }
       ],
-      "revision_note": "Immutable R007 base and all earlier overlays conserved. R014: B R017 reciprocal adjudication; A R009 actual economic intelligibility, timely counterfactual own cost and independent expenditure terms; 105 parents/558 unique constituent identities after overlay. Direct user method governs; no generalized history audit.",
+      "revision_note": "Immutable R007 base; mandatory DUEL01 then expanded DUEL02–08. R015 corrects attempt/occurrence and reconciles selected B R017/R018; preserve all 105/558 identities; no generalized review.",
       "direct_user_receipts": [
         {
           "id": "NA-D02-U01",
@@ -51883,34 +51883,38 @@
           "new_reciprocal_correction_claims": 31
         }
       },
-      "active_revision": "A-R014-DUEL07",
+      "active_revision": "A-R015-DUEL08",
       "active_review_partition": {
         "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
-        "blob": "baef1808c52c72cc374131b92da982654c73b83c",
+        "blob": "e0e1cc3026a778059e56f95ea8f1504dd530911e",
         "readable_projection": {
           "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
-          "blob": "e5766c8550f2f644115a9347ce5338c4099ceb85"
+          "blob": "be13b47e573d62f520ada516dd1e2121835ead06"
         },
         "mandatory": true,
-        "application_contract": "Apply DUEL01 then DUEL02→03→04→05→06→07 in record order; guarded named fields and constituent propositions, reciprocal anchors/claims and effective required IDs. R009 adds C05/C06; preserve R007 and prior records. HOME → HOMESPEC; no generalized historical certification gate. No implementation grades.",
-        "source_predecessor": "21047d907f92125c24436925852e85f01d219f55"
+        "application_contract": "Apply DUEL01 then DUEL02–08 in record order with exact predecessor field/constituent equality. R009 R014 correction remains effective; R095 C07 preserves identity. No new requirement, source block, or obligation. Prior checkpoints historical; unresolved historical material is not completion gate.",
+        "source_predecessor": "a2c2274fbb15ff1feb68806953ea1ebb64f3c84c"
       },
       "duel_progress": {
-        "status": "RECIPROCAL_REVIEW_IN_PROGRESS__NARROW_RESIDUALS",
+        "status": "BOUNDED_CONVERGENCE_PENDING_EXACT_RECIPROCAL_AND_COMPETENT_RECEIVING",
         "counts": {
           "A_amendments": 1,
-          "changed_fields": 6,
-          "changed_constituents": 2,
-          "added_constituents": 2,
-          "source_links": 7,
-          "counterpart_verifications": 15,
-          "new_residual_findings": 3,
-          "author_responses": 1
+          "changed_fields": 4,
+          "changed_constituents": 1,
+          "added_constituents": 0,
+          "source_links": 0,
+          "counterpart_verifications": 9,
+          "author_responses": 2,
+          "new_residual_findings": 0,
+          "prior_B_residuals_resolved": 2,
+          "prior_B_residuals_open": 3,
+          "A_ordered_predecessor_checks": 145,
+          "B_selected_ordered_predecessor_checks": 53
         },
         "effective_constituent_count": 558,
-        "overlay_application": "AUTHOR_IN_MEMORY_ORDERED_140_FIELD_AND_CONSTITUENT_PREDECESSOR_CHECKS_PASS__7_RECIPROCAL_SOURCE_BLOCK_EXISTENCE_CHECKS",
-        "independent_verification": "Seven A DUEL05 response dispositions, eight B R017 scoped finding dispositions; three partial verdicts, five narrow B residuals including DUEL06; B verification of A R011–R014 pending.",
-        "next": "Receive B exact A R011–R014 replies and five narrow B residuals (R036/R063/R013/R129/R140); converge against HOME, not generalized historical review. Preserve explicit questions and submit defensible exact-source specification to competent G4/CIC; no implementation grade."
+        "overlay_application": "AUTHOR_IN_MEMORY_ORDERED_FIELD_AND_IDENTITY_CHECK_PASS",
+        "independent_verification": "B R018 scope conserves A R013 reviews; A R014/R015 B review and three B residual corrections pending",
+        "next": "One bounded reciprocal verification/repair of these exact residuals only, then competent G4/CIC normalization and receiving. Stop general A/B review; no further round absent demonstrated consequential HOME deficiency or new user priority."
       }
     }
   ]
