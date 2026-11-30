@@ -1,3 +1,152 @@
+# NEIGHBOR HOMESPEC B — NB-R017-HISTORICAL-INHERITANCE
+
+Mandatory active R017 amendments after R016 and earlier overlays; predecessor projection preserved below. Scoped historical review, not an exhaustive predecessor inheritance certificate or implementation grade.
+
+## Source adjudications
+
+### NB-R017-F001
+**HOME:** HOME separates actual material divergence, private resources, felt seriousness and extra-game exposure. Retained direct-user R9-06 and original R9 IV specify changing capacity to apprehend another person's financial pain, not only one's own strain.
+
+**Residual:** B R013 conserves independent ledgers and later feasibility, but not other-directed practical/affective intelligibility. A DUEL05 R009.C04 recovers own strain and capacity to sacrifice but still does not exhaust that distinction.
+
+**Disposition:** Preserve changing material conditions as potentially conditioning understanding or misrecognition of another's burden, in either direction, without knowledge of balances, mandatory empathy or automatic lesson. Separate own strain, actual other's burden and actor-owned/human-authored understanding.
+
+**Anchors:** HOME L68, HOME L72, HOME L86, HOME L770; R7 ee42267a4028 L116–118; R8 96765b57a75f L94–104; R9 e46ec5ce9a4a L48–58.
+
+### NB-R017-F002
+**HOME:** The resource interface makes own contemplated sacrifice legible prior to consequential choice. R9 L44 preserves own hypothetical cost even if Nadia pays; R7 L100–102 preserves independent spending ends and rejects cost distortion for anticipated relationship benefit. HOME L146 protects human choice at an actual resource fork.
+
+**Residual:** B R012 and A R009 preserve own preview/privacy but not explicitly its timely counterfactual function or non-relational cost valuation and independent expenditure purposes.
+
+**Disposition:** Preserve grounded own burden prior to commitment, including hypothetical own cost when another pays, with no fictitious debit or automatic knowledge of other cost. Cost reflects actual terms, not predicted attachment. No compulsory numerical HUD, account-management loop or prescribed spending scene.
+
+**Anchors:** HOME L72, HOME L86, HOME L146, HOME L1573; R7 ee42267a4028 L92–106; R8 96765b57a75f L72–90; R8 96765b57a75f L162–174; R9 e46ec5ce9a4a L36–46.
+
+### NB-R017-F003
+**HOME:** Exact defined structural peerhood and equal ordinary burden survive; R7 broad comparability superseded. R8's claim of precise knowledge of Nadia's cost via own HUD explicitly reversed in R9 and L1573.
+
+**Residual:** Not a surviving omitted mandate: automatic comparative knowledge conflicts with nonannounced equality, privacy and distinct obligations.
+
+**Disposition:** Retain actual initial match and own cost, possible grounded comparative interpretation; do not restore automatic knowledge or a didactic bar. 18% illustration and denominator not settled.
+
+**Anchors:** HOME L68, HOME L70, HOME L72, HOME L86, HOME L1573; R7 ee42267a4028 L104–106; R8 96765b57a75f L56–66; R8 96765b57a75f L150–174; R9 e46ec5ce9a4a L24–46.
+
+### NB-R017-F004
+**HOME:** Opening derives from actual Nadia life and intelligible ordinary occasion. R9 corrects endless bespoke hooks and absolute ban on prior dialogue; bounded mundane consent survives.
+
+**Residual:** No new substantive omission demonstrated in these selected opening passages; reference-day proposal unsettled.
+
+**Disposition:** Preserve genuinely available opportunity, not person-resampling or guaranteed receptiveness; particular dinner/keys/rice illustrations not required scenes.
+
+**Anchors:** HOME L32, HOME L40, HOME L42, HOME L44, HOME L58, HOME L1574, HOME L1575; R8 96765b57a75f L42–54; R8 96765b57a75f L108–144; R9 e46ec5ce9a4a L70–119.
+
+### NB-R017-F005
+**HOME:** Independent absent life, public-fact vs actor perception, branch-local histories and human comparative testimony survive. R7 time elasticity does not settle HOME L337 collision; scarce roll counts, commerce, credit and reference-day mechanics earlier alternatives.
+
+**Residual:** No proof older roll/paid-release or fixed pool policy automatically binds present in-game constitution; L442 retains outside-HOME service boundary.
+
+**Disposition:** Preserve positive comparative testimony, causal continuity and independent actor activity. Hold service design and temporal collision; no feature reinstatement by heading.
+
+**Anchors:** HOME L122, HOME L126, HOME L281, HOME L283, HOME L331, HOME L335, HOME L337, HOME L357, HOME L359, HOME L442; R7 ee42267a4028 L108–120; R7 ee42267a4028 L278–302; R9 e46ec5ce9a4a L190–224; R9 e46ec5ce9a4a L226–248.
+
+### NB-R017-F006
+**HOME:** HOME L213 positively contrasts comparable material occasion and same outward response with actual differentiated receipt/recruitment; A DUEL05 R045 now explicitly separates local receipt from comparative claim.
+
+**Residual:** B R055 minimum could credit generic inner difference without comparable occasion and equivalent tip.
+
+**Disposition:** Require actual differentiated operative receipt/recruitment under comparable actual occasion and equivalent outward response for this specific comparative scope; no compulsory contrast, visible difference or later formation in every encounter.
+
+**Anchors:** HOME L198, HOME L211, HOME L213, HOME L233.
+
+### NB-R017-F007
+**HOME:** HOME L269 changes field of what is sayable, not compulsory effort/expression. L367/371/375 actual reproduction can sustain rather than change a condition; material benefit and child/adult receipt distinct.
+
+**Residual:** B R080 operation serializes effort/expression; R118 min blurs effective and failed care and could demand new cost/change. A DUEL05 R062/R088 stronger.
+
+**Disposition:** Separate actual changed available field from subsequent recruitment/expression, actual learning from co-presence; distinguish contribution, sustained/changed condition, genuine failure and incurred cost, with separate receipt.
+
+**Anchors:** HOME L269, HOME L271, HOME L367, HOME L371, HOME L375.
+
+### NB-R017-F008
+**HOME:** R1 corrected establishes distinct learned models, historically situated surface and user authorship. Its anti-entrapment wording is qualified by direct subsequent three-way dynamic surface and actual progressive enclosure.
+
+**Residual:** Categorical prohibition of enclosure superseded, not provenance or independent world. Dual model survives B R048/R050/R091–103 and A R040/R069–078.
+
+**Disposition:** Conserve actual independent models, true feedback without counterfeit antecedent evidence, opportunity for human-owned undoing and neutral material; no mandatory corrective outcome, profile or universal disclosure.
+
+**Anchors:** HOME L166, HOME L170, HOME L172, HOME L176, HOME L178, HOME L182, HOME L192; R1_CORRECTED ce0161b2cebd L62–84; R1_CORRECTED ce0161b2cebd L116–132.
+
+## Guarded requirement amendments
+
+### NB-R013
+**requirement:** Allow initially homologous local material positions to diverge through independently admitted work, pay, debt and household history. Preserve historically conditioned intelligibility of another person's financial burden, not simply different ledgers.
+
+**operation:** Carry independent economic events into distinct accounts, relative burden and later feasible activity; no automatic re-equalization or announcement. When encountered, changing material conditions can condition actor-owned understanding or misrecognition of another's sacrifice; human felt response remains human-owned.
+
+**consequence:** Independent histories may change actual relative burden, practical possibilities and the felt intelligibility of another's sacrifice; own pressure, other's burden and understanding remain distinct.
+
+**full_specified_realization:** Persist independently developing pay, debt, expenditure and household obligations; actual subsequent opportunities and burdens diverge under different events, and knowledge of divergence requires qualified access. Actual divergence can precede or fail to change a particular subsequent opportunity; evidence of differing feasibility required only where claimed. Preserve the distinct path from own actual material conditions through lived encounter to potentially changed understanding of another's burden. Actual claimed actor-owned change must be operative; human change needs authored or qualified evidence, not diagnosis. No mandatory divergence, empathy, awareness or lesson.
+
+**falsifiers:** ["A hidden balancing policy reequalizes resources after each encounter.","A separate ledger alone cannot establish the stronger historically mediated intelligibility function; compulsory emotion or automatic disclosure fails."]
+
+- NB-R013.C5: Changing actual local economic conditions can alter the practical and felt intelligibility of another person's sacrifice or financial difficulty, including increased or diminished capacity to recognize it without knowing their balance or that positions have diverged. Own strain, objective other burden and actually acquired understanding remain distinct; no compulsory empathy, diagnosis or lesson.
+
+### NB-R012
+**operation:** Expose own coarse resource/cost preview when useful; let paying, splitting, covering, asking, concealing, declining and actual transfers have distinct consequences and possible meanings. Supply relevant own cost before the consequential choice; own hypothetical cost remains intelligible if another pays, without own debit or certification of the other's burden. Preserve independent expenditure ends and no relationship-conditioned cost distortion.
+
+**minimum_genuine_realization:** Preview: actual own actionable cost or condition in time for the choice, without Nadia finance disclosure. A declined or other-paid expense can supply own counterfactual cost without fictitious debit. Expenditure: actual selected payment/transfer/refusal under independent constraints settles applicable effect. Other receipt separate if present; divergence R013. Preview needs no transaction or observer. Counterfactual cost and independent spending are separate positive scopes.
+
+**full_specified_realization:** Support own coarse resource/cost evidence when useful, actual payments/splits/declines/transfers, independent consequences and negotiated social meanings; finance remains private absent qualified conversation/observation or other access. Separate preview, transaction, receipt and divergence; no re-equalization. L1573 own-resource preview is not narrated comparison; R011.C7 preserves non-narration. Preserve timely decision-relevant own projection, other-paid counterfactual and independent spending purposes, not an account-management game or relationship-conditioned resource valuation. Exact visual policy and denominator remain open.
+
+**falsifiers:** ["Matching grants financial omniscience; expense button produces no resource change.","Receipt-only cost after irreversible discretionary purchase cannot establish timely agency; a hypothetical offer is debited although another pays; projected material cost changes solely to reward relational outcome."]
+
+- NB-R012.C7: Before a consequential local purchase or commitment the human can obtain timely world-grounded evidence of own relevant burden adequate to choose, including own contemplated expense when another actually pays. Preview is not debit, proof of another's cost, required precise balance or mandatory purchase.
+- NB-R012.C8: Local resources remain available for independently authored ends, not exclusively Nadia. Equivalent actual expense terms and own resource conditions yield grounded own-cost presentation, not cost adjusted to reward anticipated attachment or helpfulness. Genuine different terms can yield different burden.
+
+### NB-R055
+**minimum_genuine_realization:** Actual event and actor-specific history produce operative particular receipt, appraisal, recruitment or inhibition at local scope. Specific same-tip differential function requires independently constituted actors or qualified contrasted histories under comparable actual occasion and equivalent outward act, with actual differentiated person-owned receipt/recruitment or operative organization despite equivalence. No compulsory contrast in every encounter or later visible/durable divergence; different emotion labels or different tips alone cannot prove this particular claim.
+
+**full_specified_realization:** Support divergent and convergent reception under equivalent or changed speech/material opportunity, variable awareness and concealment, context-dependent reversal, later reinterpretation and different or unchanged future activity. Do not demand outward differentiation to prove real internal history. Later actor-owned explanation can be materially/psychologically consequential and still wrong about original reception or recruitment; original event and actual contemporaneous operation do not acquire retrospective authority from the account. Distinguish this comparative positive scope from local receipt and author explanation.
+
+
+
+### NB-R080
+**operation:** Actual co-activity changes historically relevant practical circumstances of possible expression/reception including timing, gaze, audience, pressure or obligation. Actor-owned reachable field may change without new recruitment or effort; actual effort, performance, receipt or learning needs separate evidence when claimed.
+
+**minimum_genuine_realization:** Actual co-activity changes a relevant real condition of thought, expression or receipt so the situated available field actually differs. Recruitment/effort, speech or inhibition separately established where claimed; new speech and durable effect optional. Positive learning through practice needs qualified receipt or actual human-authored evidence, not mere co-presence.
+
+**full_specified_realization:** Different actual activities can alter thought, sayability, unsayability, joking possibility and misunderstanding. Preserve changed reachable expression, actual selected/performed act, qualified receipt and later self-receipt; enjoyable silence and practical acquaintance without interview or disclosure remain real. Distinguish available field, exercised use and learned acquaintance; no compulsory speech.
+
+
+
+### NB-R118
+**operation:** Adjudicate care need, means, actual contribution or genuine attempt/failure and consequential distribution of labor. Effective care actually sustains or changes recipient condition or practical possibility. Preserve incurred costs including background reproduction, not invented costs or compulsory new change. No automatic recognition, gratitude or acquisition.
+
+**minimum_genuine_realization:** Actual care need, means and attempted/performed contribution settle applicable world result, including genuine failure. Positive effective care requires recipient condition or continuing practical possibility actually sustained or changed by contribution. Preserve actual incurred costs/distribution; no obligatory increased cost or changed recipient state in each successful sustaining act. Polycentric claim requires actual contributing causes/constraints, not roster; no obligatory observer, receipt or later obligation.
+
+**full_specified_realization:** Food, cleaning, medicine, housing, care, transport, legal rights, emotional labor, labor allocation and shift coverage; routine compression retains costs. Connect actual unseen labor and institutional power to common result, stage-specific receipt/acquisition R119/R120. Distinguish sustaining care, changed condition and failed attempt; material benefit, incurred burden, recipient receipt and acquisition remain distinct.
+
+
+
+## A DUEL05 responses
+
+- NA-D05-F001: Agree at stated scope: R015 R050 parent and R044/R046 distinguish lawful access and finite selection; A R040 replacement preserves positive three-way feedback, no mandatory resistant cue or automatic correction.
+- NA-D05-F002: Agree: B R015 R099 requires actual operative mistaken attribution; R103 requires actual shared-world contribution for stronger practical return, not generic model or available path. A R075/R078 agree at scoped fields.
+- NA-D05-F003: Agree with specific same-tip contrast; B R055 corrected now.
+- NA-D05-F004: Agree: B R015 R017 genuine failed attempt distinct from success, R036 current legitimate plan vs acquired delegation, R037 labor allocation may differ despite equal elapsed time/result.
+- NA-D05-F005: A correction valuable but partial: original R9 IV and L770 reach changing capacity to apprehend another's financial pain, not just own strain. B R013 and R012 corrected; A invited to refine R009. R8 automatic knowledge superseded.
+- NA-D05-F006: Agree: B R080 changed available field vs exercised use and R118 effective sustaining care vs failed attempt corrected.
+- NA-D05-F007: Agree: B R015 R063/R143 and R016 R143 preserve conditional junctions and available/exercised distinction; A R053/R105 amendments concordant at those fields.
+
+## Remaining / authority
+
+- Unexamined original predecessor passages remain open, especially R2–R6 and R1/R7–R9 remainder; no whole semantic equivalence certificate. A review R015–R017 and prior-finding qualifications.
+- Exact SES dimension/burden definition, flourishing, time collision, reference day and phenomenal proportions unresolved. Protected currentness/receiving held.
+
+HQ_CURRENTNESS_HOLD — protected progress pair at 827714e83743056939894a39736d72ea16bdc6dd, blobs a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; whole contemporary 27-task estate and protected writer lease not established. PM/G4 receive exact corrected candidate and prior-finding qualifications into existing HOME/CIC and paired progress when authorized. No implementation grade.
+
+---
+
 # NEIGHBOR HOMESPEC B — NB-R016-HOME-REINTERROGATION
 
 Mandatory active R016 amendments after R015 and prior overlays; predecessor projection preserved below.
