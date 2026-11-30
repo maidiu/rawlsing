@@ -2051,14 +2051,17 @@ def _packed_routing(doc,questions,respondents,*,active_rows,selected_rows=None):
     """
     from itertools import chain,groupby
     from rawlsing_next.pre553_source_backed_c11_facade import _PackedRoutingFacts
+    # The country projection has already validated the selected ordinal set.
+    # ALL means ascending source order, not a full-wave scan per rule.
+    selected_order=None if selected_rows is None else tuple(sorted(selected_rows))
     def rules():
         for rule in doc["routing"]:
             selector=rule["row_selector"]
-            rows=range(1,active_rows+1) if selector=="ALL" else tuple(selector)
+            rows=(range(1,active_rows+1) if selected_order is None else selected_order) if selector=="ALL" else tuple(selector)
             if selector!="ALL" and any(row<1 or row>active_rows for row in rows):
                 raise SourceConfigurationFactoryError(
                     "routing row selector is outside the active source row range")
-            if selected_rows is not None:
+            if selected_rows is not None and selector!="ALL":
                 rows=(row for row in rows if row in selected_rows)
             dependencies=tuple(_ref(x) for x in rule.get("dependency_refs",()))
             # Universe is part of the shared template. Never coalesce
