@@ -7,5 +7,17 @@
   "start_here_blob": "ce46a5a26763ffea44f6f2fa0f4151eebb61f579",
   "specification_commit": "bbda229192b1bd7f90bd6e4479f4482af77723c6",
   "reviewed_B_cut": "2c5d509a5889b6734775d39c5a7b4fecef3b1098",
-  "status": "SUCCESSION_BANK_ONLY__NO_PROTECTED_AUTHORITY"
+  "status": "SUCCESSION_BANK_ONLY__NO_PROTECTED_AUTHORITY",
+  "live_continuation": {
+    "revision": "A-R013-DUEL06",
+    "predecessor_specification_commit": "a33bea204baf227987dd157c66c822ebcba08495",
+    "root_path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json",
+    "root_blob": "e5f44dfe33e6615327c88ab737d976cad6b5dd25",
+    "overlay_path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl",
+    "overlay_blob": "9bcb7d7c45f9d0bd4ea2571c1570a006778275d7",
+    "readable_path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.md",
+    "readable_blob": "d8debd8157a6cc69a90176b6c0c45fa7b00fc8f8",
+    "status": "CANDIDATE_ONLY__READ_NA-DUEL06_AFTER_BANK",
+    "note": "Dated bank and manifest remain immutable; resolve live branch and read active root/checkpoint for work after A-R012. No new archive or protected authority."
+  }
 }

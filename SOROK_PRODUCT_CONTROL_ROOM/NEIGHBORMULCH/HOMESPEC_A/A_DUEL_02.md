@@ -1341,3 +1341,71 @@ Independent B exact review of R011/R012 and full later-B constituent amendments 
 HQ_CURRENTNESS_HOLD: protected writer lease and full 27-task paired progress reconciliation not established; bounded user-authorized candidate corrections only.
 
 Competent PM/G4 receive exact R012 into existing HOME/CIC/O-index and paired CURRENT_PROGRESS: R040 dynamic three-ground selection is positive capability, not anti-feedback guard; separate same-tip differentiation, false attribution, actual practical return, available vs exercised powers, sustaining material care and guarded circuit. No implementation promotion.
+
+# NEIGHBOR HOMESPEC A — SAVAGE DUEL 06
+
+**A-R013-DUEL06 — candidate author amendments, independent B verification pending.** Exact HOME `f1ed9d41ea8c5d004786b8218dfeec86a9afbf82`; B R016 source `cc702d00280784452c5569c15e762bcb27fbdeb9`. A/B live deltas from bank were succession-only. Existing A R007 body and 105 parent / 556 effective constituent IDs conserved. No new requirement or constituent, no implementation grade.
+
+## Source-grounded dispositions
+
+### NA-D06-F001 — PARENT_OPERATION_AND_PRESENTATION_SCOPE
+
+A R009.C01 already contains nonannouncement; A R008 entry operation and falsifiers do not carry it, and consequence implies guaranteed later divergence. R009 parent can be read as forbidding ordinary acquired financial evidence. B R016 positive correction is source-supported, but do not duplicate A's already existing condition.
+
+**Correction:** Amend A R008/R009 parent/operation/threshold/falsifiers; one existing nonannouncement constituent, distinct material/presentation verdicts. Exact SES dimensions held.
+
+### NA-D06-F002 — PARENT_OPERATION_SCOPE_AMBIGUITY
+
+B's R016 conditions and full scope correct occurrence/representation but parent and operation still say 'Lawfully represent occurrence/effects'; consequence says experiences 'within platform safety'. Read literally, this can erase unwitnessed/unrepresentable historical effects or confuse platform presentation with world possibility. A R095 operation also conflates consent constraint with event admission despite corrected C01/C07. This is a documentary scope issue, not an assertion that B requires prohibited depiction or that any runtime violates it.
+
+**Correction:** B explicitly name separate occurrence/effect continuity and permitted representation in parent/operation/consequence; no universal consent or depiction prerequisite. A R095 operation/minimum amended. Platform rules remain binding on actual interaction and depiction.
+
+### NA-D06-F003 — FALSIFIER_SCOPE_AMBIGUITY
+
+B R140 minimum explicitly permits fading/reorganization; inherited falsifier 'ending deletes memory' is ambiguous as to ordinary historically conditioned forgetting versus arbitrary relation-reset erasure. A R103 allows retained residues and no further encounter without requiring ongoing retention.
+
+**Correction:** Replace B falsifier with 'Changing relation status or resetting the branch arbitrarily erases prior occurrence or warranted residues; ordinary historically constituted forgetting/reorganization remains lawful.' Preserve fixed actual history versus mutable psychological memory. This is clarification of scope, not a new retention rule.
+
+## Counterpart scoped verification
+
+- **NB-R011** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: L68–72/1573 explicitly distinguish actual exact world-owned initial SES from nonnarration. R016 C7, operation and full scope preserve both. Local material minimum needs no transaction; presentation boundary remains applicable independently. No new external disclosure restriction or actual SES dimensional definition is inferred.
+- **NB-R012** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: Own cost preview does not disclose finances by homology; R011.C7 governs nonannouncement. Actual ordinary acquired financial evidence remains possible. Preview and actual transaction independently scoped.
+- **NB-R109** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: HOME L128/130/333/339/375: actual compressed duration retains costs and historical binding without mandatory subsequent use, encounter or development. B R016 preserves distinct actual later consumer claim.
+- **NB-R122** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L375/377/381: material benefit, consent, attachment, practical refusal and valuation may conflict; benefit does not depend on free acceptance or gratitude. Chosen interdependence still requires actual choice. Offered choice is not proof of actual material benefit; only its own scope is sufficient.
+- **NB-R125** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L383: nonpossession is not submission. Situated possibility to dissent, refuse, protect or leave can exist without exercise. Claimed exercised dissent or protection needs actual authored contribution and independently settled result.
+- **NB-R126** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L385/395: anonymous or unrecognized help can have actual material effect without relation progress. Knowledge, care, attachment and kinship each distinct; offered opportunity alone cannot establish actual help.
+- **NB-R127** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L387/395: attempted harmful conduct, actual harm, receipt and blame are nonidentical. Actual harm requires actual effect; unrecognized harm or advantage need not be punished or later exposed.
+- **NB-R129** — VERIFIED_MINIMUM_AND_FULL_CORRECTION__PARENT_SCOPE_RESIDUAL: L391/393: amended conditions and full scope explicitly separate fictional occurrence from permissible representation; minimum no mandatory receipt or witnessed aftermath. Parent/operation and consequence still carry older narrower framing; see NA-D06-F002. No blanket acceptance.
+- **NB-R137** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L411: actual rupture, altered access, apology, restitution and affection are noncoincident. R015 minimum preserved in R016; no obligatory repair or further meeting.
+- **NB-R140** — VERIFIED_MINIMUM__FALSIFIER_SCOPE_RESIDUAL: L401/417/421: R016 minimum correctly allows ending without later meeting or compulsory psychic retention/enactment. Falsifier 'ending deletes memory' needs scope distinguishing arbitrary reset from historical fading; see NA-D06-F003.
+- **NB-R141** — VERIFIED_SCOPED_EFFECTIVE_MINIMUM: L419: irreversible history and human right to cease are compatible; actual exit unnecessary to establish available freedom. Actual departure remains separately consequential without vendor guilt.
+- **NB-R143** — VERIFIED_SCOPED_EFFECTIVE_CORRECTION: L48/50/52/429/431/433/436: quiet situated encounter can qualify before authored operation; exercised activity and completed reciprocal historical effect require their own occurrence. Full system retains genuinely connected powers and actual causal junctions where applicable, not a spectator surface or guaranteed feedback. R143.C6 connects acquired joint practice to operatively available later encounter; no need to require exercise in every history.
+
+## Effective A field amendments
+
+### NEI-A-R008
+
+- **operation**: Actually instantiate the matched world-owned constraints and opportunities at entry, preserving unmatched differences. The combined entry experience also obeys R009.C01: initial equivalence is not narrated; own-cost information, not comparative finance disclosure, is available at its relevant scope. A breach of presentation does not retroactively undo an actual material match.
+- **consequence**: Exact initial material peerhood coexists with irreducible lived histories and potentially different interpretations, practices and valuations; later independently settled material histories may diverge. Neither a different subjective response nor later divergence is compulsory.
+- **minimum_genuine_realization.causal_circuit**: An explicitly warranted multidimensional SES relation is actually instantiated in both entry positions, including same ordinary relative purchase burden, with relevant operative material constraints. No transaction, choice or later divergence necessary to constitute entry equivalence. Testing a resource-conditioned choice can demonstrate the match but is not part of its definition. Non-narration is independently required by R009.C01 for the combined entry encounter; do not confuse its violation with absence of the material relation.
+- **falsifiers**: ["Calling one same-price or same-bar example exact SES, shrinking the accepted match to convenient coordinates, or fabricating equal obligations falsifies the material claim. Exact authorized dimensions remain held.","For the combined entry encounter, narrating the match or exposing Nadia's finances through the match violates R009.C01/C02 even if R008's material equivalence is actual."]
+- **dependencies**: [{"requirement_id":"NEI-A-R007"},{"requirement_id":"NEI-A-R023"},{"requirement_id":"NEI-A-R026"},{"requirement_id":"NEI-A-R009"}]
+
+### NEI-A-R009
+
+- **requirement**: Provide the visitor's own actionable resource/cost preview without privileged disclosure of the Other's balance or subjective strain. Neither initial equivalence nor subsequent asymmetric change is narrated as a system comparison; do not re-equalize. Actual lawful conversation, observation or other acquired evidence remains possible.
+- **operation**: Apply independently governed income, obligation and resource histories; derive applicable own burden and feasibility, surface own coarse costs when useful. Actual pressure enters qualified actor experience/recruitment where encountered, not a mandatory emotion calculation. No narrated initial match, automatic comparative divergence announcement or Nadia balance display; preserve independently acquired evidence from actual conversation, observation or other lawful access as evidence, not an automatically privileged second ledger.
+- **minimum_genuine_realization.causal_circuit**: Own-resource preview requires actual world-grounded actionable own cost/condition, without announcing initial equivalence or disclosing Nadia's private finances through the match. Expenditure function requires actual selected transaction or refusal with applicable constraint and independently settled effect; no Other receipt required. Divergence function requires changed independently governed resource/obligation history, when claimed, without automatic announcement or re-equalization. Ordinary qualified financial disclosure or inference is distinct from privileged narration and may occur. These subfunctions need not co-occur.
+- **minimum_genuine_realization.not_sufficient**: ["Mirrored ledgers, hidden top-up, automatically narrated equivalence or comparative inequality, or automatic emotional inference."]
+- **falsifiers**: ["Narrator announces exact entry equivalence or later asymmetric change, exposes Nadia's unobserved balance through homology, or automatically resynchronizes independent resources. Actual lawful acquired evidence is not the prohibited operation.","A purported own-resource preview is not grounded in own material costs, or an actual settled expense leaves no applicable resource consequence."]
+
+### NEI-A-R095
+
+- **operation**: Independently settle qualified fictional attempts, occurrences and actual material consequences under their specific bodily, historical, legal and social conditions. Distinguish consent, legality and safety from whether an act or harm actually occurred; preserve ongoing care, wages, health and ordinary-life obligations. Separately apply applicable platform safety/moderation to representation and interaction. No prohibited depiction is needed or authorized.
+- **minimum_genuine_realization.causal_circuit**: For a claimed actual intense event, independently settle the qualified occurrence or attempt and applicable actual effects in continuing material and actor histories. Distinguish consent, rights, actual reception and participant experience only at their own evidenced scope; neither lawful depiction nor consent is evidence that a fictional occurrence happened, and unreceived or involuntary effects can be real. Platform safety/moderation separately constrains representation and interaction. No required witnessed aftermath, fixed emotion, explicit depiction or prescribed event.
+
+HQ_CURRENTNESS_HOLD: protected PRE-MAIN 827714e83743056939894a39736d72ea16bdc6dd; R39+MII paired blobs a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; full contemporary 27-task estate and protected writer lease not established. PM R008 scoped construction endpoint only; #1302 and #1333 unmerged. Bounded specification candidate only.
+
+PM/G4: receive A-R013's exact-source candidate correction through existing HOME/CIC/O-index and paired CURRENT_PROGRESS; distinguish exact initial SES from nonnarrated presentation (existing R009.C01–C03, B R011.C7), independently settled resource divergence, and world occurrence/consent/platform representability; retain B R129 parent-scope and R140 falsifier qualifications pending B. No implementation grade or protected promotion.
+
+**Next:** Receive B exact response and any post-bank delta; verify remaining R016 positive-scope corrections and targeted predecessor residuals; reconcile actual contradictions, not quota rounds. Converge through competent PM/G4 receiving, no premature CIC grading.

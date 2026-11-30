@@ -1,3 +1,7 @@
+# ACTIVE REVISION NOTICE — A-R013-DUEL06
+
+Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–06](A_DUEL_02.md) in order. R013 resolves entry nonnarration scope, independent resource knowledge, occurrence/representability and scoped B R016 review. Prior R007 base and earlier notices conserved. [Structured root](HOMESPEC_A.json).
+
 # ACTIVE REVISION NOTICE — A-R012-DUEL05
 
 Apply [DUEL01](A_DUEL_01.md) then [expanded DUEL02–05](A_DUEL_02.md) in order. R012 reconciles stale parent fields and positive-function scopes. Prior notices and R007 base retained below. [Structured root](HOMESPEC_A.json).
