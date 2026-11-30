@@ -1,5 +1,39 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC economic correspondence R1 — matching proposed paired addition (2026-11-30)
+
+**HQ_CURRENTNESS_HOLD — no protected lease.** Proposed MD addition: “PM/G4 scoped HOMESPEC economic candidate intake: NEI-A-R009 × NB-R013, seven amendments and 35 predecessor/identity checks, zero mismatches, existing CIC NEIGHBOR-CIC-003.02 (blob 3d605dd8784404c967afe8a48fe50c5f15f2f3c6); R87 sourcefree material settlement/feasibility witness at exact SHA 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac, named tests in job 141044881539; whole criterion UNASSESSED, bounded material operation RUDIMENTARILY_PRESENT. No review/native/source/human or protected promotion, preserve previous R39/MII and adverse history.” Matching proposed JSON addition (not applied):
+
+```json
+{
+  "sorok_pm_homespec_economic_receiving_20261130_r1": {
+    "status": "PROPOSED_SCOPED_CANDIDATE_DOCUMENTARY_RECEIVING_ONLY",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_progress_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_progress_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "3d605dd8784404c967afe8a48fe50c5f15f2f3c6",
+    "criteria": [
+      "NEIGHBOR-CIC-003.02"
+    ],
+    "a": "NEI-A-R009",
+    "b": "NB-R013",
+    "checks": {
+      "a": 23,
+      "b": 12,
+      "failed": 0
+    },
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "execution_job": 141044881539,
+    "whole_criterion_grade": "UNASSESSED",
+    "bounded_grade": "RUDIMENTARILY_PRESENT__MATERIAL_SETTLEMENT_AND_FEASIBILITY_ONLY",
+    "protected_receiving": "NOT_RECEIVED",
+    "independent_review": "NOT_ESTABLISHED",
+    "hold": "HQ_CURRENTNESS_HOLD: full canonical front-door/27-task authority reconciliation, full A/B source coverage and CO effective replay, exact SES definition, historic full parity, competent HOME incorporation, independent criterion review and protected paired receiving remain open. Existing documentary candidate only."
+  }
+}
+```
+
+
 ## PM R008 — scoped terminal common-tree receiving (2026-11-28)
 
 Current ledger exact Git **blob `34860520c4fb04fa94a30657aab943117067be4d`**; machine CIC `3f288f43963227643fbd894ad258b2299a135994`. 204 PR records, 742 relationships, 144 original identities; 187 criteria/58 clusters/719 frozen routes. Construction {"UNEXAMINED":132,"PARTIAL_CONSTRUCTION":52,"FIRST_DRAFT_IMPLEMENTED":2,"INTEGRATED_FIRST_DRAFT":1}, clusters {"UNEXAMINED":31,"PARTIAL_CONSTRUCTION":27}. Assessment is not organism completeness. User reports PM mid-round comments were not relayed; no attribution of independent worker convergence to PM intervention.

@@ -1,5 +1,10 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R1 — economic independence (2026-11-30)
+
+First bounded A/B receiving, seven amendment records / 35 checks without mismatch. See [CIC economic correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r1--economic-independence-cost-and-other-directed-intelligibility-2026-11-30), machine blob `3d605dd8784404c967afe8a48fe50c5f15f2f3c6`, criterion NEIGHBOR-CIC-003.02. R87 bounded material economic settlement and feasibility witnesses; timely own cost preview, exact peer shell, privacy and other-directed changed apprehension not yet adjudicated. Preserve historical R30 adverse result, all identities, previous grades and reviews. No full CO or NEIGHBOR receiving, no renewed duel or general construction round. HQ_CURRENTNESS_HOLD: full canonical front-door/27-task authority reconciliation, full A/B source coverage and CO effective replay, exact SES definition, historic full parity, competent HOME incorporation, independent criterion review and protected paired receiving remain open. Existing documentary candidate only.
+
+
 ## PM R008 — scoped terminal common-tree receiving (2026-11-28)
 
 Current ledger exact Git **blob `34860520c4fb04fa94a30657aab943117067be4d`**; machine CIC `3f288f43963227643fbd894ad258b2299a135994`. 204 PR records, 742 relationships, 144 original identities; 187 criteria/58 clusters/719 frozen routes. Construction {"UNEXAMINED":132,"PARTIAL_CONSTRUCTION":52,"FIRST_DRAFT_IMPLEMENTED":2,"INTEGRATED_FIRST_DRAFT":1}, clusters {"UNEXAMINED":31,"PARTIAL_CONSTRUCTION":27}. Assessment is not organism completeness. User reports PM mid-round comments were not relayed; no attribution of independent worker convergence to PM intervention.

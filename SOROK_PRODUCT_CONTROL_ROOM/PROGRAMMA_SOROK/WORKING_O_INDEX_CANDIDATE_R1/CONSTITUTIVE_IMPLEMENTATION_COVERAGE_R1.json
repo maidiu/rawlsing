@@ -32132,6 +32132,216 @@
         },
         {
           "id": "NEIGHBOR-CIC-003.02",
+          "homespec_receiving_20261130_r1": {
+            "status": "SCOPED_HOMESPEC_CANDIDATE_CORRESPONDENCE__IMPLEMENTATION_PARTIALLY_ADJUDICATED",
+            "as_of": "2026-11-30",
+            "scope": "NEI-A-R009 and NB-R013 only; active parent field/constituent replay, not whole A/B source coverage replay or CO receiving. Existing .01 initial SES matching retained separately.",
+            "home": {
+              "commit": "f1ed9d41ea8c5d004786b8218dfeec86a9afbf82",
+              "live_head": "af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2",
+              "blob": "951fae9c22dc39dd526a635b047dc33e5aaa57bf",
+              "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md",
+              "lines": [
+                68,
+                72,
+                86,
+                146,
+                1573
+              ]
+            },
+            "a": {
+              "id": "NEI-A-R009",
+              "root": "829c68da07c382ed1f24b28d686e17040e772982",
+              "head": "af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2",
+              "overlays": [
+                "a546a18c3d1ecffd627c96a9e13ba6769853d191",
+                "a8c7825744d62dbe1f803211d7d36350c6151603"
+              ],
+              "amendments": [
+                "NA-D01-AM-NEI-A-R009",
+                "NA-D05-AM-NEI-A-R009",
+                "NA-D06-AM-NEI-A-R009",
+                "NA-D07-AM-NEI-A-R009"
+              ],
+              "checks": 23,
+              "failed": 0
+            },
+            "b": {
+              "id": "NB-R013",
+              "root": "4c8a8c94d741a5c54edad865235846658ea10b42",
+              "base_partition": "bf23532f05864774b5c642899b575abfb4de80ff",
+              "head": "5a5a2387386529ca5952e64dc8b419f89cf003b1",
+              "overlays": [
+                "5478bbe4fd322b9b70723255da6f76e1de442356",
+                "b4fb0422d0a309f307ba1725768ed5197da7d703",
+                "68956ffca24e0f589d45075b8f6539d8a407fded"
+              ],
+              "amendments": [
+                "NB-R016-AM-NB-R013",
+                "NB-R017-AM-NB-R013",
+                "NB-R019-AM-NB-R013"
+              ],
+              "checks": 12,
+              "failed": 0
+            },
+            "constituent_correspondence": [
+              {
+                "a": [
+                  "NEI-A-R009.C01"
+                ],
+                "b": [],
+                "relation": "COMPLEMENTARY_A_SPECIFIC",
+                "meaning": "Timely world-grounded own cost including counterfactual own burden when Nadia pays; no fictitious debit, mandated numeric bar, comparison announcement or second ledger.",
+                "basis": "NECESSARILY_DERIVED_FROM_HOME_72_146_1573; reciprocal authored correction",
+                "grade": "UNASSESSED",
+                "residual": "Trace actual precommit visitor preview, alternatives and other-paid counterfactual. Existing economic settlement is not preview."
+              },
+              {
+                "a": [
+                  "NEI-A-R009.C02"
+                ],
+                "b": [
+                  "NB-R013.C4"
+                ],
+                "relation": "A_BROADER_B_NARROWER",
+                "meaning": "Keep private financial holdings, earnings, transfers, obligations and strain unavailable absent lawful evidence; no automatic divergence announcement.",
+                "grade": "UNASSESSED",
+                "residual": "R87 related private feeding receipt is not a financial-information court; retain #1300 historical adverse dependency."
+              },
+              {
+                "a": [
+                  "NEI-A-R009.C03"
+                ],
+                "b": [
+                  "NB-R013.C1",
+                  "NB-R013.C3"
+                ],
+                "relation": "COMPLEMENTARY_OVERLAP",
+                "meaning": "Independent historically admitted wages/debt/obligations can differentiate initially homologous positions; no resynchronization. Coincident equality lawful; no compulsory divergence.",
+                "grade": "RUDIMENTARILY_PRESENT",
+                "grade_scope": "Independent separate modeled economic histories, wage and material settlement only; exact matched entry and debt/household scope not established.",
+                "residual": "Prove actual matched-entry continuation, independently changed state, no automatic rebalancing, broader obligations and lawful private access."
+              },
+              {
+                "a": [
+                  "NEI-A-R009.C04"
+                ],
+                "b": [
+                  "NB-R013.C2"
+                ],
+                "relation": "COMPLEMENTARY",
+                "meaning": "Actual selection/transaction/refusal has real cost and may alter later practical feasibility; different negotiations and actor-owned meanings remain distinct. Actual changed burden is separate from divergence.",
+                "grade": "RUDIMENTARILY_PRESENT",
+                "grade_scope": "Actual material provisioning, paid work and food purchase feasibility in controlled independent histories; not full visitor monetary transfer/negotiation scope.",
+                "residual": "Trace visitor-authored monetary cost, alternate independent ends and later feasibility, and qualified actor-owned meaning; no inferred human virtue or feeling."
+              },
+              {
+                "a": [
+                  "NEI-A-R009.C05"
+                ],
+                "b": [
+                  "NB-R013.C5"
+                ],
+                "relation": "RECIPROCAL_CONVERGENCE",
+                "meaning": "Changed material exposure and qualified encounter may actually alter other-directed practical/felt apprehension or misrecognition. Own strain, actual other burden and understanding separate; human-owned avowal/conduct not platform diagnosis.",
+                "grade": "UNASSESSED",
+                "residual": "Need actual changed exposure -> qualified encounter -> actor-owned changed understanding -> later operative consequence (or human-authored evidence), not mere accounting or automatic empathy."
+              },
+              {
+                "a": [
+                  "NEI-A-R009.C06"
+                ],
+                "b": [],
+                "relation": "COMPLEMENTARY_A_SPECIFIC",
+                "meaning": "Own resources support independently authored ends including non-Nadia ends; same actual terms and relevant own condition cannot vary solely to reward projected attachment/helpfulness.",
+                "grade": "UNASSESSED",
+                "residual": "Test actual visitor choice and pricing owner, including independent ends and no relational reward pricing; no universal absence claim."
+              }
+            ],
+            "existing_routes": {
+              "criterion": "NEIGHBOR-CIC-003.02",
+              "related": [
+                "NEIGHBOR-CIC-003.01",
+                "CO-CIC-007.01",
+                "CO-CIC-007.02",
+                "CO-CIC-007.05",
+                "NEIGHBOR-CIC-006.01",
+                "NEIGHBOR-CIC-017.01"
+              ],
+              "original_ids": [
+                "C4",
+                "C8",
+                "S11",
+                "C11",
+                "S7",
+                "S14",
+                "E11"
+              ],
+              "historical": [
+                "#1145 sourcefree I03 not exact peer shell",
+                "#1300 R7 related execution affected by rejected R30; do not promote",
+                "SOROKUDA FUNCTIONS C4 material social lives and generation, C8 independent occurrence/access, S11 UX/UI; original source identity conserved. C11 retained as existing seam only, not a new upstream judgment."
+              ]
+            },
+            "current_evidence": {
+              "commit": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+              "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+              "pr": 1442,
+              "scope": "SOURCE_INSPECTION_AND_EXISTING_EXECUTED_SOURCEFREE_NAMED_TESTS; no live provider/science/human proof",
+              "source": [
+                {
+                  "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py",
+                  "blob": "f4f209d79758c8429ebb3535f60b022a19a74721",
+                  "lines": [
+                    580,
+                    681
+                  ],
+                  "operation": "Objective seller, buyer balance, stock, paid transfer, separate controller wage and arrears. No automatic psychic meaning."
+                },
+                {
+                  "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py",
+                  "blob": "5e94d05ce6d9a130f8fe67421b2ac5ca25f67b8b",
+                  "lines": [
+                    274,
+                    347
+                  ],
+                  "operation": "Purchase qualification and settlement against opening cash; source inspection of producer."
+                },
+                {
+                  "path": "SEAM/NEIGHBORMULCH/tests/test_neighbor_interconstitutive_wage.py",
+                  "blob": "06771fe12d24dbff7d20259a963f39ce2fba47e8",
+                  "test": "test_paid_coarse_work_reenters_independent_collective_support",
+                  "scope": "Paid wage supports collective relief; blocked then enabled actual purchase, feeding. Controlled sourcefree."
+                },
+                {
+                  "path": "SEAM/NEIGHBORMULCH/tests/test_neighbor_shared_reproduction_r41.py",
+                  "blob": "9a778ed937e49efce17f86605172209bf6369a5b",
+                  "test": "test_common_pool_competes_with_child_and_third_party_later_meal",
+                  "scope": "Independent source-specific meal changes child availability; optional separately authored care, cold later blocked meal for carer."
+                },
+                {
+                  "path": "SEAM/NEIGHBORMULCH/tests/test_neighbor_reciprocal_material_exposure_r18.py",
+                  "blob": "5c4e758c68868bda2de1fafe171689013b8f6f14",
+                  "test": "test_actual_signal_human_choice_transfer_cold_private_exposure",
+                  "scope": "Actual human choice and material food transfer, qualified exposure and cold continuation; not visitor financial preview."
+                }
+              ],
+              "execution": {
+                "job": 141044881539,
+                "run": 46166431914,
+                "checkout_sha_read_back": true,
+                "normal": 773,
+                "optimized": 773,
+                "named_test_results": "All three named test result lines observed OK in raw job; full suite each mode OK. No new execution."
+              },
+              "independent_review": "NOT_ESTABLISHED_AT_THIS_SPECIFICATION_SCOPE",
+              "protected_receiving": "NOT_RECEIVED"
+            },
+            "whole_criterion_grade": "UNASSESSED",
+            "grade_note": "Do not aggregate bounded rudimentary witnesses into a grade for exact peer shell or entire .02 criterion; maintain old construction realization/status/review fields unchanged. No new canonical ID or route.",
+            "hold": "HQ_CURRENTNESS_HOLD: full canonical front-door/27-task authority reconciliation, full A/B source coverage and CO effective replay, exact SES definition, historic full parity, competent HOME incorporation, independent criterion review and protected paired receiving remain open. Existing documentary candidate only.",
+            "next": "Complete the actual visitor cost-preview / private resource reader crosswalk; inspect exact current and historical R7/R30/R19 consumer path before judging absence. Extend same CIC domain and CO counterpart only after exact operative CO A/B replay. No engineering commission."
+          },
           "acceptance_candidate": "Show only visitor's own resource state; Nadia's budget is not exposed without lawful evidence; later divergence persists",
           "criterion_status": "RELATED_EXECUTION_AFFECTED_BY_REJECTED_DEPENDENCY",
           "evidence": [
