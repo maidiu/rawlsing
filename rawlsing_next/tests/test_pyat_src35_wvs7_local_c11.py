@@ -468,6 +468,15 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     return p
                 overlapping=[entries[0],entries[1]|{"private_output":entries[0]["private_output"]}]
                 self.assertIn("OVERLAPPING_BOUND_PARTITION_CUSTODY",batch("prepare",overlapping,ok=False).stderr)
+                nested_pins=[entries[0],entries[1]|{"pin_file":str(Path(entries[0]["pin_file"])/"nested.json")}]
+                self.assertIn("OVERLAPPING_BOUND_PARTITION_CUSTODY",batch("prepare",nested_pins,ok=False).stderr)
+                invalid_later=[entries[0],entries[1]|{"private_output":str(carrier_dir/"forbidden")}]
+                self.assertIn("PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS",batch("prepare",invalid_later,ok=False).stderr)
+                self.assertFalse(Path(entries[0]["private_output"]).exists())
+                self.assertFalse(Path(entries[0]["pin_file"]).exists())
+                alias_later=[entries[0],entries[1]|{"pin_file":str(config_path)}]
+                self.assertIn("PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS",batch("prepare",alias_later,ok=False).stderr)
+                self.assertFalse(Path(entries[0]["private_output"]).exists())
                 result=json.loads(batch("prepare",entries).stdout.splitlines()[-1])
                 self.assertEqual((result["partition_count"],result["rows"]),(2,6))
                 prior=[]

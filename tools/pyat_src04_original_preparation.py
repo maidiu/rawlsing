@@ -509,7 +509,8 @@ def load_bound_partition_plan(args):
             require(item["pin_sha256"] is None and item["save_receipt_sha256"] is None,
                     "PREPARE_PLAN_MUST_NOT_CLAIM_FUTURE_PINS")
         resolved_output=output.resolve();resolved_pin=pin.resolve()
-        require(resolved_pin not in pins
+        require(all(not resolved_pin.is_relative_to(other)
+                    and not other.is_relative_to(resolved_pin) for other in pins)
                 and all(not resolved_output.is_relative_to(other)
                         and not other.is_relative_to(resolved_output) for other in outputs),
                 "OVERLAPPING_BOUND_PARTITION_CUSTODY")
@@ -520,6 +521,36 @@ def load_bound_partition_plan(args):
                 for pin in pins for output in outputs),
             "OVERLAPPING_BOUND_PARTITION_CUSTODY")
     return entries
+
+
+def validate_bound_custody(entries,profile,repo,args):
+    """Reject structural custody conflicts for ALL plan entries before reads/writes.
+
+    Not a transaction across partitions: live authority and resource failures
+    can still interrupt a plan after independently receipted completions.
+    """
+    if args.phase not in ("prepare","reopen"):
+        return
+    protected=(repo.resolve(),Path(profile["carrier_directory"]).resolve(),
+               Path(profile["qualified_config_path"]).resolve(),
+               Path(profile["receipt_index_path"]).resolve(),
+               args.profile_file.resolve(),args.construction_provider.resolve())
+    if getattr(args,"partition_plan",None) is not None:
+        protected+= (args.partition_plan.resolve(),)
+    for entry in entries:
+        require(entry.private_output is not None and entry.pin_file is not None,
+                "INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
+        output=entry.private_output.resolve()
+        pin=entry.pin_file.resolve()
+        require(output!=pin.parent and not pin.is_relative_to(output)
+                and not output.is_relative_to(pin),
+                "INDEPENDENT_PIN_DIRECTORY_REQUIRED")
+        for target in (output,pin):
+            require(all(not target.is_relative_to(root) and not root.is_relative_to(target)
+                        for root in protected),
+                    "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
+        require(not entry.private_output.is_symlink() and not entry.pin_file.is_symlink(),
+                "BOUND_CUSTODY_SYMLINK_REFUSED")
 
 
 def run_bound_profile(args,repo):
@@ -541,6 +572,9 @@ def run_bound_profile(args,repo):
     else:
         entries=load_bound_partition_plan(args)
     profile,config,pairs=load_bound_profile(args.profile_file,args.profile_sha256)
+    require(args.construction_provider is not None and args.construction_provider_sha256 is not None,
+            "INDEPENDENT_CONSTRUCTION_PROVIDER_REQUIRED")
+    validate_bound_custody(entries,profile,repo,args)
     provider=load_provider(args.construction_provider,args.construction_provider_sha256,
                            entrypoint="bind_construction")
     source_current,bind_retention=provider.bind_construction(profile=profile,
@@ -566,17 +600,13 @@ def run_bound_profile(args,repo):
         selected=carriers[entry.partition_key]
         path,receipt,_=selected
         entry.country=hashlib.sha256(entry.partition_key.encode("utf8")).hexdigest()
-        if entry.phase in ("prepare","reopen"):
-            require(callable(bind_retention) and entry.private_output is not None and
-                    entry.pin_file is not None,"INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
-            for target in (entry.private_output,entry.pin_file):
-                require(not target.resolve().is_relative_to(repo.resolve()) and
-                        not target.resolve().is_relative_to(Path(profile["carrier_directory"]).resolve()),
-                        "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
+        # Recheck the current entry after potentially lengthy earlier partitions.
+        validate_bound_custody((entry,),profile,repo,args)
         projection=_project_retained_country_with_keys(config,selected,keys,
                                                        source_current=source_current)
         retention_current=None
         if entry.phase in ("prepare","reopen"):
+            require(callable(bind_retention),"INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
             preparation=entry.private_output/f"{config.source_id}-country-{entry.country}.headers.gz"
             retention_current=bind_retention(receipt=receipt,projection=projection,
                 preparation_path=preparation.resolve(),pin_path=entry.pin_file.resolve())
