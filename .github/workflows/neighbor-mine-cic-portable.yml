@@ -245,12 +245,20 @@ jobs:
           sparse-checkout: |
             SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ab354d085428dac374721b323beeaaf03f3a5e5
+          path: b07_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md
+          sparse-checkout-cone-mode: false
       - name: Acquire declared contemporary R87 source scope
         shell: bash
         run: |
           set -euo pipefail
           code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
-          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json" --b06-review b06_review
+          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json" --b06-review b06_review --b07-review b07_review
       - name: Materialize recursive organization and B03 source-anchored MULCH
         shell: bash
         run: |
@@ -286,7 +294,7 @@ jobs:
           python -B bundle/neighbor_mine.py frontier bundle --actual --org-limit 5 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/ACTUAL_R87_FRONTIER.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: neighbor-mine-r87-actual-correspondence-pinned
+          name: neighbor-mine-r87-b07-power-correspondence-pinned
           path: bundle/
           if-no-files-found: error
           retention-days: 7

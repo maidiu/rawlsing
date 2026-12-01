@@ -8,7 +8,7 @@ from neighbor_mine import require,read,blob,sha,dump
 CO="SEAM/ORACLE/UM_SOROK_ORGANISM_R3/"
 NEI="SEAM/NEIGHBORMULCH/"
 PKG=CO+"um_sorok_organism/"
-LOCK_BLOB="82999beeabf9de58b0c8f2ad5818dc372111836f"
+LOCK_BLOB="f96cb6e68dc560230d47bae29aed3c840ce286ed"
 LOCK_NAME="actual_source_lock.json"
 REVIEW_NAME="B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md"
 def git(repo,*args):return subprocess.check_output(["git","-C",str(repo),*args])
@@ -18,7 +18,7 @@ def source_id(path,name=None):return "ACTUAL:"+path+("::"+name if name else "")
 def load_lock(bundle):
     raw=(bundle/LOCK_NAME).read_bytes();require(blob(raw)==LOCK_BLOB,"ACTUAL_LOCK_EXTERNAL_BLOB")
     return json.loads(raw)
-def prepare(bundle,checkout,review,lock_path,b06_review):
+def prepare(bundle,checkout,review,lock_path,b06_review,b07_review):
     require(not (bundle/LOCK_NAME).exists(),"ACTUAL_ALREADY_PREPARED")
     require(blob(lock_path.read_bytes())==LOCK_BLOB,"ACTUAL_LOCK_EXTERNAL_BLOB")
     lock=read(lock_path);require(git(checkout,"rev-parse","HEAD").decode().strip()==lock["cut"],"ACTUAL_CHECKOUT_CUT")
@@ -36,8 +36,11 @@ def prepare(bundle,checkout,review,lock_path,b06_review):
     rr=lock["review_b06"];require(git(b06_review,"rev-parse","HEAD").decode().strip()==rr["cut"],"B06_CHECKOUT_CUT")
     raw=git(b06_review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B06_SOURCE_BYTES")
     (bundle/"B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md").write_bytes(raw)
+    rr=lock["review_b07"];require(git(b07_review,"rev-parse","HEAD").decode().strip()==rr["cut"],"B07_CHECKOUT_CUT")
+    raw=git(b07_review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B07_SOURCE_BYTES")
+    (bundle/"B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md").write_bytes(raw)
     shutil.copyfile(lock_path,bundle/LOCK_NAME)
-    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py","neighbor_mine_actual_b07.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
 class DirectCalls(ast.NodeVisitor):
     def __init__(self):self.calls=[]
     def visit_FunctionDef(self,n):pass
@@ -134,31 +137,61 @@ def extend(bundle,c,g):
     g.add("TRANSFORMATION:R87:B05:qualify_receipt_independent_of_formation","transformation",{"required_state":"Actual performed expression can be personally received or not; actual present significance without compulsory durably changed action; observer receipt and outward acknowledgement independently qualified; later self-account is a new fallible act.","remaining":"Demonstrate or extend the existing access/experience/development and visitor contribution owners to distinguish actual notice from cue eligibility. Test matched act/nonnotice/notice-without-formation; trace actual independent acknowledgement and later fallible explanation consumers. No bolt-on engine, no inferred universal absence.","adequacy":"PROPOSED_BOUNDED_REMAINING_TRANSFORMATION","owner":"Competent existing CO/NEIGHBOR implementation and G4/HOME owners","receiving":"NOT_COMPETENTLY_RECEIVED"},"B05_PROPOSED_CONSTRUCTION_RESIDUAL",[b05ref]+[{"projected_version":g.head[j]} for j in cmpids],"derived_remaining_transformation",[(j,"correspondence_basis",True) for j in cmpids]+[(j,"actual_owner_surface",True) for j in (runtime,selfrec,contrib,surface)])
     from neighbor_mine_actual_b06 import extend_b06
     b06=extend_b06(bundle,g,lock,anchor,defs)
-    return {"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"],"derived_proposed_transformations":1+b06["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
+    from neighbor_mine_actual_b07 import extend_b07
+    b07=extend_b07(bundle,g,lock,anchor,defs)
+    return {"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"],"required_relation_objects":b07["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
 def view(c,focus=None,limit=5,offset=0,lane=None):
     from neighbor_mine_org import current,participant_bindings
-    # Actual definition accounting is separate from assessed relation/correspondence accounting.
+    require(1<=limit<=30 and offset>=0,"ACTUAL_QUERY_BOUND")
     kinds=("actual_function","actual_async_function","actual_class","actual_module")
     where="o.kind IN (?,?,?,?)";args=list(kinds)
     if lane:where+=" AND o.id LIKE ?";args+=["ACTUAL:SEAM/"+("NEIGHBORMULCH/" if lane=="NEIGHBOR" else "ORACLE/UM_SOROK_ORGANISM_R3/")+"%"]
-    inspected="EXISTS(SELECT 1 FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=o.id AND v.grade='ACTUAL_SOURCE_INSPECTED_NAMED_SOURCEFREE_WITNESS')"
-    count=c.execute("SELECT count(*) FROM org_object o WHERE "+where,args).fetchone()[0]
-    reviewed=c.execute("SELECT count(*) FROM org_object o WHERE "+where+" AND "+inspected,args).fetchone()[0]
-    unmatched=c.execute("SELECT count(*) FROM org_object o WHERE "+where+" AND NOT "+inspected,args).fetchone()[0]
-    rows=c.execute("SELECT o.id FROM org_object o WHERE "+where+" AND NOT "+inspected+" ORDER BY o.id LIMIT ? OFFSET ?",args+[limit,offset]).fetchall()
-    spec_count=c.execute("SELECT count(*) FROM org_object WHERE kind='source_requirement'").fetchone()[0]
-    compare_count=c.execute("SELECT count(DISTINCT p.endpoint_id) FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.role='specified_requirement' AND v.relation_type='required_actual_correspondence'").fetchone()[0]
-    rr=c.execute("SELECT o.id FROM org_object o WHERE kind='transformation' AND id LIKE 'TRANSFORMATION:R87:%' ORDER BY id").fetchall()
+    def hasgrade(grade):
+        return "EXISTS(SELECT 1 FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=o.id AND v.object_id LIKE 'ACTUAL-REL:R87:%' AND v.grade='"+grade+"')"
+    executed=hasgrade("ACTUAL_SOURCE_INSPECTED_NAMED_SOURCEFREE_WITNESS");boundary=hasgrade("ACTUAL_SOURCE_INSPECTED_ROUTE_BOUNDARY")
+    def tally(extra=""):return c.execute("SELECT count(*) FROM org_object o WHERE "+where+extra,args).fetchone()[0]
+    count=tally();named=tally(" AND "+executed);only=tally(" AND "+boundary+" AND NOT "+executed);both=tally(" AND "+boundary+" AND "+executed);neither=tally(" AND NOT "+executed+" AND NOT "+boundary)
+    require(named+only+neither==count,"ACTUAL_COVERAGE_PARTITION")
+    rows=c.execute("SELECT o.id FROM org_object o WHERE "+where+" AND NOT "+executed+" AND NOT "+boundary+" ORDER BY o.id LIMIT ? OFFSET ?",args+[limit,offset]).fetchall()
+    specwhere="";sa=[]
+    if lane:specwhere=" AND id LIKE ?";sa=[lane+"-%"]
+    spec_count=c.execute("SELECT count(*) FROM org_object WHERE kind='source_requirement'"+specwhere,sa).fetchone()[0]
+    leaf_count=c.execute("SELECT count(*) FROM org_object WHERE kind='source_constituent'"+specwhere,sa).fetchone()[0]
+    def compared(role):
+        sql="SELECT count(DISTINCT p.endpoint_id) FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.role=? AND v.relation_type='required_actual_correspondence'";aa=[role]
+        if lane:sql+=" AND p.endpoint_id LIKE ?";aa+=sa
+        return c.execute(sql,aa).fetchone()[0]
+    rr=[x[0] for x in c.execute("SELECT id FROM org_object WHERE kind='transformation' AND id LIKE 'TRANSFORMATION:R87:%' ORDER BY id")]
+    focused=[]
     if focus:
-        # walk actual relation witnesses to proposed correspondence and transformation; no lexical inference
-        direct={x[0] for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND v.relation_type!='native_capability_membership'",(focus,))}
-        found=set(direct);q=set(direct)
-        for _ in range(2):
-            q={x[0] for i in q for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND (v.object_id LIKE 'CORRESPONDENCE:R87:%' OR v.object_id LIKE 'TRANSFORMATION:R87:%')",(i,))}-found
-            found.update(q)
-        rr=[x for x in rr if x[0] in found or x[0]==focus]
-        focused=[current(c,i,True) for i in [k for k in sorted(found) if k.startswith(("ACTUAL-REL:","CORRESPONDENCE:R87:"))][offset:offset+limit]]
-    else:focused=[]
-    return {"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,"objects_participating_in_inspected_relation_witness":reviewed,"objects_without_this_slice_witness":unmatched,"unassessed_sample":[x[0] for x in rows],"specified_parent_count":spec_count,"parents_with_this_proposed_correspondence":compare_count,"qualified_transformations":[current(c,x[0],True) for x in rr[:limit]],"focused_relations_and_correspondence":focused,"qualification":"Unassessed is neither absence nor lack of implementation. Counts describe coverage of this declared projection and this slice only. Actual candidate not protected."}
+        def incoming(i,pattern):return {x[0] for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND v.object_id LIKE ?",(i,pattern))}
+        def endpoints(i,role):return {x[0] for x in c.execute("SELECT p.endpoint_id FROM org_head h JOIN org_participant p ON p.version=h.version WHERE h.object_id=? AND p.role=? AND p.endpoint_id IS NOT NULL",(i,role))}
+        relations=incoming(focus,"ACTUAL-REL:R87:%")
+        if focus.startswith("ACTUAL-REL:R87:"):relations.add(focus)
+        comps=incoming(focus,"CORRESPONDENCE:R87:%")
+        if focus.startswith("CORRESPONDENCE:R87:"):comps.add(focus)
+        # An actual state may bind a source function rather than duplicate its identity.
+        for x in incoming(focus,"ACTUAL-STATE:R87:%"):relations|=incoming(x,"ACTUAL-REL:R87:%")
+        for x in relations:comps|=incoming(x,"CORRESPONDENCE:R87:%")
+        for x in comps:relations|=endpoints(x,"actual_relation_witness")
+        tf=incoming(focus,"TRANSFORMATION:R87:%")
+        if focus.startswith("TRANSFORMATION:R87:"):tf.add(focus)
+        for x in comps|relations:tf|=incoming(x,"TRANSFORMATION:R87:%")
+        rr=[x for x in rr if x in tf]
+        for i in (sorted(relations)+sorted(comps))[offset:offset+limit]:
+            v=current(c,i,True)
+            # Compact exact pins: full source versions independently inspectable.
+            v["participant_bindings"]=[{"role":x["role"],"asserted_id":(x["asserted_endpoint"] or {}).get("id"),"asserted_version":(x["asserted_endpoint"] or {}).get("version"),"current_version":(x["current_endpoint"] or {}).get("version"),"disposition":x["disposition"]} for x in participant_bindings(c,v["version"])]
+            focused.append(v)
+    return {"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,
+            "objects_participating_in_inspected_relation_witness":named,"objects_without_this_slice_witness":count-named,
+            "named_sourcefree_witness_participants":named,"source_boundary_only_participants":only,"named_and_boundary_participants":both,
+            "participants_in_either_relation_grade":named+only,"objects_without_either_relation_grade":neither,
+            "unassessed_sample":[x[0] for x in rows],"specified_parent_count":spec_count,"parents_with_this_proposed_correspondence":compared("specified_requirement"),
+            "specified_constituent_count":leaf_count,"constituents_with_this_proposed_correspondence":compared("specified_constituent"),
+            "actual_state_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='actual_state'").fetchone()[0],
+            "required_relation_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='required_relation'").fetchone()[0],
+            "qualified_transformations":[current(c,x,True) for x in rr[:limit]],"focused_relations_and_correspondence":focused,
+            "qualification":"No relation in this tranche is neither absence nor lack of implementation. Named sourcefree witness and source-only boundary distinct. Constituent comparisons not closed conditions. Actual candidate not protected."}
 if __name__=="__main__":
-    a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve())
+    a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);a.add_argument("--b07-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve(),p.b07_review.resolve())

@@ -9,7 +9,7 @@
     "pr": 1442,
     "grade": "CONTEMPORARY_COMMON_R87_SOURCEFREE_CANDIDATE_OPEN_UNMERGED"
   },
-  "scope": "All Python files in the CO runtime package and immediate non-test Python execution surfaces at CO root, and immediate NEIGHBOR root Python execution surfaces. Lab, demo and campaign files included but not presumed product reachable. Four named test source files and pyproject as supporting evidence. Other repo paths, protected and other candidate runtime surfaces, other tests, native provider/data and non-Python resources not accounted by this cut. No PYAT seam adjudication.",
+  "scope": "All Python files in the CO runtime package and immediate non-test Python execution surfaces at CO root, and immediate NEIGHBOR root Python execution surfaces. Lab, demo and campaign files included but not presumed product reachable. Seven named test source files and pyproject as supporting evidence. Other repo paths, protected and other candidate runtime surfaces, other tests, native provider/data and non-Python resources not accounted by this cut. No PYAT seam adjudication.",
   "files": [
     {
       "path": "SEAM/NEIGHBORMULCH/constitutive_life_campaign.py",
@@ -502,6 +502,24 @@
       "blob": "c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d",
       "bytes": 80691,
       "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_reproduced_food_power_r18.py",
+      "blob": "46e3f2fbe24208f5fdd0d963e5fb59c9c5432a5a",
+      "bytes": 25706,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_tco_r24_institutional_relation_contrast.py",
+      "blob": "e4b29430fa21812647c9b8815f391258b50748a7",
+      "bytes": 14802,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_contradictory_life_campaign_r65.py",
+      "blob": "558f028405ecb3cc4611c1d08d5a56e027cc6705",
+      "bytes": 21143,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
     }
   ],
   "review": {
@@ -528,12 +546,30 @@
       "lane": "CO",
       "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
       "observed": "Exact checkout in raw logs; named R66 matched_life_and_partitioned_dose, injected_or_unlived_exercise_cannot_license_ordinary_dose, ordinary_acquired_power_can_become_own_end_and_later_project, acquired_ordinary_concern_transfers_only_after_actual_local_exploration_and_admission all ok multiple times. Sourcefree controlled callback, not autonomous real-provider or scientific proof."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "R18 legal gate expiry, compressed boundary, collective reform/residual sanction, live two-actor transfer, later commons option and R24 same blockage/different afterlife each ok twice. R18 counterstock arm uses externally requested action and inserted food. Sourcefree."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "R65 longitudinal contradiction/commons/reopening, same power retained care or abstention, forged power rollback, absent actor no power reception, material power dependent on received feeding each ok twice. Controlled callback, explicit fixtures; actual later CARE/WAIT and independent selected commons contribution/feeding, feeding controller enables sanction and third-person blocked feeding."
     }
   ],
   "review_b06": {
     "cut": "3d9369a197f72ee7337599dd293df75ef26c7e03",
     "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md",
     "blob": "8c46145ea7f03f12f29ec03f5c9766ed732f40b3",
+    "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
+  },
+  "review_b07": {
+    "cut": "1ab354d085428dac374721b323beeaaf03f3a5e5",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md",
+    "blob": "6a024be466f9931897e4d34aa9aa513bb6253920",
     "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
   }
 }
