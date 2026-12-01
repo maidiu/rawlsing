@@ -3733,23 +3733,10 @@
       },
       "common_executor_frontier": {
         "pr": 1448,
-        "head": "bbcd30b857202dea616a4bb845195f50ed7fe82d",
-        "status": "EXECUTED_AT_SHA__INHERITED_REGRESSION_ONLY__FOCUSED_COURT_PENDING",
+        "head": "8cc5cf236e9edc5b98822f48c1037b0f88cf020b",
+        "status": "AUTHOR_TESTED_EXACT_CHANGED_BLOBS_WITH_ARCHIVED_DEPENDENCIES__NOT_FULL_INTEGRATED_QUALIFICATION",
         "reference": "S-C11.functional_succession_r3.golddust.common_executor.frontier",
-        "selection": "NONE",
-        "sourcefree_receipt": {
-          "id": 46533068925,
-          "job": 142251781764,
-          "head": "bbcd30b857202dea616a4bb845195f50ed7fe82d",
-          "status": "EXECUTED_AT_SHA_SUCCESS__INHERITED_REGRESSION_ONLY",
-          "actual_execution": [
-            "105 passed: test_universal_grammar.py, test_universal_workload.py, test_universal_source_projection.py, test_universal_source_byte_custody.py",
-            "37 passed, 1 skipped: test_r35_i01_physical_metadata.py, test_pre553_sr06_decoder_carrier.py, test_fiabc_r35_i03_physical_equivalence.py",
-            "Inherited R61 severance step succeeded"
-          ],
-          "missing_scope": "No execution of new common execute_country_phase or the added/changed GOLDDUST country numeric, rule-grain, WVS mapping and runner regression tests in this run; targeted court and B independent receiving pending.",
-          "native_execution": "NONE"
-        }
+        "selection": "NONE"
       },
       "g4_consultation_receipt": {
         "sha": "8dbc25d7527572d3789fc6d4c09fc9893b91e9f0",
@@ -3774,6 +3761,22 @@
           82
         ],
         "scope": "Actual alias WVS7->SRC35, completed owner report, live WVS branch and exact held profile, no native or paused FORGE execution"
+      },
+      "wvs7_documentary_receiving": {
+        "reference": "S-C11.operational_currentness_r1.source_specific.SRC35.documentary_succession",
+        "archive_sha256": "6d6695ff548608e849cb55452aba593ffe25160249db2dea18a67a834ce76cdd",
+        "receipt_sha256": "d51d7b2ee80ea287cdea8b3b8ebd736036ce104c18d036fb40778176da1f0434",
+        "status": "G4_REPLAYED_EXACT_SCOPE__DOCUMENTARY_ONLY__NOT_SELECTED_NATIVE_INPUT",
+        "hold": "HQ_CURRENTNESS_HOLD__R2_PATCH_COMPILER_AND_NATIVE_CONSUMER_COMPATIBILITY__OWNER_SELECTION__PROTECTED_PAIR",
+        "S_R3_review": {
+          "archive_sha256": "a2f76e3270e9460640e01f0ffe394ca91f9045797e473568d992e213ad58eb0d",
+          "verdict": "REVISE_CONCRETE_DEFECTS"
+        }
+      },
+      "wvs7_restricted_native_diagnostic": {
+        "reference": "S-C11.operational_currentness_r1.source_specific.SRC35.restricted_original_preparation",
+        "head": "698a5e9ee82e81efefda8e266ff58f2e9e42def2",
+        "scope": "1004 rows/390 responses, reported success, not common/full scope"
       }
     }
   }
