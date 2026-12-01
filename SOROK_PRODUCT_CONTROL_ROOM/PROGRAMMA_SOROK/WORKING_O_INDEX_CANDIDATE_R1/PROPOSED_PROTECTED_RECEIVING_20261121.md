@@ -1,5 +1,41 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R17 — matching proposed paired addition
+
+Proposed MD: All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open. Machine `fc898111bf25acd5b913c8b06da6f65795447c9e`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r17": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "candidate_machine": "fc898111bf25acd5b913c8b06da6f65795447c9e",
+    "receipts": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299246941",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299293437",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299257041",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299277965"
+    ],
+    "criteria_enriched": 32,
+    "scopes": [
+      "Bodily duration, detail opportunity and resolution",
+      "CO source-route correction and constituent conservation",
+      "Inherited object-specific phenomenal qualification and modern consumer",
+      "Outer fail-closed operation custody versus actual delivery",
+      "Detached research and exact owner-admission reconstruction",
+      "External research metadata versus lived causal identity"
+    ],
+    "summary": "All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open.",
+    "holds": "Full constituent conservation, contemporary task/owner/lease, actual HOME incorporation, independent criterion review, native/human and protected receiving unresolved; no construction gate"
+  }
+}
+```
+
+
 ## HOMESPEC R16 — matching proposed paired addition
 
 Proposed MD: NEIGHBOR-A/B VIII receipts 7298196890 and 7298140038; 43 existing criteria, seven scopes. Lawful quiet and rejected operation versus technical fault; committed life versus actual presentation/delivery; elapsed blocked attempt versus independent decision opportunity; actual seeded position gate versus nonactor material-position admission; visitor grant versus qualified output title and exact debit; family identity guard versus future reservation and direct stale binding. Preserve earlier positive source/receipt and R15 adverse scopes. No executed new failure, upstream adjudication, engineering or protected receiving. All four investigators through VIII scoped receiving; full leaf conservation and actual owner incorporation remain unestablished. Machine `defabbc260d88ba44519cd213efbbf0d4e1062a6`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.

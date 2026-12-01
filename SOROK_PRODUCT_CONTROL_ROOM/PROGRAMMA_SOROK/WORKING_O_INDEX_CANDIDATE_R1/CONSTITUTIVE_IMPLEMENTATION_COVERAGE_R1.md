@@ -1,5 +1,84 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R17 — temporal resolution, sensory qualification, delivery and research (2026-11-30)
+
+Machine `fc898111bf25acd5b913c8b06da6f65795447c9e`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. All four IX investigator returns received at scoped candidate grade. Direct G4 selected source checks of detail/body/time, protected MII test and modern projection, operator reservation/return, lab cap and ledger envelope. Other source/overlay reconstructions, named tests and earlier execution attributed. Preserve previous grades, 187 criteria/58 clusters/719 routes, ledger and historical review scopes; no new runtime, engineering, upstream expansion or protected authority. All four investigators report no planned repetitive broad source passes; specific new evidence eligible. Full constituent conservation and actual HOME incorporation not established.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299246941; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299293437; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299257041; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299277965.
+
+### Bodily duration, detail opportunity and resolution
+
+Criteria: CO-CIC-004.01, CO-CIC-004.02, CO-CIC-024.02, CO-CIC-024.03, CO-CIC-024.04, CO-CIC-024.05, CO-CIC-024.06, CO-CIC-025.02, CO-CIC-032.01, CO-CIC-034.01, NEIGHBOR-CIC-017.05. **Scope grade:** SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE bounded historical exercise and cadence; qualified duration equivalence UNASSESSED.
+
+Source routes: CO-A IX; A R10.C03.02/.03/.04/.07, R11.C01, R110, R112.C01–05, R133.C03, R161.C01; current CO HOME c5ef750c75c79f0bc3a0a664084c93aabd4d36ca L629–641,689–692.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299246941; continuity_clock.py 178431e89d493381a43165777dba37e60c8aaea0 L739–848; runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1039–1068; ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L35–58; organism.py cab109f2899f2818116779e58653feb9cfcad938 L67–91; social_vocal_development.py 083d1b0b8945138bf8da7bd01ef77c482d78f0ee L18–20,68–79,100–150,245–247,272–295 (investigator inspection); R60/R52/R84 existing execution per CO-A IX, jobs 141044881443/141044881532.
+
+Finding: Direct inspection: detail advances one modeled world-clock unit; aggregate advances a span, matures all actors and applies coarse bodily change; detail applies body costs/basal terms to performed/affected actors, without age increment. Cadence explicitly research resolution, not biological duration. Prior matched-age R60 actual exercise difference and later cold action conserved, not rerun. Investigator reports age-qualified vocal acquisition guards: rapid turns cannot harvest maturation. This is a distinction between event ordering, independently qualified physical duration, action costs, and actual biological history, not an established defect or a demand for age per turn.
+
+Residual: Compare genuinely equal qualified elapsed bodily intervals, known material conditions and equivalent actual body-relevant conduct at different resolutions; separate nonparticipation from unknown activity and preserve real exercise/age qualification, actual independent occasions, no invented meals/rest/work. Equal target_clock alone does not warrant equal calendar duration. Actual comparison, physiology and source authority held.
+
+### CO source-route correction and constituent conservation
+
+Criteria: CO-CIC-034.03. **Scope grade:** DOCUMENTARY_CORRESPONDENCE_QUALIFIED; semantic conservation UNASSESSED.
+
+Source routes: CO-A IX reciprocal correction to VIII; CO-B VIII/R15.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299246941; R15 receipt 7298211969; CO-B VIII 7298101385.
+
+Finding: CO-A retracts suggestion of 14 bad literal-start source routes: the older comparison used the wrong grain; all 533 frozen full multiline blocks match their stored openings per CO-B. 194 unique verbatim matches to current HOME; 592/1199 B leaf intersection is routing only. Preserve all frozen routes and previous values, add explicit correction rather than rewriting provenance.
+
+Residual: 339 nonunique/unmatched current blocks are not lost semantic obligations or missing functions. Full effective A/B leaf disposition and current HOME correspondence remain open; source comparison attributed, no new whole replay.
+
+### Inherited object-specific phenomenal qualification and modern consumer
+
+Criteria: NEIGHBOR-CIC-005.02, NEIGHBOR-CIC-008.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-009.02, NEIGHBOR-CIC-009.03, NEIGHBOR-CIC-009.04, NEIGHBOR-CIC-010.01, NEIGHBOR-CIC-024.01, CO-CIC-030.01. **Scope grade:** SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE protected bounded MII carrier; modern localized input connection source-static gap.
+
+Source routes: NEIGHBOR-A IX; A R035.C01/C03, R036.C01/C02/C03/C05, R037/R040; B R043–050; NEIGHBOR HOME 951fae9c22dc39dd526a635b047dc33e5aaa57bf L152–176.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299257041; protected #905 merge 521ae459091c5d4e4009f442257d74d50b2c55db; mii.py 37dcd7029dd0a1fe25ef36bebfcd1f8b349f31dc L166–235; test_mii.py 5aca54b0b2a24d2202438c2bbeac5003b05a7187 L283–303; neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L1511–1571; protected #905 full-suite job 130631452565/exact blob job 130631453141 investigator-attributed.
+
+Finding: Protected per-object test explicitly sets mug glance/close UNKNOWN while bench remains eligible, structural objects remain present, optional bench offered, mug LOOK refused and bench admitted. Directly inspected test and protected feature-reader; modern adapter sets literal objects:{} alongside qualified site-level light/sightline/legibility, so cannot convey a per-target override through that connection. Preserve existing actual world visibility, close/LOOK and source admission guards; ORIENT is not successful close INSPECT. No modern executed failure or privacy breach asserted.
+
+Residual: Two actual objects in same room, only one localized obstacle/legibility difference; vary target and restore, hold objective existence, room conditions and independent conduct constant. Distinguish absent/unknown/inaccessible, actual exposure, later earned recognition and attention; no hidden-object menu leak. Reuse MII, not new architecture; actual consumer test/owner disposition held.
+
+### Outer fail-closed operation custody versus actual delivery
+
+Criteria: CO-CIC-032.01, CO-CIC-032.02, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.02, NEIGHBOR-CIC-024.03. **Scope grade:** SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE outer operation custody; postcommit delivery recovery UNASSESSED.
+
+Source routes: NEIGHBOR-B IX qualification of VIII; B R145.C1/C2, R148; existing R16 lawful-null and delivery scopes.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299277965; continuing_life_r52.py 1c868a9b11a4f9fdd752d1209e950933aef71b2d L62–121,176–218; neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L1107–1258,1930–2003 (investigator inspection); test_continuing_life_r52.py 261e374534f2e6aac7b6a953e681272a099bc7f3 L87–116,1018–1076; R87 job 141044881532 investigator-attributed.
+
+Finding: Direct inspection: outer operator lock, durable pending reservation before work, verified expected native chain, HELD on ambiguous exception, unchanged refusal clear only under explicit local scope, ready rejects unresolved pending, successful result digest retained. present_until actually invokes multi-beat driver and saves MII profile before return. Prior VIII low-level commit-before-presentation cannot generalize to unsynchronized normal wrapper. Investigator reports exact R52 cold ambiguous-call and preflight tests, not specifically postcommit presentation loss. Preserve sourcefree fail-closed capital and earlier negative; no claim automatic recovery.
+
+Residual: Committed prefix followed by failure before profile save versus saved/RETURNED followed by lost external delivery; digest is not replayable delivery body or human receipt. Separate occurrence, qualified surface, durable offer, transport, actual attention and independently authored later use. No invented missed exposure, duplicate event/cost or forced speech; actual failure injection and qualified disposition held.
+
+### Detached research and exact owner-admission reconstruction
+
+Criteria: CO-CIC-031.01, CO-CIC-030.01, CO-CIC-032.02, CO-CIC-034.02, NEIGHBOR-CIC-009.02, NEIGHBOR-CIC-010.02. **Scope grade:** SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE local sourcefree lab/admission replay; real-human research firewall UNASSESSED.
+
+Source routes: CO-B IX §§1,2,4; B R184.01–08/A R144.C01–08,R145.C01–04; CO HOME c5ef750c75c79f0bc3a0a664084c93aabd4d36ca L852–861; direct U01-03 preserved.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299293437; inference_lab.py 4c695beecd8ec7784609ddd07ddaf7306c4df6e9 L56–207,226–289; inference_lab_admission.py 661a9fa6ed2372263af802960614a28651fcd84b L29–175; inference_lab_cli.py fa0a9b993998d8cd4b0e872e1a48b980f2e7d924 L43–105; test_inference_lab_r17.py 64b704709eecbc0a33ac54edb7181e4963b20343 L42–121; job 141044881443 investigator-attributed.
+
+Finding: Investigator reports actual R17 sourcefree capture/replay, detached alternate scratch admission, original owner result and full native compared history equality (225 workload rows,182 admission witnesses,16 calls,4 scratch admissions; no network; forged scratch refused); no full uninstrumented-vs-instrumented court claimed. Direct cap-source inspection: workload/admission capture may refuse before or after callback; deliberately bounded lab termination is not a lived actor refusal and cannot be generalized to passive optional product observation. Private fixture file and attestation are not real-user consent or source authority. Distinguish capture, replay, scratch admissibility, later independent course. U01-03 three-ground adaptive gameplay is not diagnostic research or compulsory reeducation.
+
+Residual: Separate real-human purpose/opt-in/storage/retention/access and future audited version use; actual noninterference and independent scientific sampling if research undertaken, not mandatory. Prior MII adaptation, nonmutation and privacy scopes conserved; no real human data or actual abuse asserted.
+
+### External research metadata versus lived causal identity
+
+Criteria: CO-CIC-030.01, CO-CIC-031.01, CO-CIC-032.02, CO-CIC-034.01, CO-CIC-034.02, NEIGHBOR-CIC-010.02, NEIGHBOR-CIC-024.02. **Scope grade:** DIRECT_SOURCE_RELATED_PARTIAL at integrity/semantic identity distinction; matched later-course comparison UNASSESSED.
+
+Source routes: CO-B IX §3; B R184 and A R144/R145; CO HOME L855–861.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7299293437; runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1630–1654; storage.py 1edb71a9a01e39ebe8a2017aba78ad63a31510dc L12–29; modern_generation_port_r28.py f74b64371d03671d458154969deb12d0405899e0 L640–656,1107–1157 investigator inspection.
+
+Finding: Direct inspection: external plan context is recorded in audit payload explicitly not actor-chosen undertaking; full canonical envelope participates in event identity and chain hash. Consequently changed administrative annotation can conditionally change opaque identity without demonstrating changed world fact, personal experience or psyche. Do not remove integrity fields or infer semantic change from hash difference. Investigator reports separate analyst-only ancestry reader and prior R52 credit; no full metadata-only matched subsequent-history test.
+
+Residual: Hold actual world/actor conduct, access, semantic claims and later performed course equivalent while varying authorized metadata; permit different integrity identities. No claim metadata content enters actor experience, no executed failure.
+
+
 ## HOMESPEC receiving R16 — lawful null, delivery custody and human material position (2026-11-30)
 
 Machine `defabbc260d88ba44519cd213efbbf0d4e1062a6`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. NEIGHBOR-A/B VIII scoped intake; direct G4 checks of structural-history admission, participant/occasion/presentation source and family roster guard; prior R15 material source inspected. Other named execution, historical pending custody, investigator reconstruction and verification attributed. All previous machine values and primary grades conserved. No fresh runtime execution, upstream expansion, engineering, defect accreditation or protected receiving. Actual product/provider/human, full leaf and owner incorporation remain unestablished.
