@@ -1,6 +1,6 @@
 {
   "name": "NEIGHBOR-MINE",
-  "status": "FOUNDING_DOCUMENTARY_CANDIDATE_HARDENED",
+  "status": "R0_R1_CANDIDATE_APPARATUS_COMMITTED_PENDING_EXECUTION",
   "purpose": "Complete execution of CO and NEIGHBOR-UX, ultimately INFERENCE ECONOMY",
   "base": {
     "common_g4": "f1a1eaa581f612044b2351b46ebcf944929aba75",
@@ -16,12 +16,12 @@
   },
   "library": "/Rawlsing/NEIGHBOR-MINE/",
   "snapshot": null,
-  "implementation": "NOT_STARTED",
+  "implementation": "COMMITTED_UNTESTED_AT_PUBLICATION",
   "execution": "NOT_RUN",
   "review": "NOT_ISSUED",
   "protected_receiving": "HELD",
   "worker_dispatch": "NOT_LAUNCHED",
-  "next": "R0-T2 real CIC source transfer via qualified artifact or fallback, then R0-T3 independent cold reopen; R1-C1/U1 usable CIC",
+  "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use.",
   "holds": [
     "full external worker and authority currentness",
     "independent semantic and protected receiving",
@@ -59,45 +59,45 @@
       "id": "R0-T2",
       "release": "TRANSPORT",
       "required": "Real GitHub CIC bytes to Python at exact source hash",
-      "state": "HELD",
+      "state": "IN_PROGRESS",
       "owner": "A",
-      "evidence": "Direct git DNS failed; artifact connector available, founding run artifact list empty",
+      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Try qualified artifact route with real partition; fallback per plan"
+      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
     },
     {
       "id": "R0-T3",
       "release": "TRANSPORT",
       "required": "Verified SQLite sample and portable package, independent cold reopen/fault restore",
-      "state": "NOT_STARTED",
+      "state": "IN_PROGRESS",
       "owner": "A then B",
-      "evidence": null,
+      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Execute after actual source bytes arrive"
+      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
     },
     {
       "id": "R1-C1",
       "release": "CIC",
       "required": "Full native CIC import and exact reconstructed logical roundtrip, existing validator and adversaries",
-      "state": "NOT_STARTED",
+      "state": "IN_PROGRESS",
       "owner": "A then B",
-      "evidence": null,
+      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Inherit actual manifest/loader; prove all source values and native statuses"
+      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
     },
     {
       "id": "R1-U1",
       "release": "UTILITY",
       "required": "Real bounded BUILD and FRONTIER dossier with exact source/evidence and unknown scope",
-      "state": "NOT_STARTED",
+      "state": "IN_PROGRESS",
       "owner": "A then B/actual builder",
-      "evidence": null,
+      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Ship as soon as R1 source scope works"
+      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
     },
     {
       "id": "R2-S1",
@@ -196,7 +196,7 @@
     "sqlite_integrity": "ok",
     "fk_errors": 0,
     "local_git": "DNS_FAILURE",
-    "github_artifact_bridge": "NOT_RUN",
+    "github_artifact_bridge": "WORKFLOW_PROPOSED_FOR_CANDIDATE_ONLY",
     "four_homespec_pointers": "LOCATED_NOT_REPLAYED"
   },
   "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries"

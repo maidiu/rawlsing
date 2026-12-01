@@ -1,0 +1,54 @@
+name: NEIGHBOR-MINE pinned CIC portable materialization
+on:
+  pull_request:
+    paths:
+      - 'SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/**'
+      - '.github/workflows/neighbor-mine-cic-portable.yml'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.event.pull_request.number == 1452 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'agent/neighbor-mine-relational-infrastructure-20261201-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SOURCE_SHA: f1a1eaa581f612044b2351b46ebcf944929aba75
+      SOURCE_MANIFEST_BLOB: 80eb7436525089a47b7e1311e865a4c744c7d84d
+      TOOL_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: apparatus
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1a1eaa581f612044b2351b46ebcf944929aba75
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing native CIC semantic/documentary validator
+        working-directory: source/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1
+        run: python check_cic.py --self-test
+      - name: Construct actual pinned CIC portable package and adversarial cold read
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C apparatus rev-parse HEAD)" = "$TOOL_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python "$code/neighbor_mine.py" materialize "source/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB" --tool-commit "$TOOL_SHA"
+          python "$code/test_neighbor_mine.py" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB"
+          python bundle/neighbor_mine.py build bundle CO-CIC-008.01 --max-chars 12000
+          python bundle/neighbor_mine.py frontier bundle --lane CO --limit 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-cic-pinned
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 7
