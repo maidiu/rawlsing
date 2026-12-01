@@ -3770,13 +3770,23 @@
         "hold": "HQ_CURRENTNESS_HOLD__R2_PATCH_COMPILER_AND_NATIVE_CONSUMER_COMPATIBILITY__OWNER_SELECTION__PROTECTED_PAIR",
         "S_R3_review": {
           "archive_sha256": "a2f76e3270e9460640e01f0ffe394ca91f9045797e473568d992e213ad58eb0d",
-          "verdict": "REVISE_CONCRETE_DEFECTS"
+          "verdict": "REVISE_CONCRETE_DEFECTS",
+          "disposition": "HISTORICAL_REVISE__SUPERSEDED_AT_R4_EXACT_SCOPE"
         }
       },
       "wvs7_restricted_native_diagnostic": {
         "reference": "S-C11.operational_currentness_r1.source_specific.SRC35.restricted_original_preparation",
         "head": "698a5e9ee82e81efefda8e266ff58f2e9e42def2",
         "scope": "1004 rows/390 responses, reported success, not common/full scope"
+      },
+      "wvs7_S_R4_receiving": {
+        "reference": "S-C11.operational_currentness_r1.source_specific.SRC35.S_R4_receiving",
+        "verdict": "ACCEPT_SCOPED_SOURCE_STATIC",
+        "reviewed_sha256": "065c3142a0c1d2af7c1da82696a1c712266e18c37381bb0f14a479deec2a39bf",
+        "archive_sha256": "4c6ff62e33779f2df60ffd4b819b99378149da48f220abaa5aa161798bb71d0e",
+        "receipt_sha256": "81afd6eeba5d5198888a51cb778ac4d6dfb33b4140c1cfdd9f5e44c488178ca5",
+        "J": "AUTHORIZED_BY_USER_CONDITIONAL_MANDATE_AT_SCOPED_S_CLOSURE",
+        "native_selection": "UNCHANGED_HELD"
       }
     }
   }
