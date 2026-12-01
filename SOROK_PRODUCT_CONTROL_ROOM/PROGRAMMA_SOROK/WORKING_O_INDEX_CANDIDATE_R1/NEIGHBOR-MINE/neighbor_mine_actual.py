@@ -8,7 +8,7 @@ from neighbor_mine import require,read,blob,sha,dump
 CO="SEAM/ORACLE/UM_SOROK_ORGANISM_R3/"
 NEI="SEAM/NEIGHBORMULCH/"
 PKG=CO+"um_sorok_organism/"
-LOCK_BLOB="0daa8fb0eae313279f9e99d99b887a461f3d48bb"
+LOCK_BLOB="b883a4327cb3139424a37138efe78e369a213e29"
 LOCK_NAME="actual_source_lock.json"
 REVIEW_NAME="B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md"
 def git(repo,*args):return subprocess.check_output(["git","-C",str(repo),*args])
@@ -152,7 +152,7 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             q={x[0] for i in q for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND (v.object_id LIKE 'CORRESPONDENCE:R87:%' OR v.object_id LIKE 'TRANSFORMATION:R87:%')",(i,))}-found
             found.update(q)
         rr=[x for x in rr if x[0] in found or x[0]==focus]
-        focused=[current(c,i,True) for i in sorted(found) if i.startswith(("ACTUAL-REL:","CORRESPONDENCE:R87:"))][offset:offset+limit]
+        focused=[current(c,i,True) for i in [k for k in sorted(found) if k.startswith(("ACTUAL-REL:","CORRESPONDENCE:R87:"))][offset:offset+limit]]
     else:focused=[]
     return {"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,"objects_participating_in_inspected_relation_witness":reviewed,"objects_without_this_slice_witness":unmatched,"unassessed_sample":[x[0] for x in rows],"specified_parent_count":spec_count,"parents_with_this_proposed_correspondence":compare_count,"qualified_transformations":[current(c,x[0],True) for x in rr[:limit]],"focused_relations_and_correspondence":focused,"qualification":"Unassessed is neither absence nor lack of implementation. Counts describe coverage of this declared projection and this slice only. Actual candidate not protected."}
 if __name__=="__main__":
