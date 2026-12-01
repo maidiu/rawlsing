@@ -142,15 +142,17 @@ def derive(bundle,c):
             g.add("NAV:B03:"+cid+":"+str(n)+":direct","relation",{"basis":"criterion.evidence","native_evidence":e,"scope":"Recorded evidence, not current actual consumer proof"},"DIRECT_RECORDED_GROUP_EVIDENCE",[cicref(o["id"],cid+"/evidence/"+str(n))],"group_function_navigation",[(GROUP,"group",True),(ident,"member",True),(key("FUNC",f),"function",True)])
     from neighbor_mine_effective import extend
     neighbor_effective=extend(bundle,c,g,raw_records)
-    counts={"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(k=="comparison" for k in g.objects.values()),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
+    from neighbor_mine_co import co_a, co_b
+    co_a_effective=co_a(bundle,c,g,raw_records);co_b_auxiliary=co_b(bundle,c,g,raw_records)
+    counts={"co_a_effective":co_a_effective,"co_b_auxiliary":co_b_auxiliary,"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(i.startswith("CMP:") for i in g.objects),"native_co_b_overlay_comparisons":sum(i.startswith("CORRESPONDENCE:CO-B:") for i in g.objects),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     return g,counts,outside
 def meta(bundle,counts,outside):
-    return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving, actual relation proof, or separate deferred backlog. CO-A effective adapter and CO-B auxiliary scope remain outstanding; NEIGHBOR A/B author replay at pinned source scope."}
+    return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving, actual relation proof, or separate deferred backlog. Four pinned requirement replay adapters plus CO-B auxiliary and full coverage replay at author scope; no whole historical/actual implementation completeness."}
 def materialize(bundle,b03):
     require(not (bundle/"ORG_MANIFEST.json").exists(),"ORG_ALREADY_MATERIALIZED")
     require(blob(b03.read_bytes())==B03["blob"],"B03_BLOB")
     shutil.copyfile(b03,bundle/"B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md")
-    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py","neighbor_mine_effective.py","test_neighbor_mine_effective.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py","neighbor_mine_effective.py","test_neighbor_mine_effective.py","neighbor_mine_co.py","test_neighbor_mine_co.py","test_neighbor_mine_b04.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
     c=conn(bundle/"neighbor_mine.sqlite",False);g,counts,outside=derive(bundle,c)
     with c:
         c.executescript(DDL)
@@ -168,12 +170,30 @@ def validate(bundle,lock):
 def trusted(bundle,expected):
     m=authenticate_query(bundle,expected);require(sha((bundle/"ORG_MANIFEST.json").read_bytes())==m["payloads"]["ORG_MANIFEST.json"]["sha256"],"ORG_METADATA_HASH")
     return conn(bundle/"neighbor_mine.sqlite")
-def current(c,i,expand=False):
-    row=c.execute("SELECT o.kind,v.version,v.previous_version,v.relation_type,v.grade,v.payload,v.provenance FROM org_object o JOIN org_head h ON h.object_id=o.id JOIN org_version v ON v.version=h.version WHERE o.id=?",(i,)).fetchone()
-    require(row is not None,"ORG_ID_NOT_LOCATED_NO_ABSENCE_CLAIM:"+i)
+def object_at(c,i,version,expand=False):
+    row=c.execute("SELECT o.kind,v.version,v.previous_version,v.relation_type,v.grade,v.payload,v.provenance FROM org_object o JOIN org_version v ON v.object_id=o.id WHERE o.id=? AND v.version=?",(i,version)).fetchone()
+    require(row is not None,"ORG_VERSION_IDENTITY_MISMATCH:"+str(i)+":"+str(version))
     k,v,p,t,g,data,refs=row;out={"id":i,"kind":k,"version":v,"previous_version":p,"relation_type":t,"grade":g,"provenance":json.loads(refs)}
     if expand:out["payload"]=json.loads(data)
     return out
+def current(c,i,expand=False):
+    row=c.execute("SELECT version FROM org_head WHERE object_id=?",(i,)).fetchone()
+    require(row is not None,"ORG_ID_NOT_LOCATED_NO_ABSENCE_CLAIM:"+str(i))
+    return object_at(c,i,row[0],expand)
+def endpoint_binding(c,i,v,native,role,grade,expand=False):
+    if i is None:return {"native_reference":native,"role":role,"binding_grade":grade,"asserted_endpoint":None,"current_endpoint":None,"disposition":"UNRESOLVED_NATIVE_REFERENCE"}
+    now=current(c,i,expand)
+    pin=object_at(c,i,v,expand) if v else None
+    def compact(q):
+        if q is None:return None
+        if expand:return q
+        return {k:q[k] for k in ("id","kind","version","previous_version","grade","relation_type")}
+    return {"native_reference":native,"role":role,"binding_grade":grade,"asserted_endpoint":compact(pin),"current_endpoint":compact(now),"disposition":"HISTORICAL_PIN_DIVERGED_REVIEW_REQUIRED" if pin and pin["version"]!=now["version"] else "EXACT_PIN_CURRENT" if pin else "IDENTITY_ONLY_NO_VERSION_BINDING"}
+def participant_bindings(c,version,expand=False):
+    return [endpoint_binding(c,*r,expand=expand) for r in c.execute("SELECT endpoint_id,endpoint_version,native_reference,role,binding_grade FROM org_participant WHERE version=? ORDER BY ordinal",(version,))]
+def group_contract(payload):
+    if not isinstance(payload,dict):return False
+    return bool(isinstance(payload.get("label"),str) and payload["label"].strip() and isinstance(payload.get("membership_types"),list) and all(isinstance(x,str) and x.strip() for x in payload["membership_types"]) and len(set(payload["membership_types"]))==len(payload["membership_types"]) and isinstance(payload.get("trigger"),list) and payload["trigger"] and all(isinstance(x,str) and x.strip() for x in payload["trigger"]))
 def resolve(c,i):
     if i is None:return None
     for x in (i,"CIC:"+i,"FUNC:"+i):
@@ -187,14 +207,31 @@ def groups(c,i):
     return [x[0] for x in c.execute("""SELECT DISTINCT g.endpoint_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_participant g ON g.version=p.version AND g.role='group' JOIN org_object o ON o.id=g.endpoint_id AND o.kind='group' WHERE p.endpoint_id=? ORDER BY g.endpoint_id""",(i,))]
 def opportunity(c,i,lane,limit,offset):
     group=current(c,i,True);members=[]
-    for rid,eid in c.execute("""SELECT v.object_id,p.endpoint_id FROM org_head h JOIN org_version v ON v.version=h.version JOIN org_participant g ON g.version=v.version AND g.role='group' JOIN org_participant p ON p.version=v.version AND p.role='member' WHERE g.endpoint_id=? AND v.relation_type IN (SELECT value FROM json_each(?,'$.membership_types')) ORDER BY v.object_id""",(i,dump(group["payload"]))):
-        if lane and eid.startswith("CIC:") and not eid.startswith("CIC:"+lane+"-"):continue
-        if lane and not eid.startswith("CIC:") and not eid.startswith(lane+"-"):continue
-        q=current(c,eid);membership=current(c,rid,True)
-        if eid.startswith("CIC:"):
-            row=c.execute("SELECT native_status,residual FROM criterion WHERE id=?",(eid[4:],)).fetchone();q["native_status"],q["remaining_boundary"]=row
-        members.append({"member":q,"membership":membership})
-    return {"opportunity_id":digest(["DEFERRED_MULCH",group["version"],[m["membership"]["version"] for m in members]]),"group":group,"member_count_at_scope":len(members),"members":members[offset:offset+limit],"trigger":group["payload"]["trigger"],"scope":"Source-anchored proposed movement, not new open-task inventory or semantic synthesis; prioritize through substantive review against other residuals."}
+    if not group_contract(group["payload"]):
+        return {"opportunity_id":digest(["HELD_QUERY_CONTRACT",group["version"],lane]),"group":group,"member_count_at_scope":0,"membership_judgment_count_at_scope":0,"members":[],"trigger":[],"scope":"HELD_GROUP_QUERY_CONTRACT_NOT_ABSENCE"}
+    sql="""SELECT v.object_id,p.endpoint_id,p.endpoint_version,p.native_reference,p.role,p.binding_grade,g.endpoint_id,g.endpoint_version,g.native_reference,g.role,g.binding_grade FROM org_head h JOIN org_version v ON v.version=h.version JOIN org_participant g ON g.version=v.version AND g.role='group' JOIN org_participant p ON p.version=v.version AND p.role='member' WHERE g.endpoint_id=? ORDER BY v.object_id,p.ordinal,g.ordinal"""
+    for rid,eid,ev,en,er,eg,gid,gv,gn,gr,gg in c.execute(sql,(i,)):
+        ref=eid or en
+        if lane and ref.startswith("CIC:") and not ref.startswith("CIC:"+lane+"-"):continue
+        if lane and not ref.startswith("CIC:") and not ref.startswith(lane+"-"):continue
+        membership=current(c,rid,True);mb=endpoint_binding(c,eid,ev,en,er,eg,False);gb=endpoint_binding(c,gid,gv,gn,gr,gg,False)
+        if mb["disposition"]=="HISTORICAL_PIN_DIVERGED_REVIEW_REQUIRED" and mb["current_endpoint"]["kind"]=="group":mb=endpoint_binding(c,eid,ev,en,er,eg,True)
+        if gb["disposition"]=="HISTORICAL_PIN_DIVERGED_REVIEW_REQUIRED":gb=endpoint_binding(c,gid,gv,gn,gr,gg,True)
+        pinned_group=gb["asserted_endpoint"]
+        typ=membership["relation_type"]
+        was_in=bool(pinned_group and typ in object_at(c,gid,gv,True)["payload"].get("membership_types",[]));now_in=typ in group["payload"]["membership_types"]
+        # Keep older type bindings even if the current grouping no longer selects that type.
+        if not (was_in or now_in):continue
+        q=mb["asserted_endpoint"] or {"id":ref,"version":None,"disposition":"NO_ASSERTED_ENDPOINT_VERSION"}
+        if eid and eid.startswith("CIC:") and mb["disposition"]=="EXACT_PIN_CURRENT":
+            row=c.execute("SELECT native_status,residual FROM criterion WHERE id=?",(eid[4:],)).fetchone();q={**q,"native_status":row[0],"remaining_boundary":row[1]}
+        members.append({"member":{k:v for k,v in q.items() if k!="payload"},"membership":membership,"member_binding":mb,"group_binding":gb,"type_scope":{"asserted_group_selected":was_in,"current_group_selected":now_in},"disposition":"REVIEW_REQUIRED_NO_AUTOMATIC_REBIND" if mb["disposition"]!="EXACT_PIN_CURRENT" or gb["disposition"]!="EXACT_PIN_CURRENT" or not was_in or not now_in else "EXACT_HISTORICAL_BINDING_STILL_CURRENT"})
+    for m in members:
+        prior=m["membership"]["previous_version"]
+        if prior:
+            m["prior_membership"]={"asserted":{k:v for k,v in object_at(c,m["membership"]["id"],prior).items() if k!="provenance"},"bindings":participant_bindings(c,prior),"disposition":"HISTORICAL_RELATION_MEANING_RETAINED_CURRENT_PROPOSAL_NOT_AUTOMATIC_READJUDICATION"}
+    resolution=[[m["membership"]["version"],m["member_binding"]["asserted_endpoint"]["version"] if m["member_binding"]["asserted_endpoint"] else None,m["member_binding"]["current_endpoint"]["version"] if m["member_binding"]["current_endpoint"] else None,m["group_binding"]["asserted_endpoint"]["version"] if m["group_binding"]["asserted_endpoint"] else None,m["type_scope"],m["disposition"]] for m in members]
+    return {"opportunity_id":digest(["DEFERRED_MULCH_VERSIONED_RESOLUTION",group["version"],lane,resolution]),"group":group,"member_count_at_scope":len({m["member"]["id"] for m in members}),"membership_judgment_count_at_scope":len({m["membership"]["id"] for m in members}),"members":members[offset:offset+limit],"trigger":group["payload"]["trigger"],"version_expansion":"Use neighbor_mine_org.py inspect-version BUNDLE ID VERSION --expected-package-manifest-sha256 DIGEST for exact full historical/current bodies and participants.","scope":"Source-anchored proposed movement; historical bindings and changed current endpoints are distinct. No automatic rebind, semantic synthesis or new open-task inventory."}
 def query(bundle,cmd,ident=None,lane=None,limit=5,offset=0,expected=None,focus=None,expand=False):
     require(1<=limit<=30 and offset>=0,"ORG_QUERY_BOUND");c=trusted(bundle,expected);i=resolve(c,focus if cmd=="frontier" else ident)
     data={"scope":"AUTHENTICATED_PINNED_DERIVED_ORGANIZATION_NOT_REALIZATION","focus":i}
@@ -204,6 +241,7 @@ def query(bundle,cmd,ident=None,lane=None,limit=5,offset=0,expected=None,focus=N
         data["groups"]=[current(c,g) for g in groups(c,i)[:limit]]
         data["ancestry"]=[dict(zip(("version","previous_version","grade"),x)) for x in c.execute("SELECT version,previous_version,grade FROM org_version WHERE object_id=? ORDER BY rowid",(i,))]
         data["participants"]=[dict(zip(("endpoint_id","endpoint_version","native_reference","role","binding_grade"),x)) for x in c.execute("SELECT endpoint_id,endpoint_version,native_reference,role,binding_grade FROM org_participant WHERE version=? ORDER BY ordinal",(data["object"]["version"],))]
+        data["participant_bindings"]=participant_bindings(c,data["object"]["version"])
     if i and i.startswith(("CO-A:","CO-B:","NEIGHBOR-A:","NEIGHBOR-B:")):
         data["historical_comparisons"]=[x for x in related(c,i,limit,offset) if x["kind"]=="comparison"]
     c.close();return data
@@ -211,28 +249,46 @@ def query(bundle,cmd,ident=None,lane=None,limit=5,offset=0,expected=None,focus=N
 def prepare_delta(c,p):
     i=p["identity"];kind=p["kind"];require(i.startswith("PROPOSAL:") and kind in ("group","membership","comparison","relation"),"RECEIVE_PROPOSAL_SCOPE")
     require(p["grade"]=="PROVISIONAL_ORGANIZATION_PROPOSAL","RECEIVE_AUTHORITY_PROMOTION")
-    row=c.execute("SELECT version FROM org_head WHERE object_id=?",(i,)).fetchone();old=row[0] if row else None
+    row=c.execute("SELECT h.version,o.kind FROM org_head h JOIN org_object o ON o.id=h.object_id WHERE h.object_id=?",(i,)).fetchone();old=row[0] if row else None
+    require(not row or row[1]==kind,"RECEIVE_KIND_IDENTITY_CONFLICT")
     require(old==p["expected_version"],"RECEIVE_EXPECTED_BEFORE_CONFLICT")
+    require(kind!="group" or group_contract(p["payload"]),"RECEIVE_GROUP_QUERY_CONTRACT")
     basis=p["basis_versions"];ancestry=p["ancestor_versions"]
-    require(basis and ancestry and (old is None or old in ancestry),"RECEIVE_ANCESTRY_OR_BASIS_REQUIRED")
+    require(isinstance(basis,list) and isinstance(ancestry,list) and basis and ancestry and (old is None or old in ancestry),"RECEIVE_ANCESTRY_OR_BASIS_REQUIRED")
     for v in basis+ancestry:require(c.execute("SELECT 1 FROM org_version WHERE version=?",(v,)).fetchone(),"RECEIVE_UNKNOWN_VERSION")
     dest=current(c,p["existing_receiving_record"]);require(dest["kind"].startswith("source_"),"RECEIVE_COMPETENT_EXISTING_RECORD_REQUIRED")
+    if "expected_receiving_version" in p:require(dest["version"]==p["expected_receiving_version"],"RECEIVE_DESTINATION_VERSION_CONFLICT")
     parts=[]
     for x in p["participants"]:
-        q=current(c,x["id"]);require(q["version"]==x["expected_version"],"RECEIVE_PARTICIPANT_VERSION_CONFLICT")
-        parts.append((x["id"],q["version"],x["id"],x["role"],"PROVISIONAL_EXACT_VERSION_PROPOSAL"))
-    refs=[{"basis_versions":basis,"ancestor_versions":ancestry,"existing_receiving_record":dest["id"]}]
+        q=current(c,x["id"]);v=x["expected_version"];historical=x.get("binding_mode")=="HISTORICAL_EXACT_PIN"
+        require(historical or q["version"]==v,"RECEIVE_PARTICIPANT_VERSION_CONFLICT")
+        object_at(c,x["id"],v);require(isinstance(x["role"],str) and x["role"].strip(),"RECEIVE_PARTICIPANT_ROLE")
+        parts.append((x["id"],v,x["id"],x["role"],"PROVISIONAL_HISTORICAL_EXACT_PIN" if historical else "PROVISIONAL_EXACT_VERSION_PROPOSAL"))
+    if kind=="membership":require(isinstance(p["relation_type"],str) and p["relation_type"].strip() and any(x[3]=="group" and current(c,x[0])["kind"]=="group" for x in parts) and any(x[3]=="member" for x in parts),"RECEIVE_MEMBERSHIP_QUERY_CONTRACT")
+    base=p["base_manifest_sha256"];require(isinstance(base,str) and len(base)==64 and all(v in "0123456789abcdef" for v in base),"RECEIVE_BASE_FORMAT")
+    refs=[{"basis_versions":basis,"ancestor_versions":ancestry,"existing_receiving_record":dest["id"],"expected_receiving_version":dest["version"],"base_manifest_sha256":base}]
     payload=p["payload"];v=digest([i,kind,old,p["relation_type"],p["grade"],payload,refs,parts])
-    return {"identity":i,"kind":kind,"expected_version":old,"version_row":[v,i,old,p["relation_type"],p["grade"],dump(payload),dump(refs)],"participant_rows":[[v,n,*x] for n,x in enumerate(parts)],"receiving_record":dest,"status":"PROPOSED_NOT_RECEIVED"}
-def apply_disposable_delta(c,d):
-    """Testable append-only logical receiving in a disposable transaction; never callable as a common-source write."""
-    i=d["identity"];v=d["version_row"][0];row=c.execute("SELECT version FROM org_head WHERE object_id=?",(i,)).fetchone();old=row[0] if row else None
+    return {"identity":i,"kind":kind,"expected_version":old,"version_row":[v,i,old,p["relation_type"],p["grade"],dump(payload),dump(refs)],"participant_rows":[[v,n,*x] for n,x in enumerate(parts)],"receiving_record":dest,"base_manifest_sha256":base,"status":"PROPOSED_NOT_RECEIVED"}
+def apply_disposable_delta(c,d,*,expected_base_manifest_sha256):
+    """Validate actual content before append; only in caller-controlled disposable transaction."""
+    require(c.in_transaction,"RECEIVE_DISPOSABLE_TRANSACTION_REQUIRED")
+    require(d["base_manifest_sha256"]==expected_base_manifest_sha256,"RECEIVE_BASE_MISMATCH")
+    i=d["identity"];kind=d["kind"];v,vid,prior,typ,grade,raw,refraw=d["version_row"]
+    require(i==vid and prior==d["expected_version"] and i.startswith("PROPOSAL:") and grade=="PROVISIONAL_ORGANIZATION_PROPOSAL" and d["status"]=="PROPOSED_NOT_RECEIVED","RECEIVE_DELTA_IDENTITY_OR_AUTHORITY")
+    refs=json.loads(refraw);payload=json.loads(raw);parts=d["participant_rows"]
+    require(raw==dump(payload) and refraw==dump(refs) and all(len(x)==7 and x[:2]==[v,n] for n,x in enumerate(parts)),"RECEIVE_DELTA_CANONICAL_SHAPE")
+    require(digest([i,kind,prior,typ,grade,payload,refs,[x[2:] for x in parts]])==v,"RECEIVE_DELTA_CONTENT_HASH")
+    require(len(refs)==1 and refs[0]["base_manifest_sha256"]==expected_base_manifest_sha256,"RECEIVE_BASE_MISMATCH")
+    ref=refs[0];row=c.execute("SELECT h.version,o.kind FROM org_head h JOIN org_object o ON o.id=h.object_id WHERE h.object_id=?",(i,)).fetchone();old=row[0] if row else None
+    require(not row or row[1]==kind,"RECEIVE_KIND_IDENTITY_CONFLICT")
     if old==v:
-        require(list(c.execute("SELECT * FROM org_version WHERE version=?",(v,)).fetchone())==d["version_row"] and [list(x) for x in c.execute("SELECT * FROM org_participant WHERE version=? ORDER BY ordinal",(v,))]==d["participant_rows"],"RECEIVE_IDEMPOTENT_CONTENT_CONFLICT");return "ALREADY_APPLIED"
-    require(old==d["expected_version"] and i.startswith("PROPOSAL:") and d["version_row"][4]=="PROVISIONAL_ORGANIZATION_PROPOSAL","RECEIVE_EXPECTED_BEFORE_OR_AUTHORITY")
-    if old is None:c.execute("INSERT INTO org_object VALUES(?,?)",(i,d["kind"]))
+        require(list(c.execute("SELECT * FROM org_version WHERE version=?",(v,)).fetchone())==d["version_row"] and [list(x) for x in c.execute("SELECT * FROM org_participant WHERE version=? ORDER BY ordinal",(v,))]==parts,"RECEIVE_IDEMPOTENT_CONTENT_CONFLICT");return "ALREADY_APPLIED"
+    require(old==prior,"RECEIVE_EXPECTED_BEFORE_OR_AUTHORITY")
+    proposal={"identity":i,"kind":kind,"expected_version":prior,"relation_type":typ,"grade":grade,"payload":payload,"basis_versions":ref["basis_versions"],"ancestor_versions":ref["ancestor_versions"],"existing_receiving_record":ref["existing_receiving_record"],"expected_receiving_version":ref["expected_receiving_version"],"base_manifest_sha256":expected_base_manifest_sha256,"participants":[{"id":x[2],"expected_version":x[3],"role":x[5],"binding_mode":"HISTORICAL_EXACT_PIN" if x[6]=="PROVISIONAL_HISTORICAL_EXACT_PIN" else "CURRENT_EXACT_PIN"} for x in parts]}
+    checked=prepare_delta(c,proposal);require(checked==d,"RECEIVE_DELTA_REAUTHENTICATION_MISMATCH")
+    if old is None:c.execute("INSERT INTO org_object VALUES(?,?)",(i,kind))
     c.execute("INSERT INTO org_version VALUES(?,?,?,?,?,?,?)",d["version_row"])
-    c.executemany("INSERT INTO org_participant VALUES(?,?,?,?,?,?,?)",d["participant_rows"])
+    c.executemany("INSERT INTO org_participant VALUES(?,?,?,?,?,?,?)",parts)
     if old:c.execute("UPDATE org_head SET version=? WHERE object_id=? AND version=?",(v,i,old))
     else:c.execute("INSERT INTO org_head VALUES(?,?)",(i,v))
     return "APPENDED"
@@ -243,10 +299,13 @@ def main():
     p=argparse.ArgumentParser();s=p.add_subparsers(dest="cmd",required=True)
     q=s.add_parser("materialize");q.add_argument("bundle",type=Path);q.add_argument("b03",type=Path)
     q=s.add_parser("validate");q.add_argument("bundle",type=Path);q.add_argument("--expected-lock-sha256",required=True)
+    q=s.add_parser("inspect-version");q.add_argument("bundle",type=Path);q.add_argument("identity");q.add_argument("version");q.add_argument("--expected-package-manifest-sha256",required=True)
     q=s.add_parser("receive");q.add_argument("bundle",type=Path);q.add_argument("proposal",type=Path);q.add_argument("--expected-package-manifest-sha256",required=True)
     a=p.parse_args()
     if a.cmd=="materialize":materialize(a.bundle.resolve(),a.b03.resolve())
     elif a.cmd=="validate":print(dump(validate(a.bundle.resolve(),a.expected_lock_sha256)))
+    elif a.cmd=="inspect-version":
+        c=trusted(a.bundle.resolve(),a.expected_package_manifest_sha256);print(dump({"object":object_at(c,a.identity,a.version,True),"participants":participant_bindings(c,a.version,True)}));c.close()
     else:print(dump(receive_preview(a.bundle.resolve(),read(a.proposal),a.expected_package_manifest_sha256)))
 if __name__=="__main__":
     try:main()

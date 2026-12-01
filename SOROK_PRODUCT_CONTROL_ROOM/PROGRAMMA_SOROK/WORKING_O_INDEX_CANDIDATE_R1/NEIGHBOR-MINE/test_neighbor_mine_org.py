@@ -23,19 +23,19 @@ def refused(fn,word):
     try:fn()
     except ValueError as e:require(word in str(e),"WRONG_RED:"+str(e));print("ORG_RED",word)
     else:raise ValueError("NOT_REFUSED:"+word)
-proposal={"base_manifest_sha256":digest,"identity":"PROPOSAL:B03:TEST_ONLY_RECEIPT_DIFFERENTIATION","kind":"group","expected_version":None,"relation_type":None,"grade":"PROVISIONAL_ORGANIZATION_PROPOSAL","basis_versions":[j1["version"],j2["version"],source["version"]],"ancestor_versions":[group["version"]],"existing_receiving_record":source["id"],"payload":{"label":"TEST ONLY receipt vs later formation","qualification":"Disposable receiving fixture, not a new semantic determination."},"participants":[{"id":source["id"],"expected_version":source["version"],"role":"source_lead"}]}
+proposal={"base_manifest_sha256":digest,"identity":"PROPOSAL:B03:TEST_ONLY_RECEIPT_DIFFERENTIATION","kind":"group","expected_version":None,"relation_type":None,"grade":"PROVISIONAL_ORGANIZATION_PROPOSAL","basis_versions":[j1["version"],j2["version"],source["version"]],"ancestor_versions":[group["version"]],"existing_receiving_record":source["id"],"payload":{"label":"TEST ONLY receipt vs later formation","membership_types":["candidate_group_membership"],"trigger":["effective reconstruction"],"qualification":"Disposable receiving fixture, not a new semantic determination."},"participants":[{"id":source["id"],"expected_version":source["version"],"role":"source_lead"}]}
 delta=receive_preview(root,proposal,digest)
 require(delta["status"]=="PROPOSED_NOT_RECEIVED","RECEIVE_PREVIEW")
 promoted=copy.deepcopy(proposal);promoted["grade"]="PROTECTED_RECEIVED";refused(lambda:receive_preview(root,promoted,digest),"RECEIVE_AUTHORITY_PROMOTION")
 with tempfile.TemporaryDirectory() as td:
     b=Path(td)/"bundle";shutil.copytree(root,b);db=b/"neighbor_mine.sqlite";old=db.read_bytes()
     c=conn(db,False);c.execute("BEGIN")
-    require(apply_disposable_delta(c,delta)=="APPENDED","RECEIVE_APPEND")
-    require(apply_disposable_delta(c,delta)=="ALREADY_APPLIED","RECEIVE_IDEMPOTENT")
+    require(apply_disposable_delta(c,delta,expected_base_manifest_sha256=digest)=="APPENDED","RECEIVE_APPEND")
+    require(apply_disposable_delta(c,delta,expected_base_manifest_sha256=digest)=="ALREADY_APPLIED","RECEIVE_IDEMPOTENT")
     second=copy.deepcopy(proposal);second["expected_version"]=delta["version_row"][0];second["ancestor_versions"].append(second["expected_version"]);second["payload"]["label"]="TEST ONLY differentiated threshold"
-    d2=prepare_delta(c,second);require(apply_disposable_delta(c,d2)=="APPENDED","RECEIVE_REVISION")
+    d2=prepare_delta(c,second);require(apply_disposable_delta(c,d2,expected_base_manifest_sha256=digest)=="APPENDED","RECEIVE_REVISION")
     require(current(c,second["identity"])["previous_version"]==delta["version_row"][0] and c.execute("SELECT count(*) FROM org_version WHERE object_id=?",(second["identity"],)).fetchone()[0]==2,"RECEIVE_ANCESTRY")
-    refused(lambda:apply_disposable_delta(c,delta),"RECEIVE_EXPECTED_BEFORE_OR_AUTHORITY")
+    refused(lambda:apply_disposable_delta(c,delta,expected_base_manifest_sha256=digest),"RECEIVE_EXPECTED_BEFORE_OR_AUTHORITY")
     c.rollback();c.close();require(db.read_bytes()==old,"RECEIVE_ROLLBACK_BYTES");validate(b,a.expected_lock_sha256);print("ORG_RECEIVE_APPEND_IDEMPOTENCE_CONFLICT_ANCESTRY_RESTORE_PASS")
     with sqlite3.connect(db) as c:c.execute("DELETE FROM org_participant WHERE rowid=(SELECT min(rowid) FROM org_participant)")
     refused(lambda:validate(b,a.expected_lock_sha256),"ORG_ROUNDTRIP:org_participant")

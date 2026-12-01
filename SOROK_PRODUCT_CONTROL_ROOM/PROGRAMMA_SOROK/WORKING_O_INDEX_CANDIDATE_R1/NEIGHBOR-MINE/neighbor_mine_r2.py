@@ -107,6 +107,13 @@ def query(bundle,cmd,ident,namespace,limit,offset,expand,expected_manifest_sha25
     require(1<=limit<=30 and offset>=0,"QUERY_BOUND")
     m=read(bundle/"R2_MANIFEST.json");c=conn(bundle/"neighbor_mine.sqlite")
     out={"source_lock_sha256":m["lock_sha256"],"scope":"PINNED_NATIVE_SOURCE_NAVIGATION_NOT_SEMANTIC_ADJUDICATION","unresolved":m["unresolved"]}
+    if "ORG_MANIFEST.json" in authenticated["payloads"]:
+        require(sha((bundle/"ORG_MANIFEST.json").read_bytes())==authenticated["payloads"]["ORG_MANIFEST.json"]["sha256"],"ORG_METADATA_HASH")
+        counts=read(bundle/"ORG_MANIFEST.json")["counts"];resolved=set(counts.get("neighbor_effective",{}))
+        if counts.get("co_a_effective",{}).get("requirements")==164:resolved.add("CO-A")
+        if counts.get("co_b_auxiliary",{}).get("auxiliary_records")==20 and counts["co_b_auxiliary"].get("source_coverage_records")==556:resolved.add("CO-B")
+        out["effective_replay_scope"]=sorted(resolved)
+        out["unresolved"]=[v for v in out["unresolved"] if not any(v.startswith(ns+" ordered effective replay") for ns in resolved) and not ("CO-B" in resolved and v.startswith("CO-B scoped parent/linked coverage"))]
     if cmd=="spec":
         q="SELECT s.namespace,s.cut,s.path,s.blob,s.role,r.coordinate,r.native_id,r.record_type,r.payload FROM r2_record r JOIN r2_source s ON r.source_id=s.id WHERE r.native_id=? AND s.namespace=? ORDER BY s.path,r.ordinal LIMIT ? OFFSET ?"
         data=c.execute(q,(ident,namespace,limit,offset)).fetchall()
@@ -116,12 +123,11 @@ def query(bundle,cmd,ident,namespace,limit,offset,expand,expected_manifest_sha25
         if namespace=="CO-B" and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
             cap=c.execute("SELECT v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.kind='source_capability' AND o.id=?",(namespace+":"+ident,)).fetchone()
             if cap:out["scoped_effective_matches"].append({"category":"capability","version":cap[0],"grade":cap[1],"record":json.loads(cap[2]) if expand else None,"provenance":json.loads(cap[3])})
-        if namespace in ("NEIGHBOR-A","NEIGHBOR-B") and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
-            effective=c.execute("SELECT o.kind,v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.id=? AND v.grade='ORDERED_NEIGHBOR_NATIVE_REPLAY_AUTHOR_SCOPE'",(namespace+":"+ident,)).fetchone()
-            if effective:
+        if namespace in ("NEIGHBOR-A","NEIGHBOR-B","CO-A","CO-B") and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
+            for effective in c.execute("SELECT o.kind,v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.id IN (?,?) AND v.grade IN ('ORDERED_NEIGHBOR_NATIVE_REPLAY_AUTHOR_SCOPE','ORDERED_CO_A_NATIVE_REPLAY_AUTHOR_SCOPE','ORDERED_CO_B_AUXILIARY_REPLAY_AUTHOR_SCOPE','INHERITED_PARENT_REPLAY_AUTHOR_SCOPE') ORDER BY o.id",(namespace+":"+ident,namespace+":WITNESS:"+ident)):
+                if effective[0]=="source_requirement" and namespace=="CO-B":continue # existing inherited parent lookup already returned above
                 out["scoped_effective_matches"].append({"category":effective[0],"version":effective[1],"grade":effective[2],"record":json.loads(effective[3]) if expand else None,"provenance":json.loads(effective[4])})
-                out["unresolved"]=[x for x in out["unresolved"] if not x.startswith(namespace+" ordered effective replay")]
-        out["qualification"]="No match means not located in this projection; no absence assertion. Pinned CO-B scoped replay and NEIGHBOR terminal requirement replay where materialized; native review/authority remain separate."
+        out["qualification"]="No match means not located, not absence. Pinned effective replay scopes derived from authenticated organization metadata; native review/actual causal/authority remain separate."
     elif cmd=="bank":
         q="SELECT s.cut,s.path,s.blob,r.coordinate,r.native_id,r.record_type,r.payload,l.grade FROM r2_bank_link l JOIN r2_record r ON l.source_id=r.source_id AND l.ordinal=r.ordinal JOIN r2_source s ON s.id=r.source_id WHERE l.owner_id=? ORDER BY s.path,r.ordinal,l.position LIMIT ? OFFSET ?"
         data=c.execute(q,(ident,limit,offset)).fetchall()
