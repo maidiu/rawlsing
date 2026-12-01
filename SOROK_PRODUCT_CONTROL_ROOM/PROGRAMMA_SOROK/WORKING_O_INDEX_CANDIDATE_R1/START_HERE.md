@@ -1,5 +1,7 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+**G4-A permanent succession entrypoint:** [CURRENT_FRONTIER_G4_A.md](CURRENT_FRONTIER_G4_A.md). Resolve the live branch first; checkpoint is not authority. Update this exact file, not dated/numbered replacements.
+
 ## G4-A A6 — constitutive correspondence of psychic genesis
 
 [Read A6 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a6--psychic-genesis-private-life-and-acquired-generativity-2026-11-30), [exact evidence](A6_CO_B_EFFECTIVE_REPLAY_RECEIPT.json), machine `ecac1c2778319173a47fbf1c79301881de335efe`. 12 effective CO-B parents, 68 leaves, 39 source-coverage records, 24 ordered changes; 39 existing criteria. Five joined scopes: conation/necessity, plural currents, acquired generativity, actual private life, prospective genesis. No grade or new execution. Prior A5/B04 distinction conserved.
