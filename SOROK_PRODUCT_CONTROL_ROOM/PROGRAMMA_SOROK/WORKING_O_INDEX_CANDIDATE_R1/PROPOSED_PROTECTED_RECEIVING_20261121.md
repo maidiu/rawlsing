@@ -1,5 +1,34 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B04 — matching proposed paired addition
+
+Proposed MD: CO-CIC-017.02 B04 enrichment at machine `b63a31f49bd537c381d3a4cc8e37bcfccf75d721`, B-CO-R026/B-D02-P007; assisted effective power distinct from solo mastery, particular aid distinct from shared necessary dependency. Seven-overlay selected replay and reversed-order refusal; no fresh organism execution, independent criterion review or protected promotion. Preserve 191/58/719, protected R39/MII, #907 factual correction and original task/native/authority holds. A3/A4 remain separate from B. [Exact scope and negatives](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7300668241).
+
+Proposed JSON addition (not protected adoption):
+```json
+{
+  "sorok_g4_b_adversarial_constitutive_b04": {
+    "criterion": "CO-CIC-017.02",
+    "machine_blob": "b63a31f49bd537c381d3a4cc8e37bcfccf75d721",
+    "source_parent": "B-CO-R026",
+    "amendment": "B-D02-P007",
+    "status": "PROPOSED_DOCUMENTARY_ENRICHMENT_NO_GRADE_CHANGE",
+    "finding": "Assisted effective power is not autonomous reachability; loss of particular aid differs from loss of a shared necessary dependency.",
+    "counts": [
+      191,
+      58,
+      719
+    ],
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "hold": "HQ_CURRENTNESS_HOLD: independent criterion review, HOME/paired receiving and authority incomplete; no new runtime execution."
+  }
+}
+```
+
+
 ## G4-B B03 — matching proposed paired addition
 
 Proposed MD: B03 CO-CIC-016.01, CO-CIC-017.02, CO-CIC-007.01, NEIGHBOR-CIC-018.01, NEIGHBOR-CIC-023.01, NEIGHBOR-CIC-013.03; machine `6bfc166f7a8b540c72f15ca577c4f2a61d762c46`. Six existing criteria enriched; A2 additive documentary conservation, no adoption or new grades; 191/58/719 preserved. Distinguish parallel routes to same target and selective dependency changes. Bounded exact source inspection and tool-side controlled documentary tests, no new organism execution. Protected R39/MII, #907 correction and original task/native holds unchanged. HQ_CURRENTNESS_HOLD: full effective replay, independent criterion review, owner/paired receiving and authority reconciliation remain outstanding.
