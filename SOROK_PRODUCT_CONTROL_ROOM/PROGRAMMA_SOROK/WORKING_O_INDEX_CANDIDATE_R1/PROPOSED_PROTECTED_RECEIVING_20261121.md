@@ -1,5 +1,51 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A10 — matching proposed paired addition (not adopted)
+
+Proposed MD: A10 produced goods, alienated authority and revaluation; predecessor `e2cda7e6c733c4ef7a63f09d790f8b82354b2dcd`, machine `b1d8bcf073c667419a55ff72f9b0b8fa0c492948`, exact selected replay `1313f71b4f2a9b08528040f94e0c559509db1c35`. Eleven existing criteria; eight effective parents/40 leaves/15 coverage/11 ordered changes/22 matching excerpts. R87 exact jobs 141044881443 and 141044881539, existing bounded related cases only; no fresh execution, independent criterion review or protected adoption. R39/MII unchanged. Full carrier reproduction/contestation, genuine care transduced through acquired authorization, compound revaluation/partition, slow ultimacy, self-confirming error and independently sustainable appropriation not established as joined courts. Full authority/currentness, review and owner HOME/paired incorporation held; no new source/science/actor rights or PYAT adjudication.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a10_goods_authority_revaluation": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "predecessor": "e2cda7e6c733c4ef7a63f09d790f8b82354b2dcd",
+    "machine_blob": "b1d8bcf073c667419a55ff72f9b0b8fa0c492948",
+    "machine_application": "APPLIED_CANDIDATE",
+    "exact_replay_blob": "1313f71b4f2a9b08528040f94e0c559509db1c35",
+    "criteria": [
+      "CO-CIC-007.05",
+      "CO-CIC-008.01",
+      "CO-CIC-008.02",
+      "CO-CIC-021.01",
+      "CO-CIC-021.02",
+      "CO-CIC-021.03",
+      "CO-CIC-022.01",
+      "CO-CIC-022.02",
+      "NEIGHBOR-CIC-011.01",
+      "NEIGHBOR-CIC-016.06",
+      "NEIGHBOR-CIC-020.03"
+    ],
+    "effective_parents": 8,
+    "leaf_identities": 40,
+    "coverage": 15,
+    "ordered_changes": 11,
+    "matched_excerpts": 22,
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "executed_receipts": [
+      141044881443,
+      141044881539
+    ],
+    "review": "NO_NEW_INDEPENDENT_CRITERION_REVIEW",
+    "protected_receiving": "NOT_RECEIVED",
+    "protected_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "protected_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "residual": "Full carrier reproduction/contestation, genuine care transduced through acquired authorization, compound revaluation/partition, slow ultimacy, self-confirming error and independently sustainable appropriation not established as joined courts. Full authority/currentness, review and owner HOME/paired incorporation held; no new source/science/actor rights or PYAT adjudication."
+  }
+}
+```
+
 ## G4-A A9 — matching proposed paired addition (not adopted)
 
 Proposed MD: A9 independent historical constitution and two entrances, predecessor `7a08ac970f3d40ce61d8ae64bfe2e35c0c7762ee`. Machine `3c819f3ea1d682a565048f9189987d61ea46e67f`; 21 existing criteria enriched, no primary grade change. Nine effective CO-B parents, 74 leaves, 29 coverage, 25 ordered changes, 26 exact matched excerpts; receipt `2eac045d3bef83e3b8e91f23a791765fc48093d8`. R62 existing adult binding survives R87 exact named tests (jobs 140807206044/141044881443); no new runtime execution. Inverse chronology, general promotion, actual mediated ordinary-life trajectory, full instrument/source and independent review remain held; preserve R16 adverse and original protected R39/MII. Competent receiving only.
