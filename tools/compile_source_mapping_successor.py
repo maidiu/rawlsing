@@ -30,6 +30,7 @@ from rawlsing_next.pre553_r157_projection_adapter import (  # noqa: E402
 from rawlsing_next.pre553_source_mapping_metadata import (  # noqa: E402
     CompiledMappingSuccessor,
     compile_source_mapping_successor,
+    reconcile_ownership_memberships,
     serialize_source_config,
 )
 
@@ -110,8 +111,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--expected-codebook-source", default=None)
     parser.add_argument("--expected-codebook-wave", default=None)
     parser.add_argument("--parent-commit", default=None)
+    parser.add_argument("--ownership-bridge", type=Path, default=None,
+                        help="Require exact emitting-family membership parity before output")
+    parser.add_argument("--ownership-bridge-sha256", default=None)
     parser.add_argument("--replace", action="store_true")
     args = parser.parse_args(argv)
+    if (args.ownership_bridge is None) != (args.ownership_bridge_sha256 is None):
+        raise SystemExit("OWNERSHIP_BRIDGE_AND_INDEPENDENT_PIN_REQUIRED")
     config_path = args.config.absolute()
     codebook_path = args.codebook.absolute()
     out_path = args.out.absolute()
@@ -133,6 +139,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     actual_canonical = canonical_config_hash(parent)
     if args.expected_config_canonical_sha256 is not None and actual_canonical != args.expected_config_canonical_sha256:
         raise SystemExit("PARENT_CONFIG_CANONICAL_PIN_MISMATCH")
+    if args.ownership_bridge is not None:
+        audit = reconcile_ownership_memberships(
+            parent, args.ownership_bridge.read_bytes(),
+            expected_bridge_sha256=args.ownership_bridge_sha256)
+        if not audit["emitting_memberships_match"]:
+            print(json.dumps(audit, sort_keys=True), file=sys.stderr)
+            raise SystemExit("OWNERSHIP_EMITTING_MEMBERSHIP_MISMATCH")
     rows, codebook_sha = _read_codebook(codebook_path)
     if args.expected_codebook_sha256 is not None and codebook_sha != args.expected_codebook_sha256:
         raise SystemExit("CODEBOOK_SHA_PIN_MISMATCH")
