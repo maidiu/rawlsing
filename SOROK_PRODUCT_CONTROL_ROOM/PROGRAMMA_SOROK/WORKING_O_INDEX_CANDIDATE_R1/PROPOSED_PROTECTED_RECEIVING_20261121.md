@@ -1,5 +1,72 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R14 — matching proposed paired addition
+
+Proposed MD: NEIGHBOR-A VII 7297991612; 39 existing criteria, five scopes. Later-HOME exact anchors for R026.C01–07 and optional R017.C05; preserve 186 frozen NEIGHBOR routes. A/B parent correspondence and textual match are not full leaf equivalence. Actual objectified labor and unequal ownership are not inferred alienation; independent speech/recipient afterlife is not historically unequal conversational floor; site surrender with surviving mail is not total departure. Prior sourcefree evidence and all primary grades preserved. No new runtime, upstream adjudication or protected authority. Machine `743012aa3356246f5770d5eaa9e2b844190bf188`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r14": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "candidate_predecessor": "5187da1f1e905548b2d22dffd20e219a07f60e7e",
+    "cic_machine_blob": "743012aa3356246f5770d5eaa9e2b844190bf188",
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297991612"
+    ],
+    "criteria": [
+      "NEIGHBOR-CIC-006.06",
+      "NEIGHBOR-CIC-011.02",
+      "NEIGHBOR-CIC-015.01",
+      "NEIGHBOR-CIC-015.02",
+      "CO-CIC-023.04",
+      "CO-CIC-023.05",
+      "CO-CIC-024.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-004.01",
+      "CO-CIC-007.04",
+      "CO-CIC-023.01",
+      "CO-CIC-023.03",
+      "CO-CIC-023.06",
+      "NEIGHBOR-CIC-006.01",
+      "NEIGHBOR-CIC-006.03",
+      "NEIGHBOR-CIC-006.05",
+      "NEIGHBOR-CIC-006.07",
+      "NEIGHBOR-CIC-014.01",
+      "NEIGHBOR-CIC-014.05",
+      "CO-CIC-007.01",
+      "CO-CIC-007.05",
+      "CO-CIC-008.02",
+      "NEIGHBOR-CIC-013.01",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.03",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-012.05",
+      "NEIGHBOR-CIC-014.02",
+      "CO-CIC-014.01",
+      "CO-CIC-014.02",
+      "CO-CIC-029.02",
+      "CO-CIC-029.04",
+      "NEIGHBOR-CIC-023.01",
+      "NEIGHBOR-CIC-023.02",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-018.02",
+      "NEIGHBOR-CIC-004.03",
+      "CO-CIC-032.01",
+      "CO-CIC-019.02"
+    ],
+    "scope": "NEIGHBOR-A VII 7297991612; 39 existing criteria, five scopes. Later-HOME exact anchors for R026.C01–07 and optional R017.C05; preserve 186 frozen NEIGHBOR routes. A/B parent correspondence and textual match are not full leaf equivalence. Actual objectified labor and unequal ownership are not inferred alienation; independent speech/recipient afterlife is not historically unequal conversational floor; site surrender with surviving mail is not total departure. Prior sourcefree evidence and all primary grades preserved. No new runtime, upstream adjudication or protected authority.",
+    "primary_grade_change": false,
+    "protected_receive": false,
+    "hold": "HQ_CURRENTNESS_HOLD: protected authority, full 27-task/owner/lease currentness, actual HOME incorporation, complete constituent conservation and independent review unestablished. Preserve existing native holds; competent receiving only."
+  }
+}
+```
+
 ## HOMESPEC R13 — matching proposed paired addition
 
 Proposed MD: Two CO VII receipts, 31 existing criteria, seven scoped findings; all 187 remain enriched, not fulfilled. Biological depletion and mortality beyond bounded coarse physiology; historical material capital without retired numeric law; acquired nonword vocal coordination versus particular language; identity-preserving late-depth Other versus closed roster; qualified historical sampled-root RNG versus generic stochastic output; selective uptake versus presentation/session continuity; actual ensemble, independent pause, differential access and cost versus full public symbolic operation. Effective A/B reconstruction at stated scopes, not exhaustive individual disposition. No new runtime, primary grade, upstream adjudication or protected authority. Machine `fcaf128596b2067b9eb95eb459382ef1ad891f10`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve protected R39 + additive MII, original task and upstream holds; competent PROGRAMMA receiver only.
