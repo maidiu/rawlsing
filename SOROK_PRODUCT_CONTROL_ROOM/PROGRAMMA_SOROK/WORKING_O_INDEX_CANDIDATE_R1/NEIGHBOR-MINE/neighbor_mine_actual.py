@@ -112,7 +112,7 @@ def extend(bundle,c,g):
         g.add(i,"relation",{"operative_form":desc,"actual_cut":lock["cut"],"execution_grade":"EXACT_SHA_SOURCEFREE_NAMED_COURT_OBSERVED","adequacy":"BOUNDED_SOURCE_AND_TEST_WITNESS_NOT_FULL_HOMESPEC"},"ACTUAL_SOURCE_INSPECTED_NAMED_SOURCEFREE_WITNESS",refs,t,[(x,role,True) for x,role in parts])
     # B05 is a previously independently authored, proposed correspondence, not a new editable master.
     # Verify exact versions and actual source/consumer anchors before exposing it against R87.
-    reviewlines=raw.decode("utf-8").splitlines()
+    reviewlines=(bundle/REVIEW_NAME).read_text(encoding="utf-8").splitlines()
     matches=[i+1 for i,l in enumerate(reviewlines) if "**New construction-facing judgment:**" in l]
     require(len(matches)==1,"B05_JUDGMENT_ANCHOR")
     b05ref={**review,"line":matches[0],"selector":"New construction-facing judgment"}
