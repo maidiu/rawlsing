@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A5 — conditional review-route correspondence
+
+[Read A5 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a5--review-route-adjudication-qualified-contribution-actual-capture-and-caught-vitality-2026-11-30); machine `20f525acaf53b6a387a0dd0009c851075e3b3de9`. Receives B04's exact CR04 review-route challenge: F17 assisted efficacy, F004 original use-of-life demand with later QUALIFY, F18 caught vitality and differentiated returns. Existing A1/A2/A4 causal joints connected through six existing criteria; ten exact review/amendment/correspondence records conserved. No new replay, criterion, grade or engineering. Original review statuses, terminal scoped convergence and independent B lineage distinct. See matching paired proposal; full currentness and owner incorporation held.
+
 ## G4-A A4 — material appropriation / acquired CO-B complement
 
 [Read exact A4 constituent synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a4--effective-co-b-complement-to-a2-material-appropriation-2026-11-30); machine `57f8717fa3ebdca77bae4470f70ce7652feb7746`. A3 helper unchanged and actually reused on R028/R029, ten leaves, eight linked coverage records, two effective composition witnesses, six applied changes. A2 five existing joints and 11 criteria enriched, no grade change. Real expenditure/actual allocation vs acquired efficacy; joy with domination; maintenance without obligatory novelty; differentiated later opportunities without common awareness. No new organism runtime, independent review or protected receiving. A2/A3 and all prior machine values conserved. Source owner malformed pointer remains held; B isolated candidate untouched.

@@ -1,5 +1,44 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A5 — matching proposed paired addition (not adopted)
+
+Proposed MD: Scoped review-route correspondence from B04's CR04 challenge, exact A4 predecessor `cd431d6d1e58eed4442fc08b539ae34993a87bcc`, machine `20f525acaf53b6a387a0dd0009c851075e3b3de9`. Three conditional witnesses: actual assisted contribution separate from solo mastery; actual capture distinct from released means; actual responsive participation and actor-local receipt distinct from material sustenance and stronger later vitality claim. Six existing criteria enriched, ten exact source records conserved. No grade, new execution or B adoption. Protected MD/JSON pair unchanged, competent owner only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a5_conditional_review_routes": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A5-20261130",
+    "candidate_machine_blob": "20f525acaf53b6a387a0dd0009c851075e3b3de9",
+    "predecessor": "cd431d6d1e58eed4442fc08b539ae34993a87bcc",
+    "criteria": [
+      "CO-CIC-004.01",
+      "CO-CIC-007.05",
+      "CO-CIC-017.02",
+      "CO-CIC-024.06",
+      "CO-CIC-019.01",
+      "NEIGHBOR-CIC-006.03"
+    ],
+    "review_routes": [
+      "CO-A-D1-F17",
+      "CO-B-D01-F004",
+      "CO-A-D1-F18",
+      "B-D02-CR04"
+    ],
+    "finding_scope": "Original findings, actual D04 QUALIFY, provisional C07, terminal scoped convergence distinct; no independent grade",
+    "protected_pair": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "grade_change": "NONE",
+    "owner": "competent SOROK PROGRAMMA receiving",
+    "hold": "full live authority/task reconciliation; criterion review; HOME incorporation; protected adoption"
+  }
+}
+```
+
 ## G4-A A4 — matching proposed paired addition (not adopted)
 
 Proposed MD: A4 reuses A3 replay on two effective CO-B parents, ten original leaves, eight linked coverage records, two effective composition witnesses, six changes; existing A2 five joints / 11 criteria enriched, machine `57f8717fa3ebdca77bae4470f70ce7652feb7746`, predecessor `25af87e894ff6162f145a47d5edc955c3d3f2b60`. Actual allocation/capture distinguished from released means; joy does not cancel domination; maintenance not compulsory novelty, actor knowledge not objective persistence. No new primary grade, runtime or protected adoption. Protected pair MD `a565e6239ee730bf8aae796d1c5afb35207b1e93` / JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af` unchanged. Competent owner only; hold independent review, HOME incorporation, full live authority/dependency reconciliation and protected receiving.
