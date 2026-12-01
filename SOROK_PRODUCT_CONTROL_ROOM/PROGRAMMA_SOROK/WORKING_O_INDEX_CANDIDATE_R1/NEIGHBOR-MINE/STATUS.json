@@ -1,6 +1,6 @@
 {
   "name": "NEIGHBOR-MINE",
-  "status": "R0_TRANSPORT_AUTHOR_DEMONSTRATED__R1_ROUTE_PROJECTION_RED_REPAIR_COMMITTED_PENDING_EXECUTION",
+  "status": "R1_PINNED_COMMON_CIC_AUTHOR_EXECUTED_PORTABLE_CANDIDATE__INDEPENDENT_RECEIVING_HELD",
   "purpose": "Complete execution of CO and NEIGHBOR-UX, ultimately INFERENCE ECONOMY",
   "base": {
     "common_g4": "f1a1eaa581f612044b2351b46ebcf944929aba75",
@@ -16,19 +16,21 @@
   },
   "library": "/Rawlsing/NEIGHBOR-MINE/",
   "snapshot": null,
-  "implementation": "INITIAL_R0_EXECUTED; V2_REPAIR_COMMITTED_UNTESTED_AT_PUBLICATION",
-  "execution": "INITIAL_AUTHOR_CI_AND_LOCAL_COLD_PROCESS; ROUTE_PROJECTION_RED",
-  "review": "NOT_ISSUED",
+  "implementation": "V2_EXECUTED_AT_TOOL_SHA_2334037d925060edf3e0510580f46e97d57bd511",
+  "execution": "AUTHOR_ACTIONS_AND_LOCAL_AND_LIBRARY_COLD_PROCESS_PASS_AT_PINNED_SCOPE",
+  "review": "B01_INDEPENDENT_SOURCE_FIXTURES_ONLY__V2_INDEPENDENT_REVIEW_NOT_ISSUED",
   "protected_receiving": "HELD",
   "worker_dispatch": "NOT_LAUNCHED",
-  "next": "Execute V2 route fix and B01 adversaries at pinned source; download/readback and verify artifact; deposit candidate Library return (no selection), B review; R2 effective sources and functional accounting.",
+  "next": "B independent cold use of V2 from Library and actual builder/PM use (no dispatch by A); independently continue R2 source adapters: acquire both HOME bodies and terminal effective HOMESPEC roots/overlays, reuse actual G4 replay tools, then historical/actual accounting, exact required/actual relations. Preserve native scope and unknown denominators. R4 incremental refresh and guarded RECEIVE remain.",
   "holds": [
     "full external worker and authority currentness",
     "independent semantic and protected receiving",
     "B partition application pending at observed cut",
-    "Initial R1 route projection RED; corrected implementation awaits execution",
-    "Library deposit/readback and independent worker reopening pending",
-    "Full source authority/actual builder and semantic/criterion review not established"
+    "Full source authority/actual builder and semantic/criterion review not established",
+    "V1 route projection RED preserved; V2 author repair demonstrated, independent V2 review not issued",
+    "R0-T3 distinct independent worker cold use pending despite Library byte readback and fresh author process",
+    "Actual builder/PM use, full effective HOMESPEC reconstruction, exhaustive actual implementation and required/actual relational adjudication, refresh/receiving pending",
+    "QUERY requires external expected lock and validated package; DB hash and meta alone not semantic authorization; no full incremental refresh or RECEIVE yet"
   ],
   "source_authority": "Existing competent records only",
   "ledger_schema": "NEIGHBOR_MINE_DELIVERY_LEDGER_V1",
@@ -63,22 +65,25 @@
       "state": "AUTHOR_DEMONSTRATED",
       "owner": "A",
       "evidence": {
-        "tool_commit": "c721966a3e22376a07445a6feefdc64bf6ddd7ef",
-        "run": 46717255378,
-        "job": 142892652107,
-        "artifact_id": 15524806415,
-        "zip_bytes": 3599494,
-        "sha256": "aa91231a2f5e4276347395209ebaa86cbb54cb62245e4440d0b62e01f0e9c7ec",
-        "source_files": 102,
-        "payloads": 105,
-        "sqlite_bytes": 17362944,
-        "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
-        "local": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; exact artifact SHA and tool blob verified; fresh process validate/BUILD/FRONTIER",
-        "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected"
+        "prior": {
+          "tool_commit": "c721966a3e22376a07445a6feefdc64bf6ddd7ef",
+          "run": 46717255378,
+          "job": 142892652107,
+          "artifact_id": 15524806415,
+          "zip_bytes": 3599494,
+          "sha256": "aa91231a2f5e4276347395209ebaa86cbb54cb62245e4440d0b62e01f0e9c7ec",
+          "source_files": 102,
+          "payloads": 105,
+          "sqlite_bytes": 17362944,
+          "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
+          "local": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; exact artifact SHA and tool blob verified; fresh process validate/BUILD/FRONTIER",
+          "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected"
+        },
+        "executed_receipt": "actual_probes.r1_v2_receipt"
       },
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Deposit immutable repaired candidate artifact and verify Library readback; B independent cold reopen."
+      "next": "B exact-cut independent review; refresh and source-version adjudication."
     },
     {
       "id": "R0-T3",
@@ -86,32 +91,41 @@
       "required": "Verified SQLite sample and portable package, independent cold reopen/fault restore",
       "state": "IN_PROGRESS",
       "owner": "A then B",
-      "evidence": "Actual Actions and browser-container fresh process positive/corruption/stale/restore tests; no distinct worker or Library deposit yet; V1 route projection RED.",
+      "evidence": {
+        "prior": "Actual Actions and browser-container fresh process positive/corruption/stale/restore tests; no distinct worker or Library deposit yet; V1 route projection RED.",
+        "executed_receipt": "actual_probes.r1_v2_receipt"
+      },
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Verify repaired package, Library return, B actual cold use."
+      "next": "B/independent fresh worker verify Library package and reproduce original source/negative/restore."
     },
     {
       "id": "R1-C1",
       "release": "CIC",
       "required": "Full native CIC import and exact reconstructed logical roundtrip, existing validator and adversaries",
-      "state": "RED",
+      "state": "AUTHOR_DEMONSTRATED",
       "owner": "A then B",
-      "evidence": "V1 incorrect route count/projection (2 instead of 719); raw byte/native logical conservation passed, but projected routes wrong. V2 projects per-lane ordered route rows and compares native active_source_blocks; adds exact registry/ledger links; author tests pending.",
-      "independent_review": "B01_ORIGINAL_SOURCE_FIXTURE_ONLY__APPARATUS_NOT_RUN",
+      "evidence": {
+        "prior": "V1 incorrect route count/projection (2 instead of 719); raw byte/native logical conservation passed, but projected routes wrong. V2 projects per-lane ordered route rows and compares native active_source_blocks; adds exact registry/ledger links; author tests pending.",
+        "executed_receipt": "actual_probes.r1_v2_receipt"
+      },
+      "independent_review": "B01_SOURCE_BASELINE_ONLY__V2_NOT_INDEPENDENTLY_REVIEWED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Execute V2 on same exact source, verify 533+186 routes and exact source/record equality, B independently challenge."
+      "next": "B exact-cut independent review; refresh and source-version adjudication."
     },
     {
       "id": "R1-U1",
       "release": "UTILITY",
       "required": "Real bounded BUILD and FRONTIER dossier with exact source/evidence and unknown scope",
-      "state": "IN_PROGRESS",
+      "state": "AUTHOR_DEMONSTRATED",
       "owner": "A then B/actual builder",
-      "evidence": "Initial real BUILD CO-CIC-008.01 and NEIGHBOR FRONTIER opened locally with native grades. V2 detailed exact recorded ledger/round scope and IMPACT implemented, pending execution. B01 is independent source baseline only.",
-      "independent_review": "B01_ORIGINAL_SOURCE_FIXTURE_ONLY__APPARATUS_NOT_RUN",
+      "evidence": {
+        "prior": "Initial real BUILD CO-CIC-008.01 and NEIGHBOR FRONTIER opened locally with native grades. V2 detailed exact recorded ledger/round scope and IMPACT implemented, pending execution. B01 is independent source baseline only.",
+        "executed_receipt": "actual_probes.r1_v2_receipt"
+      },
+      "independent_review": "B01_SOURCE_BASELINE_ONLY__V2_NOT_INDEPENDENTLY_REVIEWED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "V2 actual CO and NEIGHBOR dossiers, IMPACT, distinct builder use."
+      "next": "Actual builder uses exact CO and NEIGHBOR dossiers; PM/competent G4 receives; enrich FRONTIER group derivation through existing judgments."
     },
     {
       "id": "R2-S1",
@@ -224,7 +238,61 @@
       "sqlite_bytes": 17362944,
       "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
       "local": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; exact artifact SHA and tool blob verified; fresh process validate/BUILD/FRONTIER",
-      "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected"
+      "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected",
+      "library_adverse_archive": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_CIC_V1_ROUTE_PROJECTION_RED.zip",
+      "library_readback": "EXACT_BYTE_EQUALITY"
+    },
+    "r1_v2_receipt": {
+      "source_commit": "f1a1eaa581f612044b2351b46ebcf944929aba75",
+      "manifest_blob": "80eb7436525089a47b7e1311e865a4c744c7d84d",
+      "snapshot": "6adb473aa51473934ca832fabcaf2ef0a76bf80c",
+      "tool_commit": "2334037d925060edf3e0510580f46e97d57bd511",
+      "tool_blob": "0878ecce5db5b159628654057ce4175645a8d294",
+      "test_blob": "8a477ffa52b21e64e76233cbc5d7b446417caa83",
+      "run": 46718549182,
+      "job": 142897281937,
+      "existing_documentary_ci": 46718547487,
+      "artifact_id": 15525646807,
+      "zip_bytes": 4092774,
+      "zip_sha256": "ca5469c6a9b629460ee70ef779d99b60b8b146d3589a47ec373fe6b73a468731",
+      "manifest_sha256": "03d14b4231b6a3a0b7c966feb2f392b6c1bd773b5e208576500a301ce426c81c",
+      "db_sha256": "844c9e75fb3f1228026fb5766a3fe191f82a26f82839b974b9a9c174db5376ba",
+      "db_bytes": 20922368,
+      "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
+      "library_candidate": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_CIC_V2_2334037d.zip",
+      "library_file_id": "libfile_bdd0bde6caac8191aa2896b7ab0ad68c",
+      "library_readback": "byte-identical ZIP compared to connector artifact, fresh extraction and validate/BUILD in local process",
+      "source_files": 102,
+      "payloads": 110,
+      "coverage": {
+        "native_clusters": 58,
+        "native_criteria": 191,
+        "native_paragraph_routes": 719,
+        "native_route_counts_by_lane": {
+          "CO": 533,
+          "NEIGHBOR": 186
+        },
+        "native_refinement_rounds": 36,
+        "original_registry_rows": 144,
+        "ledger_pr_records": 204,
+        "ledger_scoped_function_links": 742,
+        "criterion_evidence_rows": 376,
+        "effective_homespec_denominator": null,
+        "actual_function_denominator": null,
+        "required_actual_relation_denominator": null
+      },
+      "environment": {
+        "actions": "Python 3.11.18, SQLite 3.46.1, Node 22.23.5 (V1 run versions; V2 exact versions recorded in packaged tests)",
+        "browser": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; no shared filesystem assumption; artifact connector mounted ZIP, Library materialize readback exact; no local Git access needed"
+      },
+      "tests": "Existing check_cic --self-test and inherited documentary CI passed at exact tool/source cuts; V2 cold validation, native row equality, route count, missing/hash/stale/rehash/record/route RED plus restores, B01 two independently identified same-count/status mutated snapshots rejected against old manifest, restoration and exact ordinary BUILD equality, stale query refusal, IMPACT M16; repeated author test script in local fresh process. Local test receipt SHA256 661a81b5de4d9a5ee61094e954a220c16f683ec5546a8576006429be2d454e03 (CI equivalent test receipt packaged).",
+      "consumers": [
+        "Actual CLI BUILD CO-CIC-008.01 and NEIGHBOR-CIC-005.03 detailed outputs regenerated equal to package",
+        "Actual FRONTIER both lanes; native order not prioritization",
+        "Actual IMPACT M16: six scoped ledger links, three criterion evidence memberships; no inferred dependency"
+      ],
+      "independent_review": "B01 source baseline integrated; distinct V2 apparatus reviewer/worker not yet observed",
+      "protected_receiving": "HELD"
     }
   },
   "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries",
@@ -235,5 +303,26 @@
       "scope": "B01 actual physical editor, CO-CIC-008.01 and NEIGHBOR-CIC-005.03 same-count/status semantic inversion, changed snapshot, stale edit rejection, exact inverse; not SQLite/BUILD acceptance",
       "receiving": "Integrated exact receipt as independent baseline, added author fixture test to candidate V2; independent execution of V2 pending"
     }
-  ]
+  ],
+  "candidate_package": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_CIC_V2_2334037d.zip",
+  "programma_receiving_proposal": {
+    "status": "PENDING_GUIDE_INTEGRATION__HQ_CURRENTNESS_HOLD",
+    "protected_pair": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "key": "neighbor_mine_r1_candidate_20261201",
+    "value": {
+      "status": "AUTHOR_EXECUTED_PINNED_DOCUMENTARY_INSTRUMENT__INDEPENDENT_RECEIVING_HELD",
+      "source_cut": "f1a1eaa581f612044b2351b46ebcf944929aba75",
+      "tool_cut": "2334037d925060edf3e0510580f46e97d57bd511",
+      "snapshot": "6adb473aa51473934ca832fabcaf2ef0a76bf80c",
+      "package": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_CIC_V2_2334037d.zip",
+      "package_sha256": "ca5469c6a9b629460ee70ef779d99b60b8b146d3589a47ec373fe6b73a468731",
+      "proof": "https://github.com/maidiu/rawlsing/actions/runs/46718549182",
+      "scope": "Native common CIC, original registry and existing ledger projection; BUILD/FRONTIER/IMPACT; no organism execution, scientific/actor/source grant, actual builder use or protected promotion",
+      "prior_negative": "V1 route projection RED; V2 author repaired and tested; independent V2 review pending"
+    },
+    "owner": "competent SOROK PROGRAMMA receiver; preserve protected R39+MII; no lease"
+  }
 }
