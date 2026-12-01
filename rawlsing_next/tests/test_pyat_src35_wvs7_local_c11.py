@@ -447,6 +447,44 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 self.assertEqual(before,{p:digest(p) for p,_ in pairs})
                 self.assertFalse(reopened["investigation_executed"])
 
+                # Same common CLI now prepares and reopens a complete two-country
+                # wave from one independently pinned execution plan per phase.
+                # The source and provider are still generated TEST_ONLY.
+                common=args[:args.index("--partition-key")]
+                plan_path=root/"partition-plan.json"
+                entries=[{"partition_key":r.country_key,
+                          "private_output":str(root/f"batch-{i}"),
+                          "pin_file":str(root/"batch-custody"/f"pin-{i}.json"),
+                          "pin_sha256":None,"save_receipt_sha256":None}
+                         for i,(_,r) in enumerate(pairs)]
+                def batch(phase,items,ok=True):
+                    plan_path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
+                        "profile_sha256":digest(profile_path),"phase":phase,"partitions":items},sort_keys=True))
+                    p=subprocess.run([sys.executable,"-m","tools.pyat_src04_original_preparation",phase,*common,
+                        "--partition-plan",str(plan_path),"--partition-plan-sha256",digest(plan_path)],
+                        cwd=repo,text=True,capture_output=True,timeout=120)
+                    if ok:self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+                    else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+                    return p
+                overlapping=[entries[0],entries[1]|{"private_output":entries[0]["private_output"]}]
+                self.assertIn("OVERLAPPING_BOUND_PARTITION_CUSTODY",batch("prepare",overlapping,ok=False).stderr)
+                result=json.loads(batch("prepare",entries).stdout.splitlines()[-1])
+                self.assertEqual((result["partition_count"],result["rows"]),(2,6))
+                prior=[]
+                for item in entries:
+                    prep_receipt=Path(item["private_output"])/"prepare.receipt.json"
+                    prior.append(json.loads(prep_receipt.read_text()))
+                    item["pin_sha256"]=digest(Path(item["pin_file"]))
+                    item["save_receipt_sha256"]=digest(prep_receipt)
+                result=json.loads(batch("reopen",entries).stdout.splitlines()[-1])
+                self.assertEqual((result["partition_count"],result["rows"]),(2,6))
+                for i,item in enumerate(entries):
+                    reopened=json.loads((Path(item["private_output"])/"reopen.receipt.json").read_text())
+                    self.assertEqual(prior[i]["release_identity"],reopened["release_identity"])
+                    self.assertEqual(prior[i]["pin_sha256"],reopened["pin_sha256"])
+                    self.assertEqual(prior[i]["preparation_sha256"],reopened["preparation_sha256"])
+                self.assertEqual(before,{p:digest(p) for p,_ in pairs})
+
 
 if __name__ == "__main__":
     unittest.main()

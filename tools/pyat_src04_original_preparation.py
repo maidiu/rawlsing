@@ -234,17 +234,23 @@ def authenticate_carrier_roster(config, carriers, *, partition_variable, source_
     return indexed,cells
 
 
-def project_retained_country(config, selected, key_cells, *, source_current):
-    from rawlsing_next.pre553_r157_projection_adapter import (
-        build_governed_c11_projection,row_native_keys_from_transport)
+def _retained_native_keys(config,key_cells,*,source_current):
+    from rawlsing_next.pre553_r157_projection_adapter import row_native_keys_from_transport
     from rawlsing_next.pre553_source_backed_c11_facade import ExactPhysicalCellStream
     require(source_current() is True,"SOURCE_NOT_CURRENT")
-    path,receipt,ordinals=selected
     keys=None
     if config.document["respondents"].get("source_native_key_slot") is not None:
         stream=ExactPhysicalCellStream(config.active_source_sha256,
                     config.active_row_count,lambda:iter(key_cells))
         keys=row_native_keys_from_transport(config,stream=stream)
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    return keys
+
+
+def _project_retained_country_with_keys(config,selected,keys,*,source_current):
+    from rawlsing_next.pre553_r157_projection_adapter import build_governed_c11_projection
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    path,receipt,ordinals=selected
     projection=build_governed_c11_projection(config,source_sha256=config.active_source_sha256,
         row_count=config.active_row_count,row_native_keys=keys,packed_routing=True,
         country_row_ordinals=ordinals)
@@ -254,6 +260,10 @@ def project_retained_country(config, selected, key_cells, *, source_current):
     require(source_current() is True,"SOURCE_NOT_CURRENT")
     return projection
 
+
+def project_retained_country(config,selected,key_cells,*,source_current):
+    keys=_retained_native_keys(config,key_cells,source_current=source_current)
+    return _project_retained_country_with_keys(config,selected,keys,source_current=source_current)
 
 def execute_country_phase(args, *, source_id, path, receipt, projection, source_current,
                           retention_binding_factory=None, retention_current=None):
@@ -454,8 +464,66 @@ def load_bound_profile(path,expected):
     return profile,config,pairs
 
 
+def load_bound_partition_plan(args):
+    """Independently pinned invocation inputs, not an issuer or status register.
+
+    A prepare/reopen plan may select one or many exact retained partitions.
+    Each partition owns its distinct preparation directory and independent
+    pin destination. Reopen requires independently held per-partition digests.
+    No automatic reuse or discovery of unreceipted output.
+    """
+    require(args.partition_plan is not None and args.partition_plan_sha256 is not None
+            and args.partition_key is None,"EXACT_PARTITION_PLAN_PIN_REQUIRED")
+    require(args.phase in ("prepare","reopen"),"BOUND_PLAN_PREPARE_REOPEN_ONLY")
+    require(all(getattr(args,name) is None for name in
+                ("private_output","pin_file","pin_sha256","save_receipt_sha256")),
+            "AMBIGUOUS_SINGLE_AND_BATCH_CUSTODY")
+    plan=checked_json(args.partition_plan,args.partition_plan_sha256)
+    require(type(plan) is dict and set(plan)=={"schema","profile_sha256","phase","partitions"}
+            and plan["schema"]=="GOLDDUST_BOUND_PARTITION_PLAN@1"
+            and plan["profile_sha256"]==args.profile_sha256 and plan["phase"]==args.phase
+            and type(plan["partitions"]) is list and bool(plan["partitions"]),
+            "BOUND_PARTITION_PLAN_SCOPE_MISMATCH")
+    fields={"partition_key","private_output","pin_file","pin_sha256","save_receipt_sha256"}
+    keys=set()
+    outputs=[]
+    pins=[]
+    entries=[]
+    def sha(value):
+        return type(value) is str and len(value)==64 and all(x in "0123456789abcdef" for x in value)
+    for item in plan["partitions"]:
+        require(type(item) is dict and set(item)==fields
+                and all(type(item[x]) is str and bool(item[x]) for x in
+                        ("partition_key","private_output","pin_file")),
+                "BOUND_PARTITION_PLAN_ENTRY_MISMATCH")
+        key=item["partition_key"]
+        output=Path(item["private_output"])
+        pin=Path(item["pin_file"])
+        require(key not in keys and output.is_absolute() and pin.is_absolute(),
+                "DUPLICATE_OR_INVALID_BOUND_PARTITION_PLAN_ENTRY")
+        keys.add(key)
+        if args.phase=="reopen":
+            require(sha(item["pin_sha256"]) and sha(item["save_receipt_sha256"]),
+                    "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
+        else:
+            require(item["pin_sha256"] is None and item["save_receipt_sha256"] is None,
+                    "PREPARE_PLAN_MUST_NOT_CLAIM_FUTURE_PINS")
+        resolved_output=output.resolve();resolved_pin=pin.resolve()
+        require(resolved_pin not in pins
+                and all(not resolved_output.is_relative_to(other)
+                        and not other.is_relative_to(resolved_output) for other in outputs),
+                "OVERLAPPING_BOUND_PARTITION_CUSTODY")
+        outputs.append(resolved_output);pins.append(resolved_pin)
+        entries.append(argparse.Namespace(**(vars(args)|item|
+                    {"private_output":output,"pin_file":pin})))
+    require(all(not pin.is_relative_to(output) and not output.is_relative_to(pin)
+                for pin in pins for output in outputs),
+            "OVERLAPPING_BOUND_PARTITION_CUSTODY")
+    return entries
+
+
 def run_bound_profile(args,repo):
-    """One non-wave-specific retained-carrier runner; currentness is owner supplied.
+    """One retained-carrier dispatcher for a single partition or pinned wave plan.
 
     The independently pinned construction authority adapter is a trust boundary,
     not a profile compiler or issuer. It must bind the actual profile/config
@@ -464,12 +532,17 @@ def run_bound_profile(args,repo):
     """
     require(args.phase in ("preflight","project","construct","prepare","reopen"),
             "BOUND_PROFILE_CONSTRUCTION_ONLY")
-    require(args.partition_key is not None,"EXACT_TYPED_PARTITION_KEY_REQUIRED")
+    plan_path=getattr(args,"partition_plan",None)
+    plan_sha=getattr(args,"partition_plan_sha256",None)
+    require((plan_path is None)==(plan_sha is None),"EXACT_PARTITION_PLAN_PIN_REQUIRED")
+    if plan_path is None:
+        require(args.partition_key is not None,"EXACT_TYPED_PARTITION_KEY_REQUIRED")
+        entries=[args]
+    else:
+        entries=load_bound_partition_plan(args)
     profile,config,pairs=load_bound_profile(args.profile_file,args.profile_sha256)
     provider=load_provider(args.construction_provider,args.construction_provider_sha256,
                            entrypoint="bind_construction")
-    # Provider is separately pinned and responsible for checking the competent
-    # source decision for this host, purpose, config and original-source scope.
     source_current,bind_retention=provider.bind_construction(profile=profile,
         profile_sha256=args.profile_sha256,config=config)
     require(callable(source_current) and source_current() is True,
@@ -477,34 +550,48 @@ def run_bound_profile(args,repo):
     carriers,cells=authenticate_carrier_roster(config,pairs,
         partition_variable=profile["partition_variable"],source_current=source_current,
         collect_native_keys=args.phase!="preflight")
-    require(args.partition_key in carriers,"EXACT_TYPED_PARTITION_NOT_RECEIPTED")
+    require(all(entry.partition_key in carriers for entry in entries),
+            "EXACT_TYPED_PARTITION_NOT_RECEIPTED")
     if args.phase=="preflight":
         print(json.dumps({"phase":"PHYSICAL_AUTHENTICATED","source":config.source_id,
             "countries":len(carriers),"rows":sum(x[1].country_rows for x in carriers.values()),
             "original_source_decoded":False}),flush=True)
         return
-    selected=carriers[args.partition_key]
-    path,receipt,_=selected
-    projection=project_retained_country(config,selected,cells,source_current=source_current)
+    # Authenticate the wave and construct its exact native-key witness map once
+    # per invocation, not once per country. Each I02 release is still produced
+    # and disposed by the same single-country owner; no full-wave graph.
+    keys=_retained_native_keys(config,cells,source_current=source_current)
     del cells
-    # A stable filesystem token, not a guessed numeric interpretation.
-    args.country=hashlib.sha256(args.partition_key.encode("utf8")).hexdigest()
-    retention_current=None
-    if args.phase in ("prepare","reopen"):
-        require(callable(bind_retention) and args.private_output is not None and
-                args.pin_file is not None,"INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
-        for target in (args.private_output,args.pin_file):
-            require(not target.resolve().is_relative_to(repo.resolve()) and
-                    not target.resolve().is_relative_to(Path(profile["carrier_directory"]).resolve()),
-                    "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
-        preparation=args.private_output/f"{config.source_id}-country-{args.country}.headers.gz"
-        retention_current=bind_retention(receipt=receipt,projection=projection,
-            preparation_path=preparation.resolve(),pin_path=args.pin_file.resolve())
-        require(callable(retention_current) and retention_current() is True,
-                "BOUND_PREPARATION_RETENTION_NOT_CURRENT")
-    return execute_country_phase(args,source_id=config.source_id,path=path,receipt=receipt,
-        projection=projection,source_current=source_current,retention_current=retention_current)
-
+    for entry in entries:
+        selected=carriers[entry.partition_key]
+        path,receipt,_=selected
+        entry.country=hashlib.sha256(entry.partition_key.encode("utf8")).hexdigest()
+        if entry.phase in ("prepare","reopen"):
+            require(callable(bind_retention) and entry.private_output is not None and
+                    entry.pin_file is not None,"INDEPENDENT_PREPARATION_RETENTION_REQUIRED")
+            for target in (entry.private_output,entry.pin_file):
+                require(not target.resolve().is_relative_to(repo.resolve()) and
+                        not target.resolve().is_relative_to(Path(profile["carrier_directory"]).resolve()),
+                        "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
+        projection=_project_retained_country_with_keys(config,selected,keys,
+                                                       source_current=source_current)
+        retention_current=None
+        if entry.phase in ("prepare","reopen"):
+            preparation=entry.private_output/f"{config.source_id}-country-{entry.country}.headers.gz"
+            retention_current=bind_retention(receipt=receipt,projection=projection,
+                preparation_path=preparation.resolve(),pin_path=entry.pin_file.resolve())
+            require(callable(retention_current) and retention_current() is True,
+                    "BOUND_PREPARATION_RETENTION_NOT_CURRENT")
+        execute_country_phase(entry,source_id=config.source_id,path=path,receipt=receipt,
+            projection=projection,source_current=source_current,retention_current=retention_current)
+        del projection,retention_current
+    require(source_current() is True,"SOURCE_NOT_CURRENT")
+    if plan_path is not None:
+        print(json.dumps({"phase":"I02_BOUND_PLAN_"+args.phase.upper()+"_EXECUTED",
+            "source":config.source_id,"partition_count":len(entries),
+            "rows":sum(carriers[entry.partition_key][1].country_rows for entry in entries),
+            "profile_sha256":args.profile_sha256,"partition_plan_sha256":plan_sha,
+            "investigation_executed":False}),flush=True)
 
 def main():
     a=argparse.ArgumentParser(description=__doc__)
@@ -520,6 +607,8 @@ def main():
     a.add_argument("--profile-file",type=Path,help="Independently pinned data-only source inputs")
     a.add_argument("--profile-sha256")
     a.add_argument("--partition-key",help="Exact typed country_key from independently held receipt")
+    a.add_argument("--partition-plan",type=Path,help="Pinned per-partition prepare/reopen custody inputs")
+    a.add_argument("--partition-plan-sha256")
     a.add_argument("--construction-provider",type=Path)
     a.add_argument("--construction-provider-sha256")
     a.add_argument("--source",type=Path)
@@ -549,6 +638,8 @@ def main():
     if args.profile_file is not None:
         sys.path.insert(0,str(repo))
         return run_bound_profile(args,repo)
+    require(args.partition_plan is None and args.partition_plan_sha256 is None,
+            "BOUND_PARTITION_PLAN_REQUIRES_BOUND_PROFILE")
     require(args.config is not None and args.codebook is not None and
             args.physical_root is not None,"LEGACY_PROFILE_INPUTS_REQUIRED")
     if args.profile=="SRC35":
