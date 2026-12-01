@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R12 — null formation, material relation and grounded expression (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r12--null-formation-material-relation-and-grounded-expression-2026-11-30), machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`. Six receipts, CO-A/B VI, NEIGHBOR-A/B VI, CO-B follow-through, NEIGHBOR-B VII; 54 existing criteria, all 187 cumulatively carry scoped HOMESPEC enrichment. Not realization or exhaustive constituent conservation. Genuine null formation and protected predecessor severance; generic trace/current vs causal afterlife; standing self and autonomous composition; actual counteroffer/assent/wage, classed means and unrecognized objective benefit/burden; particular company not positive activity; event receipt not generic tip content permission; temporal knowledge and branch custody static challenges. No new runtime, primary grade, upstream adjudication or protected authority.
+
+
 ## HOMESPEC receiving R11 — finite inverse, formative world and comparative adequacy (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r11--finite-inverse-formative-world-and-comparative-adequacy-2026-11-30), machine `d8c883bc90c345cc4a1fcd99eb41f20d16ba0681`; 20 existing criteria, 172 distinct cumulative (not realization). CO-A V and comparative addendum: fixed forward free-action kernel and whole-world risk; separately sealed world versus formative abduction; SC07 R/K comparative, actual legacy magnet persistence, R65 material contradiction scope. No new runtime, primary grade or upstream authority.

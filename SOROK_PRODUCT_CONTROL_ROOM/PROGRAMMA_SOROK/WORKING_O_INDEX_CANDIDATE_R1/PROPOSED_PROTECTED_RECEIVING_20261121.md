@@ -1,5 +1,98 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R12 — matching proposed paired addition
+
+Proposed MD: Six receipts, CO-A/B VI, NEIGHBOR-A/B VI, CO-B follow-through, NEIGHBOR-B VII; 54 existing criteria, all 187 cumulatively carry scoped HOMESPEC enrichment. Not realization or exhaustive constituent conservation. Genuine null formation and protected predecessor severance; generic trace/current vs causal afterlife; standing self and autonomous composition; actual counteroffer/assent/wage, classed means and unrecognized objective benefit/burden; particular company not positive activity; event receipt not generic tip content permission; temporal knowledge and branch custody static challenges. No new runtime, primary grade, upstream adjudication or protected authority. Machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve protected R39 + additive MII, original task and upstream holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r12": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "bb8a76679de3c56afef1b741930d114f2c7f8c4f",
+    "criteria": [
+      "CO-CIC-001.02",
+      "CO-CIC-002.03",
+      "CO-CIC-028.02",
+      "CO-CIC-006.02",
+      "CO-CIC-011.03",
+      "CO-CIC-006.05",
+      "CO-CIC-007.03",
+      "CO-CIC-009.03",
+      "CO-CIC-014.03",
+      "NEIGHBOR-CIC-012.05",
+      "CO-CIC-028.01",
+      "CO-CIC-030.02",
+      "CO-CIC-012.01",
+      "CO-CIC-012.03",
+      "CO-CIC-011.02",
+      "CO-CIC-029.02",
+      "CO-CIC-029.04",
+      "CO-CIC-014.01",
+      "CO-CIC-029.01",
+      "CO-CIC-030.01",
+      "CO-CIC-010.01",
+      "CO-CIC-010.03",
+      "CO-CIC-018.06",
+      "CO-CIC-032.01",
+      "CO-CIC-033.02",
+      "NEIGHBOR-CIC-017.02",
+      "NEIGHBOR-CIC-017.04",
+      "NEIGHBOR-CIC-019.01",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-018.02",
+      "CO-CIC-025.02",
+      "NEIGHBOR-CIC-017.05",
+      "NEIGHBOR-CIC-021.02",
+      "NEIGHBOR-CIC-013.03",
+      "NEIGHBOR-CIC-020.01",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-020.02",
+      "NEIGHBOR-CIC-008.02",
+      "NEIGHBOR-CIC-002.02",
+      "NEIGHBOR-CIC-014.02",
+      "NEIGHBOR-CIC-014.06",
+      "NEIGHBOR-CIC-021.01",
+      "NEIGHBOR-CIC-016.01",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-010.01",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-012.03",
+      "NEIGHBOR-CIC-024.01",
+      "NEIGHBOR-CIC-007.01",
+      "NEIGHBOR-CIC-015.01",
+      "NEIGHBOR-CIC-015.02",
+      "NEIGHBOR-CIC-009.02",
+      "NEIGHBOR-CIC-009.03"
+    ],
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297218838",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297247275",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459"
+    ],
+    "distinct_criteria_enriched": 187,
+    "summary": "Six receipts, CO-A/B VI, NEIGHBOR-A/B VI, CO-B follow-through, NEIGHBOR-B VII; 54 existing criteria, all 187 cumulatively carry scoped HOMESPEC enrichment. Not realization or exhaustive constituent conservation. Genuine null formation and protected predecessor severance; generic trace/current vs causal afterlife; standing self and autonomous composition; actual counteroffer/assent/wage, classed means and unrecognized objective benefit/burden; particular company not positive activity; event receipt not generic tip content permission; temporal knowledge and branch custody static challenges. No new runtime, primary grade, upstream adjudication or protected authority.",
+    "evidence_boundary": "HOMESPEC investigator receiving only. Selected source reread development, continuity_clock, reflective_regulation, neighbor_runtime and joined counteroffer test; remaining source/execution claims investigator-attributed. Exact sections preserve differentiated worker SD/RP/U judgments, not new primary grades. No duplicate proof credit, fresh runtime, new authority, upstream adjudication or protected promotion. CO-B five effective field replacements zero mismatch; NEI-B VI 149 parents/746 constituents and 375 checks, VII A 105 requirements/558 constituents, 166 predecessor/457 membership checks zero mismatch at named scope. A root retrieval boundary resolved at investigator scope, no complete source-claim/variation or leaf implementation replay, counts not additive independent obligations. Six receipts selected receiving; exhaustive integration remains unestablished.",
+    "holds": [
+      "full effective constituent conservation",
+      "HOME owner incorporation",
+      "independent criterion review",
+      "protected paired receiving",
+      "existing upstream holds unchanged"
+    ]
+  }
+}
+```
+
+
 ## HOMESPEC R11 — matching proposed paired addition
 
 Proposed MD: 20 existing criteria, 172 distinct cumulative. Finite inverse whole-world risk/free future, independent world versus formative abduction, R/K comparative and actual legacy magnet persistence, R65 longitudinal contradiction. Prior evidence preserved, no primary grade or authority. Actual contemporary empirical weld, qualified PYAT receiving, independent equal-information/budget comparisons, HOME incorporation and protected pair. Machine `d8c883bc90c345cc4a1fcd99eb41f20d16ba0681`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.

@@ -1,5 +1,242 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R12 — null formation, material relation and grounded expression (2026-11-30)
+
+Machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. HOMESPEC investigator receiving only. Selected source reread development, continuity_clock, reflective_regulation, neighbor_runtime and joined counteroffer test; remaining source/execution claims investigator-attributed. Exact sections preserve differentiated worker SD/RP/U judgments, not new primary grades. No duplicate proof credit, fresh runtime, new authority, upstream adjudication or protected promotion. CO-B five effective field replacements zero mismatch; NEI-B VI 149 parents/746 constituents and 375 checks, VII A 105 requirements/558 constituents, 166 predecessor/457 membership checks zero mismatch at named scope. A root retrieval boundary resolved at investigator scope, no complete source-claim/variation or leaf implementation replay, counts not additive independent obligations. Six receipts selected receiving; exhaustive integration remains unestablished.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297218838; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297247275; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459.
+
+### Genuine null formation and historical producer severance
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-001.02, CO-CIC-002.03, CO-CIC-028.02. Routes: Investigator 7297233192, ### 1. 001.02 / 002.03 / 028.02: protected historical nonchange and real producer severance; modern candidate-level null qualification.
+
+Historical P3 formation/stability and real B1 severance/restoration; modern NO_CHANGE reports may coexist with effects, evaluated empty list differs from skipped actor; issued trial survives abstention. R52 actual later ORIENT/WAIT.
+
+Residual: No universal per-rule null/dormancy law or modern composite severance; do not equate no project change with whole-actor equality.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit 233a89f2cf99c192717cb223a771af47efe3bbd2; path/line in linked section; Exact source blob/commit 00b1006f9035d811d841abf9d6a723f01365dda4; path/line in linked section; Exact source blob/commit 4a6a84f5211f81b24dd242ba048f87ccd7fbb851; path/line in linked section; Exact source blob/commit ad6a7573ce1dcc6ae70e9cbccc98bd36d8336ea6; path/line in linked section; Exact source blob/commit 034bf8b6927bcd9c7c0b88b36368c1282a8f1f14; path/line in linked section; Exact source blob/commit 58d1f944a4c788af3c8ac2e733f517f13127936c; path/line in linked section; Exact source blob/commit 6e758b098bd2902d49f780fae37ab64a51c8313f; path/line in linked section; Exact source blob/commit af7ce9e996a6a512dea2084e2f4db9fafc3a955d; path/line in linked section; Exact source blob/commit 0c2ed48029fb8259c78ff9220cdb2ac18feebbae; path/line in linked section.
+
+### Motive and technical outcome; plural currents
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-006.02, CO-CIC-011.03. Routes: Investigator 7297233192, ### 2. 006.02 / 011.03: motive and lived success distinct; simultaneous currents not simply a scalar winner.
+
+Blocked purchase retains operative purpose; R66 active practice vs absent changes affect/rest cost. Prior plural/deferred selection retained.
+
+Residual: No universal pleasure metric, module plural assertion not runtime proof; full A/B genesis unassessed.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit fe195de47fb3e766aaf1fb3698f330b2dca592bc; path/line in linked section; Exact source blob/commit b33ece1ca6b43a4c0bca6cb40e1a3b9cd78f280c; path/line in linked section; Exact source blob/commit 1505ad88b16005e51c7db42a1b810cda90499745; path/line in linked section; Exact source blob/commit c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d; path/line in linked section.
+
+### Loss of support and independent material means
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-006.05, CO-CIC-007.03. Routes: Investigator 7297233192, ### 3. 006.05 / 007.03: actual loss of support and independent material means.
+
+R37 actual refusal and alternate EAT, later independent EAT/WAIT; R17 real offer, nourishment, stock debit and optional practice. Intermediate EAT externally requested.
+
+Residual: New end not new skill or forced motive; general alternative discovery and actual human cost/permission remain open.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit 8ef45e6f1fb029d3ba7c05e889b1cc0407959c32; path/line in linked section; Exact source blob/commit c5404dc1b06fe996196ee9e1fadd77d145711436; path/line in linked section.
+
+### Actual private rehearsal versus general imagination
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-009.03. Routes: Investigator 7297233192, ### 4. 009.03: actual private activity, but narrow one-shot text rehearsal rather than full imagination.
+
+Actual WAIT private rehearsal vs abstention can yield possible end, trial and later project. Same memory-affect pair excludes repeat; language/body/site gates and limited operations.
+
+Residual: Broader repeatable, nonverbal/multimedium imagination open; no denial infant memory.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit 3b4cd8991d9fe5648ab96d4bcce2114f96647aa4; path/line in linked section.
+
+### Expression as occurrence and self/Other afterlife
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-014.03, CO-CIC-001.02, NEIGHBOR-CIC-012.05. Routes: Investigator 7297233192, ### 5. 014.03 / 001.02: expression is an actual occurrence and can alter the expressing person.
+
+Actual HALTING cadence and own sensed cue can yield optional higher affect and cold WAIT/SPEAK; visitor access distinct from authored SAY, actual ORIENT, focal memory and later rehearsal.
+
+Residual: Broader gesture, face, prosody, strategic/involuntary expression and genuine provider unassessed.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit a702b9003dc40e9823dca5609802bd3807c84a46; path/line in linked section; Exact source blob/commit f45fa64c4a2780ceb8ef09a54e72a281b0c57ea5; path/line in linked section.
+
+### Joined ordinary evening and material burden
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-028.01, CO-CIC-028.02. Routes: Investigator 7297233192, ### 6. 028.01/.02: actual whole-life pieces and residual conjunctive ordinary evening.
+
+R41 same public food cue different pool debit changes child's next meal and carer labor/own cost; no automatic psyche change. R87 father-owned object and child cultural acquisition conserved.
+
+Residual: Conjunctive HOME L238 dinner/music/tiredness/friend/walk unassessed; pool guard not producer severance.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit 9a778ed937e49efce17f86605172209bf6369a5b; path/line in linked section; Exact source blob/commit d8e3557b3d30fd40b73cf6b0731c2276a1fce85f; path/line in linked section; Exact source blob/commit 29956b3947b3a772cdbbb8dab20c4bff75865308; path/line in linked section.
+
+### Material peers and nonidentical historical interpretation
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-030.02. Routes: Investigator 7297233192, ### 7. 030.02: materially equivalent peers not psychologically identical.
+
+Same world different exposure/recognition and same text different acquisition routes; same psyche different institution is converse comparison.
+
+Residual: Matched material condition/access with differently constituted actor interpretations and consequences unassessed; no human hidden mind inferred.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297233192; Exact source blob/commit 739347f077df1284d13c941f81dfec4a4789ffb8; path/line in linked section; Exact source blob/commit 3a70e71e625c37ada0fbf2b7983a137164e69219; path/line in linked section; Exact source blob/commit 1bff7e693c1ee44ed2211489b356584c4f9400f6; path/line in linked section; Exact source blob/commit e162832fa46e3d18dba6ac912ce41ab42a35bb3c; path/line in linked section.
+
+### Nondeclarative traces and origin-time memory qualification
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-012.01, CO-CIC-012.03, CO-CIC-011.02, CO-CIC-029.02, CO-CIC-029.04, CO-CIC-009.03. Routes: Investigator 7297150690, **1. Actual generic nondeclarative trace creation and later packet consumer, not yet independent causal effect.** B R060–062/R064, A R45–47, existing CO-CIC-012.01/.03,011.02,029.0.
+
+Actual generic trace separately persists, matched current reaches packet; generic admission and later mature rehearsal lack distinct origin-time meaning/language check. Specialized bases not condemned.
+
+Residual: No isolated trace-specific causal effect, no executed exploit; nonverbal memory rearticulation distinct from retroactive adult proposition. Access increase and degradation unassessed. Effective field replay: five B replacements, zero mismatch; actual private operation/higher-order significance/new prospectability do not require later conduct; no full leaf replay.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690; Exact source blob/commit 3dd67a27b1cc02df68808f32318a9ace7c583fb5; path/line in linked section; Exact source blob/commit b33ece1ca6b43a4c0bca6cb40e1a3b9cd78f280c; path/line in linked section; Exact source blob/commit 58d1f944a4c788af3c8ac2e733f517f13127936c; path/line in linked section; Exact source blob/commit a335159ecccaf5991a4ea0c14e8049ba8b5c83bd; path/line in linked section; Exact source blob/commit 6e758b098bd2902d49f780fae37ab64a51c8313f; path/line in linked section; Exact source blob/commit 3b4cd8991d9fe5648ab96d4bcce2114f96647aa4; path/line in linked section; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297218838.
+
+### Inherited M6 actor-safe expression and epistemic stance
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-014.01, CO-CIC-029.01, CO-CIC-029.04, CO-CIC-030.01. Routes: Investigator 7297150690, **2. Exact inherited actor-safe expression capital, not a modern speaker psychology.** Complement NEI-A IV #7294988194, no duplicate R48. Protected rawlsing_next/m6_actor_safe_expr.
+
+M6 exact currentness and narrowing, no stale access revival/unknown stance invention; modern settled SPEAK actual lexical occurrence not world truth.
+
+Residual: M6 modern reader, internally formed stance, legal withheld or deceptive expression remain open.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690; Exact source blob/commit 74d9701cdc7dabccf61eb5089498db290c1efd9c; path/line in linked section; Exact source blob/commit a8e5b466a118413104783728aac3733416893993; path/line in linked section.
+
+### Standing self and pre-cue organization
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-002.03, CO-CIC-011.03, CO-CIC-029.04. Routes: Investigator 7297150690, **3. Standing self and actual pre-cue organization: bounded real local functional capital, not full epistemic self.** U/historical_self_organization.py 6be4834b6c004806a55ddf7818f5.
+
+Actual owned prior orientation/practice affects pressure, claim separate from operative mode; R19 contradictory APPROACH/WITHHOLD and inhibition.
+
+Residual: Local compose fixture not joined self-generated account→actual act; full epistemic self open.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690; Exact source blob/commit 6be4834b6c004806a55ddf7818f51edbb14bfa3d; path/line in linked section; Exact source blob/commit 7c1665c1921a43de4bc1ed6f145023613e913068; path/line in linked section.
+
+### Acquired composition versus external execution
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: CO-CIC-010.01, CO-CIC-010.03, CO-CIC-011.03, CO-CIC-018.06, CO-CIC-032.01, CO-CIC-033.02. Routes: Investigator 7297150690, **4. Acquired composition method: actual durable admission, candidate consumer and EXTERNAL executor are three different accomplishments.** U/development.py L381–419 ACQUIRE_COMPOS.
+
+Two owned forms and one performed encounter admit candidate; actual situated candidate separate from external sequence through runtime. Not proof distinct exercised means or prior composition.
+
+Residual: Autonomous historically earned new method and actual own use open; no compulsory opcode or later act.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297150690; Exact source blob/commit f472e75b8458e00297aa86b8594666ef1faefc01; path/line in linked section; Exact source blob/commit f436eca906417fb903e808f594b2aa6c374a669b; path/line in linked section; Exact source blob/commit b33ece1ca6b43a4c0bca6cb40e1a3b9cd78f280c; path/line in linked section.
+
+### Actual counteroffer fresh assent and competing wage
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-019.01, NEIGHBOR-CIC-018.01, NEIGHBOR-CIC-018.02, CO-CIC-025.02. Routes: Investigator 7297163816, ### 1. Positive temporal circuit substantially stronger than one discrete appointment.
+
+Joined R008 actual due18→21 counteroffer/rest cost, cold actual assent or silence, both work and .25 wage at17, later actual meeting20 or expiry21. Withdrawal/reproposal requires new assent.
+
+Residual: No actual external calendar or motive/guilt inference; separate joined suite from NEI suite.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; Exact source blob/commit c5a3167fc19355706bf40da01c15af2f37693236; path/line in linked section; Exact source blob/commit f910c611cb1233f19824906a07b548bbf58ad6b8; path/line in linked section; Exact source blob/commit 261e374534f2e6aac7b6a953e681272a099bc7f3; path/line in linked section.
+
+### Concurrent obligations and same-slot conflict
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-019.01. Routes: Investigator 7297163816, ### 2. Specific multi-obligation residual beyond preceding single-window courts.
+
+Duplicate rule same pair/due allows distinct pairs; exact check-in advances clock; elapsed rows serially settled.
+
+Residual: Source-static conflict possible, lawful overbooking distinct from defect; multi-person reservation and real calendar open.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; Exact source blob/commit 178431e89d493381a43165777dba37e60c8aaea0; path/line in linked section; Exact source blob/commit cf9063ca7ab501f1ccb9adf38063f873e201ed89; path/line in linked section.
+
+### Material consequence without attribution
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-021.02, NEIGHBOR-CIC-013.03, NEIGHBOR-CIC-020.01, NEIGHBOR-CIC-020.03. Routes: Investigator 7297163816, ### 3. Materially consequential help/harm without relation reward — important under-enriched CIC-021.02.
+
+Actual quorum enables absent nonsignatory later requested MOVE; common food pool changes absent child's meal and carer cost without automatic recognition.
+
+Residual: No universal anonymity, gratitude or wrongdoing/false blame/confession court; later requested act not independent selection.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; Exact source blob/commit 7a7fe8ef5b3ed15197e9a3cf93ee1edf79217357; path/line in linked section; Exact source blob/commit 9a778ed937e49efce17f86605172209bf6369a5b; path/line in linked section.
+
+### Possible end and classed means
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-020.02. Routes: Investigator 7297163816, ### 4. New possible end vs means and unequal household reproduction — preserve existing heterogeneous owner paths.
+
+R21 object produced before visitor repair yields possible end, optional trial/project and cold REPAIR/WAIT. Prior R55 and R59 earned means and costs retained.
+
+Residual: Matched same aspiration different household resources/training/rights/transit and care burden unassessed; no upstream expansion.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; Exact source blob/commit 93a605eca882d78933ce1183230666bd02d86148; path/line in linked section; Exact source blob/commit 27152d6a264240a6f7e6d7fe3508cc8d448a222d; path/line in linked section; Exact source blob/commit d194b6071328e987c2347e93d255250173bd9703; path/line in linked section; Exact source blob/commit 490d8422ef028841f4fd0aef8e652f2d1fa50316; path/line in linked section; Exact source blob/commit 2181b832d3c4376d4b9428e13f4354f273be8f32; path/line in linked section; Exact source blob/commit 5d2f794c065ee514c5422e2bfce06747ffa1ea1e; path/line in linked section; Exact source blob/commit cab109f2899f2818116779e58653feb9cfcad938; path/line in linked section; Exact source blob/commit f4f209d79758c8429ebb3535f60b022a19a74721; path/line in linked section.
+
+### Embodied act fluency and multimodal handoff
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-008.02, NEIGHBOR-CIC-012.05. Routes: Investigator 7297163816, ### 5. Two residual criteria: embodied act vs polished command and actual multimodal participation.
+
+Typed REPAIR rejects text; R18 actual partial signal, separate modalities and authored offer+independent assent before transfer, cold exposure and expiry.
+
+Residual: No paraphrase equivalence or generalized human action faculty; possible omitted bystander transfer not demonstrated privacy defect.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297163816; Exact source blob/commit 5c4e758c68868bda2de1fafe171689013b8f6f14; path/line in linked section.
+
+### Positive activity versus particular company
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-002.02, NEIGHBOR-CIC-014.02, NEIGHBOR-CIC-014.06, CO-CIC-006.02. Routes: Investigator 7297247275, **Positive activity versus company:** Existing CO expectation_afterlife.py 1505ad88b16005e51c7db42a1b810cda90499745 L142–405: actual personally received exercise and historical exp.
+
+Actual nondeficit SING and later former co-performer solo SING may yield ORIENT; nonordinary affect matches site/project/tag, same-tag different Other conditional challenge.
+
+Residual: Not demonstrated particular desired company, humor/restful company, human pleasure or person-specific recurrence. Static challenge not executed.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297247275; Exact source blob/commit 1505ad88b16005e51c7db42a1b810cda90499745; path/line in linked section; Exact source blob/commit a335159ecccaf5991a4ea0c14e8049ba8b5c83bd; path/line in linked section; Exact source blob/commit 6e758b098bd2902d49f780fae37ab64a51c8313f; path/line in linked section; Exact source blob/commit d3704f291f71c9ebedcc65ac7c2e75608ee07d33; path/line in linked section; Exact source blob/commit 3f7641fc02f28ee82df940a425d44b1a6f0c9169; path/line in linked section; Exact source blob/commit 0c2ed48029fb8259c78ff9220cdb2ac18feebbae; path/line in linked section; Exact source blob/commit c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d; path/line in linked section.
+
+### Unseen repair, burden and ethical nonpossession
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-021.01, NEIGHBOR-CIC-021.02, NEIGHBOR-CIC-020.03. Routes: Investigator 7297247275, **Nonpossession != submission; consequence != recognition.** New exact correspondence for NEIGHBOR-CIC-021.02, B R125/126/131 × A R093/094/096. R13 092aaa3cfcf78571ac6ca0bd5b7152dd.
+
+R13 unseen repair .56→.8 with unchanged actor; R14 absent benefit; R37 withdrawal/offer and substitute care; R64 particular imposition can suspend historical care, third-party imposition does not.
+
+Residual: IMPOSE not bodily injury; no love/protection motive, universal anonymity or anti-captivity proof.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297247275; Exact source blob/commit 092aaa3cfcf78571ac6ca0bd5b7152dd6db5e8a5; path/line in linked section; Exact source blob/commit 7a7fe8ef5b3ed15197e9a3cf93ee1edf79217357; path/line in linked section; Exact source blob/commit 9ce4f27dcc303259e3863aeaa1624421f1b46b76; path/line in linked section; Exact source blob/commit cf9063ca7ab501f1ccb9adf38063f873e201ed89; path/line in linked section; Exact source blob/commit f4f209d79758c8429ebb3535f60b022a19a74721; path/line in linked section; Exact source blob/commit 6e22d4b93246ab9570515851f61c89b2557df317; path/line in linked section.
+
+### Actual human learning versus profile adaptation
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-008.02, NEIGHBOR-CIC-012.05, NEIGHBOR-CIC-020.02, NEIGHBOR-CIC-016.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-010.01. Routes: Investigator 7297247275, **Unenriched readable-CIC residuals:** R18 5c4e758c68868bda2de1fafe171689013b8f6f14 L19–98 actual directed partial signal vs bystander generic sound, zero material transfer until d.
+
+R32/33 exposure and R35 authored acknowledgement/reentry create opportunity; R59 paid/unpaid rest cost; R18 actual directed partial signal.
+
+Residual: Synthetic authored returns not proof actual human learning, optional reflection, schooling or general human faculty.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297247275; Exact source blob/commit 5c4e758c68868bda2de1fafe171689013b8f6f14; path/line in linked section; Exact source blob/commit 66a20cba7839ac3cbfe0448d6491d4d57262280b; path/line in linked section.
+
+### Valid event receipt versus grounded generic tip
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-012.01, NEIGHBOR-CIC-012.02, NEIGHBOR-CIC-012.03, NEIGHBOR-CIC-010.01, NEIGHBOR-CIC-024.01. Routes: Investigator 7297397459, **1. Event receipt is not expression-content admission (CIC012.01/.02/.03,010.01,024.01).** Historical P4 response.py 551d6fe83d3a53dea004ceef10744d29d6dc3b2a L20–101 validates per.
+
+P4 actual speech and perception carrier; generic modern tip process-local event/clock/visibility checked but no real-receipt substituted unsupported text test. Rejected expression not public history; settled private rehearsal distinct.
+
+Residual: No proven production breach or user attack surface; grounding prose not requirement every word be world event.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459; Exact source blob/commit 551d6fe83d3a53dea004ceef10744d29d6dc3b2a; path/line in linked section; Exact source blob/commit 6e758b098bd2902d49f780fae37ab64a51c8313f; path/line in linked section; Exact source blob/commit 3dd67a27b1cc02df68808f32318a9ace7c583fb5; path/line in linked section; Exact source blob/commit cf9063ca7ab501f1ccb9adf38063f873e201ed89; path/line in linked section; Exact source blob/commit 927adcb9473593d095d360c49763dab9abbb2b56; path/line in linked section.
+
+### Situated temporal knowledge versus analyst clock
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-019.01. Routes: Investigator 7297397459, **2. Exact temporal evidence vs analyst clock (CIC007.01/009.01/017.05/019.01).** HOME blob 951fae9c22dc39dd526a635b047dc33e5aaa57bf L829–834 H040–046 source directly inspected. Pr.
+
+P5/P6 outer numeric clock; MII generic clock absent, exact elapsed/presentation and due-clock admin distinct; gaze reread not costful attention.
+
+Residual: Physical clock cue vs no cue, deliberate extended in-world attention and external presentation boundary unassessed.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459; Exact source blob/commit 951fae9c22dc39dd526a635b047dc33e5aaa57bf; path/line in linked section; Exact source blob/commit 260e44580f93da53fd0d8bf1f82c3e5dee5e584c; path/line in linked section; Exact source blob/commit 044a3e11e9b21849df52b62d7e4e5646c56756e2; path/line in linked section; Exact source blob/commit 5d0a816a6fe298beb7eac23baed0129ca72669c0; path/line in linked section.
+
+### Branch namespace and profile custody
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-015.01, NEIGHBOR-CIC-015.02, NEIGHBOR-CIC-024.01. Routes: Investigator 7297397459, **3. Branch namespace is a real ownership problem, not merely matching labels (CIC015.01/.02/024.01).** Prior B III/G4 R3 C12 actual historical prefix-copy (not COW), modern second.
+
+One world per DB; profile scope genesis/world/user; same-root copied DB with equal IDs may match scope. Different user denial not fork firewall; separate IDs work.
+
+Residual: Conditional static challenge not leak; historical prefix copy not COW, no mandatory sharing.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459; Exact source blob/commit 1edb71a9a01e39ebe8a2017aba78ad63a31510dc; path/line in linked section; Exact source blob/commit f601921822c6e10508e7ac145a9645590c70c167; path/line in linked section.
+
+### Recognition and accessible presentation
+
+**SCOPED_WORKER_EVIDENCE__BOUNDED_POSITIVE_OR_STATIC_RESIDUAL_NO_PRIMARY_GRADE_CHANGE**. Criteria: NEIGHBOR-CIC-009.02, NEIGHBOR-CIC-009.03, NEIGHBOR-CIC-010.01. Routes: Investigator 7297397459, **4. Phenomenal presentation and recognition boundaries (B R043–047 × A R035/R040, CIC009/010).** G4 R3/R8 already receive actual recognition, MII stop/reset, learned weighting and.
+
+Private taught labels retain acquired/source grade, qualified actual inspection takes precedence; no world write.
+
+Residual: Alternate accommodation at fixed fact/access unassessed; raw selection metadata not experience certification.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297397459.
+
+
 ## HOMESPEC receiving R11 — finite inverse, formative world and comparative adequacy (2026-11-30)
 
 Machine `d8c883bc90c345cc4a1fcd99eb41f20d16ba0681`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. Selected exact source and prior scoped receipts; no duplicate proof credit, fresh runtime, new primary grades, scientific or independent/protected authority. Upstream worker-attributed leads remain held pending own canonical consultation.
