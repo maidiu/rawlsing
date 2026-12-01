@@ -10,7 +10,7 @@ jobs:
   materialize:
     if: github.event.pull_request.number == 1452 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'agent/neighbor-mine-relational-infrastructure-20261201-r1'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SOURCE_SHA: f1a1eaa581f612044b2351b46ebcf944929aba75
       SOURCE_MANIFEST_BLOB: 80eb7436525089a47b7e1311e865a4c744c7d84d
@@ -58,9 +58,162 @@ jobs:
           make_manifest(p,m)
           PY
           python bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+      - uses: actions/checkout@v4
+        with:
+          ref: 4a9b062e9da45d9ca5342232c78cf9043bd6b675
+          path: r2_checkouts/pm
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A01_HOME_L0001_L0168.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A02_HOME_L0169_L0364.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_AUTHOR_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D9R1_FINAL_A_SOURCE_CLASSIFICATIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/SUCCESSION/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2
+          path: r2_checkouts/neighbor
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b040e100c07d4100b87389fd03cf8542a154f65
+          path: r2_checkouts/co
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 30571b36e550894ed96644bdaa039e3ab98b61ce
+          path: r2_checkouts/bank
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/IDEAS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/FUNCTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/CODE_AND_EVIDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/SOURCE_LOCK.json
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/DOCUMENT_LOCATOR_252.jsonl
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1a1eaa581f612044b2351b46ebcf944929aba75
+          path: r2_checkouts/common
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/replay_co_b.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 573fe8577ff52e881341b28c37cf46c2b389aa96
+          path: r2_checkouts/co_b_base
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1ed9d41ea8c5d004786b8218dfeec86a9afbf82
+          path: r2_checkouts/neighbor_frozen
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md
+          sparse-checkout-cone-mode: false
+      - name: Acquire terminal HOMESPEC and bank sources; execute scoped replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_r2.py" acquire bundle r2_checkouts "$code/r2_source_locks.json"
+          lock=$(sha256sum "$code/r2_source_locks.json" | cut -d' ' -f1)
+          python -B bundle/test_neighbor_mine_r2.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/r2_test_receipt.txt"
+          cp "$RUNNER_TEMP/r2_test_receipt.txt" bundle/
+          python -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine_r2 import rehash
+          rehash(Path("bundle"))
+          PY
+          python -B bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+          python -B bundle/neighbor_mine_r2.py validate bundle --expected-lock-sha256 "$lock"
       - uses: actions/upload-artifact@v4
         with:
-          name: neighbor-mine-cic-pinned
+          name: neighbor-mine-r2-pinned
           path: bundle/
           if-no-files-found: error
           retention-days: 7

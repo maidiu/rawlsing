@@ -26,3 +26,5 @@ B actual cold retrieval and independent source comparison of V2, legitimate chan
 
 ## R2 checkpoint
 86 exact selected source files locked in r2_source_locks.json across four terminal estates, HOME bodies and SOROKUDA. No acquisition executed yet. PM's user-relayed physical V2 corroboration recorded; no B verdict or selection. Next implement and execute acquisition; retain V2 package.
+
+R2 acquisition, scoped CO-B replay, exact row/owner-link validation and adversarial tests implemented; execution pending. See candidate workflow and r2_source_locks.json. Preserve V2 package and selection.
