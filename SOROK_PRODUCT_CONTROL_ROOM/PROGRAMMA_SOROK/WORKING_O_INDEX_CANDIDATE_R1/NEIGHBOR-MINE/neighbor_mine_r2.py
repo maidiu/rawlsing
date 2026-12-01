@@ -116,7 +116,12 @@ def query(bundle,cmd,ident,namespace,limit,offset,expand,expected_manifest_sha25
         if namespace=="CO-B" and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
             cap=c.execute("SELECT v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.kind='source_capability' AND o.id=?",(namespace+":"+ident,)).fetchone()
             if cap:out["scoped_effective_matches"].append({"category":"capability","version":cap[0],"grade":cap[1],"record":json.loads(cap[2]) if expand else None,"provenance":json.loads(cap[3])})
-        out["qualification"]="No match means not located in this projection; no absence assertion. CO-B selected replay and capability extension where materialized."
+        if namespace in ("NEIGHBOR-A","NEIGHBOR-B") and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
+            effective=c.execute("SELECT o.kind,v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.id=? AND v.grade='ORDERED_NEIGHBOR_NATIVE_REPLAY_AUTHOR_SCOPE'",(namespace+":"+ident,)).fetchone()
+            if effective:
+                out["scoped_effective_matches"].append({"category":effective[0],"version":effective[1],"grade":effective[2],"record":json.loads(effective[3]) if expand else None,"provenance":json.loads(effective[4])})
+                out["unresolved"]=[x for x in out["unresolved"] if not x.startswith(namespace+" ordered effective replay")]
+        out["qualification"]="No match means not located in this projection; no absence assertion. Pinned CO-B scoped replay and NEIGHBOR terminal requirement replay where materialized; native review/authority remain separate."
     elif cmd=="bank":
         q="SELECT s.cut,s.path,s.blob,r.coordinate,r.native_id,r.record_type,r.payload,l.grade FROM r2_bank_link l JOIN r2_record r ON l.source_id=r.source_id AND l.ordinal=r.ordinal JOIN r2_source s ON s.id=r.source_id WHERE l.owner_id=? ORDER BY s.path,r.ordinal,l.position LIMIT ? OFFSET ?"
         data=c.execute(q,(ident,limit,offset)).fetchall()

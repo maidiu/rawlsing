@@ -229,6 +229,8 @@ jobs:
           lock=$(sha256sum "$code/r2_source_locks.json" | cut -d' ' -f1)
           python -B bundle/test_neighbor_mine_org.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/org_test_receipt.txt"
           cp "$RUNNER_TEMP/org_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_effective.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/neighbor_effective_test_receipt.txt"
+          cp "$RUNNER_TEMP/neighbor_effective_test_receipt.txt" bundle/
           python -B - <<'PY'
           import sys
           from pathlib import Path
@@ -245,7 +247,7 @@ jobs:
           python -B bundle/neighbor_mine.py impact bundle N08 --organization --org-limit 12 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/IMPACT_B03_N08.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: neighbor-mine-r2-organization-pinned
+          name: neighbor-mine-r2-neighbor-effective-pinned
           path: bundle/
           if-no-files-found: error
           retention-days: 7

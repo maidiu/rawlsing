@@ -140,15 +140,17 @@ def derive(bundle,c):
         for n,e in enumerate(x["evidence"]):
             f=e["original_id"];require(f in functions,"EVIDENCE_FUNCTION_UNKNOWN")
             g.add("NAV:B03:"+cid+":"+str(n)+":direct","relation",{"basis":"criterion.evidence","native_evidence":e,"scope":"Recorded evidence, not current actual consumer proof"},"DIRECT_RECORDED_GROUP_EVIDENCE",[cicref(o["id"],cid+"/evidence/"+str(n))],"group_function_navigation",[(GROUP,"group",True),(ident,"member",True),(key("FUNC",f),"function",True)])
-    counts={"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(k=="comparison" for k in g.objects.values()),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
+    from neighbor_mine_effective import extend
+    neighbor_effective=extend(bundle,c,g,raw_records)
+    counts={"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(k=="comparison" for k in g.objects.values()),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     return g,counts,outside
 def meta(bundle,counts,outside):
-    return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving, actual relation proof, or separate deferred backlog. Other three effective adapters and CO-B auxiliary scope remain outstanding."}
+    return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving, actual relation proof, or separate deferred backlog. CO-A effective adapter and CO-B auxiliary scope remain outstanding; NEIGHBOR A/B author replay at pinned source scope."}
 def materialize(bundle,b03):
     require(not (bundle/"ORG_MANIFEST.json").exists(),"ORG_ALREADY_MATERIALIZED")
     require(blob(b03.read_bytes())==B03["blob"],"B03_BLOB")
     shutil.copyfile(b03,bundle/"B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md")
-    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py","neighbor_mine_effective.py","test_neighbor_mine_effective.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
     c=conn(bundle/"neighbor_mine.sqlite",False);g,counts,outside=derive(bundle,c)
     with c:
         c.executescript(DDL)
