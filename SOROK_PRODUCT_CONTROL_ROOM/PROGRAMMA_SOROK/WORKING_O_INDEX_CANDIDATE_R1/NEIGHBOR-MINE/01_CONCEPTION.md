@@ -1,14 +1,16 @@
 # NEIGHBOR-MINE — founding conception
 
+**Binding scope precedence:** [HOMESPEC × actual codebase, unto completion](04_GROKKING_AND_LEDGER.md#binding-scope-precedence--homespec--actual-codebase-unto-completion-user-direction-2026-12-01). Historical recovery resources support this purpose; no independent SOROKUDA/O-Index development campaign.
+
 ## Destination
 Complete execution of CO and NEIGHBOR-UX as one historically developing organism, then inference economy that conserves its required powers. Required organism versus actual organism, adjudicated correspondence, remaining transformation, construction, actual evidence, renewed correspondence. Preserve the full iceberg → recruitment → situated experience/activity/expression → independent world consequence → psychic reception/reconstitution → future recruitment circuit, including lawful nulls, independent Others, material and social history and actual human choices. No reduction to narration, behavior checklist or local test success.
 
 ## Independent exhaustive universes
 1. Constitutive: both complete HOME bodies and all four effective HOMESPECs, including original identities, ordered amendments, qualifications, alternatives, negatives and required relationships. Independently account for HOME passages; existing CIC granularity cannot define the denominator.
-2. Functional: contemporary operative machinery AND historical capital, at declared source cuts. Independently account for actual modules, entrypoints, state writers/readers, functions, consumers, fixtures/scaffolds, superseded and stranded machinery. Existing citations are leads, not an exhaustive code inventory.
+2. Functional: contemporary operative machinery at declared owner source cuts, independently accounted for. Historical capital is consultable supporting evidence and recoverable machinery only where relevant to a named primary correspondence or construction question; no independent exhaustive historical-bank universe. Independently account for actual modules, entrypoints, state writers/readers, functions, consumers, fixtures/scaffolds, superseded and stranded machinery. Existing citations are leads, not an exhaustive code inventory.
 3. Relational: required causal contracts and actual connections, independent of whether either participating organ exists. Include n-ary relationships, participant roles, payload, timing, root/branch, conditions, ownership, authority, invariant, lawful alternatives, observable effect and falsifier. Pairwise edges must not flatten a coherent event.
 
-Crosswalk both ways: SPEC→actual and actual→SPEC; required relation→actual relation and reverse; historical→contemporary and reverse. Empty match means UNACCOUNTED/UNASSESSED, never automatic absence. Explicitly distinguish untouched source, unresolved interpretation, mapping deficiency, construction insufficiency, integration deficiency, refinement and evidence/authority debt. Exhaustive relative to exact declared source universe with honest uncovered partitions and owner scopes; no single percentage.
+Crosswalk both ways: SPEC→actual and actual→SPEC; required relation→actual relation and reverse; historical→contemporary and reverse for relevant recovery and correspondence questions only. Empty match means UNACCOUNTED/UNASSESSED, never automatic absence. Explicitly distinguish untouched source, unresolved interpretation, mapping deficiency, construction insufficiency, integration deficiency, refinement and evidence/authority debt. Exhaustive relative to exact declared source universe with honest uncovered partitions and owner scopes; no single percentage.
 
 ## Logical grain
 SPEC: native requirement or relation, original/effective source, conditions, minimum and falsifier.
