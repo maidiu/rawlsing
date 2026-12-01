@@ -1,5 +1,52 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A7 — matching proposed paired addition (not adopted)
+
+Proposed MD: scoped A7 expression and epistemic afterlife correspondence at predecessor `8c4d8a03e8d6ec69b5ef99489afc96dd11bacff3`, machine `75ba2e81aceb9f30f27fb72a2bdf1f086d4c442b`. Exact independent B05 source `0bae292799af5654bbd90b7a909b03d1492f3a28` / `9592d3102fd56c9aae1af32a16d33f46fef1af3a`: five effective parents, 35 leaves (3 validation not runtime), 12 coverage and 18 ordered amendments; ten existing criteria. Actual occurrence, self/Other receipt, evidence/truth/stance and fallible model's material consequences distinct. Prior R87 job 141044881539 four R35 tests and 773/mode; no new organism execution, grade, scientific or protected adoption. R39/MII paired blobs unchanged; competent owner only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a7_expressive_epistemic_afterlife": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A7-20261201",
+    "predecessor": "8c4d8a03e8d6ec69b5ef99489afc96dd11bacff3",
+    "candidate_machine_blob": "75ba2e81aceb9f30f27fb72a2bdf1f086d4c442b",
+    "b05_exact_commit": "0bae292799af5654bbd90b7a909b03d1492f3a28",
+    "b05_exact_blob": "9592d3102fd56c9aae1af32a16d33f46fef1af3a",
+    "criteria": [
+      "CO-CIC-014.01",
+      "CO-CIC-014.02",
+      "CO-CIC-014.03",
+      "CO-CIC-014.04",
+      "CO-CIC-029.05",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-016.01",
+      "NEIGHBOR-CIC-022.01"
+    ],
+    "effective_parents": 5,
+    "leaf_count": 35,
+    "validation_not_runtime": 3,
+    "ordered_amendments": 18,
+    "source_coverage": 12,
+    "execution": {
+      "head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "job": 141044881539,
+      "scope": "prior exact R87 four R35 tests, 773 per mode; no new organism run"
+    },
+    "base_protected_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_protected_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "protected_receiving": "NOT_RECEIVED",
+    "review": "NOT_PROMOTED",
+    "owner": "SOROK HQ / competent PROGRAMMA and protected receiver",
+    "hold": "HQ_CURRENTNESS_HOLD on owner/lease, independent review and actual HOME/paired incorporation"
+  }
+}
+```
+
 ## G4-A A6 — matching proposed paired addition (not adopted)
 
 Proposed MD: Scoped A6 psychic genesis and generativity correspondence at exact predecessor `8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05`, machine `ecac1c2778319173a47fbf1c79301881de335efe`, replay evidence `1ac506227cb2040a12187749dde542d53d78fd0b`. 12 effective CO-B parents/68 leaves, 39 existing criteria. Actual private life, acquired availability, possible end, trial and lasting transformation distinguished. No new execution, grade or protected adoption. R39/MII pair unchanged; competent owner only.

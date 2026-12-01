@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-A — permanent continuation frontier
 
+## A7 substantive candidate in publication (resolve live head)
+
+A7 machine 75ba2e81aceb9f30f27fb72a2bdf1f086d4c442b; [A7 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a7--expressive-occurrence-independent-acknowledgement-and-epistemic-afterlife-2026-12-01). A7 independently matched all 35 B05 condition excerpts against current CO HOME, conserved 5 effective parents/12 coverage/18 ordered changes through [exact B05 receipt](https://github.com/maidiu/rawlsing/blob/0bae292799af5654bbd90b7a909b03d1492f3a28/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json), no fresh replay. Four joints and ten existing criteria; 71 across 27 clusters cumulatively, no grade/new runtime. Exact machine inverse restored A6. A7 R35 source and raw R87 job 141044881539 inspected, four named R35 tests and 773/mode; R57 source reread. A7 distinction: access variation not authenticated truth/lie contrast; actual self-reception vs independently authored acknowledgement; notice without obligatory formation/action; false model may have material afterlife without truth mutation. Publication readback, reciprocal SOROKUDA/HOME/PROGRAMMA, CI and custody release still to be checked before final handoff. This section is interim and must be consolidated at final receipt, not appended indefinitely.
+
 2026-12-01 UTC. Replaceable checkpoint, not source authority. User designated this exact path permanent; update it, not numbered replacements. Independently resolve moving refs, read canonical OATH/front door, consult paired progress/control and actual custody. Do not reconstruct A1–A6.
 
 ## Last substantive cut (A6)

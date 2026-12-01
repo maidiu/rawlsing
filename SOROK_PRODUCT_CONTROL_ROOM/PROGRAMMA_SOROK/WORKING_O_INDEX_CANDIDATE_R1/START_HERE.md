@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A7 — expression and epistemic afterlife
+
+[A7 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a7--expressive-occurrence-independent-acknowledgement-and-epistemic-afterlife-2026-12-01), machine `75ba2e81aceb9f30f27fb72a2bdf1f086d4c442b`; [B05 original effective receipt](https://github.com/maidiu/rawlsing/blob/0bae292799af5654bbd90b7a909b03d1492f3a28/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json) retains 35 exact constituents/12 coverage/18 ordered changes. Four causal joints connect actual expressive occurrence, self/Other receipt, epistemic ground and material afterlife of fallible relation to A6 private life and A2/A4 power. 10 existing criteria, 4 overlap A6; A1–A7 cumulative 71/187 across 27/58 clusters, navigation only. No new organism run or grade. R35 access variation is not truth or knowing-lie proof. B01–B03 reciprocal adjudication and other neglected campaign fronts open.
+
 **G4-A permanent succession entrypoint:** [CURRENT_FRONTIER_G4_A.md](CURRENT_FRONTIER_G4_A.md). Resolve the live branch first; checkpoint is not authority. Update this exact file, not dated/numbered replacements.
 
 ## G4-A A6 — constitutive correspondence of psychic genesis
