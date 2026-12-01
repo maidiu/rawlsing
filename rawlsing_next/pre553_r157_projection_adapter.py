@@ -1733,6 +1733,7 @@ def _respondents(
     active_rows: int,
     universes: Sequence[EmpiricalUniverse],
     row_native_keys: Mapping[int, ExactRef | TypedAbsence] | None = None,
+    row_ordinals: tuple[int, ...] | None = None,
 ) -> tuple[Any, ...]:
     universe = universes[0]
     section = doc["respondents"]
@@ -1741,8 +1742,18 @@ def _respondents(
     identity_map_ref = None if identity_map is None else _authority_ref(identity_map)
     fixture = doc["binding"].get("fixture_provenance")
     configured_key_slot = section.get("source_native_key_slot")
+    # Partition construction retains the original row coordinate. Do not
+    # construct identities for rows that will be discarded. Preserve the
+    # existing whole-source key-witness obligation even for a selected slice.
+    if row_ordinals is not None and configured_key_slot is not None:
+        if row_native_keys is None or any(
+            not isinstance(row_native_keys.get(row), (ExactRef, TypedAbsence))
+            for row in range(1, active_rows + 1)
+        ):
+            raise SourceConfigurationBindingError(
+                "configured source_native_key_slot requires exact whole-source row_native_keys")
     respondents = []
-    for row in range(1, active_rows + 1):
+    for row in (range(1, active_rows + 1) if row_ordinals is None else row_ordinals):
         if fixture is not None and configured_key_slot is None:
             native_key = ExactRef(
                 "R157_NONRESPONDENT_FIXTURE_ROW",
@@ -2008,8 +2019,9 @@ def _routing_incidence(doc,rule,row,respondent,dependencies):
 
 
 def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBinding],
-             respondents: Sequence[Any], *, active_rows: int) -> tuple[Any, ...]:
+             respondents: Sequence[Any] | Mapping[int, Any], *, active_rows: int) -> tuple[Any, ...]:
     from rawlsing_next.pre553_empirical_objects import RoutingEligibilityFact
+    respondent_at = respondents.__getitem__ if isinstance(respondents, Mapping) else lambda row: respondents[row - 1]
     result = []
     for rule in doc["routing"]:
         question = questions[rule["question_id"]]
@@ -2021,7 +2033,7 @@ def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBin
         authority = _authority_ref(rule["authority_ref"])
         dependencies=tuple(_ref(x) for x in rule.get("dependency_refs", ()))
         for row in rows:
-            respondent = respondents[row - 1]
+            respondent = respondent_at(row)
             _,deps,root=_routing_incidence(doc,rule,row,respondent,dependencies)
             result.append(RoutingEligibilityFact(
                 typed_state=rule["typed_state"],
@@ -2054,6 +2066,7 @@ def _packed_routing(doc,questions,respondents,*,active_rows,selected_rows=None):
     # The country projection has already validated the selected ordinal set.
     # ALL means ascending source order, not a full-wave scan per rule.
     selected_order=None if selected_rows is None else tuple(sorted(selected_rows))
+    respondent_at = respondents.__getitem__ if isinstance(respondents, Mapping) else lambda row: respondents[row - 1]
     def rules():
         for rule in doc["routing"]:
             selector=rule["row_selector"]
@@ -2066,14 +2079,14 @@ def _packed_routing(doc,questions,respondents,*,active_rows,selected_rows=None):
             dependencies=tuple(_ref(x) for x in rule.get("dependency_refs",()))
             # Universe is part of the shared template. Never coalesce
             # disjoint runs or reorder the original issued incidence.
-            for _,group in groupby(rows,key=lambda r:respondents[r-1].empirical_universe_ref):
+            for _,group in groupby(rows,key=lambda r:respondent_at(r).empirical_universe_ref):
                 first=next(group)
                 representative,=_routing(
                     {**doc,"routing":({**rule,"row_selector":(first,)},)},
                     questions,respondents,active_rows=active_rows)
                 def incidences(first=first,group=group,rule=rule,dependencies=dependencies):
                     for row in chain((first,),group):
-                        yield _routing_incidence(doc,rule,row,respondents[row-1],dependencies)
+                        yield _routing_incidence(doc,rule,row,respondent_at(row),dependencies)
                 yield representative,incidences()
     return _PackedRoutingFacts.from_rule_incidence(rules())
 
@@ -2141,17 +2154,18 @@ def build_governed_c11_projection(
     questions_by_id = {
         section["question_id"]: _question(section) for section in doc["questions"]
     }
-    respondents = _respondents(
-        doc, active_rows=active_rows, universes=universes, row_native_keys=row_native_keys)
+    country_respondents = _respondents(
+        doc, active_rows=active_rows, universes=universes, row_native_keys=row_native_keys,
+        row_ordinals=country_row_ordinals)
+    if country_row_ordinals is None:
+        respondents = country_respondents
+        indexed_respondents = enumerate(country_respondents, 1)
+    else:
+        respondents = dict(zip(country_row_ordinals, country_respondents, strict=True))
+        indexed_respondents = respondents.items()
     row_bindings = tuple(
-        RowRespondentBinding(row, respondent.ref)
-        for row, respondent in enumerate(respondents, 1)
-        if selected_rows is None or row in selected_rows
+        RowRespondentBinding(row, respondent.ref) for row, respondent in indexed_respondents
     )
-    # Keep the full original row-indexed roster only for the routing
-    # producer; the actual country projection retains selected respondents.
-    country_respondents=(respondents if selected_rows is None else
-                         tuple(respondents[row-1] for row in country_row_ordinals))
     binding = doc["binding"]
     if binding["identity_class"] == IDENTITY_CLASS_FIXTURE:
         fixture = binding["fixture_provenance"]
