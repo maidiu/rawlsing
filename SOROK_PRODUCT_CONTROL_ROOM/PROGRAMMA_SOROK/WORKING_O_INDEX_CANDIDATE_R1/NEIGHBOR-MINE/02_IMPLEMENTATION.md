@@ -16,6 +16,10 @@ R4 PRODUCTION CIRCULATION: incremental source refresh by exact partition/blob/ve
 
 R5 BUILDERS AND ECONOMY: actual fresh CO/NEIGHBOR worker uses dossier to advance a real residual, actual G4 receives return, PM retrieves coherent completion front. Attach economics to qualified execution yield; cross-MINE linkage later only after competent consultation.
 
+## Contemporary implementation movement — after the executed four-family replay
+
+Reuse the authenticated R2 four-family replay/B04 author-executed candidate; do not repeat its acquisition or court without changed evidence. Resolve competent owner/runtime cuts, ordinary entrypoints, and declared in-scope contemporary source trees/exclusions. Systematically examine actual module and function bodies, operative state, writer/reader and dispatch/data/consumer paths, and named execution; distinguish source presence, actual reachability, consequence, integration and adequate realization. Independently account in both directions: effective requirement/required relation → machinery and actual operative power/connection → effective requirement or explicit UNASSESSED. Extend the existing versioned representation over actual operative identities and required/actual relationships, not documentary objects as the center. Derive precise residual transformations and coherent construction fronts, with real BUILD/FRONTIER/IMPACT/RECEIVE utility. Historical evidence is a targeted expandable link only where materially useful. No generalized bank ingestion, historical denominator or completion gate. B independently challenges actual code coverage and correspondence.
+
 ## Acceptance court (claim-specific, not additional governance)
 - Source transport: hash verified real bytes, independent cold reopening; corruption/severance rejected, restore passes. Exact commands and environment recorded.
 - Conservation: full logical CIC exact structural equality, effective replay sequence, original identities, negatives/qualifications and review scope retained; missing/duplicate/reordered/changed/stale inputs refused or clearly held. Existing checker on actual reconstructed data.

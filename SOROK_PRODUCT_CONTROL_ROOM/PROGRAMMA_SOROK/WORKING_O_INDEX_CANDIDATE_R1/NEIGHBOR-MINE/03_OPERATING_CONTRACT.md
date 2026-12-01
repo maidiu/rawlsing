@@ -1,5 +1,9 @@
 # NEIGHBOR-MINE — operating and succession contract
 
+## Binding scope and primary representation
+
+Follow [the controlling conception correction](01_CONCEPTION.md#controlling-scope-correction--neighbor-mine) and [grokking regimen](04_GROKKING_AND_LEDGER.md). Ordinary working views center effective specified organism, actual contemporary operative machinery, required and actual relationships, qualified correspondence/adequacy and precise construction transformations. CIC supplies inherited correspondence; historical material, O-Index and SOROKUDA are supporting, source-qualified, economically expandable links on a concrete implementation/reuse/ancestry/gap trigger. Preserve acquired access and prior evidence, but no exhaustive supporting-estate development. No change to G4-wide duties, existing authority or selection.
+
 ## One estate; three representations
 GitHub stores authoritative existing text records and documentary tool code. Library holds immutable versioned portable ZIP/SQLite snapshots and worker packages; NEIGHBOR_MINE_LATEST.json is only a pointer to selected working candidate. Local SQLite is a disposable query/materialization, not editable authority. New relationships must be accepted into an existing record with provenance. Retain old packages and source locks. Do not publish respondent records, secrets, private actor/user data or unnecessary raw logs.
 

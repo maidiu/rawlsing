@@ -5,10 +5,10 @@
 ## Destination
 Complete execution of CO and NEIGHBOR-UX as one historically developing organism, then inference economy that conserves its required powers. Required organism versus actual organism, adjudicated correspondence, remaining transformation, construction, actual evidence, renewed correspondence. Preserve the full iceberg → recruitment → situated experience/activity/expression → independent world consequence → psychic reception/reconstitution → future recruitment circuit, including lawful nulls, independent Others, material and social history and actual human choices. No reduction to narration, behavior checklist or local test success.
 
-## Independent exhaustive universes
+## Two independent primary universes
 1. Constitutive: both complete HOME bodies and all four effective HOMESPECs, including original identities, ordered amendments, qualifications, alternatives, negatives and required relationships. Independently account for HOME passages; existing CIC granularity cannot define the denominator.
 2. Functional: contemporary operative machinery at declared owner source cuts, independently accounted for. Historical capital is consultable supporting evidence and recoverable machinery only where relevant to a named primary correspondence or construction question; no independent exhaustive historical-bank universe. Independently account for actual modules, entrypoints, state writers/readers, functions, consumers, fixtures/scaffolds, superseded and stranded machinery. Existing citations are leads, not an exhaustive code inventory.
-3. Relational: required causal contracts and actual connections, independent of whether either participating organ exists. Include n-ary relationships, participant roles, payload, timing, root/branch, conditions, ownership, authority, invariant, lawful alternatives, observable effect and falsifier. Pairwise edges must not flatten a coherent event.
+**Relational objects within and across the two universes:** required causal contracts and actual connections, independently identifiable, versioned and adjudicable, regardless of whether either participating organ exists. Not a third independent investigation estate. Include n-ary relationships, participant roles, payload, timing, root/branch, conditions, ownership, authority, invariant, lawful alternatives, observable effect and falsifier. Pairwise edges must not flatten a coherent event.
 
 Crosswalk both ways: SPEC→actual and actual→SPEC; required relation→actual relation and reverse; historical→contemporary and reverse for relevant recovery and correspondence questions only. Empty match means UNACCOUNTED/UNASSESSED, never automatic absence. Explicitly distinguish untouched source, unresolved interpretation, mapping deficiency, construction insufficiency, integration deficiency, refinement and evidence/authority debt. Exhaustive relative to exact declared source universe with honest uncovered partitions and owner scopes; no single percentage.
 
@@ -101,3 +101,60 @@ Do not manufacture synthesis from mechanical association. Do not create a separa
 Prioritize MULCH by its prospective contribution to completing CO, NEIGHBOR-UX and INFERENCE ECONOMY.
 
 ACQUIRE ECONOMICALLY. MULCH CONSEQUENTIALLY. ACCUMULATE RECURSIVELY. SHIP SOROK.
+
+
+---
+
+Direct user mandate (2026-12-01), controlling over earlier broader scope language. Recursive organization and deferred MULCH remain operative within this scope.
+
+## CONTROLLING SCOPE CORRECTION — NEIGHBOR-MINE
+
+NEIGHBOR-MINE's primary and controlling purpose is to register and operationalize the full effective HOMESPEC of CO and NEIGHBOR against the existing codebase, including the required and actual relationships between their constituent powers, unto completion of the organism.
+
+Its primary objects are:
+
+SPECIFIED ORGANISM.
+ACTUAL ORGANISM.
+CORRESPONDENCE.
+REQUIRED TRANSFORMATIONS.
+CONSTRUCTION AND SHIPPING.
+
+HOMESPEC and the actual implementation estate are the two independent primary universes of investigation.
+
+CIC supplies inherited correspondence intelligence.
+
+O-Index and SOROKUDA are supporting resources for navigation, historical recovery and resolution of particular construction problems. They are NOT independent objects of exhaustive development within NEIGHBOR-MINE.
+
+Do not undertake a generalized SOROKUDA rehabilitation, historical inventory or intellectual enrichment campaign.
+
+Consult historical functional capital where it materially assists:
+
+- Identifying the implementation of a specified requirement.
+- Establishing whether required machinery already exists.
+- Recovering machinery that would otherwise need reconstructing.
+- Understanding an actual implementation's ancestry or dependencies.
+- Resolving a consequential gap in required-versus-actual correspondence.
+
+Preserve access to already acquired historical resources without making their exhaustive internal organization a condition of NEIGHBOR-MINE's adequacy.
+
+Prioritize systematic examination of the contemporary codebase against the effective HOMESPEC, in both directions. Identify actual modules, functions, operative states, producer-consumer relationships, execution evidence, partial realizations and precise remaining transformations.
+
+Do not substitute PR records, historical inventories or documentary descriptions for actual code and consumer investigation.
+
+Develop recursively revisable intellectual organization and deferred MULCH specifically toward this primary correspondence and completion objective.
+
+Where historical material is relevant, link it economically. Do not reproduce the entire historical estate throughout the operational representation.
+
+The ordinary working instrument must be centered on the specified organism, actual implementation, relationships, adequacy and remaining construction—not the documents through which we acquired knowledge of them.
+
+A constructs and develops this instrument.
+
+B independently attacks its completeness, accuracy and actual construction utility.
+
+No new estate, competing registry, historical stewardship or development lineage.
+
+Reorient subsequent work accordingly. Bank this correction in the permanent governing conception, grokking regimen and reusable commissions.
+
+MAKE THE REMAINING ORGANISM CONSTRUCTIBLE.
+
+SHIP SOROK.
