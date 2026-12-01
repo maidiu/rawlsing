@@ -28,13 +28,36 @@
   "native_dispositions": {
     "NATIVE_ADMIN_SAMPLE_FIELD": 26,
     "NATIVE_ONLY_RESPONDENT_DEMOGRAPHIC": 2,
-    "REPRESENTED_ITEM": 295,
+    "REPRESENTED_ITEM": 181,
     "MATERIAL_QUESTIONNAIRE_ITEM_OMITTED": 2,
+    "REPRESENTED_MENTION_SLOT": 8,
+    "REPRESENTED_INDICATOR_COMPONENT": 102,
+    "REPRESENTED_DATE_FIELD": 4,
     "DERIVED_RECODE_NATIVE_LABEL": 4,
     "NATIVE_ONLY_PARTY_CLASSIFICATION_HOLD": 2,
     "NATIVE_WEIGHT": 1
   },
   "patch_operations": 69,
   "patch_rows": 33,
-  "prior_exact_anti_join_data_rows": 451
+  "prior_exact_anti_join_data_rows": 451,
+  "patch_dry_run": {
+    "scope": "metadata-only comparison projection; in-memory option maps; no file mutation",
+    "operations_applied": 69,
+    "failures": [],
+    "shared_label_sets_requiring_local_check": [
+      {
+        "label_set": "",
+        "rows": [
+          "S11",
+          "S12",
+          "S17",
+          "S20A",
+          "S21B"
+        ],
+        "patched": [
+          "S20A"
+        ]
+      }
+    ]
+  }
 }

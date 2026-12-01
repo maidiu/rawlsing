@@ -6,7 +6,7 @@ Commission: `678dd118966f5e0cd4838d9347e3d4c6cb0efe28`, `WORKER_COMMISSIONS/LATI
 
 ## Release and representation
 
-- Official final aggregate release **v2024.1**, export filenames **v20250817**, listed at https://www.latinobarometro.org/latinobarometro-2024. Six formats: numeric CSV, text CSV, Excel, text Excel, SPSS, Stata. The listing describes 18 countries/territories; staged IDENPA label map has 17 listed countries. This is a concrete scope discrepancy requiring exact export metadata, not proof of a different wave or missing respondent data. No binary or respondent records downloaded.
+- Official final aggregate release **v2024.1**, export filenames **v20250817**, listed at https://www.latinobarometro.org/latinobarometro-2024. Six formats: numeric CSV, text CSV, Excel, text Excel, SPSS, Stata. Although the landing-page generic description mentions 18, the wave-specific Spanish technical record (https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-fichas-tecnicas.pdf#page=2) and English technical record (https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-technical-records.pdf#page=1) establish 17 surveyed countries and 19,214 interviews, fieldwork August 23–October 9, 2024. The staged IDENPA country label set agrees with that 17-country scope; this corroborates wave lineage, not binary identity. No binary or respondent records downloaded.
 - Official English instrument https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-questionnaire-eng.pdf (7 pages), Spanish https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-cuestionario-esp.pdf (7 pages). Inspected all seven page images of each. English Q1ST etc. versus Spanish P1ST etc.; both also contain mixed prefixes P55ST and P6NIOJ. CSV exact option wording, including truncated line endings, questionnaire special codes and mixed prefixes, is strong positive evidence of English questionnaire-derived curation (its note names a normalized raw codebook). It is not evidence of an older official data export. No independent alternate exact dictionary establishing a second CSV data representation found. The SAV metadata is a 2024 processed Spanish-variable representation, with English and Spanish value labels, expanded response batteries and negative special states; compatible with this wave's published instrument. Final export version plausible, not authenticated. Public listing does not provide a downloadable standalone aggregate 2024 codebook; do not infer exact codeframe equivalence across six exports. The official usage policy https://latinobarometro.org/agregados prohibits redistribution of datasets; no dataset redistribution here.
 
 ## Quantified accounting
@@ -42,15 +42,38 @@ Commission: `678dd118966f5e0cd4838d9347e3d4c6cb0efe28`, `WORKER_COMMISSIONS/LATI
   "native_dispositions": {
     "NATIVE_ADMIN_SAMPLE_FIELD": 26,
     "NATIVE_ONLY_RESPONDENT_DEMOGRAPHIC": 2,
-    "REPRESENTED_ITEM": 295,
+    "REPRESENTED_ITEM": 181,
     "MATERIAL_QUESTIONNAIRE_ITEM_OMITTED": 2,
+    "REPRESENTED_MENTION_SLOT": 8,
+    "REPRESENTED_INDICATOR_COMPONENT": 102,
+    "REPRESENTED_DATE_FIELD": 4,
     "DERIVED_RECODE_NATIVE_LABEL": 4,
     "NATIVE_ONLY_PARTY_CLASSIFICATION_HOLD": 2,
     "NATIVE_WEIGHT": 1
   },
   "patch_operations": 69,
   "patch_rows": 33,
-  "prior_exact_anti_join_data_rows": 451
+  "prior_exact_anti_join_data_rows": 451,
+  "patch_dry_run": {
+    "scope": "metadata-only comparison projection; in-memory option maps; no file mutation",
+    "operations_applied": 69,
+    "failures": [],
+    "shared_label_sets_requiring_local_check": [
+      {
+        "label_set": "",
+        "rows": [
+          "S11",
+          "S12",
+          "S17",
+          "S20A",
+          "S21B"
+        ],
+        "patched": [
+          "S20A"
+        ]
+      }
+    ]
+  }
 }
 ```
 
@@ -70,3 +93,7 @@ Commission: `678dd118966f5e0cd4838d9347e3d4c6cb0efe28`, `WORKER_COMMISSIONS/LATI
 A = official printed item and staged metadata agree in content at declared grain; source-backed CSV option contradiction can be corrected at questionnaire grade. B = processed native/official representation association, exact released export not authenticated. Neither grade is respondent-equivalence or a source authorization. All 195 row bindings carry finite closure: local comparison of preserved curated question_text with exact item/page; authenticate official SPSS v20250817 archive member SHA256 and metadata-only extraction against current SAV; if hash differs compare complete names/types/bindings/label maps, encoding, release provenance, country coverage, and publisher change notes. Obtain exact codebook or publisher clarification for unresolved postcodes, derived variables, special-state recodes, age/date and selection-slot semantics. Verify true intentional omission versus curation defect for P14ST.F/P52N locally. If official archive cannot be authenticated, retain exact binary-lineage hold. No archive or ODCRISJ integration performed.
 
 Patch application is intentionally separate. Check original CSV hash, exact old code/label, shared value_label_set siblings, response_options_substantive/special/all and count synchronization. Preserve legitimate supplementary options and all original question_text. Proposed label wording is concise paraphrase of official semantics; no changes to question text or row IDs. No raw data accessed. Independent semantic review has not occurred. The generated ledger validates counts and target coverage but does not certify semantic parity of every translation or exact alternate export.
+
+## Additional documentary and mechanical checks
+
+Indexed official published results, v20250817, corroborate the native P28ST/P28ST.A prosperity/democracy labels (https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-resultados-esp.pdf#page=57 and https://www.latinobarometro.org/documents/LAT-2024/latinobarometro-2024-resultados-por-pais.pdf#page=58). These are corroborating indexed excerpts, not a complete exact-export dictionary audit. The Spanish and English technical-record page images were inspected. Crosswalk includes same-numeric-code label differences as comparison evidence, not equality of semantic meaning. Patch dry run checks old labels, additions, endpoint moves and partition consistency against the staged projection only. Shared label-set sibling obligations are recorded in ACCOUNTING.json; no original was mutated. S20A printed 0 means no answer; native -5 is broader. All 195 mappings remain provisional for actual local binding until preserved original question_text is compared. A complete independent semantic review is outstanding.
