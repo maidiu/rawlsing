@@ -38,3 +38,55 @@ def test_refusals(section,cells,reason):
 def test_wrong_bridge_pin_refused_before_config_use():
     with pytest.raises(SourceMappingMetadataError,match="OWNERSHIP_BRIDGE_PIN_MISMATCH"):
         reconcile_ownership_memberships({},b"{}",expected_bridge_sha256="0"*64)
+
+
+def test_whole_roster_hold_collection_and_application(monkeypatch):
+    # Isolate the common collector against generated carrier-reader blocks.
+    # Native archive tests separately exercise real receipts and schema validation.
+    from dataclasses import asdict
+    from rawlsing_next import pre553_country_numeric_carrier as carrier
+    from rawlsing_next import pre553_r157_projection_adapter as adapter
+    from rawlsing_next.pre553_source_mapping_metadata import (
+        collect_carrier_coordinate_holds, apply_carrier_coordinate_holds, canonical_sha256)
+    monkeypatch.setattr(adapter, 'validate_source_config', lambda document: None)
+    doc={'binding':{'identity_class':'ORIGINAL_SOURCE','source_sha256':'a'*64,'row_count':3},
+         'physical_slots':[{'ordinal':1,'name':'partition'},{'ordinal':2,'name':'measure'},{'ordinal':3,'name':'unowned'}],
+         'coordinate_slots':[{'slot':{'ordinal':2,'name':'measure'},'copy_observed_raw':True,'values':[]}],
+         'config_revision':1,'evidence':{'pinned_inputs':[]},'authority':{'preserved':True}}
+    slots=doc['physical_slots'][1:]
+    receipts=[carrier.CountryReceipt('a'*64,'b'*64,3,'partition',carrier.canonical_json(carrier._CODEC.encode(float(i))),n,'c'*64,1) for i,n in [(1,2),(2,1)]]
+    pairs=list(zip(['first','second'],receipts))
+    calls=[]
+    class Column:
+        def __init__(self,rows):
+            self.row_ordinals=rows;self.codes=(0,)*len(rows)
+        def cell_at(self,offset,ordinal,name):
+            calls.append((ordinal,offset))
+            return cell(None,S.SYSTEM_MISSING,row=self.row_ordinals[offset],name=name,ordinal=ordinal)
+    class Reader:
+        variables={1:'partition',2:'measure',3:'unowned'}
+        def __init__(self,path,receipt,*,require_current):
+            assert require_current() is True;self.path=path
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def iter_columns(self,*names):
+            rows=(1,2) if self.path=='first' else (3,)
+            yield {n:Column(rows) for n in names}
+    monkeypatch.setattr(carrier,'CountryReader',Reader)
+    def receipt_pin(pairs):return canonical_sha256(sorted([asdict(r) for _,r in pairs],key=lambda r:r['country_key']))
+    opts=dict(selected_slots=slots,expected_config_sha256=canonical_sha256(doc),expected_receipts_sha256=receipt_pin(pairs),partition_variable='partition',require_current=lambda:True)
+    report=collect_carrier_coordinate_holds(doc,pairs,**opts)
+    assert report['rows']==3 and report['nonobserved_counts']=={'measure':3,'unowned':3}
+    assert len(calls)==4 and all(len(v)==1 for v in report['bindings'].values())
+    assert collect_carrier_coordinate_holds(doc,reversed(pairs),**opts)==report
+    with pytest.raises(SourceMappingMetadataError,match='COORDINATE_INCOMPLETE_SOURCE_ROSTER'):
+        collect_carrier_coordinate_holds(doc,pairs[:1],**(opts|{'expected_receipts_sha256':receipt_pin(pairs[:1])}))
+    apply_opts=dict(expected_config_sha256=canonical_sha256(doc),expected_report_sha256=canonical_sha256(report),expected_receipts_sha256=receipt_pin(pairs))
+    result=apply_carrier_coordinate_holds(doc,report,**apply_opts)
+    assert result['added_bindings']==1 and result['unconsumed_slots']==['unowned']
+    assert result['document']['authority']==doc['authority'] and doc['coordinate_slots'][0]['values']==[]
+    again=apply_carrier_coordinate_holds(result['document'],report,**(apply_opts|{'expected_config_sha256':canonical_sha256(result['document'])}))
+    assert again['added_bindings']==0 and again['document']==result['document']
+    bad=copy.deepcopy(report);bad['bindings']['measure'][0]['coordinate_state']='OBSERVED_COORDINATE'
+    with pytest.raises(SourceMappingMetadataError,match='COORDINATE_REPORT_NOT_PHYSICAL_HOLD'):
+        apply_carrier_coordinate_holds(doc,bad,**(apply_opts|{'expected_report_sha256':canonical_sha256(bad)}))
