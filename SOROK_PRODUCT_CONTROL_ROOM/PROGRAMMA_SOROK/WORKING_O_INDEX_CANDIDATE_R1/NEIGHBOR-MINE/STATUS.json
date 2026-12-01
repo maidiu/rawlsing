@@ -1,6 +1,6 @@
 {
   "name": "NEIGHBOR-MINE",
-  "status": "FOUNDING_DOCUMENTARY_CANDIDATE",
+  "status": "FOUNDING_DOCUMENTARY_CANDIDATE_HARDENED",
   "purpose": "Complete execution of CO and NEIGHBOR-UX, ultimately INFERENCE ECONOMY",
   "base": {
     "common_g4": "f1a1eaa581f612044b2351b46ebcf944929aba75",
@@ -21,12 +21,183 @@
   "review": "NOT_ISSUED",
   "protected_receiving": "HELD",
   "worker_dispatch": "NOT_LAUNCHED",
-  "next": "R0 actual transport/materialization/cold reopen; then R1 actual CIC import and BUILD dossier",
+  "next": "R0-T2 real CIC source transfer via qualified artifact or fallback, then R0-T3 independent cold reopen; R1-C1/U1 usable CIC",
   "holds": [
     "full external worker and authority currentness",
     "independent semantic and protected receiving",
     "actual connector-to-SQLite transport unproved",
-    "B partition application pending at observed cut"
+    "B partition application pending at observed cut",
+    "R0 GitHub-to-local transport not demonstrated; existing connector retrieval remains usable"
   ],
-  "source_authority": "Existing competent records only"
+  "source_authority": "Existing competent records only",
+  "ledger_schema": "NEIGHBOR_MINE_DELIVERY_LEDGER_V1",
+  "review_branch": "agent/neighbor-mine-independent-review-20261201-r1",
+  "checks": [
+    {
+      "id": "F0-HOME",
+      "release": "FOUNDATION",
+      "required": "Durable home, conception, execution strategy, ledger, cold successor entrypoints",
+      "state": "AUTHOR_DEMONSTRATED",
+      "owner": "A/common",
+      "evidence": "Founding commit and hardened branch readback/CI to be attached; no DB claims",
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Verify actual publication and independent cold use"
+    },
+    {
+      "id": "R0-T1",
+      "release": "TRANSPORT",
+      "required": "MINE source package Library→local exact bytes and read-only SQLite",
+      "state": "AUTHOR_DEMONSTRATED",
+      "owner": "A",
+      "evidence": "MINE R2 SHA256 c67dbc1984cc05264b1c8ac28ae7bf7022dc6cb051883262ec66627dd86d60c3; 16/16 payloads; integrity OK, FK 0; hostile review",
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Reuse verified pattern; not G4 transport"
+    },
+    {
+      "id": "R0-T2",
+      "release": "TRANSPORT",
+      "required": "Real GitHub CIC bytes to Python at exact source hash",
+      "state": "HELD",
+      "owner": "A",
+      "evidence": "Direct git DNS failed; artifact connector available, founding run artifact list empty",
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Try qualified artifact route with real partition; fallback per plan"
+    },
+    {
+      "id": "R0-T3",
+      "release": "TRANSPORT",
+      "required": "Verified SQLite sample and portable package, independent cold reopen/fault restore",
+      "state": "NOT_STARTED",
+      "owner": "A then B",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Execute after actual source bytes arrive"
+    },
+    {
+      "id": "R1-C1",
+      "release": "CIC",
+      "required": "Full native CIC import and exact reconstructed logical roundtrip, existing validator and adversaries",
+      "state": "NOT_STARTED",
+      "owner": "A then B",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Inherit actual manifest/loader; prove all source values and native statuses"
+    },
+    {
+      "id": "R1-U1",
+      "release": "UTILITY",
+      "required": "Real bounded BUILD and FRONTIER dossier with exact source/evidence and unknown scope",
+      "state": "NOT_STARTED",
+      "owner": "A then B/actual builder",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Ship as soon as R1 source scope works"
+    },
+    {
+      "id": "R2-S1",
+      "release": "SPEC",
+      "required": "Both HOME source universes and four terminal effective HOMESPECs, ordered replay and denominators",
+      "state": "NOT_STARTED",
+      "owner": "A + existing G4 owners",
+      "evidence": "Four terminal pointers located, not imported or fully replayed",
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Implement source-specific adapters; use G4 existing receipts"
+    },
+    {
+      "id": "R2-F1",
+      "release": "FUNCTIONAL",
+      "required": "Independent historical/current implementation accounting and actual consumer coverage",
+      "state": "NOT_STARTED",
+      "owner": "A + existing G4 owners",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Inherit O-Index/SOROKUDA and actual code/source cuts; qualify omissions"
+    },
+    {
+      "id": "R3-R1",
+      "release": "RELATIONS",
+      "required": "Required and actual causal contracts, participant roles, alternatives, independent correspondence",
+      "state": "NOT_STARTED",
+      "owner": "A + G4; B challenges",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Project existing adjudications; expose unaccounted and conflicting"
+    },
+    {
+      "id": "R3-F1",
+      "release": "FRONTIER",
+      "required": "Derived remaining transformations and coherent construction fronts, no competing backlog",
+      "state": "NOT_STARTED",
+      "owner": "A + PM/G4",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Use real residuals, source and relation scope; test construction decision"
+    },
+    {
+      "id": "R4-D1",
+      "release": "RECEIVING",
+      "required": "Exact-base record delta conflict/idempotence, inverse, guarded publication and incremental refresh",
+      "state": "NOT_STARTED",
+      "owner": "A then B",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Adapt actual MINE pattern, preserve authoritative Git records"
+    },
+    {
+      "id": "R4-C1",
+      "release": "COLD_USE",
+      "required": "Fresh actual G4 successor uses verified snapshot, advances and banks real work",
+      "state": "NOT_STARTED",
+      "owner": "B + existing G4",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Measure actual retrieval and repeated acquisition"
+    },
+    {
+      "id": "R5-B1",
+      "release": "BUILDER_USE",
+      "required": "Actual CO/NEIGHBOR worker advances real residual; PM retrieves actionable front; G4 receives",
+      "state": "NOT_STARTED",
+      "owner": "existing competent owners",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Use first bounded release; don't wait for all other checks"
+    },
+    {
+      "id": "R5-E1",
+      "release": "ECONOMY",
+      "required": "Qualified execution economics attached to actual functional yield and conservation",
+      "state": "NOT_STARTED",
+      "owner": "existing inference economy owners",
+      "evidence": null,
+      "independent_review": "NOT_ISSUED",
+      "selected_or_received": "NOT_ESTABLISHED",
+      "next": "Later extension, no claim of economic fidelity"
+    }
+  ],
+  "coverage_rule": "Native source enumeration, import, effective replay, correspondence, implementation, actual relations, execution/review/authority separate; unknown denominator null; no organism completion percentage.",
+  "actual_probes": {
+    "mine_r2_package_sha256": "c67dbc1984cc05264b1c8ac28ae7bf7022dc6cb051883262ec66627dd86d60c3",
+    "payloads_verified": 16,
+    "sqlite_bytes": 30265344,
+    "sqlite_integrity": "ok",
+    "fk_errors": 0,
+    "local_git": "DNS_FAILURE",
+    "github_artifact_bridge": "NOT_RUN",
+    "four_homespec_pointers": "LOCATED_NOT_REPLAYED"
+  },
+  "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries"
 }
