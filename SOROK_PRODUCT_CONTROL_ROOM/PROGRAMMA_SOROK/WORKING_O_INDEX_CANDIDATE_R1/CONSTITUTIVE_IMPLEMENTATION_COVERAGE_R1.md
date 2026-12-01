@@ -1,5 +1,82 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R13 — biological history, qualified contingency and collective operation (2026-11-30)
+
+Machine `fcaf128596b2067b9eb95eb459382ef1ad891f10`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. HOMESPEC only; selected direct source reads ordinary_life.py, organism.py, world lexical projection, S44 rng, joined ensemble test; remaining source and named execution claims attributed to investigator. CO-B 194 parent top-level replay 241 replacements zero mismatches; CO-A A08F projection plus ten overlays 164 parents/158 replacements zero mismatch, 1051 adjudicable conditions membership checked; B 194 parents/1199 constituents, 328 field +17 route/witness replacements zero predecessor or target error. Distinct replay scopes, not additive independent requirements, not full individual leaf disposition/source variation replay. Corrected B overlay identity bd2e2cdfee1725b98f8aebe0214e03638cca28f6 per investigator correction (not erroneous eabe variant). Historical source/review, actual current source and earlier execution separated. No duplicate credit, new primary grade, fresh organism/provider execution, upstream expansion, engineering or protected authority.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297532204.
+
+### Biological history, depletion and cessation
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE bounded body/age/practice; DIRECT_SOURCE_RELATED_PARTIAL pain/illness limits; trajectory/cessation UNASSESSED**. Criteria: CO-CIC-004.01, CO-CIC-004.02, CO-CIC-024.05, CO-CIC-019.01, CO-CIC-019.02, CO-CIC-023.03, CO-CIC-032.01. Routes: Investigator 7297455426; ### 1. Materially embedded ontogenesis and mortality, not another universal vitality score.
+
+Distinct sparse newborn axes, adult defaults, action consumes nutrition/rest, pain/illness gate, actual child maturation and socially mediated exercise. Ordinary historical period clamps nutrition >=.12 and rest >=.15 BEFORE allocations; below-floor body can numerically rise from elapsed time alone, unlike receipt of food/sleep. Detailed action can reach zero; no direct starvation gate or cessation path in examined eligibility. Conception premise and due birth actual events, not prenatal bodily construction. Independent material care/debit and explicit no inferred sleep in unmodeled hours remain positive capital.
+
+Residual: No executed defect or prescribed numerical mortality law; actual illness/recovery, differentiated adult aging, puberty, role transitions, prenatal histories and death unassessed in examined owners. No microscopic gestation obligation, no new product authority.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426; Exact blob/commit ebe7dbfc9ed0e15daeb56ec288d4c856df8fba56; path/line in linked section; Exact blob/commit cab109f2899f2818116779e58653feb9cfcad938; path/line in linked section; Exact blob/commit efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53; path/line in linked section; Exact blob/commit 211c6fdf252555f8aef42d3937a0b0e79b6eec34; path/line in linked section; Exact blob/commit 1edb71a9a01e39ebe8a2017aba78ad63a31510dc; path/line in linked section.
+
+### Historical biological and material capital without revoked numeric law
+
+**DIRECT_SOURCE_RELATED_PARTIAL historical actual updates with authority limits**. Criteria: CO-CIC-004.01, CO-CIC-004.02, CO-CIC-019.02, CO-CIC-032.01, CO-CIC-033.01. Routes: Investigator 7297455426; ### 2. Recover original biological/material machinery without reviving rejected universal numeric authority.
+
+CAN009 distinguishes measurement and operation, retires universal midpoint/clipping/additivity/caps and coefficients/cross-owner writes. Historical V3 health drift, wound/impunity, magnet and practice state updates are actual, not clinical lifecycle owner. Reproduction actually updates dependents/housing/legal/debt/job/care-load, not gestation; vitality zero regulation-cost stub and age bands compatibility. V3CORE adapter admits narrow ingress/accounting/nonmutating render and holds other sixteen.
+
+Residual: Recover functional meaning without reactivating disqualified coefficients or inferring native clinical science/current adoption; no fresh historical execution.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426; Exact blob/commit 25830fe7462bb9e29bc4087e6ae14f3f84cec377; path/line in linked section; Exact blob/commit ca5fb2d7661604b72879f642d9aef888caf9e8da; path/line in linked section; Exact blob/commit b5cb3f917402b992d7cbe933af0b378d2b37cbfd; path/line in linked section; Exact blob/commit ab8599412a1f92a531b1ac6cd240f8432be98bfb; path/line in linked section; Exact blob/commit 52f2efa3333721820577be4819c676cece412115; path/line in linked section; Exact blob/commit d46bbdd2019f70f6f58a187fde9ef01aebde00a7; path/line in linked section; Exact blob/commit 947441192feb2a57406a6f24e3735e79c92e4a45; path/line in linked section; Exact blob/commit f9c36afe4ac0c6b97f003df2a9fb668570776459; path/line in linked section; Exact blob/commit 93a4713f5b50f2bc5003d2852a27c03d7178eb88; path/line in linked section.
+
+### Acquired vocal operation versus particular linguistic capacity
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE actual vocal and reference acquisition; DIRECT_SOURCE_RELATED_PARTIAL broader linguistic faculty**. Criteria: CO-CIC-005.01, CO-CIC-005.02, CO-CIC-004.02, CO-CIC-014.01, CO-CIC-029.02, CO-CIC-029.04, CO-CIC-032.01. Routes: Investigator 7297455426; ### 3. Genuine acquired vocal operation vs general linguistic and culturally differentiated capacity.
+
+SEAM18/22 distinct viable embodied/cultural histories, no prescribed Western hierarchy or microscopic survival demand. Actual independent vocal turns and age/body ceiling qualify optional .07 scalar increments; R66 same age actual turns/admission vs abstention, distinct feeding, later actual inquiry/reference and cold SPEAK/SIGNAL, reciprocal adult reference to child vs father with maker fact unchanged. Scalar earned by nonword coordination also gates full exact audible spoken_text at .35 and multiple operations; no particular language/repertoire gate established in inspected projection. Visual sign not signed language.
+
+Residual: Capacity eligibility not understanding; no executed leakage or claim infant cognition absent. Particular signed/oral/literate repertoires, differentiated symbolic/sensory acquisition and broad cultural reach unassessed, no mandated language opcode.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426; Exact blob/commit 4d1a6195daca54b4dd63491f55c1eff73907f534; path/line in linked section; Exact blob/commit c25ebb5261a1b334c4a2cf097bfb0a557076c2e3; path/line in linked section; Exact blob/commit dc82b12460c06379c41c2700f9348e1a45c0d576; path/line in linked section; Exact blob/commit 083d1b0b8945138bf8da7bd01ef77c482d78f0ee; path/line in linked section; Exact blob/commit 5fb319b11fd6a07282c5db92cef618339cc914bb; path/line in linked section; Exact blob/commit c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d; path/line in linked section; Exact blob/commit f4f209d79758c8429ebb3535f60b022a19a74721; path/line in linked section.
+
+### Identity-preserving late-depth Others versus closed roster
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE staged family and existing roster; DIRECT_SOURCE_RELATED_PARTIAL adjacent compression**. Criteria: CO-CIC-023.01, CO-CIC-023.03, CO-CIC-032.01, NEIGHBOR-CIC-013.02. Routes: Investigator 7297455426; ### 4. Variable-resolution Others: precise current closed-roster boundary.
+
+SOROK39 causal burden distinguishes aggregate/incidental/persistent/formative/focal without prescribed tiers, settled acts and uncertainty constrain later elaboration. Current initializes provided actors; storage has narrow family admission exception, actual initiative schedules already constituted roster. R49 actual new counterpart and R62 reuse fully constituted father preserved, not same-identity thin-to-rich upgrade of already witnessed Other.
+
+Residual: No generic first consumer for lawful prior thin→rich identity promotion established in inspected route, not estate-wide absence. No fabricated earlier volition or forced new engine.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426; Exact blob/commit 8e6e270337f280fb4336d70219e645d02ffd7ce2; path/line in linked section; Exact blob/commit 865b5b01e1a27e99020cf2bb389af8cd4c874b57; path/line in linked section.
+
+### Lawful contingency versus generic stochastic output
+
+**DIRECT_SOURCE_RELATED_PARTIAL / SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE historical sampled root at exact scope**. Criteria: CO-CIC-003.01, CO-CIC-003.02, CO-CIC-025.01, CO-CIC-025.03, CO-CIC-030.01, CO-CIC-034.01, CO-CIC-034.02, CO-CIC-023.01. Routes: Investigator 7297532204; ### 1. Lawful contingency is not generic stochastic model output (A R49 / B R065; existing CO-CIC 003/025/030/034, root 023).
+
+ADP020 requires qualified alternatives, named scope/stream/coordinate and rule/version binding, no draw without competent eligibility. S44 actual HMAC scoped RNG, initial anchor -1, root/session consume conditional history and preserve receipts; tests cover seed/order/unrelated stream, refusal/restore and identity. Recorded modern decision tapes not equivalent to named forward event settlement. Preserve existing S44 credit.
+
+Residual: Modern forward settlement consumer and full independent eligibility/replay not established in inspected route. No compelled stochastic act or restoration of unqualified random magnet; presentation entropy cannot change settled world.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297532204; Exact blob/commit 1911352f4bd5b04dfeaa0f26930e6702998bb76d; path/line in linked section; Exact blob/commit 754116fbf66d9838e0d6293ca35c38826e9ff3a0; path/line in linked section; Exact blob/commit eb22c16b4b92995c4fc45cf2f612e2cd7a29e25b; path/line in linked section; Exact blob/commit 6a824ce1bb62f02c98ae3e7e504f6da43eed0474; path/line in linked section; Exact blob/commit cfa727164fb9d10727be3c14ddc85bb3aa1a579e; path/line in linked section.
+
+### Selective response, actual uptake and session continuity
+
+**DIRECT_SOURCE_RELATED_PARTIAL / SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE bounded renderer and lexical occurrence**. Criteria: CO-CIC-014.01, CO-CIC-014.02, CO-CIC-029.02, CO-CIC-029.04, CO-CIC-030.01, CO-CIC-032.02, CO-CIC-002.02. Routes: Investigator 7297532204; ### 2. Selective response, actual uptake, and session continuity (A R55/R149–151; B R076/R188–190; CO-CIC 014.01/.02,029.02/.04,030.01,032.02/002.02).
+
+CAN018 selective lawful targets, held unresolved moves, rendering noncausal; CAN019 valid empty and cache not truth; CAN021 separate session streams from persistent concern/body, historical serializer drops energetic_field despite restore hook; CAN022/ADP025 bounded wording variation. Protected renderer checks positive plan/execution/variability, exact replay/empty/denial scope. Modern typed word provenance and capability not attention or understanding; R39/R40 actual lexical receipt, withholding/unheard and different later REST/WORK retained.
+
+Residual: Actual multi-topic uptake separate from selective expression constrained by effort/ongoing life/authority; silence not hidden cognition proof, no completeness score or compulsory later reply. Session continuity not embodied relational carryover.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297532204; Exact blob/commit 4b006c6ba0b52e98ec3300ca5d9811518a7ab661; path/line in linked section; Exact blob/commit abb5d27fddf7dd22601008c72c28686701cbe499; path/line in linked section; Exact blob/commit e177f76e80533ad605948c3e469c59e1eb3e97a7; path/line in linked section; Exact blob/commit 5b85c67f74112c19fa72acf2cd4de226f73ecf47; path/line in linked section; Exact blob/commit 9601b2e0ccb0c6adc0eff8c789baf0a834486291; path/line in linked section; Exact blob/commit eef88095d1d647b5332aa5186a3a5df218fcf9f8; path/line in linked section; Exact blob/commit 80bdec5d9dc66603c1bc0fcbdf7506a56b2b0f35; path/line in linked section; Exact blob/commit f4f209d79758c8429ebb3535f60b022a19a74721; path/line in linked section; Exact blob/commit 6e758b098bd2902d49f780fae37ab64a51c8313f; path/line in linked section; Exact blob/commit 3dd67a27b1cc02df68808f32318a9ace7c583fb5; path/line in linked section; Exact blob/commit d5f818248dbd82d10a5e87b35c1028b0e322261e; path/line in linked section; Exact blob/commit def6e585079cddb4bda106ae5e1c5f8fd1c33717; path/line in linked section.
+
+### Actual plural cultural operation and independent pause
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE exact joined ensemble; DIRECT_SOURCE_RELATED_PARTIAL wider public symbolic operation**. Criteria: CO-CIC-010.02, CO-CIC-010.04, CO-CIC-015.01, CO-CIC-017.01, CO-CIC-007.05, CO-CIC-024.06, CO-CIC-033.01, NEIGHBOR-CIC-013.02. Routes: Investigator 7297532204; ### 3. Actual collective operation, not mere simultaneous independent actors (A R37; B R046/R086; existing CO-CIC 010.02/.04,015.01,017.01,007.05,024.06,033.01).
+
+Actual sensed invitation 2–4 not consent; independent coactor plan and eligibility, same-clock SING/MAKE_SPACE/refusal with individual signs and personally identified ensemble basis. Joined R52 court actual three occurrences, a/b sing c makes space d refuses; acquired group routine refs, 6-day practice and three rest costs; independent pause removes complete group and loads, cold resume preserves A/B history. Differential access and direct bypass refusal named joined tests. Distinct from serial polycentric and paired routines.
+
+Residual: Current visible roster and project/SING narrow; arbitrary dispersed audience, public figure/gesture, actual audience material response altering performer/industry, appropriation/alienation alongside joy remain unassessed. No stadium size or forced common motive.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297532204; Exact blob/commit 261e374534f2e6aac7b6a953e681272a099bc7f3; path/line in linked section.
+
+
 ## HOMESPEC receiving R12 — null formation, material relation and grounded expression (2026-11-30)
 
 Machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. HOMESPEC investigator receiving only. Selected source reread development, continuity_clock, reflective_regulation, neighbor_runtime and joined counteroffer test; remaining source/execution claims investigator-attributed. Exact sections preserve differentiated worker SD/RP/U judgments, not new primary grades. No duplicate proof credit, fresh runtime, new authority, upstream adjudication or protected promotion. CO-B five effective field replacements zero mismatch; NEI-B VI 149 parents/746 constituents and 375 checks, VII A 105 requirements/558 constituents, 166 predecessor/457 membership checks zero mismatch at named scope. A root retrieval boundary resolved at investigator scope, no complete source-claim/variation or leaf implementation replay, counts not additive independent obligations. Six receipts selected receiving; exhaustive integration remains unestablished.

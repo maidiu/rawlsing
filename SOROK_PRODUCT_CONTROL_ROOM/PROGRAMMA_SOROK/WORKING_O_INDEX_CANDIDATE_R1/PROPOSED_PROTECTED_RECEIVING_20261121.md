@@ -1,5 +1,71 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R13 — matching proposed paired addition
+
+Proposed MD: Two CO VII receipts, 31 existing criteria, seven scoped findings; all 187 remain enriched, not fulfilled. Biological depletion and mortality beyond bounded coarse physiology; historical material capital without retired numeric law; acquired nonword vocal coordination versus particular language; identity-preserving late-depth Other versus closed roster; qualified historical sampled-root RNG versus generic stochastic output; selective uptake versus presentation/session continuity; actual ensemble, independent pause, differential access and cost versus full public symbolic operation. Effective A/B reconstruction at stated scopes, not exhaustive individual disposition. No new runtime, primary grade, upstream adjudication or protected authority. Machine `fcaf128596b2067b9eb95eb459382ef1ad891f10`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve protected R39 + additive MII, original task and upstream holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r13": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "fcaf128596b2067b9eb95eb459382ef1ad891f10",
+    "criteria": [
+      "CO-CIC-004.01",
+      "CO-CIC-004.02",
+      "CO-CIC-024.05",
+      "CO-CIC-019.01",
+      "CO-CIC-019.02",
+      "CO-CIC-023.03",
+      "CO-CIC-032.01",
+      "CO-CIC-033.01",
+      "CO-CIC-005.01",
+      "CO-CIC-005.02",
+      "CO-CIC-014.01",
+      "CO-CIC-029.02",
+      "CO-CIC-029.04",
+      "CO-CIC-023.01",
+      "NEIGHBOR-CIC-013.02",
+      "CO-CIC-003.01",
+      "CO-CIC-003.02",
+      "CO-CIC-025.01",
+      "CO-CIC-025.03",
+      "CO-CIC-030.01",
+      "CO-CIC-034.01",
+      "CO-CIC-034.02",
+      "CO-CIC-014.02",
+      "CO-CIC-032.02",
+      "CO-CIC-002.02",
+      "CO-CIC-010.02",
+      "CO-CIC-010.04",
+      "CO-CIC-015.01",
+      "CO-CIC-017.01",
+      "CO-CIC-007.05",
+      "CO-CIC-024.06"
+    ],
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297455426",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7297532204"
+    ],
+    "distinct_criteria_enriched": 187,
+    "summary": "Two CO VII receipts, 31 existing criteria, seven scoped findings; all 187 remain enriched, not fulfilled. Biological depletion and mortality beyond bounded coarse physiology; historical material capital without retired numeric law; acquired nonword vocal coordination versus particular language; identity-preserving late-depth Other versus closed roster; qualified historical sampled-root RNG versus generic stochastic output; selective uptake versus presentation/session continuity; actual ensemble, independent pause, differential access and cost versus full public symbolic operation. Effective A/B reconstruction at stated scopes, not exhaustive individual disposition. No new runtime, primary grade, upstream adjudication or protected authority.",
+    "evidence_boundary": "HOMESPEC only; selected direct source reads ordinary_life.py, organism.py, world lexical projection, S44 rng, joined ensemble test; remaining source and named execution claims attributed to investigator. CO-B 194 parent top-level replay 241 replacements zero mismatches; CO-A A08F projection plus ten overlays 164 parents/158 replacements zero mismatch, 1051 adjudicable conditions membership checked; B 194 parents/1199 constituents, 328 field +17 route/witness replacements zero predecessor or target error. Distinct replay scopes, not additive independent requirements, not full individual leaf disposition/source variation replay. Corrected B overlay identity bd2e2cdfee1725b98f8aebe0214e03638cca28f6 per investigator correction (not erroneous eabe variant). Historical source/review, actual current source and earlier execution separated. No duplicate credit, new primary grade, fresh organism/provider execution, upstream expansion, engineering or protected authority.",
+    "holds": [
+      "full effective constituent conservation",
+      "HOME owner incorporation",
+      "independent criterion review",
+      "protected paired receiving",
+      "existing upstream holds unchanged"
+    ]
+  }
+}
+```
+
+
 ## HOMESPEC R12 — matching proposed paired addition
 
 Proposed MD: Six receipts, CO-A/B VI, NEIGHBOR-A/B VI, CO-B follow-through, NEIGHBOR-B VII; 54 existing criteria, all 187 cumulatively carry scoped HOMESPEC enrichment. Not realization or exhaustive constituent conservation. Genuine null formation and protected predecessor severance; generic trace/current vs causal afterlife; standing self and autonomous composition; actual counteroffer/assent/wage, classed means and unrecognized objective benefit/burden; particular company not positive activity; event receipt not generic tip content permission; temporal knowledge and branch custody static challenges. No new runtime, primary grade, upstream adjudication or protected authority. Machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve protected R39 + additive MII, original task and upstream holds; competent PROGRAMMA receiver only.

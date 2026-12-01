@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R13 — biological history, qualified contingency and collective operation (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r13--biological-history-qualified-contingency-and-collective-operation-2026-11-30), machine `fcaf128596b2067b9eb95eb459382ef1ad891f10`. Two CO VII receipts, 31 existing criteria, seven scoped findings; all 187 remain enriched, not fulfilled. Biological depletion and mortality beyond bounded coarse physiology; historical material capital without retired numeric law; acquired nonword vocal coordination versus particular language; identity-preserving late-depth Other versus closed roster; qualified historical sampled-root RNG versus generic stochastic output; selective uptake versus presentation/session continuity; actual ensemble, independent pause, differential access and cost versus full public symbolic operation. Effective A/B reconstruction at stated scopes, not exhaustive individual disposition. No new runtime, primary grade, upstream adjudication or protected authority.
+
+
 ## HOMESPEC receiving R12 — null formation, material relation and grounded expression (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r12--null-formation-material-relation-and-grounded-expression-2026-11-30), machine `bb8a76679de3c56afef1b741930d114f2c7f8c4f`. Six receipts, CO-A/B VI, NEIGHBOR-A/B VI, CO-B follow-through, NEIGHBOR-B VII; 54 existing criteria, all 187 cumulatively carry scoped HOMESPEC enrichment. Not realization or exhaustive constituent conservation. Genuine null formation and protected predecessor severance; generic trace/current vs causal afterlife; standing self and autonomous composition; actual counteroffer/assent/wage, classed means and unrecognized objective benefit/burden; particular company not positive activity; event receipt not generic tip content permission; temporal knowledge and branch custody static challenges. No new runtime, primary grade, upstream adjudication or protected authority.
