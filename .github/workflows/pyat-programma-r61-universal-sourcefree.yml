@@ -55,7 +55,7 @@ jobs:
           if-no-files-found: ignore
 
   golddust-focused:
-    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201'
+    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

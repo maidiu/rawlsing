@@ -381,16 +381,61 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                         snapshot["typed_state"]=snapshot["decision_state"]="DEFER"
                 config_path.write_text(json.dumps(config,sort_keys=True)+"\n")
                 cfg=load_source_config(config_path)
+                from rawlsing_next.pre553_country_numeric_carrier import CountryReceipt
                 carrier_dir=root/"carriers"
-                carrier_dir.mkdir(mode=0o700)
-                with decoder(source) as incidence:
-                    pairs=list(build_country_set(incidence,country_variable="country",root=carrier_dir,
-                                                 require_current=lambda:True,max_open_countries=1))
+                physical_custody=root/"physical-custody"
+                physical_plan=root/"physical-plan.json"
+                plan={"schema":"GOLDDUST_BOUND_PHYSICAL_INPUTS@1","source_id":cfg.source_id,
+                    "source_path":str(source),"qualified_config_path":str(config_path),
+                    "qualified_config_file_sha256":digest(config_path),
+                    "qualified_config_canonical_sha256":canonical_config_hash(cfg),
+                    "partition_variable":"country","carrier_directory":str(carrier_dir),
+                    "receipt_directory":str(physical_custody),
+                    "retained_index_path":None,"retained_index_sha256":None}
+                physical_provider=root/"physical-provider.py"
+                physical_provider.write_text(
+                    'import dataclasses\n'
+                    'from pathlib import Path\n'
+                    'from rawlsing_next.pre553_r157_projection_adapter import source_read_request_from_config,IssuedSourceReadDecision\n'
+                    'def bind_physical(*,plan,plan_sha256,config):\n'
+                    '    request=source_read_request_from_config(config,host="TEST_ONLY",purpose="TEST_ONLY",consumer_use="TEST_ONLY",semantic_use_scope=("TEST_ONLY",))\n'
+                    '    witness=request.metadata_freeze_refs[0]\n'
+                    '    decision=IssuedSourceReadDecision(**vars(request),decision_ref=witness,source_permission_refs=(witness,),effective_interval="TEST_ONLY",currentness="CURRENT_GRANTED",revocation_ref=None,retention_export_limits={"retention":"TEST_ONLY"})\n'
+                    '    class Resolver:\n'
+                    '        def resolve_current(self,actual):\n'
+                    '            assert actual==request\n'
+                    '            return dataclasses.replace(decision,currentness="REVOKED") if Path(__file__).with_name("physical-revoked").exists() else decision\n'
+                    '    return request,Resolver(),lambda: True\n')
+                def physical(doc,ok=True):
+                    physical_plan.write_text(json.dumps(doc,sort_keys=True))
+                    p=subprocess.run([sys.executable,"-m","tools.pyat_src04_original_preparation",
+                        "build-physical","--expected-head",head,"--physical-plan",str(physical_plan),
+                        "--physical-plan-sha256",digest(physical_plan),"--construction-provider",str(physical_provider),
+                        "--construction-provider-sha256",digest(physical_provider)],
+                        cwd=repo,text=True,capture_output=True,timeout=120)
+                    if ok:self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+                    else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+                    return p
+                (root/"physical-revoked").touch()
+                self.assertIn("SOURCE_READ_NOT_CURRENT",physical(plan,ok=False).stderr)
+                self.assertFalse(carrier_dir.exists())
+                (root/"physical-revoked").unlink()
+                self.assertIn("BOUND_PHYSICAL_OUTPUT_ALIASES_INPUT",
+                    physical(plan|{"receipt_directory":str(root)},ok=False).stderr)
+                self.assertFalse(carrier_dir.exists())
+                result=json.loads(physical(plan).stdout.splitlines()[-1])
+                self.assertEqual((result["countries"],result["source_rows"]),(2,6))
+                index=physical_custody/"country_receipts.json"
+                self.assertEqual(result["receipt_index_sha256"],digest(index))
+                pairs=[(carrier_dir/item["path"],CountryReceipt(**item["receipt"]))
+                       for item in json.loads(index.read_text())["receipts"]]
                 self.assertEqual(len(pairs),2)
                 self.assertEqual(sum(r.country_rows for _,r in pairs),6)
-                index=root/"receipts.json"
-                index.write_text(json.dumps({"receipts":[{"path":p.name,"receipt":dataclasses.asdict(r)}
-                                                          for p,r in pairs]},sort_keys=True))
+                before_physical={p:digest(p) for p,_ in pairs}
+                resumed=json.loads(physical(plan|{"receipt_directory":str(root/"physical-resume"),
+                    "retained_index_path":str(index),"retained_index_sha256":digest(index)}).stdout.splitlines()[-1])
+                self.assertEqual(resumed["reused_countries"],2)
+                self.assertEqual(before_physical,{p:digest(p) for p,_ in pairs})
                 profile={"schema":"GOLDDUST_BOUND_SOURCE_INPUTS@1","source_id":cfg.source_id,
                     "qualified_config_path":str(config_path),"qualified_config_file_sha256":digest(config_path),
                     "qualified_config_canonical_sha256":canonical_config_hash(cfg),

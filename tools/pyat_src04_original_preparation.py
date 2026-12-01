@@ -623,9 +623,162 @@ def run_bound_profile(args,repo):
             "profile_sha256":args.profile_sha256,"partition_plan_sha256":plan_sha,
             "investigation_executed":False}),flush=True)
 
+
+def run_bound_physical(args,repo):
+    """Pinned input plan -> incumbent admitted decoder -> retained carrier index.
+
+    The provider is an independent owner adapter, not an issuer. It binds the
+    exact plan to a current request/resolver and physical retention callback.
+    No survey-specific decoder, carrier, mapping, or authority is introduced.
+    """
+    from rawlsing_next.pre553_r157_projection_adapter import (
+        SourceConfig, canonical_config_hash, source_read_request_from_config,
+        reader_configuration_from_config, decode_with_source_read_permission, _assert_current)
+    from rawlsing_next.pre553_country_numeric_carrier import (
+        CountryReceipt, build_country_set, country_census)
+    require(args.physical_plan is not None and args.physical_plan_sha256 is not None,
+            "INDEPENDENT_PHYSICAL_PLAN_PIN_REQUIRED")
+    require(args.construction_provider is not None and args.construction_provider_sha256 is not None,
+            "INDEPENDENT_PHYSICAL_PROVIDER_REQUIRED")
+    require(all(getattr(args,k,None) is None for k in
+        ("profile_file","profile_sha256","partition_key","partition_plan","partition_plan_sha256",
+         "private_output","pin_file","pin_sha256","save_receipt_sha256")),
+        "AMBIGUOUS_PHYSICAL_AND_LOGICAL_INPUTS")
+    plan=checked_json(args.physical_plan,args.physical_plan_sha256)
+    fields={"schema","source_id","source_path","qualified_config_path","qualified_config_file_sha256",
+            "qualified_config_canonical_sha256","partition_variable","carrier_directory",
+            "receipt_directory","retained_index_path","retained_index_sha256"}
+    require(type(plan) is dict and set(plan)==fields
+            and plan["schema"]=="GOLDDUST_BOUND_PHYSICAL_INPUTS@1",
+            "BOUND_PHYSICAL_PLAN_SCHEMA_MISMATCH")
+    require(all(type(plan[k]) is str and bool(plan[k].strip())
+                for k in fields-{"retained_index_path","retained_index_sha256"}),
+            "BOUND_PHYSICAL_PLAN_FIELD_MISSING")
+    require((plan["retained_index_path"] is None)==(plan["retained_index_sha256"] is None),
+            "INDEPENDENT_RETAINED_INDEX_PIN_REQUIRED")
+    for k in ("source_path","qualified_config_path","carrier_directory","receipt_directory"):
+        require(Path(plan[k]).is_absolute(),"BOUND_PHYSICAL_ABSOLUTE_PATH_REQUIRED")
+    config_path=Path(plan["qualified_config_path"])
+    config=SourceConfig(checked_json(config_path,plan["qualified_config_file_sha256"]),path=config_path)
+    require(config.identity_class=="ORIGINAL_SOURCE" and config.source_id==plan["source_id"]
+            and canonical_config_hash(config)==plan["qualified_config_canonical_sha256"],
+            "BOUND_PHYSICAL_CONFIG_SCOPE_MISMATCH")
+    inventory={s["ordinal"]:s["name"] for s in config.document["physical_slots"]}
+    require(plan["partition_variable"] in inventory.values(),"PARTITION_NOT_IN_PHYSICAL_SOURCE")
+    provider=load_provider(args.construction_provider,args.construction_provider_sha256,
+                           entrypoint="bind_physical")
+    request,resolver,retention_current=provider.bind_physical(
+        plan=plan,plan_sha256=args.physical_plan_sha256,config=config)
+    require(request==source_read_request_from_config(config,host=request.host,
+        purpose=request.purpose,consumer_use=request.consumer_use,
+        semantic_use_scope=request.semantic_use_scope,metadata_freeze_refs=request.metadata_freeze_refs,
+        custody_locator_binding=request.custody_locator_binding),"BOUND_PHYSICAL_REQUEST_MISMATCH")
+    decision=resolver.resolve_current(request)
+    _assert_current(decision,request)
+    def live():
+        require(callable(retention_current) and retention_current() is True,
+                "BOUND_PHYSICAL_RETENTION_NOT_CURRENT")
+        current=resolver.resolve_current(request)
+        _assert_current(current,request)
+        require(current==decision,"BOUND_PHYSICAL_SOURCE_DECISION_DRIFT")
+        return True
+    live()
+    source=Path(plan["source_path"])
+    root=Path(plan["carrier_directory"])
+    custody=Path(plan["receipt_directory"])
+    protected=[repo.resolve(),source.resolve(),config_path.resolve(),
+               args.physical_plan.resolve(),args.construction_provider.resolve()]
+    retained_path=None
+    if plan["retained_index_path"] is not None:
+        retained_path=Path(plan["retained_index_path"])
+        require(retained_path.is_absolute(),"BOUND_PHYSICAL_ABSOLUTE_PATH_REQUIRED")
+        protected.append(retained_path.resolve())
+    def separate(a,b):
+        return not a.is_relative_to(b) and not b.is_relative_to(a)
+    require(separate(root.resolve(),custody.resolve())
+            and all(separate(out.resolve(),p) for out in (root,custody) for p in protected),
+            "BOUND_PHYSICAL_OUTPUT_ALIASES_INPUT")
+    require(not root.is_symlink() and not custody.is_symlink(),
+            "BOUND_PHYSICAL_CUSTODY_SYMLINK_REFUSED")
+    private_dir(root);private_dir(custody)
+    require(not any(custody.iterdir()),"BOUND_PHYSICAL_FRESH_RECEIPT_DIRECTORY_REQUIRED")
+    require(min(shutil.disk_usage(root).free,shutil.disk_usage(custody).free)>=RESERVE,
+            "INSUFFICIENT_DISK_RESERVE")
+    entries={}
+    if retained_path is not None:
+        old=checked_json(retained_path,plan["retained_index_sha256"])
+        require(type(old) is dict and type(old.get("receipts")) is list,
+                "BOUND_RECEIPT_INDEX_SCHEMA_MISMATCH")
+        for item in old["receipts"]:
+            require(type(item) is dict and set(item)=={"path","receipt"},
+                    "BOUND_RECEIPT_ENTRY_SCHEMA_MISMATCH")
+            receipt=CountryReceipt(**item["receipt"])
+            name="country-"+hashlib.sha256(receipt.country_key.encode("ascii")).hexdigest()+".sqlite"
+            require(Path(item["path"]).name==name and receipt.country_key not in entries
+                    and receipt.source_sha256==config.active_source_sha256
+                    and receipt.source_rows==config.active_row_count
+                    and receipt.country_variable==plan["partition_variable"],
+                    "BOUND_RETAINED_RECEIPT_SCOPE_MISMATCH")
+            entries[receipt.country_key]={"path":name,"receipt":dataclasses.asdict(receipt)}
+    expected_names={item["path"] for item in entries.values()}
+    require({p.name for p in root.iterdir()}==expected_names
+            and all(p.is_file() and not p.is_symlink() for p in root.iterdir()),
+            "BOUND_PHYSICAL_UNRECEIPTED_OR_MISSING_CARRIER")
+    initial_count=len(entries)
+    started=time.monotonic();cpu=time.process_time()
+    def index_document():
+        return {"receipts":[entries[k] for k in sorted(entries)]}
+    def progress(state):
+        live()
+        require(shutil.disk_usage(custody).free>=RESERVE,"INSUFFICIENT_RECEIPT_DISK_RESERVE")
+        print(json.dumps({"phase":"PHYSICAL_PROGRESS","state":state}),flush=True)
+    with decode_with_source_read_permission(source_path=source,request=request,resolver=resolver,
+            reader=reader_configuration_from_config(config)) as incidence:
+        live()
+        require(incidence.source_sha256==config.active_source_sha256
+                and incidence.row_count==config.active_row_count
+                and {v.ordinal:v.name for v in incidence.variables}==inventory,
+                "BOUND_DECODED_SOURCE_GEOMETRY_MISMATCH")
+        census=country_census(incidence,country_variable=plan["partition_variable"],require_current=live)
+        if census["held"]:
+            live()
+            save_new(custody/"held_partition.receipt.json",{
+                "phase":"HELD_UNPARTITIONED_SOURCE_ROWS","source_sha256":config.active_source_sha256,
+                "source_rows":incidence.row_count,"held":census["held"]})
+            require(False,"HELD_UNPARTITIONED_SOURCE_ROWS")
+        retained=tuple(CountryReceipt(**item["receipt"]) for item in entries.values())
+        for path,receipt in build_country_set(incidence,country_variable=plan["partition_variable"],
+                root=root,require_current=live,retained_receipts=retained,
+                max_open_countries=64,pending_bytes=64*1024*1024,min_free_bytes=RESERVE,
+                on_progress=progress):
+            live()
+            item={"path":path.name,"receipt":dataclasses.asdict(receipt)}
+            old=entries.get(receipt.country_key)
+            if old is not None:
+                require(old==item,"BOUND_RETAINED_RECEIPT_DRIFT")
+            else:
+                entries[receipt.country_key]=item
+                save_new(custody/f"country_receipts.{len(entries):06d}.json",index_document())
+        live()
+        incidence.verify_source_identity()
+    require(set(entries)==set(census["observed"])
+            and all(entries[k]["receipt"]["country_rows"]==n for k,n in census["observed"].items()),
+            "BOUND_PHYSICAL_ROSTER_INCOMPLETE")
+    pairs=[(root/item["path"],CountryReceipt(**item["receipt"])) for item in entries.values()]
+    authenticate_carrier_roster(config,pairs,partition_variable=plan["partition_variable"],
+                                source_current=live,collect_native_keys=False)
+    live()
+    index=custody/"country_receipts.json"
+    save_new(index,index_document())
+    print(json.dumps({"phase":"BOUND_PHYSICAL_BUILD_EXECUTED","source":config.source_id,
+        "source_rows":config.active_row_count,"countries":len(entries),
+        "reused_countries":initial_count,"physical_bytes":sum(r.bytes for _,r in pairs),
+        "receipt_index_sha256":digest(index),"seconds":time.monotonic()-started,
+        "cpu_seconds":time.process_time()-cpu,"investigation_executed":False}),flush=True)
+
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore"))
+    a.add_argument("phase",choices=("preflight","project","construct","retention-binding","prepare","reopen","save","restore","build-physical"))
     a.add_argument("--expected-head",required=True)
     a.add_argument("--config",type=Path)
     a.add_argument("--qualified-runtime-config",type=Path,
@@ -634,6 +787,8 @@ def main():
     a.add_argument("--codebook",type=Path)
     a.add_argument("--binding-dir",type=Path)
     a.add_argument("--profile",choices=("SRC04","SRC35"),default="SRC04")
+    a.add_argument("--physical-plan",type=Path,help="Pinned original-source physical build inputs and custody")
+    a.add_argument("--physical-plan-sha256")
     a.add_argument("--profile-file",type=Path,help="Independently pinned data-only source inputs")
     a.add_argument("--profile-sha256")
     a.add_argument("--partition-key",help="Exact typed country_key from independently held receipt")
@@ -665,6 +820,11 @@ def main():
             ==args.expected_head,"EXACT_CODE_HEAD_REQUIRED")
     require(subprocess.run(["git","-C",str(repo),"diff","--quiet","HEAD","--","rawlsing_next","tools"],
                 check=False).returncode==0,"DIRTY_EXECUTABLE_SOURCE")
+    if args.phase=="build-physical":
+        sys.path.insert(0,str(repo))
+        return run_bound_physical(args,repo)
+    require(args.physical_plan is None and args.physical_plan_sha256 is None,
+            "PHYSICAL_PLAN_REQUIRES_BUILD_PHYSICAL_PHASE")
     if args.profile_file is not None:
         sys.path.insert(0,str(repo))
         return run_bound_profile(args,repo)
