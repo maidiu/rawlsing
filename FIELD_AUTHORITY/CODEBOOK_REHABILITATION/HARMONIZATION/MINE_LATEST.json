@@ -15,11 +15,13 @@
   "receiving": "Independent semantic and protected/operational receiving pending; workers use copies and record deltas including mining_ledger.",
   "github_handoff": {
     "entrypoint": "00_START_HERE.md",
-    "allocation_view": "MINING_ALLOCATION.md",
+    "allocation_view": "MINING_LEDGER.csv",
     "payload_filename": "MINE_2026.12.01_R2.zip",
     "payload_availability": "USER_TRANSFER_REQUIRED: attach exact package in other account or use authorized private shared custody; GitHub public branch carries no SQLite/source bundles",
     "library_paths_are_account_local": true,
     "common_candidate_only": true,
-    "publication_scope": "Cross-account navigation and worker coordination only; no protected adoption, new registry or new source grant."
+    "publication_scope": "Cross-account navigation and worker coordination only; no protected adoption, new registry or new source grant.",
+    "operating_manual": "MINE_START_HERE.md",
+    "library_role": "Account-local cache; reconcile against selected GitHub pointer before work; pending received shared binary locator."
   }
 }
