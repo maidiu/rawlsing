@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## HOMESPEC receiving R15 — material integrity, coactor authority and historical relevance (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r15--material-integrity-coactor-authority-and-historical-relevance-2026-11-30), machine `daab88c26c1f439aa2d03cb5d5214f43792db082`. CO-A/B VIII receipts 7298070864 and 7298101385; 54 existing criteria, eight scopes. Actual ambient wear and current-condition reader; conditional source-static contradictions between generic and artifact material controller/debit, and independent coactor planning versus own gate/actual settlement; bounded measured retrieval economy versus recency-window omission; qualified symbolic significance and partial functional reoccupation; reconstituted CO HOME exact text routes distinct from semantic correspondence. Preserve existing REMONT scopes, all 719 frozen routes and primary grades. No new execution, upstream adjudication, engineering or protected receiving.
+
 ## HOMESPEC receiving R14 — later HOME correspondence, objectified labor and departure (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r14--later-home-correspondence-objectified-labor-and-departure-2026-11-30), machine `743012aa3356246f5770d5eaa9e2b844190bf188`. NEIGHBOR-A VII 7297991612; 39 existing criteria, five scopes. Later-HOME exact anchors for R026.C01–07 and optional R017.C05; preserve 186 frozen NEIGHBOR routes. A/B parent correspondence and textual match are not full leaf equivalence. Actual objectified labor and unequal ownership are not inferred alienation; independent speech/recipient afterlife is not historically unequal conversational floor; site surrender with surviving mail is not total departure. Prior sourcefree evidence and all primary grades preserved. No new runtime, upstream adjudication or protected authority.

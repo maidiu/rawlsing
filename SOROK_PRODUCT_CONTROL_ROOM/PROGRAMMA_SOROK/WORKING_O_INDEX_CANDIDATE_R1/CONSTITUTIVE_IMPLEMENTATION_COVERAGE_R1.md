@@ -1,5 +1,92 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R15 — material integrity, coactor authority and historical relevance (2026-11-30)
+
+Machine `daab88c26c1f439aa2d03cb5d5214f43792db082`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. CO-A/B VIII scoped HOMESPEC intake. Selected direct reads material_objects, world effective controller/exact debit/dyad/ensemble, blank_world, expectation_afterlife/prospective_horizon and functional_correspondence; other source, execution and exact-text replay findings investigator-attributed. SR-P005/P055 original REMONT scopes conserved; no new defect execution/designation. Source-static conditional challenges not fresh runtime failure. Original 719 historical routes, criterion IDs, prior machine values and primary grades conserved; no upstream expansion, engineering, protected write, independent certification. Full effective constituent and current HOME semantic conservation remains unestablished.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385.
+
+### Ambient material history and later actual reader
+
+**DIRECT_SOURCE_RELATED_PARTIAL ambient wear and current condition reader; existing bounded repair execution unchanged**. Criteria: CO-CIC-007.02, CO-CIC-007.05, CO-CIC-010.02, CO-CIC-010.04, CO-CIC-024.03, CO-CIC-024.06, CO-CIC-028.01, CO-CIC-034.01, NEIGHBOR-CIC-006.03, NEIGHBOR-CIC-006.07. Routes: CO-A VIII §1 A R25.C01–04/R26/R97/R113; R87 material_objects.py L181–220 → ordinary_life.py L51–53/88 → world INSPECT L1030–1048/1162–1175, object repair L88–124/runtime L1191–1200.
+
+Actual ambient aggregate wear .0005/day changes objective condition and records before/after/time while retaining maker/title; no inferred microevent or actor observation. Current INSPECT and particular repair read actual condition; R9/R28/R21 prior repair, cold state, object-specific learning and distinct investment credit retained, no duplicate. Named integrated wear→later action comparative execution not found by investigator in inspected logs.
+
+Residual: Illustrative uncalibrated rate, not universal wear law. Differentiated use/storage/maintenance/loss, actual infrastructure and supporting object becoming independent constraint remain unassessed at broad scope. No new execution.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; 3b0f2fd54d1624e98ee603ec234839c22d5917c7; efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53; f4f209d79758c8429ebb3535f60b022a19a74721; 6e758b098bd2902d49f780fae37ab64a51c8313f; f0a5bbf12d47077540d86fcef6b3fa0e4357d666; 5ac296931d0eee6f89393651edfbcbe0e5b64fb4; 93a605eca882d78933ce1183230666bd02d86148.
+
+### Effective material controller: generic repair versus artifact operations
+
+**ADVERSE_SOURCE_STATIC_CONDITIONAL; not executed defect or change to primary grade**. Criteria: CO-CIC-007.01, CO-CIC-007.02, CO-CIC-007.04, CO-CIC-007.05, CO-CIC-020.01, CO-CIC-020.03, CO-CIC-028.02, CO-CIC-034.01, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Routes: CO-A VIII §1 A; R87 world.py L413–427/683–706; material_objects.py L16–35/37–76/88–124; types.py L184–218; constitution.py L168–190; material_conjunction.py L91–139.
+
+Generic REPAIR resolves effective controller from actual institutions and fails closed for missing/conflicting declarations; existing SR005 named hall test preserves stock. blank_world hall controlled by hall_board, stock2, no site.controller. MAKE_OBJECT and object REPAIR use helper checking only site.controller/grants; None allows material operation and maker title; can_make same predicate. Conditional challenge for already lawfully present physically eligible actor without grant or additional positioned rule. Entry != material title/use. NEIGHBOR ingress has separate explicit grant and conjunction; no identical grantless visitor exploit asserted.
+
+Residual: World/CO and NEIGHBOR consumer: owner adjudicate same effective controller, actual location/capacity, absent/proper grant, inconsistent declaration, lawful common-use exception, generic/particular repair/make, output title and actual consequence. Static contradiction, not actual user event or new defect designation; preserve SR-P005 scope.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; f4f209d79758c8429ebb3535f60b022a19a74721; 3b0f2fd54d1624e98ee603ec234839c22d5917c7; ebe7dbfc9ed0e15daeb56ec288d4c856df8fba56; a335159ecccaf5991a4ea0c14e8049ba8b5c83bd; d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd; 4d20203adc5681f7dec1f526c464a13bcb4e09c4; cf9063ca7ab501f1ccb9adf38063f873e201ed89.
+
+### Material quantity integrity versus recorded labor
+
+**ADVERSE_SOURCE_STATIC_ARITHMETIC_CONDITIONAL; existing independently reviewed SR-P055 scope not broadened**. Criteria: CO-CIC-007.01, CO-CIC-007.05, CO-CIC-028.01, CO-CIC-028.02, CO-CIC-034.01, NEIGHBOR-CIC-006.03, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Routes: CO-A VIII §1 B; world.py L466–484/683–706; material_objects.py L24–35/45–46/102–115; provisioning.py L19–32; REMONT #1171 OPEN_DEFECTS.json 2f2944d6b7601a4354062fa8364cc7bc3dfe8d70 SR-P055.
+
+Generic repair/work exact decimal-to-float debit refuses nonrepresentable transfer. Artifact helper accepts finite nonnegative stock and subtracts 2 or 1 directly while recording labor/material units; 1e20 as float cannot represent either decrement. Conditional false material receipt can support subsequent object/practice history. Shared helper also consumed by granted NEIGHBOR route. Food provisioning separately has cap/quantity checks, no extrapolation to it. Existing REMONT SR-P055 status independent first-fault sourcefree review PASS, owner receiving pending; preserve that review's original scope.
+
+Residual: No executed full-path counterexample or new defect adjudication. Existing owner court: accepted stock vs nonrepresentable debit refusal before object/labor/actor mutation, exact restoration and grants independently controlled. No economy redesign.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; f4f209d79758c8429ebb3535f60b022a19a74721; 3b0f2fd54d1624e98ee603ec234839c22d5917c7; 768f9dcf6d91b5c3685e10ebeeb8610b24d5fa04; 5e94d05ce6d9a130f8fe67421b2ac5ca25f67b8b; R87 CO job 141044881443 investigator-observed named P055 tests.
+
+### Independent coactor choice versus own objective permission and actual settlement
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE independent planning/ensemble; ADVERSE_SOURCE_STATIC_CONDITIONAL dyadic gate and performed-row junction**. Criteria: CO-CIC-007.01, CO-CIC-007.02, CO-CIC-007.04, CO-CIC-015.01, CO-CIC-017.01, CO-CIC-019.01, CO-CIC-019.03, CO-CIC-020.01, CO-CIC-020.03, CO-CIC-028.02, CO-CIC-034.01, NEIGHBOR-CIC-013.01, NEIGHBOR-CIC-013.03, NEIGHBOR-CIC-020.01, NEIGHBOR-CIC-020.03. Routes: CO-A VIII §2 A R58/R67/R15/R23/R108/R156/R158/R162; world.py L487–530/897–951/954–980/1205–1224/1258–1266/1325–1352; runtime L417–429/496–610/817–821/903–915/1040–1140.
+
+IndependentWorldAuthority actual coactor own-state planning is positive, not caller consent. Principal conjunction evaluated; partner row initially PERFORMED from body and colocation. SIGNAL→CARE directly changes child comfort/arousal without caregiver own CARE conjunction in examined branch. SIGNAL→FEED evaluates caregiver FEED gate only with explicit selected food source; older action-only policy/selected-source omission conditional, not universal bypass. Actual food identity/access/stock not equivalent to institutional permission. Ensemble path evaluates own gate for each other participant, excludes blocked/refused from joint contribution. Principal-blocked path can retain prebuilt partner PERFORMED row before joint settlement; independent unrelated acts may lawfully occur, but plan alone does not settle a coaction. Per investigator downstream runtime applies body costs, actual receipts and developmental basis from performed rows; wrong settlement could become formative history.
+
+Residual: No fresh failure execution. Existing owner discriminant: same actor choice, vary own dated gate permit/deny/unknown and restore; CARE and explicit/legacy FEED, principal-blocked, solo/dyad/ensemble, objective cost/effect, separate access, qualified formation and later actual action. Preserve lawful independent acts, null, blocked, partial/refusal; no new architecture or engineering commission.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; f4f209d79758c8429ebb3535f60b022a19a74721; 6e758b098bd2902d49f780fae37ab64a51c8313f; prior R37/R41/R59/R66 and R87 ensemble courts retained.
+
+### Historical relevance and actual local economy
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE bounded relational recruitment and algorithmic economy; lifespan causal/cost adequacy UNASSESSED**. Criteria: CO-CIC-011.01, CO-CIC-011.02, CO-CIC-018.01, CO-CIC-018.02, CO-CIC-018.06, CO-CIC-024.03, CO-CIC-032.01, CO-CIC-034.03. Routes: CO-B VIII §1 R108/R192/R060/R154; constitution.py L49–95/234–414; relational_metabolism.py L124–307; storage.py L255–280; named inference economy R6/R10 tests.
+
+Actual positive adjacency, exact within-composition memo and context-qualified recursive links; whole JSON read, every motif validated before filters and new motif admission refuses at256, not forgetting. Investigator measured cache off/on projections424→212, validations102→54 exact equality; 48-motif fixture validations7104→2400, projections148→50 still repeated all-motif validation. 129-link fixture edge reads16770→129 exact equality; actual-history case exact equality but no edge-read reduction metric supplied (224 queries/110 indexes both). Prior R5/R15 transport and R0/R1/K0/K1 comparative distinctions preserved.
+
+Residual: Not model billing, lifetime economy, rare association relevance or matched information/budget causal proof. No new test/grade; don't mandate named index or unbounded packet.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385; a335159ecccaf5991a4ea0c14e8049ba8b5c83bd; 6b27594fb665ec045e9901809d971377d01f0327; 1edb71a9a01e39ebe8a2017aba78ad63a31510dc; 0ecb4848a35fc31c5a63ce042cab62453db9b6a1; 111fe43c26ff79a5de885bc0ed7cb0a1191a0e22; R87 CO job 141044881443 investigator-read raw metrics.
+
+### Recency windows before relevance versus acquired afterlife
+
+**ADVERSE_SOURCE_STATIC_CONDITIONAL age-window omission; prior positive origin-qualified retrieval unchanged**. Criteria: CO-CIC-006.01, CO-CIC-006.03, CO-CIC-006.04, CO-CIC-009.03, CO-CIC-012.01, CO-CIC-012.02, CO-CIC-012.03, CO-CIC-014.03, CO-CIC-014.04, CO-CIC-018.01, CO-CIC-018.02, CO-CIC-018.03, CO-CIC-018.06, CO-CIC-024.03, CO-CIC-032.01, CO-CIC-034.03. Routes: CO-B VIII §1; expectation_afterlife.py L24–73/109–140/142–221/248–294/347–405/454–511/541+; prospective_horizon.py L40–93; constitution.py L412–428/809–860; reflective_regulation.py L168–294.
+
+Generic expectation selection last128 before sign qualification; annotation last256/12 per project, affect last128/16 nested, expressive reader last128/16; ordinary-project affect searches all. Possible ends last128 before relevance; generic trace first50 matches while larger readset not proof model received all. Unrelated later growth may omit old still-qualified expectation/affect/cadence/end without lifecycle revision. Positive reflective route exact origin/affect lookup, duplicate refusal, bounds offered memories12 not evidence age; detached copy stress 257 irrelevant paths/episodes and129 expectations preserves rehearsal, NOT 257 lived events. Prior R79/R83 actual joined 114 events/age536 and REST/SING/ORIENT contrast retained, no duplicate.
+
+Residual: No executed defect or observed changed action, no claim all old expectations stay live. Distinguish lawful decay/obstruction/supersession/inhibition from unrelated growth, qualify identity/relevance before offer bounds. Owner compare fixed old cue/source/means under growth vs inactivation, actual later action and cost; no blind expansion or universal recall.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385; 1505ad88b16005e51c7db42a1b810cda90499745; 2e216e3b19e051e64c89c26eef00cfc5c7479c84; a335159ecccaf5991a4ea0c14e8049ba8b5c83bd; 3b4cd8991d9fe5648ab96d4bcce2114f96647aa4; 261e374534f2e6aac7b6a953e681272a099bc7f3; R87 joined job 141044881532 investigator-reported R79/R83 test.
+
+### Symbolic significance and qualified partial reoccupation
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE scoped lived functional reorganization; DIRECT_SOURCE_RELATED_PARTIAL wider symbolic substitution; general long-life symbolic mediation UNASSESSED**. Criteria: CO-CIC-005.01, CO-CIC-005.02, CO-CIC-006.03, CO-CIC-010.02, CO-CIC-010.03, CO-CIC-010.04, CO-CIC-010.05, CO-CIC-011.01, CO-CIC-011.03, CO-CIC-013.01, CO-CIC-013.03, CO-CIC-014.01, CO-CIC-018.01, CO-CIC-033.01. Routes: CO-B VIII §2 R043–045/R102; relational_metabolism.py L16–25/218–263; psychodynamics.py L71–119; functional_correspondence.py L84–143.
+
+Predenotative and refunctioned significance not general language; symbolic expression may articulate contradiction without reconciliation. COMPENSATES_FOR label/general relation-mediated action polarity not proof of historical compensation. Actual two independently lived operations, shared bodily relief and qualified interruption can ground fallible new means candidate; object/Other scope retained; not same good/cause. Existing REST/EAT alternate/consolidation evidence meaningful, not broad substitution of aesthetic/religious/social/practical function.
+
+Residual: Distinct actual acquisition and partial role takeover require particular histories and consequences, not universal compensation/healing/denotation or required new opcode. No new execution or interpretive authority.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385; 6b27594fb665ec045e9901809d971377d01f0327; 64fb3b639ab83839b25a2cea1a1aa907d68374e6; prior R55/R56/R66/R57/R34/R35/R37/R58/R59/R65 credit.
+
+### Reconstituted CO HOME route correspondence, not semantic omission
+
+**DOCUMENTARY_RELATED_ONLY current-source concordance; no primary realization or independent semantic promotion**. Criteria: CO-CIC-007.05, CO-CIC-010.02, CO-CIC-015.01, CO-CIC-017.01, CO-CIC-023.04, CO-CIC-024.06, CO-CIC-028.01, CO-CIC-033.02, CO-CIC-034.02, CO-CIC-034.03. Routes: CO-A VIII §3 and CO-B VIII §3, old R16 #1161 b0eb752897fa4cc1719a47caa27423ba8fe19f02 / 5cbdd6b8ecf95b76b053878bcd2c4c7673039fc3 1929 lines; current #1371 1b040e100c07d4100b87389fd03cf8542a154f65 / c5ef750c75c79f0bc3a0a664084c93aabd4d36ca 1068 lines.
+
+A investigator compared 533 old start-line strings:194 match current,339 not;519 old line starts match stored opening,14 formatting/method discrepancies unresolved. B independently checked full old start/end block against stored opening zero mismatch, 194 uniquely exact current full-block matches/339 not. Distinct methods, not contradictory or interchangeable. B parent replay109+85,125+116 field replacements zero mismatches; all1199 entries have current HOME anchors; 331/691+261/508=592 intersect uniquely matched old full block,607 not. These are exact text route screens, not missing functions/requirements or semantic omission. Old 533 CO/186 NEI routes remain intact. A R25/R26 material product; R58/R67 independent dyadic/coordination; R113/R156 positive sustaining labor and reproduction route to current HOME and existing criteria in prior scopes. R043–045/R102/R108/R192 current constituent routes added at scoped level, not all effective leaves.
+
+Residual: CO reconstitution intentionally differs from NEI insertion-only history. Exact source route/semantic criterion equivalence/realization/review/owner adoption separately held. Do not replace old coordinates, add denominators or claim 607 missing functions. Continue targeted constituent concordance without new inventory.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385; CO current HOME reconstitution of 57f1f537cc45c5766d214d8f053c8df908145185; B final pointer 01154ee3d10feabb7caefb5e7e05e8f725090494.
+
+
 ## HOMESPEC receiving R14 — later HOME correspondence, objectified labor and departure (2026-11-30)
 
 Machine `743012aa3356246f5770d5eaa9e2b844190bf188`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. NEIGHBOR-A VII new receipt first; original 186 frozen NEIGHBOR paragraph routes unchanged. Later HOME anchors and effective seven required/one optional correspondence added within existing CIC; no new function/criterion IDs. Investigator A replay/crosswalk/550 textual matches and named executions attributed, direct G4 read of A base/R026 amendment, later HOME lines and selected material_objects.py, initiative.py, NEIGHBOR runtime source. No fresh runtime, upstream expansion, engineering, primary grade, independent review or protected receiving. Full effective leaf conservation still unestablished; HOME incorporation proposed. CO-B biological leaf comparison deferred before publication.

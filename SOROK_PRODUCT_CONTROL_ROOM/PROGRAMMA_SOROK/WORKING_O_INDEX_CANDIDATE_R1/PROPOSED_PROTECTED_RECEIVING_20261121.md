@@ -1,5 +1,88 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R15 — matching proposed paired addition
+
+Proposed MD: CO-A/B VIII receipts 7298070864 and 7298101385; 54 existing criteria, eight scopes. Actual ambient wear and current-condition reader; conditional source-static contradictions between generic and artifact material controller/debit, and independent coactor planning versus own gate/actual settlement; bounded measured retrieval economy versus recency-window omission; qualified symbolic significance and partial functional reoccupation; reconstituted CO HOME exact text routes distinct from semantic correspondence. Preserve existing REMONT scopes, all 719 frozen routes and primary grades. No new execution, upstream adjudication, engineering or protected receiving. Machine `daab88c26c1f439aa2d03cb5d5214f43792db082`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r15": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "candidate_predecessor": "043406b82c7b1efde3bb34079184b29fd685653b",
+    "cic_machine_blob": "daab88c26c1f439aa2d03cb5d5214f43792db082",
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298070864",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298101385"
+    ],
+    "criteria": [
+      "CO-CIC-007.02",
+      "CO-CIC-007.05",
+      "CO-CIC-010.02",
+      "CO-CIC-010.04",
+      "CO-CIC-024.03",
+      "CO-CIC-024.06",
+      "CO-CIC-028.01",
+      "CO-CIC-034.01",
+      "NEIGHBOR-CIC-006.03",
+      "NEIGHBOR-CIC-006.07",
+      "CO-CIC-007.01",
+      "CO-CIC-007.04",
+      "CO-CIC-020.01",
+      "CO-CIC-020.03",
+      "CO-CIC-028.02",
+      "NEIGHBOR-CIC-006.01",
+      "NEIGHBOR-CIC-006.05",
+      "CO-CIC-015.01",
+      "CO-CIC-017.01",
+      "CO-CIC-019.01",
+      "CO-CIC-019.03",
+      "NEIGHBOR-CIC-013.01",
+      "NEIGHBOR-CIC-013.03",
+      "NEIGHBOR-CIC-020.01",
+      "NEIGHBOR-CIC-020.03",
+      "CO-CIC-011.01",
+      "CO-CIC-011.02",
+      "CO-CIC-018.01",
+      "CO-CIC-018.02",
+      "CO-CIC-018.06",
+      "CO-CIC-032.01",
+      "CO-CIC-034.03",
+      "CO-CIC-006.01",
+      "CO-CIC-006.03",
+      "CO-CIC-006.04",
+      "CO-CIC-009.03",
+      "CO-CIC-012.01",
+      "CO-CIC-012.02",
+      "CO-CIC-012.03",
+      "CO-CIC-014.03",
+      "CO-CIC-014.04",
+      "CO-CIC-018.03",
+      "CO-CIC-005.01",
+      "CO-CIC-005.02",
+      "CO-CIC-010.03",
+      "CO-CIC-010.05",
+      "CO-CIC-011.03",
+      "CO-CIC-013.01",
+      "CO-CIC-013.03",
+      "CO-CIC-014.01",
+      "CO-CIC-033.01",
+      "CO-CIC-023.04",
+      "CO-CIC-033.02",
+      "CO-CIC-034.02"
+    ],
+    "scope": "CO-A/B VIII receipts 7298070864 and 7298101385; 54 existing criteria, eight scopes. Actual ambient wear and current-condition reader; conditional source-static contradictions between generic and artifact material controller/debit, and independent coactor planning versus own gate/actual settlement; bounded measured retrieval economy versus recency-window omission; qualified symbolic significance and partial functional reoccupation; reconstituted CO HOME exact text routes distinct from semantic correspondence. Preserve existing REMONT scopes, all 719 frozen routes and primary grades. No new execution, upstream adjudication, engineering or protected receiving.",
+    "primary_grade_change": false,
+    "protected_receive": false,
+    "hold": "HQ_CURRENTNESS_HOLD: protected authority, full 27-task/owner/lease currentness, actual HOME incorporation, complete constituent conservation and independent review unestablished. Preserve existing native holds; competent receiving only."
+  }
+}
+```
+
 ## HOMESPEC R14 — matching proposed paired addition
 
 Proposed MD: NEIGHBOR-A VII 7297991612; 39 existing criteria, five scopes. Later-HOME exact anchors for R026.C01–07 and optional R017.C05; preserve 186 frozen NEIGHBOR routes. A/B parent correspondence and textual match are not full leaf equivalence. Actual objectified labor and unequal ownership are not inferred alienation; independent speech/recipient afterlife is not historically unequal conversational floor; site surrender with surviving mail is not total departure. Prior sourcefree evidence and all primary grades preserved. No new runtime, upstream adjudication or protected authority. Machine `743012aa3356246f5770d5eaa9e2b844190bf188`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
