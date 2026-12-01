@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-A — permanent continuation frontier
 
+## A8 substantive candidate publication checkpoint
+
+A8 machine 092ecfa56867f17a92b1d16b7cada135c46414e7, [exact replay](A8_CO_B_EFFECTIVE_REPLAY_RECEIPT.json) 44d6bad51c607aef81e09d73947e34094c0b01aa, [synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a8--polycentric-formation-reproductive-negation-and-conditioned-reachability-2026-12-01). B01 four exact original proposed criteria added with unchanged grades/review; B02/B03 integrated. 11 selected effective CO-B parents/59 leaves (one superseded predecessor)/14 coverage/3 auxiliary/22 changes/16 correspondence, all 19 parent excerpts match. 24 routes, 191 total criteria, 88 across 35 clusters enriched across A1–A8. Exact inverse conserved A7 bytes and original B01 rows. Actual SOROKUDA/HOME/paired routes, readback and CI pending final consolidation. No new organism run or protected authority.
+
 2026-12-01 UTC. Replace this exact path, never numbered successors. Checkpoint, not source authority; independently resolve live refs, read entire canonical OATH/front door and paired progress, current priorities/control and custody. Do not reconstruct A1–A7.
 
 ## Latest substantive cut / actual publication

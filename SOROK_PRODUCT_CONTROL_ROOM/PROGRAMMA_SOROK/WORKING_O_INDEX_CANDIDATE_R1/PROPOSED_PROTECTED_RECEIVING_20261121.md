@@ -1,5 +1,76 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A8 — matching proposed paired addition (not adopted)
+
+Proposed MD: A8 scoped polycentric formation, reproductive negation, reachability and relation-conditioned psyche, predecessor `5f240b4d5f58da938a4fe1e936d9c532ac4de76b`, machine `092ecfa56867f17a92b1d16b7cada135c46414e7`, exact selected replay `44d6bad51c607aef81e09d73947e34094c0b01aa`. B01 four original proposed criterion identities received without grade promotion; B02/B03 joined correspondence. 11 effective CO-B parents/59 leaves/14 coverage/3 auxiliary compositions/22 ordered changes; 24 criteria (20 prior, four added). Prior R87 jobs 141044881443/141044881539 bounded related evidence; no new organism execution, criterion review, source/science/actor/human or protected adoption. R39/MII unchanged. Competent owner only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a8_polycentric_reproductive_reachability": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A8-20261201",
+    "predecessor": "5f240b4d5f58da938a4fe1e936d9c532ac4de76b",
+    "candidate_machine_blob": "092ecfa56867f17a92b1d16b7cada135c46414e7",
+    "exact_replay_blob": "44d6bad51c607aef81e09d73947e34094c0b01aa",
+    "b01_original_blob": "4287ce8fedecedfa7762134ebb8ce6974477abb8",
+    "b01_b03_exact_source": "9592d3102fd56c9aae1af32a16d33f46fef1af3a",
+    "added_provisional_criteria": [
+      "CO-CIC-017.03",
+      "NEIGHBOR-CIC-016.05",
+      "NEIGHBOR-CIC-016.06",
+      "NEIGHBOR-CIC-016.07"
+    ],
+    "criteria": [
+      "CO-CIC-017.01",
+      "CO-CIC-017.02",
+      "CO-CIC-017.03",
+      "CO-CIC-015.01",
+      "NEIGHBOR-CIC-014.02",
+      "NEIGHBOR-CIC-016.05",
+      "CO-CIC-007.05",
+      "CO-CIC-020.03",
+      "CO-CIC-018.05",
+      "NEIGHBOR-CIC-020.02",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-016.07",
+      "CO-CIC-016.01",
+      "CO-CIC-007.01",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-023.01",
+      "NEIGHBOR-CIC-013.03",
+      "CO-CIC-014.02",
+      "CO-CIC-014.04",
+      "CO-CIC-012.01",
+      "NEIGHBOR-CIC-016.01",
+      "NEIGHBOR-CIC-016.06",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-014.06"
+    ],
+    "selected_effective_parents": 11,
+    "leaf_identities": 59,
+    "coverage": 14,
+    "auxiliary_compositions": 3,
+    "ordered_amendments": 22,
+    "execution": {
+      "head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "prior_jobs": [
+        141044881443,
+        141044881539
+      ],
+      "scope": "R26/R57/R30 related bounded execution, 773 per mode; no new organism execution"
+    },
+    "base_protected_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_protected_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "protected_receiving": "NOT_RECEIVED",
+    "review": "NOT_PROMOTED",
+    "owner": "Competent SOROK HQ/PROGRAMMA and protected receiver",
+    "hold": "HQ_CURRENTNESS_HOLD: authority/lease, independent criterion review, HOME/paired incorporation"
+  }
+}
+```
+
 ## G4-A A7 — matching proposed paired addition (not adopted)
 
 Proposed MD: scoped A7 expression and epistemic afterlife correspondence at predecessor `8c4d8a03e8d6ec69b5ef99489afc96dd11bacff3`, machine `75ba2e81aceb9f30f27fb72a2bdf1f086d4c442b`. Exact independent B05 source `0bae292799af5654bbd90b7a909b03d1492f3a28` / `9592d3102fd56c9aae1af32a16d33f46fef1af3a`: five effective parents, 35 leaves (3 validation not runtime), 12 coverage and 18 ordered amendments; ten existing criteria. Actual occurrence, self/Other receipt, evidence/truth/stance and fallible model's material consequences distinct. Prior R87 job 141044881539 four R35 tests and 773/mode; no new organism execution, grade, scientific or protected adoption. R39/MII paired blobs unchanged; competent owner only.
