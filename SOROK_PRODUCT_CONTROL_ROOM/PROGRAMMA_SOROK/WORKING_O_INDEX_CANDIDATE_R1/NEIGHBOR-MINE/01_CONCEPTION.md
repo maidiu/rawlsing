@@ -38,3 +38,64 @@ The terminal organism is not exhausted by a finite list of criteria or by this i
 
 ## Distinct identity and validity
 Use immutable native identity plus source namespace; version identity is a separate key including exact cut and content digest. Do not fuse A and B source identities, generic text equality, coincident path names or old/new implementation names. Maintain reviewed equivalence/supersession/contradiction as qualified assertions, not ID rewriting. Claims bind named versions/participants; a new version flags dependent claims for scoped reconsideration, never mutates historical evidence. Native source coordinates, byte hashes, logical order, original status vocabularies and missing/null/empty distinctions must survive. Derived current views select explicitly scoped candidate/protected cuts; no cross-cut phantom joins.
+
+
+---
+
+## CONTROLLING DEVELOPMENTAL PRINCIPLE — RECURSIVELY DEVELOPING INTELLECTUAL ORGANIZATION
+
+Inherit the central organizational insight of MINE-FIELD.
+
+NEIGHBOR-MINE's present relational and intellectual organization is PROVISIONAL. Its categories, groupings, memberships, correspondence structures, relationship vocabulary and construction-facing views must themselves be recursively refined through subsequent substantive work.
+
+Do not mistake conservation of the existing HOME, HOMESPEC, CIC and SOROKUDA organizational forms for completion of the intellectual organization of the organism.
+
+Preserve all original source identities, native structures, effective meanings, historical versions, qualifications, negatives and authority distinctions.
+
+Over this conserved substrate, progressively develop the actual capacity to:
+
+- Discover and represent new consequential intellectual groupings.
+- Establish overlapping, qualified memberships across existing organizational boundaries.
+- Represent required and actual relationships as independently identifiable, versioned and adjudicable objects.
+- Conserve multiple competing or complementary correspondence judgments.
+- Differentiate, combine, revise and supersede organizational categories without erasing their ancestry.
+- Discover coherent remaining construction movements across multiple requirements and organs.
+- Make these advances directly available through BUILD, FRONTIER, IMPACT and RECEIVE.
+
+Treat the developing intellectual organization as data wherever practical, not as an exhaustively predetermined set of SQL columns or hard-coded retrieval conventions.
+
+Keep stable source identity and provenance beneath revisable intellectual organization. Preserve distinct grades and explicit uncertainty. Never convert exploratory membership into proven realization or actual causal dependency.
+
+Inspect the actual MINE R2 nodes, memberships, node_edges, comparisons and revisions machinery for acquired patterns. Adapt what is useful; do not import an irrelevant survey ontology.
+
+A develops these faculties within the common instrument. B independently discovers organizational insufficiencies through real constitutive and construction investigations, and exercises the capacity for conservation, differentiation and revision.
+
+Bank genuinely new semantic judgments through the competent existing G4 records. No second editable intellectual master.
+
+Do not suspend the effective HOMESPEC adapters or useful existing retrieval while developing these faculties. Extend the apparatus progressively against actual productive needs.
+
+The criterion for every organizational refinement is increased capacity to complete CO and NEIGHBOR-UX and ultimately INFERENCE ECONOMY.
+
+MULCH THE LEAST OF THESE.
+
+SHIP THE ORGANISM.
+
+## ADDITIONAL DEVELOPMENTAL PRINCIPLE — DEFERRED MULCH
+
+Distinguish exhaustive source acquisition and conservation from substantive intellectual synthesis.
+
+Do not require cataloguing or materialization workers to resolve every contradiction, complementary finding, possible grouping or incomplete correspondence during acquisition.
+
+Preserve these as source-anchored, queryable opportunities for future MULCH within the existing relational estate.
+
+Develop the capacity to retrieve and prioritize such opportunities after consequential source acquisition, effective reconstruction, implementation advancement or relational enrichment.
+
+Subsequent MULCH passes should resolve contradictions, differentiate and revise organizational categories, synthesize complementary intelligence and discover coherent construction movements against the richer accumulated estate.
+
+Conserve the original judgments, exact provenance and unresolved distinctions throughout.
+
+Do not manufacture synthesis from mechanical association. Do not create a separate manually maintained backlog or allow deferred MULCH to obstruct acquisition or construction.
+
+Prioritize MULCH by its prospective contribution to completing CO, NEIGHBOR-UX and INFERENCE ECONOMY.
+
+ACQUIRE ECONOMICALLY. MULCH CONSEQUENTIALLY. ACCUMULATE RECURSIVELY. SHIP SOROK.
