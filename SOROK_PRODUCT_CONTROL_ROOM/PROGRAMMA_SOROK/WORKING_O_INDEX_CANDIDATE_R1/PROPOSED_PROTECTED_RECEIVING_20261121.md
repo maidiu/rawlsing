@@ -1,5 +1,42 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B05 — matching proposed paired addition (not adopted)
+
+Proposed MD: Add scoped B05 constitutive correspondence to the existing R39/MII qualified state without overwriting any protected facts. B candidate #1449, predecessor 0ddbb979bf0cb6ce689250ed403f204606b2a6c3, common A 8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05, machine 9592d3102fd56c9aae1af32a16d33f46fef1af3a; actual R87 R35 named sourcefree tests and separate R57/R48 scope. A3–A5 additive records received into isolated B only. No primary grade, runtime, source, actor, human or protected promotion. Preserve MI #907 factual correction, prior B01–B04 and A1–A5 dispositions. Named owner hold below.
+
+Proposed matching JSON member `sorok_g4_b05_expressive_epistemic_afterlife`:
+
+```json
+{
+  "status": "PROPOSED_NOT_ADOPTED",
+  "candidate_pr": 1449,
+  "predecessor_b": "0ddbb979bf0cb6ce689250ed403f204606b2a6c3",
+  "common_a": "8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05",
+  "machine_blob": "9592d3102fd56c9aae1af32a16d33f46fef1af3a",
+  "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+  "protected_md_blob": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+  "protected_json_blob": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+  "finding": "Actual independent acknowledgement is not earlier perception or claim-truth certification; separate self-reception, actor-owned formation and actual later consequence. R35 named sourcefree tests at R87, R57/R48 distinct scoped related carriers. R073 validation courts versus runtime constituents, R075 receipt without separate later action, R175 false interpretation without compulsory behavior change.",
+  "criteria": [
+    "CO-CIC-014.01",
+    "CO-CIC-014.02",
+    "CO-CIC-014.03",
+    "CO-CIC-014.04",
+    "CO-CIC-029.05",
+    "NEIGHBOR-CIC-012.01",
+    "NEIGHBOR-CIC-012.02",
+    "NEIGHBOR-CIC-012.04",
+    "NEIGHBOR-CIC-016.01",
+    "NEIGHBOR-CIC-022.01"
+  ],
+  "grade": "PROPOSED_DOCUMENTARY_ENRICHMENT_NO_GRADE_CHANGE",
+  "hold": "HQ_CURRENTNESS_HOLD: complete contemporary owner/lease/task evidence, independent criterion review, exact HOME incorporation, common A/SOROKUDA receiving and protected paired adoption not established; no construction stop.",
+  "owner": "Competent PROGRAMMA protected receiver; CO/NEIGHBOR owners; common G4 A for receiving."
+}
+```
+
+No protected writer lease; competent receiving to apply both or explicitly adjudicate, not silently supersede R39/MII. SOROKUDA reciprocal pointer proposal: link B05 CIC from existing M07/M29/M30/N08/N09/O11 and D001/PFF/V2 routes; do not alter original bank source slots. A receiving to verify exact common head before incorporation.
+
 ## G4-B B04 — matching proposed paired addition
 
 Proposed MD: CO-CIC-017.02 B04 enrichment at machine `b63a31f49bd537c381d3a4cc8e37bcfccf75d721`, B-CO-R026/B-D02-P007; assisted effective power distinct from solo mastery, particular aid distinct from shared necessary dependency. Seven-overlay selected replay and reversed-order refusal; no fresh organism execution, independent criterion review or protected promotion. Preserve 191/58/719, protected R39/MII, #907 factual correction and original task/native/authority holds. A3/A4 remain separate from B. [Exact scope and negatives](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7300668241).
@@ -145,6 +182,123 @@ Matching proposed JSON (not applied):
     "independent_criterion_review": false,
     "protected_authority": false,
     "hold": "HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only."
+  }
+}
+```
+
+## G4-A A5 — matching proposed paired addition (not adopted)
+
+Proposed MD: Scoped review-route correspondence from B04's CR04 challenge, exact A4 predecessor `cd431d6d1e58eed4442fc08b539ae34993a87bcc`, machine `20f525acaf53b6a387a0dd0009c851075e3b3de9`. Three conditional witnesses: actual assisted contribution separate from solo mastery; actual capture distinct from released means; actual responsive participation and actor-local receipt distinct from material sustenance and stronger later vitality claim. Six existing criteria enriched, ten exact source records conserved. No grade, new execution or B adoption. Protected MD/JSON pair unchanged, competent owner only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a5_conditional_review_routes": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A5-20261130",
+    "candidate_machine_blob": "20f525acaf53b6a387a0dd0009c851075e3b3de9",
+    "predecessor": "cd431d6d1e58eed4442fc08b539ae34993a87bcc",
+    "criteria": [
+      "CO-CIC-004.01",
+      "CO-CIC-007.05",
+      "CO-CIC-017.02",
+      "CO-CIC-024.06",
+      "CO-CIC-019.01",
+      "NEIGHBOR-CIC-006.03"
+    ],
+    "review_routes": [
+      "CO-A-D1-F17",
+      "CO-B-D01-F004",
+      "CO-A-D1-F18",
+      "B-D02-CR04"
+    ],
+    "finding_scope": "Original findings, actual D04 QUALIFY, provisional C07, terminal scoped convergence distinct; no independent grade",
+    "protected_pair": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "grade_change": "NONE",
+    "owner": "competent SOROK PROGRAMMA receiving",
+    "hold": "full live authority/task reconciliation; criterion review; HOME incorporation; protected adoption"
+  }
+}
+```
+
+## G4-A A4 — matching proposed paired addition (not adopted)
+
+Proposed MD: A4 reuses A3 replay on two effective CO-B parents, ten original leaves, eight linked coverage records, two effective composition witnesses, six changes; existing A2 five joints / 11 criteria enriched, machine `57f8717fa3ebdca77bae4470f70ce7652feb7746`, predecessor `25af87e894ff6162f145a47d5edc955c3d3f2b60`. Actual allocation/capture distinguished from released means; joy does not cancel domination; maintenance not compulsory novelty, actor knowledge not objective persistence. No new primary grade, runtime or protected adoption. Protected pair MD `a565e6239ee730bf8aae796d1c5afb35207b1e93` / JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af` unchanged. Competent owner only; hold independent review, HOME incorporation, full live authority/dependency reconciliation and protected receiving.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a4_material_appropriation": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "candidate_machine_blob": "57f8717fa3ebdca77bae4470f70ce7652feb7746",
+    "predecessor": "25af87e894ff6162f145a47d5edc955c3d3f2b60",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A4-20261130",
+    "parents": [
+      "B-CO-R028",
+      "B-CO-R029"
+    ],
+    "original_leaves": 10,
+    "criteria": [
+      "CO-CIC-007.02",
+      "CO-CIC-007.05",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-006.03",
+      "CO-CIC-007.01",
+      "NEIGHBOR-CIC-006.05",
+      "NEIGHBOR-CIC-006.07",
+      "CO-CIC-019.01",
+      "CO-CIC-024.06",
+      "CO-CIC-007.04",
+      "NEIGHBOR-CIC-006.01"
+    ],
+    "protected_pair": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "grade_change": "NONE",
+    "owner": "competent SOROK PROGRAMMA receiving",
+    "hold": "independent review, HOME incorporation, complete live authority/27-task reconciliation, protected adoption"
+  }
+}
+```
+
+## G4-A A3 — matching proposed paired addition (not adopted)
+
+Proposed MD: One new effective CO-B parent / four original leaves / three causal joints / eight existing criteria; seven effective source-coverage records and three auxiliary composition routes replayed. Machine `d72979ea915dd8d36c329da8030fcd5cc327e0a1`, predecessor A2 `f532291f42b8ad49a44982ae93cc5009bc65e978`. No new criterion, primary grade, runtime or protected adoption. A1 R151/R152 reconstructed exactly, without modifying A1. Helper blob `b2500e7b8d9bf1042d40ace0234256916cdb843c`, actual source-bound replay and three refused author mutants. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged, MI #907 separately protected. No new lease or adoption. Remaining: owner correction of CO-B malformed locator; full 27-task owner/lease reconciliation; independent review; actual HOME incorporation; protected receiving; remaining effective corpus. Competent PROGRAMMA receiver only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a3_acquired_replay_and_prospective_authority_candidate": {
+    "scope": "A3 scoped documentary acquired replay and R162 prospective realization authority",
+    "candidate_machine_blob": "d72979ea915dd8d36c329da8030fcd5cc327e0a1",
+    "predecessor": "f532291f42b8ad49a44982ae93cc5009bc65e978",
+    "helper_blob": "b2500e7b8d9bf1042d40ace0234256916cdb843c",
+    "new_effective_parents": 1,
+    "new_original_leaf_routes": 4,
+    "existing_criteria": 8,
+    "source_coverage_records": 7,
+    "a1_parent_replay_equal": 2,
+    "primary_grade_change": false,
+    "protected_pair_base": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "status": "CANDIDATE_ONLY_HQ_CURRENTNESS_HOLD",
+    "holds": [
+      "owner correction of CO-B malformed locator",
+      "full 27-task owner/lease reconciliation",
+      "independent review",
+      "actual HOME incorporation",
+      "protected receiving",
+      "remaining effective corpus"
+    ]
   }
 }
 ```
