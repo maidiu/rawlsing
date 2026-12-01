@@ -186,6 +186,77 @@ Matching proposed JSON (not applied):
 }
 ```
 
+## G4-A A6 — matching proposed paired addition (not adopted)
+
+Proposed MD: Scoped A6 psychic genesis and generativity correspondence at exact predecessor `8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05`, machine `ecac1c2778319173a47fbf1c79301881de335efe`, replay evidence `1ac506227cb2040a12187749dde542d53d78fd0b`. 12 effective CO-B parents/68 leaves, 39 existing criteria. Actual private life, acquired availability, possible end, trial and lasting transformation distinguished. No new execution, grade or protected adoption. R39/MII pair unchanged; competent owner only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a6_psychic_genesis": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A6-20261130",
+    "candidate_machine_blob": "ecac1c2778319173a47fbf1c79301881de335efe",
+    "exact_replay_blob": "1ac506227cb2040a12187749dde542d53d78fd0b",
+    "predecessor": "8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05",
+    "criteria": [
+      "CO-CIC-004.01",
+      "CO-CIC-004.02",
+      "CO-CIC-006.01",
+      "CO-CIC-006.02",
+      "CO-CIC-007.01",
+      "CO-CIC-007.05",
+      "CO-CIC-013.01",
+      "CO-CIC-013.02",
+      "NEIGHBOR-CIC-011.01",
+      "CO-CIC-002.02",
+      "CO-CIC-002.03",
+      "CO-CIC-011.01",
+      "CO-CIC-011.02",
+      "CO-CIC-011.03",
+      "CO-CIC-013.03",
+      "CO-CIC-018.01",
+      "NEIGHBOR-CIC-016.01",
+      "CO-CIC-003.01",
+      "CO-CIC-005.01",
+      "CO-CIC-005.02",
+      "CO-CIC-009.02",
+      "CO-CIC-009.03",
+      "CO-CIC-010.01",
+      "CO-CIC-010.02",
+      "CO-CIC-010.03",
+      "CO-CIC-010.04",
+      "CO-CIC-018.03",
+      "CO-CIC-002.01",
+      "CO-CIC-009.01",
+      "CO-CIC-012.02",
+      "CO-CIC-032.02",
+      "NEIGHBOR-CIC-012.01",
+      "NEIGHBOR-CIC-012.02",
+      "NEIGHBOR-CIC-012.04",
+      "NEIGHBOR-CIC-016.03",
+      "CO-CIC-006.03",
+      "CO-CIC-006.04",
+      "CO-CIC-006.05",
+      "CO-CIC-006.06"
+    ],
+    "scope": "12 effective parents / 68 leaves; five causal joints; no primary grade change; source inspection only",
+    "protected_pair": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "holds": [
+      "competent owner receiving",
+      "independent criterion review",
+      "HOME incorporation",
+      "CO-A and NEI-A/B effective correspondence",
+      "complete currentness/authority"
+    ]
+  }
+}
+```
+
 ## G4-A A5 — matching proposed paired addition (not adopted)
 
 Proposed MD: Scoped review-route correspondence from B04's CR04 challenge, exact A4 predecessor `cd431d6d1e58eed4442fc08b539ae34993a87bcc`, machine `20f525acaf53b6a387a0dd0009c851075e3b3de9`. Three conditional witnesses: actual assisted contribution separate from solo mastery; actual capture distinct from released means; actual responsive participation and actor-local receipt distinct from material sustenance and stronger later vitality claim. Six existing criteria enriched, ten exact source records conserved. No grade, new execution or B adoption. Protected MD/JSON pair unchanged, competent owner only.

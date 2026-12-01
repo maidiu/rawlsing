@@ -1,5 +1,11 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+**G4-B permanent succession entrypoint:** [CURRENT_FRONTIER_G4_B.md](CURRENT_FRONTIER_G4_B.md). Resolve live B branch; independent custody, not A authority.
+
+A6 exact additive intake: 39 existing criterion fields, one round and exact replay receipt conserved; B01–B05 retained. Combined machine `26fe9258ed48c483d49c7d588d9a822c032ad3ee`. [A6 documentary CI](https://github.com/maidiu/rawlsing/actions/runs/46580752942/job/142414388528) 17 tests, tree-identical merge checkout. No new runtime/grade or independent semantic acceptance.
+
+**G4-A permanent succession entrypoint:** [CURRENT_FRONTIER_G4_A.md](CURRENT_FRONTIER_G4_A.md). Resolve the live branch first; checkpoint is not authority. Update this exact file, not dated/numbered replacements.
+
 ## G4-B B05 — actual acknowledgement versus earlier evidentiary access
 
 [Exact B05 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b05--acknowledgement-truth-and-independent-expressive-afterlife-2026-11-30); machine `9592d3102fd56c9aae1af32a16d33f46fef1af3a`. A3–A5 exact additive records conserved in B candidate; B01–B04 independent lineage unchanged. 35 effective CO-B leaves, 12 coverage routes, 18 ordered amendments; 10 existing criteria. R87 R35 direct producer/reader and named executed tests distinguish later utterance, earlier qualified perception, claim truth, own receipt and optional later actor-owned effect. R073 three validation courts are not runtime constituents, R075 actual receipt need not entail later separate action, R175 false interpretation need not change behavior. No grade change/new runtime; other-three scoped R3 routes retained, new replay not claimed. Matching paired proposal and owner receiving open.
@@ -15,6 +21,18 @@
 ## G4-B B01 — relational causation beyond witnessed reception (2026-11-30)
 
 B01 derived from R17; A1 independently conserved in this candidate against R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. [Four proposed refinements](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b01--relational-causation-beyond-witnessed-reception-2026-11-30), machine `4287ce8fedecedfa7762134ebb8ce6974477abb8`: polycentric formative causation, fallible self-position, false account as actual shared history, and relation-conditioned self-knowledge. 191 criteria in this B candidate only; all 187 R17 criteria, 58 clusters, 719 routes and prior grades preserved. No primary grade promotion or protected write. A/PM adjudication and HOME incorporation held. [Matching proposed pair](PROPOSED_PROTECTED_RECEIVING_20261121.md#g4-b-b01--matching-proposed-paired-addition). Continue from the four exact source-grained refinements, not general R1–R17 replay.
+
+## G4-A A6 — constitutive correspondence of psychic genesis
+
+[Read A6 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a6--psychic-genesis-private-life-and-acquired-generativity-2026-11-30), [exact evidence](A6_CO_B_EFFECTIVE_REPLAY_RECEIPT.json), machine `ecac1c2778319173a47fbf1c79301881de335efe`. 12 effective CO-B parents, 68 leaves, 39 source-coverage records, 24 ordered changes; 39 existing criteria. Five joined scopes: conation/necessity, plural currents, acquired generativity, actual private life, prospective genesis. No grade or new execution. Prior A5/B04 distinction conserved.
+
+## G4-A remaining whole-estate campaign and stopping conditions
+
+A1–A6 enrichment reaches 65 existing criteria across 24 of 58 clusters; these are navigation counts, not realization metrics. R17's 187 enriched criteria and 719 frozen routes are not exhaustive effective-constituent correspondence. No criterion-granularity ceiling.
+
+Reassess the whole at each tranche: (1) psychic genesis, acquired organization, private life, affect and generativity (A6 opens further actual-consumer work); (2) expressive body, sign/symbol, collective expression, lawful sensory access and interpretation; (3) independent Others, developmental history, variable-resolution identity, both entrances and genealogy; (4) care, material/institutional/structural power, appropriation, rights, independent enabling conditions (A1–A5 and B01–B04); (5) actual human encounter, independent time, consent, refusal, rupture, privacy, harm and endings; (6) whole-circuit composition, proof, computational economy, historical inheritance and product boundary. Work from original HOME passages and effective four-HOMESPEC source routes, not cluster counts. Upstream decisions require canonical PYAT accession.
+
+Converge when every consequential effective constituent, qualification, alternative, negative and inherited source identity can be found from its HOME-local idea and existing CIC/O-Index/SOROKUDA correspondence, with actual producer/consumer/causal scope or exact residual, and the joined life circuit intelligible across organs. Preserve original review and source coverage; reconcile post-HOME and counterpart crosswalks. Distinguish documentary omission from construction absence, integration, refinement and evidence/authority debt. Unresolved owner/authority questions stay named and discoverable; verify reciprocal owner incorporation at actual heads or hold explicitly. Do not await completed engineering or protected authority to finish documentary correspondence. No additional master inventory. Select next from expressive and independent-Other/historical-life residuals and outstanding B01–B03 reciprocal challenges, not automatic continuation of A6. CO-A and NEI-A/B effective counterpart receiving remains open.
 
 ## G4-A A5 — conditional review-route correspondence
 

@@ -114,6 +114,62 @@ This only routes evidence; exact selected enrichment/leaf/negative/ordered-amend
 
 **Remaining and custody:** selected NEIGHBOR effective amendments checked; selected CO A/B original propositions checked, full CO effective overlay replay held. A/PM adjudication, competent HOME incorporation and protected receiving remain pending. Do not replace R17, historical source/consumer evidence or owner authority. Recheck independent exact A head before integration; if IDs collide, reconcile rather than renumber silently. Proposed matching pair in existing PROPOSED_PROTECTED_RECEIVING_20261121.md. Next: determine whether actual causal effects of historically formed relations on other relations, especially material authority and changed practical possibility, have separately conserved effective A/B leaves and actual consumer routes. No repetitive general extraction and no construction blockade.
 
+## G4-A A6 — psychic genesis, private life and acquired generativity (2026-11-30)
+
+Machine `ecac1c2778319173a47fbf1c79301881de335efe`; [exact replay evidence](A6_CO_B_EFFECTIVE_REPLAY_RECEIPT.json) `1ac506227cb2040a12187749dde542d53d78fd0b`. Existing A3 helper unchanged; seven ordered overlays, 12 effective parents, 68 constituent conditions, 39 linked coverage records, two effective composition witnesses, 24 ordered changes and 24 correspondence records. All 12 parent HOME excerpts matched. Exact receipt is an evidence attachment, not a new inventory: CIC retains every leaf ID and joint, with JSON-pointer access to complete effective records. 39 existing criteria enriched; no new criterion, grade, engineering, or independent acceptance.
+
+### Conation, acquired necessity, historically directed desire and actual power
+
+**Source:** B-CO-R013.01, B-CO-R013.01a, B-CO-R013.02, B-CO-R013.02a, B-CO-R013.03, B-CO-R013.03a, B-CO-R013.03b, B-CO-R013.04, B-CO-R013.05, B-CO-R013.06, B-CO-R016.01, B-CO-R016.01a, B-CO-R016.01b, B-CO-R016.01c, B-CO-R016.02.
+
+**Existing capital:** CO HOME L72/74,92,109–132,146; A1/A2/A5 material power; effective B-D02-CR02 acquired conditions of continued life; R87/P3 bounded related capital.
+
+**Meaning and remaining boundary:** Conation need not have an object. Attraction, necessity, pressure, actual flow, efficacy, recognition and love distinct; actual deprivation not required to establish acquired conditions of life. Need reference, expectation, particular striving object, possible end, trial and motive require distinct historical evidence. No adult category default, hopeful infant or universal energy law.
+
+**Existing criterion routes:** CO-CIC-004.01, CO-CIC-004.02, CO-CIC-006.01, CO-CIC-006.02, CO-CIC-007.01, CO-CIC-007.05, CO-CIC-013.01, CO-CIC-013.02, NEIGHBOR-CIC-011.01.
+
+### Immediate plural response versus durable organization and differentiated motive
+
+**Source:** B-CO-R014.01, B-CO-R014.02, B-CO-R014.02a, B-CO-R014.03, B-CO-R014.04, B-CO-R018.01, B-CO-R018.02, B-CO-R018.03, B-CO-R018.04.
+
+**Existing capital:** R87 runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1400–1408 composition; L1560–1592 typed admission; historical P3 p3_owner.py 233a89f2cf99c192717cb223a771af47efe3bbd2 L548–604 query/evaluate/commit; compression REVISE conserved. CO HOME L52/53,93/94,98,130/146; NEI L211/213,279/291.
+
+**Meaning and remaining boundary:** Immediate responses do not create durable wound, belief, relation or type. Mediator, tension and practice separately qualified. Availability without present use legitimate; wage stimulation and sense-conferring care can coexist with frustration. No net winner or intensity-to-motive inference. General recruitment under independently varied histories remains residual.
+
+**Existing criterion routes:** CO-CIC-002.02, CO-CIC-002.03, CO-CIC-006.02, CO-CIC-011.01, CO-CIC-011.02, CO-CIC-011.03, CO-CIC-013.01, CO-CIC-013.02, CO-CIC-013.03, CO-CIC-018.01, NEIGHBOR-CIC-011.01, NEIGHBOR-CIC-016.01.
+
+### Acquisition of new forms and means acting on earlier organization
+
+**Source:** B-CO-R015.01, B-CO-R015.01a, B-CO-R015.02, B-CO-R015.03, B-CO-R015.04, B-CO-R015.05, B-CO-R038.01, B-CO-R038.01a, B-CO-R038.02, B-CO-R038.03, B-CO-R038.04, B-CO-R039.01, B-CO-R039.02, B-CO-R039.03, B-CO-R039.04, B-CO-R039.05, B-CO-R041.01, B-CO-R041.02, B-CO-R041.03, B-CO-R041.04.
+
+**Existing capital:** R55 test d194b6071328e987c2347e93d255250173bd9703 L119–124 distinct acquired history and forged source rejection; R56 test 36ee6ab0896f4de306cae8a61edc4397da841f91 L98–108 same objective event/different apprehension, expired sign/unissued ID negatives. R87 exact suite; R15 adverse age-window conserved. CO HOME L82,95–105,122/132,177,194/198,208/218.
+
+**Meaning and remaining boundary:** Acquisition of kind, availability, exercise, tentative analogy, transfer, joint settlement and mastery differ. New capacity can make old end feasible without new desire; false/defensive/inhibited use and no novelty lawful. Generative breadth can narrow or remain stable. No acquisition inferred from fluent description or missing history.
+
+**Existing criterion routes:** CO-CIC-003.01, CO-CIC-005.01, CO-CIC-005.02, CO-CIC-009.02, CO-CIC-009.03, CO-CIC-010.01, CO-CIC-010.02, CO-CIC-010.03, CO-CIC-010.04, CO-CIC-018.01, CO-CIC-018.03, CO-CIC-013.03, NEIGHBOR-CIC-011.01, NEIGHBOR-CIC-016.01.
+
+### Actual private activity, standing organization and external settlement
+
+**Source:** B-CO-R036.01, B-CO-R036.02, B-CO-R036.02a, B-CO-R036.03, B-CO-R036.04, B-CO-R036.05.
+
+**Existing capital:** R87 reflective_regulation.py 3b4cd8991d9fe5648ab96d4bcce2114f96647aa4 L216–292 offer; L295–338 selected timed WAIT+private memory; L341–376 optional end admission. runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L463–502,1409–1425. A1 interval/A3 authority. CO HOME L175–208; NEI L211/213,275–297.
+
+**Meaning and remaining boundary:** Actual private event need not produce outward conduct or durable change. Imagined departure/apology not Other receipt, no invented childhood. Bounded text/one-tick WAIT carrier not general nonverbal, simultaneous or extended inner activity. No required disclosure. Proposal, operation, memory, optional new end and external settlement distinct.
+
+**Existing criterion routes:** CO-CIC-002.01, CO-CIC-009.01, CO-CIC-009.02, CO-CIC-009.03, CO-CIC-012.02, CO-CIC-032.02, NEIGHBOR-CIC-012.01, NEIGHBOR-CIC-012.02, NEIGHBOR-CIC-012.04, NEIGHBOR-CIC-016.03.
+
+### Prospectable object, independently settled trial, acquired means and enduring motive
+
+**Source:** B-CO-R017.01, B-CO-R017.02, B-CO-R017.03, B-CO-R017.03a, B-CO-R017.04, B-CO-R017.05, B-CO-R017.06, B-CO-R037.01, B-CO-R037.02, B-CO-R037.03, B-CO-R037.04, B-CO-R037.05, B-CO-R037.06, B-CO-R040.01, B-CO-R040.02, B-CO-R040.03, B-CO-R040.04, B-CO-R040.05.
+
+**Existing capital:** R87 development.py 58d1f944a4c788af3c8ac2e733f517f13127936c L510–562 received sign, possible object, ACTIONS-bounded means and POSSIBLE_NOT_ACQUIRED_MOTIVE; L608–630 actual trial and distinct later event. R51 test 3f7641fc02f28ee82df940a425d44b1a6f0c9169 L99–101 joint activity, abstention and forged counterpart negative. R55/R56 related. P2 model_cycle.py 231cab97b4bc5e2f40de3c45d179a68ba58585c5 L240–287,670–679 vs P3 typed effects.
+
+**Meaning and remaining boundary:** Actual noticing or entertaining can qualify prospectable object without trial or later uptake. Conceivable, desired, permitted, feasible, performed and learned differ. New method can reshape prior commitments without rewriting occurrence. Free-text object with bounded operative means partial, not open-ended sufficiency. Relief not gratitude, technical success not motive fulfillment. Failed, untried and null outcomes conserved.
+
+**Existing criterion routes:** CO-CIC-006.01, CO-CIC-006.02, CO-CIC-006.03, CO-CIC-006.04, CO-CIC-006.05, CO-CIC-006.06, CO-CIC-009.01, CO-CIC-009.02, CO-CIC-009.03, CO-CIC-010.02, CO-CIC-010.03, CO-CIC-011.03, CO-CIC-018.01, NEIGHBOR-CIC-012.01, NEIGHBOR-CIC-016.01.
+
+**Evidence boundary:** exact R87 checkout job 141044881539 previously ran 773 normal and 773 optimized; this round inspected source, not new organism execution. A5's review distinction conserved: CR01 and CR02 effective compositions do not establish separate original finding dispositions (F001/F012/A F12; F003/A F01/F03). CO-A and NEI-A/B complements remain open. Source-owner malformed base pointer correction verified locally and still held at owner. No scientific, human or protected claim. HOME proposals and paired receiving are not incorporation.
+
 ## G4-A A5 — review-route adjudication: qualified contribution, actual capture and caught vitality (2026-11-30)
 
 [Preceding A4](#g4-a-a4--effective-co-b-complement-to-a2-material-appropriation-2026-11-30) and A1 are retained. A5 receives the substantive scope challenge from independent [B04](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7300668241), without merging B's candidate or adjudicating its entire return. Machine `20f525acaf53b6a387a0dd0009c851075e3b3de9`; round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A5-20261130`. Ten exact source records (three original findings, four original field amendments, original CR04, D04 F004 qualification, provisional A C07) are conserved in this round, not a rival inventory. Effective CR04 reused from A4; no repeat parent replay. No new criterion or grade.
