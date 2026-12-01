@@ -220,6 +220,29 @@ jobs:
           sparse-checkout: |
             SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac
+          path: actual_r87
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+            SEAM/NEIGHBORMULCH/
+          sparse-checkout-cone-mode: true
+      - uses: actions/checkout@v4
+        with:
+          ref: d7303263fd13ad54db5b8b00f35f32dadce22083
+          path: b05_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md
+          sparse-checkout-cone-mode: false
+      - name: Acquire declared contemporary R87 source scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json"
       - name: Materialize recursive organization and B03 source-anchored MULCH
         shell: bash
         run: |
@@ -235,6 +258,8 @@ jobs:
           cp "$RUNNER_TEMP/co_effective_test_receipt.txt" bundle/
           python -B bundle/test_neighbor_mine_b04.py bundle | tee "$RUNNER_TEMP/b04_repair_test_receipt.txt"
           cp "$RUNNER_TEMP/b04_repair_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_actual.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/actual_r87_test_receipt.txt"
+          cp "$RUNNER_TEMP/actual_r87_test_receipt.txt" bundle/
           python -B - <<'PY'
           import sys
           from pathlib import Path
@@ -249,9 +274,11 @@ jobs:
           python -B bundle/neighbor_mine.py frontier bundle --organization --org-focus GROUP:B03:expressive_act_independent_receptions_optional_reentry --org-limit 20 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/MULCH_B03.json"
           python -B bundle/neighbor_mine.py build bundle CO-CIC-014.04 --organization --detail --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/BUILD_B03_CO.json"
           python -B bundle/neighbor_mine.py impact bundle N08 --organization --org-limit 12 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/IMPACT_B03_N08.json"
+          python -B bundle/neighbor_mine.py impact bundle ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::own_vocal_reception --organization --actual --org-limit 20 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/ACTUAL_R87_IMPACT.json"
+          python -B bundle/neighbor_mine.py frontier bundle --actual --org-limit 5 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/ACTUAL_R87_FRONTIER.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: neighbor-mine-r2-four-effective-b04-pinned
+          name: neighbor-mine-r87-actual-correspondence-pinned
           path: bundle/
           if-no-files-found: error
           retention-days: 7

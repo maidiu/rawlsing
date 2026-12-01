@@ -235,7 +235,7 @@ def main():
     v=sub.add_parser("validate"); v.add_argument("out",type=Path); v.add_argument("--expected-source-commit",required=True); v.add_argument("--expected-manifest-blob",required=True)
     for cmd in ("build","inspect","frontier","impact"):
         q=sub.add_parser(cmd); q.add_argument("out",type=Path); q.add_argument("--max-chars",type=int,default=3000)
-        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob");q.add_argument("--expected-package-manifest-sha256",required=True);q.add_argument("--organization",action="store_true");q.add_argument("--org-focus");q.add_argument("--org-limit",type=int,default=5);q.add_argument("--org-offset",type=int,default=0)
+        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob");q.add_argument("--expected-package-manifest-sha256",required=True);q.add_argument("--organization",action="store_true");q.add_argument("--org-focus");q.add_argument("--org-limit",type=int,default=5);q.add_argument("--org-offset",type=int,default=0);q.add_argument("--actual",action="store_true")
         if cmd in ("frontier","impact"):
             q.add_argument("--limit",type=int,default=5);q.add_argument("--offset",type=int,default=0)
             if cmd=="frontier":q.add_argument("--lane",choices=["CO","NEIGHBOR"])
@@ -247,7 +247,7 @@ def main():
     if a.cmd=="materialize": prepare(a.source.resolve(),a.out.resolve(),a.source_commit,a.manifest_blob,a.tool_commit); return
     if a.cmd=="validate": print(dump(verify(a.out.resolve(),a.expected_source_commit,a.expected_manifest_blob))); return
     ident=getattr(a,"id",None)
-    if a.organization and a.cmd in ("build","inspect") and ident and ":" in ident:
+    if a.organization and a.cmd in ("build","inspect","impact") and ident and ":" in ident:
         from neighbor_mine_org import query as org_query
         require((a.expected_source_commit is None)==(a.expected_manifest_blob is None),"EXPECTED_LOCK_PAIR_REQUIRED")
         if a.expected_source_commit is not None:
@@ -259,6 +259,14 @@ def main():
         if a.organization:
             from neighbor_mine_org import query as org_query
             response["organization"]=org_query(a.out.resolve(),a.cmd,ident,getattr(a,"lane",None),a.org_limit,a.org_offset,a.expected_package_manifest_sha256,a.org_focus,False)
+    if a.actual:
+        from neighbor_mine_org import trusted,resolve
+        from neighbor_mine_actual import view
+        db=trusted(a.out.resolve(),a.expected_package_manifest_sha256)
+        require((a.out.resolve()/"actual_source_lock.json").exists(),"ACTUAL_SCOPE_NOT_MATERIALIZED")
+        focus=resolve(db,a.org_focus if a.cmd=="frontier" else ident)
+        response["actual_correspondence"]=view(db,focus,a.org_limit,a.org_offset,getattr(a,"lane",None))
+        db.close()
     result=dump(response)
     require(0<a.max_chars<=500000 and len(result)<=a.max_chars,"OUTPUT_BOUND_EXCEEDED; narrow query or explicitly expand")
     print(result)

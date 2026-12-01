@@ -1,0 +1,31 @@
+import argparse,sqlite3,tempfile,shutil,json
+from pathlib import Path
+from neighbor_mine import require,sha
+from neighbor_mine_org import validate,query,conn,current,participant_bindings
+from neighbor_mine_actual import view,source_id,PKG
+p=argparse.ArgumentParser();p.add_argument("bundle",type=Path);p.add_argument("--expected-lock-sha256",required=True);a=p.parse_args();root=a.bundle.resolve()
+m=validate(root,a.expected_lock_sha256);n=m["counts"]["actual_implementation"];D=sha((root/"MANIFEST.json").read_bytes())
+require(n["implementation_modules"]==77 and n["source_files"]==81 and n["actual_relation_witnesses"]==6 and n["specified_parent_comparisons"]==4 and n["derived_proposed_transformations"]==1,"ACTUAL_DECLARED_SCOPE")
+c=conn(root/"neighbor_mine.sqlite");q=view(c);require(q["parents_with_this_proposed_correspondence"]==4 and q["objects_without_this_slice_witness"]>0,"ACTUAL_UNASSESSED_CONSERVATION");print("ACTUAL_R87_SCOPE",json.dumps({k:v for k,v in n.items() if k not in ("scope","execution")}),"SOURCE_OBJECTS",q["actual_source_objects"],"UNASSESSED",q["objects_without_this_slice_witness"])
+for i in ("CO-A:CO-A-R54","CO-B:B-CO-R075","NEIGHBOR-A:NEI-A-R052","NEIGHBOR-B:NB-R062"):
+    ident="CORRESPONDENCE:R87:B05:"+i;v=current(c,ident,True);require(v["payload"]["adequacy"]=="PARTIAL_BOUNDED_NOT_FULLY_ADJUDICATED","ACTUAL_FALSE_PROMOTION")
+    pins=participant_bindings(c,v["version"]);require(pins[0]["asserted_endpoint"]["id"]==i and all(x["disposition"]=="EXACT_PIN_CURRENT" for x in pins),"ACTUAL_EXACT_PARTICIPANTS")
+    require(view(c,i)["qualified_transformations"],"ACTUAL_SPEC_TO_TRANSFORMATION")
+actual=source_id(PKG+"expectation_afterlife.py","own_vocal_reception")
+v=view(c,actual,limit=20);require(any(x["id"].startswith("CORRESPONDENCE:R87:") for x in v["focused_relations_and_correspondence"]) and v["qualified_transformations"],"ACTUAL_REVERSE_TO_SPEC_AND_TRANSFORMATION")
+print("ACTUAL_BOTH_DIRECTIONS_PASS")
+q=query(root,"build",actual,expected=D,expand=True);require(q["object"]["payload"]["call_sites_grade"]=="STATIC_SYNTAX_ONLY_NOT_RESOLVED_OR_EXECUTED","ACTUAL_STATIC_NOT_CAUSAL")
+c.close()
+def red(fn,msg):
+    try:fn()
+    except ValueError as e:require(msg in str(e),"ACTUAL_WRONG_RED:"+str(e));print("ACTUAL_RED",msg)
+    else:raise ValueError("ACTUAL_RED_ACCEPTED:"+msg)
+with tempfile.TemporaryDirectory() as t:
+    b=Path(t)/"bundle";shutil.copytree(root,b);db=b/"neighbor_mine.sqlite"
+    f=b/"actual_source"/(PKG+"expectation_afterlife.py");raw=f.read_bytes();f.write_bytes(raw+b"\n# corruption")
+    red(lambda:validate(b,a.expected_lock_sha256),"ACTUAL_SOURCE_BYTES");f.write_bytes(raw);validate(b,a.expected_lock_sha256)
+    old=db.read_bytes()
+    with sqlite3.connect(db) as d:d.execute("DELETE FROM org_participant WHERE version=(SELECT version FROM org_head WHERE object_id='ACTUAL-REL:R87:own_vocal_evidence')")
+    red(lambda:validate(b,a.expected_lock_sha256),"ORG_ROUNDTRIP:org_participant");red(lambda:query(b,"build",actual,expected=D),"QUERY_DB_HASH_MISMATCH")
+    db.write_bytes(old);validate(b,a.expected_lock_sha256)
+print("ACTUAL_R87_AUTHOR_COURT_PASS_NOT_INDEPENDENT_ACCEPTANCE")
