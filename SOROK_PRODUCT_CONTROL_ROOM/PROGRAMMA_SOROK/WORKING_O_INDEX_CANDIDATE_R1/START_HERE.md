@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-B B03 — contrast-led recovery and parallel grounds of reachability (2026-11-30)
+
+[Exact B03 scope and reusable contrast-led recovery R1](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b03--contrast-led-recovery-and-parallel-grounds-of-reachability-2026-11-30); machine `6bfc166f7a8b540c72f15ca577c4f2a61d762c46`. Existing 191 criteria unchanged in grade; six enriched. A2 exact additive fields/round/readable deltas conserved from f532291f42b8ad49a44982ae93cc5009bc65e978; B01/B02 intact. SOROK52 and R87 R30 distinguish routes; same-target different-authority selective revocation and dependency propagation not established by scoped witness. Tool-side projection and two controlled loss counterexamples exercised; full effective overlay replay and fresh-successor test held. Next: use A's actual replay instrument when accessible and replay a selected A/B route parent, test ordered amendments/negative recovery; pursue actual relation-mediated access changes with competent owners. No new engineering or authority.
+
 ## G4-B B02 — acquired power transforms the relation that produced it (2026-11-30)
 
 [Exact coupled B02 correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b02--acquired-power-transforms-the-relation-that-produced-it-2026-11-30); machine `55b1095663da09187f614ddb45d273fb26f48eb1`. Seven existing criteria enriched, no new IDs or grade change. Acquired ability → changed actual requirement for another's labor → allocation/control of released means/time → independently possible next activity → separate receipts and possible reconstitution. R87 technique, material outcome and per-actor allocation conserved, not evidence of full reciprocal joint. A1/B01 conserved; no fresh runtime execution, review or owner/protected receiving. Next: trace actual relation-mediated access/obligation changes across another relationship, beginning with owner response and exact effective HOMESPEC replay for selected demand, not generalized extraction. HQ_CURRENTNESS_HOLD scoped to full authority/currentness, full effective overlay and owner receiving.
@@ -7,6 +11,10 @@
 ## G4-B B01 — relational causation beyond witnessed reception (2026-11-30)
 
 B01 derived from R17; A1 independently conserved in this candidate against R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. [Four proposed refinements](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b01--relational-causation-beyond-witnessed-reception-2026-11-30), machine `4287ce8fedecedfa7762134ebb8ce6974477abb8`: polycentric formative causation, fallible self-position, false account as actual shared history, and relation-conditioned self-knowledge. 191 criteria in this B candidate only; all 187 R17 criteria, 58 clusters, 719 routes and prior grades preserved. No primary grade promotion or protected write. A/PM adjudication and HOME incorporation held. [Matching proposed pair](PROPOSED_PROTECTED_RECEIVING_20261121.md#g4-b-b01--matching-proposed-paired-addition). Continue from the four exact source-grained refinements, not general R1–R17 replay.
+
+## G4-A A2 — objectified labor, appropriation and material rights
+
+[Read A2 causal joints and original leaf routes](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a2--objectified-labor-appropriation-and-material-rights). Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open. Actual production, independent maintenance, unequal benefit, access/title/permission and historically formed meanings are distinct. R15/R16 controller/debit adverse source scope conserved. No new execution or B acceptance.
 
 ## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
 

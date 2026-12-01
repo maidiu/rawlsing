@@ -1,5 +1,62 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## G4-B B03 — contrast-led recovery and parallel grounds of reachability (2026-11-30)
+
+**PROPOSED** — machine `6bfc166f7a8b540c72f15ca577c4f2a61d762c46`; 6 existing criteria enriched, no new criterion or primary grade, 191/58/719 conserved. A2 exact 11 field additions and round received into this isolated branch as documentary conservation only, no B01/B02 adoption or independent A2 semantic acceptance.
+
+**Finding:** Several historically established routes can make the same target reachable under distinct authorities, scopes and effective times. Revoking one must neither collapse all access nor revive another route by affection, implied consent or an unrelated grant. A third party can change a dependency of one route while the relationship remains emotionally unchanged; actual participation, actor appraisal and downstream opportunities then diverge. Separate alternative sufficient paths from simultaneous required predicates; no universal OR law over conflicting rights.
+
+**HOME:** [CO L367–378](https://github.com/maidiu/rawlsing/blob/1b040e100c07d4100b87389fd03cf8542a154f65/SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md#L367-L378); [NEIGHBOR L343–347](https://github.com/maidiu/rawlsing/blob/af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2/SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md#L343-L347). SOROK52 Q-ACCESS-001 at 865b5b01e1a27e99020cf2bb389af8cd4c874b57, blob cd664cf5a31db725db437f1a4ab9e33b045c511d L84–97: target, mode, basis, controller, scope, conditions, temporality, revocability, dependencies, provenance; no mandated new storage schema. Frozen CIC CO-L0761/0829 and NEIGHBOR-L0321/0323/0325 conserved. Existing CO-CIC-016.01 and NEIGHBOR-CIC-018.01 partial; R2, R14 and A2 complementary.
+
+**Actual source:** R87 #1442 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac: SEAM/NEIGHBORMULCH/neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L394–428 surrender_entry_permission removes only the user's own controlled-site admission; commit does not edit actor state; no public/foreign waiver. R30 test blob ba66975e653ed32c678f2d80763c473939c5059a L39–110 asserts actual MOVE blocked, other admitted users retained, distinct mail send/open, preserved joint practice, optional new private end and subsequent REST/WAIT. Existing R14 recorded investigator-observed job 141044881539, not rerun here. CO material_conjunction.py d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd L109–139 qualifies applicable ALL_OF rules with BLOCKED/UNRESOLVED/PERMITTED; not a demonstrated general alternative-route topology. A2 actual ownership/access/debit discrepancy preserved.
+
+**Residual:** R30 shows independent survival of a different channel, not selective revocation of two different lawful grounds for the same target/mode or propagation of a changed third-party dependency into subsequent independently performed activity. Exact owner and applicable rights law matter; no automatic aggregation of permission, no universal runtime absence. Existing primary grades unchanged. Effective full CO/NEI A/B overlays not replayed for this scope; matching worker counterparts and current owner interpretation open.
+
+**Discriminating comparison:** Hold target, actor history and affection fixed. Establish two separately lawful same-target routes with distinct controllers and provenance; sever one without silently altering the other, show actual remaining eligible/performed act where conditions permit. Independently remove a required third-party dependency of the remaining route, observe qualified blocked/unresolved vs valid alternative; restore only the authorized dependency and read actual later act. Distinguish route existence, effective permission, co-present opportunity, independent choice and receipt, and preserve rights conflicts/negative cases. No universal compulsory act or revaluation.
+
+**HOME-local proposed wording:** CO L377–378: “The same target may be reachable through several historically independent grounds. A change in a third party's activity or authority may invalidate only one path, while a distinct valid ground survives; distinguish alternative sufficient routes from required conjunctive conditions. Neither affection nor recovered conversation reinstates authority; actual later activity and separately received significance are distinct.” NEIGHBOR L345–347: “Preserve each independently grounded route's provenance, controlling authority and dependencies even when the target and mode coincide. Revocation/surrender or changed third-party conditions must have the actual selective consequence warranted by that ground, including continued access through another lawful route, refusal or unknown when appropriate. No inferred permission, participation or appraisal.”
+
+### Reusable method — contrast-led two-way recovery R1
+
+Start with a concrete HOME contrast (what changes, what is held fixed, whose activity/power, what remains possible or forbidden), not a criterion count. Read current HOME exact passages plus frozen source routes. Recover both A/B effective constituents via their actual ordered amendments; retain original IDs, source bodies, negative conditions and alternative interpretations. If replay is unavailable, distinguish source/overlay uncertainty from substantive conclusion. Consult CIC criterion and related rounds, historical SOROKUDA source, exact ledger producer and reader; test a causal edge, not a noun.
+
+Keep six failure classes separate: SOURCE_NOT_CONSERVED (requires proof original lost); DECOMPOSITION_INADEQUATE (one criterion suppresses distinct demands); JOINT_UNREPRESENTED (conditions present but their causal relation not explicit); NAVIGATION_INADEQUATE (evidence exists but route is too coarse or misleading); JUDGMENT_OPEN (qualified evidence or rival meaning unresolved); IMPLEMENTATION_INSUFFICIENCY_AT_SCOPE (requires exact source/consumer/contrast, never inferred from missing document). More than one can apply. Only assert what inspected evidence supports.
+
+Tool-side minimal projection, not a new registry: use exact blob from fetch_file metadata then fetch_blob; parse in tool, select IDs and anchors, output a whitelist. Never print a record, result object, parent array, full diff or ledger. Fail rather than silently truncate; reduce IDs or request explicit next fields. Example (Code Mode, j parsed from exact CIC blob, ids and anchors chosen by adjudicator):
+
+```js
+function project(j, ids, anchors) {
+  const c = j.obligations.flatMap(o => o.criteria);
+  const p = Object.values(j.paragraph_routes).flat();
+  return {
+    criteria: ids.map(id => {
+      const x = c.find(q => q.id === id);
+      if (!x) throw Error("UNKNOWN_ID " + id);
+      return {id, status:x.criterion_status,
+        requirement:x.acceptance_candidate, remaining:x.remaining_boundary,
+        prs:[...new Set(x.evidence.map(e => e.pr))],
+        enrichments:Object.keys(x).filter(k =>
+          /^(homespec_receiving_|integrative_constitutive_|g4_b_)/.test(k))};
+    }),
+    routes:anchors.map(id => {
+      const x = p.find(q => q.source_anchor === id);
+      if (!x) throw Error("UNKNOWN_ANCHOR " + id);
+      return {id, grade:x.route_grade, range:[x.start_line,x.end_line],
+        clusters:x.obligation_ids};
+    })
+  };
+}
+function emit(x, max=3000) {
+  const s=JSON.stringify(x);
+  if(s.length>max) throw Error("OUTPUT_BUDGET_EXCEEDED "+s.length);
+  text(s);
+}
+```
+
+This only routes evidence; exact selected enrichment/leaf/negative/ordered-amendment fields must then be opened separately. For ledger PR records output only exact source bodies, consumer, grade, review and relevant named functional relationship; no recursive object printing. Compare the ordered sequence and exact effective values, not set membership or counts. Where a discrepancy is found, preserve rival source and disposition in existing CIC, not a new inventory. Stop after one causal finding and guarded publication.
+
+**Counterexamples actually exercised in tool-side memory.** At exact A2 machine, projected two primary criteria CO-CIC-016.01/NEIGHBOR-CIC-018.01 and routes NEIGHBOR-L0323/CO-L0829; both primary grades partial, both criterion evidence PR1272, route anchors map to different clusters. Followed R2/R14 scoped enrichments and SOROK52 to actual R87 code/R30 test, exposing parallel-grant joint and existing partial witness. Synthetic in-memory mutation of A2 NEI-A-R021.C07 from 'can diverge' to 'move together' preserved ID and source anchors while reversing proposition; exact content comparison distinguished them. Reversing A1 CO-A-R110's three applied amendment records preserved cardinality and unordered membership but differed in sequence. These are controlled documentary counterexamples, not actual altered repo or execution of existing validator, nor evidence reverse replay necessarily changes semantics. B01/B02 diagnosis: B01 frozen source routes CO-L0807/0809/0816/0818/0847 all map only to CO-CIC-017 at R17; explicit route grade PROVISIONAL_RANGE_ROUTE...SEMANTIC_REVIEW_PENDING. Prior CO-CIC-017.01/.02 cover separate receipt/cross-domain mediation, not each exact causal distinction; B01 proposed four new criteria, not proof of source loss or missing runtime. B02 joined acquired capacity to changed necessity of enabling labor; individual conditions already represented by CO-CIC-007.05/017.02/020.03 and NEIGHBOR-CIC-020.02/.03, no standalone new identity. A2 independently adds appropriation/reproduction-cost joint; overlap conserved, not evidence of A/B agreement or full effective leaves. check_cic.py b2e492562e42c06fa1d61d25ff410fd76e22c011 L99–149 checks counts, pinned range, refs, grade/denominator, not semantic sufficiency. A2's actual embedded effective leaf routes are useful and preserved exactly here. Neither test was an actual validator run or independent successor trial. Full effective parent reconstruction and blind fresh-successor test pending; A's prospective separate compact apparatus not located at inspected cuts. Test actual A1/A2 embedded parent/leaf routes, not claim unseen apparatus defective. B01/B02 owner responses/incorporation and independent review held. Full currentness/lease not established. Use A's forthcoming reconstruction instrument where available rather than building rival replay machinery.
+
 ## G4-B B02 — acquired power transforms the relation that produced it (2026-11-30)
 
 **PROPOSED coupled constitutive obligation; no primary grade change.** Machine `55b1095663da09187f614ddb45d273fb26f48eb1`; B01 predecessor `3b9089fca4857a771af0d23de9e6d3524db37860`. CO-CIC-007.05, CO-CIC-017.02, CO-CIC-017.03, CO-CIC-020.03, NEIGHBOR-CIC-020.02, NEIGHBOR-CIC-020.03, NEIGHBOR-CIC-016.07. No new criterion identities; existing 191 criteria, 58 clusters and 719 frozen routes conserved by inverse comparison.
@@ -30,6 +87,63 @@
 **Historical and implementation boundary:** Court9 six-grain distinction (blob `f31e9f08c71e94c44ca05e4b83ff18dfcaebb4d4`) remains an open court, not adoption; retain separate counterpart model and relation-conditioned organization. At R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, inspected relational_metabolism.py L308–350 and runtime.py L1535–1548: bounded prior model rows enter witnessed developmental proposal, not explicit direct actor_attempt field at L478–503; indirect situated path not excluded. R26 test L48–170 and R57 named tests observed in CO job 141044881443 (773 tests each normal/optimized, both OK); R48 mechanism L247–347 inspected, prior execution attributed to R5. No new runtime tests, universal absence, executed failure or new upstream adjudication. Exact source blobs and A/B routes are in the four machine rows.
 
 **Remaining and custody:** selected NEIGHBOR effective amendments checked; selected CO A/B original propositions checked, full CO effective overlay replay held. A/PM adjudication, competent HOME incorporation and protected receiving remain pending. Do not replace R17, historical source/consumer evidence or owner authority. Recheck independent exact A head before integration; if IDs collide, reconcile rather than renumber silently. Proposed matching pair in existing PROPOSED_PROTECTED_RECEIVING_20261121.md. Next: determine whether actual causal effects of historically formed relations on other relations, especially material authority and changed practical possibility, have separately conserved effective A/B leaves and actual consumer routes. No repetitive general extraction and no construction blockade.
+
+## G4-A A2 — objectified labor, appropriation and material rights
+
+Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open.
+
+**Joined causal meaning:** A continuing person acts through objectified collective history. Labor can produce the means for later recruitment while its output and saved time are controlled by another. The same activity can sustain one relation and undermine another. Material state, ownership, effective control, custody, permission, ability, labor, compensation and actor-specific meaning remain distinct. The world settles actual consequences independently of actor or visitor appropriation of their meaning. RŪḤ: whose activity sustains these conditions, whose time and powers are appropriated, and whose independent activity changes? No compulsory alienation, recognition, intimacy or psychic change.
+
+### Objectified activity persists as independently consequential conditions
+
+Existing criteria: CO-CIC-007.02, CO-CIC-007.05, NEIGHBOR-CIC-006.02, NEIGHBOR-CIC-006.03. Original leaf identities: CO-A-R25.C01, CO-A-R25.C02, CO-A-R25.C03, NEI-A-R022.C01.
+
+**Capital:** R87 material_objects.py 3b0f2fd54d1624e98ee603ec234839c22d5917c7 L37–76 actual artifact, maker/owner and labor history; L88–124 distinct worker repairs same object; L181–220 ambient wear consumed by ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L45–56/88. Existing R14/R15/R28 scopes conserved.
+
+**Residual:** Artifact durability is not general institutional/social-right maintenance. Independent effects on several lives need actual subsequent consumer; unrecognized maintenance and illustrative uncalibrated wear rate remain distinct.
+
+### Produced power, control of output and appropriation are distinct
+
+Existing criteria: CO-CIC-007.01, CO-CIC-007.05, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Original leaf identities: CO-A-R25.C04, CO-A-R26.C02, CO-A-R26.C03, CO-A-R26.C04, NEI-A-R022.C03, NEI-A-R022.C04.
+
+**Capital:** R87 artifact source: maker and owner distinct, output recipient and real debit recorded; repair retains title and uses acquired technique. Existing CIC R28 .90 vs .80 and denied grant, not full labor contract. Historical R4 M20/M24/C7/E14/PRE-A0/SOROK 73/74 routes conserved.
+
+**Residual:** Actual wages/appropriated efficiency gain, enforceability, experienced joy or estrangement do not follow from owner!=maker. R15/R16 controller/debit inconsistency and existing SR-P055 retained, no new defect execution. Objectification is not automatically alienation.
+
+### The same productive activity can sustain and undermine different relations
+
+Existing criteria: CO-CIC-007.02, CO-CIC-007.05, CO-CIC-019.01, CO-CIC-024.06. Original leaf identities: CO-A-R26.C01, CO-A-R26.C04, CO-A-R25.C02.
+
+**Capital:** A1 order_cost/effort; R6/R31 matched histories; R87 ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L45–56 period allocation before world clock advances. R4 historical contradictory reproduction and structural strata complementary.
+
+**Residual:** Actual provision does not establish care time or recognition. Time saved by competence need not accrue to worker. Preserve affected persons, competing activities, own/Other costs and subsequent recruitment; no compulsory felt contradiction or harm.
+
+### Material state, permission, custody and title have different causal effects
+
+Existing criteria: CO-CIC-007.01, CO-CIC-007.04, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Original leaf identities: NEI-A-R021.C01, NEI-A-R021.C02, NEI-A-R021.C03, NEI-A-R021.C04, NEI-A-R021.C05, NEI-A-R021.C06, NEI-A-R021.C07.
+
+**Capital:** R87 world.py f4f209d79758c8429ebb3535f60b022a19a74721 L413–428 effective controller, L466–484 exact debit, L683–706 artifact vs generic operation; material_conjunction.py d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd L109–139 rules/unknown. R14/R15/R16 grant/food/control/finite view retained.
+
+**Residual:** Show vs possession; loan vs safekeeping and their return duties; gift vs sale and price/title; alteration/repair vs withholding/reclaiming; scarcity/competing claims; actual unauthorized taking vs rejected permission; later regret vs completed transformation; divergent meanings. Full transaction matrix/general transfer/unauthorized taking not established in inspected path. Object-specific local controller/direct stock subtraction vs generic effective controller/exact debit remains existing owner-held static discrepancy.
+
+### Actor-specific historical significance does not establish material control
+
+Existing criteria: CO-CIC-007.05, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.03, NEIGHBOR-CIC-006.07. Original leaf identities: NEI-A-R021.C07, NEI-A-R022.C01, NEI-A-R022.C02, NEI-A-R022.C03, NEI-A-R022.C04, NEI-A-R022.C05, CO-A-R26.C03.
+
+**Capital:** R87 material_objects.py L37–76 separates actual material history from actor meaning; declaration not proof of operative meaning. Existing R4/R12/R14 and relational person/other/event mediation routes retained.
+
+**Residual:** Meaning through actual history, own/Other access and recruitment; no object symbolism dictionary or new psyche. May vary by actor/audience/occasion or be ordinary. Loved rented home/expert nonowner not necessarily alienated. No new psychological execution or independent acceptance.
+
+### Source conservation and receiving
+
+- CO-A-R25, base `d55f149dd88add6db109ec7c54b27cc5106e8777`; CO-A-R25.C01, CO-A-R25.C02, CO-A-R25.C03, CO-A-R25.C04. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- CO-A-R26, base `d55f149dd88add6db109ec7c54b27cc5106e8777`; CO-A-R26.C01, CO-A-R26.C02, CO-A-R26.C03, CO-A-R26.C04. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- NEI-A-R021, base `829c68da07c382ed1f24b28d686e17040e772982`; NEI-A-R021.C01, NEI-A-R021.C02, NEI-A-R021.C03, NEI-A-R021.C04, NEI-A-R021.C05, NEI-A-R021.C06, NEI-A-R021.C07. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- NEI-A-R022, base `829c68da07c382ed1f24b28d686e17040e772982`; NEI-A-R022.C01, NEI-A-R022.C02, NEI-A-R022.C03, NEI-A-R022.C04, NEI-A-R022.C05. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+
+CO-A 12 ordered overlay partitions screened at selected IDs: 8d1fb587d962a388c649cd91723fe7aa416265d6 / 09e93de93be97784610b10180d7f1b28a95eac99 / 33e7d94ac87e784292fe3b8177bd4bc1e9a9b026 / 5cef18dc459f3b866819ccc34afeffd20240f9d2 / 5009850e889e66dfd073762caceee062a49dad68 / c36387e79ad76e3cac74f3cdae753cfd767b347a / 930d22ae46303a8ef855232bad740ddb29cb3551 / 94034eaa6cd4ae71709eb699875ef67cd2ba70ca / 891d188dd1c5aec161203d9cf2211c1a5f63cc96 / 307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e / 1178531c4d73efadd35109b467696ffc19d25fd1 / 5d34991f71439b0b70367326b09b5a94b575ec23. No selected parent/leaf amendment. A08T2 R156 composition scope routes R25 without new grade. NEI-A two active overlays a546a18c3d1ecffd627c96a9e13ba6769853d191 / a8c7825744d62dbe1f803211d7d36350c6151603 screened; no selected amendment. B complementary R4/R14/R15/R16 preserved, no B effective-parent replay.
+
+CO HOME #1371 at `1b040e100c07d4100b87389fd03cf8542a154f65` L138–150; NEIGHBOR HOME #1332 at `af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2` L114–120. Propose reciprocal point-of-use wording through competent owners; incorporation not established. No protected lease or new B adoption. Full contemporary task/authority and independent review held.
 
 ## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
 
