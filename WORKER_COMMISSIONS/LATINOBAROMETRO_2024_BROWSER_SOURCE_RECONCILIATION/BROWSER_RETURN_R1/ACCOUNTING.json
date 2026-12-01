@@ -1,0 +1,40 @@
+{
+  "input_csv_rows": 195,
+  "input_native_variables": 332,
+  "exact_pairs": 38,
+  "exact_csv_only": 157,
+  "exact_native_only": 294,
+  "prior_H1_pairs": 164,
+  "mapped_csv_rows": 195,
+  "mapped_native_variables": 295,
+  "native_only": 37,
+  "dispositions": {
+    "VERIFIED_ITEM_COUNTERPART_DIFFERENT_CODE_FRAME": 132,
+    "DIFFERENT_REPRESENTATION_POSTCODING_HOLD": 6,
+    "CONFIRMED_CSV_OPTION_DEFECT": 33,
+    "DIFFERENT_REPRESENTATION": 18,
+    "VERIFIED_ITEM_COUNTERPART_LABEL_VARIATION": 6
+  },
+  "representation": {
+    "SINGLE_ITEM": 149,
+    "OPEN_POSTCODED": 3,
+    "SCALE": 23,
+    "MENTION_SLOTS": 2,
+    "INDICATOR_BATTERY": 11,
+    "OPEN_AGE": 3,
+    "OPEN_EDUCATION": 3,
+    "DATE_COMPONENTS": 1
+  },
+  "native_dispositions": {
+    "NATIVE_ADMIN_SAMPLE_FIELD": 26,
+    "NATIVE_ONLY_RESPONDENT_DEMOGRAPHIC": 2,
+    "REPRESENTED_ITEM": 295,
+    "MATERIAL_QUESTIONNAIRE_ITEM_OMITTED": 2,
+    "DERIVED_RECODE_NATIVE_LABEL": 4,
+    "NATIVE_ONLY_PARTY_CLASSIFICATION_HOLD": 2,
+    "NATIVE_WEIGHT": 1
+  },
+  "patch_operations": 69,
+  "patch_rows": 33,
+  "prior_exact_anti_join_data_rows": 451
+}
