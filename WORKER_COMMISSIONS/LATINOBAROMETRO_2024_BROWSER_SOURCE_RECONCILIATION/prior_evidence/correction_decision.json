@@ -1,0 +1,256 @@
+{
+  "corrected_csv_returned": false,
+  "csv_action": "preserve input byte-for-byte",
+  "field_or_label_differences_classified_as_defects": false,
+  "near_miss_candidates": {
+    "exact_name_candidates_not_corrected": [
+      {
+        "csv_label_count": 3,
+        "csv_var_name": "S1",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-1",
+          "-2",
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "96"
+        ],
+        "native_label_count": 18,
+        "native_variable": "S1",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 4,
+        "csv_var_name": "S3",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-1",
+          "-2",
+          "4"
+        ],
+        "native_label_count": 6,
+        "native_variable": "S3",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 4,
+        "csv_var_name": "S10",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-1",
+          "-2",
+          "-3",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "native_label_count": 12,
+        "native_variable": "S10",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 0,
+        "csv_var_name": "S11",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "native_label_count": 17,
+        "native_variable": "S11",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 0,
+        "csv_var_name": "S12",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "0",
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "native_label_count": 18,
+        "native_variable": "S12",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 0,
+        "csv_var_name": "S17",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-5"
+        ],
+        "native_label_count": 1,
+        "native_variable": "S17",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 0,
+        "csv_var_name": "S20A",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-5",
+          "1",
+          "2"
+        ],
+        "native_label_count": 3,
+        "native_variable": "S20A",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 5,
+        "csv_var_name": "S21A",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-1",
+          "-2",
+          "-3",
+          "-6",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "19"
+        ],
+        "native_label_count": 13,
+        "native_variable": "S21A",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 0,
+        "csv_var_name": "S21B",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "0",
+          "1",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ],
+        "native_label_count": 18,
+        "native_variable": "S21B",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      },
+      {
+        "csv_label_count": 6,
+        "csv_var_name": "P55ST",
+        "disposition": "HOLD",
+        "exact_name_match": true,
+        "native_codes_absent_from_csv": [
+          "-1",
+          "-2"
+        ],
+        "native_label_count": 6,
+        "native_variable": "P55ST",
+        "reason": "exact variable name is necessary but not sufficient: the CSV is a derived normalized product with a different missing/special code frame and unproven source edition/grain"
+      }
+    ],
+    "naming_anomalies_not_renamed": [
+      {
+        "csv_var_name": "P6NIOJ",
+        "issue": "transposed letters and non-Q prefix",
+        "probable_native_counterpart": "P6NOIJ"
+      },
+      {
+        "csv_var_name": "Q56N12",
+        "issue": "battery member prefix N differs from native ST",
+        "probable_native_counterpart": "P56ST.12"
+      },
+      {
+        "csv_var_name": "S1.A",
+        "issue": "CSV inserts a dot absent from the native name",
+        "probable_native_counterpart": "S1A"
+      },
+      {
+        "csv_var_name": "Q14STGBSCF",
+        "issue": "native trust item has no CSV row",
+        "probable_native_counterpart": "P14ST.F"
+      }
+    ],
+    "note": "These are the strongest near-miss candidates. None satisfies exact identity with the CSV code frame, so none was changed."
+  },
+  "reasons": [
+    "zero non-empty exact full-label-map matches between CSV rows and native label sets",
+    "all 38 exact-name pairs have non-identical label maps",
+    "native and CSV use incompatible missing/special code frames",
+    "CSV and native represent different grains",
+    "the P-to-Q naming transform is a hypothesis with demonstrated non-alignment, not identity proof",
+    "label-set names collide but contents differ",
+    "question_text is excluded from comparison and cannot support semantic mapping"
+  ],
+  "safe_corrections_found": []
+}

@@ -1,0 +1,372 @@
+{
+  "all_checks_ok": true,
+  "checks": [
+    {
+      "actual": true,
+      "check": "file:inputs/FLEET_COMMISSION.md:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 10219,
+      "check": "file:inputs/FLEET_COMMISSION.md:bytes",
+      "expected": 10219,
+      "ok": true
+    },
+    {
+      "actual": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "check": "file:inputs/FLEET_COMMISSION.md:sha256",
+      "expected": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 99102,
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:bytes",
+      "expected": 99102,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:sha256",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/SOURCE_IDENTITY.md:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 644,
+      "check": "file:inputs/SOURCE_IDENTITY.md:bytes",
+      "expected": 644,
+      "ok": true
+    },
+    {
+      "actual": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "check": "file:inputs/SOURCE_IDENTITY.md:sha256",
+      "expected": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/metadata_extraction_receipt.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 586,
+      "check": "file:inputs/metadata_extraction_receipt.json:bytes",
+      "expected": 586,
+      "ok": true
+    },
+    {
+      "actual": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "check": "file:inputs/metadata_extraction_receipt.json:sha256",
+      "expected": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/preliminary_triage_lbm2024.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 3382,
+      "check": "file:inputs/preliminary_triage_lbm2024.json:bytes",
+      "expected": 3382,
+      "ok": true
+    },
+    {
+      "actual": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "check": "file:inputs/preliminary_triage_lbm2024.json:sha256",
+      "expected": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/source_dictionary_readstat.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 183506,
+      "check": "file:inputs/source_dictionary_readstat.json:bytes",
+      "expected": 183506,
+      "ok": true
+    },
+    {
+      "actual": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "check": "file:inputs/source_dictionary_readstat.json:sha256",
+      "expected": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "ok": true
+    },
+    {
+      "actual": 6,
+      "check": "manifest:file_count",
+      "expected": 6,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:native_binary_included",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:respondent_records_included",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:question_text_comparison_authorized",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "consistency:csv_sha256_identity_vs_csv",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "check": "consistency:native_sha256_identity_vs_receipt",
+      "expected": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "ok": true
+    },
+    {
+      "actual": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "check": "consistency:native_sha256_identity_vs_dictionary",
+      "expected": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "ok": true
+    },
+    {
+      "actual": "0746159f66d5c808e331f85b6d80a1cd9fd1119f49e9ad7a1ddfa8646dde5b68",
+      "check": "consistency:archive_sha256_manifest_vs_receipt",
+      "expected": "0746159f66d5c808e331f85b6d80a1cd9fd1119f49e9ad7a1ddfa8646dde5b68",
+      "ok": true
+    },
+    {
+      "actual": {
+        "metadataonly": true,
+        "returned_data_rows": 0
+      },
+      "check": "consistency:receipt_metadataonly",
+      "expected": {
+        "metadataonly": true,
+        "returned_data_rows": 0
+      },
+      "ok": true
+    },
+    {
+      "actual": {
+        "native_binary_staged": false,
+        "respondent_records_staged": false
+      },
+      "check": "consistency:receipt_no_native_or_records_staged",
+      "expected": {
+        "native_binary_staged": false,
+        "respondent_records_staged": false
+      },
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "consistency:receipt_temporary_native_deleted",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": {
+        "column_names": 332,
+        "declared": 332
+      },
+      "check": "consistency:dictionary_variable_count",
+      "expected": 332,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "consistency:triage_csv_sha256",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "workspace:no_native_binary_staged",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": {
+        "bom": false,
+        "encoding": "UTF-8"
+      },
+      "check": "csv:encoding_utf8_no_bom",
+      "expected": {
+        "bom": false,
+        "encoding": "UTF-8"
+      },
+      "ok": true
+    },
+    {
+      "actual": 195,
+      "check": "csv:rows",
+      "expected": 195,
+      "ok": true
+    },
+    {
+      "actual": 15,
+      "check": "csv:columns",
+      "expected": 15,
+      "ok": true
+    },
+    {
+      "actual": 195,
+      "check": "csv:unique_var_names",
+      "expected": 195,
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "csv:value_label_count_internal_consistency",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "csv:response_option_set_internal_consistency",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "csv:no_duplicate_codes_within_row",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "csv:label_set_index_gaps",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": 332,
+      "check": "native:variable_count_332",
+      "expected": 332,
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "native:no_duplicate_canonical_codes",
+      "expected": [],
+      "ok": true
+    },
+    {
+      "actual": {
+        "csv_only": 157,
+        "matched": 38,
+        "native_only": 294
+      },
+      "check": "identity:exact_name_counts",
+      "expected": {
+        "csv_only": 157,
+        "matched": 38,
+        "native_only": 294
+      },
+      "ok": true
+    },
+    {
+      "actual": 0,
+      "check": "identity:no_full_label_map_matches",
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "actual": 0,
+      "check": "identity:all_exact_name_pairs_have_different_label_maps",
+      "expected": 0,
+      "ok": true
+    },
+    {
+      "actual": {
+        "identical": 0,
+        "shared_names": 190
+      },
+      "check": "identity:label_set_names_collide",
+      "expected": {
+        "identical": 0,
+        "shared_names": 190
+      },
+      "ok": true
+    },
+    {
+      "actual": {
+        "csv_only": 31,
+        "matched_csv_rows": 164,
+        "matched_native_variables": 164,
+        "native_only": 168
+      },
+      "check": "identity:h1_counts",
+      "expected": {
+        "csv_only": 31,
+        "matched_csv_rows": 164,
+        "matched_native_variables": 164,
+        "native_only": 168
+      },
+      "ok": true
+    },
+    {
+      "actual": {
+        "csv_rows": 195,
+        "native_variables": 332
+      },
+      "check": "grain:not_one_to_one",
+      "expected": "different",
+      "ok": true
+    },
+    {
+      "actual": {
+        "corrected_csv_returned": false,
+        "safe_corrections": []
+      },
+      "check": "correction:no_unsafe_changes",
+      "expected": {
+        "corrected_csv_returned": false,
+        "safe_corrections": []
+      },
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "output:csv_copy_byte_identical",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "output:no_sav_or_dta",
+      "expected": [],
+      "ok": true
+    }
+  ],
+  "counts": {
+    "checks": 51,
+    "failed": 0,
+    "passed": 51
+  },
+  "schema": "lbm2024-validation-v1",
+  "status": "PASS_WITH_HOLDS"
+}

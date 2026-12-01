@@ -1,0 +1,741 @@
+{
+  "code_level_totals": {
+    "csv_only_code": 40,
+    "native_only_code": 142,
+    "same_code_different_label": 45,
+    "same_code_same_label": 67
+  },
+  "empty_csv_maps_excluded": [
+    "S11",
+    "S12",
+    "S17",
+    "S20A",
+    "S21B"
+  ],
+  "exact_name_pairs": 38,
+  "exact_name_pairs_with_identical_full_label_map": 0,
+  "full_map_matches": [],
+  "full_map_matches_any_native_label_set": 0,
+  "native_negative_code_pairs": [
+    {
+      "csv_special_options": "8 = Don't know | 0 = No response",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "P55ST"
+    },
+    {
+      "csv_special_options": "98 = Don't know | 99 = No answer",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S00N"
+    },
+    {
+      "csv_special_options": "0 = No answer",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S0N"
+    },
+    {
+      "csv_special_options": "98 = DNK | 00 = DNA",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S1"
+    },
+    {
+      "csv_special_options": "98 = Don't know/Don't remember | 00 = DNA",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0",
+        "-3.0"
+      ],
+      "var_name": "S10"
+    },
+    {
+      "csv_special_options": "0 = DNK/DNA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S16"
+    },
+    {
+      "csv_special_options": "",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S17"
+    },
+    {
+      "csv_special_options": "9 = Not applicable",
+      "native_negative_codes": [
+        "-3.0"
+      ],
+      "var_name": "S19"
+    },
+    {
+      "csv_special_options": "0 = No answer",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S2"
+    },
+    {
+      "csv_special_options": "",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20A"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20B"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20C"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20D"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20E"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20F"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20G"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20H"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20I"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20J"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S20K"
+    },
+    {
+      "csv_special_options": "99 = Not applicable | 00 = DNA",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0",
+        "-3.0",
+        "-6.0"
+      ],
+      "var_name": "S21A"
+    },
+    {
+      "csv_special_options": "9 = Not applicable",
+      "native_negative_codes": [
+        "-3.0"
+      ],
+      "var_name": "S22A"
+    },
+    {
+      "csv_special_options": "9 = Not applicable",
+      "native_negative_codes": [
+        "-2.0",
+        "-3.0"
+      ],
+      "var_name": "S22B"
+    },
+    {
+      "csv_special_options": "9 = Not applicable",
+      "native_negative_codes": [
+        "-2.0",
+        "-3.0"
+      ],
+      "var_name": "S23"
+    },
+    {
+      "csv_special_options": "0 = NA",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S3"
+    },
+    {
+      "csv_special_options": "0 = DNK/NA | 5 = Don't have job",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S4"
+    },
+    {
+      "csv_special_options": "0 = NA | 8 = DNK",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S5"
+    },
+    {
+      "csv_special_options": "0 = DNK / NA",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S6"
+    },
+    {
+      "csv_special_options": "0 = DNA | 8 = DNK",
+      "native_negative_codes": [
+        "-1.0",
+        "-2.0"
+      ],
+      "var_name": "S7"
+    },
+    {
+      "csv_special_options": "",
+      "native_negative_codes": [
+        "-5.0"
+      ],
+      "var_name": "S8"
+    }
+  ],
+  "pair_summaries": [
+    {
+      "csv_label_count": 6,
+      "csv_label_set": "labels124",
+      "csv_only_code": 2,
+      "full_label_map_identical": false,
+      "native_label": "Progreso en la reducción de corrupción en las instituciones del Estado en los últimos 2 años",
+      "native_label_count": 6,
+      "native_label_set": "labels189",
+      "native_only_code": 2,
+      "same_code_different_label": 2,
+      "same_code_same_label": 2,
+      "var_name": "P55ST"
+    },
+    {
+      "csv_label_count": 5,
+      "csv_label_set": "labels150",
+      "csv_only_code": 2,
+      "full_label_map_identical": false,
+      "native_label": "Escala donde se identifica como ciudadano o pueblo",
+      "native_label_count": 14,
+      "native_label_set": "labels238",
+      "native_only_code": 11,
+      "same_code_different_label": 3,
+      "same_code_same_label": 0,
+      "var_name": "S00N"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels151",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Trabajar solo o en equipo",
+      "native_label_count": 3,
+      "native_label_set": "labels239",
+      "native_only_code": 1,
+      "same_code_different_label": 2,
+      "same_code_same_label": 0,
+      "var_name": "S0N"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels152",
+      "csv_only_code": 2,
+      "full_label_map_identical": false,
+      "native_label": "Religión",
+      "native_label_count": 18,
+      "native_label_set": "labels240",
+      "native_only_code": 17,
+      "same_code_different_label": 0,
+      "same_code_same_label": 1,
+      "var_name": "S1"
+    },
+    {
+      "csv_label_count": 4,
+      "csv_label_set": "labels162",
+      "csv_only_code": 4,
+      "full_label_map_identical": false,
+      "native_label": "Edad de finalización de estudios - Entrevistado",
+      "native_label_count": 12,
+      "native_label_set": "labels250",
+      "native_only_code": 12,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S10"
+    },
+    {
+      "csv_label_count": 0,
+      "csv_label_set": "",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Nivel de estudios alcanzado - Entrevistado",
+      "native_label_count": 17,
+      "native_label_set": "labels251",
+      "native_only_code": 17,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S11"
+    },
+    {
+      "csv_label_count": 0,
+      "csv_label_set": "",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Nivel de estudios alcanzado - Padres",
+      "native_label_count": 18,
+      "native_label_set": "labels252",
+      "native_only_code": 18,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S12"
+    },
+    {
+      "csv_label_count": 4,
+      "csv_label_set": "labels168",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Lengua Materna",
+      "native_label_count": 4,
+      "native_label_set": "labels282",
+      "native_only_code": 0,
+      "same_code_different_label": 2,
+      "same_code_same_label": 2,
+      "var_name": "S15A"
+    },
+    {
+      "csv_label_count": 4,
+      "csv_label_set": "labels169",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Idioma en que fue aplicado el cuestionario",
+      "native_label_count": 4,
+      "native_label_set": "labels283",
+      "native_only_code": 0,
+      "same_code_different_label": 1,
+      "same_code_same_label": 3,
+      "var_name": "S15B"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels170",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Es ciudadano {NACIONALIDAD}",
+      "native_label_count": 3,
+      "native_label_set": "labels284",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S16"
+    },
+    {
+      "csv_label_count": 0,
+      "csv_label_set": "",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Fecha de nacimiento",
+      "native_label_count": 1,
+      "native_label_set": "labels285",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S17"
+    },
+    {
+      "csv_label_count": 9,
+      "csv_label_set": "labels173",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Tipo de trabajo",
+      "native_label_count": 9,
+      "native_label_set": "labels291",
+      "native_only_code": 1,
+      "same_code_different_label": 4,
+      "same_code_same_label": 4,
+      "var_name": "S19"
+    },
+    {
+      "csv_label_count": 6,
+      "csv_label_set": "labels154",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Clase social subjetiva",
+      "native_label_count": 7,
+      "native_label_set": "labels242",
+      "native_only_code": 2,
+      "same_code_different_label": 2,
+      "same_code_same_label": 3,
+      "var_name": "S2"
+    },
+    {
+      "csv_label_count": 0,
+      "csv_label_set": "",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Una vivienda donde los padres tienen una habitación distinta de los hijos",
+      "native_label_count": 3,
+      "native_label_set": "labels292",
+      "native_only_code": 3,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S20A"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels174",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Casa propia",
+      "native_label_count": 3,
+      "native_label_set": "labels293",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20B"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels175",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Lavarropas/Lavadora",
+      "native_label_count": 3,
+      "native_label_set": "labels294",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20C"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels176",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Teléfono celular/móvil/smartphone",
+      "native_label_count": 3,
+      "native_label_set": "labels295",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20D"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels177",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Auto",
+      "native_label_count": 3,
+      "native_label_set": "labels296",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20E"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels178",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Agua caliente de cañería",
+      "native_label_count": 3,
+      "native_label_set": "labels297",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20F"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels179",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Alcantarillado/Cloacas",
+      "native_label_count": 3,
+      "native_label_set": "labels298",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20G"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels180",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Al menos una comida caliente al día",
+      "native_label_count": 3,
+      "native_label_set": "labels299",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20H"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels181",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Agua potable",
+      "native_label_count": 3,
+      "native_label_set": "labels300",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20I"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels182",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Conexión a Internet en el hogar",
+      "native_label_count": 3,
+      "native_label_set": "labels301",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20J"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels183",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Bienes: Calefacción/aire acondicionado",
+      "native_label_count": 3,
+      "native_label_set": "labels302",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S20K"
+    },
+    {
+      "csv_label_count": 5,
+      "csv_label_set": "labels184",
+      "csv_only_code": 5,
+      "full_label_map_identical": false,
+      "native_label": "Edad de finalización de estudios - Jefe de familia",
+      "native_label_count": 13,
+      "native_label_set": "labels303",
+      "native_only_code": 13,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S21A"
+    },
+    {
+      "csv_label_count": 0,
+      "csv_label_set": "",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Nivel de estudios alcanzado - Jefe de familia",
+      "native_label_count": 18,
+      "native_label_set": "labels304",
+      "native_only_code": 18,
+      "same_code_different_label": 0,
+      "same_code_same_label": 0,
+      "var_name": "S21B"
+    },
+    {
+      "csv_label_count": 8,
+      "csv_label_set": "labels185",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Estado ocupacional del jefe de familia",
+      "native_label_count": 8,
+      "native_label_set": "labels305",
+      "native_only_code": 1,
+      "same_code_different_label": 6,
+      "same_code_same_label": 1,
+      "var_name": "S22A"
+    },
+    {
+      "csv_label_count": 9,
+      "csv_label_set": "labels186",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Situación ocupacional del jefe de familia anteriormente",
+      "native_label_count": 10,
+      "native_label_set": "labels306",
+      "native_only_code": 2,
+      "same_code_different_label": 4,
+      "same_code_same_label": 4,
+      "var_name": "S22B"
+    },
+    {
+      "csv_label_count": 9,
+      "csv_label_set": "labels187",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Tipo de trabajo que realiza el jefe de familia",
+      "native_label_count": 10,
+      "native_label_set": "labels307",
+      "native_only_code": 2,
+      "same_code_different_label": 4,
+      "same_code_same_label": 4,
+      "var_name": "S23"
+    },
+    {
+      "csv_label_count": 5,
+      "csv_label_set": "labels188",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Apreciación nivel socioeconómico (realizado por el encuestador)",
+      "native_label_count": 5,
+      "native_label_set": "labels308",
+      "native_only_code": 0,
+      "same_code_different_label": 4,
+      "same_code_same_label": 1,
+      "var_name": "S24"
+    },
+    {
+      "csv_label_count": 4,
+      "csv_label_set": "labels189",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Apreciación de la condición de la entrevista",
+      "native_label_count": 4,
+      "native_label_set": "labels309",
+      "native_only_code": 0,
+      "same_code_different_label": 1,
+      "same_code_same_label": 3,
+      "var_name": "S25"
+    },
+    {
+      "csv_label_count": 4,
+      "csv_label_set": "labels155",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Cuán seguido usted o su familia no han tenido suficiente comida para alimentarse",
+      "native_label_count": 6,
+      "native_label_set": "labels243",
+      "native_only_code": 3,
+      "same_code_different_label": 0,
+      "same_code_same_label": 3,
+      "var_name": "S3"
+    },
+    {
+      "csv_label_count": 6,
+      "csv_label_set": "labels156",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Preocupación de quedar sin trabajo dentro de los próximo doce meses",
+      "native_label_count": 6,
+      "native_label_set": "labels244",
+      "native_only_code": 1,
+      "same_code_different_label": 1,
+      "same_code_same_label": 4,
+      "var_name": "S4"
+    },
+    {
+      "csv_label_count": 6,
+      "csv_label_set": "labels157",
+      "csv_only_code": 2,
+      "full_label_map_identical": false,
+      "native_label": "El salario o sueldo que Ud. percibe y el total del ingreso familiar, le permite cubrir satisfactoriamente sus necesidades",
+      "native_label_count": 6,
+      "native_label_set": "labels245",
+      "native_only_code": 2,
+      "same_code_different_label": 4,
+      "same_code_same_label": 0,
+      "var_name": "S5"
+    },
+    {
+      "csv_label_count": 5,
+      "csv_label_set": "labels158",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Beneficiario/a de algún programa de ayuda del estado",
+      "native_label_count": 5,
+      "native_label_set": "labels246",
+      "native_only_code": 1,
+      "same_code_different_label": 4,
+      "same_code_same_label": 0,
+      "var_name": "S6"
+    },
+    {
+      "csv_label_count": 9,
+      "csv_label_set": "labels159",
+      "csv_only_code": 2,
+      "full_label_map_identical": false,
+      "native_label": "Raza/Etnia a la que pertenece",
+      "native_label_count": 9,
+      "native_label_set": "labels247",
+      "native_only_code": 2,
+      "same_code_different_label": 0,
+      "same_code_same_label": 7,
+      "var_name": "S7"
+    },
+    {
+      "csv_label_count": 3,
+      "csv_label_set": "labels160",
+      "csv_only_code": 1,
+      "full_label_map_identical": false,
+      "native_label": "Ha pensado vivir en otro país",
+      "native_label_count": 3,
+      "native_label_set": "labels248",
+      "native_only_code": 1,
+      "same_code_different_label": 0,
+      "same_code_same_label": 2,
+      "var_name": "S8"
+    },
+    {
+      "csv_label_count": 2,
+      "csv_label_set": "labels161",
+      "csv_only_code": 0,
+      "full_label_map_identical": false,
+      "native_label": "Es el principal ingreso familiar / Jefe de la familia",
+      "native_label_count": 2,
+      "native_label_set": "labels249",
+      "native_only_code": 0,
+      "same_code_different_label": 1,
+      "same_code_same_label": 1,
+      "var_name": "S9"
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "all_checks_ok": true,
+  "archive_recompute_note": "archive not staged; hash is attested by manifest and receipt only",
+  "archive_sha256_attested": "0746159f66d5c808e331f85b6d80a1cd9fd1119f49e9ad7a1ddfa8646dde5b68",
+  "archive_sha256_recomputed": null,
+  "checks": [
+    {
+      "actual": true,
+      "check": "file:inputs/FLEET_COMMISSION.md:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 10219,
+      "check": "file:inputs/FLEET_COMMISSION.md:bytes",
+      "expected": 10219,
+      "ok": true
+    },
+    {
+      "actual": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "check": "file:inputs/FLEET_COMMISSION.md:sha256",
+      "expected": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 99102,
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:bytes",
+      "expected": 99102,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "file:inputs/Latinobarometro 2024 codebook.csv:sha256",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/SOURCE_IDENTITY.md:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 644,
+      "check": "file:inputs/SOURCE_IDENTITY.md:bytes",
+      "expected": 644,
+      "ok": true
+    },
+    {
+      "actual": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "check": "file:inputs/SOURCE_IDENTITY.md:sha256",
+      "expected": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/metadata_extraction_receipt.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 586,
+      "check": "file:inputs/metadata_extraction_receipt.json:bytes",
+      "expected": 586,
+      "ok": true
+    },
+    {
+      "actual": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "check": "file:inputs/metadata_extraction_receipt.json:sha256",
+      "expected": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/preliminary_triage_lbm2024.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 3382,
+      "check": "file:inputs/preliminary_triage_lbm2024.json:bytes",
+      "expected": 3382,
+      "ok": true
+    },
+    {
+      "actual": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "check": "file:inputs/preliminary_triage_lbm2024.json:sha256",
+      "expected": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "file:inputs/source_dictionary_readstat.json:exists",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": 183506,
+      "check": "file:inputs/source_dictionary_readstat.json:bytes",
+      "expected": 183506,
+      "ok": true
+    },
+    {
+      "actual": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "check": "file:inputs/source_dictionary_readstat.json:sha256",
+      "expected": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "ok": true
+    },
+    {
+      "actual": 6,
+      "check": "manifest:file_count",
+      "expected": 6,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:native_binary_included",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:respondent_records_included",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": false,
+      "check": "manifest:question_text_comparison_authorized",
+      "expected": false,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "consistency:csv_sha256_identity_vs_csv",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "check": "consistency:native_sha256_identity_vs_receipt",
+      "expected": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "ok": true
+    },
+    {
+      "actual": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "check": "consistency:native_sha256_identity_vs_dictionary",
+      "expected": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+      "ok": true
+    },
+    {
+      "actual": "0746159f66d5c808e331f85b6d80a1cd9fd1119f49e9ad7a1ddfa8646dde5b68",
+      "check": "consistency:archive_sha256_manifest_vs_receipt",
+      "expected": "0746159f66d5c808e331f85b6d80a1cd9fd1119f49e9ad7a1ddfa8646dde5b68",
+      "ok": true
+    },
+    {
+      "actual": {
+        "metadataonly": true,
+        "returned_data_rows": 0
+      },
+      "check": "consistency:receipt_metadataonly",
+      "expected": {
+        "metadataonly": true,
+        "returned_data_rows": 0
+      },
+      "ok": true
+    },
+    {
+      "actual": {
+        "native_binary_staged": false,
+        "respondent_records_staged": false
+      },
+      "check": "consistency:receipt_no_native_or_records_staged",
+      "expected": {
+        "native_binary_staged": false,
+        "respondent_records_staged": false
+      },
+      "ok": true
+    },
+    {
+      "actual": true,
+      "check": "consistency:receipt_temporary_native_deleted",
+      "expected": true,
+      "ok": true
+    },
+    {
+      "actual": {
+        "column_names": 332,
+        "declared": 332
+      },
+      "check": "consistency:dictionary_variable_count",
+      "expected": 332,
+      "ok": true
+    },
+    {
+      "actual": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "check": "consistency:triage_csv_sha256",
+      "expected": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "ok": true
+    },
+    {
+      "actual": [],
+      "check": "workspace:no_native_binary_staged",
+      "expected": [],
+      "ok": true
+    }
+  ],
+  "files": [
+    {
+      "actual_bytes": 10219,
+      "actual_sha256": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "bytes_match": true,
+      "declared_bytes": 10219,
+      "declared_sha256": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+      "path": "inputs/FLEET_COMMISSION.md",
+      "sha256_match": true
+    },
+    {
+      "actual_bytes": 99102,
+      "actual_sha256": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "bytes_match": true,
+      "declared_bytes": 99102,
+      "declared_sha256": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+      "path": "inputs/Latinobarometro 2024 codebook.csv",
+      "sha256_match": true
+    },
+    {
+      "actual_bytes": 644,
+      "actual_sha256": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "bytes_match": true,
+      "declared_bytes": 644,
+      "declared_sha256": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+      "path": "inputs/SOURCE_IDENTITY.md",
+      "sha256_match": true
+    },
+    {
+      "actual_bytes": 586,
+      "actual_sha256": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "bytes_match": true,
+      "declared_bytes": 586,
+      "declared_sha256": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+      "path": "inputs/metadata_extraction_receipt.json",
+      "sha256_match": true
+    },
+    {
+      "actual_bytes": 3382,
+      "actual_sha256": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "bytes_match": true,
+      "declared_bytes": 3382,
+      "declared_sha256": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+      "path": "inputs/preliminary_triage_lbm2024.json",
+      "sha256_match": true
+    },
+    {
+      "actual_bytes": 183506,
+      "actual_sha256": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "bytes_match": true,
+      "declared_bytes": 183506,
+      "declared_sha256": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6",
+      "path": "inputs/source_dictionary_readstat.json",
+      "sha256_match": true
+    }
+  ],
+  "hashes": {
+    "inputs/FLEET_COMMISSION.md": "5d36242fedc6ca1a6f29b6daa888edef9818743334b26dbcb7b675661e192649",
+    "inputs/Latinobarometro 2024 codebook.csv": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+    "inputs/SOURCE_IDENTITY.md": "afa8ad28ecbd479dbbd6c436331b138672bf53f04093c38abb7f9fa08cbb10c9",
+    "inputs/metadata_extraction_receipt.json": "250b71974c4eb1859d3fd72ee6f763d333278e68e745ee77a466cff617ca1c39",
+    "inputs/preliminary_triage_lbm2024.json": "0b16a85c181945bbe3127dc618511eaba4eaa830921185696483c86f2a7d9a21",
+    "inputs/source_dictionary_readstat.json": "91f0d9d8c95df82070a26385f2931a1f8808b8e5ec1df4d1d8f78110129b97c6"
+  },
+  "manifest_path": "INPUT_MANIFEST.json",
+  "manifest_sha256": "c8cf4a234f564bdd8f5fb47d82d39f7d875bb910460130afaf5c3403f28ea332",
+  "native_recompute_note": "native SAV not staged and must not be sought, read or written",
+  "native_sha256_attested": "ff5cef18c87969026e7f993d09f10c38a547bf81d5d398784fb59b960b7b0a40",
+  "native_sha256_recomputed": null,
+  "schema": "lbm2024-input-verification-v1"
+}

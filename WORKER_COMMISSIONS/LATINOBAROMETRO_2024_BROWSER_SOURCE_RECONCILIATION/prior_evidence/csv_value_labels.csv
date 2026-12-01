@@ -1,0 +1,994 @@
+var_name,value_label_set,option_scope,code_raw,code,label
+Q1ST,labels0,all,0,0,DNK/NA
+Q1ST,labels0,all,1,1,Very satisfied
+Q1ST,labels0,all,2,2,Quite satisfied
+Q1ST,labels0,all,3,3,Not very satisfied
+Q1ST,labels0,all,4,4,Not at all satisfied
+Q2ST,labels1,all,1,1,Is progressing
+Q2ST,labels1,all,2,2,Is at a standstill
+Q2ST,labels1,all,3,3,Is in decline
+Q2ST,labels1,all,8,8,DNK
+Q2ST,labels1,all,0,0,No answer
+Q3N,labels2,all,1,1,Has progressed a lot
+Q3N,labels2,all,2,2,Has made some progress
+Q3N,labels2,all,3,3,It´s about the same
+Q3N,labels2,all,4,4,Has gotten a little worst
+Q3N,labels2,all,5,5,Has gotten a lot worse
+Q3N,labels2,all,0,0,Does not respond
+Q4ST,labels3,all,1,1,It is all right as it is
+Q4ST,labels3,all,2,2,Can get better with small changes
+Q4ST,labels3,all,3,3,It needs deep reforms
+Q4ST,labels3,all,4,4,Must change radically
+Q4ST,labels3,all,8,8,DNK
+Q4ST,labels3,all,0,0,NA
+Q5STGBS,labels4,all,97,97,None
+Q5STGBS,labels4,all,98,98,Don't know
+Q5STGBS,labels4,all,0,0,No answer
+Q6STGBS,labels5,all,0,0,NA
+Q6STGBS,labels5,all,1,1,Very good
+Q6STGBS,labels5,all,2,2,Good
+Q6STGBS,labels5,all,3,3,About average
+Q6STGBS,labels5,all,4,4,Bad
+Q6STGBS,labels5,all,5,5,Very bad
+Q6STGBS,labels5,all,8,8,DNK
+Q7STGBS,labels6,all,0,0,NA
+Q7STGBS,labels6,all,1,1,Much better
+Q7STGBS,labels6,all,2,2,A little better
+Q7STGBS,labels6,all,3,3,The same
+Q7STGBS,labels6,all,4,4,A little worse
+Q7STGBS,labels6,all,5,5,Much worse
+Q7STGBS,labels6,all,8,8,DNK
+Q8ST,labels7,all,0,0,NA
+Q8ST,labels7,all,1,1,Much better
+Q8ST,labels7,all,2,2,A little better
+Q8ST,labels7,all,3,3,The same
+Q8ST,labels7,all,4,4,A little worse
+Q8ST,labels7,all,5,5,Much worse
+Q8ST,labels7,all,8,8,DNK
+Q9STGBS,labels8,all,0,0,NA
+Q9STGBS,labels8,all,1,1,Much better
+Q9STGBS,labels8,all,2,2,A little better
+Q9STGBS,labels8,all,3,3,The same
+Q9STGBS,labels8,all,4,4,A little worse
+Q9STGBS,labels8,all,5,5,Much worse
+Q9STGBS,labels8,all,8,8,DNK
+Q10STGBS,labels9,all,0,0,DNK/NA
+Q10STGBS,labels9,all,1,1,One can trust most people
+Q10STGBS,labels9,all,2,2,in dealing with others
+Q11STGBS,labels10,all,0,0,NA
+Q11STGBS,labels10,all,1,1,other kind of government
+Q11STGBS,labels10,all,2,2,be preferable to a democratic one
+Q11STGBS,labels10,all,3,3,non-democratic regime
+Q11STGBS,labels10,all,8,8,DNK
+Q12STGBSA,labels11,all,0,0,NA
+Q12STGBSA,labels11,all,1,1,Very satisfied
+Q12STGBSA,labels11,all,2,2,Quite satisfied
+Q12STGBSA,labels11,all,3,3,Not very satisfied
+Q12STGBSA,labels11,all,4,4,Not at all satisfied
+Q12STGBSA,labels11,all,8,8,DNK
+Q12STGBSB,labels12,all,0,0,NA
+Q12STGBSB,labels12,all,1,1,Very satisfied
+Q12STGBSB,labels12,all,2,2,Quite satisfied
+Q12STGBSB,labels12,all,3,3,Not very satisfied
+Q12STGBSB,labels12,all,4,4,Not at all satisfied
+Q12STGBSB,labels12,all,8,8,DNK
+Q13ST,labels13,all,0,0,DNK/NA
+Q13ST,labels13,all,1,1,Powerful groups in their own interest
+Q13ST,labels13,all,2,2,For the good of all
+Q14STGBSCA,labels14,all,1,1,A lot of trust
+Q14STGBSCA,labels14,all,2,2,Some trust
+Q14STGBSCA,labels14,all,3,3,A little trust
+Q14STGBSCA,labels14,all,4,4,No trust
+Q14STGBSCA,labels14,all,8,8,Do not know
+Q14STGBSCA,labels14,all,0,0,No answer
+Q14STGBSCB,labels15,all,1,1,A lot of trust
+Q14STGBSCB,labels15,all,2,2,Some trust
+Q14STGBSCB,labels15,all,3,3,A little trust
+Q14STGBSCB,labels15,all,4,4,No trust
+Q14STGBSCB,labels15,all,8,8,Do not know
+Q14STGBSCB,labels15,all,0,0,No answer
+Q14STGBSCC,labels16,all,1,1,A lot of trust
+Q14STGBSCC,labels16,all,2,2,Some trust
+Q14STGBSCC,labels16,all,3,3,A little trust
+Q14STGBSCC,labels16,all,4,4,No trust
+Q14STGBSCC,labels16,all,8,8,Do not know
+Q14STGBSCC,labels16,all,0,0,No answer
+Q14STGBSCD,labels17,all,1,1,A lot of trust
+Q14STGBSCD,labels17,all,2,2,Some trust
+Q14STGBSCD,labels17,all,3,3,A little trust
+Q14STGBSCD,labels17,all,4,4,No trust
+Q14STGBSCD,labels17,all,8,8,Do not know
+Q14STGBSCD,labels17,all,0,0,No answer
+Q14STGBSCE,labels18,all,1,1,A lot of trust
+Q14STGBSCE,labels18,all,2,2,Some trust
+Q14STGBSCE,labels18,all,3,3,A little trust
+Q14STGBSCE,labels18,all,4,4,No trust
+Q14STGBSCE,labels18,all,8,8,Do not know
+Q14STGBSCE,labels18,all,0,0,No answer
+Q14STGBSCG,labels19,all,1,1,A lot of trust
+Q14STGBSCG,labels19,all,2,2,Some trust
+Q14STGBSCG,labels19,all,3,3,A little trust
+Q14STGBSCG,labels19,all,4,4,No trust
+Q14STGBSCG,labels19,all,8,8,Do not know
+Q14STGBSCG,labels19,all,0,0,No answer
+Q14STGBSCH,labels20,all,1,1,A lot of trust
+Q14STGBSCH,labels20,all,2,2,Some trust
+Q14STGBSCH,labels20,all,3,3,A little trust
+Q14STGBSCH,labels20,all,4,4,No trust
+Q14STGBSCH,labels20,all,8,8,Do not know
+Q14STGBSCH,labels20,all,0,0,No answer
+Q14STGBSCI,labels21,all,1,1,A lot of trust
+Q14STGBSCI,labels21,all,2,2,Some trust
+Q14STGBSCI,labels21,all,3,3,A little trust
+Q14STGBSCI,labels21,all,4,4,No trust
+Q14STGBSCI,labels21,all,8,8,Do not know
+Q14STGBSCI,labels21,all,0,0,No answer
+Q14STGBSCJ,labels22,all,1,1,A lot of trust
+Q14STGBSCJ,labels22,all,2,2,Some trust
+Q14STGBSCJ,labels22,all,3,3,A little trust
+Q14STGBSCJ,labels22,all,4,4,No trust
+Q14STGBSCJ,labels22,all,8,8,Do not know
+Q14STGBSCJ,labels22,all,0,0,No answer
+Q14STGBSCK,labels23,all,1,1,A lot of trust
+Q14STGBSCK,labels23,all,2,2,Some trust
+Q14STGBSCK,labels23,all,3,3,A little trust
+Q14STGBSCK,labels23,all,4,4,No trust
+Q14STGBSCK,labels23,all,8,8,Do not know
+Q14STGBSCK,labels23,all,0,0,No answer
+Q14STGBSCL,labels24,all,1,1,A lot of trust
+Q14STGBSCL,labels24,all,2,2,Some trust
+Q14STGBSCL,labels24,all,3,3,A little trust
+Q14STGBSCL,labels24,all,4,4,No trust
+Q14STGBSCL,labels24,all,8,8,Do not know
+Q14STGBSCL,labels24,all,0,0,No answer
+Q14STGBSCM,labels25,all,1,1,A lot of trust
+Q14STGBSCM,labels25,all,2,2,Some trust
+Q14STGBSCM,labels25,all,3,3,A little trust
+Q14STGBSCM,labels25,all,4,4,No trust
+Q14STGBSCM,labels25,all,8,8,Do not know
+Q14STGBSCM,labels25,all,0,0,No answer
+Q14STGBSCN,labels26,all,1,1,A lot of trust
+Q14STGBSCN,labels26,all,2,2,Some trust
+Q14STGBSCN,labels26,all,3,3,A little trust
+Q14STGBSCN,labels26,all,4,4,No trust
+Q14STGBSCN,labels26,all,8,8,Do not know
+Q14STGBSCN,labels26,all,0,0,No answer
+Q15STGBS,labels27,all,0,0,DNK/NA
+Q15STGBS,labels27,all,1,1,Approve
+Q15STGBS,labels27,all,2,2,Disapprove
+Q16ST,labels28,all,00,0,Furthest left
+Q16ST,labels28,all,10,10,Furthest right
+Q16ST,labels28,all,97,97,None
+Q16ST,labels28,all,98,98,DNK
+Q16ST,labels28,all,99,99,NA
+Q17ST,labels29,all,1,1,Very fair
+Q17ST,labels29,all,2,2,Fair
+Q17ST,labels29,all,3,3,Unfair
+Q17ST,labels29,all,4,4,Very unfair
+Q17ST,labels29,all,8,8,DNK
+Q17ST,labels29,all,0,0,NA
+Q18STA,labels30,all,1,1,Strongly Agree
+Q18STA,labels30,all,2,2,Agree
+Q18STA,labels30,all,3,3,Disagree
+Q18STA,labels30,all,4,4,Strongly Disagree
+Q18STA,labels30,all,0,0,DNK/NA
+Q18STB,labels31,all,1,1,Strongly Agree
+Q18STB,labels31,all,2,2,Agree
+Q18STB,labels31,all,3,3,Disagree
+Q18STB,labels31,all,4,4,Strongly Disagree
+Q18STB,labels31,all,0,0,DNK/NA
+Q18STC,labels32,all,1,1,Strongly Agree
+Q18STC,labels32,all,2,2,Agree
+Q18STC,labels32,all,3,3,Disagree
+Q18STC,labels32,all,4,4,Strongly Disagree
+Q18STC,labels32,all,0,0,DNK/NA
+Q18STD,labels33,all,1,1,Strongly Agree
+Q18STD,labels33,all,2,2,Agree
+Q18STD,labels33,all,3,3,Disagree
+Q18STD,labels33,all,4,4,Strongly Disagree
+Q18STD,labels33,all,0,0,DNK/NA
+Q19ST,labels34,all,01,1,Not democratic
+Q19ST,labels34,all,10,10,Completely Democratic
+Q19ST,labels34,all,96,96,Other answers
+Q19ST,labels34,all,98,98,DNK
+Q19ST,labels34,all,00,0,NA
+Q20ST,labels35,all,1,1,Without political parties there can be no democracy
+Q20ST,labels35,all,2,2,Democracy can work without parties
+Q20ST,labels35,all,8,8,DNK
+Q20ST,labels35,all,0,0,NA
+Q21ST,labels36,all,0,0,NA
+Q21ST,labels36,all,1,1,Without congress there can be no democracy
+Q21ST,labels36,all,2,2,Democracy can work without congress
+Q21ST,labels36,all,8,8,DNK
+Q22N,labels37,all,0,0,NA
+Q22N,labels37,all,1,1,Without oposition there can be no democracy
+Q22N,labels37,all,2,2,Democracy can work without oposition
+Q22N,labels37,all,8,8,DNK
+Q23STM,labels38,all,01,1,Big companies
+Q23STM,labels38,all,02,2,The military
+Q23STM,labels38,all,03,3,Trade unions
+Q23STM,labels38,all,04,4,Social media
+Q23STM,labels38,all,05,5,Citizens
+Q23STM,labels38,all,06,6,Political parties
+Q23STM,labels38,all,07,7,The media
+Q23STM,labels38,all,08,8,The Government
+Q23STM,labels38,all,09,9,Parliament/Congress
+Q23STM,labels38,all,0,0,NS/NR
+Q24STGBS,labels39,all,0,0,Does not respond
+Q24STGBS,labels39,all,1,1,Politics is so complicated that it is not understood
+Q24STGBS,labels39,all,2,2,Politics is not that complicated and it is understood
+Q24STGBS,labels39,all,8,8,Do not know
+Q25ST,labels40,all,0,0,Does not respond
+Q25ST,labels40,all,1,1,Yes
+Q25ST,labels40,all,2,2,No
+Q25ST,labels40,all,8,8,Do not know
+Q26ST,labels41,all,0,0,Does not respond
+Q26ST,labels41,all,1,1,The way one votes can make things different in the future
+Q26ST,labels41,all,2,2,things different in the future it wont make things better in the future
+Q26ST,labels41,all,8,8,Do not know
+Q27ST,labels42,all,1,1,Fair
+Q27ST,labels42,all,2,2,Fraudulent
+Q27ST,labels42,all,8,8,Do not know
+Q27ST,labels42,all,0,0,Does not respond
+Q28STA,labels43,all,1,1,More
+Q28STA,labels43,all,2,2,Same
+Q28STA,labels43,all,3,3,Less
+Q28STA,labels43,all,0,0,DNK/NA
+Q28STB,labels44,all,1,1,More
+Q28STB,labels44,all,2,2,Same
+Q28STB,labels44,all,3,3,Less
+Q28STB,labels44,all,0,0,DNK/NA
+Q28STC,labels45,all,1,1,More
+Q28STC,labels45,all,2,2,Same
+Q28STC,labels45,all,3,3,Less
+Q28STC,labels45,all,0,0,DNK/NA
+Q28STD,labels46,all,1,1,More
+Q28STD,labels46,all,2,2,Same
+Q28STD,labels46,all,3,3,Less
+Q28STD,labels46,all,0,0,DNK/NA
+Q28STE,labels47,all,1,1,More
+Q28STE,labels47,all,2,2,Same
+Q28STE,labels47,all,3,3,Less
+Q28STE,labels47,all,0,0,DNK/NA
+Q29STA,labels48,all,1,1,Very favorable
+Q29STA,labels48,all,2,2,Somewhat favorable
+Q29STA,labels48,all,3,3,Somewhat unfavorable
+Q29STA,labels48,all,4,4,Very unfavorable
+Q29STA,labels48,all,8,8,Do not know
+Q29STA,labels48,all,0,0,No answer
+Q29STB,labels49,all,1,1,Very favorable
+Q29STB,labels49,all,2,2,Somewhat favorable
+Q29STB,labels49,all,3,3,Somewhat unfavorable
+Q29STB,labels49,all,4,4,Very unfavorable
+Q29STB,labels49,all,8,8,Do not know
+Q29STB,labels49,all,0,0,No answer
+Q29STC,labels50,all,1,1,Very favorable
+Q29STC,labels50,all,2,2,Somewhat favorable
+Q29STC,labels50,all,3,3,Somewhat unfavorable
+Q29STC,labels50,all,4,4,Very unfavorable
+Q29STC,labels50,all,8,8,Do not know
+Q29STC,labels50,all,0,0,No answer
+Q29STD,labels51,all,1,1,Very favorable
+Q29STD,labels51,all,2,2,Somewhat favorable
+Q29STD,labels51,all,3,3,Somewhat unfavorable
+Q29STD,labels51,all,4,4,Very unfavorable
+Q29STD,labels51,all,8,8,Do not know
+Q29STD,labels51,all,0,0,No answer
+Q29STE,labels52,all,1,1,Very favorable
+Q29STE,labels52,all,2,2,Somewhat favorable
+Q29STE,labels52,all,3,3,Somewhat unfavorable
+Q29STE,labels52,all,4,4,Very unfavorable
+Q29STE,labels52,all,8,8,Do not know
+Q29STE,labels52,all,0,0,No answer
+Q29STF,labels53,all,1,1,Very favorable
+Q29STF,labels53,all,2,2,Somewhat favorable
+Q29STF,labels53,all,3,3,Somewhat unfavorable
+Q29STF,labels53,all,4,4,Very unfavorable
+Q29STF,labels53,all,8,8,Do not know
+Q29STF,labels53,all,0,0,No answer
+Q29STG,labels54,all,1,1,Very favorable
+Q29STG,labels54,all,2,2,Somewhat favorable
+Q29STG,labels54,all,3,3,Somewhat unfavorable
+Q29STG,labels54,all,4,4,Very unfavorable
+Q29STG,labels54,all,8,8,Do not know
+Q29STG,labels54,all,0,0,No answer
+Q29STH,labels55,all,1,1,Very favorable
+Q29STH,labels55,all,2,2,Somewhat favorable
+Q29STH,labels55,all,3,3,Somewhat unfavorable
+Q29STH,labels55,all,4,4,Very unfavorable
+Q29STH,labels55,all,8,8,Do not know
+Q29STH,labels55,all,0,0,No answer
+Q30STA,labels56,all,1,1,Very good
+Q30STA,labels56,all,2,2,Fairly good
+Q30STA,labels56,all,3,3,Fairly bad
+Q30STA,labels56,all,4,4,Very bad
+Q30STA,labels56,all,8,8,DNK
+Q30STA,labels56,all,0,0,NA
+Q30STB,labels57,all,1,1,Very good
+Q30STB,labels57,all,2,2,Fairly good
+Q30STB,labels57,all,3,3,Fairly bad
+Q30STB,labels57,all,4,4,Very bad
+Q30STB,labels57,all,8,8,DNK
+Q30STB,labels57,all,0,0,NA
+Q30STC,labels58,all,1,1,Very good
+Q30STC,labels58,all,2,2,Fairly good
+Q30STC,labels58,all,3,3,Fairly bad
+Q30STC,labels58,all,4,4,Very bad
+Q30STC,labels58,all,8,8,DNK
+Q30STC,labels58,all,0,0,NA
+Q30STD,labels59,all,1,1,Very good
+Q30STD,labels59,all,2,2,Fairly good
+Q30STD,labels59,all,3,3,Fairly bad
+Q30STD,labels59,all,4,4,Very bad
+Q30STD,labels59,all,8,8,DNK
+Q30STD,labels59,all,0,0,NA
+Q30STE,labels60,all,1,1,Very good
+Q30STE,labels60,all,2,2,Fairly good
+Q30STE,labels60,all,3,3,Fairly bad
+Q30STE,labels60,all,4,4,Very bad
+Q30STE,labels60,all,8,8,DNK
+Q30STE,labels60,all,0,0,NA
+Q1TEA,labels61,all,1,1,Very good
+Q1TEA,labels61,all,2,2,Fairly good
+Q1TEA,labels61,all,3,3,Fairly bad
+Q1TEA,labels61,all,4,4,Very bad
+Q1TEA,labels61,all,8,8,DNK
+Q1TEA,labels61,all,0,0,NA
+Q1TEB,labels62,all,1,1,Very good
+Q1TEB,labels62,all,2,2,Fairly good
+Q1TEB,labels62,all,3,3,Fairly bad
+Q1TEB,labels62,all,4,4,Very bad
+Q1TEB,labels62,all,8,8,DNK
+Q1TEB,labels62,all,0,0,NA
+Q1TEC,labels63,all,1,1,Very good
+Q1TEC,labels63,all,2,2,Fairly good
+Q1TEC,labels63,all,3,3,Fairly bad
+Q1TEC,labels63,all,4,4,Very bad
+Q1TEC,labels63,all,8,8,DNK
+Q1TEC,labels63,all,0,0,NA
+Q1TED,labels64,all,1,1,Very good
+Q1TED,labels64,all,2,2,Fairly good
+Q1TED,labels64,all,3,3,Fairly bad
+Q1TED,labels64,all,4,4,Very bad
+Q1TED,labels64,all,8,8,DNK
+Q1TED,labels64,all,0,0,NA
+Q2TEA,labels65,all,1,1,Very good
+Q2TEA,labels65,all,2,2,Fairly good
+Q2TEA,labels65,all,3,3,Fairly bad
+Q2TEA,labels65,all,4,4,Very bad
+Q2TEA,labels65,all,8,8,DNK
+Q2TEA,labels65,all,0,0,NA
+Q2TEB,labels66,all,1,1,Very good
+Q2TEB,labels66,all,2,2,Fairly good
+Q2TEB,labels66,all,3,3,Fairly bad
+Q2TEB,labels66,all,4,4,Very bad
+Q2TEB,labels66,all,8,8,DNK
+Q2TEB,labels66,all,0,0,NA
+Q2TEC,labels67,all,1,1,Very good
+Q2TEC,labels67,all,2,2,Fairly good
+Q2TEC,labels67,all,3,3,Fairly bad
+Q2TEC,labels67,all,4,4,Very bad
+Q2TEC,labels67,all,8,8,DNK
+Q2TEC,labels67,all,0,0,NA
+Q2TED,labels68,all,1,1,Very good
+Q2TED,labels68,all,2,2,Fairly good
+Q2TED,labels68,all,3,3,Fairly bad
+Q2TED,labels68,all,4,4,Very bad
+Q2TED,labels68,all,8,8,DNK
+Q2TED,labels68,all,0,0,NA
+Q3TE,labels69,all,0,0,Does not respond
+Q3TE,labels69,all,1,1,USA
+Q3TE,labels69,all,2,2,China
+Q3TE,labels69,all,3,3,Both
+Q3TE,labels69,all,4,4,Neither
+Q3TE,labels69,all,8,8,Don't know DON'T READ
+Q31ST,labels70,all,0,0,DNK/NA
+Q31ST,labels70,all,1,1,Increased a lot
+Q31ST,labels70,all,2,2,Increased somewhat
+Q31ST,labels70,all,3,3,Decreased somewhat
+Q31ST,labels70,all,4,4,Decreased a lot
+Q32STA,labels71,all,1,1,Very much in favor
+Q32STA,labels71,all,2,2,Somewhat in favor
+Q32STA,labels71,all,3,3,Somewhat against
+Q32STA,labels71,all,4,4,Very much against
+Q32STA,labels71,all,0,0,DNK/NA
+Q32STB,labels72,all,1,1,Very much in favor
+Q32STB,labels72,all,2,2,Somewhat in favor
+Q32STB,labels72,all,3,3,Somewhat against
+Q32STB,labels72,all,4,4,Very much against
+Q32STB,labels72,all,0,0,DNK/NA
+Q33STA,labels73,all,1,1,Strongly Agree
+Q33STA,labels73,all,2,2,Agree
+Q33STA,labels73,all,3,3,Disagree
+Q33STA,labels73,all,4,4,Strongly Disagree
+Q33STA,labels73,all,0,0,DNK/NA
+Q33STB,labels74,all,1,1,Strongly Agree
+Q33STB,labels74,all,2,2,Agree
+Q33STB,labels74,all,3,3,Disagree
+Q33STB,labels74,all,4,4,Strongly Disagree
+Q33STB,labels74,all,0,0,DNK/NA
+Q33NC,labels75,all,1,1,Strongly Agree
+Q33NC,labels75,all,2,2,Agree
+Q33NC,labels75,all,3,3,Disagree
+Q33NC,labels75,all,4,4,Strongly Disagree
+Q33NC,labels75,all,0,0,DNK/NA
+Q33STD,labels76,all,1,1,Strongly Agree
+Q33STD,labels76,all,2,2,Agree
+Q33STD,labels76,all,3,3,Disagree
+Q33STD,labels76,all,4,4,Strongly Disagree
+Q33STD,labels76,all,0,0,DNK/NA
+Q33NE,labels77,all,1,1,Strongly Agree
+Q33NE,labels77,all,2,2,Agree
+Q33NE,labels77,all,3,3,Disagree
+Q33NE,labels77,all,4,4,Strongly Disagree
+Q33NE,labels77,all,0,0,DNK/NA
+Q34ST,labels78,all,0,0,DNK/NA
+Q34ST,labels78,all,1,1,Benefecial
+Q34ST,labels78,all,2,2,Harmful
+Q34ST,labels78,all,3,3,Neither Beneficial nor harmful
+Q35ST,labels79,all,1,1,Priority to fighting climate change
+Q35ST,labels79,all,2,2,Priority to economic growth
+Q35ST,labels79,all,8,8,Don't know
+Q35ST,labels79,all,0,0,No Answer
+Q1NCV,labels80,all,1,1,Explicitly do things
+Q1NCV,labels80,all,2,2,Does not explicitly do things
+Q1NCV,labels80,all,0,0,No answer
+Q2NCV,labels81,all,00,0,No answer
+Q2NCV,labels81,all,01,1,environmentally friendly
+Q2NCV,labels81,all,02,2,Recycling waste at home
+Q2NCV,labels81,all,03,3,consumption for environmental reasons
+Q2NCV,labels81,all,04,4,for environmental reasons
+Q2NCV,labels81,all,05,5,to protect the environment
+Q2NCV,labels81,all,06,6,protect the environment
+Q2NCV,labels81,all,07,7,about environmental issues
+Q2NCV,labels81,all,08,8,for the environment
+Q2NCV,labels81,all,09,9,in favor of the environment
+Q2NCV,labels81,all,10,10,I do nothing to protect the environment
+Q2NCV,labels81,all,98,98,Don't know
+Q3NCV,labels82,all,0,0,DNK/NA
+Q3NCV,labels82,all,1,1,Yes there is climate change
+Q3NCV,labels82,all,2,2,No there is no climate change
+Q4NCV,labels83,all,0,0,NA
+Q4NCV,labels83,all,1,1,At school
+Q4NCV,labels83,all,2,2,Internet
+Q4NCV,labels83,all,3,3,Television
+Q4NCV,labels83,all,4,4,Family and friends
+Q4NCV,labels83,all,5,5,Social media
+Q4NCV,labels83,all,6,6,Radio
+Q4NCV,labels83,all,7,7,Opinion leaders
+Q4NCV,labels83,all,8,8,Nowhere
+Q5NCV,labels84,all,0,0,DNK/NA
+Q5NCV,labels84,all,1,1,Human activity
+Q5NCV,labels84,all,2,2,"Use of coal, oil, or gas"
+Q5NCV,labels84,all,3,3,Deforestation
+Q5NCV,labels84,all,4,4,Raising livestock
+Q5NCV,labels84,all,5,5,There is no climate change
+Q6NCV,labels85,all,0,0,"Don't know, No Answer"
+Q6NCV,labels85,all,1,1,It is causing temperature increases
+Q6NCV,labels85,all,2,2,floods and droughts
+Q6NCV,labels85,all,3,3,It is raising sea levels
+Q6NCV,labels85,all,4,4,It is affecting people's health
+Q6NCV,labels85,all,6,6,None of the above
+Q6NCV,labels85,all,7,7,There is no climate change
+Q7NCVA,labels86,all,1,1,Strongly agree
+Q7NCVA,labels86,all,2,2,Agree
+Q7NCVA,labels86,all,3,3,Disagree
+Q7NCVA,labels86,all,4,4,Strongly disagree
+Q7NCVA,labels86,all,0,0,DN/NA
+Q7NCVB,labels87,all,1,1,Strongly agree
+Q7NCVB,labels87,all,2,2,Agree
+Q7NCVB,labels87,all,3,3,Disagree
+Q7NCVB,labels87,all,4,4,Strongly disagree
+Q7NCVB,labels87,all,0,0,DN/NA
+Q7NCVC,labels88,all,1,1,Strongly agree
+Q7NCVC,labels88,all,2,2,Agree
+Q7NCVC,labels88,all,3,3,Disagree
+Q7NCVC,labels88,all,4,4,Strongly disagree
+Q7NCVC,labels88,all,0,0,DN/NA
+Q7NCVD,labels89,all,1,1,Strongly agree
+Q7NCVD,labels89,all,2,2,Agree
+Q7NCVD,labels89,all,3,3,Disagree
+Q7NCVD,labels89,all,4,4,Strongly disagree
+Q7NCVD,labels89,all,0,0,DN/NA
+Q7NCVE,labels90,all,1,1,Strongly agree
+Q7NCVE,labels90,all,2,2,Agree
+Q7NCVE,labels90,all,3,3,Disagree
+Q7NCVE,labels90,all,4,4,Strongly disagree
+Q7NCVE,labels90,all,0,0,DN/NA
+Q7NCVF,labels91,all,1,1,Strongly agree
+Q7NCVF,labels91,all,2,2,Agree
+Q7NCVF,labels91,all,3,3,Disagree
+Q7NCVF,labels91,all,4,4,Strongly disagree
+Q7NCVF,labels91,all,0,0,DN/NA
+Q7NCVG,labels92,all,1,1,Strongly agree
+Q7NCVG,labels92,all,2,2,Agree
+Q7NCVG,labels92,all,3,3,Disagree
+Q7NCVG,labels92,all,4,4,Strongly disagree
+Q7NCVG,labels92,all,0,0,DN/NA
+Q8NCVA,labels93,all,1,1,Strongly agree
+Q8NCVA,labels93,all,2,2,Agree
+Q8NCVA,labels93,all,3,3,Disagree
+Q8NCVA,labels93,all,4,4,Strongly disagree
+Q8NCVA,labels93,all,0,0,DN/NA
+Q8NCVB,labels94,all,1,1,Strongly agree
+Q8NCVB,labels94,all,2,2,Agree
+Q8NCVB,labels94,all,3,3,Disagree
+Q8NCVB,labels94,all,4,4,Strongly disagree
+Q8NCVB,labels94,all,0,0,DN/NA
+Q8NCVC,labels95,all,1,1,Strongly agree
+Q8NCVC,labels95,all,2,2,Agree
+Q8NCVC,labels95,all,3,3,Disagree
+Q8NCVC,labels95,all,4,4,Strongly disagree
+Q8NCVC,labels95,all,0,0,DN/NA
+Q8NCVD,labels96,all,1,1,Strongly agree
+Q8NCVD,labels96,all,2,2,Agree
+Q8NCVD,labels96,all,3,3,Disagree
+Q8NCVD,labels96,all,4,4,Strongly disagree
+Q9NCV,labels97,all,1,1,People I know care about the environment
+Q9NCV,labels97,all,2,2,People I know expect me to defend the environment
+Q9NCV,labels97,all,3,3,I generally trust that people will defend the environment
+Q9NCV,labels97,all,4,4,I generally trust that the government will defend the environment
+Q9NCV,labels97,all,5,5,Schools should teach about climate change
+Q9NCV,labels97,all,6,6,None
+Q9NCV,labels97,all,8,8,Don't know
+Q9NCV,labels97,all,0,0,No answer
+Q36STGBS,labels98,all,0,0,NA
+Q36STGBS,labels98,all,1,1,Very interested
+Q36STGBS,labels98,all,2,2,Fairly interested
+Q36STGBS,labels98,all,3,3,A little interested
+Q36STGBS,labels98,all,4,4,Not at all interested
+Q36STGBS,labels98,all,8,8,DNK
+Q37STA,labels99,all,1,1,Concentrate political power in one leader
+Q37STA,labels99,all,2,2,Distribute power in several institutions
+Q37STA,labels99,all,3,3,That the press does not question power
+Q37STA,labels99,all,4,4,Political and civil liberties guaranteed
+Q37STA,labels99,all,0,0,DON’T READ Don´t Know
+Q37STB,labels100,all,1,1,Concentrate political power in one leader
+Q37STB,labels100,all,2,2,Distribute power in several institutions
+Q37STB,labels100,all,3,3,That the press does not question power
+Q37STB,labels100,all,4,4,Political and civil liberties guaranteed
+Q37STB,labels100,all,0,0,DON’T READ Don´t Know
+Q38STGBS,labels101,all,1,1,Yes
+Q38STGBS,labels101,all,2,2,No
+Q38STGBS,labels101,all,0,0,DKN/NA
+Q39STGBSA,labels102,all,95,95,Vote void/blank
+Q39STGBSA,labels102,all,96,96,Does not vote/none
+Q39STGBSA,labels102,all,97,97,Not registered
+Q39STGBSA,labels102,all,98,98,DKN
+Q39STGBSA,labels102,all,00,0,NA
+Q40STGBSB,labels103,all,1,1,VOTED GOVERNMENT PARTY
+Q40STGBSB,labels103,all,2,2,VOTED OPPOSITION PARTY
+Q40STGBSB,labels103,all,9,9,Not applicable
+Q41ST,labels104,all,0,0,DNA
+Q41ST,labels104,all,1,1,Freedom of expression should be guaranteed even if fake news circulates
+Q41ST,labels104,all,2,2,Fake news should be controlled even if freedom expression limited
+Q41ST,labels104,all,8,8,DNK
+Q42ST,labels105,all,0,0,DNA
+Q42ST,labels105,all,1,1,Say what they think about politics
+Q42ST,labels105,all,2,2,Do not say what they really think
+Q42ST,labels105,all,8,8,DNK
+Q43ST,labels106,all,1,1,Yes
+Q43ST,labels106,all,2,2,No
+Q43ST,labels106,all,0,0,DKN/NA
+Q44ST,labels107,all,0,0,DKN/NA
+Q44ST,labels107,all,1,1,Demonstration/protest
+Q44ST,labels107,all,2,2,Social media
+Q44ST,labels107,all,3,3,Among friends
+Q44ST,labels107,all,4,4,In the family
+Q44ST,labels107,all,5,5,Usually I do not
+Q45ST,labels108,all,0,0,DKN/NA
+Q45ST,labels108,all,1,1,Makes politics better
+Q45ST,labels108,all,2,2,Neither makes politics better nor worse
+Q45ST,labels108,all,3,3,Makes politics worse
+Q46ST,labels109,all,0,0,DKN/NA
+Q46ST,labels109,all,1,1,Represents well
+Q46ST,labels109,all,2,2,Does not represent well
+Q47STA,labels110,all,1,1,A lot
+Q47STA,labels110,all,2,2,Some
+Q47STA,labels110,all,3,3,Little
+Q47STA,labels110,all,4,4,None
+Q47STA,labels110,all,0,0,DN/DKN
+Q47STB,labels111,all,1,1,A lot
+Q47STB,labels111,all,2,2,Some
+Q47STB,labels111,all,3,3,Little
+Q47STB,labels111,all,4,4,None
+Q47STB,labels111,all,0,0,DN/DKN
+Q47STC,labels112,all,1,1,A lot
+Q47STC,labels112,all,2,2,Some
+Q47STC,labels112,all,3,3,Little
+Q47STC,labels112,all,4,4,None
+Q47STC,labels112,all,0,0,DN/DKN
+Q47STD,labels113,all,1,1,A lot
+Q47STD,labels113,all,2,2,Some
+Q47STD,labels113,all,3,3,Little
+Q47STD,labels113,all,4,4,None
+Q47STD,labels113,all,0,0,DN/DKN
+Q48ST,labels114,all,01,1,Bullying
+Q48ST,labels114,all,02,2,Domestic violence against children
+Q48ST,labels114,all,03,3,Domestic violence against women.
+Q48ST,labels114,all,04,4,Violence in the streets
+Q48ST,labels114,all,05,5,Organized crime
+Q48ST,labels114,all,06,6,Maras-gangs
+Q48ST,labels114,all,07,7,State violence
+Q49STA,labels115,all,1,1,Increased a lot
+Q49STA,labels115,all,2,2,Increased a little
+Q49STA,labels115,all,3,3,Remained the same
+Q49STA,labels115,all,4,4,Decreased a little
+Q49STA,labels115,all,5,5,Decreased a lot
+Q49STA,labels115,all,8,8,Don’t know
+Q49STA,labels115,all,0,0,No response
+Q49STB,labels116,all,1,1,Increased a lot
+Q49STB,labels116,all,2,2,Increased a little
+Q49STB,labels116,all,3,3,Remained the same
+Q49STB,labels116,all,4,4,Decreased a little
+Q49STB,labels116,all,5,5,Decreased a lot
+Q49STB,labels116,all,8,8,Don’t know
+Q49STB,labels116,all,0,0,No response
+Q49STC,labels117,all,1,1,Increased a lot
+Q49STC,labels117,all,2,2,Increased a little
+Q49STC,labels117,all,3,3,Remained the same
+Q49STC,labels117,all,4,4,Decreased a little
+Q49STC,labels117,all,5,5,Decreased a lot
+Q49STC,labels117,all,8,8,Don’t know
+Q49STC,labels117,all,0,0,No response
+Q50STA,labels118,all,1,1,Yes
+Q50STA,labels118,all,2,2,No
+Q50STA,labels118,all,8,8,DNK
+Q50STA,labels118,all,0,0,DNA
+Q50STB,labels119,all,1,1,Yes
+Q50STB,labels119,all,2,2,No
+Q50STB,labels119,all,8,8,DNK
+Q50STB,labels119,all,0,0,DNA
+Q50STC,labels120,all,1,1,Yes
+Q50STC,labels120,all,2,2,No
+Q50STC,labels120,all,8,8,DNK
+Q50STC,labels120,all,0,0,DNA
+Q51ST,labels121,all,0,0,DNK/NA
+Q51ST,labels121,all,1,1,All the time
+Q51ST,labels121,all,2,2,Some of the time
+Q51ST,labels121,all,3,3,Just occasionally
+Q51ST,labels121,all,4,4,Never
+Q53N,labels122,all,1,1,(Country) is winning the battle against drug trafficking and organized crime
+Q53N,labels122,all,2,2,(Country) is losing the battle against drug trafficking and organized crime
+Q53N,labels122,all,3,3,It is not possible to win the battle against Narcotraffic and organized crime.
+Q53N,labels122,all,0,0,DNK/NA
+Q54N,labels123,all,00,0,Not at all corrupt
+Q54N,labels123,all,10,10,Totally corrupt
+Q54N,labels123,all,98,98,Don't know
+Q54N,labels123,all,99,99,No answer
+P55ST,labels124,all,1,1,A lot
+P55ST,labels124,all,2,2,Some
+P55ST,labels124,all,3,3,A little
+P55ST,labels124,all,4,4,Nothing
+P55ST,labels124,all,8,8,Don't know
+P55ST,labels124,all,0,0,No response
+Q56N1,labels125,all,0,0,Very bad
+Q56N1,labels125,all,10,10,Very good
+Q56N1,labels125,all,98,98,Don't know enough / don't know
+Q56N1,labels125,all,99,99,No answer
+Q56ST2,labels126,all,0,0,Very bad
+Q56ST2,labels126,all,10,10,Very good
+Q56ST2,labels126,all,98,98,Don't know enough / don't know
+Q56ST2,labels126,all,99,99,No answer
+Q56N3,labels127,all,0,0,Very bad
+Q56N3,labels127,all,10,10,Very good
+Q56N3,labels127,all,98,98,Don't know enough / don't know
+Q56N3,labels127,all,99,99,No answer
+Q56ST4,labels128,all,0,0,Very bad
+Q56ST4,labels128,all,10,10,Very good
+Q56ST4,labels128,all,98,98,Don't know enough / don't know
+Q56ST4,labels128,all,99,99,No answer
+Q56ST5,labels129,all,0,0,Very bad
+Q56ST5,labels129,all,10,10,Very good
+Q56ST5,labels129,all,98,98,Don't know enough / don't know
+Q56ST5,labels129,all,99,99,No answer
+Q56ST6,labels130,all,0,0,Very bad
+Q56ST6,labels130,all,10,10,Very good
+Q56ST6,labels130,all,98,98,Don't know enough / don't know
+Q56ST6,labels130,all,99,99,No answer
+Q56ST7,labels131,all,0,0,Very bad
+Q56ST7,labels131,all,10,10,Very good
+Q56ST7,labels131,all,98,98,Don't know enough / don't know
+Q56ST7,labels131,all,99,99,No answer
+Q56ST8,labels132,all,0,0,Very bad
+Q56ST8,labels132,all,10,10,Very good
+Q56ST8,labels132,all,98,98,Don't know enough / don't know
+Q56ST8,labels132,all,99,99,No answer
+Q56ST9,labels133,all,0,0,Very bad
+Q56ST9,labels133,all,10,10,Very good
+Q56ST9,labels133,all,98,98,Don't know enough / don't know
+Q56ST9,labels133,all,99,99,No answer
+Q56ST10,labels134,all,0,0,Very bad
+Q56ST10,labels134,all,10,10,Very good
+Q56ST10,labels134,all,98,98,Don't know enough / don't know
+Q56ST10,labels134,all,99,99,No answer
+Q56ST11,labels135,all,0,0,Very bad
+Q56ST11,labels135,all,10,10,Very good
+Q56ST11,labels135,all,98,98,Don't know enough / don't know
+Q56ST11,labels135,all,99,99,No answer
+Q56N12,labels136,all,0,0,Very bad
+Q56N12,labels136,all,10,10,Very good
+Q56N12,labels136,all,98,98,Don't know enough / don't know
+Q56N12,labels136,all,99,99,No answer
+Q56N13,labels137,all,0,0,Very bad
+Q56N13,labels137,all,10,10,Very good
+Q56N13,labels137,all,98,98,Don't know enough / don't know
+Q56N13,labels137,all,99,99,No answer
+Q56ST14,labels138,all,0,0,Very bad
+Q56ST14,labels138,all,10,10,Very good
+Q56ST14,labels138,all,98,98,Don't know enough / don't know
+Q56ST14,labels138,all,99,99,No answer
+Q57N,labels139,all,00,0,By myself
+Q57N,labels139,all,10,10,With others
+Q57N,labels139,all,98,98,Don't know
+Q57N,labels139,all,99,99,No answer
+Q1NOIJ,labels140,all,00,0,No answer
+Q2NOIJ,labels141,all,00,0,Don't know / No answer
+Q2NOIJ,labels141,all,01,1,Having a partner
+Q2NOIJ,labels141,all,02,2,Having children
+Q2NOIJ,labels141,all,03,3,Not having ties
+Q2NOIJ,labels141,all,04,4,Achieving economic success
+Q2NOIJ,labels141,all,05,5,Being able to develop talent
+Q2NOIJ,labels141,all,06,6,Having a profession
+Q2NOIJ,labels141,all,07,7,Working independently
+Q2NOIJ,labels141,all,08,8,Starting a business
+Q2NOIJ,labels141,all,09,9,Being an influencer
+Q2NOIJ,labels141,all,10,10,Being a celebrity (star)
+Q2NOIJ,labels141,all,11,11,Having power/being political
+Q3NOIJ,labels142,all,1,1,People of a different race or ethnicity
+Q3NOIJ,labels142,all,2,2,"Immigrants, foreign workers"
+Q3NOIJ,labels142,all,3,3,Homosexuals
+Q3NOIJ,labels142,all,4,4,People of a different religion
+Q3NOIJ,labels142,all,5,5,"Drinkers, drug addicts, alcoholics"
+Q3NOIJ,labels142,all,6,6,Cohabiting couples without being married
+Q3NOIJ,labels142,all,7,7,People who speak a different language
+Q3NOIJ,labels142,all,8,8,Youth
+Q3NOIJ,labels142,all,0,0,Don’t know / No answer
+Q4NOIJ,labels143,all,01,1,Good manners
+Q4NOIJ,labels143,all,02,2,Independence
+Q4NOIJ,labels143,all,03,3,Hard work/dedication to work
+Q4NOIJ,labels143,all,04,4,Sense of responsibility
+Q4NOIJ,labels143,all,05,5,Imagination
+Q4NOIJ,labels143,all,06,6,Tolerance and respect for others
+Q4NOIJ,labels143,all,07,7,Being frugal with money
+Q4NOIJ,labels143,all,08,8,Determination and perseverance
+Q4NOIJ,labels143,all,09,9,Religious faith
+Q4NOIJ,labels143,all,10,10,Generosity
+Q4NOIJ,labels143,all,11,11,Obedience
+Q4NOIJ,labels143,all,12,12,Respect for the environment
+Q4NOIJ,labels143,all,13,13,Sense of justice-equality
+Q4NOIJ,labels143,all,14,14,Sexual diversity
+Q4NOIJ,labels143,all,15,15,Respect for animals
+Q4NOIJ,labels143,all,00,0,Don't know / no answer
+Q5NOIJ,labels144,all,1,1,Strongly agree
+Q5NOIJ,labels144,all,2,2,Agree
+Q5NOIJ,labels144,all,3,3,Disagree
+Q5NOIJ,labels144,all,4,4,Strongly disagree
+Q5NOIJ,labels144,all,0,0,DK/NA
+P6NIOJ,labels145,all,1,1,Strongly agree
+P6NIOJ,labels145,all,2,2,Agree
+P6NIOJ,labels145,all,3,3,Disagree
+P6NIOJ,labels145,all,4,4,Strongly disagree
+P6NIOJ,labels145,all,0,0,DK/NA
+Q7NOIJ,labels146,all,1,1,Always justified
+Q7NOIJ,labels146,all,10,10,Never justified
+Q7NOIJ,labels146,all,98,98,DNK
+Q7NOIJ,labels146,all,99,99,NA
+Q8NOIJ,labels147,all,1,1,Always justified
+Q8NOIJ,labels147,all,10,10,Never justified
+Q8NOIJ,labels147,all,98,98,DNK
+Q8NOIJ,labels147,all,99,99,NA
+Q9NOIJ,labels148,all,1,1,Always justified
+Q9NOIJ,labels148,all,10,10,Never justified
+Q9NOIJ,labels148,all,98,98,DNK
+Q9NOIJ,labels148,all,99,99,NA
+Q10NOIJ,labels149,all,1,1,The worst
+Q10NOIJ,labels149,all,10,10,The best
+Q10NOIJ,labels149,all,98,98,DNK
+Q10NOIJ,labels149,all,99,99,NA
+S00N,labels150,all,1,1,Citizen
+S00N,labels150,all,10,10,People
+S00N,labels150,all,97,97,None
+S00N,labels150,all,98,98,Don't know
+S00N,labels150,all,99,99,No answer
+S0N,labels151,all,0,0,No answer
+S0N,labels151,all,1,1,Alone
+S0N,labels151,all,2,2,In a team
+S1,labels152,all,97,97,None
+S1,labels152,all,98,98,DNK
+S1,labels152,all,00,0,DNA
+S1.A,labels153,all,0,0,DNA
+S1.A,labels153,all,1,1,Very devout
+S1.A,labels153,all,2,2,Devout
+S1.A,labels153,all,3,3,Not very devout
+S1.A,labels153,all,4,4,Not devout at all
+S1.A,labels153,all,8,8,DNK
+S1.A,labels153,all,9,9,Not applicable
+S2,labels154,all,1,1,Upper class
+S2,labels154,all,2,2,Upper-middle class
+S2,labels154,all,3,3,Middle class
+S2,labels154,all,4,4,Lower-middle class
+S2,labels154,all,5,5,Lower class
+S2,labels154,all,0,0,No answer
+S3,labels155,all,1,1,Never
+S3,labels155,all,2,2,Rarely
+S3,labels155,all,3,3,Sometimes
+S3,labels155,all,0,0,NA
+S4,labels156,all,0,0,DNK/NA
+S4,labels156,all,1,1,Very concerned
+S4,labels156,all,2,2,Concerned
+S4,labels156,all,3,3,A little concerned
+S4,labels156,all,4,4,Not at all concerned
+S4,labels156,all,5,5,Don't have job
+S5,labels157,all,0,0,NA
+S5,labels157,all,1,1,"It's enough, we can save"
+S5,labels157,all,2,2,It is just sufficient; we do not have major problems
+S5,labels157,all,3,3,"It's not enough, we have problems"
+S5,labels157,all,4,4,"It's not enough, we have major problems"
+S5,labels157,all,8,8,DNK
+S6,labels158,all,0,0,DNK / NA
+S6,labels158,all,1,1,Yes myself
+S6,labels158,all,2,2,Yes a family member
+S6,labels158,all,3,3,Yes both
+S6,labels158,all,4,4,NO
+S7,labels159,all,0,0,DNA
+S7,labels159,all,1,1,Asian
+S7,labels159,all,2,2,Black
+S7,labels159,all,3,3,Indigenous
+S7,labels159,all,4,4,Mestizo
+S7,labels159,all,5,5,Mulatto
+S7,labels159,all,6,6,White
+S7,labels159,all,7,7,Other race
+S7,labels159,all,8,8,DNK
+S8,labels160,all,1,1,Yes
+S8,labels160,all,2,2,No
+S8,labels160,all,0,0,DNK/NDA
+S9,labels161,all,1,1,Yes
+S9,labels161,all,2,2,No
+S10,labels162,all,96,96,Didn't study
+S10,labels162,all,97,97,Still studying
+S10,labels162,all,98,98,Don't know/Don't remember
+S10,labels162,all,00,0,DNA
+S13-Q1STINT,labels163,all,1,1,"Yes, locally"
+S13-Q1STINT,labels163,all,2,2,"Yes, in a foreign country"
+S13-Q1STINT,labels163,all,3,3,foreign
+S13-Q1STINT,labels163,all,4,4,I don't buy through retail electronic
+S13-Q1STINT,labels163,all,8,8,Don't know
+S13-Q1STINT,labels163,all,0,0,No answer
+Q2NINT,labels164,all,1,1,Very satisfied
+Q2NINT,labels164,all,2,2,Quite satisfied
+Q2NINT,labels164,all,3,3,Not very satisfied
+Q2NINT,labels164,all,4,4,Not satisfied at all
+Q2NINT,labels164,all,0,0,DNK/NA
+Q3NINT,labels165,all,1,1,Strongly agree
+Q3NINT,labels165,all,2,2,Agree
+Q3NINT,labels165,all,3,3,Disagree
+Q3NINT,labels165,all,4,4,Strongly disagree
+Q3NINT,labels165,all,0,0,DK/NA
+Q4NINT,labels166,all,1,1,Price
+Q4NINT,labels166,all,2,2,Delivery time
+Q4NINT,labels166,all,3,3,Product quality
+Q4NINT,labels166,all,4,4,Ease of payment
+Q4NINT,labels166,all,5,5,Transaction security
+Q4NINT,labels166,all,6,6,Shipping costs
+Q4NINT,labels166,all,7,7,Return policy
+Q4NINT,labels166,all,8,8,Reviews from other buyers
+Q4NINT,labels166,all,9,9,Deals and promotions
+Q4NINT,labels166,all,0,0,DNK/NA
+S14M,labels167,all,01,1,Facebook
+S14M,labels167,all,02,2,Snapchat
+S14M,labels167,all,03,3,Youtube
+S14M,labels167,all,04,4,Twitter
+S14M,labels167,all,05,5,Whatsapp
+S14M,labels167,all,06,6,Instagram
+S14M,labels167,all,07,7,TIKTOK
+S14M,labels167,all,08,8,LinkedIn
+S14M,labels167,all,96,96,Other
+S14M,labels167,all,97,97,Do not use
+S14M,labels167,all,00,0,NA
+S15A,labels168,all,1,1,Spanish
+S15A,labels168,all,2,2,Portugese
+S15A,labels168,all,3,3,Indigenous language/Indigenous
+S15A,labels168,all,4,4,Other
+S15B,labels169,all,1,1,Spanish
+S15B,labels169,all,2,2,Portuguese
+S15B,labels169,all,3,3,Indigenous language/Indigenous
+S15B,labels169,all,4,4,Other
+S16,labels170,all,1,1,Yes
+S16,labels170,all,2,2,No
+S16,labels170,all,0,0,DNK/DNA
+S18A,labels171,all,1,1,Self-employed (GO TO S19)
+S18A,labels171,all,2,2,Salaried employee in a state company (GO TO S19)
+S18A,labels171,all,3,3,Salaried employee in a private company (GO TO S19)
+S18A,labels171,all,4,4,Temporarily out of work (GO TO S18B)
+S18A,labels171,all,5,5,Retired/pensioner (GO TO S18B)
+S18A,labels171,all,6,6,Don’t work/responsible for shopping and housework (GO TO S20)
+S18A,labels171,all,7,7,Student (GO TO S20)
+S18B,labels172,all,1,1,Professional (doctor / lawyer / accountant / architect)
+S18B,labels172,all,2,2,Business owner
+S18B,labels172,all,3,3,Farmer/fisherman
+S18B,labels172,all,4,4,Self-employed / informal
+S18B,labels172,all,5,5,Professional
+S18B,labels172,all,6,6,Senior management(manager/director)
+S18B,labels172,all,7,7,Middle management
+S18B,labels172,all,8,8,Another employee
+S18B,labels172,all,9,9,Not applicable
+S19,labels173,all,1,1,Professional (doctor / lawyer / accountant / architect)
+S19,labels173,all,2,2,Business owner
+S19,labels173,all,3,3,Farmer/fisherman
+S19,labels173,all,4,4,Self-employed / informal
+S19,labels173,all,5,5,Professional
+S19,labels173,all,6,6,Senior management(manager/director)
+S19,labels173,all,7,7,Middle management
+S19,labels173,all,8,8,Another employee
+S19,labels173,all,9,9,Not applicable
+S20B,labels174,all,1,1,Yes
+S20B,labels174,all,2,2,No
+S20B,labels174,all,0,0,NA
+S20C,labels175,all,1,1,Yes
+S20C,labels175,all,2,2,No
+S20C,labels175,all,0,0,NA
+S20D,labels176,all,1,1,Yes
+S20D,labels176,all,2,2,No
+S20D,labels176,all,0,0,NA
+S20E,labels177,all,1,1,Yes
+S20E,labels177,all,2,2,No
+S20E,labels177,all,0,0,NA
+S20F,labels178,all,1,1,Yes
+S20F,labels178,all,2,2,No
+S20F,labels178,all,0,0,NA
+S20G,labels179,all,1,1,Yes
+S20G,labels179,all,2,2,No
+S20G,labels179,all,0,0,NA
+S20H,labels180,all,1,1,Yes
+S20H,labels180,all,2,2,No
+S20H,labels180,all,0,0,NA
+S20I,labels181,all,1,1,Yes
+S20I,labels181,all,2,2,No
+S20I,labels181,all,0,0,NA
+S20J,labels182,all,1,1,Yes
+S20J,labels182,all,2,2,No
+S20J,labels182,all,0,0,NA
+S20K,labels183,all,1,1,Yes
+S20K,labels183,all,2,2,No
+S20K,labels183,all,0,0,NA
+S21A,labels184,all,96,96,Didn't study
+S21A,labels184,all,97,97,Still studying
+S21A,labels184,all,98,98,DNK/Don't remember
+S21A,labels184,all,99,99,Not applicable
+S21A,labels184,all,00,0,DNA
+S22A,labels185,all,1,1,Self-employed (GO TO S23)
+S22A,labels185,all,2,2,Salaried employee in a state company (GO TO S23)
+S22A,labels185,all,3,3,Salaried employee in a private company (GO TO S23)
+S22A,labels185,all,4,4,Temporarily out of work (GO TO S22B)
+S22A,labels185,all,5,5,Retired/pensioner (GO TO S22B)
+S22A,labels185,all,6,6,Doesn’t work/responsible for shopping and housework
+S22A,labels185,all,7,7,Student
+S22A,labels185,all,9,9,Not applicable
+S22B,labels186,all,1,1,Professional (doctor / lawyer / accountant / architect)
+S22B,labels186,all,2,2,Business owner
+S22B,labels186,all,3,3,Farmer/fisherman
+S22B,labels186,all,4,4,Self-employed / informal
+S22B,labels186,all,5,5,Professional
+S22B,labels186,all,6,6,Senior management(manager/director)
+S22B,labels186,all,7,7,Middle management
+S22B,labels186,all,8,8,Another employee
+S22B,labels186,all,9,9,Not applicable
+S23,labels187,all,1,1,Professional (doctor / lawyer / accountant / architect)
+S23,labels187,all,2,2,Business owner
+S23,labels187,all,3,3,Farmer/fisherman
+S23,labels187,all,4,4,Self-employed / informal
+S23,labels187,all,5,5,Professional
+S23,labels187,all,6,6,Senior management(manager/director)
+S23,labels187,all,7,7,Middle management
+S23,labels187,all,8,8,Another employee
+S23,labels187,all,9,9,Not applicable
+S24,labels188,all,1,1,Very good
+S24,labels188,all,2,2,Good
+S24,labels188,all,3,3,Regular
+S24,labels188,all,4,4,Bad
+S24,labels188,all,5,5,Very bad
+S25,labels189,all,1,1,It took place without interference
+S25,labels189,all,2,2,It took place inside the home
+S25,labels189,all,3,3,It took place in the presence of other people
+S25,labels189,all,4,4,There was noise/people interference

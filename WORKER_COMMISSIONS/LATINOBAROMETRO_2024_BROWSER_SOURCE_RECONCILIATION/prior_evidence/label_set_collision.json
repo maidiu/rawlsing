@@ -1,0 +1,101 @@
+{
+  "csv_label_set_count": 190,
+  "examples": [
+    {
+      "csv_map": {
+        "0": "DNK/NA",
+        "1": "Very satisfied",
+        "2": "Quite satisfied",
+        "3": "Not very satisfied",
+        "4": "Not at all satisfied"
+      },
+      "csv_var_name": "Q1ST",
+      "identical": false,
+      "label_set_name": "labels0",
+      "native_map": {
+        "24": "2024"
+      },
+      "native_var_names": [
+        "NUMINVES"
+      ]
+    },
+    {
+      "csv_map": {
+        "0": "No answer",
+        "1": "Is progressing",
+        "2": "Is at a standstill",
+        "3": "Is in decline",
+        "8": "DNK"
+      },
+      "csv_var_name": "Q2ST",
+      "identical": false,
+      "label_set_name": "labels1",
+      "native_map": {
+        "152": " Chile",
+        "170": " Colombia",
+        "188": " Costa Rica",
+        "214": " Rep. Dominicana",
+        "218": " Ecuador",
+        "222": " El Salvador",
+        "32": " Argentina",
+        "320": " Guatemala",
+        "340": " Honduras",
+        "484": " Mexico",
+        "591": " Panama",
+        "600": " Paraguay",
+        "604": " Peru",
+        "68": " Bolivia",
+        "76": " Brasil",
+        "858": " Uruguay",
+        "862": " Venezuela"
+      },
+      "native_var_names": [
+        "IDENPA"
+      ]
+    },
+    {
+      "csv_map": {
+        "0": "NA",
+        "1": "other kind of government",
+        "2": "be preferable to a democratic one",
+        "3": "non-democratic regime",
+        "8": "DNK"
+      },
+      "csv_var_name": "Q11STGBS",
+      "identical": false,
+      "label_set_name": "labels10",
+      "native_map": {
+        "0": "Not supervised",
+        "1": "Quality",
+        "2": "Cover",
+        "3": "Quality and cover"
+      },
+      "native_var_names": [
+        "SUPERVEN"
+      ]
+    },
+    {
+      "csv_map": {
+        "0": "DON’T READ Don´t Know",
+        "1": "Concentrate political power in one leader",
+        "2": "Distribute power in several institutions",
+        "3": "That the press does not question power",
+        "4": "Political and civil liberties guaranteed"
+      },
+      "csv_var_name": "Q37STB",
+      "identical": false,
+      "label_set_name": "labels100",
+      "native_map": {
+        "0": "Does not mention",
+        "1": "Mentioned"
+      },
+      "native_var_names": [
+        "P2NCV.4"
+      ]
+    }
+  ],
+  "native_label_set_count": 316,
+  "shared_name_count": 190,
+  "shared_names_with_different_content": 190,
+  "shared_names_with_identical_content": 0
+}

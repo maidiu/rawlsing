@@ -1,0 +1,295 @@
+var_name,native_label_set,code,csv_code_raw,csv_label,native_code_raw,native_label,status
+P55ST,labels189,-2,,,-2.0,Does not answer,native_only_code
+P55ST,labels189,-1,,,-1.0,Don't know,native_only_code
+P55ST,labels189,0,0,No response,,,csv_only_code
+P55ST,labels189,1,1,A lot,1.0,A lot,same_code_same_label
+P55ST,labels189,2,2,Some,2.0,Something,same_code_different_label
+P55ST,labels189,3,3,A little,3.0,Little,same_code_different_label
+P55ST,labels189,4,4,Nothing,4.0,Nothing,same_code_same_label
+P55ST,labels189,8,8,Don't know,,,csv_only_code
+S00N,labels238,-2,,,-2.0,Does not answer,native_only_code
+S00N,labels238,-1,,,-1.0,Don't know,native_only_code
+S00N,labels238,0,,,0.0,0 Citizen,native_only_code
+S00N,labels238,1,1,Citizen,1.0,1,same_code_different_label
+S00N,labels238,2,,,2.0,2,native_only_code
+S00N,labels238,3,,,3.0,3,native_only_code
+S00N,labels238,4,,,4.0,4,native_only_code
+S00N,labels238,5,,,5.0,5,native_only_code
+S00N,labels238,6,,,6.0,6,native_only_code
+S00N,labels238,7,,,7.0,7,native_only_code
+S00N,labels238,8,,,8.0,8,native_only_code
+S00N,labels238,9,,,9.0,9,native_only_code
+S00N,labels238,10,10,People,10.0,10 Village,same_code_different_label
+S00N,labels238,97,97,None,97.0,Ninguno,same_code_different_label
+S00N,labels238,98,98,Don't know,,,csv_only_code
+S00N,labels238,99,99,No answer,,,csv_only_code
+S0N,labels239,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S0N,labels239,0,0,No answer,,,csv_only_code
+S0N,labels239,1,1,Alone,1.0,Only,same_code_different_label
+S0N,labels239,2,2,In a team,2.0,As a team,same_code_different_label
+S1,labels240,-2,,,-2.0,Does not answer,native_only_code
+S1,labels240,-1,,,-1.0,Don't know,native_only_code
+S1,labels240,0,00,DNA,,,csv_only_code
+S1,labels240,1,,,1.0,Catholic,native_only_code
+S1,labels240,2,,,2.0,Evangelical (no specific),native_only_code
+S1,labels240,3,,,3.0,Evangelican baptism,native_only_code
+S1,labels240,4,,,4.0,Evangelical methodist,native_only_code
+S1,labels240,5,,,5.0,Evangelical Pentecostal,native_only_code
+S1,labels240,6,,,6.0,Adventist,native_only_code
+S1,labels240,7,,,7.0,Jehovah's Witnesses,native_only_code
+S1,labels240,8,,,8.0,Mormon,native_only_code
+S1,labels240,9,,,9.0,Jewish,native_only_code
+S1,labels240,10,,,10.0,Protestant,native_only_code
+S1,labels240,11,,,11.0,African American Cults/umbanda,native_only_code
+S1,labels240,12,,,12.0,"Believer, not belong to the church",native_only_code
+S1,labels240,13,,,13.0,Agnostic,native_only_code
+S1,labels240,14,,,14.0,Atheist,native_only_code
+S1,labels240,96,,,96.0,Other,native_only_code
+S1,labels240,97,97,None,97.0,None,same_code_same_label
+S1,labels240,98,98,DNK,,,csv_only_code
+S10,labels250,-3,,,-3.0,Not applicable,native_only_code
+S10,labels250,-2,,,-2.0,Does not answer,native_only_code
+S10,labels250,-1,,,-1.0,Don't know,native_only_code
+S10,labels250,0,00,DNA,,,csv_only_code
+S10,labels250,11,,,11.0,11,native_only_code
+S10,labels250,12,,,12.0,12,native_only_code
+S10,labels250,13,,,13.0,13,native_only_code
+S10,labels250,14,,,14.0,14,native_only_code
+S10,labels250,15,,,15.0,15,native_only_code
+S10,labels250,16,,,16.0,16,native_only_code
+S10,labels250,17,,,17.0,17,native_only_code
+S10,labels250,18,,,18.0,18,native_only_code
+S10,labels250,19,,,19.0,19,native_only_code
+S10,labels250,96,96,Didn't study,,,csv_only_code
+S10,labels250,97,97,Still studying,,,csv_only_code
+S10,labels250,98,98,Don't know/Don't remember,,,csv_only_code
+S11,labels251,1,,,1.0,No studies,native_only_code
+S11,labels251,2,,,2.0,1 year,native_only_code
+S11,labels251,3,,,3.0,2 years,native_only_code
+S11,labels251,4,,,4.0,3 years,native_only_code
+S11,labels251,5,,,5.0,4 years,native_only_code
+S11,labels251,6,,,6.0,5 years,native_only_code
+S11,labels251,7,,,7.0,6 years,native_only_code
+S11,labels251,8,,,8.0,7 years,native_only_code
+S11,labels251,9,,,9.0,8 years,native_only_code
+S11,labels251,10,,,10.0,9 years,native_only_code
+S11,labels251,11,,,11.0,10 years,native_only_code
+S11,labels251,12,,,12.0,11 year,native_only_code
+S11,labels251,13,,,13.0,12 years,native_only_code
+S11,labels251,14,,,14.0,Incomplete universitary studies,native_only_code
+S11,labels251,15,,,15.0,Complete universitary studies,native_only_code
+S11,labels251,16,,,16.0,Superior institute/ academy/ incomplete technical studies,native_only_code
+S11,labels251,17,,,17.0,Superior institute/ academy/ complete technical studies,native_only_code
+S12,labels252,0,,,0.0,No data,native_only_code
+S12,labels252,1,,,1.0,No studies,native_only_code
+S12,labels252,2,,,2.0,1 year,native_only_code
+S12,labels252,3,,,3.0,2 years,native_only_code
+S12,labels252,4,,,4.0,3 years,native_only_code
+S12,labels252,5,,,5.0,4 years,native_only_code
+S12,labels252,6,,,6.0,5 years,native_only_code
+S12,labels252,7,,,7.0,6 years,native_only_code
+S12,labels252,8,,,8.0,7 years,native_only_code
+S12,labels252,9,,,9.0,8 years,native_only_code
+S12,labels252,10,,,10.0,9 years,native_only_code
+S12,labels252,11,,,11.0,10 years,native_only_code
+S12,labels252,12,,,12.0,11 year,native_only_code
+S12,labels252,13,,,13.0,12 years,native_only_code
+S12,labels252,14,,,14.0,Incomplete universitary studies,native_only_code
+S12,labels252,15,,,15.0,Complete universitary studies,native_only_code
+S12,labels252,16,,,16.0,Superior institute/ academy/ incomplete technical studies,native_only_code
+S12,labels252,17,,,17.0,Superior institute/ academy/ complete technical studies,native_only_code
+S15A,labels282,1,1,Spanish,1.0,Spanish,same_code_same_label
+S15A,labels282,2,2,Portugese,2.0,Portuguese,same_code_different_label
+S15A,labels282,3,3,Indigenous language/Indigenous,3.0,Indigenous language/Indian,same_code_different_label
+S15A,labels282,4,4,Other,4.0,Other,same_code_same_label
+S15B,labels283,1,1,Spanish,1.0,Spanish,same_code_same_label
+S15B,labels283,2,2,Portuguese,2.0,Portuguese,same_code_same_label
+S15B,labels283,3,3,Indigenous language/Indigenous,3.0,Indigenous language/Indian,same_code_different_label
+S15B,labels283,4,4,Other,4.0,Other,same_code_same_label
+S16,labels284,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S16,labels284,0,0,DNK/DNA,,,csv_only_code
+S16,labels284,1,1,Yes,1.0,Yes,same_code_same_label
+S16,labels284,2,2,No,2.0,No,same_code_same_label
+S17,labels285,-5,,,-5.0,NR/No disponible,native_only_code
+S19,labels291,-3,,,-3.0,Not applicable,native_only_code
+S19,labels291,1,1,Professional (doctor / lawyer / accountant / architect),1.0,"Professional (doctor, lawyer, accountant, architect)",same_code_different_label
+S19,labels291,2,2,Business owner,2.0,Business owner,same_code_same_label
+S19,labels291,3,3,Farmer/fisherman,3.0,Farmer/fisherman,same_code_same_label
+S19,labels291,4,4,Self-employed / informal,4.0,"Self-employed, informal",same_code_different_label
+S19,labels291,5,5,Professional,5.0,Professional,same_code_same_label
+S19,labels291,6,6,Senior management(manager/director),6.0,Senior management,same_code_different_label
+S19,labels291,7,7,Middle management,7.0,Middle management,same_code_same_label
+S19,labels291,8,8,Another employee,8.0,Other,same_code_different_label
+S19,labels291,9,9,Not applicable,,,csv_only_code
+S2,labels242,-2,,,-2.0,Does not answer,native_only_code
+S2,labels242,-1,,,-1.0,Don't know,native_only_code
+S2,labels242,0,0,No answer,,,csv_only_code
+S2,labels242,1,1,Upper class,1.0,Upper class,same_code_same_label
+S2,labels242,2,2,Upper-middle class,2.0,Upper-Middle class,same_code_different_label
+S2,labels242,3,3,Middle class,3.0,Middle class,same_code_same_label
+S2,labels242,4,4,Lower-middle class,4.0,Lower-Middle class,same_code_different_label
+S2,labels242,5,5,Lower class,5.0,Lower class,same_code_same_label
+S20A,labels292,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20A,labels292,1,,,1.0,Yes,native_only_code
+S20A,labels292,2,,,2.0,No,native_only_code
+S20B,labels293,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20B,labels293,0,0,NA,,,csv_only_code
+S20B,labels293,1,1,Yes,1.0,Yes,same_code_same_label
+S20B,labels293,2,2,No,2.0,No,same_code_same_label
+S20C,labels294,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20C,labels294,0,0,NA,,,csv_only_code
+S20C,labels294,1,1,Yes,1.0,Yes,same_code_same_label
+S20C,labels294,2,2,No,2.0,No,same_code_same_label
+S20D,labels295,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20D,labels295,0,0,NA,,,csv_only_code
+S20D,labels295,1,1,Yes,1.0,Yes,same_code_same_label
+S20D,labels295,2,2,No,2.0,No,same_code_same_label
+S20E,labels296,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20E,labels296,0,0,NA,,,csv_only_code
+S20E,labels296,1,1,Yes,1.0,Yes,same_code_same_label
+S20E,labels296,2,2,No,2.0,No,same_code_same_label
+S20F,labels297,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20F,labels297,0,0,NA,,,csv_only_code
+S20F,labels297,1,1,Yes,1.0,Yes,same_code_same_label
+S20F,labels297,2,2,No,2.0,No,same_code_same_label
+S20G,labels298,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20G,labels298,0,0,NA,,,csv_only_code
+S20G,labels298,1,1,Yes,1.0,Yes,same_code_same_label
+S20G,labels298,2,2,No,2.0,No,same_code_same_label
+S20H,labels299,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20H,labels299,0,0,NA,,,csv_only_code
+S20H,labels299,1,1,Yes,1.0,Yes,same_code_same_label
+S20H,labels299,2,2,No,2.0,No,same_code_same_label
+S20I,labels300,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20I,labels300,0,0,NA,,,csv_only_code
+S20I,labels300,1,1,Yes,1.0,Yes,same_code_same_label
+S20I,labels300,2,2,No,2.0,No,same_code_same_label
+S20J,labels301,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20J,labels301,0,0,NA,,,csv_only_code
+S20J,labels301,1,1,Yes,1.0,Yes,same_code_same_label
+S20J,labels301,2,2,No,2.0,No,same_code_same_label
+S20K,labels302,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S20K,labels302,0,0,NA,,,csv_only_code
+S20K,labels302,1,1,Yes,1.0,Yes,same_code_same_label
+S20K,labels302,2,2,No,2.0,No,same_code_same_label
+S21A,labels303,-6,,,-6.0,Is studying,native_only_code
+S21A,labels303,-3,,,-3.0,Not applicable / Not studied / Not Head of Household,native_only_code
+S21A,labels303,-2,,,-2.0,Does not answer,native_only_code
+S21A,labels303,-1,,,-1.0,Don't know/Don't remember,native_only_code
+S21A,labels303,0,00,DNA,,,csv_only_code
+S21A,labels303,11,,,11.0,11,native_only_code
+S21A,labels303,12,,,12.0,12,native_only_code
+S21A,labels303,13,,,13.0,13,native_only_code
+S21A,labels303,14,,,14.0,14,native_only_code
+S21A,labels303,15,,,15.0,15,native_only_code
+S21A,labels303,16,,,16.0,16,native_only_code
+S21A,labels303,17,,,17.0,17,native_only_code
+S21A,labels303,18,,,18.0,18,native_only_code
+S21A,labels303,19,,,19.0,19,native_only_code
+S21A,labels303,96,96,Didn't study,,,csv_only_code
+S21A,labels303,97,97,Still studying,,,csv_only_code
+S21A,labels303,98,98,DNK/Don't remember,,,csv_only_code
+S21A,labels303,99,99,Not applicable,,,csv_only_code
+S21B,labels304,0,,,0.0,No data,native_only_code
+S21B,labels304,1,,,1.0,No studies,native_only_code
+S21B,labels304,2,,,2.0,1 year,native_only_code
+S21B,labels304,3,,,3.0,2 years,native_only_code
+S21B,labels304,4,,,4.0,3 years,native_only_code
+S21B,labels304,5,,,5.0,4 years,native_only_code
+S21B,labels304,6,,,6.0,5 years,native_only_code
+S21B,labels304,7,,,7.0,6 years,native_only_code
+S21B,labels304,8,,,8.0,7 years,native_only_code
+S21B,labels304,9,,,9.0,8 years,native_only_code
+S21B,labels304,10,,,10.0,9 years,native_only_code
+S21B,labels304,11,,,11.0,10 years,native_only_code
+S21B,labels304,12,,,12.0,11 year,native_only_code
+S21B,labels304,13,,,13.0,12 years,native_only_code
+S21B,labels304,14,,,14.0,Incomplete universitary studies,native_only_code
+S21B,labels304,15,,,15.0,Complete universitary studies,native_only_code
+S21B,labels304,16,,,16.0,Superior institute/ academy/ incomplete technical studies,native_only_code
+S21B,labels304,17,,,17.0,Superior institute/ academy/ complete technical studies,native_only_code
+S22A,labels305,-3,,,-3.0,Not applicable,native_only_code
+S22A,labels305,1,1,Self-employed (GO TO S23),1.0,Self-employed,same_code_different_label
+S22A,labels305,2,2,Salaried employee in a state company (GO TO S23),2.0,Salaried employee in a State company,same_code_different_label
+S22A,labels305,3,3,Salaried employee in a private company (GO TO S23),3.0,Salaried employee in a private company,same_code_different_label
+S22A,labels305,4,4,Temporarily out of work (GO TO S22B),4.0,Temporarily out of work,same_code_different_label
+S22A,labels305,5,5,Retired/pensioner (GO TO S22B),5.0,Retired/pensioner,same_code_different_label
+S22A,labels305,6,6,Doesn’t work/responsible for shopping and housework,6.0,Doesn’t work/responsible for Shopping and housework,same_code_different_label
+S22A,labels305,7,7,Student,7.0,Student,same_code_same_label
+S22A,labels305,9,9,Not applicable,,,csv_only_code
+S22B,labels306,-3,,,-3.0,Not applicable,native_only_code
+S22B,labels306,-2,,,-2.0,Does not answer,native_only_code
+S22B,labels306,1,1,Professional (doctor / lawyer / accountant / architect),1.0,"Professional (doctor, lawyer, accountant, architect)",same_code_different_label
+S22B,labels306,2,2,Business owner,2.0,Business owner,same_code_same_label
+S22B,labels306,3,3,Farmer/fisherman,3.0,Farmer/fisherman,same_code_same_label
+S22B,labels306,4,4,Self-employed / informal,4.0,"Self-employed, informal",same_code_different_label
+S22B,labels306,5,5,Professional,5.0,Professional,same_code_same_label
+S22B,labels306,6,6,Senior management(manager/director),6.0,Senior management,same_code_different_label
+S22B,labels306,7,7,Middle management,7.0,Middle management,same_code_same_label
+S22B,labels306,8,8,Another employee,8.0,Other,same_code_different_label
+S22B,labels306,9,9,Not applicable,,,csv_only_code
+S23,labels307,-3,,,-3.0,Not applicable,native_only_code
+S23,labels307,-2,,,-2.0,Does not answer,native_only_code
+S23,labels307,1,1,Professional (doctor / lawyer / accountant / architect),1.0,"Professional (doctor, lawyer, accountant, architect)",same_code_different_label
+S23,labels307,2,2,Business owner,2.0,Business owner,same_code_same_label
+S23,labels307,3,3,Farmer/fisherman,3.0,Farmer/fisherman,same_code_same_label
+S23,labels307,4,4,Self-employed / informal,4.0,"Self-employed, informal",same_code_different_label
+S23,labels307,5,5,Professional,5.0,Professional,same_code_same_label
+S23,labels307,6,6,Senior management(manager/director),6.0,Senior management,same_code_different_label
+S23,labels307,7,7,Middle management,7.0,Middle management,same_code_same_label
+S23,labels307,8,8,Another employee,8.0,Other,same_code_different_label
+S23,labels307,9,9,Not applicable,,,csv_only_code
+S24,labels308,1,1,Very good,1.0,Muy bueno,same_code_different_label
+S24,labels308,2,2,Good,2.0,Bueno,same_code_different_label
+S24,labels308,3,3,Regular,3.0,Regular,same_code_same_label
+S24,labels308,4,4,Bad,4.0,Malo,same_code_different_label
+S24,labels308,5,5,Very bad,5.0,Muy malo,same_code_different_label
+S25,labels309,1,1,It took place without interference,1.0,It took place without interference,same_code_same_label
+S25,labels309,2,2,It took place inside the home,2.0,It took place inside the home,same_code_same_label
+S25,labels309,3,3,It took place in the presence of other people,3.0,It took place in the presence of other people,same_code_same_label
+S25,labels309,4,4,There was noise/people interference,4.0,There was interference from noise/people,same_code_different_label
+S3,labels243,-2,,,-2.0,Does not answer,native_only_code
+S3,labels243,-1,,,-1.0,Don't know,native_only_code
+S3,labels243,0,0,NA,,,csv_only_code
+S3,labels243,1,1,Never,1.0,Never,same_code_same_label
+S3,labels243,2,2,Rarely,2.0,Rarely,same_code_same_label
+S3,labels243,3,3,Sometimes,3.0,Sometimes,same_code_same_label
+S3,labels243,4,,,4.0,Often,native_only_code
+S4,labels244,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S4,labels244,0,0,DNK/NA,,,csv_only_code
+S4,labels244,1,1,Very concerned,1.0,Very concerned,same_code_same_label
+S4,labels244,2,2,Concerned,2.0,Concerned,same_code_same_label
+S4,labels244,3,3,A little concerned,3.0,A little concerned,same_code_same_label
+S4,labels244,4,4,Not at all concerned,4.0,Not at all concerned,same_code_same_label
+S4,labels244,5,5,Don't have job,5.0,"Don’t have job (Unemployed, student, housewife, retired)",same_code_different_label
+S5,labels245,-2,,,-2.0,No answer,native_only_code
+S5,labels245,-1,,,-1.0,Don't know,native_only_code
+S5,labels245,0,0,NA,,,csv_only_code
+S5,labels245,1,1,"It's enough, we can save",1.0,"It’s enough, we can save",same_code_different_label
+S5,labels245,2,2,It is just sufficient; we do not have major problems,2.0,"It’s just enough, we don’t have major problems",same_code_different_label
+S5,labels245,3,3,"It's not enough, we have problems",3.0,"It’s not enough, we have problems",same_code_different_label
+S5,labels245,4,4,"It's not enough, we have major problems",4.0,"It’s not enough, we have major problems",same_code_different_label
+S5,labels245,8,8,DNK,,,csv_only_code
+S6,labels246,-5,,,-5.0,Does not know / Does not answer,native_only_code
+S6,labels246,0,0,DNK / NA,,,csv_only_code
+S6,labels246,1,1,Yes myself,1.0,"Yes, myself",same_code_different_label
+S6,labels246,2,2,Yes a family member,2.0,"Yes, a family member",same_code_different_label
+S6,labels246,3,3,Yes both,3.0,"Yes, both",same_code_different_label
+S6,labels246,4,4,NO,4.0,Not getting any help,same_code_different_label
+S7,labels247,-2,,,-2.0,Does not answer,native_only_code
+S7,labels247,-1,,,-1.0,Don't know,native_only_code
+S7,labels247,0,0,DNA,,,csv_only_code
+S7,labels247,1,1,Asian,1.0,Asian,same_code_same_label
+S7,labels247,2,2,Black,2.0,Black,same_code_same_label
+S7,labels247,3,3,Indigenous,3.0,Indigenous,same_code_same_label
+S7,labels247,4,4,Mestizo,4.0,Mestizo,same_code_same_label
+S7,labels247,5,5,Mulatto,5.0,Mulatto,same_code_same_label
+S7,labels247,6,6,White,6.0,White,same_code_same_label
+S7,labels247,7,7,Other race,7.0,Other race,same_code_same_label
+S7,labels247,8,8,DNK,,,csv_only_code
+S8,labels248,-5,,,-5.0,Don't know / No answer,native_only_code
+S8,labels248,0,0,DNK/NDA,,,csv_only_code
+S8,labels248,1,1,Yes,1.0,Yes,same_code_same_label
+S8,labels248,2,2,No,2.0,No,same_code_same_label
+S9,labels249,1,1,Yes,1.0,Yes (IS HEAD OF HOUSEHOLD),same_code_different_label
+S9,labels249,2,2,No,2.0,No,same_code_same_label

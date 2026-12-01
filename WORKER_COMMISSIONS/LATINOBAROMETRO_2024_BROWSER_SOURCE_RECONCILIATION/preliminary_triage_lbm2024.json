@@ -1,0 +1,152 @@
+{
+  "csv": "Latinobarometro 2024 codebook.csv",
+  "csv_sha256": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+  "rows": 195,
+  "native": "Latinobarometro 2024.sav",
+  "schema_columns": 15,
+  "encoding": "UTF-8",
+  "extension_types": [
+    3,
+    4,
+    13,
+    20
+  ],
+  "long_string_extensions": [],
+  "parser_scope": "base dictionary (long-string extensions not decoded)",
+  "native_vars": 332,
+  "matched_vars": 38,
+  "counts": {
+    "csv_var_unmatched": 157,
+    "question_text_diff": 38,
+    "label_text_diff": 45,
+    "csv_only_label": 40,
+    "native_label_absent_csv": 142,
+    "native_var_unmatched": 294
+  },
+  "examples": {
+    "csv_var_unmatched": [
+      {
+        "field": "Q1ST"
+      },
+      {
+        "field": "Q2ST"
+      },
+      {
+        "field": "Q3N"
+      },
+      {
+        "field": "Q4ST"
+      }
+    ],
+    "question_text_diff": [
+      {
+        "field": "P55ST",
+        "csv": "How much do you think progress has been made in reducing corruption in state institutions in the last 2 years?",
+        "native": "Progreso en la reducción de corrupción en las instituciones del Estado en los últimos 2 años"
+      },
+      {
+        "field": "S00N",
+        "csv": "How do you identify yourself on a scale of 0 to 10, where zero means 'citizen' and 10 means 'people'?",
+        "native": "Escala donde se identifica como ciudadano o pueblo"
+      },
+      {
+        "field": "S0N",
+        "csv": "How do you prefer to work, alone or in a team?",
+        "native": "Trabajar solo o en equipo"
+      },
+      {
+        "field": "S1",
+        "csv": "What is your religion?",
+        "native": "Religión"
+      }
+    ],
+    "label_text_diff": [
+      {
+        "field": "P55ST",
+        "code": "2.0",
+        "csv": "Some",
+        "native": "Something"
+      },
+      {
+        "field": "P55ST",
+        "code": "3.0",
+        "csv": "A little",
+        "native": "Little"
+      },
+      {
+        "field": "S00N",
+        "code": "1.0",
+        "csv": "Citizen",
+        "native": "1"
+      },
+      {
+        "field": "S00N",
+        "code": "10.0",
+        "csv": "People",
+        "native": "10 Village"
+      }
+    ],
+    "csv_only_label": [
+      {
+        "field": "P55ST",
+        "code": "8.0",
+        "label": "Don't know",
+        "native_user_missing": false
+      },
+      {
+        "field": "P55ST",
+        "code": "0.0",
+        "label": "No response",
+        "native_user_missing": false
+      },
+      {
+        "field": "S00N",
+        "code": "98.0",
+        "label": "Don't know",
+        "native_user_missing": false
+      },
+      {
+        "field": "S00N",
+        "code": "99.0",
+        "label": "No answer",
+        "native_user_missing": false
+      }
+    ],
+    "native_label_absent_csv": [
+      {
+        "field": "P55ST",
+        "code": "-1.0",
+        "label": "Don't know"
+      },
+      {
+        "field": "P55ST",
+        "code": "-2.0",
+        "label": "Does not answer"
+      },
+      {
+        "field": "S00N",
+        "code": "0.0",
+        "label": "0 Citizen"
+      },
+      {
+        "field": "S00N",
+        "code": "2.0",
+        "label": "2"
+      }
+    ],
+    "native_var_unmatched": [
+      {
+        "field": "P12STGBS.B"
+      },
+      {
+        "field": "P3NOIJ.4"
+      },
+      {
+        "field": "P2NCV.4"
+      },
+      {
+        "field": "P10NOIJ"
+      }
+    ]
+  }
+}

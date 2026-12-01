@@ -1,0 +1,77 @@
+{
+  "bom": false,
+  "bytes": 99102,
+  "columns": 15,
+  "crlf_count": 196,
+  "empty_label_rows": [
+    "S11",
+    "S12",
+    "S17",
+    "S20A",
+    "S21B"
+  ],
+  "encoding": "UTF-8",
+  "gss_marker_rows": 195,
+  "header": [
+    "source",
+    "wave",
+    "module_guess",
+    "var_name",
+    "question_text",
+    "value_label_set",
+    "storage_type",
+    "storage_width",
+    "measure",
+    "format",
+    "value_labels_count",
+    "response_options_substantive",
+    "response_options_special",
+    "response_options_all",
+    "note"
+  ],
+  "internal_checks": {
+    "duplicate_code_rows": [],
+    "format_values": [
+      "F8.0"
+    ],
+    "measure_values": [
+      "scale"
+    ],
+    "response_option_set_mismatches": [],
+    "storage_type_values": [
+      "numeric"
+    ],
+    "storage_width_values": [
+      "8"
+    ],
+    "value_labels_count_mismatches": []
+  },
+  "label_set_count": 190,
+  "label_set_index_max": 189,
+  "label_set_index_min": 0,
+  "label_set_sequence_gaps": [],
+  "label_set_used_more_than_once": {},
+  "lf_count": 196,
+  "line_endings": "CRLF",
+  "module_guess_counts": {
+    "administrative": 4,
+    "demographic_core": 29,
+    "household_roster": 6,
+    "substantive_module": 151,
+    "survey_item": 5
+  },
+  "note_prefix_counts": {
+    "derived from raw Latinobarómetro 2024 codebook.raw.csv": 195
+  },
+  "question_text_compared": false,
+  "question_text_present": true,
+  "rows": 195,
+  "sha256": "59b38a10a7b2cc40190060bf1650b9045fd713f0e18dee6a4204bcccfeef0183",
+  "source_values": [
+    "Latinobarómetro 2024"
+  ],
+  "unique_var_names": 195,
+  "wave_values": [
+    "2024"
+  ]
+}

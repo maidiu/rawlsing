@@ -1,0 +1,3057 @@
+var_name,value_label_set,code_raw,code,label
+NUMINVES,labels0,24.0,24,2024
+IDENPA,labels1,152.0,152, Chile
+IDENPA,labels1,170.0,170, Colombia
+IDENPA,labels1,188.0,188, Costa Rica
+IDENPA,labels1,214.0,214, Rep. Dominicana
+IDENPA,labels1,218.0,218, Ecuador
+IDENPA,labels1,222.0,222, El Salvador
+IDENPA,labels1,32.0,32, Argentina
+IDENPA,labels1,320.0,320, Guatemala
+IDENPA,labels1,340.0,340, Honduras
+IDENPA,labels1,484.0,484, Mexico
+IDENPA,labels1,591.0,591, Panama
+IDENPA,labels1,600.0,600, Paraguay
+IDENPA,labels1,604.0,604, Peru
+IDENPA,labels1,68.0,68, Bolivia
+IDENPA,labels1,76.0,76, Brasil
+IDENPA,labels1,858.0,858, Uruguay
+IDENPA,labels1,862.0,862, Venezuela
+REG,labels2,152000.0,152000,CL: Region Metropolitana
+REG,labels2,152001.0,152001,CL: I Region: Tarapaca
+REG,labels2,152002.0,152002,CL: II Region: Antofagasta
+REG,labels2,152003.0,152003,CL: III Region: Atacama
+REG,labels2,152004.0,152004,CL: IV Region: Coquimbo
+REG,labels2,152005.0,152005,CL: V Region: Valparaiso
+REG,labels2,152006.0,152006,CL: VI Region: Libertador Bernardo O'Higgins
+REG,labels2,152007.0,152007,CL: VII Region: Maule
+REG,labels2,152008.0,152008,CL: VIII Region: Bio-Bio
+REG,labels2,152009.0,152009,CL: IX Region: La Araucania
+REG,labels2,152010.0,152010,CL: X Region: Los Lagos
+REG,labels2,152011.0,152011,CL: XI Region: Aysen del General Carlos Ibanez del Campo
+REG,labels2,152012.0,152012,CL: XII Region: Magallanes y la Antartica Chilena
+REG,labels2,152014.0,152014,CL: XIV Region: Los Rios
+REG,labels2,152015.0,152015,CL: XV Region: Arica y Parinacota
+REG,labels2,152016.0,152016,CL: Region de Nuble
+REG,labels2,170001.0,170001,CO: Bogota
+REG,labels2,170007.0,170007,CO: Region Pacifica
+REG,labels2,170008.0,170008,CO: Region Central
+REG,labels2,170009.0,170009,CO: Region Oriental
+REG,labels2,188008.0,188008,CR: Gran Area Metropolitana
+REG,labels2,188009.0,188009,CR: Resto
+REG,labels2,214030.0,214030,DO: Provincia Santo Domingo
+REG,labels2,214032.0,214032,DO: Ciudades de 10 mil y mas
+REG,labels2,214033.0,214033,DO: Resto del pais
+REG,labels2,218001.0,218001,EC: Azuay
+REG,labels2,218002.0,218002,EC: Bolivar
+REG,labels2,218003.0,218003,EC: Canar
+REG,labels2,218004.0,218004,EC: Carchi
+REG,labels2,218005.0,218005,EC: Chimborazo
+REG,labels2,218006.0,218006,EC: Cotopaxi
+REG,labels2,218007.0,218007,EC: El Oro
+REG,labels2,218008.0,218008,EC: Esmeraldas
+REG,labels2,218010.0,218010,EC: Guayas
+REG,labels2,218011.0,218011,EC: Imbabura
+REG,labels2,218012.0,218012,EC: Loja
+REG,labels2,218013.0,218013,EC: Los Rios
+REG,labels2,218014.0,218014,EC: Manabi
+REG,labels2,218015.0,218015,EC: Morona Santiago
+REG,labels2,218017.0,218017,EC: Orellana
+REG,labels2,218019.0,218019,EC: Pichincha
+REG,labels2,218020.0,218020,EC: Santa Elena
+REG,labels2,218021.0,218021,EC: Santo Domingo de los Sachilas
+REG,labels2,218022.0,218022,EC: Sucumbios
+REG,labels2,218023.0,218023,EC: Tungurahua
+REG,labels2,222305.0,222305,SV: Gran San Salvador
+REG,labels2,222306.0,222306,SV: Ciudades de 10 mil y mas
+REG,labels2,222307.0,222307,SV: Resto del pais
+REG,labels2,32002.0,32002,AR: Metropolitana
+REG,labels2,320109.0,320109,GT: Metropolitana/Guatemala
+REG,labels2,320806.0,320806,GT: Otras ciudades
+REG,labels2,320807.0,320807,GT: Resto del pais
+REG,labels2,32104.0,32104,AR: Cuyo/Cuyo
+REG,labels2,32212.0,32212,AR: Noroeste/Noroeste
+REG,labels2,32213.0,32213,AR: Noreste/Noreste
+REG,labels2,32300.0,32300,AR: Pampeana/Pampeana
+REG,labels2,32301.0,32301,AR: Pampeana/Buenos Aires
+REG,labels2,32310.0,32310,AR: Patagonica/Patagonica
+REG,labels2,32901.0,32901,AR: Interior del Pais
+REG,labels2,340019.0,340019,HO: Tegucigalpa
+REG,labels2,340020.0,340020,HO: San Pedro Sula
+REG,labels2,340021.0,340021,HO: Cuidades de 10mil y mas
+REG,labels2,340022.0,340022,HO: Resto del pais
+REG,labels2,484905.0,484905,MX: Circunscripcion I
+REG,labels2,484906.0,484906,MX: Circunscripcion II
+REG,labels2,484907.0,484907,MX: Circunscripcion III
+REG,labels2,484908.0,484908,MX: Circunscripcion IV
+REG,labels2,591001.0,591001,PA: Panama Metropolitana
+REG,labels2,591902.0,591902,PA: Resto del pais
+REG,labels2,600001.0,600001,PY: Asuncion
+REG,labels2,600002.0,600002,PY: Concepcion
+REG,labels2,600003.0,600003,PY: San Pedro
+REG,labels2,600004.0,600004,PY: Cordillera
+REG,labels2,600005.0,600005,PY: Guaira
+REG,labels2,600006.0,600006,PY: Caaguazu
+REG,labels2,600007.0,600007,PY: Caazapa
+REG,labels2,600008.0,600008,PY: Itapua
+REG,labels2,600009.0,600009,PY: Misiones
+REG,labels2,600010.0,600010,PY: Paraguari
+REG,labels2,600011.0,600011,PY: Alto Parana
+REG,labels2,600012.0,600012,PY: Central
+REG,labels2,600013.0,600013,PY: Neembucu
+REG,labels2,600014.0,600014,PY: Amambay
+REG,labels2,600015.0,600015,PY: Canindeyu
+REG,labels2,600016.0,600016,PY: Presidente Hayes
+REG,labels2,600018.0,600018,PY: Boqueron
+REG,labels2,604001.0,604001,PE: Amazonas
+REG,labels2,604002.0,604002,PE: Ancash
+REG,labels2,604003.0,604003,PE: Apurimac
+REG,labels2,604004.0,604004,PE: Arequipa
+REG,labels2,604005.0,604005,PE: Ayacucho
+REG,labels2,604006.0,604006,PE: Cajamarca
+REG,labels2,604007.0,604007,PE: Cusco
+REG,labels2,604008.0,604008,PE: Huancavelica
+REG,labels2,604009.0,604009,PE: Huanuco
+REG,labels2,604010.0,604010,PE: Ica
+REG,labels2,604011.0,604011,PE: Junin
+REG,labels2,604012.0,604012,PE: La Libertad
+REG,labels2,604013.0,604013,PE: Lambayeque
+REG,labels2,604014.0,604014,PE: Lima
+REG,labels2,604015.0,604015,PE: Loreto
+REG,labels2,604019.0,604019,PE: Piura
+REG,labels2,604020.0,604020,PE: Puno
+REG,labels2,604021.0,604021,PE: San Martin
+REG,labels2,604022.0,604022,PE: Tacna
+REG,labels2,68001.0,68001,BO: Beni
+REG,labels2,68002.0,68002,BO: Chuquisaca
+REG,labels2,68003.0,68003,BO: Cochabamba
+REG,labels2,68004.0,68004,BO: La Paz
+REG,labels2,68005.0,68005,BO: Oruro
+REG,labels2,68006.0,68006,BO: Pando
+REG,labels2,68007.0,68007,BO: Potosi
+REG,labels2,68008.0,68008,BO: Santa Cruz
+REG,labels2,68009.0,68009,BO: Tarija
+REG,labels2,76001.0,76001,BR: Norte
+REG,labels2,76002.0,76002,BR: Nordeste
+REG,labels2,76003.0,76003,BR: Sudeste
+REG,labels2,76004.0,76004,BR: Sul
+REG,labels2,76005.0,76005,BR: Centro-Oeste
+REG,labels2,858001.0,858001,UY: Montevideo
+REG,labels2,858002.0,858002,UY: Artigas
+REG,labels2,858003.0,858003,UY: Canelones
+REG,labels2,858004.0,858004,UY: Cerro Largo
+REG,labels2,858006.0,858006,UY: Durazno
+REG,labels2,858007.0,858007,UY: Flores
+REG,labels2,858008.0,858008,UY: Florida
+REG,labels2,858009.0,858009,UY: Lavalleja
+REG,labels2,858010.0,858010,UY: Maldonado
+REG,labels2,858011.0,858011,UY: Paysandu
+REG,labels2,858012.0,858012,UY: Rio Negro
+REG,labels2,858013.0,858013,UY: Rivera
+REG,labels2,858014.0,858014,UY: Rocha
+REG,labels2,858015.0,858015,UY: Salto
+REG,labels2,858016.0,858016,UY: San Jose
+REG,labels2,858017.0,858017,UY: Soriano
+REG,labels2,858018.0,858018,UY: Tacuarembo
+REG,labels2,858019.0,858019,UY: Treinta y Tres
+REG,labels2,862000.0,862000,VE: Distrito Capital
+REG,labels2,862024.0,862024,VE: Central
+REG,labels2,862025.0,862025,VE: Centro Occidental
+REG,labels2,862026.0,862026,VE: Los Andes
+REG,labels2,862027.0,862027,VE: Los Llanos
+REG,labels2,862028.0,862028,VE: Oriental
+REG,labels2,862031.0,862031,VE: Occidental
+REG,labels2,862033.0,862033,VE: Sur
+CIUDAD,labels3,152000001.0,152000001,CL: Metropolitana-Barnechea
+CIUDAD,labels3,152000004.0,152000004,CL: Metropolitana-Cerrillos
+CIUDAD,labels3,152000005.0,152000005,CL: Metropolitana-Cerro  Navia
+CIUDAD,labels3,152000007.0,152000007,CL: Metropolitana-Conchali
+CIUDAD,labels3,152000009.0,152000009,CL: Metropolitana-El Bosque
+CIUDAD,labels3,152000011.0,152000011,CL: Metropolitana-Estacion Central
+CIUDAD,labels3,152000012.0,152000012,CL: Metropolitana-Huechuraba
+CIUDAD,labels3,152000013.0,152000013,CL: Metropolitana-Independencia
+CIUDAD,labels3,152000014.0,152000014,CL: Metropolitana-La Cisterna
+CIUDAD,labels3,152000015.0,152000015,CL: Metropolitana-La Florida
+CIUDAD,labels3,152000016.0,152000016,CL: Metropolitana-La Granja
+CIUDAD,labels3,152000017.0,152000017,CL: Metropolitana-La Pintana
+CIUDAD,labels3,152000018.0,152000018,CL: Metropolitana-La Reina
+CIUDAD,labels3,152000019.0,152000019,CL: Metropolitana-Las Condes
+CIUDAD,labels3,152000021.0,152000021,CL: Metropolitana-Lo Espejo
+CIUDAD,labels3,152000022.0,152000022,CL: Metropolitana-Lo Prado
+CIUDAD,labels3,152000024.0,152000024,CL: Metropolitana-Macul
+CIUDAD,labels3,152000025.0,152000025,CL: Metropolitana-Maipu
+CIUDAD,labels3,152000026.0,152000026,CL: Metropolitana-Melipilla
+CIUDAD,labels3,152000027.0,152000027,CL: Metropolitana-Nunoa
+CIUDAD,labels3,152000028.0,152000028,CL: Metropolitana-Paine
+CIUDAD,labels3,152000029.0,152000029,CL: Metropolitana-Pedro Aguirre Cerda
+CIUDAD,labels3,152000030.0,152000030,CL: Metropolitana-Penaflor
+CIUDAD,labels3,152000031.0,152000031,CL: Metropolitana-Penalolen
+CIUDAD,labels3,152000032.0,152000032,CL: Metropolitana-Providencia
+CIUDAD,labels3,152000033.0,152000033,CL: Metropolitana-Pudahuel
+CIUDAD,labels3,152000034.0,152000034,CL: Metropolitana-Puente Alto
+CIUDAD,labels3,152000035.0,152000035,CL: Metropolitana-Quilicura
+CIUDAD,labels3,152000036.0,152000036,CL: Metropolitana-Quinta Normal
+CIUDAD,labels3,152000037.0,152000037,CL: Metropolitana-Recoleta
+CIUDAD,labels3,152000038.0,152000038,CL: Metropolitana-Renca
+CIUDAD,labels3,152000039.0,152000039,CL: Metropolitana-San Bernardo
+CIUDAD,labels3,152000040.0,152000040,CL: Metropolitana-San Joaquin
+CIUDAD,labels3,152000041.0,152000041,CL: Metropolitana-San Miguel
+CIUDAD,labels3,152000045.0,152000045,CL: Metropolitana-Santiago de Chile
+CIUDAD,labels3,152000046.0,152000046,CL: Metropolitana-Talagante
+CIUDAD,labels3,152000047.0,152000047,CL: Metropolitana-Chacabuco-Til Til
+CIUDAD,labels3,152000048.0,152000048,CL: Metropolitana-Vitacura
+CIUDAD,labels3,152000067.0,152000067,CL: Metropolitana-Talagante-Padre Hurtado
+CIUDAD,labels3,152000069.0,152000069,CL: Metropolitana-Santiago de Chile-Lampa
+CIUDAD,labels3,152000074.0,152000074,CL: Metropolitana-Santiago de Chile-Buin
+CIUDAD,labels3,152000075.0,152000075,CL: Metropolitana-Santiago de Chile-Talagante-Isla de Maipo
+CIUDAD,labels3,152000076.0,152000076,CL: Metropolitana-Santiago de Chile-Independencia-Los Castanos
+CIUDAD,labels3,152000077.0,152000077,CL: Metropolitana-Santiago de Chile-Santa Rosa
+CIUDAD,labels3,152001001.0,152001001,CL: Tarapaca-Alto Hospicio
+CIUDAD,labels3,152001003.0,152001003,CL: Tarapaca-Iquique
+CIUDAD,labels3,152002001.0,152002001,CL: Antofagasta-Antofagasta
+CIUDAD,labels3,152002002.0,152002002,CL: Antofagasta-Calama
+CIUDAD,labels3,152003002.0,152003002,CL: Atacama-Copiapo
+CIUDAD,labels3,152003003.0,152003003,CL: Atacama-Vallenar
+CIUDAD,labels3,152003005.0,152003005,CL: Atacama-El Escorial
+CIUDAD,labels3,152003006.0,152003006,CL: Atacama-Huasco-El Maiten
+CIUDAD,labels3,152004002.0,152004002,CL: Coquimbo-Coquimbo
+CIUDAD,labels3,152004005.0,152004005,CL: Coquimbo-La Serena
+CIUDAD,labels3,152004007.0,152004007,CL: Coquimbo-Ovalle
+CIUDAD,labels3,152004021.0,152004021,CL: Coquimbo-Ovalle-Limari
+CIUDAD,labels3,152005002.0,152005002,CL: Valparaiso-Calle Larga
+CIUDAD,labels3,152005005.0,152005005,CL: Valparaiso-Concon
+CIUDAD,labels3,152005011.0,152005011,CL: Valparaiso-La Calera
+CIUDAD,labels3,152005018.0,152005018,CL: Valparaiso-Los Andes
+CIUDAD,labels3,152005022.0,152005022,CL: Valparaiso-Quillota
+CIUDAD,labels3,152005023.0,152005023,CL: Valparaiso-Marga Marga-Quilpue
+CIUDAD,labels3,152005026.0,152005026,CL: Valparaiso-San Antonio
+CIUDAD,labels3,152005028.0,152005028,CL: Valparaiso-San Felipe
+CIUDAD,labels3,152005031.0,152005031,CL: Valparaiso-Valparaiso
+CIUDAD,labels3,152005032.0,152005032,CL: Valparaiso-Villa Alemana
+CIUDAD,labels3,152005033.0,152005033,CL: Valparaiso-Vina Del Mar
+CIUDAD,labels3,152005056.0,152005056,CL: Valparaiso-Limache-Lliu-Lliu
+CIUDAD,labels3,152005057.0,152005057,CL: Valparaiso-Valparaiso-Puchuncavi
+CIUDAD,labels3,152005058.0,152005058,CL: Valparaiso-Quillota-Las Cruzadas
+CIUDAD,labels3,152006001.0,152006001,CL: Libertador Bernardo O'Higgins-Codegua
+CIUDAD,labels3,152006019.0,152006019,CL: Libertador Bernardo O'Higgins-Rancagua
+CIUDAD,labels3,152006022.0,152006022,CL: Libertador Bernardo O'Higgins-San Fernando
+CIUDAD,labels3,152006032.0,152006032,CL: Libertador Bernardo O'Higgins-San Vicente de Tagua
+CIUDAD,labels3,152006043.0,152006043,CL: Libertador Bernardo O'Higgins-Colchagua-Chepica
+CIUDAD,labels3,152006044.0,152006044,CL: Libertador Bernardo O'Higgins-Rengo-Popeta
+CIUDAD,labels3,152007004.0,152007004,CL: Maule-Curepto
+CIUDAD,labels3,152007005.0,152007005,CL: Maule-Curico
+CIUDAD,labels3,152007009.0,152007009,CL: Maule-Linares
+CIUDAD,labels3,152007019.0,152007019,CL: Maule-Romeral
+CIUDAD,labels3,152007023.0,152007023,CL: Maule-Talca
+CIUDAD,labels3,152008005.0,152008005,CL: Bio Bio-Chiguayante
+CIUDAD,labels3,152008008.0,152008008,CL: Bio Bio-Concepcion
+CIUDAD,labels3,152008009.0,152008009,CL: Bio Bio-Coronel
+CIUDAD,labels3,152008016.0,152008016,CL: Bio Bio-Lebu
+CIUDAD,labels3,152008017.0,152008017,CL: Bio Bio-Llano Blanco
+CIUDAD,labels3,152008018.0,152008018,CL: Bio Bio-Los Angeles
+CIUDAD,labels3,152008019.0,152008019,CL: Bio Bio-Lota
+CIUDAD,labels3,152008022.0,152008022,CL: Bio Bio-Penco
+CIUDAD,labels3,152008023.0,152008023,CL: Bio Bio-Pichiarauco
+CIUDAD,labels3,152008027.0,152008027,CL: Bio Bio-San Pedro De La Paz
+CIUDAD,labels3,152008031.0,152008031,CL: Bio Bio-Talcahuano
+CIUDAD,labels3,152008032.0,152008032,CL: Bio Bio-Arauco-Tirua
+CIUDAD,labels3,152008033.0,152008033,CL: Bio Bio-Tome
+CIUDAD,labels3,152008038.0,152008038,CL: Bio Bio-Santa Barbara
+CIUDAD,labels3,152008049.0,152008049,CL: Bio Bio-Punta de Parra
+CIUDAD,labels3,152008058.0,152008058,CL: Bio Bio-Concepcion-Hualpen
+CIUDAD,labels3,152008064.0,152008064,CL: Bio Bio-Bio Bio-Negrete
+CIUDAD,labels3,152009001.0,152009001,CL: La Araucania-Angol
+CIUDAD,labels3,152009010.0,152009010,CL: La Araucania-Padre de las Casas
+CIUDAD,labels3,152009011.0,152009011,CL: La Araucania-Perquenco
+CIUDAD,labels3,152009012.0,152009012,CL: La Araucania-Renaico
+CIUDAD,labels3,152009013.0,152009013,CL: La Araucania-San Ramon
+CIUDAD,labels3,152009014.0,152009014,CL: La Araucania-Temuco
+CIUDAD,labels3,152009020.0,152009020,CL: La Araucania-Esperanza
+CIUDAD,labels3,152009031.0,152009031,CL: La Araucania-Galvarino
+CIUDAD,labels3,152009037.0,152009037,CL: La Araucania-Ercilla-Pidima
+CIUDAD,labels3,152009038.0,152009038,CL: La Araucania-Malleco-Selva Oscura
+CIUDAD,labels3,152010008.0,152010008,CL: Los Lagos-Llanquihue
+CIUDAD,labels3,152010009.0,152010009,CL: Los Lagos-Osorno
+CIUDAD,labels3,152010012.0,152010012,CL: Los Lagos-Puerto Montt
+CIUDAD,labels3,152010015.0,152010015,CL: Los Lagos-San Pablo
+CIUDAD,labels3,152010017.0,152010017,CL: Los Lagos-Frutillar
+CIUDAD,labels3,152010025.0,152010025,CL: Los Lagos-Alerce
+CIUDAD,labels3,152010027.0,152010027,CL: Los Lagos-Ilque
+CIUDAD,labels3,152010028.0,152010028,CL: Los Lagos-Tegualda
+CIUDAD,labels3,152011003.0,152011003,CL: Aysen del General Carlos Ibanez del Campo-Coihaique
+CIUDAD,labels3,152012003.0,152012003,CL: Magallanes y la Antartida Chilena-Punta Arenas
+CIUDAD,labels3,152014003.0,152014003,CL: Los Rios-Valdivia
+CIUDAD,labels3,152014008.0,152014008,CL: Los Rios-Valdivia-Paillaco
+CIUDAD,labels3,152014011.0,152014011,CL: Los Rios-Valdivia-Panguipulli-Huellahue
+CIUDAD,labels3,152015001.0,152015001,CL: Arica y Parinacota-Arica
+CIUDAD,labels3,152016001.0,152016001,CL: Nuble-Chillan Viejo
+CIUDAD,labels3,152016002.0,152016002,CL: Nuble-Chillan Viejo-Las Mariposas
+CIUDAD,labels3,170000000.0,170000000,CO: Bogota D.C.
+CIUDAD,labels3,170002006.0,170002006,CO: Antioquia-Medellin
+CIUDAD,labels3,170002023.0,170002023,CO: Antioquia-Bello
+CIUDAD,labels3,170002027.0,170002027,CO: Antioquia-Yarumal
+CIUDAD,labels3,170004001.0,170004001,CO: Atlantico-Barranquilla
+CIUDAD,labels3,170004005.0,170004005,CO: Atlantico-Soledad
+CIUDAD,labels3,170004009.0,170004009,CO: Atlantico-Tubara
+CIUDAD,labels3,170005008.0,170005008,CO: Bolivar-Cartagena de Indias
+CIUDAD,labels3,170006001.0,170006001,CO: Boyaca-Duitama
+CIUDAD,labels3,170006007.0,170006007,CO: Boyaca-Tunja
+CIUDAD,labels3,170006012.0,170006012,CO: Boyaca-Sotaquira
+CIUDAD,labels3,170007000.0,170007000,CO: Caldas
+CIUDAD,labels3,170007007.0,170007007,CO: Caldas-Manizales
+CIUDAD,labels3,170008001.0,170008001,CO: Caqueta-Cartagena del Chaira
+CIUDAD,labels3,170008002.0,170008002,CO: Caqueta-Florencia
+CIUDAD,labels3,170008003.0,170008003,CO: Caqueta-Puerto Rico
+CIUDAD,labels3,170009001.0,170009001,CO: Casanare-Paz de Ariporo
+CIUDAD,labels3,170009002.0,170009002,CO: Casanare-Yopal
+CIUDAD,labels3,170010006.0,170010006,CO: Cauca-Caldon
+CIUDAD,labels3,170010007.0,170010007,CO: Cauca-Miranda
+CIUDAD,labels3,170010008.0,170010008,CO: Cauca-Popayan
+CIUDAD,labels3,170011001.0,170011001,CO: Cesar-Valledupar
+CIUDAD,labels3,170012004.0,170012004,CO: Choco-Bojaya
+CIUDAD,labels3,170012005.0,170012005,CO: Choco-El Carmen de Atrato
+CIUDAD,labels3,170013006.0,170013006,CO: Cordoba-Monteria
+CIUDAD,labels3,170014005.0,170014005,CO: Cundinamarca-Soacha
+CIUDAD,labels3,170017004.0,170017004,CO: Huila-Neiva
+CIUDAD,labels3,170018003.0,170018003,CO: La Guajira-Riohacha
+CIUDAD,labels3,170019002.0,170019002,CO: Magdalena-Santa Marta
+CIUDAD,labels3,170020002.0,170020002,CO: Meta-Villavicencio
+CIUDAD,labels3,170021004.0,170021004,CO: Narino-Pasto
+CIUDAD,labels3,170022001.0,170022001,CO: Norte de Santander-Cucuta
+CIUDAD,labels3,170022007.0,170022007,CO: Norte de Santander-Tibu
+CIUDAD,labels3,170023001.0,170023001,CO: Putumayo-San Miguel
+CIUDAD,labels3,170024005.0,170024005,CO: Quindio-Salento
+CIUDAD,labels3,170025001.0,170025001,CO: Risaralda-Dosquebradas
+CIUDAD,labels3,170025003.0,170025003,CO: Risaralda-Pereira
+CIUDAD,labels3,170025004.0,170025004,CO: Risaralda-Mistrato
+CIUDAD,labels3,170027001.0,170027001,CO: Santander-Bucaramanga
+CIUDAD,labels3,170027013.0,170027013,CO: Santander-Floridablanca
+CIUDAD,labels3,170028010.0,170028010,CO: Sucre-La Sabana-San Luis de Since
+CIUDAD,labels3,170029003.0,170029003,CO: Tolima-Ibague
+CIUDAD,labels3,170030001.0,170030001,CO: Valle del Cauca-Buenaventura
+CIUDAD,labels3,170030002.0,170030002,CO: Valle del Cauca-Cali
+CIUDAD,labels3,170030012.0,170030012,CO: Valle del Cauca-Palmira
+CIUDAD,labels3,188001002.0,188001002,CR: San Jose-Alajuelita
+CIUDAD,labels3,188001003.0,188001003,CR: San Jose-Aserri
+CIUDAD,labels3,188001006.0,188001006,CR: San Jose-Curridabat
+CIUDAD,labels3,188001007.0,188001007,CR: San Jose-Desamparados
+CIUDAD,labels3,188001008.0,188001008,CR: San Jose-Escazu
+CIUDAD,labels3,188001009.0,188001009,CR: San Jose-Goicoechea
+CIUDAD,labels3,188001011.0,188001011,CR: San Jose-Montes de Oca
+CIUDAD,labels3,188001012.0,188001012,CR: San Jose-Mora
+CIUDAD,labels3,188001013.0,188001013,CR: San Jose-Moravia
+CIUDAD,labels3,188001014.0,188001014,CR: San Jose-Perez Zeledon
+CIUDAD,labels3,188001015.0,188001015,CR: San Jose-Puriscal
+CIUDAD,labels3,188001016.0,188001016,CR: San Jose-Santa Ana
+CIUDAD,labels3,188001018.0,188001018,CR: San Jose-Tibas
+CIUDAD,labels3,188001020.0,188001020,CR: San Jose-San Jose
+CIUDAD,labels3,188001035.0,188001035,CR: San Jose-Vasquez de Coronado
+CIUDAD,labels3,188002002.0,188002002,CR: Alajuela-Atenas
+CIUDAD,labels3,188002004.0,188002004,CR: Alajuela-Grecia
+CIUDAD,labels3,188002005.0,188002005,CR: Alajuela-Guatuso
+CIUDAD,labels3,188002007.0,188002007,CR: Alajuela-Naranjo
+CIUDAD,labels3,188002008.0,188002008,CR: Alajuela-Orotina
+CIUDAD,labels3,188002009.0,188002009,CR: Alajuela-Palmares
+CIUDAD,labels3,188002010.0,188002010,CR: Alajuela-Poas
+CIUDAD,labels3,188002011.0,188002011,CR: Alajuela-San Carlos
+CIUDAD,labels3,188002013.0,188002013,CR: Alajuela-San Ramon
+CIUDAD,labels3,188002014.0,188002014,CR: Alajuela-Upala
+CIUDAD,labels3,188002016.0,188002016,CR: Alajuela-Alajuela
+CIUDAD,labels3,188003001.0,188003001,CR: Cartago-Alvarado
+CIUDAD,labels3,188003003.0,188003003,CR: Cartago-El Guarco
+CIUDAD,labels3,188003005.0,188003005,CR: Cartago-La Union
+CIUDAD,labels3,188003006.0,188003006,CR: Cartago-Oreamuno
+CIUDAD,labels3,188003007.0,188003007,CR: Cartago-Paraiso
+CIUDAD,labels3,188003008.0,188003008,CR: Cartago-Turrialba
+CIUDAD,labels3,188003009.0,188003009,CR: Cartago-Cartago
+CIUDAD,labels3,188004002.0,188004002,CR: Heredia-Barva
+CIUDAD,labels3,188004003.0,188004003,CR: Heredia-Belen
+CIUDAD,labels3,188004006.0,188004006,CR: Heredia-San Pablo
+CIUDAD,labels3,188004007.0,188004007,CR: Heredia-San Rafael
+CIUDAD,labels3,188004008.0,188004008,CR: Heredia-Santa Barbara
+CIUDAD,labels3,188004009.0,188004009,CR: Heredia-Santo Domingo
+CIUDAD,labels3,188004010.0,188004010,CR: Heredia-Sarapiqui
+CIUDAD,labels3,188004011.0,188004011,CR: Heredia-Heredia
+CIUDAD,labels3,188005002.0,188005002,CR: Guanacaste-Bagaces
+CIUDAD,labels3,188005003.0,188005003,CR: Guanacaste-Canas
+CIUDAD,labels3,188005006.0,188005006,CR: Guanacaste-Liberia
+CIUDAD,labels3,188005008.0,188005008,CR: Guanacaste-Nicoya
+CIUDAD,labels3,188005009.0,188005009,CR: Guanacaste-Santa Cruz
+CIUDAD,labels3,188005010.0,188005010,CR: Guanacaste-Tilaran
+CIUDAD,labels3,188005011.0,188005011,CR: Guanacaste-Hojancha
+CIUDAD,labels3,188006002.0,188006002,CR: Puntarenas-Buenos Aires
+CIUDAD,labels3,188006004.0,188006004,CR: Puntarenas-Corredores
+CIUDAD,labels3,188006006.0,188006006,CR: Puntarenas-Esparza
+CIUDAD,labels3,188006007.0,188006007,CR: Puntarenas-Garabito
+CIUDAD,labels3,188006008.0,188006008,CR: Puntarenas-Golfito
+CIUDAD,labels3,188006011.0,188006011,CR: Puntarenas-Parrita
+CIUDAD,labels3,188006012.0,188006012,CR: Puntarenas-Puntarenas
+CIUDAD,labels3,188007002.0,188007002,CR: Limon-Guacimo
+CIUDAD,labels3,188007003.0,188007003,CR: Limon-Limon
+CIUDAD,labels3,188007004.0,188007004,CR: Limon-Matina
+CIUDAD,labels3,188007005.0,188007005,CR: Limon-Pococi
+CIUDAD,labels3,188007006.0,188007006,CR: Limon-Siquirres
+CIUDAD,labels3,188007007.0,188007007,CR: Limon-Talamanca
+CIUDAD,labels3,214000001.0,214000001,DO: Distrito Nacional-Santo Domingo De Guzman
+CIUDAD,labels3,214001007.0,214001007,DO: Azua-Azua
+CIUDAD,labels3,214001010.0,214001010,DO: Azua-Tabara Arriba
+CIUDAD,labels3,214001012.0,214001012,DO: Azua-Municipio Las Charcas
+CIUDAD,labels3,214002007.0,214002007,DO: Bahoruco-Villa Jaragua
+CIUDAD,labels3,214003006.0,214003006,DO: Barahona-Barahona
+CIUDAD,labels3,214003011.0,214003011,DO: Barahona-Fundacion
+CIUDAD,labels3,214004003.0,214004003,DO: Dajabon-Dajabon
+CIUDAD,labels3,214005001.0,214005001,DO: Duarte-Arenoso
+CIUDAD,labels3,214005005.0,214005005,DO: Duarte-San Francisco de Macoris
+CIUDAD,labels3,214007001.0,214007001,DO: El Seibo-El Seibo (Mun.)
+CIUDAD,labels3,214008002.0,214008002,DO: Espaillat-Moca
+CIUDAD,labels3,214009002.0,214009002,DO: Hato Mayor-Hato Mayor (Mun.)
+CIUDAD,labels3,214010002.0,214010002,DO: Hermanas Mirabal-Villa Tapia
+CIUDAD,labels3,214012001.0,214012001,DO: La Altagracia-Higuey
+CIUDAD,labels3,214013002.0,214013002,DO: La Romana-La Romana (Mun.)
+CIUDAD,labels3,214013003.0,214013003,DO: La Romana-Villa Hermosa
+CIUDAD,labels3,214014004.0,214014004,DO: La Vega-La Vega
+CIUDAD,labels3,214014006.0,214014006,DO: La Vega-Constanza
+CIUDAD,labels3,214015002.0,214015002,DO: Maria Trinidad Sanchez-Nagua
+CIUDAD,labels3,214015007.0,214015007,DO: Maria Trinidad Sanchez-El Factor
+CIUDAD,labels3,214016001.0,214016001,DO: Monsenor Nouel-Bonao
+CIUDAD,labels3,214017001.0,214017001,DO: Montecristi-Guayubin
+CIUDAD,labels3,214018004.0,214018004,DO: Monte Plata-Monte Plata (Mun.)
+CIUDAD,labels3,214018006.0,214018006,DO: Monte Plata-Yamasa
+CIUDAD,labels3,214019002.0,214019002,DO: Pedernales-Pedernales
+CIUDAD,labels3,214020001.0,214020001,DO: Peravia-Bani
+CIUDAD,labels3,214020002.0,214020002,DO: Peravia-Nizao
+CIUDAD,labels3,214021003.0,214021003,DO: Puerto Plata-Luperon
+CIUDAD,labels3,214021005.0,214021005,DO: Puerto Plata-Puerto Plata
+CIUDAD,labels3,214023002.0,214023002,DO: Sanchez Ramirez-Cotui
+CIUDAD,labels3,214023004.0,214023004,DO: Sanchez Ramirez-La Mata (DM)
+CIUDAD,labels3,214024001.0,214024001,DO: San Cristobal-Bajos de Haina
+CIUDAD,labels3,214024004.0,214024004,DO: San Cristobal-San Cristobal (Mun.)
+CIUDAD,labels3,214024006.0,214024006,DO: San Cristobal-Villa Altagracia
+CIUDAD,labels3,214024007.0,214024007,DO: San Cristobal-Yaguate
+CIUDAD,labels3,214025002.0,214025002,DO: San Jose de Ocoa-Sabana Larga
+CIUDAD,labels3,214026001.0,214026001,DO: San Juan-Bohechio
+CIUDAD,labels3,214026005.0,214026005,DO: San Juan-San Juan (Mun.)
+CIUDAD,labels3,214027002.0,214027002,DO: San Pedro De Macoris-Los Llanos
+CIUDAD,labels3,214027003.0,214027003,DO: San Pedro de Macoris-San Pedro de Macoris (Munic.)
+CIUDAD,labels3,214028005.0,214028005,DO: Santiago-Licey Al Medio
+CIUDAD,labels3,214028006.0,214028006,DO: Santiago-Santiago (Mun.)
+CIUDAD,labels3,214028008.0,214028008,DO: Santiago-Tamboril
+CIUDAD,labels3,214028012.0,214028012,DO: Santiago-Punal
+CIUDAD,labels3,214029001.0,214029001,DO: Santiago Rodriguez-Villa los Almacigos (DM)
+CIUDAD,labels3,214030003.0,214030003,DO: Santo Domingo-Boca Chica (Mun.)
+CIUDAD,labels3,214030018.0,214030018,DO: Santo Domingo-Los Alcarrizos (DM)
+CIUDAD,labels3,214030032.0,214030032,DO: Santo Domingo-Santo Domingo Este
+CIUDAD,labels3,214030033.0,214030033,DO: Santo Domingo-Santo Domingo Oeste
+CIUDAD,labels3,214030039.0,214030039,DO: Santo Domingo-Pedro Brand
+CIUDAD,labels3,214030040.0,214030040,DO: Santo Domingo-Santo Domingo Norte
+CIUDAD,labels3,214031001.0,214031001,DO: Valverde-Esperanza
+CIUDAD,labels3,218001001.0,218001001,EC: Azuay-Cuenca
+CIUDAD,labels3,218002002.0,218002002,EC: Bolivar-Guaranda
+CIUDAD,labels3,218003005.0,218003005,EC: Canar-La Troncal
+CIUDAD,labels3,218004001.0,218004001,EC: Carchi-Tulcan
+CIUDAD,labels3,218005001.0,218005001,EC: Chimborazo-Alausi
+CIUDAD,labels3,218005003.0,218005003,EC: Chimborazo-Guamote
+CIUDAD,labels3,218005004.0,218005004,EC: Chimborazo-Riobamba
+CIUDAD,labels3,218006002.0,218006002,EC: Cotopaxi-Pujili
+CIUDAD,labels3,218006008.0,218006008,EC: Cotopaxi-Latacunga
+CIUDAD,labels3,218007002.0,218007002,EC: El Oro-Huaquillas
+CIUDAD,labels3,218007003.0,218007003,EC: El Oro-Machala
+CIUDAD,labels3,218008001.0,218008001,EC: Esmeraldas-Atacames
+CIUDAD,labels3,218008008.0,218008008,EC: Esmeraldas-Quininde
+CIUDAD,labels3,218010001.0,218010001,EC: Guayas-Colimes
+CIUDAD,labels3,218010002.0,218010002,EC: Guayas-Guayaquil
+CIUDAD,labels3,218010004.0,218010004,EC: Guayas-Naranjal
+CIUDAD,labels3,218010012.0,218010012,EC: Guayas-Milagro
+CIUDAD,labels3,218010013.0,218010013,EC: Guayas-Balzar
+CIUDAD,labels3,218010015.0,218010015,EC: Guayas-Daule
+CIUDAD,labels3,218010017.0,218010017,EC: Guayas-Eloy Alfaro
+CIUDAD,labels3,218010025.0,218010025,EC: Guayas-Naranjito
+CIUDAD,labels3,218010026.0,218010026,EC: Guayas-Samborondon
+CIUDAD,labels3,218010030.0,218010030,EC: Guayas-Alfredo Baquerizo Moreno
+CIUDAD,labels3,218011004.0,218011004,EC: Imbabura-Ibarra
+CIUDAD,labels3,218011005.0,218011005,EC: Imbabura-Otavalo
+CIUDAD,labels3,218012003.0,218012003,EC: Loja-Loja
+CIUDAD,labels3,218012007.0,218012007,EC: Loja-Saraguro
+CIUDAD,labels3,218012014.0,218012014,EC: Loja-Catamayo
+CIUDAD,labels3,218013001.0,218013001,EC: Los Rios-Baba
+CIUDAD,labels3,218013002.0,218013002,EC: Los Rios-Babahoyo
+CIUDAD,labels3,218013005.0,218013005,EC: Los Rios-Puebloviejo
+CIUDAD,labels3,218013006.0,218013006,EC: Los Rios-Quevedo
+CIUDAD,labels3,218013014.0,218013014,EC: Los Rios-CATARAMA
+CIUDAD,labels3,218014002.0,218014002,EC: Manabi-Chone
+CIUDAD,labels3,218014003.0,218014003,EC: Manabi-Jipijapa
+CIUDAD,labels3,218014004.0,218014004,EC: Manabi-Manta
+CIUDAD,labels3,218014005.0,218014005,EC: Manabi-Pajan
+CIUDAD,labels3,218014007.0,218014007,EC: Manabi-Portoviejo
+CIUDAD,labels3,218014014.0,218014014,EC: Manabi-El Carmen
+CIUDAD,labels3,218014016.0,218014016,EC: Manabi-Calceta
+CIUDAD,labels3,218014022.0,218014022,EC: Manabi-Montecristi
+CIUDAD,labels3,218014023.0,218014023,EC: Manabi-Pedernales
+CIUDAD,labels3,218014024.0,218014024,EC: Manabi-Flavio Alfaro
+CIUDAD,labels3,218014025.0,218014025,EC: Manabi-Puerto Lopez
+CIUDAD,labels3,218014026.0,218014026,EC: Manabi-Sucre-Bahia de Caraquez
+CIUDAD,labels3,218015002.0,218015002,EC: Morona Santiago-Morona
+CIUDAD,labels3,218017002.0,218017002,EC: Orellana-Orellana
+CIUDAD,labels3,218019003.0,218019003,EC: Pichincha-Quito
+CIUDAD,labels3,218019012.0,218019012,EC: Pichincha-Cayambe
+CIUDAD,labels3,218019026.0,218019026,EC: Pichincha-Sangolqui
+CIUDAD,labels3,218021003.0,218021003,EC: Santo Domingo-Santo Domingo de los Tsachilas-La Concordia
+CIUDAD,labels3,218021004.0,218021004,EC: Santo Domingo-Santo Domingo de los Tsachilas-Santo Domingo de los Colorados
+CIUDAD,labels3,218022002.0,218022002,EC: Sucumbios-Nueva Loja
+CIUDAD,labels3,218022004.0,218022004,EC: Sucumbios-Shushufindi
+CIUDAD,labels3,218022005.0,218022005,EC: Sucumbios-LUMBAQUI
+CIUDAD,labels3,218023001.0,218023001,EC: Tungurahua-Ambato
+CIUDAD,labels3,218023003.0,218023003,EC: Tungurahua-Santiago de Pillaro
+CIUDAD,labels3,218025001.0,218025001,EC: Santa Elena-Santa Elena
+CIUDAD,labels3,218025003.0,218025003,EC: Santa Elena-La Libertad
+CIUDAD,labels3,222010101.0,222010101,SV: Ahuachapan-Ahuachapan
+CIUDAD,labels3,222010208.0,222010208,SV: Santa Ana-Santa Ana
+CIUDAD,labels3,222010309.0,222010309,SV: Sonsonate-Sonsonate
+CIUDAD,labels3,222020107.0,222020107,SV: La Libertad-La Libertad
+CIUDAD,labels3,222020201.0,222020201,SV: Chalatenango-Chalatenango
+CIUDAD,labels3,222020303.0,222020303,SV: Cuscatlan-Cuscatlan
+CIUDAD,labels3,222020416.0,222020416,SV: San Salvador-San Salvador
+CIUDAD,labels3,222020502.0,222020502,SV: La Paz-La Paz
+CIUDAD,labels3,222020601.0,222020601,SV: Cabanas-Cabanas
+CIUDAD,labels3,222020703.0,222020703,SV: San Vicente-San Vicente
+CIUDAD,labels3,222030110.0,222030110,SV: Usulutan-Usulutan
+CIUDAD,labels3,222030209.0,222030209,SV: San Miguel-San Miguel
+CIUDAD,labels3,222030305.0,222030305,SV: Morazan-Morazan
+CIUDAD,labels3,222030407.0,222030407,SV: La Union-La Union
+CIUDAD,labels3,320109500.0,320109500,GT: Guatemala-Amatitlan
+CIUDAD,labels3,320109501.0,320109501,GT: Guatemala-Chinautla
+CIUDAD,labels3,320109504.0,320109504,GT: Guatemala-Guatemala
+CIUDAD,labels3,320109505.0,320109505,GT: Guatemala-Mixco
+CIUDAD,labels3,320109506.0,320109506,GT: Guatemala-Palencia
+CIUDAD,labels3,320109507.0,320109507,GT: Guatemala-Petapa
+CIUDAD,labels3,320109510.0,320109510,GT: Guatemala-San Juan Sacatepequez
+CIUDAD,labels3,320109515.0,320109515,GT: Guatemala-Villa Canales
+CIUDAD,labels3,320109516.0,320109516,GT: Guatemala-Villa Nueva
+CIUDAD,labels3,320201001.0,320201001,GT: Alta Verapaz-Cahabon
+CIUDAD,labels3,320201003.0,320201003,GT: Alta Verapaz-Chisec
+CIUDAD,labels3,320201004.0,320201004,GT: Alta Verapaz-Coban
+CIUDAD,labels3,320201008.0,320201008,GT: Alta Verapaz-Panzos
+CIUDAD,labels3,320201011.0,320201011,GT: Alta Verapaz-San Juan Chamelco
+CIUDAD,labels3,320201012.0,320201012,GT: Alta Verapaz-San Pedro Carcha
+CIUDAD,labels3,320201014.0,320201014,GT: Alta Verapaz-Senahu
+CIUDAD,labels3,320202001.0,320202001,GT: Baja Verapaz-Cubulco
+CIUDAD,labels3,320202005.0,320202005,GT: Baja Verapaz-Rabinal
+CIUDAD,labels3,320304003.0,320304003,GT: Chiquimula-Concepcion Las Minas
+CIUDAD,labels3,320304007.0,320304007,GT: Chiquimula-Olopa
+CIUDAD,labels3,320306004.0,320306004,GT: El Progreso-San Agustin Acasagustlan
+CIUDAD,labels3,320311002.0,320311002,GT: Izabal-Livingston
+CIUDAD,labels3,320311005.0,320311005,GT: Izabal-Puerto Barrios
+CIUDAD,labels3,320322005.0,320322005,GT: Zacapa-La Union
+CIUDAD,labels3,320412001.0,320412001,GT: Jalapa-Jalapa
+CIUDAD,labels3,320412003.0,320412003,GT: Jalapa-Monjas
+CIUDAD,labels3,320413003.0,320413003,GT: Jutiapa-Asuncion Mita
+CIUDAD,labels3,320413009.0,320413009,GT: Jutiapa-Jalpatagua
+CIUDAD,labels3,320413011.0,320413011,GT: Jutiapa-Jutiapa
+CIUDAD,labels3,320418003.0,320418003,GT: Santa Rosa-Chiquimulilla
+CIUDAD,labels3,320418007.0,320418007,GT: Santa Rosa-Oratorio
+CIUDAD,labels3,320503001.0,320503001,GT: Chimaltenango-Acatenango
+CIUDAD,labels3,320503002.0,320503002,GT: Chimaltenango-Chimaltenango
+CIUDAD,labels3,320503007.0,320503007,GT: Chimaltenango-Patzun
+CIUDAD,labels3,320503012.0,320503012,GT: Chimaltenango-San Martin Jilotepeque
+CIUDAD,labels3,320503015.0,320503015,GT: Chimaltenango-Tecpan Guatemala
+CIUDAD,labels3,320508001.0,320508001,GT: Escuintla-Escuintla
+CIUDAD,labels3,320508004.0,320508004,GT: Escuintla-La Democracia
+CIUDAD,labels3,320508007.0,320508007,GT: Escuintla-Nueva Concepcion
+CIUDAD,labels3,320508010.0,320508010,GT: Escuintla-San Vicente Pacaya
+CIUDAD,labels3,320516005.0,320516005,GT: Sacatepequez-Magdalena Milpas Altas
+CIUDAD,labels3,320516015.0,320516015,GT: Sacatepequez-Santo Domingo Xenacoj
+CIUDAD,labels3,320614005.0,320614005,GT: Quetzaltenango-Coatepeque
+CIUDAD,labels3,320614006.0,320614006,GT: Quetzaltenango-Colomba
+CIUDAD,labels3,320614013.0,320614013,GT: Quetzaltenango-Olintepeque
+CIUDAD,labels3,320614015.0,320614015,GT: Quetzaltenango-Quetzaltenango
+CIUDAD,labels3,320614019.0,320614019,GT: Quetzaltenango-San Juan Ostuncalco
+CIUDAD,labels3,320615004.0,320615004,GT: Retalhuleu-Retalhuleu
+CIUDAD,labels3,320615008.0,320615008,GT: Retalhuleu-San Sebastian
+CIUDAD,labels3,320617003.0,320617003,GT: San Marcos-Comitancillo
+CIUDAD,labels3,320617007.0,320617007,GT: San Marcos-El Tumbador
+CIUDAD,labels3,320617011.0,320617011,GT: San Marcos-Malacatan
+CIUDAD,labels3,320617017.0,320617017,GT: San Marcos-San Cristobal Cucho
+CIUDAD,labels3,320617022.0,320617022,GT: San Marcos-San Pablo
+CIUDAD,labels3,320617026.0,320617026,GT: San Marcos-Sipacapa
+CIUDAD,labels3,320617029.0,320617029,GT: San Marcos-Tejutla
+CIUDAD,labels3,320619002.0,320619002,GT: Solola-Nahuala
+CIUDAD,labels3,320619010.0,320619010,GT: Solola-San Pablo La Laguna
+CIUDAD,labels3,320619019.0,320619019,GT: Solola-Solola
+CIUDAD,labels3,320620001.0,320620001,GT: Suchitepequez-Chicacao
+CIUDAD,labels3,320620006.0,320620006,GT: Suchitepequez-Rio Bravo
+CIUDAD,labels3,320620012.0,320620012,GT: Suchitepequez-San Jose el Idolo
+CIUDAD,labels3,320620013.0,320620013,GT: Suchitepequez-San Juan Bautista
+CIUDAD,labels3,320621001.0,320621001,GT: Totonicapan-Momostenango
+CIUDAD,labels3,320621006.0,320621006,GT: Totonicapan-Santa Lucia la Reforma
+CIUDAD,labels3,320621008.0,320621008,GT: Totonicapan-Totonicapan
+CIUDAD,labels3,320707003.0,320707003,GT: Quiche-Chicaman
+CIUDAD,labels3,320707005.0,320707005,GT: Quiche-Chichicastenango
+CIUDAD,labels3,320707008.0,320707008,GT: Quiche-Ixcan
+CIUDAD,labels3,320707009.0,320707009,GT: Quiche-Joyabaj
+CIUDAD,labels3,320707010.0,320707010,GT: Quiche-Nebaj
+CIUDAD,labels3,320707017.0,320707017,GT: Quiche-San Juan Cotzal
+CIUDAD,labels3,320707021.0,320707021,GT: Quiche-Zacualpa
+CIUDAD,labels3,320710003.0,320710003,GT: Huehuetenango-Chiantla
+CIUDAD,labels3,320710004.0,320710004,GT: Huehuetenango-Colotenango
+CIUDAD,labels3,320710007.0,320710007,GT: Huehuetenango-Huehuetenango
+CIUDAD,labels3,320710012.0,320710012,GT: Huehuetenango-Nenton
+CIUDAD,labels3,320710015.0,320710015,GT: Huehuetenango-San Idelfonso Ixtahuacan
+CIUDAD,labels3,320710019.0,320710019,GT: Huehuetenango-San Miguel Acatan
+CIUDAD,labels3,320710026.0,320710026,GT: Huehuetenango-Santa Barbara
+CIUDAD,labels3,320710027.0,320710027,GT: Huehuetenango-Santa Cruz Barillas
+CIUDAD,labels3,320710032.0,320710032,GT: Huehuetenango-Todos Santos Cuchumatan
+CIUDAD,labels3,320805001.0,320805001,GT: Peten-Dolores
+CIUDAD,labels3,320805006.0,320805006,GT: Peten-San Andres
+CIUDAD,labels3,320805011.0,320805011,GT: Peten-Santa Ana
+CIUDAD,labels3,320805012.0,320805012,GT: Peten-Sayaxche
+CIUDAD,labels3,32101014.0,32101014,AR: Mendoza-Lujan de Cuyo
+CIUDAD,labels3,32101015.0,32101015,AR: Mendoza-Las Heras
+CIUDAD,labels3,32102002.0,32102002,AR: San Juan-Chimbas
+CIUDAD,labels3,32103003.0,32103003,AR: San Luis-Juana Koslay
+CIUDAD,labels3,32201000.0,32201000,AR: Chaco-Gran Resistencia
+CIUDAD,labels3,32201012.0,32201012,AR: Chaco-Charata
+CIUDAD,labels3,32202004.0,32202004,AR: Corrientes-Villa Cordoba
+CIUDAD,labels3,32204000.0,32204000,AR: Formosa-Formosa
+CIUDAD,labels3,32205003.0,32205003,AR: Misiones-Eldorado
+CIUDAD,labels3,32205010.0,32205010,AR: Misiones-Candelaria
+CIUDAD,labels3,32207008.0,32207008,AR: Jujuy-Ledesma-Libertador General San Martin
+CIUDAD,labels3,32209000.0,32209000,AR: Salta-Salta
+CIUDAD,labels3,32210000.0,32210000,AR: Santiago del Estero-Santiago del Estero
+CIUDAD,labels3,32210003.0,32210003,AR: Santiago del Estero-Banda
+CIUDAD,labels3,32210005.0,32210005,AR: Santiago del Estero-Copo-Monte Quemado
+CIUDAD,labels3,32211000.0,32211000,AR: Tucuman-Gran San Miguel de Tucuman
+CIUDAD,labels3,32211004.0,32211004,AR: Tucuman-Lules
+CIUDAD,labels3,32301000.0,32301000,AR: Buenos Aires-Gran Buenos Aires
+CIUDAD,labels3,32301001.0,32301001,AR: Buenos Aires-Almirante Brown
+CIUDAD,labels3,32301002.0,32301002,AR: Buenos Aires-Avellaneda
+CIUDAD,labels3,32301004.0,32301004,AR: Buenos Aires-Bahia Blanca
+CIUDAD,labels3,32301005.0,32301005,AR: Buenos Aires-Berazategui
+CIUDAD,labels3,32301008.0,32301008,AR: Buenos Aires-Esteban Echeverria
+CIUDAD,labels3,32301010.0,32301010,AR: Buenos Aires-Florencio Varela
+CIUDAD,labels3,32301011.0,32301011,AR: Buenos Aires-General San Martin
+CIUDAD,labels3,32301012.0,32301012,AR: Buenos Aires-Gran La Plata
+CIUDAD,labels3,32301013.0,32301013,AR: Buenos Aires-Hurlingham (GBA)
+CIUDAD,labels3,32301015.0,32301015,AR: Buenos Aires-Jose C. Paz
+CIUDAD,labels3,32301016.0,32301016,AR: Buenos Aires-La Matanza
+CIUDAD,labels3,32301017.0,32301017,AR: Buenos Aires-Lanus
+CIUDAD,labels3,32301018.0,32301018,AR: Buenos Aires-Lomas de Zamora
+CIUDAD,labels3,32301020.0,32301020,AR: Buenos Aires-Maipu
+CIUDAD,labels3,32301021.0,32301021,AR: Buenos Aires-Malvinas Argentinas
+CIUDAD,labels3,32301023.0,32301023,AR: Buenos Aires-Mercedes
+CIUDAD,labels3,32301024.0,32301024,AR: Buenos Aires-Merlo
+CIUDAD,labels3,32301025.0,32301025,AR: Buenos Aires-Moreno
+CIUDAD,labels3,32301026.0,32301026,AR: Buenos Aires-Moron
+CIUDAD,labels3,32301029.0,32301029,AR: Buenos Aires-Quilmes
+CIUDAD,labels3,32301035.0,32301035,AR: Buenos Aires-San Fernando
+CIUDAD,labels3,32301036.0,32301036,AR: Buenos Aires-San Isidro
+CIUDAD,labels3,32301037.0,32301037,AR: Buenos Aires-San Miguel (GBA)
+CIUDAD,labels3,32301039.0,32301039,AR: Buenos Aires-Tigre
+CIUDAD,labels3,32301040.0,32301040,AR: Buenos Aires-Tres de Febrero
+CIUDAD,labels3,32301041.0,32301041,AR: Buenos Aires-Vicente Lopez
+CIUDAD,labels3,32301050.0,32301050,AR: Buenos Aires-Chivilcoy
+CIUDAD,labels3,32301906.0,32301906,AR: Buenos Aires-La Plata
+CIUDAD,labels3,32301912.0,32301912,AR: Buenos Aires-Pilar
+CIUDAD,labels3,32301913.0,32301913,AR: Buenos Aires-Escobar
+CIUDAD,labels3,32301914.0,32301914,AR: Buenos Aires-Ituzaingo
+CIUDAD,labels3,32301915.0,32301915,AR: Buenos Aires-Ezeiza
+CIUDAD,labels3,32301923.0,32301923,AR: Buenos Aires-Balcarce
+CIUDAD,labels3,32301928.0,32301928,AR: Buenos Aires-Junin
+CIUDAD,labels3,32301963.0,32301963,AR: Buenos Aires-San Carlos de Bolivar
+CIUDAD,labels3,32301964.0,32301964,AR: Buenos Aires-Coronel Suarez
+CIUDAD,labels3,32301965.0,32301965,AR: Buenos Aires-Ayacucho
+CIUDAD,labels3,32301966.0,32301966,AR: Buenos Aires-Carhue
+CIUDAD,labels3,32302002.0,32302002,AR: Cordoba-Gran Rio Cuarto
+CIUDAD,labels3,32302025.0,32302025,AR: Cordoba-Alta Gracia
+CIUDAD,labels3,32302026.0,32302026,AR: Cordoba-Laboulaye
+CIUDAD,labels3,32302027.0,32302027,AR: Cordoba-La Falda
+CIUDAD,labels3,32302028.0,32302028,AR: Cordoba-Santa Maria de Punilla
+CIUDAD,labels3,32303002.0,32303002,AR: La Pampa-General Pico
+CIUDAD,labels3,32304000.0,32304000,AR: Santa Fe-Gran Rosario
+CIUDAD,labels3,32304006.0,32304006,AR: Santa Fe-Santa Fe
+CIUDAD,labels3,32304019.0,32304019,AR: Santa Fe-Villa Gobernador Galvez
+CIUDAD,labels3,32304020.0,32304020,AR: Santa Fe-Canada de Gomez
+CIUDAD,labels3,32304021.0,32304021,AR: Santa Fe-Laguna Paiva
+CIUDAD,labels3,32305002.0,32305002,AR: Chubut-Rawson
+CIUDAD,labels3,32305008.0,32305008,AR: Chubut-Comodoro Rivadavia
+CIUDAD,labels3,32305009.0,32305009,AR: Chubut-Trelew
+CIUDAD,labels3,32305010.0,32305010,AR: Chubut-Puerto Madryn
+CIUDAD,labels3,32306000.0,32306000,AR: Neuquen-Neuquen
+CIUDAD,labels3,32306003.0,32306003,AR: Neuquen-Cutral Co
+CIUDAD,labels3,340001004.0,340001004,HO: Atlantida-La Ceiba
+CIUDAD,labels3,340001006.0,340001006,HO: Atlantida-Tela
+CIUDAD,labels3,340001007.0,340001007,HO: Atlantida-Jutiapa
+CIUDAD,labels3,340002001.0,340002001,HO: Choluteca-Choluteca
+CIUDAD,labels3,340002002.0,340002002,HO: Choluteca-Concepcion de Maria
+CIUDAD,labels3,340002004.0,340002004,HO: Choluteca-El Triunfo
+CIUDAD,labels3,340002006.0,340002006,HO: Choluteca-Pespire
+CIUDAD,labels3,340003003.0,340003003,HO: Colon-Saba
+CIUDAD,labels3,340003004.0,340003004,HO: Colon-Tocoa
+CIUDAD,labels3,340004002.0,340004002,HO: Comayagua-Comayagua
+CIUDAD,labels3,340004009.0,340004009,HO: Comayagua-Siguatepeque
+CIUDAD,labels3,340004010.0,340004010,HO: Comayagua-Taulabe
+CIUDAD,labels3,340004017.0,340004017,HO: Comayagua-Meambar
+CIUDAD,labels3,340005003.0,340005003,HO: Copan-Dulce Nombre
+CIUDAD,labels3,340005009.0,340005009,HO: Copan-Santa Rosa de Copan
+CIUDAD,labels3,340005014.0,340005014,HO: Copan-La Union
+CIUDAD,labels3,340005018.0,340005018,HO: Copan-San Juan De Opoa
+CIUDAD,labels3,340006001.0,340006001,HO: Cortes-Choloma
+CIUDAD,labels3,340006002.0,340006002,HO: Cortes-La Lima
+CIUDAD,labels3,340006007.0,340006007,HO: Cortes-San Manuel
+CIUDAD,labels3,340006008.0,340006008,HO: Cortes-San Pedro Sula
+CIUDAD,labels3,340006009.0,340006009,HO: Cortes-Santa Cruz de Yojoa
+CIUDAD,labels3,340006010.0,340006010,HO: Cortes-Villanueva
+CIUDAD,labels3,340006013.0,340006013,HO: Cortes-Puerto Cortes
+CIUDAD,labels3,340006014.0,340006014,HO: Cortes-Pimienta
+CIUDAD,labels3,340007002.0,340007002,HO: El Paraiso-Danli
+CIUDAD,labels3,340007012.0,340007012,HO: El Paraiso-Trojes
+CIUDAD,labels3,340007014.0,340007014,HO: El Paraiso-Oropoli
+CIUDAD,labels3,340008001.0,340008001,HO: Francisco Morazan-Distrito Central-Amarateca
+CIUDAD,labels3,340008011.0,340008011,HO: Francisco Morazan-Talanga
+CIUDAD,labels3,340008013.0,340008013,HO: Francisco Morazan-Valle de Angeles
+CIUDAD,labels3,340008014.0,340008014,HO: Francisco Morazan-Curaren
+CIUDAD,labels3,340008023.0,340008023,HO: Francisco Morazan-Reitoca
+CIUDAD,labels3,340009001.0,340009001,HO: Gracias a Dios-Puerto Lempira
+CIUDAD,labels3,340010011.0,340010011,HO: Intibuca-Magdalena
+CIUDAD,labels3,340010013.0,340010013,HO: Intibuca-Camasca
+CIUDAD,labels3,340012013.0,340012013,HO: La Paz-Opatoro
+CIUDAD,labels3,340012014.0,340012014,HO: La Paz-Santa Maria
+CIUDAD,labels3,340013004.0,340013004,HO: Lempira-La Iguala
+CIUDAD,labels3,340013009.0,340013009,HO: Lempira-San Andres
+CIUDAD,labels3,340013019.0,340013019,HO: Lempira-Cololaca
+CIUDAD,labels3,340013020.0,340013020,HO: Lempira-Virginia
+CIUDAD,labels3,340014006.0,340014006,HO: Ocotopeque-Belen Gualcho
+CIUDAD,labels3,340014013.0,340014013,HO: Ocotopeque-Santa Fe
+CIUDAD,labels3,340015002.0,340015002,HO: Olancho-Catacamas
+CIUDAD,labels3,340015005.0,340015005,HO: Olancho-Juticalpa
+CIUDAD,labels3,340015020.0,340015020,HO: Olancho-San Esteban
+CIUDAD,labels3,340015021.0,340015021,HO: Olancho-Guarizama
+CIUDAD,labels3,340015022.0,340015022,HO: Olancho-Mangulile
+CIUDAD,labels3,340016003.0,340016003,HO: Santa Barbara-Macuelizo
+CIUDAD,labels3,340016008.0,340016008,HO: Santa Barbara-San Jose de Colinas
+CIUDAD,labels3,340016010.0,340016010,HO: Santa Barbara-Santa Barbara
+CIUDAD,labels3,340016023.0,340016023,HO: Santa Barbara-Arada
+CIUDAD,labels3,340017001.0,340017001,HO: Valle-Alianza
+CIUDAD,labels3,340017005.0,340017005,HO: Valle-San Francisco de Coray
+CIUDAD,labels3,340017006.0,340017006,HO: Valle-San Lorenzo
+CIUDAD,labels3,340018002.0,340018002,HO: Yoro-El Progreso
+CIUDAD,labels3,340018004.0,340018004,HO: Yoro-Morazan
+CIUDAD,labels3,340018005.0,340018005,HO: Yoro-Olanchito
+CIUDAD,labels3,340018009.0,340018009,HO: Yoro-Yoro
+CIUDAD,labels3,340018010.0,340018010,HO: Yoro-Yorito
+CIUDAD,labels3,340019001.0,340019001,HO: Islas De La Bahia - Jose Santos Guardiola
+CIUDAD,labels3,340019002.0,340019002,HO: Islas De La Bahia - Roatan
+CIUDAD,labels3,484102003.0,484102003,MX: Norte/Baja California/Ensenada
+CIUDAD,labels3,484102004.0,484102004,MX: Norte/Baja California/Mexicali
+CIUDAD,labels3,484102005.0,484102005,MX: Norte/Baja California/Playas de Rosarito
+CIUDAD,labels3,484102007.0,484102007,MX: Norte/Baja California/Tijuana
+CIUDAD,labels3,484105003.0,484105003,MX: Norte/Coahuila/Piedras Negras
+CIUDAD,labels3,484105005.0,484105005,MX: Norte/Coahuila/Saltillo
+CIUDAD,labels3,484105007.0,484105007,MX: Norte/Coahuila/Torreon
+CIUDAD,labels3,484108002.0,484108002,MX: Norte/Chihuahua/Chihuahua
+CIUDAD,labels3,484108003.0,484108003,MX: Norte/Chihuahua/Cuauhtemoc
+CIUDAD,labels3,484108005.0,484108005,MX: Norte/Chihuahua/Juarez
+CIUDAD,labels3,484110001.0,484110001,MX: Norte/Durango/Durango
+CIUDAD,labels3,484110002.0,484110002,MX: Norte/Durango/Gomez Palacio
+CIUDAD,labels3,484119001.0,484119001,MX: Norte/Nuevo Leon/Apodaca
+CIUDAD,labels3,484119009.0,484119009,MX: Norte/Nuevo Leon/Monterrey
+CIUDAD,labels3,484119023.0,484119023,MX: Norte/Nuevo Leon/Anahuac
+CIUDAD,labels3,484124018.0,484124018,MX: Norte/San Luis Potosi/Villa de Ramos
+CIUDAD,labels3,484124020.0,484124020,MX: Norte/San Luis Potosi/Tancanhuitz de Santos
+CIUDAD,labels3,484124021.0,484124021,MX: Norte/San Luis Potosi/San Vicente Tancuayalab
+CIUDAD,labels3,484125001.0,484125001,MX: Norte/Sinaloa/Ahome
+CIUDAD,labels3,484125003.0,484125003,MX: Norte/Sinaloa/Culiacan
+CIUDAD,labels3,484126009.0,484126009,MX: Norte/Sonora/Hermosillo
+CIUDAD,labels3,484126015.0,484126015,MX: Norte/Sonora/Nogales
+CIUDAD,labels3,484128007.0,484128007,MX: Norte/Tamaulipas/Nuevo Laredo
+CIUDAD,labels3,484128011.0,484128011,MX: Norte/Tamaulipas/Victoria
+CIUDAD,labels3,484128013.0,484128013,MX: Norte/Tamaulipas/Ciudad Madero
+CIUDAD,labels3,484128017.0,484128017,MX: Norte/Tamaulipas/Rio Bravo
+CIUDAD,labels3,484132009.0,484132009,MX: Norte/Zacatecas/Juchipila
+CIUDAD,labels3,484132022.0,484132022,MX: Norte/Zacatecas/Trancoso
+CIUDAD,labels3,484201001.0,484201001,MX: Occidente/Aguascalientes/Aguascalientes
+CIUDAD,labels3,484206004.0,484206004,MX: Occidente/Colima/Tecoman
+CIUDAD,labels3,484211005.0,484211005,MX: Occidente/Guanajuato/Guanajuato
+CIUDAD,labels3,484211036.0,484211036,MX: Occidente/Guanajuato/Penjamo
+CIUDAD,labels3,484211037.0,484211037,MX: Occidente/Guanajuato/Santa Cruz de Juventino Rosas
+CIUDAD,labels3,484214005.0,484214005,MX: Occidente/Jalisco/Guadalajara
+CIUDAD,labels3,484214013.0,484214013,MX: Occidente/Jalisco/Tepatitlan de Morelos
+CIUDAD,labels3,484214017.0,484214017,MX: Occidente/Jalisco/Tonala
+CIUDAD,labels3,484214021.0,484214021,MX: Occidente/Jalisco/Zapopan
+CIUDAD,labels3,484214040.0,484214040,MX: Occidente/Jalisco/Ameca
+CIUDAD,labels3,484214041.0,484214041,MX: Occidente/Jalisco/Cihuatlan
+CIUDAD,labels3,484214042.0,484214042,MX: Occidente/Jalisco/Jamay
+CIUDAD,labels3,484214043.0,484214043,MX: Occidente/Jalisco/Tomatlan
+CIUDAD,labels3,484216009.0,484216009,MX: Occidente/Michoacan/Morelia
+CIUDAD,labels3,484217003.0,484217003,MX: Occidente/Michoacan de Ocampo/Senguio
+CIUDAD,labels3,484217004.0,484217004,MX: Occidente/Michoacan de Ocampo/Zamora de Hidalgo
+CIUDAD,labels3,484218004.0,484218004,MX: Occidente/Nayarit/Tepic
+CIUDAD,labels3,484309001.0,484309001,MX: Centro/Distrito Federal/Alvaro Obregon
+CIUDAD,labels3,484309007.0,484309007,MX: Centro/Distrito Federal/Gustavo A. Madero
+CIUDAD,labels3,484309009.0,484309009,MX: Centro/Distrito Federal/Iztapalapa
+CIUDAD,labels3,484309012.0,484309012,MX: Centro/Distrito Federal/Milpa Alta
+CIUDAD,labels3,484309013.0,484309013,MX: Centro/Distrito Federal/Tlahuac
+CIUDAD,labels3,484309014.0,484309014,MX: Centro/Distrito Federal/Tlalpan
+CIUDAD,labels3,484313006.0,484313006,MX: Centro/Hidalgo/Pachuca de Soto
+CIUDAD,labels3,484313024.0,484313024,MX: Centro/Hidalgo/Omitlan de Juarez
+CIUDAD,labels3,484313025.0,484313025,MX: Centro/Hidalgo/San Felipe Orizatlan
+CIUDAD,labels3,484315003.0,484315003,MX: Centro/Mexico/Atizapan de Zaragoza
+CIUDAD,labels3,484315010.0,484315010,MX: Centro/Mexico/Cuautitlan Izcalli
+CIUDAD,labels3,484315011.0,484315011,MX: Centro/Mexico/Ecatepec de Morelos
+CIUDAD,labels3,484315024.0,484315024,MX: Centro/Mexico/Naucalpan de Juarez
+CIUDAD,labels3,484315026.0,484315026,MX: Centro/Mexico/Nezahualcoyotl
+CIUDAD,labels3,484315027.0,484315027,MX: Centro/Mexico/Nicolas Romero
+CIUDAD,labels3,484315028.0,484315028,MX: Centro/Mexico/San Felipe del Progreso
+CIUDAD,labels3,484315034.0,484315034,MX: Centro/Mexico/Tlalnepantla de Baz
+CIUDAD,labels3,484315035.0,484315035,MX: Centro/Mexico/Toluca
+CIUDAD,labels3,484315059.0,484315059,MX: Centro/Mexico/La Paz
+CIUDAD,labels3,484315060.0,484315060,MX: Centro/Mexico/Soyaniquilpan de Juarez
+CIUDAD,labels3,484315078.0,484315078,MX: Centro/Mexico/Nopaltepec
+CIUDAD,labels3,484315079.0,484315079,MX: Centro/Mexico/Temascalcingo de Jose Maria Velasco
+CIUDAD,labels3,484317018.0,484317018,MX: Centro/Morelos/Emiliano Zapata
+CIUDAD,labels3,484317020.0,484317020,MX: Centro/Morelos/Tlaquiltenango
+CIUDAD,labels3,484321010.0,484321010,MX: Centro/Puebla/Puebla
+CIUDAD,labels3,484321012.0,484321012,MX: Centro/Puebla/San Andres Cholula
+CIUDAD,labels3,484321016.0,484321016,MX: Centro/Puebla/Tepeaca
+CIUDAD,labels3,484321033.0,484321033,MX: Centro/Puebla/Ixtacamaxtitlan
+CIUDAD,labels3,484321041.0,484321041,MX: Centro/Puebla/Tehuacan
+CIUDAD,labels3,484321046.0,484321046,MX: Centro/Puebla/Huejotzingo
+CIUDAD,labels3,484322003.0,484322003,MX: Centro/Queretaro/Queretaro
+CIUDAD,labels3,484322009.0,484322009,MX: Centro/Queretaro/Corregidora
+CIUDAD,labels3,484322010.0,484322010,MX: Centro/Queretaro/Landa de Matamoros
+CIUDAD,labels3,484329015.0,484329015,MX: Centro/Tlaxcala/Calpulalpan
+CIUDAD,labels3,484404001.0,484404001,MX: Sur/Campeche/Campeche
+CIUDAD,labels3,484407005.0,484407005,MX: Sur/Chiapas/Escuintla
+CIUDAD,labels3,484407017.0,484407017,MX: Sur/Chiapas/Tapachula
+CIUDAD,labels3,484407018.0,484407018,MX: Sur/Chiapas/Tuxtla Gutierrez
+CIUDAD,labels3,484407033.0,484407033,MX: Sur/Chiapas/Yajalon
+CIUDAD,labels3,484407037.0,484407037,MX: Sur/Chiapas/Tecpatan
+CIUDAD,labels3,484412002.0,484412002,MX: Sur/Guerrero/Acapulco de Juarez
+CIUDAD,labels3,484412007.0,484412007,MX: Sur/Guerrero/Chilpancingo de los Bravo
+CIUDAD,labels3,484420021.0,484420021,MX: Sur/Oaxaca/San Juan Bautista Tuxtepec
+CIUDAD,labels3,484420034.0,484420034,MX: Sur/Oaxaca/Loma Bonita
+CIUDAD,labels3,484420049.0,484420049,MX: Sur/Oaxaca/Santa Catarina Juquila
+CIUDAD,labels3,484420050.0,484420050,MX: Sur/Oaxaca/Huajuapan/Tezoatlan de Segura y Luna
+CIUDAD,labels3,484423001.0,484423001,MX: Sur/Quintana Roo/Benito Juarez
+CIUDAD,labels3,484423004.0,484423004,MX: Sur/Quintana Roo/Solidaridad
+CIUDAD,labels3,484427006.0,484427006,MX: Sur/Tabasco/Huimanguillo
+CIUDAD,labels3,484427017.0,484427017,MX: Sur/Tabasco/Nacajuca
+CIUDAD,labels3,484430070.0,484430070,MX: Sur/Veracruz de Ignacio de la Llave/Alamo Temapache
+CIUDAD,labels3,484430071.0,484430071,MX: Sur/Veracruz de Ignacio de la Llave/Isla
+CIUDAD,labels3,484430072.0,484430072,MX: Sur/Veracruz de Ignacio de la Llave/Jalacingo
+CIUDAD,labels3,484430073.0,484430073,MX: Sur/Veracruz de Ignacio de la Llave/Teocelo
+CIUDAD,labels3,484430074.0,484430074,MX: Sur/Veracruz de Ignacio de la Llave/Texistepec
+CIUDAD,labels3,484430075.0,484430075,MX: Sur/Veracruz de Ignacio de la Llave/Veracruz
+CIUDAD,labels3,484431001.0,484431001,MX: Sur/Yucatan/Merida
+CIUDAD,labels3,484431018.0,484431018,MX: Sur/Yucatan/Chemax
+CIUDAD,labels3,591001001.0,591001001,PA: Panama-Arraijan
+CIUDAD,labels3,591001002.0,591001002,PA: Panama-Capira
+CIUDAD,labels3,591001003.0,591001003,PA: Panama-Chame
+CIUDAD,labels3,591001004.0,591001004,PA: Panama-Chepo
+CIUDAD,labels3,591001005.0,591001005,PA: Panama-La Chorrera
+CIUDAD,labels3,591001006.0,591001006,PA: Panama-Panama
+CIUDAD,labels3,591001008.0,591001008,PA: Panama-San Miguelito
+CIUDAD,labels3,591001010.0,591001010,PA: Panama-Chiman
+CIUDAD,labels3,591002001.0,591002001,PA: Colon-Colon
+CIUDAD,labels3,591002003.0,591002003,PA: Colon-Portobelo
+CIUDAD,labels3,591002004.0,591002004,PA: Colon-Santa Isabel
+CIUDAD,labels3,591003001.0,591003001,PA: Bocas del Toro-Bocas del Toro
+CIUDAD,labels3,591003002.0,591003002,PA: Bocas Del Toro-Changuinola
+CIUDAD,labels3,591003003.0,591003003,PA: Bocas Del Toro-Chiriqui Grande
+CIUDAD,labels3,591004001.0,591004001,PA: Cocle-Aguadulce
+CIUDAD,labels3,591004002.0,591004002,PA: Cocle-Anton
+CIUDAD,labels3,591004003.0,591004003,PA: Cocle-La Pintada
+CIUDAD,labels3,591004005.0,591004005,PA: Cocle-Penonome
+CIUDAD,labels3,591004006.0,591004006,PA: Cocle-Ola
+CIUDAD,labels3,591005001.0,591005001,PA: Chiriqui-Baru
+CIUDAD,labels3,591005002.0,591005002,PA: Chiriqui-Boqueron
+CIUDAD,labels3,591005004.0,591005004,PA: Chiriqui-Bugaba
+CIUDAD,labels3,591005005.0,591005005,PA: Chiriqui-David
+CIUDAD,labels3,591005006.0,591005006,PA: Chiriqui-Dolega
+CIUDAD,labels3,591005007.0,591005007,PA: Chiriqui-Remedios
+CIUDAD,labels3,591005010.0,591005010,PA: Chiriqui-Tole
+CIUDAD,labels3,591006001.0,591006001,PA: Herrera-Chitre
+CIUDAD,labels3,591006002.0,591006002,PA: Herrera-Las Minas
+CIUDAD,labels3,591006004.0,591006004,PA: Herrera-Parita
+CIUDAD,labels3,591007002.0,591007002,PA: Los Santos-Las Tablas
+CIUDAD,labels3,591007003.0,591007003,PA: Los Santos-Los Santos
+CIUDAD,labels3,591008003.0,591008003,PA: Veraguas-Canazas
+CIUDAD,labels3,591008006.0,591008006,PA: Veraguas-Montijo
+CIUDAD,labels3,591008010.0,591008010,PA: Veraguas-Santiago
+CIUDAD,labels3,591008011.0,591008011,PA: Veraguas-Sona
+CIUDAD,labels3,591009001.0,591009001,PA: Darien-Chepigana
+CIUDAD,labels3,591010001.0,591010001,PA: Ngobe Bugle-Besiko
+CIUDAD,labels3,591010002.0,591010002,PA: Ngobe Bugle-Kankintu
+CIUDAD,labels3,591010003.0,591010003,PA: Ngobe Bugle-Muna
+CIUDAD,labels3,591010007.0,591010007,PA: Ngobe Bugle-Nurum
+CIUDAD,labels3,591011000.0,591011000,PA: Guna Yala-Guna Yala
+CIUDAD,labels3,600001005.0,600001005,PY: Asuncion-Asuncion
+CIUDAD,labels3,600002000.0,600002000,PY: Concepcion
+CIUDAD,labels3,600002002.0,600002002,PY: Concepcion-Horqueta
+CIUDAD,labels3,600002005.0,600002005,PY: Concepcion-Yby Ya'u
+CIUDAD,labels3,600003003.0,600003003,PY: San Pedro-San Estanislao
+CIUDAD,labels3,600003011.0,600003011,PY: San Pedro-Chore
+CIUDAD,labels3,600003012.0,600003012,PY: San Pedro-Guayaibi
+CIUDAD,labels3,600003013.0,600003013,PY: San Pedro-Capiibary
+CIUDAD,labels3,600003015.0,600003015,PY: San Pedro-Villa Del Rosario
+CIUDAD,labels3,600004001.0,600004001,PY: Cordillera-Arroyos y Esteros
+CIUDAD,labels3,600004004.0,600004004,PY: Cordillera-Piribebuy
+CIUDAD,labels3,600004010.0,600004010,PY: Cordillera-Caacupe
+CIUDAD,labels3,600004011.0,600004011,PY: Cordillera-Itacurubi de la Cordillera
+CIUDAD,labels3,600004014.0,600004014,PY: Cordillera-Santa Elena
+CIUDAD,labels3,600005006.0,600005006,PY: Guaira-Villarrica
+CIUDAD,labels3,600005010.0,600005010,PY: Guaira-Paso Yobai
+CIUDAD,labels3,600005011.0,600005011,PY: Guaira-Mauricio Jose Troche
+CIUDAD,labels3,600005012.0,600005012,PY: Guaira-Itape
+CIUDAD,labels3,600006002.0,600006002,PY: Caaguazu-Coronel Oviedo
+CIUDAD,labels3,600006005.0,600006005,PY: Caaguazu-Repatriacion
+CIUDAD,labels3,600006006.0,600006006,PY: Caaguazu-San Jose De Los Arroyos
+CIUDAD,labels3,600006008.0,600006008,PY: Caaguazu-Caaguazu
+CIUDAD,labels3,600006012.0,600006012,PY: Caaguazu-Carayao
+CIUDAD,labels3,600006013.0,600006013,PY: Caaguazu-Doctor Juan Eulogio Estigarribia
+CIUDAD,labels3,600006014.0,600006014,PY: Caaguazu-Jose Domingo Ocampos
+CIUDAD,labels3,600006015.0,600006015,PY: Caaguazu-General Higinio Morinigo
+CIUDAD,labels3,600007000.0,600007000,PY: Caazapa-Caazapa
+CIUDAD,labels3,600007004.0,600007004,PY: Caazapa-Yuty
+CIUDAD,labels3,600008004.0,600008004,PY: Itapua-Edelira
+CIUDAD,labels3,600008005.0,600008005,PY: Itapua-La Encarnacion
+CIUDAD,labels3,600008010.0,600008010,PY: Itapua-Fram
+CIUDAD,labels3,600008014.0,600008014,PY: Itapua-Hohenau
+CIUDAD,labels3,600008015.0,600008015,PY: Itapua-Cambyreta
+CIUDAD,labels3,600008016.0,600008016,PY: Itapua-Carlos Antonio Lopez
+CIUDAD,labels3,600008018.0,600008018,PY: Itapua-San Pedro del Parana
+CIUDAD,labels3,600008023.0,600008023,PY: Itapua-Yatytay
+CIUDAD,labels3,600008024.0,600008024,PY: Itapua-San Juan Del Parana
+CIUDAD,labels3,600009002.0,600009002,PY: Misiones-Santa Rosa
+CIUDAD,labels3,600009006.0,600009006,PY: Misiones-San Ignacio
+CIUDAD,labels3,600010004.0,600010004,PY: Paraguari-Quyquyho
+CIUDAD,labels3,600010005.0,600010005,PY: Paraguari-San Roque Gonzalez de Santa Cruz
+CIUDAD,labels3,600010009.0,600010009,PY: Paraguari-Ybycui
+CIUDAD,labels3,600010011.0,600010011,PY: Paraguari-Acahay
+CIUDAD,labels3,600010013.0,600010013,PY: Paraguari-Escobar
+CIUDAD,labels3,600011001.0,600011001,PY: Alto Parana-Ciudad Del Este
+CIUDAD,labels3,600011005.0,600011005,PY: Alto Parana-Minga Guazu
+CIUDAD,labels3,600011008.0,600011008,PY: Alto Parana-Presidente Franco
+CIUDAD,labels3,600011012.0,600011012,PY: Alto Parana-Hernandarias
+CIUDAD,labels3,600011018.0,600011018,PY: Alto Parana-Nacunday
+CIUDAD,labels3,600011019.0,600011019,PY: Alto Parana-Santa Rosa Del Monday
+CIUDAD,labels3,600012001.0,600012001,PY: Central-Aregua
+CIUDAD,labels3,600012003.0,600012003,PY: Central-Fernando de la Mora
+CIUDAD,labels3,600012004.0,600012004,PY: Central-Ita
+CIUDAD,labels3,600012005.0,600012005,PY: Central-Itaugua
+CIUDAD,labels3,600012006.0,600012006,PY: Central-Lambare
+CIUDAD,labels3,600012007.0,600012007,PY: Central-Limpio
+CIUDAD,labels3,600012008.0,600012008,PY: Central-Luque
+CIUDAD,labels3,600012010.0,600012010,PY: Central-Mariano Roque Alonso
+CIUDAD,labels3,600012012.0,600012012,PY: Central-San Lorenzo
+CIUDAD,labels3,600012013.0,600012013,PY: Central-Villa Elisa
+CIUDAD,labels3,600012014.0,600012014,PY: Central-Villeta
+CIUDAD,labels3,600012015.0,600012015,PY: Central-Capiata
+CIUDAD,labels3,600012018.0,600012018,PY: Central-Nemby
+CIUDAD,labels3,600012019.0,600012019,PY: Central-Ypane
+CIUDAD,labels3,600012021.0,600012021,PY: Central-Guarambare
+CIUDAD,labels3,600013007.0,600013007,PY: Neembucu-Pilar
+CIUDAD,labels3,600013009.0,600013009,PY: Neembucu-Cerrito
+CIUDAD,labels3,600014002.0,600014002,PY: Amambay-Pedro Juan Caballero
+CIUDAD,labels3,600015001.0,600015001,PY: Canindeyu-Corpus Christi
+CIUDAD,labels3,600015005.0,600015005,PY: Canindeyu-Nueva Esperanza
+CIUDAD,labels3,600015006.0,600015006,PY: Canindeyu-Villa Curuguat
+CIUDAD,labels3,600015007.0,600015007,PY: Canindeyu-Ypejhu
+CIUDAD,labels3,600016002.0,600016002,PY: Presidente Hayes-Villa Hayes
+CIUDAD,labels3,600017002.0,600017002,PY: Boqueron-Mariscal Jose Felix Estigarribia
+CIUDAD,labels3,604000001.0,604000001,PE: Gran Lima
+CIUDAD,labels3,604001004.0,604001004,PE: Amazonas-La Peca
+CIUDAD,labels3,604002002.0,604002002,PE: Ancash-Chimbote
+CIUDAD,labels3,604002003.0,604002003,PE: Ancash-Huaraz
+CIUDAD,labels3,604002008.0,604002008,PE: Ancash-Caceres del Peru
+CIUDAD,labels3,604002009.0,604002009,PE: Ancash-Quillo
+CIUDAD,labels3,604003001.0,604003001,PE: Apurimac-Curahuasi
+CIUDAD,labels3,604004001.0,604004001,PE: Arequipa-Arequipa
+CIUDAD,labels3,604005001.0,604005001,PE: Ayacucho-Ayacucho
+CIUDAD,labels3,604005004.0,604005004,PE: Ayacucho-Vinchos
+CIUDAD,labels3,604006001.0,604006001,PE: Cajamarca-Cachachi
+CIUDAD,labels3,604006002.0,604006002,PE: Cajamarca-Cajamarca
+CIUDAD,labels3,604006004.0,604006004,PE: Cajamarca-Encanada
+CIUDAD,labels3,604006005.0,604006005,PE: Cajamarca-Huarango
+CIUDAD,labels3,604006009.0,604006009,PE: Cajamarca-Querocotillo
+CIUDAD,labels3,604007001.0,604007001,PE: Cusco-Cusco
+CIUDAD,labels3,604007009.0,604007009,PE: Cusco-Lares
+CIUDAD,labels3,604008001.0,604008001,PE: Huancavelica-Acoria
+CIUDAD,labels3,604009002.0,604009002,PE: Huanuco-Chinchao
+CIUDAD,labels3,604009003.0,604009003,PE: Huanuco-Huanuco
+CIUDAD,labels3,604010001.0,604010001,PE: Ica-Chincha
+CIUDAD,labels3,604010003.0,604010003,PE: Ica-Nazca
+CIUDAD,labels3,604010004.0,604010004,PE: Ica-Yauca Del Rosario
+CIUDAD,labels3,604011001.0,604011001,PE: Junin-Huancayo
+CIUDAD,labels3,604011002.0,604011002,PE: Junin-Ingenio
+CIUDAD,labels3,604011004.0,604011004,PE: Junin-La Oroya
+CIUDAD,labels3,604011005.0,604011005,PE: Junin-Rio Tambo
+CIUDAD,labels3,604011009.0,604011009,PE: Junin-San Ramon
+CIUDAD,labels3,604012002.0,604012002,PE: La Libertad-Laredo
+CIUDAD,labels3,604012005.0,604012005,PE: La Libertad-Trujillo
+CIUDAD,labels3,604012006.0,604012006,PE: La Libertad-Usquil
+CIUDAD,labels3,604013001.0,604013001,PE: Lambayeque-Chiclayo
+CIUDAD,labels3,604013002.0,604013002,PE: Lambayeque-Ferrenafe
+CIUDAD,labels3,604013007.0,604013007,PE: Lambayeque-Tucume
+CIUDAD,labels3,604014001.0,604014001,PE: Lima-Huaral
+CIUDAD,labels3,604015001.0,604015001,PE: Loreto-Fernando Lores
+CIUDAD,labels3,604015003.0,604015003,PE: Loreto-Jenaro Herrera
+CIUDAD,labels3,604015004.0,604015004,PE: Loreto-Iquitos
+CIUDAD,labels3,604019002.0,604019002,PE: Piura-Frias
+CIUDAD,labels3,604019004.0,604019004,PE: Piura-La Arena
+CIUDAD,labels3,604019006.0,604019006,PE: Piura-Piura
+CIUDAD,labels3,604019007.0,604019007,PE: Piura-Santo Domingo
+CIUDAD,labels3,604019008.0,604019008,PE: Piura-Talara
+CIUDAD,labels3,604020003.0,604020003,PE: Puno-Huancane
+CIUDAD,labels3,604020005.0,604020005,PE: Puno-Juliaca
+CIUDAD,labels3,604020006.0,604020006,PE: Puno-Pomata
+CIUDAD,labels3,604020007.0,604020007,PE: Puno-Puno
+CIUDAD,labels3,604020010.0,604020010,PE: Puno-Orurillo
+CIUDAD,labels3,604021006.0,604021006,PE: San Martin-Tarapoto
+CIUDAD,labels3,604021007.0,604021007,PE: San Martin-Rioja
+CIUDAD,labels3,604021008.0,604021008,PE: San Martin-Tingo de Ponasa
+CIUDAD,labels3,604022002.0,604022002,PE: Tacna-Tacna
+CIUDAD,labels3,68001002.0,68001002,BO: Beni-Trinidad
+CIUDAD,labels3,68001004.0,68001004,BO: Beni-Riberalta
+CIUDAD,labels3,68002005.0,68002005,BO: Chuquisaca-Sucre
+CIUDAD,labels3,68002015.0,68002015,BO: Chuquisaca-Padcoyo
+CIUDAD,labels3,68002019.0,68002019,BO: Chuquisaca-Mosoj Llajta
+CIUDAD,labels3,68003001.0,68003001,BO: Cochabamba-Cochabamba
+CIUDAD,labels3,68003004.0,68003004,BO: Cochabamba-Sacaba
+CIUDAD,labels3,68003012.0,68003012,BO: Cochabamba-Quillacollo
+CIUDAD,labels3,68003013.0,68003013,BO: Cochabamba-Ivirgarzama
+CIUDAD,labels3,68003025.0,68003025,BO: Cochabamba-Arachaca
+CIUDAD,labels3,68003026.0,68003026,BO: Cochabamba-Chinchilla
+CIUDAD,labels3,68003027.0,68003027,BO: Cochabamba-Pocona
+CIUDAD,labels3,68003028.0,68003028,BO: Cochabamba-Tutimayu
+CIUDAD,labels3,68003029.0,68003029,BO: Cochabamba-Nueva Galilea
+CIUDAD,labels3,68004006.0,68004006,BO: La Paz-El Alto
+CIUDAD,labels3,68004007.0,68004007,BO: La Paz-Inquisivi
+CIUDAD,labels3,68004009.0,68004009,BO: La Paz-La Paz
+CIUDAD,labels3,68004025.0,68004025,BO: La Paz-Patacamaya
+CIUDAD,labels3,68004026.0,68004026,BO: La Paz-Cairoma
+CIUDAD,labels3,68004028.0,68004028,BO: La Paz-Taipiplaya
+CIUDAD,labels3,68004029.0,68004029,BO: La Paz-Antequera
+CIUDAD,labels3,68004030.0,68004030,BO: La Paz-San Antonio
+CIUDAD,labels3,68005004.0,68005004,BO: Oruro-Oruro
+CIUDAD,labels3,68006001.0,68006001,BO: Pando-Cobija
+CIUDAD,labels3,68006004.0,68006004,BO: Pando-Santa Lucia
+CIUDAD,labels3,68007006.0,68007006,BO: Potosi-Potosi
+CIUDAD,labels3,68007010.0,68007010,BO: Potosi-Llallagua
+CIUDAD,labels3,68007016.0,68007016,BO: Potosi-Tinguipaya
+CIUDAD,labels3,68007021.0,68007021,BO: Potosi-Chayanta-Colquechaca
+CIUDAD,labels3,68007022.0,68007022,BO: Potosi-Quivi Quivi
+CIUDAD,labels3,68008005.0,68008005,BO: Santa Cruz-Montero
+CIUDAD,labels3,68008018.0,68008018,BO: Santa Cruz-Santa Cruz de la Sierra
+CIUDAD,labels3,68008019.0,68008019,BO: Santa Cruz-La Guardia
+CIUDAD,labels3,68008020.0,68008020,BO: Santa Cruz-Ascension de Guarayos
+CIUDAD,labels3,68008021.0,68008021,BO: Santa Cruz-Las Barreras
+CIUDAD,labels3,68008022.0,68008022,BO: Santa Cruz-Don Lorenzo
+CIUDAD,labels3,68008023.0,68008023,BO: Santa Cruz-Paurito
+CIUDAD,labels3,68008024.0,68008024,BO: Santa Cruz-La Asunta
+CIUDAD,labels3,68008025.0,68008025,BO: Santa Cruz-San Carlos-Santa Fe
+CIUDAD,labels3,68009002.0,68009002,BO: Tarija-Tarija
+CIUDAD,labels3,68009009.0,68009009,BO: Tarija-Yacuiba
+CIUDAD,labels3,68009011.0,68009011,BO: Tarija-Villa El Carmen
+CIUDAD,labels3,76001002.0,76001002,BR: Norte-Ananindeua
+CIUDAD,labels3,76001006.0,76001006,BR: Norte-Belem
+CIUDAD,labels3,76001013.0,76001013,BR: Norte-Manaus
+CIUDAD,labels3,76001034.0,76001034,BR: Norte-Rondon do Para
+CIUDAD,labels3,76001050.0,76001050,BR: Norte-Rio Branco
+CIUDAD,labels3,76001063.0,76001063,BR: Norte-Para-Curralinho
+CIUDAD,labels3,76001064.0,76001064,BR: Norte-Rondonia-Cacoal
+CIUDAD,labels3,76001065.0,76001065,BR: Norte-Tocantins-Wanderlandia
+CIUDAD,labels3,76002017.0,76002017,BR: Nordeste-Campina Grande
+CIUDAD,labels3,76002026.0,76002026,BR: Nordeste-Crateus
+CIUDAD,labels3,76002029.0,76002029,BR: Nordeste-Fortaleza
+CIUDAD,labels3,76002041.0,76002041,BR: Nordeste-Jaboatao Dos Guararapes
+CIUDAD,labels3,76002044.0,76002044,BR: Nordeste-Joao Pessoa
+CIUDAD,labels3,76002045.0,76002045,BR: Nordeste-Juazeiro Do Norte
+CIUDAD,labels3,76002061.0,76002061,BR: Nordeste-Paulista
+CIUDAD,labels3,76002070.0,76002070,BR: Nordeste-Salvador
+CIUDAD,labels3,76002080.0,76002080,BR: Nordeste-Sao Luis
+CIUDAD,labels3,76002136.0,76002136,BR: Nordeste-Ceara
+CIUDAD,labels3,76002173.0,76002173,BR: Nordeste-Ipojuca
+CIUDAD,labels3,76002199.0,76002199,BR: Nordeste-Alagoas-Arapiraca
+CIUDAD,labels3,76002200.0,76002200,BR: Nordeste-Bahia-Santo Antonio de Jesus
+CIUDAD,labels3,76002201.0,76002201,BR: Nordeste-Bahia-Jaguaquara
+CIUDAD,labels3,76002202.0,76002202,BR: Nordeste-Bahia-Buritirama
+CIUDAD,labels3,76002203.0,76002203,BR: Nordeste-Bahia-Casa Nova
+CIUDAD,labels3,76002204.0,76002204,BR: Nordeste-Maranhao-Presidente Sarney
+CIUDAD,labels3,76002205.0,76002205,BR: Nordeste-Maranhao-Tuntum
+CIUDAD,labels3,76002206.0,76002206,BR: Nordeste-Pernambuco-Recife
+CIUDAD,labels3,76002207.0,76002207,BR: Nordeste-Pernambuco-Aguas Belas
+CIUDAD,labels3,76002208.0,76002208,BR: Nordeste-Pernambuco-Tuparetama
+CIUDAD,labels3,76002209.0,76002209,BR: Nordeste-Rio Grande del Norte-Jose da Penha
+CIUDAD,labels3,76002210.0,76002210,BR: Nordeste-Sergipe-Lagarto
+CIUDAD,labels3,76003016.0,76003016,BR: Sudeste-Barueri
+CIUDAD,labels3,76003018.0,76003018,BR: Sudeste-Belford Roxo
+CIUDAD,labels3,76003019.0,76003019,BR: Sudeste-Belo Horizonte
+CIUDAD,labels3,76003020.0,76003020,BR: Sudeste-Betim
+CIUDAD,labels3,76003049.0,76003049,BR: Sudeste-Duque De Caxias
+CIUDAD,labels3,76003059.0,76003059,BR: Sudeste-Guarulhos
+CIUDAD,labels3,76003072.0,76003072,BR: Sudeste-Itaquaquecetuba
+CIUDAD,labels3,76003074.0,76003074,BR: Sudeste-Itariri
+CIUDAD,labels3,76003077.0,76003077,BR: Sudeste-Juiz De Fora
+CIUDAD,labels3,76003092.0,76003092,BR: Sudeste-Nilopolis
+CIUDAD,labels3,76003094.0,76003094,BR: Sudeste-Nova Iguacu
+CIUDAD,labels3,76003099.0,76003099,BR: Sudeste-Osasco
+CIUDAD,labels3,76003103.0,76003103,BR: Sudeste-Paraisopolis
+CIUDAD,labels3,76003110.0,76003110,BR: Sudeste-Ribeirao Pires
+CIUDAD,labels3,76003113.0,76003113,BR: Sudeste-Rio De Janeiro
+CIUDAD,labels3,76003121.0,76003121,BR: Sudeste-Sao Bernardo Do Campo
+CIUDAD,labels3,76003122.0,76003122,BR: Sudeste-Sao Carlos
+CIUDAD,labels3,76003124.0,76003124,BR: Sudeste-Sao Goncalo
+CIUDAD,labels3,76003126.0,76003126,BR: Sudeste-Sao Joao Da Boa Vista
+CIUDAD,labels3,76003132.0,76003132,BR: Sudeste-Sao Paulo
+CIUDAD,labels3,76003143.0,76003143,BR: Sudeste-Vila Velha
+CIUDAD,labels3,76003171.0,76003171,BR: Sudeste-Mairipora
+CIUDAD,labels3,76003172.0,76003172,BR: Sudeste-Taboao da Serra
+CIUDAD,labels3,76003185.0,76003185,BR: Sudeste-Presidente Prudente
+CIUDAD,labels3,76003199.0,76003199,BR: Sudeste-Anchieta
+CIUDAD,labels3,76003207.0,76003207,BR: Sudeste-Nova Friburgo
+CIUDAD,labels3,76003245.0,76003245,BR: Sudeste-Pedro Leopoldo
+CIUDAD,labels3,76003273.0,76003273,BR: Sudeste-Sao Paulo-Orlandia
+CIUDAD,labels3,76003283.0,76003283,BR: Sudeste-Rio De Janeiro-Paqueta
+CIUDAD,labels3,76003284.0,76003284,BR: Sudeste-Minas Gerais-Governador Valadares
+CIUDAD,labels3,76003285.0,76003285,BR: Sudeste-Minas Gerais-Aguas Formosas
+CIUDAD,labels3,76003286.0,76003286,BR: Sudeste-Minas Gerais-Paineiras
+CIUDAD,labels3,76003287.0,76003287,BR: Sudeste-Minas Gerais-Uberaba
+CIUDAD,labels3,76003288.0,76003288,BR: Sudeste-Minas Gerais-Sao Sebastiao do Paraiso
+CIUDAD,labels3,76003289.0,76003289,BR: Sudeste-Rio De Janeiro-Petropolis
+CIUDAD,labels3,76003290.0,76003290,BR: Sudeste-Sao Paulo-Louveira
+CIUDAD,labels3,76003291.0,76003291,BR: Sudeste-Sao Paulo-Cruzeiro
+CIUDAD,labels3,76003292.0,76003292,BR: Sudeste-Sao Paulo-Hortolandia
+CIUDAD,labels3,76003293.0,76003293,BR: Sudeste-Sao Paulo-Mogi Guacu
+CIUDAD,labels3,76003294.0,76003294,BR: Sudeste-Sao Paulo-Lins
+CIUDAD,labels3,76004008.0,76004008,BR: Sul-Blumenau
+CIUDAD,labels3,76004010.0,76004010,BR: Sul-Cachoeirinha
+CIUDAD,labels3,76004021.0,76004021,BR: Sul-Curitiba
+CIUDAD,labels3,76004028.0,76004028,BR: Sul-Gravatai
+CIUDAD,labels3,76004050.0,76004050,BR: Sul-Porto Alegre
+CIUDAD,labels3,76004054.0,76004054,BR: Sul-Sao Jose Dos Pinhais
+CIUDAD,labels3,76004055.0,76004055,BR: Sul-Sapucaia Do Sul
+CIUDAD,labels3,76004139.0,76004139,BR: Sul-Parana-Mercedes
+CIUDAD,labels3,76004140.0,76004140,BR: Sul-Parana-Uniao da Vitoria
+CIUDAD,labels3,76004141.0,76004141,BR: Sul-Rio Grande do Sul-Alecrim
+CIUDAD,labels3,76004142.0,76004142,BR: Sul-Rio Grande do Sul-Santa Maria
+CIUDAD,labels3,76004143.0,76004143,BR: Sul-Rio Grande do Sul-Osorio
+CIUDAD,labels3,76004144.0,76004144,BR: Sul-Santa Catarina-Icara
+CIUDAD,labels3,76005011.0,76005011,BR: Centro Oeste-Goiania
+CIUDAD,labels3,76005027.0,76005027,BR: Centro Oeste-Mirassol Doeste
+CIUDAD,labels3,76005035.0,76005035,BR: Centro Oeste-Goias-Catalao
+CIUDAD,labels3,76005036.0,76005036,BR: Centro Oeste-Goias-Alexania
+CIUDAD,labels3,76005037.0,76005037,BR: Centro Oeste-Mato Grosso do Sur-Chapadao do Sul
+CIUDAD,labels3,76005038.0,76005038,BR: Centro Oeste-Mato Grosso-Agua Boa
+CIUDAD,labels3,76005044.0,76005044,BR: Centro Oeste-Brasilia
+CIUDAD,labels3,858001001.0,858001001,UY: Montevideo
+CIUDAD,labels3,858001900.0,858001900,UY: Montevideo-Montevideo Rural
+CIUDAD,labels3,858002001.0,858002001,UY: Artigas-Artigas
+CIUDAD,labels3,858003001.0,858003001,UY: Canelones-Atlantida
+CIUDAD,labels3,858003003.0,858003003,UY: Canelones-Canelones
+CIUDAD,labels3,858003008.0,858003008,UY: Canelones-Lagomar
+CIUDAD,labels3,858003009.0,858003009,UY: Canelones-Las Piedras
+CIUDAD,labels3,858003010.0,858003010,UY: Canelones-Pando
+CIUDAD,labels3,858003011.0,858003011,UY: Canelones-Parque Carrasco
+CIUDAD,labels3,858003014.0,858003014,UY: Canelones-Progreso
+CIUDAD,labels3,858003025.0,858003025,UY: Canelones-Barros Blancos
+CIUDAD,labels3,858003027.0,858003027,UY: Canelones-Joaquin Suarez
+CIUDAD,labels3,858003028.0,858003028,UY: Canelones-Fraccionamiento Camino del Andaluz y Ruta 84
+CIUDAD,labels3,858003030.0,858003030,UY: Canelones-Montes
+CIUDAD,labels3,858003031.0,858003031,UY: Canelones-Lomas de Solymar
+CIUDAD,labels3,858003900.0,858003900,UY: Canelones-Canelones rural
+CIUDAD,labels3,858003906.0,858003906,UY: Canelones-Empalme Olmos
+CIUDAD,labels3,858003908.0,858003908,UY: Canelones-Villa Aeroparque
+CIUDAD,labels3,858004001.0,858004001,UY: Cerro Largo-Melo
+CIUDAD,labels3,858004002.0,858004002,UY: Cerro Largo-Rio Branco
+CIUDAD,labels3,858004901.0,858004901,UY: Cerro Largo-Fraile Muerto
+CIUDAD,labels3,858004902.0,858004902,UY: Cerro Largo-Tres Islas
+CIUDAD,labels3,858005001.0,858005001,UY: Colonia-Carmelo
+CIUDAD,labels3,858005002.0,858005002,UY: Colonia-Colonia del Sacramento
+CIUDAD,labels3,858005005.0,858005005,UY: Colonia-Nueva Palmira
+CIUDAD,labels3,858005006.0,858005006,UY: Colonia-Rosario
+CIUDAD,labels3,858006001.0,858006001,UY: Durazno-Durazno
+CIUDAD,labels3,858007001.0,858007001,UY: Flores-Trinidad
+CIUDAD,labels3,858007900.0,858007900,UY: Flores-Flores rural
+CIUDAD,labels3,858008003.0,858008003,UY: Florida-Florida
+CIUDAD,labels3,858008901.0,858008901,UY: Florida-La Cruz
+CIUDAD,labels3,858009002.0,858009002,UY: Lavalleja-Minas
+CIUDAD,labels3,858010001.0,858010001,UY: Maldonado-Cerro Pelado
+CIUDAD,labels3,858010003.0,858010003,UY: Maldonado-Maldonado
+CIUDAD,labels3,858010006.0,858010006,UY: Maldonado-San Carlos
+CIUDAD,labels3,858010009.0,858010009,UY: Maldonado-Pan de Azucar
+CIUDAD,labels3,858010913.0,858010913,UY: Maldonado-Aigua
+CIUDAD,labels3,858011002.0,858011002,UY: Paysandu-Paysandu
+CIUDAD,labels3,858012900.0,858012900,UY: Rio Negro-Rio Negro rural
+CIUDAD,labels3,858013002.0,858013002,UY: Rivera-Rivera
+CIUDAD,labels3,858013004.0,858013004,UY: Rivera-Tranqueras
+CIUDAD,labels3,858014003.0,858014003,UY: Rocha-Chuy
+CIUDAD,labels3,858014005.0,858014005,UY: Rocha-Rocha
+CIUDAD,labels3,858014903.0,858014903,UY: Rocha-Aguas Dulces-La Perla y Los Corchos
+CIUDAD,labels3,858014904.0,858014904,UY: Rocha-Aguas Dulces
+CIUDAD,labels3,858014905.0,858014905,UY: Rocha-La Pedrera
+CIUDAD,labels3,858015001.0,858015001,UY: Salto-Salto
+CIUDAD,labels3,858016001.0,858016001,UY: San Jose-Delta del Tigre y Villas
+CIUDAD,labels3,858016002.0,858016002,UY: San Jose-Libertad
+CIUDAD,labels3,858016004.0,858016004,UY: San Jose-San Jose de Mayo
+CIUDAD,labels3,858016900.0,858016900,UY: San Jose-San Jose Rural
+CIUDAD,labels3,858017002.0,858017002,UY: Soriano-Mercedes
+CIUDAD,labels3,858017903.0,858017903,UY: Soriano-Canada Nieto
+CIUDAD,labels3,858018002.0,858018002,UY: Tacuarembo-Paso de los Toros
+CIUDAD,labels3,858018003.0,858018003,UY: Tacuarembo-Tacuarembo
+CIUDAD,labels3,858018004.0,858018004,UY: Tacuarembo-San Gregorio de Polanco
+CIUDAD,labels3,858019001.0,858019001,UY: Treinta y Tres-Treinta y Tres
+CIUDAD,labels3,862000001.0,862000001,VE: Distrito Capital-Libertador de Caracas
+CIUDAD,labels3,862001002.0,862001002,VE: Estado Amazonas
+CIUDAD,labels3,862002020.0,862002020,VE: Anzoategui-Anzoategui
+CIUDAD,labels3,862003003.0,862003003,VE: Apure-Apure
+CIUDAD,labels3,862004026.0,862004026,VE: Aragua
+CIUDAD,labels3,862005003.0,862005003,VE: Barinas-Barinas
+CIUDAD,labels3,862006011.0,862006011,VE: Bolivar-Bolivar
+CIUDAD,labels3,862007015.0,862007015,VE: Carabobo-Carabobo
+CIUDAD,labels3,862008006.0,862008006,VE: Cojedes
+CIUDAD,labels3,862009003.0,862009003,VE: Delta Amacuro
+CIUDAD,labels3,862010002.0,862010002,VE: Falcon-Falcon
+CIUDAD,labels3,862011013.0,862011013,VE: Guarico-Guarico
+CIUDAD,labels3,862012015.0,862012015,VE: Lara-Lara
+CIUDAD,labels3,862013006.0,862013006,VE: Merida-Merida
+CIUDAD,labels3,862014033.0,862014033,VE: Miranda-Miranda
+CIUDAD,labels3,862015006.0,862015006,VE: Monagas-Monagas
+CIUDAD,labels3,862016005.0,862016005,VE: Nueva Esparta-Nueva Esparta
+CIUDAD,labels3,862017013.0,862017013,VE: Portuguesa-Portuguesa
+CIUDAD,labels3,862018008.0,862018008,VE: Sucre-Sucre
+CIUDAD,labels3,862019012.0,862019012,VE: Tachira-Tachira
+CIUDAD,labels3,862020005.0,862020005,VE: Trujillo-Trujillo
+CIUDAD,labels3,862021002.0,862021002,VE: Vargas-Vargas
+CIUDAD,labels3,862022008.0,862022008,VE: Yaracuy-Yaracuy
+CIUDAD,labels3,862023018.0,862023018,VE: Zulia-Zulia
+TAMCIUD,labels4,1.0,1,Under 5.000
+TAMCIUD,labels4,2.0,2,5.001 - 10.000
+TAMCIUD,labels4,3.0,3,10.001 - 20.000
+TAMCIUD,labels4,4.0,4,20.001 - 40.000
+TAMCIUD,labels4,5.0,5,40.001 - 50.000
+TAMCIUD,labels4,6.0,6,50.001 - 100.000
+TAMCIUD,labels4,7.0,7,100.001 and more
+TAMCIUD,labels4,8.0,8,(Capital)
+SEXO,labels5,1.0,1,Man
+SEXO,labels5,2.0,2,Woman
+DIAREAL,labels6,1.0,1,1
+DIAREAL,labels6,10.0,10,10
+DIAREAL,labels6,11.0,11,11
+DIAREAL,labels6,12.0,12,12
+DIAREAL,labels6,13.0,13,13
+DIAREAL,labels6,14.0,14,14
+DIAREAL,labels6,15.0,15,15
+DIAREAL,labels6,16.0,16,16
+DIAREAL,labels6,17.0,17,17
+DIAREAL,labels6,18.0,18,18
+DIAREAL,labels6,19.0,19,19
+DIAREAL,labels6,2.0,2,2
+DIAREAL,labels6,20.0,20,20
+DIAREAL,labels6,21.0,21,21
+DIAREAL,labels6,22.0,22,22
+DIAREAL,labels6,23.0,23,23
+DIAREAL,labels6,24.0,24,24
+DIAREAL,labels6,25.0,25,25
+DIAREAL,labels6,26.0,26,26
+DIAREAL,labels6,27.0,27,27
+DIAREAL,labels6,28.0,28,28
+DIAREAL,labels6,29.0,29,29
+DIAREAL,labels6,3.0,3,3
+DIAREAL,labels6,30.0,30,30
+DIAREAL,labels6,31.0,31,31
+DIAREAL,labels6,4.0,4,4
+DIAREAL,labels6,5.0,5,5
+DIAREAL,labels6,6.0,6,6
+DIAREAL,labels6,7.0,7,7
+DIAREAL,labels6,8.0,8,8
+DIAREAL,labels6,9.0,9,9
+MESREAL,labels7,10.0,10,October
+MESREAL,labels7,8.0,8,August
+MESREAL,labels7,9.0,9,September
+TOTCUOT,labels8,0.0,0,Contacted
+TOTCUOT,labels8,99.0,99,Not a quota sample
+SUPERVVI,labels9,1.0,1,Supervisada
+SUPERVVI,labels9,2.0,2,No supervisada
+SUPERVEN,labels10,0.0,0,Not supervised
+SUPERVEN,labels10,1.0,1,Quality
+SUPERVEN,labels10,2.0,2,Cover
+SUPERVEN,labels10,3.0,3,Quality and cover
+CODIF,labels11,0.0,0,NA
+DIGIT,labels12,0.0,0,NA
+P1ST,labels13,-5.0,-5,Does not know/Does not answer
+P1ST,labels13,1.0,1,Very satisfied
+P1ST,labels13,2.0,2,Quite satisfied
+P1ST,labels13,3.0,3,Not very satisfied
+P1ST,labels13,4.0,4,Not at all satisfied
+P2ST,labels14,-1.0,-1,Don't know
+P2ST,labels14,-2.0,-2,Does not answer
+P2ST,labels14,1.0,1,Is progressing
+P2ST,labels14,2.0,2,Is at a standstill
+P2ST,labels14,3.0,3,Is in decline
+P3N,labels15,-2.0,-2,Does not answer
+P3N,labels15,1.0,1,Has progressed a lot
+P3N,labels15,2.0,2,Has made some progress
+P3N,labels15,3.0,3,It's about the same
+P3N,labels15,4.0,4,Has gotten a little worst
+P3N,labels15,5.0,5,Has gotten a lot worse
+P4ST,labels16,-1.0,-1,Don't know
+P4ST,labels16,-2.0,-2,Does not answer
+P4ST,labels16,1.0,1,Is all right as it is
+P4ST,labels16,2.0,2,Can get better with small changes
+P4ST,labels16,3.0,3,It needs deep reforms
+P4ST,labels16,4.0,4,Must change radically
+P5STGBS,labels17,-1.0,-1,Don't know
+P5STGBS,labels17,-2.0,-2,Does not answer
+P5STGBS,labels17,1.0,1,Low salaries
+P5STGBS,labels17,10.0,10,Inflation/rise in prices
+P5STGBS,labels17,11.0,11,Transportation
+P5STGBS,labels17,12.0,12,Energy problems
+P5STGBS,labels17,13.0,13,"Poor basic services (water, electricity, etc.)"
+P5STGBS,labels17,14.0,14,Education problems
+P5STGBS,labels17,15.0,15,Housing problems
+P5STGBS,labels17,16.0,16,Health problems
+P5STGBS,labels17,17.0,17,Environmental problems
+P5STGBS,labels17,18.0,18,Global warming
+P5STGBS,labels17,19.0,19,Pollution
+P5STGBS,labels17,2.0,2,Employment instability
+P5STGBS,labels17,20.0,20,Lack of opportunities for youth
+P5STGBS,labels17,21.0,21,Human rights violations
+P5STGBS,labels17,22.0,22,Lack of freedom of expression
+P5STGBS,labels17,23.0,23,"State violence, state repression"
+P5STGBS,labels17,24.0,24,Terrorism
+P5STGBS,labels17,25.0,25,Guerrilla warfare
+P5STGBS,labels17,26.0,26,Crime/public security
+P5STGBS,labels17,27.0,27,Violence/gangs
+P5STGBS,labels17,28.0,28,Domestic violence
+P5STGBS,labels17,29.0,29,Verbal abuse
+P5STGBS,labels17,3.0,3,Poverty
+P5STGBS,labels17,30.0,30,Drug trafficking
+P5STGBS,labels17,31.0,31,Drug use
+P5STGBS,labels17,32.0,32,Racial discrimination
+P5STGBS,labels17,33.0,33,Border issues
+P5STGBS,labels17,34.0,34,Conflicts with neighboring countries
+P5STGBS,labels17,35.0,35,Corruption
+P5STGBS,labels17,36.0,36,Political situation/political problems
+P5STGBS,labels17,37.0,37,Immigrants
+P5STGBS,labels17,38.0,38,Foreigners
+P5STGBS,labels17,4.0,4,"Income inequality, social injustice"
+P5STGBS,labels17,40.0,40,Lack of concern for the elderly
+P5STGBS,labels17,41.0,41,"Lack of parks, recreational areas"
+P5STGBS,labels17,42.0,42,"Dirtiness, lack of cleanliness"
+P5STGBS,labels17,43.0,43,Infrastructure
+P5STGBS,labels17,44.0,44,Pandemic/Coronavirus/Covid-19
+P5STGBS,labels17,45.0,45,Judicial System/ justice
+P5STGBS,labels17,5.0,5,Economy/ Economic problems/financial problems
+P5STGBS,labels17,6.0,6,"Gas, fuel, scarcity, (high prices)"
+P5STGBS,labels17,7.0,7,"Food, scarcity"
+P5STGBS,labels17,8.0,8,Everything is very expensive
+P5STGBS,labels17,9.0,9,Unemployment
+P5STGBS,labels17,96.0,96,Other
+P5STGBS,labels17,97.0,97,None
+P6STGBS,labels18,-1.0,-1,Don't know
+P6STGBS,labels18,-2.0,-2,Does not answer
+P6STGBS,labels18,1.0,1,Very good
+P6STGBS,labels18,2.0,2,Good
+P6STGBS,labels18,3.0,3,About average
+P6STGBS,labels18,4.0,4,Bad
+P6STGBS,labels18,5.0,5,Very bad
+P7STGBS,labels19,-1.0,-1,Don't know
+P7STGBS,labels19,-2.0,-2,Does not answer
+P7STGBS,labels19,1.0,1,Much better
+P7STGBS,labels19,2.0,2,A little better
+P7STGBS,labels19,3.0,3,The same
+P7STGBS,labels19,4.0,4,A little worse
+P7STGBS,labels19,5.0,5,Much worse
+P8ST,labels20,-1.0,-1,Don't know
+P8ST,labels20,-2.0,-2,Does not answer
+P8ST,labels20,1.0,1,Much better
+P8ST,labels20,2.0,2,A little better
+P8ST,labels20,3.0,3,The same
+P8ST,labels20,4.0,4,A little worse
+P8ST,labels20,5.0,5,Much worse
+P9STGBS,labels21,-1.0,-1,Don't know
+P9STGBS,labels21,-2.0,-2,Does not answer
+P9STGBS,labels21,1.0,1,Much better
+P9STGBS,labels21,2.0,2,A little better
+P9STGBS,labels21,3.0,3,The same
+P9STGBS,labels21,4.0,4,A little worse
+P9STGBS,labels21,5.0,5,Much worse
+P10STGBS,labels22,-5.0,-5,Does not know / Does not answer
+P10STGBS,labels22,1.0,1,One can trust most people
+P10STGBS,labels22,2.0,2,One can never be too careful in dealing with others
+P11STGBS,labels23,-1.0,-1,Don't know
+P11STGBS,labels23,-2.0,-2,Does not answer
+P11STGBS,labels23,1.0,1,Democracy is preferable to any other form of government
+P11STGBS,labels23,2.0,2,"In some circumstances, an authoritarian government may be preferable to a democratic one"
+P11STGBS,labels23,3.0,3,People like one don't care about a democratic regime or a non-democratic one
+P12STGBS.A,labels24,-1.0,-1,Don't know
+P12STGBS.A,labels24,-2.0,-2,Does not answer
+P12STGBS.A,labels24,1.0,1,Very satisfied
+P12STGBS.A,labels24,2.0,2,Quite satisfied
+P12STGBS.A,labels24,3.0,3,Not very satisfied
+P12STGBS.A,labels24,4.0,4,Not at all satisfied
+P12STGBS.B,labels25,-1.0,-1,Don't know
+P12STGBS.B,labels25,-2.0,-2,Does not answer
+P12STGBS.B,labels25,1.0,1,Very satisfied
+P12STGBS.B,labels25,2.0,2,Quite satisfied
+P12STGBS.B,labels25,3.0,3,Not very satisfied
+P12STGBS.B,labels25,4.0,4,Not at all satisfied
+P13ST,labels26,-5.0,-5,Does not know / Does not answer
+P13ST,labels26,1.0,1,Powerful groups in their own interest
+P13ST,labels26,2.0,2,For the good of all
+P14STGBS.A,labels27,-1.0,-1,Don't know
+P14STGBS.A,labels27,-2.0,-2,Does not answer
+P14STGBS.A,labels27,-4.0,-4,Not asked
+P14STGBS.A,labels27,1.0,1,A lot
+P14STGBS.A,labels27,2.0,2,Some
+P14STGBS.A,labels27,3.0,3,Little
+P14STGBS.A,labels27,4.0,4,No trust
+P14STGBS.B,labels28,-1.0,-1,Don't know
+P14STGBS.B,labels28,-2.0,-2,Does not answer
+P14STGBS.B,labels28,1.0,1,A lot
+P14STGBS.B,labels28,2.0,2,Some
+P14STGBS.B,labels28,3.0,3,Little
+P14STGBS.B,labels28,4.0,4,No trust
+P14ST.C,labels29,-1.0,-1,Don't know
+P14ST.C,labels29,-2.0,-2,Does not answer
+P14ST.C,labels29,1.0,1,A lot
+P14ST.C,labels29,2.0,2,Some
+P14ST.C,labels29,3.0,3,Little
+P14ST.C,labels29,4.0,4,No trust
+P14ST.D,labels30,-1.0,-1,Don't know
+P14ST.D,labels30,-2.0,-2,Does not answer
+P14ST.D,labels30,1.0,1,A lot
+P14ST.D,labels30,2.0,2,Some
+P14ST.D,labels30,3.0,3,Little
+P14ST.D,labels30,4.0,4,No trust
+P14ST.E,labels31,-1.0,-1,Don't know
+P14ST.E,labels31,-2.0,-2,Does not answer
+P14ST.E,labels31,1.0,1,A lot
+P14ST.E,labels31,2.0,2,Some
+P14ST.E,labels31,3.0,3,Little
+P14ST.E,labels31,4.0,4,No trust
+P14ST.F,labels32,-1.0,-1,Don't know
+P14ST.F,labels32,-2.0,-2,Does not answer
+P14ST.F,labels32,1.0,1,A lot
+P14ST.F,labels32,2.0,2,Some
+P14ST.F,labels32,3.0,3,Little
+P14ST.F,labels32,4.0,4,No trust
+P14ST.G,labels33,-1.0,-1,Don't know
+P14ST.G,labels33,-2.0,-2,Does not answer
+P14ST.G,labels33,1.0,1,A lot
+P14ST.G,labels33,2.0,2,Some
+P14ST.G,labels33,3.0,3,Little
+P14ST.G,labels33,4.0,4,No trust
+P14ST.H,labels34,-1.0,-1,Don't know
+P14ST.H,labels34,-2.0,-2,Does not answer
+P14ST.H,labels34,1.0,1,A lot
+P14ST.H,labels34,2.0,2,Some
+P14ST.H,labels34,3.0,3,Little
+P14ST.H,labels34,4.0,4,No trust
+P14ST.I,labels35,-1.0,-1,Don't know
+P14ST.I,labels35,-2.0,-2,Does not answer
+P14ST.I,labels35,1.0,1,A lot
+P14ST.I,labels35,2.0,2,Some
+P14ST.I,labels35,3.0,3,Little
+P14ST.I,labels35,4.0,4,No trust
+P14ST.J,labels36,-1.0,-1,Don't know
+P14ST.J,labels36,-2.0,-2,Does not answer
+P14ST.J,labels36,1.0,1,A lot
+P14ST.J,labels36,2.0,2,Some
+P14ST.J,labels36,3.0,3,Little
+P14ST.J,labels36,4.0,4,No trust
+P14ST.K,labels37,-1.0,-1,Don't know
+P14ST.K,labels37,-2.0,-2,Does not answer
+P14ST.K,labels37,1.0,1,A lot
+P14ST.K,labels37,2.0,2,Some
+P14ST.K,labels37,3.0,3,Little
+P14ST.K,labels37,4.0,4,No trust
+P14ST.L,labels38,-1.0,-1,Don't know
+P14ST.L,labels38,-2.0,-2,Does not answer
+P14ST.L,labels38,1.0,1,A lot
+P14ST.L,labels38,2.0,2,Some
+P14ST.L,labels38,3.0,3,Little
+P14ST.L,labels38,4.0,4,No trust
+P14ST.M,labels39,-1.0,-1,Don't know
+P14ST.M,labels39,-2.0,-2,Does not answer
+P14ST.M,labels39,1.0,1,A lot
+P14ST.M,labels39,2.0,2,Some
+P14ST.M,labels39,3.0,3,Little
+P14ST.M,labels39,4.0,4,No trust
+P14ST.N,labels40,-1.0,-1,Don't know
+P14ST.N,labels40,-2.0,-2,Does not answer
+P14ST.N,labels40,1.0,1,A lot
+P14ST.N,labels40,2.0,2,Some
+P14ST.N,labels40,3.0,3,Little
+P14ST.N,labels40,4.0,4,No trust
+P15STGBS,labels41,-5.0,-5,Does not know / Does not answer
+P15STGBS,labels41,1.0,1,Approve
+P15STGBS,labels41,2.0,2,Disapprove
+P16ST,labels42,-1.0,-1,No sabe
+P16ST,labels42,-2.0,-2,No contesta
+P16ST,labels42,0.0,0,Left
+P16ST,labels42,1.0,1,1
+P16ST,labels42,10.0,10,Right
+P16ST,labels42,2.0,2,2
+P16ST,labels42,3.0,3,3
+P16ST,labels42,4.0,4,4
+P16ST,labels42,5.0,5,5
+P16ST,labels42,6.0,6,6
+P16ST,labels42,7.0,7,7
+P16ST,labels42,8.0,8,8
+P16ST,labels42,9.0,9,9
+P16ST,labels42,97.0,97,None
+P17ST,labels43,-1.0,-1,Don't know
+P17ST,labels43,-2.0,-2,Does not answer
+P17ST,labels43,1.0,1,Very fair
+P17ST,labels43,2.0,2,Fair
+P17ST,labels43,3.0,3,Unfair
+P17ST,labels43,4.0,4,Very unfair
+P18ST.A,labels44,-5.0,-5,Does not know / Does not answer
+P18ST.A,labels44,1.0,1,Strongly agree
+P18ST.A,labels44,2.0,2,Agree
+P18ST.A,labels44,3.0,3,Disagree
+P18ST.A,labels44,4.0,4,Strongly disagree
+P18ST.B,labels45,-5.0,-5,Does not know / Does not answer
+P18ST.B,labels45,1.0,1,Strongly agree
+P18ST.B,labels45,2.0,2,Agree
+P18ST.B,labels45,3.0,3,Disagree
+P18ST.B,labels45,4.0,4,Strongly disagree
+P18ST.C,labels46,-5.0,-5,Does not know / Does not answer
+P18ST.C,labels46,1.0,1,Strongly agree
+P18ST.C,labels46,2.0,2,Agree
+P18ST.C,labels46,3.0,3,Disagree
+P18ST.C,labels46,4.0,4,Strongly disagree
+P18ST.D,labels47,-5.0,-5,Does not know / Does not answer
+P18ST.D,labels47,1.0,1,Strongly agree
+P18ST.D,labels47,2.0,2,Agree
+P18ST.D,labels47,3.0,3,Disagree
+P18ST.D,labels47,4.0,4,Strongly disagree
+P19ST,labels48,-1.0,-1,Don't know
+P19ST,labels48,-2.0,-2,Does not answer
+P19ST,labels48,1.0,1,1 It is not democratic
+P19ST,labels48,10.0,10,10 It is totally democratic
+P19ST,labels48,2.0,2,2
+P19ST,labels48,3.0,3,3
+P19ST,labels48,4.0,4,4
+P19ST,labels48,5.0,5,5
+P19ST,labels48,6.0,6,6
+P19ST,labels48,7.0,7,7
+P19ST,labels48,8.0,8,8
+P19ST,labels48,9.0,9,9
+P19ST,labels48,96.0,96,Other responses
+P20ST,labels49,-1.0,-1,Don't know
+P20ST,labels49,-2.0,-2,Does not answer
+P20ST,labels49,1.0,1,Without political parties there can be no democracy
+P20ST,labels49,2.0,2,Democracy can work without parties.
+P21ST,labels50,-1.0,-1,Don't know
+P21ST,labels50,-2.0,-2,Does not answer
+P21ST,labels50,1.0,1,Without the National Congress there can be no democracy
+P21ST,labels50,2.0,2,Democracy can function without the National Congress
+P22N,labels51,-1.0,-1,Don't know
+P22N,labels51,-2.0,-2,Does not answer
+P22N,labels51,1.0,1,Without opposition there can be no democracy
+P22N,labels51,2.0,2,Democracy can work without oposition
+P23STM.1,labels52,-5.0,-5,Does not know / Does not answer
+P23STM.1,labels52,1.0,1,Big business
+P23STM.1,labels52,2.0,2,The military
+P23STM.1,labels52,3.0,3,Trade unions
+P23STM.1,labels52,4.0,4,Social media
+P23STM.1,labels52,5.0,5,Citizens
+P23STM.1,labels52,6.0,6,Political parties
+P23STM.1,labels52,7.0,7,The media
+P23STM.1,labels52,8.0,8,The Government
+P23STM.1,labels52,9.0,9,Parliament/Congress
+P23STM.2,labels53,-3.0,-3,Not applicable
+P23STM.2,labels53,1.0,1,Big business
+P23STM.2,labels53,2.0,2,The military
+P23STM.2,labels53,3.0,3,Trade unions
+P23STM.2,labels53,4.0,4,Social media
+P23STM.2,labels53,5.0,5,Citizens
+P23STM.2,labels53,6.0,6,Political parties
+P23STM.2,labels53,7.0,7,The media
+P23STM.2,labels53,8.0,8,The Government
+P23STM.2,labels53,9.0,9,Parliament/Congress
+P23STM.3,labels54,-3.0,-3,Not applicable
+P23STM.3,labels54,1.0,1,Big business
+P23STM.3,labels54,2.0,2,The military
+P23STM.3,labels54,3.0,3,Trade unions
+P23STM.3,labels54,4.0,4,Social media
+P23STM.3,labels54,5.0,5,Citizens
+P23STM.3,labels54,6.0,6,Political parties
+P23STM.3,labels54,7.0,7,The media
+P23STM.3,labels54,8.0,8,The Government
+P23STM.3,labels54,9.0,9,Parliament/Congress
+P24STGBS,labels55,-1.0,-1,Don't know
+P24STGBS,labels55,-2.0,-2,Does not answer
+P24STGBS,labels55,1.0,1,Politics is so complicated that it is not understood
+P24STGBS,labels55,2.0,2,Politics is not that complicated and it is understandable
+P25ST,labels56,-1.0,-1,Don't know
+P25ST,labels56,-2.0,-2,Does not answer
+P25ST,labels56,1.0,1,Yes
+P25ST,labels56,2.0,2,No
+P26ST,labels57,-1.0,-1,Don't know
+P26ST,labels57,-2.0,-2,Does not answer
+P26ST,labels57,1.0,1,The way you vote can make things different in the future
+P26ST,labels57,2.0,2,"No matter how you vote, it won't make things better in the future"
+P27ST,labels58,-1.0,-1,Don't know
+P27ST,labels58,-2.0,-2,Does not answer
+P27ST,labels58,1.0,1,Clean
+P27ST,labels58,2.0,2,Fraudulent
+P28ST,labels59,-5.0,-5,Does not know / Does not answer
+P28ST,labels59,1.0,1,More
+P28ST,labels59,2.0,2,Equal
+P28ST,labels59,3.0,3,Less
+P28ST.A,labels60,-5.0,-5,Does not know / Does not answer
+P28ST.A,labels60,1.0,1,More
+P28ST.A,labels60,2.0,2,Equal
+P28ST.A,labels60,3.0,3,Less
+P28ST.B,labels61,-5.0,-5,Does not know / Does not answer
+P28ST.B,labels61,1.0,1,More
+P28ST.B,labels61,2.0,2,Equal
+P28ST.B,labels61,3.0,3,Less
+P28ST.C,labels62,-5.0,-5,Does not know / Does not answer
+P28ST.C,labels62,1.0,1,Mas
+P28ST.C,labels62,2.0,2,Igual
+P28ST.C,labels62,3.0,3,Less
+P28ST.D,labels63,-5.0,-5,Does not know / Does not answer
+P28ST.D,labels63,1.0,1,Mas
+P28ST.D,labels63,2.0,2,Igual
+P28ST.D,labels63,3.0,3,Less
+P29ST.A,labels64,-1.0,-1,Don't know
+P29ST.A,labels64,-2.0,-2,Does not answer
+P29ST.A,labels64,1.0,1,Very favorable
+P29ST.A,labels64,2.0,2,Somewhat favorable
+P29ST.A,labels64,3.0,3,Somewhat unfavorable
+P29ST.A,labels64,4.0,4,Very unfavorable
+P29ST.B,labels65,-1.0,-1,Don't know
+P29ST.B,labels65,-2.0,-2,Does not answer
+P29ST.B,labels65,1.0,1,Very favorable
+P29ST.B,labels65,2.0,2,Somewhat favorable
+P29ST.B,labels65,3.0,3,Somewhat unfavorable
+P29ST.B,labels65,4.0,4,Very unfavorable
+P29ST.C,labels66,-1.0,-1,Don't know
+P29ST.C,labels66,-2.0,-2,Does not answer
+P29ST.C,labels66,1.0,1,Very favorable
+P29ST.C,labels66,2.0,2,Somewhat favorable
+P29ST.C,labels66,3.0,3,Somewhat unfavorable
+P29ST.C,labels66,4.0,4,Very unfavorable
+P29ST.D,labels67,-1.0,-1,Don't know
+P29ST.D,labels67,-2.0,-2,Does not answer
+P29ST.D,labels67,1.0,1,Very favorable
+P29ST.D,labels67,2.0,2,Somewhat favorable
+P29ST.D,labels67,3.0,3,Somewhat unfavorable
+P29ST.D,labels67,4.0,4,Very unfavorable
+P29ST.E,labels68,-1.0,-1,Don't know
+P29ST.E,labels68,-2.0,-2,Does not answer
+P29ST.E,labels68,1.0,1,Very favorable
+P29ST.E,labels68,2.0,2,Somewhat favorable
+P29ST.E,labels68,3.0,3,Somewhat unfavorable
+P29ST.E,labels68,4.0,4,Very unfavorable
+P29ST.F,labels69,-1.0,-1,Don't know
+P29ST.F,labels69,-2.0,-2,Does not answer
+P29ST.F,labels69,1.0,1,Very favorable
+P29ST.F,labels69,2.0,2,Somewhat favorable
+P29ST.F,labels69,3.0,3,Somewhat unfavorable
+P29ST.F,labels69,4.0,4,Very unfavorable
+P29ST.G,labels70,-1.0,-1,Don't know
+P29ST.G,labels70,-2.0,-2,Does not answer
+P29ST.G,labels70,1.0,1,Very favorable
+P29ST.G,labels70,2.0,2,Somewhat favorable
+P29ST.G,labels70,3.0,3,Somewhat unfavorable
+P29ST.G,labels70,4.0,4,Very unfavorable
+P29ST.H,labels71,-1.0,-1,Don't know
+P29ST.H,labels71,-2.0,-2,Does not answer
+P29ST.H,labels71,1.0,1,Very favorable
+P29ST.H,labels71,2.0,2,Somewhat favorable
+P29ST.H,labels71,3.0,3,Somewhat unfavorable
+P29ST.H,labels71,4.0,4,Very unfavorable
+P30ST.A,labels72,-1.0,-1,Don't know
+P30ST.A,labels72,-2.0,-2,Does not answer
+P30ST.A,labels72,1.0,1,Very good
+P30ST.A,labels72,2.0,2,Fairly good
+P30ST.A,labels72,3.0,3,Fairly poor
+P30ST.A,labels72,4.0,4,Very poor
+P30ST.B,labels73,-1.0,-1,Don't know
+P30ST.B,labels73,-2.0,-2,Does not answer
+P30ST.B,labels73,1.0,1,Very good
+P30ST.B,labels73,2.0,2,Fairly good
+P30ST.B,labels73,3.0,3,Fairly poor
+P30ST.B,labels73,4.0,4,Very poor
+P30ST.C,labels74,-1.0,-1,Don't know
+P30ST.C,labels74,-2.0,-2,Does not answer
+P30ST.C,labels74,1.0,1,Very good
+P30ST.C,labels74,2.0,2,Fairly good
+P30ST.C,labels74,3.0,3,Fairly poor
+P30ST.C,labels74,4.0,4,Very poor
+P30ST.D,labels75,-1.0,-1,Don't know
+P30ST.D,labels75,-2.0,-2,Does not answer
+P30ST.D,labels75,1.0,1,Very good
+P30ST.D,labels75,2.0,2,Fairly good
+P30ST.D,labels75,3.0,3,Fairly poor
+P30ST.D,labels75,4.0,4,Very poor
+P30ST.E,labels76,-1.0,-1,Don't know
+P30ST.E,labels76,-2.0,-2,Does not answer
+P30ST.E,labels76,1.0,1,Very good
+P30ST.E,labels76,2.0,2,Fairly good
+P30ST.E,labels76,3.0,3,Fairly poor
+P30ST.E,labels76,4.0,4,Very poor
+P1TE.A,labels77,-1.0,-1,Don't know
+P1TE.A,labels77,-2.0,-2,Does not answer
+P1TE.A,labels77,1.0,1,Very good
+P1TE.A,labels77,2.0,2,Fairly good
+P1TE.A,labels77,3.0,3,Fairly poor
+P1TE.A,labels77,4.0,4,Very poor
+P1TE.B,labels78,-1.0,-1,Don't know
+P1TE.B,labels78,-2.0,-2,Does not answer
+P1TE.B,labels78,1.0,1,Very good
+P1TE.B,labels78,2.0,2,Fairly good
+P1TE.B,labels78,3.0,3,Fairly poor
+P1TE.B,labels78,4.0,4,Very poor
+P1TE.C,labels79,-1.0,-1,Don't know
+P1TE.C,labels79,-2.0,-2,Does not answer
+P1TE.C,labels79,1.0,1,Very good
+P1TE.C,labels79,2.0,2,Fairly good
+P1TE.C,labels79,3.0,3,Fairly poor
+P1TE.C,labels79,4.0,4,Very poor
+P1TE.D,labels80,-1.0,-1,Don't know
+P1TE.D,labels80,-2.0,-2,Does not answer
+P1TE.D,labels80,1.0,1,Very good
+P1TE.D,labels80,2.0,2,Fairly good
+P1TE.D,labels80,3.0,3,Fairly poor
+P1TE.D,labels80,4.0,4,Very poor
+P2TE.A,labels81,-1.0,-1,Don't know
+P2TE.A,labels81,-2.0,-2,Does not answer
+P2TE.A,labels81,1.0,1,Very good
+P2TE.A,labels81,2.0,2,Fairly good
+P2TE.A,labels81,3.0,3,Fairly poor
+P2TE.A,labels81,4.0,4,Very poor
+P2TE.B,labels82,-1.0,-1,Don't know
+P2TE.B,labels82,-2.0,-2,Does not answer
+P2TE.B,labels82,1.0,1,Very good
+P2TE.B,labels82,2.0,2,Fairly good
+P2TE.B,labels82,3.0,3,Fairly poor
+P2TE.B,labels82,4.0,4,Very poor
+P2TE.C,labels83,-1.0,-1,Don't know
+P2TE.C,labels83,-2.0,-2,Does not answer
+P2TE.C,labels83,1.0,1,Very good
+P2TE.C,labels83,2.0,2,Fairly good
+P2TE.C,labels83,3.0,3,Fairly poor
+P2TE.C,labels83,4.0,4,Very poor
+P2TE.D,labels84,-1.0,-1,Don't know
+P2TE.D,labels84,-2.0,-2,Does not answer
+P2TE.D,labels84,1.0,1,Very good
+P2TE.D,labels84,2.0,2,Fairly good
+P2TE.D,labels84,3.0,3,Fairly poor
+P2TE.D,labels84,4.0,4,Very poor
+P3TE,labels85,-1.0,-1,Don't know
+P3TE,labels85,-2.0,-2,Does not answer
+P3TE,labels85,1.0,1,USA
+P3TE,labels85,2.0,2,China
+P3TE,labels85,3.0,3,Both
+P3TE,labels85,4.0,4,Neither
+P31ST,labels86,-5.0,-5,Does not know / Does not answer
+P31ST,labels86,1.0,1,Increased a lot
+P31ST,labels86,2.0,2,Increased somewhat
+P31ST,labels86,3.0,3,Decreased somewhat
+P31ST,labels86,4.0,4,Decreased very much
+P32ST.A,labels87,-5.0,-5,Does not know / Does not answer
+P32ST.A,labels87,1.0,1,Very much in favor
+P32ST.A,labels87,2.0,2,Somewhat in favor
+P32ST.A,labels87,3.0,3,Somewhat against
+P32ST.A,labels87,4.0,4,Very much against
+P32ST.B,labels88,-5.0,-5,Does not know / Does not answer
+P32ST.B,labels88,1.0,1,Very much in favor
+P32ST.B,labels88,2.0,2,Somewhat in favor
+P32ST.B,labels88,3.0,3,Somewhat against
+P32ST.B,labels88,4.0,4,Very much against
+P33ST.A,labels89,-5.0,-5,Does not know / Does not answer
+P33ST.A,labels89,1.0,1,Strongly agree
+P33ST.A,labels89,2.0,2,Agree
+P33ST.A,labels89,3.0,3,Disagree
+P33ST.A,labels89,4.0,4,Strongly disagree
+P33ST.B,labels90,-5.0,-5,Does not know / Does not answer
+P33ST.B,labels90,1.0,1,Strongly agree
+P33ST.B,labels90,2.0,2,Agree
+P33ST.B,labels90,3.0,3,Disagree
+P33ST.B,labels90,4.0,4,Strongly disagree
+P33N.C,labels91,-5.0,-5,Does not know / Does not answer
+P33N.C,labels91,1.0,1,Strongly agree
+P33N.C,labels91,2.0,2,Agree
+P33N.C,labels91,3.0,3,Disagree
+P33N.C,labels91,4.0,4,Strongly disagree
+P33ST.D,labels92,-5.0,-5,Does not know / Does not answer
+P33ST.D,labels92,1.0,1,Strongly agree
+P33ST.D,labels92,2.0,2,Agree
+P33ST.D,labels92,3.0,3,Disagree
+P33ST.D,labels92,4.0,4,Strongly disagree
+P33N.E,labels93,-5.0,-5,Does not know / Does not answer
+P33N.E,labels93,1.0,1,Strongly agree
+P33N.E,labels93,2.0,2,Agree
+P33N.E,labels93,3.0,3,Disagree
+P33N.E,labels93,4.0,4,Strongly disagree
+P34ST,labels94,-5.0,-5,Does not know / Does not answer
+P34ST,labels94,1.0,1,Benefitial
+P34ST,labels94,2.0,2,Harmful
+P34ST,labels94,3.0,3,Neither benefitial nor harmful
+P35ST,labels95,-1.0,-1,Don't know
+P35ST,labels95,-2.0,-2,Does not answer
+P35ST,labels95,1.0,1,One must give priority to the fight against climate change without considering its negative impact in economic growth
+P35ST,labels95,2.0,2,One must give priority to economic growth without considering its negative impact in the fight agains climate change
+P1NCV,labels96,-2.0,-2,Does not answer
+P1NCV,labels96,1.0,1,Does things expressly
+P1NCV,labels96,2.0,2,It does not do things expressly
+P2NCV.1,labels97,0.0,0,Does not mention
+P2NCV.1,labels97,1.0,1,Mentioned
+P2NCV.2,labels98,0.0,0,Does not mention
+P2NCV.2,labels98,1.0,1,Mentioned
+P2NCV.3,labels99,0.0,0,Does not mention
+P2NCV.3,labels99,1.0,1,Mentioned
+P2NCV.4,labels100,0.0,0,Does not mention
+P2NCV.4,labels100,1.0,1,Mentioned
+P2NCV.5,labels101,0.0,0,Does not mention
+P2NCV.5,labels101,1.0,1,Mentioned
+P2NCV.6,labels102,0.0,0,Does not mention
+P2NCV.6,labels102,1.0,1,Mentioned
+P2NCV.7,labels103,0.0,0,Does not mention
+P2NCV.7,labels103,1.0,1,Mentioned
+P2NCV.8,labels104,0.0,0,Does not mention
+P2NCV.8,labels104,1.0,1,Mentioned
+P2NCV.9,labels105,0.0,0,Does not mention
+P2NCV.9,labels105,1.0,1,Mentioned
+P2NCV.10,labels106,0.0,0,Does not mention
+P2NCV.10,labels106,1.0,1,Mentioned
+P2NCV.11,labels107,0.0,0,Does not mention
+P2NCV.11,labels107,1.0,1,Mentioned
+P2NCV.12,labels108,0.0,0,Does not mention
+P2NCV.12,labels108,1.0,1,Mentioned
+P3NCV,labels109,-5.0,-5,Does not know / Does not answer
+P3NCV,labels109,1.0,1,If there is climate change
+P3NCV,labels109,2.0,2,No climate change
+P4NCV.1,labels110,0.0,0,Does not mention
+P4NCV.1,labels110,1.0,1,Mentioned
+P4NCV.2,labels111,0.0,0,Does not mention
+P4NCV.2,labels111,1.0,1,Mentioned
+P4NCV.3,labels112,0.0,0,Does not mention
+P4NCV.3,labels112,1.0,1,Mentioned
+P4NCV.4,labels113,0.0,0,Does not mention
+P4NCV.4,labels113,1.0,1,Mentioned
+P4NCV.5,labels114,0.0,0,Does not mention
+P4NCV.5,labels114,1.0,1,Mentioned
+P4NCV.6,labels115,0.0,0,Does not mention
+P4NCV.6,labels115,1.0,1,Mentioned
+P4NCV.7,labels116,0.0,0,Does not mention
+P4NCV.7,labels116,1.0,1,Mentioned
+P4NCV.8,labels117,0.0,0,Does not mention
+P4NCV.8,labels117,1.0,1,Mentioned
+P4NCV.9,labels118,0.0,0,Does not mention
+P4NCV.9,labels118,1.0,1,Mentioned
+P5NCV.1,labels119,0.0,0,Does not mention
+P5NCV.1,labels119,1.0,1,Mentioned
+P5NCV.2,labels120,0.0,0,Does not mention
+P5NCV.2,labels120,1.0,1,Mentioned
+P5NCV.3,labels121,0.0,0,Does not mention
+P5NCV.3,labels121,1.0,1,Mentioned
+P5NCV.4,labels122,0.0,0,Does not mention
+P5NCV.4,labels122,1.0,1,Mentioned
+P5NCV.5,labels123,0.0,0,Does not mention
+P5NCV.5,labels123,1.0,1,Mentioned
+P5NCV.6,labels124,0.0,0,Does not mention
+P5NCV.6,labels124,1.0,1,Mentioned
+P6NCV.1,labels125,0.0,0,Does not mention
+P6NCV.1,labels125,1.0,1,Mentioned
+P6NCV.2,labels126,0.0,0,Does not mention
+P6NCV.2,labels126,1.0,1,Mentioned
+P6NCV.3,labels127,0.0,0,Does not mention
+P6NCV.3,labels127,1.0,1,Mentioned
+P6NCV.4,labels128,0.0,0,Does not mention
+P6NCV.4,labels128,1.0,1,Mentioned
+P6NCV.5,labels129,0.0,0,Does not mention
+P6NCV.5,labels129,1.0,1,Mentioned
+P6NCV.6,labels130,0.0,0,Does not mention
+P6NCV.6,labels130,1.0,1,Mentioned
+P6NCV.7,labels131,0.0,0,Does not mention
+P6NCV.7,labels131,1.0,1,Mentioned
+P6NCV.8,labels132,0.0,0,Does not mention
+P6NCV.8,labels132,1.0,1,Mentioned
+P7NCV.A,labels133,-5.0,-5,Does not know / Does not answer
+P7NCV.A,labels133,1.0,1,Strongly agree
+P7NCV.A,labels133,2.0,2,Agree
+P7NCV.A,labels133,3.0,3,Disagree
+P7NCV.A,labels133,4.0,4,Strongly disagree
+P7NCV.B,labels134,-5.0,-5,Does not know / Does not answer
+P7NCV.B,labels134,1.0,1,Strongly agree
+P7NCV.B,labels134,2.0,2,Agree
+P7NCV.B,labels134,3.0,3,Disagree
+P7NCV.B,labels134,4.0,4,Strongly disagree
+P7NCV.C,labels135,-5.0,-5,Does not know / Does not answer
+P7NCV.C,labels135,1.0,1,Strongly agree
+P7NCV.C,labels135,2.0,2,Agree
+P7NCV.C,labels135,3.0,3,Disagree
+P7NCV.C,labels135,4.0,4,Strongly disagree
+P7NCV.D,labels136,-5.0,-5,Does not know / Does not answer
+P7NCV.D,labels136,1.0,1,Strongly agree
+P7NCV.D,labels136,2.0,2,Agree
+P7NCV.D,labels136,3.0,3,Disagree
+P7NCV.D,labels136,4.0,4,Strongly disagree
+P7NCV.E,labels137,-5.0,-5,Does not know / Does not answer
+P7NCV.E,labels137,1.0,1,Strongly agree
+P7NCV.E,labels137,2.0,2,Agree
+P7NCV.E,labels137,3.0,3,Disagree
+P7NCV.E,labels137,4.0,4,Strongly disagree
+P7NCV.F,labels138,-5.0,-5,Does not know / Does not answer
+P7NCV.F,labels138,1.0,1,Strongly agree
+P7NCV.F,labels138,2.0,2,Agree
+P7NCV.F,labels138,3.0,3,Disagree
+P7NCV.F,labels138,4.0,4,Strongly disagree
+P7NCV.G,labels139,-5.0,-5,Does not know / Does not answer
+P7NCV.G,labels139,1.0,1,Strongly agree
+P7NCV.G,labels139,2.0,2,Agree
+P7NCV.G,labels139,3.0,3,Disagree
+P7NCV.G,labels139,4.0,4,Strongly disagree
+P8NCV.A,labels140,-5.0,-5,Does not know / Does not answer
+P8NCV.A,labels140,1.0,1,Strongly agree
+P8NCV.A,labels140,2.0,2,Agree
+P8NCV.A,labels140,3.0,3,Disagree
+P8NCV.A,labels140,4.0,4,Strongly disagree
+P8NCV.B,labels141,-5.0,-5,Does not know / Does not answer
+P8NCV.B,labels141,1.0,1,Strongly agree
+P8NCV.B,labels141,2.0,2,Agree
+P8NCV.B,labels141,3.0,3,Disagree
+P8NCV.B,labels141,4.0,4,Strongly disagree
+P8NCV.C,labels142,-5.0,-5,Does not know / Does not answer
+P8NCV.C,labels142,1.0,1,Strongly agree
+P8NCV.C,labels142,2.0,2,Agree
+P8NCV.C,labels142,3.0,3,Disagree
+P8NCV.C,labels142,4.0,4,Strongly disagree
+P8NCV.D,labels143,-5.0,-5,Does not know / Does not answer
+P8NCV.D,labels143,1.0,1,Strongly agree
+P8NCV.D,labels143,2.0,2,Agree
+P8NCV.D,labels143,3.0,3,Disagree
+P8NCV.D,labels143,4.0,4,Strongly disagree
+P9NCV.1,labels144,0.0,0,Does not mention
+P9NCV.1,labels144,1.0,1,Mentioned
+P9NCV.2,labels145,0.0,0,Does not mention
+P9NCV.2,labels145,1.0,1,Mentioned
+P9NCV.3,labels146,0.0,0,Does not mention
+P9NCV.3,labels146,1.0,1,Mentioned
+P9NCV.4,labels147,0.0,0,Does not mention
+P9NCV.4,labels147,1.0,1,Mentioned
+P9NCV.5,labels148,0.0,0,Does not mention
+P9NCV.5,labels148,1.0,1,Mentioned
+P9NCV.6,labels149,0.0,0,Does not mention
+P9NCV.6,labels149,1.0,1,Mentioned
+P9NCV.7,labels150,0.0,0,Does not mention
+P9NCV.7,labels150,1.0,1,Mentioned
+P9NCV.8,labels151,0.0,0,Does not mention
+P9NCV.8,labels151,1.0,1,Mentioned
+P36STGBS,labels152,-1.0,-1,Don't know
+P36STGBS,labels152,-2.0,-2,Does not answer
+P36STGBS,labels152,1.0,1,Very interested
+P36STGBS,labels152,2.0,2,Fairly interested
+P36STGBS,labels152,3.0,3,A little interested
+P36STGBS,labels152,4.0,4,Not at all interested
+P37ST.A,labels153,-1.0,-1,Don't know
+P37ST.A,labels153,-2.0,-2,Does not answer
+P37ST.A,labels153,1.0,1,Concentrate political power in a leader
+P37ST.A,labels153,2.0,2,Distribute power in various institutions
+P37ST.A,labels153,3.0,3,That the press does not question power
+P37ST.A,labels153,4.0,4,Guarantee the political freedoms of citizens
+P37ST.B,labels154,-1.0,-1,Don't know
+P37ST.B,labels154,-2.0,-2,Does not answer
+P37ST.B,labels154,1.0,1,Concentrate political power in one leader
+P37ST.B,labels154,2.0,2,Distribute power in several institutionss
+P37ST.B,labels154,3.0,3,Media do not question power
+P37ST.B,labels154,4.0,4,Political liberties of citizens guaranteed
+P38STGBS,labels155,-5.0,-5,Does not know / Does not answer
+P38STGBS,labels155,1.0,1,Yes
+P38STGBS,labels155,2.0,2,No
+P39STGBS.A,labels156,-1.0,-1,No sabe
+P39STGBS.A,labels156,-2.0,-2,No responde
+P39STGBS.A,labels156,152001.0,152001,CL: Partido Democrata Cristiano (PDC)
+P39STGBS.A,labels156,152002.0,152002,CL: Partido por la Democracia (PPD)
+P39STGBS.A,labels156,152003.0,152003,CL: Partido Socialista (PS)
+P39STGBS.A,labels156,152005.0,152005,CL: Union Democrata Independiente (UDI)
+P39STGBS.A,labels156,152006.0,152006,CL: Renovacion Nacional (RN)
+P39STGBS.A,labels156,152022.0,152022,CL: Partido de Izquierda
+P39STGBS.A,labels156,152023.0,152023,CL: Partido de Derecha
+P39STGBS.A,labels156,152026.0,152026,CL: Partido Evolucion Politica (Evopoli)
+P39STGBS.A,labels156,152033.0,152033,CL: Partido Liberal
+P39STGBS.A,labels156,152037.0,152037,CL: Frente Amplio
+P39STGBS.A,labels156,152038.0,152038,CL: Partido Radical de Chile (PR)
+P39STGBS.A,labels156,152040.0,152040,CL: Partido Republicano de Chile  (REP)
+P39STGBS.A,labels156,152043.0,152043,CL: Partido Alianza Verde Popular (PAVP)
+P39STGBS.A,labels156,152044.0,152044,CL: Partido de la Gente (PDG)
+P39STGBS.A,labels156,152045.0,152045,CL: Partido Federacion Regionalista Verde y Social (FREVS)
+P39STGBS.A,labels156,152046.0,152046,CL: Partido Humanista (PH)
+P39STGBS.A,labels156,152047.0,152047,CL: Partido Igualdad (PI8)
+P39STGBS.A,labels156,152048.0,152048,CL: Partido Movimiento Amarillos por Chile
+P39STGBS.A,labels156,152049.0,152049,CL: Partido Democratas
+P39STGBS.A,labels156,170002.0,170002,CO: Partido Cambio Radical (PCR)
+P39STGBS.A,labels156,170003.0,170003,CO: Partido Conservador Colombiano (PCC)
+P39STGBS.A,labels156,170004.0,170004,CO: Partido Liberal Colombiano (PLC)
+P39STGBS.A,labels156,170005.0,170005,CO: Partido Polo Democratico Alternativo (PDA)
+P39STGBS.A,labels156,170010.0,170010,CO: Movimiento MIRA
+P39STGBS.A,labels156,170013.0,170013,CO: Independiente (IN)
+P39STGBS.A,labels156,170027.0,170027,CO: Union Patriotica
+P39STGBS.A,labels156,170028.0,170028,CO: Movimiento Union Cristiano Independiente
+P39STGBS.A,labels156,170037.0,170037,CO: Centro Democratico (CD)
+P39STGBS.A,labels156,170038.0,170038,CO: Alianza Verde (PVC)
+P39STGBS.A,labels156,170041.0,170041,CO: Movimiento Alternativo Indigena y Social MAIS
+P39STGBS.A,labels156,170045.0,170045,CO: Movimiento Progresista/COLOMBIA HUMANA
+P39STGBS.A,labels156,170047.0,170047,CO: Partido Colombia Justa Libres
+P39STGBS.A,labels156,170048.0,170048,"CO: Partido de la Union por la gente, Partido de la U"
+P39STGBS.A,labels156,188001.0,188001,CR: Partido de Liberacion Nacional (PLN)
+P39STGBS.A,labels156,188002.0,188002,CR: Partido Accion Ciudadana (PAC)
+P39STGBS.A,labels156,188004.0,188004,CR: Partido Unidad Social Cristiana (PUSC)
+P39STGBS.A,labels156,188011.0,188011,CR: Partido Renovacion Costarricense (PRC)
+P39STGBS.A,labels156,188016.0,188016,CR: Frente Amplio
+P39STGBS.A,labels156,188020.0,188020,CR: Partido Restauracion Nacional (PRN)
+P39STGBS.A,labels156,188026.0,188026,CR: Partido Nueva Republica (PNR)
+P39STGBS.A,labels156,188027.0,188027,CR: Progreso Social Democratico
+P39STGBS.A,labels156,188028.0,188028,CR: Partido Liberal Progresista
+P39STGBS.A,labels156,188030.0,188030,CR: Partido Unidos Podemos
+P39STGBS.A,labels156,188031.0,188031,CR: Partido Republicano Social Cristiano
+P39STGBS.A,labels156,188033.0,188033,CR: Partido Movimiento Social Democrata Costarricense
+P39STGBS.A,labels156,214001.0,214001,DO: Partido de la Liberacion Dominicana (PLD)
+P39STGBS.A,labels156,214002.0,214002,DO: Partido Revolucionario Dominicano (PRD)
+P39STGBS.A,labels156,214003.0,214003,DO: Partido Reformista Social Cristiano (PRSC)
+P39STGBS.A,labels156,214005.0,214005,DO: Partido Alianza por la Democracia (APD)
+P39STGBS.A,labels156,214008.0,214008,DO: Partido Democrata Popular (PDP)
+P39STGBS.A,labels156,214021.0,214021,DO: Partido de la Union Democrata Cristiana (UDC)
+P39STGBS.A,labels156,214023.0,214023,DO: Partido Revolucionario Moderno (Mayoritario) (PRM)
+P39STGBS.A,labels156,214025.0,214025,DO: Partido Fuerza del Pueblo - (PFDP)
+P39STGBS.A,labels156,214028.0,214028,DO: Dominicano Por El Cambio
+P39STGBS.A,labels156,218001.0,218001,EC: Movimiento Alianza Pais
+P39STGBS.A,labels156,218002.0,218002,EC: Movimiento Pachakutik (PK)
+P39STGBS.A,labels156,218004.0,218004,EC: Izquierda Democratica (ID)
+P39STGBS.A,labels156,218010.0,218010,EC: Partido Social Cristiano (PSC)
+P39STGBS.A,labels156,218021.0,218021,EC: Partido Socialista Ecuatoriano (PSE)
+P39STGBS.A,labels156,218031.0,218031,EC: Partido Sociedad Patriotica (PSP)
+P39STGBS.A,labels156,218033.0,218033,EC: Creando Oportunidades (CREO)
+P39STGBS.A,labels156,218040.0,218040,EC: Movimiento Sociedad Unida Mas Accion (SUMA)
+P39STGBS.A,labels156,218046.0,218046,EC: Movimiento Unidad Popular
+P39STGBS.A,labels156,218051.0,218051,EC: Movimiento Revolucion Ciudadana RC5
+P39STGBS.A,labels156,218052.0,218052,EC: Movimiento Construye
+P39STGBS.A,labels156,222001.0,222001,SV: Frente Farabundo Marti para la Liberacion Nacional  (FMLN)
+P39STGBS.A,labels156,222002.0,222002,SV: Alianza Republicana Nacionalista (ARENA)
+P39STGBS.A,labels156,222022.0,222022,SV: Gran Alianza por la Unidad Nacional (GANA)
+P39STGBS.A,labels156,222029.0,222029,SV: Partido de la Esperanza (PES)
+P39STGBS.A,labels156,222031.0,222031,SV: Nuevas Ideas
+P39STGBS.A,labels156,320001.0,320001,GT: Unidad Nacional de Esperanza (UNE)
+P39STGBS.A,labels156,320008.0,320008,GT: Union del Cambio Nacional (UCN)
+P39STGBS.A,labels156,320009.0,320009,GT: Partido de Avanzada Nacional (PAN)
+P39STGBS.A,labels156,32001.0,32001,AR: Frente para la Victoria (FPV)
+P39STGBS.A,labels156,32002.0,32002,AR: Partido Justicialista (PJ)
+P39STGBS.A,labels156,320031.0,320031,GT: Partido Politico Vision con Valores (VIVA)
+P39STGBS.A,labels156,320033.0,320033,GT: Libertad Democratica Renovada (LIDER)
+P39STGBS.A,labels156,320045.0,320045,GT: Movimiento Semilla
+P39STGBS.A,labels156,32005.0,32005,AR: Union Civica Radical (UCR)
+P39STGBS.A,labels156,32006.0,32006,AR: Propuesta Republicana (PRO)
+P39STGBS.A,labels156,32008.0,32008,AR: Partido Socialista (PS)
+P39STGBS.A,labels156,32013.0,32013,AR: Partido Obrero (PO)
+P39STGBS.A,labels156,32041.0,32041,AR: Frente de Izquierda y los Trabajadores (FIT)
+P39STGBS.A,labels156,32044.0,32044,AR: Juntos por el Cambio (Alianza UCR/PRO/CC)
+P39STGBS.A,labels156,32050.0,32050,"AR: Union por la Patria (Alianza PJ, Frente para la Victoria/Frente Renovador)"
+P39STGBS.A,labels156,32051.0,32051,AR: La Libertad Avanza
+P39STGBS.A,labels156,340001.0,340001,HO: Partido Liberal (PL)
+P39STGBS.A,labels156,340002.0,340002,HO: Partido Nacional de Honduras (PNH)
+P39STGBS.A,labels156,340003.0,340003,HO: Partido de Union Democratica (PUD)
+P39STGBS.A,labels156,340004.0,340004,HO: Partido Democrata Cristiano de Honduras (PDCH)
+P39STGBS.A,labels156,340005.0,340005,HO: Partido Innovacion y Unidad (PINU)
+P39STGBS.A,labels156,340006.0,340006,HO: El Partido Libertad y Refundacion (LIBRE)
+P39STGBS.A,labels156,340007.0,340007,HO: Partido Salvador de Honduras (PSH)
+P39STGBS.A,labels156,484001.0,484001,MX: Partido Accion Nacional (PAN)
+P39STGBS.A,labels156,484002.0,484002,MX: Partido Revolucionario Institucional (PRI)
+P39STGBS.A,labels156,484003.0,484003,MX: Partido de la Revolucion Democratica (PRD)
+P39STGBS.A,labels156,484004.0,484004,MX: Partido Verde Ecologista de Mexico (PVEM)
+P39STGBS.A,labels156,484005.0,484005,MX: Partido del Trabajo (PT)
+P39STGBS.A,labels156,484014.0,484014,MX: Movimiento ciudadano (MC)
+P39STGBS.A,labels156,484015.0,484015,MX: Movimiento Regeneracion Nacional (MORENA)
+P39STGBS.A,labels156,484017.0,484017,MX: Independiente
+P39STGBS.A,labels156,591001.0,591001,PA: Partido Revolucionario Democratico (PRD)
+P39STGBS.A,labels156,591004.0,591004,PA: Partido Cambio Democratico (CD)
+P39STGBS.A,labels156,591005.0,591005,PA: Partido Panamenista (PP)
+P39STGBS.A,labels156,591006.0,591006,PA: Partido Popular (PP)
+P39STGBS.A,labels156,591016.0,591016,PA: Partido Realizando Metas
+P39STGBS.A,labels156,600001.0,600001,PY: Partido Liberal Radical Autentico (PLRA)
+P39STGBS.A,labels156,600007.0,600007,PY: Asociacion Nacional Republicana (ANR)
+P39STGBS.A,labels156,600008.0,600008,PY: Union Nacional de Ciudadanos Eticos (UNACE)
+P39STGBS.A,labels156,600009.0,600009,PY: Partido Patria Querida (PPQ)
+P39STGBS.A,labels156,600015.0,600015,PY: Frente Guasu (FG)
+P39STGBS.A,labels156,600016.0,600016,PY: Partido Cruzada Nacional
+P39STGBS.A,labels156,604003.0,604003,PE: Accion Popular (AP)
+P39STGBS.A,labels156,604007.0,604007,PE: Renovacion Popular (RP)
+P39STGBS.A,labels156,604009.0,604009,PE: Somos Peru (SP)
+P39STGBS.A,labels156,604019.0,604019,PE: Alianza Popular Revolucionaria Americana (APRA)
+P39STGBS.A,labels156,604028.0,604028,PE: Fuerza Popular (antiguo 'Fuerza 2011')
+P39STGBS.A,labels156,604030.0,604030,PE: Alianza para el Progreso (APP)
+P39STGBS.A,labels156,604037.0,604037,PE: Avanza pais (VP)
+P39STGBS.A,labels156,604045.0,604045,PE: PERU LIBRE (PL)
+P39STGBS.A,labels156,68001.0,68001,BO: Movimiento al Socialismo (MAS)
+P39STGBS.A,labels156,68002.0,68002,BO: Poder Democratico Social (PODEMOS)
+P39STGBS.A,labels156,68003.0,68003,BO: Unidad Nacional (UN)
+P39STGBS.A,labels156,68004.0,68004,BO: Movimiento Nacionalista Revolucionario (MNR)
+P39STGBS.A,labels156,68007.0,68007,BO: Autonomias Para Bolivia (APB)
+P39STGBS.A,labels156,68008.0,68008,BO: Alianza Social (AS)
+P39STGBS.A,labels156,68019.0,68019,BO: Accion Democratica Nacionalista (ADN)
+P39STGBS.A,labels156,68020.0,68020,BO: Partido Democrata Cristiano (PDC)
+P39STGBS.A,labels156,68021.0,68021,BO: Unidad Civica Solidaridad (UCS)
+P39STGBS.A,labels156,68025.0,68025,BO: Nueva Fuerza Republicana (NFR)
+P39STGBS.A,labels156,68044.0,68044,BO: Poder autonomico nacional (PAN)
+P39STGBS.A,labels156,68045.0,68045,BO: Comunidad Ciudadana (CC)
+P39STGBS.A,labels156,68046.0,68046,BO: CREEMOS
+P39STGBS.A,labels156,68047.0,68047,BO: Libre21-Libertad y Democracia
+P39STGBS.A,labels156,68048.0,68048,BO: Frente para la Victoria (FPV)
+P39STGBS.A,labels156,68050.0,68050,BO: SUMATE
+P39STGBS.A,labels156,68051.0,68051,BO: PARTIDO DE ACCION NACIONAL BOLIVIANO
+P39STGBS.A,labels156,68052.0,68052,BO: JUNTOS
+P39STGBS.A,labels156,68053.0,68053,BO: ACUERDO POR LA RECONSTRUCCION DE LA PATRIA
+P39STGBS.A,labels156,76001.0,76001,BR: Partido dos Trabalhadores (PT)
+P39STGBS.A,labels156,76002.0,76002,BR: Partido Republicano Brasileiro (PRB)
+P39STGBS.A,labels156,76003.0,76003,BR: Partido do Movimento Democratico Brasileiro (PMDB)
+P39STGBS.A,labels156,76004.0,76004,BR: Partido Comunista do Brasil (PC do B)
+P39STGBS.A,labels156,76005.0,76005,BR: Partido Socialista Brasileiro (PSB)
+P39STGBS.A,labels156,76008.0,76008,BR: Partido Democratico Trabalhista (PDT)
+P39STGBS.A,labels156,76009.0,76009,BR: Partido Verde (PV)
+P39STGBS.A,labels156,76010.0,76010,BR: Partido Progressista (PP)
+P39STGBS.A,labels156,76011.0,76011,BR: Partido da Social Democracia Brasileira (PSDB)
+P39STGBS.A,labels156,76014.0,76014,BR: Partido Socialismo e Liberdade (PSOL)
+P39STGBS.A,labels156,76021.0,76021,BR: Partido Liberal (PL)
+P39STGBS.A,labels156,76028.0,76028,BR: Partido Social Democratico (PSD)
+P39STGBS.A,labels156,76035.0,76035,BR: Partido Novo - NOVO
+P39STGBS.A,labels156,76037.0,76037,BR: Podemos
+P39STGBS.A,labels156,76041.0,76041,BR: Partido Renovador Trabalhista Brasileiro (PRTB)
+P39STGBS.A,labels156,76044.0,76044,BR: Uniao Brasil (UNIAO)
+P39STGBS.A,labels156,76045.0,76045,BR: Avante
+P39STGBS.A,labels156,76046.0,76046,BR: UP - Unidade Popular
+P39STGBS.A,labels156,858001.0,858001,UY: Frente Amplio (FA)
+P39STGBS.A,labels156,858002.0,858002,UY: Partido Nacional (PN)
+P39STGBS.A,labels156,858003.0,858003,UY: Partido Colorado (PC)
+P39STGBS.A,labels156,858004.0,858004,UY: Partido Independiente (PI)
+P39STGBS.A,labels156,858005.0,858005,UY: Asamblea Popular
+P39STGBS.A,labels156,858009.0,858009,UY: Cabildo Abierto
+P39STGBS.A,labels156,858010.0,858010,UY: Partido Ecologista Radical Intransigente (PERI)
+P39STGBS.A,labels156,858011.0,858011,UY: Partido Verde Animalista
+P39STGBS.A,labels156,858014.0,858014,UY: Partido Identidad Soberana
+P39STGBS.A,labels156,858015.0,858015,UY: Coalicion Multicolor
+P39STGBS.A,labels156,862001.0,862001,VE: Partido Socialista Unido de Venezuela (PSUV)
+P39STGBS.A,labels156,862005.0,862005,VE: Union Popular Venezolana (UPV)
+P39STGBS.A,labels156,862006.0,862006,VE: Un Nuevo Tiempo (UNT)
+P39STGBS.A,labels156,862007.0,862007,VE: Primero Justicia (PJ)
+P39STGBS.A,labels156,862008.0,862008,VE: Accion Democratica (AD)
+P39STGBS.A,labels156,862024.0,862024,VE: Mesa de la Unidad Democratica (MUD)/ Unidad/ partidos de la unidad
+P39STGBS.A,labels156,862034.0,862034,VE: Somos Venezuela (SV)
+P39STGBS.A,labels156,862045.0,862045,VE: Alianza del Lapiz (LAPIZ)
+P39STGBS.A,labels156,93.0,93,"Vota por personas, no por partidos"
+P39STGBS.A,labels156,94.0,94,Otros (partidos nacionales y provinciales)
+P39STGBS.A,labels156,95.0,95,Vota nulo/Blanco
+P39STGBS.A,labels156,96.0,96,No vota/Ninguno
+P39STGBS.A,labels156,97.0,97,No inscrito/No tenia edad
+P40STGBS.B,labels157,-3.0,-3,Not applicable
+P40STGBS.B,labels157,1.0,1,Voted government party
+P40STGBS.B,labels157,2.0,2,Voted oppisition party
+P41ST,labels158,-1.0,-1,Don't know
+P41ST,labels158,-2.0,-2,Does not answer
+P41ST,labels158,1.0,1,Freedom of expression must be guaranteed regardless of whether false information is circulating
+P41ST,labels158,2.0,2,The publication of false information must be controlled even if it limits freedom of expression
+P42ST,labels159,-1.0,-1,Don't know
+P42ST,labels159,-2.0,-2,Does not answer
+P42ST,labels159,1.0,1,Say what they think about politics.
+P42ST,labels159,2.0,2,Do not say what they really think
+P43ST,labels160,-5.0,-5,Does not know / Does not answer
+P43ST,labels160,1.0,1,Yes
+P43ST,labels160,2.0,2,No
+P44ST,labels161,-5.0,-5,Does not know / Does not answer
+P44ST,labels161,1.0,1,Demonstration/protest
+P44ST,labels161,2.0,2,Social media
+P44ST,labels161,3.0,3,Among friends
+P44ST,labels161,4.0,4,In the family
+P44ST,labels161,5.0,5,Usually I do not
+P45ST,labels162,-5.0,-5,Does not know / Does not answer
+P45ST,labels162,1.0,1,Makes politics better
+P45ST,labels162,2.0,2,Neither makes politics better nor worse.
+P45ST,labels162,3.0,3,Makes politics worse
+P46ST,labels163,-5.0,-5,Does not know / Does not answer
+P46ST,labels163,1.0,1,Represents well
+P46ST,labels163,2.0,2,Does not represent well
+P47ST.A,labels164,-5.0,-5,Does not know / Does not answer
+P47ST.A,labels164,1.0,1,A lot
+P47ST.A,labels164,2.0,2,Some
+P47ST.A,labels164,3.0,3,Little
+P47ST.A,labels164,4.0,4,None
+P47ST.B,labels165,-5.0,-5,Does not know / Does not answer
+P47ST.B,labels165,1.0,1,A lot
+P47ST.B,labels165,2.0,2,Some
+P47ST.B,labels165,3.0,3,Little
+P47ST.B,labels165,4.0,4,None
+P47ST.C,labels166,-5.0,-5,Does not know / Does not answer
+P47ST.C,labels166,1.0,1,A lot
+P47ST.C,labels166,2.0,2,Some
+P47ST.C,labels166,3.0,3,Little
+P47ST.C,labels166,4.0,4,None
+P47ST.D,labels167,-5.0,-5,Does not know / Does not answer
+P47ST.D,labels167,1.0,1,A lot
+P47ST.D,labels167,2.0,2,Some
+P47ST.D,labels167,3.0,3,Little
+P47ST.D,labels167,4.0,4,None
+P48ST.1,labels168,0.0,0,Does not mention
+P48ST.1,labels168,1.0,1,Mentioned
+P48ST.2,labels169,0.0,0,Does not mention
+P48ST.2,labels169,1.0,1,Mentioned
+P48ST.3,labels170,0.0,0,Does not mention
+P48ST.3,labels170,1.0,1,Mentioned
+P48ST.4,labels171,0.0,0,Does not mention
+P48ST.4,labels171,1.0,1,Mentioned
+P48ST.5,labels172,0.0,0,Does not mention
+P48ST.5,labels172,1.0,1,Mentioned
+P48ST.6,labels173,0.0,0,Does not mention
+P48ST.6,labels173,1.0,1,Mentioned
+P48ST.7,labels174,0.0,0,Does not mention
+P48ST.7,labels174,1.0,1,Mentioned
+P48ST.8,labels175,0.0,0,Does not mention
+P48ST.8,labels175,1.0,1,Mentioned
+P48ST.9,labels176,0.0,0,Does not mention
+P48ST.9,labels176,1.0,1,Mentioned
+P48ST.10,labels177,0.0,0,Does not mention
+P48ST.10,labels177,1.0,1,Mentioned
+P48ST.11,labels178,0.0,0,Does not mention
+P48ST.11,labels178,1.0,1,Mentioned
+P49ST.A,labels179,-1.0,-1,Don't know
+P49ST.A,labels179,-2.0,-2,Does not answer
+P49ST.A,labels179,1.0,1,Increased a lot
+P49ST.A,labels179,2.0,2,Increased somewhat
+P49ST.A,labels179,3.0,3,Remained the same
+P49ST.A,labels179,4.0,4,Decreased somewhat
+P49ST.A,labels179,5.0,5,Decreased very much
+P49ST.B,labels180,-1.0,-1,Don't know
+P49ST.B,labels180,-2.0,-2,Does not answer
+P49ST.B,labels180,1.0,1,Increased a lot
+P49ST.B,labels180,2.0,2,Increased somewhat
+P49ST.B,labels180,3.0,3,Remained the same
+P49ST.B,labels180,4.0,4,Decreased somewhat
+P49ST.B,labels180,5.0,5,Decreased very much
+P49ST.C,labels181,-1.0,-1,Don't know
+P49ST.C,labels181,-2.0,-2,Does not answer
+P49ST.C,labels181,1.0,1,Increased a lot
+P49ST.C,labels181,2.0,2,Increased somewhat
+P49ST.C,labels181,3.0,3,Remained the same
+P49ST.C,labels181,4.0,4,Decreased somewhat
+P49ST.C,labels181,5.0,5,Decreased very much
+P50ST.A,labels182,-1.0,-1,Don't know
+P50ST.A,labels182,-2.0,-2,Does not answer
+P50ST.A,labels182,1.0,1,Yes
+P50ST.A,labels182,2.0,2,No
+P50ST.B,labels183,-1.0,-1,Don't know
+P50ST.B,labels183,-2.0,-2,Does not answer
+P50ST.B,labels183,1.0,1,Yes
+P50ST.B,labels183,2.0,2,No
+P50ST.C,labels184,-1.0,-1,Don't know
+P50ST.C,labels184,-2.0,-2,Does not answer
+P50ST.C,labels184,1.0,1,Yes
+P50ST.C,labels184,2.0,2,No
+P51ST,labels185,-5.0,-5,Does not know / Does not answer
+P51ST,labels185,1.0,1,All or almost all the time
+P51ST,labels185,2.0,2,Sometimes
+P51ST,labels185,3.0,3,Occasionally
+P51ST,labels185,4.0,4,Never
+P52N,labels186,-5.0,-5,Does not know / Does not answer
+P52N,labels186,1.0,1,Very serious
+P52N,labels186,2.0,2,Quite serious
+P52N,labels186,3.0,3,Not very serious
+P52N,labels186,4.0,4,Nothing serious
+P53N,labels187,-5.0,-5,Does not know / Does not answer
+P53N,labels187,1.0,1,
+P53N,labels187,2.0,2,
+P53N,labels187,3.0,3,You can't beat drug trafficking and organized crime
+P54N,labels188,-1.0,-1,Don't know
+P54N,labels188,-2.0,-2,Does not answer
+P54N,labels188,0.0,0,0 Not at all corrupt
+P54N,labels188,1.0,1,1
+P54N,labels188,10.0,10,10 Totally corrupt
+P54N,labels188,2.0,2,2
+P54N,labels188,3.0,3,3
+P54N,labels188,4.0,4,4
+P54N,labels188,5.0,5,5
+P54N,labels188,6.0,6,6
+P54N,labels188,7.0,7,7
+P54N,labels188,8.0,8,8
+P54N,labels188,9.0,9,9
+P55ST,labels189,-1.0,-1,Don't know
+P55ST,labels189,-2.0,-2,Does not answer
+P55ST,labels189,1.0,1,A lot
+P55ST,labels189,2.0,2,Something
+P55ST,labels189,3.0,3,Little
+P55ST,labels189,4.0,4,Nothing
+P56N.1,labels190,-1.0,-1,Don't know
+P56N.1,labels190,-2.0,-2,Does not answer
+P56N.1,labels190,0.0,0,0 Very bad
+P56N.1,labels190,1.0,1,1
+P56N.1,labels190,10.0,10,10 very good
+P56N.1,labels190,2.0,2,2
+P56N.1,labels190,3.0,3,3
+P56N.1,labels190,4.0,4,4
+P56N.1,labels190,5.0,5,5
+P56N.1,labels190,6.0,6,6
+P56N.1,labels190,7.0,7,7
+P56N.1,labels190,8.0,8,8
+P56N.1,labels190,9.0,9,9
+P56N.1,labels190,96.0,96,Don't know him
+P56ST.2,labels191,-1.0,-1,Don't know
+P56ST.2,labels191,-2.0,-2,Does not answer
+P56ST.2,labels191,0.0,0,0 Very bad
+P56ST.2,labels191,1.0,1,1
+P56ST.2,labels191,10.0,10,10 very good
+P56ST.2,labels191,2.0,2,2
+P56ST.2,labels191,3.0,3,3
+P56ST.2,labels191,4.0,4,4
+P56ST.2,labels191,5.0,5,5
+P56ST.2,labels191,6.0,6,6
+P56ST.2,labels191,7.0,7,7
+P56ST.2,labels191,8.0,8,8
+P56ST.2,labels191,9.0,9,9
+P56ST.2,labels191,96.0,96,Don't know him
+P56N.3,labels192,-1.0,-1,Don't know
+P56N.3,labels192,-2.0,-2,Does not answer
+P56N.3,labels192,0.0,0,0 Very bad
+P56N.3,labels192,1.0,1,1
+P56N.3,labels192,10.0,10,10 very good
+P56N.3,labels192,2.0,2,2
+P56N.3,labels192,3.0,3,3
+P56N.3,labels192,4.0,4,4
+P56N.3,labels192,5.0,5,5
+P56N.3,labels192,6.0,6,6
+P56N.3,labels192,7.0,7,7
+P56N.3,labels192,8.0,8,8
+P56N.3,labels192,9.0,9,9
+P56N.3,labels192,96.0,96,Don't know him
+P56ST.4,labels193,-1.0,-1,Don't know
+P56ST.4,labels193,-2.0,-2,Does not answer
+P56ST.4,labels193,0.0,0,0 Very bad
+P56ST.4,labels193,1.0,1,1
+P56ST.4,labels193,10.0,10,10 very good
+P56ST.4,labels193,2.0,2,2
+P56ST.4,labels193,3.0,3,3
+P56ST.4,labels193,4.0,4,4
+P56ST.4,labels193,5.0,5,5
+P56ST.4,labels193,6.0,6,6
+P56ST.4,labels193,7.0,7,7
+P56ST.4,labels193,8.0,8,8
+P56ST.4,labels193,9.0,9,9
+P56ST.4,labels193,96.0,96,Don't know him
+P56ST.5,labels194,-1.0,-1,Don't know
+P56ST.5,labels194,-2.0,-2,Does not answer
+P56ST.5,labels194,0.0,0,0 Very bad
+P56ST.5,labels194,1.0,1,1
+P56ST.5,labels194,10.0,10,10 very good
+P56ST.5,labels194,2.0,2,2
+P56ST.5,labels194,3.0,3,3
+P56ST.5,labels194,4.0,4,4
+P56ST.5,labels194,5.0,5,5
+P56ST.5,labels194,6.0,6,6
+P56ST.5,labels194,7.0,7,7
+P56ST.5,labels194,8.0,8,8
+P56ST.5,labels194,9.0,9,9
+P56ST.5,labels194,96.0,96,Don't know him
+P56ST.6,labels195,-1.0,-1,Don't know
+P56ST.6,labels195,-2.0,-2,Does not answer
+P56ST.6,labels195,0.0,0,0 Very bad
+P56ST.6,labels195,1.0,1,1
+P56ST.6,labels195,10.0,10,10 very good
+P56ST.6,labels195,2.0,2,2
+P56ST.6,labels195,3.0,3,3
+P56ST.6,labels195,4.0,4,4
+P56ST.6,labels195,5.0,5,5
+P56ST.6,labels195,6.0,6,6
+P56ST.6,labels195,7.0,7,7
+P56ST.6,labels195,8.0,8,8
+P56ST.6,labels195,9.0,9,9
+P56ST.6,labels195,96.0,96,Don't know him
+P56ST.7,labels196,-1.0,-1,Don't know
+P56ST.7,labels196,-2.0,-2,Does not answer
+P56ST.7,labels196,0.0,0,0 Very bad
+P56ST.7,labels196,1.0,1,1
+P56ST.7,labels196,10.0,10,10 very good
+P56ST.7,labels196,2.0,2,2
+P56ST.7,labels196,3.0,3,3
+P56ST.7,labels196,4.0,4,4
+P56ST.7,labels196,5.0,5,5
+P56ST.7,labels196,6.0,6,6
+P56ST.7,labels196,7.0,7,7
+P56ST.7,labels196,8.0,8,8
+P56ST.7,labels196,9.0,9,9
+P56ST.7,labels196,96.0,96,Don't know him
+P56ST.8,labels197,-1.0,-1,Don't know
+P56ST.8,labels197,-2.0,-2,Does not answer
+P56ST.8,labels197,0.0,0,0 Very bad
+P56ST.8,labels197,1.0,1,1
+P56ST.8,labels197,10.0,10,10 very good
+P56ST.8,labels197,2.0,2,2
+P56ST.8,labels197,3.0,3,3
+P56ST.8,labels197,4.0,4,4
+P56ST.8,labels197,5.0,5,5
+P56ST.8,labels197,6.0,6,6
+P56ST.8,labels197,7.0,7,7
+P56ST.8,labels197,8.0,8,8
+P56ST.8,labels197,9.0,9,9
+P56ST.8,labels197,96.0,96,Don't know him
+P56ST.9,labels198,-1.0,-1,Don't know
+P56ST.9,labels198,-2.0,-2,Does not answer
+P56ST.9,labels198,0.0,0,0 Very bad
+P56ST.9,labels198,1.0,1,1
+P56ST.9,labels198,10.0,10,10 very good
+P56ST.9,labels198,2.0,2,2
+P56ST.9,labels198,3.0,3,3
+P56ST.9,labels198,4.0,4,4
+P56ST.9,labels198,5.0,5,5
+P56ST.9,labels198,6.0,6,6
+P56ST.9,labels198,7.0,7,7
+P56ST.9,labels198,8.0,8,8
+P56ST.9,labels198,9.0,9,9
+P56ST.9,labels198,96.0,96,Don't know him
+P56ST.10,labels199,-1.0,-1,Don't know
+P56ST.10,labels199,-2.0,-2,Does not answer
+P56ST.10,labels199,0.0,0,0 Very bad
+P56ST.10,labels199,1.0,1,1
+P56ST.10,labels199,10.0,10,10 very good
+P56ST.10,labels199,2.0,2,2
+P56ST.10,labels199,3.0,3,3
+P56ST.10,labels199,4.0,4,4
+P56ST.10,labels199,5.0,5,5
+P56ST.10,labels199,6.0,6,6
+P56ST.10,labels199,7.0,7,7
+P56ST.10,labels199,8.0,8,8
+P56ST.10,labels199,9.0,9,9
+P56ST.10,labels199,96.0,96,Don't know him
+P56ST.11,labels200,-1.0,-1,Don't know
+P56ST.11,labels200,-2.0,-2,Does not answer
+P56ST.11,labels200,0.0,0,0 Very bad
+P56ST.11,labels200,1.0,1,1
+P56ST.11,labels200,10.0,10,10 very good
+P56ST.11,labels200,2.0,2,2
+P56ST.11,labels200,3.0,3,3
+P56ST.11,labels200,4.0,4,4
+P56ST.11,labels200,5.0,5,5
+P56ST.11,labels200,6.0,6,6
+P56ST.11,labels200,7.0,7,7
+P56ST.11,labels200,8.0,8,8
+P56ST.11,labels200,9.0,9,9
+P56ST.11,labels200,96.0,96,Don't know him
+P56ST.12,labels201,-1.0,-1,Don't know
+P56ST.12,labels201,-2.0,-2,Does not answer
+P56ST.12,labels201,0.0,0,0 Very bad
+P56ST.12,labels201,1.0,1,1
+P56ST.12,labels201,10.0,10,10 very good
+P56ST.12,labels201,2.0,2,2
+P56ST.12,labels201,3.0,3,3
+P56ST.12,labels201,4.0,4,4
+P56ST.12,labels201,5.0,5,5
+P56ST.12,labels201,6.0,6,6
+P56ST.12,labels201,7.0,7,7
+P56ST.12,labels201,8.0,8,8
+P56ST.12,labels201,9.0,9,9
+P56ST.12,labels201,96.0,96,Don't know him
+P56N.13,labels202,-1.0,-1,Don't know
+P56N.13,labels202,-2.0,-2,Does not answer
+P56N.13,labels202,0.0,0,0 Very bad
+P56N.13,labels202,1.0,1,1
+P56N.13,labels202,10.0,10,10 very good
+P56N.13,labels202,2.0,2,2
+P56N.13,labels202,3.0,3,3
+P56N.13,labels202,4.0,4,4
+P56N.13,labels202,5.0,5,5
+P56N.13,labels202,6.0,6,6
+P56N.13,labels202,7.0,7,7
+P56N.13,labels202,8.0,8,8
+P56N.13,labels202,9.0,9,9
+P56N.13,labels202,96.0,96,Don't know him
+P56ST.14,labels203,-1.0,-1,Don't know
+P56ST.14,labels203,-2.0,-2,Does not answer
+P56ST.14,labels203,1.0,1,1
+P56ST.14,labels203,10.0,10,10 very good
+P56ST.14,labels203,2.0,2,2
+P56ST.14,labels203,3.0,3,3
+P56ST.14,labels203,4.0,4,4
+P56ST.14,labels203,5.0,5,5
+P56ST.14,labels203,6.0,6,6
+P56ST.14,labels203,7.0,7,7
+P56ST.14,labels203,8.0,8,8
+P56ST.14,labels203,9.0,9,9
+P56ST.14,labels203,96.0,96,Don't know him
+P57N,labels204,-1.0,-1,Don't know
+P57N,labels204,-2.0,-2,Does not answer
+P57N,labels204,0.0,0,0 Do things yourself individually
+P57N,labels204,1.0,1,1
+P57N,labels204,10.0,10,10 Doing things with other people or groups
+P57N,labels204,2.0,2,2
+P57N,labels204,3.0,3,3
+P57N,labels204,4.0,4,4
+P57N,labels204,5.0,5,5
+P57N,labels204,6.0,6,6
+P57N,labels204,7.0,7,7
+P57N,labels204,8.0,8,8
+P57N,labels204,9.0,9,9
+P1NOIJ,labels205,-2.0,-2,No answer
+P2NOIJ.1,labels206,0.0,0,Does not mention
+P2NOIJ.1,labels206,1.0,1,Mentioned
+P2NOIJ.2,labels207,0.0,0,Does not mention
+P2NOIJ.2,labels207,1.0,1,Mentioned
+P2NOIJ.3,labels208,0.0,0,Does not mention
+P2NOIJ.3,labels208,1.0,1,Mentioned
+P2NOIJ.4,labels209,0.0,0,Does not mention
+P2NOIJ.4,labels209,1.0,1,Mentioned
+P2NOIJ.5,labels210,0.0,0,Does not mention
+P2NOIJ.5,labels210,1.0,1,Mentioned
+P2NOIJ.6,labels211,0.0,0,Does not mention
+P2NOIJ.6,labels211,1.0,1,Mentioned
+P2NOIJ.7,labels212,0.0,0,Does not mention
+P2NOIJ.7,labels212,1.0,1,Mentioned
+P2NOIJ.8,labels213,0.0,0,Does not mention
+P2NOIJ.8,labels213,1.0,1,Mentioned
+P2NOIJ.9,labels214,0.0,0,Does not mention
+P2NOIJ.9,labels214,1.0,1,Mentioned
+P2NOIJ.10,labels215,0.0,0,Does not mention
+P2NOIJ.10,labels215,1.0,1,Mentioned
+P2NOIJ.11,labels216,0.0,0,Does not mention
+P2NOIJ.11,labels216,1.0,1,Mentioned
+P2NOIJ.12,labels217,0.0,0,Does not mention
+P2NOIJ.12,labels217,1.0,1,Mentioned
+P3NOIJ.1,labels218,0.0,0,Does not mention
+P3NOIJ.1,labels218,1.0,1,Mentioned
+P3NOIJ.2,labels219,0.0,0,Does not mention
+P3NOIJ.2,labels219,1.0,1,Mentioned
+P3NOIJ.3,labels220,0.0,0,Does not mention
+P3NOIJ.3,labels220,1.0,1,Mentioned
+P3NOIJ.4,labels221,0.0,0,Does not mention
+P3NOIJ.4,labels221,1.0,1,Mentioned
+P3NOIJ.5,labels222,0.0,0,Does not mention
+P3NOIJ.5,labels222,1.0,1,Mentioned
+P3NOIJ.6,labels223,0.0,0,Does not mention
+P3NOIJ.6,labels223,1.0,1,Mentioned
+P3NOIJ.7,labels224,0.0,0,Does not mention
+P3NOIJ.7,labels224,1.0,1,Mentioned
+P3NOIJ.8,labels225,0.0,0,Does not mention
+P3NOIJ.8,labels225,1.0,1,Mentioned
+P3NOIJ.9,labels226,0.0,0,Does not mention
+P3NOIJ.9,labels226,1.0,1,Mentioned
+P4NOIJ.1,labels227,-5.0,-5,Does not know / Does not answer
+P4NOIJ.1,labels227,1.0,1,Good manners
+P4NOIJ.1,labels227,10.0,10,Generosity
+P4NOIJ.1,labels227,11.0,11,Obedience
+P4NOIJ.1,labels227,12.0,12,Respect for the environment
+P4NOIJ.1,labels227,13.0,13,Sense of justice-equity
+P4NOIJ.1,labels227,14.0,14,Sexual diversity
+P4NOIJ.1,labels227,15.0,15,Respect for animals
+P4NOIJ.1,labels227,2.0,2,Independence
+P4NOIJ.1,labels227,3.0,3,Hard work/ dedication to work
+P4NOIJ.1,labels227,4.0,4,Sense of responsibility
+P4NOIJ.1,labels227,5.0,5,Imagination
+P4NOIJ.1,labels227,6.0,6,Tolerance and respect for others
+P4NOIJ.1,labels227,7.0,7,Being thrifty with money
+P4NOIJ.1,labels227,8.0,8,Determination and perseverance
+P4NOIJ.1,labels227,9.0,9,Religious faith
+P4NOIJ.2,labels228,-5.0,-5,Does not know / Does not answer
+P4NOIJ.2,labels228,1.0,1,Good manners
+P4NOIJ.2,labels228,10.0,10,Generosity
+P4NOIJ.2,labels228,11.0,11,Obedience
+P4NOIJ.2,labels228,12.0,12,Respect for the environment
+P4NOIJ.2,labels228,13.0,13,Sense of justice-equity
+P4NOIJ.2,labels228,14.0,14,Sexual diversity
+P4NOIJ.2,labels228,15.0,15,Respect for animals
+P4NOIJ.2,labels228,2.0,2,Independence
+P4NOIJ.2,labels228,3.0,3,Hard work/ dedication to work
+P4NOIJ.2,labels228,4.0,4,Sense of responsibility
+P4NOIJ.2,labels228,5.0,5,Imagination
+P4NOIJ.2,labels228,6.0,6,Tolerance and respect for others
+P4NOIJ.2,labels228,7.0,7,Being thrifty with money
+P4NOIJ.2,labels228,8.0,8,Determination and perseverance
+P4NOIJ.2,labels228,9.0,9,Religious faith
+P4NOIJ.3,labels229,-5.0,-5,Does not know / Does not answer
+P4NOIJ.3,labels229,1.0,1,Good manners
+P4NOIJ.3,labels229,10.0,10,Generosity
+P4NOIJ.3,labels229,11.0,11,Obedience
+P4NOIJ.3,labels229,12.0,12,Respect for the environment
+P4NOIJ.3,labels229,13.0,13,Sense of justice-equity
+P4NOIJ.3,labels229,14.0,14,Sexual diversity
+P4NOIJ.3,labels229,15.0,15,Respect for animals
+P4NOIJ.3,labels229,2.0,2,Independence
+P4NOIJ.3,labels229,3.0,3,Hard work/ dedication to work
+P4NOIJ.3,labels229,4.0,4,Sense of responsibility
+P4NOIJ.3,labels229,5.0,5,Imagination
+P4NOIJ.3,labels229,6.0,6,Tolerance and respect for others
+P4NOIJ.3,labels229,7.0,7,Being thrifty with money
+P4NOIJ.3,labels229,8.0,8,Determination and perseverance
+P4NOIJ.3,labels229,9.0,9,Religious faith
+P4NOIJ.4,labels230,-5.0,-5,Does not know / Does not answer
+P4NOIJ.4,labels230,1.0,1,Good manners
+P4NOIJ.4,labels230,10.0,10,Generosity
+P4NOIJ.4,labels230,11.0,11,Obedience
+P4NOIJ.4,labels230,12.0,12,Respect for the environment
+P4NOIJ.4,labels230,13.0,13,Sense of justice-equity
+P4NOIJ.4,labels230,14.0,14,Sexual diversity
+P4NOIJ.4,labels230,15.0,15,Respect for animals
+P4NOIJ.4,labels230,2.0,2,Independence
+P4NOIJ.4,labels230,3.0,3,Hard work/ dedication to work
+P4NOIJ.4,labels230,4.0,4,Sense of responsibility
+P4NOIJ.4,labels230,5.0,5,Imagination
+P4NOIJ.4,labels230,6.0,6,Tolerance and respect for others
+P4NOIJ.4,labels230,7.0,7,Being thrifty with money
+P4NOIJ.4,labels230,8.0,8,Determination and perseverance
+P4NOIJ.4,labels230,9.0,9,Religious faith
+P4NOIJ.5,labels231,-5.0,-5,Does not know / Does not answer
+P4NOIJ.5,labels231,1.0,1,Good manners
+P4NOIJ.5,labels231,10.0,10,Generosity
+P4NOIJ.5,labels231,11.0,11,Obedience
+P4NOIJ.5,labels231,12.0,12,Respect for the environment
+P4NOIJ.5,labels231,13.0,13,Sense of justice-equity
+P4NOIJ.5,labels231,14.0,14,Sexual diversity
+P4NOIJ.5,labels231,15.0,15,Respect for animals
+P4NOIJ.5,labels231,2.0,2,Independence
+P4NOIJ.5,labels231,3.0,3,Hard work/ dedication to work
+P4NOIJ.5,labels231,4.0,4,Sense of responsibility
+P4NOIJ.5,labels231,5.0,5,Imagination
+P4NOIJ.5,labels231,6.0,6,Tolerance and respect for others
+P4NOIJ.5,labels231,7.0,7,Being thrifty with money
+P4NOIJ.5,labels231,8.0,8,Determination and perseverance
+P4NOIJ.5,labels231,9.0,9,Religious faith
+P5NOIJ,labels232,-5.0,-5,Does not know / Does not answer
+P5NOIJ,labels232,1.0,1,Strongly agree
+P5NOIJ,labels232,2.0,2,Agree
+P5NOIJ,labels232,3.0,3,Disagree
+P5NOIJ,labels232,4.0,4,Strongly disagree
+P6NOIJ,labels233,-5.0,-5,Does not know / Does not answer
+P6NOIJ,labels233,1.0,1,Strongly agree
+P6NOIJ,labels233,2.0,2,Agree
+P6NOIJ,labels233,3.0,3,Disagree
+P6NOIJ,labels233,4.0,4,Strongly disagree
+P7NOIJ,labels234,-1.0,-1,Don't know
+P7NOIJ,labels234,-2.0,-2,Does not answer
+P7NOIJ,labels234,1.0,1,1 It is never justified
+P7NOIJ,labels234,10.0,10,10 It is always justified
+P7NOIJ,labels234,2.0,2,2
+P7NOIJ,labels234,3.0,3,3
+P7NOIJ,labels234,4.0,4,4
+P7NOIJ,labels234,5.0,5,5
+P7NOIJ,labels234,6.0,6,6
+P7NOIJ,labels234,7.0,7,7
+P7NOIJ,labels234,8.0,8,8
+P7NOIJ,labels234,9.0,9,9
+P8NOIJ,labels235,-1.0,-1,Don't know
+P8NOIJ,labels235,-2.0,-2,Does not answer
+P8NOIJ,labels235,1.0,1,1 It is never justified
+P8NOIJ,labels235,10.0,10,10 It is always justified
+P8NOIJ,labels235,2.0,2,2
+P8NOIJ,labels235,3.0,3,3
+P8NOIJ,labels235,4.0,4,4
+P8NOIJ,labels235,5.0,5,5
+P8NOIJ,labels235,6.0,6,6
+P8NOIJ,labels235,7.0,7,7
+P8NOIJ,labels235,8.0,8,8
+P8NOIJ,labels235,9.0,9,9
+P9NOIJ,labels236,-1.0,-1,Don't know
+P9NOIJ,labels236,-2.0,-2,Does not answer
+P9NOIJ,labels236,1.0,1,1 It is never justified
+P9NOIJ,labels236,10.0,10,10 It is always justified
+P9NOIJ,labels236,2.0,2,2
+P9NOIJ,labels236,3.0,3,3
+P9NOIJ,labels236,4.0,4,4
+P9NOIJ,labels236,5.0,5,5
+P9NOIJ,labels236,6.0,6,6
+P9NOIJ,labels236,7.0,7,7
+P9NOIJ,labels236,8.0,8,8
+P9NOIJ,labels236,9.0,9,9
+P10NOIJ,labels237,-1.0,-1,Don't know
+P10NOIJ,labels237,-2.0,-2,Does not answer
+P10NOIJ,labels237,1.0,1,1 The worst
+P10NOIJ,labels237,10.0,10,10 The best
+P10NOIJ,labels237,2.0,2,2
+P10NOIJ,labels237,3.0,3,3
+P10NOIJ,labels237,4.0,4,4
+P10NOIJ,labels237,5.0,5,5
+P10NOIJ,labels237,6.0,6,6
+P10NOIJ,labels237,7.0,7,7
+P10NOIJ,labels237,8.0,8,8
+P10NOIJ,labels237,9.0,9,9
+S00N,labels238,-1.0,-1,Don't know
+S00N,labels238,-2.0,-2,Does not answer
+S00N,labels238,0.0,0,0 Citizen
+S00N,labels238,1.0,1,1
+S00N,labels238,10.0,10,10 Village
+S00N,labels238,2.0,2,2
+S00N,labels238,3.0,3,3
+S00N,labels238,4.0,4,4
+S00N,labels238,5.0,5,5
+S00N,labels238,6.0,6,6
+S00N,labels238,7.0,7,7
+S00N,labels238,8.0,8,8
+S00N,labels238,9.0,9,9
+S00N,labels238,97.0,97,Ninguno
+S0N,labels239,-5.0,-5,Does not know / Does not answer
+S0N,labels239,1.0,1,Only
+S0N,labels239,2.0,2,As a team
+S1,labels240,-1.0,-1,Don't know
+S1,labels240,-2.0,-2,Does not answer
+S1,labels240,1.0,1,Catholic
+S1,labels240,10.0,10,Protestant
+S1,labels240,11.0,11,African American Cults/umbanda
+S1,labels240,12.0,12,"Believer, not belong to the church"
+S1,labels240,13.0,13,Agnostic
+S1,labels240,14.0,14,Atheist
+S1,labels240,2.0,2,Evangelical (no specific)
+S1,labels240,3.0,3,Evangelican baptism
+S1,labels240,4.0,4,Evangelical methodist
+S1,labels240,5.0,5,Evangelical Pentecostal
+S1,labels240,6.0,6,Adventist
+S1,labels240,7.0,7,Jehovah's Witnesses
+S1,labels240,8.0,8,Mormon
+S1,labels240,9.0,9,Jewish
+S1,labels240,96.0,96,Other
+S1,labels240,97.0,97,None
+S1A,labels241,-1.0,-1,Don't know
+S1A,labels241,-2.0,-2,Does not answer
+S1A,labels241,-3.0,-3,Not applicable
+S1A,labels241,1.0,1,Very devout
+S1A,labels241,2.0,2,Devout
+S1A,labels241,3.0,3,Not very devout
+S1A,labels241,4.0,4,Not devout at all
+S2,labels242,-1.0,-1,Don't know
+S2,labels242,-2.0,-2,Does not answer
+S2,labels242,1.0,1,Upper class
+S2,labels242,2.0,2,Upper-Middle class
+S2,labels242,3.0,3,Middle class
+S2,labels242,4.0,4,Lower-Middle class
+S2,labels242,5.0,5,Lower class
+S3,labels243,-1.0,-1,Don't know
+S3,labels243,-2.0,-2,Does not answer
+S3,labels243,1.0,1,Never
+S3,labels243,2.0,2,Rarely
+S3,labels243,3.0,3,Sometimes
+S3,labels243,4.0,4,Often
+S4,labels244,-5.0,-5,Does not know / Does not answer
+S4,labels244,1.0,1,Very concerned
+S4,labels244,2.0,2,Concerned
+S4,labels244,3.0,3,A little concerned
+S4,labels244,4.0,4,Not at all concerned
+S4,labels244,5.0,5,"Don’t have job (Unemployed, student, housewife, retired)"
+S5,labels245,-1.0,-1,Don't know
+S5,labels245,-2.0,-2,No answer
+S5,labels245,1.0,1,"It’s enough, we can save"
+S5,labels245,2.0,2,"It’s just enough, we don’t have major problems"
+S5,labels245,3.0,3,"It’s not enough, we have problems"
+S5,labels245,4.0,4,"It’s not enough, we have major problems"
+S6,labels246,-5.0,-5,Does not know / Does not answer
+S6,labels246,1.0,1,"Yes, myself"
+S6,labels246,2.0,2,"Yes, a family member"
+S6,labels246,3.0,3,"Yes, both"
+S6,labels246,4.0,4,Not getting any help
+S7,labels247,-1.0,-1,Don't know
+S7,labels247,-2.0,-2,Does not answer
+S7,labels247,1.0,1,Asian
+S7,labels247,2.0,2,Black
+S7,labels247,3.0,3,Indigenous
+S7,labels247,4.0,4,Mestizo
+S7,labels247,5.0,5,Mulatto
+S7,labels247,6.0,6,White
+S7,labels247,7.0,7,Other race
+S8,labels248,-5.0,-5,Don't know / No answer
+S8,labels248,1.0,1,Yes
+S8,labels248,2.0,2,No
+S9,labels249,1.0,1,Yes (IS HEAD OF HOUSEHOLD)
+S9,labels249,2.0,2,No
+S10,labels250,-1.0,-1,Don't know
+S10,labels250,-2.0,-2,Does not answer
+S10,labels250,-3.0,-3,Not applicable
+S10,labels250,11.0,11,11
+S10,labels250,12.0,12,12
+S10,labels250,13.0,13,13
+S10,labels250,14.0,14,14
+S10,labels250,15.0,15,15
+S10,labels250,16.0,16,16
+S10,labels250,17.0,17,17
+S10,labels250,18.0,18,18
+S10,labels250,19.0,19,19
+S11,labels251,1.0,1,No studies
+S11,labels251,10.0,10,9 years
+S11,labels251,11.0,11,10 years
+S11,labels251,12.0,12,11 year
+S11,labels251,13.0,13,12 years
+S11,labels251,14.0,14,Incomplete universitary studies
+S11,labels251,15.0,15,Complete universitary studies
+S11,labels251,16.0,16,Superior institute/ academy/ incomplete technical studies
+S11,labels251,17.0,17,Superior institute/ academy/ complete technical studies
+S11,labels251,2.0,2,1 year
+S11,labels251,3.0,3,2 years
+S11,labels251,4.0,4,3 years
+S11,labels251,5.0,5,4 years
+S11,labels251,6.0,6,5 years
+S11,labels251,7.0,7,6 years
+S11,labels251,8.0,8,7 years
+S11,labels251,9.0,9,8 years
+S12,labels252,0.0,0,No data
+S12,labels252,1.0,1,No studies
+S12,labels252,10.0,10,9 years
+S12,labels252,11.0,11,10 years
+S12,labels252,12.0,12,11 year
+S12,labels252,13.0,13,12 years
+S12,labels252,14.0,14,Incomplete universitary studies
+S12,labels252,15.0,15,Complete universitary studies
+S12,labels252,16.0,16,Superior institute/ academy/ incomplete technical studies
+S12,labels252,17.0,17,Superior institute/ academy/ complete technical studies
+S12,labels252,2.0,2,1 year
+S12,labels252,3.0,3,2 years
+S12,labels252,4.0,4,3 years
+S12,labels252,5.0,5,4 years
+S12,labels252,6.0,6,5 years
+S12,labels252,7.0,7,6 years
+S12,labels252,8.0,8,7 years
+S12,labels252,9.0,9,8 years
+S13P1STINT.1,labels253,0.0,0,Does not mention
+S13P1STINT.1,labels253,1.0,1,Mentioned
+S13P1STINT.2,labels254,0.0,0,Does not mention
+S13P1STINT.2,labels254,1.0,1,Mentioned
+S13P1STINT.3,labels255,0.0,0,Does not mention
+S13P1STINT.3,labels255,1.0,1,Mentioned
+S13P1STINT.4,labels256,0.0,0,Does not mention
+S13P1STINT.4,labels256,1.0,1,Mentioned
+S13P1STINT.5,labels257,0.0,0,Does not mention
+S13P1STINT.5,labels257,1.0,1,Mentioned
+S13P1STINT.6,labels258,0.0,0,Does not mention
+S13P1STINT.6,labels258,1.0,1,Mentioned
+P2NINT,labels259,-3.0,-3,Not applicable (You did not purchase through e-commerce)
+P2NINT,labels259,-5.0,-5,Does not know / Does not answer
+P2NINT,labels259,1.0,1,Very satisfied
+P2NINT,labels259,2.0,2,Quite satisfied
+P2NINT,labels259,3.0,3,Not very satisfied
+P2NINT,labels259,4.0,4,Not at all satisfied
+P3NINT,labels260,-5.0,-5,Does not know / Does not answer
+P3NINT,labels260,1.0,1,Strongly agree
+P3NINT,labels260,2.0,2,Agree
+P3NINT,labels260,3.0,3,Disagree
+P3NINT,labels260,4.0,4,Strongly disagree
+P4NINT.1,labels261,0.0,0,Does not mention
+P4NINT.1,labels261,1.0,1,Mentioned
+P4NINT.2,labels262,0.0,0,Does not mention
+P4NINT.2,labels262,1.0,1,Mentioned
+P4NINT.3,labels263,0.0,0,Does not mention
+P4NINT.3,labels263,1.0,1,Mentioned
+P4NINT.4,labels264,0.0,0,Does not mention
+P4NINT.4,labels264,1.0,1,Mentioned
+P4NINT.5,labels265,0.0,0,Does not mention
+P4NINT.5,labels265,1.0,1,Mentioned
+P4NINT.6,labels266,0.0,0,Does not mention
+P4NINT.6,labels266,1.0,1,Mentioned
+P4NINT.7,labels267,0.0,0,Does not mention
+P4NINT.7,labels267,1.0,1,Mentioned
+P4NINT.8,labels268,0.0,0,Does not mention
+P4NINT.8,labels268,1.0,1,Mentioned
+P4NINT.9,labels269,0.0,0,Does not mention
+P4NINT.9,labels269,1.0,1,Mentioned
+P4NINT.10,labels270,0.0,0,Does not mention
+P4NINT.10,labels270,1.0,1,Mentioned
+S14M.1,labels271,0.0,0,Does not mention
+S14M.1,labels271,1.0,1,Mentioned
+S14M.2,labels272,0.0,0,Does not mention
+S14M.2,labels272,1.0,1,Mentioned
+S14M.3,labels273,0.0,0,Does not mention
+S14M.3,labels273,1.0,1,Mentioned
+S14M.4,labels274,0.0,0,Does not mention
+S14M.4,labels274,1.0,1,Mentioned
+S14M.5,labels275,0.0,0,Does not mention
+S14M.5,labels275,1.0,1,Mentioned
+S14M.6,labels276,0.0,0,Does not mention
+S14M.6,labels276,1.0,1,Mentioned
+S14M.7,labels277,0.0,0,Does not mention
+S14M.7,labels277,1.0,1,Mentioned
+S14M.8,labels278,0.0,0,Does not mention
+S14M.8,labels278,1.0,1,Mentioned
+S14M.9,labels279,0.0,0,Does not mention
+S14M.9,labels279,1.0,1,Mentioned
+S14M.10,labels280,0.0,0,Does not mention
+S14M.10,labels280,1.0,1,Mentioned
+S14M.11,labels281,0.0,0,Does not mention
+S14M.11,labels281,1.0,1,Mentioned
+S15A,labels282,1.0,1,Spanish
+S15A,labels282,2.0,2,Portuguese
+S15A,labels282,3.0,3,Indigenous language/Indian
+S15A,labels282,4.0,4,Other
+S15B,labels283,1.0,1,Spanish
+S15B,labels283,2.0,2,Portuguese
+S15B,labels283,3.0,3,Indigenous language/Indian
+S15B,labels283,4.0,4,Other
+S16,labels284,-5.0,-5,Does not know / Does not answer
+S16,labels284,1.0,1,Yes
+S16,labels284,2.0,2,No
+S17,labels285,-5.0,-5,NR/No disponible
+S17.A,labels286,0.0,0,NR
+S17.B,labels287,0.0,0,NR
+S17.C,labels288,0.0,0,NR
+S18.A,labels289,1.0,1,Self-employed
+S18.A,labels289,2.0,2,Salaried employee in a state company
+S18.A,labels289,3.0,3,Salaried employee in a private company
+S18.A,labels289,4.0,4,Temporarily out of work
+S18.A,labels289,5.0,5,Retired/pensioner
+S18.A,labels289,6.0,6,Don’t work/responsible for shopping and housework
+S18.A,labels289,7.0,7,Student
+S18.B,labels290,-3.0,-3,Not applicable
+S18.B,labels290,1.0,1,"Professional (doctor, lawyer, accountant, architect)"
+S18.B,labels290,2.0,2,Business owner
+S18.B,labels290,3.0,3,Farmer/fisherman
+S18.B,labels290,4.0,4,"Self-employed, informal"
+S18.B,labels290,5.0,5,Professional
+S18.B,labels290,6.0,6,Senior management
+S18.B,labels290,7.0,7,Middle management
+S18.B,labels290,8.0,8,Other
+S19,labels291,-3.0,-3,Not applicable
+S19,labels291,1.0,1,"Professional (doctor, lawyer, accountant, architect)"
+S19,labels291,2.0,2,Business owner
+S19,labels291,3.0,3,Farmer/fisherman
+S19,labels291,4.0,4,"Self-employed, informal"
+S19,labels291,5.0,5,Professional
+S19,labels291,6.0,6,Senior management
+S19,labels291,7.0,7,Middle management
+S19,labels291,8.0,8,Other
+S20A,labels292,-5.0,-5,Does not know / Does not answer
+S20A,labels292,1.0,1,Yes
+S20A,labels292,2.0,2,No
+S20B,labels293,-5.0,-5,Does not know / Does not answer
+S20B,labels293,1.0,1,Yes
+S20B,labels293,2.0,2,No
+S20C,labels294,-5.0,-5,Does not know / Does not answer
+S20C,labels294,1.0,1,Yes
+S20C,labels294,2.0,2,No
+S20D,labels295,-5.0,-5,Does not know / Does not answer
+S20D,labels295,1.0,1,Yes
+S20D,labels295,2.0,2,No
+S20E,labels296,-5.0,-5,Does not know / Does not answer
+S20E,labels296,1.0,1,Yes
+S20E,labels296,2.0,2,No
+S20F,labels297,-5.0,-5,Does not know / Does not answer
+S20F,labels297,1.0,1,Yes
+S20F,labels297,2.0,2,No
+S20G,labels298,-5.0,-5,Does not know / Does not answer
+S20G,labels298,1.0,1,Yes
+S20G,labels298,2.0,2,No
+S20H,labels299,-5.0,-5,Does not know / Does not answer
+S20H,labels299,1.0,1,Yes
+S20H,labels299,2.0,2,No
+S20I,labels300,-5.0,-5,Does not know / Does not answer
+S20I,labels300,1.0,1,Yes
+S20I,labels300,2.0,2,No
+S20J,labels301,-5.0,-5,Does not know / Does not answer
+S20J,labels301,1.0,1,Yes
+S20J,labels301,2.0,2,No
+S20K,labels302,-5.0,-5,Does not know / Does not answer
+S20K,labels302,1.0,1,Yes
+S20K,labels302,2.0,2,No
+S21A,labels303,-1.0,-1,Don't know/Don't remember
+S21A,labels303,-2.0,-2,Does not answer
+S21A,labels303,-3.0,-3,Not applicable / Not studied / Not Head of Household
+S21A,labels303,-6.0,-6,Is studying
+S21A,labels303,11.0,11,11
+S21A,labels303,12.0,12,12
+S21A,labels303,13.0,13,13
+S21A,labels303,14.0,14,14
+S21A,labels303,15.0,15,15
+S21A,labels303,16.0,16,16
+S21A,labels303,17.0,17,17
+S21A,labels303,18.0,18,18
+S21A,labels303,19.0,19,19
+S21B,labels304,0.0,0,No data
+S21B,labels304,1.0,1,No studies
+S21B,labels304,10.0,10,9 years
+S21B,labels304,11.0,11,10 years
+S21B,labels304,12.0,12,11 year
+S21B,labels304,13.0,13,12 years
+S21B,labels304,14.0,14,Incomplete universitary studies
+S21B,labels304,15.0,15,Complete universitary studies
+S21B,labels304,16.0,16,Superior institute/ academy/ incomplete technical studies
+S21B,labels304,17.0,17,Superior institute/ academy/ complete technical studies
+S21B,labels304,2.0,2,1 year
+S21B,labels304,3.0,3,2 years
+S21B,labels304,4.0,4,3 years
+S21B,labels304,5.0,5,4 years
+S21B,labels304,6.0,6,5 years
+S21B,labels304,7.0,7,6 years
+S21B,labels304,8.0,8,7 years
+S21B,labels304,9.0,9,8 years
+S22A,labels305,-3.0,-3,Not applicable
+S22A,labels305,1.0,1,Self-employed
+S22A,labels305,2.0,2,Salaried employee in a State company
+S22A,labels305,3.0,3,Salaried employee in a private company
+S22A,labels305,4.0,4,Temporarily out of work
+S22A,labels305,5.0,5,Retired/pensioner
+S22A,labels305,6.0,6,Doesn’t work/responsible for Shopping and housework
+S22A,labels305,7.0,7,Student
+S22B,labels306,-2.0,-2,Does not answer
+S22B,labels306,-3.0,-3,Not applicable
+S22B,labels306,1.0,1,"Professional (doctor, lawyer, accountant, architect)"
+S22B,labels306,2.0,2,Business owner
+S22B,labels306,3.0,3,Farmer/fisherman
+S22B,labels306,4.0,4,"Self-employed, informal"
+S22B,labels306,5.0,5,Professional
+S22B,labels306,6.0,6,Senior management
+S22B,labels306,7.0,7,Middle management
+S22B,labels306,8.0,8,Other
+S23,labels307,-2.0,-2,Does not answer
+S23,labels307,-3.0,-3,Not applicable
+S23,labels307,1.0,1,"Professional (doctor, lawyer, accountant, architect)"
+S23,labels307,2.0,2,Business owner
+S23,labels307,3.0,3,Farmer/fisherman
+S23,labels307,4.0,4,"Self-employed, informal"
+S23,labels307,5.0,5,Professional
+S23,labels307,6.0,6,Senior management
+S23,labels307,7.0,7,Middle management
+S23,labels307,8.0,8,Other
+S24,labels308,1.0,1,Muy bueno
+S24,labels308,2.0,2,Bueno
+S24,labels308,3.0,3,Regular
+S24,labels308,4.0,4,Malo
+S24,labels308,5.0,5,Muy malo
+S25,labels309,1.0,1,It took place without interference
+S25,labels309,2.0,2,It took place inside the home
+S25,labels309,3.0,3,It took place in the presence of other people
+S25,labels309,4.0,4,There was interference from noise/people
+REEDUC.1,labels310,1.0,1,Illiterate
+REEDUC.1,labels310,2.0,2,Incomplete basic education
+REEDUC.1,labels310,3.0,3,Complete basic education
+REEDUC.1,labels310,4.0,4,"Incomplete secondary education, middle education, technical education"
+REEDUC.1,labels310,5.0,5,"Complete secondary education, middle education, technical education"
+REEDUC.1,labels310,6.0,6,Incomplete higher education
+REEDUC.1,labels310,7.0,7,Complete higher education
+REEDUC.2,labels311,0.0,0,No data
+REEDUC.2,labels311,1.0,1,Illiterate
+REEDUC.2,labels311,2.0,2,Incomplete basic education
+REEDUC.2,labels311,3.0,3,Complete basic education
+REEDUC.2,labels311,4.0,4,"Incomplete secondary education, middle education, technical education"
+REEDUC.2,labels311,5.0,5,"Complete secondary education, middle education, technical education"
+REEDUC.2,labels311,6.0,6,Incomplete higher education
+REEDUC.2,labels311,7.0,7,Complete higher education
+REEDUC.3,labels312,-3.0,-3,Not applicable
+REEDUC.3,labels312,0.0,0,No data
+REEDUC.3,labels312,1.0,1,Illiterate
+REEDUC.3,labels312,2.0,2,Incomplete basic education
+REEDUC.3,labels312,3.0,3,Complete basic education
+REEDUC.3,labels312,4.0,4,"Incomplete secondary education, middle education, technical education"
+REEDUC.3,labels312,5.0,5,"Complete secondary education, middle education, technical education"
+REEDUC.3,labels312,6.0,6,Incomplete higher education
+REEDUC.3,labels312,7.0,7,Complete higher education
+REEDAD,labels313,1.0,1,16-25
+REEDAD,labels313,2.0,2,26-40
+REEDAD,labels313,3.0,3,41-60
+REEDAD,labels313,4.0,4,61 or more
+PERPART,labels314,1.0,1,Government
+PERPART,labels314,2.0,2,Opposition
+PERPART,labels314,3.0,3,Other
+PERPART,labels314,4.0,4,No party mentioned
+FAMPART,labels315,0.0,0,"(Vote null / white, Do not vote / none)"
+FAMPART,labels315,10.0,10,Green parties
+FAMPART,labels315,20.0,20,Communist parties
+FAMPART,labels315,30.0,30,Social Democratic Parties
+FAMPART,labels315,40.0,40,Liberal Parties
+FAMPART,labels315,50.0,50,Christian Democrat Parties
+FAMPART,labels315,60.0,60,Conservative Parties
+FAMPART,labels315,70.0,70,Nationalist Parties
+FAMPART,labels315,90.0,90,Ethnic and Regional Parties
+FAMPART,labels315,95.0,95,Political parties with specific themes
+FAMPART,labels315,98.0,98,Electoral alliances (diverse origins)
+FAMPART,labels315,99.0,99,"Missing (Non-Family Parties, Other)"
