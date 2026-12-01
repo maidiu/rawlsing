@@ -2,7 +2,7 @@
 
 ## G4-B B01 — matching proposed paired addition
 
-Proposed MD: CO-CIC-017.03, NEIGHBOR-CIC-016.05, NEIGHBOR-CIC-016.06, NEIGHBOR-CIC-016.07; isolated documentary refinement of R17, machine `3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7`. Four constituent causal distinctions added without promotion or change to 187 inherited grades, 58 clusters or 719 routes. 191 candidate criteria. Preserve R39 + MII, #907 MI correction and existing task/native holds. HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only. No new runtime execution or independent criterion review; no protected receiving.
+Proposed MD: CO-CIC-017.03, NEIGHBOR-CIC-016.05, NEIGHBOR-CIC-016.06, NEIGHBOR-CIC-016.07; isolated documentary refinement of R17, machine `4287ce8fedecedfa7762134ebb8ce6974477abb8`. Four constituent causal distinctions added without promotion or change to 187 inherited grades, 58 clusters or 719 routes. 191 candidate criteria. Preserve R39 + MII, #907 MI correction and existing task/native holds. HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only. No new runtime execution or independent criterion review; no protected receiving.
 
 Matching proposed JSON (not applied):
 
@@ -11,7 +11,7 @@ Matching proposed JSON (not applied):
   "sorok_g4_b_adversarial_constitutive_b01": {
     "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
     "candidate_predecessor": "9c290cfa5deb3388747fbc3b838793f5da912886",
-    "machine_blob": "3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7",
+    "machine_blob": "4287ce8fedecedfa7762134ebb8ce6974477abb8",
     "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
     "protected_pair_blobs": {
       "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
@@ -34,6 +34,33 @@ Matching proposed JSON (not applied):
     "independent_criterion_review": false,
     "protected_authority": false,
     "hold": "HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only."
+  }
+}
+```
+
+## G4-A A1 — matching proposed paired addition (not adopted)
+
+Proposed MD: A1 bounded documentary constituent correspondence only. Machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`, predecessor `9c290cfa5deb3388747fbc3b838793f5da912886`; 9 effective parents / 67 original constituent identities / 8 causal joints / 20 existing criteria. No primary grade change. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged; MI #907 separately protected; no lease or adoption. Remaining: complete effective corpus, authority/currentness, independent review and actual HOME incorporation. Competent PROGRAMMA receiving only.
+
+Proposed matching JSON addition (merge only by competent owner):
+
+```json
+{
+  "sorok_g4_a1_temporal_constituent_correspondence_candidate": {
+    "scope": "A1 bounded documentary constituent correspondence only",
+    "candidate_machine_blob": "83b82e9a080c8d6a6cdf445437eb83fabcd71d8a",
+    "predecessor": "9c290cfa5deb3388747fbc3b838793f5da912886",
+    "parents": 9,
+    "original_constituent_identities": 67,
+    "existing_criteria": 20,
+    "causal_joints": 8,
+    "primary_grade_change": false,
+    "protected_pair_base": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "protected_status": "R39+MII unchanged; MI #907 separately protected; no lease or adoption",
+    "remaining": "complete effective corpus, authority/currentness, independent review and actual HOME incorporation"
   }
 }
 ```

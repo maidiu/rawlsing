@@ -2,7 +2,7 @@
 
 ## G4-B B01 — relational causation beyond witnessed reception (2026-11-30)
 
-**PROVISIONAL_HOME_INTERPRETATION__OWNER_RECEIVING_HELD.** Machine `3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7`, isolated from A R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. Four additional criteria in existing clusters; 191 total / 58 clusters / 719 conserved routes. All 187 predecessor criteria and their grades survive. None of the four additions claims criterion execution, independent review or protected receiving. The denominator increase measures articulation, not realization.
+**PROVISIONAL_HOME_INTERPRETATION__OWNER_RECEIVING_HELD.** Machine `4287ce8fedecedfa7762134ebb8ce6974477abb8`, derived from A R17; A1 14ef715086068c4c85e2365de6af53c73d1c1aaa independently conserved, originating cut `9c290cfa5deb3388747fbc3b838793f5da912886`. Four additional criteria in existing clusters; 191 total / 58 clusters / 719 conserved routes. All 187 predecessor criteria and their grades survive. None of the four additions claims criterion execution, independent review or protected receiving. The denominator increase measures articulation, not realization.
 
 **Adversarial finding:** reception of a witnessed event, formation of a belief, and operation of a relationship in subsequent material and psychic development are not equivalent. R3/R5 retain valuable bounded evidence and explicitly preserve residuals. Their parent routes do not individually adjudicate the following constituent functions. These are independent, contingent possibilities, not mandatory co-occurring outcomes.
 
@@ -14,6 +14,214 @@
 **Historical and implementation boundary:** Court9 six-grain distinction (blob `f31e9f08c71e94c44ca05e4b83ff18dfcaebb4d4`) remains an open court, not adoption; retain separate counterpart model and relation-conditioned organization. At R87 `9928a747bbedd0b9af9ac1b5c52a24b396b4aaac`, inspected relational_metabolism.py L308–350 and runtime.py L1535–1548: bounded prior model rows enter witnessed developmental proposal, not explicit direct actor_attempt field at L478–503; indirect situated path not excluded. R26 test L48–170 and R57 named tests observed in CO job 141044881443 (773 tests each normal/optimized, both OK); R48 mechanism L247–347 inspected, prior execution attributed to R5. No new runtime tests, universal absence, executed failure or new upstream adjudication. Exact source blobs and A/B routes are in the four machine rows.
 
 **Remaining and custody:** selected NEIGHBOR effective amendments checked; selected CO A/B original propositions checked, full CO effective overlay replay held. A/PM adjudication, competent HOME incorporation and protected receiving remain pending. Do not replace R17, historical source/consumer evidence or owner authority. Recheck independent exact A head before integration; if IDs collide, reconcile rather than renumber silently. Proposed matching pair in existing PROPOSED_PROTECTED_RECEIVING_20261121.md. Next: determine whether actual causal effects of historically formed relations on other relations, especially material authority and changed practical possibility, have separately conserved effective A/B leaves and actual consumer routes. No repetitive general extraction and no construction blockade.
+
+## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
+
+Machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`, predecessor R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. Nine effective HOMESPEC parents / 67 original leaf identities / eight causal joints / 20 existing criteria. No new criterion, inventory, primary grade or original function identity. Effective parent records and leaf routing are stored in the existing CIC refinement round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A1-20261130`; all prior values inverse-equality verified. Exact source and amendment provenance below. The 67 are source identities, not independent functionality or a percentage of realization.
+
+**Joined causal meaning:** actual independent ordinary life changes or sustains the conditions of subsequent recruitment; semantic checkpoint reads its products, it does not own the interval. Qualified compression conserves unequal labor, opportunity and cost without manufacturing subjective events. A world clock, activity duration, readiness/learned facility, subjective effort, human control handoff and external availability cannot stand in for one another. Human absence is not an authored fictional act. RŪḤ is the question of who bears reproductive work and who can exercise the powers and time thereby made available. Lawful unchanged continuation requires neither dramatic consequence nor later human return. Positive later efficacy must have a real subsequent consumer when claimed.
+
+### Eight navigable joints
+
+#### Independent interval produces history; checkpoint consumes it
+
+Existing criteria: CO-CIC-024.02, CO-CIC-032.01, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.03. Original leaf IDs: CO-A-R109.C01, CO-A-R109.C02, CO-A-R109.C03, CO-A-R109.C04, CO-A-R109.C07, CO-A-R109.C08, CO-A-R110.C02, CO-A-R110.C03, B-CO-R151.01, B-CO-R151.02, B-CO-R151.06, B-CO-R151.14, B-CO-R152.05, NEI-A-R080.C01, NB-R105.C1, NB-R105.C4, NB-R109.C1, NB-R109.C2.
+
+**Capital:** R6 joined R31 matched 300-day histories; R87 ordinary_life.passage qualifies allocation, practice, body and actual period; continuity_clock.continue_mixed_history consumes background intervals and independent actor steps. No fresh execution.
+
+**Residual:** Actual continuation may maintain or fail to transform; no compulsory event, revelation, development or human return. A claimed later causal effect requires a competent consumer. Cadence must not be substituted for duration or proof of all ordinary-life domains.
+
+#### Generation-V3 mode-specific invocation versus actual life
+
+Existing criteria: CO-CIC-024.02, CO-CIC-032.01. Original leaf IDs: CO-A-R110.C01.
+
+**Capital:** R17 differentiated qualified physical duration from detail cadence; continuity_clock explicitly calls cadence research resolution.
+
+**Residual:** 3–5 prospective surfaces/one combined invocation is a specified generation-V3 extension, not universal live-V3 architecture. Preserve amended alternative witness; ordered realized events—not proposed surfaces—constitute history.
+
+#### Distinct world, bodily, learning and biographical clocks
+
+Existing criteria: CO-CIC-024.05, NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-007.02. Original leaf IDs: CO-A-R112.C02, B-CO-R151.13, NEI-A-R080.C03, NEI-A-R080.C04, NEI-A-R080.C05, NEI-A-R080.C07, NB-R106.C1, NB-R106.C2, NB-R106.C3, NB-R106.C5, NB-R106.C6.
+
+**Capital:** R10 inherited protected P4/P5 action-relative duration/control return; R17 current mixed history has modeled clock and research cadence; modern NEI typed action clock is bounded, not full equivalence.
+
+**Residual:** No universal conversion from tokens, interface handoff, notifications or external-human calendar to actual scene duration, age or work. Exact real/fictional calendar correspondence and modern duration consumer remain unestablished.
+
+#### Allocation, performed activity, subjective effort and rest
+
+Existing criteria: CO-CIC-004.01, CO-CIC-024.05, CO-CIC-024.06, NEIGHBOR-CIC-017.05. Original leaf IDs: CO-A-R112.C03, CO-A-R112.C04, CO-A-R112.C05, B-CO-R151.16, B-CO-R152.01, B-CO-R152.02, B-CO-R152.03, B-CO-R152.04, B-CO-R152.07, B-CO-R152.09.
+
+**Capital:** R87 runtime.step applies body costs on performed/affected actors; ordinary_life.passage qualifies period allocation and coarse nutrition/rest. Source and bounded receipt only.
+
+**Residual:** Allocated time does not establish performance, effort or sleep; quiet is not rest; rupture is not necessarily psychic wound. Same schedule with different fluency, bodily condition, aid or monitoring can mean different effort. Source alias CO-A-R112.C04/C05 one nonentailment, two source routes; B-CO-R151.16 also has no invented speech/memory/action boundary.
+
+#### Order, material and social distribution of actual use-time
+
+Existing criteria: CO-CIC-024.02, CO-CIC-024.06, CO-CIC-019.01, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-017.05. Original leaf IDs: CO-A-R109.C11, CO-A-R112.C01, B-CO-R151.07, B-CO-R151.17, B-CO-R152.10, NEI-A-R080.C08, NB-R109.C3.
+
+**Capital:** R6 matched R31 histories retained distinct maternal wages/care, later father/mother address and WAIT/CARE; R44 discontinuities and R84 birth retain independent cost and binding temporal order. Prior evidence conserved, not expanded.
+
+**Residual:** Equal total time/cost does not mean same opportunity or organization; trace who sustains life and who gains usable time/attention. RŪḤ: material reproduction changes the conditions of recruitment and expenditure, not a time scalar. Same aggregate with different order of readiness/means/Other availability remains a discriminating comparison, not compulsory runtime.
+
+#### Readiness, exercise, access, retention and refunctioning
+
+Existing criteria: CO-CIC-004.01, CO-CIC-004.02, CO-CIC-024.04, CO-CIC-024.05, CO-CIC-024.06. Original leaf IDs: B-CO-R151.03, B-CO-R151.04, B-CO-R151.05, B-CO-R151.08, B-CO-R151.09, B-CO-R151.10, B-CO-R152.05, B-CO-R152.06, B-CO-R152.08.
+
+**Capital:** R6 matched age materially different history, R87 conserve_compressed_practice and mature are distinct calls; existing ordinary allocation can withhold an opportunity.
+
+**Residual:** Age is not learned facility; lack of exercise need not erase ability or motive. Restored means reopening old operation is not new learning; changed organization may require different method. Keep readiness/means/exercise/cooperation/significance/sedimentation/refunctioning independently qualified; no blanket claim of their execution.
+
+#### Qualified compression and negative historical authority
+
+Existing criteria: CO-CIC-024.03, CO-CIC-025.01, CO-CIC-025.03, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-017.05. Original leaf IDs: CO-A-R109.C05, CO-A-R109.C06, CO-A-R109.C09, CO-A-R109.C10, B-CO-R151.11, B-CO-R151.12, B-CO-R151.15, B-CO-R151.16, NEI-A-R080.C06, NB-R106.C4, NB-R109.C2, NB-R109.C3.
+
+**Capital:** R87 ordinary_life period records actual allocation, withheld process and practice refs, cannot_warrant UNRECORDED_SPECIFIC_OCCURRENCE; continuity_clock guards independent progression; R6 and R17 scoped receipt.
+
+**Residual:** Distinguish qualified recurrence, known denied opportunity, ignored attempt, valid no-change and unmodeled gap. Aggregate cannot mint exact speech, memory or action; no invented observation. B-CO-R151.16 overlaps effort but retains both aspects.
+
+#### Independent human calendar, nonuse and continuing person
+
+Existing criteria: CO-CIC-025.02, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-002.02, NEIGHBOR-CIC-002.03. Original leaf IDs: NEI-A-R080.C02, NEI-A-R080.C07, NB-R105.C2, NB-R105.C3, NB-R106.C5, NB-R106.C6.
+
+**Capital:** R6/R17 independent absence boundary; continuity_clock refuses present visitor and conserves visitor events; R52 fail-closed outer operation is not actual delivery/attention.
+
+**Residual:** Neither freeze nor coerced check-ins; actual commitments can bind, unused service cannot be manufactured into harm. No fabricated discretionary participation, and no required later return. Adjacent appointment/retroactive rights R081/R082 and other parents not exhaustively adjudicated here.
+
+### Effective source correspondence — original identities and scope retained
+
+#### CO-A-R109 — Adequate generated ordinary-life coverage
+
+Base blob `075d7d32ed77d26114d7a907c47dc67fb95c20fc`; applied REPLACE_MINIMUM @ `09e93de93be97784610b10180d7f1b28a95eac99`. Minimum: Actual qualified ordinary interval includes care, bodily change or practice and changes later real operation. Matched denied opportunity does not confer missing practice; no invented exact microexperience.. 
+
+- `CO-A-R109.C01` Historical formation requires generated ordinary-life coverage, not selected luminous episodes plus elapsed time → interval.
+- `CO-A-R109.C02` Care, growth, school, transport, work, play and institutions have different coverage requirements → interval.
+- `CO-A-R109.C03` Interval produces history, checkpoint operates on its products → interval.
+- `CO-A-R109.C04` Actual coordination, discrimination, bodily recovery, Other work, recurrence and material changes can affect next event before next invocation → interval.
+- `CO-A-R109.C05` Qualified aggregate supports bounded consequence without invented microexperience → compression.
+- `CO-A-R109.C06` Unsampled interval neither frozen psyche nor license to invent → compression.
+- `CO-A-R109.C07` Ordinary life not waiting room between dramatic scenes → interval.
+- `CO-A-R109.C08` Ordinary period can form organization without drama and dramatic event leave none → interval.
+- `CO-A-R109.C09` Actual recurrence, known lack of opportunity, ignored attempt, valid no-change and unmodeled interval distinct → compression.
+- `CO-A-R109.C10` Aggregate creates no exact speech, memory or action → compression.
+- `CO-A-R109.C11` Actual sequence, variability and conditions qualify expectation from repeated practice, e.g. twenty dinners vs one sentence → order_cost.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### CO-A-R110 — Generation cadence versus inter-event actuality
+
+Base blob `075d7d32ed77d26114d7a907c47dc67fb95c20fc`; applied AMEND_CONDITION @ `09e93de93be97784610b10180d7f1b28a95eac99`; SET_REQUIREMENT_SCOPE @ `09e93de93be97784610b10180d7f1b28a95eac99`; REPLACE_MINIMUM @ `09e93de93be97784610b10180d7f1b28a95eac99`. Minimum: Actual interval between semantic checkpoints changes an already acquired operation or its eligibility; next real event uses changed condition. Compare equal invocation count and distinct actual intervals, not frozen psyche or age-granted competence.. General inter-event actuality is constitutive. C01 is binding for user-directed ordinary generation-V3, not a compulsory call shape for all activity.
+
+- `CO-A-R110.C01` In user-directed ordinary generation-V3 mode specifically, one combined invocation interprets previous settled events in order and proposes 3–5 prospective surfaces; ordered competent realization and independent inter-event life follow. Not the universal shape of psychic operation or live-V3. → cadence.
+- `CO-A-R110.C02` Psychic life not confined to semantic sampling boundaries → interval.
+- `CO-A-R110.C03` Interval may refunction existing powers without new formation → interval.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### CO-A-R112 — Ordered multi-clock development
+
+Base blob `075d7d32ed77d26114d7a907c47dc67fb95c20fc`; applied A09D3R1-P18 @ `5009850e889e66dfd073762caceee062a49dad68`; A09D5B-P04 @ `307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e`. Minimum: Hold aggregate elapsed duration and materially comparable resources fixed; vary actual order of opportunity, bodily readiness, acquired means, practice and Other availability. At least one opportunity actually meets a different constituted capacity, changing subsequent exercise/acquisition. Preserve actual interval evidence and no invented microevents. Independent clocks and real cost, not age or hours scalar.. C04 and C05 preserve the same nonentailment (reserve/allocated free time does not establish actual rest/sleep) through two source passages. They are one functional distinction with two source correspondences, not two independent grades. C03 separately concerns allocated activity duration versus actual performance and subjective effort. Keep temporal ordering, distinct clocks and genuine differently ordered histories.
+
+- `CO-A-R112.C01` Equal elapsed durations can contain differently ordered actual activities and costs → order_cost.
+- `CO-A-R112.C02` Sensory seconds, bodily/work hours, practice weeks, maturation/institution years and biographical revaluation have distinct clocks/laws → clocks.
+- `CO-A-R112.C03` Allocated duration not actual performance or subjective effort → effort.
+- `CO-A-R112.C04` Reserve/free time not actual sleep/rest → effort.
+- `CO-A-R112.C05` Allocated free time does not establish rest → effort.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### B-CO-R151 — Productive interval at unequal grains
+
+Base blob `0bfcd50be09c64f8f135d678495bc35577faa7dd`; applied B-D03-P003 @ `b565a1164abe77c3e3dd69c47da4af51d2dd42cc`; B-D04-P038 @ `ccbd16d4f9c9ca8603833489fd5c797e5785ecce`; B-D05-P070 @ `c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae`; B-D05-P072 @ `c1e9868b3ff2dbdf211f7c7edbb230e9bfba8bae`. Minimum: Actual qualified ordinary inter-event life can produce, maintain, alter or fail to alter body, coordination, practice, resources and Other activity before next semantic checkpoint. Preserve consequential ordering relative to readiness, access and acquired means. Equal aggregate/different order counterhistory is an explicit useful discriminator, not sole runtime sequence. No exact episodes invented from aggregates.. 
+
+- `B-CO-R151.01` Generate ordinary care, growth, school, transport, work, play, institutional coverage at different grains, not calendar or luminous scenes alone → interval.
+- `B-CO-R151.02` Independent ordinary interval can produce coordination, discrimination, recovery, Other work, recurrence and material alteration before next semantic checkpoint; it may also maintain or fail to transform existing organization. Not every interval produces all listed effects. → interval.
+- `B-CO-R151.03` Elapsed age does not install learned cultural meaning → acquisition.
+- `B-CO-R151.04` Lack of practice need not destroy skill → acquisition.
+- `B-CO-R151.05` Opportunity may vanish without motive change → acquisition.
+- `B-CO-R151.06` Interval can change relation among existing powers without new formation → interval.
+- `B-CO-R151.07` Equal duration can contain different ordering and costs → order_cost.
+- `B-CO-R151.08` Readiness, means, actual exercise, access/cooperation, significance, sedimentation and refunctioning distinct → acquisition.
+- `B-CO-R151.09` Same maturation with divergent learned facility → acquisition.
+- `B-CO-R151.10` Interest may persist without acquiring facility that was not practiced; restoration of access to instrument or other means may reopen an earlier acquired operation, distinct from new learning. → acquisition.
+- `B-CO-R151.11` Qualified aggregate supports bounded effect without invented minute particulars → compression.
+- `B-CO-R151.12` Unsampled interval neither frozen psyche nor free invention → compression.
+- `B-CO-R151.13` Distinct seconds sensory, hours body/work, weeks practice, years maturation/institution and biographical clocks → clocks.
+- `B-CO-R151.14` Ordinary formation and dramatic null both possible → interval.
+- `B-CO-R151.15` Distinguish actual recurrent coverage, unavailable opportunity, ignored attempt, no-change and unmodeled interval → compression.
+- `B-CO-R151.16` No exact action/speech/memory from aggregate, no rest from allocation → effort + compression.
+- `B-CO-R151.17` Conserve sequence, variability and actual conditions → order_cost.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### B-CO-R152 — Labor of stability and breakdown
+
+Base blob `0bfcd50be09c64f8f135d678495bc35577faa7dd`; no matching operative amendment in screened overlays. Minimum: Hold schedule fixed while varying acquired fluency, actual aid or body/resource conditions; trace actual cost/time and later available capacity.. 
+
+- `B-CO-R152.01` Stable routine may require actual monitoring, coordination, accommodation and hidden labor or fluent practice → effort.
+- `B-CO-R152.02` Allocation differs from actual performance and subjective effort → effort.
+- `B-CO-R152.03` Reserve time does not prove sleep → effort.
+- `B-CO-R152.04` Actual sleep, food, fatigue, pain, illness affect eligibility without extinguishing skill/desire → effort.
+- `B-CO-R152.05` Recurrence can maintain without improving, consume conditions or enable practice → interval + acquisition.
+- `B-CO-R152.06` Maturation can continue without opportunity/skill → acquisition.
+- `B-CO-R152.07` Breakdown can make fluent work effortful → effort.
+- `B-CO-R152.08` Restored means can reopen skill or altered organization requires new method → acquisition.
+- `B-CO-R152.09` Practical rupture not necessarily psychic wound, continuity not immunity → effort.
+- `B-CO-R152.10` Qualify who does sustaining work and who can use released time/attention → order_cost.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### NEI-A-R080 — Independent temporal continuity across human absence
+
+Base blob `829c68da07c382ed1f24b28d686e17040e772982`; no matching operative amendment in screened overlays. Minimum: {"basis":"INTERPRETIVE_JUDGMENT","causal_circuit":"One absent-world interval with an actual independent routine, obligation, event or grounded stable historical continuation and its binding effects; human may return to a changed or unchanged present. External calendar and text handoff do not directly author fictional choices.","discriminating_comparison":"A frozen actor waiting on login, or new crisis caused by nonuse, fails. An ordinary compressed absence with no lasting development or no subsequent return can be genuine.","not_sufficient":["Compatible appearance without operative independent causes and continuing consequences. Comparison is proposed evidence, not additional organism obligation."],"threshold_scope":"Smallest genuine connected operation at the stated scope. Comparisons are proposed evidence designs, not compulsory runtime episodes or an exhaustive acceptance suite."}. 
+
+- `NEI-A-R080.C01` Actual ordinary independent bodily, practical, social and developmental life continues beyond the visitor's gaze and sessions. → interval.
+- `NEI-A-R080.C02` Human owns real attendance and calendar; neither freeze independent actor on exit nor compel check-ins as proof of care. → authority.
+- `NEI-A-R080.C03` Actual world calendar and binding dates/deadlines are distinct causal time from other clocks. → clocks.
+- `NEI-A-R080.C04` Scene has material activity-specific duration, including movement, fatigue and interruption. → clocks.
+- `NEI-A-R080.C05` Text handoff is transfer of control, not a fixed unit of lived time. → clocks.
+- `NEI-A-R080.C06` Qualified compression can conserve absent intervals and recurring activity without one psyche event per minute or compulsory milestones. → compression.
+- `NEI-A-R080.C07` External human availability is separate; no universal token or platform notification schedule determines world time. → clocks + authority.
+- `NEI-A-R080.C08` Compressed ordinary duration retains unequal time, labor and causal costs even when not visible. → order_cost.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### NB-R105 — Independent continuing fictional life and external human time
+
+Base blob `9dfe94d42e98b4d779e1440974eb3867702ba1ba`; applied NB-D02-AM-NB-R105 @ `b4fb0422d0a309f307ba1725768ed5197da7d703`. Minimum: One actual independent ordinary activity, obligation, routine or qualified interval binds actual costs or ongoing history during absence. No psychic change, novelty or return required. Frozen state plus recap fails.. 
+
+- `NB-R105.C1` Nadia's actual food, work, sleep, projects, relations, remembering and repair continue outside sessions. → interval.
+- `NB-R105.C2` External human work, sleep, family and availability remain independently governed. → authority.
+- `NB-R105.C3` Neither freezing the Other nor requiring continuous check-ins can reconcile the two lives. → authority.
+- `NB-R105.C4` Nadia independently continues and develops at qualified resolution; autonomy does not require maximal per-instant simulation. → interval.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### NB-R106 — Distinct clocks and activity-relative passage
+
+Base blob `9dfe94d42e98b4d779e1440974eb3867702ba1ba`; applied NB-D02-AM-NB-R106 @ `b4fb0422d0a309f307ba1725768ed5197da7d703`. Minimum: One calendar or activity-relative duration actually constrains availability, elapsed activity or obligation; full joins distinct calendar, scene duration, handoff, compression and external access. Not all exercised per event.. 
+
+- `NB-R106.C1` Actual world calendar governs wages, deadlines, work, transport, school and invitations. → clocks.
+- `NB-R106.C2` Scene time reflects material duration of speech, action, fatigue and interruption. → clocks.
+- `NB-R106.C3` A text turn transfers control and is not necessarily a unit of lived time. → clocks.
+- `NB-R106.C4` Absence may use qualified ordinary-life compression rather than per-minute episodes. → compression.
+- `NB-R106.C5` External human calendar governs ability to participate, not the fictional event clock. → clocks + authority.
+- `NB-R106.C6` Neither output tokens nor notification schedules determine all clocks. → clocks + authority.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+#### NB-R109 — Cost-conserving ordinary-life compression
+
+Base blob `9dfe94d42e98b4d779e1440974eb3867702ba1ba`; applied NB-R016-AM-NB-R109 @ `68956ffca24e0f589d45075b8f6539d8a407fded`. Minimum: Actual ordinary-life duration represented at qualified compressed grain conserves applicable elapsed time, labor/care, finite resources, obligations and effects. Retained history binds whether subsequently encountered or not. Claimed later consumer requires actual use at its own scope, not compulsory scene, development or invented microevent.. 
+
+- `NB-R109.C1` Ordinary life is mostly material and relational reproduction, not revelation sequences. → interval.
+- `NB-R109.C2` Repeated routine can become stable practice at compressed grain without forced milestones. → interval + compression.
+- `NB-R109.C3` Compression must conserve actual unequal time, labor, care, resource costs and causal force. → order_cost + compression.
+
+Full/alternative scope, boundaries, source anchors, basis, falsifiers, and unresolved questions remain in the effective parent machine record; these links are not independent grades.
+
+### Evidence and receiving boundary
+
+All 12 CO-A, 7 CO-B, 2 NEI-A, 3 NEI-B overlay partitions screened earlier at selected parent IDs; applied matching amendments with exact prior checks here. CO-B source-coverage-only patches retained in original sources (not replayed in this parent-only slice); H-L0629 complementary B-CO-R162 not dispositioned. No global effective-source completion. Existing R6/R10/R17 evidence scopes retained. R87 direct source inspection of ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53, continuity_clock.py 178431e89d493381a43165777dba37e60c8aaea0, runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f; no new organism execution, grade, independent review, protected receiving or upstream adjudication. Existing function refs are navigational, not equivalence. Remaining full effective corpus, source coverage, authority and owner incorporation held. Protected pair remains R39 plus MII, with MI #907 separately protected and stale #791 wording; no protected write. Original #1095 27 task packets and 27 overlay dependencies compared: zero mismatches at frozen candidate cut, not present owner/lease acceptance. CO HOME exact 1b040e100c07d4100b87389fd03cf8542a154f65 L629–641; NEIGHBOR HOME exact af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2 L331–341,359. Owner wording proposed separately; actual adoption unverified. Next: independently select neglected constituent domain, then adjudicate B’s concrete returns against this same CIC. Do not re-open completed generalized HOMESPEC inquiry.
 
 ## HOMESPEC receiving R17 — temporal resolution, sensory qualification, delivery and research (2026-11-30)
 
