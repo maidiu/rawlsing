@@ -1,5 +1,63 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A9 — matching proposed paired addition (not adopted)
+
+Proposed MD: A9 independent historical constitution and two entrances, predecessor `7a08ac970f3d40ce61d8ae64bfe2e35c0c7762ee`. Machine `3c819f3ea1d682a565048f9189987d61ea46e67f`; 21 existing criteria enriched, no primary grade change. Nine effective CO-B parents, 74 leaves, 29 coverage, 25 ordered changes, 26 exact matched excerpts; receipt `2eac045d3bef83e3b8e91f23a791765fc48093d8`. R62 existing adult binding survives R87 exact named tests (jobs 140807206044/141044881443); no new runtime execution. Inverse chronology, general promotion, actual mediated ordinary-life trajectory, full instrument/source and independent review remain held; preserve R16 adverse and original protected R39/MII. Competent receiving only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a9_historical_constitution": {
+    "status": "PENDING_GUIDE_INTEGRATION",
+    "predecessor": "7a08ac970f3d40ce61d8ae64bfe2e35c0c7762ee",
+    "machine_blob": "3c819f3ea1d682a565048f9189987d61ea46e67f",
+    "machine_application": "APPLIED_CANDIDATE",
+    "pending_patch_blob": null,
+    "exact_replay_blob": "2eac045d3bef83e3b8e91f23a791765fc48093d8",
+    "criteria": [
+      "CO-CIC-007.04",
+      "CO-CIC-015.01",
+      "CO-CIC-016.02",
+      "CO-CIC-016.03",
+      "CO-CIC-019.01",
+      "CO-CIC-023.01",
+      "CO-CIC-023.02",
+      "CO-CIC-023.03",
+      "CO-CIC-023.04",
+      "CO-CIC-023.05",
+      "CO-CIC-023.06",
+      "CO-CIC-023.07",
+      "CO-CIC-023.08",
+      "CO-CIC-024.03",
+      "CO-CIC-025.03",
+      "NEIGHBOR-CIC-005.01",
+      "NEIGHBOR-CIC-005.03",
+      "NEIGHBOR-CIC-011.01",
+      "NEIGHBOR-CIC-011.02",
+      "NEIGHBOR-CIC-017.01",
+      "NEIGHBOR-CIC-017.05"
+    ],
+    "effective_parents": 9,
+    "leaf_identities": 74,
+    "coverage": 29,
+    "ordered_changes": 25,
+    "matched_excerpts": 26,
+    "r62": "ee66a124476596ea0464e87ac2839191bdc1d651",
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "executed_receipts": [
+      140807206044,
+      141044881443
+    ],
+    "review": "NO_NEW_INDEPENDENT_CRITERION_REVIEW",
+    "protected_receiving": "NOT_RECEIVED",
+    "protected_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "protected_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "residual": "Inverse independent father chronology, general actor promotion, mediated ordinary-life development, full blind instrument and source/authority held; preserve R16 adverse. No PYAT currentness adjudication. Competent PROGRAMMA owner only."
+  }
+}
+```
+
 ## G4-A A8 — matching proposed paired addition (not adopted)
 
 Proposed MD: A8 scoped polycentric formation, reproductive negation, reachability and relation-conditioned psyche, predecessor `5f240b4d5f58da938a4fe1e936d9c532ac4de76b`, machine `092ecfa56867f17a92b1d16b7cada135c46414e7`, exact selected replay `44d6bad51c607aef81e09d73947e34094c0b01aa`. B01 four original proposed criterion identities received without grade promotion; B02/B03 joined correspondence. 11 effective CO-B parents/59 leaves/14 coverage/3 auxiliary compositions/22 ordered changes; 24 criteria (20 prior, four added). Prior R87 jobs 141044881443/141044881539 bounded related evidence; no new organism execution, criterion review, source/science/actor/human or protected adoption. R39/MII unchanged. Competent owner only.
