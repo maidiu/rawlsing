@@ -21,6 +21,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch immutable CIC migration baseline
+        run: |
+          baseline=$(python - <<'PY'
+          import json, re
+          from pathlib import Path
+          m = json.loads(Path("CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json").read_text())
+          b = m["migration_baseline"]["commit"]
+          assert re.fullmatch(r"[0-9a-f]{40}", b)
+          print(b)
+          PY
+          )
+          if ! git cat-file -e "${baseline}^{commit}"; then
+            git fetch --no-tags --depth=1 origin "$baseline"
+          fi
+      - name: CIC partition conservation and adversarial court
+        run: |
+          node test_cic_partitions.mjs
+          python test_cic_partition_python.py
       - name: Existing receiving checker adversaries
         run: python -m unittest -v test_live_receiving.py
       - name: Function-first readback from the same ledger

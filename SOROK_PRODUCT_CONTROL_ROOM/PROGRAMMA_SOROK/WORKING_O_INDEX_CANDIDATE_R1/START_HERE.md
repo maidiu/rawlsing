@@ -1,5 +1,65 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## CIC physical partitioning — controlling priority, 2026-12-01
+
+**One logical CIC; one schema; many physical files.** The existing [machine entrypoint](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json) is now a compact integrity manifest (`SOROK_CIC_PHYSICAL_PARTITIONS_V1`), **not** the logical CIC object. Logical schema remains `SOROK_O_INDEX_CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1`. No criterion, review, evidence, route, round, or qualification has been changed by migration. The 58 complete obligation clusters are in [CIC_PARTITIONS/obligations/](CIC_PARTITIONS/obligations/); the 36 ordered complete refinement rounds in [CIC_PARTITIONS/refinement_rounds/](CIC_PARTITIONS/refinement_rounds/); [paragraph routes](CIC_PARTITIONS/paragraph_routes.json) and [common metadata](CIC_PARTITIONS/metadata.json) each have a single file. Manifest stores explicit top-level key and list order, exact paths, Git blob IDs, byte lengths, and content-derived snapshot; partitions contain original logical values without wrappers or indirections. No second maintained monolith.
+
+**Immutable migration baseline:** [original monolithic CIC](https://github.com/maidiu/rawlsing/blob/ea42324c083ca296e33269587b06e88727cb126d/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json), commit `ea42324c083ca296e33269587b06e88727cb126d`, Git blob `b1d8bcf073c667419a55ff72f9b0b8fa0c492948`, 3,928,240 bytes. Old monolithic blob references remain exactly valid; do not interpret a historical blob as a manifest or overwrite a historical record. Initial manifest `80eb7436525089a47b7e1311e865a4c744c7d84d`, snapshot `6adb473aa51473934ca832fabcaf2ef0a76bf80c`; 96 physical partitions + manifest (17,423 bytes), largest partition 361,129 bytes. [Exact migration publication, readback and CI receipt](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7319127525). Counts 191 criteria / 58 clusters / 719 routes / 36 rounds / 1,337 NOT_REVIEWED dimensions / 16 deferred scopes are conservation denominators, not realization or accreditation.
+
+### Shared reader and validation
+
+The only reconstruction implementation is [cic_partitions.mjs](cic_partitions.mjs), immutable migration blob `96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1`, with a thin [Node filesystem adapter](load_cic.mjs). Python [check_cic.py](check_cic.py) uses that adapter through `load_cic(path)`; the existing semantic/documentary validation and 30 adversaries are unchanged. The old logical schema is accepted directly for historical monolithic snapshots (with no partition directory beside them). Use Node 22 (or compatible modern Node) and Python 3.11:
+
+```sh
+# In WORKING_O_INDEX_CANDIDATE_R1 at the exact checkout.
+node load_cic.mjs > /tmp/cic-materialized.json    # transient export only
+node load_cic.mjs /tmp/historical-cic.json       # historical monolith compatibility
+python check_cic.py --obligation CO-CIC-008
+python check_cic.py --self-test
+# CI fetches only the baseline commit if absent; then:
+node test_cic_partitions.mjs
+python test_cic_partition_python.py
+```
+
+The loader refuses missing, duplicate, reordered, corrupted, incompatible and unlisted partitions; rejects stale edit snapshots/partition hashes; checks raw Git-blob identity, exact byte count, canonical JSON, identity, order, metadata compatibility and physical path set. The manifest is the order authority within its immutable Git cut; deliberately changing/re-signing that order is a new logical snapshot, not a storage corruption defense against a malicious authorized writer. Existing CIC validators, guarded Git custody and independent review remain indispensable. The migration court reconstructs and compares the baseline, exercises historical loading and a synthetic bounded edit/inverse on a real criterion; Python independently checks types, values, order and Git identity. Future snapshots can differ legitimately; the initial partition snapshot remains pinned, so the court compares actual current data to the baseline only at the migration cut.
+
+### Bounded writer (no full machine upload)
+
+Resolve exact candidate HEAD/custody and read the manifest at that commit. Acquire only each affected descriptor's exact blob, validate bytes/hash and identity, modify its complete original record loss-consciously. `planCicEdit(manifest, {expected_snapshot, replacements, append_rounds})` returns the changed partition texts, each appended round and the replacement manifest, not the full materialized CIC. A criterion-only addition of evidence fields normally touches one cluster, one round and manifest; if a legitimate logical change affects counts/other metadata or routes, include those exact singleton partitions too. Preserve old records and order; normally append rounds; any explicitly authorized insertion/reordering requires a separately reviewed logical delta rather than a silent transport rewrite. Validate reconstructed result and exact inverse, update the existing readable/reciprocal records, create one tree/commit and use nonforced expected-HEAD publication; inspect actual CI.
+
+Connector-side V8 invocation uses the **same** portable implementation, not a second loader. Load reviewed exact source by its immutable Git blob, evaluate only that known source, and check its hash; the module's final export line is the adapter boundary:
+
+```js
+const src = (await tools.mcp__GitHub__fetch_blob({
+  repository_full_name: "maidiu/rawlsing",
+  blob_sha: "96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1"
+})).result.content;
+const ex = src.match(/\nexport \{ ([^\n]+) \};\n$/);
+if (!ex) throw Error("CIC_LOADER_EXPORT_CONTRACT");
+const cic = new Function(src.slice(0, ex.index) + "\nreturn { " + ex[1] + " };")();
+if (cic.gitBlob(src).blob !== "96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1") throw Error("LOADER_BLOB");
+const m = cic.checkManifest(JSON.parse(manifestText)); // exact HEAD entrypoint
+const d = m.obligations.find(x => x.id === "CO-CIC-008");
+const raw = (await tools.mcp__GitHub__fetch_blob({
+  repository_full_name: "maidiu/rawlsing", blob_sha: d.blob
+})).result.content;
+if (cic.gitBlob(raw).blob !== d.blob || cic.gitBlob(raw).bytes !== d.bytes) throw Error("PARTITION_DRIFT");
+const cluster = JSON.parse(raw);
+if (cluster.id !== d.id || cic.serialize(cluster) !== raw) throw Error("PARTITION_IDENTITY");
+// Perform a scoped, source-qualified logical edit to cluster and construct newRound.
+const plan = cic.planCicEdit(m, {
+  expected_snapshot: m.snapshot,
+  replacements: [{kind:"obligations", id:d.id, expected_blob:d.blob, value:cluster}],
+  append_rounds: [newRound]
+});
+// plan.files maps relative paths to exact UTF-8 strings. Write only those paths,
+// plus existing readable/receiving changes. Never upload a full materialization.
+```
+
+For full readback, pass actual manifest text, a path→blob reader resolved from the same exact Git tree, and that tree's complete physical partition path list to `await cic.loadCic(entryText, readPartition, physicalPaths)`. Do not emit the full object in reasoning. `buildPartitionedCic(originalMonolithText, exactBaselineCommit)` is the one-time migration path for B's own logical baseline; **do not copy A's partition data over B's independent record**. B must independently verify the same loader, its own exact predecessor, pending A7/B06 receipt and reciprocal order before applying logical changes. 
+
+**Prepublication exact court:** portable loader reconstructed original Git bytes (not merely equality by count); detached Git tree readback verified all 97 entry blob IDs/sizes, actual manifest, and exact reconstruction using identity-matched bytes. 18 storage adversaries refused; synthetic CO-CIC-001.01 edit + synthetic round + manifest = three files, 49,310 bytes, 95 existing partitions unchanged, exact logical/materialized inverse. Synthetic round/criterion changes are never written to the candidate. Actual Node/Python checkout and unchanged existing court are separately graded in the [publication receipt](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7319127525); independent B review and protected receiving are not implied.
+
 ## G4-A A10 — produced goods, alienated authority and revaluation
 
 [A10 synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a10--produced-goods-alienated-authority-and-revaluation-2026-12-01). Machine `b1d8bcf073c667419a55ff72f9b0b8fa0c492948`; 11 existing criteria enriched, including all seven in previously untargeted CO-CIC-008/021/022. A1–A10 navigation union 108 criteria in 40 clusters; not realization counts. [Exact effective CO-B replay](A10_CO_B_EFFECTIVE_REPLAY_RECEIPT.json) `1313f71b4f2a9b08528040f94e0c559509db1c35`: eight parents R118/R122/R124/R126/R138/R141/R143/R144, 40 leaf identities, 15 source coverage, 2 auxiliary, 11 ordered changes, 17 correspondence, 22 exact HOME parent excerpts matched. Original 191 criteria/58 clusters/719 frozen routes/1337 NOT_REVIEWED dimensions/16 deferred scopes unchanged; all prior machine bytes recovered by removing only new fields and final round. B06 cessation separate; no independent criterion review or new organism execution. Four connected courts: produced good vs its institutional carrier; care itself as a possible means of harmful rule; changed meaning of another relation vs old historical fact; opposition versus materially independent appropriation. Existing R21/R48/R53/R58/R64 scoped first consumers, exact R87 raw named tests; not a comprehensive hegemony or self-retcon implementation. Existing owner/protected and independent-review holds remain. No new upstream determination.
@@ -416,7 +476,7 @@ Existing #746 was absent from the ledger. Added its exact merge and scoped prote
 
 ## Constitutive Implementation Coverage (CIC) — proposed relationship layer, November 24
 
-[Read the obligation-first CIC view](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md) · [machine correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json). 58 provisional clusters, 161 candidate criteria (148 retained + 13 narrower children), 719 exact active HOME block routes; original 144 functions, 402 scoped links and existing SOROKUDA estate retained. Source passage routes are not final semantic extraction; owner validation, criterion-specific execution and protected receiving held. CIC is a requirements→realization layer within this O-Index, not another inventory or execution agenda. Existing 08/09/19 and #1095 27-task IDs referenced. CO R16 and NEIGHBOR R36 pinned separately; no R17 substitution or R30 dependency promotion. Before engineering, consult relevant obligations and existing producer; after material work return actual criterion-specific evidence and route to existing owners/REMONT/paired progress. No halt to construction.
+[Read the obligation-first CIC view](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md) · [machine entrypoint (partition manifest)](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json). 58 provisional clusters, 161 candidate criteria (148 retained + 13 narrower children), 719 exact active HOME block routes; original 144 functions, 402 scoped links and existing SOROKUDA estate retained. Source passage routes are not final semantic extraction; owner validation, criterion-specific execution and protected receiving held. CIC is a requirements→realization layer within this O-Index, not another inventory or execution agenda. Existing 08/09/19 and #1095 27-task IDs referenced. CO R16 and NEIGHBOR R36 pinned separately; no R17 substitution or R30 dependency promotion. Before engineering, consult relevant obligations and existing producer; after material work return actual criterion-specific evidence and route to existing owners/REMONT/paired progress. No halt to construction.
 
 
 **Mandatory review conservation/refinement (user 2026-11-24):** [CIC review discipline](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#review-conservation-and-cumulative-refinement--mandatory-user-direction-2026-11-24). Separate implementation, execution and review coverage. Per criterion seven review dimensions, 16 named CO R31–R33/NEIGHBOR R6 deferred source scopes. Existing receipts retained at original scope; no review by implication, no blanket reviewed status, no new serial gate. Each refinement must address or explicitly retain relevant unresolved review and implementation scopes. Actual defects/contested evidence go to REMONT; authorized paired CURRENT_PROGRESS receiving and owner adoption remain held.

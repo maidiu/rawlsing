@@ -1,5 +1,40 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## CIC physical partitioning — matching proposed paired notation (not adopted)
+
+Proposed MD: Common CIC physical storage migration only, original monolithic baseline `b1d8bcf073c667419a55ff72f9b0b8fa0c492948` at `ea42324c083ca296e33269587b06e88727cb126d`; initial partition manifest `80eb7436525089a47b7e1311e865a4c744c7d84d`, ordered snapshot `6adb473aa51473934ca832fabcaf2ef0a76bf80c`, shared loader `96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1`. 96 partition files, 191 criteria/58 clusters/719 routes/36 refinement rounds conserved, no logical/evidence/authority delta. Actual candidate readback and CI grade at [exact migration receipt](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7319127525). Protected R39+MII pair unchanged. Independent B verification/adoption separately held; no protected lease. Proposed matching JSON:
+
+```json
+{
+  "sorok_g4_cic_physical_partitioning": {
+    "status": "STORAGE_ONLY_CANDIDATE__PROTECTED_RECEIVING_NOT_CLAIMED",
+    "baseline_commit": "ea42324c083ca296e33269587b06e88727cb126d",
+    "baseline_blob": "b1d8bcf073c667419a55ff72f9b0b8fa0c492948",
+    "baseline_bytes": 3928240,
+    "logical_schema": "SOROK_O_INDEX_CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1",
+    "physical_schema": "SOROK_CIC_PHYSICAL_PARTITIONS_V1",
+    "entrypoint": "CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json",
+    "manifest_blob": "80eb7436525089a47b7e1311e865a4c744c7d84d",
+    "partition_snapshot": "6adb473aa51473934ca832fabcaf2ef0a76bf80c",
+    "loader_blob": "96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1",
+    "obligation_partitions": 58,
+    "refinement_round_partitions": 36,
+    "common_partitions": 2,
+    "logical_delta": "NONE",
+    "prepublication_conservation": "EXACT_SERIALIZED_GIT_BYTES",
+    "prepublication_storage_adversaries_refused": 18,
+    "bounded_write_bytes": 49310,
+    "exact_inverse": true,
+    "publication_and_ci_receipt": "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7319127525",
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Independent B verification and reciprocal adoption, actual CI receipt, no protected lease; no logical/evidence/authority promotion."
+  }
+}
+```
+
 ## G4-A A10 — matching proposed paired addition (not adopted)
 
 Proposed MD: A10 produced goods, alienated authority and revaluation; predecessor `e2cda7e6c733c4ef7a63f09d790f8b82354b2dcd`, machine `b1d8bcf073c667419a55ff72f9b0b8fa0c492948`, exact selected replay `1313f71b4f2a9b08528040f94e0c559509db1c35`. Eleven existing criteria; eight effective parents/40 leaves/15 coverage/11 ordered changes/22 matching excerpts. R87 exact jobs 141044881443 and 141044881539, existing bounded related cases only; no fresh execution, independent criterion review or protected adoption. R39/MII unchanged. Full carrier reproduction/contestation, genuine care transduced through acquired authorization, compound revaluation/partition, slow ultimacy, self-confirming error and independently sustainable appropriation not established as joined courts. Full authority/currentness, review and owner HOME/paired incorporation held; no new source/science/actor rights or PYAT adjudication.
@@ -2174,7 +2209,7 @@ Competent receiver: crosslink same ledger and actual owner-scoped evidence in bo
 
 ## Constitutive Implementation Coverage (CIC) — proposed relationship layer, November 24
 
-[Read the obligation-first CIC view](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md) · [machine correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json). 58 provisional clusters, 122 independent candidate criteria, 719 exact active HOME block routes; all original 144 functions/223 links and SOROKUDA unchanged. Source passage routes are not final semantic extraction; owner validation, criterion-specific execution and protected receiving held. CIC is a requirements→realization layer within this O-Index, not another inventory or execution agenda. Existing 08/09/19 and #1095 27-task IDs referenced. CO R16 and NEIGHBOR R36 pinned separately; no R17 substitution or R30 dependency promotion. Before engineering, consult relevant obligations and existing producer; after material work return actual criterion-specific evidence and route to existing owners/REMONT/paired progress. No halt to construction.
+[Read the obligation-first CIC view](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md) · [machine entrypoint (partition manifest)](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json). 58 provisional clusters, 122 independent candidate criteria, 719 exact active HOME block routes; all original 144 functions/223 links and SOROKUDA unchanged. Source passage routes are not final semantic extraction; owner validation, criterion-specific execution and protected receiving held. CIC is a requirements→realization layer within this O-Index, not another inventory or execution agenda. Existing 08/09/19 and #1095 27-task IDs referenced. CO R16 and NEIGHBOR R36 pinned separately; no R17 substitution or R30 dependency promotion. Before engineering, consult relevant obligations and existing producer; after material work return actual criterion-specific evidence and route to existing owners/REMONT/paired progress. No halt to construction.
 Competent HOME owners must validate interpretation/criteria; no protected status upgrade, original 08/09/19 and paired current progress remain unchanged.
 
 
@@ -2242,7 +2277,7 @@ Competent paired CURRENT_PROGRESS receiving proposal: preserve the new user-dire
 
 ## November 25 — intermediate proposal integrated into candidate records
 
-The preceding eleven engineering observations have been incorporated in [LIVE_RECEIVING_LEDGER.json](LIVE_RECEIVING_LEDGER.json) and related [CIC criteria](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json), with exact consumer/source and execution bounds. This proposal is retained for historical and authorized paired receiving only, not a second live inventory. Protected pair unchanged: qualified R39 + MII addendum. HOME #1331–1333 semantic source delta, full currentness, competent review/receiving remain held. No halt to lawful construction or documentary work.
+The preceding eleven engineering observations have been incorporated in [LIVE_RECEIVING_LEDGER.json](LIVE_RECEIVING_LEDGER.json) and related [CIC manifest (load criteria through shared reader)](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json), with exact consumer/source and execution bounds. This proposal is retained for historical and authorized paired receiving only, not a second live inventory. Protected pair unchanged: qualified R39 + MII addendum. HOME #1331–1333 semantic source delta, full currentness, competent review/receiving remain held. No halt to lawful construction or documentary work.
 
 
 ## SOROK-G4 HQ — 2026-11-25 exact candidate intake

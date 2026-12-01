@@ -3,12 +3,17 @@ import argparse
 import copy
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CIC = ROOT / "CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json"
 def load(name):
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
+def load_cic(path=CIC):
+    """Shared physical loader; historical monoliths and current manifests use one reader."""
+    raw = subprocess.check_output(["node", str(ROOT / "load_cic.mjs"), str(path)], encoding="utf-8")
+    return json.loads(raw)
 def require(ok, reason):
     if not ok:
         raise ValueError(reason)
@@ -204,7 +209,7 @@ def main():
     p.add_argument("--function")
     p.add_argument("--obligation")
     a=p.parse_args()
-    c=load(CIC.name);l=load("LIVE_RECEIVING_LEDGER.json");r=load("01_SOURCE_OF_TRUTH_REGISTRY.json")
+    c=load_cic(CIC);l=load("LIVE_RECEIVING_LEDGER.json");r=load("01_SOURCE_OF_TRUTH_REGISTRY.json")
     result=validate(c,l,r)
     if a.self_test: result["adversaries_refused"]=selftest(c,l,r)
     if a.function or a.obligation:
