@@ -1,5 +1,46 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B02 — matching proposed paired addition
+
+Proposed MD: B02 coupled correspondence of CO-CIC-007.05, CO-CIC-017.02, CO-CIC-017.03, CO-CIC-020.03, NEIGHBOR-CIC-020.02, NEIGHBOR-CIC-020.03, NEIGHBOR-CIC-016.07; machine `55b1095663da09187f614ddb45d273fb26f48eb1`; seven existing criteria enriched, 191/58/719 conserved, primary grades unchanged. Acquired capacity changes actual necessity of enabling labor and potentially control/allocation and later relational activity; R87 source inspected at bounded scope, no new runtime execution or criterion review. Preserve R39/MII, #907 correction and all original task/native holds. HQ_CURRENTNESS_HOLD: full authority/currentness and effective overlay replay not established; G4-A/PM adjudication and both HOME owner incorporation pending. Competent PROGRAMMA receiving only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_b_adversarial_constitutive_b02": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "candidate_predecessor": "3b9089fca4857a771af0d23de9e6d3524db37860",
+    "machine_blob": "55b1095663da09187f614ddb45d273fb26f48eb1",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "protected_pair_blobs": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "criterion_ids": [
+      "CO-CIC-007.05",
+      "CO-CIC-017.02",
+      "CO-CIC-017.03",
+      "CO-CIC-020.03",
+      "NEIGHBOR-CIC-020.02",
+      "NEIGHBOR-CIC-020.03",
+      "NEIGHBOR-CIC-016.07"
+    ],
+    "candidate_counts": {
+      "criteria": 191,
+      "clusters": 58,
+      "frozen_routes": 719
+    },
+    "primary_grades": "UNCHANGED",
+    "scope": "Acquired capacity transforms enabling labor/dependence; coupled obligation, source inspected, historical execution related only",
+    "new_runtime_execution": false,
+    "independent_criterion_review": false,
+    "protected_authority": false,
+    "hold": "HQ_CURRENTNESS_HOLD: full authority/currentness and effective HOMESPEC overlay not established; G4-A/PM adjudication and CO/NEIGHBOR owner incorporation pending"
+  }
+}
+```
+
 ## G4-B B01 — matching proposed paired addition
 
 Proposed MD: CO-CIC-017.03, NEIGHBOR-CIC-016.05, NEIGHBOR-CIC-016.06, NEIGHBOR-CIC-016.07; isolated documentary refinement of R17, machine `4287ce8fedecedfa7762134ebb8ce6974477abb8`. Four constituent causal distinctions added without promotion or change to 187 inherited grades, 58 clusters or 719 routes. 191 candidate criteria. Preserve R39 + MII, #907 MI correction and existing task/native holds. HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only. No new runtime execution or independent criterion review; no protected receiving.
