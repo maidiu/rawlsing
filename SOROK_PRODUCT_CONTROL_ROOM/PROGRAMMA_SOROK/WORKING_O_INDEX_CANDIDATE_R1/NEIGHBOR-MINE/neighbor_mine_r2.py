@@ -113,7 +113,10 @@ def query(bundle,cmd,ident,namespace,limit,offset,expand,expected_manifest_sha25
         out["native_matches"]=[{**dict(zip(["namespace","cut","path","blob","role","coordinate","id","type"],v[:-1])),"payload":json.loads(v[-1]) if expand else None} for v in data]
         eff=c.execute("SELECT category,base_blob,payload FROM r2_effective WHERE namespace=? AND native_id=?",(namespace,ident)).fetchall()
         out["scoped_effective_matches"]=[{"category":k,"base_blob":b,"record":json.loads(p) if expand else None} for k,b,p in eff]
-        out["qualification"]="No match means not located in this projection; no absence assertion. Effective scope only CO-B selected native replay."
+        if namespace=="CO-B" and c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='org_head'").fetchone():
+            cap=c.execute("SELECT v.version,v.grade,v.payload,v.provenance FROM org_head h JOIN org_object o ON o.id=h.object_id JOIN org_version v ON v.version=h.version WHERE o.kind='source_capability' AND o.id=?",(namespace+":"+ident,)).fetchone()
+            if cap:out["scoped_effective_matches"].append({"category":"capability","version":cap[0],"grade":cap[1],"record":json.loads(cap[2]) if expand else None,"provenance":json.loads(cap[3])})
+        out["qualification"]="No match means not located in this projection; no absence assertion. CO-B selected replay and capability extension where materialized."
     elif cmd=="bank":
         q="SELECT s.cut,s.path,s.blob,r.coordinate,r.native_id,r.record_type,r.payload,l.grade FROM r2_bank_link l JOIN r2_record r ON l.source_id=r.source_id AND l.ordinal=r.ordinal JOIN r2_source s ON s.id=r.source_id WHERE l.owner_id=? ORDER BY s.path,r.ordinal,l.position LIMIT ? OFFSET ?"
         data=c.execute(q,(ident,limit,offset)).fetchall()

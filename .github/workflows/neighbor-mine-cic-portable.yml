@@ -212,9 +212,40 @@ jobs:
           PY
           python -B bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
           python -B bundle/neighbor_mine_r2.py validate bundle --expected-lock-sha256 "$lock"
+      - uses: actions/checkout@v4
+        with:
+          ref: 45589034bf85356ad0c8fcc0fa7127aaa927b502
+          path: b03_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md
+          sparse-checkout-cone-mode: false
+      - name: Materialize recursive organization and B03 source-anchored MULCH
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_org.py" materialize bundle "b03_review/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md"
+          lock=$(sha256sum "$code/r2_source_locks.json" | cut -d' ' -f1)
+          python -B bundle/test_neighbor_mine_org.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/org_test_receipt.txt"
+          cp "$RUNNER_TEMP/org_test_receipt.txt" bundle/
+          python -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine_r2 import rehash
+          rehash(Path("bundle"))
+          PY
+          pkg=$(sha256sum bundle/MANIFEST.json | cut -d' ' -f1)
+          python -B bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+          python -B bundle/neighbor_mine_r2.py validate bundle --expected-lock-sha256 "$lock"
+          python -B bundle/neighbor_mine_org.py validate bundle --expected-lock-sha256 "$lock"
+          python -B bundle/neighbor_mine.py frontier bundle --organization --org-focus GROUP:B03:expressive_act_independent_receptions_optional_reentry --org-limit 20 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/MULCH_B03.json"
+          python -B bundle/neighbor_mine.py build bundle CO-CIC-014.04 --organization --detail --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/BUILD_B03_CO.json"
+          python -B bundle/neighbor_mine.py impact bundle N08 --organization --org-limit 12 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/IMPACT_B03_N08.json"
       - uses: actions/upload-artifact@v4
         with:
-          name: neighbor-mine-r2-pinned
+          name: neighbor-mine-r2-organization-pinned
           path: bundle/
           if-no-files-found: error
           retention-days: 7
