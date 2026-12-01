@@ -566,6 +566,9 @@ def run_bound_profile(args,repo):
     plan_path=getattr(args,"partition_plan",None)
     plan_sha=getattr(args,"partition_plan_sha256",None)
     require((plan_path is None)==(plan_sha is None),"EXACT_PARTITION_PLAN_PIN_REQUIRED")
+    if getattr(args,"require_whole_wave",False):
+        require(plan_path is not None and args.phase in ("prepare","reopen"),
+                "WHOLE_WAVE_REQUIRES_PINNED_BATCH_PLAN")
     if plan_path is None:
         require(args.partition_key is not None,"EXACT_TYPED_PARTITION_KEY_REQUIRED")
         entries=[args]
@@ -586,6 +589,9 @@ def run_bound_profile(args,repo):
         collect_native_keys=args.phase!="preflight")
     require(all(entry.partition_key in carriers for entry in entries),
             "EXACT_TYPED_PARTITION_NOT_RECEIPTED")
+    if getattr(args,"require_whole_wave",False):
+        require({entry.partition_key for entry in entries}==set(carriers),
+                "WHOLE_WAVE_PLAN_DOES_NOT_COVER_AUTHENTICATED_ROSTER")
     if args.phase=="preflight":
         print(json.dumps({"phase":"PHYSICAL_AUTHENTICATED","source":config.source_id,
             "countries":len(carriers),"rows":sum(x[1].country_rows for x in carriers.values()),
@@ -794,6 +800,8 @@ def main():
     a.add_argument("--partition-key",help="Exact typed country_key from independently held receipt")
     a.add_argument("--partition-plan",type=Path,help="Pinned per-partition prepare/reopen custody inputs")
     a.add_argument("--partition-plan-sha256")
+    a.add_argument("--require-whole-wave",action="store_true",
+                   help="Refuse a preparation/reopen plan omitting any authenticated partition")
     a.add_argument("--construction-provider",type=Path)
     a.add_argument("--construction-provider-sha256")
     a.add_argument("--source",type=Path)
@@ -820,6 +828,9 @@ def main():
             ==args.expected_head,"EXACT_CODE_HEAD_REQUIRED")
     require(subprocess.run(["git","-C",str(repo),"diff","--quiet","HEAD","--","rawlsing_next","tools"],
                 check=False).returncode==0,"DIRTY_EXECUTABLE_SOURCE")
+    require(not args.require_whole_wave or (args.profile_file is not None
+            and args.partition_plan is not None and args.phase in ("prepare","reopen")),
+            "WHOLE_WAVE_REQUIRES_PINNED_BATCH_PLAN")
     if args.phase=="build-physical":
         sys.path.insert(0,str(repo))
         return run_bound_physical(args,repo)

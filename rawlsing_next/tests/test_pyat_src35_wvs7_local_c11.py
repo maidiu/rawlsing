@@ -522,6 +522,9 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
                     return p
                 before={p:digest(p) for p,_ in pairs}
+                self.assertIn("WHOLE_WAVE_REQUIRES_PINNED_BATCH_PLAN",
+                    call("prepare","--require-whole-wave",ok=False).stderr)
+                self.assertFalse(prep.exists())
                 result=json.loads(call("prepare").stdout.splitlines()[-1])
                 self.assertEqual(result["phase"],"I02_PREPARE_EXECUTED__NO_INVESTIGATION")
                 prepare_receipt=prep/"prepare.receipt.json"
@@ -560,11 +563,15 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     plan_path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
                         "profile_sha256":digest(profile_path),"phase":phase,"partitions":items},sort_keys=True))
                     p=subprocess.run([sys.executable,"-m","tools.pyat_src04_original_preparation",phase,*common,
-                        "--partition-plan",str(plan_path),"--partition-plan-sha256",digest(plan_path)],
+                        "--partition-plan",str(plan_path),"--partition-plan-sha256",digest(plan_path),
+                        "--require-whole-wave"],
                         cwd=repo,text=True,capture_output=True,timeout=120)
                     if ok:self.assertEqual(p.returncode,0,p.stdout+p.stderr)
                     else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
                     return p
+                self.assertIn("WHOLE_WAVE_PLAN_DOES_NOT_COVER_AUTHENTICATED_ROSTER",
+                    batch("prepare",entries[:1],ok=False).stderr)
+                self.assertFalse(Path(entries[0]["private_output"]).exists())
                 overlapping=[entries[0],entries[1]|{"private_output":entries[0]["private_output"]}]
                 self.assertIn("OVERLAPPING_BOUND_PARTITION_CUSTODY",batch("prepare",overlapping,ok=False).stderr)
                 nested_pins=[entries[0],entries[1]|{"pin_file":str(Path(entries[0]["pin_file"])/"nested.json")}]

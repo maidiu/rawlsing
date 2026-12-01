@@ -1,0 +1,68 @@
+# GOLDDUST — complete original-survey-to-retained-C11 product
+
+**Controlling user determination, 2026-12-01:** GOLDDUST encompasses everything
+needed to execute any of the 35 waves. One memorable entrance, one maintained
+machine, all necessary preparation complete before operation. Not just a runner.
+Do not move the burden of reconstructing inputs onto Codex or each successor.
+
+## Operator contract (candidate, not production selection)
+
+```sh
+./GOLDDUST WVS7
+./GOLDDUST ArabBar1
+./GOLDDUST SRC01 --status
+./GOLDDUST --all --status
+```
+
+One-time host installation locates the existing G4 record checkout
+(`GOLDDUST_G4_ROOT`) and existing resolver checkout (`GOLDDUST_RESOLVER_ROOT`,
+defaults to the record checkout if the resolver is there). Use the existing
+authorized native Python/runtime environment. No per-wave local catalogue,
+configuration lookup table, provider replacement or repeated engineering task.
+
+The entrance delegates survey resolution and live operational selection to
+the incumbent `WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py`
+(#1445), with G4 S-C11 and its existing paired CURRENT_PROGRESS as the state
+owner. It executes only a ready, exact, owner-gated common invocation plan.
+No invented permission or fallback to a restricted configuration. Historical
+SRC04 and SRC35 controls remain available separately; they are not the final
+common product. Whole-wave dispatch requires the authenticated complete roster.
+The `--all --status` view reports existing G4 selection presence at its exact
+checkout cut, not live authority, and is not a new registry.
+
+## What must be prepared for EVERY wave
+
+| Closure | Existing owner/capital to consume | Completion criterion |
+|---|---|---|
+| Source identity and readable name | G4 / ANVIL all35 R157 index | Exact original bytes, source ID and edition, local source locator, readable unambiguous alias |
+| Native metadata and intellectual evidence | REMONT, FIELD-AUTHORITY, historical source authorities | Repaired native dictionary, exact identities, missing declarations, meanings, questionnaire structure, provenance and applicable reviewed amendments |
+| Executable empirical configuration | Existing R157 compiler and source owner | Every physical field accounted for, qualified emitting families and overlapping roles, topology/units/weights/routing/identity and explicit holds; exact file/canonical/derivation pins; no generation-eligibility substitution |
+| Physical entrance | Existing admitted SAV/DTA decoder and R13 carrier builder | Approved reader, partition policy and source identity; complete authenticated carrier roster or explicit typed residual; independently pinned retained receipt index |
+| Source/retention authority | Existing source and construction owner | Current host, operations, source, configuration, output scope, private custody and independently authenticated provider; no invented grant |
+| Preparation and reopening | Common retained-carrier dispatcher and original compact preparation owner | Exact bound profile, complete partition plan, independently held custody paths, pre-established mechanism for obtaining new producer pins and preparation-receipt hashes, actual fresh-process reopening |
+| Economic and functional conservation | A/B native controls and independent receiving | Actual original-source exact code and inputs; retained bytes, wall/CPU, peak memory/tree and scratch/disk, semantic/release/replay parity within equivalent scope; prior sidecars and ABI conserved |
+| Operator resolution | Existing G4 S-C11, paired progress and resolver | Current exact selected closure and owner dispatch plan; `GOLDDUST <wave>` operates without manual reconstruction or a source-specific code branch |
+
+Use the incumbent G4 record for every wave's closure and evidence. The one
+common implementation includes both code and prepared, versioned inputs.
+Pre-establish the custodian before execution; fresh producer digests are
+generated during preparation and authenticated through that custodian, not
+guessed in advance or self-issued. Reuse compatible existing artifacts;
+reprepare only where the exact operative dependency requires it. No forced
+physical rebuild for text-only codebook changes.
+
+## Present limits
+
+The common physical/logical candidate has generated-SAV/DTA execution and
+actual retained-carrier core conservation in AB1/WVS7 at prior scopes.
+A single source-selected common prepare plan, native provider integration,
+automatic independent receipt intake for fresh cold reopen, fully reconciled
+empirical configurations and all35 qualification remain to be received.
+The operator does not pretend those are already available. If a plan ends at
+prepare, its result explicitly reports that cold reopening did not run.
+Fleet execution is not selected by this entrance; all35 readiness is exposed
+without automatically spending resources or inventing authorization.
+
+G4 #1445 is the existing resolver owner. G4 #1446 is the existing status
+receiver. A/B continue the common implementation at #1448; no competing
+registry, architecture or production selection is established here.
