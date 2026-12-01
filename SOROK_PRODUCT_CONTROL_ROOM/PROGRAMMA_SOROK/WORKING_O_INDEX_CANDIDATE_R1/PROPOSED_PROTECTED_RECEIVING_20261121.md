@@ -1,5 +1,77 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R16 — matching proposed paired addition
+
+Proposed MD: NEIGHBOR-A/B VIII receipts 7298196890 and 7298140038; 43 existing criteria, seven scopes. Lawful quiet and rejected operation versus technical fault; committed life versus actual presentation/delivery; elapsed blocked attempt versus independent decision opportunity; actual seeded position gate versus nonactor material-position admission; visitor grant versus qualified output title and exact debit; family identity guard versus future reservation and direct stale binding. Preserve earlier positive source/receipt and R15 adverse scopes. No executed new failure, upstream adjudication, engineering or protected receiving. All four investigators through VIII scoped receiving; full leaf conservation and actual owner incorporation remain unestablished. Machine `defabbc260d88ba44519cd213efbbf0d4e1062a6`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r16": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "candidate_predecessor": "e436ed7ed49a4e97006c048eca09674d94f53d3a",
+    "cic_machine_blob": "defabbc260d88ba44519cd213efbbf0d4e1062a6",
+    "worker_returns": [
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038",
+      "https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890"
+    ],
+    "criteria": [
+      "CO-CIC-002.01",
+      "CO-CIC-006.02",
+      "CO-CIC-011.02",
+      "CO-CIC-030.01",
+      "CO-CIC-032.01",
+      "NEIGHBOR-CIC-007.01",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-017.01",
+      "NEIGHBOR-CIC-021.02",
+      "NEIGHBOR-CIC-024.01",
+      "NEIGHBOR-CIC-024.03",
+      "CO-CIC-032.02",
+      "NEIGHBOR-CIC-012.03",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-017.04",
+      "NEIGHBOR-CIC-024.02",
+      "CO-CIC-002.03",
+      "CO-CIC-007.01",
+      "CO-CIC-024.02",
+      "NEIGHBOR-CIC-007.03",
+      "NEIGHBOR-CIC-017.02",
+      "NEIGHBOR-CIC-017.05",
+      "CO-CIC-007.04",
+      "CO-CIC-023.04",
+      "CO-CIC-024.01",
+      "NEIGHBOR-CIC-001.01",
+      "NEIGHBOR-CIC-004.01",
+      "NEIGHBOR-CIC-004.03",
+      "NEIGHBOR-CIC-006.06",
+      "CO-CIC-007.05",
+      "NEIGHBOR-CIC-006.01",
+      "NEIGHBOR-CIC-006.05",
+      "NEIGHBOR-CIC-006.07",
+      "CO-CIC-023.02",
+      "CO-CIC-023.03",
+      "CO-CIC-023.07",
+      "CO-CIC-023.08",
+      "CO-CIC-025.03",
+      "NEIGHBOR-CIC-013.02",
+      "NEIGHBOR-CIC-015.01",
+      "CO-CIC-033.02",
+      "CO-CIC-034.02",
+      "CO-CIC-034.03"
+    ],
+    "scope": "NEIGHBOR-A/B VIII receipts 7298196890 and 7298140038; 43 existing criteria, seven scopes. Lawful quiet and rejected operation versus technical fault; committed life versus actual presentation/delivery; elapsed blocked attempt versus independent decision opportunity; actual seeded position gate versus nonactor material-position admission; visitor grant versus qualified output title and exact debit; family identity guard versus future reservation and direct stale binding. Preserve earlier positive source/receipt and R15 adverse scopes. No executed new failure, upstream adjudication, engineering or protected receiving. All four investigators through VIII scoped receiving; full leaf conservation and actual owner incorporation remain unestablished.",
+    "primary_grade_change": false,
+    "protected_receive": false,
+    "hold": "HQ_CURRENTNESS_HOLD: protected authority, full 27-task/owner/lease currentness, actual HOME incorporation, complete constituent conservation and independent review unestablished. Preserve existing native holds; competent receiving only."
+  }
+}
+```
+
 ## HOMESPEC R15 — matching proposed paired addition
 
 Proposed MD: CO-A/B VIII receipts 7298070864 and 7298101385; 54 existing criteria, eight scopes. Actual ambient wear and current-condition reader; conditional source-static contradictions between generic and artifact material controller/debit, and independent coactor planning versus own gate/actual settlement; bounded measured retrieval economy versus recency-window omission; qualified symbolic significance and partial functional reoccupation; reconstituted CO HOME exact text routes distinct from semantic correspondence. Preserve existing REMONT scopes, all 719 frozen routes and primary grades. No new execution, upstream adjudication, engineering or protected receiving. Machine `daab88c26c1f439aa2d03cb5d5214f43792db082`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.

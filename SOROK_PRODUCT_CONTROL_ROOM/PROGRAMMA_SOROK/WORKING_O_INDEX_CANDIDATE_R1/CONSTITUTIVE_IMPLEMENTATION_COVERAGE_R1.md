@@ -1,5 +1,82 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R16 — lawful null, delivery custody and human material position (2026-11-30)
+
+Machine `defabbc260d88ba44519cd213efbbf0d4e1062a6`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. NEIGHBOR-A/B VIII scoped intake; direct G4 checks of structural-history admission, participant/occasion/presentation source and family roster guard; prior R15 material source inspected. Other named execution, historical pending custody, investigator reconstruction and verification attributed. All previous machine values and primary grades conserved. No fresh runtime execution, upstream expansion, engineering, defect accreditation or protected receiving. Actual product/provider/human, full leaf and owner incorporation remain unestablished.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890.
+
+### Lawful quiet, invalid operation and earned outcome
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE bounded null/refusal and rollback; actual service recovery UNASSESSED**. Criteria: CO-CIC-002.01, CO-CIC-006.02, CO-CIC-011.02, CO-CIC-030.01, CO-CIC-032.01, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-021.02, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.03. Routes: NEIGHBOR-B VIII §1; B tranche04 9dfe94d42e98b4d779e1440974eb3867702ba1ba R123/127–130/133–136/142–146; initiative.py L29–126; live_psychological_llm.py L319–341; runtime.py L1003–1030/1626–1666; storage.py L71–79.
+
+B investigator screened 31 effective predecessor/append checks, zero mismatch, not full leaf adjudication. R145 lawful quiet/partial/difficult event distinct from prevented earned outcome; R128 historically warranted distress distinct from manufactured retention distress; R123 no expert flourishing score or compulsory detachment; R129/130 adult economic/legal, bodily, material, consent and interpretive authorities distinct, no mandated depiction. R133–136 private revaluation/efficacy not true retrospective diagnosis. R142–146 no compulsory action, transformation, second encounter or improvement. Actual no eligible opportunity produces no invented act; malformed body/owner result throws; WAIT/blocked/refused may be real committed beat. Prior named no-actor/malformed/unqualified-world and blocked LOOK/WAIT/LEAVE evidence preserved. Remote provider failure sanitized exception, semantic failure before commit not actual WAIT; rollback source. No duplicate witness.
+
+Residual: Actual technical fault recovery not established; not every failure precommit. No proof of freedom from silence or mandated distress/calm, behavioral change or sensitive-domain implementation.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038; df3716f884debd9fd9ac9a5f9d46f517902e0a3a; 84caf5e098930f5d78dfeee3d2d909a13aaff764; 65b204d838339eb4aac26abff1291b97eba697bc; 02fcb72069c9a03f006b933fb76208b52e6b62c2; d3704f291f71c9ebedcc65ac7c2e75608ee07d33; 6e758b098bd2902d49f780fae37ab64a51c8313f; 1edb71a9a01e39ebe8a2017aba78ad63a31510dc; R87 CO/NEI jobs 141044881443/141044881539 investigator-attributed named tests.
+
+### Committed independent life versus actual delivery after presentation interruption
+
+**ADVERSE_SOURCE_STATIC_CONDITIONAL postcommit presentation/exposure custody; bounded replay and historical pending guard retained**. Criteria: CO-CIC-030.01, CO-CIC-032.01, CO-CIC-032.02, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-009.01, NEIGHBOR-CIC-012.03, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.02, NEIGHBOR-CIC-024.03. Routes: NEIGHBOR-B VIII §2 R145; neighbor_runtime.py L1107–1150/1152–1258/2011–2065; R27 split/replay L106–184; historical P4 pending/foreground witness L240–355, P5 L24–40.
+
+Single beat commits independent life then private_surface; retry with later actor transition returns ALREADY_ADVANCED without exposure. Multibeat validates profile, commits, presents; suffix/count reconstruction does not fabricate missed exposure. Separate sidecar save/lock not an atomic world-event/actual-delivery bridge. Actual R27 planned cold split/replay is not a failure injection between commit and delivery/persistence. Historical P4 writes pending before act, clears after foreground witness; P5 refuses pending until reconciliation, actual fail-closed capital not automatic recovery.
+
+Residual: Technical non-delivery is not actor silence, lack of user attention, legitimate invisibility or successful delivery. Owner discriminant after committed event before presentation/save: no duplicated life, no invented exposure, actual eligible readback or explicit loss; distinguish valid invisible/unreceived. No executed new failure, no new transaction writer or public breach assertion.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038; cf9063ca7ab501f1ccb9adf38063f873e201ed89; c2854954dc9592ac64cf7d0a7b61f31e7c09dcb2; c5418662159aa81be8d51bc8a0578744f59758fa; 260e44580f93da53fd0d8bf1f82c3e5dee5e584c.
+
+### Elapsed blocked human attempt versus independent life opportunity
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE elapsed blocked attempt; ADVERSE_SOURCE_STATIC_CONDITIONAL occasion selector**. Criteria: CO-CIC-002.03, CO-CIC-007.01, CO-CIC-024.02, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-007.03, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-017.04, NEIGHBOR-CIC-017.05, NEIGHBOR-CIC-024.01. Routes: NEIGHBOR-B VIII §3 R148/R145/R002/R038/R143; neighbor_runtime.py L581–711/810–872/1115–1140/1179–1209.
+
+Actual blocked/unresolved practical attempt advances objective clock, settles deadlines, persists performed:false and user receipt. Single-beat selector keys last performed contribution; later actor transition returns ALREADY_ADVANCED. Multibeat requires performed occasion and actor-transition-only suffix. A later blocked but elapsed contribution can cut previous occasion without seeding another. Other actual independent-life paths exist; not global freeze. Actual elapsed failed attempt differs from invalid malformed request and genuine WAIT.
+
+Residual: Same present actor, previous performed user act/independent beat, then blocked elapsed attempt; compare deadline/clock and independently qualified decision opportunity vs WAIT/malformed. No automatic notice, response or new act, no link of autonomous life solely to successful user performance. Not an executed failure.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038; cf9063ca7ab501f1ccb9adf38063f873e201ed89; prior R13/R3 blocked-operation witness retained.
+
+### Nonactor material-position admission versus effective consumer gate
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE seeded position/gate consumer; specific authored-history admission path lacks nonactor position issuance; other owners UNASSESSED**. Criteria: CO-CIC-007.01, CO-CIC-007.04, CO-CIC-023.04, CO-CIC-024.01, NEIGHBOR-CIC-001.01, NEIGHBOR-CIC-004.01, NEIGHBOR-CIC-004.03, NEIGHBOR-CIC-006.06, NEIGHBOR-CIC-007.03, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.02. Routes: NEIGHBOR-A VIII §1 A R007.C01–05/R008.C01–04/C05–06 unresolved/R009.C01/03 × B R010–013; R16 test L15–40, R13 setup L33–55; material_conjunction.py L13–55; runtime.py L149–194; neighbor_runtime.py L251–310/528–535/582–600.
+
+Actual R16 thin/permit/deny/conflict fixture changes same visitor repair/stock/condition and cold actor recruitment without exposing hidden source; dated permission and prefix positive. Fixture directly appends visitor position/rule and initializes ledger, not standard authored-history admission. Standard admit_authored_structural_history demands position actor in actor_ids (generated family/adult IDs); NeighborEncounter refuses human ID already in actor roster. Sensory condition admission not position issuer; contribution initializes human presence/location. Actual consumer reads human ID without actor-only restriction, so seeded position works. This exact standard admission path cannot issue distinct human position without actor-ID conflict; not absence of gate or universal absence of alternative owners.
+
+Residual: Qualified nonactor fictional material shell and exact SES/cost authority remain partial/unassessed. No synthetic visitor psyche, invented credentials/biography, dummy survey or new upstream adjudication; competent actual world/source owner qualifies positions and uses existing reader, not dictated architecture.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890; e162832fa46e3d18dba6ac912ce41ab42a35bb3c; 092aaa3cfcf78571ac6ca0bd5b7152dd6db5e8a5; d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd; 6e758b098bd2902d49f780fae37ab64a51c8313f; cf9063ca7ab501f1ccb9adf38063f873e201ed89; R87 NEIGHBOR job 141044881539 investigator-attributed named R16 tests.
+
+### Visitor material-use grant versus independent product title and exact debit
+
+**ADVERSE_SOURCE_STATIC_CONDITIONAL reciprocal qualification of R15, not duplicate failure or witness**. Criteria: CO-CIC-007.01, CO-CIC-007.05, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07, NEIGHBOR-CIC-007.03, NEIGHBOR-CIC-024.01. Routes: NEIGHBOR-A VIII §2; N L653–705 explicit grant and conjunction; material_objects.py L16–24/43–56/102–109 vs world.py L413–428/466–484/683–706; types.py L185–205.
+
+Visitor has independent explicit grant even without redundant site.controller, positive; conjunction separate. At hall with actual board but no site label, lawful material use still does not settle output title; helper assigns maker/visitor owner if site.controller absent, and uses direct float subtraction. This sharpens R15 under otherwise qualified visitor grant, not grantless visitor exploit; does not prove controller always owns every product. Preserve named R9/R13/R16/R28 and R15 actual guard scope.
+
+Residual: Qualified independent output title, exact debit and actual settled consequence across admissible structures remain owner questions. No executed failure or newly designated defect; no new proof count, no mandatory title law.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890; cf9063ca7ab501f1ccb9adf38063f873e201ed89; 3b0f2fd54d1624e98ee603ec234839c22d5917c7; f4f209d79758c8429ebb3535f60b022a19a74721; ebe7dbfc9ed0e15daeb56ec288d4c856df8fba56; R15 existing SR-P005/P055 correspondence.
+
+### Existing family identity guard and future roster reservation
+
+**DIRECT_SOURCE_RELATED_PARTIAL existing strong family guard; ADVERSE_SOURCE_STATIC_CONDITIONAL future ID reservation/direct stale handle**. Criteria: CO-CIC-023.02, CO-CIC-023.03, CO-CIC-023.07, CO-CIC-023.08, CO-CIC-025.03, CO-CIC-032.01, NEIGHBOR-CIC-001.01, NEIGHBOR-CIC-013.02, NEIGHBOR-CIC-015.01, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.02. Routes: NEIGHBOR-A VIII §3 historical_parent_bridge.py L184–197; storage.py L326–383; neighbor_runtime.py L251–255/442–535; continuing_life_r52.py L160–216.
+
+Family pathway excludes used positions/accounts/holdings/participants; actual family admission rejects any new ID already in actor/participant/account/holding sets and checks sealed source/time/location/newborn. Current constructor checks roster only; contributor does not check presealed future family IDs in inspected path. Conditional research sequence: sealed due child ID, visitor later commits same string, due birth refuses FAMILY_INVALID_ROSTER_ADMISSION. Separate direct stale bound handle after later actor admission possible in inspected path; continuing_life_r52 public wrapper rebinds each call, so do not generalize. Existing guard is necessary, not to bypass. Distinct from branch profile namespace and adult-Nadia product firewall, which may exclude particular sequence.
+
+Residual: No executed court, no public exploit, no general identity guard absence. Competent owner distinguishes reserved family/visitor namespaces and concurrent binding; human chosen identifier must not acquire non-diegetic power over independently due history. Preserve adult-only scope; no new runtime, architecture or protected authority.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890; 1edb71a9a01e39ebe8a2017aba78ad63a31510dc; cf9063ca7ab501f1ccb9adf38063f873e201ed89; 1c868a9b11a4f9fdd752d1209e950933aef71b2d; historical_parent_bridge.py exact path/lines in investigator receipt.
+
+### Reciprocal conservation and evidence-boundary frontier
+
+**DOCUMENTARY_RELATED_ONLY; investigator verification of previous candidate conservation, not independent implementation acceptance**. Criteria: CO-CIC-033.02, CO-CIC-034.02, CO-CIC-034.03, NEIGHBOR-CIC-024.01, NEIGHBOR-CIC-024.02, NEIGHBOR-CIC-024.03. Routes: NEIGHBOR-A VIII receiving closure + successor; NEIGHBOR-B VIII evidence boundary.
+
+A independently compared R13/R14 criteria: zero old value changes, exactly39 new R14 keys; homes/paragraph_routes serialization equal. A raw documentary CI read 17 OK, prior later-HOME required/optional routing resolved at candidate scope. Both NEIGHBOR VIII returns state zero planned repetitive source passes, 0–1 conditional on new consequential evidence/owner; not completed leaf grades or campaign exhaustion. 558/746 constituent entries not all individually dispositioned. Existing A/B correspondence, negative evidence, and CO VIII distinct adverse scopes retained.
+
+Residual: Actual provider/human/product/science/owner/protected evidence and full constituent dispositions remain unfinished. No pressure to rerun/engineer, no independent runtime certification, no mandatory response or general construction gate.
+
+Exact source routes: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298196890; https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7298140038; R13 fcaf128596b2067b9eb95eb459382ef1ad891f10 / R14 743012aa3356246f5770d5eaa9e2b844190bf188; R14 job 142335453590 investigator-read 17 tests and checkout 1f4e6469132348b0c8ae8cbc80f0c1774035d519.
+
+
 ## HOMESPEC receiving R15 — material integrity, coactor authority and historical relevance (2026-11-30)
 
 Machine `daab88c26c1f439aa2d03cb5d5214f43792db082`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. CO-A/B VIII scoped HOMESPEC intake. Selected direct reads material_objects, world effective controller/exact debit/dyad/ensemble, blank_world, expectation_afterlife/prospective_horizon and functional_correspondence; other source, execution and exact-text replay findings investigator-attributed. SR-P005/P055 original REMONT scopes conserved; no new defect execution/designation. Source-static conditional challenges not fresh runtime failure. Original 719 historical routes, criterion IDs, prior machine values and primary grades conserved; no upstream expansion, engineering, protected write, independent certification. Full effective constituent and current HOME semantic conservation remains unestablished.
