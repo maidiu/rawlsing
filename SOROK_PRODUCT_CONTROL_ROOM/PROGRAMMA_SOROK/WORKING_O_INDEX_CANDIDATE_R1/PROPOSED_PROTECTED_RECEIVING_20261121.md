@@ -1,5 +1,17 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B06 — matching proposed paired addition (not adopted)
+
+**HQ_CURRENTNESS_HOLD — exact CIC application not completed.** [A7/B06 machine patch receipt](B06_CIC_RECEIVING_RECEIPT.json) `63e1f7b4a531a672e490bb1763261460c839f709`, exact predecessor B `62e54f11233bcf893a4c928ca02e886ef3baa722` machine `26fe9258ed48c483d49c7d588d9a822c032ad3ee`. A7 exact common candidate `b3e8683a56e9cf7d7fa7a85cf0bf4f87cfdc4cec` and its existing paired proposal `2f09151c375b8d7fe5a2a04b119f03a5d83c6aac` remain separately recoverable; no adoption here. Proposed MD addition (only competent owner after reconciliation): B06 identifies organized bodily cessation, living impairment, local route loss, whole relation ending and human external departure as independent; prior objective history remains true, surviving actor and material effects require actual qualification and separate owners, no compulsory retention/reunion or automatic obligation transfer. Selected NB-R140 two prior guards passed; R87 living eligibility/period and R30 local surrender scoped evidence only. Eight existing criteria, no primary grade change, no new organism run. A7/B06 machine patch held on full blob transport; no protected pair mutation.
+
+Proposed matching JSON additive member (not protected state):
+
+```json
+{"sorok_g4_b06_cessation_relational_afterlife":{"status":"PROPOSED_DOCUMENTARY_CORRESPONDENCE__CIC_APPLICATION_HELD","predecessor_b":"62e54f11233bcf893a4c928ca02e886ef3baa722","predecessor_machine":"26fe9258ed48c483d49c7d588d9a822c032ad3ee","pending_patch":"63e1f7b4a531a672e490bb1763261460c839f709","a7_common":"b3e8683a56e9cf7d7fa7a85cf0bf4f87cfdc4cec","r87":"9928a747bbedd0b9af9ac1b5c52a24b396b4aaac","criteria":["CO-CIC-004.01","CO-CIC-015.02","CO-CIC-024.05","CO-CIC-025.03","NEIGHBOR-CIC-006.02","NEIGHBOR-CIC-022.02","NEIGHBOR-CIC-023.01","NEIGHBOR-CIC-023.02"],"nb_r140_guards_passed":2,"new_runtime_execution":false,"grade_change":false,"protected_received":false,"owner":"SOROK PROGRAMMA competent protected receiver; CO/NEIGHBOR owners for actual scope","remaining":"CIC application; full effective replay; joined qualified cessation and surviving independent history/actual obligation evidence; owner incorporation; independent review"}}
+```
+
+Protected base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af` unchanged R39+MII; existing MI factual correction and original holds preserved. No new lease or authority; apply paired additions only through competent receiving. No construction blockade.
+
 ## G4-B B05 — matching proposed paired addition (not adopted)
 
 Proposed MD: Add scoped B05 constitutive correspondence to the existing R39/MII qualified state without overwriting any protected facts. B candidate #1449, predecessor 0ddbb979bf0cb6ce689250ed403f204606b2a6c3, common A 8b2c0c7a669d1df5d8a3a22a81c51e4df5f66a05, machine 9592d3102fd56c9aae1af32a16d33f46fef1af3a; actual R87 R35 named sourcefree tests and separate R57/R48 scope. A3–A5 additive records received into isolated B only. No primary grade, runtime, source, actor, human or protected promotion. Preserve MI #907 factual correction, prior B01–B04 and A1–A5 dispositions. Named owner hold below.

@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-B B06 — cessation / ended relation / independent historical afterlife (CIC APPLICATION HELD)
+
+[Substantive correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b06--organized-bodily-cessation-practical-endings-and-independently-continuing-histories-2026-12-01-cic-application-held) · [exact pending machine patch](B06_CIC_RECEIVING_RECEIPT.json) `63e1f7b4a531a672e490bb1763261460c839f709` · [paired proposal](PROPOSED_PROTECTED_RECEIVING_20261121.md#g4-b-b06--matching-proposed-paired-addition-not-adopted). B machine remains `26fe9258ed48c483d49c7d588d9a822c032ad3ee`. A7 ten fields + exact round, B06 eight fields + round; A7 inverse equality to A6 and combined inverse bytes to B passed; replacement upload failed at connection layer, local git DNS unavailable. Patch is a one-time receiving receipt, not another inventory or applied CIC. Selected NB-R140 two amendments prior guards passed; CO-B prior ordered replay retained; full CO-A/NEI-A and complete NB overlay replay held. Existing 191 criteria/58 clusters/719 routes unchanged, no grade promotion. Next: apply guarded patch to exact current machine when transport permits; preserve compact format, update these pending labels atomically and inspect actual CI. Owner HOME/protected receiving remains separate.
+
 **G4-B permanent succession entrypoint:** [CURRENT_FRONTIER_G4_B.md](CURRENT_FRONTIER_G4_B.md). Resolve live B branch; independent custody, not A authority.
 
 A6 exact additive intake: 39 existing criterion fields, one round and exact replay receipt conserved; B01–B05 retained. Combined machine `26fe9258ed48c483d49c7d588d9a822c032ad3ee`. [A6 documentary CI](https://github.com/maidiu/rawlsing/actions/runs/46580752942/job/142414388528) 17 tests, tree-identical merge checkout. No new runtime/grade or independent semantic acceptance.
