@@ -2,7 +2,7 @@
 """Real-package positive/severance/restore; author, not independent review."""
 import argparse, json, subprocess, sys, tempfile, shutil
 from pathlib import Path
-from neighbor_mine import verify, require, read, sha
+from neighbor_mine import verify, require, read, sha, query, blob as git_blob
 p=argparse.ArgumentParser()
 p.add_argument("package",type=Path);p.add_argument("--source-commit",required=True);p.add_argument("--manifest-blob",required=True)
 a=p.parse_args(); source=a.source_commit; blob=a.manifest_blob
@@ -32,4 +32,50 @@ with tempfile.TemporaryDirectory() as t:
     m=read(root/"MANIFEST.json");m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())}
     (root/"MANIFEST.json").write_text(json.dumps(m));print("PROJECTED_RECORD_RED",cold(root,expect=False))
     db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("PROJECTED_RECORD_RESTORE",cold(root))
+    positive=verify(root,source,blob)
+    routes=read(root/"source/CIC_PARTITIONS/paragraph_routes.json")
+    require(positive["coverage"]["native_paragraph_routes"]==sum(map(len,routes.values())),"ROUTE_COUNT")
+    with sqlite3.connect(db) as c:
+        for lane,rows in routes.items():
+            require(c.execute("SELECT source_anchor FROM paragraph_route WHERE lane=? ORDER BY route_ordinal",(lane,)).fetchall()==[(v["source_anchor"],) for v in rows],"ROUTE_ANCHORS")
+    print("ROUTE_MAP_POSITIVE",positive["coverage"]["native_route_counts_by_lane"])
+    with sqlite3.connect(db) as c:c.execute("DELETE FROM paragraph_route WHERE source_anchor='CO-L0004'")
+    m=read(root/"MANIFEST.json");m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())}
+    (root/"MANIFEST.json").write_text(json.dumps(m));print("ROUTE_SEVERANCE_RED",cold(root,expect=False))
+    db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("ROUTE_RESTORE",cold(root))
+    for oid,cid,mut in [
+      ("CO-CIC-008","CO-CIC-008.01","Every performed activity that produces an unforeseen object establishes that object as the actor's original intention."),
+      ("NEIGHBOR-CIC-005","NEIGHBOR-CIC-005.03","Visitor framing may authorize retroactive common-root completion regardless of conflicting branch-local history.")]:
+        f=root/"source/CIC_PARTITIONS/obligations"/(oid+".json"); original=f.read_bytes()
+        native=root/"source/CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json"; nb=native.read_bytes()
+        x=next(v for v in json.loads(original)["criteria"] if v["id"]==cid)
+        actual=query(root,"build",cid,detail=True,expected_commit=source,expected_blob=blob)
+        require(actual["required"]==x["acceptance_candidate"] and actual["remaining_boundary"]==x["remaining_boundary"] and actual["native_status"]==x["criterion_status"] and actual["detail"]["native_dimensions"]==x["dimensions"],"B01_BUILD_CONSERVATION")
+        js=r"""
+import fs from 'node:fs';import {pathToFileURL} from 'node:url';
+const [root,oid,cid,mut]=process.argv.slice(1);
+const {planCicEdit,ENTRY}=await import(pathToFileURL(root+'/cic_partitions.mjs'));
+const m=JSON.parse(fs.readFileSync(root+'/'+ENTRY,'utf8')),d=m.obligations.find(x=>x.id===oid);
+const v=JSON.parse(fs.readFileSync(root+'/'+d.path,'utf8')),c=v.criteria.find(x=>x.id===cid);c.acceptance_candidate=mut;
+const next=planCicEdit(m,{expected_snapshot:m.snapshot,replacements:[{kind:'obligations',id:oid,expected_blob:d.blob,value:v}]});
+for(const [p,t] of Object.entries(next.files))fs.writeFileSync(root+'/'+p,t);
+console.log(next.manifest.snapshot);
+"""
+        cp=subprocess.check_output(["node","--input-type=module","-e",js,str(root/"source"),oid,cid,mut],text=True).strip()
+        require(cp!=read(root/"MANIFEST.json")["native_snapshot"],"B01_VERSION_NOT_CHANGED")
+        m=read(root/"MANIFEST.json")
+        for rel in [f.relative_to(root).as_posix(),native.relative_to(root).as_posix()]:
+            data=(root/rel).read_bytes()
+            m["payloads"][rel]={"bytes":len(data),"sha256":sha(data)}
+            m["source_locks"][rel.removeprefix("source/")]={"bytes":len(data),"sha256":sha(data),"git_blob":git_blob(data)}
+        (root/"MANIFEST.json").write_text(json.dumps(m))
+        print("B01_VALID_REHASH_RED",cid,cp,cold(root,expect=False))
+        f.write_bytes(original);native.write_bytes(nb);(root/"MANIFEST.json").write_bytes(old)
+        print("B01_RESTORE",cid,cold(root))
+        require(query(root,"build",cid,detail=True,expected_commit=source,expected_blob=blob)==actual,"B01_BUILD_RESTORE")
+    try: query(root,"build","CO-CIC-008.01",expected_commit=wrong,expected_blob=blob)
+    except ValueError as e: require(str(e)=="STALE_SOURCE_COMMIT","WRONG_QUERY_FAILURE");print("QUERY_STALE_RED",str(e))
+    else: raise ValueError("STALE_QUERY_ACCEPTED")
+    print("QUERY_RESTORE",query(root,"build","CO-CIC-008.01",expected_commit=source,expected_blob=blob)["required"])
+    print("IMPACT_M16",query(root,"impact","M16",limit=1)["recorded_links_total"])
 print("AUTHOR_TRANSPORT_PACKAGE_ADVERSARIES_PASS; independent reviewer and external builder not exercised")

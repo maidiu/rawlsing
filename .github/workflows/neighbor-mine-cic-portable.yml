@@ -43,9 +43,21 @@ jobs:
           test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
           code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
           python "$code/neighbor_mine.py" materialize "source/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB" --tool-commit "$TOOL_SHA"
-          python "$code/test_neighbor_mine.py" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB"
-          python bundle/neighbor_mine.py build bundle CO-CIC-008.01 --max-chars 12000
+          python "$code/test_neighbor_mine.py" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB" | tee "$RUNNER_TEMP/neighbor_mine_test_receipt.txt"
+          python bundle/neighbor_mine.py build bundle CO-CIC-008.01 --detail --max-chars 30000 > "$RUNNER_TEMP/BUILD_CO-CIC-008.01.json"
+          python bundle/neighbor_mine.py build bundle NEIGHBOR-CIC-005.03 --detail --max-chars 60000 > "$RUNNER_TEMP/BUILD_NEIGHBOR-CIC-005.03.json"
+          python bundle/neighbor_mine.py impact bundle M16 --limit 3 --max-chars 12000 > "$RUNNER_TEMP/IMPACT_M16.json"
           python bundle/neighbor_mine.py frontier bundle --lane CO --limit 3
+          cp "$RUNNER_TEMP/neighbor_mine_test_receipt.txt" "$RUNNER_TEMP/BUILD_CO-CIC-008.01.json" "$RUNNER_TEMP/BUILD_NEIGHBOR-CIC-005.03.json" "$RUNNER_TEMP/IMPACT_M16.json" bundle/
+          python -B - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine import make_manifest
+          p=Path("bundle");m=json.loads((p/"MANIFEST.json").read_bytes());m.pop("payloads")
+          make_manifest(p,m)
+          PY
+          python bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
       - uses: actions/upload-artifact@v4
         with:
           name: neighbor-mine-cic-pinned

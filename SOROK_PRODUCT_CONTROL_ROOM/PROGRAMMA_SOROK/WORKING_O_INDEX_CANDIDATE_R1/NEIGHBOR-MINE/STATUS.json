@@ -1,6 +1,6 @@
 {
   "name": "NEIGHBOR-MINE",
-  "status": "R0_R1_CANDIDATE_APPARATUS_COMMITTED_PENDING_EXECUTION",
+  "status": "R0_TRANSPORT_AUTHOR_DEMONSTRATED__R1_ROUTE_PROJECTION_RED_REPAIR_COMMITTED_PENDING_EXECUTION",
   "purpose": "Complete execution of CO and NEIGHBOR-UX, ultimately INFERENCE ECONOMY",
   "base": {
     "common_g4": "f1a1eaa581f612044b2351b46ebcf944929aba75",
@@ -16,18 +16,19 @@
   },
   "library": "/Rawlsing/NEIGHBOR-MINE/",
   "snapshot": null,
-  "implementation": "COMMITTED_UNTESTED_AT_PUBLICATION",
-  "execution": "NOT_RUN",
+  "implementation": "INITIAL_R0_EXECUTED; V2_REPAIR_COMMITTED_UNTESTED_AT_PUBLICATION",
+  "execution": "INITIAL_AUTHOR_CI_AND_LOCAL_COLD_PROCESS; ROUTE_PROJECTION_RED",
   "review": "NOT_ISSUED",
   "protected_receiving": "HELD",
   "worker_dispatch": "NOT_LAUNCHED",
-  "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use.",
+  "next": "Execute V2 route fix and B01 adversaries at pinned source; download/readback and verify artifact; deposit candidate Library return (no selection), B review; R2 effective sources and functional accounting.",
   "holds": [
     "full external worker and authority currentness",
     "independent semantic and protected receiving",
-    "actual connector-to-SQLite transport unproved",
     "B partition application pending at observed cut",
-    "R0 GitHub-to-local transport not demonstrated; existing connector retrieval remains usable"
+    "Initial R1 route projection RED; corrected implementation awaits execution",
+    "Library deposit/readback and independent worker reopening pending",
+    "Full source authority/actual builder and semantic/criterion review not established"
   ],
   "source_authority": "Existing competent records only",
   "ledger_schema": "NEIGHBOR_MINE_DELIVERY_LEDGER_V1",
@@ -59,12 +60,25 @@
       "id": "R0-T2",
       "release": "TRANSPORT",
       "required": "Real GitHub CIC bytes to Python at exact source hash",
-      "state": "IN_PROGRESS",
+      "state": "AUTHOR_DEMONSTRATED",
       "owner": "A",
-      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
+      "evidence": {
+        "tool_commit": "c721966a3e22376a07445a6feefdc64bf6ddd7ef",
+        "run": 46717255378,
+        "job": 142892652107,
+        "artifact_id": 15524806415,
+        "zip_bytes": 3599494,
+        "sha256": "aa91231a2f5e4276347395209ebaa86cbb54cb62245e4440d0b62e01f0e9c7ec",
+        "source_files": 102,
+        "payloads": 105,
+        "sqlite_bytes": 17362944,
+        "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
+        "local": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; exact artifact SHA and tool blob verified; fresh process validate/BUILD/FRONTIER",
+        "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected"
+      },
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
+      "next": "Deposit immutable repaired candidate artifact and verify Library readback; B independent cold reopen."
     },
     {
       "id": "R0-T3",
@@ -72,21 +86,21 @@
       "required": "Verified SQLite sample and portable package, independent cold reopen/fault restore",
       "state": "IN_PROGRESS",
       "owner": "A then B",
-      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
+      "evidence": "Actual Actions and browser-container fresh process positive/corruption/stale/restore tests; no distinct worker or Library deposit yet; V1 route projection RED.",
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
+      "next": "Verify repaired package, Library return, B actual cold use."
     },
     {
       "id": "R1-C1",
       "release": "CIC",
       "required": "Full native CIC import and exact reconstructed logical roundtrip, existing validator and adversaries",
-      "state": "IN_PROGRESS",
+      "state": "RED",
       "owner": "A then B",
-      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
-      "independent_review": "NOT_ISSUED",
+      "evidence": "V1 incorrect route count/projection (2 instead of 719); raw byte/native logical conservation passed, but projected routes wrong. V2 projects per-lane ordered route rows and compares native active_source_blocks; adds exact registry/ledger links; author tests pending.",
+      "independent_review": "B01_ORIGINAL_SOURCE_FIXTURE_ONLY__APPARATUS_NOT_RUN",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
+      "next": "Execute V2 on same exact source, verify 533+186 routes and exact source/record equality, B independently challenge."
     },
     {
       "id": "R1-U1",
@@ -94,10 +108,10 @@
       "required": "Real bounded BUILD and FRONTIER dossier with exact source/evidence and unknown scope",
       "state": "IN_PROGRESS",
       "owner": "A then B/actual builder",
-      "evidence": "Candidate implementation paths NEIGHBOR-MINE/neighbor_mine.py and test_neighbor_mine.py; candidate-only read-only workflow; pinned source f1a1eaa581f612044b2351b46ebcf944929aba75 manifest 80eb7436525089a47b7e1311e865a4c744c7d84d. No executed claim at publication.",
-      "independent_review": "NOT_ISSUED",
+      "evidence": "Initial real BUILD CO-CIC-008.01 and NEIGHBOR FRONTIER opened locally with native grades. V2 detailed exact recorded ledger/round scope and IMPACT implemented, pending execution. B01 is independent source baseline only.",
+      "independent_review": "B01_ORIGINAL_SOURCE_FIXTURE_ONLY__APPARATUS_NOT_RUN",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Check candidate-only artifact workflow execution; download and verify native package via connector -> Library/container; independent B cold reopen; actual downstream use."
+      "next": "V2 actual CO and NEIGHBOR dossiers, IMPACT, distinct builder use."
     },
     {
       "id": "R2-S1",
@@ -196,8 +210,30 @@
     "sqlite_integrity": "ok",
     "fk_errors": 0,
     "local_git": "DNS_FAILURE",
-    "github_artifact_bridge": "WORKFLOW_PROPOSED_FOR_CANDIDATE_ONLY",
-    "four_homespec_pointers": "LOCATED_NOT_REPLAYED"
+    "github_artifact_bridge": "AUTHOR_DEMONSTRATED_ACTIONS_ARTIFACT_TO_CONNECTOR_TO_CONTAINER",
+    "four_homespec_pointers": "LOCATED_NOT_REPLAYED",
+    "r0_receipt": {
+      "tool_commit": "c721966a3e22376a07445a6feefdc64bf6ddd7ef",
+      "run": 46717255378,
+      "job": 142892652107,
+      "artifact_id": 15524806415,
+      "zip_bytes": 3599494,
+      "sha256": "aa91231a2f5e4276347395209ebaa86cbb54cb62245e4440d0b62e01f0e9c7ec",
+      "source_files": 102,
+      "payloads": 105,
+      "sqlite_bytes": 17362944,
+      "logical_sha256": "32bf1be78c80fa96fbe0a8d74fceee6db9aae9e1c3b25d2aaad8ce101626c62e",
+      "local": "Python 3.13.5, SQLite 3.46.1, Node 22.16.0; exact artifact SHA and tool blob verified; fresh process validate/BUILD/FRONTIER",
+      "negative": "native routes dict iterated as 2 lane keys, 719 native rows conserved in raw logical object but wrong projected count/table; author discovered after passing CI; R1-C1 not accepted; v1 not selected"
+    }
   },
-  "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries"
+  "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries",
+  "independent_findings": [
+    {
+      "receipt": "https://github.com/maidiu/rawlsing/blob/8fe68abcaab80317cab0304a10c3b8aa3bd4c61d/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B01_SOURCE_FIXTURE_COURT.md",
+      "blob": "826ba233f6e67b03d63cdb75b6695a5219a4b1b3",
+      "scope": "B01 actual physical editor, CO-CIC-008.01 and NEIGHBOR-CIC-005.03 same-count/status semantic inversion, changed snapshot, stale edit rejection, exact inverse; not SQLite/BUILD acceptance",
+      "receiving": "Integrated exact receipt as independent baseline, added author fixture test to candidate V2; independent execution of V2 pending"
+    }
+  ]
 }
