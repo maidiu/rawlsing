@@ -291,5 +291,162 @@ class WVS7LocalC11RunnerSourcefreeTests(unittest.TestCase):
             context.resolver.require_current()
 
 
+
+class GoldDustBoundProfileReceivingTests(unittest.TestCase):
+    """B: exercise the actual common dispatcher, not the legacy WVS wrapper.
+
+    Every source and authority callback in this class is generated TEST ONLY.
+    No original survey, real grant, or original-source query is used.
+    """
+    def test_provider_executes_exact_pinned_source_not_stale_pyc(self):
+        import os
+        import py_compile
+        from tools.pyat_src04_original_preparation import load_provider
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "provider.py"
+            stale = b'def bind_construction(**kw): return "STALE"\n'
+            fresh = b'def bind_construction(**kw): return "FRESH"\n'
+            # Both byte strings have identical length and timestamp.
+            path.write_bytes(stale)
+            os.utime(path, (1700000000, 1700000000))
+            py_compile.compile(str(path), doraise=True,
+                               invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+            path.write_bytes(fresh)
+            os.utime(path, (1700000000, 1700000000))
+            pin = hashlib.sha256(fresh).hexdigest()
+            provider = load_provider(path, pin, entrypoint="bind_construction")
+            self.assertEqual(provider.bind_construction(), "FRESH")
+            with self.assertRaisesRegex(RuntimeError, "INDEPENDENT_PROVIDER_SHA_MISMATCH"):
+                load_provider(path, hashlib.sha256(stale).hexdigest(),
+                              entrypoint="bind_construction")
+
+    def test_common_roster_rejects_same_width_wrong_inventory_and_mixed_metadata(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from rawlsing_next import pre553_country_numeric_carrier as carrier
+        from tools.pyat_src04_original_preparation import authenticate_carrier_roster
+        config = SimpleNamespace(active_source_sha256="a"*64, active_row_count=2,
+            document={"physical_slots":[{"ordinal":1,"name":"x"},{"ordinal":2,"name":"country"}],
+                      "respondents":{}})
+        def receipt(value, metadata):
+            return carrier.CountryReceipt("a"*64, metadata, 2, "country",
+                carrier.canonical_json(carrier._CODEC.encode(float(value))), 1, "c"*64, 1)
+        class Reader:
+            variables={1:"x",2:"country"}
+            def __init__(self,path,receipt,*,require_current):
+                self.path=path
+                require_current()
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def row_ordinals(self):return (self.path,)
+        pairs=[(1,receipt(1,"b"*64)),(2,receipt(2,"b"*64))]
+        with patch.object(carrier,"CountryReader",Reader):
+            index,_=authenticate_carrier_roster(config,pairs,partition_variable="country",
+                        source_current=lambda:True)
+            self.assertEqual(len(index),2)
+            Reader.variables={1:"not-x",2:"country"}
+            with self.assertRaisesRegex(RuntimeError,"COUNTRY_PHYSICAL_INVENTORY_MISMATCH"):
+                authenticate_carrier_roster(config,pairs,partition_variable="country",
+                                            source_current=lambda:True)
+            Reader.variables={1:"x",2:"country"}
+            with self.assertRaisesRegex(RuntimeError,"COUNTRY_SOURCE_METADATA_DIGEST_MISMATCH"):
+                authenticate_carrier_roster(config,[pairs[0],(2,receipt(2,"d"*64))],
+                                            partition_variable="country",source_current=lambda:True)
+            calls=iter((True,None,True))
+            with self.assertRaisesRegex(RuntimeError,"SOURCE_NOT_CURRENT"):
+                authenticate_carrier_roster(config,pairs,partition_variable="country",
+                                            source_current=lambda:next(calls))
+
+    def test_common_profile_fresh_process_prepare_reopen_on_generated_sav_and_dta(self):
+        import subprocess
+        import sys
+        from rawlsing_next.pre553_country_numeric_carrier import build_country_set
+        from rawlsing_next.pre553_physical_decoder import decode_sav, decode_dta
+        from tools.pyat_src04_original_preparation import digest
+        repo=Path(__file__).resolve().parents[2]
+        head=subprocess.check_output(["git","-C",str(repo),"rev-parse","HEAD"],text=True).strip()
+        for ext,writer,decoder in (("sav",pyreadstat.write_sav,decode_sav),
+                                   ("dta",pyreadstat.write_dta,decode_dta)):
+            with self.subTest(format=ext), tempfile.TemporaryDirectory(prefix="golddust-bound-fixture-") as tmp:
+                root=Path(tmp)
+                source=root/f"fixture.{ext}"
+                writer(pd.DataFrame({"q101":[1.,7.,0.,1.,7.,0.],
+                                     "country":[1.,2.,1.,2.,1.,2.]}),str(source))
+                config_path=root/"config.json"
+                config=make_config(source_format=ext.upper(), active_source_sha256=digest(source),
+                    row_count=6,keyed=True,values=(0.,1.),original=True,routing_state="ROUTING_UNKNOWN")
+                # Fixture's only positive mapping/replay claims are synthetic.
+                for snapshot in config["authority"]["snapshots"]:
+                    if snapshot["authority_id"] not in {"S1B-MAPPING-AUTH","S1B-REPLAY-AUTH"}:
+                        snapshot["typed_state"]=snapshot["decision_state"]="DEFER"
+                config_path.write_text(json.dumps(config,sort_keys=True)+"\n")
+                cfg=load_source_config(config_path)
+                carrier_dir=root/"carriers"
+                carrier_dir.mkdir(mode=0o700)
+                with decoder(source) as incidence:
+                    pairs=list(build_country_set(incidence,country_variable="country",root=carrier_dir,
+                                                 require_current=lambda:True,max_open_countries=1))
+                self.assertEqual(len(pairs),2)
+                self.assertEqual(sum(r.country_rows for _,r in pairs),6)
+                index=root/"receipts.json"
+                index.write_text(json.dumps({"receipts":[{"path":p.name,"receipt":dataclasses.asdict(r)}
+                                                          for p,r in pairs]},sort_keys=True))
+                profile={"schema":"GOLDDUST_BOUND_SOURCE_INPUTS@1","source_id":cfg.source_id,
+                    "qualified_config_path":str(config_path),"qualified_config_file_sha256":digest(config_path),
+                    "qualified_config_canonical_sha256":canonical_config_hash(cfg),
+                    "receipt_index_path":str(index),"receipt_index_sha256":digest(index),
+                    "carrier_directory":str(carrier_dir),"partition_variable":"country"}
+                profile_path=root/"profile.json"
+                profile_path.write_text(json.dumps(profile,sort_keys=True))
+                provider=root/"sourcefree_provider.py"
+                provider.write_text(
+                    'from pathlib import Path\n'
+                    'def bind_construction(*,profile,profile_sha256,config):\n'
+                    '    assert profile_sha256 == '+repr(digest(profile_path))+'\n'
+                    '    assert config.active_source_sha256 == '+repr(digest(source))+'\n'
+                    '    def current(): return not Path(__file__).with_name("revoked").exists()\n'
+                    '    def retention(**kw):\n'
+                    '        assert kw["receipt"].source_sha256 == config.active_source_sha256\n'
+                    '        assert kw["projection"].expected_source_sha256 == config.active_source_sha256\n'
+                    '        return current\n'
+                    '    return current,retention\n')
+                selected=pairs[0][1]
+                pin=root/"custody"/"pin.json"
+                prep=root/"preparation"
+                args=["--expected-head",head,"--profile-file",str(profile_path),"--profile-sha256",digest(profile_path),
+                      "--construction-provider",str(provider),"--construction-provider-sha256",digest(provider),
+                      "--partition-key",selected.country_key,"--private-output",str(prep),"--pin-file",str(pin)]
+                def call(phase,*extra,ok=True):
+                    p=subprocess.run([sys.executable,"-m","tools.pyat_src04_original_preparation",phase,*args,*extra],
+                                     cwd=repo,text=True,capture_output=True,timeout=120)
+                    if ok:self.assertEqual(p.returncode,0,p.stdout+p.stderr)
+                    else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
+                    return p
+                before={p:digest(p) for p,_ in pairs}
+                result=json.loads(call("prepare").stdout.splitlines()[-1])
+                self.assertEqual(result["phase"],"I02_PREPARE_EXECUTED__NO_INVESTIGATION")
+                prepare_receipt=prep/"prepare.receipt.json"
+                receipts=["--pin-sha256",digest(pin),"--save-receipt-sha256",digest(prepare_receipt)]
+                call("reopen","--pin-sha256","0"*64,"--save-receipt-sha256",digest(prepare_receipt),ok=False)
+                # Independently pinned but inconsistent receipt must not be accepted.
+                old_bytes=prepare_receipt.read_bytes()
+                altered=json.loads(old_bytes);altered["pin_sha256"]="f"*64
+                prepare_receipt.write_text(json.dumps(altered,sort_keys=True))
+                rejected=call("reopen","--pin-sha256",digest(pin),"--save-receipt-sha256",
+                              digest(prepare_receipt),ok=False)
+                self.assertIn("PREPARATION_RECEIPT_PIN_BINDING_MISMATCH",rejected.stderr)
+                prepare_receipt.write_bytes(old_bytes)
+                (root/"revoked").touch()
+                rejected=call("reopen",*receipts,ok=False)
+                self.assertIn("BOUND_SOURCE_AUTHORITY_NOT_CURRENT",rejected.stderr)
+                (root/"revoked").unlink()
+                reopened=json.loads(call("reopen",*receipts).stdout.splitlines()[-1])
+                self.assertEqual(result["release_identity"],reopened["release_identity"])
+                self.assertEqual(result["preparation_sha256"],reopened["preparation_sha256"])
+                self.assertEqual(result["pin_sha256"],reopened["pin_sha256"])
+                self.assertEqual(before,{p:digest(p) for p,_ in pairs})
+                self.assertFalse(reopened["investigation_executed"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -97,12 +97,26 @@ def save_new(path,value):
 
 def load_provider(path,expected,*,entrypoint="bind_country"):
     require(path is not None and expected is not None,"HOLD_MISSING_INDEPENDENT_ORIGINAL_WORKLOAD_RETENTION_PROVIDER")
-    require(digest(path)==expected,"INDEPENDENT_PROVIDER_SHA_MISMATCH")
+    # Authenticate and execute the SAME source bytes. SourceFileLoader may
+    # otherwise execute a timestamp-valid stale .pyc even when source hash
+    # matches the independently held pin (or reread a replaced source file).
+    raw=Path(path).read_bytes()
+    require(hashlib.sha256(raw).hexdigest()==expected,"INDEPENDENT_PROVIDER_SHA_MISMATCH")
     spec=importlib.util.spec_from_file_location("src04_independent_provider",path)
     require(spec is not None and spec.loader is not None,"PROVIDER_IMPORT_REFUSED")
-    mod=importlib.util.module_from_spec(spec);sys.modules[spec.name]=mod
-    spec.loader.exec_module(mod)
-    require(callable(getattr(mod,entrypoint,None)),"REQUIRED_PROVIDER_ENTRYPOINT_MISSING")
+    code=compile(raw,str(path),"exec",dont_inherit=True)
+    mod=importlib.util.module_from_spec(spec)
+    previous=sys.modules.get(spec.name)
+    sys.modules[spec.name]=mod
+    try:
+        exec(code,mod.__dict__)
+        require(callable(getattr(mod,entrypoint,None)),"REQUIRED_PROVIDER_ENTRYPOINT_MISSING")
+    except BaseException:
+        if previous is None:
+            sys.modules.pop(spec.name,None)
+        else:
+            sys.modules[spec.name]=previous
+        raise
     return mod
 
 def source_local_slice(document, selected_response, selected_coordinate):
@@ -177,13 +191,18 @@ def authenticate_carrier_roster(config, carriers, *, partition_variable, source_
     require(source_current() is True,"SOURCE_NOT_CURRENT")
     source_sha=config.active_source_sha256
     source_rows=config.active_row_count
-    width=len(config.document["physical_slots"])
+    physical={x["ordinal"]:x["name"] for x in config.document["physical_slots"]}
+    require(len(physical)==len(config.document["physical_slots"]),
+            "DUPLICATE_PHYSICAL_SLOT_ORDINAL")
     slot=config.document["respondents"].get("source_native_key_slot")
-    require(partition_variable in {x["name"] for x in config.document["physical_slots"]},
-            "PARTITION_NOT_IN_PHYSICAL_SOURCE")
+    require(partition_variable in physical.values(),"PARTITION_NOT_IN_PHYSICAL_SOURCE")
     roster=set()
     indexed={}
     cells=[]
+    metadata_digest=None
+    def live():
+        require(source_current() is True,"SOURCE_NOT_CURRENT")
+        return True
     for path,receipt in carriers:
         require(type(receipt) is CountryReceipt and receipt.country_key not in indexed
                 and receipt.source_sha256==source_sha and receipt.source_rows==source_rows
@@ -192,9 +211,13 @@ def authenticate_carrier_roster(config, carriers, *, partition_variable, source_
         if expected_census is not None:
             require(expected_census.get(receipt.country_key)==receipt.country_rows,
                     "INDEPENDENT_COUNTRY_CENSUS_MISMATCH")
-        with CountryReader(path,receipt,require_current=source_current) as reader:
+        if metadata_digest is None:
+            metadata_digest=receipt.metadata_digest
+        require(receipt.metadata_digest==metadata_digest,"COUNTRY_SOURCE_METADATA_DIGEST_MISMATCH")
+        with CountryReader(path,receipt,require_current=live) as reader:
             ordinals=tuple(reader.row_ordinals())
-            require(len(reader.variables)==width and len(ordinals)==receipt.country_rows
+            require(reader.variables==physical,"COUNTRY_PHYSICAL_INVENTORY_MISMATCH")
+            require(len(ordinals)==receipt.country_rows
                     and tuple(sorted(set(ordinals)))==ordinals
                     and not roster.intersection(ordinals),"COUNTRY_CENSUS_MISMATCH")
             roster.update(ordinals)
@@ -246,13 +269,16 @@ def execute_country_phase(args, *, source_id, path, receipt, projection, source_
         # Existing public compact I02 path: source grant expressly authorizes
         # construction, but NOT durable rowwise artifacts or new inquiry.
         t=time.monotonic();cpu=time.process_time()
-        with CountryReader(path,receipt,require_current=source_current) as reader:
+        def live():
+            require(source_current() is True,"SOURCE_NOT_CURRENT")
+            return True
+        with CountryReader(path,receipt,require_current=live) as reader:
             repo,release=reader.native_repository(projection,current_authorities=projection.authority_snapshots)
             identity=reader._certified_identity
             require(identity is not None and repo.resolve_release_exact(identity.release_ref) is release,
                     "NO_EXACT_I02_RELEASE")
             reader.verify_full()
-            source_current()
+            live()
             print(json.dumps({"phase":"I02_CONSTRUCT_EXECUTED__LOCAL_RUNTIME_ONLY",
                 "country":args.country,"code_head":args.expected_head,
                 "physical_sha256":receipt.sha256,"physical_bytes":receipt.bytes,
@@ -292,6 +318,15 @@ def execute_country_phase(args, *, source_id, path, receipt, projection, source_
                     "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
             old=checked_json(args.private_output/"prepare.receipt.json",args.save_receipt_sha256)
             pin=CountryPreparationPin(**checked_json(args.pin_file,args.pin_sha256))
+            require(old.get("phase")=="I02_PREPARE_EXECUTED__NO_INVESTIGATION"
+                    and old.get("country")==args.country
+                    and old.get("physical_sha256")==receipt.sha256
+                    and old.get("physical_bytes")==receipt.bytes
+                    and old.get("pin_sha256")==args.pin_sha256
+                    and old.get("pin_bytes")==args.pin_file.stat().st_size
+                    and old.get("preparation_sha256")==pin.artifact_sha256
+                    and old.get("preparation_bytes")==pin.artifact_bytes,
+                    "PREPARATION_RECEIPT_PIN_BINDING_MISMATCH")
         t=time.monotonic();cpu=time.process_time()
         identity,produced=prepare_country_release(path,receipt,projection,
             require_source_current=source_current,require_preparation_current=retention_current,
@@ -375,7 +410,7 @@ def run_wvs_profile(args, repo):
 
 def load_bound_profile(path,expected):
     """Load the data-only construction inputs, never a source permission."""
-    from rawlsing_next.pre553_r157_projection_adapter import load_source_config,canonical_config_hash
+    from rawlsing_next.pre553_r157_projection_adapter import SourceConfig,canonical_config_hash
     from rawlsing_next.pre553_country_numeric_carrier import CountryReceipt
     require(path is not None and expected is not None,"INDEPENDENT_PROFILE_PIN_REQUIRED")
     profile=checked_json(path,expected)
@@ -390,9 +425,12 @@ def load_bound_profile(path,expected):
                 "BOUND_PROFILE_FIELD_MISSING")
     config_path=Path(profile["qualified_config_path"])
     receipt_path=Path(profile["receipt_index_path"])
-    require(digest(config_path)==profile["qualified_config_file_sha256"],
-            "BOUND_CONFIG_FILE_SHA_MISMATCH")
-    config=load_source_config(config_path)
+    # Do not hash one configuration read then parse another.
+    config=SourceConfig(checked_json(config_path,profile["qualified_config_file_sha256"]),path=config_path)
+    require(Path(profile["source_id"]).name==profile["source_id"]
+            and profile["source_id"] not in (".","..")
+            and "/" not in profile["source_id"] and "\\" not in profile["source_id"],
+            "BOUND_SOURCE_ID_NOT_SAFE_FILENAME_TOKEN")
     require(config.source_id==profile["source_id"] and config.identity_class=="ORIGINAL_SOURCE"
             and canonical_config_hash(config)==profile["qualified_config_canonical_sha256"],
             "BOUND_CONFIG_CANONICAL_OR_SOURCE_MISMATCH")
