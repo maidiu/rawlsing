@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R11 — finite inverse, formative world and comparative adequacy (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r11--finite-inverse-formative-world-and-comparative-adequacy-2026-11-30), machine `d8c883bc90c345cc4a1fcd99eb41f20d16ba0681`; 20 existing criteria, 172 distinct cumulative (not realization). CO-A V and comparative addendum: fixed forward free-action kernel and whole-world risk; separately sealed world versus formative abduction; SC07 R/K comparative, actual legacy magnet persistence, R65 material contradiction scope. No new runtime, primary grade or upstream authority.
+
+
 ## HOMESPEC receiving R10 — control-return, timeful participation and human faculty (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r10--control-return-timeful-participation-and-human-faculty-2026-11-30), machine `5efbd75378a3867ae652cf9829e97b72568acf99`; 20 existing criteria, cumulative 171 unchanged (not realization). NB V received: historical actual P4 control-return and P5 action-relative coactivity, modern one-unit typed contribution, visitor repair default versus qualified practical faculty, addressed-view and analyst-receipt source challenges. No new execution, primary grade or authority.

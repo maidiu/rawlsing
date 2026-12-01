@@ -1,5 +1,49 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R11 — matching proposed paired addition
+
+Proposed MD: 20 existing criteria, 172 distinct cumulative. Finite inverse whole-world risk/free future, independent world versus formative abduction, R/K comparative and actual legacy magnet persistence, R65 longitudinal contradiction. Prior evidence preserved, no primary grade or authority. Actual contemporary empirical weld, qualified PYAT receiving, independent equal-information/budget comparisons, HOME incorporation and protected pair. Machine `d8c883bc90c345cc4a1fcd99eb41f20d16ba0681`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r11": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "d8c883bc90c345cc4a1fcd99eb41f20d16ba0681",
+    "criteria": [
+      "CO-CIC-023.01",
+      "CO-CIC-023.05",
+      "CO-CIC-023.06",
+      "CO-CIC-024.01",
+      "CO-CIC-034.01",
+      "CO-CIC-034.02",
+      "CO-CIC-023.04",
+      "CO-CIC-023.07",
+      "CO-CIC-023.08",
+      "CO-CIC-024.05",
+      "CO-CIC-024.06",
+      "NEIGHBOR-CIC-006.06",
+      "CO-CIC-018.01",
+      "CO-CIC-018.02",
+      "CO-CIC-018.06",
+      "CO-CIC-033.01",
+      "CO-CIC-033.02",
+      "CO-CIC-034.03",
+      "CO-CIC-018.03",
+      "CO-CIC-018.05"
+    ],
+    "refinement": "CIC-HOMESPEC-RECEIVING-20261130-R11",
+    "delta": "20 existing criteria, 172 distinct cumulative. Finite inverse whole-world risk/free future, independent world versus formative abduction, R/K comparative and actual legacy magnet persistence, R65 longitudinal contradiction. Prior evidence preserved, no primary grade or authority.",
+    "hold": "Actual contemporary empirical weld, qualified PYAT receiving, independent equal-information/budget comparisons, HOME incorporation and protected pair."
+  }
+}
+```
+
+
 ## HOMESPEC R10 — matching proposed paired addition
 
 Proposed MD: 20 existing criteria; 171 cumulative unchanged. Actual historical control-return and action-relative coactivity, modern discrete authored contribution and default repair, static addressed-view and exposure receipt challenge. No new execution or grade promotion. Modern first reader, consequential control-return, actual human authority, comparative and upstream authority, HOME incorporation and protected paired receiving. Machine `5efbd75378a3867ae652cf9829e97b72568acf99`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.
