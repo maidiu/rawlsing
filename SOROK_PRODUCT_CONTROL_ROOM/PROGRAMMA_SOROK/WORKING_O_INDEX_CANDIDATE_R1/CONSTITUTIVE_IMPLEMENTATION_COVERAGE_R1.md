@@ -1,5 +1,41 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## G4-A A3 — acquired replay and prospective realization authority
+
+One new effective CO-B parent / four original leaves / three causal joints / eight existing criteria; seven effective source-coverage records and three auxiliary composition routes replayed. Machine `d72979ea915dd8d36c329da8030fcd5cc327e0a1`, predecessor A2 `f532291f42b8ad49a44982ae93cc5009bc65e978`. No new criterion, primary grade, runtime or protected adoption. A1 R151/R152 reconstructed exactly, without modifying A1.
+
+**Joined meaning:** An imaginative account of what happened can inform a proposed future, but only historically qualified admission and the independently changing world can authorize actual realization. The interval produces historical conditions; the checkpoint operates on them. A proposed response cannot settle its own antecedents or force its realization. Generation-V3's combined retrospective/prospective cadence is specified for that workload; live-V3 is not a second psychology. RŪḤ remains actual allocation, independent labor and changing powers, not narratorial control over somebody else's life.
+
+### Retrospective imagination may inform prospective proposal without execution authority
+
+Existing criteria: CO-CIC-012.02, CO-CIC-018.01, CO-CIC-032.02. Original leaves: B-CO-R162.01, B-CO-R162.02, B-CO-R162.04.
+
+**Capital:** Protected P2 model_cycle.py 231cab97b4bc5e2f40de3c45d179a68ba58585c5 L240–287 one ORDINARY call, parse both halves, remember retrospective before run_batch; L670–679 actually appends retrospective/proposed impressions. P3 p3_owner.py 233a89f2cf99c192717cb223a771af47efe3bbd2 L548–604 queries/activates and commits typed effects. R87 runtime.py 6e758b098bd2902d49f780fae37ab64a51c8313f L1411–1420 proposes historically possible retrospective revisions; L1564–1592 actual actor-owned admit and routine source registration. Existing A1 cadence and A1 compression, prior retrospective receipts retain grades.
+
+**Residual:** Imaginative prospective surface may draw on a refused, narrowed, actor-local or held retrospective hypothesis, but actual later selection may differ or be null. The historical impression append is not operative admission; P3 typed effects and R87 per-event admit do not by themselves establish a modern joined combined-invocation consumer or later actual action caused by qualified reconstitution. No compulsory change, automatic second call, prior-event edit or speculative rollback.
+
+### Actual owner realizes in admitted history and independently changing world
+
+Existing criteria: CO-CIC-024.02, CO-CIC-024.03, CO-CIC-032.01, NEIGHBOR-CIC-017.01, NEIGHBOR-CIC-017.03. Original leaves: B-CO-R162.03, B-CO-R162.04.
+
+**Capital:** Protected P2 engine.py a777692782003e05de6c46280b5861e97516dc90 L410–489 invokes owner.realize and persists actual ordered event records; R87 current developmental admit above; A1 ordinary interval producer and differentiated order/cost. NEIGHBOR HOME #1332 L335–337 independently binding time and human/actor consent/collision; A1 human authority routes retained.
+
+**Residual:** A1's independent interval is not an inert waiting room between proposed surfaces. Real independently changing conditions, actor's actual access and admitted organization constrain selection at realization; nonperformance, changed timing, null, refusal and independent human action remain lawful. No retroactive occurrence to make a plan true. Actual first causal consumer of a changed interpretation and modern full ordered circuit remain scoped owner work, not a new scheduler or mandatory all-modes cadence.
+
+### One psychology, distinct generation and live workloads
+
+Existing criteria: CO-CIC-024.02, CO-CIC-032.01. Original leaves: B-CO-R162.01, B-CO-R162.03.
+
+**Capital:** Effective H-L0629:C08 explicitly routes R151 interval and R162 combined generation-V3 ordinary invocation; H-L0724:C02 routes owner workload not two scripted halves, H-L0724:C01 preserves historical P2/P3/R59 limitation. A1 CO-A-R110.C01 and B-D03-CR08 effective ordering composition retained. Exact HOME #1371 L629/722/724.
+
+**Residual:** One ordinary combined retrospective and 3–5 prospective invocation is specified generation-V3 product design, not an obligatory universal live-V3 call topology or proof of psychological adequacy. Actual interpretation/admission and world consequences remain distinct even if one model invocation proposes both. Compare actual owner work and consequences rather than raw call count. No extra call or inference-for-every-relation mandate.
+
+### Acquired means and demonstrated use
+
+A3 actual use of acquireCoB/projectCoB, module blob b2500e7b8d9bf1042d40ace0234256916cdb843c. One live terminal pointer at PM; independently located actual B-R10 LATEST at exact base commit, 39-character malformed effective_B_candidate.base_pointer_blob contradicted by pre_duel_candidates.B.pointer_blob and actual file. Explicit verified correction only; source owner must correct upstream. Locked tranche-08-09 and all seven ordered overlays acquired once; first projection R151/152 byte-structure JSON equality with A1; second R151/152/162 reused same acquisition without new source retrieval. Five R162 field replacements, six selected source-coverage field replacements; seven selected source-coverage records, three effective auxiliary composition routes, seven source correspondence records; 18 total guarded edits incl relevant aux. Three adversaries refused. Selected partition and all declared overlays only, not global coverage or independent implementation review.
+
+The helper `replay_co_b.mjs` is a scoped documentary acquisition/projection instrument, not a new inventory or general replay engine. Actual proof is in this round's `acquired_replay`. No reviewer-grade or native authority follows. CO-B/PM must correct malformed base locator in their own source. Independent adjudication of B01/B02 remains open; no B branch edits.
+
 ## G4-A A2 — objectified labor, appropriation and material rights
 
 Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open.

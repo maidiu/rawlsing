@@ -1,5 +1,41 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A3 — matching proposed paired addition (not adopted)
+
+Proposed MD: One new effective CO-B parent / four original leaves / three causal joints / eight existing criteria; seven effective source-coverage records and three auxiliary composition routes replayed. Machine `d72979ea915dd8d36c329da8030fcd5cc327e0a1`, predecessor A2 `f532291f42b8ad49a44982ae93cc5009bc65e978`. No new criterion, primary grade, runtime or protected adoption. A1 R151/R152 reconstructed exactly, without modifying A1. Helper blob `b2500e7b8d9bf1042d40ace0234256916cdb843c`, actual source-bound replay and three refused author mutants. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged, MI #907 separately protected. No new lease or adoption. Remaining: owner correction of CO-B malformed locator; full 27-task owner/lease reconciliation; independent review; actual HOME incorporation; protected receiving; remaining effective corpus. Competent PROGRAMMA receiver only.
+
+Proposed matching JSON addition:
+
+```json
+{
+  "sorok_g4_a3_acquired_replay_and_prospective_authority_candidate": {
+    "scope": "A3 scoped documentary acquired replay and R162 prospective realization authority",
+    "candidate_machine_blob": "d72979ea915dd8d36c329da8030fcd5cc327e0a1",
+    "predecessor": "f532291f42b8ad49a44982ae93cc5009bc65e978",
+    "helper_blob": "b2500e7b8d9bf1042d40ace0234256916cdb843c",
+    "new_effective_parents": 1,
+    "new_original_leaf_routes": 4,
+    "existing_criteria": 8,
+    "source_coverage_records": 7,
+    "a1_parent_replay_equal": 2,
+    "primary_grade_change": false,
+    "protected_pair_base": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "status": "CANDIDATE_ONLY_HQ_CURRENTNESS_HOLD",
+    "holds": [
+      "owner correction of CO-B malformed locator",
+      "full 27-task owner/lease reconciliation",
+      "independent review",
+      "actual HOME incorporation",
+      "protected receiving",
+      "remaining effective corpus"
+    ]
+  }
+}
+```
+
 ## G4-A A2 — matching proposed paired addition (not adopted)
 
 Proposed MD: Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged, MI #907 separately protected. No lease or adoption. Remaining: protected receiving; independent review; full contemporary 27-task owner/lease reconciliation; actual HOME incorporation; remaining effective B and wider constituent correspondence. Competent PROGRAMMA receiving only.
