@@ -81,6 +81,12 @@ def test_whole_roster_hold_collection_and_application(monkeypatch):
     assert collect_carrier_coordinate_holds(doc,reversed(pairs),**opts)==report
     with pytest.raises(SourceMappingMetadataError,match='COORDINATE_INCOMPLETE_SOURCE_ROSTER'):
         collect_carrier_coordinate_holds(doc,pairs[:1],**(opts|{'expected_receipts_sha256':receipt_pin(pairs[:1])}))
+    from dataclasses import replace
+    mixed = [pairs[0], (pairs[1][0], replace(pairs[1][1], metadata_digest="d"*64))]
+    before = len(calls)
+    with pytest.raises(SourceMappingMetadataError, match="COORDINATE_SOURCE_METADATA_DIGEST_MISMATCH"):
+        collect_carrier_coordinate_holds(doc, mixed, **(opts|{"expected_receipts_sha256":receipt_pin(mixed)}))
+    assert len(calls) == before
     apply_opts=dict(expected_config_sha256=canonical_sha256(doc),expected_report_sha256=canonical_sha256(report),expected_receipts_sha256=receipt_pin(pairs))
     result=apply_carrier_coordinate_holds(doc,report,**apply_opts)
     assert result['added_bindings']==1 and result['unconsumed_slots']==['unowned']

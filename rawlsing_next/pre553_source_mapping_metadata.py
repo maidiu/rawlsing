@@ -1163,6 +1163,10 @@ def collect_carrier_coordinate_holds(document: Mapping[str, Any], carriers: Iter
         _fail("COORDINATE_RECEIPT_SET_PIN_MISMATCH")
     source_sha = document["binding"]["source_sha256"]
     row_count = document["binding"]["row_count"]
+    # Match the common execution dispatcher's original-reader identity guard.
+    # The independently pinned receipt set must not mix decoder metadata.
+    if len({r.metadata_digest for _, r in pairs}) != 1:
+        _fail("COORDINATE_SOURCE_METADATA_DIGEST_MISMATCH")
     roster = bytearray(row_count + 1)
     keys = {name: {} for name in names}
     counts = dict.fromkeys(names, 0)
