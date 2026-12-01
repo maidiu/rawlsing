@@ -9,7 +9,7 @@
     "pr": 1442,
     "grade": "CONTEMPORARY_COMMON_R87_SOURCEFREE_CANDIDATE_OPEN_UNMERGED"
   },
-  "scope": "All Python files in the CO runtime package and immediate non-test Python execution surfaces at CO root, and immediate NEIGHBOR root Python execution surfaces. Lab, demo and campaign files included but not presumed product reachable. Three named tests and pyproject as supporting evidence. Other repo paths, protected and other candidate runtime surfaces, other tests, native provider/data and non-Python resources not accounted by this cut. No PYAT seam adjudication.",
+  "scope": "All Python files in the CO runtime package and immediate non-test Python execution surfaces at CO root, and immediate NEIGHBOR root Python execution surfaces. Lab, demo and campaign files included but not presumed product reachable. Four named test source files and pyproject as supporting evidence. Other repo paths, protected and other candidate runtime surfaces, other tests, native provider/data and non-Python resources not accounted by this cut. No PYAT seam adjudication.",
   "files": [
     {
       "path": "SEAM/NEIGHBORMULCH/constitutive_life_campaign.py",
@@ -496,6 +496,12 @@
       "blob": "f4f209d79758c8429ebb3535f60b022a19a74721",
       "bytes": 81042,
       "role": "IMPLEMENTATION_PYTHON"
+    },
+    {
+      "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_early_ordinary_practice_r66.py",
+      "blob": "c5d8bc49f9531067c54b4ba3d7ba3fdaa16e3f6d",
+      "bytes": 80691,
+      "role": "ENTRYPOINT_OR_TEST_EVIDENCE"
     }
   ],
   "review": {
@@ -516,6 +522,18 @@
       "lane": "NEIGHBOR",
       "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
       "observed": "Raw exact HEAD readback; R35 named 4 and R39 named 3 tests ok in normal named runs, optimized suites invoked, 773 each full normal/optimized; actual finite sourcefree test evidence, no visitor human comprehension proof."
+    },
+    {
+      "job": 141044881443,
+      "lane": "CO",
+      "checkout": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "observed": "Exact checkout in raw logs; named R66 matched_life_and_partitioned_dose, injected_or_unlived_exercise_cannot_license_ordinary_dose, ordinary_acquired_power_can_become_own_end_and_later_project, acquired_ordinary_concern_transfers_only_after_actual_local_exploration_and_admission all ok multiple times. Sourcefree controlled callback, not autonomous real-provider or scientific proof."
     }
-  ]
+  ],
+  "review_b06": {
+    "cut": "3d9369a197f72ee7337599dd293df75ef26c7e03",
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md",
+    "blob": "8c46145ea7f03f12f29ec03f5c9766ed732f40b3",
+    "grade": "INDEPENDENT_PROPOSED_CORRESPONDENCE_NOT_COMPETENT_HOME_RECEIVING"
+  }
 }

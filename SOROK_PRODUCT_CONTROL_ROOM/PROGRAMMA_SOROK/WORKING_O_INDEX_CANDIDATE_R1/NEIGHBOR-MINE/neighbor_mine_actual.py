@@ -8,7 +8,7 @@ from neighbor_mine import require,read,blob,sha,dump
 CO="SEAM/ORACLE/UM_SOROK_ORGANISM_R3/"
 NEI="SEAM/NEIGHBORMULCH/"
 PKG=CO+"um_sorok_organism/"
-LOCK_BLOB="b883a4327cb3139424a37138efe78e369a213e29"
+LOCK_BLOB="82999beeabf9de58b0c8f2ad5818dc372111836f"
 LOCK_NAME="actual_source_lock.json"
 REVIEW_NAME="B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md"
 def git(repo,*args):return subprocess.check_output(["git","-C",str(repo),*args])
@@ -18,7 +18,7 @@ def source_id(path,name=None):return "ACTUAL:"+path+("::"+name if name else "")
 def load_lock(bundle):
     raw=(bundle/LOCK_NAME).read_bytes();require(blob(raw)==LOCK_BLOB,"ACTUAL_LOCK_EXTERNAL_BLOB")
     return json.loads(raw)
-def prepare(bundle,checkout,review,lock_path):
+def prepare(bundle,checkout,review,lock_path,b06_review):
     require(not (bundle/LOCK_NAME).exists(),"ACTUAL_ALREADY_PREPARED")
     require(blob(lock_path.read_bytes())==LOCK_BLOB,"ACTUAL_LOCK_EXTERNAL_BLOB")
     lock=read(lock_path);require(git(checkout,"rev-parse","HEAD").decode().strip()==lock["cut"],"ACTUAL_CHECKOUT_CUT")
@@ -33,8 +33,11 @@ def prepare(bundle,checkout,review,lock_path):
     rr=lock["review"];require(git(review,"rev-parse","HEAD").decode().strip()==rr["cut"],"B05_CHECKOUT_CUT")
     raw=git(review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B05_SOURCE_BYTES")
     (bundle/REVIEW_NAME).write_bytes(raw)
+    rr=lock["review_b06"];require(git(b06_review,"rev-parse","HEAD").decode().strip()==rr["cut"],"B06_CHECKOUT_CUT")
+    raw=git(b06_review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B06_SOURCE_BYTES")
+    (bundle/"B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md").write_bytes(raw)
     shutil.copyfile(lock_path,bundle/LOCK_NAME)
-    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
 class DirectCalls(ast.NodeVisitor):
     def __init__(self):self.calls=[]
     def visit_FunctionDef(self,n):pass
@@ -103,7 +106,7 @@ def extend(bundle,c,g):
       ("ACTUAL-REL:R87:performed_lexical_occurrence","actual_expression_writer",[(runtime,"dispatch"),(writer,"world_writer")],[anchor(PKG+"runtime.py",1014,1031,"attach_actual_utterance(world,principal,summary"),anchor(PKG+"world.py",143,183,"LEXICAL_REALIZATION_NOT_ACTUAL_SPEAK")]+ev39,"Actual locally settled actor-selected SPEAK gets lexical realization on same objective cue/history; malformed writer input aborts. Not new act, truth, universal verbal or nonverbal expression."),
       ("ACTUAL-REL:R87:directional_actor_sign","actual_world_sign_access",[(writer,"source_writer"),(reader,"actor_access_projection"),(runtime,"personal_cue_consumer")],[anchor(PKG+"world.py",185,255,"not_actor_attention_or_understanding=True"),anchor(PKG+"runtime.py",1067,1095,"personal_cues")]+ev39,"Qualified actual cue to differentiated actor access; own source bypasses other channel condition; lexical eligibility is not attention or comprehension."),
       ("ACTUAL-REL:R87:own_vocal_evidence","actual_own_vocal_evidence",[(reader,"access_projection"),(selfrec,"own_receipt_constructor"),(runtime,"experience_writer")],[anchor(PKG+"expectation_afterlife.py",406,422,"if len(signs)!=1:return None"),anchor(PKG+"runtime.py",1257,1272,"own_vocal_reception(actors[aid],experience)")]+ev57,"Own performed participated SPEAK and unique perceived auditory cue yields receipt/cadence; receipt is not independently varied noticing and not self-explanation. R57 receipt exists in both formation arms."),
-      ("ACTUAL-REL:R87:optional_affective_afterlife","actual_optional_formation_and_recruitment",[(selfrec,"receipt_basis"),(offer,"formation_offer"),(runtime,"development_payload"),(dispatch,"admission_dispatch"),(admit,"affect_writer"),(recruit,"later_option_annotation"),(compose,"situated_composition")],[anchor(PKG+"expectation_afterlife.py",511,580,"possible_self_expression_affects"),anchor(PKG+"runtime.py",1514,1518,"historically_possible_self_expression_affects"),anchor(PKG+"development.py",825,829,"admit_activity_affect"),anchor(PKG+"constitution.py",795,799,"annotate_activity_affects")]+ev57,"Optional historically qualified formation enters actual later situated option; controlled test WAIT vs SPEAK with same HALTING performance after cold reopen, forged receipt rollback. Not general self-noticing, spontaneous provider affect or universal formation."),
+      ("ACTUAL-REL:R87:optional_affective_afterlife","actual_optional_formation_and_recruitment",[(selfrec,"receipt_basis"),(offer,"formation_offer"),(runtime,"development_payload"),(dispatch,"admission_dispatch"),(admit,"affect_writer"),(recruit,"later_option_annotation"),(compose,"situated_composition")],[anchor(PKG+"expectation_afterlife.py",511,579,"possible_self_expression_affects"),anchor(PKG+"runtime.py",1514,1518,"historically_possible_self_expression_affects"),anchor(PKG+"development.py",825,829,"admit_activity_affect"),anchor(PKG+"constitution.py",795,799,"annotate_activity_affects")]+ev57,"Optional historically qualified formation enters actual later situated option; controlled test WAIT vs SPEAK with same HALTING performance after cold reopen, forged receipt rollback. Not general self-noticing, spontaneous provider affect or universal formation."),
       ("ACTUAL-REL:R87:finite_visitor_lexical_exposure","actual_visitor_surface_consumer",[(writer,"world_writer"),(surface,"visitor_finite_surface")],[anchor(NEI+"neighbor_runtime.py",1740,1795,"human_comprehension':'NOT_ESTABLISHED"),anchor(PKG+"world.py",143,183,"utterance_text_hash")]+ev39,"Actual event/cue/text identity bound into finite visitor presentation with access and no comprehension/truth guarantee."),
       ("ACTUAL-REL:R87:independent_beat","actual_independent_actor_dispatch",[(beat,"visitor_side_scheduler"),(runtime,"independent_actor_runtime")],[anchor(NEI+"neighbor_runtime.py",1096,1105,"self.runtime.step(actor_id)  # NEVER pass requested_action")]+ev35,"Visitor side invokes continuing actor's own plan without supplied requested action; does not alone demonstrate independent originating motives for every circumstance."),
     ]
@@ -129,7 +132,9 @@ def extend(bundle,c,g):
     # The transformation is a source-qualified existing B05 residual, not a new task master.
     cmpids=["CORRESPONDENCE:R87:B05:"+x[0] for x in spec]
     g.add("TRANSFORMATION:R87:B05:qualify_receipt_independent_of_formation","transformation",{"required_state":"Actual performed expression can be personally received or not; actual present significance without compulsory durably changed action; observer receipt and outward acknowledgement independently qualified; later self-account is a new fallible act.","remaining":"Demonstrate or extend the existing access/experience/development and visitor contribution owners to distinguish actual notice from cue eligibility. Test matched act/nonnotice/notice-without-formation; trace actual independent acknowledgement and later fallible explanation consumers. No bolt-on engine, no inferred universal absence.","adequacy":"PROPOSED_BOUNDED_REMAINING_TRANSFORMATION","owner":"Competent existing CO/NEIGHBOR implementation and G4/HOME owners","receiving":"NOT_COMPETENTLY_RECEIVED"},"B05_PROPOSED_CONSTRUCTION_RESIDUAL",[b05ref]+[{"projected_version":g.head[j]} for j in cmpids],"derived_remaining_transformation",[(j,"correspondence_basis",True) for j in cmpids]+[(j,"actual_owner_surface",True) for j in (runtime,selfrec,contrib,surface)])
-    return {"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations),"specified_parent_comparisons":len(spec),"derived_proposed_transformations":1,"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
+    from neighbor_mine_actual_b06 import extend_b06
+    b06=extend_b06(bundle,g,lock,anchor,defs)
+    return {"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"],"derived_proposed_transformations":1+b06["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
 def view(c,focus=None,limit=5,offset=0,lane=None):
     from neighbor_mine_org import current,participant_bindings
     # Actual definition accounting is separate from assessed relation/correspondence accounting.
@@ -143,7 +148,7 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
     rows=c.execute("SELECT o.id FROM org_object o WHERE "+where+" AND NOT "+inspected+" ORDER BY o.id LIMIT ? OFFSET ?",args+[limit,offset]).fetchall()
     spec_count=c.execute("SELECT count(*) FROM org_object WHERE kind='source_requirement'").fetchone()[0]
     compare_count=c.execute("SELECT count(DISTINCT p.endpoint_id) FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.role='specified_requirement' AND v.relation_type='required_actual_correspondence'").fetchone()[0]
-    rr=c.execute("SELECT o.id FROM org_object o WHERE kind='transformation' AND id LIKE 'TRANSFORMATION:R87:B05:%' ORDER BY id").fetchall()
+    rr=c.execute("SELECT o.id FROM org_object o WHERE kind='transformation' AND id LIKE 'TRANSFORMATION:R87:%' ORDER BY id").fetchall()
     if focus:
         # walk actual relation witnesses to proposed correspondence and transformation; no lexical inference
         direct={x[0] for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND v.relation_type!='native_capability_membership'",(focus,))}
@@ -156,4 +161,4 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
     else:focused=[]
     return {"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,"objects_participating_in_inspected_relation_witness":reviewed,"objects_without_this_slice_witness":unmatched,"unassessed_sample":[x[0] for x in rows],"specified_parent_count":spec_count,"parents_with_this_proposed_correspondence":compare_count,"qualified_transformations":[current(c,x[0],True) for x in rr[:limit]],"focused_relations_and_correspondence":focused,"qualification":"Unassessed is neither absence nor lack of implementation. Counts describe coverage of this declared projection and this slice only. Actual candidate not protected."}
 if __name__=="__main__":
-    a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve())
+    a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve())

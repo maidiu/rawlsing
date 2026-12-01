@@ -237,12 +237,20 @@ jobs:
           sparse-checkout: |
             SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md
           sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3d9369a197f72ee7337599dd293df75ef26c7e03
+          path: b06_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md
+          sparse-checkout-cone-mode: false
       - name: Acquire declared contemporary R87 source scope
         shell: bash
         run: |
           set -euo pipefail
           code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
-          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json"
+          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json" --b06-review b06_review
       - name: Materialize recursive organization and B03 source-anchored MULCH
         shell: bash
         run: |
