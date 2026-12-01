@@ -1,6 +1,6 @@
 import argparse,json,shutil,sqlite3,tempfile
 from pathlib import Path
-from neighbor_mine_r2 import validate,query,require,read
+from neighbor_mine_r2 import validate,query,require,read,sha
 p=argparse.ArgumentParser();p.add_argument("bundle",type=Path);p.add_argument("--expected-lock-sha256",required=True);a=p.parse_args()
 print("R2_POSITIVE",json.dumps(validate(a.bundle,a.expected_lock_sha256)),flush=True)
 with tempfile.TemporaryDirectory() as t:
@@ -22,6 +22,6 @@ with tempfile.TemporaryDirectory() as t:
     else:raise ValueError("STALE_LOCK_ACCEPTED")
     validate(root,a.expected_lock_sha256);print("R2_LOCK_RESTORE")
     e=read(root/"CO_B_SCOPED_EFFECTIVE_REPLAY.json");target=e["projection"]["parents"][0]["id"]
-    q=query(root,"spec",target,"CO-B",5,0,False);require(q["native_matches"] and q["scoped_effective_matches"],"NO_ACTUAL_EFFECTIVE_QUERY");print("R2_SPEC_QUERY",target)
-    q=query(root,"bank","M16","SOROKUDA",5,0,False);require(q["recorded_owner_links"],"NO_ACTUAL_BANK_QUERY");print("R2_BANK_QUERY",len(q["recorded_owner_links"]))
+    q=query(root,"spec",target,"CO-B",5,0,False,sha((root/"MANIFEST.json").read_bytes()));require(q["native_matches"] and q["scoped_effective_matches"],"NO_ACTUAL_EFFECTIVE_QUERY");print("R2_SPEC_QUERY",target)
+    q=query(root,"bank","M16","SOROKUDA",5,0,False,sha((root/"MANIFEST.json").read_bytes()));require(q["recorded_owner_links"],"NO_ACTUAL_BANK_QUERY");print("R2_BANK_QUERY",len(q["recorded_owner_links"]))
 print("R2_AUTHOR_COURT_PASS_NOT_INDEPENDENT_ACCEPTANCE")

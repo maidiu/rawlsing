@@ -2,7 +2,7 @@
 """R2: exact native source acquisition and scoped interrogation. No new authority."""
 import argparse,json,shutil,sqlite3,subprocess,sys
 from pathlib import Path
-from neighbor_mine import require,blob,sha,dump,read,conn,make_manifest,path
+from neighbor_mine import require,blob,sha,dump,read,conn,make_manifest,path,authenticate_query
 FORMAT="NEIGHBOR_MINE_R2_SOURCE_PROJECTION_V1"
 def git(repo,*args):
     return subprocess.check_output(["git","-C",str(repo),*args])
@@ -101,7 +101,9 @@ def validate(bundle,expected_lock):
     require(c.execute("SELECT * FROM r2_effective ORDER BY namespace,category,native_id").fetchall()==sorted(eff_rows(e),key=lambda x:x[:3]),"R2_EFFECTIVE_ROWS")
     counts=coverage(c);require(json.loads(dump(counts))==m["counts"],"R2_COVERAGE");c.close()
     return {"status":"AUTHOR_R2_NATIVE_SOURCE_AND_CO_B_SCOPED_REPLAY_ROUNDTRIP","counts":counts,"scope":e["scope"]}
-def query(bundle,cmd,ident,namespace,limit,offset,expand):
+def query(bundle,cmd,ident,namespace,limit,offset,expand,expected_manifest_sha256=None):
+    authenticated=authenticate_query(bundle,expected_manifest_sha256)
+    require(sha((bundle/"R2_MANIFEST.json").read_bytes())==authenticated["payloads"]["R2_MANIFEST.json"]["sha256"],"R2_QUERY_META_HASH")
     require(1<=limit<=30 and offset>=0,"QUERY_BOUND")
     m=read(bundle/"R2_MANIFEST.json");c=conn(bundle/"neighbor_mine.sqlite")
     out={"source_lock_sha256":m["lock_sha256"],"scope":"PINNED_NATIVE_SOURCE_NAVIGATION_NOT_SEMANTIC_ADJUDICATION","unresolved":m["unresolved"]}
@@ -123,11 +125,11 @@ def main():
     x=sp.add_parser("acquire");x.add_argument("bundle",type=Path);x.add_argument("checkout",type=Path);x.add_argument("lockfile",type=Path)
     x=sp.add_parser("validate");x.add_argument("bundle",type=Path);x.add_argument("--expected-lock-sha256",required=True)
     for cmd in ["spec","bank"]:
-        x=sp.add_parser(cmd);x.add_argument("bundle",type=Path);x.add_argument("id");x.add_argument("--namespace",default="CO-B");x.add_argument("--limit",type=int,default=5);x.add_argument("--offset",type=int,default=0);x.add_argument("--expand",action="store_true");x.add_argument("--max-chars",type=int,default=3000)
+        x=sp.add_parser(cmd);x.add_argument("bundle",type=Path);x.add_argument("id");x.add_argument("--namespace",default="CO-B");x.add_argument("--limit",type=int,default=5);x.add_argument("--offset",type=int,default=0);x.add_argument("--expected-package-manifest-sha256",required=True);x.add_argument("--expand",action="store_true");x.add_argument("--max-chars",type=int,default=3000)
     a=p.parse_args()
     if a.cmd=="acquire":create(a.bundle.resolve(),a.checkout.resolve(),a.lockfile.resolve());return
     if a.cmd=="validate":print(dump(validate(a.bundle.resolve(),a.expected_lock_sha256)));return
-    v=dump(query(a.bundle.resolve(),a.cmd,a.id,a.namespace,a.limit,a.offset,a.expand))
+    v=dump(query(a.bundle.resolve(),a.cmd,a.id,a.namespace,a.limit,a.offset,a.expand,a.expected_package_manifest_sha256))
     require(len(v)<=a.max_chars and 0<a.max_chars<=500000,"OUTPUT_BOUND");print(v)
 if __name__=="__main__":
     try:main()

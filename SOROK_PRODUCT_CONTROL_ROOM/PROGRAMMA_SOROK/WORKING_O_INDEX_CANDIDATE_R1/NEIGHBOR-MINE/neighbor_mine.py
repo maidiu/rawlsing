@@ -53,6 +53,18 @@ def ledger_rows(led):
     return [(x["pr"],i,x["head_sha"],dump(x)) for i,x in enumerate(led["records"])]
 def link_rows(led):
     return [(x["pr"],v["original_id"],i,dump(v)) for x in led["records"] for i,v in enumerate(x.get("functional_relationships",[]))]
+def derived_coverage(j,reg,led):
+    return {"native_clusters":len(j["obligations"]),"native_criteria":len(records(j)),"native_paragraph_routes":len(route_rows(j)),"native_route_counts_by_lane":{lane:len(rows) for lane,rows in j["paragraph_routes"].items()},"original_registry_rows":len(registry_rows(reg)),"ledger_pr_records":len(ledger_rows(led)),"ledger_scoped_function_links":len(link_rows(led)),"native_refinement_rounds":len(j["refinement_rounds"]),"effective_homespec_denominator":None,"actual_function_denominator":None,"required_actual_relation_denominator":None}
+def authenticate_query(out, expected_manifest_sha256):
+    require(isinstance(expected_manifest_sha256,str) and re.fullmatch("[a-f0-9]{64}",expected_manifest_sha256),"EXTERNAL_PACKAGE_MANIFEST_REQUIRED")
+    raw=(out/"MANIFEST.json").read_bytes()
+    require(sha(raw)==expected_manifest_sha256,"EXTERNAL_PACKAGE_MANIFEST_MISMATCH")
+    m=json.loads(raw)
+    require(m["independent_review"]=="NOT_ISSUED" and m["protected_receiving"]=="HELD","PACKAGE_AUTHORITY_PROMOTION")
+    db=out/"neighbor_mine.sqlite"
+    require(not any(Path(str(db)+suffix).exists() for suffix in ("-wal","-shm","-journal")),"DATABASE_SIDECAR_PRESENT")
+    require(sha(db.read_bytes())==m["payloads"]["neighbor_mine.sqlite"]["sha256"],"QUERY_DB_HASH_MISMATCH")
+    return m
 def file_payloads(root):
     return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.relative_to(root).as_posix()!="MANIFEST.json")
 def make_manifest(out, meta):
@@ -110,7 +122,7 @@ CREATE INDEX functional_link_id ON functional_link(original_id,pr);""")
     (out/"NEIGHBOR_MINE_START_HERE.md").write_text(
         "# NEIGHBOR-MINE candidate working package\n\nPinned native common CIC, not live authority. Review and protected receiving held. "
         "Run python neighbor_mine.py validate . --expected-source-commit "+commit+" --expected-manifest-blob "+expected_blob+
-        "; then python neighbor_mine.py build . CO-CIC-008.01 --detail --max-chars 30000 or python neighbor_mine.py frontier . --lane CO --limit 5. IMPACT: python neighbor_mine.py impact . M16 --limit 3 --max-chars 12000. "
+        "; then use build/inspect/frontier/impact with --expected-package-manifest-sha256 from the external verified package receipt. Do not derive this trust anchor from an untrusted package. "
         "Use inspect for full exact native record. Do not treat related evidence as full criterion execution. "
         "All source and effective-spec gaps remain scoped. Never edit source through SQLite.\n")
     make_manifest(out,meta)
@@ -144,7 +156,9 @@ def verify(out, commit, expected_blob):
     require(c.execute("SELECT * FROM original_function ORDER BY ordinal").fetchall()==registry_rows(reg),"REGISTRY_ROUNDTRIP")
     require(c.execute("SELECT * FROM ledger_pr ORDER BY ordinal").fetchall()==ledger_rows(led),"LEDGER_ROUNDTRIP")
     require(c.execute("SELECT * FROM functional_link ORDER BY pr,ordinal").fetchall()==sorted(link_rows(led),key=lambda x:(x[0],x[2])),"LINK_ROUNDTRIP")
-    require(m["coverage"]["native_paragraph_routes"]==len(route_rows(j)) and m["coverage"]["native_route_counts_by_lane"]==j["counts"]["active_source_blocks"],"COVERAGE_ROUTE_MISMATCH")
+    require(m["coverage"]==derived_coverage(j,reg,led),"DERIVED_COVERAGE_MISMATCH")
+    require(m["independent_review"]=="NOT_ISSUED" and m["protected_receiving"]=="HELD","PACKAGE_AUTHORITY_PROMOTION")
+    require(m["scope"]=="COMMON_CIC_PINNED_DOCUMENTARY_NOT_FULL_SPEC_OR_ACTUAL_IMPLEMENTATION" and m["excluded"]==["B candidate/overlay","effective HOMESPEC replay","full O-Index/SOROKUDA functional inventory","live code and worker adjudication","relation inference"],"PACKAGE_SCOPE_PROMOTION")
     c.close()
     return {"status":"AUTHOR_EXECUTED_PINNED_DOCUMENTARY_ROUNDTRIP","source_commit":commit,"native_snapshot":nm["snapshot"],"source_files":len(m["source_locks"]),"coverage":m["coverage"],"sqlite":sqlite3.sqlite_version,"python":sys.version.split()[0],"node":run("node","--version").decode().strip(),"independent_review":"NOT_ISSUED"}
 def detailed_build(c, x, o):
@@ -160,17 +174,18 @@ def detailed_build(c, x, o):
         p,l=map(json.loads,row)
         out["recorded_receiving_links"].append({"pr":pr,"original_id":oid,"criterion_head":e["observed_head"],"ledger_head":p["head_sha"],
           "join_status":"PINNED_ID_AND_HEAD_MATCH_NOT_EQUIVALENCE" if p["head_sha"]==e["observed_head"] else "HEAD_MISMATCH_HOLD",
-          "recorded_first_consumer":p["first_consumer"],"recorded_test":p["test"],"recorded_review":p["review"],"recorded_authorities":p["authorities"],
-          "exact_source_bodies":p["exact_source_bodies"],"scoped_function_relationship":l})
+          **{target:p[key] for key,target in (("first_consumer","recorded_first_consumer"),("test","recorded_test"),("review","recorded_review"),("authorities","recorded_authorities"),("exact_source_bodies","exact_source_bodies")) if key in p},
+          "absent_native_fields":[key for key in ("first_consumer","test","review","authorities","exact_source_bodies") if key not in p],
+          "missing_field_disposition":"ABSENT_NATIVE_FIELD_NOT_NEW_ABSENCE_CLAIM","scoped_function_relationship":l})
     for k,v in x.items():
         if not isinstance(v,dict) or not isinstance(v.get("joints"),list) or not isinstance(v.get("round"),str):continue
         matches=[r for r in j["refinement_rounds"] if r["id"]==v["round"]]
-        scopes=[s for r in matches for s in r.get("scopes",[]) if isinstance(s,dict) and s.get("key") in v["joints"] and x["id"] in s.get("ids",[])]
-        out["recorded_refinement_scopes"].append({"field":k,"native_locator":v,"matched_scopes":scopes,"grade":"EXPLICIT_NATIVE_MEMBERSHIP_NOT_NEW_CAUSAL_ADJUDICATION"})
+        scopes=[s for r in matches for s in r.get("scopes",[]) if isinstance(s,dict) and s.get("key") in v["joints"] and (x["id"] in s.get("ids",[]) or x["id"] in s.get("routes",[]))]
+        unresolved=[key for key in v["joints"] if not any(s.get("key")==key for s in scopes)]
+        out["recorded_refinement_scopes"].append({"field":k,"native_locator":v,"matched_scopes":scopes,"unresolved_joints":unresolved,"grade":"EXPLICIT_NATIVE_MEMBERSHIP_NOT_NEW_CAUSAL_ADJUDICATION" if not unresolved else "UNRESOLVED_NATIVE_MEMBERSHIP_HOLD"})
     return out
-def query(out, cmd, ident=None, lane=None, limit=5, offset=0, detail=False, expected_commit=None, expected_blob=None):
-    # All results explicitly pinned; callers verify bundle independently before use.
-    m=read(out/"MANIFEST.json")
+def query(out, cmd, ident=None, lane=None, limit=5, offset=0, detail=False, expected_commit=None, expected_blob=None, expected_manifest_sha256=None):
+    m=authenticate_query(out,expected_manifest_sha256)
     require((expected_commit is None)==(expected_blob is None),"EXPECTED_LOCK_PAIR_REQUIRED")
     if expected_commit is not None:
         require(m["source_commit"]==expected_commit,"STALE_SOURCE_COMMIT")
@@ -180,7 +195,7 @@ def query(out, cmd, ident=None, lane=None, limit=5, offset=0, detail=False, expe
     c=conn(db)
     require(dict(c.execute("SELECT key,value FROM meta"))=={k:dump(v) for k,v in m.items() if k!="payloads"},"QUERY_DB_META_MISMATCH")
     envelope={k:m[k] for k in ("source_commit","native_snapshot","scope","independent_review","protected_receiving")}
-    envelope["freshness"]="PINNED_NOT_LIVE; run validate with externally resolved source and manifest blob"
+    envelope["freshness"]="AUTHENTICATED_PINNED_PACKAGE_NOT_LIVE; external manifest digest supplied; current source locks and review separately qualified"
     if cmd=="impact":
         require(1<=limit<=20 and offset>=0,"QUERY_LIMIT")
         original=c.execute("SELECT payload FROM original_function WHERE id=?",(ident,)).fetchone()
@@ -192,7 +207,11 @@ def query(out, cmd, ident=None, lane=None, limit=5, offset=0, detail=False, expe
         envelope["links"]=[{"pr":pr,"grade":v["grade"],"contribution":v["scoped_contribution"],"remaining_boundary":v["remaining_boundary"]} for pr,p in links for v in [json.loads(p)]]
         rows=c.execute("SELECT id,payload FROM criterion ORDER BY obligation_ordinal,criterion_ordinal").fetchall()
         envelope["criterion_evidence_memberships"]=[{"criterion":cid,"matching_prs":[e["pr"] for e in x["evidence"] if e["original_id"]==ident]} for cid,p in rows for x in [json.loads(p)] if any(e["original_id"]==ident for e in x["evidence"])]
-        envelope["qualification"]="Recorded identity/evidence links only, not exhaustive actual dependency or causal impact; unknown dependencies remain unassessed."
+        direct={v["criterion"] for v in envelope["criterion_evidence_memberships"]}
+        candidates=[{"criterion":cid,"obligation":oid,"source":"obligation.function_refs","grade":"CLUSTER_SCOPE_CANDIDATE_NOT_CAUSAL_DEPENDENCY"} for cid,oid,p in c.execute("SELECT c.id,o.id,o.payload FROM criterion c JOIN obligation o ON o.id=c.obligation ORDER BY c.obligation_ordinal,c.criterion_ordinal") if ident in json.loads(p)["function_refs"] and cid not in direct]
+        envelope["additional_cluster_scope_total"]=len(candidates)
+        envelope["additional_cluster_scope_candidates"]=candidates[offset:offset+limit]
+        envelope["qualification"]="Direct recorded identity/evidence links and separate coarse cluster nominations; neither is exhaustive actual dependency or causal impact."
     elif cmd=="frontier":
         require(1<=limit<=20 and offset>=0,"QUERY_LIMIT")
         sql="SELECT id,lane,native_status,residual FROM criterion"+(" WHERE lane=?" if lane else "")+" ORDER BY obligation_ordinal,criterion_ordinal LIMIT ? OFFSET ?"
@@ -216,7 +235,7 @@ def main():
     v=sub.add_parser("validate"); v.add_argument("out",type=Path); v.add_argument("--expected-source-commit",required=True); v.add_argument("--expected-manifest-blob",required=True)
     for cmd in ("build","inspect","frontier","impact"):
         q=sub.add_parser(cmd); q.add_argument("out",type=Path); q.add_argument("--max-chars",type=int,default=3000)
-        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob")
+        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob");q.add_argument("--expected-package-manifest-sha256",required=True)
         if cmd in ("frontier","impact"):
             q.add_argument("--limit",type=int,default=5);q.add_argument("--offset",type=int,default=0)
             if cmd=="frontier":q.add_argument("--lane",choices=["CO","NEIGHBOR"])
@@ -227,7 +246,7 @@ def main():
     a=p.parse_args()
     if a.cmd=="materialize": prepare(a.source.resolve(),a.out.resolve(),a.source_commit,a.manifest_blob,a.tool_commit); return
     if a.cmd=="validate": print(dump(verify(a.out.resolve(),a.expected_source_commit,a.expected_manifest_blob))); return
-    result=dump(query(a.out.resolve(),a.cmd,getattr(a,"id",None),getattr(a,"lane",None),getattr(a,"limit",5),getattr(a,"offset",0),getattr(a,"detail",False),a.expected_source_commit,a.expected_manifest_blob))
+    result=dump(query(a.out.resolve(),a.cmd,getattr(a,"id",None),getattr(a,"lane",None),getattr(a,"limit",5),getattr(a,"offset",0),getattr(a,"detail",False),a.expected_source_commit,a.expected_manifest_blob,a.expected_package_manifest_sha256))
     require(0<a.max_chars<=500000 and len(result)<=a.max_chars,"OUTPUT_BOUND_EXCEEDED; narrow query or explicitly expand")
     print(result)
 if __name__=="__main__":
