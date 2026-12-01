@@ -1,5 +1,49 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## HOMESPEC R10 — matching proposed paired addition
+
+Proposed MD: 20 existing criteria; 171 cumulative unchanged. Actual historical control-return and action-relative coactivity, modern discrete authored contribution and default repair, static addressed-view and exposure receipt challenge. No new execution or grade promotion. Modern first reader, consequential control-return, actual human authority, comparative and upstream authority, HOME incorporation and protected paired receiving. Machine `5efbd75378a3867ae652cf9829e97b72568acf99`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_homespec_receiving_20261130_r10": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "pre_main": "827714e83743056939894a39736d72ea16bdc6dd",
+    "base_md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "base_json": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+    "cic_blob": "5efbd75378a3867ae652cf9829e97b72568acf99",
+    "criteria": [
+      "CO-CIC-027.01",
+      "CO-CIC-027.02",
+      "CO-CIC-027.06",
+      "CO-CIC-027.07",
+      "NEIGHBOR-CIC-007.01",
+      "NEIGHBOR-CIC-007.02",
+      "NEIGHBOR-CIC-017.02",
+      "NEIGHBOR-CIC-019.01",
+      "CO-CIC-016.01",
+      "CO-CIC-027.03",
+      "CO-CIC-027.05",
+      "NEIGHBOR-CIC-004.01",
+      "NEIGHBOR-CIC-004.02",
+      "NEIGHBOR-CIC-007.03",
+      "NEIGHBOR-CIC-016.04",
+      "NEIGHBOR-CIC-017.03",
+      "NEIGHBOR-CIC-018.01",
+      "NEIGHBOR-CIC-018.02",
+      "NEIGHBOR-CIC-019.02",
+      "NEIGHBOR-CIC-019.03"
+    ],
+    "refinement": "CIC-HOMESPEC-RECEIVING-20261130-R10",
+    "delta": "20 existing criteria; 171 cumulative unchanged. Actual historical control-return and action-relative coactivity, modern discrete authored contribution and default repair, static addressed-view and exposure receipt challenge. No new execution or grade promotion.",
+    "hold": "Modern first reader, consequential control-return, actual human authority, comparative and upstream authority, HOME incorporation and protected paired receiving."
+  }
+}
+```
+
+
 ## HOMESPEC R9 — matching proposed paired addition
 
 Proposed MD: R8 preserved; 28 existing criteria, 171 distinct cumulatively. Adult abduction, finite inverse capital, staged genealogy, blind assessment and alternative answer-bearing channels, historical translation and constitutional distinctions. Static challenges not executed defects; no grade promotion. Actual human/product authority, cross-PYAT adjudication, independent comparative adequacy, HOME incorporation and protected paired receiving. Machine `824317f15b2564016ec69e016898ec100c8e167a`; status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED.

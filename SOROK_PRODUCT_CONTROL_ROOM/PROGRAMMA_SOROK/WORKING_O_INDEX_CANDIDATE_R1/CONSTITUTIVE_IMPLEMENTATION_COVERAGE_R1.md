@@ -1,5 +1,42 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## HOMESPEC receiving R10 — control-return, timeful participation and human faculty (2026-11-30)
+
+Machine `5efbd75378a3867ae652cf9829e97b72568acf99`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. Selected exact historical and modern source, historical test source and pinned worker-reported execution; no fresh runtime, no new independent/protected review, no primary grade, no product or native authority. CO-A V and comparative addendum remain outstanding.
+
+Worker receipts: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295615035.
+
+### Historical consequential control-return and actual action-relative time
+
+**SUBSTANTIALLY_DEVELOPED_BUT_INCOMPLETE historical bounded P4/P5 control-return and pacing; current consumer correspondence UNASSESSED**. Criteria: CO-CIC-027.01, CO-CIC-027.02, CO-CIC-027.06, CO-CIC-027.07, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-007.02, NEIGHBOR-CIC-017.02, NEIGHBOR-CIC-019.01. Routes: NB V §§1–2; B R034–040/A R027–034; historical D002 #27/#29; no repetition of R7 actual discrete act or R6 temporal cutoff.
+
+Actual P4 invitation followed by independent caller choice and selected inspection before subsequent irreversible work; refused or spent invitation does not authorize the wait. P5 tests assert differing action span, inspection +3 with actual independent worker repair at the same starting clock, attend +1, quiet +1, thorough +6; retained distinct receipt and replay. Modern N contribute accepts one typed contribution without duration and advances world clock by one per accepted settlement, including blocked; actual independent present-life progression distinct from human action duration. R3 bounded LOOK+cover_text co-event and independently qualified sensory routes are retained sourcefree capital, not separate parallel human operations or interrupted lexical speech. P4/P5 protected historical scope, no automatic grade transfer to modern first reader; historical test claims pinned, no fresh execution.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295615035; #751 protected merge ae3dd0922c5bf00a50071ed34f75798838ad4e95; P4 run_p4.py c5418662159aa81be8d51bc8a0578744f59758fa L213–328; worker test source bdeec42a8f4ee256aa7d375a475f5e11ed2327c1 L44–173;  #775 protected merge 5e266a80ccfc52da10741e15f6b9076138907758; #779 protected merge 0232a28f519f56b45404c439f1cd2a007005d2f4; P5 pacing.py 984d70e73e3245fc5f2cde93d6322443cfee2222 L37–100; test_experience.py 64f073c1c0b3789977d757e6ba84d1c82f6b6b89 L15–169; R87 neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L442–705, selected source; R3 raw job 141044881539 worker-attributed.
+
+**Residual:** Actual qualified broad-goal entry/reveal/choice, consequential return of control, learned routine scope versus unfamiliar method, actor and visitor time/duration and overlapping feasible performed portions, lexical prefix and unperformed remainder, actual modern consumption of P4/P5 capital; neither forced dialogue at every act nor permission to invent human conduct.
+
+### Actual material visitor contribution versus human faculty, skill and claim
+
+**DIRECT_SOURCE_RELATED_PARTIAL bounded typed world-settled act; differentiated method/body/skill/chance unassessed**. Criteria: CO-CIC-016.01, CO-CIC-027.01, CO-CIC-027.03, CO-CIC-027.05, NEIGHBOR-CIC-004.01, NEIGHBOR-CIC-004.02, NEIGHBOR-CIC-007.01, NEIGHBOR-CIC-007.03. Routes: NB V §3; B R017/018/035/037/040 × A R013/030/033/034; previous SES/cost-preview and R7 distinct author maintained.
+
+Visitor record starts present/location; material permissions, stock and object settlement are operative. Visitor repair calls repair_artifact without actor_state, unlike actor-specific technique path; default gain and stock unit operate without differentiated visitor body/reach/load/rest/qualified skill/chance inputs on examined caller. Preserve actual granted practical contribution, not general human competence or psychological inference. Literal SAY is actual authored utterance, not truth or generated intent; repair claim cannot invoke REPAIR and cover forbidden for repair. No commissioning synthetic user psyche or treating CO actor-bound plan selection as user delegation authority.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295615035; R87 neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L442–530,598–705; material_objects.py 3b0f2fd54d1624e98ee603ec234839c22d5917c7 L88–124; R13 actual permission and recruitment, raw named tests worker-attributed; prior R7 receipt.
+
+**Residual:** Actual method choice, locally warranted faculty/skill, embodied and material constraints, chance, speech claim vs actual consequence and actual reputation; retain independent world and human author. Not proof of global absence or demand for specific new component.
+
+### Addressed expression, exposure versus analyst receipt, exit and discretionary authority
+
+**DIRECT_SOURCE_RELATED_PARTIAL actual expression and diegetic choice; static addressed-view and receipt challenges, product authority UNASSESSED**. Criteria: CO-CIC-027.02, CO-CIC-027.03, NEIGHBOR-CIC-007.02, NEIGHBOR-CIC-016.04, NEIGHBOR-CIC-017.03, NEIGHBOR-CIC-018.01, NEIGHBOR-CIC-018.02, NEIGHBOR-CIC-019.02, NEIGHBOR-CIC-019.03. Routes: NB V §§3–4; B R019/115/117/141 and A human authority routes; R7 entry and R9 invitation/archival boundaries preserved.
+
+Inspected addressed SAY gate includes co-location and lit/unobstructed view, unlike unaddressed expression. Worker identifies concrete static discriminant of known audible addressee in dark: distinguish intended address, actual emission and qualified hearing, without assuming address permission. Worker reports contribution result exposes potential_actor_evidence identifiers/basis/modality; no actual public leak or product adapter verified, analyst receipt must not be equated with visitor exposure. Actual prior diegetic refusal, withdrawal and departure distinct from authenticated service closure; no authority to fabricate subsequent human acts or consent. Preserve distinct send/delivery/preview/open and actual user authority from earlier rounds.
+
+Sources: https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7295615035; R87 neighbor_runtime.py cf9063ca7ab501f1ccb9adf38063f873e201ed89 L442–520,633–645; worker-attributed L137–242,881; R19 refusal and R36 withdrawal actual bounded prior tests worker-attributed; prior R7 and R9 receiving.
+
+**Residual:** Executed addressed-dark comparison, actual lawful exposure consumer, performed speech prefix and coactivity, actual informed product exit and bounded maintenance without discretionary autopilot. No public leak, authority grant or new engineering.
+
+
 ## HOMESPEC receiving R9 — adult constitution, blind assessment and inherited authority remainder (2026-11-30)
 
 Machine `824317f15b2564016ec69e016898ec100c8e167a`; SCOPED_CANDIDATE_RECEIVING_NO_PRIMARY_GRADE_CHANGE. R8 concurrently published partial NEIGHBOR-A V; preserve all its values and scopes, receive only translation/constitutional remainder and CO-B V distinct source challenges here. CO-A V 7295583558, comparative addendum 7295680625 and NEIGHBOR-B V 7295615035 arrived; reciprocal corroboration visible but distinct claims await next scoped receiving. No new execution or primary grade, no competent upstream adjudication.

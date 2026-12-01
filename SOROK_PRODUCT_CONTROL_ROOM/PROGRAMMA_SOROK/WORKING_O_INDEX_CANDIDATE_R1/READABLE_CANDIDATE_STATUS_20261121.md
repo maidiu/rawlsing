@@ -1,5 +1,10 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+## HOMESPEC receiving R10 — control-return, timeful participation and human faculty (2026-11-30)
+
+[Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r10--control-return-timeful-participation-and-human-faculty-2026-11-30), machine `5efbd75378a3867ae652cf9829e97b72568acf99`; 20 existing criteria, cumulative 171 unchanged (not realization). NB V received: historical actual P4 control-return and P5 action-relative coactivity, modern one-unit typed contribution, visitor repair default versus qualified practical faculty, addressed-view and analyst-receipt source challenges. No new execution, primary grade or authority.
+
+
 ## HOMESPEC receiving R9 — adult constitution, blind assessment and inherited authority remainder (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r9--adult-constitution-blind-assessment-and-inherited-authority-remainder-2026-11-30), machine `824317f15b2564016ec69e016898ec100c8e167a`; 28 existing criteria, 171 distinct cumulatively (not realization). R8 preserved. CO-B V and NEIGHBOR-A V remaining translation and constitutional capital; maternal-first staging vs independently lived antecedent, finite historical inverse capital, static duplicate-backfill and blind-channel weaknesses, no executed defect. Actual human/product and upstream authority remain held.
