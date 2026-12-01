@@ -436,6 +436,60 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     "retained_index_path":str(index),"retained_index_sha256":digest(index)}).stdout.splitlines()[-1])
                 self.assertEqual(resumed["reused_countries"],2)
                 self.assertEqual(before_physical,{p:digest(p) for p,_ in pairs})
+                # A: independently exercise partial, not just complete, retained estate.
+                import shutil
+                partial_root=root/"partial-carriers"
+                partial_root.mkdir(mode=0o700)
+                first=sorted(json.loads(index.read_text())["receipts"],key=lambda x:x["path"])[0]
+                first_path=partial_root/first["path"]
+                shutil.copyfile(carrier_dir/first["path"],first_path)
+                first_path.chmod(0o600)
+                first_bytes=digest(first_path)
+                partial_index=root/"partial-index.json"
+                partial_index.write_text(json.dumps({"receipts":[first]},sort_keys=True))
+                partial_plan=plan|{"carrier_directory":str(partial_root),
+                    "receipt_directory":str(root/"partial-resume"),
+                    "retained_index_path":str(partial_index),
+                    "retained_index_sha256":digest(partial_index)}
+                resumed=json.loads(physical(partial_plan).stdout.splitlines()[-1])
+                self.assertEqual((resumed["reused_countries"],resumed["countries"],resumed["source_rows"]),(1,2,6))
+                self.assertEqual(digest(first_path),first_bytes)
+                new_index=root/"partial-resume"/"country_receipts.json"
+                new_entries=json.loads(new_index.read_text())["receipts"]
+                self.assertEqual(len(new_entries),2)
+                self.assertIn(first,new_entries)
+                for item in new_entries:
+                    self.assertEqual(digest(partial_root/item["path"]),item["receipt"]["sha256"])
+                # A partial index is not permission to adopt an unreceipted file.
+                rejected=physical(partial_plan|{"receipt_directory":str(root/"partial-refuse")},ok=False)
+                self.assertIn("BOUND_PHYSICAL_UNRECEIPTED_OR_MISSING_CARRIER",rejected.stderr)
+                # A missing partition is not silently discarded or assigned.
+                held_source=root/f"held.{ext}"
+                writer(pd.DataFrame({"q101":[1.,7.,0.,1.,7.,0.],
+                                     "country":[1.,2.,float("nan"),2.,1.,2.]}),str(held_source))
+                held_config=make_config(source_format=ext.upper(),active_source_sha256=digest(held_source),
+                    row_count=6,keyed=True,values=(0.,1.),original=True,routing_state="ROUTING_UNKNOWN")
+                for snapshot in held_config["authority"]["snapshots"]:
+                    if snapshot["authority_id"] not in {"S1B-MAPPING-AUTH","S1B-REPLAY-AUTH"}:
+                        snapshot["typed_state"]=snapshot["decision_state"]="DEFER"
+                held_config_path=root/"held-config.json"
+                held_config_path.write_text(json.dumps(held_config,sort_keys=True)+"\n")
+                held_cfg=load_source_config(held_config_path)
+                held_root=root/"held-carriers"
+                held_custody=root/"held-custody"
+                held_plan=plan|{"source_path":str(held_source),
+                    "source_id":held_cfg.source_id,"qualified_config_path":str(held_config_path),
+                    "qualified_config_file_sha256":digest(held_config_path),
+                    "qualified_config_canonical_sha256":canonical_config_hash(held_cfg),
+                    "carrier_directory":str(held_root),"receipt_directory":str(held_custody)}
+                rejected=physical(held_plan,ok=False)
+                self.assertIn("HELD_UNPARTITIONED_SOURCE_ROWS",rejected.stderr)
+                held=json.loads((held_custody/"held_partition.receipt.json").read_text())
+                self.assertEqual(held["phase"],"HELD_UNPARTITIONED_SOURCE_ROWS")
+                self.assertEqual(sum(held["held"].values()),1)
+                self.assertEqual(held["source_rows"],6)
+                self.assertEqual(list(held_root.iterdir()),[])
+                self.assertFalse((held_custody/"country_receipts.json").exists())
                 profile={"schema":"GOLDDUST_BOUND_SOURCE_INPUTS@1","source_id":cfg.source_id,
                     "qualified_config_path":str(config_path),"qualified_config_file_sha256":digest(config_path),
                     "qualified_config_canonical_sha256":canonical_config_hash(cfg),
