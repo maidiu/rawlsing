@@ -29,6 +29,7 @@ from rawlsing_next.pre553_r157_projection_adapter import (  # noqa: E402
 )
 from rawlsing_next.pre553_source_mapping_metadata import (  # noqa: E402
     CompiledMappingSuccessor,
+    apply_carrier_coordinate_holds,
     compile_source_mapping_successor,
     reconcile_ownership_memberships,
     serialize_source_config,
@@ -100,7 +101,14 @@ def _public_summary(result: CompiledMappingSuccessor) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, required=True)
-    parser.add_argument("--codebook", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--codebook", type=Path)
+    mode.add_argument("--coordinate-hold-report", type=Path,
+                      help="Apply a separately pinned whole-source physical binding report")
+    parser.add_argument("--expected-coordinate-hold-report-sha256")
+    parser.add_argument("--expected-receipt-set-sha256")
+    parser.add_argument("--allow-partial-coordinate-holds", action="store_true",
+                        help="Diagnostic only: emit with explicit unconsumed report slots")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--derivation-out", type=Path, default=None)
     parser.add_argument("--expected-config-file-sha256", default=None)
@@ -119,12 +127,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if (args.ownership_bridge is None) != (args.ownership_bridge_sha256 is None):
         raise SystemExit("OWNERSHIP_BRIDGE_AND_INDEPENDENT_PIN_REQUIRED")
     config_path = args.config.absolute()
-    codebook_path = args.codebook.absolute()
+    codebook_path = args.codebook.absolute() if args.codebook is not None else None
     out_path = args.out.absolute()
     derivation_path = (args.derivation_out or out_path.with_suffix(out_path.suffix + ".derivation.json")).absolute()
-    if config_path == out_path or config_path == derivation_path:
-        raise SystemExit("successor output must not overwrite the parent configuration")
-    if out_path == derivation_path:
+    inputs = (config_path, codebook_path, args.ownership_bridge, args.coordinate_hold_report)
+    input_paths = {path.resolve() for path in inputs if path is not None}
+    if out_path.resolve() in input_paths or derivation_path.resolve() in input_paths:
+        raise SystemExit("successor output must not overwrite any input")
+    if out_path.resolve() == derivation_path.resolve():
         raise SystemExit("successor and derivation outputs must differ")
     if not args.replace:
         for path in (out_path, derivation_path):
@@ -134,7 +144,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parent_sha = _sha256_bytes(parent_raw)
     if args.expected_config_file_sha256 is not None and parent_sha != args.expected_config_file_sha256:
         raise SystemExit("PARENT_CONFIG_FILE_PIN_MISMATCH")
-    parent = _read_json(config_path)
+    parent = json.loads(parent_raw)
     validate_source_config(parent)
     actual_canonical = canonical_config_hash(parent)
     if args.expected_config_canonical_sha256 is not None and actual_canonical != args.expected_config_canonical_sha256:
@@ -146,6 +156,46 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not audit["emitting_memberships_match"]:
             print(json.dumps(audit, sort_keys=True), file=sys.stderr)
             raise SystemExit("OWNERSHIP_EMITTING_MEMBERSHIP_MISMATCH")
+    if args.coordinate_hold_report is not None:
+        if not all((args.expected_config_file_sha256, args.expected_config_canonical_sha256,
+                    args.expected_coordinate_hold_report_sha256, args.expected_receipt_set_sha256)):
+            raise SystemExit("COORDINATE_HOLD_APPLICATION_REQUIRES_ALL_INDEPENDENT_PINS")
+        if any((args.expected_codebook_sha256, args.expected_codebook_source, args.expected_codebook_wave)):
+            raise SystemExit("CODEBOOK_OPTIONS_NOT_APPLICABLE_TO_COORDINATE_HOLD_APPLICATION")
+        if args.expected_source_id is not None and parent["identity"]["source_id"] != args.expected_source_id:
+            raise SystemExit("SOURCE_ID_PIN_MISMATCH")
+        if args.expected_source_sha256 is not None and parent["binding"]["source_sha256"] != args.expected_source_sha256:
+            raise SystemExit("SOURCE_SHA_PIN_MISMATCH")
+        raw_report = args.coordinate_hold_report.read_bytes()
+        result = apply_carrier_coordinate_holds(
+            parent, json.loads(raw_report), expected_config_sha256=args.expected_config_canonical_sha256,
+            expected_report_sha256=args.expected_coordinate_hold_report_sha256,
+            expected_receipts_sha256=args.expected_receipt_set_sha256)
+        document = result.pop("document")
+        if result["unconsumed_slots"] and not args.allow_partial_coordinate_holds:
+            print(json.dumps(result, sort_keys=True), file=sys.stderr)
+            raise SystemExit("COORDINATE_HOLD_REPORT_HAS_UNQUALIFIED_OR_UNCONSUMED_SLOTS")
+        validate_source_config(document)
+        emitted = serialize_source_config(document)
+        receipt = {"schema": "PYAT_COORDINATE_PHYSICAL_HOLD_APPLICATION@1.0.0",
+                   "source_id": document["identity"]["source_id"],
+                   "source_sha256": document["binding"]["source_sha256"],
+                   "parent_file_sha256": parent_sha,
+                   "parent_canonical_sha256": actual_canonical,
+                   "report_file_sha256": _sha256_bytes(raw_report),
+                   "report_canonical_sha256": args.expected_coordinate_hold_report_sha256,
+                   "receipt_set_sha256": args.expected_receipt_set_sha256,
+                   "successor_file_sha256": _sha256_bytes(emitted),
+                   "successor_canonical_sha256": canonical_config_hash(document),
+                   "partial_diagnostic": bool(result["unconsumed_slots"]),
+                   "source_reopened": False, "respondent_records_emitted": False, **result}
+        _atomic_write(out_path, emitted)
+        _atomic_write(derivation_path, (json.dumps(receipt, indent=2, sort_keys=True,
+                      ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8"))
+        print(json.dumps(receipt, sort_keys=True))
+        return 0
+    if args.expected_coordinate_hold_report_sha256 is not None or args.expected_receipt_set_sha256 is not None or args.allow_partial_coordinate_holds:
+        raise SystemExit("COORDINATE_HOLD_OPTIONS_REQUIRE_REPORT")
     rows, codebook_sha = _read_codebook(codebook_path)
     if args.expected_codebook_sha256 is not None and codebook_sha != args.expected_codebook_sha256:
         raise SystemExit("CODEBOOK_SHA_PIN_MISMATCH")
