@@ -1,0 +1,13 @@
+# MINE — cross-account worker entrypoint (R2 working candidate)
+
+User-directed coordination: GitHub is the intended shared authority for candidate selection and allocations. Each ChatGPT account's Library is a local cache/working area, not an independent master. No protected or scientific authority is conferred by this branch.
+
+Read [MINE-FIELD](../MINE-FIELD.md), [MINE operating instructions](MINE_START_HERE.md), [MINE_LATEST.json](MINE_LATEST.json) and [MINING_LEDGER.csv](MINING_LEDGER.csv). The CSV is the R2 ledger projection (text-normalized for Git; original byte hash in pointer). Arab/Latino and WVS/EVS are allocated; other families await user allocation. Resolve roster hold without silently dropping archive members.
+
+## Worker cycle
+1. Fetch the latest selected GitHub pointer and ledger. Record exact branch HEAD and SQLite/package hash. Reconcile your account-local Library against them. Do not assume a local newer filename establishes selection.
+2. Acquire the exact package and allocated survey source materials via permitted custody. The R2 package is 6,160,620 bytes, SQLite 30,265,344 bytes. Verify MANIFEST and SHA-256. **Full binary publication is pending:** this repository is public, and full questionnaire/codebook redistribution clearance is not established. The pointer names the private Library copy; it is not a GitHub download URL. No respondent data or private source-grant records may be published. Until a rights-cleared or access-controlled GitHub artifact location is established, transfer the exact package separately. Do not reconstruct a competing SQLite from memory.
+3. Work one survey at a time in a private local copy; conserve codebook + appendix + MINE record changes + ledger. Read the current R2 operational manual. Inherit completed work; no generic redo. Save bounded exact return and delta against your base.
+4. Submit a candidate branch/PR with rights-cleared record-level changes, base hashes and review scope, retaining any restricted payload in authorized private custody. Receive onto current common base; reconcile conflicts, validate, regenerate ledger view, and publish exact new pointer only after competent receiving. No binary overwrite, silent source rebinding or unilateral claims of protected adoption. Existing G4/paired CURRENT_PROGRESS receiving remains required for operational adoption.
+
+This publication is a candidate coordination surface, not a new owner or a completed shared binary distribution. Once a GitHub-accessible authorized payload is installed, replace the pointer's payload availability and locator together, verify bytes from the other account, and use that GitHub release as common base.
