@@ -1,6 +1,6 @@
 {
   "name": "NEIGHBOR-MINE",
-  "status": "R2_NATIVE_ACQUISITION_AUTHOR_EXECUTED__B02_RED_REPAIR_CANDIDATE_PENDING_EXECUTION",
+  "status": "R2_NATIVE_ACQUISITION_AND_CO_B_SCOPED_REPLAY_AUTHOR_EXECUTED__B02_REPAIR_AUTHOR_PASS_INDEPENDENT_RETEST_HELD",
   "purpose": "Complete execution of CO and NEIGHBOR-UX, ultimately INFERENCE ECONOMY",
   "base": {
     "common_g4": "f1a1eaa581f612044b2351b46ebcf944929aba75",
@@ -18,10 +18,10 @@
   "snapshot": null,
   "implementation": "V2_EXECUTED_AT_TOOL_SHA_2334037d925060edf3e0510580f46e97d57bd511",
   "execution": "AUTHOR_ACTIONS_AND_LOCAL_AND_LIBRARY_COLD_PROCESS_PASS_AT_PINNED_SCOPE",
-  "review": "B02_AUTHENTIC_V2_TRANSPORT_AND_CONSERVATION_PASS_SCOPED__QUERY_METADATA_WIDE_BUILD_REVISE",
+  "review": "B02_V2_PASS_SCOPED_TRANSPORT_NATIVE_CONSERVATION__V2_QUERY_METADATA_BUILD_RED__R2_REPAIR_AUTHOR_TESTED_PENDING_B_RETEST",
   "protected_receiving": "HELD",
   "worker_dispatch": "NOT_LAUNCHED",
-  "next": "Execute B02 repair combined R2 candidate; verify package and bank; use acquired actual CO-A/NEIGHBOR-A/B source schemas for remaining effective adapters and seven CO-B capability field amendments.",
+  "next": "Use acquired R2 actual source files, not new bulk retrieval. Implement three remaining effective HOMESPEC adapters and seven CO-B capability field replacements, then connect explicit source-qualified constitutive/functional correspondence; B independently exercise repair in parallel.",
   "holds": [
     "full external worker and authority currentness",
     "independent semantic and protected receiving",
@@ -30,7 +30,7 @@
     "V1 route projection RED preserved; V2 author repair demonstrated, independent V2 review not issued",
     "Actual builder/PM use, full effective HOMESPEC reconstruction, exhaustive actual implementation and required/actual relational adjudication, refresh/receiving pending",
     "QUERY requires external expected lock and validated package; DB hash and meta alone not semantic authorization; no full incremental refresh or RECEIVE yet",
-    "B02 REDs apply to V2 and pre-repair R2 package; candidate repair pending actual execution and B retest; no selected pointer change"
+    "B02 historical REDs remain; repaired artifact author execution PASS, independent B retest and selection HELD; external manifest digest from verified receipt mandatory for query."
   ],
   "source_authority": "Existing competent records only",
   "ledger_schema": "NEIGHBOR_MINE_DELIVERY_LEDGER_V1",
@@ -103,29 +103,29 @@
       "id": "R1-C1",
       "release": "CIC",
       "required": "Full native CIC import and exact reconstructed logical roundtrip, existing validator and adversaries",
-      "state": "RED",
+      "state": "AUTHOR_DEMONSTRATED",
       "owner": "A then B",
       "evidence": {
-        "prior": "V1 incorrect route count/projection (2 instead of 719); raw byte/native logical conservation passed, but projected routes wrong. V2 projects per-lane ordered route rows and compares native active_source_blocks; adds exact registry/ledger links; author tests pending.",
-        "executed_receipt": "actual_probes.r1_v2_receipt"
+        "prior_B02_RED": "Retained in independent_findings and historical V2 artifact",
+        "repair_receipt": "actual_probes.r2_b02_repaired_receipt"
       },
-      "independent_review": "B02_PASS_SCOPED_NATIVE_CONSERVATION__REVISE_QUERY_AND_WIDE_BUILD",
+      "independent_review": "B02_V2_SCOPED_POSITIVE_AND_REVISE__REPAIRED_R2_NOT_INDEPENDENTLY_REVIEWED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Execute B02 repair and independently re-review; no global R2 stop."
+      "next": "B independently retest exact repaired package; authenticate source lock and package manifest separately; actual external builder use still unestablished."
     },
     {
       "id": "R1-U1",
       "release": "UTILITY",
       "required": "Real bounded BUILD and FRONTIER dossier with exact source/evidence and unknown scope",
-      "state": "RED",
+      "state": "AUTHOR_DEMONSTRATED",
       "owner": "A then B/actual builder",
       "evidence": {
-        "prior": "Initial real BUILD CO-CIC-008.01 and NEIGHBOR FRONTIER opened locally with native grades. V2 detailed exact recorded ledger/round scope and IMPACT implemented, pending execution. B01 is independent source baseline only.",
-        "executed_receipt": "actual_probes.r1_v2_receipt"
+        "prior_B02_RED": "Retained in independent_findings and historical V2 artifact",
+        "repair_receipt": "actual_probes.r2_b02_repaired_receipt"
       },
-      "independent_review": "B02_PASS_SCOPED_NATIVE_CONSERVATION__REVISE_QUERY_AND_WIDE_BUILD",
+      "independent_review": "B02_V2_SCOPED_POSITIVE_AND_REVISE__REPAIRED_R2_NOT_INDEPENDENTLY_REVIEWED",
       "selected_or_received": "NOT_ESTABLISHED",
-      "next": "Execute B02 repair and independently re-review; no global R2 stop."
+      "next": "B independently retest exact repaired package; authenticate source lock and package manifest separately; actual external builder use still unestablished."
     },
     {
       "id": "R2-S1",
@@ -134,8 +134,8 @@
       "state": "IN_PROGRESS",
       "owner": "A + existing G4 owners",
       "evidence": {
-        "receipt": "actual_probes.r2_native_receipt",
-        "scope": "86 additional exact files, all four terminal native estates, both HOME texts, all 194 CO-B parent and 381 linked coverage replay; seven capability fields and other three replay adapters outstanding."
+        "receipt": "actual_probes.r2_b02_repaired_receipt",
+        "scope": "86 selected exact files, both HOME bodies, all four terminal native families; 194 CO-B parent/381 linked coverage replays; seven CO-B capability fields and CO-A/NEIGHBOR-A/B effective replays outstanding."
       },
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
@@ -148,8 +148,8 @@
       "state": "IN_PROGRESS",
       "owner": "A + existing G4 owners",
       "evidence": {
-        "receipt": "actual_probes.r2_native_receipt",
-        "scope": "1,063 bank source identities, 788 native owner links, 252 source locators; not actual implementation accounting."
+        "receipt": "actual_probes.r2_b02_repaired_receipt",
+        "scope": "1063 SOROKUDA bank source identities, 788 recorded owner links, 252 locators; not actual runtime inventory or adjudication."
       },
       "independent_review": "NOT_ISSUED",
       "selected_or_received": "NOT_ESTABLISHED",
@@ -325,6 +325,52 @@
       "co_b_effective_coverage": 381,
       "co_b_unapplied_capability_fields": 7,
       "tests": "Native V2 and R2 validation, missing/row/stale-lock RED and restore, actual spec B-CO-R001 and bank M16 query; CI and local author fresh process. B02 V2 query RED also applies to this R2 package; do not select."
+    },
+    "r2_b02_repaired_receipt": {
+      "tool_commit": "443000adb82e5881bd2c1dd56113dae9d2728672",
+      "run": 46722461463,
+      "job": 142911286204,
+      "documentary_ci": 46722461446,
+      "artifact": 15526129769,
+      "zip_bytes": 14858677,
+      "zip_sha256": "24cfb2c19f8ecea8fddca4780ef149bcd40d3c541258b7a7b0b7013527070325",
+      "manifest_sha256": "1dae1ded41c6f77535b1b91f15ddd8cd09aba83c07d5c7955236fd0b2480306e",
+      "lock_sha256": "2604356cf0969abe70bb70416d6b4bb09aa4275c3d1b4bbfcb61ae4b1dd54a72",
+      "db_sha256": "fc9b2dc92e7135cde9439cc7caabee3a46337348a7c428b15ebd2cdf2a8d2571",
+      "db_bytes": 83300352,
+      "library": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_R2_B02_repair_443000ad.zip",
+      "library_readback": "BYTE_IDENTICAL",
+      "payloads": 203,
+      "additional_source_files": 86,
+      "additional_source_bytes": 24466159,
+      "projected_rows": 13124,
+      "bank_records": 1063,
+      "bank_owner_links": 788,
+      "bank_locators": 252,
+      "co_b_effective_parents": 194,
+      "co_b_effective_linked_coverage": 381,
+      "co_b_unapplied_capability_fields": 7,
+      "author_tests": {
+        "B02_query_auth_red": "EXTERNAL_PACKAGE_MANIFEST_MISMATCH; restored original proposition",
+        "coverage_red": "DERIVED_COVERAGE_MISMATCH",
+        "grade_red": "PACKAGE_AUTHORITY_PROMOTION",
+        "wide_build": 191,
+        "explicit_joint_memberships": 257,
+        "absent_native_field_instances": 24,
+        "M16_additional_cluster_candidates": 8,
+        "R2_missing_projected_row_stale_lock": "RED and restore PASS",
+        "combined_CIC_R2_validation": "CI and fresh author local process PASS",
+        "local_queries": "CO-CIC-001.01 detailed BUILD and B-CO-R001 SPEC via external package manifest digest PASS"
+      },
+      "independent": "B02 scoped V2 positive and RED retained; repaired R2 artifact B retest not issued",
+      "protected": "HELD",
+      "selection": "UNSELECTED_CANDIDATE",
+      "code_blobs": {
+        "neighbor_mine_py": "fc9462406a4aa7c09b657bd3901dfb3adc74a8af",
+        "neighbor_mine_r2_py": "89f0bdaf670ad808ecce028e99ccef62bd00e9d5",
+        "test_neighbor_mine_py": "ec6822ea77937eae76cb012cf9039d50c43dafe5",
+        "test_neighbor_mine_r2_py": "d2f528d73b8040dad849bb705504c403f7deceaf"
+      }
     }
   },
   "ledger_maintenance": "04_GROKKING_AND_LEDGER.md; A common writer, B isolated receipts; every material transition and handoff, exact evidence and separate grades; derive coverage from source manifest and actual queries",
@@ -371,5 +417,24 @@
   "pm_supervisory_report": {
     "scope": "User relayed distinct PM V2 package inspection: 110 manifest payloads, read-only SQLite integrity/FK; no semantic review or protected receiving",
     "maintenance": "Earlier PM observation superseded by c7bd8ac7d224e3bf33f554efb6f561bdf78a719c; exact final-head runs 46719344414/46719344218 passed."
+  },
+  "programma_receiving_proposal_r2": {
+    "status": "PENDING_GUIDE_INTEGRATION__HQ_CURRENTNESS_HOLD",
+    "protected_pair": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "key": "neighbor_mine_r2_candidate_20261201",
+    "value": {
+      "status": "R2_NATIVE_ACQUISITION_AND_CO_B_SCOPED_REPLAY_AUTHOR_EXECUTED__B02_REPAIR_AUTHOR_PASS_INDEPENDENT_RETEST_HELD",
+      "source_cut": "f1a1eaa581f612044b2351b46ebcf944929aba75",
+      "tool_cut": "443000adb82e5881bd2c1dd56113dae9d2728672",
+      "package": "/Rawlsing/NEIGHBOR-MINE/WORKER_RETURNS/A/NEIGHBOR_MINE_R2_B02_repair_443000ad.zip",
+      "package_sha256": "24cfb2c19f8ecea8fddca4780ef149bcd40d3c541258b7a7b0b7013527070325",
+      "proof": "https://github.com/maidiu/rawlsing/actions/runs/46722461463",
+      "scope": "Native source acquisition and scoped CO-B replay, recorded SOROKUDA links, B02 query/metadata/wide BUILD author repair; no actual organism, scientific or protected grant",
+      "review": "B02 V2 scoped independent positive and RED; new package independent retest held"
+    },
+    "owner": "competent SOROK PROGRAMMA receiver; no protected lease"
   }
 }
