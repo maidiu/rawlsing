@@ -1,0 +1,15 @@
+# NEIGHBOR-MINE — constitutive execution intelligence
+
+User direction, 2026-12-01. Founding documentary candidate; no operational database, new HQ, organism implementation, protected adoption or worker launch is implied.
+
+**Purpose: finish SOROK.** Both CO HOME and NEIGHBOR HOME fully SPEC-ed, compared against exhaustive accounting of actual contemporary and historical implementation, required and actual relations, and precise remaining transformations, for completion of CO & NEIGHBOR-UX and ultimately INFERENCE ECONOMY. Maximum forward-driving construction and shipping utility governs every design decision. Neither storing knowledge nor refining an apparatus indefinitely is the objective.
+
+Read [CONCEPTION](01_CONCEPTION.md), [IMPLEMENTATION](02_IMPLEMENTATION.md), [OPERATING CONTRACT](03_OPERATING_CONTRACT.md) and the relevant permanent development frontier. [A](CURRENT_FRONTIER_A.md) constructs the common instrument; [B](CURRENT_FRONTIER_B.md) independently attacks and exercises it, not a rival implementation. These are prepared work orientations, not dispatch or grants. User selects host/model and launches; qualified existing owners receive. Keep each frontier filename stable; bank progressively and read back published state. No serial gate on ongoing G4 or organism construction.
+
+GitHub controls code, source locks, existing editable records and receiving. Native Library `/Rawlsing/NEIGHBOR-MINE/` holds portable verified snapshots, independent worker packages and the pointer NEIGHBOR_MINE_LATEST.json. A snapshot is disposable and reproducible; never a second master. Resolve moving Git refs before trusting Library. Founding status in STATUS.json; no invented snapshot.
+
+Existing entrypoints (resolve current exact heads): [common G4 #1302](https://github.com/maidiu/rawlsing/pull/1302), [independent G4 #1449](https://github.com/maidiu/rawlsing/pull/1449), [O-Index START_HERE](https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving-reconciliation-20261123-r2/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/START_HERE.md), [PM](https://github.com/maidiu/rawlsing/blob/coordination/sorok-pm/SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CURRENT_ROUND.md), [canonical OATH](https://github.com/maidiu/rawlsing/blob/integration/pre-main-reconciliation-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/00_PROGRAMMA_SOROK.md). Read canonical OATH/front door, paired progress, 27-task authority/dependency state, common estate discipline and relevant exact sources before substantive HQ action. Existing four HOMESPEC terminal pointers are reached through the live G4 frontiers and PM; do not invent replacements.
+
+MINE reuse source: native Library /Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/MINE_LATEST.json. Verify the selected package; inspect actual harmonize.py and tests before reuse. MINE is a separate empirical estate; no new PYAT, scientific, source, actor or human authority.
+
+MULCH THE LEAST OF THESE. Build the means of finishing the organism, then use them.
