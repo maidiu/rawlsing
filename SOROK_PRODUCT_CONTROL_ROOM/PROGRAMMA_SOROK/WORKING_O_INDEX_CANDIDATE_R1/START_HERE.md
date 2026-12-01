@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-B B01 — relational causation beyond witnessed reception (2026-11-30)
+
+Isolated B candidate against R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. [Four proposed refinements](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b01--relational-causation-beyond-witnessed-reception-2026-11-30), machine `3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7`: polycentric formative causation, fallible self-position, false account as actual shared history, and relation-conditioned self-knowledge. 191 criteria in this B candidate only; all 187 R17 criteria, 58 clusters, 719 routes and prior grades preserved. No primary grade promotion or protected write. A/PM adjudication and HOME incorporation held. [Matching proposed pair](PROPOSED_PROTECTED_RECEIVING_20261121.md#g4-b-b01--matching-proposed-paired-addition). Continue from the four exact source-grained refinements, not general R1–R17 replay.
+
 ## HOMESPEC receiving R17 — temporal resolution, sensory qualification, delivery and research (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r17--temporal-resolution-sensory-qualification-delivery-and-research-2026-11-30), machine `fc898111bf25acd5b913c8b06da6f65795447c9e`. All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open.

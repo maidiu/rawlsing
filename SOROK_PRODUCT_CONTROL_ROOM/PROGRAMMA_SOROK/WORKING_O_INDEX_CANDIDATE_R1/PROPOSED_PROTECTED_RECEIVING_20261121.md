@@ -1,5 +1,43 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B01 — matching proposed paired addition
+
+Proposed MD: CO-CIC-017.03, NEIGHBOR-CIC-016.05, NEIGHBOR-CIC-016.06, NEIGHBOR-CIC-016.07; isolated documentary refinement of R17, machine `3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7`. Four constituent causal distinctions added without promotion or change to 187 inherited grades, 58 clusters or 719 routes. 191 candidate criteria. Preserve R39 + MII, #907 MI correction and existing task/native holds. HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only. No new runtime execution or independent criterion review; no protected receiving.
+
+Matching proposed JSON (not applied):
+
+```json
+{
+  "sorok_g4_b_adversarial_constitutive_b01": {
+    "status": "PROPOSED_ONLY_NOT_PROTECTED_RECEIVED",
+    "candidate_predecessor": "9c290cfa5deb3388747fbc3b838793f5da912886",
+    "machine_blob": "3515e28d52c6901c5d1f9c3fcf067bc51ab8a0f7",
+    "protected_base": "827714e83743056939894a39736d72ea16bdc6dd",
+    "protected_pair_blobs": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "criterion_ids": [
+      "CO-CIC-017.03",
+      "NEIGHBOR-CIC-016.05",
+      "NEIGHBOR-CIC-016.06",
+      "NEIGHBOR-CIC-016.07"
+    ],
+    "candidate_counts": {
+      "criteria": 191,
+      "clusters": 58,
+      "frozen_routes": 719
+    },
+    "prior_grades": "UNCHANGED",
+    "new_criterion_grade": "CRITERION_EQUIVALENCE_UNRECONCILED",
+    "new_runtime_execution": false,
+    "independent_criterion_review": false,
+    "protected_authority": false,
+    "hold": "HQ_CURRENTNESS_HOLD: full contemporary authority/lease/evidence reconciliation and full effective CO overlay replay not established; A/PM adjudication and HOME-local owner incorporation pending; competent PROGRAMMA receiving only."
+  }
+}
+```
+
 ## HOMESPEC R17 — matching proposed paired addition
 
 Proposed MD: All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open. Machine `fc898111bf25acd5b913c8b06da6f65795447c9e`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
