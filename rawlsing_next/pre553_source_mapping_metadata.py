@@ -1111,3 +1111,185 @@ def compile_coordinate_physical_holds(section: Mapping[str, Any], cells: Iterabl
     return out
 
 __all__ += ["reconcile_ownership_memberships", "compile_coordinate_physical_holds"]
+
+
+def collect_carrier_coordinate_holds(document: Mapping[str, Any], carriers: Iterable[Any], *,
+                                     selected_slots: Iterable[Mapping[str, Any]],
+                                     expected_config_sha256: str,
+                                     expected_receipts_sha256: str,
+                                     partition_variable: str,
+                                     require_current: Any,
+                                     max_keys_per_slot: int = 10000) -> dict[str, Any]:
+    """Source-wide physical binding evidence, not coordinate owner authority.
+
+    Read each authenticated partition once. Intern non-observed physical keys
+    at dictionary-code grain, preserving exact declarations and counts. No
+    source name, wave, country code, slot count or variable name is assumed.
+    The receipt-set pin is the canonical hash of sorted receipt dictionaries
+    (paths are relocatable; the reader authenticates their contents).
+    """
+    from collections import Counter
+    from dataclasses import asdict
+    from rawlsing_next.pre553_country_numeric_carrier import CountryReader, CountryReceipt
+    from rawlsing_next.pre553_r157_projection_adapter import validate_source_config
+    from rawlsing_next.pre553_source_backed_c11_facade import physical_value_binding_key
+    if canonical_sha256(document) != _sha(expected_config_sha256, "config"):
+        _fail("COORDINATE_CONFIG_PIN_MISMATCH")
+    validate_source_config(document)
+    if document["binding"]["identity_class"] != "ORIGINAL_SOURCE":
+        _fail("COORDINATE_ORIGINAL_SOURCE_REQUIRED")
+    if not callable(require_current) or require_current() is not True:
+        _fail("COORDINATE_SOURCE_CURRENTNESS_REQUIRED")
+    def live():
+        if require_current() is not True:
+            _fail("COORDINATE_SOURCE_CURRENTNESS_REQUIRED")
+        return True
+    if type(max_keys_per_slot) is not int or max_keys_per_slot <= 0:
+        _fail("COORDINATE_KEY_LIMIT_INVALID")
+    physical = {x["ordinal"]: x["name"] for x in document["physical_slots"]}
+    names = {}
+    for slot in selected_slots:
+        ordinal, name = slot["ordinal"], slot["name"]
+        if type(ordinal) is not int or physical.get(ordinal) != name or name in names:
+            _fail("COORDINATE_SELECTED_SLOT_MISMATCH")
+        names[name] = ordinal
+    if not names or partition_variable not in physical.values():
+        _fail("COORDINATE_SELECTION_OR_PARTITION_INVALID")
+    pairs = tuple(carriers)
+    if not pairs or any(type(r) is not CountryReceipt for _, r in pairs):
+        _fail("COORDINATE_EXACT_RECEIPTS_REQUIRED")
+    receipts = sorted((asdict(r) for _, r in pairs), key=lambda r: r["country_key"])
+    if canonical_sha256(receipts) != _sha(expected_receipts_sha256, "receipts"):
+        _fail("COORDINATE_RECEIPT_SET_PIN_MISMATCH")
+    source_sha = document["binding"]["source_sha256"]
+    row_count = document["binding"]["row_count"]
+    roster = bytearray(row_count + 1)
+    keys = {name: {} for name in names}
+    counts = dict.fromkeys(names, 0)
+    partitions = set()
+    covered = 0
+    for path, receipt in pairs:
+        if (receipt.source_sha256 != source_sha or receipt.source_rows != row_count
+                or receipt.country_variable != partition_variable or receipt.country_key in partitions):
+            _fail("COORDINATE_RECEIPT_SCOPE_MISMATCH")
+        partitions.add(receipt.country_key)
+        rows_read = 0
+        with CountryReader(path, receipt, require_current=live) as reader:
+            if reader.variables != physical:
+                _fail("COORDINATE_PHYSICAL_INVENTORY_MISMATCH")
+            for columns in reader.iter_columns(*names):
+                rows = next(iter(columns.values())).row_ordinals
+                for row in rows:
+                    if not 1 <= row <= row_count or roster[row]:
+                        _fail("COORDINATE_ROSTER_OVERLAP_OR_ESCAPE")
+                    roster[row] = 1
+                rows_read += len(rows)
+                for name, column in columns.items():
+                    if column.row_ordinals != rows or len(column.codes) != len(rows):
+                        _fail("COORDINATE_COLUMN_CENSUS_MISMATCH", name)
+                    # Codes are authenticated by CountryReader. One witness per
+                    # used code suffices, without decoding repeated raw cells.
+                    multiplicity = Counter(column.codes)
+                    offsets = {code: offset for offset, code in enumerate(column.codes)}
+                    for code, offset in offsets.items():
+                        cell = column.cell_at(offset, names[name], name)
+                        if cell.missing_state is PhysicalMissingState.OBSERVED_STORAGE_VALUE:
+                            continue
+                        counts[name] += multiplicity[code]
+                        key = physical_value_binding_key(cell.raw_value, cell.missing_state,
+                                                         cell.source_missing_declaration)
+                        if key not in keys[name]:
+                            if len(keys[name]) >= max_keys_per_slot:
+                                _fail("COORDINATE_HOLD_KEY_LIMIT", name)
+                            keys[name][key] = cell
+        if rows_read != receipt.country_rows:
+            _fail("COORDINATE_PARTITION_ROW_CENSUS")
+        covered += rows_read
+        if require_current() is not True:
+            _fail("COORDINATE_SOURCE_CURRENTNESS_REQUIRED")
+    if covered != row_count:
+        _fail("COORDINATE_INCOMPLETE_SOURCE_ROSTER")
+    # Use the existing exact hold compiler; these are physical keys only,
+    # not qualified coordinate sections or owner permissions.
+    bindings = {name: compile_coordinate_physical_holds(
+        {"slot": {"ordinal": ordinal, "name": name}, "copy_observed_raw": True},
+        keys[name].values())["values"] for name, ordinal in names.items()}
+    return {"source_sha256": source_sha, "config_sha256": expected_config_sha256,
+            "receipt_set_sha256": expected_receipts_sha256,
+            "rows": covered, "partitions": len(partitions), "slots": len(names),
+            "physical_inventory_sha256": canonical_sha256(sorted(physical.items())),
+            "selected_slots": dict(names),
+            "nonobserved_counts": counts, "bindings": bindings,
+            "authority_issued": False}
+
+
+__all__ += ["collect_carrier_coordinate_holds"]
+
+
+def apply_carrier_coordinate_holds(document: Mapping[str, Any], report: Mapping[str, Any], *,
+                                   expected_config_sha256: str, expected_report_sha256: str,
+                                   expected_receipts_sha256: str) -> dict[str, Any]:
+    """Consume physical evidence into existing qualified raw-copy rules only.
+
+    Reusable across semantic successors of the same exact source and physical
+    carrier inventory. Never creates an owner, changes an existing rule, or
+    turns an unresolved physical state into a positive semantic fact.
+    """
+    from rawlsing_next.pre553_r157_projection_adapter import validate_source_config, _coordinate_value_rule
+    from rawlsing_next.pre553_source_backed_c11_facade import physical_value_binding_key
+    if canonical_sha256(document) != _sha(expected_config_sha256, "config"):
+        _fail("COORDINATE_CONFIG_PIN_MISMATCH")
+    if canonical_sha256(report) != _sha(expected_report_sha256, "report"):
+        _fail("COORDINATE_REPORT_PIN_MISMATCH")
+    validate_source_config(document)
+    physical = {x["ordinal"]: x["name"] for x in document["physical_slots"]}
+    binding = document["binding"]
+    if (binding["identity_class"] != "ORIGINAL_SOURCE"
+            or binding["source_sha256"] != report["source_sha256"]
+            or binding["row_count"] != report["rows"]
+            or canonical_sha256(sorted(physical.items())) != report["physical_inventory_sha256"]
+            or report["receipt_set_sha256"] != _sha(expected_receipts_sha256, "receipts")
+            or report.get("authority_issued") is not False):
+        _fail("COORDINATE_REPORT_SOURCE_SCOPE_MISMATCH")
+    selected = report["selected_slots"]
+    if (set(selected) != set(report["bindings"]) or len(selected) != report["slots"]
+            or any(type(i) is not int or physical.get(i) != n for n, i in selected.items())):
+        _fail("COORDINATE_REPORT_SLOT_MISMATCH")
+    out = copy.deepcopy(dict(document))
+    consumed = set()
+    added = 0
+    for section in out["coordinate_slots"]:
+        name, ordinal = section["slot"]["name"], section["slot"]["ordinal"]
+        if section.get("copy_observed_raw") is not True or name not in selected:
+            continue
+        if selected[name] != ordinal:
+            _fail("COORDINATE_REPORT_SLOT_MISMATCH", name)
+        consumed.add(name)
+        rules = section.get("values", [])
+        keys = {_coordinate_value_rule(rule, "prior").physical_key for rule in rules}
+        new = {}
+        for rule in report["bindings"][name]:
+            parsed = _coordinate_value_rule(rule, "physical_hold")
+            if (rule["missing_state"] == PhysicalMissingState.OBSERVED_STORAGE_VALUE.value
+                    or parsed.coordinate_state != "INVALID_UNRESOLVED"
+                    or parsed.canonical_value is not None or parsed.extra_authority_refs):
+                _fail("COORDINATE_REPORT_NOT_PHYSICAL_HOLD", name)
+            key = physical_value_binding_key(rule["raw_value"], rule["missing_state"],
+                                             rule.get("source_missing_declaration"))
+            if key != parsed.physical_key:
+                _fail("COORDINATE_REPORT_KEY_MISMATCH", name)
+            if key not in keys:
+                new[key] = copy.deepcopy(rule)
+        if new:
+            section["values"] = rules + [new[key] for key in sorted(new)]
+        added += len(new)
+    if added:
+        out["config_revision"] += 1
+        out.setdefault("notes", []).append("COORDINATE_PHYSICAL_HOLD_SUCCESSOR|report_sha256=" + expected_report_sha256)
+        out["evidence"]["pinned_inputs"].append({"kind": "COORDINATE_PHYSICAL_HOLD_REPORT", "sha256": expected_report_sha256})
+        validate_source_config(out)
+    return {"document": out, "added_bindings": added, "consumed_slots": sorted(consumed),
+            "unconsumed_slots": sorted(set(selected) - consumed), "authority_issued": False}
+
+
+__all__ += ["apply_carrier_coordinate_holds"]
