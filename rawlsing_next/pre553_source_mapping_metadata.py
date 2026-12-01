@@ -992,3 +992,122 @@ __all__ = [
     "compile_source_mapping_successor",
     "serialize_source_config",
 ]
+
+
+def reconcile_ownership_memberships(document: Mapping[str, Any], bridge_bytes: bytes,
+                                    *, expected_bridge_sha256: str) -> dict[str, Any]:
+    """Compare exact historical membership evidence to a source config; issue nothing.
+
+    The historical bridge is input evidence, not a new authority snapshot.
+    Non-emitting universe/identity memberships require separate proof; no
+    response/coordinate/weight count is used as a substitute for that proof.
+    """
+    if hashlib.sha256(bridge_bytes).hexdigest() != _sha(expected_bridge_sha256, "bridge_sha256"):
+        _fail("OWNERSHIP_BRIDGE_PIN_MISMATCH")
+    bridge = json.loads(bridge_bytes)
+    from rawlsing_next.pre553_r157_projection_adapter import validate_source_config
+    validate_source_config(document)
+    doc = document
+    if doc["binding"]["identity_class"] != "ORIGINAL_SOURCE":
+        _fail("OWNERSHIP_ORIGINAL_SOURCE_REQUIRED")
+    slots = {x["name"]: x["ordinal"] for x in doc["physical_slots"]}
+    if len(slots) != len(doc["physical_slots"]):
+        _fail("OWNERSHIP_NONUNIQUE_PHYSICAL_NAMES")
+    source = bridge["source"]
+    if source["sha256"] != doc["binding"]["source_sha256"] or source["slot_count"] != len(slots):
+        _fail("OWNERSHIP_BRIDGE_SOURCE_MISMATCH")
+    expected: dict[str, set[str]] = {}
+    rule_ids: set[str] = set()
+    for rule in bridge["ownership_rules"]:
+        rid = rule["rule_id"]
+        members = rule["exact_members"]
+        roles = rule["authorized_c11_roles"]
+        if (rid in rule_ids or not members or len(members) != len(set(members))
+                or len(members) != rule["exact_member_count"] or not roles
+                or len(roles) != len(set(roles))):
+            _fail("OWNERSHIP_RULE_NOT_EXACT", rid)
+        rule_ids.add(rid)
+        digest = hashlib.sha256(("\n".join(sorted(members)) + "\n").encode()).hexdigest()
+        if digest != rule["sorted_var_code_set_sha256"] or not set(members) <= slots.keys():
+            _fail("OWNERSHIP_RULE_MEMBERSHIP_MISMATCH", rid)
+        for role in roles:
+            expected.setdefault(role, set()).update(members)
+    if set().union(*expected.values()) != set(slots):
+        _fail("OWNERSHIP_BRIDGE_NOT_EXHAUSTIVE")
+    sections = {"RespondentEvent@1.0.0": "response_slots",
+                "EmpiricalCoordinateFact@1.0.0": "coordinate_slots",
+                "WeightMeasureFact@1.0.0": "weight_slots"}
+    differences = {}
+    for role, section in sections.items():
+        actual = set()
+        for x in doc[section]:
+            slot = x["slot"]
+            if slots.get(slot["name"]) != slot["ordinal"]:
+                _fail("OWNERSHIP_CONFIG_SLOT_MISMATCH", slot["name"])
+            if slot["name"] in actual:
+                _fail("OWNERSHIP_DUPLICATE_EMITTING_SLOT", slot["name"])
+            actual.add(slot["name"])
+        wanted = expected.get(role, set())
+        differences[role] = {"missing": sorted(wanted - actual),
+                             "surplus": sorted(actual - wanted),
+                             "expected": len(wanted), "actual": len(actual)}
+    return {"source_sha256": source["sha256"], "bridge_sha256": expected_bridge_sha256,
+            "config_canonical_sha256": canonical_sha256(doc), "differences": differences,
+            "emitting_memberships_match": all(not x["missing"] and not x["surplus"]
+                                              for x in differences.values()),
+            "other_memberships_require_separate_proof": {k: sorted(v) for k,v in expected.items()
+                                                         if k not in sections},
+            "authority_issued": False}
+
+
+def compile_coordinate_physical_holds(section: Mapping[str, Any], cells: Iterable[Any]) -> dict[str, Any]:
+    """Extend an already qualified coordinate rule using exact physical witnesses.
+
+    Existing exact rules always win. An unbound non-observed cell is retained
+    as INVALID_UNRESOLVED, never inferred as semantic missingness, routing,
+    eligibility or a substantive value. This only supplies value bindings;
+    callers must separately authorize the coordinate owner and source read.
+    Row IDs and observed values are not accumulated in the output.
+    """
+    from rawlsing_next.pre553_physical_decoder import PhysicalCell
+    from rawlsing_next.pre553_source_backed_c11_facade import physical_value_binding_key
+    out = copy.deepcopy(dict(section))
+    slot = out["slot"]
+    if out.get("copy_observed_raw") is not True:
+        _fail("COORDINATE_RAW_COPY_NOT_QUALIFIED", slot["name"])
+    rules = {}
+    for rule in out.get("values", []):
+        key = physical_value_binding_key(rule["raw_value"], rule["missing_state"],
+                                         rule.get("source_missing_declaration"))
+        if key in rules:
+            _fail("COORDINATE_DUPLICATE_VALUE_BINDING", slot["name"])
+        rules[key] = rule
+    added = {}
+    for cell in cells:
+        if (type(cell) is not PhysicalCell or cell.variable_name != slot["name"]
+                or cell.variable_ordinal != slot["ordinal"]):
+            _fail("COORDINATE_PHYSICAL_WITNESS_SLOT_MISMATCH", slot["name"])
+        if cell.missing_state is PhysicalMissingState.OBSERVED_STORAGE_VALUE:
+            continue
+        key = physical_value_binding_key(cell.raw_value, cell.missing_state,
+                                         cell.source_missing_declaration)
+        if key not in rules and key not in added:
+            rule = {"raw_value": copy.deepcopy(cell.raw_value),
+                    "missing_state": cell.missing_state.value,
+                    "source_missing_declaration": copy.deepcopy(cell.source_missing_declaration),
+                    "coordinate_state": "INVALID_UNRESOLVED", "canonical_value": None,
+                    "extra_authority_refs": []}
+            # Closed JSON is the incumbent configuration ABI. Refuse a value
+            # that would be lossy in that ABI; never stringify a native token.
+            try:
+                roundtrip = json.loads(json.dumps(rule, allow_nan=False))
+            except (TypeError, ValueError):
+                _fail("COORDINATE_PHYSICAL_HOLD_NOT_JSON_REPRESENTABLE", slot["name"])
+            if physical_value_binding_key(roundtrip["raw_value"], roundtrip["missing_state"],
+                                          roundtrip["source_missing_declaration"]) != key:
+                _fail("COORDINATE_PHYSICAL_HOLD_ROUNDTRIP_MISMATCH", slot["name"])
+            added[key] = rule
+    out["values"] = list(rules.values()) + [added[k] for k in sorted(added)]
+    return out
+
+__all__ += ["reconcile_ownership_memberships", "compile_coordinate_physical_holds"]
