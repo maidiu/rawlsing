@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
+
+[Read A1 causal joints and original leaf routes](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a1--integrative-constitutive-realization-ordinary-life-temporal-causation-and-human-authority); machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`. Nine effective source parents, 67 original constituent identities, eight joined relationships, 20 existing CIC criteria. All R17 values conserved; no new primary grade. This is constituent-level navigation and interpretation, not fulfillment or a competing inventory. Scope: independent ordinary life, actual cost/order, distinct clocks, acquisition and compression, human authority. Full remaining HOMESPEC corpus and competent receiving open.
+
 ## HOMESPEC receiving R17 — temporal resolution, sensory qualification, delivery and research (2026-11-30)
 
 [Exact scoped correspondence](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#homespec-receiving-r17--temporal-resolution-sensory-qualification-delivery-and-research-2026-11-30), machine `fc898111bf25acd5b913c8b06da6f65795447c9e`. All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open.

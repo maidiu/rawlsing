@@ -1,5 +1,32 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A1 — matching proposed paired addition (not adopted)
+
+Proposed MD: A1 bounded documentary constituent correspondence only. Machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`, predecessor `9c290cfa5deb3388747fbc3b838793f5da912886`; 9 effective parents / 67 original constituent identities / 8 causal joints / 20 existing criteria. No primary grade change. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged; MI #907 separately protected; no lease or adoption. Remaining: complete effective corpus, authority/currentness, independent review and actual HOME incorporation. Competent PROGRAMMA receiving only.
+
+Proposed matching JSON addition (merge only by competent owner):
+
+```json
+{
+  "sorok_g4_a1_temporal_constituent_correspondence_candidate": {
+    "scope": "A1 bounded documentary constituent correspondence only",
+    "candidate_machine_blob": "83b82e9a080c8d6a6cdf445437eb83fabcd71d8a",
+    "predecessor": "9c290cfa5deb3388747fbc3b838793f5da912886",
+    "parents": 9,
+    "original_constituent_identities": 67,
+    "existing_criteria": 20,
+    "causal_joints": 8,
+    "primary_grade_change": false,
+    "protected_pair_base": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "protected_status": "R39+MII unchanged; MI #907 separately protected; no lease or adoption",
+    "remaining": "complete effective corpus, authority/currentness, independent review and actual HOME incorporation"
+  }
+}
+```
+
 ## HOMESPEC R17 — matching proposed paired addition
 
 Proposed MD: All four IX receipts 7299246941/7299293437/7299257041/7299277965; 32 existing criteria, six scopes. Qualified bodily duration versus detail opportunity; corrected old CO block comparison; inherited MII per-target qualification versus modern empty object-condition adapter; outer fail-closed custody versus actual delivery; detached lab/admission replay versus product research independence; audit identity versus lived causal equality. All previous grades and routes conserved. No new runtime or protected authority. Full leaf conservation and actual owner incorporation remain open. Machine `fc898111bf25acd5b913c8b06da6f65795447c9e`. Status PROPOSED_ONLY_NOT_PROTECTED_RECEIVED. Preserve R39 + additive MII, existing task/native holds; competent PROGRAMMA receiver only.
