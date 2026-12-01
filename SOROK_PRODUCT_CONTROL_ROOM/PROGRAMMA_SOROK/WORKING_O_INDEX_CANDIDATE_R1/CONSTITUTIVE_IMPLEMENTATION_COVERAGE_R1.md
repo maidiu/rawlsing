@@ -1,5 +1,62 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## G4-A A2 — objectified labor, appropriation and material rights
+
+Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open.
+
+**Joined causal meaning:** A continuing person acts through objectified collective history. Labor can produce the means for later recruitment while its output and saved time are controlled by another. The same activity can sustain one relation and undermine another. Material state, ownership, effective control, custody, permission, ability, labor, compensation and actor-specific meaning remain distinct. The world settles actual consequences independently of actor or visitor appropriation of their meaning. RŪḤ: whose activity sustains these conditions, whose time and powers are appropriated, and whose independent activity changes? No compulsory alienation, recognition, intimacy or psychic change.
+
+### Objectified activity persists as independently consequential conditions
+
+Existing criteria: CO-CIC-007.02, CO-CIC-007.05, NEIGHBOR-CIC-006.02, NEIGHBOR-CIC-006.03. Original leaf identities: CO-A-R25.C01, CO-A-R25.C02, CO-A-R25.C03, NEI-A-R022.C01.
+
+**Capital:** R87 material_objects.py 3b0f2fd54d1624e98ee603ec234839c22d5917c7 L37–76 actual artifact, maker/owner and labor history; L88–124 distinct worker repairs same object; L181–220 ambient wear consumed by ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L45–56/88. Existing R14/R15/R28 scopes conserved.
+
+**Residual:** Artifact durability is not general institutional/social-right maintenance. Independent effects on several lives need actual subsequent consumer; unrecognized maintenance and illustrative uncalibrated wear rate remain distinct.
+
+### Produced power, control of output and appropriation are distinct
+
+Existing criteria: CO-CIC-007.01, CO-CIC-007.05, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Original leaf identities: CO-A-R25.C04, CO-A-R26.C02, CO-A-R26.C03, CO-A-R26.C04, NEI-A-R022.C03, NEI-A-R022.C04.
+
+**Capital:** R87 artifact source: maker and owner distinct, output recipient and real debit recorded; repair retains title and uses acquired technique. Existing CIC R28 .90 vs .80 and denied grant, not full labor contract. Historical R4 M20/M24/C7/E14/PRE-A0/SOROK 73/74 routes conserved.
+
+**Residual:** Actual wages/appropriated efficiency gain, enforceability, experienced joy or estrangement do not follow from owner!=maker. R15/R16 controller/debit inconsistency and existing SR-P055 retained, no new defect execution. Objectification is not automatically alienation.
+
+### The same productive activity can sustain and undermine different relations
+
+Existing criteria: CO-CIC-007.02, CO-CIC-007.05, CO-CIC-019.01, CO-CIC-024.06. Original leaf identities: CO-A-R26.C01, CO-A-R26.C04, CO-A-R25.C02.
+
+**Capital:** A1 order_cost/effort; R6/R31 matched histories; R87 ordinary_life.py efce03b78d509cdcbeb1f86dc7f339e5d7d0fa53 L45–56 period allocation before world clock advances. R4 historical contradictory reproduction and structural strata complementary.
+
+**Residual:** Actual provision does not establish care time or recognition. Time saved by competence need not accrue to worker. Preserve affected persons, competing activities, own/Other costs and subsequent recruitment; no compulsory felt contradiction or harm.
+
+### Material state, permission, custody and title have different causal effects
+
+Existing criteria: CO-CIC-007.01, CO-CIC-007.04, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.05, NEIGHBOR-CIC-006.07. Original leaf identities: NEI-A-R021.C01, NEI-A-R021.C02, NEI-A-R021.C03, NEI-A-R021.C04, NEI-A-R021.C05, NEI-A-R021.C06, NEI-A-R021.C07.
+
+**Capital:** R87 world.py f4f209d79758c8429ebb3535f60b022a19a74721 L413–428 effective controller, L466–484 exact debit, L683–706 artifact vs generic operation; material_conjunction.py d1f5dcae48b4906859c7508c14a4f8bf3f6fe5fd L109–139 rules/unknown. R14/R15/R16 grant/food/control/finite view retained.
+
+**Residual:** Show vs possession; loan vs safekeeping and their return duties; gift vs sale and price/title; alteration/repair vs withholding/reclaiming; scarcity/competing claims; actual unauthorized taking vs rejected permission; later regret vs completed transformation; divergent meanings. Full transaction matrix/general transfer/unauthorized taking not established in inspected path. Object-specific local controller/direct stock subtraction vs generic effective controller/exact debit remains existing owner-held static discrepancy.
+
+### Actor-specific historical significance does not establish material control
+
+Existing criteria: CO-CIC-007.05, NEIGHBOR-CIC-006.01, NEIGHBOR-CIC-006.03, NEIGHBOR-CIC-006.07. Original leaf identities: NEI-A-R021.C07, NEI-A-R022.C01, NEI-A-R022.C02, NEI-A-R022.C03, NEI-A-R022.C04, NEI-A-R022.C05, CO-A-R26.C03.
+
+**Capital:** R87 material_objects.py L37–76 separates actual material history from actor meaning; declaration not proof of operative meaning. Existing R4/R12/R14 and relational person/other/event mediation routes retained.
+
+**Residual:** Meaning through actual history, own/Other access and recruitment; no object symbolism dictionary or new psyche. May vary by actor/audience/occasion or be ordinary. Loved rented home/expert nonowner not necessarily alienated. No new psychological execution or independent acceptance.
+
+### Source conservation and receiving
+
+- CO-A-R25, base `d55f149dd88add6db109ec7c54b27cc5106e8777`; CO-A-R25.C01, CO-A-R25.C02, CO-A-R25.C03, CO-A-R25.C04. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- CO-A-R26, base `d55f149dd88add6db109ec7c54b27cc5106e8777`; CO-A-R26.C01, CO-A-R26.C02, CO-A-R26.C03, CO-A-R26.C04. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- NEI-A-R021, base `829c68da07c382ed1f24b28d686e17040e772982`; NEI-A-R021.C01, NEI-A-R021.C02, NEI-A-R021.C03, NEI-A-R021.C04, NEI-A-R021.C05, NEI-A-R021.C06, NEI-A-R021.C07. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+- NEI-A-R022, base `829c68da07c382ed1f24b28d686e17040e772982`; NEI-A-R022.C01, NEI-A-R022.C02, NEI-A-R022.C03, NEI-A-R022.C04, NEI-A-R022.C05. Exact parent and minimum/full witnesses retained in machine round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A2-20261130`.
+
+CO-A 12 ordered overlay partitions screened at selected IDs: 8d1fb587d962a388c649cd91723fe7aa416265d6 / 09e93de93be97784610b10180d7f1b28a95eac99 / 33e7d94ac87e784292fe3b8177bd4bc1e9a9b026 / 5cef18dc459f3b866819ccc34afeffd20240f9d2 / 5009850e889e66dfd073762caceee062a49dad68 / c36387e79ad76e3cac74f3cdae753cfd767b347a / 930d22ae46303a8ef855232bad740ddb29cb3551 / 94034eaa6cd4ae71709eb699875ef67cd2ba70ca / 891d188dd1c5aec161203d9cf2211c1a5f63cc96 / 307de7fdc0500b923bbc0f2b9cf0ff3cb92c3b0e / 1178531c4d73efadd35109b467696ffc19d25fd1 / 5d34991f71439b0b70367326b09b5a94b575ec23. No selected parent/leaf amendment. A08T2 R156 composition scope routes R25 without new grade. NEI-A two active overlays a546a18c3d1ecffd627c96a9e13ba6769853d191 / a8c7825744d62dbe1f803211d7d36350c6151603 screened; no selected amendment. B complementary R4/R14/R15/R16 preserved, no B effective-parent replay.
+
+CO HOME #1371 at `1b040e100c07d4100b87389fd03cf8542a154f65` L138–150; NEIGHBOR HOME #1332 at `af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2` L114–120. Propose reciprocal point-of-use wording through competent owners; incorporation not established. No protected lease or new B adoption. Full contemporary task/authority and independent review held.
+
 ## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
 
 Machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`, predecessor R17 `9c290cfa5deb3388747fbc3b838793f5da912886`. Nine effective HOMESPEC parents / 67 original leaf identities / eight causal joints / 20 existing criteria. No new criterion, inventory, primary grade or original function identity. Effective parent records and leaf routing are stored in the existing CIC refinement round `CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A1-20261130`; all prior values inverse-equality verified. Exact source and amendment provenance below. The 67 are source identities, not independent functionality or a percentage of realization.

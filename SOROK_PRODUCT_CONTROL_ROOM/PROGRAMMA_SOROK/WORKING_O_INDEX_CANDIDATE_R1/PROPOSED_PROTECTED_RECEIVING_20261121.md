@@ -1,5 +1,38 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A2 — matching proposed paired addition (not adopted)
+
+Proposed MD: Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged, MI #907 separately protected. No lease or adoption. Remaining: protected receiving; independent review; full contemporary 27-task owner/lease reconciliation; actual HOME incorporation; remaining effective B and wider constituent correspondence. Competent PROGRAMMA receiving only.
+
+Proposed matching JSON addition (merge only by competent owner):
+
+```json
+{
+  "sorok_g4_a2_objectified_labor_constituent_correspondence_candidate": {
+    "scope": "A2 bounded objectified labor, appropriation and material-rights documentary correspondence",
+    "candidate_machine_blob": "2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f",
+    "predecessor": "14ef715086068c4c85e2365de6af53c73d1c1aaa",
+    "parents": 4,
+    "original_constituent_identities": 20,
+    "existing_criteria": 11,
+    "causal_joints": 5,
+    "primary_grade_change": false,
+    "protected_pair_base": {
+      "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    },
+    "status": "CANDIDATE_ONLY_HQ_CURRENTNESS_HOLD",
+    "holds": [
+      "protected receiving",
+      "independent review",
+      "full contemporary 27-task owner/lease reconciliation",
+      "actual HOME incorporation",
+      "remaining effective B and wider constituent correspondence"
+    ]
+  }
+}
+```
+
 ## G4-A A1 — matching proposed paired addition (not adopted)
 
 Proposed MD: A1 bounded documentary constituent correspondence only. Machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`, predecessor `9c290cfa5deb3388747fbc3b838793f5da912886`; 9 effective parents / 67 original constituent identities / 8 causal joints / 20 existing criteria. No primary grade change. Protected pair base MD `a565e6239ee730bf8aae796d1c5afb35207b1e93`, JSON `f2081d41452a5fb5d7061fcf340af725e4ee07af`; R39+MII unchanged; MI #907 separately protected; no lease or adoption. Remaining: complete effective corpus, authority/currentness, independent review and actual HOME incorporation. Competent PROGRAMMA receiving only.

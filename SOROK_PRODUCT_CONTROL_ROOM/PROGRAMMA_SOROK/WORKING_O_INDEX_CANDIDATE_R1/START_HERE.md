@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A2 — objectified labor, appropriation and material rights
+
+[Read A2 causal joints and original leaf routes](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a2--objectified-labor-appropriation-and-material-rights). Four effective A-source parents / 20 original constituent identities / five causal joints / 11 existing criteria. Machine `2d36a592232ad2c48f96e01f9ffd1f25f8ea5b0f`, predecessor A1 `14ef715086068c4c85e2365de6af53c73d1c1aaa`. No new top-level criterion, function, primary grade, runtime or protected adoption. R4/R14/R15/R16 and A1 conserved; matching B-source leaf conservation remains open. Actual production, independent maintenance, unequal benefit, access/title/permission and historically formed meanings are distinct. R15/R16 controller/debit adverse source scope conserved. No new execution or B acceptance.
+
 ## G4-A A1 — integrative constitutive realization: ordinary life, temporal causation and human authority
 
 [Read A1 causal joints and original leaf routes](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a1--integrative-constitutive-realization-ordinary-life-temporal-causation-and-human-authority); machine `83b82e9a080c8d6a6cdf445437eb83fabcd71d8a`. Nine effective source parents, 67 original constituent identities, eight joined relationships, 20 existing CIC criteria. All R17 values conserved; no new primary grade. This is constituent-level navigation and interpretation, not fulfillment or a competing inventory. Scope: independent ordinary life, actual cost/order, distinct clocks, acquisition and compression, human authority. Full remaining HOMESPEC corpus and competent receiving open.
