@@ -1,5 +1,15 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B07 — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — common partition not yet available at observed A10. Proposed MD addition: deferred rendezvous has causal closure distinct from wall-time expiry and actual breach; source-qualified prospective pending authority cannot rewrite irreversible dependent third-party history or import later knowledge. R87 discontinuity and generation guards, R6/R12 scoped evidence only; no new organism execution or primary-grade change. Five existing criteria proposed; machine application pending, prior A7/B06 exact receipt preserved. Protected R39+MII/MI correction unchanged. Competent PROGRAMMA receiving only.
+
+Matching proposed JSON member:
+
+```json
+{"sorok_g4_b07_causal_closure":{"status":"PROPOSED_DOCUMENTARY_CORRESPONDENCE__CIC_APPLICATION_HELD_FOR_COMMON_PARTITION","source_co":"c5ef750c75c79f0bc3a0a664084c93aabd4d36ca","source_neighbor":"951fae9c22dc39dd526a635b047dc33e5aaa57bf","sorok47":"bcd9c9635b54006e33671d67d6b24e666c61b6d7","r87":"9928a747bbedd0b9af9ac1b5c52a24b396b4aaac","criteria":["NEIGHBOR-CIC-019.01","NEIGHBOR-CIC-019.02","NEIGHBOR-CIC-019.03","CO-CIC-025.02","CO-CIC-025.03"],"machine_predecessor":"26fe9258ed48c483d49c7d588d9a822c032ad3ee","new_runtime_execution":false,"grade_change":false,"protected_received":false,"remaining":"Common partition exact reconstruction and B application; full effective parent replay; lawful pending dependency closure and actual human calendar authority; owner incorporation and independent review"}}
+```
+
 ## G4-B B06 — matching proposed paired addition (not adopted)
 
 **HQ_CURRENTNESS_HOLD — exact CIC application not completed.** [A7/B06 machine patch receipt](B06_CIC_RECEIVING_RECEIPT.json) `63e1f7b4a531a672e490bb1763261460c839f709`, exact predecessor B `62e54f11233bcf893a4c928ca02e886ef3baa722` machine `26fe9258ed48c483d49c7d588d9a822c032ad3ee`. A7 exact common candidate `b3e8683a56e9cf7d7fa7a85cf0bf4f87cfdc4cec` and its existing paired proposal `2f09151c375b8d7fe5a2a04b119f03a5d83c6aac` remain separately recoverable; no adoption here. Proposed MD addition (only competent owner after reconciliation): B06 identifies organized bodily cessation, living impairment, local route loss, whole relation ending and human external departure as independent; prior objective history remains true, surviving actor and material effects require actual qualification and separate owners, no compulsory retention/reunion or automatic obligation transfer. Selected NB-R140 two prior guards passed; R87 living eligibility/period and R30 local surrender scoped evidence only. Eight existing criteria, no primary grade change, no new organism run. A7/B06 machine patch held on full blob transport; no protected pair mutation.
