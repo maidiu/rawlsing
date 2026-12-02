@@ -1,5 +1,11 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A17 — independent life, actual meeting, performed expression and presentation provenance (2026-12-02)
+
+[Machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A17-20261202.json) `6e0a2c590ced980fba6f9d9aa9906bf05c00416a`; 16 existing criteria, six clusters, five joints. Manifest `5810311b19d77944aeb666d4bf76d831a23b6a4d`, snapshot `eff74af315010f3d55754d4073282b0f408c5322`. Existing exact R87 named receipts, no new organism execution or primary grade change. MINE's new author-local adverse receipt is retained: same qualified coarse care/wage claims yield different modeled rest by ordering, and adding care after work increases rest .007→.02 despite .12 reported expenditure. Do not infer conserved bodily cost from chain integrity. No repair attempted.
+
+Read the existing round for independent actual meeting/expiry versus service invitation, offscreen history, actual own speech receipt versus noncausal display, private earned recognition versus human learning, and exact adverse reproductive arithmetic. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
 ## A16 — Independent life, truthful opening, cross-grain wages and directed care (2026-12-02)
 
 [A16 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A16-20261202.json); 14 existing criteria in seven clusters; exact predecessor 72eed27cdb3c33991f69d906814f0971d7726f61; manifest blob 40f127b6a269e5b0bbe0fd1d29f9c310262b2b08, snapshot 7ad15ab2e172ccd8f069e853dd77fdbcbff89427. No primary grade promotion.
