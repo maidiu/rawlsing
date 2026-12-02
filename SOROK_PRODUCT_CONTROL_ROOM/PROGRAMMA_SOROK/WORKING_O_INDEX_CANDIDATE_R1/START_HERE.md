@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A14 — whole lived circuit and three economies (2026-12-02)
+
+[Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a14--whole-lived-circuit-and-three-economies-2026-12-02) / [machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A14-20261202.json). Thirteen existing criteria, five clusters. R87 actual integrated life from antecedent family to visitor absence and return, acquired vs nonacquired later child address; actual R41 material competition and R42 identical speech/different receipt/actual later wage; R34 actual acquisition/reciprocal later action and measured mock exact-vs-lossy transport. Preserve distinct three economies, historical adverse, real human/native and whole composite residuals. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
 ## G4-A A13 — exact B06/B07 reciprocal intake: cessation and causally pending history (2026-12-02)
 
 [Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a13--exact-b06b07-reciprocal-intake-cessation-and-causally-pending-history-2026-12-02) / [intake receipt](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A13-20261202.json) / [B06](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261201-B06.json) / [B07](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B07.json). Exact 13 fields on 12 criteria, 8 clusters, originals byte-identical, no grade changes. Distinguish organized cessation from impairment and route/tie/real-human exit; genuinely causally pending encounter from expired opportunity, missed actual commitment and incompatible settled dependent history. Independent material/Other history cannot be frozen or rewritten. B07 documentary exact CI now verified; full joined proof and protected authority held. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).

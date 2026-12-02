@@ -1,5 +1,94 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A14 — whole lived circuit and three economies (2026-12-02)
+
+Proposed matching paired append only, not adopted. MD heading `sorok_g4_a14_whole_lived_circuit` with same exact fields, JSON same member; preserve all prior records. Competent PROGRAMMA receiver only, HQ_CURRENTNESS_HOLD.
+
+```json
+{
+  "sorok_g4_a14_whole_lived_circuit": {
+    "status": "SCOPED_WHOLE_CIRCUIT_CORRESPONDENCE_CANDIDATE__PROTECTED_RECEIVING_HELD",
+    "candidate_base": "a6dc59b2da15b2e07d780dd4b79c8c45a067690e",
+    "manifest_blob": "c93751f14c1b5436c742c532c571296131c9d731",
+    "partition_snapshot": "17311b39bf0805e31cd95c0780eb43243b3bd435",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A14-20261202",
+    "round_blob": "236b158841c788a24cc762ad456d37fe6bd56c60",
+    "criteria": [
+      "CO-CIC-001.01",
+      "CO-CIC-001.02",
+      "CO-CIC-001.03",
+      "CO-CIC-028.01",
+      "CO-CIC-028.02",
+      "CO-CIC-033.01",
+      "CO-CIC-033.02",
+      "CO-CIC-034.01",
+      "CO-CIC-034.02",
+      "CO-CIC-034.03",
+      "NEIGHBOR-CIC-024.01",
+      "NEIGHBOR-CIC-024.02",
+      "NEIGHBOR-CIC-024.03"
+    ],
+    "execution": {
+      "head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "job": 141044881539,
+      "scope": "Exact checkout raw NEI named integrated life two, R34 two, R41 three, R42 two normal and corresponding optimized scoped execution, 773 per mode later suite; no deduplication or fresh run.",
+      "integrated": {
+        "clock": 413,
+        "events": 92,
+        "previsit": {
+          "clock": 329,
+          "age": 291,
+          "care_periods": 11,
+          "practice_events": 7,
+          "detailed_beats": 29
+        },
+        "age_after_absence": 355,
+        "child_address_operation": "SIGNAL",
+        "present_beats": 6,
+        "absence_beats": 6,
+        "constructor_calls": [
+          "mother",
+          "father"
+        ]
+      },
+      "r34_mock": {
+        "F": {
+          "request_bytes": 2688290,
+          "calls": 66,
+          "development_packet_bytes": 1252864
+        },
+        "E": {
+          "request_bytes": 2351545,
+          "calls": 66,
+          "development_packet_bytes": 1252864
+        },
+        "P": {
+          "request_bytes": 1987285,
+          "calls": 66,
+          "development_packet_bytes": 918462
+        },
+        "Lbad": {
+          "request_bytes": 1426495,
+          "calls": 78,
+          "development_packet_bytes": 62444
+        },
+        "F_abstain": {
+          "request_bytes": 3079291,
+          "calls": 78,
+          "development_packet_bytes": 1580910
+        },
+        "provider_tokens": null
+      }
+    },
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Prior C4 normal RED conserved; current named R87 bounded successful execution, not complete criterion proof. No primary grade, review or route change. Full effective replay, whole source-matched peer/evening, joined independent producer severance, three-economy native/real-human proof, scientific, owner/HOME/paired/protected and full authority receiving held. No upstream decision or construction gate."
+  }
+}
+```
+
 ## G4-A A13 — exact B06/B07 reciprocal intake: cessation and causally pending history (2026-12-02)
 
 Proposed matching paired append only, not adopted. MD heading `sorok_g4_a13_reciprocal_intake` with these exact fields, JSON same member; preserve all existing records. HQ_CURRENTNESS_HOLD; competent receiving owner only.
