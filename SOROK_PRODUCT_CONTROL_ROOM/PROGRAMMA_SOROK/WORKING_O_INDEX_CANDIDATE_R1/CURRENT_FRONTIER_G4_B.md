@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## A20 exact application checkpoint
+
+B13 `eb9a8f9d91f57046d02a6a9288bf6bd47b19dd19` → A20 candidate manifest `e16ba077403c44abfc1d2acdf06e85d22eb7e9bf`, snapshot `3589e7618fcf526f580f2b7daf5b2b1e3faaa72e`, 117/117 descriptors, 57 rounds; original A20 `4ccd9a194909fdaacff2069da0c47795267cda32` / `f148c4f7c19f24eaeafa034d7d35f490a83c845f`, 12 fields/six clusters, exact inverse; B12 two fields and original round exact on A/B. B13 prior independent fields preserved. A20 source scope R37/R25/R14/R18 exact inherited evidence, no new B run or independent adjudication. Checkout CI pending; B13 exact raw job 143747943591 successful. Next readback, reciprocal/paired routes and compact bank. Initial connector call limit refused; retry bounded detached tree batches, no partial branch movement.
+
 ## B13 exact application checkpoint
 
 B prior bank `2bd52c5507b7db1a6a0a30b0816984ddc9f1f6a2` → B13 candidate manifest `15b532ee8bdd17276be33ada421c17d25a2972c1`, snapshot `bfff453c88002467a0a07459d6445a5b9cdaf247`, round `85c13e1b1ea3e3d38dc81d44783954a1547efe3b`, five fields/three clusters, 116/116 descriptors, exact inverse. R55/R56 same/different maker split and bounded project takeup, separate MINE B13 independent report, no G4 rerun or Library archive read. Prior bank/B11/B12/A19 CI now success metadata and raw logs consulted. Custody #7357269807. Next exact readback/CI, owner routes and compact successor bank. No protected/engineering mutation.

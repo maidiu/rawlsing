@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A20 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA receiving. Proposed MD: exact A20 12 existing-field intake, two original B12 fields confirmed equal on A/B; original round `f148c4f7c19f24eaeafa034d7d35f490a83c845f`, B manifest `e16ba077403c44abfc1d2acdf06e85d22eb7e9bf` / snapshot `3589e7618fcf526f580f2b7daf5b2b1e3faaa72e`, no new execution or grade; preserve R37 substitute cost, R25 independent structural change vs deadline, R14/R18 partial participation and exposure. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a20_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"4ccd9a194909fdaacff2069da0c47795267cda32","original_round":"f148c4f7c19f24eaeafa034d7d35f490a83c845f","manifest_blob":"e16ba077403c44abfc1d2acdf06e85d22eb7e9bf","snapshot":"3589e7618fcf526f580f2b7daf5b2b1e3faaa72e","fields":12,"already_conserved_b12_fields":2,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"remaining":"Expiry-specific substitute labor join, actual autonomous caregiver and visitor consequences, full effective replay, independent criterion, HOME and protected paired receiving held."}}
+```
+
 ## G4-B B13 — matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: five existing-field refinements distinguish R56 particular-Other focal nomination from R55 later own inquiry and possible end across makers, bounded project takeup and material/visitor residual. MINE B13 exact independent report and A receipt retained at their scope, no new G4 organism execution or grade; earlier B11/B12/A19/bank CI success metadata observed, raw scope to be banked. Matching proposed JSON member:
