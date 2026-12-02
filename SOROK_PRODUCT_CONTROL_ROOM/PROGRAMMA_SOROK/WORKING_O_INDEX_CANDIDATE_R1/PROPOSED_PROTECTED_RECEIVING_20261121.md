@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B exact documentary checkout — matching proposed pair correction (not adopted)
+
+Proposed MD: replace prior candidate checkout-CI uncertainty for B07, A11/A12 and B08 with exact raw documentary success (jobs 143639164571, 143651485498, 143652455590); scope baseline bytes, 17 receiving tests, 18 storage/30 CIC refusals, 144 inherited identities and 742 links. A13 counterpart B06/B07 exact receipt independently matched. No new organism execution, independent criterion review, actual HOME incorporation or protected receiving. Protected R39+MII unchanged; competent paired receiving required. Matching JSON:
+
+```json
+{"sorok_g4_b_documentary_check_receiving_20261202":{"status":"EXACT_DOCUMENTARY_CHECKOUT_SUCCESS__SEMANTIC_AND_PROTECTED_RECEIVING_HELD","b07":{"head":"d1c19636fb96794c5720332f70a9ffa15618d71d","job":143639164571},"a11_a12":{"head":"3ef53836c61fea63c22fb630bd01aff729ca9605","job":143651485498},"b08":{"head":"27f87f58314bcbd07e866e98fa2ba12410ce324b","job":143652455590,"manifest":"b5677c8e991cb0ee617d8094d917ceb3abc7fc9d"},"checker":{"receiving_tests":17,"storage_adversaries_refused":18,"cic_adversaries_refused":30,"original_identities":144,"scoped_links":742},"a13":{"head":"a6dc59b2da15b2e07d780dd4b79c8c45a067690e","round_blob":"18e800312e3b26f6de705879614e45a7daf4afe7","exact_fields_equal":13,"original_rounds_equal":2,"new_fields":0},"new_runtime_execution":false,"protected_received":false,"independent_criterion_review":false,"home_incorporation":false}}
+```
+
 ## G4-B B08 — matching proposed paired addition (not adopted)
 
 Proposed MD: B08 distinguishes acquired sign-specific significance from denotation and nonlexical practical reference; distinct actual collective outcome, independent routine acquisition and distinct subjective afterlife. R87 existing ensemble consumer and named historical execution narrow the prior outcome-only boundary; no full symbolic circuit or shared mind established. Eight existing criterion fields, manifest `b5677c8e991cb0ee617d8094d917ceb3abc7fc9d`, round `ba03a6afbbdf4b52145a72102a66ec066142f437`, no grade change. Protected R39+MII pair unchanged. Competent HOME/PROGRAMMA receiving and full effective replay held. Matching JSON:
