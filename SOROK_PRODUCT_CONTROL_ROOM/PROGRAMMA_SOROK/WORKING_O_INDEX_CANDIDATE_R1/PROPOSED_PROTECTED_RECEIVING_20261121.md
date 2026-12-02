@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B10 — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent paired receiving and independent criterion review. Proposed MD: B10 exact material peer relation versus lawful thin human attempt and translation, five existing criteria enriched, manifest `500df07e10ce599aa2496c023fb0f9b0cd00d65d`, no new IDs/grade/runtime. R87 R13 actual qualified material debit, no synthetic visitor actor and distinct later controlled recruitment; no exact SES/translation/rights implementation proof. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b10_material_peer_and_translation":{"status":"COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"fbd7fdd5793f472532455f4c586260bc2f01ab6c","manifest_blob":"500df07e10ce599aa2496c023fb0f9b0cd00d65d","snapshot":"b4877794753d8129d8b1fc1179655979f217c691","round_blob":"b3d5cb77704d51e5153e10067ca6ea88c43c1d6f","criteria":["NEIGHBOR-CIC-003.01","NEIGHBOR-CIC-003.02","NEIGHBOR-CIC-004.01","NEIGHBOR-CIC-004.02","NEIGHBOR-CIC-004.03"],"added_fields":5,"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"new_runtime_execution":false,"protected_received":false,"remaining":"Actual R87 thin authored visitor→qualified existing world owner→material receipt→separate perception and controlled later actor recruitment is real capital. Full source-qualified multidimensional SES entry warrant, private own-resource interface, translation and pragmatic fidelity, external-human versus local-capability/actual chance and reputation relation, and actual platform exit/rights boundary remain unestablished at inspected scope. No new empirical/upstream judgment or universal absence, no proposed new compulsory machinery, no fresh organism execution. Prior R7 affected dependency retained, independent criterion/effective source review held."}}
+```
+
 ## G4-B — A14 matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A14 13 existing-field intake, original round `236b158841c788a24cc762ad456d37fe6bd56c60`, B manifest `110a09f43ce653e0218e5bb18349953b5087c887`/snapshot `e088f71b64f3ba10b4ea285354e2535153b34e74`, 191 criteria unchanged; no new execution or grade. Matching proposed JSON member:
