@@ -11,9 +11,9 @@ from neighbor_mine import sha,require
 b=Path(__file__).resolve().parent;lock=sha((b/'r2_source_locks.json').read_bytes());m=validate(b,lock)
 new=m['counts']['actual_implementation']['reproduction'];assert (new['relations'],new['named'],new['source_boundaries'],new['local_adverse_relations'],new['comparisons'],new['constituent_comparisons'],new['required_relations'],new['reused_required_relations'],new['transformations'])==(13,10,2,1,17,62,58,4,5)
 c=physical_connect(b/'neighbor_mine.sqlite');p=json.loads((b/'reproduction_spec_pins.json').read_text());q=view(c,limit=30)
-assert q['parents_with_this_proposed_correspondence']==40 and q['constituents_with_this_proposed_correspondence']==103
-assert q['named_sourcefree_witness_participants']==83 and q['source_boundary_only_participants']==10 and q['local_adverse_participants']==5 and q['objects_without_any_relation_grade']==883
-assert q['required_relation_objects']==94 and q['transformation_total']==18
+assert q['parents_with_this_proposed_correspondence']==52 and q['constituents_with_this_proposed_correspondence']==143
+assert q['named_sourcefree_witness_participants']==105 and q['source_boundary_only_participants']==9 and q['local_adverse_participants']==11 and q['objects_without_any_relation_grade']==861
+assert q['required_relation_objects']==134 and q['transformation_total']==23
 # View has bounded result collections. Iterate actual pages, never infer absence from first page.
 def allfocus(i):
     ids=set();off=0
