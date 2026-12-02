@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A18 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A18 seven existing-field intake, three original B11 fields independently confirmed equal on A/B, original round `834ab2e5120c313737911f44f34521f99f526dd6`, B manifest `88ca32dec0bc9ae7734df86e75cf8120a97ff8ed`/snapshot `e482721b8843c489f7de0acfbb9241edfe6fb24d`, 191 criteria unchanged; no new execution or grade. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a18_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"9ad7d0e169488f65d7ae0cb44c16f79044e26883","original_round":"834ab2e5120c313737911f44f34521f99f526dd6","manifest_blob":"88ca32dec0bc9ae7734df86e75cf8120a97ff8ed","snapshot":"e482721b8843c489f7de0acfbb9241edfe6fb24d","fields":7,"already_conserved_b11_fields":3,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"remaining":"Independent criterion review, full effective parent replay, actual joined asynchronous agency/comprehension, HOME owner and protected paired receiving."}}
+```
+
 ## G4-B B12 — matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving, independent criterion review and full effective replay. Proposed MD: B12 separates original common-cause derived-query demand from R87 R32 qualified lived motif revaluation, false hypothesis provenance and typed actual future reader. Two existing criteria enriched, manifest `23b4575a530a2993bc807718341f3a2cc9bcb64b`; no new grade, organism execution or native/owner authority. Original Q-MEANINGSTRATA/Q-SELFREAD/Q-FRAMEMETAB remain open. Matching proposed JSON member:
