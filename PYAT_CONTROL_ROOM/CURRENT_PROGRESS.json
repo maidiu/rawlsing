@@ -3485,7 +3485,7 @@
     "protected_head": "827714e83743056939894a39736d72ea16bdc6dd",
     "review": "NOT_CLAIMED",
     "g4_receiving": "PROPOSED",
-    "remaining": "R13/R3 completed owner dispatch conserved. R6 final review, full owner/retention/config, R2 patch compiler and affected consumers, common native prepare/reopen and measured parity held. J source-static closed; qualified native integration and broader estate separate. Latest-cut resolver replay and protected receiving held.",
+    "remaining": "R8 single-command contract and R2 registrar received at documentary scope; exact common prepare owner dispatch and dynamic reopen custody still need #1445 integration and actual current authorities. AB1 and WVS7 candidate inputs unselected, AB2 codebook location only. Preserve all original historical receipts, FORGE pause, J closure, broader PYAT obligations. Protected receiving and latest-cut resolver replay held.",
     "r2_trial_selection": {
       "status": "EXECUTED_AT_SHA",
       "implementation_sha": "8ca2ce37e39a4775b41627000ac9567ab9543540",
@@ -3602,7 +3602,8 @@
       "registration": "https://github.com/maidiu/rawlsing/pull/1445#issuecomment-7251518759",
       "p0_registration": "https://github.com/maidiu/rawlsing/issues/1097#issuecomment-7251519093"
     },
-    "prior_remaining": "owner-gated MainMac original SRC04 trial and exact SRC02 source/config/runner closure; actual owner-selected independently certified production and protected receiving; progressively integrate DHIKRYMULCH, HAQQMULCH and remaining estate through exact existing owner entrypoints; sourcefree trials not whole-pipeline qualification"
+    "prior_remaining": "owner-gated MainMac original SRC04 trial and exact SRC02 source/config/runner closure; actual owner-selected independently certified production and protected receiving; progressively integrate DHIKRYMULCH, HAQQMULCH and remaining estate through exact existing owner entrypoints; sourcefree trials not whole-pipeline qualification",
+    "previous_remaining_R6": "R13/R3 completed owner dispatch conserved. R6 final review, full owner/retention/config, R2 patch compiler and affected consumers, common native prepare/reopen and measured parity held. J source-static closed; qualified native integration and broader estate separate. Latest-cut resolver replay and protected receiving held."
   },
   "g4_pre_forge_functional_succession_r3": {
     "status": "PROPOSED_SOURCE_STATIC_AND_USER_REPORTED_NATIVE",
@@ -3722,10 +3723,10 @@
       "physical_head": "df8759163b5c51441b2829ddc7c916b95b9a40a3",
       "logical_head": "c1785c5c966b02593896cee77b0716408018d7a6",
       "wvs_head": "698a5e9ee82e81efefda8e266ff58f2e9e42def2",
-      "common_executor": "R6_CONVERGED_EXECUTED_SOURCEFREE__NOT_YET_SELECTED_OR_NATIVE_QUALIFIED",
+      "common_executor": "R8_ONE_COMMAND_GENERATED_SOURCE_EXECUTED__NO_COMMON_NATIVE_SELECTION",
       "FORGE": "PAUSED",
       "FIELD_AUTHORITY": "INDEPENDENT_ODCRISJ",
-      "hold": "HQ_CURRENTNESS_HOLD__R6_FINAL_REVIEW_AND_OWNER_NATIVE_COMPATIBILITY__LATEST_CUT_RESOLVER__PROTECTED_PAIR",
+      "hold": "HQ_CURRENTNESS_HOLD__R8_RESOLVER_OWNER_DISPATCH_AND_DYNAMIC_CUSTODY__ALL35_NATIVE_QUALIFICATION__PROTECTED_PAIR",
       "protected": "UNCHANGED",
       "superseded_header": {
         "revision_note": "R24 user-GO author-candidate upstream S01-S05 parallel work order and exact-head SOURCEFREE #1292/#1295; protected status only following competent independent review and paired receiving. #997 body bridge already implemented; #1291 superseded speedup withdrawn; no native/science/actor source issuance.",
@@ -3734,58 +3735,36 @@
       },
       "common_executor_frontier": {
         "pr": 1448,
-        "head": "0ffe0520d9247a221d8e6e03f8008042e22a6634",
-        "predecessor": "28d2636fdc5254efe7597a1ea5d9f215918a43d8",
-        "branch": "agent/golddust-universal-a-r1-20261130",
-        "status": "EXECUTED_AT_SHA_SOURCEFREE__B_DELTA_RECEIVED__FINAL_R6_REVIEW_PENDING",
-        "grade": "G4_TARGETED_SOURCE_STATIC_AND_ACTUAL_CI_LOG_READBACK__NO_TEST_OR_NATIVE_RERUN",
-        "receipt": "https://github.com/maidiu/rawlsing/pull/1448#issuecomment-7319737603",
-        "source_delta": {
-          "base": "8cc5cf236e9edc5b98822f48c1037b0f88cf020b",
-          "ahead": 8,
-          "behind": 0,
-          "changed_files": 8,
-          "converged_B": "3e06bc785bc09a69ed9e0391b2a5ab8b73ff1e15",
-          "runner": "tools/pyat_src04_original_preparation.py",
-          "runner_blob": "6babe366ac81385f1570ed41c4a0822a4709f128",
-          "functions": [
-            "load_provider:98",
-            "authenticate_carrier_roster:182",
-            "execute_country_phase:268",
-            "load_bound_partition_plan:467",
-            "validate_bound_custody:526",
-            "run_bound_profile:556"
-          ]
+        "head": "351f0d693a95134aef16809b3c31a854610fe1ef",
+        "predecessor": "a8fd9b8f501f0a559ce28d9186fb528ed5731c9a",
+        "status": "EXECUTED_AT_SHA_SOURCEFREE__ONE_COMMAND_OPERATOR__NO_NATIVE_SELECTION",
+        "grade": "G4_SOURCE_STATIC_AND_EXACT_CI_LOG_READBACK",
+        "receipt": "https://github.com/maidiu/rawlsing/pull/1448#issuecomment-7325039701",
+        "operator": {
+          "entrypoint": "GOLDDUST",
+          "contract": "GOLDDUST.md",
+          "contract_blob": "5b956a2ca05f8b890f956e154e63c67b9fb8f618",
+          "implementation": "tools/golddust.py",
+          "implementation_blob": "edc3881f2bf0bd4a1b9aa455d574ff7664199dac",
+          "resolver_pr": 1445,
+          "resolver_sha": "1ded5986030253b730f0b2c5d9aa5e0aefc64664",
+          "scope": "One command delegates to incumbent G4 resolver; refuses missing selection, wrong exact HEAD, unpinned or incomplete wave; --all --status only snapshot selection presence. Not native-ready."
         },
         "focused": {
-          "run": 46706141468,
-          "job": 142852688875,
-          "passed": 77,
+          "run": 46739451113,
+          "job": 142972245455,
+          "passed": 85,
           "subtests": 8,
-          "seconds": 12.26
+          "seconds": 21.1
         },
-        "inherited_regression": {
-          "run": 46706141468,
-          "job": 142852689679,
-          "passed": [
-            105,
-            37
-          ],
-          "skipped": 1,
-          "grade": "PR_MERGE_REF_NOT_EXACT_HEAD_FOCUSED_COURT"
-        },
-        "scope": "A accepted B exact scoped delta, then mixed-decoder-metadata refusal and all-entry structural custody preflight (nested pins, protected input alias refusal, recheck per country). Not transactional rollback of individually receipted partitions. Original raw source->physical orchestration not yet connected to bound-profile route.",
-        "independent_B": "FINAL_R6_DELTA_PENDING; B correction accepted by A at exact B scope",
-        "selection": "NONE",
-        "protected": "NOT_RECEIVED",
-        "native_execution": "NONE_AT_COMMON_R6_HEAD",
         "remaining": [
-          "B final R6 review",
-          "full owner rule reconciliation and exact current construction/retention/provider/plan pins",
-          "exact R2 ten documentary patches compiler/provenance/affected native consumer compatibility",
-          "qualified WVS country20 and fresh separate reopen, then explicit all66 plan; fresh SRC04 regression; conserve original R3 ABI",
-          "reuse existing raw->physical owner; all35 governed profiles; matched native economics, historical disk attribution unresolved"
-        ]
+          "Extend existing resolver to emit exact R8 common owner dispatch (not invent authority).",
+          "Resolve current source/config/authority/provider and dynamic receipt/pin custody; independent full-scope rule acceptance.",
+          "Actual original common restricted regression AB8/WVS20 and qualified whole-wave operation; matched resource economics and original raw entrance.",
+          "All35 readiness and protected receiving."
+        ],
+        "selection": "NONE",
+        "protected": "NOT_RECEIVED"
       },
       "g4_consultation_receipt": {
         "sha": "8dbc25d7527572d3789fc6d4c09fc9893b91e9f0",
@@ -3867,6 +3846,197 @@
         "next": "Transfer method through FA owners; native integration only under exact source/config/ABI and user sequencing. No discretionary S/ODCRI reopening.",
         "native_selection": "UNCHANGED_HELD",
         "protected": "NOT_RECEIVED"
+      },
+      "registrar": {
+        "status": "G4_DOCUMENTARY_INTAKE_CANDIDATE__NO_NATIVE_SELECTION_OR_PROTECTED_RECEIVING",
+        "permanent_entry": "/Rawlsing/GOLDDUST/REGISTRAR/00_START_HERE.md",
+        "pointer": "/Rawlsing/GOLDDUST/REGISTRAR/LATEST.json",
+        "revision": "2026.12.02.R2",
+        "register": {
+          "path": "/Rawlsing/GOLDDUST/REGISTRAR/2026.12.02.R2/REGISTRAR.json",
+          "sha256": "62b8305d1ceb2fb1aff0797195fe1fb33b3297ebd1ef49f971fba7f521f49f78"
+        },
+        "manifest_sha256": "d9dfde5c9dd6ca2ad6e4aabd32b32b0b5bf485810a1cc2f50d0b07622cb2c72c",
+        "archive_sha256": "8280a023bee1a9afe8a1eef8f699f080aaf7b02cd0f0d98c8e201146ce078455",
+        "parent_register_sha256": "b99ba099e5318510e7fe1dc818ac7621f0aa389a1a06b11be2bbed43ab5e1b73",
+        "receipt": "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7326203235",
+        "counts": {
+          "waves": 35,
+          "categories": 9,
+          "cells": 315,
+          "returns": 29,
+          "distinct_cells": 19,
+          "archives": 8,
+          "payloads": 105,
+          "library_readback": 8,
+          "common_prepare_selections": 0,
+          "ready_waves": 0
+        },
+        "source_identity_receipt": {
+          "sha256": "8c61029cf9319d0e1ed9aa48734bb91f8d2fd54401a664cc938264475729f424",
+          "grade": "G4_RECEIPT_BYTES_AND_35_IDENTITIES_CROSS_MATCHED__NO_NEW_RAW_SOURCE_SCAN",
+          "source_matches": 35,
+          "extra_nonselected": 9
+        },
+        "scope": "One private preparation work register, not selection authority or another source catalogue. All 315 status/ready and 35 selection flags unchanged; return base/source/head/status and hashes checked. No native or semantic promotion; no exclusive claims granted. G4 controls selection."
+      },
+      "source_preparation_intake": {
+        "SRC04": {
+          "status": "DOCUMENTARY_CANDIDATE_INPUTS_BYTE_VERIFIED__UNSELECTED",
+          "receipt": "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7326781044",
+          "registrar_cell_count": 9,
+          "bank": "/Rawlsing/GOLDDUST/REGISTRAR/RETURNS/SRC04/LOGICAL/2026.12.01.SRC04-WVS-R1/SRC04_GOLDDUST_PREPARATION_CANDIDATE.zip",
+          "archive_sha256": "ac7db2e60270113f5e0422ef07adb8003e74dc27eb45bde8a27b47958dc58298",
+          "manifest_sha256": "baf4d26eae057210050e419688d15a0b9c569b85195f3d88e6f09f24034d4277",
+          "config_file_sha256": "e5432728f67d7052161759ed1d5783cfbfe0151f51136c5191f6611b5fc81a37",
+          "config_canonical_sha256": "1fab12f469a253aaa91eeb7b8f3c3576c8acfaa50df0f0a9f4067724ee989517",
+          "profile_sha256": "49f153aab25362444b78a2ddaa97664f88819e9b4f1185ed4d0b66b08d368bd4",
+          "prepare_plan_sha256": "2f28df40d89e453ce41abc0cbcb37fdc73c1b5ea33657109dee10eb8670fb14f",
+          "shape": {
+            "physical": 181,
+            "response": 177,
+            "coordinate": 3,
+            "weight": 0,
+            "partitions": 7
+          },
+          "scope": "Static config/profile/plan pins recomputed, disjoint absolute paths and null future pins; author extracted source_local_slice executed; q217 and 997 canonical material held. Unsliced 178-response historical config not equivalent. No common loader/host/owner native execution.",
+          "next": "A/source-science owner verify actual SourceConfig/projection and R4 affected compiler/consumer, B/custodian bind exact current provider, host/retention and dynamic pins; existing resolver select only actual authorized scope."
+        },
+        "SRC35": {
+          "status": "DOCUMENTARY_CANDIDATE_INPUTS_BYTE_VERIFIED__UNSELECTED",
+          "registrar_return_count": 19,
+          "registrar_cell_count": 9,
+          "receipts": [
+            "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7326952784",
+            "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7329172323",
+            "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7329377413"
+          ],
+          "restricted_R1": {
+            "archive_sha256": "f3e470370f76e26844496024b225035792c1cfa55c7cf298dd4e22deb0a6e13f",
+            "manifest_sha256": "596972c965478a27b3832bcffa93e33e6689e509c2e6893464c29b83f5578c75",
+            "config_file_sha256": "49e7627c20a02f48c790927c619859aa56e4065c0dbf5a9e7da505da36580ee1",
+            "config_canonical_sha256": "33e11bbe34e7bff9b58ec554a8e26a76ccd2b2dada1a7bed5757756e1f626d24",
+            "profile_sha256": "e670146f67709b690f667cbb74ee349d7fabcee4768db6f3cd195317a787d04f",
+            "prepare_plan_sha256": "e02871ee6a8af42372e352dd0f89a243ddfae11b4d4331b44a703278d5d6eac9",
+            "shape": {
+              "physical": 613,
+              "response": 390,
+              "coordinate": 3,
+              "weight": 0,
+              "partitions": 66
+            },
+            "scope": "Author actual compiler/R2 documentary replay, 10 fields/11 cells change, 1 N_REGION_ISO hold, 255 unconsumed; not full owner rules. G4 bytes/pins/static plan verified, no native consumer qualification."
+          },
+          "R2": {
+            "archive_sha256": "895cf614dce2fd971f8449db736d9476f7582c4b28e4ecc468aee21b23169e38",
+            "manifest_sha256": "5f5a606010ff511da43ca40c57ee5866f1e588151f9128767571df9d9eea2d64",
+            "config_file_sha256": "3e71c024802cf4b7b8d702f7daff514e1ce094b7f692085e5f118ca903697cfa",
+            "config_canonical_sha256": "e035b39990c04ae6d394f27d8fa30d6e8171a94c1cbf70ff7490e121b909f207",
+            "shape": {
+              "physical": 613,
+              "response": 364,
+              "coordinate": 258,
+              "weight": 0
+            },
+            "reported_dual": 33,
+            "scope": "Author 518 new physical hold bindings using all 256 report slots; configuration only, not selected."
+          },
+          "latest_R3": {
+            "archive_sha256": "a6c463e9080990ac53e5d3de5c2c2c422375a56306ae9f72f678ce20b5b5cc66",
+            "manifest_sha256": "b234b02a49e2279488cac0af62874d5430338da74b1a82d9060aaf61ad9b39fe",
+            "config_file_sha256": "1ccb11a2264aae1815ccd6bee04540def4a47f422826e079eea227a5459d7ead",
+            "config_canonical_sha256": "0e35818bb047f6c46460c61c705e87a5f240f44e6b9ca0c674d2adddc5dd83ff",
+            "profile_sha256": "8c2fec056528554cd68d5bade6dbfce0a61694c32e23d68ba988aaf1af134ac1",
+            "prepare_plan_sha256": "b07b8af78916e57b2b1cbadf1f9ff1399fdc3935844db500b695392e11c2e255",
+            "shape": {
+              "physical": 613,
+              "response": 379,
+              "coordinate": 259,
+              "weight": 0,
+              "partitions": 66
+            },
+            "reported_historical_coordinate": 256,
+            "reported_historical_response": "379/380",
+            "reported_dual": 42,
+            "scope": "G4 bytes, canonical and file pins, 66 unique plan keys and static disjoint custody paths verified; 15 observed +15 missing fallback controls author-reported, not rerun. Trade contextual proposed, 4 weights nonemitting; DEFER and ROUTING_UNKNOWN retained. R3 not automatic replacement of restricted R1. Changed operative rules require new logical receipts."
+          },
+          "bank_root": "/Rawlsing/GOLDDUST/REGISTRAR/RETURNS/SRC35/CONFIGURATION/",
+          "next": "A/source owner receive R3 exact rules or retain restricted scope; B/custodian current independent provider/host/retention, native CLI prepare/reopen, measure expanded economics. FA J remains closed, no discretionary reopening."
+        },
+        "SRC05": {
+          "status": "LOCATED_CANDIDATE_BYTES_VERIFIED__NOT_RUNTIME_SELECTED",
+          "source_alias": "ArabBar2",
+          "receipt": "https://github.com/maidiu/rawlsing/pull/1446#issuecomment-7329324507",
+          "registrar_cell": "SRC05-CODEBOOK",
+          "R5": {
+            "path": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/ARAB_LATINO/ArabBar2_2026.12.01_R5.zip",
+            "sha256": "0e2addd75fb8dd13365dbaf0754e7a4c6095fb032d3f471488ceebcf7dfe9f97",
+            "manifest_sha256": "16de17c4a6a0fca8817b8ec982be759517005252cc3807f32a16c60f5e9fd4a5"
+          },
+          "mine_R2": {
+            "path": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/ARAB_LATINO/ArabBar2_MINE_OD_MULCH_R2.zip",
+            "sha256": "4997d91194143569f540c022af48c3efae164470d0afde939fc5936e876224ad",
+            "manifest_sha256": "214b233061130dc588c5cb06a722848b603640b50ec5a333e727cd782dea4e30"
+          },
+          "scope": "G4 27/27 payloads plus nested R5 identity verified. R4 historical preserved in registrar; no independent semantic selection or host/native assets located by worker, not absence.",
+          "holds_by_mode": {
+            "construct": [
+              "OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED",
+              "SRC05_CURRENT_SOURCE_CONFIG_AUTHORITY_AND_NATIVE_CUSTODY_NOT_RECONCILED"
+            ],
+            "prepare": [
+              "OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED",
+              "SRC05_CURRENT_SOURCE_CONFIG_AUTHORITY_AND_NATIVE_CUSTODY_NOT_RECONCILED"
+            ],
+            "query": [
+              "FORGE_PAUSED_BY_USER"
+            ]
+          }
+        }
+      },
+      "native_core_R7": {
+        "pr": 1448,
+        "head": "a8fd9b8f501f0a559ce28d9186fb528ed5731c9a",
+        "predecessor": "64f727baf83e8f5dbcd8935c33ee6cee33af879f",
+        "status": "EXECUTED_AT_SHA_SOURCEFREE__SEPARATE_NATIVE_CORE_DIAGNOSTICS",
+        "receipt": "https://github.com/maidiu/rawlsing/pull/1448#issuecomment-7322925893",
+        "focused": {
+          "run": 46725603433,
+          "job": 142922584448,
+          "passed": 77,
+          "subtests": 8,
+          "seconds": 12.22
+        },
+        "scope": "A received B and added partial-index restart, unreceipted-carrier refusal and typed missing-partition refusal; generated-source CI log independently read. Separate archived original retained-carrier private diagnostics, not full checkout, common CLI/provider or current host qualification.",
+        "private_evidence": {
+          "path": "/Rawlsing/GOLDDUST/2026.12.01.A-R7/GOLDDUST_A_R7_PRIVATE_EVIDENCE.zip",
+          "sha256": "52c5ec61b0ef32a2c302f345a8440a8cea6eb08270afe44b87bdd71c2ca7b866",
+          "manifest_sha256": "cf41b7e1cfe4fa8e33198114654d37a1f54b1220f163548670e8c23f598ce46c",
+          "payloads_verified": 30,
+          "grade": "G4_BYTE_VERIFIED_AUTHOR_EXECUTION_NOT_RERUN"
+        },
+        "native_diagnostics": {
+          "grade": "AUTHOR_REPORTED_EXACT_CORE_BLOBS_ARCHIVED_DEPENDENCIES__G4_ARCHIVE_VERIFIED",
+          "AB8": {
+            "rows": 435,
+            "response": 177,
+            "coordinate": 3,
+            "core_prepare_s": 24.433,
+            "core_reopen_s": 3.155,
+            "header_bytes": 3482601,
+            "parity": "byte-identical OG header and release/replay/manifest"
+          },
+          "WVS20": {
+            "rows": 1004,
+            "response": 390,
+            "coordinate": 3,
+            "core_prepare_s": 134.459,
+            "core_reopen_s": 20.674,
+            "header_bytes": 17830006,
+            "parity": "byte-identical archived R2 header and release/replay/manifest; pin owner_abi differs"
+          }
+        },
+        "remaining": "No original raw decode or common native dispatch, same-host matched economy, independent owner pins, full-scope or all35 qualification."
       }
     }
   }
