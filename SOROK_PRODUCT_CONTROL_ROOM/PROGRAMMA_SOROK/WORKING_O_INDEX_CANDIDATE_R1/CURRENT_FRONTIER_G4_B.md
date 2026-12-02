@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## A14 exact reciprocal application
+
+B09 bank `a4c151f78ff779158ded5de1d016088e50c4d841` → A14 intake candidate manifest `110a09f43ce653e0218e5bb18349953b5087c887`, snapshot `e088f71b64f3ba10b4ea285354e2535153b34e74`, 108/108 descriptors, 48 rounds. Original A14 `024f83ab7c2f3b0a0c370c4b3a613071886902bd` / `236b158841c788a24cc762ad456d37fe6bd56c60`, exact 13 fields in five clusters, no additional IDs/grades; exact inverse. Checkout CI pending, no B re-execution of A14 or independent review. See START_HERE/CIC/pair. Next: actual checkout verification; independent material peer and translation from NEI HOME L64–92, 136–156/CO L844–850, recover relevant older actual world/expressive machinery before new claims. A14 pending line in preceding B09 checkpoint historical.
+
 ## Latest substantive B09
 
 `0baf1d43b43ff16a01fc7c787ab87395c949b4cb`, tree `7849c3ef0f5a3f67aa44cdfb32708ef1ca1434a0`, manifest `d5810cc452edb2bdb58bba3314f7051f09c42184`, snapshot `05400228369d8dd5e1f831af981f8de0cb842eb3`, [round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B09.json) `ee19aa47b52f1b0cc40918042d3fce09386b2f04`. Four fields in CO030/NEI015, exact two-cluster+manifest inverse, 107/107 Git descriptors, 47 rounds, 191 criteria/719 frozen routes/1337 NOT_REVIEWED/16 deferred unchanged. Guarded nonforced branch/PR exact readback (initial PR metadata lag resolved). [Exact raw documentary job 143654587152](https://github.com/maidiu/rawlsing/actions/runs/46935127837/job/143654587152): exact SHA checkout, old B byte equality, 18 storage/30 CIC negatives, 17 tests, 144 inherited identities/742 scoped links. B08 bank 143653120494 success metadata. No new organism run or criterion-grade promotion.

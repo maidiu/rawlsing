@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A14 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A14 13 existing-field intake, original round `236b158841c788a24cc762ad456d37fe6bd56c60`, B manifest `110a09f43ce653e0218e5bb18349953b5087c887`/snapshot `e088f71b64f3ba10b4ea285354e2535153b34e74`, 191 criteria unchanged; no new execution or grade. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a14_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"024f83ab7c2f3b0a0c370c4b3a613071886902bd","original_round":"236b158841c788a24cc762ad456d37fe6bd56c60","manifest_blob":"110a09f43ce653e0218e5bb18349953b5087c887","snapshot":"e088f71b64f3ba10b4ea285354e2535153b34e74","fields":13,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"remaining":"Independent criterion review, full effective source replay, actual joined life circuit, HOME owner and protected paired receiving."}}
+```
+
 ## G4-B B09 — matching proposed paired addition (not adopted), 2026-12-02
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving, independent criterion review and full effective replay. Proposed MD: existing protected MI root/branch isolation and typed world-side depth qualify earlier affected R6/R7-only correspondence; public shared precontact admission/all-fork compatibility remains expressly held. R11 separate-world actual occasion and MII receipt is not same-seed public fork proof. Four existing criteria enriched, manifest `d5810cc452edb2bdb58bba3314f7051f09c42184`, no primary grade or new execution. Matching proposed JSON member:
