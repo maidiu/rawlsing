@@ -1,5 +1,47 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A18 — asynchronous personal receipt, independent closure and exact B11 reciprocal intake (2026-12-02)
+
+[A18 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A18-20261202.json) `834ab2e5120c313737911f44f34521f99f526dd6`; seven A criteria plus three original B11 fields in six clusters. [Original B11](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B11.json) `7e8177e4fdafd0d5e72e0477c8da7608a0353f52`, exact original bytes and two entire cluster blobs. Manifest `74a11076140181f6a2aa11e0e3c960bfc87542a4`, snapshot `f2c154971765a21ae51f649575e4672f88067630`. B11 candidate intake provisional: source CI not surfaced, no primary grade change. R29/R36 actual send, separate delivery, actor-selected private opening and optional historically operative memory; same objective withdrawal, later actual EAT only in opened/formed arm under controlled policy, otherwise WAIT. No human comprehension, actor-generated outbound or product-account proof.
+
+Proposed matching MD/JSON member `A18_scoped_correspondence`; MD records same fields/disposition. Competent receiving only.
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A18-20261202",
+  "round_blob": "834ab2e5120c313737911f44f34521f99f526dd6",
+  "b11_original": "7e8177e4fdafd0d5e72e0477c8da7608a0353f52",
+  "candidate_manifest_blob": "74a11076140181f6a2aa11e0e3c960bfc87542a4",
+  "candidate_snapshot": "f2c154971765a21ae51f649575e4672f88067630",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "criteria": [
+    "CO-CIC-025.02",
+    "CO-CIC-027.01",
+    "CO-CIC-027.03",
+    "CO-CIC-031.01",
+    "NEIGHBOR-CIC-018.01",
+    "NEIGHBOR-CIC-018.02",
+    "NEIGHBOR-CIC-019.01",
+    "NEIGHBOR-CIC-019.02",
+    "NEIGHBOR-CIC-021.01",
+    "NEIGHBOR-CIC-021.02"
+  ],
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "Exact B11 candidate original, seven A18 criteria and three B fields; bounded historical sourcefree evidence, no protected mutation or grade change.",
+  "holds": [
+    "effective replay",
+    "external currentness/lease",
+    "independent review",
+    "HOME incorporation",
+    "paired protected receiving"
+  ]
+}
+```
+
 ## A17 — independent life, actual meeting, performed expression and presentation provenance (2026-12-02)
 
 [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A17-20261202.json) `6e0a2c590ced980fba6f9d9aa9906bf05c00416a`; 16 existing criteria, six clusters, five joints. Manifest `5810311b19d77944aeb666d4bf76d831a23b6a4d`, snapshot `eff74af315010f3d55754d4073282b0f408c5322`. Existing exact R87 named receipts, no new organism execution or primary grade change. MINE's new author-local adverse receipt is retained: same qualified coarse care/wage claims yield different modeled rest by ordering, and adding care after work increases rest .007→.02 despite .12 reported expenditure. Do not infer conserved bodily cost from chain integrity. No repair attempted.
