@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A19 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A19 ten existing-field intake, original round `5c1924c615522f05631013db38a9e6084fbf02af`, B manifest `86ec4f5e38332519f5cb1816aec390142ca8e584`/snapshot `713d10506303924487281d6ec1945f5374947c8b`, 191 criteria unchanged. Preserve exact MINE author-local adverse receipt, actual R87 later semantic reader and matched packet equality without universal absence or mandatory behavior contrast. No new execution or grade. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a19_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"33144ed6045410267aaf8d0b604422e053902e6e","original_round":"5c1924c615522f05631013db38a9e6084fbf02af","manifest_blob":"86ec4f5e38332519f5cb1816aec390142ca8e584","snapshot":"713d10506303924487281d6ec1945f5374947c8b","fields":10,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"mine_author_receipt":"321fba12c40e7e9067804a70dbb49885290f8be2","remaining":"Matched cold probe does not demonstrate practical relevance differentiation on tested ordinary recruitment path; later semantic reader exists. Competent relevance court, full effective replay, independent review, HOME and protected paired receiving held."}}
+```
+
 ## G4-B — A18 matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A18 seven existing-field intake, three original B11 fields independently confirmed equal on A/B, original round `834ab2e5120c313737911f44f34521f99f526dd6`, B manifest `88ca32dec0bc9ae7734df86e75cf8120a97ff8ed`/snapshot `e482721b8843c489f7de0acfbb9241edfe6fb24d`, 191 criteria unchanged; no new execution or grade. Matching proposed JSON member:
