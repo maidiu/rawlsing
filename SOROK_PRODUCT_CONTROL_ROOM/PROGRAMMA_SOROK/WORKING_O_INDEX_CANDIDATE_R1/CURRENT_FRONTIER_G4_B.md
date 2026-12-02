@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## B07 application checkpoint
+
+Predecessor substantive commit `f382be51f86e0398b3dda63930b117746e496462` exact branch/PR readback; its manifest `ad97423cd2109d000a5f1118243adfc71b062dd2`. Current B07 candidate manifest `6141ba38806ef6b08a5ea1a1e42a468265e20dcd`, snapshot `4d9e26245aae0e97ed659392bfec7c2e95b39baa`, round `4c46d2fcc99b5d1e8c666ce31f965fa3b50b66ec`; exact five-field/two-cluster and one appended-round inverse, 103 partitions/43 rounds; all criterion IDs and grades untouched. See [B07](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b07--causal-closure-applied-to-five-existing-criteria-2026-12-02) and matching pair. Earlier B07 application pending instructions below historical. Next: verify exact published HEAD, checkout CI and competent owner routes; pursue effective parent replay/actual independent dependent-history closure or widen toward neglected symbolic/cultural/collective expression, without duplicating A attention/phenomenal provenance. No new upstream or protected grant.
+
 2026-12-02 | Independent B documentary custody [#7352520478](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7352520478). Same permanent file, not source authority. Resolve live refs, OATH and custody at each resumption. Do not redo B01–B06, A1–A10 or storage migration.
 
 ## Current physical and logical candidate
