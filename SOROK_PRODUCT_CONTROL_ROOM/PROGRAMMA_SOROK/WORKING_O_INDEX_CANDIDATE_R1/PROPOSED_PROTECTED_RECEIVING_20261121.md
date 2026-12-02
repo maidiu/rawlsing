@@ -1,5 +1,46 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A11 — finite attention, actual participation and assertion provenance (2026-12-02)
+
+Proposed matching protected pair append, not adopted: MD add heading `sorok_g4_a11_constitutive_correspondence` and same exact values as below; JSON append this top-level member, retain all prior values. Competent PROGRAMMA receiver; no protected lease; HQ_CURRENTNESS_HOLD.
+
+```json
+{
+  "sorok_g4_a11_constitutive_correspondence": {
+    "status": "SCOPED_DOCUMENTARY_CORRESPONDENCE_CANDIDATE__PROTECTED_RECEIVING_HELD",
+    "candidate_base": "f1a1eaa581f612044b2351b46ebcf944929aba75",
+    "manifest_blob": "1d3c636f18c63d521466f2983b293b0bfa6e5a51",
+    "partition_snapshot": "8e61d65cb99cdcf6392be6342a80996d3b6bc9d6",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A11-20261202",
+    "criteria": [
+      "CO-CIC-026.01",
+      "CO-CIC-026.02",
+      "CO-CIC-027.02",
+      "CO-CIC-027.03",
+      "CO-CIC-027.07",
+      "NEIGHBOR-CIC-008.01",
+      "NEIGHBOR-CIC-008.02",
+      "NEIGHBOR-CIC-009.01",
+      "NEIGHBOR-CIC-009.02",
+      "NEIGHBOR-CIC-009.03",
+      "NEIGHBOR-CIC-009.04",
+      "NEIGHBOR-CIC-010.01",
+      "NEIGHBOR-CIC-010.02"
+    ],
+    "r87": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+    "jobs": [
+      141044881443,
+      141044881539
+    ],
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Full counterpart effective replay, actual joined adaptive anti-loop/acuity/utterance/consent and compression scope, independent criterion and HOME/PROGRAMMA incorporation HELD; no new engineering or authority."
+  }
+}
+```
+
 ## CIC physical partitioning — matching proposed paired notation (not adopted)
 
 Proposed MD: Common CIC physical storage migration only, original monolithic baseline `b1d8bcf073c667419a55ff72f9b0b8fa0c492948` at `ea42324c083ca296e33269587b06e88727cb126d`; initial partition manifest `80eb7436525089a47b7e1311e865a4c744c7d84d`, ordered snapshot `6adb473aa51473934ca832fabcaf2ef0a76bf80c`, shared loader `96b0b85b32e32818dd0fadaa2e9bacb333a2a3d1`. 96 partition files, 191 criteria/58 clusters/719 routes/36 refinement rounds conserved, no logical/evidence/authority delta. Actual candidate readback and CI grade at [exact migration receipt](https://github.com/maidiu/rawlsing/pull/1302#issuecomment-7319127525). Protected R39+MII pair unchanged. Independent B verification/adoption separately held; no protected lease. Proposed matching JSON:

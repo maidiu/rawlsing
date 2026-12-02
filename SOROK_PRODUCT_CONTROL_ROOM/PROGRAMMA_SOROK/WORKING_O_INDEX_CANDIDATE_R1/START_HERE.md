@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A11 — finite attention, actual participation and assertion provenance (2026-12-02)
+
+[Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a11--finite-attention-actual-participation-and-assertion-provenance-2026-12-02) / [machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A11-20261202.json). 13 existing criteria, five partitions; R87 MII recognition provenance extension, actual LOOK not comprehension, CO R56 acquired focal nomination vs independent visitor acuity, positive prompted-LOOK weight as scoped anti-loop residual, and actual performed part vs claim/settlement/returned human choice. Prior round/order/grades/routes conserved. Full effective replay and independent review held. [Permanent A frontier](CURRENT_FRONTIER_G4_A.md).
+
 ## CIC physical partitioning — controlling priority, 2026-12-01
 
 **One logical CIC; one schema; many physical files.** The existing [machine entrypoint](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json) is now a compact integrity manifest (`SOROK_CIC_PHYSICAL_PARTITIONS_V1`), **not** the logical CIC object. Logical schema remains `SOROK_O_INDEX_CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1`. No criterion, review, evidence, route, round, or qualification has been changed by migration. The 58 complete obligation clusters are in [CIC_PARTITIONS/obligations/](CIC_PARTITIONS/obligations/); the 36 ordered complete refinement rounds in [CIC_PARTITIONS/refinement_rounds/](CIC_PARTITIONS/refinement_rounds/); [paragraph routes](CIC_PARTITIONS/paragraph_routes.json) and [common metadata](CIC_PARTITIONS/metadata.json) each have a single file. Manifest stores explicit top-level key and list order, exact paths, Git blob IDs, byte lengths, and content-derived snapshot; partitions contain original logical values without wrappers or indirections. No second maintained monolith.
