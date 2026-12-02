@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 import argparse,copy,json,sqlite3,shutil,tempfile
 from pathlib import Path
 from neighbor_mine import require,sha,read
@@ -34,7 +38,7 @@ for ns in expected:
 c.close()
 with tempfile.TemporaryDirectory() as td:
     b=Path(td)/"bundle";shutil.copytree(root,b);db=b/"neighbor_mine.sqlite";old=db.read_bytes()
-    with sqlite3.connect(db) as c:
+    with physical_connect(db) as c:
         c.execute("UPDATE org_version SET payload='null' WHERE version=(SELECT version FROM org_head WHERE object_id='NEIGHBOR-A:NEI-A-R052')")
     refused(lambda:validate(b,a.expected_lock_sha256),"ORG_ROUNDTRIP:org_version")
     refused(lambda:query(b,"build","NEIGHBOR-A:NEI-A-R052",expected=digest),"QUERY_DB_HASH_MISMATCH")

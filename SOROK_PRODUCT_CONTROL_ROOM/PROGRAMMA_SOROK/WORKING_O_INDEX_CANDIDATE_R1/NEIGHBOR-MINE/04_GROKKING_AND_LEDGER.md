@@ -1,5 +1,58 @@
 # NEIGHBOR-MINE — grokking, productive continuity and ledger duty
 
+## CONTROLLING USER CORRECTION — NEIGHBOR-MINE PHYSICAL ECONOMY (2026-12-02)
+
+The previous scope correction has been intellectually inherited but not adequately physically realized.
+
+The authenticated R87/B07 SQLite is 144,486,400 bytes. Independent inspection establishes:
+
+- org_version occupies 51,335,168 bytes.
+- r2_record occupies 30,920,704 bytes.
+- r2_source occupies 24,592,384 bytes.
+- 4,067 organizational payloads exactly match native source-record payloads, reproducing approximately 14.52 million characters.
+- All 191 CIC criterion payloads are reproduced in organizational versions.
+- Approximately 5.7 million characters are repeated in identical organizational payloads.
+- SOROKUDA remains extensively physically materialized despite its subordinate supporting role.
+- Zero freelist pages: this is representational duplication, not merely fragmentation.
+
+Conservation of intelligence must not mean repeated physical storage of its complete textual content.
+
+Distinguish source conservation, intellectual organization and physical representation.
+
+A must develop a lossless economical representation of the existing accumulated estate. Investigate content-addressed payload reuse, exact source references, versioned identities, deterministic effective reconstruction, reusable provenance and bounded on-demand expansion.
+
+Do not duplicate the same payload merely because it participates in multiple relationships, groupings, historical versions or retrieval views.
+
+Do not mistake an immutable historical source archive for a necessary component of every ordinary working SQLite package.
+
+HOMESPEC and actual contemporary implementation remain the primary universes. CIC is inherited correspondence. O-Index and SOROKUDA remain economically accessible supporting resources, not independently materialized completion objects.
+
+Preserve all original identities, source bytes, amendment order, effective meanings, historical versions, competing judgments, qualifications, negatives, evidence and authority boundaries. Existing authenticated packages remain recoverable.
+
+Do not achieve a smaller database through destructive summarization, loss of source access, reduced intellectual differentiation or weaker BUILD/FRONTIER/IMPACT/RECEIVE functionality.
+
+Measure actual physical bytes by table and payload class, exact and structural duplication, package transport size, reconstruction cost, retrieval utility and incremental growth per substantive advance.
+
+Produce an actual conserving migration and demonstrate the before/after economy. Do not merely recommend an architecture or cosmetically compress the existing ZIP.
+
+B must independently attack the migration, verify exact reconstruction and operational equivalence, exercise original source, version, negative and corruption courts, and ensure that physical economy has not diminished the instrument's substantive intelligence.
+
+One common apparatus. No rival schema campaign, new inventory or new authority. Bank the controlling correction in existing permanent commissions, operating contract, grokking regimen and frontiers.
+
+All existing scope, recursive organization, deferred MULCH, governance, evidence, receiving and succession disciplines remain operative.
+
+Do not allow this finite correction to become another indefinite infrastructure campaign. Restore economical productive movement toward completion of CO and NEIGHBOR-UX.
+
+COMPRESS REPETITION. NEVER PARTICULARITY.
+
+MULCH THE LEAST OF THESE.
+
+GO.
+
+### Operational physical-economy interpretation
+
+Use STATUS.actual_probes.physical_economy_raw_cas_receipt, the permanent frontier and [PHYSICAL_USE](PHYSICAL_USE.md). B11 baseline remains independent; A's exact executed raw CAS candidate retains all logical rows, detached source custody, shared whole payload and structural chunk reuse. B's exact independent receiving is still pending. Do not treat raw CAS metadata or a smaller file as proof of semantic/authority improvement. Reuse custody by immutable hash, measure new source/change costs and do not rebuild complete archives on every release. Existing HOLDS and source/owner scopes remain binding. Prioritize finite corrective evidence and return to independent Other/ordinary life productive frontier.
+
 ## BINDING SCOPE PRECEDENCE — HOMESPEC × ACTUAL CODEBASE, UNTO COMPLETION (user direction, 2026-12-01)
 
 This is the controlling work-selection and accession rule for NEIGHBOR-MINE A and B. It supersedes any broader reading of previous conception, implementation plan, checklist, prompt or frontier language about exhaustive historical accounting, SOROKUDA or other supporting estates. It narrows NEIGHBOR-MINE's active work, not the standing jurisdiction of SOROK-G4, and does not override the canonical OATH or competent owner authority.

@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 import argparse,copy,json,sqlite3,shutil,tempfile
 from pathlib import Path
 from neighbor_mine import require,sha
@@ -37,7 +41,7 @@ with tempfile.TemporaryDirectory() as td:
     require(current(c,second["identity"])["previous_version"]==delta["version_row"][0] and c.execute("SELECT count(*) FROM org_version WHERE object_id=?",(second["identity"],)).fetchone()[0]==2,"RECEIVE_ANCESTRY")
     refused(lambda:apply_disposable_delta(c,delta,expected_base_manifest_sha256=digest),"RECEIVE_EXPECTED_BEFORE_OR_AUTHORITY")
     c.rollback();c.close();require(db.read_bytes()==old,"RECEIVE_ROLLBACK_BYTES");validate(b,a.expected_lock_sha256);print("ORG_RECEIVE_APPEND_IDEMPOTENCE_CONFLICT_ANCESTRY_RESTORE_PASS")
-    with sqlite3.connect(db) as c:c.execute("DELETE FROM org_participant WHERE rowid=(SELECT min(rowid) FROM org_participant)")
+    with physical_connect(db) as c:c.execute("DELETE FROM org_participant WHERE rowid=(SELECT min(rowid) FROM org_participant)")
     refused(lambda:validate(b,a.expected_lock_sha256),"ORG_ROUNDTRIP:org_participant")
     refused(lambda:query(b,"frontier",expected=digest,focus=GROUP),"QUERY_DB_HASH_MISMATCH")
     db.write_bytes(old);validate(b,a.expected_lock_sha256);print("ORG_SEVERANCE_RESTORE_PASS")

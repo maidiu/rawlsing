@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 """Local documentary court + reproducible local R87 adverse, no organism edit."""
 from pathlib import Path
 import json,sqlite3,subprocess,sys,tempfile,shutil
@@ -6,7 +10,7 @@ from neighbor_mine_actual import view,source_id,PKG
 from neighbor_mine import sha,require
 b=Path(__file__).resolve().parent;lock=sha((b/'r2_source_locks.json').read_bytes());m=validate(b,lock)
 new=m['counts']['actual_implementation']['reproduction'];assert (new['relations'],new['named'],new['source_boundaries'],new['local_adverse_relations'],new['comparisons'],new['constituent_comparisons'],new['required_relations'],new['reused_required_relations'],new['transformations'])==(13,10,2,1,17,62,58,4,5)
-c=sqlite3.connect(b/'neighbor_mine.sqlite');p=json.loads((b/'reproduction_spec_pins.json').read_text());q=view(c,limit=30)
+c=physical_connect(b/'neighbor_mine.sqlite');p=json.loads((b/'reproduction_spec_pins.json').read_text());q=view(c,limit=30)
 assert q['parents_with_this_proposed_correspondence']==40 and q['constituents_with_this_proposed_correspondence']==103
 assert q['named_sourcefree_witness_participants']==83 and q['source_boundary_only_participants']==10 and q['local_adverse_participants']==5 and q['objects_without_any_relation_grade']==883
 assert q['required_relation_objects']==94 and q['transformation_total']==18
@@ -43,7 +47,7 @@ with tempfile.TemporaryDirectory() as t:
  except ValueError as e:assert 'REPRO_ADVERSE_RECEIPT_HASH' in str(e);print('Adverse receipt mutation refused')
  else:raise AssertionError('adverse tamper accepted')
  p.write_bytes(orig)
- with sqlite3.connect(d/'neighbor_mine.sqlite') as x:x.execute("DELETE FROM org_participant WHERE version=(SELECT version FROM org_head WHERE object_id='ACTUAL-REL:R87:REPRO:workload_to_address')")
+ with physical_connect(d/'neighbor_mine.sqlite') as x:x.execute("DELETE FROM org_participant WHERE version=(SELECT version FROM org_head WHERE object_id='ACTUAL-REL:R87:REPRO:workload_to_address')")
  try:validate(d,lock)
  except ValueError as e:assert 'ORG_ROUNDTRIP:org_participant' in str(e);print('Severed actual causal participant refused')
  else:raise AssertionError('severed participant accepted')

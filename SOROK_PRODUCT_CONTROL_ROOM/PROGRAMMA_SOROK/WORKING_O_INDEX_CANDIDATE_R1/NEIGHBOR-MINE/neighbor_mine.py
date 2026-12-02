@@ -21,7 +21,8 @@ def path(root, rel):
 def conn(p, readonly=True):
     c=sqlite3.connect(p.resolve().as_uri()+"?mode=ro", uri=True) if readonly else sqlite3.connect(p)
     c.execute("PRAGMA foreign_keys=ON")
-    return c
+    from neighbor_mine_physical import register
+    return register(c,p.resolve().parent)
 def descriptors(m):
     return [m["metadata"], m["paragraph_routes"], *m["obligations"], *m["refinement_rounds"]]
 def native(root, expected_blob):
@@ -66,7 +67,8 @@ def authenticate_query(out, expected_manifest_sha256):
     require(sha(db.read_bytes())==m["payloads"]["neighbor_mine.sqlite"]["sha256"],"QUERY_DB_HASH_MISMATCH")
     return m
 def file_payloads(root):
-    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.relative_to(root).as_posix()!="MANIFEST.json")
+    detached=set(read(root/"MANIFEST.json").get("physical_economy",{}).get("archive_paths",{})) if (root/"MANIFEST.json").exists() else set()
+    return sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() and p.relative_to(root).as_posix()!="MANIFEST.json" and p.relative_to(root).as_posix() not in detached)
 def make_manifest(out, meta):
     d={p:{"bytes":(out/p).stat().st_size,"sha256":sha((out/p).read_bytes())} for p in file_payloads(out)}
     (out/"MANIFEST.json").write_text(json.dumps({**meta,"payloads":d},indent=2)+"\n")
@@ -135,6 +137,9 @@ def verify(out, commit, expected_blob):
     for name,d in m["payloads"].items():
         b=path(out,name).read_bytes()
         require(len(b)==d["bytes"] and sha(b)==d["sha256"],"PAYLOAD_HASH_MISMATCH:"+name)
+    for n,d in m.get("physical_economy",{}).get("archive_paths",{}).items():
+        b=path(out,n).read_bytes()
+        require(len(b)==d["bytes"] and sha(b)==d["sha256"],"DETACHED_SOURCE_HASH:"+n)
     src=out/"source"
     for n,l in m["source_locks"].items():
         b=path(src,n).read_bytes()

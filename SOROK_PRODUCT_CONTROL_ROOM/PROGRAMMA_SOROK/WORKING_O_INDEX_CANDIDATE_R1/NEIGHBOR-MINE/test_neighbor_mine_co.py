@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 import argparse,json,copy,sqlite3,tempfile,shutil
 from pathlib import Path
 from neighbor_mine import require,sha,read
@@ -29,6 +33,6 @@ def refuses(fn,word):
 refuses(lambda:named_before({'x':'authentic'},{'x':'counterfeit'},'TEST'),'CO_EXPECTED_BEFORE:')
 with tempfile.TemporaryDirectory() as t:
     b=Path(t)/'bundle';shutil.copytree(root,b);db=b/'neighbor_mine.sqlite';old=db.read_bytes()
-    with sqlite3.connect(db) as x:x.execute("UPDATE org_version SET payload='null' WHERE version=(SELECT version FROM org_head WHERE object_id='CO-A:CO-A-R54')")
+    with physical_connect(db) as x:x.execute("UPDATE org_version SET payload='null' WHERE version=(SELECT version FROM org_head WHERE object_id='CO-A:CO-A-R54')")
     refuses(lambda:validate(b,a.expected_lock_sha256),'ORG_ROUNDTRIP:org_version');refuses(lambda:spec(b,'spec','CO-A-R54','CO-A',5,0,False,D),'QUERY_DB_HASH_MISMATCH');db.write_bytes(old);validate(b,a.expected_lock_sha256)
 print('CO_AUTHOR_REPLAY_COURT_PASS_NOT_INDEPENDENT_ACCEPTANCE')

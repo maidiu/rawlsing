@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 import argparse,json,shutil,sqlite3,tempfile
 from pathlib import Path
 from neighbor_mine_r2 import validate,query,require,read,sha
@@ -12,7 +16,7 @@ with tempfile.TemporaryDirectory() as t:
     else:raise ValueError("MISSING_NOT_REFUSED")
     f.write_bytes(raw);validate(root,a.expected_lock_sha256);print("R2_MISSING_RESTORE")
     db=root/"neighbor_mine.sqlite";before=db.read_bytes()
-    with sqlite3.connect(db) as c:c.execute("UPDATE r2_record SET payload='null' WHERE source_id=? AND ordinal=0",(d["id"],))
+    with physical_connect(db) as c:c.execute("UPDATE r2_record SET payload='null' WHERE source_id=? AND ordinal=0",(d["id"],))
     try:validate(root,a.expected_lock_sha256)
     except ValueError as e:require(str(e).startswith("R2_RECORD_ROUNDTRIP"),"WRONG_RED");print("R2_ROW_RED",str(e))
     else:raise ValueError("ROW_NOT_REFUSED")

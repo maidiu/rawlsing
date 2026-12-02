@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 import argparse,sqlite3,tempfile,shutil,json
 from pathlib import Path
 from neighbor_mine import require,sha
@@ -43,7 +47,7 @@ with tempfile.TemporaryDirectory() as t:
     f=b/"actual_source"/(PKG+"expectation_afterlife.py");raw=f.read_bytes();f.write_bytes(raw+b"\n# corruption")
     red(lambda:validate(b,a.expected_lock_sha256),"ACTUAL_SOURCE_BYTES");f.write_bytes(raw);validate(b,a.expected_lock_sha256)
     old=db.read_bytes()
-    with sqlite3.connect(db) as d:d.execute("DELETE FROM org_participant WHERE version=(SELECT version FROM org_head WHERE object_id='ACTUAL-REL:R87:own_vocal_evidence')")
+    with physical_connect(db) as d:d.execute("DELETE FROM org_participant WHERE version=(SELECT version FROM org_head WHERE object_id='ACTUAL-REL:R87:own_vocal_evidence')")
     red(lambda:validate(b,a.expected_lock_sha256),"ORG_ROUNDTRIP:org_participant");red(lambda:query(b,"build",actual,expected=D),"QUERY_DB_HASH_MISMATCH")
     db.write_bytes(old);validate(b,a.expected_lock_sha256)
 print("ACTUAL_R87_AUTHOR_COURT_PASS_NOT_INDEPENDENT_ACCEPTANCE")

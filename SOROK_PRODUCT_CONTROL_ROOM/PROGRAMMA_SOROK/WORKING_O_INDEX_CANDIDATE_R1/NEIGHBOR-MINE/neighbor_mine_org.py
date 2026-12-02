@@ -244,7 +244,7 @@ def query(bundle,cmd,ident=None,lane=None,limit=5,offset=0,expected=None,focus=N
     else:
         data["object"]=current(c,i,expand);data["relationships"]=related(c,i,limit,offset)
         data["groups"]=[current(c,g) for g in groups(c,i)[:limit]]
-        data["ancestry"]=[dict(zip(("version","previous_version","grade"),x)) for x in c.execute("SELECT version,previous_version,grade FROM org_version WHERE object_id=? ORDER BY rowid",(i,))]
+        data["ancestry"]=[dict(zip(("version","previous_version","grade"),x)) for x in c.execute("SELECT version,previous_version,grade FROM "+("org_version_nm" if c.execute("SELECT 1 FROM sqlite_master WHERE name='org_version_nm'").fetchone() else "org_version")+" WHERE object_id=? ORDER BY rowid",(i,))]
         data["participants"]=[dict(zip(("endpoint_id","endpoint_version","native_reference","role","binding_grade"),x)) for x in c.execute("SELECT endpoint_id,endpoint_version,native_reference,role,binding_grade FROM org_participant WHERE version=? ORDER BY ordinal",(data["object"]["version"],))]
         data["participant_bindings"]=participant_bindings(c,data["object"]["version"])
     if i and i.startswith(("CO-A:","CO-B:","NEIGHBOR-A:","NEIGHBOR-B:")):

@@ -1,3 +1,7 @@
+from neighbor_mine_physical import register as physical_register
+import sqlite3 as _physical_sqlite
+from pathlib import Path as _PhysicalPath
+def physical_connect(p): return physical_register(_physical_sqlite.connect(p),_PhysicalPath(p).resolve().parent)
 #!/usr/bin/env python3
 """Real-package positive/severance/restore; author, not independent review."""
 import argparse, json, subprocess, sys, tempfile, shutil
@@ -30,11 +34,11 @@ with tempfile.TemporaryDirectory() as t:
     # Alter indexed field with outer rehash; logical source roundtrip must still fail.
     import sqlite3
     db=root/"neighbor_mine.sqlite";before=db.read_bytes()
-    with sqlite3.connect(db) as c:c.execute("UPDATE criterion SET residual='counterfeit' WHERE id='CO-CIC-008.01'")
+    with physical_connect(db) as c:c.execute("UPDATE criterion SET residual='counterfeit' WHERE id='CO-CIC-008.01'")
     m=read(root/"MANIFEST.json");m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())}
     (root/"MANIFEST.json").write_text(json.dumps(m));print("PROJECTED_RECORD_RED",cold(root,expect=False))
     db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("PROJECTED_RECORD_RESTORE",cold(root))
-    with sqlite3.connect(db) as c:
+    with physical_connect(db) as c:
         v=json.loads(c.execute("SELECT payload FROM criterion WHERE id='CO-CIC-008.01'").fetchone()[0]);v["acceptance_candidate"]="counterfeit"
         c.execute("UPDATE criterion SET payload=? WHERE id='CO-CIC-008.01'",(json.dumps(v),))
     m=read(root/"MANIFEST.json");m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())};(root/"MANIFEST.json").write_text(json.dumps(m))
@@ -44,18 +48,18 @@ with tempfile.TemporaryDirectory() as t:
     db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("B02_QUERY_RESTORE",query(root,"build","CO-CIC-008.01")["required"])
     for k,val in [("coverage",{"native_criteria":999,"effective_homespec_denominator":0}),("independent_review","INDEPENDENTLY_REVIEWED")]:
         m=read(root/"MANIFEST.json");m[k]=val
-        with sqlite3.connect(db) as c:c.execute("UPDATE meta SET value=? WHERE key=?",(json.dumps(val,ensure_ascii=False,separators=(",",":")),k))
+        with physical_connect(db) as c:c.execute("UPDATE meta SET value=? WHERE key=?",(json.dumps(val,ensure_ascii=False,separators=(",",":")),k))
         m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())};(root/"MANIFEST.json").write_text(json.dumps(m))
         err=cold(root,expect=False);require(("DERIVED_COVERAGE_MISMATCH" if k=="coverage" else "PACKAGE_AUTHORITY_PROMOTION") in err,"B02_WRONG_META_RED:"+err);print("B02_META_RED",err)
         db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("B02_META_RESTORE",cold(root))
     positive=verify(root,source,blob)
     routes=read(root/"source/CIC_PARTITIONS/paragraph_routes.json")
     require(positive["coverage"]["native_paragraph_routes"]==sum(map(len,routes.values())),"ROUTE_COUNT")
-    with sqlite3.connect(db) as c:
+    with physical_connect(db) as c:
         for lane,rows in routes.items():
             require(c.execute("SELECT source_anchor FROM paragraph_route WHERE lane=? ORDER BY route_ordinal",(lane,)).fetchall()==[(v["source_anchor"],) for v in rows],"ROUTE_ANCHORS")
     print("ROUTE_MAP_POSITIVE",positive["coverage"]["native_route_counts_by_lane"])
-    with sqlite3.connect(db) as c:c.execute("DELETE FROM paragraph_route WHERE source_anchor='CO-L0004'")
+    with physical_connect(db) as c:c.execute("DELETE FROM paragraph_route WHERE source_anchor='CO-L0004'")
     m=read(root/"MANIFEST.json");m["payloads"]["neighbor_mine.sqlite"]={"bytes":db.stat().st_size,"sha256":sha(db.read_bytes())}
     (root/"MANIFEST.json").write_text(json.dumps(m));print("ROUTE_SEVERANCE_RED",cold(root,expect=False))
     db.write_bytes(before);(root/"MANIFEST.json").write_bytes(old);print("ROUTE_RESTORE",cold(root))
@@ -94,7 +98,7 @@ console.log(next.manifest.snapshot);
     else: raise ValueError("STALE_QUERY_ACCEPTED")
     print("QUERY_RESTORE",query(root,"build","CO-CIC-008.01",expected_commit=source,expected_blob=blob)["required"])
     print("IMPACT_M16",query(root,"impact","M16",limit=1)["recorded_links_total"])
-    with sqlite3.connect(db) as c: native=json.loads(c.execute("SELECT raw FROM logical_cic").fetchone()[0])
+    with physical_connect(db) as c: native=json.loads(c.execute("SELECT raw FROM logical_cic").fetchone()[0])
     total=0;joints=0;missing=0
     for ob in native["obligations"]:
         for x in ob["criteria"]:
