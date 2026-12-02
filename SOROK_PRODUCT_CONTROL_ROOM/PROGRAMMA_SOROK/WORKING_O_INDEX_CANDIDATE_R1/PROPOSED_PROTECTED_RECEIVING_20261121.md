@@ -1,5 +1,15 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B12 — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving, independent criterion review and full effective replay. Proposed MD: B12 separates original common-cause derived-query demand from R87 R32 qualified lived motif revaluation, false hypothesis provenance and typed actual future reader. Two existing criteria enriched, manifest `23b4575a530a2993bc807718341f3a2cc9bcb64b`; no new grade, organism execution or native/owner authority. Original Q-MEANINGSTRATA/Q-SELFREAD/Q-FRAMEMETAB remain open. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b12_historical_resonance":{"status":"COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"419a796d68d1bbac7edfb137c5ea3d200b4b142e","manifest_blob":"23b4575a530a2993bc807718341f3a2cc9bcb64b","snapshot":"52a43d5e40ac2ad9c9f55728063295fb6fca6592","round_blob":"103e2e20a01b8634f11d7065b5ea4308e74baad1","criteria":["CO-CIC-022.02","NEIGHBOR-CIC-022.01"],"added_fields":2,"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"new_runtime_execution":false,"protected_received":false,"remaining":"Existing R32/R53/R54 current R87 typed revaluation and lived counterhistory, B05/A7 fallible relational reception, A10/A12 revaluation/learned authority, A17/R57/R35 expression and distinct afterlife remain complementary. No demonstrated general provenance-bearing shared-ancestor versus direct-cause query for arbitrary candidate facts, joined actor/domain-variable symbolic autobiography with actual recurrent owner-specific uptake, qualified counterevidence and observer/actor access or negotiated meaning at inspected scope. No claim that a hypothesis string is an independently operative consumer; no universal absence or new native architecture/science judgment. Full effective parent replay, independent criterion review, qualified owner/paired receiving held. Q-MEANINGSTRATA-001, Q-SELFREAD-001 and Q-FRAMEMETAB-001 retain original questions/dependencies, not new engineering mandates."}}
+```
+
+Protected R39+MII and separate MI correction unchanged. Prior B11/A16/A17 and bank check-runs still empty at accession, not PASS or RED.
+
 ## G4-B — A17 matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent paired receiving. Proposed MD: 16 exact A17 fields and original round `6e0a2c590ced980fba6f9d9aa9906bf05c00416a`, B manifest `b33c3615778e43bb645da22788019552d87dee7e`/snapshot `f7b999ba6d4afdb757c41999bcc9e367fee8acc3`; 191 criteria unchanged, no new execution or grade. Preserve exact adverse care-cost scope. Matching proposed JSON member:

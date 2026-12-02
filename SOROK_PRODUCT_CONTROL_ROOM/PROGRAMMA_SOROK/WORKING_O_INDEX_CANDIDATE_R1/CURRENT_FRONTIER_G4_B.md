@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## B12 application checkpoint
+
+B prior bank `419a796d68d1bbac7edfb137c5ea3d200b4b142e`; B12 candidate manifest `23b4575a530a2993bc807718341f3a2cc9bcb64b`, snapshot `52a43d5e40ac2ad9c9f55728063295fb6fca6592`, round `103e2e20a01b8634f11d7065b5ea4308e74baad1`, two existing fields CO022.02/NEI022.01, 113 descriptors/53 rounds, exact two-cluster and manifest inverse, no grade/new IDs. SOROK71/74/76/78 exact and original Q-MEANINGSTRATA/Q-SELFREAD/Q-FRAMEMETAB provenance preserved. R87 actual R32 qualification and typed effect, not hypothesis prose reader; old orientation/ancestry retained, controlled REST/WAIT; R53/R54 narrower counterhistory. Raw current R87 job 141044881443 named tests PASS reread, not new organism run. See START_HERE/CIC/pair. A df50f8ff39ac8e75dbd041285caf9d2ed0f280d6 still A17, B11 original round absent on A; no assumed reciprocal adoption. Prior B11/A16/A17/bank check-runs empty. PRE-MAIN/pair/#1095/HOME/R87 unchanged; MINE cd577f73aaf0c4218f4a328f58e38192539b4b0c distinct. Custody #7355395342. Next: exact readback and CI, HOME/pair/A routes, whole-estate reassessment. No new upstream decision, protected write, or construction gate.
+
 2026-12-02 | B11 and A16/A17 reciprocal intake, user GO. Isolated B writer reacquired [7354895828](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7354895828); terminal release in #1449. Same permanent path; checkpoint, not authority. Resolve live heads, mandatory OATH/pair, owner custody and relevant exact evidence on resumption; no repeated migration or prior campaigns.
 
 ## Latest substantive candidate
