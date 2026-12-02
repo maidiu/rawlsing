@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## B13 exact application checkpoint
+
+B prior bank `2bd52c5507b7db1a6a0a30b0816984ddc9f1f6a2` → B13 candidate manifest `15b532ee8bdd17276be33ada421c17d25a2972c1`, snapshot `bfff453c88002467a0a07459d6445a5b9cdaf247`, round `85c13e1b1ea3e3d38dc81d44783954a1547efe3b`, five fields/three clusters, 116/116 descriptors, exact inverse. R55/R56 same/different maker split and bounded project takeup, separate MINE B13 independent report, no G4 rerun or Library archive read. Prior bank/B11/B12/A19 CI now success metadata and raw logs consulted. Custody #7357269807. Next exact readback/CI, owner routes and compact successor bank. No protected/engineering mutation.
+
 2026-12-02 | B12 and A18/A19 reciprocal intake. User GO after predecessor context filled. Same permanent path; checkpoint, not source authority. Isolated B custody [7355395342](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7355395342); terminal release in #1449. Resolve live heads, OATH, pair, authority and relevant evidence before substantive action. Do not repeat completed campaigns.
 
 ## Latest substantive candidate

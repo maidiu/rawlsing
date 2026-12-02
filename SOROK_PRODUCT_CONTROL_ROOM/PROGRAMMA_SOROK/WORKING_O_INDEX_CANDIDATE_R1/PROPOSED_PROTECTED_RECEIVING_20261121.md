@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B13 — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: five existing-field refinements distinguish R56 particular-Other focal nomination from R55 later own inquiry and possible end across makers, bounded project takeup and material/visitor residual. MINE B13 exact independent report and A receipt retained at their scope, no new G4 organism execution or grade; earlier B11/B12/A19/bank CI success metadata observed, raw scope to be banked. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b13_cultural_power":{"status":"COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"2bd52c5507b7db1a6a0a30b0816984ddc9f1f6a2","manifest_blob":"15b532ee8bdd17276be33ada421c17d25a2972c1","snapshot":"bfff453c88002467a0a07459d6445a5b9cdaf247","round_blob":"85c13e1b1ea3e3d38dc81d44783954a1547efe3b","fields":5,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"mine_review":"ea1e1aec2e3defd047c5dd964a24dcf137baa605","remaining":"General cross-modal symbolic production, sustained project/skill and competing material activity, actual visitor-specific pedagogy and contribution, full effective replay, independent criterion and HOME/paired protected receiving held."}}
+```
+
 ## G4-B — A19 matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving. Proposed MD: exact A19 ten existing-field intake, original round `5c1924c615522f05631013db38a9e6084fbf02af`, B manifest `86ec4f5e38332519f5cb1816aec390142ca8e584`/snapshot `713d10506303924487281d6ec1945f5374947c8b`, 191 criteria unchanged. Preserve exact MINE author-local adverse receipt, actual R87 later semantic reader and matched packet equality without universal absence or mandatory behavior contrast. No new execution or grade. Matching proposed JSON member:
