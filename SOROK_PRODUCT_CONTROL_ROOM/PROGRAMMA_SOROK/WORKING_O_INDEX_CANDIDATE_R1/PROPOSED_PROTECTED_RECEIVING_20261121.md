@@ -1,5 +1,51 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A20 — actual substitute labor, independent deadline and exact B12 reciprocal intake (2026-12-02)
+
+[A20 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A20-20261202.json) `f148c4f7c19f24eaeafa034d7d35f490a83c845f`; twelve A criteria plus two original B12 fields, eight clusters. [B12 original round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B12.json) `103e2e20a01b8634f11d7065b5ea4308e74baad1` byte-identical, overlapping A19 NEI022 preserved. Manifest `fe3e7ce368b50f7d045909d2a9c7f346fddd894b`, snapshot `d47aa368809ba60f3ff27f9e6e5f7a317d9048e8`. R37 incomplete actual signal recruits selected substitute care, not knowledge of withdrawal; private versus commons stock and later actual carer meal distinguish material bearers. R25 coincident deadline and independent structural change do not establish expiry→substitution causation. R14 actual two-author quorum changes third-party opportunity; requested move not native choice. R18 partial signal, finite differentiated exposure, independently authored response and actual transfer separate. B12 typed revaluation is not arbitrary prose-to-cause and complements A19 adverse. B12 exact raw checkout job 143704003686 passed 17 tests/48 adversaries. No new A organism execution, primary grade change or protected adoption.
+
+Proposed matching MD/JSON member `A20_scoped_correspondence`; MD records same fields/disposition. Competent receiving only.
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A20-20261202",
+  "round_blob": "f148c4f7c19f24eaeafa034d7d35f490a83c845f",
+  "b12_original": "103e2e20a01b8634f11d7065b5ea4308e74baad1",
+  "candidate_manifest_blob": "fe3e7ce368b50f7d045909d2a9c7f346fddd894b",
+  "candidate_snapshot": "d47aa368809ba60f3ff27f9e6e5f7a317d9048e8",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "criteria": [
+    "CO-CIC-007.02",
+    "CO-CIC-007.05",
+    "CO-CIC-022.02",
+    "CO-CIC-025.02",
+    "CO-CIC-027.04",
+    "CO-CIC-027.05",
+    "CO-CIC-027.06",
+    "NEIGHBOR-CIC-014.03",
+    "NEIGHBOR-CIC-019.01",
+    "NEIGHBOR-CIC-019.02",
+    "NEIGHBOR-CIC-019.03",
+    "NEIGHBOR-CIC-020.01",
+    "NEIGHBOR-CIC-020.03",
+    "NEIGHBOR-CIC-022.01"
+  ],
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "Twelve scoped A fields and two exact B12 fields; no new A organism execution or grade change.",
+  "holds": [
+    "effective replay",
+    "external currentness/lease",
+    "independent review",
+    "HOME incorporation",
+    "paired protected receiving"
+  ]
+}
+```
+
 ## A19 — actual triadic interpretation and adverse ordinary recruitment contrast (2026-12-02)
 
 [A19 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A19-20261202.json) `5c1924c615522f05631013db38a9e6084fbf02af`; ten existing criteria, five clusters; manifest `2d2841a1346b4485d2f59f4bce8e92beb87b49e5`, snapshot `f5bf06071d810b5fb5bf1db82c59c01b538b62da`. MINE exact R87 author-local matched adverse receipt: different personally witnessed and admitted Other-model hypotheses survive cold reopening, but identical objective world, next situated projection and actor_attempt packet. Both WAIT by controlled callback; equality of decision inputs, not merely equal actions, is the adverse discriminator. Existing R26 qualified later witnessed developmental reader survives. No global absent-reader claim, no compulsory behavioral contrast, no A rerun or repair.
