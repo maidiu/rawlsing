@@ -1,5 +1,58 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A13 — exact B06/B07 reciprocal intake: cessation and causally pending history (2026-12-02)
+
+Proposed matching paired append only, not adopted. MD heading `sorok_g4_a13_reciprocal_intake` with these exact fields, JSON same member; preserve all existing records. HQ_CURRENTNESS_HOLD; competent receiving owner only.
+
+```json
+{
+  "sorok_g4_a13_reciprocal_intake": {
+    "status": "EXACT_B06_B07_COMMON_CANDIDATE_INTAKE__PROTECTED_RECEIVING_HELD",
+    "candidate_base": "58af7ce5a63e555b33ece4a595665e618d664a0d",
+    "manifest_blob": "8c9498be797fc1f03edcea486206f2db81074c01",
+    "partition_snapshot": "6a94742b31db2a448fdf23ceaf1c9186d5b6a9a5",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A13-20261202",
+    "round_blob": "18e800312e3b26f6de705879614e45a7daf4afe7",
+    "source_receiving": {
+      "branch": "e2de08caa71012af7960e2eb8f037252fbf28149",
+      "manifest": "6141ba38806ef6b08a5ea1a1e42a468265e20dcd",
+      "b06": {
+        "original_receipt": "63e1f7b4a531a672e490bb1763261460c839f709",
+        "round_blob": "308c88f95ce8d4ce1bdc473c41a83187ac7bbfd7",
+        "exact_fields": 8
+      },
+      "b07": {
+        "round_blob": "4c46d2fcc99b5d1e8c666ce31f965fa3b50b66ec",
+        "exact_fields": 5,
+        "substantive_head": "d1c19636fb96794c5720332f70a9ffa15618d71d",
+        "documentary_job": 143639164571,
+        "scope": "exact checkout, 17 checker tests, 18 storage and 30 CIC adversaries refused; no organism or independent semantic execution"
+      }
+    },
+    "criteria": [
+      "CO-CIC-004.01",
+      "CO-CIC-015.02",
+      "CO-CIC-024.05",
+      "CO-CIC-025.02",
+      "CO-CIC-025.03",
+      "NEIGHBOR-CIC-006.02",
+      "NEIGHBOR-CIC-019.01",
+      "NEIGHBOR-CIC-019.02",
+      "NEIGHBOR-CIC-019.03",
+      "NEIGHBOR-CIC-022.02",
+      "NEIGHBOR-CIC-023.01",
+      "NEIGHBOR-CIC-023.02"
+    ],
+    "exact_fields": 13,
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Original B06 and B07 objects byte-identical appended in B relative order after A12, preserving A round prefix and B predecessor provenance; 13 exact fields on 12 pre-existing criteria across 8 clusters, no primary grade or identity change. Exact inverse by stripping only the added fields and last three rounds. A8/A9 and all earlier A/B qualified judgments retained, no B branch mutation. B01–B05 previous A integrative adjudications not a claim that exact original B fields/rounds imported. Full independent semantic/constituent replay, actual history-closure and mortality proof, HOME/protected receiving, external authority currentness held."
+  }
+}
+```
+
 ## G4-A A12 — care, actual power and learned legitimacy (2026-12-02)
 
 Proposed paired append only, not adopted. MD add heading `sorok_g4_a12_constitutive_correspondence` with the same exact fields; JSON append this top-level member, preserve all prior records. HQ_CURRENTNESS_HOLD; competent PROGRAMMA receiver only.

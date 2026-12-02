@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A13 — exact B06/B07 reciprocal intake: cessation and causally pending history (2026-12-02)
+
+[Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a13--exact-b06b07-reciprocal-intake-cessation-and-causally-pending-history-2026-12-02) / [intake receipt](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A13-20261202.json) / [B06](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261201-B06.json) / [B07](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B07.json). Exact 13 fields on 12 criteria, 8 clusters, originals byte-identical, no grade changes. Distinguish organized cessation from impairment and route/tie/real-human exit; genuinely causally pending encounter from expired opportunity, missed actual commitment and incompatible settled dependent history. Independent material/Other history cannot be frozen or rewritten. B07 documentary exact CI now verified; full joined proof and protected authority held. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
 ## G4-A A12 — care, actual power and learned legitimacy (2026-12-02)
 
 [Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a12--care-actual-power-and-learned-legitimacy-2026-12-02) / [machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A12-20261202.json). Eleven existing criteria, six clusters. R65 qualified personally received power → contextual care/association revision → controlled actual later action; separate actual material feeding sustains selective sanction despite collective formal reform. Supersedes B07 specific reader unassessed only; learned authority/legitimate genre causing the supportive act and absent-origin recruitment still held. No duplicate machinery, no grade changes. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).

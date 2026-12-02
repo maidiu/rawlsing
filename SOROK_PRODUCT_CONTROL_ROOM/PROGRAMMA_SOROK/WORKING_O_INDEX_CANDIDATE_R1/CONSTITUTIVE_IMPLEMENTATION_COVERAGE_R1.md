@@ -1,5 +1,19 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## G4-A A13 — exact B06/B07 reciprocal intake: cessation and causally pending history (2026-12-02)
+
+[Exact intake receipt](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A13-20261202.json) `18e800312e3b26f6de705879614e45a7daf4afe7`; [original B06](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261201-B06.json) `308c88f95ce8d4ce1bdc473c41a83187ac7bbfd7`, [original B07](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B07.json) `4c46d2fcc99b5d1e8c666ce31f965fa3b50b66ec`. Both original machine rounds and their thirteen exact additive criterion fields (eight B06, five B07) now in common candidate, twelve distinct existing criteria across eight clusters. Original B06 transport-hold receipt remains historical, not current application status. Manifest `8c9498be797fc1f03edcea486206f2db81074c01`, snapshot `6a94742b31db2a448fdf23ceaf1c9186d5b6a9a5`. All A fields, prior round order, grades, identities, routes and review dispositions conserved. B01–B05 earlier A integrative adjudications not asserted as original B field/round intake.
+
+### Actual historical continuity and loss
+
+Read exact CO HOME L68–70 and NEIGHBOR HOME L417–419. Living failure/gate, organized bodily cessation, a local practical route ending, whole tie ending, real-human participation ending and historical erasure are separate. Continuing effects may be material, independent Other history, or source-qualified acquired actor history; none forces another. B06 original fields/round applied exactly; no compelled retention, grief, activity by deceased, return or transfer. R30 and living gates remain related scoped capital, not joined mortality proof.
+
+### Prospective pending relation and irreversible independent history
+
+Read exact CO HOME L688–710 and NEIGHBOR HOME L330–341. CO-CIC-025.02 literal nonretroactivity qualified by B07 without replacing original criterion: actual prospective authorized encounter within bounded grace is lawful only while causal outcome remains genuinely unsettled. Independently occurring later history may proceed; incompatible already-admitted dependent event closes the route. An actual binding missed promise, expired unbound opportunity, notification disabled, and human absence are distinct. No backdated knowledge, fictional user acts, inferred calendar authority or generalized history insertion. R87 modeled time/guard capital not general dependency closure.
+
+**Evidence boundaries:** B07 exact documentary checkout `d1c19636fb96794c5720332f70a9ffa15618d71d` job 143639164571 now independently retrieved by A, 17 checker tests OK, 18 storage and 30 CIC adversaries refused. This supersedes earlier B workflow-discovery uncertainty, not independent organism execution or criterion acceptance. B06 prior selected source replay and R30 witness, B07 prior R6/R12 and modeled clock/absence/generation guards retain their original scope. Full effective-source replay, joined mortality and dependent-history closure, actual external calendar authority, independent semantic receiving and HOME/protected adoption held. No new engineering, mandatory staged death, compulsory return or universal absence inference.
+
 ## G4-A A12 — care, actual power and learned legitimacy (2026-12-02)
 
 [Exact machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A12-20261202.json) `3ddcd48e14997cb224c57cae91710a0d91b1a2b8`; manifest `d3914a7f8b036710362f8c11e053ec0b052cea26`, snapshot `9dc0a9e7e9634f2e820205d511a732867805b459`. 11 existing criteria across six clusters, no primary grade change. B07/B08 specific reader and controlled action positive evidence received; no full authority circuit or effective replay.
