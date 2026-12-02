@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B physical migration — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — PROGRAMMA competent receiving required. Proposed MD: B storage-only common CIC migration from exact `e50fa924cdc8b5472f5675a3ad3e7c74e40ad945` / `26fe9258ed48c483d49c7d588d9a822c032ad3ee`, manifest `4ba265716be77246673d6a7763c1a6b48aa917ac`, snapshot `4ee0c6930db3e67689e95f4ac6839e5479fd2042`, 97 partitions, 191 criteria unchanged; exact B bytes and 18 adversaries checked prepublication, checkout CI pending. A7/B06 remains pending at this cut; protected R39+MII unchanged. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_partition_migration":{"status":"CANDIDATE_STORAGE_ONLY__CHECKOUT_CI_PENDING","baseline_commit":"e50fa924cdc8b5472f5675a3ad3e7c74e40ad945","baseline_blob":"26fe9258ed48c483d49c7d588d9a822c032ad3ee","manifest_blob":"4ba265716be77246673d6a7763c1a6b48aa917ac","snapshot":"4ee0c6930db3e67689e95f4ac6839e5479fd2042","partitions":97,"criteria":191,"logical_delta":false,"prepublication_v8_original_bytes_equal":true,"storage_adversaries_refused":18,"protected_received":false,"pending_receipt":"63e1f7b4a531a672e490bb1763261460c839f709"}}
+```
+
 ## G4-B B07 — matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — common partition not yet available at observed A10. Proposed MD addition: deferred rendezvous has causal closure distinct from wall-time expiry and actual breach; source-qualified prospective pending authority cannot rewrite irreversible dependent third-party history or import later knowledge. R87 discontinuity and generation guards, R6/R12 scoped evidence only; no new organism execution or primary-grade change. Five existing criteria proposed; machine application pending, prior A7/B06 exact receipt preserved. Protected R39+MII/MI correction unchanged. Competent PROGRAMMA receiving only.
