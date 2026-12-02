@@ -233,6 +233,13 @@ def query(out, cmd, ident=None, lane=None, limit=5, offset=0, detail=False, expe
         else:
             envelope.update({"required":x["acceptance_candidate"],"native_status":x["criterion_status"],"remaining_boundary":x["remaining_boundary"],"actual_consumer_grade":x["dimensions"]["actual_consumer"],"execution_grade":x["dimensions"]["demonstrated"],"review_grade":x["review_coverage"]["status"],"owner":o["owner"],"falsifier":x["falsifier"],"related_evidence":[{k:e[k] for k in ("pr","original_id","observed_head","relationship_grade","test_scope") if k in e} for e in x["evidence"]],"enrichment_fields":[k for k in x if k not in ("id","acceptance_candidate","criterion_status","remaining_boundary","dimensions","review_coverage","evidence","falsifier")],"qualification":"CIC adjudication as recorded, not freshly verified actual reader; expand inspect for complete original qualifications and historical capital. Candidate BUILD dossier, not engineering commission."})
         if cmd=="build" and detail: envelope["detail"]=detailed_build(c,x,o)
+        # Native source remains historical; expose exact targeted current source version separately.
+        if m.get("targeted_cic_delta") and c.execute("SELECT 1 FROM sqlite_master WHERE name='org_head'").fetchone():
+            from neighbor_mine_org import current
+            q=current(c,"CIC:"+ident,True)
+            if q["grade"]=="NATIVE_CRITERION_TARGETED_LIVE_ADDITIVE_RECONSTRUCTION":
+                envelope["targeted_current_cic"]={"version":q["version"],"previous_version":q["previous_version"],"provenance":q["provenance"],"added_fields":{k:v for k,v in q["payload"].items() if k not in x},"scope":m["targeted_cic_delta"],"qualification":"Exact reconstructed current criterion at targeted observed cut; original native grades unchanged. Round body available at pinned source locator, not a fresh semantic receiving."}
+            else:envelope["targeted_current_cic"]={"status":"NOT_REFRESHED_IN_TARGETED_SLICE","scope":m["targeted_cic_delta"]}
     c.close(); return envelope
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest="cmd",required=True)
