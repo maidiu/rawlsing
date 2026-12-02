@@ -1,5 +1,11 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A16 — Independent life, truthful opening, cross-grain wages and directed care (2026-12-02)
+
+[A16 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A16-20261202.json); 14 existing criteria in seven clusters; exact predecessor 72eed27cdb3c33991f69d906814f0971d7726f61; manifest blob 40f127b6a269e5b0bbe0fd1d29f9c310262b2b08, snapshot 7ad15ab2e172ccd8f069e853dd77fdbcbff89427. No primary grade promotion.
+
+Read the A16 round for actual producer/consumer chains, named R87 executions and exact residuals. Key distinction: truthful local notice is not a first-meeting selection policy; independently settled ordinary life and wages have real fictional material/relational consequences, not automatic subjective solidarity. R63 narrow load→actual care→child address is evidenced, simultaneous competing allocation still held.
+
 ## G4-A A15 — exact B08–B10 reciprocal intake: symbolic life, branch-local history and material peerhood (2026-12-02)
 
 [Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a15--exact-b08b10-reciprocal-intake-symbolic-life-branch-local-history-and-material-peerhood-2026-12-02) / [intake receipt](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A15-20261202.json); [B08](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B08.json) `ba03a6afbbdf4b52145a72102a66ec066142f437`; [B09](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B09.json) `ee19aa47b52f1b0cc40918042d3fce09386b2f04`; [B10](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B10.json) `b3d5cb77704d51e5153e10067ca6ea88c43c1d6f`. Actual learned cultural reference and separately acquired ensemble routines, not general symbolic efficacy; qualified precontact root and branch-local history, not universal public fork proof; authored peer's actual material grant/repair and independent actor response, not full SES warrant, biography or external-human skill. 17 exact fields, nine clusters, no grade/route change. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).

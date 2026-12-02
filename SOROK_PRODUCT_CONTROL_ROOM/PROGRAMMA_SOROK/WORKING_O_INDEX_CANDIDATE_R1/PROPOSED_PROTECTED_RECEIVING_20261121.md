@@ -1,5 +1,50 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A16 — Independent life, truthful opening, cross-grain wages and directed care (2026-12-02)
+
+[A16 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A16-20261202.json); 14 existing criteria in seven clusters; exact predecessor 72eed27cdb3c33991f69d906814f0971d7726f61; manifest blob 40f127b6a269e5b0bbe0fd1d29f9c310262b2b08, snapshot 7ad15ab2e172ccd8f069e853dd77fdbcbff89427. No primary grade promotion.
+
+**Proposed matching MD/JSON member (not incorporated):** `A16_scoped_correspondence`. MD: retain exact existing protected pair and record the four joints and 14 criteria as scoped correspondence, with all holds below. JSON proposed member:
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A16-20261202",
+  "round_blob": "a5bf1cde1f1a9a010d9e1ae597151558264c5837",
+  "candidate_manifest_blob": "40f127b6a269e5b0bbe0fd1d29f9c310262b2b08",
+  "candidate_snapshot": "7ad15ab2e172ccd8f069e853dd77fdbcbff89427",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "disposition": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "criteria": [
+    "CO-CIC-001.01",
+    "CO-CIC-001.02",
+    "CO-CIC-001.03",
+    "CO-CIC-007.01",
+    "CO-CIC-007.02",
+    "CO-CIC-007.05",
+    "CO-CIC-020.03",
+    "CO-CIC-028.01",
+    "CO-CIC-028.02",
+    "NEIGHBOR-CIC-001.01",
+    "NEIGHBOR-CIC-020.01",
+    "NEIGHBOR-CIC-020.02",
+    "NEIGHBOR-CIC-020.03",
+    "NEIGHBOR-CIC-024.01"
+  ],
+  "scope": "Four complementary scoped A16 joints; existing named R87 execution and source inspection, no new organism execution, no grade change, no protected mutation",
+  "holds": [
+    "Full effective replay",
+    "External operational/lease audit",
+    "Independent criterion receiving",
+    "HOME incorporation",
+    "Protected paired receiving"
+  ]
+}
+```
+
 ## G4-A A15 — exact B08–B10 reciprocal intake: symbolic life, branch-local history and material peerhood (2026-12-02)
 
 Proposed matching paired append only, not adopted. MD heading `sorok_g4_a15_reciprocal_intake` with identical fields, JSON same member; preserve prior records. HQ_CURRENTNESS_HOLD, competent receiving owner only.
