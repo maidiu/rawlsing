@@ -40,7 +40,7 @@ def prepare(bundle,checkout,review,lock_path,b06_review,b07_review):
     raw=git(b07_review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B07_SOURCE_BYTES")
     (bundle/"B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md").write_bytes(raw)
     shutil.copyfile(lock_path,bundle/LOCK_NAME)
-    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py","neighbor_mine_actual_b07.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py","neighbor_mine_actual_b07.py","neighbor_mine_actual_wage.py","wage_spec_pins.json"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
 class DirectCalls(ast.NodeVisitor):
     def __init__(self):self.calls=[]
     def visit_FunctionDef(self,n):pass
@@ -139,7 +139,9 @@ def extend(bundle,c,g):
     b06=extend_b06(bundle,g,lock,anchor,defs)
     from neighbor_mine_actual_b07 import extend_b07
     b07=extend_b07(bundle,g,lock,anchor,defs)
-    return {"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"],"required_relation_objects":b07["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
+    from neighbor_mine_actual_wage import extend_wage
+    wage=extend_wage(bundle,g,lock,anchor,defs)
+    return {"wage":wage,"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"]+wage["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"]+wage["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"]+wage["constituent_comparisons"],"required_relation_objects":b07["required_relations"]+wage["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"]+wage["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
 def view(c,focus=None,limit=5,offset=0,lane=None):
     from neighbor_mine_org import current,participant_bindings
     require(1<=limit<=30 and offset>=0,"ACTUAL_QUERY_BOUND")
@@ -162,7 +164,7 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
         if lane:sql+=" AND p.endpoint_id LIKE ?";aa+=sa
         return c.execute(sql,aa).fetchone()[0]
     rr=[x[0] for x in c.execute("SELECT id FROM org_object WHERE kind='transformation' AND id LIKE 'TRANSFORMATION:R87:%' ORDER BY id")]
-    focused=[]
+    focused=[]; direct_comps=set(); direct_tf=set()
     if focus:
         def incoming(i,pattern):return {x[0] for x in c.execute("SELECT DISTINCT v.object_id FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=? AND v.object_id LIKE ?",(i,pattern))}
         def endpoints(i,role):return {x[0] for x in c.execute("SELECT p.endpoint_id FROM org_head h JOIN org_participant p ON p.version=h.version WHERE h.object_id=? AND p.role=? AND p.endpoint_id IS NOT NULL",(i,role))}
@@ -170,12 +172,15 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
         if focus.startswith("ACTUAL-REL:R87:"):relations.add(focus)
         comps=incoming(focus,"CORRESPONDENCE:R87:%")
         if focus.startswith("CORRESPONDENCE:R87:"):comps.add(focus)
+        direct_comps=set(comps)
         # An actual state may bind a source function rather than duplicate its identity.
         for x in incoming(focus,"ACTUAL-STATE:R87:%"):relations|=incoming(x,"ACTUAL-REL:R87:%")
         for x in relations:comps|=incoming(x,"CORRESPONDENCE:R87:%")
         for x in comps:relations|=endpoints(x,"actual_relation_witness")
         tf=incoming(focus,"TRANSFORMATION:R87:%")
         if focus.startswith("TRANSFORMATION:R87:"):tf.add(focus)
+        direct_tf=set(tf)
+        for x in direct_comps:direct_tf|=incoming(x,"TRANSFORMATION:R87:%")
         for x in comps|relations:tf|=incoming(x,"TRANSFORMATION:R87:%")
         rr=[x for x in rr if x in tf]
         for i in (sorted(relations)+sorted(comps))[offset:offset+limit]:
@@ -191,7 +196,7 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             "specified_constituent_count":leaf_count,"constituents_with_this_proposed_correspondence":compared("specified_constituent"),
             "actual_state_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='actual_state'").fetchone()[0],
             "required_relation_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='required_relation'").fetchone()[0],
-            "qualified_transformations":[current(c,x,True) for x in rr[:limit]],"focused_relations_and_correspondence":focused,
+            "transformation_total":len(rr),"transformation_collection_lane":"GLOBAL_UNFILTERED" if lane else "ALL_LANES","transformation_scope":"GLOBAL" if not focus else "FOCUSED_DIRECT_OR_ADJACENT","qualified_transformations":[dict(current(c,x,True),retrieval_qualification=("DIRECT_FOCUS_OR_CORRESPONDENCE_BASIS" if x in direct_tf else "ADJACENT_SHARED_WITNESS_NOT_DIRECT_REQUIREMENT" if focus else "GLOBAL_UNFOCUSED")) for x in rr[offset:offset+limit]],"focused_relations_and_correspondence":focused,
             "qualification":"No relation in this tranche is neither absence nor lack of implementation. Named sourcefree witness and source-only boundary distinct. Constituent comparisons not closed conditions. Actual candidate not protected."}
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);a.add_argument("--b07-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve(),p.b07_review.resolve())
