@@ -1,5 +1,77 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A15 — exact B08–B10 reciprocal intake: symbolic life, branch-local history and material peerhood (2026-12-02)
+
+Proposed matching paired append only, not adopted. MD heading `sorok_g4_a15_reciprocal_intake` with identical fields, JSON same member; preserve prior records. HQ_CURRENTNESS_HOLD, competent receiving owner only.
+
+```json
+{
+  "sorok_g4_a15_reciprocal_intake": {
+    "status": "EXACT_B08_B09_B10_COMMON_CANDIDATE_INTAKE__PROTECTED_RECEIVING_HELD",
+    "candidate_base": "bacd30f82ec9fbf3b5efe6551e74f0f82460ca23",
+    "manifest_blob": "177720e5f798f745b179821aacd0f644c3c040fb",
+    "partition_snapshot": "7890917a3792c60ce3e9dd3b62ee64bc7ca97f95",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A15-20261202",
+    "round_blob": "09b1c3af26d281d72ba2184711c71b80b90e18e0",
+    "source_receiving": {
+      "branch": "7fc900cbff114bd80c381722676f3ceab2afe863",
+      "manifest": "500df07e10ce599aa2496c023fb0f9b0cd00d65d",
+      "originals": [
+        {
+          "id": "CIC-G4-B-ADVERSARIAL-20261202-B08",
+          "blob": "ba03a6afbbdf4b52145a72102a66ec066142f437",
+          "fields": 8,
+          "substantive_head": "27f87f58314bcbd07e866e98fa2ba12410ce324b",
+          "documentary_job": 143652455590,
+          "scope": "Exact commit check-runs success metadata; not new organism execution or independent semantic receiving"
+        },
+        {
+          "id": "CIC-G4-B-ADVERSARIAL-20261202-B09",
+          "blob": "ee19aa47b52f1b0cc40918042d3fce09386b2f04",
+          "fields": 4,
+          "substantive_head": "0baf1d43b43ff16a01fc7c787ab87395c949b4cb",
+          "documentary_job": 143654587152,
+          "scope": "Exact commit check-runs success metadata; not new organism execution or independent semantic receiving"
+        },
+        {
+          "id": "CIC-G4-B-ADVERSARIAL-20261202-B10",
+          "blob": "b3d5cb77704d51e5153e10067ca6ea88c43c1d6f",
+          "fields": 5,
+          "substantive_head": "7fc900cbff114bd80c381722676f3ceab2afe863",
+          "documentary_job": 143655815479,
+          "scope": "Exact commit check-runs success metadata; not new organism execution or independent semantic receiving"
+        }
+      ]
+    },
+    "criteria": [
+      "CO-CIC-005.02",
+      "CO-CIC-006.06",
+      "CO-CIC-010.01",
+      "CO-CIC-010.02",
+      "CO-CIC-030.01",
+      "CO-CIC-030.02",
+      "NEIGHBOR-CIC-003.01",
+      "NEIGHBOR-CIC-003.02",
+      "NEIGHBOR-CIC-004.01",
+      "NEIGHBOR-CIC-004.02",
+      "NEIGHBOR-CIC-004.03",
+      "NEIGHBOR-CIC-013.01",
+      "NEIGHBOR-CIC-014.01",
+      "NEIGHBOR-CIC-014.03",
+      "NEIGHBOR-CIC-014.06",
+      "NEIGHBOR-CIC-015.01",
+      "NEIGHBOR-CIC-015.02"
+    ],
+    "exact_fields": 17,
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Original B08–B10 machine rounds and 17 exact additive fields applied, original order relative to B preserved after A14, A prior fields/round prefix/metadata/frozen routes/grades/identities conserved by exact inverse. Eight cluster blobs equal B, NEI-013 retains distinct A prior field. B01–B05 original field/round intake not asserted (earlier A adjudications retained). B original runtime/source/negative/review boundaries remain. Full effective HOMESPEC replay, independent criterion and owner/HOME/protected adoption, external currentness/authority held. No new engine, organism execution or upstream adjudication."
+  }
+}
+```
+
 ## G4-A A14 — whole lived circuit and three economies (2026-12-02)
 
 Proposed matching paired append only, not adopted. MD heading `sorok_g4_a14_whole_lived_circuit` with same exact fields, JSON same member; preserve all prior records. Competent PROGRAMMA receiver only, HQ_CURRENTNESS_HOLD.
