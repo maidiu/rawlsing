@@ -1,5 +1,15 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B09 — matching proposed paired addition (not adopted), 2026-12-02
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving, independent criterion review and full effective replay. Proposed MD: existing protected MI root/branch isolation and typed world-side depth qualify earlier affected R6/R7-only correspondence; public shared precontact admission/all-fork compatibility remains expressly held. R11 separate-world actual occasion and MII receipt is not same-seed public fork proof. Four existing criteria enriched, manifest `d5810cc452edb2bdb58bba3314f7051f09c42184`, no primary grade or new execution. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b09_shared_root_correspondence":{"status":"COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"ee45c6ac4e9c2e6ac4c29f4cac9b210199aed357","manifest_blob":"d5810cc452edb2bdb58bba3314f7051f09c42184","snapshot":"05400228369d8dd5e1f831af981f8de0cb842eb3","round_blob":"ee19aa47b52f1b0cc40918042d3fce09386b2f04","criteria":["CO-CIC-030.01","CO-CIC-030.02","NEIGHBOR-CIC-015.01","NEIGHBOR-CIC-015.02"],"added_fields":4,"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"new_runtime_execution":false,"protected_received":false,"remaining":"Protected sourcefree MI/C12 fork isolation and world-depth source qualification are real capital; protected shared-root public admission/all-fork compatibility is explicitly HELD. Clean R11 separate-world occasion→current MII receipt demonstrates local divergence, not public same-seed forks. Full contemporary joined actor/branch, actual visitor comparison, reference temporal policy, all-fork causal compatibility and protected owner adoption not established. Full effective source replay and independent criterion adjudication held; no new organism execution, universal absence or engineering authority."}}
+```
+
+Protected R39+MII pair unchanged; separately preserved MI correction. HOME owner incorporation not assumed.
+
 ## G4-B exact documentary checkout — matching proposed pair correction (not adopted)
 
 Proposed MD: replace prior candidate checkout-CI uncertainty for B07, A11/A12 and B08 with exact raw documentary success (jobs 143639164571, 143651485498, 143652455590); scope baseline bytes, 17 receiving tests, 18 storage/30 CIC refusals, 144 inherited identities and 742 links. A13 counterpart B06/B07 exact receipt independently matched. No new organism execution, independent criterion review, actual HOME incorporation or protected receiving. Protected R39+MII unchanged; competent paired receiving required. Matching JSON:

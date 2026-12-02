@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## B09 application checkpoint
+
+B08 bank `ee45c6ac4e9c2e6ac4c29f4cac9b210199aed357` check 143653120494 completed success metadata; prior exact substantive B08 raw job retained. B09 manifest `d5810cc452edb2bdb58bba3314f7051f09c42184`, snapshot `05400228369d8dd5e1f831af981f8de0cb842eb3`, round `ee19aa47b52f1b0cc40918042d3fce09386b2f04`; four fields/2 clusters and one appended round, exact inverse, no primary grade change; 107 descriptors/47 rounds. [B09 machine](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B09.json), [readable](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-b-b09--shared-root-divergent-histories-and-actual-human-testimony-2026-12-02), matching pair proposal. Protected MI #907 exact owner and fork test reread; public all-fork root admission expressly held, world depth and local branch isolation real scoped capital. R11 different initialized worlds, not same-seed proof. SOROK61/70/80 exact source and NM-030/041, CO27-10/16 conserved. CO/NEI owner wording to route. A a6dc59b2da15b2e07d780dd4b79c8c45a067690e still A13, pursuing whole ordinary-life circuit; MINE 3230bc74622c0c6192f20b131cb589dbeb8129a2 wage/cross-granularity, no B custody transfer. Next: exact current readback/CI; owner routes and independent review, reassess actual human material peer and translation without duplicating A/MINE. Retain B08 symbolic afterlife residual. Full effective replay held, no new upstream adjudication or universal absence.
+
 2026-12-02 | B custody [#7353494678](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7353494678); resolve live branch/PR, OATH and custody before work. Checkpoint not authority. User continuation ongoing.
 
 ## Latest substantive transaction
