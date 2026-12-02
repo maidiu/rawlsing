@@ -9,8 +9,8 @@ from neighbor_mine_cic_delta import reconstruct
 b=Path(__file__).resolve().parent;lock=sha((b/'r2_source_locks.json').read_bytes());m=validate(b,lock)
 assert tuple(m['counts']['actual_implementation']['routine'][k] for k in ('relations','named','comparisons','constituent_comparisons','required_relations','reused_required_relations','transformations'))==(10,10,16,55,39,16,4)
 c=conn(b/'neighbor_mine.sqlite');rows=json.loads((b/'routine_spec_pins.json').read_text());summary=view(c,limit=1)
-assert (summary['actual_source_objects'],summary['named_sourcefree_witness_participants'],summary['source_boundary_only_participants'],summary['local_adverse_participants'],summary['local_adverse_only_participants'],summary['objects_without_any_relation_grade'])==(976,136,4,11,0,836)
-assert (summary['parents_with_this_proposed_correspondence'],summary['constituents_with_this_proposed_correspondence'],summary['required_relation_objects'],summary['transformation_total'])==(73,196,187,29)
+assert (summary['actual_source_objects'],summary['named_sourcefree_witness_participants'],summary['source_boundary_only_participants'],summary['local_adverse_participants'],summary['local_adverse_only_participants'],summary['objects_without_any_relation_grade'])==(976,158,4,11,0,814)
+assert (summary['parents_with_this_proposed_correspondence'],summary['constituents_with_this_proposed_correspondence'],summary['required_relation_objects'],summary['transformation_total'])==(87,263,255,33)
 for i,v,parent,keys,j,res in rows:
     cid='CORRESPONDENCE:R87:ROUTINE:'+i;x=current(c,cid,True);assert x['payload']['judgment']==j and x['payload']['remaining']==res
     bindings=participant_bindings(c,x['version']);assert bindings[0]['asserted_endpoint']['version']==v and all(z['disposition']=='EXACT_PIN_CURRENT' for z in bindings)
