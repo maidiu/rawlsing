@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A16 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent paired receiving. Proposed MD: 14 exact A16 fields and original round `a5bf1cde1f1a9a010d9e1ae597151558264c5837`, B manifest `b2b6ebf338ad0f71cf583bae47a2b19543ea05fc`/snapshot `d3a5546d3b9522379203e1ab6ffd0a48df5404cb`; 191 criteria unchanged, no new execution or grade. A15 exact reciprocal B08–B10 application verified separately. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a16_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"fe5af44810d38553e667da0aedc8756cf6d90a73","original_round":"a5bf1cde1f1a9a010d9e1ae597151558264c5837","manifest_blob":"b2b6ebf338ad0f71cf583bae47a2b19543ea05fc","snapshot":"d3a5546d3b9522379203e1ab6ffd0a48df5404cb","fields":14,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"remaining":"Independent criterion review, full effective source replay, actual joined life circuit, HOME and protected paired receiving."}}
+```
+
 ## G4-B B11 — matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving and independent criterion review. Proposed MD: B11 three existing criteria, exact MII exposure/attention isolation and controlled actual material/received-history capital, explicit inferential endogeneity and retention-vs-person causal separation, manifest `11251dede79a2d7f0448b4dc8c6e8ec57e19b226`, no primary grade or new execution. Production research/consent and retention firewall, plural wellbeing validation and actual rights/exit held. Matching proposed JSON member:
