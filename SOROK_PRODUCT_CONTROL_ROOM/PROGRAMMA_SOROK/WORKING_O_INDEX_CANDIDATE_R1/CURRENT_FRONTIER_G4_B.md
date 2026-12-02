@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## A17 exact reciprocal application
+
+A16 B `c713bf3a77c3adb370092d8e062a6585dab4bb2a` → A17 candidate manifest `b33c3615778e43bb645da22788019552d87dee7e`, snapshot `f7b999ba6d4afdb757c41999bcc9e367fee8acc3`, 112/112 descriptors, 52 rounds. A17 `df50f8ff39ac8e75dbd041285caf9d2ed0f280d6` / `6e0a2c590ced980fba6f9d9aa9906bf05c00416a`, 16 exact fields/six cluster bytes and old manifest inverse; no new criterion IDs/grades. Original adverse care-cost scope conserved. See START_HERE/CIC/pair. B11 and A16 CI discovery pending: both check-runs/workflow event lists empty, combined status pending as last observed. No claim execution. Next: exact checkout verification and owner routes; assess B08 symbolic-life residual through SOROK71/Q-MEANINGSTRATA actual existing producers, distinguish common cause from self-myth and later action, avoid duplicating A17. Recheck actual A/MINE state before further claims.
+
 ## A16 exact reciprocal application
 
 B11 substantive `7722432c325a713bd642003819ad4120b3411616` → A16 candidate manifest `b2b6ebf338ad0f71cf583bae47a2b19543ea05fc`, snapshot `d3a5546d3b9522379203e1ab6ffd0a48df5404cb`, 111/111 actual descriptors, 51 rounds. A16 `fe5af44810d38553e667da0aedc8756cf6d90a73` / `a5bf1cde1f1a9a010d9e1ae597151558264c5837`, 14 exact fields/seven cluster bytes and old manifest inverse; no new criterion IDs/grades. A15 verified exact 17 B08–10 fields/three rounds no additional B application. See START_HERE/CIC/pair. B11 owner routes CO #7355039821, NEI #7355040661, pair #7355041456, A #7355042315; source CI observation pending. Next actual checkout/owner verification; reassess neglected symbolic life point-of-use historical inheritance, not duplicate A or MINE. Prior B11 pending A16 marker historical.

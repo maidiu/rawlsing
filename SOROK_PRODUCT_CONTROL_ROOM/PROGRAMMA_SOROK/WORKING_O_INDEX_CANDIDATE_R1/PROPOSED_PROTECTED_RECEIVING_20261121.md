@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B — A17 matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent paired receiving. Proposed MD: 16 exact A17 fields and original round `6e0a2c590ced980fba6f9d9aa9906bf05c00416a`, B manifest `b33c3615778e43bb645da22788019552d87dee7e`/snapshot `f7b999ba6d4afdb757c41999bcc9e367fee8acc3`; 191 criteria unchanged, no new execution or grade. Preserve exact adverse care-cost scope. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a17_reciprocal_intake":{"status":"COMMITTED_CANDIDATE_RECIPROCAL_RECEIVING__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","a_source":"df50f8ff39ac8e75dbd041285caf9d2ed0f280d6","original_round":"6e0a2c590ced980fba6f9d9aa9906bf05c00416a","manifest_blob":"b33c3615778e43bb645da22788019552d87dee7e","snapshot":"f7b999ba6d4afdb757c41999bcc9e367fee8acc3","fields":16,"criteria_added":0,"primary_grade_changes":0,"exact_inverse":true,"protected_received":false,"remaining":"Independent criterion review, full effective source replay, actual joined life circuit, MINE adverse care-cost owner correction, HOME and protected paired receiving."}}
+```
+
 ## G4-B — A16 matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent paired receiving. Proposed MD: 14 exact A16 fields and original round `a5bf1cde1f1a9a010d9e1ae597151558264c5837`, B manifest `b2b6ebf338ad0f71cf583bae47a2b19543ea05fc`/snapshot `d3a5546d3b9522379203e1ab6ffd0a48df5404cb`; 191 criteria unchanged, no new execution or grade. A15 exact reciprocal B08–B10 application verified separately. Matching proposed JSON member:
