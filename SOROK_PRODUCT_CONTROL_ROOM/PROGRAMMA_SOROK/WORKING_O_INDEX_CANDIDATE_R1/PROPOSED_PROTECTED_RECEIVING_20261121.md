@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B08 — matching proposed paired addition (not adopted)
+
+Proposed MD: B08 distinguishes acquired sign-specific significance from denotation and nonlexical practical reference; distinct actual collective outcome, independent routine acquisition and distinct subjective afterlife. R87 existing ensemble consumer and named historical execution narrow the prior outcome-only boundary; no full symbolic circuit or shared mind established. Eight existing criterion fields, manifest `b5677c8e991cb0ee617d8094d917ceb3abc7fc9d`, round `ba03a6afbbdf4b52145a72102a66ec066142f437`, no grade change. Protected R39+MII pair unchanged. Competent HOME/PROGRAMMA receiving and full effective replay held. Matching JSON:
+
+```json
+{"sorok_g4_b08_symbolic_plural_life":{"status":"CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"3ef53836c61fea63c22fb630bd01aff729ca9605","manifest_blob":"b5677c8e991cb0ee617d8094d917ceb3abc7fc9d","snapshot":"98ebf95857e6054fd13cdbc918331f1b782f2d14","round_blob":"ba03a6afbbdf4b52145a72102a66ec066142f437","criteria":["CO-CIC-005.02","CO-CIC-006.06","CO-CIC-010.01","CO-CIC-010.02","NEIGHBOR-CIC-013.01","NEIGHBOR-CIC-014.01","NEIGHBOR-CIC-014.03","NEIGHBOR-CIC-014.06"],"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"r87":"9928a747bbedd0b9af9ac1b5c52a24b396b4aaac","historical_job":141044881532,"new_runtime_execution":false,"protected_received":false,"remaining":"Exact current HOME and inherited predecessor inspected; selected existing SOROKUDA and O-Index routes consulted, not exhaustive historical parity or full effective HOMESPEC replay. R87 ensemble named normal tests directly read in raw exact-head job 141044881532, 51 each normal/optimized; no new organism execution, full criterion review, symbolic generalization or authority. Existing grades and prior adverse evidence conserved. No universal absence, compulsory expression, addiction/medical claim, collective mind or new engine."}}
+```
+
 ## G4-B A11/A12 reciprocal intake — matching proposed pair, not adopted
 
 Proposed MD: A11/A12 exact 24 criterion fields and two original rounds received on B candidate; preserve source-specific limits on attention/recognition/claim provenance and R65 received power/care versus learned legitimacy. No new criterion or grade. Manifest `52c3fe5538cf33ae462e03136ce6ae4aa1974509`; protected R39+MII pair unchanged. HQ_CURRENTNESS_HOLD: exact checkout CI, competent HOME and PROGRAMMA receiving. Matching proposed JSON member:
