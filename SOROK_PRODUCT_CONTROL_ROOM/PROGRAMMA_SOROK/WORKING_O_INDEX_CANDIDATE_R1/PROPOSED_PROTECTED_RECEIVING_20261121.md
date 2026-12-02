@@ -1,5 +1,46 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A19 — actual triadic interpretation and adverse ordinary recruitment contrast (2026-12-02)
+
+[A19 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A19-20261202.json) `5c1924c615522f05631013db38a9e6084fbf02af`; ten existing criteria, five clusters; manifest `2d2841a1346b4485d2f59f4bce8e92beb87b49e5`, snapshot `f5bf06071d810b5fb5bf1db82c59c01b538b62da`. MINE exact R87 author-local matched adverse receipt: different personally witnessed and admitted Other-model hypotheses survive cold reopening, but identical objective world, next situated projection and actor_attempt packet. Both WAIT by controlled callback; equality of decision inputs, not merely equal actions, is the adverse discriminator. Existing R26 qualified later witnessed developmental reader survives. No global absent-reader claim, no compulsory behavioral contrast, no A rerun or repair.
+
+Proposed matching MD/JSON member `A19_scoped_correspondence`; MD records same fields/disposition. Competent receiving only.
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A19-20261202",
+  "round_blob": "5c1924c615522f05631013db38a9e6084fbf02af",
+  "candidate_manifest_blob": "2d2841a1346b4485d2f59f4bce8e92beb87b49e5",
+  "candidate_snapshot": "f5bf06071d810b5fb5bf1db82c59c01b538b62da",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "criteria": [
+    "CO-CIC-015.01",
+    "CO-CIC-015.02",
+    "CO-CIC-017.01",
+    "CO-CIC-017.02",
+    "CO-CIC-017.03",
+    "CO-CIC-029.05",
+    "NEIGHBOR-CIC-016.01",
+    "NEIGHBOR-CIC-016.05",
+    "NEIGHBOR-CIC-016.07",
+    "NEIGHBOR-CIC-022.01"
+  ],
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "Ten existing fields; exact MINE author-local adverse ordinary recruitment receipt and retained positive triadic admission/later developmental reader; no independent rerun, no repair or grade change.",
+  "holds": [
+    "effective replay",
+    "external currentness/lease",
+    "independent review",
+    "HOME incorporation",
+    "paired protected receiving"
+  ]
+}
+```
+
 ## A18 — asynchronous personal receipt, independent closure and exact B11 reciprocal intake (2026-12-02)
 
 [A18 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A18-20261202.json) `834ab2e5120c313737911f44f34521f99f526dd6`; seven A criteria plus three original B11 fields in six clusters. [Original B11](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B11.json) `7e8177e4fdafd0d5e72e0477c8da7608a0353f52`, exact original bytes and two entire cluster blobs. Manifest `74a11076140181f6a2aa11e0e3c960bfc87542a4`, snapshot `f2c154971765a21ae51f649575e4672f88067630`. B11 candidate intake provisional: source CI not surfaced, no primary grade change. R29/R36 actual send, separate delivery, actor-selected private opening and optional historically operative memory; same objective withdrawal, later actual EAT only in opened/formed arm under controlled policy, otherwise WAIT. No human comprehension, actor-generated outbound or product-account proof.
