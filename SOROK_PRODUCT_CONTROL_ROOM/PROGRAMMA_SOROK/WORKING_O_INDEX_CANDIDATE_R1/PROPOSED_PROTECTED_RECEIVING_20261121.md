@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B A11/A12 reciprocal intake — matching proposed pair, not adopted
+
+Proposed MD: A11/A12 exact 24 criterion fields and two original rounds received on B candidate; preserve source-specific limits on attention/recognition/claim provenance and R65 received power/care versus learned legitimacy. No new criterion or grade. Manifest `52c3fe5538cf33ae462e03136ce6ae4aa1974509`; protected R39+MII pair unchanged. HQ_CURRENTNESS_HOLD: exact checkout CI, competent HOME and PROGRAMMA receiving. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b_a11_a12_reciprocal_intake":{"status":"CANDIDATE_DOCUMENTARY_RECEIVING__CHECKOUT_CI_AND_PROTECTED_HELD","source_a":"58af7ce5a63e555b33ece4a595665e618d664a0d","predecessor":"e2de08caa71012af7960e2eb8f037252fbf28149","manifest_blob":"52c3fe5538cf33ae462e03136ce6ae4aa1974509","snapshot":"0c5930ee8dcd906182adbb3063ba4d3f6972877f","criteria_enriched":24,"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"round_blobs":["78b256697679e9b310ca0702fa9d27d7df83c8a2","3ddcd48e14997cb224c57cae91710a0d91b1a2b8"],"new_runtime_execution":false,"protected_received":false,"remaining":"Independent criterion review, full effective source replay, actual HOME incorporation and competent protected paired receiving"}}
+```
+
 ## G4-B B07 — matching proposed paired addition (not adopted), 2026-12-02
 
 HQ_CURRENTNESS_HOLD — competent PROGRAMMA receiving, exact checkout CI and full effective parent replay. Proposed MD: Lawful source-qualified prospective pending authority differs from elapsed opportunity, missed actual commitment and causal closure through already-admitted incompatible dependent history. Independent later events may proceed without blanket freeze. CO-CIC-025.02 literal non-retroactivity requires this scope qualification; original text and grade conserved. Five existing criteria enriched, manifest `6141ba38806ef6b08a5ea1a1e42a468265e20dcd`, round `4c46d2fcc99b5d1e8c666ce31f965fa3b50b66ec`, no primary grade change or new runtime. Previous B07 proposal-only status superseded at candidate scope. Protected base R39+MII unchanged. Matching proposed JSON member (replace historical B07 proposal-only member, not protected state):
