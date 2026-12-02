@@ -141,7 +141,9 @@ def extend(bundle,c,g):
     b07=extend_b07(bundle,g,lock,anchor,defs)
     from neighbor_mine_actual_wage import extend_wage
     wage=extend_wage(bundle,g,lock,anchor,defs)
-    return {"wage":wage,"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"]+wage["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"]+wage["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"]+wage["constituent_comparisons"],"required_relation_objects":b07["required_relations"]+wage["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"]+wage["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
+    from neighbor_mine_actual_reproduction import extend_reproduction
+    reproduction=extend_reproduction(bundle,g,lock,anchor,defs)
+    return {"reproduction":reproduction,"wage":wage,"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"]+wage["relations"]+reproduction["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"]+wage["comparisons"]+reproduction["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"]+wage["constituent_comparisons"]+reproduction["constituent_comparisons"],"required_relation_objects":b07["required_relations"]+wage["required_relations"]+reproduction["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"]+wage["transformations"]+reproduction["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
 def view(c,focus=None,limit=5,offset=0,lane=None):
     from neighbor_mine_org import current,participant_bindings
     require(1<=limit<=30 and offset>=0,"ACTUAL_QUERY_BOUND")
@@ -150,10 +152,12 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
     if lane:where+=" AND o.id LIKE ?";args+=["ACTUAL:SEAM/"+("NEIGHBORMULCH/" if lane=="NEIGHBOR" else "ORACLE/UM_SOROK_ORGANISM_R3/")+"%"]
     def hasgrade(grade):
         return "EXISTS(SELECT 1 FROM org_participant p JOIN org_head h ON h.version=p.version JOIN org_version v ON v.version=h.version WHERE p.endpoint_id=o.id AND v.object_id LIKE 'ACTUAL-REL:R87:%' AND v.grade='"+grade+"')"
-    executed=hasgrade("ACTUAL_SOURCE_INSPECTED_NAMED_SOURCEFREE_WITNESS");boundary=hasgrade("ACTUAL_SOURCE_INSPECTED_ROUTE_BOUNDARY")
+    executed=hasgrade("ACTUAL_SOURCE_INSPECTED_NAMED_SOURCEFREE_WITNESS");boundary=hasgrade("ACTUAL_SOURCE_INSPECTED_ROUTE_BOUNDARY");adverse=hasgrade("ACTUAL_SOURCE_INSPECTED_LOCAL_SOURCEFREE_ADVERSE")
     def tally(extra=""):return c.execute("SELECT count(*) FROM org_object o WHERE "+where+extra,args).fetchone()[0]
     count=tally();named=tally(" AND "+executed);only=tally(" AND "+boundary+" AND NOT "+executed);both=tally(" AND "+boundary+" AND "+executed);neither=tally(" AND NOT "+executed+" AND NOT "+boundary)
     require(named+only+neither==count,"ACTUAL_COVERAGE_PARTITION")
+    adverse_count=tally(" AND "+adverse);adverse_only=tally(" AND "+adverse+" AND NOT "+executed+" AND NOT "+boundary);neither_any=neither-adverse_only
+    require(named+only+adverse_only+neither_any==count,"ACTUAL_ALL_EVIDENCE_PARTITION")
     rows=c.execute("SELECT o.id FROM org_object o WHERE "+where+" AND NOT "+executed+" AND NOT "+boundary+" ORDER BY o.id LIMIT ? OFFSET ?",args+[limit,offset]).fetchall()
     specwhere="";sa=[]
     if lane:specwhere=" AND id LIKE ?";sa=[lane+"-%"]
@@ -192,11 +196,12 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             "objects_participating_in_inspected_relation_witness":named,"objects_without_this_slice_witness":count-named,
             "named_sourcefree_witness_participants":named,"source_boundary_only_participants":only,"named_and_boundary_participants":both,
             "participants_in_either_relation_grade":named+only,"objects_without_either_relation_grade":neither,
+            "local_adverse_participants":adverse_count,"local_adverse_only_participants":adverse_only,"objects_without_any_relation_grade":neither_any,
             "unassessed_sample":[x[0] for x in rows],"specified_parent_count":spec_count,"parents_with_this_proposed_correspondence":compared("specified_requirement"),
             "specified_constituent_count":leaf_count,"constituents_with_this_proposed_correspondence":compared("specified_constituent"),
             "actual_state_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='actual_state'").fetchone()[0],
             "required_relation_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='required_relation'").fetchone()[0],
             "transformation_total":len(rr),"transformation_collection_lane":"GLOBAL_UNFILTERED" if lane else "ALL_LANES","transformation_scope":"GLOBAL" if not focus else "FOCUSED_DIRECT_OR_ADJACENT","qualified_transformations":[dict(current(c,x,True),retrieval_qualification=("DIRECT_FOCUS_OR_CORRESPONDENCE_BASIS" if x in direct_tf else "ADJACENT_SHARED_WITNESS_NOT_DIRECT_REQUIREMENT" if focus else "GLOBAL_UNFOCUSED")) for x in rr[offset:offset+limit]],"focused_relations_and_correspondence":focused,
-            "qualification":"No relation in this tranche is neither absence nor lack of implementation. Named sourcefree witness and source-only boundary distinct. Constituent comparisons not closed conditions. Actual candidate not protected."}
+            "qualification":"No relation in this tranche is neither absence nor lack of implementation. Named sourcefree witness, source-only boundary and scoped local sourcefree adverse distinct. Legacy either-grade counts exclude adverse-only objects; all-evidence count separately exposed. Constituent comparisons not closed conditions. Actual candidate not protected."}
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);a.add_argument("--b07-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve(),p.b07_review.resolve())

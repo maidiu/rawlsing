@@ -7,8 +7,8 @@ from neighbor_mine_r2 import rehash
 from neighbor_mine import sha
 b=Path(__file__).resolve().parent; lock=sha((b/'r2_source_locks.json').read_bytes());m=validate(b,lock)
 c=sqlite3.connect(b/'neighbor_mine.sqlite');p=json.loads((b/'wage_spec_pins.json').read_text());q=view(c,limit=30)
-assert len(p)==40 and q['parents_with_this_proposed_correspondence']==27 and q['constituents_with_this_proposed_correspondence']==46
-assert q['named_sourcefree_witness_participants']==64 and q['source_boundary_only_participants']==10 and q['objects_without_either_relation_grade']==902
+assert len(p)==40 and q['parents_with_this_proposed_correspondence']==40 and q['constituents_with_this_proposed_correspondence']==103
+assert q['named_sourcefree_witness_participants']==83 and q['source_boundary_only_participants']==10 and q['objects_without_either_relation_grade']==883
 for i,v,parent,keys,j,r in p:
  ident='CORRESPONDENCE:R87:WAGE:'+i;vrow=current(c,ident,True);assert vrow['payload']['judgment']==j
  pins=participant_bindings(c,vrow['version']);assert pins[0]['asserted_endpoint']['version']==v and all(x['disposition']=='EXACT_PIN_CURRENT' for x in pins)
