@@ -1,5 +1,63 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-A A12 — care, actual power and learned legitimacy (2026-12-02)
+
+Proposed paired append only, not adopted. MD add heading `sorok_g4_a12_constitutive_correspondence` with the same exact fields; JSON append this top-level member, preserve all prior records. HQ_CURRENTNESS_HOLD; competent PROGRAMMA receiver only.
+
+```json
+{
+  "sorok_g4_a12_constitutive_correspondence": {
+    "status": "SCOPED_DOCUMENTARY_CORRESPONDENCE_CANDIDATE__PROTECTED_RECEIVING_HELD",
+    "candidate_base": "b02dbb62482f01fc9a84ead19b845cf3db9b5b72",
+    "manifest_blob": "d3914a7f8b036710362f8c11e053ec0b052cea26",
+    "partition_snapshot": "9dc0a9e7e9634f2e820205d511a732867805b459",
+    "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A12-20261202",
+    "criteria": [
+      "CO-CIC-007.02",
+      "CO-CIC-007.05",
+      "CO-CIC-020.01",
+      "CO-CIC-020.02",
+      "CO-CIC-020.03",
+      "CO-CIC-021.01",
+      "CO-CIC-021.03",
+      "CO-CIC-022.01",
+      "CO-CIC-022.02",
+      "NEIGHBOR-CIC-011.01",
+      "NEIGHBOR-CIC-020.03"
+    ],
+    "r87": {
+      "head": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+      "job": 141044881443,
+      "scope": "Raw exact checkout, five named R65 cases pass in normal and optimized, 773 each. No local organism run."
+    },
+    "source_receipts": [
+      {
+        "lane": "NEIGHBOR-MINE B07",
+        "head": "1ab354d085428dac374721b323beeaaf03f3a5e5",
+        "blob": "6a024be466f9931897e4d34aa9aa513bb6253920",
+        "disposition": "Preserve R18/R24 scoped limitations; supersede only specific reader/action UNASSESSED with B08/R65."
+      },
+      {
+        "lane": "NEIGHBOR-MINE B08",
+        "head": "3a175f2995daaa7c52ea624dbed7e2e7a79fc5e7",
+        "disposition": "Exact R65 positive source and execution rechecked; apparatus version/leaf/pagination findings separate, no claim of independent A retest."
+      },
+      {
+        "lane": "NEIGHBOR-MINE A",
+        "head": "60629415b3c59ed1016d21aaedb9100c30af0ca6",
+        "blob": "7cf2ebe49905e035be5d23cfbc021a0cefce4d9b",
+        "disposition": "STATUS reports B07 author execution and new repair independent retest held; direct-vs-shared residual qualification outstanding. Not authoritative actual criterion acceptance."
+      }
+    ],
+    "protected_pair_unchanged": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "remaining": "Learned legitimate genre/authority and absent-origin recruitment to actual supportive or resistant action and independent world consequence; independent criterion/effective replay, HOME and protected receiving held."
+  }
+}
+```
+
 ## G4-A A11 — finite attention, actual participation and assertion provenance (2026-12-02)
 
 Proposed matching protected pair append, not adopted: MD add heading `sorok_g4_a11_constitutive_correspondence` and same exact values as below; JSON append this top-level member, retain all prior values. Competent PROGRAMMA receiver; no protected lease; HQ_CURRENTNESS_HOLD.

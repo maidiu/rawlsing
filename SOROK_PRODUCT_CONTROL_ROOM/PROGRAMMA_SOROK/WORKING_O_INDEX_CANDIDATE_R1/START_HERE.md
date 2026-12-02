@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## G4-A A12 — care, actual power and learned legitimacy (2026-12-02)
+
+[Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a12--care-actual-power-and-learned-legitimacy-2026-12-02) / [machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A12-20261202.json). Eleven existing criteria, six clusters. R65 qualified personally received power → contextual care/association revision → controlled actual later action; separate actual material feeding sustains selective sanction despite collective formal reform. Supersedes B07 specific reader unassessed only; learned authority/legitimate genre causing the supportive act and absent-origin recruitment still held. No duplicate machinery, no grade changes. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
 ## G4-A A11 — finite attention, actual participation and assertion provenance (2026-12-02)
 
 [Readable synthesis](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a-a11--finite-attention-actual-participation-and-assertion-provenance-2026-12-02) / [machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A11-20261202.json). 13 existing criteria, five partitions; R87 MII recognition provenance extension, actual LOOK not comprehension, CO R56 acquired focal nomination vs independent visitor acuity, positive prompted-LOOK weight as scoped anti-loop residual, and actual performed part vs claim/settlement/returned human choice. Prior round/order/grades/routes conserved. Full effective replay and independent review held. [Permanent A frontier](CURRENT_FRONTIER_G4_A.md).
