@@ -1,5 +1,13 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## G4-B B11 — matching proposed paired addition (not adopted)
+
+HQ_CURRENTNESS_HOLD — competent PROGRAMMA paired receiving and independent criterion review. Proposed MD: B11 three existing criteria, exact MII exposure/attention isolation and controlled actual material/received-history capital, explicit inferential endogeneity and retention-vs-person causal separation, manifest `11251dede79a2d7f0448b4dc8c6e8ec57e19b226`, no primary grade or new execution. Production research/consent and retention firewall, plural wellbeing validation and actual rights/exit held. Matching proposed JSON member:
+
+```json
+{"sorok_g4_b11_research_firewall_and_flourishing":{"status":"COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_PROTECTED_RECEIVING_HELD","predecessor":"2428be13774ad9efe52abd61b40f720bcb17706c","manifest_blob":"11251dede79a2d7f0448b4dc8c6e8ec57e19b226","snapshot":"6d6ab1a7b1e200a1434297b1eaa18b251858eb43","round_blob":"7e8177e4fdafd0d5e72e0477c8da7608a0353f52","criteria":["CO-CIC-031.01","NEIGHBOR-CIC-021.01","NEIGHBOR-CIC-021.02"],"added_fields":3,"added_criteria":0,"primary_grade_changes":0,"exact_inverse":true,"new_runtime_execution":false,"protected_received":false,"remaining":"R87 exact scoped MII presentation/attention/exposure isolation and controlled material/reception paths are positive capital, not a complete production research/retention firewall or valid wellbeing/clinical model. Need actual separated consent/purpose/storage/access and producer/consumer audits of settings/research/retention signals, exposure provenance sufficient for specific claims, lawful public product exit, plural domain-specific causal effects and independently reviewed full joined actor/world circuit. No new scientific, legal, product, protected or upstream authority; no generic new subsystem or universal absence. Full effective source replay held."}}
+```
+
 ## G4-B B10 — matching proposed paired addition (not adopted)
 
 HQ_CURRENTNESS_HOLD — competent paired receiving and independent criterion review. Proposed MD: B10 exact material peer relation versus lawful thin human attempt and translation, five existing criteria enriched, manifest `500df07e10ce599aa2496c023fb0f9b0cd00d65d`, no new IDs/grade/runtime. R87 R13 actual qualified material debit, no synthetic visitor actor and distinct later controlled recruitment; no exact SES/translation/rights implementation proof. Matching proposed JSON member:

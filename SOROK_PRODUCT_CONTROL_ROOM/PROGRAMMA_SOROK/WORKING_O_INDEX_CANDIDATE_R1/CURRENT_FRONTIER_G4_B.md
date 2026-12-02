@@ -1,5 +1,9 @@
 # SOROK-G4-HQ-B — permanent continuation frontier
 
+## B11 application checkpoint
+
+B11 manifest `11251dede79a2d7f0448b4dc8c6e8ec57e19b226`, snapshot `6d6ab1a7b1e200a1434297b1eaa18b251858eb43`, round `7e8177e4fdafd0d5e72e0477c8da7608a0353f52`; three fields CO031/NEI021, exact two cluster + manifest inverse, 110 descriptors/50 rounds. [Round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B11.json), readable + paired proposal. Current CO HOME L852–861/NEI L375–389, SOROK59/83/62, Court10/D003. R87 actual MII finite exposure and derivative learning changes selected surface with world/actor held, no complete research consent/firewall or population inference; R19 actual refusal/acceptance, R26 actual private memory and later controlled recruitment, no absent human act; A12/R65 opposed actual care/power, not universal flourishing diagnosis. No clinical or rights grant, new execution or grade. B08–B10 exact 17 fields and three original rounds verified on A fe5af44810d38553e667da0aedc8756cf6d90a73; A15 receipt only, A16 pending 14 fields. B10 final bank CI success metadata. Next exact B11 readback/CI/owner routes, A16 exact reciprocal intake, reassess remaining symbolic-life residual and actual authority. Prior checkpoint retained below as historical.
+
 2026-12-02 | B09/B10 and A14 exact reciprocal intake; user “GO”. This is a checkpoint, not source authority. Resolve live branch/PR, OATH, pair, competent custody and actual relevant evidence anew. Isolated B writer receipt [7353753002](https://github.com/maidiu/rawlsing/pull/1449#issuecomment-7353753002); terminal release in PR #1449 discussion. No repeating completed rounds/migration.
 
 ## Latest substantive head
