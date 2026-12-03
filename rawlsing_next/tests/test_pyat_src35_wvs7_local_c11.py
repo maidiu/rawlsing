@@ -645,5 +645,73 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 self.assertEqual(before,{p:digest(p) for p,_ in pairs})
 
 
+                # End-to-end owner-phased physical entrance. The fixture custodian
+                # observes each produced receipt then independently supplies the
+                # next pinned plan. No survey-specific runtime or real grant.
+                full_root=root/"operator-full-carriers"
+                full_custody=root/"operator-full-physical-custody"
+                full_index=full_custody/"country_receipts.json"
+                full_physical=root/"operator-full-physical.json"
+                full_plan=plan|{"carrier_directory":str(full_root),"receipt_directory":str(full_custody)}
+                full_physical.write_text(json.dumps(full_plan,sort_keys=True))
+                full_provider=root/"operator-full-provider.py"
+                full_provider.write_text(provider.read_text().replace(
+                    'assert profile_sha256 == '+repr(digest(profile_path)),
+                    'assert profile["carrier_directory"] == '+repr(str(full_root))))
+                selected_full={"owner_receipt":{"grade":"GENERATED_TEST_ONLY"},
+                    "closure":{"implementation_sha":head,"entrypoint":"tools/pyat_src04_original_preparation.py",
+                    "source_class":"ORIGINAL_SOURCE","operation":"source-to-C11",
+                    "execution_protocol":PHASED_PROTOCOL,"phases":["build-physical","prepare","reopen"],
+                    "bound_identity":{k:full_plan[k] for k in ("source_id","qualified_config_file_sha256",
+                        "qualified_config_canonical_sha256","partition_variable","carrier_directory")},
+                    "phase_providers":{"build-physical":{"path":str(physical_provider),"sha256":digest(physical_provider)},
+                        **{phase:{"path":str(full_provider),"sha256":digest(full_provider)}
+                           for phase in ("prepare","reopen")}}}}
+                def full_dispatch_plan(phase,argv):
+                    return {"source_id":cfg.source_id,"invocation_ready":True,"invocation_available":True,
+                        "holds":[],"selection_class":"PROVISIONAL_OWNER_DISPATCH",
+                        "native_authority":"INCUMBENT_OWNER_GATE_REQUIRED","operational_selection":selected_full,
+                        "invocation_plan":[{"phase":phase,"cwd":str(repo),
+                            "argv":[sys.executable,"-m",RUNNER,phase,"--expected-head",head,*argv]}]}
+                full_start=full_dispatch_plan("build-physical",["--physical-plan",str(full_physical),
+                    "--physical-plan-sha256",digest(full_physical),"--construction-provider",str(physical_provider),
+                    "--construction-provider-sha256",digest(physical_provider)])
+                full_profile=root/"operator-full-profile.json"
+                full_entries=[]
+                def full_custodian():
+                    if not full_entries:
+                        doc=profile|{"carrier_directory":str(full_root),"receipt_index_path":str(full_index),
+                                     "receipt_index_sha256":digest(full_index)}
+                        full_profile.write_text(json.dumps(doc,sort_keys=True))
+                        for i,item in enumerate(json.loads(full_index.read_text())["receipts"]):
+                            full_entries.append({"partition_key":item["receipt"]["country_key"],
+                                "private_output":str(root/f"operator-full-{i}"),
+                                "pin_file":str(root/"operator-full-pins"/f"pin-{i}.json"),
+                                "pin_sha256":None,"save_receipt_sha256":None})
+                        phase="prepare"
+                    else:
+                        phase="reopen"
+                        for item in full_entries:
+                            item["pin_sha256"]=digest(Path(item["pin_file"]))
+                            item["save_receipt_sha256"]=digest(Path(item["private_output"])/"prepare.receipt.json")
+                    path=root/f"operator-full-{phase}.json"
+                    path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
+                        "profile_sha256":digest(full_profile),"phase":phase,"partitions":full_entries},sort_keys=True))
+                    return full_dispatch_plan(phase,["--profile-file",str(full_profile),"--profile-sha256",digest(full_profile),
+                        "--construction-provider",str(full_provider),"--construction-provider-sha256",digest(full_provider),
+                        "--partition-plan",str(path),"--partition-plan-sha256",digest(path),"--require-whole-wave"])
+                outcome,code=dispatch(full_start,repo,resolve_next=full_custodian)
+                self.assertEqual(code,0,outcome)
+                self.assertEqual(outcome["completed_phases"],["build-physical","prepare","reopen"])
+                self.assertEqual(len(full_entries),2)
+                for item in full_entries:
+                    p=Path(item["private_output"])
+                    a=json.loads((p/"prepare.receipt.json").read_text())
+                    b=json.loads((p/"reopen.receipt.json").read_text())
+                    self.assertEqual(a["release_identity"],b["release_identity"])
+                    self.assertEqual(a["preparation_sha256"],b["preparation_sha256"])
+                self.assertEqual(before,{p:digest(p) for p,_ in pairs})
+
+
 if __name__ == "__main__":
     unittest.main()

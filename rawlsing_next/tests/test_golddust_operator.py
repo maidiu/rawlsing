@@ -92,14 +92,16 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
     closure.update(execution_protocol=g.PHASED_PROTOCOL, phases=["prepare","reopen"],
                    phase_providers={phase: {"path":str(provider),"sha256":provider_sha}
                                     for phase in ["prepare","reopen"]}, bound_identity=identity)
+    pin_bytes=b"fixture-pin"
+    receipt_bytes=b"fixture-receipt"
     def plan(phase, suffix=""):
         p = copy.deepcopy(base)
         partition=tmp_path/(phase+suffix+".json")
         partition.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
             "profile_sha256":psha,"phase":phase,"partitions":[{"partition_key":"key",
             "private_output":str(tmp_path/("output"+suffix)), "pin_file":str(tmp_path/"pin.json"),
-            "pin_sha256":None if phase=="prepare" else "e"*64,
-            "save_receipt_sha256":None if phase=="prepare" else "f"*64}]}))
+            "pin_sha256":None if phase=="prepare" else hashlib.sha256(pin_bytes).hexdigest(),
+            "save_receipt_sha256":None if phase=="prepare" else hashlib.sha256(receipt_bytes).hexdigest()}]}))
         p["invocation_plan"]=[{"phase":phase,"cwd":str(tmp_path),
             "argv":["python","-m",g.RUNNER,phase,"--expected-head",head,
                     "--profile-file",str(profile),"--profile-sha256",psha,
@@ -111,12 +113,25 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
     calls=[]
     def run(argv,**kw):
         calls.append(argv[3])
+        if argv[3]=="prepare":
+            (tmp_path/"pin.json").write_bytes(pin_bytes)
+            (tmp_path/"output").mkdir(exist_ok=True)
+            (tmp_path/"output"/"prepare.receipt.json").write_bytes(receipt_bytes)
         return type("Result",(),{"returncode":0})()
     monkeypatch.setattr(g.subprocess,"run",run)
     a,b=plan("prepare"),plan("reopen")
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:b)
     assert code==0 and out["completed_phases"]==["prepare","reopen"] and calls==["prepare","reopen"]
+    bad=copy.deepcopy(b)
+    bad_argv=bad["invocation_plan"][0]["argv"]
+    bad_path=tmp_path/"bad-pins.json"
+    bad_doc=json.loads(Path(bad_argv[bad_argv.index("--partition-plan")+1]).read_text())
+    bad_doc["partitions"][0]["pin_sha256"]="0"*64
+    bad_path.write_text(json.dumps(bad_doc))
+    bad_argv[bad_argv.index("--partition-plan")+1]=str(bad_path)
+    bad_argv[bad_argv.index("--partition-plan-sha256")+1]=hashlib.sha256(bad_path.read_bytes()).hexdigest()
     for successor,reason in [
+        (bad,"RECEIPT_DRIFT"),
         ({"holds":["INDEPENDENT_PIN_NOT_ISSUED"]},"INDEPENDENT_PIN_NOT_ISSUED"),
         (a,"EXPECTED_SINGLE_NEXT_PHASE"),
         (plan("reopen","-other"),"CUSTODY_DRIFT"),

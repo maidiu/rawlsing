@@ -217,12 +217,15 @@ def phase_inputs(plan, runtime, head, expected_phase):
     entries = partition.get("partitions")
     require(isinstance(entries, list) and bool(entries), "GOLDDUST_PARTITION_PLAN_EMPTY")
     custody = {}
+    held_pins = {}
     for entry in entries:
         key = entry["partition_key"]
         require(key not in custody, "GOLDDUST_DUPLICATE_PARTITION")
         custody[key] = (entry["private_output"], entry["pin_file"])
+        if phase == "reopen":
+            held_pins[key] = (entry["pin_sha256"], entry["save_receipt_sha256"])
     return argv, {"index_path": bound["receipt_index_path"], "index_sha256": bound["receipt_index_sha256"],
-                  "profile_sha256": values["--profile-sha256"], "custody": custody}
+                  "profile_sha256": values["--profile-sha256"], "custody": custody, "held_pins": held_pins}
 
 
 def dispatch_phased(plan, runtime, *, resolve_next):
@@ -245,6 +248,9 @@ def dispatch_phased(plan, runtime, *, resolve_next):
     sid = plan.get("source_id")
     completed = []
     previous = None
+    observed_index_sha = None
+    observed_pins = None
+    from tools.pyat_src04_original_preparation import digest
     for phase in phases:
         try:
             require(plan.get("operational_selection") == selected and plan.get("source_id") == sid,
@@ -256,12 +262,26 @@ def dispatch_phased(plan, runtime, *, resolve_next):
             if previous is not None:
                 require(previous["index_path"] == material["index_path"],
                         "GOLDDUST_PHYSICAL_HANDOFF_DRIFT")
+                if observed_index_sha is not None:
+                    require(material.get("index_sha256") == observed_index_sha,
+                            "GOLDDUST_PHYSICAL_HANDOFF_RECEIPT_DRIFT")
                 if "profile_sha256" in previous:
-                    require(previous == material, "GOLDDUST_PREPARE_REOPEN_CUSTODY_DRIFT")
+                    require(all(previous[k] == material[k] for k in
+                                ("index_sha256", "profile_sha256", "custody")),
+                            "GOLDDUST_PREPARE_REOPEN_CUSTODY_DRIFT")
+                    require(material["held_pins"] == observed_pins,
+                            "GOLDDUST_PREPARE_REOPEN_RECEIPT_DRIFT")
             # Same interpreter that authenticated the operator, not PATH's python.
             result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False)
             require(result.returncode == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result.returncode))
             completed.append(phase)
+            # Observations constrain subsequent owner-issued pins; they are
+            # never written as authority or used to generate successor plans.
+            if phase == "build-physical":
+                observed_index_sha = digest(Path(material["index_path"]))
+            elif phase == "prepare":
+                observed_pins = {key: (digest(Path(pin)), digest(Path(out)/"prepare.receipt.json"))
+                                 for key, (out, pin) in material["custody"].items()}
             previous = material
         except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
             return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
