@@ -318,12 +318,24 @@ def execute_country_phase(args, *, source_id, path, receipt, projection, source_
         private_dir(args.private_output);private_dir(args.pin_file.parent)
         require(min(shutil.disk_usage(args.private_output).free,shutil.disk_usage(args.pin_file.parent).free)>=RESERVE,"INSUFFICIENT_DISK_RESERVE")
         pin=None
-        if args.phase=="prepare":
+        # Only an independently pinned batch plan may explicitly reuse
+        # completed material. A new/single diagnostic still refuses overwrite.
+        reuse_prepared=args.phase=="prepare" and getattr(args,"reuse_prepared",False)
+        reopen_receipt_sha=getattr(args,"reopen_receipt_sha256",None)
+        reuse_reopened=args.phase=="reopen" and reopen_receipt_sha is not None
+        old_reopen=None
+        if args.phase=="prepare" and not reuse_prepared:
             require(not preparation.exists() and not args.pin_file.exists()
                     and not (args.private_output/"prepare.receipt.json").exists(),
                     "UNRECEIPTED_OR_ALREADY_EXISTING_PREPARATION__NO_OVERWRITE")
         else:
-            require(not (args.private_output/"reopen.receipt.json").exists(),"REOPEN_RECEIPT_ALREADY_EXISTS")
+            if args.phase=="reopen":
+                if reuse_reopened:
+                    old_reopen=checked_json(args.private_output/"reopen.receipt.json",reopen_receipt_sha)
+                    require(type(old_reopen) is dict and old_reopen.get("phase")=="I02_REOPEN_EXECUTED__NO_INVESTIGATION",
+                            "RETAINED_REOPEN_RECEIPT_SCHEMA_MISMATCH")
+                else:
+                    require(not (args.private_output/"reopen.receipt.json").exists(),"REOPEN_RECEIPT_ALREADY_EXISTS")
             require(args.pin_sha256 is not None and args.save_receipt_sha256 is not None,
                     "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
             old=checked_json(args.private_output/"prepare.receipt.json",args.save_receipt_sha256)
@@ -337,12 +349,18 @@ def execute_country_phase(args, *, source_id, path, receipt, projection, source_
                     and old.get("preparation_sha256")==pin.artifact_sha256
                     and old.get("preparation_bytes")==pin.artifact_bytes,
                     "PREPARATION_RECEIPT_PIN_BINDING_MISMATCH")
+            if reuse_reopened:
+                require(all(old_reopen.get(k)==old.get(k) for k in (
+                    "country","physical_sha256","physical_bytes","preparation_sha256","preparation_bytes",
+                    "pin_sha256","pin_bytes","routing_proof_present","release_identity"))
+                    and old_reopen.get("investigation_executed") is False,
+                    "RETAINED_REOPEN_RECEIPT_BINDING_MISMATCH")
         t=time.monotonic();cpu=time.process_time()
         identity,produced=prepare_country_release(path,receipt,projection,
             require_source_current=source_current,require_preparation_current=retention_current,
             preparation_path=preparation,preparation_pin=pin)
         require(retention_current() is True,"RETENTION_NOT_CURRENT")
-        if args.phase=="prepare":
+        if args.phase=="prepare" and not reuse_prepared:
             save_new(args.pin_file,dataclasses.asdict(produced))
         else:
             require(produced==pin and old["release_identity"]==identity.as_dict()
@@ -359,8 +377,24 @@ def execute_country_phase(args, *, source_id, path, receipt, projection, source_
                  "cpu_seconds":time.process_time()-cpu,"investigation_executed":False}
         require(retention_current() is True,"RETENTION_NOT_CURRENT")
         target=args.private_output/f"{args.phase}.receipt.json"
-        save_new(target,summary)
-        print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
+        if reuse_prepared or reuse_reopened:
+            # The incumbent cold owner has just authenticated the same
+            # physical/projection/ABI/sidecar closure. Never replace old proof.
+            held=args.save_receipt_sha256 if reuse_prepared else reopen_receipt_sha
+            require(digest(target)==held and digest(args.pin_file)==args.pin_sha256
+                    and digest(args.private_output/"prepare.receipt.json")==args.save_receipt_sha256,
+                    "RETAINED_CUSTODY_DRIFT_AFTER_REVALIDATION")
+            if reuse_reopened:
+                require(all(old_reopen.get(k)==summary[k] for k in (
+                    "country","physical_sha256","physical_bytes","preparation_sha256","preparation_bytes",
+                    "pin_sha256","pin_bytes","routing_proof_present","release_identity","investigation_executed")),
+                    "RETAINED_REOPEN_EXACT_PARITY_FAILURE")
+            summary["phase"]=("I02_PREPARE_REUSED__COLD_VERIFIED__NO_INVESTIGATION" if reuse_prepared
+                else "I02_REOPEN_REEXECUTED__RETAINED_RECEIPT_CONSERVED__NO_INVESTIGATION")
+            print(json.dumps({**summary,"retained_receipt_sha256":held,"new_receipt_written":False}),flush=True)
+        else:
+            save_new(target,summary)
+            print(json.dumps({**summary,"receipt_sha256":digest(target)}),flush=True)
         return
 
 
@@ -470,6 +504,9 @@ def load_bound_partition_plan(args):
     A prepare/reopen plan may select one or many exact retained partitions.
     Each partition owns its distinct preparation directory and independent
     pin destination. Reopen requires independently held per-partition digests.
+    Completed partitions may be explicitly reused only with independently
+    held preparation pins/receipts and actual cold verification. An existing
+    reopen receipt additionally needs its independently held digest.
     No automatic reuse or discovery of unreceipted output.
     """
     require(args.partition_plan is not None and args.partition_plan_sha256 is not None
@@ -492,7 +529,8 @@ def load_bound_partition_plan(args):
     def sha(value):
         return type(value) is str and len(value)==64 and all(x in "0123456789abcdef" for x in value)
     for item in plan["partitions"]:
-        require(type(item) is dict and set(item)==fields
+        require(type(item) is dict and (set(item)==fields
+                    or (args.phase=="reopen" and set(item)==fields|{"reopen_receipt_sha256"}))
                 and all(type(item[x]) is str and bool(item[x]) for x in
                         ("partition_key","private_output","pin_file")),
                 "BOUND_PARTITION_PLAN_ENTRY_MISMATCH")
@@ -506,8 +544,11 @@ def load_bound_partition_plan(args):
             require(sha(item["pin_sha256"]) and sha(item["save_receipt_sha256"]),
                     "INDEPENDENT_HELD_PIN_AND_SAVE_RECEIPT_SHA_REQUIRED")
         else:
-            require(item["pin_sha256"] is None and item["save_receipt_sha256"] is None,
-                    "PREPARE_PLAN_MUST_NOT_CLAIM_FUTURE_PINS")
+            require((item["pin_sha256"] is None and item["save_receipt_sha256"] is None)
+                    or (sha(item["pin_sha256"]) and sha(item["save_receipt_sha256"])),
+                    "EXACT_PAIRED_RETAINED_PREPARATION_PINS_REQUIRED")
+        if "reopen_receipt_sha256" in item:
+            require(sha(item["reopen_receipt_sha256"]),"EXACT_RETAINED_REOPEN_RECEIPT_PIN_REQUIRED")
         resolved_output=output.resolve();resolved_pin=pin.resolve()
         require(all(not resolved_pin.is_relative_to(other)
                     and not other.is_relative_to(resolved_pin) for other in pins)
@@ -516,7 +557,8 @@ def load_bound_partition_plan(args):
                 "OVERLAPPING_BOUND_PARTITION_CUSTODY")
         outputs.append(resolved_output);pins.append(resolved_pin)
         entries.append(argparse.Namespace(**(vars(args)|item|
-                    {"private_output":output,"pin_file":pin})))
+                    {"private_output":output,"pin_file":pin,
+                     "reuse_prepared":args.phase=="prepare" and item["pin_sha256"] is not None})))
     require(all(not pin.is_relative_to(output) and not output.is_relative_to(pin)
                 for pin in pins for output in outputs),
             "OVERLAPPING_BOUND_PARTITION_CUSTODY")
@@ -627,6 +669,10 @@ def run_bound_profile(args,repo):
             "source":config.source_id,"partition_count":len(entries),
             "rows":sum(carriers[entry.partition_key][1].country_rows for entry in entries),
             "profile_sha256":args.profile_sha256,"partition_plan_sha256":plan_sha,
+            "new_receipts":sum(not (getattr(entry,"reuse_prepared",False)
+                or getattr(entry,"reopen_receipt_sha256",None) is not None) for entry in entries),
+            "retained_receipts_revalidated":sum(bool(getattr(entry,"reuse_prepared",False)
+                or getattr(entry,"reopen_receipt_sha256",None) is not None) for entry in entries),
             "investigation_executed":False}),flush=True)
 
 

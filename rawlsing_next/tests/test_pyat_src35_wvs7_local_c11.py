@@ -601,6 +601,59 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 self.assertEqual(before,{p:digest(p) for p,_ in pairs})
 
 
+                # A whole-wave phase can fail after a completed partition.
+                # Exercise actual partial preparation/reopen and explicit owner
+                # custody recovery without replacing any prior receipt or pin.
+                recovery=[{"partition_key":r.country_key,
+                    "private_output":str(root/f"recovery-{i}"),
+                    "pin_file":str(root/"recovery-custody"/f"pin-{i}.json"),
+                    "pin_sha256":None,"save_receipt_sha256":None}
+                    for i,(_,r) in enumerate(pairs)]
+                later=Path(recovery[1]["private_output"])
+                later.mkdir(mode=0o700)
+                blocker=later/"prepare.receipt.json"
+                blocker.write_text("TEST_ONLY_UNRECEIPTED")
+                first=Path(recovery[0]["private_output"])
+                self.assertIn("UNRECEIPTED_OR_ALREADY_EXISTING_PREPARATION",
+                    batch("prepare",recovery,ok=False).stderr)
+                self.assertTrue((first/"prepare.receipt.json").is_file())
+                self.assertEqual(blocker.read_text(),"TEST_ONLY_UNRECEIPTED")
+                blocker.unlink()  # remove only the deliberately created fixture obstruction
+                retained={p:digest(p) for p in first.iterdir()}
+                retained[Path(recovery[0]["pin_file"])]=digest(Path(recovery[0]["pin_file"]))
+                self.assertIn("UNRECEIPTED_OR_ALREADY_EXISTING_PREPARATION",
+                    batch("prepare",recovery,ok=False).stderr)
+                recovery[0]["pin_sha256"]=retained[Path(recovery[0]["pin_file"])]
+                self.assertIn("EXACT_PAIRED_RETAINED_PREPARATION_PINS_REQUIRED",
+                    batch("prepare",recovery,ok=False).stderr)
+                recovery[0]["save_receipt_sha256"]=retained[first/"prepare.receipt.json"]
+                wrong=[recovery[0]|{"pin_sha256":"0"*64},recovery[1]]
+                self.assertIn("INDEPENDENT_FILE_PIN_MISMATCH",batch("prepare",wrong,ok=False).stderr)
+                self.assertFalse((later/"prepare.receipt.json").exists())
+                resumed=json.loads(batch("prepare",recovery).stdout.splitlines()[-1])
+                self.assertEqual((resumed["new_receipts"],resumed["retained_receipts_revalidated"]),(1,1))
+                self.assertEqual(retained,{p:digest(p) for p in retained})
+                for item in recovery:
+                    item["pin_sha256"]=digest(Path(item["pin_file"]))
+                    item["save_receipt_sha256"]=digest(Path(item["private_output"])/"prepare.receipt.json")
+                blocker=later/"reopen.receipt.json"
+                blocker.write_text("TEST_ONLY_UNRECEIPTED")
+                self.assertIn("REOPEN_RECEIPT_ALREADY_EXISTS",batch("reopen",recovery,ok=False).stderr)
+                self.assertTrue((first/"reopen.receipt.json").is_file())
+                self.assertEqual(blocker.read_text(),"TEST_ONLY_UNRECEIPTED")
+                blocker.unlink()
+                retained[first/"reopen.receipt.json"]=digest(first/"reopen.receipt.json")
+                self.assertIn("REOPEN_RECEIPT_ALREADY_EXISTS",batch("reopen",recovery,ok=False).stderr)
+                recovery[0]["reopen_receipt_sha256"]=retained[first/"reopen.receipt.json"]
+                wrong=[recovery[0]|{"reopen_receipt_sha256":"0"*64},recovery[1]]
+                self.assertIn("INDEPENDENT_FILE_PIN_MISMATCH",batch("reopen",wrong,ok=False).stderr)
+                self.assertFalse((later/"reopen.receipt.json").exists())
+                resumed=json.loads(batch("reopen",recovery).stdout.splitlines()[-1])
+                self.assertEqual((resumed["new_receipts"],resumed["retained_receipts_revalidated"]),(1,1))
+                self.assertEqual(retained,{p:digest(p) for p in retained})
+                self.assertEqual(before,{p:digest(p) for p,_ in pairs})
+
+
                 # One operator invocation, actual separate prepare and reopen processes.
                 # The generated TEST_ONLY custodian fixture supplies successor pins
                 # after prepare. No production permission or independent native issuer.

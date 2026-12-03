@@ -82,3 +82,20 @@ one invocation. A failed/incomplete physical or preparation phase still requires
 competent owner reconciliation of its immutable receipts; no automatic pin minting
 or deletion. The joined generated-source court exercises the exact resolver
 candidate and pinned provider subprocess, with synthetic external owner decisions.
+
+### Interrupted whole-wave phase recovery
+
+The pinned whole-wave plan still names the complete authenticated roster. In a
+prepare plan, both prior pin and preparation-receipt hashes must either be null
+(new work) or independently held exact digests (reuse); one alone is refused.
+Previously reopened partitions also require an independently held
+`reopen_receipt_sha256` on their reopen plan entry. The runner invokes the same
+incumbent cold-verification owner for retained partitions, checks exact release
+and custody parity, and never rewrites existing evidence. New partitions use
+unchanged construction. A mixed recovery plan reports new receipts separately
+from retained receipts revalidated. No automatic pin creation or adoption of
+unreceipted output; no normal-path additional cold verification. The tradeoff
+on interruption is an extra cold validation for prior completed partitions,
+not repeated preparation or physical reconstruction. Host custody must resolve
+any partially written, unreceipted output separately; the operator will not
+delete or adopt it.
