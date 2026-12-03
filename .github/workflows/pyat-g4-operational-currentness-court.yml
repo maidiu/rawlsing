@@ -2,23 +2,36 @@ name: G4 bounded source-to-C11 consultation court
 on:
   push:
     branches: [agent/pyat-g4-operational-currentness-source-c11-r1, agent/golddust-r9-resolver-bridge-20261203]
+  pull_request:
+    branches: [agent/pyat-g4-operational-currentness-source-c11-r1]
+    paths:
+      - 'WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py'
+      - 'WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/tests/test_operational_currentness.py'
+      - '.github/workflows/pyat-g4-operational-currentness-court.yml'
 permissions:
   contents: read
   pull-requests: read
   issues: read
 jobs:
   operational-consultation:
+    if: github.event_name == 'push' || github.head_ref == 'agent/golddust-r9-resolver-bridge-20261203'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Fetch only the immutable metadata index commit
         run: git fetch --depth=1 origin ad3386b718fd9ace234a00dab3b32ee51039b77f
       - name: Execute exact resolver court and all35 dry resolution
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          PYTHONDONTWRITEBYTECODE: '1'
         run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/tests/test_operational_currentness.py -v
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --all --mode metadata > /tmp/g4-metadata.json
           python WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py --operation source-to-C11 --source Afro5 --mode metadata
