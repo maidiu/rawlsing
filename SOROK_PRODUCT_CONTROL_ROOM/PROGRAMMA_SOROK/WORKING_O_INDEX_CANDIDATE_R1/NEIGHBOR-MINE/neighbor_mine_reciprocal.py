@@ -27,8 +27,8 @@ def read_archive(bundle,entry):
         raw=z.read(entry['delta']);require(sha(raw)==entry['delta_sha256'],'RECIPROCAL_B_DELTA')
         return json.loads(raw)
 
-def extend_b(bundle,g):
-    locks=json.loads((bundle/'reciprocal_b_lock.json').read_text());counts={};mapping=[]
+def extend_b(bundle,g,lockfile="reciprocal_b_lock.json"):
+    locks=json.loads((bundle/lockfile).read_text());counts={};mapping=[]
     for entry in locks:
         bn=entry['id'];d=read_archive(bundle,entry);rows=d['rows'];kinds=dict(rows['org_object']);members={}
         require(d['actual_cut']=='9928a747bbedd0b9af9ac1b5c52a24b396b4aaac','RECIPROCAL_ACTUAL_CUT')
