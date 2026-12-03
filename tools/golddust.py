@@ -358,11 +358,16 @@ def main(argv=None):
                                ["--source", args.source, "--mode", "prepare"])
             plan = resolve_current()
             if args.status:
+                holds = list(plan.get("holds", []))
+                protocol = (plan.get("operational_selection") or {}).get("closure", {}).get("execution_protocol")
+                if plan.get("invocation_ready") is True and protocol != PHASED_PROTOCOL:
+                    holds.append("GOLDDUST_PHASED_PROTOCOL_REQUIRED")
+                ready = plan.get("invocation_ready") is True and not holds
                 result = {"product": "GOLDDUST", "source_id": plan.get("source_id"),
-                          "status": plan.get("status"), "holds": plan.get("holds", []),
-                          "invocation_ready": plan.get("invocation_ready") is True,
+                          "status": plan.get("status") if not holds else "HQ_CURRENTNESS_HOLD",
+                          "holds": holds, "invocation_ready": ready,
                           "production_certified": False}
-                code = 0 if result["invocation_ready"] and not result["holds"] else 2
+                code = 0 if ready else 2
             else:
                 require(not plan.get("holds"), ";".join(plan.get("holds", [])))
                 result, code = dispatch(plan, RUNTIME, resolve_next=resolve_current)

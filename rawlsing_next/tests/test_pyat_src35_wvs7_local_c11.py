@@ -757,9 +757,42 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     successor=lambda:joined(full_custodian())
                 else:
                     successor=full_custodian
-                outcome,code=dispatch(full_start,repo,resolve_next=successor)
-                self.assertEqual(code,0,outcome)
-                self.assertEqual(outcome["completed_phases"],["build-physical","prepare","reopen"])
+                if ext=="dta" and resolver_path:
+                    # Actual producer processes complete physical and prepare,
+                    # then the fixture custodian holds successor selection.
+                    # Re-enter the operator dispatch with no inherited phase-loop
+                    # state; the native reopen itself runs in a fresh process.
+                    def delayed():
+                        if full_entries:
+                            packet.write_text(json.dumps({"phase":"reopen","holds":["TEST_ONLY_CUSTODY_DELAY"]}))
+                            held=resolver.selected_owner_dispatch(source_spec,state,{},[],"prepare",
+                                repo,root,lambda *_:True,protected_reader=lambda:"a"*40)
+                            self.assertIn("OWNER_PHASE_HOLD:TEST_ONLY_CUSTODY_DELAY",held["holds"])
+                            return source_spec|held
+                        return successor()
+                    held,code=dispatch(full_start,repo,resolve_next=delayed)
+                    self.assertEqual(code,2,held)
+                    self.assertEqual(held["completed_phases"],["build-physical","prepare"])
+                    self.assertEqual(held["awaiting_phase"],"reopen")
+                    retained={p:digest(p) for p in full_root.iterdir()}
+                    retained.update({Path(item["pin_file"]):digest(Path(item["pin_file"]))
+                                     for item in full_entries})
+                    retained.update({Path(item["private_output"])/"prepare.receipt.json":
+                                     digest(Path(item["private_output"])/"prepare.receipt.json")
+                                     for item in full_entries})
+                    # New independent owner resolution supplies existing pins.
+                    resumed=successor()
+                    import copy
+                    outcome,code=dispatch(copy.deepcopy(resumed),repo,
+                        resolve_next=lambda:self.fail("terminal reopen must not resolve another phase"))
+                    self.assertEqual(code,0,outcome)
+                    self.assertEqual(outcome["completed_phases"],["reopen"])
+                    self.assertEqual(outcome["prior_phases_not_executed_here"],["build-physical","prepare"])
+                    self.assertEqual(retained,{p:digest(p) for p in retained})
+                else:
+                    outcome,code=dispatch(full_start,repo,resolve_next=successor)
+                    self.assertEqual(code,0,outcome)
+                    self.assertEqual(outcome["completed_phases"],["build-physical","prepare","reopen"])
                 self.assertEqual(len(full_entries),2)
                 for item in full_entries:
                     p=Path(item["private_output"])

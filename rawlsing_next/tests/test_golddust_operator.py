@@ -157,3 +157,12 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
     monkeypatch.setattr(g.subprocess,"run",lambda *a,**k:type("Result",(),{"returncode":17})())
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:pytest.fail("refused producer must stop"))
     assert code==2 and out["completed_phases"]==[] and "NATIVE_PHASE_REFUSED:17" in out["holds"][0]
+
+def test_status_cannot_advertise_retired_static_dispatch_as_ready(tmp_path, monkeypatch, capsys):
+    from tools import golddust as g
+    _, plan = fixture(tmp_path)
+    monkeypatch.setattr(g,"resolve",lambda *a,**k:plan)
+    code=g.main(["SRC35","--status","--g4-root",str(tmp_path)])
+    out=json.loads(capsys.readouterr().out)
+    assert code==2 and not out["invocation_ready"]
+    assert "GOLDDUST_PHASED_PROTOCOL_REQUIRED" in out["holds"]
