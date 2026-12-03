@@ -167,3 +167,24 @@ this shared assembly helper; only the external independently held digests and
 owner decisions are fixtures. No per-wave successor-plan implementation is
 required. The provider's selected current-owner and custody callbacks remain
 independent of the producer.
+
+### Automatic independent receipt intake (R12 candidate)
+
+A native owner may explicitly select automatic receipt intake in its existing
+exact G4 closure (`automatic_receipt_intake: true`, exact selected
+`owner_phase_provider`). After a successful native phase the operator invokes
+that provider's `receive_golddust_phase` in a separate exact-byte-loaded
+process. The reusable `receive_owner_completed_phase` validates the complete
+metadata receipt roster against the selected plan, current owner scope and
+native observations before holding any digest. The reusable
+`hold_owner_digest` / `read_owner_held_digest` preserve immutable independent
+SHA256 records in an owner-private root, not a source/authority registry.
+The provider must supply the existing independent current-owner and custody
+checks; no source/retention permission is minted. The owner may instead use an
+external custodian. In that case delayed pins remain a typed hold and B's
+resume path remains available. Partial failed phases require competent intake
+of their individually completed receipts; no adoption of unreceipted output.
+The owner digest intake checks receipt metadata and pinned sidecar extent;
+the existing cold native owner verifies actual sidecar bytes. No repeated
+header encoding or additional storage format. The automatic path has real
+joined generated-source execution, not original native-host qualification.

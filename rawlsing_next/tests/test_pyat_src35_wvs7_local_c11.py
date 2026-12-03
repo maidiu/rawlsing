@@ -749,12 +749,15 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 held_file=root/"fixture-independently-held.json"
                 held_file.write_text("{}")
                 owner_plan_root=root/"owner-derived-plans"
+                owner_digest_root=root/"owner-held-receipt-digests"
+                import os
+                automatic=(ext=="sav" and bool(os.environ.get("GOLDDUST_JOINED_RESOLVER")))
                 full_outputs=root/"operator-full-outputs"
                 full_pins=root/"operator-full-pins"
                 def fixture_observe(*,include_preparations):
                     pins=json.loads(held_file.read_text())
                     if full_index.is_file():
-                        pins[str(full_index)]=digest(full_index)
+                        if not automatic:pins[str(full_index)]=digest(full_index)
                         if not full_entries:
                             for item in json.loads(full_index.read_text())["receipts"]:
                                 key=item["receipt"]["country_key"]
@@ -765,7 +768,7 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     if include_preparations:
                         for item in full_entries:
                             for p in (Path(item["pin_file"]),Path(item["private_output"])/"prepare.receipt.json"):
-                                if p.is_file():
+                                if p.is_file() and not automatic:
                                     pins[str(p)]=digest(p)
                     held_file.write_text(json.dumps(pins,sort_keys=True))
                 def pure_owner_phase():
@@ -795,15 +798,23 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     full_provider.write_text(full_provider.read_text()+
                         '\ndef resolve_golddust_phase(*,selection,local_root):\n'
                         '    import json\n'
-                        '    from tools.pyat_src04_original_preparation import resolve_owner_bound_phase,materialize_owner_plan\n'
+                        '    from tools.pyat_src04_original_preparation import resolve_owner_bound_phase,materialize_owner_plan,read_owner_held_digest\n'
                         '    def current(): return not Path('+repr(str(root/"revoked"))+').exists()\n'
                         '    try:\n'
                         '        return resolve_owner_bound_phase(selection=selection,current_owner=current,\n'
-                        '            held_sha256=lambda p:json.loads(Path('+repr(str(held_file))+').read_text()).get(str(p)),\n'
+                        '            held_sha256='+('lambda p:read_owner_held_digest(Path('+repr(str(owner_digest_root))+'),p,current_owner=current)' if automatic else 'lambda p:json.loads(Path('+repr(str(held_file))+').read_text()).get(str(p))')+',\n'
                         '            materialize_derived=lambda k,d:materialize_owner_plan(Path('+repr(str(owner_plan_root))+'),k,d,current_owner=current),\n'
                         '            physical_plan_path=Path('+repr(str(full_physical))+'),physical_plan_sha256='+repr(digest(full_physical))+',\n'
                         '            preparation_root=Path('+repr(str(full_outputs))+'),pin_root=Path('+repr(str(full_pins))+'))\n'
                         '    except RuntimeError as exc: return {"holds":[str(exc)]}\n')
+                    if automatic:
+                        full_provider.write_text(full_provider.read_text()+
+                            '\ndef receive_golddust_phase(*,selection,phase,inputs,observed):\n'
+                            '    from tools.pyat_src04_original_preparation import receive_owner_completed_phase,hold_owner_digest\n'
+                            '    def current(): return not Path('+repr(str(root/"revoked"))+').exists()\n'
+                            '    return receive_owner_completed_phase(selection=selection,phase=phase,inputs=inputs,observed=observed,\n'
+                            '        current_owner=current,hold_digest=lambda p,s:hold_owner_digest(Path('+repr(str(owner_digest_root))+'),p,s,current_owner=current))\n')
+                        selected_full["closure"]["automatic_receipt_intake"]=True
                     for phase in ("prepare","reopen"):
                         selected_full["closure"]["phase_providers"][phase]["sha256"]=digest(full_provider)
                     c=selected_full["closure"]
@@ -873,6 +884,20 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     self.assertEqual(code,0,outcome)
                     self.assertEqual(outcome["completed_phases"],["build-physical","prepare","reopen"])
                 self.assertEqual(len(full_entries),2)
+                if automatic:
+                    # The real selected provider subprocess received index,
+                    # two preparation pins/receipts and two reopen receipts.
+                    from tools.pyat_src04_original_preparation import read_owner_held_digest
+                    self.assertEqual(len(list(owner_digest_root.glob("*.sha256"))),7)
+                    self.assertEqual(read_owner_held_digest(owner_digest_root,full_index,
+                        current_owner=lambda:True),digest(full_index))
+                    for item in full_entries:
+                        for path in (Path(item["pin_file"]),
+                                     Path(item["private_output"])/"prepare.receipt.json",
+                                     Path(item["private_output"])/"reopen.receipt.json"):
+                            self.assertEqual(read_owner_held_digest(owner_digest_root,path,
+                                current_owner=lambda:True),digest(path))
+                    self.assertEqual(json.loads(held_file.read_text()),{})
                 for item in full_entries:
                     p=Path(item["private_output"])
                     a=json.loads((p/"prepare.receipt.json").read_text())

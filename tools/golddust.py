@@ -210,7 +210,8 @@ def phase_inputs(plan, runtime, head, expected_phase):
         require(bound.get("schema") == "GOLDDUST_BOUND_PHYSICAL_INPUTS@1",
                 "GOLDDUST_PHYSICAL_PLAN_SCHEMA_MISMATCH")
         return argv, {"index_path": str(Path(bound["receipt_directory"]) / "country_receipts.json"),
-                      "write_roots": [bound["carrier_directory"],bound["receipt_directory"]]}
+                      "write_roots": [bound["carrier_directory"],bound["receipt_directory"]],
+                      "phase_inputs":{"physical_plan":values["--physical-plan"],"physical_plan_sha256":values["--physical-plan-sha256"]}}
     require(bound.get("schema") == "GOLDDUST_BOUND_SOURCE_INPUTS@1", "GOLDDUST_PROFILE_SCHEMA_MISMATCH")
     partition = pinned("--partition-plan")
     require(partition.get("schema") == "GOLDDUST_BOUND_PARTITION_PLAN@1"
@@ -229,7 +230,8 @@ def phase_inputs(plan, runtime, head, expected_phase):
             held_pins[key] = (entry["pin_sha256"], entry["save_receipt_sha256"])
     return argv, {"index_path": bound["receipt_index_path"], "index_sha256": bound["receipt_index_sha256"],
                   "profile_sha256": values["--profile-sha256"], "custody": custody, "held_pins": held_pins,
-                  "write_roots": [path for out,pin in custody.values() for path in (out,pin)]}
+                  "write_roots": [path for out,pin in custody.values() for path in (out,pin)],
+                  "phase_inputs":{k[2:].replace("-","_"):values[k] for k in ("--profile-file","--profile-sha256","--partition-plan","--partition-plan-sha256")}}
 
 
 def run_native_phase(argv, runtime, material):
@@ -241,6 +243,37 @@ def run_native_phase(argv, runtime, material):
         raise Hold("GOLDDUST_NATIVE_RESOURCE_SUPERVISOR_UNAVAILABLE") from exc
     return supervise_native_phase([sys.executable, *argv[1:]],cwd=runtime,
                                   write_roots=material["write_roots"])
+
+
+
+def receive_selected_phase(selection,phase,material,observed,runtime):
+    """Call the independently selected receipt custodian, not the native producer."""
+    closure=selection["closure"]
+    if closure.get("automatic_receipt_intake") is not True:
+        return
+    provider=closure.get("owner_phase_provider")
+    require(isinstance(provider,dict) and provider in closure["phase_providers"].values(),
+            "GOLDDUST_AUTOMATIC_RECEIPT_CUSTODIAN_NOT_SELECTED")
+    program = """
+import json,sys
+from pathlib import Path
+from tools.pyat_src04_original_preparation import load_provider
+packet=json.load(sys.stdin)
+p=packet["selection"]["closure"]["owner_phase_provider"]
+provider=load_provider(Path(p["path"]),p["sha256"],entrypoint="receive_golddust_phase")
+result=provider.receive_golddust_phase(selection=packet["selection"],phase=packet["phase"],
+                                      inputs=packet["inputs"],observed=packet["observed"])
+print(json.dumps(result,sort_keys=True,allow_nan=False))
+"""
+    packet={"selection":selection,"phase":phase,"inputs":material["phase_inputs"],"observed":observed}
+    result=subprocess.run([sys.executable,"-c",program],cwd=runtime,check=False,text=True,
+                          input=json.dumps(packet),stdout=subprocess.PIPE,
+                          env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"},timeout=60)
+    require(result.returncode==0,"GOLDDUST_INDEPENDENT_RECEIPT_INTAKE_REFUSED")
+    response=json.loads(result.stdout)
+    require(response=={"received":len(observed),"phase":phase,"holds":[]},
+            "GOLDDUST_INDEPENDENT_RECEIPT_INTAKE_INCOMPLETE")
+    print(json.dumps({"product":"GOLDDUST","owner_receipt_intake":response},sort_keys=True),flush=True)
 
 
 def dispatch_phased(plan, runtime, *, resolve_next):
@@ -304,14 +337,29 @@ def dispatch_phased(plan, runtime, *, resolve_next):
             require(result["worker_exit"] == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result["worker_exit"]))
             # Observations constrain subsequent owner-issued pins; they are
             # never written as authority or used to generate successor plans.
+            observed={}
             if phase == "build-physical":
                 observed_index_sha = digest(Path(material["index_path"]))
-            elif phase == "prepare":
-                observed_pins = {key: (digest(Path(pin)), digest(Path(out)/"prepare.receipt.json"))
-                                 for key, (out, pin) in material["custody"].items()}
+                observed[material["index_path"]]=observed_index_sha
+            else:
+                for key,(out,pin) in material["custody"].items():
+                    observed[pin]=digest(Path(pin))
+                    receipt=str(Path(out)/"prepare.receipt.json")
+                    observed[receipt]=digest(Path(receipt))
+                    if phase=="reopen":
+                        reopen=str(Path(out)/"reopen.receipt.json")
+                        # For an external/manual custodian preserve the old
+                        # test-only reentry and native receipt checks. Automatic
+                        # intake observes the final receipt as well.
+                        if closure.get("automatic_receipt_intake") is True:
+                            observed[reopen]=digest(Path(reopen))
+                if phase=="prepare":
+                    observed_pins={key:(observed[pin],observed[str(Path(out)/"prepare.receipt.json")])
+                                   for key,(out,pin) in material["custody"].items()}
             previous = material
             completed.append(phase)
-        except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
+            receive_selected_phase(selected,phase,material,observed,runtime)
+        except (Hold, OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
             return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
                     "completed_phases": completed, "prior_phases_not_executed_here": prior_phases,
                     "refused_phase": phase,
@@ -322,7 +370,7 @@ def dispatch_phased(plan, runtime, *, resolve_next):
                 require(isinstance(plan, dict) and not plan.get("holds"),
                         "GOLDDUST_INDEPENDENT_SUCCESSOR_PLAN_NOT_READY:" +
                         ";".join(plan.get("holds", []) if isinstance(plan, dict) else []))
-            except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
+            except (Hold, OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
                 return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
                         "completed_phases": completed, "prior_phases_not_executed_here": prior_phases,
                         "awaiting_phase": phases[len(completed)],
@@ -407,7 +455,7 @@ def main(argv=None):
             else:
                 require(not plan.get("holds"), ";".join(plan.get("holds", [])))
                 result, code = dispatch(plan, RUNTIME, resolve_next=resolve_current)
-    except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
+    except (Hold, OSError, subprocess.SubprocessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
         result, code = {"product": "GOLDDUST", "status": "HQ_CURRENTNESS_HOLD",
                         "holds": [str(exc)], "production_certified": False}, 2
     print(json.dumps(result, sort_keys=True), flush=True)

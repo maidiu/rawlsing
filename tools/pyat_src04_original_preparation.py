@@ -778,6 +778,170 @@ def resolve_owner_bound_phase(*, selection, current_owner, held_sha256,
                 "partition_plan":plan_path,"partition_plan_sha256":plan_sha},"holds":[]}
 
 
+
+def _owner_digest_record(root,path,*,current_owner):
+    require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    root,path=Path(root),Path(path)
+    repo=Path(__file__).resolve().parents[1]
+    require(root.is_absolute() and path.is_absolute() and not path.is_symlink()
+            and not root.resolve().is_relative_to(repo) and not repo.is_relative_to(root.resolve())
+            and not path.resolve().is_relative_to(root.resolve())
+            and not root.resolve().is_relative_to(path.resolve()),
+            "INDEPENDENT_OWNER_DIGEST_CUSTODY_REQUIRED")
+    private_dir(root)
+    return root/(hashlib.sha256(str(path).encode("utf8")).hexdigest()+".sha256")
+
+
+def read_owner_held_digest(root,path,*,current_owner):
+    """Read an owner-held digest, never substitute a digest of the target."""
+    record=_owner_digest_record(root,path,current_owner=current_owner)
+    if not record.exists():
+        require(not record.is_symlink(),"OWNER_DIGEST_RECORD_SYMLINK_REFUSED")
+        return None
+    require(record.is_file() and not record.is_symlink()
+            and record.stat().st_uid==os.getuid() and not record.stat().st_mode&0o077,
+            "PRIVATE_OWNER_DIGEST_RECORD_REQUIRED")
+    raw=record.read_text(encoding="utf8")
+    sha=raw[:64]
+    require(raw==sha+"  "+str(Path(path))+"\n" and len(sha)==64
+            and all(c in "0123456789abcdef" for c in sha),"OWNER_DIGEST_RECORD_BINDING_MISMATCH")
+    require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    return sha
+
+
+def hold_owner_digest(root,path,sha,*,current_owner):
+    """Immutable private SHA256 receipt; only an independently selected custodian calls."""
+    path=Path(path)
+    record=_owner_digest_record(root,path,current_owner=current_owner)
+    require(type(sha) is str and len(sha)==64 and all(c in "0123456789abcdef" for c in sha)
+            and path.is_file() and not path.is_symlink() and digest(path)==sha,
+            "OWNER_INTAKE_FILE_PIN_MISMATCH")
+    old=read_owner_held_digest(root,path,current_owner=current_owner)
+    if old is not None:
+        require(old==sha,"OWNER_HELD_DIGEST_REPLACEMENT_REFUSED")
+        return sha
+    # Same immutable no-replacement publication used by incumbent save_new.
+    import tempfile
+    fd,tmp=tempfile.mkstemp(prefix=".owner-pin-",dir=record.parent)
+    try:
+        with os.fdopen(fd,"w",encoding="utf8") as f:
+            f.write(sha+"  "+str(path)+"\n");f.flush();os.fsync(f.fileno())
+        require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+        try:os.link(tmp,record)
+        except FileExistsError:pass
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+    require(read_owner_held_digest(root,path,current_owner=current_owner)==sha,
+            "OWNER_HELD_DIGEST_REPLACEMENT_REFUSED")
+    return sha
+
+
+def receive_owner_completed_phase(*,selection,phase,inputs,observed,current_owner,hold_digest):
+    """Receive completed native phase receipts under a PRESELECTED owner custodian.
+
+    Not an issuer, nor an adoption of arbitrary files. The universal operator
+    invokes the exact selected provider in a distinct process only after a
+    successful native worker return. The owner adapter still authenticates its
+    current scope and explicitly supplies the independent hold operation.
+    Header bodies are not scanned a second time here: their pinned digest and
+    extent are checked by the native cold owner on reopening.
+    """
+    from rawlsing_next.pre553_r157_projection_adapter import SourceConfig,canonical_config_hash
+    from rawlsing_next.pre553_country_numeric_carrier import CountryReceipt
+    from rawlsing_next._pre553_country_preparation import CountryPreparationPin
+    closure=selection["closure"]
+    require(closure.get("automatic_receipt_intake") is True
+            and phase in closure["phases"] and current_owner() is True,
+            "OWNER_AUTOMATIC_RECEIPT_INTAKE_NOT_SELECTED_OR_CURRENT")
+    require(type(observed) is dict and bool(observed),"NATIVE_COMPLETED_PHASE_OBSERVATIONS_REQUIRED")
+    expected={}
+    def observe(path):
+        require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+        path=Path(path)
+        sha=observed.get(str(path))
+        require(type(sha) is str and path.is_absolute() and path.is_file()
+                and not path.is_symlink() and digest(path)==sha,
+                "OWNER_PHASE_OBSERVED_PIN_MISMATCH")
+        expected[str(path)]=sha
+        return checked_json(path,sha),sha
+    if phase=="build-physical":
+        physical=checked_json(Path(inputs["physical_plan"]),inputs["physical_plan_sha256"])
+        require(all(physical.get(k)==v for k,v in closure["bound_identity"].items()),
+                "OWNER_PHYSICAL_PLAN_SELECTION_MISMATCH")
+        cp=Path(physical["qualified_config_path"])
+        cfg=SourceConfig(checked_json(cp,physical["qualified_config_file_sha256"]),path=cp)
+        require(canonical_config_hash(cfg)==physical["qualified_config_canonical_sha256"],
+                "OWNER_PHYSICAL_CONFIG_PIN_MISMATCH")
+        index=Path(physical["receipt_directory"])/"country_receipts.json"
+        doc,_=observe(index)
+        rows=doc["receipts"]
+        seen=set();total=0
+        for row in rows:
+            r=CountryReceipt(**row["receipt"])
+            name="country-"+hashlib.sha256(r.country_key.encode("ascii")).hexdigest()+".sqlite"
+            p=Path(physical["carrier_directory"])/name
+            require(r.country_key not in seen and Path(row["path"]).name==name
+                    and r.source_sha256==cfg.active_source_sha256 and r.source_rows==cfg.active_row_count
+                    and r.country_variable==physical["partition_variable"]
+                    and p.is_file() and not p.is_symlink() and p.stat().st_size==r.bytes,
+                    "OWNER_PHYSICAL_RECEIPT_SCOPE_MISMATCH")
+            seen.add(r.country_key);total+=r.country_rows
+        require(total==cfg.active_row_count and bool(seen),"OWNER_PHYSICAL_RECEIPT_ROSTER_INCOMPLETE")
+    else:
+        require(phase in ("prepare","reopen"),"OWNER_PHASE_NOT_SUPPORTED")
+        profile,cfg,pairs=load_bound_profile(Path(inputs["profile_file"]),inputs["profile_sha256"])
+        require(all(profile.get(k)==v for k,v in closure["bound_identity"].items()),
+                "OWNER_PROFILE_SELECTION_MISMATCH")
+        inspect_bound_inputs(inputs["profile_file"],inputs["profile_sha256"],
+                             inputs["partition_plan"],inputs["partition_plan_sha256"],phase=phase)
+        plan=checked_json(Path(inputs["partition_plan"]),inputs["partition_plan_sha256"])
+        receipts={r.country_key:r for _,r in pairs}
+        for e in plan["partitions"]:
+            key=e["partition_key"];physical=receipts[key]
+            out=Path(e["private_output"]);pinpath=Path(e["pin_file"])
+            pdoc,psha=observe(pinpath)
+            pin=CountryPreparationPin(**pdoc)
+            old,rsha=observe(out/"prepare.receipt.json")
+            country=hashlib.sha256(key.encode("utf8")).hexdigest()
+            header=out/f"{cfg.source_id}-country-{country}.headers.gz"
+            require(old.get("phase")=="I02_PREPARE_EXECUTED__NO_INVESTIGATION"
+                    and old.get("country")==country and old.get("physical_sha256")==physical.sha256
+                    and old.get("physical_bytes")==physical.bytes and old.get("pin_sha256")==psha
+                    and old.get("pin_bytes")==pinpath.stat().st_size
+                    and old.get("preparation_sha256")==pin.artifact_sha256
+                    and old.get("preparation_bytes")==pin.artifact_bytes
+                    and old.get("investigation_executed") is False
+                    and header.is_file() and not header.is_symlink()
+                    and header.stat().st_size==pin.artifact_bytes,
+                    "OWNER_COMPLETED_PREPARATION_RECEIPT_BINDING_MISMATCH")
+            if e["pin_sha256"] is not None:
+                require((psha,rsha)==(e["pin_sha256"],e["save_receipt_sha256"]),
+                        "OWNER_RETAINED_PREPARATION_PIN_DRIFT")
+            else:
+                require(old.get("code_head")==closure["implementation_sha"],
+                        "OWNER_NEW_PREPARATION_HEAD_MISMATCH")
+            if phase=="reopen":
+                new,nsha=observe(out/"reopen.receipt.json")
+                require(new.get("phase")=="I02_REOPEN_EXECUTED__NO_INVESTIGATION"
+                        and all(new.get(k)==old.get(k) for k in ("country","physical_sha256",
+                        "physical_bytes","preparation_sha256","preparation_bytes","pin_sha256",
+                        "pin_bytes","routing_proof_present","release_identity","investigation_executed")),
+                        "OWNER_COMPLETED_REOPEN_RECEIPT_BINDING_MISMATCH")
+                if e.get("reopen_receipt_sha256") is not None:
+                    require(nsha==e["reopen_receipt_sha256"],"OWNER_RETAINED_REOPEN_PIN_DRIFT")
+                else:
+                    require(new.get("code_head")==closure["implementation_sha"],
+                            "OWNER_NEW_REOPEN_HEAD_MISMATCH")
+    require(expected==observed,"OWNER_PHASE_OBSERVATION_ROSTER_MISMATCH")
+    # First validate every receipt; then hold only the exact observed roster.
+    # The actual custodian owns its private storage and currentness.
+    for path,sha in sorted(expected.items()):
+        require(current_owner() is True and hold_digest(Path(path),sha)==sha,
+                "INDEPENDENT_OWNER_DIGEST_INTAKE_REFUSED")
+    require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    return {"received":len(expected),"phase":phase,"holds":[]}
+
+
 def validate_bound_custody(entries,profile,repo,args):
     """Reject structural custody conflicts for ALL plan entries before reads/writes.
 
