@@ -116,3 +116,28 @@ def extend_cic_a22(bundle,c,g):
                     if k not in prev:fields+=1
             after=g.add(i,'source_criterion',x,'NATIVE_CRITERION_TARGETED_LIVE_ADDITIVE_RECONSTRUCTION',refs);adv.append([i,before,after])
     return {'partitions':len(d['partitions']),'new_fields':fields,'advanced_heads':adv,'cut':d['observed_cut'],'manifest':d['observed_manifest'],'scope':d['scope']}
+
+def extend_cic_a23(bundle,c,g):
+    """Exact current additive partition overlay. Preserve every earlier field and version."""
+    d=json.loads((bundle/'cic_delta_a23.json').read_text());rounds={r:(b,n) for r,b,n in d['rounds']};adv=[];fields=0
+    require(d['observed_cut']=='efa8e12bd28bb8d476c434d25dae2664528bcbf1','A23_CUT')
+    require(len(d['partitions'])==5,'A23_PARTITION_SCOPE')
+    for part in d['partitions']:
+        oid,old,new,n,rows=part;rel='CIC_PARTITIONS/obligations/'+oid+'.json'
+        base=c.execute('select raw from source_file where path=?',(rel,)).fetchone()[0]
+        current,raw,seen=reconstruct_literal(base,part,d)
+        for x in current['criteria']:
+            if not any(i==x['id'] for i,k in seen):continue
+            i='CIC:'+x['id'];before=g.head[i];prev=json.loads(next(v[5] for v in g.versions if v[0]==before))
+            require(all(k in x and x[k]==val for k,val in prev.items()),'A23_CIC_NOT_ADDITIVE:'+i)
+            if prev==x:continue
+            refs=[{'cut':d['observed_cut'],'path':GIT_ROOT+rel,'blob':new,'selector':x['id']},{'projected_version':before,'base_blob':old,'qualification':'Exact additive reconstruction; all previous fields conserved'}]
+            for suffix,k,val in rows:
+                if oid+suffix!=x['id']:continue
+                r=val.get('round')
+                if r is None:
+                    r='CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-'+('A21' if k=='construction_realization' or '_a21' in k else 'A22' if '_a22' in k else 'A23')+'-20261202'
+                rb,rn=rounds[r];refs.append({'cut':d['observed_cut'],'path':GIT_ROOT+'CIC_PARTITIONS/refinement_rounds/'+r+'.json','blob':rb,'bytes':rn,'field':k,'qualification':'Exact native field and round locator; original native judgment and bounded construction fields retained, no independent acceptance by intake.'})
+                if k not in prev:fields+=1
+            after=g.add(i,'source_criterion',x,'NATIVE_CRITERION_TARGETED_LIVE_ADDITIVE_RECONSTRUCTION',refs);adv.append([i,before,after])
+    return {'partitions':len(d['partitions']),'new_fields':fields,'advanced_heads':adv,'cut':d['observed_cut'],'manifest':d['observed_manifest'],'scope':d['scope']}

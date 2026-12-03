@@ -88,6 +88,9 @@ def source_slice(bundle,oid,expected,start=0,limit=8192):
     if (bundle/'cic_delta_a22.json').exists():
         q=bundle/'cic_delta_a22.json';require(sha(q.read_bytes())==m['payloads'][q.name]['sha256'],'CIC_DELTA_RECIPE_HASH');rd=json.loads(q.read_text());rp=[x for x in rd['partitions'] if x[0]==oid]
         if rp:d,parts,decoder=rd,rp,reconstruct_literal
+    if (bundle/'cic_delta_a23.json').exists():
+        q=bundle/'cic_delta_a23.json';require(sha(q.read_bytes())==m['payloads'][q.name]['sha256'],'CIC_DELTA_RECIPE_HASH');rd=json.loads(q.read_text());rp=[x for x in rd['partitions'] if x[0]==oid]
+        if rp:d,parts,decoder=rd,rp,reconstruct_literal
     require(len(parts)==1,'CIC_DELTA_NOT_IN_TARGETED_SLICE_NO_ABSENCE_CLAIM')
     c=conn(bundle/'neighbor_mine.sqlite');rel='CIC_PARTITIONS/obligations/'+oid+'.json'
     try:raw=c.execute('select raw from source_file where path=?',(rel,)).fetchone()[0]

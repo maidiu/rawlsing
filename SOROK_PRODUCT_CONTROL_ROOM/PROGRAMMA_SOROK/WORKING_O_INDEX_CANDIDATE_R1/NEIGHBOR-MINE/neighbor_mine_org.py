@@ -167,6 +167,13 @@ def derive(bundle,c):
     if (bundle/"continuity_source_receipt.json").exists():
         from neighbor_mine_actual_continuity import extend_continuity
         continuity=extend_continuity(bundle,g)
+    a23=None;owner_witness=None
+    if (bundle/"cic_delta_a23.json").exists():
+        from neighbor_mine_reciprocal import extend_cic_a23
+        a23=extend_cic_a23(bundle,c,g)
+    if (bundle/"owner_witness_receipt.json").exists():
+        from neighbor_mine_actual_owner_witness import extend_owner_witness
+        owner_witness=extend_owner_witness(bundle,g)
     counts={"co_a_effective":co_a_effective,"co_b_auxiliary":co_b_auxiliary,"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(i.startswith("CMP:") for i in g.objects),"native_co_b_overlay_comparisons":sum(i.startswith("CORRESPONDENCE:CO-B:") for i in g.objects),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     if actual_implementation is not None:counts["actual_implementation"]=actual_implementation
     if cic_delta is not None:counts["targeted_cic_delta"]=cic_delta
@@ -174,6 +181,8 @@ def derive(bundle,c):
     if economy is not None:counts["economy_boundaries"]=economy
     if a22 is not None:counts["a22_cic_intake"]=a22
     if continuity is not None:counts["continuity_source_boundaries"]=continuity
+    if a23 is not None:counts["a23_cic_intake"]=a23
+    if owner_witness is not None:counts["owner_witness_execution"]=owner_witness
     return g,counts,outside
 def meta(bundle,counts,outside):
     return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving or separate deferred backlog. Any actual relation witnesses are explicitly scoped to the pinned source and named execution; no whole realization proof. Four pinned requirement replay adapters plus CO-B auxiliary and full coverage replay at author scope; no whole historical/actual implementation completeness."}
