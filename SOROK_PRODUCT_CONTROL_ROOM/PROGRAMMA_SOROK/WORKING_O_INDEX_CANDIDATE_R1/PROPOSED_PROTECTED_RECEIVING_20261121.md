@@ -1,5 +1,36 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A32 — earned directed relations, distinct personal sense and generative relational power (2026-12-03 UTC)
+
+[Exact A32 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A32-20261203.json) `4a1eec1d9535cdd256694a72891a2c0c2c987cc9`, manifest `017dbd9a980cc0f1b8255ec2b5c636646a4fd54b`, snapshot `b9afb5491e79edb610dff793cd83d8e118a89861`. 35 new parent-specific proposed assessments in four families, 31 partial/disconnected, two missing stages within one inspected owner route, two uncertain/unlocated; nine A32 fields and five exact original B25 fields, nine clusters, 191 criteria conserved. [Exact B25 round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261203-B25.json) `ab87685f0946fdd5d1f3b988cd4101c37f5f59bf` contains 48 independent parent judgments, not 48 additional distinct common parents. Exact pins, original judgments and residuals in A32.
+
+**Earn relation, not label:** ordinary LINK_FORMS stores existing endpoints, typed relation, event ancestry and context after qualified actor exposure but does not separately warrant its named causal function. constitution.py groups positive RECRUITS/SUPPORTS/ACTIVATES/REINFORCES closure and negative INHIBITS/SUPPRESSES; COMPETES and contextual quarantine distinct. Existing B20/B21 actual acquired form and motif histories and later REST/CARE, B17 seeded indirect topology retained. RELATION_MEDIATION carries semantic provenance and emits action/polarity; actual reader psychodynamics.enact_currents groups by action and polarity. Differentiated generic perceived legitimacy/justification as such not established in this route, not global absence. Distinguish action availability, current, personal sense, material permission and independent consequences. B17 loss of support/new EAT/conditional means and B22 same REST under different purposes actual, not proof of compensation of original good.
+
+**Higher order and generativity:** motif grammar two–four existing form sources, bounded effect types, can recruit an already acquired third form or mediate acquired operation. Actual B21 learned form/motif→CARE→separate child's optional preproject→ORIENT/WAIT, B20 cross-context revaluation, B13 new object/end and later nontrial takeup retained. Genuine relation-as-object of a new relation (not merely recorded relation label or third-form recruitment), actual actor-owned composite method from distinct exercised means and qualified rare/cost-sensitive retrieval remain unjoined. No general R0/R1/K0/K1, empirical or live-provider grade. B25 source-bounded private WAIT rehearsal and composite method limitation received exactly.
+
+**A31 correction:** R65 prior exact controlled execution `test_contradictory_life_campaign_r65.py` L266–325, blob 558f028405ecb3cc4611c1d08d5a56e027cc6705; native B07:feeding_materially_reproduces_power c03d56f8b10697f5d2f08b1d40e57a166aaeec6d48a04f3e41106dfd1024e02d. Giver actual FEED enables controller sanction, third's FEED blocked vs performed, cash 5 vs 7, common rule shared. Already actual material care→coercive capacity→independent consequence. Narrow remaining A31 gap to historically formed care through acquired legitimacy/genre as injurious end/practice and heterogeneous follower/victim afterlife; controlled threshold and seeded projects do not establish it. No erase prior A31 or count completed material chain as missing.
+
+**Native MINE:** 6c07ece9c64ecd357128445ebdc8d1826566b3a3, STATUS df11a0b0c83aa7e1f4f1844a0a0a9750dc8b0437; all 246 payloads authenticated, SQLite 8cbfd9be7a876361fe88d61b06fb18ecb0979577aa382769d31fa6568af577bf integrity OK/FK0. 232/612 explicit parent endpoints deduplicated, 380 remaining; 33/33 A30 parent IDs native, three B24 missing-route parent IDs present, A31 zero, A32 target zero overlap; literal full semantic replay not audited. A32 35 disjoint from B25 pending; overlap B25 with A31 conserved as separate judgments. No arithmetic addition until common writer materialization. Five REDs and B08 remain. No engineering, protected, selected or operational promotion.
+
+Matching proposed MD/JSON member `A32_scoped_correspondence`, competent receiving only:
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A32-20261203",
+  "round_blob": "4a1eec1d9535cdd256694a72891a2c0c2c987cc9",
+  "manifest": "017dbd9a980cc0f1b8255ec2b5c636646a4fd54b",
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "35 source-bounded parent assessments, nine A32 and five B25 literal fields; A31 narrowed material care reproduction gap; five REDs unchanged",
+  "protected_pair": [
+    "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  ],
+  "owner": "Competent PROGRAMMA receiver",
+  "remaining": "Native MINE field/parent incorporation, HOME-owner synthesis, independent combined review, protected adoption held"
+}
+```
+
+
 ## A31 — missing social powers, injurious care and interpretive reproduction (2026-12-03 UTC)
 
 [Exact A31 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A31-20261203.json) `822693235a6a8fdbf480580cc101ebb14f6de884`, manifest `6307ae68e1aa6187fb444d03697f36d984b49d27`, snapshot `93555024627168a57d54676cb2678fed9b7b17f7`. Thirty new source-bounded parent proposals across four families (21 partial/disconnected, five missing stages **within inspected owner routes**, four uncertain/unlocated), 8 A31 fields, 6 exact B24 fields and [original B24 round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261203-B24.json) `6fda14bbb7cdfeb6867397ec0c4178d6b6e77cf4` with 87 independent parent judgments. Eleven touched partitions; 191 criteria conserved. No parent-to-leaf adequacy, parity or grade promotion. Exact native versions, evidence, residual and owners in A31. 
