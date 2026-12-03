@@ -1,5 +1,42 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A27 — developmental reciprocity, plural rights and irreversible endings (2026-12-03 UTC)
+
+[Exact A27 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A27-20261203.json) `2333e84c1bd143c3fb932390d38b84066300e7ef`, manifest `a2e387ff4437f7fd2b5cbedde3fe32b5e93606f3`, snapshot `7915e180bf1e72175a8774fee692dfe10c9fd5df`. All 25 original B20 judgments and exact original round `6a4ea383a63912aa548b78d540575d3d6e2551a1`, five A27 integrative fields CO004.02/007.02/011.03, NEI006.07/022.02; thirteen existing clusters, no new criterion or grade.
+
+**Developmental constitution:** Eight MINE-B18 circuits already operationally incorporated. Six actual vocal turns with optional modeled increments yield .35 vs 0; actual material reference in both arms; cold child SPEAK vs SIGNAL changes the mother's actual received speaker, independent adult project can change after personally heard child solo SING. A child may alter an Other's life before comprehending it. The 800-day matched practice contrast (400 hours, age1308, .35 language, two projects/one memory) has distinct actual paternal wages, balance, arrears, CARE eligibility and last caregiver. Preserve independently consequential social/material reproduction without attributing a psychic change before actor-local receipt/formation, and aggregate compressed time without fictitious microevents. Prior care-floor RED remains NOT FIXED. Actual reversed CARE/REST deferral may form a historical interactivity relation and change later actual conduct/Other comfort; this is stronger than seeded topology but not naturally acquired multistream generative AB+C, inferred consciousness or unperformed alternative outcomes. Private rehearsal, higher-order affect, local acquisition, actual independent effect and later recruitment remain joined but differentiated.
+
+**Nonpossession and endings:** B18 distinct maker/title/valuation/grant and actual generic REPAIR PERFORMED (stock debit, particular condition unchanged) vs particular REPAIR (.56→.80) sharpen the D002 causal fork. Permission is not title, meaning is not permission, and successful generic work is not particular restitution. B18 local acquired SING survives the enabling Other's actual departure. R30 exact source and named remote execution (job 141044881539, two tests) join actual prior joint feeding, authored LEAVE, controlled entry surrender without actor mutation, blocked later entry, separate continuing channel, actual delivered/opened farewell, optional private rehearsal and cold REST vs WAIT with prior practice preserved. Public/foreign surrender refused. No demonstrated permanent ending, death, forgiveness, broader legal or real account action. The existing surrender endpoint lacks direct actual-relations; reuse R29/R36 channel/attention and R30 witness rather than create new machinery. NEIGHBOR L114–118,215–221,345,383,411,417; CO L138–142,369–377. All seven NEI-A R021, nine R093/R103, five NB-R027 and twelve NB-R125/R137/R140/R141 selected leaves (33) directly unbound at exact inspected MINE; three NB-R027 leaves already compared. Scope is registration, not absence or fulfillment.
+
+**Actual reciprocal readback:** unchanged MINE 0b007540d25db7140d42c9a750a76d93a4b5c7b1, ZIP e8e731f35fb73a77834cc5d5da86cad5bd20b4b37bb0091be2d601dda44bdc3d, manifest 8c98a2279fe9fa131e99c18c60d3c4eb642f2c5cfa3eb569be71019eaa370105. Fresh all 180 payloads and original B18 all 16, CRC, SQLite integrity OK/FK0; 168/168 object/version/head rows, 479/479 participant rows, 153/153 prior versions exact. Current 103 parent and 578 constituent direct registrations, 326 actual source endpoint IDs; these are not realization percentages. A26/B19/B20 field keys absent from queried current CIC heads. 39 outstanding source targets confirmed from frozen manifest and seven actual targeted delta lists; 46 after seven new A27 targets. These are source identities, not proof of whole-criterion import; per-criterion before versions and provenance remain essential. Exact 26 fresh criterion before pins, 33 required and five actual native anchors and original eight B18 relation versions in machine round. MINE-A sole writer, no duplicate B18 graph. A26 prior before-pins need current guards. No new organism execution or independent whole-criterion review.
+
+**Selection:** reaffirm A26's exact immutable portable incomplete read-only builder assessment recommendation, corroborated by B20 ordinary builder-use at the same cut. Competent user/authorized HQ selects; existing MINE pointer receiver records exact selection only after authorization. Current candidate useful without awaiting full assessment. Latest combined independent semantic/derivation, Git cold materializer, protected/HOME receiving and operational transition held. No new approval gate or engineering jurisdiction.
+
+Matching proposed MD/JSON member `A27_scoped_correspondence` (MD same fields):
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A27-20261203",
+  "round_blob": "2333e84c1bd143c3fb932390d38b84066300e7ef",
+  "manifest_blob": "a2e387ff4437f7fd2b5cbedde3fe32b5e93606f3",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "25 original B20 fields plus five A27 fields; developmental B18, plural rights and R30 actual local ending witness; no grade promotion.",
+  "mine": {
+    "head": "0b007540d25db7140d42c9a750a76d93a4b5c7b1",
+    "manifest": "8c98a2279fe9fa131e99c18c60d3c4eb642f2c5cfa3eb569be71019eaa370105",
+    "b18_exact": true,
+    "remaining_source_targets": 46,
+    "remaining": "A26/A27 actual common intake, scoped R30 comparison, HOME and paired incorporation held"
+  },
+  "selection": "Recommend explicitly incomplete portable read-only assessment; competent selection/pointer receiver held; not protected or operational authorization."
+}
+```
+
 ## A26 — historical formation, indirect efficacy, and independently exercised builder usability (2026-12-03 UTC)
 
 [Exact A26 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A26-20261203.json) `8ef4aa996c74722a2fa530e4bedba9a1c8de9eb6`, manifest `e0c02928a6fbd3c00bb4068053203571700eae38`, snapshot `2d0ddf86af75531ffa93f4f836a339b0ac551200`. All twenty original B19 fields, exact original round `8bb442f58b3c8870481240eb6ce1d4f36a71b401`, four additional integrative fields on CO004.02, CO006.03, CO018.04, NEI020.03; nine existing partitions, no new criterion identity or primary/review grade. Actual MINE-B17 eight relations independently read back at current native versions; original 140 objects/434 bindings already received, not re-imported.
