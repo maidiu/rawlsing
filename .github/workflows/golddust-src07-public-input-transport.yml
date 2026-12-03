@@ -1,0 +1,62 @@
+name: SRC07 exact public input transport
+on:
+  push:
+    branches: [agent/golddust-src07-exact-input-transport-20261203]
+    paths: ['.github/workflows/golddust-src07-public-input-transport.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rawlsing_next/*.py
+            /rawlsing_next/**/*.py
+            /rawlsing_next/**/schema*.json
+            /rawlsing_next/**/schemas/*.json
+            /tools/*.py
+            /GOLDDUST
+            /pyproject.toml
+            /requirements*.txt
+      - name: Copy pinned public metadata and incumbent Python source only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/src07-transport
+          git fetch --no-tags --depth=1 --filter=blob:none origin 1924499ef52403a0f331b8aff9b7c7eff99bf1e2
+          git show 1924499ef52403a0f331b8aff9b7c7eff99bf1e2:rawlsing_next/source_configuration/data/SRC07/source.config.json > /tmp/src07-transport/SRC07.parent.json
+          echo '4252ec7146dd598ca90aa90c3bb7cd3bd5ca6b673817915189db3cf38ec70b9f  /tmp/src07-transport/SRC07.parent.json' | sha256sum -c -
+          python - <<'PY'
+          import pathlib, subprocess, hashlib, json, zipfile
+          root=pathlib.Path('.')
+          out=pathlib.Path('/tmp/src07-transport')
+          paths=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          manifest={}
+          with zipfile.ZipFile(out/'R8_public_code_and_SRC07_parent.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for name in paths:
+                  p=root/name
+                  if not name or not p.is_file(): continue
+                  if not ((name.startswith(('rawlsing_next/','tools/')) and p.suffix=='.py') or (name.startswith('rawlsing_next/') and p.suffix=='.json' and ('/schemas/' in name or p.name.startswith('schema'))) or name in ('GOLDDUST','pyproject.toml') or (name.startswith('requirements') and p.suffix=='.txt')): continue
+                  b=p.read_bytes()
+                  manifest[name]={'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+                  z.writestr(name,b)
+              b=(out/'SRC07.parent.json').read_bytes()
+              manifest['SRC07.parent.json']={'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+              z.writestr('SRC07.parent.json',b)
+              z.writestr('TRANSPORT_MANIFEST.json',json.dumps({'r8':'351f0d693a95134aef16809b3c31a854610fe1ef','checkout':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),'parent':'1924499ef52403a0f331b8aff9b7c7eff99bf1e2','payloads':manifest},sort_keys=True))
+          assert 'rawlsing_next/pre553_source_mapping_metadata.py' in manifest
+          assert 'rawlsing_next/pre553_r157_projection_adapter.py' in manifest
+          assert 'tools/compile_source_mapping_successor.py' in manifest
+          print('Public files:',len(manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src07-public-pinned-inputs
+          path: /tmp/src07-transport/R8_public_code_and_SRC07_parent.zip
+          retention-days: 1
+          if-no-files-found: error
