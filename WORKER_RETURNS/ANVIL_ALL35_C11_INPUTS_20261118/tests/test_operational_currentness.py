@@ -246,5 +246,24 @@ class PhasedOwnerCourt(unittest.TestCase):
             self.assertNotIn("invocation_plan",a)
 
 
+
+    def test_phased_owner_selection_receipt_binds_exact_closure_and_body(self):
+        from unittest.mock import patch
+        c={"execution_protocol":m.PHASED_PROTOCOL,"implementation_sha":A,"phases":["prepare","reopen"]}
+        closure_sha=m.sha_bytes(json.dumps(c,sort_keys=True,separators=(",",":"),allow_nan=False).encode())
+        body="Owner selection fixture only\n"+m.OWNER_PHASE_MARKER+closure_sha
+        comment={"id":123,"user":{"login":"maidiu"},"author_association":"OWNER",
+                 "updated_at":"fixture","body":body}
+        receipt={"comment_id":123,"author":"maidiu","updated_at":"fixture",
+                 "closure_sha256":closure_sha,"body_sha256":m.sha_bytes(body.encode())}
+        with patch.object(m,"gh_json",return_value=comment):
+            self.assertTrue(m.current_owner_dispatch(receipt,c))
+            self.assertFalse(m.current_owner_dispatch(receipt,c|{"implementation_sha":B}))
+        for wrong in (comment|{"body":body+"\nchanged"},comment|{"author_association":"MEMBER"},
+                      comment|{"updated_at":"changed"}):
+            with patch.object(m,"gh_json",return_value=wrong):
+                self.assertFalse(m.current_owner_dispatch(receipt,c))
+
+
 if __name__ == "__main__":
     unittest.main()
