@@ -1,5 +1,38 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A23 — distinguish economical transmission from continuing psychological realization (2026-12-02)
+
+[Machine A23](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A23-20261202.json) `8507f6287ec10e1975a522ef333ac7992a653610`; manifest `d12a744c0d2086c8d7ea3af699b5ada08650efe0`, snapshot `328b8dbef2f6001cfef8313a1ec937dd650c949e`. Exact five B15 fields and original round `8880ee8cd998397edc651a82f70d7001ada047f8` received in CO001.01/010.04/033.01 and NEI014.06/022.01, plus one A23 scope field in CO001.01; no grade/identity change. Prior A22 assessment and exact receiving obligations remain.
+
+Actual current MINE-A `6258fbade9f6c00c3d39148614c743087a0528a8`, authenticated working ZIP `7a00eb7c355379c1ca90eaa33840fe46867add1ee6edfb077f4315ffd9881240`: native read-only current participant query finds 0/42 generation-port, 0/21 live-turn-port and 11/32 live_psychological_llm.py declaration endpoints in direct actual relations. The 11 are economy route-boundaries, correcting B15's older zero only for that module. Five required/seven actual B15 native version pins all match; five criterion before-heads and exact partition transitions banked in A23. Source-qualified A22 and A23 common receiving still held; no duplicate SQLite writer. No source-absence or realization percentage.
+
+Exact R87 raw job 141044881532 confirms eight named R28/R38 tests, repeated EAT/WAIT after optional retrospective revision and REST/WORK after distinct addressed lexical act, under controlled mock transport and actual continuing owner. MINE economy source/probe `c70806bac92e03e544332342eaab08b90326505b`/receipt `2b6eae27b78de9663f3f91a414e206342a397546` inspected, not independently rerun. Reversible same-call aliases, structured inverse, explicit disclosure opt-in, tape context, fictional budget stop and local actor-state refusal/restoration have separate grades. Neither byte fidelity nor economical transmission proves capable psychological construction, semantic sufficiency, actual billing or arbitrary causal integrity. Existing evidence should enter native required/actual relationships with actual writer, reader, no-formation and world consequence; no redundant mock experiment or new machinery. Whole-estate priority remains actual constitutive participation, continuing psyche and subsequent material/social life; preserve prior adverse and exact independent judgments. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
+Matching proposed MD/JSON member `A23_scoped_correspondence`; competent receiving only.
+
+```json
+{
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A23-20261202",
+  "round_blob": "8507f6287ec10e1975a522ef333ac7992a653610",
+  "manifest_blob": "d12a744c0d2086c8d7ea3af699b5ada08650efe0",
+  "snapshot": "328b8dbef2f6001cfef8313a1ec937dd650c949e",
+  "protected_pair": [
+    "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  ],
+  "scope": "Five literal B15 and one A23 fields, existing R87 mock continuing-life evidence and current economy route-boundary registration separated; no grade promotion",
+  "holds": [
+    "A22/A23 common MINE native receiving",
+    "competent HOME incorporation",
+    "independent whole criterion review",
+    "protected pair receiving",
+    "external currentness",
+    "selection scope decision"
+  ]
+}
+```
+
 ## A22 — whole-estate assessment direction and reciprocal realization (2026-12-02)
 
 [Exact A22 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A22-20261202.json) `934879d3865e0acc7de2cebb47b8ff87dbb1057e`; manifest `20fea845e70271cd26070c1feaa1cf7152bac4a8`, snapshot `d572e0b18b7aa7e9df71ca3f88c1656ae4e5b19a`. Binding [evergreen amendment](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7365695392): G4 directs whole-estate constitutive assessment and reciprocal receiving, MINE owns actual investigation and relational materialization. No SQLite writer duplication, protected authority or operational transition.
