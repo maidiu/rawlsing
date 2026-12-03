@@ -1,5 +1,44 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A25 — historical generativity, compound human agency and correspondence (2026-12-03 UTC)
+
+[Exact A25 round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A25-20261203.json) `966bcb322865eb6655964281d3c8274877aa4ff5`, manifest `9398fe12b20b63163eaeba4a798a4714db5c6c57`, snapshot `18fb413aa760f8dcba6d67cec5da3778aa77de9b`. All 16 original B17 and 8 original B18 fields and both exact original rounds received; four further source-qualified integrative fields on CO008.01, CO011.03, CO027.02, NEI018.02. Twelve existing partitions, no new criterion or grade.
+
+**Constitutive convergence:** Own unforeseen actual material result (MINE-B16 MAKE_OBJECT stock 8→6), personally received Other-sign, private comparison/rehearsal and unreceived worldly consequences on Others are distinct possible entrances to subsequent formation. Optional nomination, trial, later uptake and actual exercise are neither identity nor compulsory staircase. B16 controlled opposed forms and later scope revision change actual cold REST eligibility; this is not yet natural multistream formation, relation-of-relations, non-reducible joint AB production and subsequent C encounter demanded by CO HOME L980–1004. External research invocation of a composed plan is not actor-owned integrated method choice. Preserve independent positive genealogy, institutional obstruction→inquiry, actual ASK/independent response and their negatives. Original six circuits in B17 `8eea5b84e7852cf8b262a2c6ac30fe7c61971405`.
+
+**Correction/qualification to A24:** B18 `579f99bc44507be9a5ca1439cfa264870f15c57d` restores actual R3 LOOK+authored cover speech as one bounded operation with separate visual/auditory candidate conditions. Unknown/nonpublic/wrong-site LOOK blocks the whole bundle including cover speech, a named expected negative, not a newly executed RED. Private ATTEND has no world/actor/clock change. Independent later actor continuation, R18 partial actor signal and fresh separately authored contribution still do not establish within-utterance performed prefix or general history-sensitive human task delegation. R29 send while absent, transport/delivery, optional ORIENT vs WAIT and qualified private memory are different actual states. R36 withdrawal is neither presence nor automatic notification. Actor-originated asynchronous contact, recipient-independent actual reply and later conduct remain distinct; account controls are not diegetic events. Raw exact job 141044881539 eleven named tests verified. No new runtime execution or grade.
+
+**Current MINE reciprocal:** exact unchanged A24 successor 648936ea8cbc4c4b97e103bcaed8fb40a75e894b, ZIP fcfbf980841c68e1214c5764c7a19b0e77042c5a22b8f90cedfdf20a322da7b4, manifest 8b8f8451081b89aacf45278d65f54d44021cf569feab9de0ff2c33452ba02043. Original MINE-B16 archive 39948e6831e78b96034ec93da6d1f17f156c62b5f8dab043a5dfea49acede645 all 12 payloads authenticated, delta c02c70c497f1db2ffb7ff1b63ababf85e9799e3b2eb8c553fb03e5b2fe781aa2. All 97 current before-pins match; 112 original proposed objects/versions/heads and 352 bindings absent by exact keys. Source-qualified guarded intake eligible through sole MINE-A writer. 27 current criterion heads queried; B16/B17/B18 and A24 fields not incorporated. B18 native 24 leaf and 14 actual endpoint versions current; 23 leaves directly unbound, one existing NB-R036.C5 partial comparison, seven correspondence channel actual endpoints unregistered. Existing present bounded owner witness must not be duplicated. A24 35 remaining source transitions rebased with A25 new targets to 41; exact map, fields and pins in A25, verify live expected identities and return actual after-heads. This is not an adequacy score or proof of function absence.
+
+Selection remains competent user/authorized HQ decision on expressly incomplete portable read-only assessment scope, separate from latest independent full derivation, semantic review, protected receiving and operational transition. No new SQLite writer or engineering authority. Prior REDs preserved.
+
+Matching proposed MD/JSON member `A25_scoped_correspondence` (MD same fields):
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A25-20261203",
+  "round_blob": "966bcb322865eb6655964281d3c8274877aa4ff5",
+  "manifest_blob": "9398fe12b20b63163eaeba4a798a4714db5c6c57",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "24 original B17/B18 fields and four A25 synthesis fields, no new criterion, grade or organism execution.",
+  "mine": {
+    "head": "648936ea8cbc4c4b97e103bcaed8fb40a75e894b",
+    "manifest": "8b8f8451081b89aacf45278d65f54d44021cf569feab9de0ff2c33452ba02043",
+    "remaining_source_transitions": 41,
+    "b16_original_pins_match": 97,
+    "b16_original_objects_absent": 112,
+    "b16_original_participants_absent": 352,
+    "remaining": "Competent actual MINE receiving, latest independent semantic review and HOME incorporation held"
+  },
+  "selection": "Competent bounded incomplete read-only portable selection proposal only."
+}
+```
+
 ## A24 — actual human contribution versus historically licensed task compression
 
 [Exact A24 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A24-20261202.json) `b7405714453e1b8baa5cfe2b009c822ae8c49e63`; manifest `04c31ddf6c7f12e6ab4da3f3a9b7c9db321e7a18`, snapshot `01d732b9a3e6625b2e32e5b6ad18237423b63f5e`. Two original B16 independent fields and exact original round received; five A24 source-qualified fields in CO027.02/.07 and NEI007.01/.02/.03. No new criterion identity or grade. Local MINE-B15 adult evaluator RED retained: valid references/direct-key omission do not establish independent target withholding; preserve legitimate historically acquired meaning, not blanket censorship. No upstream judgment or engineering authority.
