@@ -189,3 +189,67 @@ def test_native_resource_supervisor_actual_process_and_prelaunch_hold(tmp_path):
                                 disk_reserve=0,rss_limit=1)
     assert held["stop_reason"]=="PROCESS_TREE_RSS_6GIB"
     assert held["worker_exit"]!=0 and held["sampled_peak_worker_tree_rss_bytes"]>1
+
+
+def test_owner_bound_phase_uses_independent_pins_and_keeps_destinations(tmp_path, monkeypatch):
+    import argparse
+    import types
+    from tools import pyat_src04_original_preparation as r
+    key='{"bits":"3ff0000000000000","t":"float64_finite"}'
+    out=tmp_path/"out"
+    pin=tmp_path/"pins"/"pin.json"
+    out.mkdir()
+    pin.parent.mkdir()
+    cfg=types.SimpleNamespace(source_id="SRC04",active_source_sha256="a"*64,active_row_count=1,
+                              document={k:[] for k in ("physical_slots","response_slots","coordinate_slots","weight_slots")})
+    receipt=types.SimpleNamespace(country_key=key,source_sha256="a"*64,source_rows=1,
+                                   country_rows=1,country_variable="country",metadata_digest="b"*64)
+    identity={"source_id":"SRC04","qualified_config_file_sha256":"c"*64,
+              "qualified_config_canonical_sha256":"d"*64,"partition_variable":"country",
+              "carrier_directory":str(tmp_path/"carriers")}
+    profile=identity|{"qualified_config_path":str(tmp_path/"config.json"),
+                       "receipt_index_path":str(tmp_path/"index.json"),
+                       "receipt_index_sha256":"e"*64,"schema":"GOLDDUST_BOUND_SOURCE_INPUTS@1"}
+    profile_path=tmp_path/"profile.json"
+    profile_path.write_text(json.dumps(profile,sort_keys=True))
+    profile_pin=r.digest(profile_path)
+    original={"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1","profile_sha256":profile_pin,"phase":"prepare",
+              "partitions":[{"partition_key":key,"private_output":str(out),"pin_file":str(pin),
+                             "pin_sha256":None,"save_receipt_sha256":None}]}
+    initial=tmp_path/"initial.json"
+    initial.write_text(json.dumps(original,sort_keys=True))
+    monkeypatch.setattr(r,"load_bound_profile",lambda *a:(profile,cfg,[(tmp_path/"carrier.sqlite",receipt)]))
+    selection={"closure":{"execution_protocol":"GOLDDUST_PHASED_OWNER_DISPATCH@1",
+                          "bound_identity":identity,"phases":["prepare","reopen"]}}
+    independent={}
+    calls=[]
+    def materialize(kind,doc):
+        b=json.dumps(doc,sort_keys=True).encode()
+        p=tmp_path/(kind+"-"+hashlib.sha256(b).hexdigest()+".json")
+        if not p.exists():p.write_bytes(b)
+        calls.append(kind)
+        return p,r.digest(p)
+    def resolve():
+        return r.resolve_owner_bound_phase(selection=selection,current_owner=lambda:True,
+                held_sha256=independent.get,materialize_derived=materialize,
+                profile_path=profile_path,profile_sha256=profile_pin,
+                prepare_plan_path=initial,prepare_plan_sha256=r.digest(initial))
+    assert resolve()["phase"]=="prepare"
+    (out/f"SRC04-country-{hashlib.sha256(key.encode()).hexdigest()}.headers.gz").write_bytes(b"header")
+    pin.write_text("{}")
+    save=out/"prepare.receipt.json"
+    save.write_text("{}")
+    with pytest.raises(RuntimeError,match="UNRECEIPTED_PREPARATION"):
+        resolve()
+    independent[pin]=r.digest(pin)
+    with pytest.raises(RuntimeError,match="INCOMPLETE_INDEPENDENT"):
+        resolve()
+    independent[save]=r.digest(save)
+    result=resolve()
+    assert result["phase"]=="reopen"
+    entry=json.loads(Path(result["inputs"]["partition_plan"]).read_text())["partitions"][0]
+    assert (entry["private_output"],entry["pin_file"])==(str(out),str(pin))
+    assert (entry["pin_sha256"],entry["save_receipt_sha256"])==(independent[pin],independent[save])
+    save.write_text("changed")
+    with pytest.raises(RuntimeError,match="INDEPENDENT_CUSTODY_FILE_PIN_MISMATCH"):
+        resolve()

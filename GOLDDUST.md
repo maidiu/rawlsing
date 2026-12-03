@@ -113,3 +113,49 @@ to GOLDDUST, and scratch outside selected roots is not measured as workspace.
 The supervisor never deletes or rewrites completed native artifacts. A resource
 stop is a held operation, not success, and uses the existing recovery path.
 Actual same-host OG economic qualification remains separate.
+
+### Wave entrance contract — preparation versus shared machinery (R11)
+
+The common input formats are unchanged: GOLDDUST_BOUND_PHYSICAL_INPUTS@1,
+GOLDDUST_BOUND_SOURCE_INPUTS@1, GOLDDUST_BOUND_PARTITION_PLAN@1. Wave workers
+supply qualified source/metadata/configuration, exact typed partition inventory,
+source-specific authority evidence and private locators. They do NOT implement
+new decoder, storage, projection, sidecar, resume, supervision or handoff code.
+Use the actual incumbent parsers before proposing receiving:
+
+```sh
+./GOLDDUST --check-inputs --profile-file PROFILE --profile-sha256 SHA \\
+  --partition-plan PLAN --partition-plan-sha256 SHA
+```
+
+This is a metadata-only candidate-input court, not native qualification. It
+requires actual private carrier locators and validates the full declared receipt
+roster, config pins, plan pins, phase and output/pin separation. For relocated
+private evidence, make a new candidate profile/plan with correctly rebound
+paths and pins; preserve original files. No self-authorization.
+
+The incumbent selected host provider can call resolve_owner_bound_phase in
+`tools/pyat_src04_original_preparation.py`. This is ONE shared algorithm for
+preparing/resuming/reopening from independently held receipt pins, not a new
+authority registry. Retained mode consumes the existing exact initial profile
+and prepare plan. Fresh physical mode consumes the existing exact physical
+plan, waits for its independently held index, derives the same bound profile
+and exact typed partitions, and uses owner-approved separate preparation and
+pin roots. The host provider supplies live owner checks, independently held
+receipt digests and owner-private immutable derived-plan materialization.
+The helper does not issue these or adopt local unreceipted output; missing
+custody returns a hold. The native runner still authenticates every artifact
+and current source/retention decision. No new empirical functions or schemas.
+
+ArabBar1 reference scope: existing restricted qualified config file SHA256
+`e5432728f67d7052161759ed1d5783cfbfe0151f51136c5191f6611b5fc81a37`, canonical
+`1fab12f469a253aaa91eeb7b8f3c3576c8acfaa50df0f0a9f4067724ee989517`;
+181 physical, 177 response, 3 coordinate, 0 weight, 7337 rows in seven
+countries. Keep q217 and unissued canonical material held. Existing profile
+and seven-entry plan in private registrar SRC04 R1 candidate bank; original
+carrier index SHA256 `25167e0bc8943ea758090b68ea2b669b441e1ef77809e95ded142d9ad77cefed`.
+No replacement with unsliced 178-response config or later R4 edition for the
+OG comparison. Existing authority/retention owners must recheck actual host,
+qualified config and exact new paths, select the common provider and establish
+independent live custody. No need to rebuild the physical estate for this
+retained-path regression. A fresh-original physical-build court is separate.

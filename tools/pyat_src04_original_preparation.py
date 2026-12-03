@@ -565,6 +565,194 @@ def load_bound_partition_plan(args):
     return entries
 
 
+
+def inspect_bound_inputs(profile_path, profile_sha256, plan_path, plan_sha256, *, phase="prepare"):
+    """Actual incumbent parsers, metadata-only whole-wave preparation check.
+
+    Does not authenticate physical bytes, read respondent cells, execute a
+    provider, authorize retention or select an operational closure.
+    """
+    profile, config, pairs = load_bound_profile(Path(profile_path), profile_sha256)
+    args=argparse.Namespace(phase=phase,profile_file=Path(profile_path),
+        profile_sha256=profile_sha256,partition_plan=Path(plan_path),
+        partition_plan_sha256=plan_sha256,partition_key=None,private_output=None,
+        pin_file=None,pin_sha256=None,save_receipt_sha256=None)
+    entries=load_bound_partition_plan(args)
+    receipts={receipt.country_key:receipt for _,receipt in pairs}
+    require(len(receipts)==len(pairs) and {e.partition_key for e in entries}==set(receipts),
+            "WHOLE_WAVE_PLAN_DOES_NOT_COVER_RECEIPT_INDEX")
+    require(all(r.source_sha256==config.active_source_sha256
+                and r.source_rows==config.active_row_count
+                and r.country_variable==profile["partition_variable"] for r in receipts.values())
+            and sum(r.country_rows for r in receipts.values())==config.active_row_count,
+            "BOUND_RECEIPT_INDEX_DECLARED_SCOPE_MISMATCH")
+    require(len({r.metadata_digest for r in receipts.values()})==1,
+            "COUNTRY_SOURCE_METADATA_DIGEST_MISMATCH")
+    # Check protected input aliases even before an authority adapter is selected.
+    protected=(Path(profile["carrier_directory"]).resolve(),
+               Path(profile["qualified_config_path"]).resolve(),
+               Path(profile["receipt_index_path"]).resolve(),Path(profile_path).resolve(),
+               Path(plan_path).resolve(),Path(__file__).resolve().parents[1])
+    for e in entries:
+        for target in (e.private_output,e.pin_file):
+            q=target.resolve()
+            require(not target.is_symlink() and all(not q.is_relative_to(p)
+                        and not p.is_relative_to(q) for p in protected),
+                    "PRIVATE_PREPARATION_MUST_NOT_REPLACE_EXISTING_INPUTS")
+        require(e.private_output.resolve()!=e.pin_file.parent.resolve(),
+                "INDEPENDENT_PIN_DIRECTORY_REQUIRED")
+    return {"product":"GOLDDUST","status":"BOUND_INPUT_METADATA_CONFORMS",
+            "source_id":config.source_id,"source_sha256":config.active_source_sha256,
+            "config_canonical_sha256":profile["qualified_config_canonical_sha256"],
+            "profile_sha256":profile_sha256,"partition_plan_sha256":plan_sha256,
+            "phase":phase,"partitions":len(entries),"rows":config.active_row_count,
+            "physical_slots":len(config.document["physical_slots"]),
+            "response_slots":len(config.document["response_slots"]),
+            "coordinate_slots":len(config.document["coordinate_slots"]),
+            "weight_slots":len(config.document["weight_slots"]),
+            "source_bodies_read":False,"physical_bytes_authenticated":False,
+            "authority_current":False,"production_certified":False}
+
+
+def resolve_owner_bound_phase(*, selection, current_owner, held_sha256,
+                              materialize_derived, profile_path=None, profile_sha256=None,
+                              prepare_plan_path=None, prepare_plan_sha256=None,
+                              physical_plan_path=None, physical_plan_sha256=None,
+                              preparation_root=None, pin_root=None):
+    """Common phase-plan assembly for the EXISTING selected owner provider.
+
+    Call only inside the independently pinned provider's
+    resolve_golddust_phase entrypoint. The owner supplies:
+      current_owner() -> exact True for the current selected scope;
+      held_sha256(path) -> independently held digest, or None;
+      materialize_derived(kind, document) -> (absolute private Path, exact SHA).
+    The latter publishes only DERIVED input metadata under owner custody,
+    never source/retention permission or a producer pin. Native authentication
+    remains mandatory. No local digest is promoted to independently held status.
+    Neither callback is an authority implementation supplied by this helper.
+
+    Retained mode reuses the existing pinned profile and initial prepare plan,
+    including their exact destinations. Fresh physical mode reuses the pinned
+    physical plan and derives the profile/partition destinations only after
+    the independent owner has held the physical receipt-index digest.
+    """
+    def live():
+        require(callable(current_owner) and current_owner() is True,
+                "GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    def held(path):
+        live()
+        value=held_sha256(path)
+        require(value is None or (type(value) is str and len(value)==64
+                    and all(c in "0123456789abcdef" for c in value)),
+                "INVALID_INDEPENDENT_CUSTODY_DIGEST")
+        if value is not None:
+            require(path.is_file() and not path.is_symlink() and digest(path)==value,
+                    "INDEPENDENT_CUSTODY_FILE_PIN_MISMATCH")
+        return value
+    def derived(kind,doc):
+        live()
+        path,sha=materialize_derived(kind,doc)
+        path=Path(path)
+        require(path.is_absolute() and not path.is_symlink()
+                and checked_json(path,sha)==doc,"DERIVED_OWNER_PLAN_PIN_MISMATCH")
+        # No derived plan may be put into existing source or native artifact roots.
+        live()
+        return str(path),sha
+    live()
+    closure=selection["closure"]
+    identity=closure["bound_identity"]
+    phases=closure["phases"]
+    require(closure.get("execution_protocol")=="GOLDDUST_PHASED_OWNER_DISPATCH@1",
+            "GOLDDUST_PHASED_PROTOCOL_NOT_SELECTED")
+    require(callable(held_sha256) and callable(materialize_derived),
+            "INDEPENDENT_CUSTODY_CALLBACKS_REQUIRED")
+    fresh=physical_plan_path is not None
+    if fresh:
+        require(profile_path is None and prepare_plan_path is None
+                and "build-physical" in phases and preparation_root is not None
+                and pin_root is not None,"AMBIGUOUS_FRESH_AND_RETAINED_OWNER_INPUTS")
+        pp=Path(physical_plan_path)
+        physical=checked_json(pp,physical_plan_sha256)
+        require(pp.is_absolute() and physical.get("schema")=="GOLDDUST_BOUND_PHYSICAL_INPUTS@1"
+                and all(physical.get(k)==v for k,v in identity.items()),
+                "OWNER_PHYSICAL_PLAN_SELECTION_MISMATCH")
+        index=Path(physical["receipt_directory"])/"country_receipts.json"
+        index_pin=held(index)
+        if index_pin is None:
+            # Only the existing native builder can authenticate/resume a
+            # partial physical estate. It requires a separately pinned
+            # retained-index input and fresh receipt directory.
+            require(not index.exists(),"PHYSICAL_INDEX_AWAITING_INDEPENDENT_CUSTODY")
+            return {"phase":"build-physical","inputs":{"physical_plan":str(pp),
+                     "physical_plan_sha256":physical_plan_sha256},"holds":[]}
+        profile={k:physical[k] for k in ("source_id","qualified_config_path",
+                    "qualified_config_file_sha256","qualified_config_canonical_sha256",
+                    "partition_variable","carrier_directory")}
+        profile.update(schema="GOLDDUST_BOUND_SOURCE_INPUTS@1",receipt_index_path=str(index),
+                       receipt_index_sha256=index_pin)
+        profile_path,profile_sha256=derived("profile",profile)
+        profile,config,pairs=load_bound_profile(Path(profile_path),profile_sha256)
+        outroot,pinroot=Path(preparation_root),Path(pin_root)
+        require(outroot.is_absolute() and pinroot.is_absolute()
+                and not outroot.resolve().is_relative_to(pinroot.resolve())
+                and not pinroot.resolve().is_relative_to(outroot.resolve()),
+                "INDEPENDENT_PREPARATION_ROOTS_REQUIRED")
+        destinations=[{"partition_key":r.country_key,
+                       "private_output":str(outroot/hashlib.sha256(r.country_key.encode("utf8")).hexdigest()),
+                       "pin_file":str(pinroot/(hashlib.sha256(r.country_key.encode("utf8")).hexdigest()+".json"))}
+                      for _,r in pairs]
+    else:
+        require(profile_path is not None and prepare_plan_path is not None,
+                "OWNER_RETAINED_PROFILE_AND_PREPARE_PLAN_REQUIRED")
+        profile,config,pairs=load_bound_profile(Path(profile_path),profile_sha256)
+        # The exact initial prepared-wave plan is conserved, not replaced by
+        # a new destination convention. Check its full roster and custody.
+        inspect_bound_inputs(profile_path,profile_sha256,prepare_plan_path,prepare_plan_sha256)
+        original=checked_json(Path(prepare_plan_path),prepare_plan_sha256)
+        destinations=[{k:e[k] for k in ("partition_key","private_output","pin_file")}
+                      for e in original["partitions"]]
+    require(all(profile.get(k)==v for k,v in identity.items()),"OWNER_PROFILE_SELECTION_MISMATCH")
+    entries=[]
+    for e in destinations:
+        out,pin=Path(e["private_output"]),Path(e["pin_file"])
+        key=e["partition_key"]
+        country=hashlib.sha256(key.encode("utf8")).hexdigest()
+        header=out/f"{profile['source_id']}-country-{country}.headers.gz"
+        receipt=out/"prepare.receipt.json"
+        reopen=out/"reopen.receipt.json"
+        psha,rsha=held(pin),held(receipt)
+        if psha is None and rsha is None:
+            require(not any(p.exists() or p.is_symlink() for p in (header,pin,receipt,reopen)),
+                    "UNRECEIPTED_PREPARATION_AWAITING_OWNER_CUSTODY")
+            entries.append(e|{"pin_sha256":None,"save_receipt_sha256":None})
+            continue
+        require(psha is not None and rsha is not None and header.is_file()
+                and not header.is_symlink(),"INCOMPLETE_INDEPENDENT_PREPARATION_CUSTODY")
+        # The native cold owner checks the full release/ABI/physical binding.
+        # Here we only choose a phase from independent receipt presence.
+        entry=e|{"pin_sha256":psha,"save_receipt_sha256":rsha}
+        osha=held(reopen)
+        require(osha is not None or not (reopen.exists() or reopen.is_symlink()),
+                "UNRECEIPTED_REOPEN_AWAITING_OWNER_CUSTODY")
+        if osha is not None:
+            entry["reopen_receipt_sha256"]=osha
+        entries.append(entry)
+    phase="reopen" if all(e["pin_sha256"] is not None for e in entries) else "prepare"
+    require(phase in phases,"OWNER_NEXT_PHASE_OUTSIDE_SELECTION")
+    # A prepare recovery plan preserves old preparation pins; reopen receipt
+    # pins only belong to reopen, not the prepare-plan schema.
+    if phase=="prepare":
+        require(not any("reopen_receipt_sha256" in e for e in entries),
+                "OWNER_MIXED_PREPARE_AND_REOPEN_LIFECYCLE_REQUIRES_RECONCILIATION")
+    doc={"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1","profile_sha256":profile_sha256,
+         "phase":phase,"partitions":entries}
+    plan_path,plan_sha=derived(phase,doc)
+    inspect_bound_inputs(profile_path,profile_sha256,plan_path,plan_sha,phase=phase)
+    live()
+    return {"phase":phase,"inputs":{"profile_file":str(profile_path),"profile_sha256":profile_sha256,
+                "partition_plan":plan_path,"partition_plan_sha256":plan_sha},"holds":[]}
+
+
 def validate_bound_custody(entries,profile,repo,args):
     """Reject structural custody conflicts for ALL plan entries before reads/writes.
 

@@ -347,10 +347,31 @@ def main(argv=None):
     parser.add_argument("source", nargs="?", help="Existing G4 survey alias or SRC01..SRC35")
     parser.add_argument("--all", action="store_true", help="All35 readiness snapshot")
     parser.add_argument("--status", action="store_true", help="Report readiness, do not execute")
+    parser.add_argument("--check-inputs", action="store_true", help="Preparation-only check of exact bound profile and plan; no authority or data read")
+    parser.add_argument("--profile-file", type=Path)
+    parser.add_argument("--profile-sha256")
+    parser.add_argument("--partition-plan", type=Path)
+    parser.add_argument("--partition-plan-sha256")
+    parser.add_argument("--phase", choices=("prepare","reopen"), default="prepare")
     parser.add_argument("--g4-root", type=Path, default=os.environ.get("GOLDDUST_G4_ROOT"))
     parser.add_argument("--resolver-root", type=Path, default=os.environ.get("GOLDDUST_RESOLVER_ROOT"))
     parser.add_argument("--local-root", type=Path, default=Path.home())
     args = parser.parse_args(argv)
+    if args.check_inputs:
+        if args.source or args.all or args.status or not all((args.profile_file,args.profile_sha256,args.partition_plan,args.partition_plan_sha256)):
+            parser.error("--check-inputs needs exact profile/plan files and pins, without a wave or fleet dispatch")
+        try:
+            from tools.pyat_src04_original_preparation import inspect_bound_inputs
+            result=inspect_bound_inputs(args.profile_file,args.profile_sha256,args.partition_plan,
+                                        args.partition_plan_sha256,phase=args.phase)
+            print(json.dumps(result,sort_keys=True),flush=True)
+            return 0
+        except (OSError,KeyError,ValueError,TypeError,RuntimeError) as exc:
+            print(json.dumps({"product":"GOLDDUST","status":"BOUND_INPUT_METADATA_HELD",
+                              "holds":[str(exc)],"production_certified":False},sort_keys=True),flush=True)
+            return 2
+    if any((args.profile_file,args.profile_sha256,args.partition_plan,args.partition_plan_sha256)):
+        parser.error("explicit input flags only belong to --check-inputs")
     if args.all == bool(args.source):
         parser.error("choose one source or --all")
     if args.all and not args.status:
