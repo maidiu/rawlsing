@@ -1229,6 +1229,7 @@ def validate_source_config(document: Any) -> None:
         evidence, "$.evidence",
         ("source_roster_path", "item_index_path", "evidence_manifest_path",
          "pinned_inputs", "field_evidence", "limits"),
+        ("received_od", "received_od_slice"),
     )
     for name in ("source_roster_path", "item_index_path", "evidence_manifest_path"):
         path_value = _text(evidence[name], f"$.evidence.{name}")
@@ -2136,6 +2137,8 @@ def build_governed_c11_projection(
     if type(packed_routing) is not bool:
         raise SourceConfigurationFactoryError("explicit boolean packed routing selection required")
     doc = _doc(config)
+    from rawlsing_next.pre553_source_mapping_metadata import verify_received_od_projection
+    verify_received_od_projection(doc)
     active_sha, active_rows, artifact_id, study_id, release_id = _active_identity(
         doc, source_sha256=source_sha256, row_count=row_count)
     selected_rows=None
@@ -3394,6 +3397,8 @@ def verify_config_projection_binding(
     if not isinstance(projection, GovernedC11Projection):
         raise SourceConfigurationFactoryError("explicit GovernedC11Projection is required")
     doc = _doc(config)
+    from rawlsing_next.pre553_source_mapping_metadata import verify_received_od_projection
+    verify_received_od_projection(doc)
     active_sha = doc["binding"]["source_sha256"] if source_sha256 is None else source_sha256
     active_rows = doc["binding"]["row_count"] if row_count is None else row_count
     expected = _resolved_identity(doc)

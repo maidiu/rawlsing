@@ -158,6 +158,12 @@ def source_local_slice(document, selected_response, selected_coordinate):
         s.get("canonical_coordinate_ref") is None
         and all(v.get("canonical_value") is None for v in s.get("values",()))
         for s in doc["coordinate_slots"]), "UNQUALIFIED_COORDINATE_OR_WEIGHT_MATERIAL")
+    if 'received_od' in doc['evidence']:
+        from rawlsing_next.pre553_source_mapping_metadata import canonical_sha256, verify_received_od_projection
+        plan=doc['evidence']['received_od']
+        doc['evidence']['received_od_slice']={'plan_sha256':canonical_sha256(plan),
+            **{k: sorted(s['slot']['name'] for s in doc[k+'_slots']) for k in ('response','coordinate','weight')}}
+        verify_received_od_projection(doc)
     return doc,withheld
 
 def qualified_source_local_config(path):
@@ -452,6 +458,51 @@ def run_wvs_profile(args, repo):
         source_current=source_current,retention_current=retention_current)
 
 
+# Addition to tools/pyat_src04_original_preparation.py.
+# Existing externally pinned profile and source-current provider remain the
+# authority boundary. This helper does not issue any permission.
+_EFFECTIVE_OD_PROFILE_KEYS = frozenset({
+    'effective_od_path','effective_od_file_sha256',
+    'effective_od_parent_path','effective_od_parent_file_sha256',
+})
+
+
+def verify_bound_effective_od(profile, config):
+    """One wave-level check before native projection, not per respondent.
+
+    Historical profiles remain usable at their historical grade. A profile
+    with S3 inheritance or explicitly declared effective-OD inputs cannot
+    silently fall back to legacy semantic construction. Physical preflight
+    is unaffected by the caller's existing phase gate.
+    """
+    from rawlsing_next.pre553_source_mapping_metadata import (
+        canonical_sha256, verify_effective_od_local_binding, verify_received_od_projection)
+    doc=config.document
+    markers={x['kind'] for x in doc['evidence']['pinned_inputs']}
+    inherited=any('inherited_OD_references' in q.get('item_evidence',{}).get('source_native_documentary',{})
+                  for q in doc['questions'])
+    declared=set(profile)&_EFFECTIVE_OD_PROFILE_KEYS
+    if not (declared or inherited or doc['evidence'].get('received_od') is not None or markers & {'GOLDENMOP_S1_R3_RECEIPT','RECEIVED_OD_EFFECTIVE_READER','RECEIVED_OD_COMPILED_PLAN'}):
+        return None  # existing historical scope, no new H1/H2 accreditation
+    require(declared==_EFFECTIVE_OD_PROFILE_KEYS,'BOUND_EFFECTIVE_OD_REQUIRED')
+    # Both byte pins belong to the profile already independently selected and
+    # bound by the incumbent construction provider. The caller's current
+    # profile/config selection remains required; these hashes are not grants.
+    for key in ('effective_od_path','effective_od_parent_path'):
+        path=Path(profile[key])
+        require(path.is_absolute() and path.is_file() and not path.is_symlink(),
+                'BOUND_EFFECTIVE_OD_INPUT_PATH_REQUIRED')
+    extraction=checked_json(Path(profile['effective_od_path']), profile['effective_od_file_sha256'])
+    parent=checked_json(Path(profile['effective_od_parent_path']),profile['effective_od_parent_file_sha256'])
+    verify_received_od_projection(doc)
+    require(doc['evidence']['received_od']['input_sha256']==profile['effective_od_file_sha256'],'BOUND_EFFECTIVE_OD_COMPILED_INPUT_MISMATCH')
+    return verify_effective_od_local_binding(doc, extraction,
+        expected_extraction_sha256=canonical_sha256(extraction),
+        expected_config_sha256=profile['qualified_config_canonical_sha256'],
+        expected_source_sha256=config.active_source_sha256,
+        parent_document=parent,expected_parent_sha256=canonical_sha256(parent))
+
+
 def load_bound_profile(path,expected):
     """Load the data-only construction inputs, never a source permission."""
     from rawlsing_next.pre553_r157_projection_adapter import SourceConfig,canonical_config_hash
@@ -461,10 +512,10 @@ def load_bound_profile(path,expected):
     required={"schema","source_id","qualified_config_path","qualified_config_file_sha256",
               "qualified_config_canonical_sha256","receipt_index_path","receipt_index_sha256",
               "carrier_directory","partition_variable"}
-    require(type(profile) is dict and set(profile)==required and
+    require(type(profile) is dict and set(profile) in (required, required | _EFFECTIVE_OD_PROFILE_KEYS) and
             profile["schema"]=="GOLDDUST_BOUND_SOURCE_INPUTS@1",
             "BOUND_SOURCE_PROFILE_SCHEMA_MISMATCH")
-    for field in required:
+    for field in profile:
         require(type(profile[field]) is str and bool(profile[field].strip()),
                 "BOUND_PROFILE_FIELD_MISSING")
     config_path=Path(profile["qualified_config_path"])
@@ -573,6 +624,7 @@ def inspect_bound_inputs(profile_path, profile_sha256, plan_path, plan_sha256, *
     provider, authorize retention or select an operational closure.
     """
     profile, config, pairs = load_bound_profile(Path(profile_path), profile_sha256)
+    verify_bound_effective_od(profile,config)
     args=argparse.Namespace(phase=phase,profile_file=Path(profile_path),
         profile_sha256=profile_sha256,partition_plan=Path(plan_path),
         partition_plan_sha256=plan_sha256,partition_key=None,private_output=None,
@@ -593,6 +645,7 @@ def inspect_bound_inputs(profile_path, profile_sha256, plan_path, plan_sha256, *
                Path(profile["qualified_config_path"]).resolve(),
                Path(profile["receipt_index_path"]).resolve(),Path(profile_path).resolve(),
                Path(plan_path).resolve(),Path(__file__).resolve().parents[1])
+    protected += tuple(Path(profile[k]).resolve() for k in ('effective_od_path','effective_od_parent_path') if k in profile)
     for e in entries:
         for target in (e.private_output,e.pin_file):
             q=target.resolve()
@@ -715,8 +768,14 @@ def resolve_owner_bound_phase(*, selection, current_owner, held_sha256,
                     "partition_variable","carrier_directory")}
         profile.update(schema="GOLDDUST_BOUND_SOURCE_INPUTS@1",receipt_index_path=str(index),
                        receipt_index_sha256=index_pin)
+        # Evidence is selected in the independently pinned physical input,
+        # never reconstructed from the candidate config's own declarations.
+        od_keys=set(physical)&_EFFECTIVE_OD_PROFILE_KEYS
+        require(not od_keys or od_keys==_EFFECTIVE_OD_PROFILE_KEYS,'BOUND_EFFECTIVE_OD_REQUIRED')
+        profile.update({k:physical[k] for k in od_keys})
         profile_path,profile_sha256=derived("profile",profile)
         profile,config,pairs=load_bound_profile(Path(profile_path),profile_sha256)
+        verify_bound_effective_od(profile,config)
         outroot,pinroot=Path(preparation_root),Path(pin_root)
         require(outroot.is_absolute() and pinroot.is_absolute()
                 and not outroot.resolve().is_relative_to(pinroot.resolve())
@@ -954,6 +1013,7 @@ def validate_bound_custody(entries,profile,repo,args):
                Path(profile["qualified_config_path"]).resolve(),
                Path(profile["receipt_index_path"]).resolve(),
                args.profile_file.resolve(),args.construction_provider.resolve())
+    protected += tuple(Path(profile[k]).resolve() for k in ('effective_od_path','effective_od_parent_path') if k in profile)
     if getattr(args,"partition_plan",None) is not None:
         protected+= (args.partition_plan.resolve(),)
     for entry in entries:
@@ -1003,6 +1063,8 @@ def run_bound_profile(args,repo):
         profile_sha256=args.profile_sha256,config=config)
     require(callable(source_current) and source_current() is True,
             "BOUND_SOURCE_AUTHORITY_NOT_CURRENT")
+    if args.phase!="preflight":
+        verify_bound_effective_od(profile,config)
     carriers,cells=authenticate_carrier_roster(config,pairs,
         partition_variable=profile["partition_variable"],source_current=source_current,
         collect_native_keys=args.phase!="preflight")
@@ -1077,11 +1139,11 @@ def run_bound_physical(args,repo):
     fields={"schema","source_id","source_path","qualified_config_path","qualified_config_file_sha256",
             "qualified_config_canonical_sha256","partition_variable","carrier_directory",
             "receipt_directory","retained_index_path","retained_index_sha256"}
-    require(type(plan) is dict and set(plan)==fields
+    require(type(plan) is dict and set(plan) in (fields, fields | _EFFECTIVE_OD_PROFILE_KEYS)
             and plan["schema"]=="GOLDDUST_BOUND_PHYSICAL_INPUTS@1",
             "BOUND_PHYSICAL_PLAN_SCHEMA_MISMATCH")
     require(all(type(plan[k]) is str and bool(plan[k].strip())
-                for k in fields-{"retained_index_path","retained_index_sha256"}),
+                for k in set(plan)-{"retained_index_path","retained_index_sha256"}),
             "BOUND_PHYSICAL_PLAN_FIELD_MISSING")
     require((plan["retained_index_path"] is None)==(plan["retained_index_sha256"] is None),
             "INDEPENDENT_RETAINED_INDEX_PIN_REQUIRED")
@@ -1117,6 +1179,10 @@ def run_bound_physical(args,repo):
     custody=Path(plan["receipt_directory"])
     protected=[repo.resolve(),source.resolve(),config_path.resolve(),
                args.physical_plan.resolve(),args.construction_provider.resolve()]
+    for k in ('effective_od_path','effective_od_parent_path'):
+        if k in plan:
+            require(Path(plan[k]).is_absolute(),"BOUND_PHYSICAL_ABSOLUTE_PATH_REQUIRED")
+            protected.append(Path(plan[k]).resolve())
     retained_path=None
     if plan["retained_index_path"] is not None:
         retained_path=Path(plan["retained_index_path"])

@@ -31,6 +31,9 @@ from rawlsing_next.pre553_source_mapping_metadata import (  # noqa: E402
     CompiledMappingSuccessor,
     apply_carrier_coordinate_holds,
     compile_source_mapping_successor,
+    compile_received_od,
+    verify_received_od_projection,
+    verify_effective_od_local_binding,
     reconcile_ownership_memberships,
     serialize_source_config,
 )
@@ -103,6 +106,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--config", type=Path, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--codebook", type=Path)
+    mode.add_argument("--received-od", type=Path)
+    parser.add_argument("--expected-inheritance-sha256")
+    parser.add_argument("--expected-receipt-id")
+    parser.add_argument("--expected-receipt-artifact-sha256")
+    parser.add_argument("--received-od-incidence-parent", type=Path)
+    parser.add_argument("--expected-incidence-parent-file-sha256")
     mode.add_argument("--coordinate-hold-report", type=Path,
                       help="Apply a separately pinned whole-source physical binding report")
     parser.add_argument("--expected-coordinate-hold-report-sha256")
@@ -130,7 +139,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     codebook_path = args.codebook.absolute() if args.codebook is not None else None
     out_path = args.out.absolute()
     derivation_path = (args.derivation_out or out_path.with_suffix(out_path.suffix + ".derivation.json")).absolute()
-    inputs = (config_path, codebook_path, args.ownership_bridge, args.coordinate_hold_report)
+    inputs = (config_path, codebook_path, args.ownership_bridge, args.coordinate_hold_report, args.received_od, args.received_od_incidence_parent)
     input_paths = {path.resolve() for path in inputs if path is not None}
     if out_path.resolve() in input_paths or derivation_path.resolve() in input_paths:
         raise SystemExit("successor output must not overwrite any input")
@@ -156,6 +165,55 @@ def main(argv: Sequence[str] | None = None) -> int:
         if not audit["emitting_memberships_match"]:
             print(json.dumps(audit, sort_keys=True), file=sys.stderr)
             raise SystemExit("OWNERSHIP_EMITTING_MEMBERSHIP_MISMATCH")
+    od_pins = (args.expected_inheritance_sha256, args.expected_receipt_id,
+               args.expected_receipt_artifact_sha256, args.received_od_incidence_parent,
+               args.expected_incidence_parent_file_sha256)
+    if args.received_od is None and any(od_pins):
+        raise SystemExit("RECEIVED_OD_OPTIONS_REQUIRE_INPUT")
+    if args.received_od is not None:
+        if not all((*od_pins, args.expected_config_file_sha256,
+                    args.expected_config_canonical_sha256, args.expected_source_sha256,
+                    args.expected_codebook_sha256)):
+            raise SystemExit("RECEIVED_OD_REQUIRES_ALL_INDEPENDENT_PINS")
+        if any((args.expected_coordinate_hold_report_sha256, args.expected_receipt_set_sha256,
+                args.allow_partial_coordinate_holds)):
+            raise SystemExit("COORDINATE_HOLD_OPTIONS_REQUIRE_REPORT")
+        if args.expected_source_id is not None and parent["identity"]["source_id"] != args.expected_source_id:
+            raise SystemExit("SOURCE_ID_PIN_MISMATCH")
+        inheritance_raw = args.received_od.read_bytes()
+        result = compile_received_od(parent, inheritance_raw,
+            expected_parent_canonical_sha256=args.expected_config_canonical_sha256,
+            expected_source_sha256=args.expected_source_sha256,
+            expected_inheritance_sha256=args.expected_inheritance_sha256,
+            expected_receipt_id=args.expected_receipt_id,
+            expected_receipt_artifact_sha256=args.expected_receipt_artifact_sha256,
+            expected_documentary_codebook_sha256=args.expected_codebook_sha256)
+        document = result.pop("document")
+        validate_source_config(document)
+        incidence_raw = args.received_od_incidence_parent.read_bytes()
+        if _sha256_bytes(incidence_raw) != args.expected_incidence_parent_file_sha256:
+            raise SystemExit("RECEIVED_OD_INDEPENDENT_INCIDENCE_PARENT_PIN_MISMATCH")
+        incidence = json.loads(incidence_raw)
+        validate_source_config(incidence)
+        extraction = json.loads(inheritance_raw)
+        guard = verify_effective_od_local_binding(document, extraction,
+            expected_extraction_sha256=canonical_config_hash(extraction),
+            expected_config_sha256=canonical_config_hash(document),
+            expected_source_sha256=args.expected_source_sha256,
+            parent_document=incidence, expected_parent_sha256=canonical_config_hash(incidence))
+        verify_received_od_projection(document)
+        result["independent_incidence_parent_file_sha256"] = args.expected_incidence_parent_file_sha256
+        result["consumer_guard"] = guard
+        emitted = serialize_source_config(document)
+        receipt = {**result, "parent_file_sha256": parent_sha,
+            "successor_file_sha256": _sha256_bytes(emitted),
+            "successor_canonical_sha256": canonical_config_hash(document),
+            "input_sha256": args.expected_inheritance_sha256,
+            "source_reopened": False, "respondent_records_emitted": False}
+        _atomic_write(out_path, emitted)
+        _atomic_write(derivation_path, (json.dumps(receipt, sort_keys=True, indent=2)+"\n").encode())
+        print(json.dumps(receipt, sort_keys=True))
+        return 0
     if args.coordinate_hold_report is not None:
         if not all((args.expected_config_file_sha256, args.expected_config_canonical_sha256,
                     args.expected_coordinate_hold_report_sha256, args.expected_receipt_set_sha256)):

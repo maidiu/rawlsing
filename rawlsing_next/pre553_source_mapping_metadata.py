@@ -994,6 +994,246 @@ __all__ = [
 ]
 
 
+# Addition to rawlsing_next/pre553_source_mapping_metadata.py.
+# All functions use incumbent compiler helpers and schema; no new authority.
+
+def verify_effective_od_local_binding(document, extraction, *, expected_extraction_sha256,
+                                      expected_config_sha256, expected_source_sha256,
+                                      parent_document, expected_parent_sha256):
+    """Validate one externally pinned full-source H1/H2 extraction at native input.
+
+    This is a source-local construction guard, not a scientific grant, comparison
+    compiler, or a proof of downstream numerical consumption. Shared bodies are
+    read once. Raw evidence remains untouched. More expressive operation authority
+    requires the existing issuer, never this function.
+    """
+    def need(ok, reason, field=''):
+        if not ok:
+            _fail('EFFECTIVE_OD_' + reason, str(field))
+
+    need(canonical_sha256(extraction) == expected_extraction_sha256, 'EXTRACTION_PIN')
+    need(canonical_sha256(document) == expected_config_sha256, 'CONFIG_PIN')
+    need(canonical_sha256(parent_document) == expected_parent_sha256, 'PARENT_CONFIG_PIN')
+    need(parent_document['binding']==document['binding'] and parent_document['identity']==document['identity'], 'PARENT_SOURCE_IDENTITY')
+    if 'active_records' in extraction['receipt']['body']:
+        # The exact selected parent + received extraction are the independent
+        # incidence and decision determinants. Reproduce the compiled document
+        # rather than accepting a candidate-controlled role/hold inventory.
+        plan=document['evidence'].get('received_od')
+        need(isinstance(plan,Mapping),'CONTINUING_COMPILED_PLAN_REQUIRED')
+        need(document['binding']['source_sha256']==expected_source_sha256,'SOURCE_PIN')
+        r=extraction['receipt']
+        result=_compile_continuing_received_od(copy.deepcopy(dict(parent_document)),extraction,
+            expected_receipt_id=r['id'],expected_receipt_artifact_sha256=r['source_sha'],
+            expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=plan['input_sha256'])
+        need(document==result['document'],'CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH')
+        return {'scope':'H1_H2_CONTINUING_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY',
+                'fields':result['fields'],'field_rule_refs':result['field_rule_refs'],
+                'group_refs':result['group_memberships'],'shared_objects':result['objects'],
+                'native_authority':'NOT_GRANTED'}
+
+    # The independently pinned S3 resource, rather than the candidate's own
+    # asserted role inventory, defines the native incidence to conserve in this
+    # bounded source-local contract. It is not authority for stronger use.
+    for section in ('authority','universe','respondents','slot_owner_sets','source_relations','replay'):
+        need(document[section]==parent_document[section], 'UNAUTHORIZED_AUTHORITY_OR_INCIDENCE_CHANGE',section)
+    # Applicable limitations are part of the independently selected incidence.
+    # A newly selected competent parent may change them; the working candidate
+    # may not drop or invent them under a prospective config repin.
+    need(document['residuals']==parent_document['residuals'], 'RESIDUAL_SCOPE_CHANGED_OR_OMITTED')
+    need(document['supported_scope']==parent_document['supported_scope'], 'SUPPORTED_SCOPE_CHANGED_OR_OMITTED')
+    parent_items={i['source_variable_code']:i for i in parent_document['items']}
+    need(len(parent_items)==len(parent_document['items']), 'PARENT_ITEM_CENSUS')
+    parent_questions={q['item_evidence']['source_variable_code']:q for q in parent_document['questions']}
+    parent_physical={p['name']:p for p in parent_document['physical_slots']}
+    parent_slots={(kind,s['slot']['name']):s for kind in ('response','coordinate') for s in parent_document[kind+'_slots']}
+    parent_routing={r['question_id']:r for r in parent_document['routing']}
+    need(len(parent_routing)==len(parent_document['routing']), 'PARENT_ROUTING_CENSUS')
+    need(document['binding']['source_sha256'] == expected_source_sha256
+         == document['identity']['expected_source_sha256'], 'SOURCE_PIN')
+    need(extraction['operation'] == 'source-local preparation'
+         and extraction['native_authority'] == 'NOT_GRANTED', 'OPERATION_SCOPE')
+    successor = extraction['documentary_successor']
+    need(successor['selection'] == 'NOT_SELECTED_BY_THIS_READER', 'SELECTION_SCOPE')
+    receipt = extraction['receipt']
+    need(receipt['source_version_sha'] == extraction['scientific_edition'], 'RECEIPT_EDITION')
+    fields, pool = extraction['fields'], extraction['objects']
+    physical = {p['name']: p for p in document['physical_slots']}
+    questions = {q['item_evidence']['source_variable_code']: q for q in document['questions']}
+    need(len(physical) == len(document['physical_slots']) == len(questions)
+         == len(document['questions']) and set(physical) == set(questions) == set(fields), 'FIELD_CENSUS')
+    items = {q['source_variable_code']: q for q in document['items']}
+    need(len(items) == len(document['items']) and set(items) == set(fields), 'ITEM_CENSUS')
+    key_index = {(ob['stage'], ob['key']): rid for rid, ob in pool.items()}
+    need(len(key_index) == len(pool), 'DUPLICATE_OBJECT_KEY')
+    pin_rows = document['evidence']['pinned_inputs']
+    def pin(kind, expected):
+        matches = [r['sha256'] for r in pin_rows if r['kind'] == kind]
+        need(matches == [expected], 'DOCUMENTARY_PIN', kind)
+    # Existing S3 pin identities are reused, not made into another registry.
+    pin('GOLDENMOP_S1_R3_CODEBOOK', successor['codebook_sha256'])
+    pin('GOLDENMOP_S1_R3_RECEIPT', successor['receipt_sha256'])
+    pin('GOLDENMOP_S1_FIELD_WVS_SCIENTIFIC_RECEIVING', successor['review_sha256'])
+    nrefs = ngroups = nquals = nheld = 0
+    constraints = {}
+    for field, x in fields.items():
+        need(x['disposition'] == 'SOURCE_STATIC_RECEIVED_INHERITANCE', 'UNRECEIVED_FIELD', field)
+        q = questions[field]; p = physical[field]
+        need(items[field]['limits']==parent_items[field]['limits'], 'ITEM_LIMITS_CHANGED_OR_OMITTED',field)
+        pq = parent_questions[field]; pp = parent_physical[field]
+        # Preserve native identity and existing selected occurrence scope.
+        for name in ('question_id','native_question_ref','empirical_universe_ref','instrument_question_version',
+                     'component_subitem_ref_or_typed_absence','semantic_authority_ref','topology_authority_ref'):
+            need(q[name]==pq[name], 'NATIVE_QUESTION_IDENTITY_CHANGED',field+':'+name)
+        for name in ('ordinal','name','storage_type','storage_width','original_type'):
+            need(p[name]==pp[name], 'NATIVE_SLOT_IDENTITY_CHANGED',field+':'+name)
+        need(q['item_evidence']['source_native_documentary']['empirical_roles']==pq['item_evidence']['source_native_documentary']['empirical_roles'], 'NATIVE_ROLE_SCOPE_CHANGED',field)
+        d = q['item_evidence']['source_native_documentary']; refs = d['inherited_OD_references']
+        row = x['documentary_successor_row']
+        need(d['source_sha256'] == expected_source_sha256 and d['var_name'] == field
+             and d['codebook_sha256'] == successor['codebook_sha256']
+             and d['section1_receipt_sha256'] == successor['receipt_sha256']
+             and d['codebook_row_sha256'] == canonical_sha256(row), 'DOCUMENTARY_BINDING', field)
+        need(d['effective_question_text'] == row['question_text']
+             == q['item_evidence']['question_text'] == items[field]['question_text']
+             and d['documentary_note'] == row['note'], 'DOCUMENTARY_TEXT_OR_NOTE', field)
+        need(p['codebook_mapping']['status'] == 'EXACT' and p['codebook_mapping']['var_name'] == field,
+             'PHYSICAL_IDENTITY', field)
+        # Match the *actual* field, rule and member identities against the
+        # receipt-relative upstream requirements, not the candidate list.
+        def ref(binding, rid):
+            ob = pool[rid]
+            need(binding['id'] == rid and binding['object_sha256'] == ob['object_sha256']
+                 and binding['source_version_sha'] == ob['source_version_sha'] == extraction['scientific_edition']
+                 and binding['grade'] == ob['grade'] == 'INHERITED_SCOPED_REVIEW_REFERENCE_NOT_REBOUND',
+                 'SCIENTIFIC_REF', field)
+        for stage in ('O','D'):
+            rid = x['field_records'][stage]; ref(refs[stage],rid)
+            b = pool[rid]['body']
+            key = 'O_LEDGER:rules:' + b['rule'] if stage=='O' else 'D_LEDGER:rules:' + b['D_rule']
+            ref(refs[stage+'_rule'], key_index[stage,key]); nrefs += 2
+        groupids = {rid for rid in x['object_ids'] if any(s in pool[rid]['key'] for s in (':groups:', ':rank_groups:'))}
+        grouprefs = {r['id']: r for r in refs['groups']}
+        need(len(grouprefs)==len(refs['groups']) and set(grouprefs)==groupids, 'GROUP_EDGE_ANTI_JOIN',field)
+        for rid,r in grouprefs.items():
+            ref(r,rid); ngroups+=1
+        b = pool[x['field_records']['D']]['body']; oldrow=x['row']
+        need(b['field']==field and b['native_labels_sha256']==canonical_sha256(json.loads(oldrow['native_value_labels_json']))
+             and b['native_missing_declaration']==json.loads(oldrow['native_missing_declarations_json']),
+             'D_NATIVE_DICTIONARY',field)
+        # D records deliberately do not assert exhaustive observed domains.
+        # Only the explicit, acquired special-state/hold meanings are enforced.
+        labels = json.loads(oldrow['native_value_labels_json'])
+        numeric = p['storage_type'] == 'double'
+        norm = float if numeric else str
+        source_labels = {norm(k):v for k,v in labels.items()}
+        actual_labels = {norm(k):v for k,v in (p.get('value_labels') or {}).items()}
+        need(set(source_labels)==set(actual_labels) and all(source_labels[k].strip()==actual_labels[k].strip() for k in source_labels), 'NATIVE_LABELS_CHANGED',field)
+        # The incumbent compiler already owns physical missing declaration normalization.
+        if numeric:
+            declarations = _codebook_declarations(oldrow, field)
+            _validate_declarations_against_physical(p, field, declarations)
+            need(sorted(map(_canonical_declaration, _normalise_existing_declarations(p.get('missing_declarations'),field)))==sorted(map(_canonical_declaration,declarations)), 'PHYSICAL_DECLARATION_OMITTED',field)
+        else:
+            declarations = ()
+        roles = {norm(k):v for k,v in b['state_roles'].items()}
+        issues = {norm(i['code']):i['reason'] for i in json.loads(oldrow['native_source_issues_json'])}
+        explicit_holds = {k for k,v in roles.items() if v=='NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD'}
+        explicit_holds |= {k for k,v in issues.items() if _is_semantic_hold(v)}
+        qual = x['documentary_qualification']
+        nquals += qual is not None
+        nheld += bool(qual and qual['S_literal_domain']!='EXACT_HISTORICAL_DOMAIN')
+        constraints[field]=(norm, source_labels, roles, explicit_holds, declarations, qual)
+    # No stronger authority is manufactured by this H1/H2-only entrance. The
+    # existing separately issued route/role/weight mechanisms remain owners.
+    need(not document['weight_slots'], 'WEIGHT_AUTHORITY_REQUIRED')
+    for q in questions.values():
+        need(q['canonical_question_ref_or_typed_absence'].get('typed_absence_state')=='NOT_AUTHORIZED',
+             'CANONICAL_QUESTION_AUTHORITY_REQUIRED',q['question_id'])
+    for r in document['routing']:
+        need(r['typed_state']=='ROUTING_UNKNOWN', 'POSITIVE_ROUTING_AUTHORITY_REQUIRED',r['question_id'])
+    routing={r['question_id']:r for r in document['routing']}
+    need(len(routing)==len(document['routing']) and routing==parent_routing, 'ROUTING_SCOPE_CHANGED_OR_OMITTED')
+    stats={'response_missing':0,'coordinate_missing':0,'explicit_response_holds':0,'explicit_coordinate_holds':0}
+    qids={q['question_id']:f for f,q in questions.items()}
+    seen_slots={}
+    for kind in ('response','coordinate'):
+        for s in document[kind+'_slots']:
+            f=s['slot']['name']; need(f in constraints and s['slot']['ordinal']==physical[f]['ordinal'], 'SLOT_IDENTITY',f)
+            need((kind,f) not in seen_slots,'DUPLICATE_SLOT',f); seen_slots[kind,f]=True
+            need((kind,f) in parent_slots, 'UNISSUED_NATIVE_SLOT',f)
+            ps=parent_slots[kind,f]
+            need({k:v for k,v in s.items() if k!='values'}=={k:v for k,v in ps.items() if k!='values'},
+                 'NATIVE_SLOT_AUTHORITY_OR_TOPOLOGY_CHANGED',f)
+            # Missing raw rule keys are not inferable from a surviving slot.
+            # Compare exact typed JSON keys from the independently pinned S3
+            # resource. Check explicit scientific holds first (more precise refusal).
+            def rawkey(v):return canonical_sha256([type(v['raw_value']).__name__,v['raw_value']])
+            pv={rawkey(v):v for v in ps['values']}; cv={rawkey(v):v for v in s['values']}
+            need(len(cv)==len(s['values']), 'DUPLICATE_TYPED_VALUE',f)
+            if kind=='response':need(qids.get(s['question_id'])==f,'RESPONSE_QUESTION_BINDING',f)
+            norm,labels,roles,holds,declarations,qual=constraints[f]
+            values={norm(v['raw_value']):v for v in s['values'] if v['raw_value'] is not None}
+            need(len(values)==sum(v['raw_value'] is not None for v in s['values']),'DUPLICATE_VALUE',f)
+            # A missing explicit hold is dangerous for copy_observed_raw,
+            # which would otherwise promote it as an ordinary coordinate.
+            for key in holds:
+                v=values.get(key)
+                need(v is not None and (v[kind+'_state']==('INVALID_UNRESOLVED' if kind=='response' else 'NOT_LAWFULLY_CONDITIONABLE')
+                         or (kind=='coordinate' and roles.get(key)=='NATIVE_USER_MISSING' and v['coordinate_state']=='MISSING'
+                             and v['missing_state'].startswith('FORMAT_USER_MISSING_')))
+                     and v.get('canonical_value') is None,'EXPLICIT_STATE_HOLD_OMITTED_OR_PROMOTED',f+':'+str(key))
+                stats['explicit_'+kind+'_holds']+=1
+            for key,role in roles.items():
+                if role!='NATIVE_USER_MISSING':continue
+                v=values.get(key)
+                need(v is not None and v['missing_state'].startswith('FORMAT_USER_MISSING_'), 'MISSING_STATE_OMITTED_OR_PROMOTED',f+':'+str(key))
+                if kind=='response':
+                    if key not in holds:
+                        expected,_=_semantic_state_from_exact_label(labels.get(key),declared_missing=True)
+                        need(v['response_state']==expected,'RESPONSE_STATE_MEANING',f+':'+str(key))
+                else:
+                    need(v['coordinate_state'] in ('MISSING','NOT_LAWFULLY_CONDITIONABLE'), 'COORDINATE_MISSING_PROMOTED',f+':'+str(key))
+                stats[kind+'_missing']+=1
+            for key,v in values.items():
+                if declarations or physical[f]['storage_type']=='double':
+                    state, declaration=_physical_binding_state(key,declarations)
+                    need(v['missing_state']==state and v.get('source_missing_declaration')==declaration,
+                         'PHYSICAL_VALUE_BINDING',f+':'+str(key))
+                need(v.get('canonical_value') is None and not v.get('extra_authority_refs') and v.get('transform_authority_ref') is None,
+                     'TRANSFORM_AUTHORITY_REQUIRED',f)
+                if kind=='response' and v['response_state']=='SUBSTANTIVE_RESPONSE':
+                    need(key in labels and key not in holds and roles.get(key)!='NATIVE_USER_MISSING'
+                         and v['missing_state']=='OBSERVED_STORAGE_VALUE', 'UNSUPPORTED_SUBSTANTIVE_VALUE',f+':'+str(key))
+            need(set(pv)<=set(cv),'PREPARED_VALUE_BINDING_OMITTED',f)
+            # No newly introduced value-level restrictions or promotions in
+            # this exact parent-scoped H1/H2 entrance. The selected competent
+            # successor, not a candidate's extra rule, establishes scope.
+            need(set(cv)==set(pv),'UNADJUDICATED_NEW_VALUE_BINDING',f)
+            # Preserve previous explicit source-local state and occurrence
+            # decisions unless the applicable independently reviewed contract
+            # changes (outside this exact source-static guard).
+            for k,old in pv.items():
+                if kind=='response':
+                    need(cv[k]['occurrences']==old['occurrences'], 'RESPONSE_OCCURRENCE_TOPOLOGY_CHANGED',f)
+                    need(cv[k]['response_state']==old['response_state'], 'PREPARED_RESPONSE_STATE_CHANGED_WITHOUT_ADJUDICATION',f)
+                else:
+                    need(cv[k]['coordinate_state']==old['coordinate_state'], 'PREPARED_COORDINATE_STATE_CHANGED_WITHOUT_ADJUDICATION',f)
+            if kind=='coordinate':need(s.get('canonical_coordinate_ref') is None,'CANONICAL_COORDINATE_AUTHORITY_REQUIRED',f)
+    # Independent S3 native incidence anti-join. Do not equate a
+    # candidate-supplied role list with the required set.
+    need(set(seen_slots)==set(parent_slots), 'NATIVE_SLOT_ANTI_JOIN')
+    for field, q in questions.items():
+        roles=q['item_evidence']['source_native_documentary']['empirical_roles']
+        need((('response',field) in seen_slots)==('RESPONDENT_EVENT' in roles)
+             and (('coordinate',field) in seen_slots)==('EMPIRICAL_COORDINATE' in roles), 'ROLE_SLOT_ANTI_JOIN',field)
+    return {'scope':'H1_H2_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY', 'fields':len(fields),
+            'field_rule_refs':nrefs,'group_refs':ngroups,'qualifications':nquals,'S_domain_holds':nheld,
+            'shared_objects':len(pool),'actual_slot_state_checks':stats,
+            'unrealized': ['GROUP_TOPOLOGY_AND_RAW_ANOMALY_CONSUMPTION','QUALIFIED_TEXT_AND_RULE_PAYLOAD_IN_SERVING_READER',
+                           'D11_D12_RUNTIME','NATIVE_NUMERICAL_CONSUMER','FINITE_OPERATION_GRAMMAR']}
+
+
 def reconcile_ownership_memberships(document: Mapping[str, Any], bridge_bytes: bytes,
                                     *, expected_bridge_sha256: str) -> dict[str, Any]:
     """Compare exact historical membership evidence to a source config; issue nothing.
@@ -1297,3 +1537,422 @@ def apply_carrier_coordinate_holds(document: Mapping[str, Any], report: Mapping[
 
 
 __all__ += ["apply_carrier_coordinate_holds"]
+
+
+# Inserted into incumbent pre553_source_mapping_metadata.py; no standalone pipeline.
+def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
+                                    expected_receipt_artifact_sha256,
+                                    expected_documentary_codebook_sha256,
+                                    input_sha256):
+    """Consume the existing EffectiveOD active_records form at exact O/D scope.
+
+    Full physical census; only recorded native numeric response/missing and
+    explicit source-issue holds are compiled. The independently selected
+    source configuration remains owner of topology, routes, roles and weights.
+    Uncompiled D meanings remain exact dependencies, never inferred grants.
+    This is not a new receipt type or authority issuer.
+    """
+    def need(ok, reason):
+        if not ok:
+            _fail('RECEIVED_OD_CONTINUING_'+reason)
+    receipt=a['receipt']; rb=receipt['body']; pool=a['objects']; fields=a['fields']
+    edition=a['scientific_edition']; active=rb.get('active_records')
+    need(a['operation']=='source-local preparation' and a['native_authority']=='NOT_GRANTED','SCOPE')
+    need(receipt['id']==expected_receipt_id and receipt['source_sha']==expected_receipt_artifact_sha256
+         ==rb.get('review_artifact_sha256') and receipt['source_version_sha']==edition
+         and receipt['survey']==a['survey'] and receipt['stage']=='RECEIPT'
+         and receipt['grade']=='REVIEW_RECEIPT_REFERENCE_NOT_OPERATIONAL_AUTHORITY'
+         and receipt['native_workload'] is None and rb.get('native_workload') is None
+         and rb.get('phase')=='OD' and canonical_sha256(rb)==receipt['object_sha256']
+         and rb.get('reviewer') and rb.get('receiving_owner'), 'RECEIPT_SCOPE')
+    need(all(rb.get('operation_progress',{}).get(st,{}).get('state')=='ACCEPT_SCOPED'
+             for st in ('O','D')), 'COMPONENTS_NOT_RECEIVED')
+    # The continuing reader has no documentary-succession bridge. Its exact
+    # edition is the documentary row authority selected by this caller.
+    need(edition==expected_documentary_codebook_sha256 and a.get('documentary_successor') is None,
+         'DOCUMENTARY_EDITION')
+    need(isinstance(active,dict), 'ACTIVE_RECORDS')
+    od={k:v for k,v in active.items() if k.split(':',1)[0] in ('O','D')}
+    need(len(od)==len(set(od.values())) and set(od.values())==set(pool),'ACTIVE_OBJECT_CENSUS')
+    physical={s['name']:s for s in doc['physical_slots']}
+    need(len(physical)==len(doc['physical_slots']) and set(physical)==set(fields),'PHYSICAL_FIELD_CENSUS')
+    qids={q['question_id']:q for q in doc['questions']}
+    response={s['slot']['name']:s for s in doc['response_slots']}
+    coords={s['slot']['name']:s for s in doc['coordinate_slots']}
+    need(len(response)==len(doc['response_slots']) and len(coords)==len(doc['coordinate_slots']),'SLOT_DUPLICATE')
+    need(set(response)|set(coords)<=set(fields),'FOREIGN_EMITTING_SLOT')
+    used=set(); plans={}; changed=[]; response_changes=[]; nrefs=0
+    for slot,rid in od.items():
+        obj=pool[rid]; st=slot.split(':',1)[0]
+        need(obj['id']==rid and obj['stage']==st and slot==st+':'+obj['key']
+             and obj['survey']==a['survey'] and obj['source_version_sha']==edition
+             and obj['grade']=='AUTHOR_CANDIDATE_SOURCE_STATIC' and obj['native_workload'] is None
+             and obj['kind']=='ODCRISJ_'+st and canonical_sha256(obj['body'])==obj['object_sha256'],
+             'OBJECT_IDENTITY '+rid)
+        for f,b in obj['bindings'].items():
+            need(f in fields and b['row_sha256']==canonical_sha256(fields[f]['row'])
+                 and b['var_id']==a['survey']+'@'+edition+':'+f,'MEMBER_ROW '+rid+':'+f)
+    for f,x in fields.items():
+        row=x['row']; pp=physical[f]; rowsha=canonical_sha256(row)
+        need(x['disposition']=='SOURCE_STATIC_RECEIVED_INHERITANCE' and row['var_name']==f,
+             'UNRECEIVED_FIELD '+f)
+        need(pp['codebook_mapping']['status']=='EXACT' and pp['codebook_mapping']['var_name']==f
+             and pp['codebook_mapping']['row_hash']==rowsha,'FIELD_BINDING '+f)
+        refs=x['field_records']; deps=set(); dbody=None
+        for st in ('O','D'):
+            rid=od.get(st+':field:'+f);need(rid is not None and refs.get(st)==rid,'REQUIRED_FIELD '+f+':'+st)
+            obj=pool[rid];body=obj['body']
+            need(body.get('field')==f and set(obj['bindings'])=={f} and body.get('source_row_sha256')==rowsha
+                 and body.get('observation_scope') and body.get('limits') is not None,'FIELD_BODY '+f+':'+st)
+            ruleid=od.get(st+':'+body['rule_ref']);need(ruleid is not None and f in pool[ruleid]['bindings'],'RULE_MEMBER '+f+':'+st)
+            deps.update((rid,ruleid));nrefs+=2
+            if st=='D':dbody=body
+        need(set(refs)=={'O','D'} and set(x['object_ids'])==deps,'DEPENDENCY_ANTI_JOIN '+f);used.update(deps)
+        labels0=json.loads(row['native_value_labels_json']); native_missing=json.loads(row['native_missing_declarations_json'])
+        need(dbody['native_label_sha256']==canonical_sha256(labels0) and dbody['native_missing_sha256']==canonical_sha256(native_missing)
+             and set(dbody['literal_codes'])==set(labels0),'NATIVE_DICTIONARY '+f)
+        answer=dbody['answer_space'];need(isinstance(answer,Mapping),'ANSWER_SPACE '+f)
+        # Only exact dictionary dispositions and the existing structured
+        # alternative/special-state dictionaries can cause a typed rule change.
+        special={}; conflicts=[]; held_labels=[]; qref=None
+        if pp['storage_type']=='double':
+            labels=_codebook_labels(row,f); declarations=_codebook_declarations(row,f)
+            _validate_labels_against_physical(pp,f,labels)
+            _validate_declarations_against_physical(pp,f,declarations)
+            if pp.get('missing_declarations') is None:
+                pp['missing_declarations']=[dict(v) for v in declarations]
+            need(sorted(map(_canonical_declaration,_normalise_existing_declarations(pp.get('missing_declarations'),f)))==sorted(map(_canonical_declaration,declarations)), 'PHYSICAL_DECLARATION '+f)
+            issues=(_codebook_source_issues(row,f,labels,declarations,_codebook_dispositions(row,f))
+                    if f in response or f in coords else {})
+            if f in response:
+                section=response[f];qref=qids[section['question_id']]['native_question_ref']
+                # Reuse the incumbent native missing-state compiler; no new
+                # label parser or normalization authority. Explicit D scope
+                # cannot be silently bypassed by a prior substantive rule.
+                out,_=_compile_response_slot(section,pp,row)
+                alternatives=answer.get('effective_alternatives',{}); specials=answer.get('special_states',{})
+                need(isinstance(alternatives,Mapping) and isinstance(specials,Mapping),'UNSUPPORTED_ANSWER_SPACE '+f)
+                try:
+                    av={_number(k,f):v for k,v in alternatives.items()}
+                    sv={_number(k,f):v for k,v in specials.items()}
+                except (ValueError,TypeError):
+                    _fail('RECEIVED_OD_CONTINUING_NONNUMERIC_ANSWER_SPACE',f)
+                need(len(av)==len(alternatives) and len(sv)==len(specials) and not set(av)&set(sv),'DUPLICATE_ANSWER_CODE '+f)
+                prior={_typed_raw_key(v['raw_value']):v for v in section['values'] if v['raw_value'] is not None}
+                for v in out['values']:
+                    if v['raw_value'] is None:continue
+                    raw=float(v['raw_value']); old=prior.get(_typed_raw_key(v['raw_value']))
+                    state=v['response_state']; declaration=_declaration_for(raw,declarations)
+                    alt=av.get(raw); label=labels.get(raw)
+                    if _is_semantic_hold(issues.get(raw)):
+                        state='INVALID_UNRESOLVED'
+                    elif (isinstance(alt,Mapping) and label is not None and alt.get('literal_native_label')==label
+                          and declaration is None and v['missing_state']==_OBSERVED_STATE
+                          and _response_state_from_label(label)=='SUBSTANTIVE_RESPONSE'):
+                        # An independently received, exact positive successor may
+                        # lift a previous source-local hold. No stronger role or
+                        # transform is inferred, and raw identity is unchanged.
+                        state='SUBSTANTIVE_RESPONSE'
+                    elif state=='SUBSTANTIVE_RESPONSE':
+                        state='INVALID_UNRESOLVED'
+                    elif raw in sv:
+                        entry=sv[raw]
+                        # A supplemental/reference label is not a literal
+                        # release declaration. Keep it as evidence, not a
+                        # positive executable state substitution.
+                        if (isinstance(entry,Mapping) and entry.get('native') is True
+                                and entry.get('native_declared_missing')==(declaration is not None)
+                                and entry.get('effective_label')==labels.get(raw)):
+                            state,_=_semantic_state_from_exact_label(labels.get(raw),declared_missing=declaration is not None)
+                        elif declaration is not None and raw not in labels:
+                            state='MISSING'
+                        else:state='INVALID_UNRESOLVED'
+                    elif state not in ('MISSING','INVALID_UNRESOLVED'):
+                        state='INVALID_UNRESOLVED'
+                    if old is not None and (state!=old['response_state'] or v['response_state']!=old['response_state']):
+                        need(old.get('canonical_value') is None and old.get('transform_authority_ref') is None and not old.get('extra_authority_refs'),
+                             'AFFECTED_SEPARATE_AUTHORITY_RECONCILIATION '+f)
+                        response_changes.append([f,str(raw),old['response_state'],state])
+                    v['response_state']=state
+                    if state!='SUBSTANTIVE_RESPONSE':
+                        v['canonical_value']=None;v['transform_authority_ref']=None;v['extra_authority_refs']=[]
+                    if declaration is not None:
+                        special[str(raw)]={'state':state,'physical_state':v['missing_state'],'declaration':declaration,'reason':'EXACT_RECEIVED_NATIVE_STATE'}
+                    if state=='INVALID_UNRESOLVED':held_labels.append(str(raw))
+                section['values']=out['values']
+            if f in coords:
+                sec=coords[f]
+                for raw,reason in issues.items():
+                    if not _is_semantic_hold(reason) or _declaration_for(raw,declarations) is not None:continue
+                    hits=[v for v in sec['values'] if v['raw_value']==raw and v['missing_state']==_OBSERVED_STATE]
+                    need(len(hits)<=1,'DUPLICATE_CONFLICT_KEY '+f)
+                    if hits:
+                        v=hits[0];need(v.get('canonical_value') is None and not v.get('extra_authority_refs'),'AFFECTED_SEPARATE_AUTHORITY_RECONCILIATION '+f)
+                        if v['coordinate_state']!='NOT_LAWFULLY_CONDITIONABLE':changed.append([f,str(raw),v['coordinate_state'],'NOT_LAWFULLY_CONDITIONABLE'])
+                        v['coordinate_state']='NOT_LAWFULLY_CONDITIONABLE'
+                    else:
+                        sec['values'].append({'raw_value':raw,'missing_state':_OBSERVED_STATE,'source_missing_declaration':None,'coordinate_state':'NOT_LAWFULLY_CONDITIONABLE','canonical_value':None,'extra_authority_refs':[]})
+                        changed.append([f,str(raw),'ABSENT','NOT_LAWFULLY_CONDITIONABLE'])
+                    conflicts.append(str(raw))
+        else:
+            # Exact string/opaque native identities survive; this finite
+            # compiler does not fabricate a numeric rule for them.
+            need((pp.get('value_labels') or {})==labels0,'NATIVE_LABELS '+f)
+            need(f not in response,'UNSUPPORTED_NONNUMERIC_RESPONSE '+f)
+        plans[f]={'native_question_ref':qref,'documentary_row_sha256':rowsha,
+                  'objects':sorted(deps),'group_ids':[],'conflicts':conflicts,
+                  'domain':x['domain_disposition'],'qualification':None,
+                  'source_local_disposition':x['disposition'],'recorded_missing_states':special,
+                  'held_label_interpretations':held_labels,
+                  'operation_limits':{'source_local':'RECORDED_STATES_ONLY',
+                    'uncompiled_semantics':'EXACT_DEPENDENCIES_PRESERVED_DEPENDENT_USE_HELD',
+                    'verified_eligibility':'REQUIRES_SEPARATE_APPLICABLE_AUTHORITY',
+                    'weighted_or_structural':'REQUIRES_SEPARATE_APPLICABLE_AUTHORITY'}}
+    need(used==set(pool),'UNCONSUMED_ACTIVE_OBJECT')
+    evidence=doc['evidence']; prior_plan=evidence.get('received_od')
+    if prior_plan is not None:
+        # A new exact selected receipt may succeed the former compiled plan.
+        # Preserve old plan and reader identities as historical pinned evidence;
+        # do not treat their former authority as the new receipt's authority.
+        need(prior_plan['receipt_id']!=receipt['id'],'ALREADY_COMPILED')
+        for pin in evidence['pinned_inputs']:
+            if pin['kind'] in ('RECEIVED_OD_EFFECTIVE_READER','RECEIVED_OD_COMPILED_PLAN'):
+                pin['kind']='PREVIOUS_'+pin['kind']
+        evidence.pop('received_od_slice',None)
+    plan={'scope':'SOURCE_STATIC_CANDIDATE_NO_NEW_AUTHORITY','receipt_representation':'active_records',
+          'input_sha256':input_sha256,'source_sha256':doc['binding']['source_sha256'],
+          'scientific_edition':edition,'documentary':None,'receipt_id':receipt['id'],
+          'receipt_artifact_sha256':receipt['source_sha'],'fields':plans,'groups':{},
+          'incidence':{k:sorted(s['slot']['name'] for s in doc[k+'_slots']) for k in ('response','coordinate','weight')},
+          'slot_rule_hashes':{k:{s['slot']['name']:canonical_sha256(s) for s in doc[k+'_slots']} for k in ('response','coordinate','weight')},
+          'object_hashes':{rid:ob['object_sha256'] for rid,ob in pool.items()}}
+    evidence['received_od']=plan
+    evidence['pinned_inputs'].extend([{'kind':'RECEIVED_OD_EFFECTIVE_READER','sha256':input_sha256},
+                                      {'kind':'RECEIVED_OD_COMPILED_PLAN','sha256':canonical_sha256(plan)}])
+    doc['config_revision']+=1
+    return {'document':doc,'coordinate_changes':changed,'response_changes':response_changes,
+            'fields':len(plans),'objects':len(pool),'group_memberships':0,'field_rule_refs':nrefs,
+            'native_authority':'NOT_GRANTED'}
+
+
+def compile_received_od(parent_config: Mapping[str, Any], inheritance_bytes: bytes, *,
+                        expected_parent_canonical_sha256: str,
+                        expected_source_sha256: str,
+                        expected_inheritance_sha256: str,
+                        expected_receipt_id: str,
+                        expected_receipt_artifact_sha256: str,
+                        expected_documentary_codebook_sha256: str) -> dict[str, Any]:
+    """Compile selected H1/H2 determinations into the existing source configuration.
+
+    The external pins are selected by the caller's competent owner, not read from
+    the payload. This is a source-static candidate transformation, not a grant of
+    native permissions, local administration, measurement correspondence or roles.
+    Supports the historical reviewed O/D form and the existing continuing
+    independently received active_records form at the finite recorded-state scope.
+    """
+    doc = copy.deepcopy(dict(parent_config))
+    def need(ok, why):
+        if not ok:
+            _fail('RECEIVED_OD_'+why)
+    def h(x):
+        # Same canonical body serialization as the incumbent MINE reader.
+        return hashlib.sha256(json.dumps(x, sort_keys=True, separators=(',', ':'),
+                                        ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    need(canonical_sha256(doc)==_sha(expected_parent_canonical_sha256,'parent'), 'PARENT_PIN')
+    need(doc['identity']['expected_source_sha256']==_sha(expected_source_sha256,'source')
+         and doc['binding']['source_sha256']==expected_source_sha256, 'SOURCE_PIN')
+    need(hashlib.sha256(inheritance_bytes).hexdigest()==_sha(expected_inheritance_sha256,'inheritance'), 'INPUT_PIN')
+    a=json.loads(inheritance_bytes)
+    need(a['operation']=='source-local preparation' and a['native_authority']=='NOT_GRANTED','SCOPE')
+    receipt=a['receipt']; rb=receipt['body']; pool=a['objects']; fields=a['fields']
+    if 'active_records' in rb:
+        return _compile_continuing_received_od(doc,a,
+            expected_receipt_id=expected_receipt_id,
+            expected_receipt_artifact_sha256=expected_receipt_artifact_sha256,
+            expected_documentary_codebook_sha256=expected_documentary_codebook_sha256,
+            input_sha256=expected_inheritance_sha256)
+    need(receipt['id']==expected_receipt_id and receipt['source_sha']==_sha(expected_receipt_artifact_sha256,'receipt')
+         and receipt['source_version_sha']==a['scientific_edition'] and rb['phase']=='OD'
+         and rb['status']=='ACCEPT_SCOPED_SOURCE_STATIC' and receipt['native_workload'] is None
+         and h(rb)==receipt['object_sha256'],
+         'RECEIPT_SCOPE')
+    need(set(rb.get('accepted_objects',{}))=={'O','D'}, 'UNSUPPORTED_RECEIPT_REPRESENTATION')
+    required=[rid for ids in rb['accepted_objects'].values() for rid in ids]
+    need(len(required)==len(set(required)) and set(required)==set(pool),'RECEIPT_OBJECT_CENSUS')
+    successor=a['documentary_successor']
+    need(successor and successor['codebook_sha256']==_sha(expected_documentary_codebook_sha256,'codebook')
+         and successor['selection']=='NOT_SELECTED_BY_THIS_READER', 'DOCUMENTARY_SCOPE')
+    # Full source-local compile; selected serving slices may use only a subset.
+    physical={s['name']:s for s in doc['physical_slots']}
+    need(len(physical)==len(doc['physical_slots']) and set(physical)==set(fields),'PHYSICAL_FIELD_CENSUS')
+    questions={q['item_evidence']['source_native_documentary']['var_name']:q for q in doc['questions']}
+    need(len(questions)==len(doc['questions']) and set(questions)==set(fields),'QUESTION_FIELD_CENSUS')
+    response={s['slot']['name']:s for s in doc['response_slots']}
+    coords={s['slot']['name']:s for s in doc['coordinate_slots']}
+    need(len(response)==len(doc['response_slots']) and len(coords)==len(doc['coordinate_slots']),'SLOT_DUPLICATE')
+    need(set(response)|set(coords)<=set(fields),'FOREIGN_EMITTING_SLOT')
+    # Required group membership is derived from received D rules and group objects,
+    # not from the consumer's possibly truncated reference list.
+    groups={}; rules={}; headers={}; plans={}; used=set(); changed=[]; response_changes=[]
+    for rid,obj in pool.items():
+        need(obj['id']==rid and obj['source_version_sha']==a['scientific_edition']
+             and obj['survey']==a['survey'] and obj['grade']==receipt['grade']
+             and obj['native_workload'] is None and h(obj['body'])==obj['object_sha256'], 'OBJECT_IDENTITY '+rid)
+        if obj['stage']=='D' and any(t in obj['key'] for t in (':groups:',':rank_groups:')):
+            b=obj['body']; name=obj['key'].split(':')[-1]
+            need(name not in groups and set(b['members'])==set(obj['bindings']),'GROUP_MEMBERS '+name)
+            groups[name]={'id':rid,'sha256':obj['object_sha256'],'members':b['members'],
+                          'scope':b['source_scope'], 'body':b}
+        if obj['key'] in ('O_LEDGER:header','D_LEDGER:header'):
+            need(obj['stage'] not in headers,'DUPLICATE_HEADER');headers[obj['stage']]=rid
+        if ':rules:' in obj['key']:
+            key=(obj['stage'],obj['key'].split(':')[-1]);need(key not in rules,'DUPLICATE_RULE');rules[key]=rid
+    for f,x in fields.items():
+        q=questions[f]; evidence=q['item_evidence']['source_native_documentary']; refs=evidence['inherited_OD_references']
+        need(evidence['source_sha256']==expected_source_sha256 and evidence['codebook_sha256']==expected_documentary_codebook_sha256
+             and evidence['codebook_row_sha256']==h(x['documentary_successor_row'])
+             and refs['original_OD_source_row_sha256']==h(x['row'])
+             and x['row']['var_name']==f and x['documentary_successor_row']['var_name']==f, 'FIELD_BINDING '+f)
+        need(x['disposition']=='SOURCE_STATIC_RECEIVED_INHERITANCE','UNRECEIVED_FIELD '+f)
+        pair=x['field_records']; o=pool[pair['O']]; d=pool[pair['D']]; ob=o['body']; db=d['body']
+        need(ob['field_id']==f and db['field']==f and o['object_sha256']==db['O_record_sha256'],'O_D_PAIR '+f)
+        orid=rules[('O',db['O_rule_id'])]; drid=rules[('D',db['D_rule'])]; dr=pool[drid]['body']
+        need(pool[orid]['object_sha256']==db['O_rule_sha256'] and h(ob['answer_semantic_contract'])==db['O_contract_sha256'], 'O_CONTRACT '+f)
+        group_ids=[groups[g]['id'] for g in dr['group_refs']]
+        need(set(group_ids)=={g['id'] for g in groups.values() if f in g['members']},'GROUP_ANTI_JOIN '+f)
+        need(set(group_ids)=={r['id'] for r in refs['groups']},'CONFIG_GROUP_ANTI_JOIN '+f)
+        for tag,rid in [('O',pair['O']),('D',pair['D']),('O_rule',orid),('D_rule',drid)]+[('group',rid) for rid in group_ids]:
+            ref=next(r for r in refs['groups'] if r['id']==rid) if tag=='group' else refs[tag]
+            obj=pool[rid];need(ref['id']==rid and ref['object_sha256']==obj['object_sha256'] and ref['source_version_sha']==a['scientific_edition']
+                             and f in obj['bindings'] and rid in x['object_ids'],'REQUIRED_OBJECT '+f+':'+tag)
+        need(set(headers)=={'O','D'} and set(x['object_ids'])=={pair['O'],pair['D'],orid,drid,*group_ids,*headers.values()},'DEPENDENCY_ANTI_JOIN '+f);used.update(x['object_ids'])
+        need(db['native_labels_sha256']==h(json.loads(x['row']['native_value_labels_json'])) and db['native_missing_declaration']==json.loads(x['row']['native_missing_declarations_json']),'NATIVE_DICTIONARY '+f)
+        qual=x['documentary_qualification']
+        if qual is not None:need(qual['native_ref']==q['native_question_ref'] and qual['documentary_row_pin']==h(x['documentary_successor_row']),'QUALIFICATION_BINDING '+f)
+        conflicts=[k for k,v in db['state_roles'].items() if v=='NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD']
+        labels=json.loads(x['row']['native_value_labels_json']); special={}; held_labels=[]
+        if f in response:
+            sec=response[f]
+            issues=_codebook_source_issues(x['row'],f,{float(k):v for k,v in labels.items()},physical[f]['missing_declarations'] or (),{float(k):v for k,v in json.loads(x['row']['special_state_dispositions_json']).items()})
+            for raw,role in db['state_roles'].items():
+                if role!='NATIVE_USER_MISSING':continue
+                declaration=_declaration_for(float(raw),physical[f]['missing_declarations'] or ())
+                need(declaration is not None,'NATIVE_MISSING_DECLARATION '+f+':'+raw)
+                physical_state='FORMAT_USER_MISSING_RANGE' if declaration['kind']=='range' else 'FORMAT_USER_MISSING_VALUE'
+                held=_is_semantic_hold(issues.get(float(raw)))
+                state,reason=('INVALID_UNRESOLVED','SOURCE_ISSUE_SEMANTIC_HOLD') if held else _semantic_state_from_exact_label(labels.get(raw),declared_missing=True)
+                hits=[v for v in sec['values'] if v['raw_value']==float(raw) and v['missing_state']==physical_state and v.get('source_missing_declaration')==declaration]
+                need(len(hits)==1,'MISSING_RESPONSE_KEY '+f+':'+raw)
+                if state=='INVALID_UNRESOLVED':held_labels.append(raw)
+                v=hits[0]
+                if v['response_state']!=state:
+                    response_changes.append([f,raw,v['response_state'],state]);v['response_state']=state;v['canonical_value']=None;v['transform_authority_ref']=None
+                need(v.get('canonical_value') is None and v.get('transform_authority_ref') is None,'MISSING_RESPONSE_CANONICAL_PROMOTION '+f+':'+raw)
+                special[raw]={'state':state,'physical_state':physical_state,'declaration':declaration,'reason':reason}
+
+        # Realization is deliberately limited to incumbent typed coordinate hold,
+        # and existing occurrence topology. Never infer executable meaning from prose.
+        for raw in conflicts:
+            need(f in coords and f not in response,'UNSUPPORTED_CONFLICT_OWNER '+f)
+            value=float(raw); sec=coords[f]; hits=[v for v in sec['values'] if v['raw_value']==value and v['missing_state']=='OBSERVED_STORAGE_VALUE']
+            need(len(hits)<=1,'DUPLICATE_CONFLICT_KEY '+f)
+            if hits:
+                v=hits[0];need(v.get('source_missing_declaration') is None,'CONFLICT_PHYSICAL_DECLARATION '+f)
+                if v['coordinate_state']!='NOT_LAWFULLY_CONDITIONABLE' or v.get('canonical_value') is not None:
+                    changed.append([f,raw,v['coordinate_state'],'NOT_LAWFULLY_CONDITIONABLE']);v['coordinate_state']='NOT_LAWFULLY_CONDITIONABLE';v['canonical_value']=None
+            else:
+                # The native declaration is separately checked above. Never infer a
+                # different physical key or missing-state classification.
+                need(_declaration_for(value,physical[f]['missing_declarations'] or ()) is None,'CONFLICT_KEY_UNESTABLISHED '+f)
+                sec['values'].append({'raw_value':value,'missing_state':'OBSERVED_STORAGE_VALUE','source_missing_declaration':None,'coordinate_state':'NOT_LAWFULLY_CONDITIONABLE','canonical_value':None,'extra_authority_refs':[]})
+                changed.append([f,raw,'ABSENT','NOT_LAWFULLY_CONDITIONABLE'])
+        for g in dr['group_refs']:
+            group=groups[g]['body'];need(f in response,'GROUP_RESPONSE_SLOT_MISSING '+f)
+            for val in response[f]['values']:
+                for occ in val['occurrences']:
+                    m=occ['multiplicity_order_rank_fields']
+                    if 'maximum_selected' in group:
+                        # Existing exact topology references are not minted anew. Refuse
+                        # stale preimages rather than silently repin a different meaning.
+                        need(m.get('kind')=='MULTISELECT_CHILD_COLUMN' and m.get('source_native_selection_group_maximum')==group['maximum_selected'] and m.get('source_native_selection_group_member_count')==len(group['members']) and m.get('source_native_selection_group_member_index')==group['members'].index(f),'SELECTION_TOPOLOGY '+f)
+                    else:
+                        need(m.get('kind')=='SOURCE_NATIVE_RANK_POSITION_SINGLE_COLUMN' and len(group['members'])==2 and m.get('source_rank_position')==group['members'].index(f)+1 and m.get('paired_source_column')==next(k for k in group['members'] if k!=f),'RANK_TOPOLOGY '+f)
+        plans[f]={'native_question_ref':q['native_question_ref'],'documentary_row_sha256':h(x['documentary_successor_row']),
+                  'objects':x['object_ids'],'group_ids':group_ids,'conflicts':conflicts,
+                  'domain':x['domain_disposition'],'qualification':qual,'source_local_disposition':x['disposition'],
+                  'recorded_missing_states':special,'held_label_interpretations':held_labels,
+                  'operation_limits':{'source_local':'RECORDED_STATES_ONLY','verified_eligibility':'HELD_UNLESS_SEPARATELY_RECEIVED','weighted_or_structural':'REQUIRES_SEPARATE_APPLICABLE_AUTHORITY','uncompiled_semantics':'PRESERVED_WITH_DEPENDENT_USE_HELD'}}
+    need(used==set(pool),'UNCONSUMED_RECEIPT_OBJECT')
+    plan={'scope':'SOURCE_STATIC_CANDIDATE_NO_NEW_AUTHORITY','input_sha256':expected_inheritance_sha256,
+          'source_sha256':expected_source_sha256,'scientific_edition':a['scientific_edition'],
+          'documentary':successor,'receipt_id':receipt['id'],'receipt_artifact_sha256':receipt['source_sha'],
+          'incidence':{k: sorted(s['slot']['name'] for s in doc[k+'_slots']) for k in ('response','coordinate','weight')},
+          'fields':plans,'groups':{g['id']:g for g in groups.values()},'object_hashes':{k:v['object_sha256'] for k,v in pool.items()}}
+    evidence=doc['evidence'];need('received_od' not in evidence,'ALREADY_COMPILED')
+    evidence['received_od']=plan
+    evidence['pinned_inputs'].extend([{'kind':'RECEIVED_OD_EFFECTIVE_READER','sha256':expected_inheritance_sha256},
+                                      {'kind':'RECEIVED_OD_COMPILED_PLAN','sha256':canonical_sha256(plan)}])
+    doc['config_revision']+=1
+    return {'document':doc,'coordinate_changes':changed,'response_changes':response_changes,'fields':len(plans),'objects':len(pool),'group_memberships':sum(len(p['group_ids']) for p in plans.values()),'native_authority':'NOT_GRANTED'}
+
+
+def verify_received_od_projection(doc: Mapping[str, Any]) -> None:
+    """Use exact derived obligations at the actual projection entrance.
+
+    Source config/profile is still externally pinned by incumbent loader. This is
+    not a substitute for that external authority. Source-local slices retain the
+    full shared plan, but only selected emitting slots are tested here.
+    """
+    evidence=doc['evidence']; p=evidence.get('received_od')
+    attached=any('inherited_OD_references' in q.get('item_evidence',{}).get('source_native_documentary',{}) for q in doc['questions'])
+    pins=[x for x in evidence['pinned_inputs'] if x.get('kind')=='RECEIVED_OD_EFFECTIVE_READER']
+    plan_pins=[x for x in evidence['pinned_inputs'] if x.get('kind')=='RECEIVED_OD_COMPILED_PLAN']
+    if p is None:
+        if attached or pins or plan_pins or any(x.get('kind')=='GOLDENMOP_S1_R3_RECEIPT' for x in evidence['pinned_inputs']):_fail('RECEIVED_OD_UNCOMPILED_APPLICABLE_SOURCE')
+        return
+    def need(ok,why):
+        if not ok:_fail('RECEIVED_OD_PROJECTION_'+why)
+    need(p['scope']=='SOURCE_STATIC_CANDIDATE_NO_NEW_AUTHORITY' and p['source_sha256']==doc['binding']['source_sha256']==doc['identity']['expected_source_sha256'] and len(pins)==1 and pins[0]['sha256']==p['input_sha256'],'SOURCE_OR_PIN')
+    need(len(plan_pins)==1 and plan_pins[0]['sha256']==canonical_sha256(p),'PLAN_PIN')
+    fields=p['fields'];groups=p['groups']; physical={x['name']:x['ordinal'] for x in doc['physical_slots']}
+    need(set(physical)==set(fields),'FIELD_CENSUS')
+    selected=evidence.get('received_od_slice')
+    expected=p['incidence']
+    if selected is not None:
+        need(selected.get('plan_sha256')==plan_pins[0]['sha256'],'SLICE_PLAN_PIN')
+        need(set(selected)=={'plan_sha256','response','coordinate','weight'},'SLICE_SHAPE')
+        for k in ('response','coordinate','weight'):
+            need(set(selected[k])<=set(expected[k]),'SLICE_OUTSIDE_RECEIVED_INCIDENCE '+k)
+        expected=selected
+    for k in ('response','coordinate','weight'):
+        actual=[s['slot']['name'] for s in doc[k+'_slots']]
+        need(len(actual)==len(set(actual)) and set(actual)==set(expected[k]),'EMITTING_INCIDENCE '+k)
+    if p.get('receipt_representation')=='active_records':
+        for k in ('response','coordinate','weight'):
+            for section in doc[k+'_slots']:
+                need(canonical_sha256(section)==p['slot_rule_hashes'][k].get(section['slot']['name']),
+                     'CONTINUING_SLOT_RULE_CHANGED '+section['slot']['name'])
+    qids={q['question_id']:q for q in doc['questions']}
+    need(len(qids)==len(doc['questions']),'DUPLICATE_QUESTION')
+    for s in doc['response_slots']:
+        f=s['slot']['name']; x=fields[f]; q=qids[s['question_id']]
+        need(s['slot']['ordinal']==physical[f] and q['native_question_ref']==x['native_question_ref'],'RESPONSE_ID '+f)
+        for raw,mapping in x['recorded_missing_states'].items():
+            hits=[v for v in s['values'] if v['raw_value']==float(raw) and v['missing_state']==mapping['physical_state'] and v.get('source_missing_declaration')==mapping['declaration']]
+            need(len(hits)==1 and hits[0]['response_state']==mapping['state'] and hits[0].get('canonical_value') is None and hits[0].get('transform_authority_ref') is None,'MISSING_RESPONSE_STATE '+f+':'+raw)
+        for gid in x['group_ids']:
+            group=groups[gid]['body'];need(f in group['members'],'GROUP_MEMBER '+f)
+            for val in s['values']:
+                for occ in val['occurrences']:
+                    m=occ['multiplicity_order_rank_fields']
+                    if 'maximum_selected' in group:
+                        need(m.get('kind')=='MULTISELECT_CHILD_COLUMN' and m.get('source_native_selection_group_maximum')==group['maximum_selected'] and m.get('source_native_selection_group_member_count')==len(group['members']) and m.get('source_native_selection_group_member_index')==group['members'].index(f),'SELECTION_TOPOLOGY '+f)
+                    else:
+                        need(m.get('kind')=='SOURCE_NATIVE_RANK_POSITION_SINGLE_COLUMN' and m.get('source_rank_position')==group['members'].index(f)+1 and m.get('paired_source_column')==next(k for k in group['members'] if k!=f),'RANK_TOPOLOGY '+f)
+    for s in doc['coordinate_slots']:
+        f=s['slot']['name'];need(s['slot']['ordinal']==physical[f],'COORDINATE_ID '+f)
+        for raw in fields[f]['conflicts']:
+            hits=[v for v in s['values'] if v['raw_value']==float(raw) and v['missing_state']=='OBSERVED_STORAGE_VALUE' and v.get('source_missing_declaration') is None]
+            need(len(hits)==1 and hits[0]['coordinate_state']=='NOT_LAWFULLY_CONDITIONABLE' and hits[0].get('canonical_value') is None,'COORDINATE_HOLD '+f+':'+raw)
+    # No additional role, weight, route or native permission is issued here.
+
