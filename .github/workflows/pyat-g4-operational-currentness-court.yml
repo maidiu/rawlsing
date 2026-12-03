@@ -1,7 +1,7 @@
 name: G4 bounded source-to-C11 consultation court
 on:
   push:
-    branches: [agent/pyat-g4-operational-currentness-source-c11-r1]
+    branches: [agent/pyat-g4-operational-currentness-source-c11-r1, agent/golddust-r9-resolver-bridge-20261203]
 permissions:
   contents: read
   pull-requests: read
@@ -26,6 +26,7 @@ jobs:
           python -c 'import json; d=json.load(open("/tmp/g4-metadata.json")); assert d["resolved"]==35; print("ALL35_METADATA_PINS_RESOLVED=35")'
 
       - name: Execute joined G4 consultation against live GitHub
+        if: github.ref_name == 'agent/pyat-g4-operational-currentness-source-c11-r1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -40,6 +41,7 @@ jobs:
           node /tmp/g4-receiving/PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/verify_g4_once_currentness.mjs
 
       - name: Reconcile actual native completion and current successor IDs
+        if: github.ref_name == 'agent/pyat-g4-operational-currentness-source-c11-r1'
         env:
           GH_TOKEN: ${{ github.token }}
           PYTHONDONTWRITEBYTECODE: '1'
@@ -59,6 +61,7 @@ jobs:
           print("COMPLETED_OWNER_REPORT",d["status"],d["next_operation_holds"])
           PY
       - name: GOLDDUST original reference and held source profile, no paused FORGE execution
+        if: github.ref_name == 'agent/pyat-g4-operational-currentness-source-c11-r1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
