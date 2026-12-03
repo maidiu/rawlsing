@@ -1,5 +1,55 @@
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
+## A22 — whole-estate assessment direction and reciprocal realization (2026-12-02)
+
+[Exact A22 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A22-20261202.json) `934879d3865e0acc7de2cebb47b8ff87dbb1057e`; manifest `20fea845e70271cd26070c1feaa1cf7152bac4a8`, snapshot `d572e0b18b7aa7e9df71ca3f88c1656ae4e5b19a`. Binding [evergreen amendment](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7365695392): G4 directs whole-estate constitutive assessment and reciprocal receiving, MINE owns actual investigation and relational materialization. No SQLite writer duplication, protected authority or operational transition.
+
+**Actual common CIC reconciliation:** 28 original B02–B05/B14 independent fields incorporated exactly in 16 clusters (B02 7, B03 6, B04 1, B05 10, B14 4); five original ordered rounds retained byte-identically, plus four A22 fields in four criteria, no new criterion IDs or primary grades. B01's original four criteria already present; original denominator-changing round remains linked rather than counted twice. B02 assisted capacity may release real labor without determining allocation or relation; B03 parallel lawful reachability/dependency; B04 jointly constituted efficacy is not autonomous access; B05 actual acknowledgement not certificate of earlier perception or truth; B14 exact R87 R008 emergent project recurrence differs from seeded household routines. Raw R008 job 141044881539 confirms distinct controlled SING/WAIT at .4453/.3753 after optional recurrence, and separate household nutrition/wages/meal result. No general trait, living provider, or scientific inference.
+
+**MINE discoveries received into CIC:** latest author generative five-arm R87 receipt `49671f3a32be45963b5a5e524bcd049e8e70a4b0`: nomination, cold performed trial, separate later takeup and actual project exercise distinct; no-acquisition, decline nomination, and untried end controls have no project, forged source refused. Three direct-function fixtures (strict unforeseen sign, notice inquiry, private rehearsal) are route boundaries, not new runtime execution. Independent MINE B14 [report](https://github.com/maidiu/rawlsing/blob/c5f4dd13b52be4bd58ed597453fab0e81c0d34ec/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B14_VISITOR_SYMBOLIC_MATERIAL.md) `a843f130b3a5f5f92bac8217f1fbd03fb7e1966b`: actual material labor and focal-symbolic reception coexist in one continuing actor course; independently reproduced A visitor probe; accessible audible behind-facing words do not establish selected focal receipt. Actual front-facing selected ORIENT → optional memory → cold private rehearsal; optional material technique independently changes repair .80 to .90. This narrows B13 visitor-symbolic unknown without proving symbolic-to-new-material causation, or universal auditory-only speaker absence. Six exact native leaf comparisons, two actual relations and one residual (nine proposed objects, 56 bindings); archive and all nine payload hashes independently authenticated, all 33 expected-before native version pins match current A SQLite, all nine proposed IDs absent. No G4 runtime rerun or MINE write. Source-qualified receiving, not acceptance. A17/A19 RED retained.
+
+**Direct whole-estate frontier from actual current MINE SQLite, not inference from counts.** 97/612 distinct effective parent and 312/3598 constituent direct comparison bindings. CO-A 25/164 and 76/1095; CO-B 27/194 and 98/1199; NEI-A 19/105 and 59/558; NEI-B 26/149 and 79/746. These are proposed relationship registrations, NOT fulfillment or independent review. Declared R87 Python scope 976 source objects; 174 direct actual-relation participant IDs (including local/boundary), 802 without any such relation in this slice. Neither complete actual codebase nor a proof of absence. Current frozen native construction grades 136/191 UNEXAMINED at f1a1eaa5, not live grade count. Direct gaps and earlier G4 capital yield five coherent priorities: (1) receive exact existing G4 capital, (2) human constitutive action/compression/return of control, perception and truthful opening, (3) historical psyche, multistream recruitment, memory/opaque traces, private activity and actual later consequence, (4) code-upward real generation/live turn/inference/continuing-life/storage consumer scope, (5) plural rights, nonpossession and independent endings. Use existing historical P2/P3/CAN/ADP/D002/P4/P5/MII and A11/A14/A17/A18/B10/B02–B05; no general new archaeological pass, upstream claim or mandatory new method. Concentrate actual investigation on unresolved causal joints and qualified alternatives, not isolated source count. See machine round exact native requirement and criterion anchors.
+
+**Actionable reciprocal intake:** machine A22 `mine_intake` enumerates 39 exact changed cluster descriptor transitions against actual MINE frozen base and seven targeted imports (the prior target cuts are not relabelled current), 29 exact priority criterion current native before-version anchors, source/consumer records, five original independent rounds, B14 delta and pins. Apply through MINE A on live expected versions, preserving histories and evidence grades, derive new native version identities and return exact current query/readback. Prior B13 actual relations already present, but current CIC CO006.06/010.04/NEI014.06 lack A21/B13 fields. B14 proposed rows absent. Do not duplicate graph relationships or merely link archive. Verify later actual materialization; unresolved route is named, not construction gate.
+
+**Affirmative bounded selection case:** exact working candidate #1452 `0f3467eb177251866a0ddc4301ec6408ac60ef82`, ZIP SHA256 `16a9b60ed10fffb3f382387e9cf39fa363851da6c27e6ccec5f154a9331ef16d`, manifest `980b4f1c343a861a41c4296d149ba0eb236026f6c840d019f157782598214194`, SQLite `171ba214288aa226fb81fbe08390adef0dca2c6524722651ee8d4d4dc33f184c`: G4 authenticated all 141 payloads, CRC, integrity/FK, actual cold BUILD/IMPACT/FRONTIER, two detached custody digests, fresh hydration 275 paths and full organizational/native roundtrip PASS. First scratch bytecode conflict from own non--B SQL import repaired by fresh extraction, no source change. This is independent package-use/reconstruction evidence relative to MINE author, not independent semantic acceptance of G4 or all latest relations. Separate GitHub job 143963101695 materialize failure missing neighbor_mine_physical, no clean Git materializer grade. Latest full independent semantic/regression, external authority and current common CIC receiving held. Recommend competent user/authorized HQ select immutable package as explicitly incomplete read-only assessment resource, not live/protected authority or completed organism; no pointer mutation by G4-A. Existing contract selection authority and actual pointer writer must be established; current candidate remains useful within exact scope. [Permanent frontier](CURRENT_FRONTIER_G4_A.md).
+
+Proposed matching MD/JSON member `A22_scoped_correspondence` (MD same fields/disposition). Competent receiving only.
+
+```json
+{
+  "round": "CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A22-20261202",
+  "round_blob": "934879d3865e0acc7de2cebb47b8ff87dbb1057e",
+  "candidate_manifest_blob": "20fea845e70271cd26070c1feaa1cf7152bac4a8",
+  "candidate_snapshot": "d572e0b18b7aa7e9df71ca3f88c1656ae4e5b19a",
+  "protected_pair": {
+    "head": "827714e83743056939894a39736d72ea16bdc6dd",
+    "md": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+    "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+  },
+  "status": "PROPOSED_ONLY__HQ_CURRENTNESS_HOLD",
+  "scope": "28 exact B02–B05/B14 fields, five original rounds, four A22 fields; MINE author and separate independent visitor-symbolic evidence; no new organism execution, primary grade or protected adoption",
+  "mine_intake": {
+    "working_manifest": "980b4f1c343a861a41c4296d149ba0eb236026f6c840d019f157782598214194",
+    "partition_deltas": 39,
+    "criterion_before_versions": 29,
+    "mine_b14_pins": 33,
+    "mine_b14_proposed_objects": 9,
+    "incorporation": "NOT_YET_ESTABLISHED"
+  },
+  "selection": "AFFIRMATIVE_PROPOSAL_ONLY__EXPLICITLY_INCOMPLETE_PINNED_READ_ONLY_ASSESSMENT__COMPETENT_USER_OR_AUTHORIZED_HQ_DECISION_REQUIRED",
+  "holds": [
+    "effective replay",
+    "external currentness/lease",
+    "independent criterion review",
+    "MINE current delta receipt",
+    "HOME incorporation",
+    "paired protected receiving",
+    "Git cold materializer failure; separate demonstrated ZIP use"
+  ]
+}
+```
+
 ## A21 — actual material enabling is not received cultural mediation; exact B13 reciprocal intake (2026-12-02)
 
 [A21 machine round](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A21-20261202.json) `134d269154f0e5563e5787be72a2741b8417917e`; [B13 original round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B13.json) `85c13e1b1ea3e3d38dc81d44783954a1547efe3b` byte-identical, five original fields on CO006.06/010.01/.02/.04 and NEI014.06 received. A21 adds three fields CO010.02/.04 and NEI014.06, plus explicit bounded construction assessment CO010.04 previously unexamined. Three clusters, manifest `bdf03fac9cfeed485be6d328d68f21181aa32f4c`, snapshot `5cbf08374d65b2a3533dfa48f0f1acdfd450aea0`. Exact inverse retains all prior fields and rounds. No change to primary criterion or independent review grade.
