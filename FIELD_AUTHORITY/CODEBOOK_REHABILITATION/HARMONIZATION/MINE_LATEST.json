@@ -1,0 +1,27 @@
+{
+  "name": "MINE",
+  "status": "USER_DIRECTED_COMMON_WORKING_CANDIDATE_NOT_PROTECTED",
+  "package": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/2026.12.01_MINE_R2/MINE_2026.12.01_R2.zip",
+  "package_sha256": "c67dbc1984cc05264b1c8ac28ae7bf7022dc6cb051883262ec66627dd86d60c3",
+  "sqlite": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/2026.12.01_MINE_R2/rawlsing_harmonization.sqlite",
+  "sqlite_sha256": "b687bc4181dbf305e47be982cc3a44a7172c62024921ebdd6a47e6d6add91b61",
+  "ledger": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/2026.12.01_MINE_R2/MINING_LEDGER.csv",
+  "ledger_sha256": "bc3c6aadb142a03648fee80dbe9307359294821754d13239a2c062bda857aa4b",
+  "instructions": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/2026.12.01_MINE_R2/MINE_START_HERE.md",
+  "wvs7_bundle": "/Rawlsing/FIELD-AUTHORITY/CODEBOOK_REHABILITATION/WVS_EVS/WVS7_2026.12.01_R3.zip",
+  "wvs7_bundle_sha256": "18248b738464f6aa26922b359a05d9d3471b1065b36d16017cf5afa48f8654c8",
+  "previous_package_sha256": "bc75b52c414181947f7612e31d509e1c3f0d630712336e1cf890b467ca6014ed",
+  "roster_hold": "36 archive wave-label groups, 44 physical files, 48 codebooks vs named 35-wave fleet; source owner reconciliation pending",
+  "receiving": "Independent semantic and protected/operational receiving pending; workers use copies and record deltas including mining_ledger.",
+  "github_handoff": {
+    "entrypoint": "00_START_HERE.md",
+    "allocation_view": "MINING_LEDGER.csv",
+    "payload_filename": "MINE_2026.12.01_R2.zip",
+    "payload_availability": "USER_TRANSFER_REQUIRED: attach exact package in other account or use authorized private shared custody; GitHub public branch carries no SQLite/source bundles",
+    "library_paths_are_account_local": true,
+    "common_candidate_only": true,
+    "publication_scope": "Cross-account navigation and worker coordination only; no protected adoption, new registry or new source grant.",
+    "operating_manual": "MINE_START_HERE.md",
+    "library_role": "Account-local cache; reconcile against selected GitHub pointer before work; pending received shared binary locator."
+  }
+}
