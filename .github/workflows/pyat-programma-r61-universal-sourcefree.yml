@@ -74,9 +74,11 @@ jobs:
         env:
           PYTHONPATH: .
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          PYTHONDONTWRITEBYTECODE: "1"
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
-          python -m pytest -q -o addopts='' rawlsing_next/tests/test_pre553_partition_projection.py rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_unresolved_response_country.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_pre553_country_numeric_carrier.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_golddust_operator.py --junitxml=golddust-focused-sourcefree.xml
+          git status --porcelain --untracked-files=all
+          python -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_pre553_partition_projection.py rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_unresolved_response_country.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_pre553_country_numeric_carrier.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_golddust_operator.py --junitxml=golddust-focused-sourcefree.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

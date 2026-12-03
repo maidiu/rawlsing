@@ -121,7 +121,7 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
     monkeypatch.setattr(g.subprocess,"run",run)
     a,b=plan("prepare"),plan("reopen")
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:b)
-    assert code==0 and out["completed_phases"]==["prepare","reopen"] and calls==["prepare","reopen"]
+    assert code==0 and out["completed_phases"]==["prepare","reopen"] and calls==["prepare","reopen"], out
     bad=copy.deepcopy(b)
     bad_argv=bad["invocation_plan"][0]["argv"]
     bad_path=tmp_path/"bad-pins.json"

@@ -50,7 +50,8 @@ def resolve(resolver_root, g4_root, runtime, local_root, args):
     result = subprocess.run([sys.executable, str(path), "--operation", "source-to-C11",
                              "--g4-root", str(g4_root), "--runtime-root", str(runtime),
                              "--local-root", str(local_root), *args],
-                            cwd=resolver_root, stdout=subprocess.PIPE, check=False)
+                            cwd=resolver_root, stdout=subprocess.PIPE, check=False,
+                            env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
     try:
         document = json.loads(result.stdout)
     except (ValueError, TypeError) as exc:
@@ -198,7 +199,8 @@ def phase_inputs(plan, runtime, head, expected_phase):
     def pinned(flag):
         path = Path(values[flag])
         require(path.is_absolute(), "GOLDDUST_ABSOLUTE_PHASE_INPUT_REQUIRED")
-        return checked_json(path, values[flag+"-sha256"])
+        pin_flag = "--profile-sha256" if flag == "--profile-file" else flag+"-sha256"
+        return checked_json(path, values[pin_flag])
     bound = pinned("--physical-plan" if phase == "build-physical" else "--profile-file")
     identity_fields = ("source_id", "qualified_config_file_sha256", "qualified_config_canonical_sha256",
                        "partition_variable", "carrier_directory")
@@ -272,7 +274,8 @@ def dispatch_phased(plan, runtime, *, resolve_next):
                     require(material["held_pins"] == observed_pins,
                             "GOLDDUST_PREPARE_REOPEN_RECEIPT_DRIFT")
             # Same interpreter that authenticated the operator, not PATH's python.
-            result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False)
+            result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False,
+                                    env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
             require(result.returncode == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result.returncode))
             completed.append(phase)
             # Observations constrain subsequent owner-issued pins; they are
@@ -315,7 +318,8 @@ def dispatch(plan, runtime, *, resolve_next=None):
             "GOLDDUST_RUNTIME_WORKTREE_DIRTY")
     executed = []
     for phase, argv in invocations:
-        result = subprocess.run(argv, cwd=runtime, check=False)
+        result = subprocess.run(argv, cwd=runtime, check=False,
+                                env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
         if result.returncode:
             return {"product": "GOLDDUST", "status": "HELD_NATIVE_PHASE_REFUSED",
                     "source_id": plan["source_id"], "completed_phases": executed,
