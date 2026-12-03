@@ -56,8 +56,9 @@ def resolve(resolver_root, g4_root, runtime, local_root, args):
     except (ValueError, TypeError) as exc:
         raise Hold("G4_RESOLVER_DID_NOT_RETURN_A_PLAN") from exc
     require(isinstance(document, dict), "G4_RESOLVER_PLAN_NOT_OBJECT")
-    if result.returncode != 0 and not document.get("holds"):
-        raise Hold("G4_RESOLVER_REFUSED_WITHOUT_DISPATCH_PLAN")
+    if result.returncode != 0:
+        require(bool(document.get("holds")) and document.get("invocation_ready") is not True,
+                "G4_RESOLVER_REFUSED_WITHOUT_DISPATCH_PLAN")
     return document
 
 
@@ -109,7 +110,7 @@ def validated_invocations(plan, runtime, head):
     steps = plan.get("invocation_plan")
     require(isinstance(steps, list) and bool(steps), "G4_COMMON_INVOCATION_PLAN_REQUIRED")
     phases = [step.get("phase") for step in steps]
-    require(phases in (["prepare"], ["reopen"], ["prepare", "reopen"],
+    require(phases in (["build-physical"], ["prepare"], ["reopen"], ["prepare", "reopen"],
                        ["build-physical", "prepare"], ["build-physical", "prepare", "reopen"]),
             "GOLDDUST_COMMON_PREPARE_REOPEN_PHASES_REQUIRED")
     invocations = []
@@ -149,9 +150,145 @@ def validated_invocations(plan, runtime, head):
     return invocations
 
 
-def dispatch(plan, runtime):
+
+PHASED_PROTOCOL = "GOLDDUST_PHASED_OWNER_DISPATCH@1"
+
+
+def phase_inputs(plan, runtime, head, expected_phase):
+    """Read independently pinned metadata only. Never mint a producer pin.
+
+    The existing native runner still authenticates every input and all source/
+    retention decisions at use. This is a cross-phase continuity check, not
+    a new source or scientific authority.
+    """
+    invocations = validated_invocations(plan, runtime, head)
+    require(len(invocations) == 1 and invocations[0][0] == expected_phase,
+            "GOLDDUST_EXPECTED_SINGLE_NEXT_PHASE")
+    phase, argv = invocations[0]
+    # Pin every input and reject extra/ambiguous flags. The common runner owns
+    # their semantics; the operator may not expand its invocation surface.
+    options = {"--expected-head", "--construction-provider", "--construction-provider-sha256"}
+    if phase == "build-physical":
+        options |= {"--physical-plan", "--physical-plan-sha256"}
+    else:
+        options |= {"--profile-file", "--profile-sha256", "--partition-plan", "--partition-plan-sha256"}
+    values = {}
+    pos = 4
+    whole = False
+    while pos < len(argv):
+        flag = argv[pos]
+        if flag == "--require-whole-wave" and phase != "build-physical" and not whole:
+            whole = True
+            pos += 1
+            continue
+        require(flag in options and flag not in values and pos + 1 < len(argv)
+                and not argv[pos+1].startswith("--"), "GOLDDUST_UNEXPECTED_PHASE_ARGUMENT")
+        values[flag] = argv[pos+1]
+        pos += 2
+    require(set(values) == options and (whole == (phase != "build-physical")),
+            "GOLDDUST_INCOMPLETE_PHASE_ARGUMENTS")
+    from tools.pyat_src04_original_preparation import checked_json, digest
+    provider = Path(values["--construction-provider"])
+    require(provider.is_absolute() and digest(provider) == values["--construction-provider-sha256"],
+            "GOLDDUST_PHASE_PROVIDER_PIN_MISMATCH")
+    closure = plan["operational_selection"]["closure"]
+    providers = closure.get("phase_providers", {})
+    require(providers.get(phase) == {"path": str(provider), "sha256": values["--construction-provider-sha256"]},
+            "GOLDDUST_PHASE_PROVIDER_NOT_SELECTED")
+    def pinned(flag):
+        path = Path(values[flag])
+        require(path.is_absolute(), "GOLDDUST_ABSOLUTE_PHASE_INPUT_REQUIRED")
+        return checked_json(path, values[flag+"-sha256"])
+    bound = pinned("--physical-plan" if phase == "build-physical" else "--profile-file")
+    identity_fields = ("source_id", "qualified_config_file_sha256", "qualified_config_canonical_sha256",
+                       "partition_variable", "carrier_directory")
+    identity = {key: bound[key] for key in identity_fields}
+    require(identity == closure.get("bound_identity"), "GOLDDUST_PHASE_BOUND_IDENTITY_DRIFT")
+    if phase == "build-physical":
+        require(bound.get("schema") == "GOLDDUST_BOUND_PHYSICAL_INPUTS@1",
+                "GOLDDUST_PHYSICAL_PLAN_SCHEMA_MISMATCH")
+        return argv, {"index_path": str(Path(bound["receipt_directory"]) / "country_receipts.json")}
+    require(bound.get("schema") == "GOLDDUST_BOUND_SOURCE_INPUTS@1", "GOLDDUST_PROFILE_SCHEMA_MISMATCH")
+    partition = pinned("--partition-plan")
+    require(partition.get("schema") == "GOLDDUST_BOUND_PARTITION_PLAN@1"
+            and partition.get("phase") == phase
+            and partition.get("profile_sha256") == values["--profile-sha256"],
+            "GOLDDUST_PARTITION_PLAN_BINDING_MISMATCH")
+    entries = partition.get("partitions")
+    require(isinstance(entries, list) and bool(entries), "GOLDDUST_PARTITION_PLAN_EMPTY")
+    custody = {}
+    for entry in entries:
+        key = entry["partition_key"]
+        require(key not in custody, "GOLDDUST_DUPLICATE_PARTITION")
+        custody[key] = (entry["private_output"], entry["pin_file"])
+    return argv, {"index_path": bound["receipt_index_path"], "index_sha256": bound["receipt_index_sha256"],
+                  "profile_sha256": values["--profile-sha256"], "custody": custody}
+
+
+def dispatch_phased(plan, runtime, *, resolve_next):
+    """Execute only a contiguous owner-selected sequence, re-resolving between phases.
+
+    The resolver/custodian, not this operator, must return independently held
+    successor pins. Never create a plan from producer stdout or a local hash.
+    """
+    head = git(runtime, "rev-parse", "HEAD").decode().strip()
+    selection = plan.get("operational_selection") or {}
+    closure = selection.get("closure") or {}
+    phases = closure.get("phases")
+    require(phases in (["build-physical", "prepare", "reopen"],
+                       ["prepare", "reopen"], ["reopen"]),
+            "GOLDDUST_COMPLETE_PHASE_SEQUENCE_REQUIRED")
+    require(closure.get("execution_protocol") == PHASED_PROTOCOL,
+            "GOLDDUST_PHASED_PROTOCOL_NOT_SELECTED")
+    # Deep copy immutable selection to prevent mutable caller/callback aliasing.
+    selected = json.loads(json.dumps(selection))
+    sid = plan.get("source_id")
+    completed = []
+    previous = None
+    for phase in phases:
+        try:
+            require(plan.get("operational_selection") == selected and plan.get("source_id") == sid,
+                    "GOLDDUST_OWNER_SELECTION_DRIFT")
+            require(git(runtime, "rev-parse", "HEAD").decode().strip() == head
+                    and not git(runtime, "status", "--porcelain", "--untracked-files=all").strip(),
+                    "GOLDDUST_RUNTIME_HEAD_OR_WORKTREE_DRIFT")
+            argv, material = phase_inputs(plan, runtime, head, phase)
+            if previous is not None:
+                require(previous["index_path"] == material["index_path"],
+                        "GOLDDUST_PHYSICAL_HANDOFF_DRIFT")
+                if "profile_sha256" in previous:
+                    require(previous == material, "GOLDDUST_PREPARE_REOPEN_CUSTODY_DRIFT")
+            # Same interpreter that authenticated the operator, not PATH's python.
+            result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False)
+            require(result.returncode == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result.returncode))
+            completed.append(phase)
+            previous = material
+        except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
+            return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
+                    "completed_phases": completed, "refused_phase": phase,
+                    "holds": [str(exc)], "production_certified": False}, 2
+        if phase != phases[-1]:
+            try:
+                plan = resolve_next()
+                require(isinstance(plan, dict) and not plan.get("holds"),
+                        "GOLDDUST_INDEPENDENT_SUCCESSOR_PLAN_NOT_READY:" +
+                        ";".join(plan.get("holds", []) if isinstance(plan, dict) else []))
+            except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
+                return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
+                        "completed_phases": completed, "awaiting_phase": phases[len(completed)],
+                        "holds": [str(exc)], "production_certified": False}, 2
+    return {"product": "GOLDDUST", "source_id": sid, "status": "OWNER_SELECTED_COLD_REOPEN_EXECUTED",
+            "completed_phases": completed, "production_certified": False}, 0
+
+
+def dispatch(plan, runtime, *, resolve_next=None):
+    if (plan.get("operational_selection") or {}).get("closure", {}).get("execution_protocol") == PHASED_PROTOCOL:
+        require(callable(resolve_next), "GOLDDUST_CURRENT_RESOLVER_REQUIRED")
+        return dispatch_phased(plan, runtime, resolve_next=resolve_next)
     head = git(runtime, "rev-parse", "HEAD").decode().strip()
     invocations = validated_invocations(plan, runtime, head)
+    require([phase for phase, _ in invocations] != ["build-physical"],
+            "GOLDDUST_PHYSICAL_ONLY_IS_NOT_PREPARATION")
     # Do not execute a dirty operator checkout. The native runner checks its
     # own exact HEAD again, including independently current provider decisions.
     require(not git(runtime, "status", "--porcelain", "--untracked-files=all").strip(),
@@ -197,8 +334,10 @@ def main(argv=None):
                 runtime_head=git(RUNTIME, "rev-parse", "HEAD").decode().strip())
             code = 0
         else:
-            plan = resolve(resolver, g4, RUNTIME, local,
-                           ["--source", args.source, "--mode", "prepare"])
+            def resolve_current():
+                return resolve(resolver, g4, RUNTIME, local,
+                               ["--source", args.source, "--mode", "prepare"])
+            plan = resolve_current()
             if args.status:
                 result = {"product": "GOLDDUST", "source_id": plan.get("source_id"),
                           "status": plan.get("status"), "holds": plan.get("holds", []),
@@ -207,7 +346,7 @@ def main(argv=None):
                 code = 0 if result["invocation_ready"] and not result["holds"] else 2
             else:
                 require(not plan.get("holds"), ";".join(plan.get("holds", [])))
-                result, code = dispatch(plan, RUNTIME)
+                result, code = dispatch(plan, RUNTIME, resolve_next=resolve_current)
     except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
         result, code = {"product": "GOLDDUST", "status": "HQ_CURRENTNESS_HOLD",
                         "holds": [str(exc)], "production_certified": False}, 2

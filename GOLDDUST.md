@@ -66,3 +66,7 @@ without automatically spending resources or inventing authorization.
 G4 #1445 is the existing resolver owner. G4 #1446 is the existing status
 receiver. A/B continue the common implementation at #1448; no competing
 registry, architecture or production selection is established here.
+
+## Phased owner dispatch (R9 candidate)
+
+The R8 static plan cannot know future receipt pins. The common operator now supports an owner-selected `GOLDDUST_PHASED_OWNER_DISPATCH@1` closure with an exact contiguous phase sequence ending in reopen, immutable bound identity (source ID, qualified file/canonical config pins, partition variable and carrier directory), and per-phase exact provider path/SHA. The incumbent resolver returns one next-phase invocation at a time; after successful execution the operator reconsults the same resolver, requiring unchanged selection, exact runtime, source/config/physical-index continuity and prepare/reopen custody. The owner/custodian, not the operator, supplies independently held new pins. Missing, repeated or incompatible successor plans stop with completed phases disclosed. Generated-source fixture tests do not grant native rights. The incumbent #1445 resolver/host custodian still must implement and receive the exact native selection and successor-plan mechanism. No changes to the native runner or its 12 ABI owners, projection, mapping, decoder or physical/logical format. Preserve historical pins and products; do not accept wave-agent patches by default.

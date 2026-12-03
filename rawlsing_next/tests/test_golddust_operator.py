@@ -73,3 +73,59 @@ def test_refusals(tmp_path, mutation, reason):
         plan["native_authority"] = "NONE"
     with pytest.raises(Hold, match=reason):
         validated_invocations(plan, tmp_path, head)
+
+
+def test_phased_dispatch_requires_independent_successor_and_conserves_selection(tmp_path, monkeypatch):
+    from tools import golddust as g
+    head, base = fixture(tmp_path)
+    provider = tmp_path/"provider.py"
+    provider.write_text("# test only\n")
+    provider_sha = hashlib.sha256(provider.read_bytes()).hexdigest()
+    profile = tmp_path/"profile.json"
+    identity = {"source_id": "SRC35", "qualified_config_file_sha256": "b"*64,
+                "qualified_config_canonical_sha256": "c"*64, "partition_variable": "country",
+                "carrier_directory": str(tmp_path/"carriers")}
+    profile.write_text(json.dumps(identity | {"schema": "GOLDDUST_BOUND_SOURCE_INPUTS@1",
+                       "receipt_index_path": str(tmp_path/"index.json"), "receipt_index_sha256": "d"*64}))
+    psha = hashlib.sha256(profile.read_bytes()).hexdigest()
+    closure = base["operational_selection"]["closure"]
+    closure.update(execution_protocol=g.PHASED_PROTOCOL, phases=["prepare","reopen"],
+                   phase_providers={phase: {"path":str(provider),"sha256":provider_sha}
+                                    for phase in ["prepare","reopen"]}, bound_identity=identity)
+    def plan(phase, suffix=""):
+        p = copy.deepcopy(base)
+        partition=tmp_path/(phase+suffix+".json")
+        partition.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
+            "profile_sha256":psha,"phase":phase,"partitions":[{"partition_key":"key",
+            "private_output":str(tmp_path/("output"+suffix)), "pin_file":str(tmp_path/"pin.json"),
+            "pin_sha256":None if phase=="prepare" else "e"*64,
+            "save_receipt_sha256":None if phase=="prepare" else "f"*64}]}))
+        p["invocation_plan"]=[{"phase":phase,"cwd":str(tmp_path),
+            "argv":["python","-m",g.RUNNER,phase,"--expected-head",head,
+                    "--profile-file",str(profile),"--profile-sha256",psha,
+                    "--construction-provider",str(provider),"--construction-provider-sha256",provider_sha,
+                    "--partition-plan",str(partition),"--partition-plan-sha256",
+                    hashlib.sha256(partition.read_bytes()).hexdigest(),"--require-whole-wave"]}]
+        return p
+    monkeypatch.setattr(g,"git",lambda root,*args: (head+"\n").encode() if args[0]=="rev-parse" else b"")
+    calls=[]
+    def run(argv,**kw):
+        calls.append(argv[3])
+        return type("Result",(),{"returncode":0})()
+    monkeypatch.setattr(g.subprocess,"run",run)
+    a,b=plan("prepare"),plan("reopen")
+    out,code=g.dispatch(a,tmp_path,resolve_next=lambda:b)
+    assert code==0 and out["completed_phases"]==["prepare","reopen"] and calls==["prepare","reopen"]
+    for successor,reason in [
+        ({"holds":["INDEPENDENT_PIN_NOT_ISSUED"]},"INDEPENDENT_PIN_NOT_ISSUED"),
+        (a,"EXPECTED_SINGLE_NEXT_PHASE"),
+        (plan("reopen","-other"),"CUSTODY_DRIFT"),
+        (b|{"source_id":"SRC04"},"OWNER_SELECTION_DRIFT")]:
+        calls.clear()
+        out,code=g.dispatch(a,tmp_path,resolve_next=lambda:successor)
+        assert code==2 and out["completed_phases"]==["prepare"] and calls==["prepare"]
+        assert reason in out["holds"][0]
+    calls.clear()
+    monkeypatch.setattr(g.subprocess,"run",lambda *a,**k:type("Result",(),{"returncode":17})())
+    out,code=g.dispatch(a,tmp_path,resolve_next=lambda:pytest.fail("refused producer must stop"))
+    assert code==2 and out["completed_phases"]==[] and "NATIVE_PHASE_REFUSED:17" in out["holds"][0]

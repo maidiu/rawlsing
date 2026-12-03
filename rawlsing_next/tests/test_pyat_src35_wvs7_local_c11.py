@@ -601,5 +601,49 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 self.assertEqual(before,{p:digest(p) for p,_ in pairs})
 
 
+                # One operator invocation, actual separate prepare and reopen processes.
+                # The generated TEST_ONLY custodian fixture supplies successor pins
+                # after prepare. No production permission or independent native issuer.
+                from tools.golddust import dispatch, PHASED_PROTOCOL, RUNNER
+                phase_entries=[{"partition_key":r.country_key,
+                    "private_output":str(root/f"operator-{i}"),
+                    "pin_file":str(root/"operator-custody"/f"pin-{i}.json"),
+                    "pin_sha256":None,"save_receipt_sha256":None}
+                    for i,(_,r) in enumerate(pairs)]
+                selected={"owner_receipt":{"grade":"GENERATED_TEST_ONLY"},
+                    "closure":{"implementation_sha":head,"entrypoint":"tools/pyat_src04_original_preparation.py",
+                    "source_class":"ORIGINAL_SOURCE","operation":"source-to-C11",
+                    "execution_protocol":PHASED_PROTOCOL,"phases":["prepare","reopen"],
+                    "bound_identity":{k:profile[k] for k in ("source_id","qualified_config_file_sha256",
+                        "qualified_config_canonical_sha256","partition_variable","carrier_directory")},
+                    "phase_providers":{phase:{"path":str(provider),"sha256":digest(provider)}
+                                       for phase in ("prepare","reopen")}}}
+                def owner_plan(phase):
+                    path=root/f"operator-{phase}.json"
+                    path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
+                        "profile_sha256":digest(profile_path),"phase":phase,"partitions":phase_entries},sort_keys=True))
+                    return {"source_id":cfg.source_id,"invocation_ready":True,"invocation_available":True,
+                        "holds":[],"selection_class":"PROVISIONAL_OWNER_DISPATCH",
+                        "native_authority":"INCUMBENT_OWNER_GATE_REQUIRED","operational_selection":selected,
+                        "invocation_plan":[{"phase":phase,"cwd":str(repo),
+                            "argv":[sys.executable,"-m",RUNNER,phase,*common,"--partition-plan",str(path),
+                                    "--partition-plan-sha256",digest(path),"--require-whole-wave"]}]}
+                def fixture_custodian():
+                    for item in phase_entries:
+                        item["pin_sha256"]=digest(Path(item["pin_file"]))
+                        item["save_receipt_sha256"]=digest(Path(item["private_output"])/"prepare.receipt.json")
+                    return owner_plan("reopen")
+                outcome,code=dispatch(owner_plan("prepare"),repo,resolve_next=fixture_custodian)
+                self.assertEqual(code,0,outcome)
+                self.assertEqual(outcome["completed_phases"],["prepare","reopen"])
+                for item in phase_entries:
+                    p=Path(item["private_output"])
+                    a=json.loads((p/"prepare.receipt.json").read_text())
+                    b=json.loads((p/"reopen.receipt.json").read_text())
+                    self.assertEqual(a["release_identity"],b["release_identity"])
+                    self.assertEqual(a["preparation_sha256"],b["preparation_sha256"])
+                self.assertEqual(before,{p:digest(p) for p,_ in pairs})
+
+
 if __name__ == "__main__":
     unittest.main()
