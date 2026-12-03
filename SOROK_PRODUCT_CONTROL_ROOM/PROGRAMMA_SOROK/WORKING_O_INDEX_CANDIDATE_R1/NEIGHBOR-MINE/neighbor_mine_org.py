@@ -226,6 +226,10 @@ def derive(bundle,c):
     if (bundle/"breadth2_pins.json").exists():
         from neighbor_mine_breadth2 import extend as extend_breadth2
         breadth2=extend_breadth2(bundle,g)
+    missing_power=None
+    if (bundle/"missing_power_focus.json").exists():
+        from neighbor_mine_missing_power import extend as extend_missing_power
+        missing_power=extend_missing_power(bundle,g)
     counts={"co_a_effective":co_a_effective,"co_b_auxiliary":co_b_auxiliary,"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(i.startswith("CMP:") for i in g.objects),"native_co_b_overlay_comparisons":sum(i.startswith("CORRESPONDENCE:CO-B:") for i in g.objects),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     if actual_implementation is not None:counts["actual_implementation"]=actual_implementation
     if cic_delta is not None:counts["targeted_cic_delta"]=cic_delta
@@ -249,6 +253,7 @@ def derive(bundle,c):
     if a28 is not None:counts["a28_cic_intake"]=a28
     if broad is not None:counts["broad_first_pass"]=broad
     if breadth2 is not None:counts["breadth2"]=breadth2
+    if missing_power is not None:counts["missing_power_focus"]=missing_power
     return g,counts,outside
 def meta(bundle,counts,outside):
     return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving or separate deferred backlog. Any actual relation witnesses are explicitly scoped to the pinned source and named execution; no whole realization proof. Four pinned requirement replay adapters plus CO-B auxiliary and full coverage replay at author scope; no whole historical/actual implementation completeness."}
