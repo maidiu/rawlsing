@@ -1,5 +1,26 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## G4-B B31 — permanent-lane receiving recovery (2026-12-03 UTC)
+
+User explicitly transferred G4-B permanent writer custody after the prior incumbent stopped advancing. B30 and its entire predecessor retained. [B31 exact machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261203-B31.json) blob `b014e70c2c52249787a5092eb42c97f8a03612cc`; manifest `fc898f3e093fb89450a7279cafd0563f26019553`, snapshot `40dd702c77154ec3f324cb418c63c8d8731baf66`. **134 exact native constituent judgments**, 49 parents, 109 partial/disconnected, 20 uncertain, 5 scoped missing; not new criterion IDs, no criterion status changes, no newly executed organism evidence, no acceptance or protected receipt. All twelve original comment bodies and individual source pins/grades preserved; the final original source includes the earlier carrier/HOME correction. Exact current common `4677177c6429531e64b1e77009618c0cd7bb358b`, DB `4252d1a1161af86928542acd52fb5351d27ddaee44d1680c8ba16983874011ca`: registered query-only integrity OK/FK0, all134 original ID/version pairs match (sorted LF SHA256 `7cff539e8fe2b7b2ee393ded63cd94c0a7dcca4fdbddc61420ffad3ca2591c66`, FNV32 2256527786); 32 endpoints overlap independent native comparisons, 102 no direct comparison. No literal B31 receiving established. Existing 58 obligations, 191 criteria and 80 predecessor rounds conserved, one additive machine round. 2280 direct common endpoints separate from judgment count.
+
+| # | Investigation | Judgments | Original publication |
+|---:|---|---:|---|
+| 1 | Epistemic interconstitution | 15 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7386476653) |
+| 2 | Lawful contingency | 7 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7386626649) |
+| 3 | Truthful encounter selection | 7 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7386777143) |
+| 4 | Carrier-independent generativity | 9 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7386924358) |
+| 5 | Retention and genuine loss | 22 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7387141607) |
+| 6 | Transbiographical contribution | 5 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7387393525) |
+| 7 | Consequences and false attribution | 11 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7387559059) |
+| 8 | Independent self-reception | 18 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7387750980) |
+| 9 | Imagination and infeasible ends | 9 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7389253270) |
+| 10 | Domain-specific trust | 10 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7390370170) |
+| 11 | Medium-native human faculty | 11 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7390629365) |
+| 12 | Causal life of absence | 10 | [original exact return](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7390771041) |
+
+**Receiving:** MINE-A #1452 sole native writer: use exact B31 records and original scope, reconcile 32 competing native comparisons and 102 currently unlinked endpoints, check B37/A45 and other pending overlap. G4-A #1302: ingest B31 into existing synthesis, not new inventory; MINE-B: independent source/evidence review within existing commission. Report original source identity, grade conservation, actual common comparison pins and unresolved residual; no receipt inferred from notification. Literal CIC criterion mapping, broader HQ_CURRENTNESS_HOLD, combined independent/protected acceptance and HOME incorporation remain held. Continue substantive backward reconstruction after bank, no competing writer or engineering transition.
+
 ## G4-B B30 — embodied use-time, proceduralization and meaningful method (2026-12-03 UTC)
 
 [Exact machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261203-B30.json) `73f201203eca4752a63fcb61ab8fc5d4e66a87f9`; manifest `ccde76b398a6b5ebe50f3dd25008dc02cc08478b`; snapshot `e4ba0ad84f31c937fb3b8fab964cd45ea31e5945`. 34 independent constituent judgments across 20 parents/all four families: 4 bounded native minima, 29 partial/disconnected, 1 scoped missing. 23 inherited native relation/version/grade anchors (source-only and adverse boundaries included). Exact opening MINE 70f6532889ef9c803cb065b1d06def6df4b181ac, STATUS 98b76b9b670a24b071d302c9c618420dc911a1d0, DB 77f9756ba74dbd463d9d3e385629bb83078d66b2ec7356d3e34cb35c249c2a78 rechecked SHA/integrity OK/FK0. 612 parents/287 explicit constituents, 1379 direct bindings separate. All 34 initially unassessed and disjoint from G4-B27–29/A35/A36 exact pending IDs; native ID/version FNV32 1702561247 matches DB. No fresh runtime, grade promotion or closure.
