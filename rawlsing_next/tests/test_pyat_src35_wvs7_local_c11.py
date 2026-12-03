@@ -569,6 +569,17 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     if ok:self.assertEqual(p.returncode,0,p.stdout+p.stderr)
                     else:self.assertNotEqual(p.returncode,0,p.stdout+p.stderr)
                     return p
+                # Exact actual metadata-only preparation court uses both native parsers.
+                from tools.pyat_src04_original_preparation import inspect_bound_inputs
+                plan_path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
+                    "profile_sha256":digest(profile_path),"phase":"prepare","partitions":entries},sort_keys=True))
+                inspection=inspect_bound_inputs(profile_path,digest(profile_path),plan_path,digest(plan_path))
+                self.assertEqual((inspection["partitions"],inspection["rows"]),(2,6))
+                self.assertFalse(inspection["physical_bytes_authenticated"])
+                stale=json.loads(plan_path.read_text());stale["profile_sha256"]="0"*64
+                stale_path=root/"stale-plan.json";stale_path.write_text(json.dumps(stale))
+                with self.assertRaisesRegex(RuntimeError,"BOUND_PARTITION_PLAN_SCOPE_MISMATCH"):
+                    inspect_bound_inputs(profile_path,digest(profile_path),stale_path,digest(stale_path))
                 self.assertIn("WHOLE_WAVE_PLAN_DOES_NOT_COVER_AUTHENTICATED_ROSTER",
                     batch("prepare",entries[:1],ok=False).stderr)
                 self.assertFalse(Path(entries[0]["private_output"]).exists())
@@ -729,47 +740,70 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                 full_start=full_dispatch_plan("build-physical",["--physical-plan",str(full_physical),
                     "--physical-plan-sha256",digest(full_physical),"--construction-provider",str(physical_provider),
                     "--construction-provider-sha256",digest(physical_provider)])
-                full_profile=root/"operator-full-profile.json"
+                # The synthetic independent custodian holds the digest inventory;
+                # the actual common helper, not the fixture, constructs every
+                # successive pinned profile/partition plan.
+                from tools.pyat_src04_original_preparation import (
+                    resolve_owner_bound_phase,materialize_owner_plan,inspect_bound_inputs)
                 full_entries=[]
-                def full_custodian():
-                    if not full_entries:
-                        doc=profile|{"carrier_directory":str(full_root),"receipt_index_path":str(full_index),
-                                     "receipt_index_sha256":digest(full_index)}
-                        full_profile.write_text(json.dumps(doc,sort_keys=True))
-                        for i,item in enumerate(json.loads(full_index.read_text())["receipts"]):
-                            full_entries.append({"partition_key":item["receipt"]["country_key"],
-                                "private_output":str(root/f"operator-full-{i}"),
-                                "pin_file":str(root/"operator-full-pins"/f"pin-{i}.json"),
-                                "pin_sha256":None,"save_receipt_sha256":None})
-                        phase="prepare"
-                    else:
-                        phase="reopen"
+                held_file=root/"fixture-independently-held.json"
+                held_file.write_text("{}")
+                owner_plan_root=root/"owner-derived-plans"
+                full_outputs=root/"operator-full-outputs"
+                full_pins=root/"operator-full-pins"
+                def fixture_observe(*,include_preparations):
+                    pins=json.loads(held_file.read_text())
+                    if full_index.is_file():
+                        pins[str(full_index)]=digest(full_index)
+                        if not full_entries:
+                            for item in json.loads(full_index.read_text())["receipts"]:
+                                key=item["receipt"]["country_key"]
+                                country=hashlib.sha256(key.encode()).hexdigest()
+                                full_entries.append({"partition_key":key,
+                                    "private_output":str(full_outputs/country),
+                                    "pin_file":str(full_pins/(country+".json"))})
+                    if include_preparations:
                         for item in full_entries:
-                            item["pin_sha256"]=digest(Path(item["pin_file"]))
-                            item["save_receipt_sha256"]=digest(Path(item["private_output"])/"prepare.receipt.json")
-                    path=root/f"operator-full-{phase}.json"
-                    path.write_text(json.dumps({"schema":"GOLDDUST_BOUND_PARTITION_PLAN@1",
-                        "profile_sha256":digest(full_profile),"phase":phase,"partitions":full_entries},sort_keys=True))
-                    return full_dispatch_plan(phase,["--profile-file",str(full_profile),"--profile-sha256",digest(full_profile),
-                        "--construction-provider",str(full_provider),"--construction-provider-sha256",digest(full_provider),
-                        "--partition-plan",str(path),"--partition-plan-sha256",digest(path),"--require-whole-wave"])
+                            for p in (Path(item["pin_file"]),Path(item["private_output"])/"prepare.receipt.json"):
+                                if p.is_file():
+                                    pins[str(p)]=digest(p)
+                    held_file.write_text(json.dumps(pins,sort_keys=True))
+                def pure_owner_phase():
+                    def current():return not (root/"revoked").exists()
+                    return resolve_owner_bound_phase(selection=selected_full,current_owner=current,
+                        held_sha256=lambda p:json.loads(held_file.read_text()).get(str(p)),
+                        materialize_derived=lambda k,d:materialize_owner_plan(owner_plan_root,k,d,current_owner=current),
+                        physical_plan_path=full_physical,physical_plan_sha256=digest(full_physical),
+                        preparation_root=full_outputs,pin_root=full_pins)
+                def raw_dispatch(p):
+                    phase=p["phase"]
+                    provider_pin=selected_full["closure"]["phase_providers"][phase]
+                    args=["--construction-provider",provider_pin["path"],
+                          "--construction-provider-sha256",provider_pin["sha256"]]
+                    for k,v in p["inputs"].items():args += ["--"+k.replace("_","-"),v]
+                    if phase!="build-physical":args.append("--require-whole-wave")
+                    return full_dispatch_plan(phase,args)
                 # Exact incumbent resolver source is fetched separately by CI.
-                # It runs its real selected-owner gate and pinned owner-provider
-                # subprocess. Only external GitHub/owner decisions are synthetic.
+                # Its real provider subprocess calls the common helper. The
+                # owner-held receipt inventory alone is a TEST_ONLY fixture.
                 import os, importlib.util
                 resolver_path=os.environ.get("GOLDDUST_JOINED_RESOLVER")
                 if resolver_path:
                     spec=importlib.util.spec_from_file_location("golddust_joined_resolver",resolver_path)
                     resolver=importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(resolver)
-                    packet=root/"joined-phase-packet.json"
-                    # This provider lives outside the clean checkout. It only
-                    # reads a fixture custody packet; no native authority.
                     full_provider.write_text(full_provider.read_text()+
                         '\ndef resolve_golddust_phase(*,selection,local_root):\n'
                         '    import json\n'
-                        '    return json.loads(Path('+repr(str(packet))+').read_text())\n')
-                    # Re-pin fixture provider after adding resolver callback.
+                        '    from tools.pyat_src04_original_preparation import resolve_owner_bound_phase,materialize_owner_plan\n'
+                        '    def current(): return not Path('+repr(str(root/"revoked"))+').exists()\n'
+                        '    try:\n'
+                        '        return resolve_owner_bound_phase(selection=selection,current_owner=current,\n'
+                        '            held_sha256=lambda p:json.loads(Path('+repr(str(held_file))+').read_text()).get(str(p)),\n'
+                        '            materialize_derived=lambda k,d:materialize_owner_plan(Path('+repr(str(owner_plan_root))+'),k,d,current_owner=current),\n'
+                        '            physical_plan_path=Path('+repr(str(full_physical))+'),physical_plan_sha256='+repr(digest(full_physical))+',\n'
+                        '            preparation_root=Path('+repr(str(full_outputs))+'),pin_root=Path('+repr(str(full_pins))+'))\n'
+                        '    except RuntimeError as exc: return {"holds":[str(exc)]}\n')
                     for phase in ("prepare","reopen"):
                         selected_full["closure"]["phase_providers"][phase]["sha256"]=digest(full_provider)
                     c=selected_full["closure"]
@@ -792,36 +826,29 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                                         "canonical_sha256":canonical_config_hash(cfg)}}
                     state={"development_frontiers":{},"protected_baseline":{"head":"a"*40},
                            "operational_selection":{cfg.source_id+":prepare":selected_full}}
-                    def joined(raw):
-                        step=raw["invocation_plan"][0]
-                        argv=step["argv"]
-                        names=("physical-plan","physical-plan-sha256") if step["phase"]=="build-physical" else (
-                            "profile-file","profile-sha256","partition-plan","partition-plan-sha256")
-                        packet.write_text(json.dumps({"phase":step["phase"],"holds":[],
-                            "inputs":{name.replace("-","_"):argv[argv.index("--"+name)+1] for name in names}}))
+                    def joined():
                         result=resolver.selected_owner_dispatch(source_spec,state,{},[],"prepare",
                             repo,root,lambda *_:True,protected_reader=lambda:"a"*40)
-                        self.assertEqual(result["holds"],[],result)
                         self.assertFalse(result["execution_authorized"])
                         self.assertFalse(result["production_certified"])
-                        # operational_main merges metadata spec into this packet.
                         return source_spec|result
-                    full_start=joined(full_start)
-                    successor=lambda:joined(full_custodian())
+                    next_plan=joined
                 else:
-                    successor=full_custodian
+                    next_plan=lambda:raw_dispatch(pure_owner_phase())
+                full_start=next_plan()
+                self.assertEqual(full_start["invocation_plan"][0]["phase"],"build-physical")
+                def successor():
+                    fixture_observe(include_preparations=True)
+                    return next_plan()
                 if ext=="dta" and resolver_path:
-                    # Actual producer processes complete physical and prepare,
-                    # then the fixture custodian holds successor selection.
-                    # Re-enter the operator dispatch with no inherited phase-loop
-                    # state; the native reopen itself runs in a fresh process.
+                    # Independent fixture intake is delayed after prepare.
+                    # The same common helper refuses unheld producer artifacts.
                     def delayed():
                         if full_entries:
-                            packet.write_text(json.dumps({"phase":"reopen","holds":["TEST_ONLY_CUSTODY_DELAY"]}))
-                            held=resolver.selected_owner_dispatch(source_spec,state,{},[],"prepare",
-                                repo,root,lambda *_:True,protected_reader=lambda:"a"*40)
-                            self.assertIn("OWNER_PHASE_HOLD:TEST_ONLY_CUSTODY_DELAY",held["holds"])
-                            return source_spec|held
+                            held=next_plan()
+                            self.assertIn("OWNER_PHASE_HOLD:UNRECEIPTED_PREPARATION_AWAITING_OWNER_CUSTODY",
+                                          held["holds"])
+                            return held
                         return successor()
                     held,code=dispatch(full_start,repo,resolve_next=delayed)
                     self.assertEqual(code,2,held)
@@ -833,7 +860,6 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     retained.update({Path(item["private_output"])/"prepare.receipt.json":
                                      digest(Path(item["private_output"])/"prepare.receipt.json")
                                      for item in full_entries})
-                    # New independent owner resolution supplies existing pins.
                     resumed=successor()
                     import copy
                     outcome,code=dispatch(copy.deepcopy(resumed),repo,

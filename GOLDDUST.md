@@ -159,3 +159,11 @@ OG comparison. Existing authority/retention owners must recheck actual host,
 qualified config and exact new paths, select the common provider and establish
 independent live custody. No need to rebuild the physical estate for this
 retained-path regression. A fresh-original physical-build court is separate.
+
+The common deterministic `materialize_owner_plan` helper creates only immutable
+owner-private derived input metadata, reusing byte-identical prior files. The
+joined generated court invokes the actual resolver provider subprocess and
+this shared assembly helper; only the external independently held digests and
+owner decisions are fixtures. No per-wave successor-plan implementation is
+required. The provider's selected current-owner and custody callbacks remain
+independent of the producer.

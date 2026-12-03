@@ -614,6 +614,31 @@ def inspect_bound_inputs(profile_path, profile_sha256, plan_path, plan_sha256, *
             "authority_current":False,"production_certified":False}
 
 
+
+def materialize_owner_plan(root,kind,document,*,current_owner):
+    """Owner-selected deterministic private input metadata, never a grant/pin issuer."""
+    require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    require(kind in ("profile","prepare","reopen"),"INVALID_DERIVED_OWNER_PLAN_KIND")
+    root=Path(root)
+    repo=Path(__file__).resolve().parents[1]
+    require(root.is_absolute() and not root.resolve().is_relative_to(repo)
+            and not repo.is_relative_to(root.resolve()),"OWNER_PLAN_DIRECTORY_MUST_BE_PRIVATE")
+    private_dir(root)
+    # save_new uses this exact serializer; repeat invocation reuses immutable bytes.
+    raw=(json.dumps(document,sort_keys=True,allow_nan=False)+"\n").encode("utf8")
+    sha=hashlib.sha256(raw).hexdigest()
+    path=root/f"{kind}-{sha}.json"
+    if not path.exists():
+        try:
+            save_new(path,document)
+        except FileExistsError:
+            pass  # concurrent publication of identical content, checked below
+    require(not path.is_symlink() and path.is_file()
+            and path.read_bytes()==raw,"DERIVED_OWNER_PLAN_BYTES_DRIFT")
+    require(current_owner() is True,"GOLDDUST_OWNER_CUSTODY_NOT_CURRENT")
+    return path,sha
+
+
 def resolve_owner_bound_phase(*, selection, current_owner, held_sha256,
                               materialize_derived, profile_path=None, profile_sha256=None,
                               prepare_plan_path=None, prepare_plan_sha256=None,

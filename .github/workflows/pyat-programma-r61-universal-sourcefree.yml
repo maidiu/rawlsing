@@ -91,3 +91,16 @@ jobs:
           name: golddust-focused-sourcefree
           path: golddust-focused-sourcefree.xml
           if-no-files-found: ignore
+
+      - name: Export exact public runtime source for private native equivalence court
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/golddust-runtime-source"
+          git archive HEAD tools/golddust.py tools/pyat_src04_original_preparation.py tools/pyat_country_campaign_court.py GOLDDUST GOLDDUST.md | tar -xf - -C "$RUNNER_TEMP/golddust-runtime-source"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$RUNNER_TEMP/golddust-runtime-source/HEAD.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golddust-exact-public-runtime-source
+          path: ${{ runner.temp }}/golddust-runtime-source
+          if-no-files-found: error
