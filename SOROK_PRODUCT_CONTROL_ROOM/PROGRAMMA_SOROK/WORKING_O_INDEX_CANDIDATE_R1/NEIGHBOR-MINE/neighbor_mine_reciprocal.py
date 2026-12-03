@@ -27,24 +27,33 @@ def read_archive(bundle,entry):
         raw=z.read(entry['delta']);require(sha(raw)==entry['delta_sha256'],'RECIPROCAL_B_DELTA')
         return json.loads(raw)
 
-def extend_b(bundle,g,lockfile="reciprocal_b_lock.json"):
+def extend_b(bundle,g,lockfile="reciprocal_b_lock.json",prior_intake=None):
     locks=json.loads((bundle/lockfile).read_text());counts={};mapping=[]
     for entry in locks:
         bn=entry['id'];d=read_archive(bundle,entry);rows=d['rows'];kinds=dict(rows['org_object']);members={}
         require(d['actual_cut']=='9928a747bbedd0b9af9ac1b5c52a24b396b4aaac','RECIPROCAL_ACTUAL_CUT')
-        require(all(g.head.get(i)==v for i,v in d['expected_before_versions'].items()),'RECIPROCAL_EXPECTED_BEFORE:'+bn)
+        # Only an already-authenticated exact-native-statement reuse from the
+        # preceding derivation may bridge an original before pin. No arbitrary remap.
+        prior_map={}
+        for i,v,target,tv,reason in (prior_intake or {}).get('mapping',[]):
+            if reason=='EXACT_NATIVE_STATEMENT_REUSE' and d['expected_before_versions'].get(i)==v and g.head.get(target)==tv:
+                require(g.objects.get(target)=='required_relation','RECIPROCAL_PRIOR_REUSE_KIND:'+i)
+                prior_map[i]=(v,target,tv)
+        require(all(g.head.get(i)==v or (i in prior_map and prior_map[i][0]==v) for i,v in d['expected_before_versions'].items()),'RECIPROCAL_EXPECTED_BEFORE:'+bn)
         require(len(kinds)==len(rows['org_version'])==len(rows['org_head']),'RECIPROCAL_ROW_COUNT')
         for v,*row in rows['org_participant']:members.setdefault(v,[]).append(row)
-        original_heads=dict(rows['org_head']);canon={};judgments={};ct={'original_objects':len(kinds),'exact':0,'rebased_comparisons':0,'overlap_judgments':0,'required_reused':0,'new_required':0,'new_actual':0,'new_transformations':0,'other_new':0,'pins':len(d['expected_before_versions'])}
+        original_heads=dict(rows['org_head']);canon={i:x[1] for i,x in prior_map.items()};judgments={};ct={'original_objects':len(kinds),'exact':0,'rebased_comparisons':0,'overlap_judgments':0,'required_reused':0,'new_required':0,'new_actual':0,'new_transformations':0,'other_new':0,'pins':len(d['expected_before_versions'])}
         # Validate immutable proposal hashes and exact original endpoint pins before any interpretation.
         for v,i,prior,typ,grade,payload,prov in rows['org_version']:
             pp=sorted(members.get(v,[]));parts=[tuple(x[1:]) for x in pp]
             require(prior is None and original_heads[i]==v and digest([i,kinds[i],prior,typ,grade,json.loads(payload),json.loads(prov),parts])==v,'RECIPROCAL_ORIGINAL_VERSION:'+i)
             for _,ep,ev,native,role,bgrade in pp:
-                require(ep==native and bgrade=='EXACT_PROJECTED_VERSION' and (original_heads.get(ep) or g.head.get(ep))==ev,'RECIPROCAL_ORIGINAL_ENDPOINT:'+i+':'+native)
+                require(ep==native and bgrade=='EXACT_PROJECTED_VERSION' and (original_heads.get(ep) or g.head.get(ep) or (prior_map[ep][0] if ep in prior_map else None))==ev,'RECIPROCAL_ORIGINAL_ENDPOINT:'+i+':'+native)
         for v,i,prior,typ,grade,payload,prov in rows['org_version']:
             require(i not in g.objects,'RECIPROCAL_COLLISION:'+i);obj=json.loads(payload);refs=json.loads(prov);pp=sorted(members.get(v,[]));k=kinds[i]
             src={'archive_sha256':entry['sha256'],'archive_name':entry['name'],'delta_sha256':entry['delta_sha256'],'original_id':i,'original_version':v,'review_cut':entry['review_cut'],'review_blob':entry['review_blob'],'qualification':'Original proposal immutable in detached evidence archive; remapped current projection preserves independent scope.'}
+            if any(ep in prior_map for _,ep,ev,native,role,bgrade in pp):
+                src['prior_exact_native_reuse']=[{'original_id':ep,'original_version':prior_map[ep][0],'canonical_id':prior_map[ep][1],'canonical_version':prior_map[ep][2]} for _,ep,ev,native,role,bgrade in pp if ep in prior_map]
             parts=[(canon.get(ep,ep),role,True) for _,ep,ev,native,role,bgrade in pp]
             if bn in MAP and i.startswith('ACTUAL-REL:R87:'):
                 target='ACTUAL-REL:R87:'+MAP[bn][i.rsplit(':',1)[1]]
@@ -82,6 +91,7 @@ def extend_b(bundle,g,lockfile="reciprocal_b_lock.json"):
             elif k=='transformation':ct['new_transformations']+=1
             elif k not in ('required_relation','comparison') and not i.startswith('CORRESPONDENCE:'):ct['other_new']+=1
             canon[i]=i;mapping.append([i,v,i,got,'EXACT' if unchanged else 'REBASED'])
+        if prior_map:ct['prior_reused_pins']=[[i,*x] for i,x in sorted(prior_map.items())]
         counts[bn]=ct
     return {'counts':counts,'mapping':mapping,'scope':'Exact original versions and source evidence detached; canonical relation reuse, independent judgment materialization, no new independent or protected receiving.'}
 
