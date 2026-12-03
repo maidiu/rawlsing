@@ -1,0 +1,17 @@
+# R87 sensory constitution and B25/B26 — cumulative constructional assessment
+
+Incomplete working candidate, no engineering or selected/protected receiving. All 612 parent first-pass dispositions remain; no complete assessment. Original B25/B26 evidence reproduced exactly: B25 54 parent comparisons, 18 constituent comparisons, five source-only boundaries and five transformations; B26 68 constituent comparisons, nine source-only boundaries and nine transformations. All original before pins and exact versions reproduced; no rebase or predecessor replacement. Their distinct independent grades retained even where prior A judgments exist. B26 source inspection establishes pain/illness eligibility gates, not ordinary disease onset/progression/recovery; fixed action cost, not technique-sensitive effort; arrears records, not payment/discharge; actual rest versus unmodeled hours; nutrition floors not survival; materially effective calendar conditions and own-burden-to-Other-recognition gaps. No new organism execution.
+
+54 previously unlinked constituents in CO-A R53/R138, CO-B R074, NEI-A R036, NB R044/R048/R065 assessed individually. 18 bounded native minima, 31 partial, two missing stages at inspected reader (separate modality-specific acuity and within-cue timing/intensity discrimination), three uncertain observer-calibration/interpretation contrasts. Five source-boundary relations and five owner-directed residual transformations. Reuse existing actual cue producers, focal reader, B13 cross-object nomination, B14 access/receipt, and actual world LOOK/continuity. MII P6 reader and legacy attention dependency inspected directly from pinned Git blobs outside the scoped 85-file actual lock. R35 named test imports the P6 path and injects MII; not fresh import/execution verification or P6 authority. MII recognized_for returns PRESENTATION_SUPPORTED, not human recognition; adaptive update distinguishes immediate prior offered target, not full ancestral exposure provenance. Need lawful learned recognition without synthetic real-human psychology and without self-confirmation. Distinguish ordinary visibility, selective presentation, acquired recognition, actual practical capacity and independent operation. No universal absence or no-leak claim.
+
+Archive-free ordinary retrieval with externally authenticated manifest:
+
+`python -B neighbor_mine.py build . CO-A:CO-A-R53.C02.02 --organization --actual --org-limit 12 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py build . NEIGHBOR-B:NB-R048.C6 --organization --actual --org-limit 12 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py impact . ACTUAL-REL:R87:B26:pain_illness_history --organization --actual --org-limit 12 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+`python -B neighbor_mine.py impact . ACTUAL-REL:R87:SENSORY_DEEPENING:recognition --organization --actual --org-limit 12 --max-chars 200000 --expected-package-manifest-sha256 <external pin>`
+
+Full derive requires authenticated detached original source custody and original B archives, now including B25/B26 under intake or exact NM_B25_EVIDENCE/NM_B26_EVIDENCE paths. External MII source references remain Git-pinned, no bulk vendor import. Five prior executed REDs/B08 and independent combined review/currentness holds remain. G4 A32/A33/B26 and literal CIC convergence outstanding.

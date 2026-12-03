@@ -1,0 +1,64 @@
+"""Receive exact B25/B26, assess the previously uncovered perception/recognition region.
+Existing graph only. MII dependency is pinned to its original Git source outside the scoped Python lock; not a claimed newly executed module.
+"""
+import json,os,zipfile
+from pathlib import Path
+from collections import Counter
+from neighbor_mine import require,sha,blob,GIT_ROOT
+from neighbor_mine_org import digest
+from neighbor_mine_broad_r87 import STATUS,CUT,O,N
+from neighbor_mine_breadth3 import explicit
+BASE='2bb3334bd94fe51a596d50187b42c89b36000420616c111db85c906293d5c346'
+LOCKS=[('B25','23b79fc5d77c477c7d77a54393c2f61c95a73a0788e398fe2d75210e6197067a','d18dc73c7083f68e76cc07925a79223eaae43f2eef45bee7a5be6f159286c314',[('B25_delta.json','ea4f73d7229bce0170f1ede80ebf2f3370e80e88e5179654600c3f6b6ca4d0ed'),('B25_missing_routes_delta.json','42505e0a5ec1e6c4c1f19cefc474b2e3286730817882e9da2f604b1a5fa19778')]),('B26','a7acb85ee8b513270fcadfd0790660a9432b96f6c4bdcf1969b1af9a33af2444','e456ba08ff0021c91fe6e6a153a94df0a1e71a86cf000c76526f02ab7cde484c',[('B26_delta.json','0cdc7b784b2f2dbf15a84eff122fd4c30956cb1c3a2ca17ca232bed8aec38497')])]
+MII={'cut':CUT,'path':'WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1/mii.py','blob':'5d0a816a6fe298beb7eac23baed0129ca72669c0','lines':'184–262,265–301,304–370,373–395','qualification':'Git source inspected at R87; dependency explicitly imported by named R35 test and injected into NeighborEncounter. Outside 85-file owner lock; no live provider/import rerun or new authority.'}
+LEGACY={'cut':CUT,'path':'WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1/attention.py','blob':'d7cbdd1b0d9df2e2995c6a11bd55aa790692f93a','lines':'1–21','qualification':'MII legacy_select import at R87; prior shown distinction only, not an independently qualified whole recognition history.'}
+def n(s):return 'ACTUAL:'+N+'::'+s
+def o(f,s):return 'ACTUAL:'+O+f+'::'+s
+F={
+ 'acuity':([o('constitution.py','actor_access'),o('world.py','add_cue'),n('sensory_evidence')],['B14:audible_access_not_focal_receipt','B22_SPEAKABILITY:vocal_manner_not_disclosed_meaning'],'Existing binary geometry and common body sensor threshold act on typed emitted cues; no separately changeable auditory/visual acuity or within-cue resolution parameter in inspected actor-access reader. Distinguish physical access, sensory resolution, focus and later meaning.','Existing CO embodied sensory and world cue owners; reuse recursive geometry and actual thresholds.'),
+ 'attention':([o('attention_field.py','situate_attention'),o('constitution.py','actor_access'),o('cultural_mediation.py','recruit_cross_object_attention')],['B13:particular_other_cross_object_attention','B14:audible_access_not_focal_receipt','B14:joined_material_and_focal_afterlife'],'Actual access, read-only focal eligibility, acquired nomination and selected receipt are distinct. Actor-specific actual histories already condition nomination; not automatic consciousness. Broader historically differentiated feature recognition and attention allocation, with legitimate omission, competing commitments and separate actual receipt.','Existing CO attention/constitution and cultural mediation owners.'),
+ 'recognition':([n('NeighborEncounter._presented_recognition'),n('NeighborEncounter.private_surface'),o('cultural_mediation.py','recruit_cross_object_attention'),o('practical_powers.py','situated_exercised_repertoire')],['B13:particular_other_cross_object_attention','VISITOR:qualified_technique_acquisition','B19:inaccessible_memory_skill_retention'],'MII qualified public marking plus exact LOOK and close exposure reconstruct presentation-supported recognition, explicitly not human recognition. Actor cross-object nomination requires already exercised social reference, a currently visible different object and matching maker. Missing generalized acquired recognition of a formerly undifferentiated feature and its independently settled practical consequence; not a database label, private human competence or imported category.','Existing CO cultural/actual practical-power and NEIGHBOR MII owners, separate actor and human authority.'),
+ 'exposure':([n('NeighborEncounter.private_surface'),n('NeighborEncounter._actual_look_receipt'),n('NeighborEncounter._presented_recognition')],['A25_CORRESPONDENCE:compound_look_differentiated_modalities','finite_visitor_lexical_exposure'],'MII stores actual offered/candidate/rendered exposure and selection basis; adaptive LOOK updates treat target absent from immediate prior_offered as independent, not an examination of earlier exposure ancestry. Prior model-supplied vocabulary cannot validate antecedent preference. Preserve genuine later acquisition while separately qualifying independent prior evidence, repeated mediated exposure, correction and resistant exposure. No inferential authority over actual human psyche.','Existing MII exposure/profile and NEIGHBOR presentation owners; reuse hashed scoped exposure history and actual LOOK receipts.'),
+ 'time':([n('NeighborEncounter.contribute'),n('NeighborEncounter.private_surface'),n('NeighborEncounter.continue_present_life_until')],['A25_CORRESPONDENCE:compound_look_differentiated_modalities','OWNER_WITNESS:present_bounded_no_replay','ROUTINE:meeting_independent_assent'],'Actual LOOK/WAIT and independently timed commitments exist; private MII presentation does not settle actual variable duration or interruption. Reuse actual clock and independent actor opportunities; qualify actual inspection, incomplete evidence, holding and returning without fictive inventory or automatic moral penalty.','Existing NEIGHBOR contribution and CO continuity/independent initiative owners.')}
+
+def exact_intake(bundle,g):
+ out={}
+ for b,archive,man,ds in LOCKS:
+  p=Path(os.environ.get('NM_'+b+'_EVIDENCE',str(bundle.parent/'intake'/('NEIGHBOR_MINE_'+b+'_EVIDENCE.zip'))));require(sha(p.read_bytes())==archive,'SENSORY_ARCHIVE:'+b)
+  with zipfile.ZipFile(p) as z:
+   raw=z.read(b+'_MANIFEST.json');require(sha(raw)==man and z.testzip() is None,'SENSORY_MANIFEST:'+b);m=json.loads(raw)['payloads'];require(set(z.namelist())==set(m)|{b+'_MANIFEST.json'},'SENSORY_ARCHIVE_SCOPE:'+b)
+   for name,x in m.items():raw=z.read(name);require(sha(raw)==x['sha256'] and len(raw)==x['bytes'],'SENSORY_PAYLOAD:'+name)
+   for name,h in ds:
+    raw=z.read(name);require(sha(raw)==h,'SENSORY_DELTA:'+name);d=json.loads(raw);require(d['actual_cut']==CUT,'SENSORY_ACTUAL_CUT');rows=d['rows'];kinds=dict(rows['org_object']);heads=dict(rows['org_head']);require(len(kinds)==len(heads)==len(rows['org_version']),'SENSORY_ROW_SCOPE');require(all(g.head.get(i)==v for i,v in d['expected_before_versions'].items()),'SENSORY_BEFORE:'+name)
+    members={}
+    for v,*p in rows['org_participant']:members.setdefault(v,[]).append(p)
+    for v,i,prior,t,grade,payload,prov in rows['org_version']:
+     require(i not in g.objects and prior is None and heads[i]==v,'SENSORY_EXACT_ID:'+i);pp=sorted(members.get(v,[]));body=json.loads(payload);refs=json.loads(prov)
+     require([x[0] for x in pp]==list(range(len(pp))) and digest([i,kinds[i],None,t,grade,body,refs,[tuple(x[1:]) for x in pp]])==v,'SENSORY_ORIGINAL_VERSION:'+i)
+     for _,ep,ev,native,role,bg in pp:require(ep==native and bg=='EXACT_PROJECTED_VERSION' and g.head.get(ep)==ev and (heads.get(ep) or d['expected_before_versions'].get(ep))==ev,'SENSORY_ORIGINAL_ENDPOINT:'+i+':'+native)
+     require(g.add(i,kinds[i],body,grade,refs,t,[(ep,role,True) for _,ep,ev,native,role,bg in pp])==v,'SENSORY_REPLAY:'+i)
+    out[name]={'objects':len(kinds),'bindings':len(rows['org_participant']),'pins':len(d['expected_before_versions']),'kinds':dict(Counter(kinds.values())),'archive_sha256':archive,'manifest_sha256':man,'delta_sha256':h,'exact':True}
+ return out
+
+def extend(bundle,g):
+ before=explicit(g);out=exact_intake(bundle,g);require(len(before)==len(explicit(g))==612,'SENSORY_PARENT_SCOPE');d=json.loads((bundle/'sensory_r87_pins.json').read_text());require(d['base_manifest']==BASE and d['actual_cut']==CUT and all(g.head.get(i)==v for i,v in d['pins'].items()),'SENSORY_BEFORE_PINS');require(sha((bundle/'sensory_r87_judgments.txt').read_bytes())==d['judgments_sha256'],'SENSORY_INPUT')
+ lock={x['path']:x['blob'] for x in json.loads((bundle/'actual_source_lock.json').read_text())['files']};vv={v[0]:v for v in g.versions}
+ for path,anchors in [(O+'constitution.py',["sense=x.get('modality','visual')","if actor['body']['sensor']<threshold:"]), (O+'attention_field.py',['nonselected_cues_not_conclusively_unnoticed','recruit_cross_object_attention(constitution,access)']), (N,["'human_recognition_not_established':True",'self.mii.update_attention(',"'Private ATTEND remains MII-only.'".strip("'")]),(O+'cultural_mediation.py',["sign['source_actor']!=demo['heard_source_actor']","'not_actual_attention_or_material_permission':True"]),(O+'organism.py',["b['rest']-=ACTIONS.get(action,{'cost':0})['cost']","if body['illness']>.85"] )]:
+  raw=(bundle/'actual_source'/path).read_bytes();require(blob(raw)==lock[path] and all(x in raw.decode() for x in anchors),'SENSORY_OWNER_SOURCE:'+path)
+ active={v[0] for v in g.versions if v[3]=='required_actual_correspondence' and g.head.get(v[1])==v[0]};prior={p[2] for p in g.members if p[0] in active and p[5]=='specified_constituent'};ct=Counter();seen=set();families={};rawfile=bundle/'sensory_r87_judgments.txt';external=[MII,LEGACY]
+ for f,(src,ws,finding,owner) in F.items():
+  refs=[{'base_manifest_sha256':BASE,'focus':f}];parts=[];ae=[]
+  for i in src:
+   path=i[7:].split('::')[0];raw=(bundle/'actual_source'/path).read_bytes();require(blob(raw)==lock[path],'SENSORY_SOURCE:'+path);refs.append({'cut':CUT,'path':path,'blob':lock[path],'selector':i.split('::')[-1],'projected_version':g.head[i]});parts.append((i,'inspected_actual_producer_or_consumer',True))
+  for w in ws:
+   i='ACTUAL-REL:R87:'+w;v=vv[g.head[i]];ae.append({'id':i,'version':v[0],'inherited_grade':v[4]});parts.append((i,'inherited_bounded_witness',True));refs.append({'projected_version':v[0]})
+  if f in ('recognition','exposure','time'):refs+=external
+  ident='ACTUAL-REL:R87:SENSORY_DEEPENING:'+f
+  g.add(ident,'relation',{'operative_form':finding,'remaining':finding,'owner':owner,'actual_cut':CUT,'qualification':'Source-inspected boundary and inherited witnesses; not a new executed relation or universal absence. External MII source located at pinned Git coordinates, not bulk import.'},'ACTUAL_SOURCE_INSPECTED_ROUTE_BOUNDARY',refs,'actual_sensory_recognition_boundary',parts);families[f]=(ident,ae,owner)
+ for line in rawfile.read_text().splitlines():
+  if not line or line.startswith('#'):continue
+  i,gr,f,rem=line.split('|');require(i not in seen and i not in prior and g.objects.get(i)=='source_constituent','SENSORY_NEW_LEAF:'+i);seen.add(i);q=json.loads(vv[g.head[i]][5]);stmt=q.get('statement',q.get('proposition',q.get('requirement')));require(isinstance(stmt,str),'SENSORY_NATIVE_STATEMENT');rel,ae,owner=families[f];payload={'effective_demand':{'native_id':i,'version':g.head[i],'statement':stmt},'constructional_disposition':STATUS[gr],'judgment':STATUS[gr],'assessment_closure':'NOT_ESTABLISHED','remaining_transformation':rem,'next_owner':owner,'actual_evidence':ae,'scope':'Specific native constituent; source and inherited execution distinction. No whole-parent inference or fresh execution.'};oid='CORRESPONDENCE:R87:SENSORY_DEEPENING:'+i;g.add(oid,'comparison',payload,'AUTHOR_SOURCE_BOUNDED_CONSTRUCTIONAL_DISPOSITION',[{'projected_version':g.head[i]},{'projected_version':g.head[rel]},{'input':rawfile.name,'sha256':d['judgments_sha256']}],'required_actual_correspondence',[(i,'specified_constituent',True),(rel,'actual_relation_witness' if gr=='I' else 'adjacent_non_equivalent_source_boundary',True)]);ct[gr]+=1
+ # Existing transformation type; no new registry. Group residuals are not grade inheritance.
+ for f,(rel,ae,owner) in families.items():
+  ids=['CORRESPONDENCE:R87:SENSORY_DEEPENING:'+line.split('|')[0] for line in rawfile.read_text().splitlines() if line and not line.startswith('#') and line.split('|')[2]==f and line.split('|')[1]!='I'];g.add('TRANSFORMATION:R87:SENSORY_DEEPENING:'+f,'transformation',{'remaining':F[f][2],'owner':owner,'receiving':'NOT_COMPETENTLY_RECEIVED','scope':'Source-qualified construction residual; not engineering authorization.'},'PROPOSED_CONSTRUCTION_RESIDUAL',[{'projected_version':g.head[rel]}],'derived_remaining_transformation',[(rel,'source_boundary',True)]+[(i,'correspondence_basis',True) for i in ids])
+ return {'independent_exact':out,'author':{'new_leaf_comparisons':len(seen),'dispositions':dict(ct),'source_boundary_relations':len(F),'transformations':len(F),'exact_before_pins':len(d['pins'])},'parents':len(explicit(g)),'scope':'B25/B26 exact original receipt, coherent sensory constituent deepening, no new runtime execution.'}
