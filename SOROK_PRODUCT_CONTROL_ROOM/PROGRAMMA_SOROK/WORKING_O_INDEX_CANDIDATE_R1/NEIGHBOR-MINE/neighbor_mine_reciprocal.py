@@ -52,7 +52,14 @@ def extend_b(bundle,g):
                 jid='JUDGMENT:RECEIVED:'+i;g.add(jid,'judgment',{'original_id':i,'original_version':v,'original_kind':k,'original_relation_type':typ,'original_grade':grade,'independent_finding':obj,'common_relation':target,'qualification':'Overlapping actual relation, distinct independent evidence; not equality of execution scope.'},grade,refs+[src],'independent_evidence_on_common_relation',[(target,'common_relation',True)]+parts)
                 canon[i]=target;judgments[i]=jid;ct['overlap_judgments']+=1;mapping.append([i,v,jid,g.head[jid],target]);continue
             if k=='required_relation':
-                leaf=obj['native_constituent'];matches=[j for j,kind in g.objects.items() if kind=='required_relation' and j.endswith(':'+leaf)]
+                leaf=obj.get('native_constituent')
+                if leaf is None:
+                    # B15 preserves native identity in its exact pinned constituent endpoint.
+                    leaves=[ep for _,ep,ev,native,role,bgrade in pp if role=='specified_constituent']
+                    require(len(leaves)==1 and g.objects.get(leaves[0])=='source_constituent','RECIPROCAL_REQUIRED_LEAF_PIN:'+i)
+                    leaf=leaves[0]
+                    q=json.loads(next(x for x in g.versions if x[0]==g.head[leaf])[5]);require(q.get('statement',q.get('proposition',q.get('requirement')))==obj['native_statement'],'RECIPROCAL_REQUIRED_NATIVE_STATEMENT:'+i)
+                matches=[j for j,kind in g.objects.items() if kind=='required_relation' and j.endswith(':'+leaf)]
                 require(len(matches)<=1,'RECIPROCAL_REQUIRED_AMBIGUITY:'+leaf)
                 if matches:
                     target=matches[0];priorrow=next(x for x in g.versions if x[0]==g.head[target]);q=json.loads(priorrow[5]);require(q['native_statement']==obj['native_statement'],'RECIPROCAL_REQUIRED_MEANING_DIVERGENCE:'+leaf)
@@ -90,6 +97,22 @@ def extend_cic(bundle,c,g):
             for suffix,k,val in rows:
                 if oid+suffix==x['id']:
                     r=val['round'];rb,rn=rounds[r];refs.append({'cut':d['observed_cut'],'path':GIT_ROOT+'CIC_PARTITIONS/refinement_rounds/'+r+'.json','blob':rb,'bytes':rn,'field':k,'qualification':'Native field and round locator, original grades unchanged; round body source-owned.'})
+                    if k not in prev:fields+=1
+            after=g.add(i,'source_criterion',x,'NATIVE_CRITERION_TARGETED_LIVE_ADDITIVE_RECONSTRUCTION',refs);adv.append([i,before,after])
+    return {'partitions':len(d['partitions']),'new_fields':fields,'advanced_heads':adv,'cut':d['observed_cut'],'manifest':d['observed_manifest'],'scope':d['scope']}
+
+def extend_cic_a22(bundle,c,g):
+    d=json.loads((bundle/'cic_delta_a22.json').read_text());rounds={r:(b,n) for r,b,n in d['rounds']};adv=[];fields=0
+    for part in d['partitions']:
+        oid,old,new,n,rows=part;rel='CIC_PARTITIONS/obligations/'+oid+'.json';base=c.execute('select raw from source_file where path=?',(rel,)).fetchone()[0];current,raw,seen=reconstruct_literal(base,part,d)
+        for x in current['criteria']:
+            if not any(i==x['id'] for i,k in seen):continue
+            i='CIC:'+x['id'];before=g.head[i];prev=json.loads(next(v[5] for v in g.versions if v[0]==before));require(all(k in x and x[k]==val for k,val in prev.items()),'A22_CIC_NOT_ADDITIVE:'+i)
+            if prev==x:continue
+            refs=[{'cut':d['observed_cut'],'path':GIT_ROOT+rel,'blob':new,'selector':x['id']},{'projected_version':before,'base_blob':old,'qualification':'Exact additive reconstruction; all previous fields conserved'}]
+            for suffix,k,val in rows:
+                if oid+suffix==x['id']:
+                    r=val.get('round','CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A22-20261202');rb,rn=rounds[r];refs.append({'cut':d['observed_cut'],'path':GIT_ROOT+'CIC_PARTITIONS/refinement_rounds/'+r+'.json','blob':rb,'bytes':rn,'field':k,'qualification':'Exact native field and round locator; no new criterion grade or independent acceptance.'})
                     if k not in prev:fields+=1
             after=g.add(i,'source_criterion',x,'NATIVE_CRITERION_TARGETED_LIVE_ADDITIVE_RECONSTRUCTION',refs);adv.append([i,before,after])
     return {'partitions':len(d['partitions']),'new_fields':fields,'advanced_heads':adv,'cut':d['observed_cut'],'manifest':d['observed_manifest'],'scope':d['scope']}
