@@ -1,0 +1,39 @@
+{
+  "actual_common": "4677177c6429531e64b1e77009618c0cd7bb358b",
+  "zip_sha256": "6e4dfeed64ae672b075cc991ff3e4ad6d6c1d0cd53d137801d2ad29f65a26e55",
+  "manifest_sha256": "99159d3caa00fe8cea898a44501e409767415bf1ed298a1be2726f13da4e288a",
+  "payloads": 358,
+  "db_sha256": "4252d1a1161af86928542acd52fb5351d27ddaee44d1680c8ba16983874011ca",
+  "B36_exact_receiving": {
+    "rows": {
+      "org_object": 130,
+      "org_version": 130,
+      "org_head": 130,
+      "org_participant": 416
+    },
+    "pins": 132
+  },
+  "B37_absent": {
+    "rows": {
+      "org_object": 0,
+      "org_version": 0,
+      "org_head": 0,
+      "org_participant": 0
+    },
+    "pins": 174
+  },
+  "B37_disposable_append": {
+    "rows": {
+      "org_object": 148,
+      "org_version": 148,
+      "org_head": 148,
+      "org_participant": 486
+    },
+    "pins": 174
+  },
+  "actual_direct_ids": 2280,
+  "proposed_direct_ids": 2349,
+  "new_distinct": 69,
+  "database_unchanged": true,
+  "status": "B36_EXACT_RECEIVED_B37_PENDING_COMPATIBLE"
+}
