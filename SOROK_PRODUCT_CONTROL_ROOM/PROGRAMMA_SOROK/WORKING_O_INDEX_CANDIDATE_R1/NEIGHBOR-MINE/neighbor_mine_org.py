@@ -193,6 +193,13 @@ def derive(bundle,c):
     if (bundle/"cic_delta_a26.json").exists():
         from neighbor_mine_a26 import extend_cic,extend_rights
         a26=extend_cic(bundle,c,g);rights=extend_rights(bundle,g)
+    b19=None;b21=None
+    if (bundle/"reciprocal_b19_lock.json").exists():
+        from neighbor_mine_reciprocal import extend_b
+        b19=extend_b(bundle,g,"reciprocal_b19_lock.json")
+    if (bundle/"cic_delta_b21.json").exists():
+        from neighbor_mine_b21 import extend_cic
+        b21=extend_cic(bundle,c,g)
     counts={"co_a_effective":co_a_effective,"co_b_auxiliary":co_b_auxiliary,"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(i.startswith("CMP:") for i in g.objects),"native_co_b_overlay_comparisons":sum(i.startswith("CORRESPONDENCE:CO-B:") for i in g.objects),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     if actual_implementation is not None:counts["actual_implementation"]=actual_implementation
     if cic_delta is not None:counts["targeted_cic_delta"]=cic_delta
@@ -207,6 +214,8 @@ def derive(bundle,c):
     if b18 is not None:counts["b18_intake"]=b18
     if a25 is not None:counts["a25_cic_intake"]=a25;counts["a25_correspondence"]=correspondence
     if a26 is not None:counts["a26_cic_intake"]=a26;counts["a26_rights_endings"]=rights
+    if b19 is not None:counts["b19_intake"]=b19
+    if b21 is not None:counts["b21_cic_intake"]=b21
     return g,counts,outside
 def meta(bundle,counts,outside):
     return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving or separate deferred backlog. Any actual relation witnesses are explicitly scoped to the pinned source and named execution; no whole realization proof. Four pinned requirement replay adapters plus CO-B auxiliary and full coverage replay at author scope; no whole historical/actual implementation completeness."}
