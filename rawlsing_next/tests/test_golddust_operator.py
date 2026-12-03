@@ -111,14 +111,14 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
         return p
     monkeypatch.setattr(g,"git",lambda root,*args: (head+"\n").encode() if args[0]=="rev-parse" else b"")
     calls=[]
-    def run(argv,**kw):
+    def run(argv,*_):
         calls.append(argv[3])
         if argv[3]=="prepare":
             (tmp_path/"pin.json").write_bytes(pin_bytes)
             (tmp_path/"output").mkdir(exist_ok=True)
             (tmp_path/"output"/"prepare.receipt.json").write_bytes(receipt_bytes)
-        return type("Result",(),{"returncode":0})()
-    monkeypatch.setattr(g.subprocess,"run",run)
+        return {"worker_exit":0,"stop_reason":None}
+    monkeypatch.setattr(g,"run_native_phase",run)
     a,b=plan("prepare"),plan("reopen")
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:b)
     assert code==0 and out["completed_phases"]==["prepare","reopen"] and calls==["prepare","reopen"], out
@@ -154,7 +154,7 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
         g.dispatch(legacy,tmp_path)
     assert calls==[]
     calls.clear()
-    monkeypatch.setattr(g.subprocess,"run",lambda *a,**k:type("Result",(),{"returncode":17})())
+    monkeypatch.setattr(g,"run_native_phase",lambda *a,**k:{"worker_exit":17,"stop_reason":None})
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:pytest.fail("refused producer must stop"))
     assert code==2 and out["completed_phases"]==[] and "NATIVE_PHASE_REFUSED:17" in out["holds"][0]
 
@@ -166,3 +166,26 @@ def test_status_cannot_advertise_retired_static_dispatch_as_ready(tmp_path, monk
     out=json.loads(capsys.readouterr().out)
     assert code==2 and not out["invocation_ready"]
     assert "GOLDDUST_PHASED_PROTOCOL_REQUIRED" in out["holds"]
+
+
+def test_native_resource_supervisor_actual_process_and_prelaunch_hold(tmp_path):
+    import sys
+    from tools.pyat_country_campaign_court import supervise_native_phase
+    output=tmp_path/"result"
+    argv=[sys.executable,"-c",f"from pathlib import Path; import time; Path({str(output)!r}).write_bytes(b'x'*8192); time.sleep(.3)"]
+    good=supervise_native_phase(argv,cwd=tmp_path,write_roots=[output],
+                                interval=.05,disk_reserve=0)
+    assert good["worker_exit"]==0 and good["stop_reason"] is None
+    assert good["samples"]>=1 and good["sampled_peak_worker_tree_rss_bytes"]>0
+    assert good["final_selected_workspace"]["workspace_logical_bytes"]==8192
+    output.unlink()
+    held=supervise_native_phase(argv,cwd=tmp_path,write_roots=[output],
+                                interval=.05,disk_reserve=10**18)
+    assert held["worker_exit"] is None and held["stop_reason"]=="SAFE_DISK_RESERVE_8GIB"
+    assert not output.exists()
+    # Actual child stopped by a sampled RSS limit; test-only threshold.
+    held=supervise_native_phase([sys.executable,"-c","import time; time.sleep(30)"],
+                                cwd=tmp_path,write_roots=[output],interval=.05,
+                                disk_reserve=0,rss_limit=1)
+    assert held["stop_reason"]=="PROCESS_TREE_RSS_6GIB"
+    assert held["worker_exit"]!=0 and held["sampled_peak_worker_tree_rss_bytes"]>1

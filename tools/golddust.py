@@ -209,7 +209,8 @@ def phase_inputs(plan, runtime, head, expected_phase):
     if phase == "build-physical":
         require(bound.get("schema") == "GOLDDUST_BOUND_PHYSICAL_INPUTS@1",
                 "GOLDDUST_PHYSICAL_PLAN_SCHEMA_MISMATCH")
-        return argv, {"index_path": str(Path(bound["receipt_directory"]) / "country_receipts.json")}
+        return argv, {"index_path": str(Path(bound["receipt_directory"]) / "country_receipts.json"),
+                      "write_roots": [bound["carrier_directory"],bound["receipt_directory"]]}
     require(bound.get("schema") == "GOLDDUST_BOUND_SOURCE_INPUTS@1", "GOLDDUST_PROFILE_SCHEMA_MISMATCH")
     partition = pinned("--partition-plan")
     require(partition.get("schema") == "GOLDDUST_BOUND_PARTITION_PLAN@1"
@@ -227,7 +228,19 @@ def phase_inputs(plan, runtime, head, expected_phase):
         if phase == "reopen":
             held_pins[key] = (entry["pin_sha256"], entry["save_receipt_sha256"])
     return argv, {"index_path": bound["receipt_index_path"], "index_sha256": bound["receipt_index_sha256"],
-                  "profile_sha256": values["--profile-sha256"], "custody": custody, "held_pins": held_pins}
+                  "profile_sha256": values["--profile-sha256"], "custody": custody, "held_pins": held_pins,
+                  "write_roots": [path for out,pin in custody.values() for path in (out,pin)]}
+
+
+def run_native_phase(argv, runtime, material):
+    # The original economic court already owns tree sampling and group stop.
+    # Missing host tooling is an explicit pre-execution hold, not a bypass.
+    try:
+        from tools.pyat_country_campaign_court import supervise_native_phase
+    except ImportError as exc:
+        raise Hold("GOLDDUST_NATIVE_RESOURCE_SUPERVISOR_UNAVAILABLE") from exc
+    return supervise_native_phase([sys.executable, *argv[1:]],cwd=runtime,
+                                  write_roots=material["write_roots"])
 
 
 def dispatch_phased(plan, runtime, *, resolve_next):
@@ -284,9 +297,11 @@ def dispatch_phased(plan, runtime, *, resolve_next):
                     require(material["held_pins"] == observed_pins,
                             "GOLDDUST_PREPARE_REOPEN_RECEIPT_DRIFT")
             # Same interpreter that authenticated the operator, not PATH's python.
-            result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False,
-                                    env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
-            require(result.returncode == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result.returncode))
+            result = run_native_phase(argv, runtime, material)
+            print(json.dumps({"product":"GOLDDUST","resource_phase":phase,**result},sort_keys=True),flush=True)
+            require(result["stop_reason"] is None,
+                    "GOLDDUST_NATIVE_RESOURCE_STOP:" + str(result["stop_reason"]))
+            require(result["worker_exit"] == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result["worker_exit"]))
             # Observations constrain subsequent owner-issued pins; they are
             # never written as authority or used to generate successor plans.
             if phase == "build-physical":

@@ -99,3 +99,17 @@ on interruption is an extra cold validation for prior completed partitions,
 not repeated preparation or physical reconstruction. Host custody must resolve
 any partially written, unreceipted output separately; the operator will not
 delete or adopt it.
+
+### Original economic boundary in the universal command
+
+The common operator supervises each native child process group using the existing
+`tools/pyat_country_campaign_court.py` tree sampler, inherited 6 GiB RSS and
+8 GiB free-disk reserve, and orderly group stop. No new storage or preparation
+owner. Install the existing economic-court dependency psutil in the approved
+host environment. Each phase emits sampled tree RSS, time/CPU, minimum free
+bytes on all selected output and temp volumes, and initial/peak/final selected
+workspace bytes. Sampled maxima are lower bounds; volume loss is not attributed
+to GOLDDUST, and scratch outside selected roots is not measured as workspace.
+The supervisor never deletes or rewrites completed native artifacts. A resource
+stop is a held operation, not success, and uses the existing recovery path.
+Actual same-host OG economic qualification remains separate.

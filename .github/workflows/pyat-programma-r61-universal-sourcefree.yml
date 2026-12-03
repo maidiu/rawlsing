@@ -16,6 +16,7 @@ on:
       - 'tools/compile_source_mapping_successor.py'
       - 'tools/pyat_src04_original_preparation.py'
       - 'tools/golddust.py'
+      - 'tools/pyat_country_campaign_court.py'
       - 'GOLDDUST'
       - 'GOLDDUST.md'
       - 'rawlsing_next/tests/test_golddust_operator.py'
@@ -31,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb
+      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb psutil
       - name: Recovered R61 automatic frontier/issuer/native binding and fault tests
         env:
           PYTHONPATH: .
@@ -69,7 +70,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb
+      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb psutil
       - name: Exact head and generated-source/metadata court
         env:
           PYTHONPATH: .
