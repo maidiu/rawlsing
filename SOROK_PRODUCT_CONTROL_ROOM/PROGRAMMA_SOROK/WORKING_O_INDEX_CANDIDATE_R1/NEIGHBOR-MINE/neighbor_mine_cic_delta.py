@@ -50,7 +50,12 @@ def reconstruct_literal(base,part,d):
     q=json.loads(base);ids={x['id']:x for x in q['criteria']};seen=set()
     for suffix,key,value in rows:
         i=oid+suffix;require(i in ids and key not in ids[i] and (i,key) not in seen,'CIC_LITERAL_ADDITIVE_IDENTITY:'+i)
-        seen.add((i,key));ids[i][key]=value
+        seen.add((i,key))
+        before=d.get('insert_before',{}).get(i,{}).get(key)
+        if before is not None:
+            require(before in ids[i],'CIC_LITERAL_INSERT_ANCHOR:'+i)
+            pairs=list(ids[i].items());pos=next(j for j,(k,_) in enumerate(pairs) if k==before);pairs.insert(pos,(key,value));ids[i].clear();ids[i].update(pairs)
+        else:ids[i][key]=value
     raw=(dump(q)+'\n').encode();require(len(raw)==n and blob(raw)==new,'CIC_LITERAL_CURRENT_BLOB:'+oid+':'+blob(raw))
     for i,key in seen:del ids[i][key]
     require((dump(q)+'\n').encode()==base,'CIC_LITERAL_INVERSE:'+oid)
@@ -105,6 +110,9 @@ def source_slice(bundle,oid,expected,start=0,limit=8192):
         if rp:d,parts,decoder=rd,rp,reconstruct_literal
     if (bundle/'cic_delta_a27.json').exists():
         q=bundle/'cic_delta_a27.json';require(sha(q.read_bytes())==m['payloads'][q.name]['sha256'],'CIC_DELTA_RECIPE_HASH');rd=json.loads(q.read_text());rp=[x for x in rd['partitions'] if x[0]==oid]
+        if rp:d,parts,decoder=rd,rp,reconstruct_literal
+    if (bundle/'cic_delta_b22.json').exists():
+        q=bundle/'cic_delta_b22.json';require(sha(q.read_bytes())==m['payloads'][q.name]['sha256'],'CIC_DELTA_RECIPE_HASH');rd=json.loads(q.read_text());rp=[x for x in rd['partitions'] if x[0]==oid]
         if rp:d,parts,decoder=rd,rp,reconstruct_literal
     require(len(parts)==1,'CIC_DELTA_NOT_IN_TARGETED_SLICE_NO_ABSENCE_CLAIM')
     c=conn(bundle/'neighbor_mine.sqlite');rel='CIC_PARTITIONS/obligations/'+oid+'.json'

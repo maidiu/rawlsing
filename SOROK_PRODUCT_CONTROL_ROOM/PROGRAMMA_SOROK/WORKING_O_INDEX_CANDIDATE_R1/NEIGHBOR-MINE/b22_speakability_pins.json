@@ -1,0 +1,956 @@
+{
+  "base_manifest": "34ab6bc2a1520905250fa3c7ec947dd526538df62d6bf243cc74f2757f68fe3c",
+  "g4_b22_exact_before": {
+    "CO-A:CO-A-R56.C02.04": "df13cc68d8a5af6eafce4c61739ca731df406bbca1aed503b3035abd9e34b361",
+    "CO-B:B-CO-R078.04": "842fad862bbc32282bc1639fe4ffe280ce0b0174cb2de82f226f877c95c9f9cb",
+    "CO-A:CO-A-R56.C02.05": "910bf1636337b2feccf27f639e8bfa27e0506d1470e7cd63714f5010b5ea9b14",
+    "CO-B:B-CO-R078.05": "d2de24ded20b680f3ea3f49843c3c08abb172e1625c527de02cc45b4918004e1",
+    "NEIGHBOR-A:NEI-A-R052.C01": "3c8ef4ffb42ee99db351576f5882231596e3777427660e07692f0aaee7e8b313",
+    "NEIGHBOR-B:NB-R062.C7": "99f5aeccda8680f556e8c6df263880c08e89a896ce126ce12aa1ef2436e40864",
+    "CO-B:B-CO-R082.01": "04b6ccc24c0ae4dbf3a29b4c114cb6e5e6c656a24d0aff7f6a1e6b6bb5f00acd",
+    "CO-B:B-CO-R082.02": "a63682a3d8edde4a6deea7ad168f1c079ff19466527e8d32eed5673463e03428",
+    "CO-B:B-CO-R082.03": "08c4dc94cf822a84a3ce36b9af93ec9f777e63be99a045e8b3e6ebe7144e4e82",
+    "NEIGHBOR-A:NEI-A-R050.C04": "1ea0877ca471ee6c6fcb17d09e3e207c3f85bc2c3ed385fbfc449dda176265d2",
+    "CO-B:B-CO-R077.01": "81562c41ab36581ca633a990fc057e75b2a07246954de0b78bd9a67edb6a90a8",
+    "CO-B:B-CO-R077.08": "cb0a436861baf2d6d681b1315867683e7790f98e1823bb43e6bf09128378de43",
+    "CO-B:B-CO-R077.09": "bb201a6b840f521ae330aa29955ad09f9810197cdb34025c62d26803f0345aee",
+    "CO-B:B-CO-R077.11": "c11994d08b7a4c0937d4b8081026084ad3dfc533174aa0c296c0c85efd2fac36",
+    "CO-B:B-CO-R078.01": "7d48c08d27d6db89380a7193cc8524bf4e968ea5a9088d130f7330dcc581e99d",
+    "CO-B:B-CO-R078.02": "99de001e22f63d28cd5fcec58adb683a73a8a7bc3c2ace133570211291de3a13",
+    "CO-B:B-CO-R078.03": "6c4e7d00c272a23440b0dd88f9449dfb2c6711db24cefb07768c49d3a8b8bcd4",
+    "CO-B:B-CO-R079.02": "1b439802ba40eafbd38e6caef5c2b9400ff2ceb45095e5f9b451105fde947d5d",
+    "CO-B:B-CO-R079.06a": "0b30dde2f1a06534c0e0646135e8775b219438b29c41bbfca18bf93ad6d6ef12",
+    "CO-B:B-CO-R080.02": "aa267835db85282992f4f9d044143dd653eb8444baab9c87a0283f252110dbb9",
+    "CO-B:B-CO-R082.04": "d212190d621062edc826a2b65697adc4c2e8da8a2567272b75375fc95756c45a",
+    "CO-A:CO-A-R56.C02.03": "6f39d80838bd76b269bd92309a5b2f92fc739b82e6e1a8bf2f0983cfa1899310",
+    "CO-A:CO-A-R56.C03.03": "fca0f580d7eaf3baa6c0c8e29d9b6b14f4d27a5239e0a2ed12140f0046e4d238",
+    "CO-A:CO-A-R56.C03.06": "cfecdb6c21c8f07c0b013d95e12c8a9c90f4bb5b2311c409b5deb182c24dbe6c",
+    "NEIGHBOR-A:NEI-A-R055.C02": "7da5c94fc3cbd8d2d36402a8d6b2fa84f4f9d2162fe30e235fdb7f0e96f4592f",
+    "ACTUAL-REL:R87:own_vocal_evidence": "344312658f801ce2182aadd3042eb26480309f05956017a87294e2f5821288c1",
+    "ACTUAL-REL:R87:B14:audible_access_not_focal_receipt": "d87f540d5f55f87775e3c4bc9219d1452e45b74ec7260b93dbedce867e333ce5",
+    "ACTUAL-REL:R87:B14:joined_material_and_focal_afterlife": "924d12196cb154971ae901aa991194e02024315908b446111720766424eb6465"
+  },
+  "all_expected_versions": {
+    "ACTUAL-REL:R87:B14:audible_access_not_focal_receipt": "d87f540d5f55f87775e3c4bc9219d1452e45b74ec7260b93dbedce867e333ce5",
+    "ACTUAL-REL:R87:B14:joined_material_and_focal_afterlife": "924d12196cb154971ae901aa991194e02024315908b446111720766424eb6465",
+    "ACTUAL-REL:R87:B19:operative_self_account": "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+    "ACTUAL-REL:R87:optional_affective_afterlife": "ecebdc02d103a350bd31437209c614c0c88514a8c3867f38d17656c5ff9ca070",
+    "ACTUAL-REL:R87:own_vocal_evidence": "344312658f801ce2182aadd3042eb26480309f05956017a87294e2f5821288c1",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.continue_absent_life_until": "821af6fb6fb1982663f84c9681b1e518e426b8169802df21c69301a9f1535032",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.contribute": "6c25c7fac4d1e7807b264418fe03ff4a42623479d5cf0cfb06596869f1dff501",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.own_food_commitments": "6e3d461b9ac9a5224ed2654f6c952a6368de45029e61f4081bbc3cb9c23acd9e",
+    "ACTUAL:SEAM/NEIGHBORMULCH/neighbor_runtime.py::NeighborEncounter.private_surface": "299025cd9958490b3c3e7cc2ff68f73d9d083ad4ec6e77a8743ba77b587ddb0c",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::offer_undertaking_attention": "6b4b743925517fedebc5545bdd7ff7d3e9afed66cf97839e67ab0286c0f97582",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::received_undertaking_attention": "879430aff1d4e20daa6838803d8d621a6d875e784a55d86c81ef4983793b9a20",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::realized_vocal_cadence": "f7f431b0456e7e11a25d885d78257f88a6052bc4e30b427f8769951cf17649de",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/reflective_regulation.py::offer_private_rehearsals": "6a99afdfdf89edd5c3f305002f3a30734e9565bd01cb4033fdfbb06e9a195666",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/reflective_regulation.py::perform_private_rehearsal": "c9d81dad479f83726410d8fa0726cf720377b57c7e778aaa4a81a5bfcba08f2f",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py::ConstitutiveRuntime.step": "35e3be73537fce5fd31fa092eb318c40507ff78097bdaef1b499ac12662223da",
+    "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py::visible_vocal_visitors": "516c68ed9f13f99940ae9924f3f8e4684969d52c72f1dcc1378c8aff3897f671",
+    "CO-A:CO-A-R56.C02.03": "6f39d80838bd76b269bd92309a5b2f92fc739b82e6e1a8bf2f0983cfa1899310",
+    "CO-A:CO-A-R56.C02.04": "df13cc68d8a5af6eafce4c61739ca731df406bbca1aed503b3035abd9e34b361",
+    "CO-A:CO-A-R56.C02.05": "910bf1636337b2feccf27f639e8bfa27e0506d1470e7cd63714f5010b5ea9b14",
+    "CO-A:CO-A-R56.C03.03": "fca0f580d7eaf3baa6c0c8e29d9b6b14f4d27a5239e0a2ed12140f0046e4d238",
+    "CO-A:CO-A-R56.C03.06": "cfecdb6c21c8f07c0b013d95e12c8a9c90f4bb5b2311c409b5deb182c24dbe6c",
+    "CO-B:B-CO-R077": "25402d6b7b312fec319b393ea4620401fa0bc74e4fcf0ec6feb0ce6874e35637",
+    "CO-B:B-CO-R077.01": "81562c41ab36581ca633a990fc057e75b2a07246954de0b78bd9a67edb6a90a8",
+    "CO-B:B-CO-R077.02": "e831e71eb904448c7b1e5403e74b6913637955d910cedbd93d04a466f413d3a7",
+    "CO-B:B-CO-R077.02a": "0ae749e3860cb16a168549c4c2919c4b04fac43ad761ac0e3941831832370ac4",
+    "CO-B:B-CO-R077.03": "36606a35c8cc3dfb52a3430618402f80938d4bff801fa8dbd000ffec35df0cfb",
+    "CO-B:B-CO-R077.03a": "129f36fb939eabb50aab9d4d69089ee05c722cfa32f636fb76ead5a8d541fbc1",
+    "CO-B:B-CO-R077.04": "8c4b121b87472fba13a1da78e52aebbce2642f6ae9b26e1ad8203cdf09db2944",
+    "CO-B:B-CO-R077.04a": "56b5979b9a414b611cfa794e733b566491ed04686f9e4df11c888c63f63456e0",
+    "CO-B:B-CO-R077.05": "1fdbf7b0d0c3e1f9c12043adc7b64d6494d37d966e9ed326f674c79812480930",
+    "CO-B:B-CO-R077.05a": "b28541d3a8930c78f504b100dcd7c3363298e13d47bcf9389fb2b2d18fb646e7",
+    "CO-B:B-CO-R077.06": "cdcccac2bb2a137a818426946466f36da8fd188d5d337f1a0ceaf509cfa9f2f4",
+    "CO-B:B-CO-R077.06a": "09140162970c910d29343c7a857a9e4488bd461b0dd0a198437f80339cd7abca",
+    "CO-B:B-CO-R077.06b": "d4dbed58f832aeacc78b14ff5c17f28a9af323b88a4f3a4d759dc34106c69d74",
+    "CO-B:B-CO-R077.07": "1a76f1ae462814f45528efa47759c9ba727f4fa8b0f36d3d10f7c32e34392834",
+    "CO-B:B-CO-R077.07a": "853ed2f9cbfcfeac6ed2ec4e3093b1f8a00d4a90f7f6c6cf5da16a650e0efd40",
+    "CO-B:B-CO-R077.08": "cb0a436861baf2d6d681b1315867683e7790f98e1823bb43e6bf09128378de43",
+    "CO-B:B-CO-R077.09": "bb201a6b840f521ae330aa29955ad09f9810197cdb34025c62d26803f0345aee",
+    "CO-B:B-CO-R077.10": "265660531a41e7cf0f2bb8b731ad8c690b0f6973a64ea38f94d3e273c6cfcd03",
+    "CO-B:B-CO-R077.11": "c11994d08b7a4c0937d4b8081026084ad3dfc533174aa0c296c0c85efd2fac36",
+    "CO-B:B-CO-R078": "beb73ef9c35dde25015d54f5f2aa1371ca0e01fb50e6fc30cbe3023f6f5c556e",
+    "CO-B:B-CO-R078.01": "7d48c08d27d6db89380a7193cc8524bf4e968ea5a9088d130f7330dcc581e99d",
+    "CO-B:B-CO-R078.02": "99de001e22f63d28cd5fcec58adb683a73a8a7bc3c2ace133570211291de3a13",
+    "CO-B:B-CO-R078.03": "6c4e7d00c272a23440b0dd88f9449dfb2c6711db24cefb07768c49d3a8b8bcd4",
+    "CO-B:B-CO-R078.04": "842fad862bbc32282bc1639fe4ffe280ce0b0174cb2de82f226f877c95c9f9cb",
+    "CO-B:B-CO-R078.05": "d2de24ded20b680f3ea3f49843c3c08abb172e1625c527de02cc45b4918004e1",
+    "CO-B:B-CO-R078.06": "d1eb1d1c406aa6dfa9e7aa22911886b3b6c7a2c61faeac5779315304dd581097",
+    "CO-B:B-CO-R079": "872e747e35360fa02e07271649eae7d28b329edce3783bbf41877460b416500d",
+    "CO-B:B-CO-R079.01": "dcc3813f1b529f766e6a855590c13e662f2128f1d39f9f22591459d3b099ba09",
+    "CO-B:B-CO-R079.02": "1b439802ba40eafbd38e6caef5c2b9400ff2ceb45095e5f9b451105fde947d5d",
+    "CO-B:B-CO-R079.03": "2b5f99dd2aba0aa0933805975693a4dbf1aa38485de62ee69457b15009e74771",
+    "CO-B:B-CO-R079.04": "4cdb35ab706bf49d9355c13e46673b22e886bb2c80215d4a04672c1b1a2bda51",
+    "CO-B:B-CO-R079.05": "b16104903225398881e20e452755b17e461f3597ca05829ef265e5dfb7bd63e1",
+    "CO-B:B-CO-R079.06": "1c861020e63a865d404cc02797f89c118fedc4fb0a9f0d087129d1d6b0e4447a",
+    "CO-B:B-CO-R079.06a": "0b30dde2f1a06534c0e0646135e8775b219438b29c41bbfca18bf93ad6d6ef12",
+    "CO-B:B-CO-R079.07": "3760178526a7d45557b943eaddda20bd0441357f69f4b74a4e79f3594c0f4a4c",
+    "CO-B:B-CO-R079.08": "b487777b262aae38b978268161c3a33eee0eafa6ec29194ba6c23a37cd2aa9b5",
+    "CO-B:B-CO-R079.09": "d4ab9f035bebb21843a9453d0c131b0f894db1827e1176f86e0771236c1856e8",
+    "CO-B:B-CO-R080": "71342d89205ee60df858b13b25c54e31b345ac4ca7a0fa38553495cf5f65f040",
+    "CO-B:B-CO-R080.01": "b3eb04a5d2791289acfcb927ccfe0468d02401fa67a9c40742086804e0a0bee8",
+    "CO-B:B-CO-R080.02": "aa267835db85282992f4f9d044143dd653eb8444baab9c87a0283f252110dbb9",
+    "CO-B:B-CO-R080.03": "2a215fb020affffbef8b0cceb4faafe419a3b172fe909d13e079ad020e741a16",
+    "CO-B:B-CO-R080.04": "a638aefc3fb046925c8ccb1b271d17fa5fd10cbd7fc75207bf9766d39333bb34",
+    "CO-B:B-CO-R081": "faf9caac4eadcc73a37085d77a187cdb7e13a85c795f2185ba35558deab46b64",
+    "CO-B:B-CO-R081.01": "01c343932f837884206477968644a7a7eff46dde352de93031a666e09f92d317",
+    "CO-B:B-CO-R081.02": "cedf5211e69c0b9cbf07675cfc1a89588197376b668f09d9f3961cfb76adcec8",
+    "CO-B:B-CO-R081.03": "3cf4fe7e0d0b951131763d9ec29120d95fd58422a82421f24d237224505d3278",
+    "CO-B:B-CO-R081.04": "7595de8598f28b5bf9180241bae2658e61473d7fb02502c9207693bd389369dd",
+    "CO-B:B-CO-R081.05": "bed783a238f9fcf0ce2f940fc2f58af7985496cab98d2ed9d7e84384a2cedec6",
+    "CO-B:B-CO-R081.06": "fe9d9596cf5c49600cc41de4d8a9eab1753e3acb63db4067e54bc6f4de0556d3",
+    "CO-B:B-CO-R082": "9a720f0259a4e0639ae9aae81cd743925fb3dd8db01f0ee84d5209f3cf0ac074",
+    "CO-B:B-CO-R082.01": "04b6ccc24c0ae4dbf3a29b4c114cb6e5e6c656a24d0aff7f6a1e6b6bb5f00acd",
+    "CO-B:B-CO-R082.02": "a63682a3d8edde4a6deea7ad168f1c079ff19466527e8d32eed5673463e03428",
+    "CO-B:B-CO-R082.03": "08c4dc94cf822a84a3ce36b9af93ec9f777e63be99a045e8b3e6ebe7144e4e82",
+    "CO-B:B-CO-R082.04": "d212190d621062edc826a2b65697adc4c2e8da8a2567272b75375fc95756c45a",
+    "NEIGHBOR-A:NEI-A-R050.C04": "1ea0877ca471ee6c6fcb17d09e3e207c3f85bc2c3ed385fbfc449dda176265d2",
+    "NEIGHBOR-A:NEI-A-R052.C01": "3c8ef4ffb42ee99db351576f5882231596e3777427660e07692f0aaee7e8b313",
+    "NEIGHBOR-A:NEI-A-R055.C02": "7da5c94fc3cbd8d2d36402a8d6b2fa84f4f9d2162fe30e235fdb7f0e96f4592f",
+    "NEIGHBOR-B:NB-R062.C7": "99f5aeccda8680f556e8c6df263880c08e89a896ce126ce12aa1ef2436e40864"
+  },
+  "parents": {
+    "CO-B:B-CO-R077.01": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.02": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.02a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.03": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.03a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.04": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.04a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.05": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.05a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.06": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.06a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.06b": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.07": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.07a": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.08": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.09": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.10": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R077.11": "CO-B:B-CO-R077",
+    "CO-B:B-CO-R078.01": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R078.02": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R078.03": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R078.04": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R078.05": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R078.06": "CO-B:B-CO-R078",
+    "CO-B:B-CO-R079.01": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.02": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.03": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.04": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.05": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.06": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.06a": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.07": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.08": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R079.09": "CO-B:B-CO-R079",
+    "CO-B:B-CO-R080.01": "CO-B:B-CO-R080",
+    "CO-B:B-CO-R080.02": "CO-B:B-CO-R080",
+    "CO-B:B-CO-R080.03": "CO-B:B-CO-R080",
+    "CO-B:B-CO-R080.04": "CO-B:B-CO-R080",
+    "CO-B:B-CO-R081.01": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R081.02": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R081.03": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R081.04": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R081.05": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R081.06": "CO-B:B-CO-R081",
+    "CO-B:B-CO-R082.01": "CO-B:B-CO-R082",
+    "CO-B:B-CO-R082.02": "CO-B:B-CO-R082",
+    "CO-B:B-CO-R082.03": "CO-B:B-CO-R082",
+    "CO-B:B-CO-R082.04": "CO-B:B-CO-R082",
+    "CO-A:CO-A-R56.C02.03": "CO-A:CO-A-R56",
+    "CO-A:CO-A-R56.C02.04": "CO-A:CO-A-R56",
+    "CO-A:CO-A-R56.C02.05": "CO-A:CO-A-R56",
+    "CO-A:CO-A-R56.C03.03": "CO-A:CO-A-R56",
+    "CO-A:CO-A-R56.C03.06": "CO-A:CO-A-R56",
+    "NEIGHBOR-A:NEI-A-R050.C04": "NEIGHBOR-A:NEI-A-R050",
+    "NEIGHBOR-A:NEI-A-R052.C01": "NEIGHBOR-A:NEI-A-R052",
+    "NEIGHBOR-A:NEI-A-R055.C02": "NEIGHBOR-A:NEI-A-R055",
+    "NEIGHBOR-B:NB-R062.C7": "NEIGHBOR-B:NB-R062"
+  },
+  "native_scope": {
+    "group": "B-CO-C17",
+    "parents": [
+      "CO-B:B-CO-R077",
+      "CO-B:B-CO-R078",
+      "CO-B:B-CO-R079",
+      "CO-B:B-CO-R080",
+      "CO-B:B-CO-R081",
+      "CO-B:B-CO-R082"
+    ],
+    "explicit_full_scope_constituents": [
+      "CO-B:B-CO-R077.01",
+      "CO-B:B-CO-R077.02",
+      "CO-B:B-CO-R077.02a",
+      "CO-B:B-CO-R077.03",
+      "CO-B:B-CO-R077.03a",
+      "CO-B:B-CO-R077.04",
+      "CO-B:B-CO-R077.04a",
+      "CO-B:B-CO-R077.05",
+      "CO-B:B-CO-R077.05a",
+      "CO-B:B-CO-R077.06",
+      "CO-B:B-CO-R077.06a",
+      "CO-B:B-CO-R077.06b",
+      "CO-B:B-CO-R077.07",
+      "CO-B:B-CO-R077.07a",
+      "CO-B:B-CO-R077.08",
+      "CO-B:B-CO-R077.09",
+      "CO-B:B-CO-R077.10",
+      "CO-B:B-CO-R077.11",
+      "CO-B:B-CO-R078.01",
+      "CO-B:B-CO-R078.02",
+      "CO-B:B-CO-R078.03",
+      "CO-B:B-CO-R078.04",
+      "CO-B:B-CO-R078.05",
+      "CO-B:B-CO-R078.06",
+      "CO-B:B-CO-R079.01",
+      "CO-B:B-CO-R079.02",
+      "CO-B:B-CO-R079.03",
+      "CO-B:B-CO-R079.04",
+      "CO-B:B-CO-R079.05",
+      "CO-B:B-CO-R079.06",
+      "CO-B:B-CO-R079.06a",
+      "CO-B:B-CO-R079.07",
+      "CO-B:B-CO-R079.08",
+      "CO-B:B-CO-R079.09",
+      "CO-B:B-CO-R080.01",
+      "CO-B:B-CO-R080.02",
+      "CO-B:B-CO-R080.03",
+      "CO-B:B-CO-R080.04",
+      "CO-B:B-CO-R081.01",
+      "CO-B:B-CO-R081.02",
+      "CO-B:B-CO-R081.03",
+      "CO-B:B-CO-R081.04",
+      "CO-B:B-CO-R081.05",
+      "CO-B:B-CO-R081.06",
+      "CO-B:B-CO-R082.01",
+      "CO-B:B-CO-R082.02",
+      "CO-B:B-CO-R082.03",
+      "CO-B:B-CO-R082.04"
+    ],
+    "cross_family": [
+      "CO-A:CO-A-R56.C02.03",
+      "CO-A:CO-A-R56.C02.04",
+      "CO-A:CO-A-R56.C02.05",
+      "CO-A:CO-A-R56.C03.03",
+      "CO-A:CO-A-R56.C03.06",
+      "NEIGHBOR-A:NEI-A-R050.C04",
+      "NEIGHBOR-A:NEI-A-R052.C01",
+      "NEIGHBOR-A:NEI-A-R055.C02",
+      "NEIGHBOR-B:NB-R062.C7"
+    ]
+  },
+  "cases": [
+    [
+      "CO-B:B-CO-R077",
+      "25402d6b7b312fec319b393ea4620401fa0bc74e4fcf0ec6feb0ce6874e35637",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Full speakability constellation unassessed: relation investment, shame/status, body, authority, help, privacy, addressee, competing task, self-access and actual articulation need independent contrasts."
+    ],
+    [
+      "CO-B:B-CO-R078",
+      "beb73ef9c35dde25015d54f5f2aa1371ca0e01fb50e6fc30cbe3023f6f5c556e",
+      [
+        "audible",
+        "joined",
+        "undertaking_optional_private_afterlife"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "The latter articulation/receipt/formation distinctions are exercised; no joined six-stage circuit or readiness/intention proof."
+    ],
+    [
+      "CO-B:B-CO-R079",
+      "872e747e35360fa02e07271649eae7d28b329edce3783bbf41877460b416500d",
+      [
+        "self",
+        "vocal_manner_not_disclosed_meaning"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Whole strategic actual expression family not established by ordinary vocal cue, human authored pledge or mistaken self-account. Preserve separate truth, intent, uncertainty, refusal and consequence."
+    ],
+    [
+      "CO-B:B-CO-R080",
+      "71342d89205ee60df858b13b25c54e31b345ac4ca7a0fa38553495cf5f65f040",
+      [
+        "undertaking_optional_private_afterlife",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actor-owned selection/ordinary activity must remain distinct from storyteller/user-retention optimization; no whole production policy or full historical range established."
+    ],
+    [
+      "CO-B:B-CO-R081",
+      "faf9caac4eadcc73a37085d77a187cdb7e13a85c795f2185ba35558deab46b64",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Product noncommodification/retention governance is separate from actual organism event semantics; product and competent owner evidence required."
+    ],
+    [
+      "CO-B:B-CO-R082",
+      "9a720f0259a4e0639ae9aae81cd743925fb3dd8db01f0ee84d5209f3cf0ac074",
+      [
+        "own",
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Actual performed vocal cue and limited sensory projection; no arbitrary actor-owned disclosure or generic model privacy proof."
+    ],
+    [
+      "CO-B:B-CO-R077.01",
+      "81562c41ab36581ca633a990fc057e75b2a07246954de0b78bd9a67edb6a90a8",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary history-specific investment with same fact and material setting; R26 affect/cadence and B14 access do not vary investment."
+    ],
+    [
+      "CO-B:B-CO-R077.02",
+      "e831e71eb904448c7b1e5403e74b6913637955d910cedbd93d04a466f413d3a7",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary actual historically acquired shame; unease is not shame or shame-sensitive disclosure."
+    ],
+    [
+      "CO-B:B-CO-R077.02a",
+      "0ae749e3860cb16a168549c4c2919c4b04fac43ad761ac0e3941831832370ac4",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary actual/anticipated status risk independently of shame; distinguish material sanction and appraisal."
+    ],
+    [
+      "CO-B:B-CO-R077.03",
+      "36606a35c8cc3dfb52a3430618402f80938d4bff801fa8dbd000ffec35df0cfb",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary embodied fatigue while holding recipient history fixed; physical cadence alone does not establish speakability."
+    ],
+    [
+      "CO-B:B-CO-R077.03a",
+      "129f36fb939eabb50aab9d4d69089ee05c722cfa32f636fb76ead5a8d541fbc1",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary anger independently of fatigue/trust; no automatic expression attribution."
+    ],
+    [
+      "CO-B:B-CO-R077.04",
+      "8c4b121b87472fba13a1da78e52aebbce2642f6ae9b26e1ad8203cdf09db2944",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary desire to be known and separately actual disclosure/abstention; do not infer desire from SAY or selected attention."
+    ],
+    [
+      "CO-B:B-CO-R077.04a",
+      "56b5979b9a414b611cfa794e733b566491ed04686f9e4df11c888c63f63456e0",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary particular anticipated reception independently of desire; separate actual listener uptake."
+    ],
+    [
+      "CO-B:B-CO-R077.05",
+      "1fdbf7b0d0c3e1f9c12043adc7b64d6494d37d966e9ed326f674c79812480930",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary need/help and speech under same actor-local circumstances; received promise is not a disclosure request."
+    ],
+    [
+      "CO-B:B-CO-R077.05a",
+      "b28541d3a8930c78f504b100dcd7c3363298e13d47bcf9389fb2b2d18fb646e7",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary actual and apprehended authority independently of need; R26 recipient qualification is not power-sensitive formulation."
+    ],
+    [
+      "CO-B:B-CO-R077.06",
+      "cdcccac2bb2a137a818426946466f36da8fd188d5d337f1a0ceaf509cfa9f2f4",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary actual privacy opportunity and actor-owned lexical choice; limited projection is not relation-specific readiness."
+    ],
+    [
+      "CO-B:B-CO-R077.06a",
+      "09140162970c910d29343c7a857a9e4488bd461b0dd0a198437f80339cd7abca",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary reciprocal lived history, not seeded trust score; compare actual selection."
+    ],
+    [
+      "CO-B:B-CO-R077.06b",
+      "d4dbed58f832aeacc78b14ff5c17f28a9af323b88a4f3a4d759dc34106c69d74",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary particular addressee at same history/fact, not mere audibility."
+    ],
+    [
+      "CO-B:B-CO-R077.07",
+      "1a76f1ae462814f45528efa47759c9ba727f4fa8b0f36d3d10f7c32e34392834",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary current task occupancy and actually selected articulation; no invented intention."
+    ],
+    [
+      "CO-B:B-CO-R077.07a",
+      "853ed2f9cbfcfeac6ed2ec4e3093b1f8a00d4a90f7f6c6cf5da16a650e0efd40",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary qualified self-access independently of task; analyst information is not formulation."
+    ],
+    [
+      "CO-B:B-CO-R077.08",
+      "cb0a436861baf2d6d681b1315867683e7790f98e1823bb43e6bf09128378de43",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Compare actor-local self-access and actual attempted articulation at same analyst-known fact; finite projection is not actor formulation."
+    ],
+    [
+      "CO-B:B-CO-R077.09",
+      "bb201a6b840f521ae330aa29955ad09f9810197cdb34025c62d26803f0345aee",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary shared side-by-side activity vs direct question with held fact and independent other; prior repair/receipt does not establish increased speakability."
+    ],
+    [
+      "CO-B:B-CO-R077.10",
+      "265660531a41e7cf0f2bb8b731ad8c690b0f6973a64ea38f94d3e273c6cfcd03",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Vary stranger vs partner and painful vs mundane content; no monotone trust/revelation function."
+    ],
+    [
+      "CO-B:B-CO-R077.11",
+      "c11994d08b7a4c0937d4b8081026084ad3dfc533174aa0c296c0c85efd2fac36",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Matched fact, addressee, shared task, others present, power and self-knowledge contrasts; do not infer from generic speech."
+    ],
+    [
+      "CO-B:B-CO-R078.01",
+      "7d48c08d27d6db89380a7193cc8524bf4e968ea5a9088d130f7330dcc581e99d",
+      [
+        "undertaking_optional_private_afterlife",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Independently vary access and intention; qualified option is not intention to ask."
+    ],
+    [
+      "CO-B:B-CO-R078.02",
+      "99de001e22f63d28cd5fcec58adb683a73a8a7bc3c2ace133570211291de3a13",
+      [
+        "undertaking_optional_private_afterlife",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Separately vary intention and readiness; selected ORIENT does not prove either."
+    ],
+    [
+      "CO-B:B-CO-R078.03",
+      "6c4e7d00c272a23440b0dd88f9449dfb2c6711db24cefb07768c49d3a8b8bcd4",
+      [
+        "undertaking_optional_private_afterlife",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Separately vary readiness and actual performed lexical articulation; cadence is not readiness."
+    ],
+    [
+      "CO-B:B-CO-R078.04",
+      "842fad862bbc32282bc1639fe4ffe280ce0b0174cb2de82f226f877c95c9f9cb",
+      [
+        "audible",
+        "joined"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Actual authored speech with different access and selected receipt; no comprehension or broad actor-originated lexical disclosure."
+    ],
+    [
+      "CO-B:B-CO-R078.05",
+      "d2de24ded20b680f3ea3f49843c3c08abb172e1625c527de02cc45b4918004e1",
+      [
+        "joined",
+        "undertaking_optional_private_afterlife"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Optional memory/rehearsal following actual selected receipt; not general durable change or technique causality."
+    ],
+    [
+      "CO-B:B-CO-R078.06",
+      "d1eb1d1c406aa6dfa9e7aa22911886b3b6c7a2c61faeac5779315304dd581097",
+      [
+        "audible",
+        "joined",
+        "undertaking_optional_private_afterlife"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Actual access and selected receipt can diverge, actual selected receipt and formation can diverge. Other transitions not separately established."
+    ],
+    [
+      "CO-B:B-CO-R079.01",
+      "dcc3813f1b529f766e6a855590c13e662f2128f1d39f9f22591459d3b099ba09",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Require actual situated truthful disclosure with separate evidence of proposition truth and actor authority, not merely SAY."
+    ],
+    [
+      "CO-B:B-CO-R079.02",
+      "1b439802ba40eafbd38e6caef5c2b9400ff2ceb45095e5f9b451105fde947d5d",
+      [
+        "self"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Distinguish knowing deception from sincere inaccurate self-account; B19 operative mistaken claim is not intentional lie."
+    ],
+    [
+      "CO-B:B-CO-R079.03",
+      "2b5f99dd2aba0aa0933805975693a4dbf1aa38485de62ee69457b15009e74771",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual incomplete story/partial truth with separately qualified evidence, not generic finite output."
+    ],
+    [
+      "CO-B:B-CO-R079.04",
+      "4cdb35ab706bf49d9355c13e46673b22e886bb2c80215d4a04672c1b1a2bda51",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual joking as practical move with situated relation and consequences, not tone label."
+    ],
+    [
+      "CO-B:B-CO-R079.05",
+      "b16104903225398881e20e452755b17e461f3597ca05829ef265e5dfb7bd63e1",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual uncertainty/inability to formulate vs deliberate non-answer; no hidden fact disclosure compelled."
+    ],
+    [
+      "CO-B:B-CO-R079.06",
+      "1c861020e63a865d404cc02797f89c118fedc4fb0a9f0d087129d1d6b0e4447a",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual independently selected refusal, not simply unselected ORIENT or no reception."
+    ],
+    [
+      "CO-B:B-CO-R079.06a",
+      "0b30dde2f1a06534c0e0646135e8775b219438b29c41bbfca18bf93ad6d6ef12",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual accidental overdisclosure with intention and audience receipt separately qualified; finite projection exclusions not proof."
+    ],
+    [
+      "CO-B:B-CO-R079.07",
+      "3760178526a7d45557b943eaddda20bd0441357f69f4b74a4e79f3594c0f4a4c",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual silence in situated care/resistance history; no automatic inhibition or inferred refusal."
+    ],
+    [
+      "CO-B:B-CO-R079.08",
+      "b487777b262aae38b978268161c3a33eee0eafa6ec29194ba6c23a37cd2aa9b5",
+      [
+        "self"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual knowingly false assertion, independent belief formation, practical cost/benefit and correction without rewritten history; not B19 sincere mistake."
+    ],
+    [
+      "CO-B:B-CO-R079.09",
+      "d4ab9f035bebb21843a9453d0c131b0f894db1827e1176f86e0771236c1856e8",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Distinguish actor-owned historical formation from rendered confession and trust; controlled tests do not establish arbitrary narrative/selection independence."
+    ],
+    [
+      "CO-B:B-CO-R080.01",
+      "b3eb04a5d2791289acfcb927ccfe0468d02401fa67a9c40742086804e0a0bee8",
+      [
+        "undertaking_optional_private_afterlife",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual ordinary actor-owned selection exists in R26, but no matched storyteller/intimacy optimization contrast; source/provider authority not generalized."
+    ],
+    [
+      "CO-B:B-CO-R080.02",
+      "aa267835db85282992f4f9d044143dd653eb8444baab9c87a0283f252110dbb9",
+      [
+        "undertaking_optional_private_afterlife",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "No trust-as-automatic-reward proof or platform behavior qualification; distinguish historical uptake from product metric."
+    ],
+    [
+      "CO-B:B-CO-R080.03",
+      "2a215fb020affffbef8b0cceb4faafe419a3b172fe909d13e079ad020e741a16",
+      [
+        "undertaking_optional_private_afterlife",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Independent lawful affection, refusal, cruelty, boredom and unseen other activity from actual history; no scripted reward."
+    ],
+    [
+      "CO-B:B-CO-R080.04",
+      "a638aefc3fb046925c8ccb1b271d17fa5fd10cbd7fc75207bf9766d39333bb34",
+      [
+        "undertaking_optional_private_afterlife",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual production selector and policy constraints, not a sourcefree callback or renderer, needed to assess satisfaction/retention/sales pressure."
+    ],
+    [
+      "CO-B:B-CO-R081.01",
+      "01c343932f837884206477968644a7a7eff46dde352de93031a666e09f92d317",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Product reward/content route semantics and actor historical authority need competent product owner examination; not inferred from fictional event."
+    ],
+    [
+      "CO-B:B-CO-R081.02",
+      "cedf5211e69c0b9cbf07675cfc1a89588197376b668f09d9f3961cfb76adcec8",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Achievement targets require product/UX/economy evidence beyond runtime controlled witnesses."
+    ],
+    [
+      "CO-B:B-CO-R081.03",
+      "3cf4fe7e0d0b951131763d9ec29120d95fd58422a82421f24d237224505d3278",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Revenue-driven dependency requires product incentive and actual platform evidence, not inferred from material dependency."
+    ],
+    [
+      "CO-B:B-CO-R081.04",
+      "7595de8598f28b5bf9180241bae2658e61473d7fb02502c9207693bd389369dd",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Platform noncoercion and fictional moral agency require separate product and runtime adjudication."
+    ],
+    [
+      "CO-B:B-CO-R081.05",
+      "bed783a238f9fcf0ce2f940fc2f58af7985496cab98d2ed9d7e84384a2cedec6",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Actual ordinary chore versus dramatic scene consequence must be assessed without assuming product priority from runtime tags."
+    ],
+    [
+      "CO-B:B-CO-R081.06",
+      "fe9d9596cf5c49600cc41de4d8a9eab1753e3acb63db4067e54bc6f4de0556d3",
+      [],
+      "UNASSESSED_PRODUCT_POLICY_OWNER_SCOPE",
+      "Product success measures must be assessed separately from emotional change; no empirical/product inference."
+    ],
+    [
+      "CO-B:B-CO-R082.01",
+      "04b6ccc24c0ae4dbf3a29b4c114cb6e5e6c656a24d0aff7f6a1e6b6bb5f00acd",
+      [
+        "own",
+        "vocal_manner_not_disclosed_meaning"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Own actual expressive cue and later independent formation, observer hears cadence but not private unease or complete explanation."
+    ],
+    [
+      "CO-B:B-CO-R082.02",
+      "a63682a3d8edde4a6deea7ad168f1c079ff19466527e8d32eed5673463e03428",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Physical vocal occurrence persists when hearing blocked; recipient/access and selected receipt vary. Actual lexical understanding and all observer effects unproved."
+    ],
+    [
+      "CO-B:B-CO-R082.03",
+      "08c4dc94cf822a84a3ce36b9af93ec9f777e63be99a045e8b3e6ebe7144e4e82",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "undertaking_optional_private_afterlife"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Finite surface/packet exclusions witnessed, not proof of general no-leak under all capable-model outputs."
+    ],
+    [
+      "CO-B:B-CO-R082.04",
+      "d212190d621062edc826a2b65697adc4c2e8da8a2567272b75375fc95756c45a",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "own"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Actual newly acquired meaning intentionally entering the tip versus analyst-state leakage needs distinct actor-selected lexical act and receiver evidence; finite projection alone is not proof."
+    ],
+    [
+      "CO-A:CO-A-R56.C02.03",
+      "6f39d80838bd76b269bd92309a5b2f92fc739b82e6e1a8bf2f0983cfa1899310",
+      [
+        "vocal_manner_not_disclosed_meaning"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Readiness vs articulation needs separate actual variation, not performed speech alone."
+    ],
+    [
+      "CO-A:CO-A-R56.C02.04",
+      "df13cc68d8a5af6eafce4c61739ca731df406bbca1aed503b3035abd9e34b361",
+      [
+        "audible",
+        "joined"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Authored speech separately received or not; actual understanding and general disclosure not demonstrated."
+    ],
+    [
+      "CO-A:CO-A-R56.C02.05",
+      "910bf1636337b2feccf27f639e8bfa27e0506d1470e7cd63714f5010b5ea9b14",
+      [
+        "joined",
+        "undertaking_optional_private_afterlife"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Selected receipt and optional formation/rehearsal distinct; broad durable change remains unassessed."
+    ],
+    [
+      "CO-A:CO-A-R56.C03.03",
+      "fca0f580d7eaf3baa6c0c8e29d9b6b14f4d27a5239e0a2ed12140f0046e4d238",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "self"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Partial truth needs actual grounded claim and distinct evidence/intent; no lexical disclosure witness here."
+    ],
+    [
+      "CO-A:CO-A-R56.C03.06",
+      "cfecdb6c21c8f07c0b013d95e12c8a9c90f4bb5b2311c409b5deb182c24dbe6c",
+      [
+        "undertaking_optional_private_afterlife",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Selected refusal/silence distinct from unselected recipient ORIENT, no action or blocked access."
+    ],
+    [
+      "NEIGHBOR-A:NEI-A-R050.C04",
+      "1ea0877ca471ee6c6fcb17d09e3e207c3f85bc2c3ed385fbfc449dda176265d2",
+      [
+        "own",
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Actual public cue, limited sensory surface, optional actor-local receipt/afterlife distinct; intention, narrator and broad lexical disclosure remain unassessed."
+    ],
+    [
+      "NEIGHBOR-A:NEI-A-R052.C01",
+      "3c8ef4ffb42ee99db351576f5882231596e3777427660e07692f0aaee7e8b313",
+      [
+        "own",
+        "affect"
+      ],
+      "PARTIAL_BOUNDED_CORRESPONDENCE",
+      "Own performed vocal reception and optional subsequent affect/action distinguished; not generalized self-understanding."
+    ],
+    [
+      "NEIGHBOR-A:NEI-A-R055.C02",
+      "7da5c94fc3cbd8d2d36402a8d6b2fa84f4f9d2162fe30e235fdb7f0e96f4592f",
+      [
+        "vocal_manner_not_disclosed_meaning",
+        "audible"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Guest presence altering continuing conversation needs actual independent addressee and presence variation, not mere audibility."
+    ],
+    [
+      "NEIGHBOR-B:NB-R062.C7",
+      "99f5aeccda8680f556e8c6df263880c08e89a896ce126ce12aa1ef2436e40864",
+      [
+        "own",
+        "affect"
+      ],
+      "UNASSESSED_AT_REQUIRED_SCOPE_ADJACENT_BOUNDARY_ONLY",
+      "Own vocal receipt and later optional affect do not demonstrate subsequent self-understanding."
+    ]
+  ],
+  "residuals": [
+    [
+      "relation_specific_speakability",
+      [
+        "CO-B:B-CO-R077",
+        "CO-B:B-CO-R077.01",
+        "CO-B:B-CO-R077.02",
+        "CO-B:B-CO-R077.02a",
+        "CO-B:B-CO-R077.03",
+        "CO-B:B-CO-R077.03a",
+        "CO-B:B-CO-R077.04",
+        "CO-B:B-CO-R077.04a",
+        "CO-B:B-CO-R077.05",
+        "CO-B:B-CO-R077.05a",
+        "CO-B:B-CO-R077.06",
+        "CO-B:B-CO-R077.06a",
+        "CO-B:B-CO-R077.06b",
+        "CO-B:B-CO-R077.07",
+        "CO-B:B-CO-R077.07a",
+        "CO-B:B-CO-R077.08",
+        "CO-B:B-CO-R077.09",
+        "CO-B:B-CO-R077.10",
+        "CO-B:B-CO-R077.11"
+      ],
+      "Qualify actual same-fact articulation across independently varied history, addressee, authority, task, body and self-access, including legitimate no speech. No trust/revelation ladder.",
+      "Existing CO constitutive actor recruitment/expression and NEIGHBOR encounter owners"
+    ],
+    [
+      "distinct_disclosure_transitions",
+      [
+        "CO-B:B-CO-R078",
+        "CO-B:B-CO-R078.01",
+        "CO-B:B-CO-R078.02",
+        "CO-B:B-CO-R078.03",
+        "CO-B:B-CO-R078.04",
+        "CO-B:B-CO-R078.05",
+        "CO-B:B-CO-R078.06"
+      ],
+      "Keep access, intention, readiness, actual articulation, uptake and durable change distinct. Reuse actual qualified reception and optional formation witnesses; do not infer earlier transitions.",
+      "Existing CO/NEIGHBOR actor selection and experience owners"
+    ],
+    [
+      "strategic_actor_owned_expression",
+      [
+        "CO-B:B-CO-R079",
+        "CO-B:B-CO-R079.01",
+        "CO-B:B-CO-R079.02",
+        "CO-B:B-CO-R079.03",
+        "CO-B:B-CO-R079.04",
+        "CO-B:B-CO-R079.05",
+        "CO-B:B-CO-R079.06",
+        "CO-B:B-CO-R079.06a",
+        "CO-B:B-CO-R079.07",
+        "CO-B:B-CO-R079.08",
+        "CO-B:B-CO-R079.09"
+      ],
+      "Qualify truth, knowledge, uncertainty, omission, lying, joke, refusal and inadvertent overdisclosure against independently changing listeners and world; preserve sincere mistake and ordinary silence.",
+      "Existing CO/NEIGHBOR semantic and expression owners"
+    ],
+    [
+      "independent_selection_not_optimization",
+      [
+        "CO-B:B-CO-R080",
+        "CO-B:B-CO-R080.01",
+        "CO-B:B-CO-R080.02",
+        "CO-B:B-CO-R080.03",
+        "CO-B:B-CO-R080.04"
+      ],
+      "Assess actor-owned lawful choices and ordinary tasks separately from any storyteller or product selection; no automatic intimacy/content reward.",
+      "Existing CO/NEIGHBOR actor owners and product governance"
+    ],
+    [
+      "product_noncommodification",
+      [
+        "CO-B:B-CO-R081",
+        "CO-B:B-CO-R081.01",
+        "CO-B:B-CO-R081.02",
+        "CO-B:B-CO-R081.03",
+        "CO-B:B-CO-R081.04",
+        "CO-B:B-CO-R081.05",
+        "CO-B:B-CO-R081.06"
+      ],
+      "Separate actual fictional events from reward design, monetization and platform noncoercion. Route product evidence, do not credit organism witness as product proof.",
+      "Existing SOROK product and competent governance owners"
+    ],
+    [
+      "limited_tip_actual_new_meaning",
+      [
+        "CO-B:B-CO-R082",
+        "CO-B:B-CO-R082.01",
+        "CO-B:B-CO-R082.02",
+        "CO-B:B-CO-R082.03",
+        "CO-B:B-CO-R082.04"
+      ],
+      "Distinguish actual actor-owned lexical expression of acquired meaning from finite source projection exclusion; preserve separate actual access and reception, no universal privacy claim.",
+      "Existing CO/NEIGHBOR expression and MII owners"
+    ]
+  ],
+  "qualification": "Full selected group scope accounting including distinct product-policy scope; no whole adequacy/absence claims. G4 B22 pins and prior actual witness identities conserved."
+}
