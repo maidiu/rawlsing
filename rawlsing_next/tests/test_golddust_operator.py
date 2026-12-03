@@ -140,6 +140,19 @@ def test_phased_dispatch_requires_independent_successor_and_conserves_selection(
         out,code=g.dispatch(a,tmp_path,resolve_next=lambda:successor)
         assert code==2 and out["completed_phases"]==["prepare"] and calls==["prepare"]
         assert reason in out["holds"][0]
+    # A fresh invocation after delayed custody starts at the independently
+    # selected reopen. Do not replay prepare or credit it to this invocation.
+    calls.clear()
+    out,code=g.dispatch(b,tmp_path,resolve_next=lambda:pytest.fail("terminal reopen"))
+    assert code==0 and calls==["reopen"]
+    assert out["completed_phases"]==["reopen"]
+    assert out["prior_phases_not_executed_here"]==["prepare"]
+    legacy=copy.deepcopy(a)
+    legacy["operational_selection"]["closure"].pop("execution_protocol")
+    calls.clear()
+    with pytest.raises(Hold,match="PHASED_PROTOCOL_REQUIRED"):
+        g.dispatch(legacy,tmp_path)
+    assert calls==[]
     calls.clear()
     monkeypatch.setattr(g.subprocess,"run",lambda *a,**k:type("Result",(),{"returncode":17})())
     out,code=g.dispatch(a,tmp_path,resolve_next=lambda:pytest.fail("refused producer must stop"))

@@ -248,6 +248,16 @@ def dispatch_phased(plan, runtime, *, resolve_next):
     # Deep copy immutable selection to prevent mutable caller/callback aliasing.
     selected = json.loads(json.dumps(selection))
     sid = plan.get("source_id")
+    # The independently current owner may return a later phase on a fresh
+    # invocation (e.g. after an interruption while waiting for custody).
+    # The native phase authenticates its prior artifacts; never claim we ran
+    # the earlier phases, nor skip any phase within this invocation.
+    initial = validated_invocations(plan, runtime, head)
+    require(len(initial) == 1 and initial[0][0] in phases,
+            "GOLDDUST_EXPECTED_SINGLE_NEXT_PHASE")
+    start = phases.index(initial[0][0])
+    prior_phases = phases[:start]
+    phases = phases[start:]
     completed = []
     previous = None
     observed_index_sha = None
@@ -277,7 +287,6 @@ def dispatch_phased(plan, runtime, *, resolve_next):
             result = subprocess.run([sys.executable, *argv[1:]], cwd=runtime, check=False,
                                     env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
             require(result.returncode == 0, "GOLDDUST_NATIVE_PHASE_REFUSED:" + str(result.returncode))
-            completed.append(phase)
             # Observations constrain subsequent owner-issued pins; they are
             # never written as authority or used to generate successor plans.
             if phase == "build-physical":
@@ -286,9 +295,11 @@ def dispatch_phased(plan, runtime, *, resolve_next):
                 observed_pins = {key: (digest(Path(pin)), digest(Path(out)/"prepare.receipt.json"))
                                  for key, (out, pin) in material["custody"].items()}
             previous = material
+            completed.append(phase)
         except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
             return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
-                    "completed_phases": completed, "refused_phase": phase,
+                    "completed_phases": completed, "prior_phases_not_executed_here": prior_phases,
+                    "refused_phase": phase,
                     "holds": [str(exc)], "production_certified": False}, 2
         if phase != phases[-1]:
             try:
@@ -298,38 +309,22 @@ def dispatch_phased(plan, runtime, *, resolve_next):
                         ";".join(plan.get("holds", []) if isinstance(plan, dict) else []))
             except (Hold, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError, RuntimeError) as exc:
                 return {"product": "GOLDDUST", "source_id": sid, "status": "HELD_PHASE_CONTINUATION",
-                        "completed_phases": completed, "awaiting_phase": phases[len(completed)],
+                        "completed_phases": completed, "prior_phases_not_executed_here": prior_phases,
+                        "awaiting_phase": phases[len(completed)],
                         "holds": [str(exc)], "production_certified": False}, 2
     return {"product": "GOLDDUST", "source_id": sid, "status": "OWNER_SELECTED_COLD_REOPEN_EXECUTED",
-            "completed_phases": completed, "production_certified": False}, 0
+            "completed_phases": completed, "prior_phases_not_executed_here": prior_phases,
+            "production_certified": False}, 0
 
 
 def dispatch(plan, runtime, *, resolve_next=None):
     if (plan.get("operational_selection") or {}).get("closure", {}).get("execution_protocol") == PHASED_PROTOCOL:
         require(callable(resolve_next), "GOLDDUST_CURRENT_RESOLVER_REQUIRED")
         return dispatch_phased(plan, runtime, resolve_next=resolve_next)
-    head = git(runtime, "rev-parse", "HEAD").decode().strip()
-    invocations = validated_invocations(plan, runtime, head)
-    require([phase for phase, _ in invocations] != ["build-physical"],
-            "GOLDDUST_PHYSICAL_ONLY_IS_NOT_PREPARATION")
-    # Do not execute a dirty operator checkout. The native runner checks its
-    # own exact HEAD again, including independently current provider decisions.
-    require(not git(runtime, "status", "--porcelain", "--untracked-files=all").strip(),
-            "GOLDDUST_RUNTIME_WORKTREE_DIRTY")
-    executed = []
-    for phase, argv in invocations:
-        result = subprocess.run(argv, cwd=runtime, check=False,
-                                env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
-        if result.returncode:
-            return {"product": "GOLDDUST", "status": "HELD_NATIVE_PHASE_REFUSED",
-                    "source_id": plan["source_id"], "completed_phases": executed,
-                    "refused_phase": phase, "returncode": result.returncode}, 2
-        executed.append(phase)
-    return {"product": "GOLDDUST", "source_id": plan["source_id"],
-            "status": ("OWNER_SELECTED_COLD_REOPEN_EXECUTED" if "reopen" in executed
-                       else "OWNER_SELECTED_PREPARE_EXECUTED__COLD_REOPEN_NOT_RUN"),
-            "completed_phases": executed, "production_certified": False}, 0
-
+    # Historical diagnostic entrypoints remain available directly. A static
+    # plan bypasses the exact phase-provider and continuity checks; it is not
+    # a valid selection for the one-command product.
+    raise Hold("GOLDDUST_PHASED_PROTOCOL_REQUIRED")
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="GOLDDUST",

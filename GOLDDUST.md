@@ -70,3 +70,15 @@ registry, architecture or production selection is established here.
 ## Phased owner dispatch (R9 candidate)
 
 The R8 static plan cannot know future receipt pins. The common operator now supports an owner-selected `GOLDDUST_PHASED_OWNER_DISPATCH@1` closure with an exact contiguous phase sequence ending in reopen, immutable bound identity (source ID, qualified file/canonical config pins, partition variable and carrier directory), and per-phase exact provider path/SHA. The incumbent resolver returns one next-phase invocation at a time; after successful execution the operator reconsults the same resolver, requiring unchanged selection, exact runtime, source/config/physical-index continuity and prepare/reopen custody. The owner/custodian, not the operator, supplies independently held new pins. Missing, repeated or incompatible successor plans stop with completed phases disclosed. Generated-source fixture tests do not grant native rights. The incumbent #1445 resolver/host custodian still must implement and receive the exact native selection and successor-plan mechanism. No changes to the native runner or its 12 ABI owners, projection, mapping, decoder or physical/logical format. Preserve historical pins and products; do not accept wave-agent patches by default.
+
+### Lifecycle receiving correction
+
+The one-command product requires phased owner dispatch; legacy diagnostics remain
+available through their existing direct entrances. On a fresh invocation the
+current independently selected next phase may be a suffix of the immutable
+sequence. The native phase still authenticates all required prior custody; the
+operator reports prior phases not executed here and never skips a phase inside
+one invocation. A failed/incomplete physical or preparation phase still requires
+competent owner reconciliation of its immutable receipts; no automatic pin minting
+or deletion. The joined generated-source court exercises the exact resolver
+candidate and pinned provider subprocess, with synthetic external owner decisions.

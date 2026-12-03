@@ -700,7 +700,64 @@ class GoldDustBoundProfileReceivingTests(unittest.TestCase):
                     return full_dispatch_plan(phase,["--profile-file",str(full_profile),"--profile-sha256",digest(full_profile),
                         "--construction-provider",str(full_provider),"--construction-provider-sha256",digest(full_provider),
                         "--partition-plan",str(path),"--partition-plan-sha256",digest(path),"--require-whole-wave"])
-                outcome,code=dispatch(full_start,repo,resolve_next=full_custodian)
+                # Exact incumbent resolver source is fetched separately by CI.
+                # It runs its real selected-owner gate and pinned owner-provider
+                # subprocess. Only external GitHub/owner decisions are synthetic.
+                import os, importlib.util
+                resolver_path=os.environ.get("GOLDDUST_JOINED_RESOLVER")
+                if resolver_path:
+                    spec=importlib.util.spec_from_file_location("golddust_joined_resolver",resolver_path)
+                    resolver=importlib.util.module_from_spec(spec)
+                    spec.loader.exec_module(resolver)
+                    packet=root/"joined-phase-packet.json"
+                    # This provider lives outside the clean checkout. It only
+                    # reads a fixture custody packet; no native authority.
+                    full_provider.write_text(full_provider.read_text()+
+                        '\ndef resolve_golddust_phase(*,selection,local_root):\n'
+                        '    import json\n'
+                        '    return json.loads(Path('+repr(str(packet))+').read_text())\n')
+                    # Re-pin fixture provider after adding resolver callback.
+                    for phase in ("prepare","reopen"):
+                        selected_full["closure"]["phase_providers"][phase]["sha256"]=digest(full_provider)
+                    c=selected_full["closure"]
+                    def git(*args):
+                        return subprocess.check_output(["git","-C",str(repo),*args],text=True).strip()
+                    c.update(tree_sha=git("rev-parse","HEAD^{tree}"),
+                        entrypoint_blob=git("rev-parse","HEAD:"+c["entrypoint"]),
+                        dependencies={"whole_checkout_tree":git("rev-parse","HEAD^{tree}")},
+                        source_sha256=cfg.active_source_sha256,
+                        base_file_sha256=digest(config_path),
+                        base_canonical_sha256=canonical_config_hash(cfg),
+                        runtime_config_sha256=canonical_config_hash(cfg),
+                        owner_gate="TEST_ONLY",host_scope="TEST_ONLY",
+                        owner_phase_provider=c["phase_providers"]["prepare"])
+                    selected_full.update(selection_class="PROVISIONAL_OWNER_DISPATCH",
+                        selection_authority="EXISTING_CONSTRUCTION_OWNER_DISPATCH__REPORTED_NOT_NEW_GRANT")
+                    source_spec={"source_id":cfg.source_id,
+                        "identity":{"source_sha256":cfg.active_source_sha256},
+                        "metadata_pin":{"file_sha256":digest(config_path),
+                                        "canonical_sha256":canonical_config_hash(cfg)}}
+                    state={"development_frontiers":{},"protected_baseline":{"head":"a"*40},
+                           "operational_selection":{cfg.source_id+":prepare":selected_full}}
+                    def joined(raw):
+                        step=raw["invocation_plan"][0]
+                        argv=step["argv"]
+                        names=("physical-plan","physical-plan-sha256") if step["phase"]=="build-physical" else (
+                            "profile-file","profile-sha256","partition-plan","partition-plan-sha256")
+                        packet.write_text(json.dumps({"phase":step["phase"],"holds":[],
+                            "inputs":{name.replace("-","_"):argv[argv.index("--"+name)+1] for name in names}}))
+                        result=resolver.selected_owner_dispatch(source_spec,state,{},[],"prepare",
+                            repo,root,lambda *_:True,protected_reader=lambda:"a"*40)
+                        self.assertEqual(result["holds"],[],result)
+                        self.assertFalse(result["execution_authorized"])
+                        self.assertFalse(result["production_certified"])
+                        # operational_main merges metadata spec into this packet.
+                        return source_spec|result
+                    full_start=joined(full_start)
+                    successor=lambda:joined(full_custodian())
+                else:
+                    successor=full_custodian
+                outcome,code=dispatch(full_start,repo,resolve_next=successor)
                 self.assertEqual(code,0,outcome)
                 self.assertEqual(outcome["completed_phases"],["build-physical","prepare","reopen"])
                 self.assertEqual(len(full_entries),2)

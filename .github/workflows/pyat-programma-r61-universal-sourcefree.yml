@@ -59,7 +59,7 @@ jobs:
           if-no-files-found: ignore
 
   golddust-focused:
-    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201'
+    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201' || github.head_ref == 'agent/golddust-b-r9-lifecycle-receiving-20261203'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -78,6 +78,11 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
           git status --porcelain --untracked-files=all
+          git fetch --no-tags --depth=1 origin 41e60564924caf4747bf50041fdaa9989d534428
+          export GOLDDUST_JOINED_RESOLVER="$RUNNER_TEMP/golddust-joined/resolve_config.py"
+          mkdir -p "$(dirname "$GOLDDUST_JOINED_RESOLVER")"
+          git show 41e60564924caf4747bf50041fdaa9989d534428:WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py > "$GOLDDUST_JOINED_RESOLVER"
+          test "$(git hash-object "$GOLDDUST_JOINED_RESOLVER")" = c9c5fb4332c328e4f4f9bd8de66fe759a41dbc5a
           python -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_pre553_partition_projection.py rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_unresolved_response_country.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_pre553_country_numeric_carrier.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_golddust_operator.py --junitxml=golddust-focused-sourcefree.xml
       - uses: actions/upload-artifact@v4
         if: always()
