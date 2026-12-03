@@ -11,6 +11,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -204,6 +206,8 @@ G4_COMPONENTS = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/COMPONENT_STATUS.js
 G4_PARITY = "PYAT_CONTROL_ROOM/PROGRAMMA_PYAT/05_ROADMAP/FUNCTION_PARITY.jsonl"
 MODES = ("metadata", "testonly", "construct", "prepare", "query")
 EVENT_PREFIX = "G4_CURRENTNESS_R1 "
+PHASED_PROTOCOL = "GOLDDUST_PHASED_OWNER_DISPATCH@1"
+OWNER_PHASE_MARKER = "GOLDDUST_OWNER_DISPATCH_R1 "
 
 
 def exact_sha(s):
@@ -535,6 +539,25 @@ def trial_main(args):
 
 def current_owner_dispatch(receipt, closure):
     """Recover an already issued owner dispatch; never authenticate a new grant."""
+    if closure.get("execution_protocol") == PHASED_PROTOCOL:
+        # This binds a user/owner selection, NOT a source-use or retention grant.
+        # No native selection is made here. G4 must receive the actual decision.
+        try:
+            cid = receipt["comment_id"]
+            if type(cid) is not int or cid <= 0 or receipt["author"] != "maidiu":
+                return False
+            c = gh_json(f"repos/maidiu/rawlsing/issues/comments/{cid}")
+            closure_sha = sha_bytes(json.dumps(closure, sort_keys=True, separators=(",", ":"),
+                                                allow_nan=False).encode("utf8"))
+            marker = OWNER_PHASE_MARKER + closure_sha
+            return (c["id"] == cid and c["user"]["login"] == receipt["author"]
+                    and c["author_association"] == "OWNER"
+                    and c["updated_at"] == receipt["updated_at"]
+                    and sha_bytes(c["body"].encode("utf8")) == receipt["body_sha256"]
+                    and receipt["closure_sha256"] == closure_sha
+                    and c["body"].splitlines().count(marker) == 1)
+        except (KeyError, OSError, ValueError, TypeError, subprocess.CalledProcessError):
+            return False
     if (receipt.get("comment_id") != 7249405896 or receipt.get("author") != "maidiu"
             or receipt.get("updated_at") != "2026-11-29T02:24:14Z"):
         return False
@@ -572,7 +595,136 @@ def current_owner_completion(receipt, closure):
         return False
 
 
-def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local_root, receipt_reader, completion_reader=current_owner_completion):
+
+def exact_digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+def read_golddust_owner_phase(selection, runtime_root, local_root):
+    """Ask the selected incumbent owner provider for independently held inputs.
+
+    Only a read-only custody resolution callback is allowed here. It must not
+    decode source data, construct carriers or issue source/retention permission.
+    The native runner independently checks current source/retention at use.
+    """
+    provider = selection["closure"]["owner_phase_provider"]
+    # Reuse the exact-byte provider loader of the common runtime, not importlib
+    # cache resolution or a new loader. Only metadata is returned to this resolver.
+    program = """
+import json, sys
+from tools.pyat_src04_original_preparation import load_provider
+from pathlib import Path
+request = json.load(sys.stdin)
+provider = request["selection"]["closure"]["owner_phase_provider"]
+adapter = load_provider(Path(provider["path"]), provider["sha256"], entrypoint="resolve_golddust_phase")
+result = adapter.resolve_golddust_phase(selection=request["selection"], local_root=request["local_root"])
+print(json.dumps(result, sort_keys=True, allow_nan=False))
+"""
+    result = subprocess.run([sys.executable, "-c", program], cwd=runtime_root,
+        input=json.dumps({"selection": selection, "local_root": str(local_root)}),
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60,
+        env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"}, check=True)
+    return json.loads(result.stdout)
+
+
+def selected_phased_owner_dispatch(spec, state, events, mode, runtime_root, local_root,
+                                    selection, out, fatal, phase_reader=None,
+                                    protected_reader=None):
+    """Extend the incumbent selection only; never select a candidate ourselves."""
+    c = selection["closure"]
+    head, tree, entry = c.get("implementation_sha"), c.get("tree_sha"), c.get("entrypoint")
+    deps, phases = c.get("dependencies"), c.get("phases")
+    providers, resolver_provider = c.get("phase_providers"), c.get("owner_phase_provider")
+    identity = c.get("bound_identity")
+    sid = spec["source_id"]
+    if (mode != "prepare" or entry != "tools/pyat_src04_original_preparation.py"
+            or not exact_sha(head) or not exact_sha(tree) or not exact_sha(c.get("entrypoint_blob"))
+            or not isinstance(deps, dict) or deps.get("whole_checkout_tree") != tree
+            or not all(exact_sha(v) for v in deps.values())
+            or not c.get("owner_gate") or not c.get("host_scope")
+            or phases not in (["build-physical","prepare","reopen"], ["prepare","reopen"], ["reopen"])
+            or not isinstance(identity, dict) or set(identity) != {"source_id",
+                "qualified_config_file_sha256","qualified_config_canonical_sha256",
+                "partition_variable","carrier_directory"}
+            or identity.get("source_id") != sid
+            or not exact_digest(identity.get("qualified_config_file_sha256"))
+            or not exact_digest(identity.get("qualified_config_canonical_sha256"))
+            or identity.get("qualified_config_canonical_sha256") != c.get("runtime_config_sha256")
+            or not isinstance(identity.get("partition_variable"), str) or not identity["partition_variable"]
+            or not isinstance(identity.get("carrier_directory"), str)
+            or not Path(identity["carrier_directory"]).is_absolute()
+            or not isinstance(providers, dict) or set(providers) != set(phases or ())
+            or any(not isinstance(p, dict) or set(p) != {"path","sha256"}
+                   or not isinstance(p["path"], str) or not Path(p["path"]).is_absolute()
+                   or not exact_digest(p["sha256"]) for p in providers.values())
+            or resolver_provider not in providers.values()):
+        fatal.append("INCOMPLETE_GOLDDUST_PHASED_OWNER_CLOSURE")
+    affected = {head, tree, *(deps.values() if isinstance(deps, dict) else [])}
+    for e in list(state.get("adverse_evidence", [])) + events:
+        if (e.get("head") in affected and scope_applies(e.get("scope", {}), sid, mode)
+                and e.get("kind") in ("test_fail", "defect", "rejected", "superseded")):
+            fatal.append(f"ADVERSE_EVIDENCE:{e['kind']}:{e['head']}")
+    if "completion" in selection:
+        fatal.append("GOLDDUST_COMPLETED_SELECTION_REQUIRES_EXISTING_OWNER_REUSE_DECISION")
+    holds = list(fatal)
+    if not holds:
+        try:
+            # Check protected currentness BEFORE invoking any host owner provider.
+            protected_reader = protected_reader or (lambda: gh_json(
+                "repos/maidiu/rawlsing/branches/integration/pre-main-reconciliation-r1")["commit"]["sha"])
+            if protected_reader() != state["protected_baseline"]["head"]:
+                holds.append("PROTECTED_BASELINE_DRIFT_BEFORE_PHASE_RESOLUTION")
+            def git(*args):
+                return subprocess.check_output(["git","-C",str(runtime_root),*args],
+                                               stderr=subprocess.PIPE,text=True).strip()
+            if git("rev-parse","HEAD") != head or git("rev-parse","HEAD^{tree}") != tree:
+                holds.append("SELECTED_RUNTIME_HEAD_OR_TREE_MISMATCH")
+            if git("rev-parse","HEAD:" + entry) != c["entrypoint_blob"]:
+                holds.append("SELECTED_ENTRYPOINT_BLOB_MISMATCH")
+            if git("status","--porcelain","--untracked-files=all"):
+                holds.append("SELECTED_RUNTIME_WORKTREE_DIRTY")
+            # No arbitrary shell or argv comes from the owner callback.
+            # The callback returns only exact already authorized phase input pins.
+            if not holds:
+                p = (phase_reader or read_golddust_owner_phase)(selection,runtime_root,local_root)
+                if not isinstance(p,dict) or not isinstance(p.get("holds"),list):
+                    holds.append("GOLDDUST_OWNER_PHASE_PACKET_INVALID")
+                elif p["holds"]:
+                    holds.extend("OWNER_PHASE_HOLD:" + str(h) for h in p["holds"])
+                else:
+                    phase = p.get("phase")
+                    inputs = p.get("inputs")
+                    required = ({"physical_plan","physical_plan_sha256"} if phase == "build-physical"
+                                else {"profile_file","profile_sha256","partition_plan","partition_plan_sha256"})
+                    if (set(p) != {"phase","inputs","holds"} or phase not in phases
+                            or not isinstance(inputs,dict) or set(inputs) != required
+                            or any(not isinstance(v,str) or not v for v in inputs.values())
+                            or any(not exact_digest(v) if k.endswith("_sha256")
+                                   else not Path(v).is_absolute() for k,v in inputs.items())):
+                        holds.append("GOLDDUST_OWNER_PHASE_INPUTS_INVALID")
+                    else:
+                        provider = providers[phase]
+                        args = ["--expected-head",head,"--construction-provider",provider["path"],
+                                "--construction-provider-sha256",provider["sha256"]]
+                        for k in sorted(inputs):
+                            args += ["--" + k.replace("_","-"),inputs[k]]
+                        if phase != "build-physical":
+                            args.append("--require-whole-wave")
+                        out["invocation_plan"] = [{"phase":phase,"cwd":str(Path(runtime_root).resolve()),
+                            "argv":["python","-m","tools.pyat_src04_original_preparation",phase,*args],
+                            "requires":"Existing independently current native source/retention provider"}]
+                        out["invocation_available"] = out["invocation_ready"] = True
+        except (KeyError, OSError, ValueError, TypeError, subprocess.SubprocessError) as exc:
+            holds.append("GOLDDUST_OWNER_PHASE_RESOLUTION_HELD:" + type(exc).__name__)
+    out["holds"] = sorted(set(holds))
+    out["status"] = "HQ_CURRENTNESS_HOLD" if holds else "PROVISIONAL_OWNER_DISPATCH_PLAN"
+    # The old resolver's selection/authority distinction remains unchanged.
+    out["execution_authorized"] = False
+    out["production_certified"] = False
+    return out
+
+
+def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local_root, receipt_reader, completion_reader=current_owner_completion, *, phase_reader=None, protected_reader=None):
     """Expose the incumbent owner-gated trial, not a source-read decision.
     Selection, actual runtime authorization and production certification are separate.
     No private source bytes are opened by G4.
@@ -601,6 +753,9 @@ def selected_owner_dispatch(spec, state, live, events, mode, runtime_root, local
         fatal.append("STALE_OR_FOREIGN_OWNER_DISPATCH_CLOSURE")
     if not isinstance(receipt, dict) or not receipt_reader(receipt, c):
         fatal.append("CURRENT_EXISTING_OWNER_DISPATCH_NOT_VERIFIED")
+    if c.get("execution_protocol") == PHASED_PROTOCOL:
+        return selected_phased_owner_dispatch(spec,state,events,mode,runtime_root,local_root,
+            sel,out,fatal,phase_reader=phase_reader,protected_reader=protected_reader)
     head, tree, entry = c.get("implementation_sha"), c.get("tree_sha"), c.get("entrypoint")
     deps = c.get("dependencies")
     inputs = c.get("inputs")
