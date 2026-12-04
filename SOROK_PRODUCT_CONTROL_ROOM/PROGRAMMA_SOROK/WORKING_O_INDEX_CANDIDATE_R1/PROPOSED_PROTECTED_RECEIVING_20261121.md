@@ -1,3 +1,32 @@
+## G4-B B68 — conscious availability, operative currents, historical cause and actual expressive life (2026-12-04 UTC)
+
+**41 individual source-qualified dispositions; five aggregate contexts for navigation only; no new native credit.** [Machine receipt](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B68.json) `2af43befd4c95fa892ce7925f526e6cb3055a9cd`; manifest `91017c28414e7e613f017f8465b8ae9f6004802a`, snapshot `ac9f89c59b270beea5c4aa783b85d52d57673d6b`; 119 preceding descriptors and 58 obligations exact, 120 rounds. Authenticated common B74 e4fa419b3e80592a4507846bdf6c5bf3054ff86e; 567/567 payloads, integrity OK/FK0, archive f8822ea8370f1d057722f0f840fa9c0be92a13a9a1c40b8cabb6ce498c3a56a3, manifest 47649144a60413fc7f01e3b2fb5f718e57591dde67bff560668747759f783bf4, DB 8c55c0add7b36a254f596b4508eed2e9f04de00f85d3c8581a9ae12018f41f98. Direct 3213/3598, 385 uncompared, not missing powers. B66 all 44 selected native receiving (37 newly direct, seven overlaps). B74 272 transformations, 555 memberships, 17 fronts/four undertakings; 13 outside-membership source-grain questions retained. B67 35 and B68 41 distinct residual proposals pending at frozen B74; 309 other identities including five B68 aggregate contexts. 19 incumbent full-scope relations and 16 existing transformations reused. Three validation apparatus clauses not runtime grades; five aggregate contexts not direct proposals. Pin table verified FNV64 16b064f882ee09d8 after first prepublication refusal with no writes. No new criterion/transform, runtime, common mutation or protected receipt.
+
+**Constructional determination:** D/C/B/A determinations are not four stores or a sequence. Actual memory access decrease retains skill in B19; generic repair memory never qualified private rehearsal in either arm. B14 actual selected focal receipt and technical learning separate. Standing available-but-unrecruited content remains underqualified in inspected reader, not proven absence of consciousness. B19 operative mistaken account changes cold actual WAIT/SIGNAL under controlled callback; no truth of earlier cause or spontaneous self-myth. B22 actual plural REST and B21 qualified joint CARE demonstrate plural history and actual consequence. Existing plural addressed CARE adverse (null exact address, caller third target accepted as actor-selected) not fixed. B36 synthetic generic same-sign/irrelevant-tag admission discrepancy and B41 blocked-as-situated source adverse retained. Current sustains practice, generates premise, changes salience or restrains activity; polarity alone not exhaustive. R26 actual learned audible cadence and B40 synthetic same outward cadence with multiple sources do not establish joined intentional concealment failure, face/voice difference, topic-specific understanding or full six disclosure transitions. Expression, independent observer access, interpretation, own receipt and later historical effect differ. Preserve cause, resonance, association, self-account and Other's reading. No hidden diagnosis, polish or manufactured clue.
+
+**Reciprocal HOME-local proposal:** CO HOME L44–56,93,225–245,250–267,270–288,295–365; NEIGHBOR HOME L110,186,225–231,297–319,401,433–438 and inherited H066/H165/H171. Standing availability does not imply focal recruitment, truth, intention or permission; inaccessible history can still have qualified practical effect. Candidate utterance is not actual speech. Preserve actual omitted or partial utterance, modality-specific sign, own later receipt and independent fallible reading. One act can serve multiple historical activities; do not collapse address or afterlives. Existing CO/access/semantic/world and NEIGHBOR projection owners only; no compulsory disclosure, executive or new general stage.
+
+**HQ_CURRENTNESS_HOLD:** PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687, OATH/front door 3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd, protected pair a565e6239ee730bf8aae796d1c5afb35207b1e93/f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged cut. #1095 27-task/dependency/authority and protected adoption held; A76/HOME/#1333/R87 unchanged initial check. No lease, upstream ruling or construction pause.
+
+Matching proposed additive CURRENT_PROGRESS.json field `sorok_g4_b68_residual_assessment_candidate` (MD above, no protected lease):
+```json
+{
+  "status": "PROPOSED_ONLY_HQ_CURRENTNESS_HOLD",
+  "protected_parent": "a75b49ea80fbcd4c50654b982efce18009090687",
+  "protected_md_blob": "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+  "protected_json_blob": "f2081d41452a5fb5d7061fcf340af725e4ee07af",
+  "candidate_round": "CIC-G4-B-ADVERSARIAL-20261204-B68",
+  "candidate_round_blob": "2af43befd4c95fa892ce7925f526e6cb3055a9cd",
+  "common_cut": "e4fa419b3e80592a4507846bdf6c5bf3054ff86e",
+  "native_direct": 3213,
+  "native_uncompared": 385,
+  "proposed_leaf_assessments": 41,
+  "aggregate_contexts": 5,
+  "validation_apparatus": 3,
+  "scope": "Current/conscious/causal/expressive/speakability dispositions; preserve plural CARE, B36, B41 adverse; no runtime or authority grade."
+}
+```
+
 ## G4-B B67 — institutional power, care as injury, and acquired relational efficacy (2026-12-04 UTC)
 
 **35 individual source-qualified dispositions; no new native credit.** [Machine receipt](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B67.json) `94ad87621ec26e1aa7b4968dcda91a79f30d3683`; manifest `39e328c9babdbe7bd30efb7f7aa2e66b0b7fff3d`, snapshot `c15bfc9b79b1f2a96d8e0195ca98cc749f00486a`; 118 preceding descriptors and 58 obligations exact, 119 rounds. Authenticated common B73 829cc36f22ab4fe8f7645481583cfa7fac9d4be2; 556/556 payloads, integrity OK/FK0, archive 1a404dd358fc681a78d5591652d6949bc45aeac37b298ccd8d83108776bb9000, manifest 92b5a79b2cab5faca3268adeccff1b78997648d6498c0820ee35dc695f03282b, DB b807906bd4573cc721da1253518122e5d2a9a6561168294d34bcd74a7d98b976. Direct 3176/3598, 422 uncompared, not absent powers. All 31 B65 selected native dispositions received: 27 newly direct, four prior direct overlaps. B66 seven identities now direct without literal receipt; 37 still residual; B67 35 still residual, 350 other identities at B73. 22 exact full-scope versions and 17 incumbent transformation identities reused. No new criterion, transformation, organism execution, or common write.
