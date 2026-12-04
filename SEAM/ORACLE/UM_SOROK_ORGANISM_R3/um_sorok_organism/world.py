@@ -492,10 +492,12 @@ def _care_address_matches(actors, attempt, recipient, *, response=False):
     exact solicitation may address its requester; no other actor-selected
     unbound action becomes addressed by a caller's later override.
     """
+    if attempt.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE':
+        # Disclosed research injections still go through the owner's actual
+        # absent-recipient, self-target and material settlement rules.
+        return True
     if type(recipient) is not str or recipient==attempt.actor or recipient not in actors:
         return False
-    if attempt.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE':
-        return True
     selected=attempt.practical_selection
     bound=selected.get('world_request',{}).get('addressed_party_ref')
     if bound is not None and bound!=recipient:return False
@@ -530,7 +532,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     output=''
     target=attempt.target
     from .continuity_clock import pending_actor_opportunity, record_actor_opportunity
-    pending_opportunity=pending_actor_opportunity(world,aid)
+    pending_opportunity=(pending_actor_opportunity(world,aid)
+        if attempt.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' else None)
     # Structural conditions bite where the world attempts an operation, not
     # as identity scores preloaded into a psychological selector.
     material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action)
