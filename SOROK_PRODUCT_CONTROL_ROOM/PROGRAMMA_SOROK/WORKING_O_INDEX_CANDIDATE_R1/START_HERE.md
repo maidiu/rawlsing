@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A57 — recursively acquired self-organization
+
+[Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A57-20261204.json) · [G4-B41](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B41.json). R8 reflective form, R57 own-expression reconstitution, R61 actual private revaluation and later material action, current composition writer/reader. Join regulation of the method itself, privately produced material for later private acts, selective historical unavailability and generative composition. Common 2,693/272 owner report; A51–54/B35–39 scoped native projection, not full convergence; B44 scoped independent predecessor acceptance. No new direct/transform credit. Next: whole-estate reassessment, individual/collective time.
+
 ## A56 — historically generated stakes, necessity and fulfillment
 
 [Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A56-20261204.json) · [G4-B40](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B40.json). R8 fallback preproject, R51 positive vocal genesis, R55 cross-object end, R2 costly care and exact selected project afterlife are differentiated capital. Join newly acquired stake/possible deprivation, objective necessity versus desire, positive expenditure and changed criterion of fulfillment. P23 historical formation/receipt/compression owner recovery 2,683/272, TEST_ONLY boundary, no native state authority. No new direct/transform credit. Next: historically acquired self-organization and further generativity.
