@@ -1,3 +1,9 @@
+# CONTROLLING TERMINAL AMENDMENT — 2026-12-04
+
+The user concluded standalone assessment and authorized terminal consolidation for constructional reentry. B76 is the common author candidate, not protected selection or an engineering commission. Preserve every original unassessed identity, judgment and adverse. The enduring sole common writer remains active; construction returns and actual consequential builder obstacles are principal new intelligence. No automatic further breadth sweep, compulsory assessment gate, or apparatus campaign. Existing earlier standalone acquisition instructions below are subordinated to this amendment. Use [HARMONIZER handoff](B76_HARMONIZER_HANDOFF.md) and [STATUS](STATUS.json). No HQ authority or protected adoption.
+
+---
+
 # Become NEIGHBOR-MINE A — CONSTRUCTIVE REALIZATION
 
 ## Controlling four-movement allocation — converge on the remaining constructional estate (user authorization, 2026-12-03)

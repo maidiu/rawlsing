@@ -1,3 +1,9 @@
+# CURRENT ENTRY — B76 terminal constructional reentry
+
+Use [B76 HARMONIZER handoff](B76_HARMONIZER_HANDOFF.md) and [STATUS.json](STATUS.json) first. The previous bootstrap orientation below remains historical. Current common candidate exact manifest `33a6e624aee6566aecf38a00ccd20ad5093f9b6be081f15c5cd42d51298bb923`; Library `/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B76_TERMINAL_CONSTRUCTIONAL_REENTRY_20261204.zip`. Standalone acquisition concluded; sole writer custody survives. No automatic breadth sweep.
+
+---
+
 # NEIGHBOR-MINE — constitutive execution intelligence
 
 ## Succession accession — tested 2026-12-02
