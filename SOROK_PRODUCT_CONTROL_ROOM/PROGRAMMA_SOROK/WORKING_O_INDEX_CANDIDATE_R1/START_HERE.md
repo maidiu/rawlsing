@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A56 — historically generated stakes, necessity and fulfillment
+
+[Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A56-20261204.json) · [G4-B40](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B40.json). R8 fallback preproject, R51 positive vocal genesis, R55 cross-object end, R2 costly care and exact selected project afterlife are differentiated capital. Join newly acquired stake/possible deprivation, objective necessity versus desire, positive expenditure and changed criterion of fulfillment. P23 historical formation/receipt/compression owner recovery 2,683/272, TEST_ONLY boundary, no native state authority. No new direct/transform credit. Next: historically acquired self-organization and further generativity.
+
 ## A55 — independently produced evidence and acquired inquiry
 
 [Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A55-20261204.json) · [G4-B39](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B39.json). R27 branch-qualified sign, R33 different actual acquisition routes for identical words, R54 controlled focal release→receipt→private rehearsal→trial→takeup→later project act. Join independently produced evidence, material time release, separately acquired attentional release, authored circulation, renewable inquiry. Exact conditional static same-ID notice inquiry boundary; no proved reachable mutable writer or global defect. Common 2,659/269 unchanged, no new direct/transform credit. Next: historical genesis of new needs/objects.
