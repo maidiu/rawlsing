@@ -1,5 +1,97 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A67 — provisional whole-organism builder handoff (2026-12-04 UTC)
+
+**PROVISIONAL_BUILDER_HANDOFF_SCOPE_SUFFICIENT_AT_17_FRONT_AND_FOUR_UNDERTAKING_LEVEL.** [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A67-20261204.json) `8014af5ffb28dc0ddb9157268b23feae38d0a79b` · [Original G4-B53](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B53.json) `3a51ac966103e6aca9154b9048c7a073e60a96a3` byte-identical at B `1a95debf1f3eb138dc1f1c2a41b029a599c9dc01`. Latest common B55/B56 [native status](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json) `998a429bec0b0b77febbfde1c57cbc7bf225c904`; [exact receipt](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B55_B56_branch_notice_speech_receiving.json) `7ad609fc82b663eb7155960108f933a676a27ddc`. 469/469 archive payloads authenticated, SQLite integrity OK/FK0, 2,951 directly compared distinct endpoints of 3,598 (+28), unchanged 272 transformation IDs. 647 without direct comparison are not absent functions. No new direct credit, criterion, transform or organism execution. This is a provisional builder orientation, not exhaustive constituent adjudication, independent acceptance or implementation completion.
+
+### Use the existing estate from function to actual owner
+
+Start with the intended operative relation in CO/NEIGHBOR HOME, not PR chronology. [A62 whole-front machine assessment](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A62-20261204.json) has each front's exact HOME source anchors, original obligation IDs, native route examples, existing capital, scoped construction, residual and owners. [A63 joined actual life](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A63-20261204.json), [A64 qualified generativity](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A64-20261204.json), [A65 public/branch/product distinctions](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A65-20261204.json), [A66 expressive organism](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A66-20261204.json), and original [B53 cessation/afterlife](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B53.json) refine those routes. Open original obligation partitions from [CIC manifest](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.json), then exact native transformation and actual source/evidence/owner, not the whole chronology. [Permanent frontier](CURRENT_FRONTIER_G4_A.md). [O-Index live receiving ledger](LIVE_RECEIVING_LEDGER.json) retains execution/review grades.
+
+A67 reproduced all 272 identities and 555 context memberships from the eight exact A62 archive files (240 identities, 148 explicit version incidences, zero mismatch) and 32 A62 additions; identity/version digest `801366df595c4812b7f565537753ddc00175895ba8e4fd4e29daf1c05cc8bf74`, mapping digest `84f952e67a93f0cf654924adef6b107d00cce1c6b6d928e6668b5818c789e19f`. Exact 58 obligation-route set equals manifest set; all 17 readable front headings present. Context membership is not causal dependence or individual adjudication.
+
+| Existing front | A62 native memberships | Readable route |
+|---|---:|---|
+| 1. Objective social constitution | 16 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#1-objective-social-constitution) |
+| 2. Social reproduction of authority | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#2-social-reproduction-of-authority) |
+| 3. Particular Other afterlife | 31 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#3-particular-other-afterlife) |
+| 4. Objectified symbolic life and generative means | 53 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#4-objectified-symbolic-life-and-generative-means) |
+| 5. Socially distributed practical economy | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#5-socially-distributed-practical-economy) |
+| 6. Temporally independent interconstitution | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#6-temporally-independent-interconstitution) |
+| 7. Actual asynchronous human and actor interactivity | 26 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#7-actual-asynchronous-human-and-actor-interactivity) |
+| 8. Conscious availability and capable psychological construction | 63 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#8-conscious-availability-and-capable-psychological-construction) |
+| 9. Positive ordinary life and independent company | 17 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#9-positive-ordinary-life-and-independent-company) |
+| 10. Embodied history and consequential endings | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#10-embodied-history-and-consequential-endings) |
+| 11. Public history and mediated objective life | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#11-public-history-and-mediated-objective-life) |
+| 12. Truthful projection of opaque person | 52 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#12-truthful-projection-of-opaque-person) |
+| 13. Human sovereignty and resource economy | 32 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#13-human-sovereignty-and-resource-economy) |
+| 14. Historical entrance and actual genealogy | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#14-historical-entrance-and-actual-genealogy) |
+| 15. Enduring contradiction and functional reorganization | 54 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#15-enduring-contradiction-and-functional-reorganization) |
+| 16. Practical ultimacy and sovereignty of ends | 20 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#16-practical-ultimacy-and-sovereignty-of-ends) |
+| 17. Material object, surviving liability and institutional operation | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#17-material-object-surviving-liability-and-institutional-operation) |
+
+### Native BUILD route — existing tool, not a new inventory
+
+Use the authenticated common package `/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B55_B56_BRANCH_NOTICE_SPEECH_20261204.zip` ZIP SHA256 `168381ef27b4e599bd2e9a1794e69562837a4c1cff6d0226a7b858ea361524be`, manifest SHA256 `baf5dec4b71bdb93629abd9ae1f06192f7f8ed0f7227f553faed24a93fad4239`, DB SHA256 `c53a8a7897dba15125cfe1d93d5bf5931b5546b9bf000d022ece9bd5b15ec87d`. Extract package and invoke existing `neighbor_mine.py` in that directory. Example: `python neighbor_mine.py build . TRANSFORMATION:R87:ACTUAL_PROPERTY:permission --actual --organization --expected-package-manifest-sha256 baf5dec4b71bdb93629abd9ae1f06192f7f8ed0f7227f553faed24a93fad4239 --max-chars 40000`. For larger routes, use `--org-limit 3 --max-chars 80000`; initial III/IV output-bound refusals were narrowed, not overridden. Four actual sampled routes returned the existing transformation payload, remaining work, owner, receiving scope and related records. An additional constituent query `CO-A:CO-A-R122.C02` at 18000 returned the direct comparison alongside original full-scope ACTUAL_UNASSESSED and derived required relation; no owner-byte-equivalence claim (different query bound). Exact commands and output digests in A67 machine record. Not proof of every possible BUILD route or organism execution.
+
+### Four interconstitutive constructional undertakings
+
+**I Independent historical substrate** (fronts 1, 5, 6, 10, 11, 13, 14, 17): A62 actual world, rights, period, genealogy and continuity owners; A63 R79; A65 B53 present cold 4=1+3 and interruption; A65 public history/root/product distinctions.
+
+Construction: Qualify independently produced material and institutional conditions, actual individual/collective authority, reproductive costs, bodily history, calendar and irreversible endings through actual world and period owners. Reuse actual present/absent continuation; apply public facts only through locally effective authority and common-root compatibility across actual branch histories.
+
+Bounded work: Per-coactor CARE permission; rest floor, actual elapsed accounting, duplicate adult formative period and roster/source efficacy; precise prior defects remain separate.
+
+Latest narrowing: B53 ending consumer localization and B56 local notice vs actual independent material/root authority; preserve separate product plane.
+
+Remaining consequential uncertainty: Long natural mixed-grain actual independent lives, local application of qualified external history, genuinely independent social institution reproduction and real product authority. A65 exact routes, no claim completion.
+
+Sample native BUILD focus: `TRANSFORMATION:R87:ACTUAL_PROPERTY:permission` version `761a8cca4c7bc74d76779949194df4c5c0703aa476c70f0d6cabeebd0b70a766`, NOT_COMPETENTLY_RECEIVED; owner World material controller, material_objects, constitution, NEIGHBOR contribution requalification.
+
+**II Distributed ontogenetic reproduction** (fronts 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 14, 15, 17): A62 existing care/work/actual practice; R34/R79 controlled joined capital; B49–B52 (G4-B) and B51/B53/B54 (MINE) distinct source scopes; A66 historically acquired vocal repertoire and own/Other receipt.
+
+Construction: Actual practice -> independent acquisition -> changed actual means and cost -> differently allocated practical activity -> further independently constituted lives. Include expressive/cultural means, historically changing ability to ask and positive noninstrumental activity.
+
+Bounded work: Actual contributor/recipient authority, generic same-carrier takeup loss, exact source/receipt qualification and contextual acquisition. No compulsory acquisition or uniform meaning.
+
+Latest narrowing: B55 material permission restoration does not restart paused routine; actual later work and optional resume restore future means only.
+
+Remaining consequential uncertainty: Generatively acquired means across bodies, audiences and material fields, own selected actual released time and later effect on another person's development.
+
+Sample native BUILD focus: `TRANSFORMATION:R87:REPRO:care_cost_floor_correction` version `470d9fc3d0bd2e6bd76d1bf275b744c8cb8f33664a5a6ca279164b013eb40a18`, NOT_COMPETENTLY_RECEIVED; owner Existing CO/NEIGHBOR owners and G4/HOME receiving.
+
+**III Historical constitution and inference economy** (fronts 2, 3, 4, 6, 8, 9, 12, 14, 15, 16): R79 actual history/live/history and R54 exact bounded context equality; A64 direct vs conditional semantic ports, staged vs committed history; B54 controlled refusal/actuality; R47/R57 expressive recursion.
+
+Construction: Existing actual pre-read -> independent selection -> staged actual settlement and qualified receipt -> optional source-qualified semantic admission -> later recruitment. Recover actual generability and operative ancestry across new consequence, expression and later self-account; no compulsory inference or extra call.
+
+Bounded work: Generic form/project historical warrant, B52 source binding, typed lifecycle, triadic nondifferentiation, raw measurement bound, exact author pin corrections; B54 no automatic retrospective interpretation.
+
+Latest narrowing: B54 prior committed vs staged transaction, B55 actual routine refunction; B30 exact A63 corrected pin independently re-read, receiving still held.
+
+Remaining consequential uncertainty: Actual qualified live-provider historical construction without fixture arm labels, general causal adequacy of compact working context and genuine historically new methods; empirical calibration separately held.
+
+Sample native BUILD focus: `TRANSFORMATION:R87:MINE_B30:generic_semantic_admission` version `e319792a09e0240c06534b1f966947c4beb66d772e1130f0a7405f7dcfda37eb`, PROPOSED_NOT_RECEIVED; owner CO development/constitution and SORACLE semantic-port owners.
+
+**IV Plural historical agency and encounter** (fronts 1, 3, 4, 6, 7, 9, 11, 12, 13, 15, 16, 17): Actual authored SAY/DO, exact current speech/sign writer and NEIGHBOR qualified projection; R26/R35 actual reception and private afterlife; A65 branch/root and human control; B53 actual interrupted continuation.
+
+Construction: Historically situated expression or particular request -> independently bound occurrence -> separately qualified access and own interpretation/choice -> actual response/null and later independent consequences. Preserve exact lexical realization versus noncausal render, independent authority, elapsed time, actual human authorship, real endings and retained history.
+
+Bounded work: Exact focal/address/tail source mismatch, human participant namespace/authority, actual event vs sidecar and no inferred consent; distinct from wider expressive repertoire.
+
+Latest narrowing: B56 literal speech source-static, actual local sign vs separate receipt, B53 continued historical identity without fresh living acts.
+
+Remaining consequential uncertainty: Full truthful/adaptive medium-native projection, actual real-human product access/rights, mixed co-presence and independent externally delivered actor contributions. No universal reader of private psyche.
+
+Sample native BUILD focus: `TRANSFORMATION:R87:MINE_B40:actual_lexical_occurrence_and_independent_receipt` version `093f13b150626d53f8295b3e8ff1438da2ce598f80c0370d29a35e1e5aedfd6f`, PROPOSED_NOT_RECEIVED; owner NEIGHBOR actual authored occurrence / CO runtime lexical attachment and sensory receipt / activity revaluation.
+
+**New common evidence:** B55 inherited five cold courses/28 compressed periods: restored objective access does not automatically restart a voluntarily paused routine; actual subsequent WORK and optional RESUME restore future wages/purchase/meals, no retrospective replenishment. B56 inherited R65 care and committed actuality corroborates B54. New common local notice controlled course: distinct independently generated worlds can share a short cue ID but have distinct committed receipts; admission alone changes no stocks/cash/actor. Later selected EAT consumes where stock exists; unavailable stock, expired sign, moved/late/missing-site refusal, idempotent retry and conflicting payload preserve distinct alternatives. Not a true common-root fork or verified external event. 21 speech comparisons source-static, no portal translation proof. A65/B51/B52 six selected G4 projections observed. B53 actual consumer localization retained: omission from scheduler is not qualified bodily cessation; active roster/direct plan/coactor/world and compressed maturation/practice must separately preserve historical identity without fabricating new living acts. A61 additive correction independently unqualified, A63 A66 corrected exact pin reverified in current archive, native receiving pending.
+
+**Disposition:** PROVISIONAL_BUILDER_HANDOFF_SCOPE_SUFFICIENT_AT_17_FRONT_AND_FOUR_UNDERTAKING_LEVEL. All original obligation family routes and native identities recoverable; sampled actual BUILD navigation works. Current common and independent B narrow existing residuals, not new machinery. This is a substantive stopping condition for serial broad synthesis at this scope, not unconditional documentary convergence or engineering completion.
+
+**Stopping condition:** Do not schedule an automatic A68 refinement. Use the existing START_HERE and native BUILD routes as the provisional handoff. Continue only on a consequential new independent finding, failed builder route, explicit unresolved source/owner/authority issue or competent receiving of new work. Remaining 647 direct-uncompared constituents not exhaustively assessed; independent challenge can reopen any consequential distinction, without making direct count or engineering a prerequisite. Competent MINE and B should resolve exact A63 correction receipt and challenge handoff; HOME owners verify incorporation; PROGRAMMA owner reconciles paired adoption and wider currentness. Preserve actual product, empirical, real provider evidence holds. No stop order to other agents or construction.
+
+**Holds:** HQ_CURRENTNESS_HOLD: wider full canonical front door/27-task live authority/dependency reconciliation and paired protected adoption; PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687, OATH/front door 3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd full opening OATH read; full front door fetched, wider body not completely examined. Paired MD/JSON a565e6239ee730bf8aae796d1c5afb35207b1e93/f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. #1095 75581fa9e2c8576d1ca9a7a9a18759ea840d82e8 candidate JSON 66b5c0abf0bcd20575d0f8f32016978a816e57f8 operational_currentness_r1 remains UNKNOWN_REQUIRES_LIVE_INTAKE, not adopted. SOROKUDA e16232cb1ecf0684c791bed7a3c913a3b795c9d2 README cd4feed51542d0792a1626ccc4c64f31c0ca64f7 fetched. #1371/#1332 exact HOME heads unchanged, incorporation unverified; #1333 e81fad104e11274e4971031253811606bc5b93b0 proposed paired receiving. #1442 R87 exact unchanged. A61 common additive correction independently unqualified; A63 A66 additive correction exact verified, not yet native received. A66/A67/B53 common pending, A65/B51/B52 selected projection only. Combined independent review, comprehensive semantic assessment of all constituent distinctions and actual live-provider/empirical/product/authority scope not established. No new organism execution, engineering or upstream decision.
+
 ## A66 — acquired expressive body, historically particular request and binding realization (2026-12-04 UTC)
 
 [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A66-20261204.json) `80de93f36c5fedc58d43e9a188924c3c330b7058` · [Original G4-B52](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B52.json) `df0969cb6135b1b7f159889d92042c2a713fe2d8` byte-identical to B `22903f48fce97d54ef31785d03a5d4298890b89e`. Common B54 `8eda82f2c3ff4df0ed9eb8051dd13c08028ebe31` archive 462/462 payloads authenticated, SQLite integrity OK/FK0, 2,923 direct constituent endpoints of 3,598, 272 transformation IDs. Eight partial-family groups inspected, 114 constituent objects, 52 direct and 62 without direct predicate, routed at family scope; 675 estate-wide unlinked are not absent powers. No new direct credit, criterion, transformation or organism execution.
