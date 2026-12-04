@@ -42,6 +42,10 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'cue_refs, prior_episode_refs, source_form_refs (three lists of exact local refs). '
   'The actor must actually have received the signs; cite exercised or previously '
   'acquired means. Source links can be proposed with source_form_ref and relation. '
+  'An ADD_FORM may additionally create new_undertaking: id, object, motive, means, optional '
+  'addressed_party_ref, priority, expected_difference. Supply independently performed non-trial '
+  'means only; an addressed Other requires their received contribution and form scope. '
+  'This creates a new contextual end, not a prior undertaken course or future consent. '
   'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+

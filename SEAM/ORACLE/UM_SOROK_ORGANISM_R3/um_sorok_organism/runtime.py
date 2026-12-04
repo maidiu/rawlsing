@@ -450,6 +450,22 @@ class ConstitutiveRuntime:
                 elif o.get('action')=='EAT' and requesting_actor is None:
                     o.setdefault('practical_alternatives',[]).extend(
                         offer_self_meal_source_alternatives(world,e,o))
+            if requesting_actor is not None:
+                # A possible invitation cannot appropriate a course bound to
+                # an unrelated Other. Keep the response itself independent.
+                for o in options:
+                    if o['action'] not in COOPERATIVE.get(requesting_action,set()):
+                        continue
+                    original=o.get('practical_alternatives',[])
+                    compatible=[a for a in original if
+                        a.get('binding_status')!='UNBOUND_PARTY_NOT_PRESENT' and
+                        a.get('world_request',{}).get('addressed_party_ref') in (None,requesting_actor)]
+                    o['practical_alternatives']=compatible
+                    retained={a['project_id'] for a in compatible if a.get('project_id') is not None}
+                    o['project_courses']=[c for c in o.get('project_courses',[])
+                                          if c['project_id'] in retained]
+                    o['basis']=[b for b in o.get('basis',[]) if not
+                        (isinstance(b,str) and b.startswith('project:') and b[8:] not in retained)]
             # Keep the ordinary practical roster exact. An addressed lexical
             # refinement is offered separately, but uses the same option ID
             # selection and qualification path when explicitly selected.
@@ -622,6 +638,22 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            plural_courses=[]
+            if len(selected_refs)>1 and action in ('CARE','FEED'):
+                for pid in selected_refs:
+                    rows=[a for a in alternatives if a.get('project_id')==pid
+                          and a.get('grounds_status')=='AVAILABLE_SINGLE_PROJECT_COURSE'
+                          and a.get('binding_status') in ('QUALIFIED_AS_PRESENT','NO_ADDRESSED_PARTY')
+                          and a.get('world_request',{}).get('material_object_ref') is None
+                          and not a.get('dependency_conditional_means_ref')]
+                    if len(rows)!=1:
+                        raise ValueError('PLURAL_CARE_EXACT_PROJECT_ALTERNATIVE_REQUIRED')
+                    plural_courses.append(rows[0])
+                recipients={a['world_request']['addressed_party_ref'] for a in plural_courses}
+                if len(recipients)!=1:
+                    raise ValueError('PLURAL_CARE_INCOMPATIBLE_RECIPIENTS')
+                if recipients=={None} and requesting_actor is None:
+                    raise ValueError('PLURAL_CARE_NO_INDEPENDENTLY_BOUND_RECIPIENT')
             # An unintended material consequence can become a later trial
             # concerning that *particular continuing object*. Never let an
             # action-only fallback silently substitute a site-wide generic
@@ -718,7 +750,8 @@ class ConstitutiveRuntime:
                    if not (isinstance(ref,str) and ref.startswith('project:'))]
             basis+=['project:'+ref for ref in selected_refs]
             bound_target=(selected_alternative['world_request']['addressed_party_ref']
-                          if selected_alternative else None)
+                          if selected_alternative else
+                          plural_courses[0]['world_request']['addressed_party_ref'] if plural_courses else None)
             if trial_choice is not None and trial_choice.get(
                     'source_qualified_addressee_ref') is not None:
                 end_target=trial_choice['source_qualified_addressee_ref']
@@ -745,14 +778,19 @@ class ConstitutiveRuntime:
                            copy(selected_alternative.get('anticipated_difference'))
                            if selected_alternative else None),
                        'anticipated_differences':([
-                           copy(a.get('anticipated_difference')) for a in alternatives
+                           copy(a.get('anticipated_difference')) for a in (plural_courses or alternatives)
                            if a['project_id'] in selected_refs]
                            if len(selected_refs)>1 else []),
                        # Preserve per-purpose identity, not an unlabelled
                        # bag of projected anticipated differences. This bounded
-                       # multi-course entrance is only for unaddressed,
-                       # object-unbound alternatives sharing the same act.
+                       # multi-course entrance admits unaddressed acts and
+                       # H01 same-recipient CARE/FEED, never conflicting
+                       # recipients or arbitrary object-bound alternatives.
                        'selected_expectation_courses':([
+                           {'project_id':a['project_id'],'option_id':a['option_id'],
+                            'anticipated_difference':copy(a['anticipated_difference'])}
+                           for a in plural_courses if a.get('anticipated_difference') is not None]
+                           if plural_courses else [
                            {'project_id':pid,'option_id':matches[0]['option_id'],
                             'anticipated_difference':copy(matches[0]['anticipated_difference'])}
                            for pid in selected_refs
@@ -763,6 +801,9 @@ class ConstitutiveRuntime:
                                and a.get('world_request',{}).get('material_object_ref') is None]]
                            if len(matches)==1 and matches[0].get('anticipated_difference') is not None]
                            if len(selected_refs)>1 else []),
+                       **({'selected_addressed_courses':[{'project_id':a['project_id'],
+                                'option_id':a['option_id'], 'addressed_party_ref':a['world_request']['addressed_party_ref']}
+                               for a in plural_courses]} if plural_courses else {}),
                        'actor_has_explicit_reason':'NOT_ESTABLISHED',
                        'conscious_availability':'NOT_INFERRED',
                        'not_premature_fulfillment':True,
@@ -892,6 +933,9 @@ class ConstitutiveRuntime:
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
+        if (requested_action is None and attempt.action in ('CARE','FEED') and target is not None
+                and attempt.target!=target):
+            raise ValueError('CARE_CALLER_CANNOT_SUPPLY_UNSELECTED_RECIPIENT')
         if target is not None:attempt.target=target
         if object_ref is not None and attempt.object_ref not in (None,object_ref):
             raise ValueError('CALLER_OBJECT_CONFLICTS_WITH_ACTOR_SELECTION')
@@ -904,8 +948,8 @@ class ConstitutiveRuntime:
         """
         other=self._actor_plan(principal.target,world,actors,None,
                       principal.actor,principal.action)[0]
-        if principal.practical_selection.get('ensemble_response_request') and other.target not in (None,principal.actor):
-            raise ValueError('ENSEMBLE_RESPONSE_ADDRESSEE_CONFLICT')
+        if other.target not in (None,principal.actor):
+            raise ValueError('INDEPENDENT_RESPONSE_ADDRESSEE_CONFLICT')
         other.target=principal.actor
         return other
 
@@ -975,6 +1019,9 @@ class ConstitutiveRuntime:
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
+        if (requested_action is None and principal.action in ('CARE','FEED') and target is not None
+                and principal.target!=target):
+            raise ValueError('CARE_CALLER_CANNOT_SUPPLY_UNSELECTED_RECIPIENT')
         if target is not None:principal.target=target
         if object_ref is not None and principal.object_ref not in (None,object_ref):
             raise ValueError('CALLER_OBJECT_CONFLICTS_WITH_ACTOR_SELECTION')
@@ -1053,6 +1100,10 @@ class ConstitutiveRuntime:
             activity_effects[row['actor']]=record_activity_afterlife(actors[row['actor']],
                 row['action'],row['status'],summary['outcome'],chosen.basis,objective_ref,
                 {'material_claim_ref':summary.get('material_claim_ref'),
+                 **({'participant_settlement':{'actor':row['actor'],'operation':row['action'],
+                        'status':row['status'],'recipient':chosen.target,
+                        'world_audit_not_actor_knowledge':True}}
+                    if row['action'] in ('CARE','FEED') else {}),
                  **({'material_purchase_basis':copy(summary['material_purchase_basis'])}
                     if row['actor']==actor_id and summary.get('material_purchase_basis') else {})},
                 purpose_selection=chosen.purpose_selection)
@@ -1066,6 +1117,11 @@ class ConstitutiveRuntime:
             personal_cues=[x for x in access.cues
                            if x['id']==primary_cue_ref or (correspondence_cue is not None
                                and aid==actor_id and x['id']==correspondence_cue['id'])]
+            # M2's independent world settlement produces source-specific
+            # contribution signs. No analyst material receipt is copied.
+            contribution_refs=set(summary.get('coactor_contribution_cue_refs',[]))
+            personal_cues += [x for x in access.cues if x['id'] in contribution_refs
+                              and x['id'] not in {c['id'] for c in personal_cues}]
             if summary.get('ensemble_occurrence_ref'):
                 # Each source emits its own outward sign; sensory filtering
                 # belongs to actor_access. No privileged group roster.
@@ -1140,10 +1196,13 @@ class ConstitutiveRuntime:
                              'body_access':'SOMATIC_ATTEMPT_ONLY',
                              'objective_result_not_inferred':True}
                             if personally_done else None)
+            own_received_care=any(c.get('kind') in ('performed_care','performed_feed')
+                and c.get('actor_accessible_target_ref')==aid
+                and c['id'] in contribution_refs for c in personal_cues)
             felt_effect=(('SOMATIC_CARE_CANDIDATE' if summary['action'] in ('CARE','FEED')
                          else 'IMPOSED_EFFECT_UNINTERPRETED')
                          if aid in resolved['personal_effects'] and not personally_done
-                         else None)
+                         else 'SOMATIC_CARE_CANDIDATE' if own_received_care else None)
             experience={'actor':aid,'clock':world['clock'],
                         'location':access.location,
                         'reciprocated_partner':reciprocal,

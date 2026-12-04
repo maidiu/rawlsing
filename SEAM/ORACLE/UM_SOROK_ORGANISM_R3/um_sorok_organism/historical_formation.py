@@ -5,7 +5,9 @@ A model constructs meanings; only actual actor-local ancestry can anchor their
 operative discriminants and means. A receipt does not verify the truth of a
 personal interpretation or establish an empirical developmental law.
 """
-from .types import copy, GRADE
+from .types import copy, GRADE, stable_id
+from .practical_difference import validate_expected_difference
+from math import isfinite
 from .relational_metabolism import RELATIONS, link_ref
 
 
@@ -59,6 +61,14 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
                 and e.get('clock', -1) <= experience['clock']}
     require(set(prior_refs) <= episodes.keys(), 'UNKNOWN_PRIOR_EPISODE')
     prior = [episodes[k] for k in prior_refs]
+    for e in prior:
+        paths = [p for p in actor.get('evidence_paths', []) if
+                 p.get('event') == e['event_ref'] and p.get('experience_ref') == e['experience_ref']]
+        require(len(paths) == 1 and e['id'] == stable_id('personally_lived_genesis_episode',
+                {'actor':actor['id'],'event':e['event_ref'],'experience':e['experience_ref']}) and
+                set(e.get('received_sign_refs', [])) <= set(paths[0].get('received_cue_refs', [])) and
+                (not e.get('actor_felt_attempt') or paths[0].get('own_action') == e['actor_felt_attempt']),
+                'PRIOR_RECEIPT_MISMATCH')
     available_terms = set().union(*(terms(c) for c in selected))
     locations = {experience.get('location')}
     counterparts = {c.get('source_actor') for c in selected}
@@ -144,9 +154,73 @@ def install_source_links(actor, form_id, links, receipt):
         link['id'] = link_ref(link)
         if not any(link_ref(old) == link['id'] for old in actor['links']):
             actor['links'].append(link)
-    for pid in receipt['activity_refs']:
+    for pid in receipt['activity_refs'] + ([receipt['new_undertaking_ref']]
+            if receipt.get('new_undertaking_ref') else []):
         link = {'source':form_id,'target':pid,'relation':'RECRUITS_ACTIVITY',
                 'contexts':[],'origin':[receipt['event']],
                 'evidence':copy(receipt),'grade':GRADE}
         if link not in actor.setdefault('activity_links', []):
             actor['activity_links'].append(link)
+
+
+def qualify_new_undertaking(actor, experience, event_ref, candidate, form, receipt):
+    """Constitute a new situated undertaking, not a retrospective attribution.
+
+    Same native project/FORM->ACTIVITY owner as already exercised activities.
+    One may acquire a new end without acquiring a new bodily operation or
+    another person's willingness. No proposal is a material entitlement.
+    """
+    p = candidate.get('new_undertaking')
+    require(type(p) is dict and set(p) <= {'id','object','motive','means',
+            'addressed_party_ref','priority','expected_difference'}, 'UNDERTAKING_FIELDS')
+    require(form.get('lifecycle','ACTIVE') == 'ACTIVE', 'UNDERTAKING_DORMANT_FORM')
+    for key in ('id','object','motive'):
+        require(type(p.get(key)) is str and 0 < len(p[key].strip()) <= 512,
+                'UNDERTAKING_CONTENT')
+    require(not any(q['id'] == p['id'] for q in actor.get('projects', [])),
+            'UNDERTAKING_DUPLICATE')
+    means = refs(p.get('means'), 8)
+    require(bool(means) and set(means) <= set(form.get('enables', [])),
+            'UNDERTAKING_UNQUALIFIED_MEANS')
+    # Unlike a possible end/trial, durable project admission needs an
+    # independently selected and actually performed non-trial operation.
+    chosen = experience.get('own_practical_selection') or {}
+    exercised = set()
+    if (experience.get('status') == 'PERFORMED' and chosen.get('status') ==
+            'ACTOR_POLICY_PRACTICAL_ATTEMPT' and not chosen.get('possible_end_trial') and
+            (experience.get('felt_enactment') or {}).get('attempted_operation') == experience.get('own_action')):
+        exercised.add(experience['own_action'])
+    for e in actor.get('lived_genesis_episodes', []):
+        if e['id'] in {q['ref'] for q in receipt['prior_episodes']} and (
+                e.get('selection_source') == 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' and
+                not e.get('unfinished_own_activity') and not e.get('selected_possible_end_trial_ref')):
+            exercised.add(e.get('actor_felt_attempt'))
+    require(set(means) <= exercised, 'UNDERTAKING_UNEXERCISED_MEANS')
+    target = p.get('addressed_party_ref')
+    sources = {x['source_actor'] for x in receipt['received_signs'] if
+               x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
+    if target is not None:
+        require(type(target) is str and target in sources and
+                form.get('scope',{}).get('counterpart') == target,
+                'UNDERTAKING_UNQUALIFIED_COUNTERPART')
+    priority = p.get('priority',.4)
+    require(type(priority) in (int,float) and isfinite(priority) and priority >= 0,
+            'UNDERTAKING_PRIORITY')
+    try: expected = validate_expected_difference(p.get('expected_difference'))
+    except ValueError as exc: raise InvalidHistoricalFormation('H01_FORMATION_UNDERTAKING_EXPECTATION') from exc
+    if expected:
+        require(all(expected.get(k) in (None, actor['id'], target) for k in
+                    ('affected_party_ref','beneficiary_ref')), 'UNDERTAKING_UNQUALIFIED_BEARER')
+        signs = {t.casefold() for row in receipt['received_signs'] for t in row['tags']}
+        require({t.casefold() for t in expected.get('sign_tags',[])} <= signs,
+                'UNDERTAKING_UNQUALIFIED_EXPECTATION_SIGNS')
+    # An infant's analyst-described end is a tacit orientation, not a verbal
+    # commitment, adult destination or an attribution of self-knowledge.
+    return {**copy(p),'means':copy(means),'priority':priority,'expected_difference':expected,
+            'status':'active','contextual_only':True,'cue_terms':[],
+            'origin':[event_ref],'grade':GRADE,
+            'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,
+                'experience_ref':experience['ref'],'form_ref':form['id'],
+                'exercised_operations':sorted(means),'received_sign_refs':
+                    [q['ref'] for q in receipt['received_signs']],
+                'not_an_actor_self_account':True,'not_future_other_consent':True}}

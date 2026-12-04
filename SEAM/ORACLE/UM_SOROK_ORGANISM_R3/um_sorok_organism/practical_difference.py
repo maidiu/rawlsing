@@ -368,12 +368,13 @@ def start_selected_expectations(actor, selection, experience, event_ref):
     selected=selection.get('selected_project_refs',[])
     courses=selection.get('selected_expectation_courses',[])
     if not courses:return []
+    shared_target=selection.get('world_request',{}).get('addressed_party_ref')
     if (experience.get('own_practical_selection')!=selection
             or selection.get('actor')!=actor.get('id')
             or selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
             or selection.get('possible_end_trial') is not None
             or len(selected)<2 or len(selected)!=len(set(selected))
-            or selection.get('world_request',{}).get('addressed_party_ref') is not None
+            or (shared_target is not None and experience.get('own_action') not in ('CARE','FEED'))
             or selection.get('world_request',{}).get('material_object_ref') is not None
             or len({c['project_id'] for c in courses})!=len(courses)):
         raise ValueError('PLURAL_EXPECTATION_SELECTION_UNQUALIFIED')
@@ -382,13 +383,13 @@ def start_selected_expectations(actor, selection, experience, event_ref):
         p=[p for p in actor.get('projects',[]) if p.get('id')==c['project_id']]
         if (c['project_id'] not in selected or len(p)!=1
                 or experience.get('own_action') not in p[0].get('means',[])
-                or p[0].get('addressed_party_ref') is not None
+                or p[0].get('addressed_party_ref')!=shared_target
                 or validate_expected_difference(p[0].get('expected_difference'))!=c['anticipated_difference']):
             raise ValueError('PLURAL_EXPECTATION_COURSE_CONTRADICTION')
         ident=stable_id('practical_option',{'actor':actor['id'],
             'clock':selection['as_of_clock'],'action':experience['own_action'],
             'project_ref':c['project_id'],'expected_difference':c['anticipated_difference'],
-            'addressed_party_ref':None})
+            'addressed_party_ref':shared_target})
         if ident!=c['option_id']:
             raise ValueError('PLURAL_EXPECTATION_OPTION_CONTRADICTION')
         if any(e.get('id')==stable_id('expectation',{'actor':actor['id'],

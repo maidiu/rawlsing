@@ -49,7 +49,7 @@ from .institutional_procedure_learning import (
 )
 from .routine_sources import admit_recurrent_routine, admit_routine_revision
 import math
-from .historical_formation import qualify_formation, install_source_links, InvalidHistoricalFormation
+from .historical_formation import qualify_formation, install_source_links, qualify_new_undertaking, InvalidHistoricalFormation
 
 class InvalidDevelopment(ValueError): pass
 
@@ -123,7 +123,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
             raise InvalidDevelopment('CURRENT_TRIAL_ISSUER_ACTOR_MISMATCH')
         # An issued exploratory operation cannot mature into a declared
         # enduring project through a synonymous generic ADD_PROJECT.
-        if any(c.get('kind')=='ADD_PROJECT' for c in candidates):
+        if any(c.get('kind')=='ADD_PROJECT' or 'new_undertaking' in c for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_ACQUIRE_DURABLE_PROJECT')
         if any(c.get('kind')=='REORGANIZE_PROJECT' for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_REORGANIZE_DURABLE_PROJECT')
@@ -253,7 +253,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
-            if 'formation_basis' in c or form['kind']=='TENSION' or form.get('tendencies'):
+            if 'formation_basis' in c or 'new_undertaking' in c or form['kind']=='TENSION' or form.get('tendencies'):
                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 form['historical_formation']=formation
@@ -264,6 +264,14 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             form.setdefault('access','tacit')
             form.setdefault('strength',.4)
             form.setdefault('body_min',0)
+            undertaking=None
+            if 'new_undertaking' in c:
+                try:undertaking=qualify_new_undertaking(actor,experience,event_ref,c,form,formation)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                # This link is admitted atomically with the new form and end;
+                # it is not a claimed prior project or an exercised future act.
+                formation['new_undertaking_ref']=undertaking['id']
+                actor['projects'].append(undertaking)
             actor['forms'][ident]=form
             if formation is not None:install_source_links(actor,ident,source_links,formation)
             report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL',
