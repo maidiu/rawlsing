@@ -1,5 +1,67 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## A60 — constructional courses and assessment sufficiency (2026-12-04 UTC)
+
+[Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A60-20261204.json) `d458ca26bbf9103237f6aaec1995417e67ce7b27`. [Original G4-B43](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B43.json) and [B44](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B44.json) incorporated byte-identically from B `30e66bbb36f1a27d060e9c54f8500197ba9ef371`. Common B48 `b5b8d70ed3e64ef473883211a2584c97d051ae6e` exact archive authenticated, 428/428 payloads, CRC pass, SQLite integrity OK/FK0; independently queried 2,790 distinct direct constituent endpoints of 3,598; 612/612 parent objects have proposed correspondence, 272 transformation identities. All 272 enumerated, not semantically closed. Eight bounded native BUILD/IMPACT receipts in machine round. No new direct credit, criterion, transformation identity or organism execution.
+
+### I. Independently continuing life: actual reproductive costs, renewability and disposition of gained powers
+
+The bounded cost-only rest-floor defect is sufficiently assessed for owner action; do not make a new investigation of whether care labor costs anything. A37 static saturation/order issue is distinct: qualified simultaneous care versus actual ordered care must not arbitrarily attribute relief to a list position. B44 makes the larger economic circuit actionable: acquired facility -> actual changed input/output -> independently settled disposition of saving or surplus -> changed actual time/resources/authority of each life. A wage settlement that expressly does not infer output cannot prove skill-to-surplus; independently delivered relief cannot prove its future renewal. The pantry intervention already establishes a bounded positive stock and independently enforceable control in one act; avoid treating this as another missing general institution engine.
+
+**Assessment-sufficient at bounded scope:** REPRO care cost floor: exact prior actual adverse and implicated source; A37 care order: exact static residual, execution qualification retained.
+
+**Integration:** Existing wage/material/relief and period settlement, connect qualified skill/output to actual disposition and future independent renewal.
+
+**Distinct construction:** An actual production/efficiency law and independent allocation of realized saving, not just wiring cash or stock.
+
+**Remaining assessment:** Historically generated structural consequence and actor-owned stance in natural long mixed histories; no upstream decision or universal economic claim.
+
+Use existing actual period, wage, material ownership, independently financed care/relief and enforcement owners. Compare same performed result with qualified different skill/effort; where there is an actual saving compare retained producer control, independent other control, additional required work and no available surplus. Follow actual later participation/withdrawal, changed relief funding, continued or exhausted support and actor-specific response. Keep separate bounded arithmetic and chronology corrections, actual production/appropriation law, independent permission, personal meaning and empirical calibration. No inference from equal nominal relief or stock to identical beneficiary history.
+
+### II. Acquired powers of being together: joint practice, nonlexical mediation and actual temporal revision
+
+B48 narrows A59: optional actual REST + typed resize ALREADY restores reciprocal aggregate coverage in the 13h competing-obligation contrast (A1/B1 shared, B4 retained, unmatched3). Abstention remains withheld; removal of competing premise restores4 without revision. Thus do not call all historically altered joint time unimplemented. Remaining acquired joint micro-method changes who can do what with whom, not just effective dose. B43 supplies the concrete connective medium: actual culturally acquired sign -> independently qualified sensory discrimination -> independently selected partner operation -> jointly produced changed situation. This recruits actual vocal/sign, material/practice and routine owners together. B47 low-language adverse localizes the distinct sensory/cultural boundary; coactor CARE authorization remains distinct. Neither a common sign nor reciprocal aggregate dose proves assent, mutual meaning, synchronized occurrences or skilled coordination.
+
+**Assessment-sufficient at bounded scope:** B48 bounded reciprocal dose withdrawal/revision/recovery already operative; B47 six-arm directional nonlexical integration defect localized; Coactor CARE per-participant authority bypass localized.
+
+**Integration:** Actual sign and independently qualified recipient operation into existing joint practice and ordinary-life allocation.
+
+**Distinct construction:** Historically acquired complementary micro-method, changing practical medium and jointly constituted expressive object; not merely dose, speech text or co-presence.
+
+**Remaining assessment:** Natural long successful-only shared learning and changed coordination labor; B43 proposed discriminators, not an executed general defect.
+
+Use actual repeated encounters and independently selected activity, including successful-only practice (not only a prior blocked solo), to compare same totals with incompatible windows, actual sign available/blocked/anonymous or accessible without lexical competence, prior acquired micro-method present/absent, selected response/refusal and joint/parallel result. Then show changed negotiation burden, actual performed division of activity and later own power under altered material conditions. Existing B48 dose revision is positive capital, not the target to rebuild; distinguish new modality and material access from historical method, joint expressive object and personal meaning.
+
+### III. One historical psyche: operative ancestry, optional reorganization and adequate future recruitment
+
+Do not rebuild memory or technique persistence: B46 actual prior inaccessible formative memory and later cold .34 vs baseline .24 repair efficacy with same technique ID establishes bounded operative retention. Actual private rehearsal selection and refunction of that same organization remain separate. B48 direct synthetic owner probe further distinguishes coexisting currents from operative selected/deferred interactivity, not generalized conflict or live selection. Existing constitution/compose, actual step and development admission form a credible common consumer. The genuinely distinct constructional residuals are qualified causal ancestry for indirect influence, semantic generability/admission, actual historically new organization and adequate inferential representation. Historically produced adult genealogy and independently formed criterion of good must not be flattened into generic event-to-form wiring; existing natal/adult entrances and material/psychic owners must be recruited at their qualified scope.
+
+**Assessment-sufficient at bounded scope:** B46 retained technique despite inaccessible episodic origin, bounded cold operation; B48 opposite versus concordant affect and selected/deferred relation at direct synthetic owner scope.
+
+**Integration:** Actual event receipt and already operative recruitment/admission/ledger with qualified history and later action.
+
+**Distinct construction:** Qualified novel semantic operation, historically altered method/meaning and causally sufficient compression, plus independent adult backhistory.
+
+**Remaining assessment:** General live model competence, actual recursive refunction in natural unseeded history, historically realized ultimacy and independent empirical authority.
+
+In one continuing actual course retain same technique while varying accessibility, actual ancestry and situational inhibition; then perform a genuinely qualified new private or public act, obtain optional actor-owned reorganization and later independent practical consequence. Preserve competing significant ends and no-change. Compare a legitimately compressed representation against original at actual future compose/attempt, not summary length. Keep separate actual live-capable semantic construction, candidate-kind-specific warrant, context-sensitive indirect efficacy and earlier historically feasible adult formation. No automatic recovered memory or affect->choice, no symbolic score for ultimacy, no native source promotion.
+
+### IV. Material and symbolic afterlife: actual audience, independent reception and lawful human control
+
+A59's B46 direct-owner limit is materially narrowed by B47's joined sourcefree course: A actually receives maker's demonstration, cold chooses INSPECT and admits own reference; B separately repairs .56 to .80 retaining owner/maker; A externally requested actual public SPEAK; cold B/C then select exact INSPECT and independently admit their own sourced practice. Departure and externally requested operations remain fixtures, not autonomous teacher/repair selection. This is bounded transpersonal cultural circulation already functioning, not mere owner juxtaposition. It does not establish transformed authored symbolic content/edition, natural independent transmission, mutually equivalent meanings, or universal sensory access. Two judgments on CO-B:B-CO-R164.08 coexist and both must be conserved. The remaining cultural continuity can be developed through this actual path, while actual human prefix/identity authority, occurrence-keyed focal reception, present visitor continuation and irreversible Friday/Saturday reachability are distinct residuals.
+
+**Assessment-sufficient at bounded scope:** B47 bounded transpersonal artifact/sign course and independent acquired reference already operative; Existing exact addressed occurrence and participant namespace residuals route to respective competent owners.
+
+**Integration:** Existing independent world, lexical/nonlexical occurrence, sensory access, actor-local culture and later actual action.
+
+**Distinct construction:** Actual authored content transformation and public symbolic reproduction, real visitor authority, irreversible plural-time admission.
+
+**Remaining assessment:** Naturally selected continuing public activity and divergent subjective afterlife; present visitor mixed history and general lawful time elasticity.
+
+Extend the existing actual artifact/sign and receipt course across a genuinely independently selected new or revised public work, actual different exposure and later separately authored reproduction or refusal. Keep title/maker/controller/credit, symbolic version, delivery, uptake and independently performed practical result separate. Use B47 positive and low-language negatives as baselines, not rebuild. Actual participant and event-ref binding must refuse mismatched identities or unrelated tail suppression; preserve prior authorized human act and return at consequential unchosen fork. Cross-history admission cannot revise irreversible independent events. No general product rights or new media engine.
+
+**Exact native navigation discrepancy:** BUILD CO-A:CO-A-R119.C02 returns zero transformations; the exact B46 shared relation has three existing version-pinned transformation members. Route bounded reproduction to MINE-A as context navigation, not a new transformation or causal dependency. No universal failure claim. 808 constituent objects unlinked under direct predicate and 586 actual source objects without any recorded relation grade in pinned slice are not absent powers. Next least-intelligible regions: actual independent adult formation, ordinary positive desire, medium-native human intellectual activity. Wider HQ currentness and all independent/owner/protected holds retained.
+
 ## A59 — actual constructional handoffs across the four whole-life undertakings (2026-12-04 UTC)
 
 [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A59-20261204.json) `bcfdb22bbaba75b44f49adf387973fa7da90fc4d` · [Original G4-B42](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B42.json) `5034c0619a19818b3c0d942ae83bdf66c6b38087` byte-identical to B `259200d39d7c57404388b98a3bdf9cfffa646c13`. Common B46 exact archive authenticated: 414/414 payloads, CRC pass, SQLite integrity OK/FK0, 2,752 distinct direct constituent endpoints and 272 transformation objects; local read-only native query, not organism execution, full rederivation or additional direct credit. Existing A58 four undertakings and all 17 front IDs conserved. No new criterion or transformation identity. Eight handoffs distinguish source-inspected operative paths from missing qualified connections and irreducible residuals.
