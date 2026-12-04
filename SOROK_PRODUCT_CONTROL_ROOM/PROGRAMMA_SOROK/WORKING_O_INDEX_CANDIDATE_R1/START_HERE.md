@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A54 — independently continuing and transformable institutional powers
+
+[Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A54-20261204.json) · [B37](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B37.json) · [B38](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B38.json). Join objective changed access and separate lived revaluation (R14/R24), actual reproduction with finite wage funds and output boundary (R13), renewable alternatives and changed later contributors, and durable cultural work/effective recognition. No new criterion/grade. See machine exact source, first consumers and residuals. Common 2,659/269 owner-reported; C9 native correction preserves UNCERTAIN. Native receiving of A51–54 and G4-B35–38 not established. Next: actual public evidence and differentiated attention/inquiry.
+
 ## A53 — ordinary desire, independent company and recurrence (2026-12-04 UTC)
 
 [Exact A53 machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A53-20261204.json) blob `e2a353ac369903d23451ecbf8e4c27553aaa1396`; [original G4-B35](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B35.json) `c7a8edfbc394970c2d9fee3603504687e4420d86` and [original G4-B36](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B36.json) `62394ed1c5cf5eb4a8b4528aa44cbe3e81d6db8b` byte-identical to B `3b1bd3032b8462de0f6e10e08c4179f984926011`. Partition snapshot `f36705a7c876af3a7059f7d188c812eb631ef3ea`; all 94 prior round descriptors and 58 obligation descriptors conserved; 97 rounds, no new criterion, transformation identity, or direct comparison. Exact inverse manifest verified locally in connector execution. A52 and B33 originals unchanged.
