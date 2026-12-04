@@ -1,0 +1,49 @@
+name: SRC07 exact R13 public code transport
+on:
+  push:
+    branches: [agent/golddust-src07-r13-exact-input-transport-20261204]
+    paths: ['.github/workflows/golddust-src07-r13-public-input-transport.yml']
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /rawlsing_next/*.py
+            /rawlsing_next/**/*.py
+            /rawlsing_next/**/schemas/*.json
+            /rawlsing_next/**/schema*.json
+            /tools/*.py
+            /GOLDDUST
+            /GOLDDUST.md
+            /pyproject.toml
+            /requirements*.txt
+      - run: |
+          python - <<'PY'
+          import pathlib, subprocess, hashlib, json, zipfile
+          paths=subprocess.check_output(['git','ls-files','-z']).decode().split('\0')
+          manifest={}
+          with zipfile.ZipFile('/tmp/R13_public_code.zip','w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
+              for name in paths:
+                  p=pathlib.Path(name)
+                  if not name or not p.is_file(): continue
+                  if not ((name.startswith(('rawlsing_next/','tools/')) and p.suffix=='.py') or (name.startswith('rawlsing_next/') and p.suffix=='.json' and ('/schemas/' in name or p.name.startswith('schema'))) or name in ('GOLDDUST','GOLDDUST.md','pyproject.toml') or (name.startswith('requirements') and p.suffix=='.txt')): continue
+                  b=p.read_bytes()
+                  manifest[name]={'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'git_blob':hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()}
+                  z.writestr(name,b)
+              z.writestr('TRANSPORT_MANIFEST.json',json.dumps({'r13':'eded4c7d038b1474e7c8994ecfa70aa043b038a8','checkout':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),'payloads':manifest},sort_keys=True))
+          assert 'tools/pyat_src04_original_preparation.py' in manifest
+          print('Public files',len(manifest))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src07-r13-public-code
+          path: /tmp/R13_public_code.zip
+          retention-days: 1
+          if-no-files-found: error
