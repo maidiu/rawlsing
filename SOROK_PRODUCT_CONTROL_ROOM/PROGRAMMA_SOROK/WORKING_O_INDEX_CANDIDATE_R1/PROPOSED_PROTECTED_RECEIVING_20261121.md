@@ -1,3 +1,40 @@
+## G4-B B34 — anticipatory conditions of correction and practical restitution (2026-12-04 UTC)
+
+**Author correction, no semantic or grade change; four independent constitutive joins proposed.** [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B34.json) `3be310795d55ae14c2eaf2bdd18d9b01410f29c0`; manifest `a202e0961ca9cece5fff5d25f21230c8e92b7726`, snapshot `42f6683083b112541a00a2a593d610364e705774`. All 85 original round descriptors and 58 obligation descriptors retained, 86 rounds; original B33 unchanged. C9 original malformed 62-character pin `29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c1b697`; competent MINE-A STATUS `f4206d8c5d0276d1b0a8ac9d82caf7ab09b821d2` and frontier `38e75bef3fd5a734ce6aa121185db28e07f3e9c0` at common `62c1f3e440b3b63015bcca2eaf110c3b8e9b006a` plus A50 independently report actual native `29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c8b1b697`. Both literals and the full original UNCERTAIN record are conserved; corrected record identical except version. NEIGHBOR HOME L273–277 directly supports recognized role distinct from domain, intensity, cost and act. This is a source-qualified author correction using exact receiving evidence, not independent DB replay; MINE-A native receipt and A incorporation still held. No additional assessment/coverage credit.
+
+**Anticipatory backward reconstruction, not new independent mechanism:** CO HOME L78–84,163,398–438,555 and NEIGHBOR HOME L215–217,275–277,297,309,325,401–415; [B12](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261202-B12.json) `103e2e20a01b8634f11d7065b5ea4308e74baad1` already preserves typed revaluation, recurrence, source/hypothesis and counterevidence. Four consequences of interconstitution: (1) independent access and the material cost of inquiry condition whether an actor can obtain contrary evidence at all; acquired inquiry means and objective access vary independently; (2) a historically acquired premise can materially produce new apparently confirming evidence through actual conduct and an independently originating Other response, without validating the original attribution; distinguish equal new evidence with different causal ancestry; (3) changed interpretation, actual retraction to relevant audience, independent restoration of access/resources and renewed exercise are separate; irreversible consequences remain, restitution neither requires nor implies forgiveness or true belief; (4) an actually shared checking practice can become an actor-owned means of further self-constitution, retained or rejected independently of the teacher's authority, not agreement, obedience or a global openness trait. Preserve noninquiry, refusal, justified suspicion, wrong inference, private exercise, independent support and no acquisition. The machine scope contains twelve discriminating questions and exact source routes. Existing owners and transformations are to be recruited, not duplicated; no assertion of universal absence or novelty, no new organism execution, review or protected grade.
+
+HQ_CURRENTNESS_HOLD — matching proposed additive paired CURRENT_PROGRESS entry, no protected lease. Proposed MD above; proposed JSON:
+
+```json
+{
+  "sorok_g4_b34_anticipatory_constitutive_discovery": {
+    "status": "COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_OWNER_RECEIVING_HELD",
+    "predecessor": "9f003064297d47e5e26509bd56b7c86e05f6810d",
+    "manifest_blob": "a202e0961ca9cece5fff5d25f21230c8e92b7726",
+    "round_blob": "3be310795d55ae14c2eaf2bdd18d9b01410f29c0",
+    "snapshot": "42f6683083b112541a00a2a593d610364e705774",
+    "source_correction": {
+      "id": "NEIGHBOR-B:NB-R083.C9",
+      "original": "29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c1b697",
+      "corrected": "29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c8b1b697",
+      "disposition": "UNCERTAIN",
+      "common_receiving": "HELD"
+    },
+    "scopes": [
+      "A person's power to obtain disconfirming experience is historically produced, not an input flag",
+      "The production of misleading evidence can be materially real without making the actor's explanation true",
+      "Practical restitution is an independent historical production after epistemic correction",
+      "Acquiring an ability to be corrected is not acquiring agreement or obedience"
+    ],
+    "added_criteria": 0,
+    "new_judgments": 0,
+    "new_runtime_execution": false,
+    "protected_received": false
+  }
+}
+```
+
 # Proposed protected SOROK PROGRAMMA / paired CURRENT_PROGRESS receiving — 2026-11-21 R1
 
 ## G4-B B30 — embodied use-time, proceduralization and meaningful method (2026-12-03 UTC)
