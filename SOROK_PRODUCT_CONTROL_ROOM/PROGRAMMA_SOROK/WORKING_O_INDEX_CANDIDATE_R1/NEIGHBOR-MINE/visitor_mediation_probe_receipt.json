@@ -1,0 +1,125 @@
+{
+  "cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "tree": "04b9f71ad8ce38f17456c6c8b18382ecf4c47883",
+  "arms": [
+    {
+      "facing": "entrance",
+      "nominate": true,
+      "grant": true,
+      "making_signs": [
+        1,
+        1,
+        1
+      ],
+      "conditions": [
+        0.8,
+        0.8,
+        0.9
+      ],
+      "cold_technique": true,
+      "basis_objects": [
+        "material_artifact_2767c5491e010eae",
+        "material_artifact_33e6c5563583ce3c"
+      ],
+      "objects": [
+        "material_artifact_2767c5491e010eae",
+        "material_artifact_33e6c5563583ce3c",
+        "material_artifact_343c390f7fdfb284"
+      ],
+      "offered_techniques": 1,
+      "valid": true,
+      "no_visitor_actor": true,
+      "maker": [
+        "visitor",
+        "visitor",
+        "visitor"
+      ],
+      "owner": [
+        "workshop_steward",
+        "workshop_steward",
+        "workshop_steward"
+      ]
+    },
+    {
+      "facing": "away",
+      "nominate": true,
+      "grant": true,
+      "making_signs": [
+        0,
+        0,
+        0
+      ],
+      "conditions": [
+        0.8,
+        0.8,
+        0.9
+      ],
+      "cold_technique": true,
+      "basis_objects": [
+        "material_artifact_2767c5491e010eae",
+        "material_artifact_33e6c5563583ce3c"
+      ],
+      "objects": [
+        "material_artifact_2767c5491e010eae",
+        "material_artifact_33e6c5563583ce3c",
+        "material_artifact_343c390f7fdfb284"
+      ],
+      "offered_techniques": 1,
+      "valid": true,
+      "no_visitor_actor": true,
+      "maker": [
+        "visitor",
+        "visitor",
+        "visitor"
+      ],
+      "owner": [
+        "workshop_steward",
+        "workshop_steward",
+        "workshop_steward"
+      ]
+    },
+    {
+      "facing": "away",
+      "nominate": false,
+      "grant": true,
+      "making_signs": [
+        0,
+        0,
+        0
+      ],
+      "conditions": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "cold_technique": false,
+      "basis_objects": [],
+      "objects": [
+        "material_artifact_2767c5491e010eae",
+        "material_artifact_33e6c5563583ce3c",
+        "material_artifact_343c390f7fdfb284"
+      ],
+      "offered_techniques": 2,
+      "valid": true,
+      "no_visitor_actor": true,
+      "maker": [
+        "visitor",
+        "visitor",
+        "visitor"
+      ],
+      "owner": [
+        "workshop_steward",
+        "workshop_steward",
+        "workshop_steward"
+      ]
+    },
+    {
+      "grant": false,
+      "evidence": [
+        0
+      ],
+      "valid": true
+    }
+  ],
+  "finding": "At matched prior practice and actual independently selected repairs, a visitor making sign is not a necessary condition of acquiring and using the local component repair technique. The material artifact is a distinct enabling condition. No inferred visitor recognition, relational investment, teaching, skill transfer, scientific coefficient or universal technique law. No MII or live LLM exercised."
+}
