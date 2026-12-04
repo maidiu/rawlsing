@@ -202,7 +202,9 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             # Compact exact pins: full source versions independently inspectable.
             v["participant_bindings"]=[{"role":x["role"],"asserted_id":(x["asserted_endpoint"] or {}).get("id"),"asserted_version":(x["asserted_endpoint"] or {}).get("version"),"current_version":(x["current_endpoint"] or {}).get("version"),"disposition":x["disposition"]} for x in participant_bindings(c,v["version"])]
             focused.append(v)
-    return {"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,
+    from neighbor_mine_shared_context import shared_context
+    context=shared_context(c,focus,limit,offset) if focus else None
+    return {"shared_construction_context":context,"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,
             "objects_participating_in_inspected_relation_witness":named,"objects_without_this_slice_witness":count-named,
             "named_sourcefree_witness_participants":named,"source_boundary_only_participants":only,"named_and_boundary_participants":both,
             "participants_in_either_relation_grade":named+only,"objects_without_either_relation_grade":neither,
