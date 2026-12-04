@@ -1,5 +1,23 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A68 — consequential handoff repair and exact receiving (2026-12-04 UTC)
+
+[Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A68-20261204.json) `d8ed8fd6af6b5893fdc06f91a1497fd3f4225154`; [B54 original](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B54.json) `13560752965a397b81ea3b2bcd1d887276824861` byte-identical to B `76a16fef30f44eb81fa9e71c3382a8da5cfab774`. [B57 common status](https://github.com/maidiu/rawlsing/blob/acffa6280ac66b3ab7701cfeaef39a18074d77ad/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json) `2f0636bc570b2a051500090fbbd71cd852b53489`; [receipt](https://github.com/maidiu/rawlsing/blob/acffa6280ac66b3ab7701cfeaef39a18074d77ad/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B57_expression_endings_receiving.json) `938c87b57002cc9cac2e9948d5ac4a56a67138ed`. ZIP 475/475 authenticated, DB integrity OK/FK0, 2,978/3,598 direct endpoints, 272 unchanged transformation identities/version digest. 620 unlinked not absent functions. No A68 direct credit, new transformation or organism execution.
+
+**Correction to A67 navigation:** all seventeen front links in START_HERE and readable CIC omitted the count suffix of the actual heading. The links now target explicit unique named anchors immediately before the original A62 headings. Static exact matching checked 17/17 in both tables, unchanged original heading text; rendered click not tested. A67 machine record and all 58 obligation partitions retained; A67 broad synthesis disposition unchanged.
+
+**Native correction receiving:** A63 relation `REL:R87:G4_A63_JOIN:1:AUTHOR_PIN_CORRECTION` version `dd591cf378bec63d2561728a33ef21ce41509db51fe34a1892903beff77dcba3` now present; original held scope and erroneous pin conserved. A61 correction relation `REL:R87:G4_A61_JOIN:1:AUTHOR_PIN_CORRECTION` version `84958e3f8ad128482449768e089f6c6480022a5f3034b7073602ede1d27b7c6a` also present. Both independently unqualified. A66/B53 four selected field projections received, 8 criteria and 13 pin incidences, not literal convergence. A67/A68/B54 common pending.
+
+**B54:** historically acquired standards of good can become means of revaluing another acquired relation and its historical carrier; same outward activity can have changed practical function. Exact existing R87 contextual/care-authority relation qualification and historical SEAM14 toy contrast are reusable capital, not a universal normative scalar. Actual cost, sanction and independently settled harm remain distinct from actor valuation. Existing B23/B31 residuals retained. **B57:** owner R57 controlled rerun confirms expressive afterlife; synthetic position loss excludes scheduling without preventing maturation of retained actor roster; severe depletion still allows REST/WAIT and period floors. Not actual death or general cessation proof. Inherited departure/remote-channel scope shows separately granted delivery and own later activity despite blocked return, not whole relation ending or real product rights.
+
+Use the corrected A67 front table below and existing native BUILD routes. No new inventory or construction gate.
+
+**Disposition:** A67 scoped broad synthesis stopping condition unchanged; exact consequential receiving and actual builder navigation defect require finite repair. 17 fronts/272 identities/555 context memberships/58 obligations retained.
+
+**Next:** No automatic A69; resume on exact consequential discrepancy, independent challenge, material receiving or failed builder route. No construction pause or stop instruction to other agents.
+
+**Holds:** HQ_CURRENTNESS_HOLD: wider 27-task live authority/dependency reconciliation and protected paired adoption. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687; OATH/front door 3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd entire opening OATH read, full file fetched, broader body not exhaustively examined. MD/JSON a565e6239ee730bf8aae796d1c5afb35207b1e93/f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. #1095 75581fa9e2c8576d1ca9a7a9a18759ea840d82e8 UNKNOWN_REQUIRES_LIVE_INTAKE; SOROKUDA e16232cb1ecf0684c791bed7a3c913a3b795c9d2 README cd4feed51542d0792a1626ccc4c64f31c0ca64f7 refetched. #1371/#1332 unchanged, incorporation unverified; #1333 e81fad104e11274e4971031253811606bc5b93b0; R87 #1442 unchanged. Both native additive corrections pending independent requalification. A67/A68/B54 common pending, combined independent review and comprehensive constituent adjudication, actual live-provider evidence, product/empirical rights unestablished. No protected lease, engineering or upstream decision.
+
 ## A67 — provisional whole-organism builder handoff (2026-12-04 UTC)
 
 **PROVISIONAL_BUILDER_HANDOFF_SCOPE_SUFFICIENT_AT_17_FRONT_AND_FOUR_UNDERTAKING_LEVEL.** [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A67-20261204.json) `8014af5ffb28dc0ddb9157268b23feae38d0a79b` · [Original G4-B53](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B53.json) `3a51ac966103e6aca9154b9048c7a073e60a96a3` byte-identical at B `1a95debf1f3eb138dc1f1c2a41b029a599c9dc01`. Latest common B55/B56 [native status](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json) `998a429bec0b0b77febbfde1c57cbc7bf225c904`; [exact receipt](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B55_B56_branch_notice_speech_receiving.json) `7ad609fc82b663eb7155960108f933a676a27ddc`. 469/469 archive payloads authenticated, SQLite integrity OK/FK0, 2,951 directly compared distinct endpoints of 3,598 (+28), unchanged 272 transformation IDs. 647 without direct comparison are not absent functions. No new direct credit, criterion, transform or organism execution. This is a provisional builder orientation, not exhaustive constituent adjudication, independent acceptance or implementation completion.
@@ -12,23 +30,23 @@ A67 reproduced all 272 identities and 555 context memberships from the eight exa
 
 | Existing front | A62 native memberships | Readable route |
 |---|---:|---|
-| 1. Objective social constitution | 16 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#1-objective-social-constitution) |
-| 2. Social reproduction of authority | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#2-social-reproduction-of-authority) |
-| 3. Particular Other afterlife | 31 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#3-particular-other-afterlife) |
-| 4. Objectified symbolic life and generative means | 53 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#4-objectified-symbolic-life-and-generative-means) |
-| 5. Socially distributed practical economy | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#5-socially-distributed-practical-economy) |
-| 6. Temporally independent interconstitution | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#6-temporally-independent-interconstitution) |
-| 7. Actual asynchronous human and actor interactivity | 26 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#7-actual-asynchronous-human-and-actor-interactivity) |
-| 8. Conscious availability and capable psychological construction | 63 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#8-conscious-availability-and-capable-psychological-construction) |
-| 9. Positive ordinary life and independent company | 17 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#9-positive-ordinary-life-and-independent-company) |
-| 10. Embodied history and consequential endings | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#10-embodied-history-and-consequential-endings) |
-| 11. Public history and mediated objective life | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#11-public-history-and-mediated-objective-life) |
-| 12. Truthful projection of opaque person | 52 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#12-truthful-projection-of-opaque-person) |
-| 13. Human sovereignty and resource economy | 32 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#13-human-sovereignty-and-resource-economy) |
-| 14. Historical entrance and actual genealogy | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#14-historical-entrance-and-actual-genealogy) |
-| 15. Enduring contradiction and functional reorganization | 54 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#15-enduring-contradiction-and-functional-reorganization) |
-| 16. Practical ultimacy and sovereignty of ends | 20 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#16-practical-ultimacy-and-sovereignty-of-ends) |
-| 17. Material object, surviving liability and institutional operation | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#17-material-object-surviving-liability-and-institutional-operation) |
+| 1. Objective social constitution | 16 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-01) |
+| 2. Social reproduction of authority | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-02) |
+| 3. Particular Other afterlife | 31 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-03) |
+| 4. Objectified symbolic life and generative means | 53 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-04) |
+| 5. Socially distributed practical economy | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-05) |
+| 6. Temporally independent interconstitution | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-06) |
+| 7. Actual asynchronous human and actor interactivity | 26 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-07) |
+| 8. Conscious availability and capable psychological construction | 63 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-08) |
+| 9. Positive ordinary life and independent company | 17 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-09) |
+| 10. Embodied history and consequential endings | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-10) |
+| 11. Public history and mediated objective life | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-11) |
+| 12. Truthful projection of opaque person | 52 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-12) |
+| 13. Human sovereignty and resource economy | 32 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-13) |
+| 14. Historical entrance and actual genealogy | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-14) |
+| 15. Enduring contradiction and functional reorganization | 54 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-15) |
+| 16. Practical ultimacy and sovereignty of ends | 20 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-16) |
+| 17. Material object, surviving liability and institutional operation | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-17) |
 
 ### Native BUILD route — existing tool, not a new inventory
 

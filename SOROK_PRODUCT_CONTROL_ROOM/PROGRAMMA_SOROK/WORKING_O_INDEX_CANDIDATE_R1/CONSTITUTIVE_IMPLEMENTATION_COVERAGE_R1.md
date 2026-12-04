@@ -1,5 +1,39 @@
 # CIC — Constitutive Implementation Coverage (initial proposed O-Index relationship layer)
 
+## A68 — consequential handoff repair and exact receiving (2026-12-04 UTC)
+
+[Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A68-20261204.json) `d8ed8fd6af6b5893fdc06f91a1497fd3f4225154`; [B54 original](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B54.json) `13560752965a397b81ea3b2bcd1d887276824861` byte-identical to B `76a16fef30f44eb81fa9e71c3382a8da5cfab774`. [B57 common status](https://github.com/maidiu/rawlsing/blob/acffa6280ac66b3ab7701cfeaef39a18074d77ad/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json) `2f0636bc570b2a051500090fbbd71cd852b53489`; [receipt](https://github.com/maidiu/rawlsing/blob/acffa6280ac66b3ab7701cfeaef39a18074d77ad/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B57_expression_endings_receiving.json) `938c87b57002cc9cac2e9948d5ac4a56a67138ed`. ZIP 475/475 authenticated, DB integrity OK/FK0, 2,978/3,598 direct endpoints, 272 unchanged transformation identities/version digest. 620 unlinked not absent functions. No A68 direct credit, new transformation or organism execution.
+
+**Correction to A67 navigation:** all seventeen front links in START_HERE and readable CIC omitted the count suffix of the actual heading. The links now target explicit unique named anchors immediately before the original A62 headings. Static exact matching checked 17/17 in both tables, unchanged original heading text; rendered click not tested. A67 machine record and all 58 obligation partitions retained; A67 broad synthesis disposition unchanged.
+
+**Native correction receiving:** A63 relation `REL:R87:G4_A63_JOIN:1:AUTHOR_PIN_CORRECTION` version `dd591cf378bec63d2561728a33ef21ce41509db51fe34a1892903beff77dcba3` now present; original held scope and erroneous pin conserved. A61 correction relation `REL:R87:G4_A61_JOIN:1:AUTHOR_PIN_CORRECTION` version `84958e3f8ad128482449768e089f6c6480022a5f3034b7073602ede1d27b7c6a` also present. Both independently unqualified. A66/B53 four selected field projections received, 8 criteria and 13 pin incidences, not literal convergence. A67/A68/B54 common pending.
+
+**B54:** historically acquired standards of good can become means of revaluing another acquired relation and its historical carrier; same outward activity can have changed practical function. Exact existing R87 contextual/care-authority relation qualification and historical SEAM14 toy contrast are reusable capital, not a universal normative scalar. Actual cost, sanction and independently settled harm remain distinct from actor valuation. Existing B23/B31 residuals retained. **B57:** owner R57 controlled rerun confirms expressive afterlife; synthetic position loss excludes scheduling without preventing maturation of retained actor roster; severe depletion still allows REST/WAIT and period floors. Not actual death or general cessation proof. Inherited departure/remote-channel scope shows separately granted delivery and own later activity despite blocked return, not whole relation ending or real product rights.
+
+### Repair seventeen builder navigation targets and qualify native correction receiving
+
+A67 semantic map remains conserved but direct front links omit actual heading suffix. Repair both navigation tables with explicit unique named anchors immediately preceding each unchanged A62 heading; check source-level link/target equality, not browser rendering. A63 native additive correction received, with original erroneous binding and independent hold retained; A61 likewise independently unqualified.
+
+**Remaining:** Independent requalification of both correction relations and original scope; rendered anchor behavior not tested. A67 broad handoff remains provisional.
+
+### Historically acquired practical standards can reorganize one another
+
+B54 directly refines already apprehended practical ultimacy. Re-read exact CO HOME L508–563 and NEIGHBOR HOME L367–377; actual institutional power, historically acquired valuation, harm and material cost distinct. Re-read R87 relational_metabolism.py L540–638: contextual projection preserves historical identity and care-authority qualification joins separately lived care/blocked feeding and later reception of exercised power, not proof of earlier blocked feeding cause. Historical SEAM14 L95–176 contains 21 authored checks, not rerun: beneficial carrier cooperation versus reactive rejection, independent affordability and actual consequences. Toy fixed good and score not empirical or generalized authority.
+
+**Remaining:** actual socially/materially lived acquisition of distinct goods and their historical carriers, plus separately qualified authority/cost -> actual own activity and personally available contrary or differently significant effects -> actor-local semantic proposal or abstention which can retain, oppose, qualify or change the relation of one historically acquired good to another and to its carrier -> existing qualified link/form/motif or historical-organization consumer changes situated recruitment/anticipated practical object where warranted -> independently selected actual activity under real authority, access, resource and other-person constraints -> actual consequences including harm, refusal, cost, beneficial cooperation or null -> independently qualified personal afterlife and subsequent recruitment. Preserve original histories, actual separately owned rights, unresolved contradictions and discrepancy between actor's criterion/expected good and actual consequences. Distinguish actor-acquired evaluative standard from analyst normative conclusion; no mandatory verdict or universal calculation. At matched current action labels, available means, real costs and institution authority, vary personally qualified history of independent practice and received contrary outcome. Can practical relation to the same carrier differ (including accepting its actual helpful contribution while opposing a different coercive demand) without a fixture-assigned emancipation stage or changing objective power? Preserve historical SEAM14 control and existing R87 source/admission boundaries; not universal mandatory trial. Hold retained goods and current options fixed; vary a qualified actual revaluation of their relation, including no-change, mistaken hypothesis and local versus other context. Does the particular changed relation become operative in actual subsequent recruitment, anticipated purpose and independently settled expenditure or refusal, rather than only a new prose label or generic APPROACH/WITHHOLD? Same outward operation may have different practical function; preserve conflicting currents, independent costs/permissions and any unreceived outcomes. Preserve B23 M24 equivalence and B31 R140.01 missing scoped relation, no new Horizon engine or forced emancipation.
+
+### Expressive afterlife and living-roster boundary
+
+B57 corroborates bounded R57 expressive refunction and B53's separate actual cessation consumers. Missing position and severe depletion are not cessation; retained roster still matures. Restricted return can coexist with independently delivered content and later own activity in inherited channel court, not whole relationship ending.
+
+**Remaining:** Retain B53 qualified irreversible cessation across active roster, direct plan/step, coactor/world, period and receipt consumers; preserve actual historical identity, independent surviving conditions, and distinct route/relationship/human-exit authority. Existing A66 broader expressive repertoire, actual human comprehension and product rights unresolved. No new engineering.
+
+**Disposition:** A67 scoped broad synthesis stopping condition unchanged; exact consequential receiving and actual builder navigation defect require finite repair. 17 fronts/272 identities/555 context memberships/58 obligations retained.
+
+**Next:** No automatic A69; resume on exact consequential discrepancy, independent challenge, material receiving or failed builder route. No construction pause or stop instruction to other agents.
+
+**Holds:** HQ_CURRENTNESS_HOLD: wider 27-task live authority/dependency reconciliation and protected paired adoption. PRE-MAIN a75b49ea80fbcd4c50654b982efce18009090687; OATH/front door 3264d0a60ab61ca4e3f3fa9c85e66dc99c08fbcd entire opening OATH read, full file fetched, broader body not exhaustively examined. MD/JSON a565e6239ee730bf8aae796d1c5afb35207b1e93/f2081d41452a5fb5d7061fcf340af725e4ee07af unchanged. #1095 75581fa9e2c8576d1ca9a7a9a18759ea840d82e8 UNKNOWN_REQUIRES_LIVE_INTAKE; SOROKUDA e16232cb1ecf0684c791bed7a3c913a3b795c9d2 README cd4feed51542d0792a1626ccc4c64f31c0ca64f7 refetched. #1371/#1332 unchanged, incorporation unverified; #1333 e81fad104e11274e4971031253811606bc5b93b0; R87 #1442 unchanged. Both native additive corrections pending independent requalification. A67/A68/B54 common pending, combined independent review and comprehensive constituent adjudication, actual live-provider evidence, product/empirical rights unestablished. No protected lease, engineering or upstream decision.
+
 ## A67 — provisional whole-organism builder handoff (2026-12-04 UTC)
 
 **PROVISIONAL_BUILDER_HANDOFF_SCOPE_SUFFICIENT_AT_17_FRONT_AND_FOUR_UNDERTAKING_LEVEL.** [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A67-20261204.json) `8014af5ffb28dc0ddb9157268b23feae38d0a79b` · [Original G4-B53](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B53.json) `3a51ac966103e6aca9154b9048c7a073e60a96a3` byte-identical at B `1a95debf1f3eb138dc1f1c2a41b029a599c9dc01`. Latest common B55/B56 [native status](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json) `998a429bec0b0b77febbfde1c57cbc7bf225c904`; [exact receipt](https://github.com/maidiu/rawlsing/blob/9cc952157498cafdaef984e8206e13a8356b449b/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B55_B56_branch_notice_speech_receiving.json) `7ad609fc82b663eb7155960108f933a676a27ddc`. 469/469 archive payloads authenticated, SQLite integrity OK/FK0, 2,951 directly compared distinct endpoints of 3,598 (+28), unchanged 272 transformation IDs. 647 without direct comparison are not absent functions. No new direct credit, criterion, transform or organism execution. This is a provisional builder orientation, not exhaustive constituent adjudication, independent acceptance or implementation completion.
@@ -12,23 +46,23 @@ A67 reproduced all 272 identities and 555 context memberships from the eight exa
 
 | Existing front | A62 native memberships | Readable route |
 |---|---:|---|
-| 1. Objective social constitution | 16 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#1-objective-social-constitution) |
-| 2. Social reproduction of authority | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#2-social-reproduction-of-authority) |
-| 3. Particular Other afterlife | 31 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#3-particular-other-afterlife) |
-| 4. Objectified symbolic life and generative means | 53 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#4-objectified-symbolic-life-and-generative-means) |
-| 5. Socially distributed practical economy | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#5-socially-distributed-practical-economy) |
-| 6. Temporally independent interconstitution | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#6-temporally-independent-interconstitution) |
-| 7. Actual asynchronous human and actor interactivity | 26 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#7-actual-asynchronous-human-and-actor-interactivity) |
-| 8. Conscious availability and capable psychological construction | 63 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#8-conscious-availability-and-capable-psychological-construction) |
-| 9. Positive ordinary life and independent company | 17 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#9-positive-ordinary-life-and-independent-company) |
-| 10. Embodied history and consequential endings | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#10-embodied-history-and-consequential-endings) |
-| 11. Public history and mediated objective life | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#11-public-history-and-mediated-objective-life) |
-| 12. Truthful projection of opaque person | 52 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#12-truthful-projection-of-opaque-person) |
-| 13. Human sovereignty and resource economy | 32 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#13-human-sovereignty-and-resource-economy) |
-| 14. Historical entrance and actual genealogy | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#14-historical-entrance-and-actual-genealogy) |
-| 15. Enduring contradiction and functional reorganization | 54 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#15-enduring-contradiction-and-functional-reorganization) |
-| 16. Practical ultimacy and sovereignty of ends | 20 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#16-practical-ultimacy-and-sovereignty-of-ends) |
-| 17. Material object, surviving liability and institutional operation | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#17-material-object-surviving-liability-and-institutional-operation) |
+| 1. Objective social constitution | 16 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-01) |
+| 2. Social reproduction of authority | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-02) |
+| 3. Particular Other afterlife | 31 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-03) |
+| 4. Objectified symbolic life and generative means | 53 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-04) |
+| 5. Socially distributed practical economy | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-05) |
+| 6. Temporally independent interconstitution | 45 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-06) |
+| 7. Actual asynchronous human and actor interactivity | 26 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-07) |
+| 8. Conscious availability and capable psychological construction | 63 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-08) |
+| 9. Positive ordinary life and independent company | 17 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-09) |
+| 10. Embodied history and consequential endings | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-10) |
+| 11. Public history and mediated objective life | 15 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-11) |
+| 12. Truthful projection of opaque person | 52 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-12) |
+| 13. Human sovereignty and resource economy | 32 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-13) |
+| 14. Historical entrance and actual genealogy | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-14) |
+| 15. Enduring contradiction and functional reorganization | 54 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-15) |
+| 16. Practical ultimacy and sovereignty of ends | 20 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-16) |
+| 17. Material object, surviving liability and institutional operation | 28 | [Existing front assessment](CONSTITUTIVE_IMPLEMENTATION_COVERAGE_R1.md#g4-a62-front-17) |
 
 ### Native BUILD route — existing tool, not a new inventory
 
@@ -308,6 +342,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 ### Whole-estate assessment across the existing fronts
 
+<a name="g4-a62-front-01"></a>
+
 #### 1. Objective social constitution — 16 overlapping native memberships
 
 **Existing capital:** Independent world rights, actual grant/rule, pantry provision and financed enforcement, material transfer and separate actor receipt are working capital. B49/B50 demonstrate actual independently changed controller, permitted alternative and expiry at bounded scopes; private appraisal not implied.
@@ -317,6 +353,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** How historically produced social identity/category is reproduced by others' real recognition and affects actual opportunity beyond label, formal rule or title; independent adult household formation; do not infer general category power from petitions.
 
 **Owners:** Existing CO world/material/institution and NEIGHBOR participant/authority owners. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-02"></a>
 
 #### 2. Social reproduction of authority — 15 overlapping native memberships
 
@@ -328,6 +366,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO institutional/world, historical psychology and practical genesis; NEIGHBOR encounter/recognition. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-03"></a>
+
 #### 3. Particular Other afterlife — 31 overlapping native memberships
 
 **Existing capital:** Bounded separate actor relation, actual triadic model admission, directed relation/afterlife and independent recipient accounts; B48 opposed vs concordant currents on direct synthetic owner; B46 ending/reentry retains distinct lives. The exact triadic next-attempt nondifferentiation remains adverse, not cured by adjacent later witness.
@@ -337,6 +377,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Genuine being-known, competing meaningful directions to the same Other and durable relation-conditioned organization including rupture and new reciprocal practice after ending; not a new dyadic score or obligatory renewed relation.
 
 **Owners:** CO relation/compose/actual actor selection and NEIGHBOR participant/encounter. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-04"></a>
 
 #### 4. Objectified symbolic life and generative means — 53 overlapping native memberships
 
@@ -348,6 +390,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO semantic development, material/culture and practical owners; NEIGHBOR actual content/delivery. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-05"></a>
+
 #### 5. Socially distributed practical economy — 45 overlapping native memberships
 
 **Existing capital:** Actual aggregate wages/care/allocation, material feeding and independently incurred cost; B45 renewal, B48 reciprocal dose withdrawal/revision, B49 alternative and enforcement expiry; B50 equivalent nutrition from different produced access histories. B44 actual control of gains distinct from facility.
@@ -357,6 +401,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Distinct actual production/efficacy law and who controls gain, changed necessary work and independent renewal under counterpractice; quantify at chosen modeling scope, not inferred productivity from wages or welfare. Natural longer course with independently chosen work and ordinary enjoyment.
 
 **Owners:** CO historical_social_reproduction, practice, world, material; NEIGHBOR authored expenditure. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-06"></a>
 
 #### 6. Temporally independent interconstitution — 45 overlapping native memberships
 
@@ -368,6 +414,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO continuity, ordinary_life, ledger and historical world owners; NEIGHBOR current present/absent owner. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-07"></a>
+
 #### 7. Actual asynchronous human and actor interactivity — 26 overlapping native memberships
 
 **Existing capital:** Actual typed SAY/DO, componentwise LOOK+cover and independent actor beats, actual user commitment/deadline and B49 distinct offer after expiry. Present multi-beat owner independently schedules who/what, not user commands.
@@ -377,6 +425,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Duration/interruption with performed prefix and actual overlap, actor-originated outbound route and real delivery, actual current human authority, medium-native intellectual contribution causing later recipient own practical transfer. Distinguish actual delivery from UI, message intention and notification; source-authorized product routes still held.
 
 **Owners:** NEIGHBOR contribution/continuation and actual CO semantic, world and ledger. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-08"></a>
 
 #### 8. Conscious availability and capable psychological construction — 63 overlapping native memberships
 
@@ -388,6 +438,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO constitution, psychodynamics, development, semantic provider/actual runtime; competent review and science owners for empirical authority. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-09"></a>
+
 #### 9. Positive ordinary life and independent company — 17 overlapping native memberships
 
 **Existing capital:** R51/B06 project-free vocal genesis, B46/47 retained cultural practice, B48 optional shared dose revision and A61/B45 actual new objects. B47 anticipatory play sources note offline trial fallback under no competing project, not a proof all semantic routes lack competing exploration.
@@ -397,6 +449,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Natural long positive ordinary activity independently selected amid existing undertakings, tolerable inconclusiveness, authentic shared jokes or quiet company and changed practical medium without mandatory project or reciprocal inner meaning. Do not infer felt pleasure from SING or absence of harm.
 
 **Owners:** CO actual activity, cultural/genesis, ordinary time; NEIGHBOR independent encounter. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-10"></a>
 
 #### 10. Embodied history and consequential endings — 15 overlapping native memberships
 
@@ -408,6 +462,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO body, historical_social_reproduction, continuity and world; NEIGHBOR exit and survivor boundaries. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-11"></a>
+
 #### 11. Public history and mediated objective life — 15 overlapping native memberships
 
 **Existing capital:** Existing actual local world rule, dated notice and prior historical completion/outbox owners with source checks; B49/B50 actual independent local structural effects. Public notice source does not establish verified external event or material consequence. Historical empirical first-consumer records remain qualified; no upstream reassessment.
@@ -417,6 +473,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Actual particular public changes through independent local institutions and material conditions, with no effect in some worlds, separate rumor and truth. Rich authorized upstream inputs and scientific status require competent upstream review; no PYAT absence, parity, or protected receiving claim here.
 
 **Owners:** CO actual historical/world and structural receiving; competent upstream owners for upstream authority; NEIGHBOR local access. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-12"></a>
 
 #### 12. Truthful projection of opaque person — 52 overlapping native memberships
 
@@ -428,6 +486,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO expression/access/experience owners, NEIGHBOR surface/MII and actual historical rendering owners. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-13"></a>
+
 #### 13. Human sovereignty and resource economy — 32 overlapping native memberships
 
 **Existing capital:** Actual authored operation, separate preview/settle and branch histories, scoped guarded provider transport/budget; explicit private actor-data opt-in separate from real human consent. Existing P2 custody and MII private projection are not account rights or product equivalence.
@@ -437,6 +497,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Actual production user entry/authority/consent, lawful historical deletion/exit and separately authorized shared history, capable live budgeted continuation, cold recovery and no silent policy substitution. No unverified current product entitlement or protected claim.
 
 **Owners:** NEIGHBOR actual human product/session/rights owners; CO provider and ledger owners. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-14"></a>
 
 #### 14. Historical entrance and actual genealogy — 28 overlapping native memberships
 
@@ -448,6 +510,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO parent/historical entrance, world and same continuing runtime; competent upstream review for native evidence. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-15"></a>
+
 #### 15. Enduring contradiction and functional reorganization — 54 overlapping native memberships
 
 **Existing capital:** Existing typed directed relations, optional appraisal and higher-order affect, actual prior R8/R54/R57/R61 controlled changes and B46 cold retained technique, B48 distinct opposing courses synthetic owner. B30 source admissibility and B41 indirect efficacy residual preserved.
@@ -458,6 +522,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 
 **Owners:** CO historical constitution/psychodynamics, development and actual later action owners. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
 
+<a name="g4-a62-front-16"></a>
+
 #### 16. Practical ultimacy and sovereignty of ends — 20 overlapping native memberships
 
 **Existing capital:** Actual distinct material relief, independent contrary choice and finite funded alternative; B44 concrete actual relief and conditional authority, B46 acquired practice after ending; conceptual Horizon and historically recovered distinction, not universal motivational scalar.
@@ -467,6 +533,8 @@ R79 already joins actually acquired wage routine, pause/resume, reciprocal famil
 **Consequential unresolved condition:** Genuine durable practical primacy, carrier independence and new means producing real alternatives even after loss; transbiographical consequence without compulsory sacrifice or automatic moral outcome. This distinct HOME demand is not exhausted by project priorities, relief or rebellion.
 
 **Owners:** CO historical psychology/practical economy and world owners; NEIGHBOR independently owned life/relations. Existing native route anchors, HOME source pins and obligation routes in machine synthesis; no grade promotion.
+
+<a name="g4-a62-front-17"></a>
 
 #### 17. Material object, surviving liability and institutional operation — 28 overlapping native memberships
 
