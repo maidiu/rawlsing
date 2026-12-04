@@ -13,12 +13,19 @@ from .organism import eligible
 from .practical_powers import active_repair_technique
 
 
-def _material_right(site, actor):
-    controller=site.get('controller')
-    rights=site.get('material_use_grants',[])
-    if type(rights) is not list:
-        raise ValueError('OBJECT_INVALID_MATERIAL_RIGHTS')
-    return controller is None or controller==actor or actor in rights
+def _material_right(world, location, actor):
+    """Use the incumbent objective controller, not a denormalized site label.
+
+    Import lazily: world imports this owner for its actual operation dispatch.
+    Entry, visibility and possession of a skill do not convey material rights.
+    """
+    from .world import _effective_material_controller, _qualified_members
+    site=world.get('sites',{}).get(location)
+    if type(site) is not dict:
+        return False,None
+    controller,unqualified=_effective_material_controller(world,location,site)
+    grants=_qualified_members(site,'material_use_grants','OBJECT_INVALID_MATERIAL_RIGHTS')
+    return (not unqualified and (controller is None or actor in grants)),controller
 
 
 def _stock(site):
@@ -30,20 +37,21 @@ def _stock(site):
 
 def can_make(world,actor,location):
     site=world.get('sites',{}).get(location)
-    return (type(site) is dict and _material_right(site,actor)
+    return (type(site) is dict and _material_right(world,location,actor)[0]
             and _stock(site)>=2)
 
 
 def produce_artifact(world,actor_id,location):
     """Actually consume available material and preserve unequal ownership."""
     site=world.get('sites',{}).get(location)
-    if not isinstance(site,dict) or not _material_right(site,actor_id):
+    allowed,controller=_material_right(world,location,actor_id)
+    if not allowed:
         return {'status':'BLOCKED','outcome':'MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<2:
         return {'status':'BLOCKED','outcome':'INSUFFICIENT_ARTIFACT_MATERIAL'}
     before=_stock(site)
-    site['stock']=before-2
-    controller=site.get('controller')
+    from .world import _exact_material_delta
+    site['stock']=_exact_material_delta(before,-2,'INVALID_ARTIFACT_STOCK_DELTA')
     owner=controller if type(controller) is str and controller else actor_id
     ref=stable_id('material_artifact',{
         'actor':actor_id,'world':world['id'],'clock':world['clock']+1,
@@ -58,6 +66,8 @@ def produce_artifact(world,actor_id,location):
             'operation':'MAKE_OBJECT','material_stock_units':2,
             'site':location,'status':'PERFORMED',
             'recipient_of_output':owner,
+            'effective_material_controller':controller,
+            'stock_before':before,'stock_after':site['stock'],
             'consent_or_affection':'NOT_INFERRED','grade':GRADE}],
         'material_source_location':location,
         'condition_not_actor_belief':True,
@@ -91,7 +101,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     if type(obj) is not dict or obj.get('location')!=location:
         return {'status':'BLOCKED','outcome':'MATERIAL_OBJECT_NOT_PRESENT'}
     site=world.get('sites',{}).get(location,{})
-    if not _material_right(site,actor_id):
+    if not _material_right(world,location,actor_id)[0]:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<1:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_NOT_AVAILABLE'}
@@ -100,18 +110,22 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         raise ValueError('OBJECT_INVALID_CONDITION')
     if prior>=.98:
         return {'status':'PARTIAL','outcome':'ARTIFACT_ALREADY_IN_GOOD_CONDITION'}
-    site['stock']=_stock(site)-1
+    from .world import _exact_material_delta
+    remaining=_exact_material_delta(_stock(site),-1,'INVALID_REPAIR_STOCK_DELTA')
     technique=None
     if actor_state is not None and actor_state.get('id')==actor_id:
         technique=active_repair_technique(actor_state,location)
     increment=technique['basis']['provisional_condition_increment'] if technique else .24
     updated=round(min(1,prior+increment),5)
+    site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
         'clock':world['clock']+1,'actor':actor_id,
         'operation':'REPAIR','material_stock_units':1,
         'condition_before':prior,'condition_after':updated,
         'owner_before':obj.get('owner'),
+        'recipient_of_repaired_output':obj.get('owner'),
+        'stock_after':remaining,
         **({'acquired_component_technique_ref':technique['id']} if technique else {}),
         'ownership_not_transferred_by_repair':True,
         'grade':GRADE})
