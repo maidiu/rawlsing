@@ -1,0 +1,563 @@
+{
+  "candidates": [
+    {
+      "authority_material": {
+        "authority_id": "SRC35-R13-RETAINED-DUAL-RESPONSE",
+        "authority_kind": "SOURCE_SEMANTICS_TOPOLOGY",
+        "authority_version": "1.0.0",
+        "decision_state": "ALLOW",
+        "effective_time_or_interval": "WVS_W7",
+        "governed_object_families": [
+          "RespondentEvent@1.0.0"
+        ],
+        "governed_operations": [
+          "R157_WVS_PROJECTION"
+        ],
+        "interpretation_semantics_fingerprint": "f6d748b70f060fc3da49831549c855829c658bf0fa2cae692413a036f7fb5a96",
+        "negative_limit_refs": [],
+        "parent_authority_refs": [
+          {
+            "authority_content_hash": "0cf3fcd4900f2716d912bc6de01f30e8b79c3f4d1bfc51057b47427620d2ab13",
+            "authority_id": "R157-SRC35-SOURCE-SOURCE",
+            "authority_version": "1.0.0"
+          }
+        ],
+        "replay_protocol_ref": {
+          "content_hash": "ffb3a7c593ec7976e96f291274aea59f7100a7439af5d22368220cf154a69182",
+          "kind": "REPLAY_PROTOCOL",
+          "object_id": "urn:rawlsing:r157:native-replay-protocol:1.0.0"
+        },
+        "scope_envelope": {
+          "effective_od_sha256": "ad9edef43991d43d17817d739b0bd2d69d96de814e6afa4f9ec8e2d852c81c8c",
+          "family": "RespondentEvent@1.0.0",
+          "incidence_parent_sha256": "a0e2df02c6e30657a5097fd95d5cfc5aea417e261c0cb1eacbb17edb36b16b67",
+          "limits": [
+            "Recorded source-local family representation only",
+            "No new canonical transformation, positive routing, risk-set, weights, population, comparison, structural or I03 authority",
+            "Preserve all existing semantic DEFERs, raw states, roles, holds and exact source scope",
+            "Retained local prepare and reopen only; separate source, retention, host and selection decisions required"
+          ],
+          "operation_scope": "EXACT_RETAINED_SOURCE_LOCAL_PREPARE_REOPEN_OWNER_INCIDENCE_ONLY",
+          "physical_slots": [
+            {
+              "name": "Q47",
+              "ordinal": 90
+            },
+            {
+              "name": "Q51",
+              "ordinal": 94
+            },
+            {
+              "name": "Q52",
+              "ordinal": 95
+            },
+            {
+              "name": "Q53",
+              "ordinal": 96
+            },
+            {
+              "name": "Q54",
+              "ordinal": 97
+            },
+            {
+              "name": "Q55",
+              "ordinal": 98
+            },
+            {
+              "name": "Q56",
+              "ordinal": 99
+            },
+            {
+              "name": "Q138",
+              "ordinal": 210
+            },
+            {
+              "name": "Q173",
+              "ordinal": 246
+            },
+            {
+              "name": "Q260",
+              "ordinal": 336
+            },
+            {
+              "name": "Q261",
+              "ordinal": 337
+            },
+            {
+              "name": "Q262",
+              "ordinal": 338
+            },
+            {
+              "name": "Q263",
+              "ordinal": 341
+            },
+            {
+              "name": "Q264",
+              "ordinal": 342
+            },
+            {
+              "name": "V002",
+              "ordinal": 343
+            },
+            {
+              "name": "Q265",
+              "ordinal": 344
+            },
+            {
+              "name": "V001",
+              "ordinal": 345
+            },
+            {
+              "name": "Q266",
+              "ordinal": 346
+            },
+            {
+              "name": "X002_02B",
+              "ordinal": 347
+            },
+            {
+              "name": "Q267",
+              "ordinal": 348
+            },
+            {
+              "name": "V002A_01",
+              "ordinal": 349
+            },
+            {
+              "name": "Q268",
+              "ordinal": 350
+            },
+            {
+              "name": "V001A_01",
+              "ordinal": 351
+            },
+            {
+              "name": "Q269",
+              "ordinal": 352
+            },
+            {
+              "name": "Q270",
+              "ordinal": 353
+            },
+            {
+              "name": "Q271",
+              "ordinal": 354
+            },
+            {
+              "name": "Q272",
+              "ordinal": 355
+            },
+            {
+              "name": "Q273",
+              "ordinal": 356
+            },
+            {
+              "name": "Q274",
+              "ordinal": 357
+            },
+            {
+              "name": "Q275",
+              "ordinal": 358
+            },
+            {
+              "name": "Q275A",
+              "ordinal": 359
+            },
+            {
+              "name": "Q276",
+              "ordinal": 361
+            },
+            {
+              "name": "Q276A",
+              "ordinal": 362
+            },
+            {
+              "name": "Q277",
+              "ordinal": 364
+            },
+            {
+              "name": "Q277A",
+              "ordinal": 365
+            },
+            {
+              "name": "Q278",
+              "ordinal": 367
+            },
+            {
+              "name": "Q278A",
+              "ordinal": 368
+            },
+            {
+              "name": "Q279",
+              "ordinal": 370
+            },
+            {
+              "name": "Q280",
+              "ordinal": 371
+            },
+            {
+              "name": "Q284",
+              "ordinal": 375
+            },
+            {
+              "name": "Q287",
+              "ordinal": 378
+            },
+            {
+              "name": "Q288",
+              "ordinal": 379
+            }
+          ],
+          "selected_parent_config_sha256": "c0a243c10e2ff2d57ed234856fe70ef1d3a152812196927be250bc7ecadce1a9",
+          "source_id": "SRC35",
+          "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d"
+        },
+        "supersession_refs": []
+      },
+      "candidate_id": "SRC35-R13-DUAL-OWNER-RESPONSE",
+      "candidate_revision": 1,
+      "candidate_state": "PROPOSED",
+      "contract_id": "PRE553_AUTH40_SEMANTIC_AUTHORITY_MAINTENANCE@1.0.0",
+      "correction_kind": "NONE",
+      "correction_scope_ref": null,
+      "correction_target_refs": [],
+      "evidence_receipt_refs": [
+        {
+          "content_hash": "e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f",
+          "kind": "Maintenance:EVIDENCE",
+          "object_id": "urn:rawlsing:pre553:maintenance:evidence:sha256:e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f"
+        }
+      ],
+      "interpretation_semantics": {
+        "limits": [
+          "Recorded source-local family representation only",
+          "No new canonical transformation, positive routing, risk-set, weights, population, comparison, structural or I03 authority",
+          "Preserve all existing semantic DEFERs, raw states, roles, holds and exact source scope",
+          "Retained local prepare and reopen only; separate source, retention, host and selection decisions required"
+        ],
+        "only": "Explicit second-owner incidence in GovernedC11Projection; no semantic-state promotion"
+      },
+      "parent_candidate_ref": null,
+      "record_ref": {
+        "content_hash": "9ce7be18c6d636771953d7ca430d42b7696f0d4159041647f6707635c1f6319a",
+        "kind": "Maintenance:CANDIDATE",
+        "object_id": "urn:rawlsing:pre553:maintenance:candidate:sha256:9ce7be18c6d636771953d7ca430d42b7696f0d4159041647f6707635c1f6319a"
+      },
+      "record_type": "AuthorityCandidate",
+      "source_onboarding_refs": []
+    },
+    {
+      "authority_material": {
+        "authority_id": "SRC35-R13-RETAINED-DUAL-COORDINATE",
+        "authority_kind": "COORDINATE_SEMANTICS",
+        "authority_version": "1.0.0",
+        "decision_state": "ALLOW",
+        "effective_time_or_interval": "WVS_W7",
+        "governed_object_families": [
+          "EmpiricalCoordinateFact@1.0.0"
+        ],
+        "governed_operations": [
+          "R157_WVS_PROJECTION"
+        ],
+        "interpretation_semantics_fingerprint": "f6d748b70f060fc3da49831549c855829c658bf0fa2cae692413a036f7fb5a96",
+        "negative_limit_refs": [],
+        "parent_authority_refs": [
+          {
+            "authority_content_hash": "64318f8b4781aa5e2ddb6fd505bab01b792c5a3adba8dd1f2829c11b1396a91c",
+            "authority_id": "R157-SRC35-COORD-SOURCE",
+            "authority_version": "1.0.0"
+          }
+        ],
+        "replay_protocol_ref": {
+          "content_hash": "ffb3a7c593ec7976e96f291274aea59f7100a7439af5d22368220cf154a69182",
+          "kind": "REPLAY_PROTOCOL",
+          "object_id": "urn:rawlsing:r157:native-replay-protocol:1.0.0"
+        },
+        "scope_envelope": {
+          "effective_od_sha256": "ad9edef43991d43d17817d739b0bd2d69d96de814e6afa4f9ec8e2d852c81c8c",
+          "family": "EmpiricalCoordinateFact@1.0.0",
+          "incidence_parent_sha256": "a0e2df02c6e30657a5097fd95d5cfc5aea417e261c0cb1eacbb17edb36b16b67",
+          "limits": [
+            "Recorded source-local family representation only",
+            "No new canonical transformation, positive routing, risk-set, weights, population, comparison, structural or I03 authority",
+            "Preserve all existing semantic DEFERs, raw states, roles, holds and exact source scope",
+            "Retained local prepare and reopen only; separate source, retention, host and selection decisions required"
+          ],
+          "operation_scope": "EXACT_RETAINED_SOURCE_LOCAL_PREPARE_REOPEN_OWNER_INCIDENCE_ONLY",
+          "physical_slots": [
+            {
+              "name": "Q47",
+              "ordinal": 90
+            },
+            {
+              "name": "Q51",
+              "ordinal": 94
+            },
+            {
+              "name": "Q52",
+              "ordinal": 95
+            },
+            {
+              "name": "Q53",
+              "ordinal": 96
+            },
+            {
+              "name": "Q54",
+              "ordinal": 97
+            },
+            {
+              "name": "Q55",
+              "ordinal": 98
+            },
+            {
+              "name": "Q56",
+              "ordinal": 99
+            },
+            {
+              "name": "Q138",
+              "ordinal": 210
+            },
+            {
+              "name": "Q173",
+              "ordinal": 246
+            },
+            {
+              "name": "Q260",
+              "ordinal": 336
+            },
+            {
+              "name": "Q261",
+              "ordinal": 337
+            },
+            {
+              "name": "Q262",
+              "ordinal": 338
+            },
+            {
+              "name": "Q263",
+              "ordinal": 341
+            },
+            {
+              "name": "Q264",
+              "ordinal": 342
+            },
+            {
+              "name": "V002",
+              "ordinal": 343
+            },
+            {
+              "name": "Q265",
+              "ordinal": 344
+            },
+            {
+              "name": "V001",
+              "ordinal": 345
+            },
+            {
+              "name": "Q266",
+              "ordinal": 346
+            },
+            {
+              "name": "X002_02B",
+              "ordinal": 347
+            },
+            {
+              "name": "Q267",
+              "ordinal": 348
+            },
+            {
+              "name": "V002A_01",
+              "ordinal": 349
+            },
+            {
+              "name": "Q268",
+              "ordinal": 350
+            },
+            {
+              "name": "V001A_01",
+              "ordinal": 351
+            },
+            {
+              "name": "Q269",
+              "ordinal": 352
+            },
+            {
+              "name": "Q270",
+              "ordinal": 353
+            },
+            {
+              "name": "Q271",
+              "ordinal": 354
+            },
+            {
+              "name": "Q272",
+              "ordinal": 355
+            },
+            {
+              "name": "Q273",
+              "ordinal": 356
+            },
+            {
+              "name": "Q274",
+              "ordinal": 357
+            },
+            {
+              "name": "Q275",
+              "ordinal": 358
+            },
+            {
+              "name": "Q275A",
+              "ordinal": 359
+            },
+            {
+              "name": "Q276",
+              "ordinal": 361
+            },
+            {
+              "name": "Q276A",
+              "ordinal": 362
+            },
+            {
+              "name": "Q277",
+              "ordinal": 364
+            },
+            {
+              "name": "Q277A",
+              "ordinal": 365
+            },
+            {
+              "name": "Q278",
+              "ordinal": 367
+            },
+            {
+              "name": "Q278A",
+              "ordinal": 368
+            },
+            {
+              "name": "Q279",
+              "ordinal": 370
+            },
+            {
+              "name": "Q280",
+              "ordinal": 371
+            },
+            {
+              "name": "Q284",
+              "ordinal": 375
+            },
+            {
+              "name": "Q287",
+              "ordinal": 378
+            },
+            {
+              "name": "Q288",
+              "ordinal": 379
+            }
+          ],
+          "selected_parent_config_sha256": "c0a243c10e2ff2d57ed234856fe70ef1d3a152812196927be250bc7ecadce1a9",
+          "source_id": "SRC35",
+          "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d"
+        },
+        "supersession_refs": []
+      },
+      "candidate_id": "SRC35-R13-DUAL-OWNER-COORDINATE",
+      "candidate_revision": 1,
+      "candidate_state": "PROPOSED",
+      "contract_id": "PRE553_AUTH40_SEMANTIC_AUTHORITY_MAINTENANCE@1.0.0",
+      "correction_kind": "NONE",
+      "correction_scope_ref": null,
+      "correction_target_refs": [],
+      "evidence_receipt_refs": [
+        {
+          "content_hash": "e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f",
+          "kind": "Maintenance:EVIDENCE",
+          "object_id": "urn:rawlsing:pre553:maintenance:evidence:sha256:e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f"
+        }
+      ],
+      "interpretation_semantics": {
+        "limits": [
+          "Recorded source-local family representation only",
+          "No new canonical transformation, positive routing, risk-set, weights, population, comparison, structural or I03 authority",
+          "Preserve all existing semantic DEFERs, raw states, roles, holds and exact source scope",
+          "Retained local prepare and reopen only; separate source, retention, host and selection decisions required"
+        ],
+        "only": "Explicit second-owner incidence in GovernedC11Projection; no semantic-state promotion"
+      },
+      "parent_candidate_ref": null,
+      "record_ref": {
+        "content_hash": "66f706eba6c2ec4988efc1222fb1e069b3a484651cfec532b56eecd1220c0c6c",
+        "kind": "Maintenance:CANDIDATE",
+        "object_id": "urn:rawlsing:pre553:maintenance:candidate:sha256:66f706eba6c2ec4988efc1222fb1e069b3a484651cfec532b56eecd1220c0c6c"
+      },
+      "record_type": "AuthorityCandidate",
+      "source_onboarding_refs": []
+    }
+  ],
+  "codebook_sha256": "69e68f0b7d054aded816cd70d538c0cf83d297916cb79dcdfd9db193fcc5bb6c",
+  "compiled_parent_sha256": "c0a243c10e2ff2d57ed234856fe70ef1d3a152812196927be250bc7ecadce1a9",
+  "effective_od_sha256": "ad9edef43991d43d17817d739b0bd2d69d96de814e6afa4f9ec8e2d852c81c8c",
+  "evidence_receipt": {
+    "contract_id": "PRE553_AUTH40_SEMANTIC_AUTHORITY_MAINTENANCE@1.0.0",
+    "evidence_refs": [
+      {
+        "content_hash": "69e68f0b7d054aded816cd70d538c0cf83d297916cb79dcdfd9db193fcc5bb6c",
+        "kind": "CODEBOOK",
+        "object_id": "urn:rawlsing:src35:section1-reconciled"
+      },
+      {
+        "content_hash": "ad9edef43991d43d17817d739b0bd2d69d96de814e6afa4f9ec8e2d852c81c8c",
+        "kind": "EFFECTIVE_OD",
+        "object_id": "urn:rawlsing:src35:effective-od"
+      },
+      {
+        "content_hash": "8e5f58be9737eb155700f874951db5fa78cbe4447f03fe1504419b9dbd56c515",
+        "kind": "REVIEW_RECEIPT",
+        "object_id": "urn:rawlsing:src35:historical-role-membership"
+      },
+      {
+        "content_hash": "c0a243c10e2ff2d57ed234856fe70ef1d3a152812196927be250bc7ecadce1a9",
+        "kind": "SOURCE_CONFIG",
+        "object_id": "urn:rawlsing:src35:compiled-R13-parent"
+      },
+      {
+        "content_hash": "a0e2df02c6e30657a5097fd95d5cfc5aea417e261c0cb1eacbb17edb36b16b67",
+        "kind": "SOURCE_CONFIG",
+        "object_id": "urn:rawlsing:src35:incidence-parent"
+      },
+      {
+        "content_hash": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d",
+        "kind": "SOURCE_SNAPSHOT",
+        "object_id": "urn:rawlsing:src35:WVS7"
+      }
+    ],
+    "evidence_role": "WVS7_RETAINED_OWNER_FAMILY_REPAIR_SOURCE_STATIC",
+    "evidence_state": "RECORDED",
+    "parent_evidence_receipt_ref": null,
+    "provenance_refs": [],
+    "record_ref": {
+      "content_hash": "e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f",
+      "kind": "Maintenance:EVIDENCE",
+      "object_id": "urn:rawlsing:pre553:maintenance:evidence:sha256:e9cf4d252520943165a6d575a1501bff043715b82600ca52cfe46f84fa087d2f"
+    },
+    "record_type": "AuthorityEvidenceReceipt",
+    "source_release_refs": []
+  },
+  "historical_evidence": {
+    "HB01_generated_court_blob": "9017177458b7e12cb26dd068ce0606395b071738",
+    "HB01_owner_family_closure_blob": "8cf803d577c8f5ce14cea8fda65d61f0057ece60",
+    "HB01_report_blob": "172ff4bee2f66ee8ea8b086d7d226f778116bf64",
+    "ceiling": "Historical role evidence and generated positive owner authority court; not current native authority",
+    "lane_a_blob": "7213e0f7aa430b6faee609cdb26751101e15330f",
+    "lane_a_commit": "a06f2bced8677453cf77fec5e622cb334a9810a5"
+  },
+  "incidence_parent_sha256": "a0e2df02c6e30657a5097fd95d5cfc5aea417e261c0cb1eacbb17edb36b16b67",
+  "limits": [
+    "Recorded source-local family representation only",
+    "No new canonical transformation, positive routing, risk-set, weights, population, comparison, structural or I03 authority",
+    "Preserve all existing semantic DEFERs, raw states, roles, holds and exact source scope",
+    "Retained local prepare and reopen only; separate source, retention, host and selection decisions required"
+  ],
+  "runtime": "eded4c7d038b1474e7c8994ecfa70aa043b038a8",
+  "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d",
+  "status": "UNISSUED_OWNER_FAMILY_ADJUDICATION_REQUEST"
+}

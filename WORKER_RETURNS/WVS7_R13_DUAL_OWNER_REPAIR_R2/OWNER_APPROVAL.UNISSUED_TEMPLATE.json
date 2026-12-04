@@ -1,0 +1,16 @@
+{
+  "status": "UNISSUED_TEMPLATE_ONLY",
+  "request_sha256": "d16b4ab8057fe8ce7abb72e613859d1493419e2eec88d7dcd09e957026912d44",
+  "currentness": null,
+  "revoked": null,
+  "user_decision_ref": null,
+  "issued_at": null,
+  "candidate_refs": [
+    "9ce7be18c6d636771953d7ca430d42b7696f0d4159041647f6707635c1f6319a",
+    "66f706eba6c2ec4988efc1222fb1e069b3a484651cfec532b56eecd1220c0c6c"
+  ],
+  "adjudicator_ref": null,
+  "adjudication_authority_ref": null,
+  "seal_attestation_ref": null,
+  "instructions": "Competent actual owner only: supply authenticated approval of BOTH exact candidates, real current decision reference and exact refs to actual owner identity, authority, seal attestation. External independently held pin required. Do not execute this template as a decision."
+}

@@ -1,0 +1,14 @@
+{"authority_current": false, "config_canonical_sha256": "f5e7235cf7f72ab8a5baa06b9523d8dcfac055b3e0f9a5c132abb516af323ca6", "coordinate_slots": 259, "partition_plan_sha256": "814e005e16723a2c4fcfdfb74eebeae7c122ba261c6c7534212b362072dd90e0", "partitions": 66, "phase": "prepare", "physical_bytes_authenticated": false, "physical_slots": 613, "product": "GOLDDUST", "production_certified": false, "profile_sha256": "54307ce630cc30febfa2ddb9d09a237dab5494442a1a53df0541bfa6e524e78b", "response_slots": 379, "rows": 97220, "source_bodies_read": false, "source_id": "SRC35", "source_sha256": "2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d", "status": "BOUND_INPUT_METADATA_CONFORMS", "weight_slots": 0}
+
+{
+  "scope": "TEMPORARY_TEST_ONLY_REPAIR_AND_REAL_METADATA_LOADER__NO_NATIVE_AUTHORITY_OR_OUTPUT",
+  "synthetic_projection_rows": 1,
+  "dual_sets": 42,
+  "projection_identity_repeat_equal": true,
+  "constructor_and_identity_seconds": 5.984491394000543,
+  "all_66_plan_entries_loaded": true,
+  "old_consolidated_archive_unchanged": true,
+  "provider_config_and_canonical_pins_match": true,
+  "actual_root_metadata_exit": 0,
+  "effective_od_field_count": 613
+}

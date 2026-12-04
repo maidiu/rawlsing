@@ -1,0 +1,96 @@
+old exact configuration projection {'result': 'REFUSED_EXPECTED', 'reason': 'positive authority required; exact snapshot state is DEFER', 'seconds': 1.4043857300002855}
+incumbent maintenance seal and OD recompilation TEST ONLY {'result': 'PASS', 'seconds': 3.6530277680003564}
+corrected actual projection constructor {'result': 'PASS', 'seconds': 1.5707003179995809}
+maintenance checkpoint roundtrip {'result': 'PASS', 'seconds': 0.008304055999360571}
+reciprocal family substitution {'result': 'REFUSED_EXPECTED', 'reason': 'object family not named by exact authority', 'seconds': 1.5423444450007082}
+stale DEFER rebound {'result': 'REFUSED_EXPECTED', 'reason': 'positive authority required; exact snapshot state is DEFER', 'seconds': 1.537496578000173}
+omitted required owner ref {'result': 'REFUSED_EXPECTED', 'reason': 'physical-slot owner authority must be explicitly required', 'seconds': 1.525508691000141}
+silent loss of explicit dual owner {'result': 'REFUSED_EXPECTED', 'reason': 'implicit/unapproved second physical-slot owner', 'seconds': 1.5583650480002689}
+unreceived old parent cannot validate corrected successor {'result': 'REFUSED_EXPECTED', 'reason': 'EFFECTIVE_OD_UNAUTHORIZED_AUTHORITY_OR_INCIDENCE_CHANGE: authority', 'seconds': 1.0723855050000566}
+{
+  "scope": "NONRESPONDENT_CONSTRUCTOR_ONLY__NO_NATIVE_GRANT",
+  "tests": {
+    "old exact configuration projection": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "positive authority required; exact snapshot state is DEFER",
+      "seconds": 1.4043857300002855
+    },
+    "incumbent maintenance seal and OD recompilation TEST ONLY": {
+      "result": "PASS",
+      "seconds": 3.6530277680003564
+    },
+    "corrected actual projection constructor": {
+      "result": "PASS",
+      "seconds": 1.5707003179995809
+    },
+    "maintenance checkpoint roundtrip": {
+      "result": "PASS",
+      "seconds": 0.008304055999360571
+    },
+    "reciprocal family substitution": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "object family not named by exact authority",
+      "seconds": 1.5423444450007082
+    },
+    "stale DEFER rebound": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "positive authority required; exact snapshot state is DEFER",
+      "seconds": 1.537496578000173
+    },
+    "omitted required owner ref": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "physical-slot owner authority must be explicitly required",
+      "seconds": 1.525508691000141
+    },
+    "silent loss of explicit dual owner": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "implicit/unapproved second physical-slot owner",
+      "seconds": 1.5583650480002689
+    },
+    "unreceived old parent cannot validate corrected successor": {
+      "result": "REFUSED_EXPECTED",
+      "reason": "EFFECTIVE_OD_UNAUTHORIZED_AUTHORITY_OR_INCIDENCE_CHANGE: authority",
+      "seconds": 1.0723855050000566
+    }
+  },
+  "projection_counts": {
+    "dual": 42,
+    "response": 379,
+    "coordinate": 259,
+    "weight": 0,
+    "routing": 379,
+    "synthetic_rows": 1
+  },
+  "conserved_sections": [
+    "binding",
+    "config_id",
+    "config_purpose",
+    "coordinate_slots",
+    "coverage",
+    "identity",
+    "items",
+    "notes",
+    "physical_slots",
+    "questions",
+    "replay",
+    "residuals",
+    "respondents",
+    "response_slots",
+    "routing",
+    "runtime",
+    "schema",
+    "source_relations",
+    "supported_scope",
+    "universe",
+    "weight_slots"
+  ],
+  "old_states": {
+    "R157-SRC35-SOURCE-SOURCE": "DEFER",
+    "R157-SRC35-ROUTING-SOURCE": "DEFER",
+    "R157-SRC35-COORD-SOURCE": "DEFER",
+    "R157-SRC35-REPLAY-SOURCE": "ALLOW",
+    "R157-SRC35-PROJECTION-SOURCE": "DEFER"
+  },
+  "preserved_old_snapshots": true,
+  "no_native_output": true
+}
