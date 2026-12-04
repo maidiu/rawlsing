@@ -1,5 +1,49 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A66 — acquired expressive body, historically particular request and binding realization (2026-12-04 UTC)
+
+[Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A66-20261204.json) `80de93f36c5fedc58d43e9a188924c3c330b7058` · [Original G4-B52](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B52.json) `df0969cb6135b1b7f159889d92042c2a713fe2d8` byte-identical to B `22903f48fce97d54ef31785d03a5d4298890b89e`. Common B54 `8eda82f2c3ff4df0ed9eb8051dd13c08028ebe31` archive 462/462 payloads authenticated, SQLite integrity OK/FK0, 2,923 direct constituent endpoints of 3,598, 272 transformation IDs. Eight partial-family groups inspected, 114 constituent objects, 52 direct and 62 without direct predicate, routed at family scope; 675 estate-wide unlinked are not absent powers. No new direct credit, criterion, transformation or organism execution.
+
+**Exact correction:** A63 source pin `e319792a09a0240c06534b1f966947c4beb66d772e1130f0a7405f7dcfda37eb` for `TRANSFORMATION:R87:MINE_B30:generic_semantic_admission` is incorrect; actual native `e319792a09e0240c06534b1f966947c4beb66d772e1130f0a7405f7dcfda37eb` verified in B54 readonly org_head and org_version_nm (corrected exists once, wrong absent). Original A63 blob `998f1d487a9ec367360565d54562a789356e12a5` conserved. A66 preliminary visual reading was wrong; SQL equality establishes the one-character difference. B54 receiving hold warranted; additive correction routed, not received yet. B54's native_version_not_substituted field itself repeats incorrect source pin. A61 separate correction has common additive receiving, independent requalification still pending.
+
+**New common evidence:** B54 controlled joined execution owner receipt: committed authored SAY survives failed subsequent staged development/invalid development/expression; immediate cold retry matches baseline. Independent intervening WAIT expires focal opportunity without erasing original. NO_CHANGE ORIENT commits. Staged EAT expression sees PERFORMED but failure leaves stock3; cold retry consumes once, stock2. This supports A64 staged/committed distinction, not actual remote spend or arbitrary later interpretation. Inherited R47/R57/R26/R35 scoped execution receipts reused, no fresh runtime replay. Current R87 exact source: three bounded acquired cadences, voluntary SPEAK address and exact words realized before personal receipt/commit, ASK typed nonautomatic acceptance separate, qualified NEIGHBOR audible sign/word hash with claim truth and human comprehension unestablished.
+
+A66 joins expressive-body, speakability/request and binding surface at actual owner boundaries while preserving distinct powers. A62 existing 17-front routes, A65 consequential partial-family and public/branch/rights assessment and A66 source-specific expressive residuals now inform the same four builder-facing undertakings (see machine/readable CIC). No new architecture, universal gate or assertion of complete documentary convergence. Next consolidate builder navigation and check only consequential omissions.
+
+### Builder-facing handoff — four existing interconstitutive undertakings
+
+**I Independent historical substrate** (fronts 1, 5, 6, 10, 11, 13, 14, 17): A62 actual world, rights, period, genealogy and continuity owners; A63 R79; A65 B53 present cold 4=1+3 and interruption; A65 public history/root/product distinctions.
+
+Construction: Qualify independently produced material and institutional conditions, actual individual/collective authority, reproductive costs, bodily history, calendar and irreversible endings through actual world and period owners. Reuse actual present/absent continuation; apply public facts only through locally effective authority and common-root compatibility across actual branch histories.
+
+Bounded work: Per-coactor CARE permission; rest floor, actual elapsed accounting, duplicate adult formative period and roster/source efficacy; precise prior defects remain separate.
+
+Remaining consequential uncertainty: Long natural mixed-grain actual independent lives, local application of qualified external history, genuinely independent social institution reproduction and real product authority. A65 exact routes, no claim completion.
+
+**II Distributed ontogenetic reproduction** (fronts 1, 2, 3, 4, 5, 6, 7, 9, 10, 12, 14, 15, 17): A62 existing care/work/actual practice; R34/R79 controlled joined capital; B49–B52 (G4-B) and B51/B53/B54 (MINE) distinct source scopes; A66 historically acquired vocal repertoire and own/Other receipt.
+
+Construction: Actual practice -> independent acquisition -> changed actual means and cost -> differently allocated practical activity -> further independently constituted lives. Include expressive/cultural means, historically changing ability to ask and positive noninstrumental activity.
+
+Bounded work: Actual contributor/recipient authority, generic same-carrier takeup loss, exact source/receipt qualification and contextual acquisition. No compulsory acquisition or uniform meaning.
+
+Remaining consequential uncertainty: Generatively acquired means across bodies, audiences and material fields, own selected actual released time and later effect on another person's development.
+
+**III Historical constitution and inference economy** (fronts 2, 3, 4, 6, 8, 9, 12, 14, 15, 16): R79 actual history/live/history and R54 exact bounded context equality; A64 direct vs conditional semantic ports, staged vs committed history; B54 controlled refusal/actuality; R47/R57 expressive recursion.
+
+Construction: Existing actual pre-read -> independent selection -> staged actual settlement and qualified receipt -> optional source-qualified semantic admission -> later recruitment. Recover actual generability and operative ancestry across new consequence, expression and later self-account; no compulsory inference or extra call.
+
+Bounded work: Generic form/project historical warrant, B52 source binding, typed lifecycle, triadic nondifferentiation, raw measurement bound, exact author pin corrections; B54 no automatic retrospective interpretation.
+
+Remaining consequential uncertainty: Actual qualified live-provider historical construction without fixture arm labels, general causal adequacy of compact working context and genuine historically new methods; empirical calibration separately held.
+
+**IV Plural historical agency and encounter** (fronts 1, 3, 4, 6, 7, 9, 11, 12, 13, 15, 16, 17): Actual authored SAY/DO, exact current speech/sign writer and NEIGHBOR qualified projection; R26/R35 actual reception and private afterlife; A65 branch/root and human control; B53 actual interrupted continuation.
+
+Construction: Historically situated expression or particular request -> independently bound occurrence -> separately qualified access and own interpretation/choice -> actual response/null and later independent consequences. Preserve exact lexical realization versus noncausal render, independent authority, elapsed time, actual human authorship, real endings and retained history.
+
+Bounded work: Exact focal/address/tail source mismatch, human participant namespace/authority, actual event vs sidecar and no inferred consent; distinct from wider expressive repertoire.
+
+Remaining consequential uncertainty: Full truthful/adaptive medium-native projection, actual real-human product access/rights, mixed co-presence and independent externally delivered actor contributions. No universal reader of private psyche.
+
 ## A65 — consequential remaining coverage and actual owner handoff (2026-12-04 UTC)
 
 [Machine synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A65-20261204.json) `1cce98ed7ee479343532dbc32901fde13077c3e5` · [Original G4-B51](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B51.json) `5e0fbdc8860f80ea6738894d65ba3373516fe17d` byte-identical to B `fd4753965dfb070386f671f5a4f9c6156aed3406`. Common B52/B53 `f164c78ee7b4e7f04bb4cb40aa7b9815b9da3452` exact archive 456/456 payloads authenticated, SQLite integrity OK/FK0, 2,908 distinct directly compared endpoints of 3,598 and unchanged 272 current transformation identities. A62 source scope navigation projection and B47/B48 selected-field receipt observed; not full mapping or literal convergence. A61 author pin correction still awaiting native receiving.
