@@ -1,3 +1,35 @@
+## G4-B B40 — historical generation of needs, stakes and objects of striving (2026-12-04 UTC)
+
+**Four anticipatory joins, twelve discriminating questions; no new criterion, native judgment or transformation identity.** [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B40.json) `c7989f9a81cdfdb96ae18a5d99b293dcbbb312e8`; manifest `384d797b8b199b4dd0252c407908a1431066c5be`, snapshot `cbf7e872361ee3d314d236a27b089c7f45c85ba8`. All 91 prior round descriptors and 58 obligation descriptors conserved, 92 rounds. CO HOME L66–128,138–152,170–235; NEIGHBOR HOME L415–425. CAN-010 historical contract `8a25c734797e2db9550f1d51c64ae9c2290dbd03` §§1–3: need-axis reference, sparse expectation, exact striving distinct; defaults/spawning rejected. R87 development.py `58d1f944a4c788af3c8ac2e733f517f13127936c` L505–561,615–675,690–805; psychic_genesis.py `8ff71f0d0e265a73396322b70bf1f56541cb5ff3` L324–422; activity.py `fe195de47fb3e766aaf1fb3698f330b2dca592bc` L355–515; prospective_horizon.py `2e216e3b19e051e64c89c26eef00cfc5c7479c84` L268–365; care_commitment_genesis.py `8521369748edcd45ad2606ce1278cc38d04021f2` L86–150. B22/B31/B35–36, A53/A54 conserved.
+
+(1) Acquired power can constitute a new stake in continued exercise and thus new possible deprivation; not every skill becomes a need, and project nonavailability does not establish felt loss. (2) Independently produced practical necessity and actor-owned desire may have separate origins, e.g. actual dependency created by work or care without inferred motive. (3) Actual expenditure may produce a new significant mode of living, independently of bodily relief or technical success. R51 own vocal genesis supports a positive end/trial/takeup without requiring failure; fixed SING and one ordinary genesis per location in inspected route; no inferred pleasure or mastery. (4) Same object/project/operation may acquire a different historically operative criterion of fulfillment; means and priority changes do not prove motive transformation. R87 explicit motive provisional and technical outcome not fulfillment preserve positive noncollapse. No new need schema, force/vector, vitality scalar, compulsory suffering/growth or universal absence. Actual evidence, lawful alternatives, discriminators and owner routes in machine.
+
+**Receiving delta:** A54 exact closing `c99f08a5635ce4994dd522955412da8ba1cb7332`, frontier `fcc4ca2b848ada8a94afde5f49c7f80c8299b13a`; exact original B37/B38 blobs directly read there and substantive recruitment in A54's four undertakings verified at frontier scope. Common head unchanged `8b336ffa5aa1ec40ee54601f7991f98b1df27919`, inherited 2,659 direct endpoints/269 transformations. B35 onward native receipt outstanding; B42/B43 malformed direct-owner adverse and independent reverse requalification held. No fresh DB replay.
+
+HQ_CURRENTNESS_HOLD — matching proposed additive paired CURRENT_PROGRESS entry, no protected lease. Proposed MD above; proposed JSON:
+
+```json
+{
+  "sorok_g4_b40_historical_needs_and_striving": {
+    "status": "COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_OWNER_RECEIVING_HELD",
+    "predecessor": "2d0ba7e6f051fa01c8eb305791e778a650e9dc87",
+    "manifest_blob": "384d797b8b199b4dd0252c407908a1431066c5be",
+    "round_blob": "c7989f9a81cdfdb96ae18a5d99b293dcbbb312e8",
+    "snapshot": "cbf7e872361ee3d314d236a27b089c7f45c85ba8",
+    "scopes": [
+      "Newly acquired powers produce the possibility of new deprivation, not merely new attainable goals",
+      "A produced practical necessity and a person's desire can originate in different histories",
+      "Expenditure can constitute a new historically significant mode of living without being reducible to bodily relief or achievement",
+      "Changing what counts as fulfillment is not equivalent to adding a means or increasing project priority"
+    ],
+    "added_criteria": 0,
+    "new_judgments": 0,
+    "new_runtime_execution": false,
+    "protected_received": false
+  }
+}
+```
+
 ## G4-B B39 — historical production and distribution of collective attention (2026-12-04 UTC)
 
 **Four anticipatory joins, twelve discriminating questions; no new criterion, native judgment or transformation identity.** [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B39.json) `8c03d48706c578a0760bc88cbe4ff969cc14a385`; manifest `3523e05dcb9da49644a90364e3e148660dfca118`, snapshot `eef16565ce9af11df39221bc80554e0288a853d1`. All 90 prior rounds and 58 obligation descriptors conserved, 91 rounds. CO HOME L138–152,295–323,473–484; NEIGHBOR HOME L124–126,237–255,297–315. A11/B34 exact scopes reconsulted, B30/B37/B38 preserved. Exact R87 source: attention_field.py `45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb` L41–175,262–337; practical_inquiry.py `5834dd5536d4bd7bfd7de4784c5fbcad0042c51c` L15–127; continuity_clock.py `178431e89d493381a43165777dba37e60c8aaea0` L626–680; NEIGHBOR neighbor_runtime.py `cf9063ca7ab501f1ccb9adf38063f873e201ed89` L312–393.
