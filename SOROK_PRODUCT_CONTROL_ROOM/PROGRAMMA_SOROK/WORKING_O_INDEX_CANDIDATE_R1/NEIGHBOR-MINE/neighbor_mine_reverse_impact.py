@@ -39,6 +39,10 @@ def constructional_reverse_impact(c, focus, limit, offset):
             rid,rv,rk,rt,eid,ev,native,role,bg=r
             if k=='actual_module' and rk in actual_kinds and role=='declared_in':
                 add(r,'incoming',None,path,True)
+            elif t=='specified_causal_relation' and rt=='required_actual_correspondence' and role=='required_relation_basis':
+                add(r,'incoming','correspondence',path,True)
+            elif is_actual and rid.startswith('ACTUAL-REL:R87:') and rt=='actual_bounded_constitutive_circuit' and role=='executed_exact_synthetic_owner_contrast' and not path:
+                add(r,'incoming','actual_context',path,True)
             elif is_actual and rid.startswith(('ACTUAL-REL:R87:','ACTUAL-STATE:R87:')) and rt and rt.startswith('actual_') and (not i.startswith('ACTUAL-REL:R87:') or (role=='inherited_actual_context' and sum(x['relation_id'].startswith('ACTUAL-REL:R87:') for x in path)<2)):
                 add(r,'incoming','actual_context',path,True)
             elif (is_actual or t=='proposed_shared_construction_relationship') and rt=='required_actual_correspondence' and role in actual_roles:
@@ -56,7 +60,7 @@ def constructional_reverse_impact(c, focus, limit, offset):
         for r in outgoing(i):
             if r[7].startswith('conditional_related_front:') or r[7] in {'qualified_interfront_dependency_not_compulsory_order','qualified_related_front','related_existing_front_not_compulsory_prerequisite'}:
                 add(r,'outgoing','interfront_dependencies',path)
-    result={'focus':q,'qualification':'Recorded exact-version navigation only. Declaration, correspondence, residual, shared context and conditional inter-front membership are distinct; no inferred causal dependency, compulsory order or absence claim. Each target has a recorded path. One explicit inherited_actual_context extension is allowed after a direct actual relation; other inherited-witness chains are not traversed. Alternative paths through an already visited intermediate are not exhaustively enumerated.','held_route_count':len(held),'held_routes':held[offset:offset+limit]}
+    result={'focus':q,'qualification':'Recorded exact-version navigation only. Declaration, correspondence, residual, shared context and conditional inter-front membership are distinct; no inferred causal dependency, compulsory order or absence claim. Each target has a recorded path. One explicit inherited_actual_context extension is allowed after a direct actual relation; other inherited-witness chains are not traversed. Exact required_relation_basis and directly focused executed_exact_synthetic_owner_contrast entries are navigable; neither confers causal authority. Alternative paths through an already visited intermediate are not exhaustively enumerated.','held_route_count':len(held),'held_routes':held[offset:offset+limit]}
     for category in ('actual_context','correspondence','transformations','shared_relationships','interfront_dependencies'):
         # one deterministic representative per target; retain the original records and all explicit participant bindings for shared/transform targets.
         by_id={}
