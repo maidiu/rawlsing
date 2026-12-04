@@ -358,6 +358,52 @@ def perform_meeting_action(world,attempt,receipt):
     return 'PERFORMED','PARTICULAR_MEETING_PERFORMED',row['id']
 
 
+# Provisional opportunity cadence in modeled clock beats, not a human
+# deadline, reward function or second scheduler. Each pending source gets a
+# fresh independent opportunity; it cannot occupy every successive beat.
+OBLIGATION_REOFFER_BEATS=7
+
+def _opportunity_clock(obligation, clock):
+    due=obligation.get('due_clock')
+    last=obligation.get('last_opportunity_clock')
+    if type(due) is not int or due<0:
+        raise ValueError('CONTINUITY_INVALID_DUE_CLOCK')
+    if last is not None and (type(last) is not int or not due<=last<=clock):
+        raise ValueError('CONTINUITY_INVALID_OPPORTUNITY_CLOCK')
+    return max(clock,due,last+OBLIGATION_REOFFER_BEATS if last is not None else due)
+
+def pending_actor_opportunity(world, actor):
+    """Read the same source ordering used by next_discontinuity."""
+    clock=world['clock']
+    candidates=[r for r in world.get('scheduled_obligations',[])
+        if type(r) is dict and r.get('status')=='PENDING'
+        and r.get('kind') not in (HUMAN_OFFER_KIND,MEETING_KIND)
+        and r.get('responsible_actor')==actor
+        and _opportunity_clock(r,clock)==clock]
+    return min(candidates,key=lambda r:(r.get('last_opportunity_clock',-1),
+                    r['due_clock'],str(r.get('id'))),default=None)
+
+def record_actor_opportunity(world, obligation, actor, operation, status):
+    """Called inside the existing world transaction after actual settlement.
+
+    An opportunity receipt is not consciousness of a promise or its breach.
+    A refusal, unrelated act, blocked act or WAIT is an independent outcome.
+    """
+    if obligation is None:return None
+    now=world['clock']
+    if (obligation.get('responsible_actor')!=actor
+            or not any(r is obligation for r in world.get('scheduled_obligations',[]))
+            or obligation['due_clock']>now-1):
+        raise ValueError('CONTINUITY_OPPORTUNITY_NOT_ACTUAL_SOURCE')
+    record={'id':stable_id('obligation_opportunity',{'world':world['id'],
+        'source':obligation['id'],'actor':actor,'clock':now}),
+        'clock':now,'actor':actor,'attempted_operation':operation,'status':status,
+        'obligation_status_after':obligation['status'],
+        'no_knowledge_consent_or_fulfillment_inferred':True,'grade':GRADE}
+    obligation['last_opportunity_clock']=now
+    obligation.setdefault('opportunity_history',[]).append(record)
+    return record['id']
+
 def next_discontinuity(world, actors, horizon):
     if type(horizon) is not int or not 1<=horizon<=MAX_HORIZON:
         raise ValueError('CONTINUITY_UNSUPPORTED_HORIZON')
@@ -397,10 +443,12 @@ def next_discontinuity(world, actors, horizon):
             # A record remains objectively pending even when its bearer is
             # unavailable; inventing a substitute would be false coactivity.
             continue
-        if due<=end:
-            candidates.append({'at':max(clock,due),'kind':'OBLIGATION_DUE',
+        at=_opportunity_clock(obligation,clock)
+        if at<=end:
+            candidates.append({'at':at,'kind':'OBLIGATION_DUE',
                 'actor':actor,'source_ref':obligation.get('id'),
-                'not_proof_of_broken_promise':True})
+                'previous_opportunity_clock':obligation.get('last_opportunity_clock',-1),
+                'due_clock':due,'not_proof_of_broken_promise':True})
     for cue in world.get('cues',[]):
         if not isinstance(cue,dict):continue
         expiry=cue.get('last_access_clock')
@@ -414,7 +462,8 @@ def next_discontinuity(world, actors, horizon):
                         -1 if d['kind']=='CONDITIONAL_FAMILY_BIRTH' else
                         0 if d['kind']=='OBLIGATION_DUE' else
                         1 if d['kind']=='STRUCTURAL_GATE_TRANSITION' else 2,
-                        str(d.get('source_ref'))))
+                        d.get('previous_opportunity_clock',-1),
+                        d.get('due_clock',-1),str(d.get('source_ref'))))
     return candidates[0] if candidates else None
 
 
