@@ -262,6 +262,55 @@ def derive(bundle,c):
     if (bundle/"practical_economy_r87_pins.json").exists():
         from neighbor_mine_practical_economy_r87 import extend as extend_practical_economy
         practical_economy=extend_practical_economy(bundle,g)
+    property_integrated=None
+    if (bundle/"property_r87_pins.json").exists():
+        from neighbor_mine_property_r87 import extend as extend_property
+        property_integrated=extend_property(bundle,g)
+    provider_integrated=None
+    if (bundle/"provider_r87_pins.json").exists():
+        from neighbor_mine_provider_r87 import extend as extend_provider
+        provider_integrated=extend_provider(bundle,g)
+    entrance_integrated=None
+    if (bundle/"entrance_r87_pins.json").exists():
+        from neighbor_mine_entrance_r87 import extend as extend_entrance
+        entrance_integrated=extend_entrance(bundle,g)
+    course_integrated=None
+    if (bundle/"course_r87_pins.json").exists():
+        from neighbor_mine_course_r87 import extend as extend_course
+        course_integrated=extend_course(bundle,g)
+    ordinary_scope=None
+    if (bundle/"ordinary_scope_r87_pins.json").exists():
+        from neighbor_mine_ordinary_scope_r87 import extend as extend_ordinary_scope
+        ordinary_scope=extend_ordinary_scope(bundle,g)
+    cultural_obligation=None
+    if (bundle/"cultural_obligation_r87_pins.json").exists():
+        from neighbor_mine_cultural_obligation_r87 import extend as extend_cultural_obligation
+        cultural_obligation=extend_cultural_obligation(bundle,g)
+    finite_time=None
+    if (bundle/"finite_time_r87_pins.json").exists():
+        from neighbor_mine_finite_time_r87 import extend as extend_finite_time
+        finite_time=extend_finite_time(bundle,g)
+    g4_b31=None
+    if (bundle/"g4_b31_source_receipt.json").exists():
+        from neighbor_mine_g4_b31 import extend as extend_g4_b31
+        g4_b31=extend_g4_b31(bundle,g)
+    coactor_material=None
+    if (bundle/"coactor_material_r87_pins.json").exists():
+        from neighbor_mine_coactor_material_r87 import extend as extend_coactor_material
+        coactor_material=extend_coactor_material(bundle,g)
+    external_history=None
+    if (bundle/"external_history_pins.json").exists():
+        from neighbor_mine_external_history_r87 import extend as extend_external_history
+        external_history=extend_external_history(bundle,g)
+    empirical_expression=None
+    if (bundle/"empirical_expression_pins.json").exists():
+        from neighbor_mine_empirical_expression_r87 import extend as extend_empirical_expression
+        empirical_expression=extend_empirical_expression(bundle,g)
+    b41=None
+    if (bundle/"B41_native_receiving.json").exists():
+        from neighbor_mine_coactor_material_r87 import receive, B41_LOCK
+        b41=receive(bundle,g,locks=[B41_LOCK])["B41"]
+        require(b41==read(bundle/"B41_native_receiving.json")["exact_replay"],"B41_DERIVED_RECEIPT_MISMATCH")
     counts={"co_a_effective":co_a_effective,"co_b_auxiliary":co_b_auxiliary,"neighbor_effective":neighbor_effective,"objects":len(g.objects),"versions":len(g.versions),"participants":len(g.members),"co_b_capabilities":len(cap_ids),"co_b_capability_field_replacements":len(outside),"co_b_parent_records":len(parents),"native_ab_comparisons":sum(i.startswith("CMP:") for i in g.objects),"native_co_b_overlay_comparisons":sum(i.startswith("CORRESPONDENCE:CO-B:") for i in g.objects),"b03_members":len(b03_members),"r075_ordered_amendments":r075ids,"unresolved_native_participant_refs":sum(x[2] is None for x in g.members)}
     if actual_implementation is not None:counts["actual_implementation"]=actual_implementation
     if cic_delta is not None:counts["targeted_cic_delta"]=cic_delta
@@ -294,6 +343,18 @@ def derive(bundle,c):
     if social_life is not None:counts["social_life_r87_intake"]=social_life
     if relational_powers is not None:counts["relational_powers_r87_intake"]=relational_powers
     if practical_economy is not None:counts["practical_economy_r87_intake"]=practical_economy
+    if property_integrated is not None:counts["property_r87_intake"]=property_integrated
+    if provider_integrated is not None:counts["provider_r87_intake"]=provider_integrated
+    if entrance_integrated is not None:counts["entrance_r87_intake"]=entrance_integrated
+    if course_integrated is not None:counts["course_r87_intake"]=course_integrated
+    if ordinary_scope is not None:counts["ordinary_scope_r87_intake"]=ordinary_scope
+    if cultural_obligation is not None:counts["cultural_obligation_r87_intake"]=cultural_obligation
+    if finite_time is not None:counts["finite_time_r87_intake"]=finite_time
+    if g4_b31 is not None:counts["g4_b31_recovery_intake"]=g4_b31
+    if coactor_material is not None:counts["coactor_material_r87_intake"]=coactor_material
+    if external_history is not None:counts["external_history_r87_intake"]=external_history
+    if empirical_expression is not None:counts["empirical_expression_r87_intake"]=empirical_expression
+    if b41 is not None:counts["b41_intake"]=b41
     return g,counts,outside
 def meta(bundle,counts,outside):
     return {"schema":SCHEMA,"source_lock_sha256":sha((bundle/"r2_source_locks.json").read_bytes()),"counts":counts,"capability_amendments":[list(v) for v in outside],"scope":"Derived organization, source-qualified author replay and B03 proposed grouping; no new semantic or protected receiving or separate deferred backlog. Any actual relation witnesses are explicitly scoped to the pinned source and named execution; no whole realization proof. Four pinned requirement replay adapters plus CO-B auxiliary and full coverage replay at author scope; no whole historical/actual implementation completeness."}
@@ -383,9 +444,14 @@ def opportunity(c,i,lane,limit,offset):
     return {"opportunity_id":digest(["DEFERRED_MULCH_VERSIONED_RESOLUTION",group["version"],lane,resolution]),"group":group,"member_count_at_scope":len({m["member"]["id"] for m in members}),"membership_judgment_count_at_scope":len({m["membership"]["id"] for m in members}),"members":members[offset:offset+limit],"trigger":group["payload"]["trigger"],"version_expansion":"Use neighbor_mine_org.py inspect-version BUNDLE ID VERSION --expected-package-manifest-sha256 DIGEST for exact full historical/current bodies and participants.","scope":"Source-anchored proposed movement; historical bindings and changed current endpoints are distinct. No automatic rebind, semantic synthesis or new open-task inventory."}
 def query(bundle,cmd,ident=None,lane=None,limit=5,offset=0,expected=None,focus=None,expand=False):
     require(1<=limit<=30 and offset>=0,"ORG_QUERY_BOUND");c=trusted(bundle,expected);i=resolve(c,focus if cmd=="frontier" else ident)
+    if cmd=="impact" and ident and ident.startswith("REL:R87:"):
+        require(i==ident and current(c,i)["relation_type"]=="proposed_shared_construction_relationship","NOT_SHARED_CONSTRUCTION_RELATION")
     data={"scope":"AUTHENTICATED_PINNED_DERIVED_ORGANIZATION_NOT_REALIZATION","focus":i}
     if cmd in ("frontier","impact"):data["deferred_mulch"]=[opportunity(c,g,lane,limit,offset) for g in groups(c,i)[:limit]]
-    else:
+    if cmd=="impact" and i:
+        from neighbor_mine_reverse_impact import constructional_reverse_impact
+        data["constructional_reverse_impact"]=constructional_reverse_impact(c,i,limit,offset)
+    if cmd not in ("frontier","impact"):
         data["object"]=current(c,i,expand);data["relationships"]=related(c,i,limit,offset)
         data["groups"]=[current(c,g) for g in groups(c,i)[:limit]]
         data["ancestry"]=[dict(zip(("version","previous_version","grade"),x)) for x in c.execute("SELECT version,previous_version,grade FROM "+("org_version_nm" if c.execute("SELECT 1 FROM sqlite_master WHERE name='org_version_nm'").fetchone() else "org_version")+" WHERE object_id=? ORDER BY rowid",(i,))]

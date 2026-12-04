@@ -259,7 +259,7 @@ def main():
     if a.cmd=="materialize": prepare(a.source.resolve(),a.out.resolve(),a.source_commit,a.manifest_blob,a.tool_commit); return
     if a.cmd=="validate": print(dump(verify(a.out.resolve(),a.expected_source_commit,a.expected_manifest_blob))); return
     ident=getattr(a,"id",None)
-    if a.organization and ident and ((a.cmd in ("build","inspect") and ":" in ident) or (a.cmd=="impact" and ident.startswith(("ACTUAL:","ACTUAL-REL:","ACTUAL-STATE:","REQUIRED-REL:","CORRESPONDENCE:R87:","TRANSFORMATION:R87:")))):
+    if a.organization and ident and ((a.cmd in ("build","inspect") and ":" in ident) or (a.cmd=="impact" and ident.startswith(("ACTUAL:","ACTUAL-REL:","ACTUAL-STATE:","REQUIRED-REL:","CORRESPONDENCE:R87:","TRANSFORMATION:R87:","REL:R87:")))):
         from neighbor_mine_org import query as org_query
         require((a.expected_source_commit is None)==(a.expected_manifest_blob is None),"EXPECTED_LOCK_PAIR_REQUIRED")
         if a.expected_source_commit is not None:
