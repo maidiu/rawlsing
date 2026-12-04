@@ -844,3 +844,112 @@ def test_tool_emits_new_private_successor_without_touching_parent(tmp_path: Path
     derivation = json.loads(derivation_path.read_text())
     assert derivation["parent"]["file_sha256"] == hashlib.sha256(parent_bytes).hexdigest()
     assert derivation["successor"]["file_sha256"] == hashlib.sha256(out_path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("routing_state,weighted,survey", [
+    ("ELIGIBLE_APPLICABLE", True, "GENERATED_WEIGHTED_WAVE"),
+    ("ROUTING_UNKNOWN", False, "GENERATED_UNWEIGHTED_WAVE"),
+])
+def test_continuing_od_preserves_selected_source_geometry(routing_state, weighted, survey):
+    """Different source identities, governed roles and routing, no native survey bytes."""
+    from rawlsing_next.pre553_source_mapping_metadata import (
+        canonical_sha256 as h, compile_received_od, verify_received_od_projection,
+        verify_effective_od_local_binding,
+    )
+    from rawlsing_next.pre553_r157_projection_adapter import _weight_slots
+    from rawlsing_next.tests.test_pyat940_s1b_support import (
+        make_config, _physical_slot, ref, authority_ref, _authority_snapshot,
+    )
+    doc = make_config(source_format="SAV" if weighted else "DTA",
+        active_source_sha256=SOURCE_SHA, row_count=2, original=True,
+        values=(1.0,), routing_state=routing_state)
+    doc["physical_slots"][0]["value_labels"] = {"1.0": "one"}
+    if weighted:
+        doc["physical_slots"].append(_physical_slot(3, "design_weight", disposition="SUPPORTED_WEIGHT"))
+        doc["identity"].update(source_column_count=3, codebook_rows=3)
+        doc["coverage"].update(physical_slots_total=3, physical_slots_included=[1,2,3])
+        auth = authority_ref("TEST_WEIGHT")
+        doc["authority"]["snapshots"].append(_authority_snapshot(
+            "TEST_WEIGHT", ("WeightMeasureFact@1.0.0",),
+            fixture_id="GENERATED_WEIGHTED_WAVE", fixture_only=False))
+        doc["authority"]["required_refs"].append(auth)
+        doc["weight_slots"] = [{
+            "slot":{"ordinal":3,"name":"design_weight"},
+            "weight_basis_id":"TEST_DESIGN_WEIGHT",
+            "weight_source_ref":ref("WEIGHT_SOURCE","test-weight"),
+            "design_authority_ref":auth,"estimand_authority_ref":auth,
+            "effective_scope_ref":ref("WEIGHT_SCOPE","test-scope"),
+            "values":[{"raw_value":2.0,"exact_value":2.0}],
+        }]
+    edition = "e"*64 if weighted else "f"*64
+    review = "b"*64
+    fields, pool, active = {}, {}, {}
+    for physical in doc["physical_slots"]:
+        name=physical["name"]
+        labels=physical["value_labels"]
+        row=_row(var_name=name, labels={float(k):v for k,v in labels.items()})
+        row_hash=h(row)
+        physical["codebook_mapping"]["row_hash"]=row_hash
+        binds={name:{"row_sha256":row_hash,"var_id":survey+"@"+edition+":"+name}}
+        refs, deps={}, []
+        for stage in ("O","D"):
+            rule_key="rule:"+name
+            field_key="field:"+name
+            field_body={"field":name,"source_row_sha256":row_hash,
+                        "observation_scope":"TEST_ONLY","limits":["TEST_ONLY"],
+                        "rule_ref":rule_key}
+            if stage=="D":
+                field_body.update(native_label_sha256=h(json.loads(row["native_value_labels_json"])),
+                    native_missing_sha256=h(json.loads(row["native_missing_declarations_json"])),
+                    literal_codes=list(json.loads(row["native_value_labels_json"])),
+                    answer_space={"effective_alternatives":{
+                        k:{"literal_native_label":v} for k,v in labels.items()},
+                        "special_states":{}})
+            for key,body in ((field_key,field_body),(rule_key,{"test_only":True})):
+                rid=survey+":"+stage+":"+key
+                pool[rid]={"id":rid,"stage":stage,"key":key,"survey":survey,
+                    "source_version_sha":edition,"grade":"AUTHOR_CANDIDATE_SOURCE_STATIC",
+                    "native_workload":None,"kind":"ODCRISJ_"+stage,
+                    "body":body,"object_sha256":h(body),"bindings":binds}
+                active[stage+":"+key]=rid
+                deps.append(rid)
+                if key==field_key: refs[stage]=rid
+        fields[name]={"row":row,"field_records":refs,"object_ids":deps,
+                      "disposition":"SOURCE_STATIC_RECEIVED_INHERITANCE",
+                      "domain_disposition":"TEST_ONLY"}
+    body={"active_records":active,"review_artifact_sha256":review,"phase":"OD",
+          "native_workload":None,"reviewer":"TEST_REVIEWER","receiving_owner":"TEST_OWNER",
+          "operation_progress":{s:{"state":"ACCEPT_SCOPED"} for s in ("O","D")}}
+    receipt={"id":survey+":test-receipt","source_sha":review,
+             "source_version_sha":edition,"survey":survey,"stage":"RECEIPT",
+             "grade":"REVIEW_RECEIPT_REFERENCE_NOT_OPERATIONAL_AUTHORITY",
+             "native_workload":None,"body":body,"object_sha256":h(body)}
+    extraction={"receipt":receipt,"objects":pool,"fields":fields,"survey":survey,
+                "scientific_edition":edition,"documentary_successor":None,
+                "operation":"source-local preparation","native_authority":"NOT_GRANTED"}
+    raw=json.dumps(extraction,sort_keys=True).encode()
+    result=compile_received_od(doc,raw,expected_parent_canonical_sha256=h(doc),
+        expected_source_sha256=SOURCE_SHA,expected_inheritance_sha256=hashlib.sha256(raw).hexdigest(),
+        expected_receipt_id=receipt["id"],expected_receipt_artifact_sha256=review,
+        expected_documentary_codebook_sha256=edition)
+    candidate=result["document"]
+    verify_received_od_projection(candidate)
+    verify_effective_od_local_binding(candidate,extraction,
+        expected_extraction_sha256=h(extraction),expected_config_sha256=h(candidate),
+        expected_source_sha256=SOURCE_SHA,parent_document=doc,expected_parent_sha256=h(doc))
+    for section in ("routing","weight_slots","questions","coordinate_slots","authority","respondents","universe"):
+        assert candidate[section]==doc[section],section
+    assert len(_weight_slots(candidate))==int(weighted)
+    assert candidate["evidence"]["received_od"]["receipt_representation"]=="active_records"
+    # A new local hash cannot promote a weight or route change over the independently selected parent.
+    changed=copy.deepcopy(candidate)
+    changed["routing"][0]["typed_state"]="NOT_ASKED"
+    with pytest.raises(SourceMappingMetadataError,match="CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH"):
+        verify_effective_od_local_binding(changed,extraction,
+            expected_extraction_sha256=h(extraction),expected_config_sha256=h(changed),
+            expected_source_sha256=SOURCE_SHA,parent_document=doc,expected_parent_sha256=h(doc))
+    if weighted:
+        changed=copy.deepcopy(candidate)
+        changed["weight_slots"][0]["values"][0]["exact_value"]=3.0
+        with pytest.raises(SourceMappingMetadataError,match="CONTINUING_SLOT_RULE_CHANGED"):
+            verify_received_od_projection(changed)

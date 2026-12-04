@@ -188,3 +188,71 @@ The owner digest intake checks receipt metadata and pinned sidecar extent;
 the existing cold native owner verifies actual sidecar bytes. No repeated
 header encoding or additional storage format. The automatic path has real
 joined generated-source execution, not original native-host qualification.
+
+
+## Universal wave-input contract — GOLDENMOP S4 R3 / GOLDDUST R13
+
+This is the common preparation contract, not a new registry or new scientific
+authority. The existing registrar's nine cells remain the units of coordination.
+Historical OG ArabBar1 scope remains executable without any new O/D evidence
+requirement. An enriched scope must not fall back to that historical lane.
+
+| Registrar cell | Each wave supplies or resolves | Common engine owns |
+|---|---|---|
+| SOURCE | Exact native SAV/DTA edition, source SHA-256, rows, ordinal/name inventory, typed partition and respondent identity; approved private locator | Existing decoder and physical receipt construction |
+| CODEBOOK | Exact edition and row hashes, typed label/missing declarations, documentary provenance and local exceptions | Existing metadata compiler; no guess from labels |
+| CONFIGURATION | Selected R157 parent, complete physical field census and explicit emitting response/coordinate/weight roles, non-emitting dispositions, occurrence topology, exact routing/eligibility (including unknown where warranted), applicable limitations, source-specific authority references | Existing R157 compiler, projection and received O/D checks |
+| AUTHORITY | Actual scoped independent O/D receiving for any enriched interpretation and separate applicable current source/retention/design/estimand/routing permission; source-local scope need not authorize stronger operations | Verify selected evidence; never mint authority |
+| PHYSICAL | Pinned GOLDDUST_BOUND_PHYSICAL_INPUTS@1 or existing authenticated carrier roster and typed keys, exact qualified config and paths | Common build and reuse, no wave-specific runner |
+| LOGICAL | Pinned GOLDDUST_BOUND_SOURCE_INPUTS@1 and complete GOLDDUST_BOUND_PARTITION_PLAN@1 (or derive them from selected physical plan); if enriched, four fields below | Common phase assembly, C11 preparation, cold reopen, interruption recovery |
+| CUSTODY | Competent selected provider, current owner decisions, independent pins for carrier index, preparation and reopening receipts, private output and pin roots | Shared verification, immutable derived plans; no self-adoption |
+| ECONOMY | Applicable original-data matched execution evidence and actual resource ceiling | Compact SQLite and compressed header ABI, shared scans, no per-respondent evidence verification or wave-specific engine |
+| OPERATION | Existing G4 selection of exact implementation, qualified inputs and host | One GOLDDUST wave command; report precise hold if unavailable |
+
+For an enriched profile **and** a fresh physical plan, the existing optional
+four-key group is all-or-none:
+
+- effective_od_path (absolute private path to exact EffectiveOD extraction)
+- effective_od_file_sha256 (exact file byte SHA-256)
+- effective_od_parent_path (absolute private path to independently selected incidence parent)
+- effective_od_parent_file_sha256 (exact file byte SHA-256)
+
+Compile the selected parent and exact received extraction using the incumbent
+tools/compile_source_mapping_successor.py --received-od mode; keep the output
+configuration and derivation separately pinned. The parent and received
+extraction must bind the same exact source and documentary edition; use the
+existing receipt IDs and independently selected artifact hashes. Rebind the
+logical profile's configuration file and canonical pins and the partition
+plan's profile pin. In fresh mode the same four evidence pins travel automatically
+into the derived profile. Check retained mode with the existing
+GOLDDUST --check-inputs command; this does not authenticate native carrier bytes
+or grant native permission. Never generate a second handoff script per wave.
+
+The historical accepted_objects reader is a bounded WVS7 historical migration,
+NOT the fleet template. Continuing active_records uses source-specific survey
+and edition identities, exact selected O/D field and shared-rule incidence,
+row hashes and typed native states. Independently selected parent controls
+the question/field geometry, emitting weights, routing, roles and authority.
+Zero weights, ROUTING_UNKNOWN, a WVS7 receipt ID, or one question per physical
+field are **not** fleet obligations. No unsupported new grouping/rank aggregate,
+nonnumeric response rule or stronger-use authority is implied by this bounded
+compiler. Preserve and explicitly hold uncompiled meanings; do not silently
+discard them or treat them as universally inadmissible. Continue existing
+ODCRISJ independently, no blanket MINE3 gate. Historical reference artifacts,
+12 producer ABI modules, carrier/sidecar layouts and paused FORGE untouched.
+
+ArabBar1 historical restricted acceptance scope: 181 physical fields, 177
+response fields, three coordinates, zero emitting weights, 7,337 rows/seven
+partitions. It needs the already banked matching config/profile/plan, current
+source/retention and independent custody; no new four O/D pins for the
+unmarked historical config. For an enriched ArabBar1 scope, supply the
+four-pin group and its own competent receipt and separately qualified parent.
+WVS7 historical S3/S4 requires the four-pin group and rebinding from the actual
+selected compiled config; do not impose its local rule scope on other waves.
+
+Evidence: exact independently reviewed S4 R3 archive SHA256
+8863ad25265d5477df09e855c2d2657a981fac8d2b2ca28bed45e085e6e5990f;
+B distinct bounded receiving recommendation #1448 comment 7392428533.
+Integrated five exact blobs in bc4d32ce49bffcdde96be313e294c1d546e1901d.
+Native host selection, actual original-data matched full-wave economics and
+protected receiving remain separate unresolved obligations.

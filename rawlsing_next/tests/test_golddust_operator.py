@@ -201,7 +201,8 @@ def test_owner_bound_phase_uses_independent_pins_and_keeps_destinations(tmp_path
     out.mkdir()
     pin.parent.mkdir()
     cfg=types.SimpleNamespace(source_id="SRC04",active_source_sha256="a"*64,active_row_count=1,
-                              document={k:[] for k in ("physical_slots","response_slots","coordinate_slots","weight_slots")})
+                              document={**{k:[] for k in ("physical_slots","response_slots","coordinate_slots","weight_slots","questions")},
+                                        "evidence":{"pinned_inputs":[]}})
     receipt=types.SimpleNamespace(country_key=key,source_sha256="a"*64,source_rows=1,
                                    country_rows=1,country_variable="country",metadata_digest="b"*64)
     identity={"source_id":"SRC04","qualified_config_file_sha256":"c"*64,
