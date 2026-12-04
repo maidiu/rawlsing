@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A55 — independently produced evidence and acquired inquiry
+
+[Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A55-20261204.json) · [G4-B39](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B39.json). R27 branch-qualified sign, R33 different actual acquisition routes for identical words, R54 controlled focal release→receipt→private rehearsal→trial→takeup→later project act. Join independently produced evidence, material time release, separately acquired attentional release, authored circulation, renewable inquiry. Exact conditional static same-ID notice inquiry boundary; no proved reachable mutable writer or global defect. Common 2,659/269 unchanged, no new direct/transform credit. Next: historical genesis of new needs/objects.
+
 ## A54 — independently continuing and transformable institutional powers
 
 [Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A54-20261204.json) · [B37](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B37.json) · [B38](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B38.json). Join objective changed access and separate lived revaluation (R14/R24), actual reproduction with finite wage funds and output boundary (R13), renewable alternatives and changed later contributors, and durable cultural work/effective recognition. No new criterion/grade. See machine exact source, first consumers and residuals. Common 2,659/269 owner-reported; C9 native correction preserves UNCERTAIN. Native receiving of A51–54 and G4-B35–38 not established. Next: actual public evidence and differentiated attention/inquiry.
