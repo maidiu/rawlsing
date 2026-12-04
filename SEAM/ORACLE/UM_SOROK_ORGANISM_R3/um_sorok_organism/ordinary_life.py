@@ -41,8 +41,8 @@ def passage(world,actors,days,processes=None):
         mature(a,days)
         # Coarse physiology with explicit modeling grade; one period cannot assert meals.
         b=a['body']
-        b['nutrition']=round(max(.12,b['nutrition']-.0008*days),4)
-        b['rest']=round(max(.15,b['rest']-.00035*days),4)
+        b['nutrition']=min(b['nutrition'],round(max(.12,b['nutrition']-.0008*days),4))
+        b['rest']=min(b['rest'],round(max(.15,b['rest']-.00035*days),4))
     # Time, care, lost rest and received wages are objective parts of
     # historical reproduction. They are not actor self-accounts or thousands
     # of individually witnessed household scenes.

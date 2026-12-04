@@ -192,6 +192,20 @@ def material_opportunity_from_history(constitution,access):
         'grade':GRADE}
 
 
+def projected_material_condition(condition,days):
+    """Same bounded wear law used by the continuing material owner."""
+    if (type(condition) not in (int,float) or not math.isfinite(condition)
+            or not 0<=condition<=1 or type(days) is not int or days<0):
+        raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
+    return round(max(0,condition-.0005*days),5)
+
+
+def apparent_material_condition(condition):
+    """Outward appearance only; no technical expertise or property title."""
+    return ('visibly_worn' if condition<.65 else
+            'apparently_repaired' if condition<.95 else 'apparently_sound')
+
+
 def advance_material_wear(world,days,start_clock):
     """Objective material aging during compressed periods, not narrated scenes.
 
@@ -212,7 +226,7 @@ def advance_material_wear(world,days,start_clock):
             raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
         # Physical aging is separate from voluntary care and skilled repair.
         # Never insert a fictional worker's action to explain passive wear.
-        new=round(max(0,old-.0005*days),5)
+        new=projected_material_condition(old,days)
         if new==old:continue
         obj['condition']=new
         rid=stable_id('ambient_object_change',{

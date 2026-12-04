@@ -8,7 +8,7 @@ from .institutional_reproduction import (
 from .material_conjunction import evaluate_material_conjunction
 from .practical_inquiry import notices_present
 from .material_objects import (
-    produce_artifact, repair_artifact, material_objects_present)
+    produce_artifact, repair_artifact, material_objects_present, apparent_material_condition)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available,
@@ -1215,9 +1215,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.
         condition=inspected_material_object['condition']
-        appearance=('visibly_worn' if condition<.65 else
-                    'apparently_repaired' if condition<.95 else
-                    'apparently_sound')
+        appearance=apparent_material_condition(condition)
         sign=add_cue(world,'performed_inspect',
             ['inspect','material_object',appearance],
             location=loc,modality='visual',private_to=aid,
@@ -1243,6 +1241,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if worked_material_object and worked_material_object.get('object_ref'):
             sign['material_object_ref']=worked_material_object['object_ref']
             sign['actor_sensed_object_not_full_object_provenance']=True
+            if status=='PERFORMED' and attempt.action=='REPAIR':
+                # Actual visible change, not the private technique, controller,
+                # numerical condition or an assertion of acquired mastery.
+                before=apparent_material_condition(worked_material_object['condition_prior'])
+                after=apparent_material_condition(worked_material_object['condition_after'])
+                sign['material_appearance_before']=before
+                sign['material_appearance_after']=after
+                sign['actual_visible_repair_demonstration']=True
+                sign['tags']+=['material_repair_demonstration',after]
         if (attempt.action=='SPEAK' and status=='PERFORMED'
                 and output=='SPEECH_WITH_PRESENT_MATERIAL_OBJECT'):
             # In the objective world this speaker enacted speech in the

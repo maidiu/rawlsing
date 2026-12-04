@@ -24,6 +24,8 @@ from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
     qualify_period_purchase,settle_period_purchases,_allocate)
 
+from .period_reserve import claim_key, plan_reserve, commit_reserve
+
 DAY_HOURS=24.0
 PROVISIONAL_REST_RESERVE=8.0
 ACTIVE_HOURS=DAY_HOURS-PROVISIONAL_REST_RESERVE
@@ -358,27 +360,36 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     }
 
 
-def _care(world,actors,proc,start,days):
+def _care(world,actors,proc,start,days,*,reserve=None):
     a=proc['actor'];r=proc['recipient'];site=proc['location']
     hours=proc['hours_per_active_day']*proc[
         'provisional_exposure_fraction']*days
     # Routine work is not an explicit sequence of care actions; this is a
     # modeled resource/bodily consequence with distinct cost-bearers.
     giver=actors[a]['body'];recipient=actors[r]['body']
-    nominal_fatigue=round(min(.12,hours*.00012),5)
-    nominal_benefit=round(min(.10,hours*.00018),5)
-    rest_before=giver['rest']
-    # A rest floor was minting bodily reserve in exhausted caregivers.
-    # Conserve the actual bounded available reserve. Where this approximation
-    # cannot support the proposed dose, retain the uncovered labor as unknown,
-    # not a free recipient benefit or a fabricated voluntary micro-scene.
-    giver['rest']=min(rest_before,round(max(0.,rest_before-nominal_fatigue),5))
-    fatigue=round(rest_before-giver['rest'],5)
-    coverage=min(1.,fatigue/nominal_fatigue) if nominal_fatigue else 0.
-    benefit=round(nominal_benefit*coverage,5)
-    comfort_before=recipient['comfort']
-    recipient['comfort']=min(1.,round(comfort_before+benefit,5))
-    actual_bodily_effect=round(recipient['comfort']-comfort_before,5)
+    if reserve is not None:
+        key=claim_key(proc);claim=reserve['claims'][key];relief=reserve['care'][key]
+        nominal_fatigue=claim['nominal_rest_expenditure_model']
+        fatigue=claim['realized_rest_expenditure_model'];coverage=claim['reserve_coverage']
+        rest_before=claim['rest_before'];rest_after=claim['rest_after']
+        nominal_benefit=relief['nominal'];benefit=relief['supported']
+        actual_bodily_effect=relief['actual']
+    else:
+        nominal_fatigue=round(min(.12,hours*.00012),5)
+        nominal_benefit=round(min(.10,hours*.00018),5)
+        rest_before=giver['rest']
+        # A rest floor was minting bodily reserve in exhausted caregivers.
+        # Conserve the actual bounded available reserve. Where this approximation
+        # cannot support the proposed dose, retain the uncovered labor as unknown,
+        # not a free recipient benefit or a fabricated voluntary micro-scene.
+        giver['rest']=min(rest_before,round(max(0.,rest_before-nominal_fatigue),5))
+        fatigue=round(rest_before-giver['rest'],5)
+        coverage=min(1.,fatigue/nominal_fatigue) if nominal_fatigue else 0.
+        benefit=round(nominal_benefit*coverage,5)
+        comfort_before=recipient['comfort']
+        recipient['comfort']=min(1.,round(comfort_before+benefit,5))
+        actual_bodily_effect=round(recipient['comfort']-comfort_before,5)
+        rest_after=giver['rest']
     ref=stable_id('aggregate_reproductive_care',{
         'world':world['id'],'giver':a,'recipient':r,
         'source':proc['source_ref'],'start':start,'days':days})
@@ -389,7 +400,9 @@ def _care(world,actors,proc,start,days):
         'modeled_labor_hours':round(hours*coverage,3),
         'proposed_labor_hours':round(hours,3),
         'uncovered_modeled_labor_hours':round(hours*(1-coverage),3),
-        'giver_rest_before':rest_before,'giver_rest_after':giver['rest'],
+        'giver_rest_before':rest_before,'giver_rest_after':rest_after,
+        **({'simultaneous_reserve_claim_ref':claim_key(proc),
+            'reserve_receipt_ref':reserve['actors'][a]['id']} if reserve is not None else {}),
         'nominal_giver_rest_expenditure_model':nominal_fatigue,
         'giver_rest_expenditure_model':fatigue,
         'recipient_comfort_effect_model':actual_bodily_effect,
@@ -446,7 +459,7 @@ def _plan_wages(world, processes, start, days):
     return planned
 
 
-def _work(world,actors,proc,start,days,plan):
+def _work(world,actors,proc,start,days,plan,*,reserve=None):
     a=proc['actor'];site=proc['location']
     actual_site=world['sites'][site]
     controller=actual_site['controller']
@@ -476,7 +489,13 @@ def _work(world,actors,proc,start,days,plan):
     rest_before=body['rest']
     nominal_load=round(hours*.00012,5)
     rest_after=round(max(0.,rest_before-nominal_load),5)
-    body['rest']=rest_after
+    if reserve is None:
+        body['rest']=rest_after
+        realized=round(rest_before-rest_after,5)
+    else:
+        bodily_claim=reserve['claims'][claim_key(proc)]
+        rest_before=bodily_claim['rest_before'];rest_after=bodily_claim['rest_after']
+        realized=bodily_claim['realized_rest_expenditure_model']
     world['accounts'][controller]=employer_after
     world['accounts'][a]=worker_after
     row={
@@ -486,7 +505,10 @@ def _work(world,actors,proc,start,days,plan):
         'modeled_labor_hours':round(hours,3),
         'worker_rest_before_modeled_work':rest_before,
         'worker_rest_after_modeled_work':rest_after,
-        'worker_rest_expenditure_model':round(rest_before-rest_after,5),
+        'worker_rest_expenditure_model':realized,
+        **({'simultaneous_reserve_claim_ref':claim_key(proc),
+            'reserve_receipt_ref':reserve['actors'][a]['id'],
+            'reserve_shortfall_does_not_void_source_qualified_wage':True} if reserve is not None else {}),
         'nominal_bodily_load_model':nominal_load,
         'rest_recovery_in_unmodeled_hours':'NOT_INFERRED',
         'wage_due_sourcefree_model':owed,
@@ -533,28 +555,28 @@ def apply_period_allocation(world,actors,allocation):
     care=[];wages=[];practice_loads=[];project_loads=[];lived_practice_by_actor={}
     opening_cash=copy(world['accounts'])
     wage_plan=_plan_wages(world,allocation['qualified'],start,days)
-    # All qualification and per-person time budgets are checked before writes.
-    for proc in allocation['qualified']:
+    reserve=plan_reserve(world,actors,allocation)
+    # Stable processing is not a claim about historical chronological order.
+    for proc in sorted(allocation['qualified'],key=claim_key):
         if proc['kind']=='QUALIFIED_REPRODUCTIVE_CARE':
-            care.append(_care(world,actors,proc,start,days))
+            care.append(_care(world,actors,proc,start,days,reserve=reserve))
         elif proc['kind']=='QUALIFIED_WAGE_LABOR':
-            wages.append(_work(world,actors,proc,start,days,wage_plan))
+            wages.append(_work(world,actors,proc,start,days,wage_plan,reserve=reserve))
         elif proc.get('practice_project_ref') is not None:
             body=actors[proc['actor']]['body']
             hours=proc['hours_per_active_day']*proc['provisional_exposure_fraction']*days
-            before=body['rest']
-            body['rest']=round(max(0.,before-hours*.00012),5)
+            claim=reserve['claims'][claim_key(proc)];before=claim['rest_before']
             project_loads.append({'actor':proc['actor'],'operation':proc['operation'],
                 'source_ref':proc['source_ref'],'practice_project_ref':proc['practice_project_ref'],
                 'project_exercise_ref':proc['project_exercise_ref'],
-                'modeled_hours':round(hours,5),'rest_before':before,'rest_after':body['rest'],
+                'modeled_hours':round(hours,5),'rest_before':before,'rest_after':claim['rest_after'],
+                'simultaneous_reserve_claim_ref':claim['id'],
+                'realized_rest_expenditure_model':claim['realized_rest_expenditure_model'],
                 'not_observed_daily_events':True,'not_motive_fulfillment':True,'grade':GRADE})
         elif proc.get('preproject_exercise_ref') is not None:
             body=actors[proc['actor']]['body']
             hours=proc['hours_per_active_day']*proc['provisional_exposure_fraction']*days
-            before=body['rest']
-            # Reuse existing modeled hourly labor load; no inferred recovery.
-            body['rest']=round(max(0.,before-hours*.00012),5)
+            claim=reserve['claims'][claim_key(proc)];before=claim['rest_before']
             practice_loads.append({'actor':proc['actor'],'operation':proc['operation'],
                 'source_ref':proc['source_ref'],'preproject_exercise_ref':proc['preproject_exercise_ref'],
                 'modeled_hours':round(hours,5),'rest_before':before,
@@ -570,6 +592,8 @@ def apply_period_allocation(world,actors,allocation):
                 'source_ref':proc['source_ref'],'operation':proc['operation'],
                 'modeled_hours':round(hours,5),
                 'nominal_rest_expenditure_model':hours*.00012,
+                'simultaneous_reserve_claim_ref':claim_key(proc),
+                'realized_rest_expenditure_model':reserve['claims'][claim_key(proc)]['realized_rest_expenditure_model'],
                 **({'reciprocal_routine_pair_ref':proc['reciprocal_routine_pair_ref']}
                    if proc.get('reciprocal_routine_pair_ref') else {}),
                 **({'plural_routine_group_ref':proc['plural_routine_group_ref']}
@@ -577,20 +601,20 @@ def apply_period_allocation(world,actors,allocation):
     lived_practice_loads=[]
     for aid,claims in sorted(lived_practice_by_actor.items()):
         claims.sort(key=lambda c:c['source_ref'])
-        body=actors[aid]['body'];before=body['rest']
+        body=reserve['actors'][aid];before=body['rest_before']
         nominal=math.fsum(c['nominal_rest_expenditure_model'] for c in claims)
-        body['rest']=min(before,round(max(0.,before-nominal),5))
         lived_practice_loads.append({
             'id':stable_id('lived_practice_load',{'allocation':ref,'actor':aid}),
             'actor':aid,'claims':claims,
             'modeled_hours':round(math.fsum(c['modeled_hours'] for c in claims),5),
             'nominal_rest_expenditure_model':nominal,
-            'realized_rest_expenditure_model':round(before-body['rest'],5),
-            'rest_before':before,'rest_after':body['rest'],
+            'realized_rest_expenditure_model':round(math.fsum(c['realized_rest_expenditure_model'] for c in claims),5),
+            'rest_before':before,'rest_after':body['rest_after'],
             'not_observed_daily_events':True,'not_a_measured_physiological_law':True,
             'grade':GRADE})
     provisioned=settle_provisioning(world,actors,allocation)
-    purchased=settle_period_purchases(world,actors,allocation,opening_cash)
+    purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
+    commit_reserve(actors,reserve)
     receipt={
         'id':ref,'start_clock':start,'end_clock':start+days,
         'actor_hour_claims_per_day':copy(
@@ -600,6 +624,9 @@ def apply_period_allocation(world,actors,allocation):
         **({'preproject_practice_loads':practice_loads} if practice_loads else {}),
         **({'project_practice_loads':project_loads} if project_loads else {}),
         **({'lived_practice_loads':lived_practice_loads} if lived_practice_loads else {}),
+        'simultaneous_body_reserves':list(reserve['actors'].values()),
+        'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
+        'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
         'wage_period_refs':[x['id'] for x in wages],
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
