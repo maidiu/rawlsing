@@ -7,7 +7,7 @@ without imputing unobserved wages, morality, or gendered duty.
 Sourcefree fixture, not a universal historical institutional model.
 """
 from .types import stable_id, GRADE
-from .organism import ACTIONS
+from .organism import ACTIONS, eligible
 
 PETITION_OPERATION='SIGN_HALL_PETITION'
 
@@ -87,6 +87,53 @@ def retain_material_care(world,giver,recipient,*,clock,location,effect):
         'grade':GRADE}
     world.setdefault('social_reproductive_labor',[]).append(record)
     return record
+
+
+def settle_actual_care(world, actors, giver, recipient, location, *, contingent=False):
+    """One independently settled embodied contribution, direct or responsive.
+
+    Caller must supply a qualified actor attempt; this owner rechecks the
+    actual location, body and material/institutional conjunction. The runtime
+    charges ACTIONS['CARE'] exactly once from the returned PERFORMED row.
+    Neither this settlement nor its ledger record establishes gratitude,
+    shared purpose, subsequent consent or any recipient's interpretation.
+    """
+    from .material_conjunction import evaluate_material_conjunction
+    if (giver not in actors or recipient not in actors or giver==recipient
+            or location not in world.get('sites',{})
+            or any(world['positions'].get(a)!=location for a in (giver,recipient))):
+        return {'status':'PARTIAL','outcome':'CARE_TARGET_ABSENT','care_ref':None}
+    ok,reason=eligible(actors[giver]['body'],'CARE')
+    if not ok:
+        return {'status':'BLOCKED','outcome':'CARE_BODY_'+reason,'care_ref':None}
+    b=actors[recipient]['body']
+    eligible(b,'WAIT')
+    gate=evaluate_material_conjunction(world,giver,location,'CARE')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'CARE_GATE_NOT_ALLOWED','care_ref':None}
+    before=b['comfort'];arousal=b['arousal']
+    b['comfort']=round(min(1.,before+(.12 if contingent else .18)),5)
+    if contingent:b['arousal']=round(max(0.,arousal-.12),5)
+    clock=world['clock']+1
+    row=retain_material_care(world,giver,recipient,clock=clock,
+                            location=location,effect='RECEIVED_CARE')
+    row.update(settlement_kind='CONTINGENT_RESPONSE' if contingent else 'DIRECT_CARE',
+               recipient_comfort_before=before,recipient_comfort_after=b['comfort'],
+               recipient_arousal_before=arousal,recipient_arousal_after=b['arousal'],
+               giver_rest_before_body_settlement=actors[giver]['body']['rest'],
+               body_cost_settlement='EXISTING_RUNTIME_PERFORMED_ROW',
+               objective_rule_readset=gate['readset'])
+    # Exact giver/recipient pair, one actual settlement, not an inferred debt
+    # borne by the family as a whole. Late care remains care.
+    for due in world.get('scheduled_obligations',[]):
+        if (due.get('status')=='PENDING'
+                and due.get('responsible_actor')==giver
+                and due.get('recipient')==recipient
+                and due.get('kind')=='ACTOR_PROMISED_FUTURE_CARE'):
+            due.update(status='FULFILLED_BY_ACTUAL_CARE',fulfilled_at_clock=clock,
+                       fulfillment_care_labor_ref=row['id'])
+    return {'status':'PERFORMED','outcome':'CARE_GIVEN','care_ref':row['id'],
+            'comfort_before':before,'comfort_after':b['comfort']}
 
 
 def current_institutional_opportunities(world,actor_id,location):
