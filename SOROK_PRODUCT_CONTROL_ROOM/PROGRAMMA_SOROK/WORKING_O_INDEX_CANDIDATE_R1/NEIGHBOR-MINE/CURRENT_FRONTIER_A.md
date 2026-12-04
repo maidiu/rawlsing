@@ -8,6 +8,8 @@ Finite reverse-IMPACT correction: REL:R87 shared relationship dispatch now uses 
 
 Candidate: /Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B41_REVERSE_IMPACT_20261203.zip; file file_000000007dcc8212a21d37700c252095; ZIP 6c916ce45e8ddd908c708270f0e8d51abd754f50078daebd334746c4dc2ab9c9; manifest 941bbbd254b10b195cb8827464d50dc599486e1550e8222225eee623fe2d7c80; DB 54530cfe18def4a0f503556eae8ee781ac659bf08fd39e6727e83ae5866569e2; 389 authenticated payloads. A49/A50 pending exact native receiving; resume neglected actual regions, especially P2/P3 and out-of-lock functions, with acquired capital. No new inventory/schema, no operational MULCH or protected action. Wider HQ_CURRENTNESS_HOLD remains.
 
+**Closing source advance:** G4-B B34 competent author correction obtained at `2d5673ceac26d74727d64f2db1ead144544d0446`, exact round blob `3be310795d55ae14c2eaf2bdd18d9b01410f29c0`. Both original and corrected complete UNCERTAIN records inspected; only source pin changes. Native nine received/one held still operative, additive resolution pending; four new B34 joins also pending. No duplicate or new grade credit.
+
 ## Previous frontier preserved
 
 # NEIGHBOR-MINE A — permanent constructive frontier
