@@ -49,6 +49,7 @@ from .institutional_procedure_learning import (
 )
 from .routine_sources import admit_recurrent_routine, admit_routine_revision
 import math
+from .historical_formation import qualify_formation, install_source_links, InvalidHistoricalFormation
 
 class InvalidDevelopment(ValueError): pass
 
@@ -85,6 +86,12 @@ ALLOWED={'ADD_FORM','LINK_FORMS','DIFFERENTIATE','CHANGE_RECRUITMENT_SCOPE',
 KINDS={'MEDIATOR','TENSION','PRACTICE','EXPECTATION','DISCRIMINATION','RELATIONAL_INVESTMENT'}
 # The typed historic PRE-A0 relational family is supplied by the
 # owner-adjacent sourcefree relational read, not redefined locally.
+
+
+def validate_project_status(value):
+    if type(value) is not str or value not in ('active','inactive','dormant','suspended','ended','completed','abandoned'):
+        raise InvalidDevelopment('INVALID_PROJECT_LIFECYCLE')
+    return value
 
 
 def validate_activity_priority(value):
@@ -245,6 +252,11 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             validate_tendencies(form)
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+            formation=None
+            if 'formation_basis' in c or form['kind']=='TENSION' or form.get('tendencies'):
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
                          'evidence':evidence})
@@ -253,7 +265,9 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             form.setdefault('strength',.4)
             form.setdefault('body_min',0)
             actor['forms'][ident]=form
-            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
+            if formation is not None:install_source_links(actor,ident,source_links,formation)
+            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL',
+                           **({'historical_formation':copy(formation)} if formation is not None else {})})
         elif op=='LINK_FORMS':
             a,b=c.get('source'),c.get('target')
             if a not in actor['forms'] or b not in actor['forms'] or c.get('relation') not in RELATIONS:
@@ -838,6 +852,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_NEW_PROJECT')
             if any(not isinstance(op,str) or op not in ACTIONS for op in project['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            validate_project_status(project.get('status','active'))
             validate_activity_priority(project.get('priority',.4))
             if 'contextual_only' in project and type(project['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')
@@ -952,6 +967,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_PROJECT_MEANS')
             if 'means' in c and any(x not in ACTIONS for x in c['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            if 'status' in c:validate_project_status(c['status'])
             if 'priority' in c:validate_activity_priority(c['priority'])
             if 'contextual_only' in c and type(c['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')

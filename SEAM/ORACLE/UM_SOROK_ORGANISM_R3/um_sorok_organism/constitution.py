@@ -319,6 +319,8 @@ def compose(constitution,access,limit=50):
 
     closure=_positive_reachability(positive,qualified)
 
+    indirect_reached=set()
+
     def joint_recruitment(start,blocked=frozenset()):
         """Qualified link/motif closure, with no hidden mutable actor state."""
         reached=closure(start,blocked)
@@ -328,7 +330,7 @@ def compose(constitution,access,limit=50):
             projected=derive_relational_metabolism(
                 constitution,access,
                 {fid:forms[fid] for fid in sorted(reached)},
-                set(inhibited)|set(blocked))
+                set(blocked)&indirect_reached)
             proposed=set()
             for route in projected['recruitment_candidates']:
                 target=route['target_form']
@@ -346,8 +348,9 @@ def compose(constitution,access,limit=50):
     # no-inhibition contexts formerly evaluated this closure three times.
     joint_recruitment=_same_composition_recruitment(joint_recruitment)
     potentially_active,_=joint_recruitment(seed)
+    indirect_reached.update(potentially_active)
     conservative_veto={link['target'] for link in negative
-                       if link['source'] in potentially_active}
+                       if link['source'] in potentially_active and link['target'] in potentially_active}
     # Only the graph among genuinely reachable forms can discriminate the
     # acyclic A inhibits B inhibits C case. Absent/cyclic forms cannot be
     # self-authorized as a stable victor of psychic contradiction.
@@ -379,14 +382,14 @@ def compose(constitution,access,limit=50):
         # Support-dependent inhibitors therefore cannot manufacture actions.
         surviving,_=joint_recruitment(seed,stratified)
         surviving_veto={link['target'] for link in negative
-                        if link['source'] in surviving}
+                        if link['source'] in surviving and link['target'] in potentially_active}
         if surviving_veto==stratified:
             vetoed=stratified
 
     inhibited.extend(sorted(vetoed))
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
-    relational=derive_relational_metabolism(constitution,access,active,vetoed)
+    relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
     partition_refs=[]
     for link in valid_links:
         if link.get('relation')=='QUARANTINES_FROM' and link['source'] in active:

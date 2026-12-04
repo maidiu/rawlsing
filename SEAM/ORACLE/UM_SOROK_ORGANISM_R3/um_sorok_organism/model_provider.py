@@ -37,7 +37,12 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'without adult linguistic concepts. Analysts may use mature language '+
   'but must not assign that conceptual competence to the child. Every '+
   'proposed form must be operative, with cues and possible effects, not a '+
-  'pretentious personality gloss. No fabrication of unexperienced facts.'),
+  'pretentious personality gloss. No fabrication of unexperienced facts. '
+  'For new TENSION or tendencies use ADD_FORM with formation_basis: experience_ref, '
+  'cue_refs, prior_episode_refs, source_form_refs (three lists of exact local refs). '
+  'The actor must actually have received the signs; cite exercised or previously '
+  'acquired means. Source links can be proposed with source_form_ref and relation. '
+  'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+
   'silent, evasive, mistaken, conflicted or refuse. Do not disclose the full '+
