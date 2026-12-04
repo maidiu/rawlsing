@@ -1,3 +1,34 @@
+## G4-B B35 — reproduction of practical possibility (2026-12-04 UTC)
+
+**Five source-qualified anticipatory joins proposed; no new criterion, direct assessment or transformation identity.** [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B35.json) `c7a8edfbc394970c2d9fee3603504687e4420d86`; manifest `4335d47decbea7ee5c5e2462c62bed73806c7fd0`, snapshot `9ff73244f7c4c3a7ce6dfd308541501bf897602c`. All 86 previous round descriptors and 58 obligation descriptors conserved, 87 rounds. Exact CO HOME L30–36,68–74,138–165,259–287,627–641 and NEIGHBOR HOME L114–120,253,263–277,339–341,367–381,399–425; B30 actual time/cost and technique, B31 retained organization/carrier independence/absence, B32 collective care, A51 changing division of agency preserved. Direct current R87 source: material_objects.py L88–129,181–220; world.py L625–714 (actual WORK produces stock under distinct control/wage conditions); ordinary_life.py L10–75; historical_social_reproduction.py L78–176,305–359; practical_powers.py L251–326. Actual repair and ambient wear, source-qualified practice and whole-actor time allocation are concrete capital, not full reproductive closure.
+
+**Joined requirements:** (1) repair of an object versus renewal of the independently controlled conditions of future repair (existing stock producer and actual repair consumer retained); (2) equal current continuity with unequal renewal/reserve horizons, distinct actual costs and later interruption, not a projected failure treated as present fact; (3) lawful actual substitution preserving material function while changing the contributors' social histories, without transferring role/consent or assuming interchangeability; (4) acquired ability outliving a lost practical world, restored conditions not automatically restoring skill, motive or former relation; (5) local reproduction depending on independently qualified distant material/social processes, potentially transferring costs, with actual world consequences and separately limited actor knowledge. Fifteen discriminating questions and lawful alternatives in machine; use existing producer/consumer routes, no new engine, global risk/decay scalar, empirical or PYAT claim. No fresh runtime or independent review, no general absence or novelty assertion. B34 C9 correction and four scopes remain banked; common unchanged and native receiving hold remains. 
+
+HQ_CURRENTNESS_HOLD — matching proposed additive paired CURRENT_PROGRESS entry, no protected lease. Proposed MD above; proposed JSON:
+
+```json
+{
+  "sorok_g4_b35_reproduction_of_practical_possibility": {
+    "status": "COMMITTED_CANDIDATE_DOCUMENTARY_CORRESPONDENCE__CHECKOUT_CI_AND_OWNER_RECEIVING_HELD",
+    "predecessor": "7b0ec7ce5c5a3339e50e01de13739d5a78e5e6e7",
+    "manifest_blob": "4335d47decbea7ee5c5e2462c62bed73806c7fd0",
+    "round_blob": "c7a8edfbc394970c2d9fee3603504687e4420d86",
+    "snapshot": "9ff73244f7c4c3a7ce6dfd308541501bf897602c",
+    "scopes": [
+      "Reproduction of the power to repair is not the repair of an object",
+      "Equal continuity today can conceal unequal renewal horizons",
+      "Substitution can preserve a material function while transforming its social history",
+      "An acquired ability may outlive its practical world, and a restored world may not restore ability",
+      "Renewing a local life can expend the conditions of another life or a more distant material process"
+    ],
+    "added_criteria": 0,
+    "new_judgments": 0,
+    "new_runtime_execution": false,
+    "protected_received": false
+  }
+}
+```
+
 ## G4-B B34 — anticipatory conditions of correction and practical restitution (2026-12-04 UTC)
 
 **Author correction, no semantic or grade change; four independent constitutive joins proposed.** [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B34.json) `3be310795d55ae14c2eaf2bdd18d9b01410f29c0`; manifest `a202e0961ca9cece5fff5d25f21230c8e92b7726`, snapshot `42f6683083b112541a00a2a593d610364e705774`. All 85 original round descriptors and 58 obligation descriptors retained, 86 rounds; original B33 unchanged. C9 original malformed 62-character pin `29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c1b697`; competent MINE-A STATUS `f4206d8c5d0276d1b0a8ac9d82caf7ab09b821d2` and frontier `38e75bef3fd5a734ce6aa121185db28e07f3e9c0` at common `62c1f3e440b3b63015bcca2eaf110c3b8e9b006a` plus A50 independently report actual native `29248876b053c0c233849a1954a1928dba9bce35f095ef07261daae8c8b1b697`. Both literals and the full original UNCERTAIN record are conserved; corrected record identical except version. NEIGHBOR HOME L273–277 directly supports recognized role distinct from domain, intensity, cost and act. This is a source-qualified author correction using exact receiving evidence, not independent DB replay; MINE-A native receipt and A incorporation still held. No additional assessment/coverage credit.
