@@ -1243,3 +1243,79 @@ class CountryNumeric(unittest.TestCase):
                         require_current=lambda:True))
                 self.assertEqual(country_workspace_status(many,retained_receipts=receipts)["uncommitted_stage"],[])
                 self.assertEqual([r for _,r in grouped],list(receipts))
+
+    def test_country_set_scan_progress_is_monotonic_bounded_and_terminal(self):
+        from rawlsing_next.pre553_country_numeric_carrier import build_country_set
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);src=p/"progress.sav";root=p/"countries";root.mkdir()
+            n=2600
+            pyreadstat.write_sav(pd.DataFrame({
+                "country":[1,2,3]*(n//3)+[1]*(n%3),
+                "q":[i%7 for i in range(n)],
+            }),str(src))
+            events=[]
+            with decode_sav(src) as inc:
+                built=list(build_country_set(inc,country_variable="country",root=root,
+                    require_current=lambda:True,max_open_countries=3,block_rows=512,
+                    on_progress=events.append))
+            expected=sum(r.country_rows for _,r in built)
+            scan=[e for e in events if e["phase"]=="SOURCE_SCAN_PROGRESS"]
+            counts=[e["rows_processed"] for e in scan]
+            self.assertEqual(expected,n)
+            self.assertEqual(counts[:-1],list(range(1024,expected,1024)))
+            self.assertEqual(counts[-1],expected)
+            self.assertTrue(scan[-1]["terminal"])
+            self.assertEqual(counts,sorted(set(counts)))
+            self.assertTrue(all(e["rows_expected"]==expected for e in scan))
+            self.assertTrue(all(e["countries"]==3 for e in scan))
+            self.assertTrue(all(e["country_keys"]==tuple(r.country_key for _,r in built)
+                                for e in scan))
+            self.assertLessEqual(len(scan),expected//1024+1)
+
+    def test_country_set_scan_without_progress_preserves_output_bytes(self):
+        from rawlsing_next.pre553_country_numeric_carrier import build_country_set
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);src=p/"progress.sav";quiet_root=p/"quiet";loud_root=p/"loud"
+            quiet_root.mkdir();loud_root.mkdir()
+            n=300
+            pyreadstat.write_sav(pd.DataFrame({
+                "country":[1,2]*(n//2),
+                "q":[i%5 for i in range(n)],
+            }),str(src))
+            with decode_sav(src) as inc:
+                quiet=list(build_country_set(inc,country_variable="country",root=quiet_root,
+                    require_current=lambda:True,max_open_countries=2,block_rows=64))
+                events=[]
+                loud=list(build_country_set(inc,country_variable="country",root=loud_root,
+                    require_current=lambda:True,max_open_countries=2,block_rows=64,
+                    on_progress=events.append))
+            self.assertTrue(any(e["phase"]=="SOURCE_SCAN_PROGRESS" and e["terminal"]
+                                for e in events))
+            self.assertEqual([r for _,r in quiet],[r for _,r in loud])
+            self.assertEqual([q.name for q,_ in quiet],[l.name for l,_ in loud])
+            self.assertEqual([q.read_bytes() for q,_ in quiet],
+                             [l.read_bytes() for l,_ in loud])
+
+    def test_country_set_late_progress_exception_publishes_no_country_files(self):
+        from rawlsing_next.pre553_country_numeric_carrier import build_country_set
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);src=p/"progress.sav";root=p/"countries";root.mkdir()
+            n=1200
+            pyreadstat.write_sav(pd.DataFrame({
+                "country":[1,2]*(n//2),
+                "q":[i%5 for i in range(n)],
+            }),str(src))
+            seen=[]
+            def progress(state):
+                seen.append(dict(state))
+                if state.get("terminal"):
+                    raise RuntimeError("late progress failure")
+            with decode_sav(src) as inc:
+                with self.assertRaisesRegex(RuntimeError,"late progress failure"):
+                    list(build_country_set(inc,country_variable="country",root=root,
+                        require_current=lambda:True,max_open_countries=2,block_rows=128,
+                        on_progress=progress))
+            self.assertTrue(seen[-1]["terminal"])
+            self.assertEqual(seen[-1]["rows_processed"],n)
+            self.assertEqual(list(root.glob("country-*.sqlite")),[])
+            self.assertEqual(list(root.glob(".country-*")),[])

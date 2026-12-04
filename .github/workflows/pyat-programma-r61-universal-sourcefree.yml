@@ -8,6 +8,18 @@ on:
       - 'rawlsing_next/pre553_source_native_preimage_adapter.py'
       - 'rawlsing_next/universal_grammar/**'
       - 'rawlsing_next/tests/test_universal_*.py'
+      - 'rawlsing_next/pre553_r157_projection_adapter.py'
+      - 'rawlsing_next/pre553_source_mapping_metadata.py'
+      - 'rawlsing_next/pre553_country_numeric_carrier.py'
+      - 'rawlsing_next/tests/test_pre553_partition_projection.py'
+      - 'rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py'
+      - 'tools/compile_source_mapping_successor.py'
+      - 'tools/pyat_src04_original_preparation.py'
+      - 'tools/golddust.py'
+      - 'tools/pyat_country_campaign_court.py'
+      - 'GOLDDUST'
+      - 'GOLDDUST.md'
+      - 'rawlsing_next/tests/test_golddust_operator.py'
       - '.github/workflows/pyat-programma-r61-universal-sourcefree.yml'
 permissions:
   contents: read
@@ -20,7 +32,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb
+      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb psutil
       - name: Recovered R61 automatic frontier/issuer/native binding and fault tests
         env:
           PYTHONPATH: .
@@ -46,3 +58,49 @@ jobs:
             pyat-r61-sourcefree-junit.xml
             pyat-r61-existing-decoder-junit.xml
           if-no-files-found: ignore
+
+  golddust-focused:
+    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201' || github.head_ref == 'agent/golddust-b-r9-lifecycle-receiving-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest pandas pyreadstat pyarrow duckdb psutil
+      - name: Exact head and generated-source/metadata court
+        env:
+          PYTHONPATH: .
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git status --porcelain --untracked-files=all
+          git fetch --no-tags --depth=1 origin 41e60564924caf4747bf50041fdaa9989d534428
+          export GOLDDUST_JOINED_RESOLVER="$RUNNER_TEMP/golddust-joined/resolve_config.py"
+          mkdir -p "$(dirname "$GOLDDUST_JOINED_RESOLVER")"
+          git show 41e60564924caf4747bf50041fdaa9989d534428:WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py > "$GOLDDUST_JOINED_RESOLVER"
+          test "$(git hash-object "$GOLDDUST_JOINED_RESOLVER")" = c9c5fb4332c328e4f4f9bd8de66fe759a41dbc5a
+          python -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_pre553_partition_projection.py rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_unresolved_response_country.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_pre553_country_numeric_carrier.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_golddust_operator.py --junitxml=golddust-focused-sourcefree.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golddust-focused-sourcefree
+          path: golddust-focused-sourcefree.xml
+          if-no-files-found: ignore
+
+      - name: Export exact public runtime source for private native equivalence court
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/golddust-runtime-source"
+          git archive HEAD tools/golddust.py tools/pyat_src04_original_preparation.py tools/pyat_country_campaign_court.py GOLDDUST GOLDDUST.md | tar -xf - -C "$RUNNER_TEMP/golddust-runtime-source"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$RUNNER_TEMP/golddust-runtime-source/HEAD.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: golddust-exact-public-runtime-source
+          path: ${{ runner.temp }}/golddust-runtime-source
+          if-no-files-found: error

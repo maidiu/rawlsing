@@ -123,6 +123,68 @@ def _cell_key(cell: PhysicalCell) -> str:
     return physical_value_binding_key(cell.raw_value, cell.missing_state, cell.source_missing_declaration)
 
 
+_UNRESOLVED_MISSING_STATES = frozenset({
+    PhysicalMissingState.SYSTEM_MISSING,
+    PhysicalMissingState.FORMAT_USER_MISSING_VALUE,
+    PhysicalMissingState.FORMAT_USER_MISSING_RANGE,
+    PhysicalMissingState.FORMAT_EXTENDED_MISSING,
+    PhysicalMissingState.SOURCE_CELL_ABSENT_OR_UNREPRESENTED,
+})
+
+
+def unresolved_response_state(cell: PhysicalCell) -> str:
+    """Typed state for an exactly decoded value without a declared semantic rule.
+
+    An observed raw value is preserved but cannot be named substantive,
+    missing, DK, refusal, inapplicable, or a source-specific special without
+    exact authority.  A source-declared missing state remains MISSING because
+    the declaration itself is exact.  No label or numeric convention is used.
+    """
+    if cell.missing_state is PhysicalMissingState.OBSERVED_STORAGE_VALUE:
+        return "INVALID_UNRESOLVED"
+    if cell.missing_state in _UNRESOLVED_MISSING_STATES:
+        return "MISSING"
+    raise SourceBackedC11FacadeError(
+        "unsupported physical missing state for unresolved response")
+
+
+def _unresolved_occurrence_rules(slot: ResponseSlotRule) -> tuple[OccurrenceRule, ...]:
+    """Require one exact occurrence topology before preserving an unknown."""
+    template: dict[str, OccurrenceRule] | None = None
+    for value in slot.values:
+        current: dict[str, OccurrenceRule] = {}
+        for occurrence in value.occurrences:
+            if occurrence.key in current and current[occurrence.key] != occurrence:
+                raise SourceBackedC11FacadeError(
+                    "unresolved response occurrence topology ambiguous")
+            current[occurrence.key] = occurrence
+        if not current:
+            raise SourceBackedC11FacadeError(
+                "unresolved response has empty known occurrence topology")
+        if template is None:
+            template = current
+        elif template != current:
+            raise SourceBackedC11FacadeError(
+                "unresolved response occurrence topology ambiguous")
+    if not template:
+        raise SourceBackedC11FacadeError(
+            "unresolved response slot has no occurrence topology")
+    return tuple(template[key] for key in sorted(template))
+
+
+def unresolved_response_value_rule(cell: PhysicalCell,
+                                   slot: ResponseSlotRule) -> ResponseValueRule:
+    """Bind one unruled physical cell as raw + typed state, null semantics."""
+    return ResponseValueRule(
+        physical_key=_cell_key(cell),
+        response_state=unresolved_response_state(cell),
+        occurrences=_unresolved_occurrence_rules(slot),
+        canonical_value=None,
+        transform_authority_ref=None,
+        extra_authority_refs=(),
+    )
+
+
 @dataclass(frozen=True, order=True)
 class PhysicalSlot:
     ordinal: int
@@ -1292,7 +1354,12 @@ def project_c11_candidate_from_physical_cells(*, source_sha256: str, row_count: 
             slot = rs[key]
             value = response_values[key].get(pv)
             if value is None:
-                raise SourceBackedC11FacadeError("unbound response value/state; no label/frequency/missingness inference")
+                # Preserve the exact raw cell and its source-declared physical
+                # missingness without inventing label/frequency meaning.  An
+                # observed value stays INVALID_UNRESOLVED; an unambiguous
+                # occurrence topology is required and exact physical key
+                # material remains in the event preimage.
+                value = unresolved_response_value_rule(cell, slot)
             auths = owner_set.authority_refs_for(RESPONSE_OWNER_FAMILY) if owner_set else ()
             for occurrence_index, occurrence in enumerate(value.occurrences):
                 event=_event(source_sha256,cell.row_ordinal,respondent,slot,cell,value,occurrence,projection,auths)

@@ -27,6 +27,40 @@ def git_bytes(path):
 
 
 class R157RuleGrainBridge(unittest.TestCase):
+    def test_src04_historical_source_local_attenuation(self):
+        from tools.pyat_src04_original_preparation import source_local_slice
+        doc={"physical_slots":[{"ordinal":1},{"ordinal":2},{"ordinal":3}],
+             "authority":{"snapshots":[{"status":"DEFER"}]},
+             "response_slots":[
+                 {"slot":{"ordinal":1},"question_id":"a","values":[
+                     {"raw_value":4,"response_state":"SUBSTANTIVE_RESPONSE",
+                      "canonical_value":"4","transform_authority_ref":{"id":"held"},
+                      "extra_authority_refs":[{"id":"held"}]}]},
+                 {"slot":{"ordinal":2},"question_id":"b","values":[]}],
+             "coordinate_slots":[{"slot":{"ordinal":3},"values":[]}],
+             "questions":[{"question_id":"a","canonical_question_ref_or_typed_absence":{"id":"held"}},
+                          {"question_id":"b","canonical_question_ref_or_typed_absence":{"id":"held"}}],
+             "routing":[{"question_id":"a","state":"ROUTING_UNKNOWN"},{"question_id":"b","state":"ROUTING_UNKNOWN"}],
+             "supported_scope":{"supported_question_ids":["a","b"]},"weight_slots":[]}
+        before=json.dumps(doc,sort_keys=True)
+        out,count=source_local_slice(doc,{1},{3})
+        self.assertEqual(count,2)
+        self.assertEqual(out["physical_slots"],doc["physical_slots"])
+        self.assertEqual(out["authority"],doc["authority"])
+        self.assertEqual(out["routing"],doc["routing"][:1])
+        self.assertEqual(out["supported_scope"]["supported_question_ids"],["a"])
+        self.assertEqual(out["questions"][0]["canonical_question_ref_or_typed_absence"],
+                         {"typed_absence_state":"NOT_AUTHORIZED","detail":None})
+        self.assertEqual(out["response_slots"][0]["values"][0],{
+            "raw_value":4,"response_state":"SUBSTANTIVE_RESPONSE","canonical_value":None,
+            "transform_authority_ref":None,"extra_authority_refs":[]})
+        self.assertEqual(json.dumps(doc,sort_keys=True),before)
+        with self.assertRaisesRegex(RuntimeError,"SLOT_SELECTION_MISMATCH"):
+            source_local_slice(doc,{4},{3})
+        doc["weight_slots"]=[{"unqualified":True}]
+        with self.assertRaisesRegex(RuntimeError,"UNQUALIFIED_COORDINATE_OR_WEIGHT"):
+            source_local_slice(doc,{1},{3})
+
     def test_actual_indexed_configs_and_fixture_releases(self):
         self.assertEqual(subprocess.check_output(
             ["git","rev-parse",f"{CUT}:{INDEX}"],text=True).strip(),INDEX_BLOB)
@@ -68,6 +102,22 @@ class R157RuleGrainBridge(unittest.TestCase):
                     self.assertIs(type(packed.routing),facade._PackedRoutingFacts)
                     self.assertEqual(tuple(packed.routing),expanded.routing)
                     self.assertEqual(packed.cache_identity,expanded.cache_identity)
+                    selected=tuple(range(1,stream.row_count+1,2))
+                    scoped=adapter.build_governed_c11_projection(
+                        config,**options,packed_routing=True,country_row_ordinals=selected)
+                    bindings=tuple(b for b in expanded.row_bindings if b.row_ordinal in selected)
+                    refs={b.respondent_ref for b in bindings}
+                    expected_respondents=tuple(x for x in expanded.respondents if x.ref in refs)
+                    from rawlsing_next.pre553_empirical_objects import exact_ref
+                    expected_routes=tuple(x for x in expanded.routing if exact_ref(x.scoped_respondent_ref) in refs)
+                    self.assertEqual(scoped.row_bindings,bindings)
+                    self.assertEqual(scoped.respondents,expected_respondents)
+                    self.assertEqual(tuple(scoped.routing),expected_routes)
+                    self.assertEqual(scoped.cache_identity,replace(expanded,row_bindings=bindings,
+                        respondents=expected_respondents,routing=expected_routes).cache_identity)
+                    with self.assertRaises(adapter.SourceConfigurationBindingError):
+                        adapter.build_governed_c11_projection(config,**options,packed_routing=True,
+                            country_row_ordinals=(1,1))
                     adapter.verify_config_projection_binding(config,packed,**options)
                     # Exact current producer and release identity. The
                     # historical fixture release is not assumed current ABI.

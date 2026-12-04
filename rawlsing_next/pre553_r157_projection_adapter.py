@@ -1229,6 +1229,7 @@ def validate_source_config(document: Any) -> None:
         evidence, "$.evidence",
         ("source_roster_path", "item_index_path", "evidence_manifest_path",
          "pinned_inputs", "field_evidence", "limits"),
+        ("received_od", "received_od_slice"),
     )
     for name in ("source_roster_path", "item_index_path", "evidence_manifest_path"):
         path_value = _text(evidence[name], f"$.evidence.{name}")
@@ -1733,6 +1734,7 @@ def _respondents(
     active_rows: int,
     universes: Sequence[EmpiricalUniverse],
     row_native_keys: Mapping[int, ExactRef | TypedAbsence] | None = None,
+    row_ordinals: tuple[int, ...] | None = None,
 ) -> tuple[Any, ...]:
     universe = universes[0]
     section = doc["respondents"]
@@ -1741,8 +1743,18 @@ def _respondents(
     identity_map_ref = None if identity_map is None else _authority_ref(identity_map)
     fixture = doc["binding"].get("fixture_provenance")
     configured_key_slot = section.get("source_native_key_slot")
+    # Partition construction retains the original row coordinate. Do not
+    # construct identities for rows that will be discarded. Preserve the
+    # existing whole-source key-witness obligation even for a selected slice.
+    if row_ordinals is not None and configured_key_slot is not None:
+        if row_native_keys is None or any(
+            not isinstance(row_native_keys.get(row), (ExactRef, TypedAbsence))
+            for row in range(1, active_rows + 1)
+        ):
+            raise SourceConfigurationBindingError(
+                "configured source_native_key_slot requires exact whole-source row_native_keys")
     respondents = []
-    for row in range(1, active_rows + 1):
+    for row in (range(1, active_rows + 1) if row_ordinals is None else row_ordinals):
         if fixture is not None and configured_key_slot is None:
             native_key = ExactRef(
                 "R157_NONRESPONDENT_FIXTURE_ROW",
@@ -2008,8 +2020,9 @@ def _routing_incidence(doc,rule,row,respondent,dependencies):
 
 
 def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBinding],
-             respondents: Sequence[Any], *, active_rows: int) -> tuple[Any, ...]:
+             respondents: Sequence[Any] | Mapping[int, Any], *, active_rows: int) -> tuple[Any, ...]:
     from rawlsing_next.pre553_empirical_objects import RoutingEligibilityFact
+    respondent_at = respondents.__getitem__ if isinstance(respondents, Mapping) else lambda row: respondents[row - 1]
     result = []
     for rule in doc["routing"]:
         question = questions[rule["question_id"]]
@@ -2021,7 +2034,7 @@ def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBin
         authority = _authority_ref(rule["authority_ref"])
         dependencies=tuple(_ref(x) for x in rule.get("dependency_refs", ()))
         for row in rows:
-            respondent = respondents[row - 1]
+            respondent = respondent_at(row)
             _,deps,root=_routing_incidence(doc,rule,row,respondent,dependencies)
             result.append(RoutingEligibilityFact(
                 typed_state=rule["typed_state"],
@@ -2041,7 +2054,7 @@ def _routing(doc: Mapping[str, Any], questions: Mapping[str, QuestionVariableBin
     return tuple(result)
 
 
-def _packed_routing(doc,questions,respondents,*,active_rows):
+def _packed_routing(doc,questions,respondents,*,active_rows,selected_rows=None):
     """Use the existing R17 rule-grain producer on exact R157 config inputs.
 
     The incumbent expanded producer supplies each real representative.
@@ -2051,24 +2064,30 @@ def _packed_routing(doc,questions,respondents,*,active_rows):
     """
     from itertools import chain,groupby
     from rawlsing_next.pre553_source_backed_c11_facade import _PackedRoutingFacts
+    # The country projection has already validated the selected ordinal set.
+    # ALL means ascending source order, not a full-wave scan per rule.
+    selected_order=None if selected_rows is None else tuple(sorted(selected_rows))
+    respondent_at = respondents.__getitem__ if isinstance(respondents, Mapping) else lambda row: respondents[row - 1]
     def rules():
         for rule in doc["routing"]:
             selector=rule["row_selector"]
-            rows=range(1,active_rows+1) if selector=="ALL" else tuple(selector)
+            rows=(range(1,active_rows+1) if selected_order is None else selected_order) if selector=="ALL" else tuple(selector)
             if selector!="ALL" and any(row<1 or row>active_rows for row in rows):
                 raise SourceConfigurationFactoryError(
                     "routing row selector is outside the active source row range")
+            if selected_rows is not None and selector!="ALL":
+                rows=(row for row in rows if row in selected_rows)
             dependencies=tuple(_ref(x) for x in rule.get("dependency_refs",()))
             # Universe is part of the shared template. Never coalesce
             # disjoint runs or reorder the original issued incidence.
-            for _,group in groupby(rows,key=lambda r:respondents[r-1].empirical_universe_ref):
+            for _,group in groupby(rows,key=lambda r:respondent_at(r).empirical_universe_ref):
                 first=next(group)
                 representative,=_routing(
                     {**doc,"routing":({**rule,"row_selector":(first,)},)},
                     questions,respondents,active_rows=active_rows)
                 def incidences(first=first,group=group,rule=rule,dependencies=dependencies):
                     for row in chain((first,),group):
-                        yield _routing_incidence(doc,rule,row,respondents[row-1],dependencies)
+                        yield _routing_incidence(doc,rule,row,respondent_at(row),dependencies)
                 yield representative,incidences()
     return _PackedRoutingFacts.from_rule_incidence(rules())
 
@@ -2106,6 +2125,7 @@ def build_governed_c11_projection(
     row_count: int | None = None,
     row_native_keys: Mapping[int, ExactRef | TypedAbsence] | None = None,
     packed_routing: bool = False,
+    country_row_ordinals: tuple[int, ...] | None = None,
 ) -> GovernedC11Projection:
     """Construct the actual ``GovernedC11Projection`` from a validated config.
 
@@ -2117,19 +2137,37 @@ def build_governed_c11_projection(
     if type(packed_routing) is not bool:
         raise SourceConfigurationFactoryError("explicit boolean packed routing selection required")
     doc = _doc(config)
+    from rawlsing_next.pre553_source_mapping_metadata import verify_received_od_projection
+    verify_received_od_projection(doc)
     active_sha, active_rows, artifact_id, study_id, release_id = _active_identity(
         doc, source_sha256=source_sha256, row_count=row_count)
+    selected_rows=None
+    if country_row_ordinals is not None:
+        if (not packed_routing or type(country_row_ordinals) is not tuple
+                or not country_row_ordinals
+                or any(type(row) is not int or not 1<=row<=active_rows
+                       for row in country_row_ordinals)
+                or tuple(sorted(set(country_row_ordinals)))!=country_row_ordinals):
+            raise SourceConfigurationBindingError(
+                "country projection requires exact sorted distinct original row ordinals and packed routing")
+        selected_rows=frozenset(country_row_ordinals)
     authority_snapshots = tuple(
         AuthoritySnapshot(**payload) for payload in doc["authority"]["snapshots"])
     universes = tuple(EmpiricalUniverse(**payload) for payload in doc["universe"]["universes"])
     questions_by_id = {
         section["question_id"]: _question(section) for section in doc["questions"]
     }
-    respondents = _respondents(
-        doc, active_rows=active_rows, universes=universes, row_native_keys=row_native_keys)
+    country_respondents = _respondents(
+        doc, active_rows=active_rows, universes=universes, row_native_keys=row_native_keys,
+        row_ordinals=country_row_ordinals)
+    if country_row_ordinals is None:
+        respondents = country_respondents
+        indexed_respondents = enumerate(country_respondents, 1)
+    else:
+        respondents = dict(zip(country_row_ordinals, country_respondents, strict=True))
+        indexed_respondents = respondents.items()
     row_bindings = tuple(
-        RowRespondentBinding(row, respondent.ref)
-        for row, respondent in enumerate(respondents, 1)
+        RowRespondentBinding(row, respondent.ref) for row, respondent in indexed_respondents
     )
     binding = doc["binding"]
     if binding["identity_class"] == IDENTITY_CLASS_FIXTURE:
@@ -2152,13 +2190,15 @@ def build_governed_c11_projection(
         instrument_release_id=instrument_id,
         source_snapshot_retention_ref=snapshot_ref,
         universes=universes,
-        respondents=respondents,
+        respondents=country_respondents,
         row_bindings=row_bindings,
         questions=tuple(questions_by_id.values()),
         response_slots=_response_slots(doc, questions_by_id),
         coordinate_slots=_coordinate_slots(doc),
-        routing=(_packed_routing if packed_routing else _routing)(
-            doc, questions_by_id, respondents, active_rows=active_rows),
+        routing=(_packed_routing(doc,questions_by_id,respondents,
+                     active_rows=active_rows,selected_rows=selected_rows)
+                 if packed_routing else _routing(doc,questions_by_id,respondents,
+                     active_rows=active_rows)),
         weight_slots=_weight_slots(doc),
         authority_snapshots=authority_snapshots,
         source_relations=_source_relations(doc),
@@ -3357,6 +3397,8 @@ def verify_config_projection_binding(
     if not isinstance(projection, GovernedC11Projection):
         raise SourceConfigurationFactoryError("explicit GovernedC11Projection is required")
     doc = _doc(config)
+    from rawlsing_next.pre553_source_mapping_metadata import verify_received_od_projection
+    verify_received_od_projection(doc)
     active_sha = doc["binding"]["source_sha256"] if source_sha256 is None else source_sha256
     active_rows = doc["binding"]["row_count"] if row_count is None else row_count
     expected = _resolved_identity(doc)

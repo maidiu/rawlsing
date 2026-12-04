@@ -81,6 +81,133 @@ def kill_tree(proc):
         pass
 
 
+
+def supervise_native_phase(argv, *, cwd, write_roots, interval=0.5, rss_limit=LIMIT,
+                           disk_reserve=8*1024**3):
+    """Reuse the incumbent tree sampler and group stop for a real native phase.
+
+    Sampling is a lower bound, not an OS hard quota. Check every involved
+    filesystem (including the actual inherited temporary directory); report
+    unattributed volume loss separately from the selected workspace. Never
+    delete an artifact or redirect the native owner's output.
+    """
+    import shutil
+    if interval <= 0 or rss_limit <= 0 or disk_reserve < 0:
+        raise ValueError("INVALID_NATIVE_RESOURCE_LIMIT")
+    roots = tuple(sorted({Path(p).resolve() for p in write_roots}, key=str))
+    # Every output root is explicitly provided by the authenticated phase plan.
+    # Do not walk broad shared parents (e.g. a user's home) just to measure pins.
+    def existing(p):
+        while not p.exists():
+            if p == p.parent:
+                raise RuntimeError("NATIVE_RESOURCE_VOLUME_NOT_RESOLVABLE")
+            p = p.parent
+        return p
+    def volumes():
+        found = {}
+        for p in (*roots, Path(tempfile.gettempdir()).resolve()):
+            q = existing(p)
+            found.setdefault(q.stat().st_dev, q)
+        return {str(dev): shutil.disk_usage(p).free for dev,p in found.items()}
+    def workspace():
+        # The plan's private output directories are disjoint in normal use.
+        # Avoid double counting a directory nested under a selected root.
+        selected = [p for p in roots if not any(q != p and p.is_relative_to(q) for q in roots)]
+        sums = {}
+        for p in selected:
+            if p.is_dir():
+                snap = disk_snapshot(p)
+            elif p.is_file():
+                st=p.stat()
+                snap={"workspace_logical_bytes":st.st_size,
+                      "workspace_allocated_bytes":getattr(st,"st_blocks",0)*512,
+                      "temporary_logical_bytes":0,"temporary_allocated_bytes":0}
+            else:
+                continue
+            for key,value in snap.items():
+                sums[key]=sums.get(key,0)+value
+        return sums
+    started=time.monotonic()
+    before=resource.getrusage(resource.RUSAGE_CHILDREN)
+    free0=volumes()
+    minimum=dict(free0)
+    initial=workspace()
+    peaks=dict(initial)
+    samples=0
+    peak_rss=0
+    stop=None
+    code=None
+    max_gap=0.0
+    last=started
+    # Do not launch if a volume is already under the inherited reserve.
+    if any(free < disk_reserve for free in free0.values()):
+        stop="SAFE_DISK_RESERVE_8GIB"
+    else:
+        proc=subprocess.Popen(argv,cwd=cwd,start_new_session=True,
+                              env=os.environ | {"PYTHONDONTWRITEBYTECODE":"1"})
+        try:
+            while True:
+                now=time.monotonic()
+                max_gap=max(max_gap,now-last)
+                last=now
+                rss,_=sample_tree(proc.pid)
+                peak_rss=max(peak_rss,rss)
+                current=volumes()
+                for dev,free in current.items():
+                    minimum[dev]=min(minimum.get(dev,free),free)
+                # Sample selected workspace at a coarser cadence; avoid adding
+                # a directory walk to the native computation's hot path.
+                if samples % max(1,round(5/interval)) == 0 or proc.poll() is not None:
+                    for k,v in workspace().items():
+                        peaks[k]=max(peaks.get(k,0),v)
+                samples+=1
+                if rss > rss_limit:
+                    stop="PROCESS_TREE_RSS_6GIB"
+                elif any(free < disk_reserve for free in current.values()):
+                    stop="SAFE_DISK_RESERVE_8GIB"
+                if stop:
+                    # Inherit OG's orderly stop, with forced group termination
+                    # only if necessary. Individually receipted work survives.
+                    if proc.poll() is None:
+                        try:
+                            os.killpg(proc.pid,signal.SIGTERM)
+                        except ProcessLookupError:
+                            pass
+                        try:
+                            proc.wait(timeout=45)
+                        except subprocess.TimeoutExpired:
+                            kill_tree(proc)
+                    break
+                if proc.poll() is not None:
+                    break
+                time.sleep(interval)
+        except BaseException:
+            kill_tree(proc)
+            raise
+        finally:
+            code=proc.wait()
+    after=resource.getrusage(resource.RUSAGE_CHILDREN)
+    final=workspace()
+    for k,v in final.items():
+        peaks[k]=max(peaks.get(k,0),v)
+    for dev,free in volumes().items():
+        minimum[dev]=min(minimum.get(dev,free),free)
+        if free < disk_reserve and stop is None:
+            stop="SAFE_DISK_RESERVE_8GIB"
+    return {"worker_exit":code,"stop_reason":stop,
+            "wall_seconds":time.monotonic()-started,
+            "child_cpu_user_seconds":after.ru_utime-before.ru_utime,
+            "child_cpu_system_seconds":after.ru_stime-before.ru_stime,
+            "samples":samples,"requested_interval_seconds":interval,
+            "largest_observed_sampling_gap_seconds":max_gap,
+            "sampled_peak_worker_tree_rss_bytes":peak_rss,
+            "rss_limit_bytes":rss_limit,"disk_reserve_bytes":disk_reserve,
+            "initial_volume_free_bytes":free0,"minimum_sampled_volume_free_bytes":minimum,
+            "initial_selected_workspace":initial,"sampled_peak_selected_workspace":peaks,
+            "final_selected_workspace":final,
+            "scope":"SAMPLED_NATIVE_CHILD_TREE_AND_SELECTED_OUTPUT_ROOTS__VOLUME_LOSS_NOT_ATTRIBUTED"}
+
+
 def supervise(root, rows, interval, *, risk_mode="factored", shared_source=None):
     root = root.resolve()
     if not root.is_dir() or any(root.iterdir()):
