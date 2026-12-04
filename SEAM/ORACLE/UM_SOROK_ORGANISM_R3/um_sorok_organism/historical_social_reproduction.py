@@ -365,9 +365,17 @@ def _care(world,actors,proc,start,days):
     # Routine work is not an explicit sequence of care actions; this is a
     # modeled resource/bodily consequence with distinct cost-bearers.
     giver=actors[a]['body'];recipient=actors[r]['body']
-    fatigue=round(min(.12,hours*.00012),5)
-    benefit=round(min(.10,hours*.00018),5)
-    giver['rest']=max(.02,round(giver['rest']-fatigue,5))
+    nominal_fatigue=round(min(.12,hours*.00012),5)
+    nominal_benefit=round(min(.10,hours*.00018),5)
+    rest_before=giver['rest']
+    # A rest floor was minting bodily reserve in exhausted caregivers.
+    # Conserve the actual bounded available reserve. Where this approximation
+    # cannot support the proposed dose, retain the uncovered labor as unknown,
+    # not a free recipient benefit or a fabricated voluntary micro-scene.
+    giver['rest']=min(rest_before,round(max(0.,rest_before-nominal_fatigue),5))
+    fatigue=round(rest_before-giver['rest'],5)
+    coverage=min(1.,fatigue/nominal_fatigue) if nominal_fatigue else 0.
+    benefit=round(nominal_benefit*coverage,5)
     comfort_before=recipient['comfort']
     recipient['comfort']=min(1.,round(comfort_before+benefit,5))
     actual_bodily_effect=round(recipient['comfort']-comfort_before,5)
@@ -378,10 +386,16 @@ def _care(world,actors,proc,start,days):
         'id':ref,'start_clock':start,'end_clock':start+days,
         'site':site,'giver':a,'recipient':r,
         'source_ref':proc['source_ref'],
-        'modeled_labor_hours':round(hours,3),
+        'modeled_labor_hours':round(hours*coverage,3),
+        'proposed_labor_hours':round(hours,3),
+        'uncovered_modeled_labor_hours':round(hours*(1-coverage),3),
+        'giver_rest_before':rest_before,'giver_rest_after':giver['rest'],
+        'nominal_giver_rest_expenditure_model':nominal_fatigue,
         'giver_rest_expenditure_model':fatigue,
         'recipient_comfort_effect_model':actual_bodily_effect,
-        'modeled_proposed_relief_before_bodily_saturation':benefit,
+        'modeled_proposed_relief_before_bodily_saturation':nominal_benefit,
+        'modeled_supported_relief_before_bodily_saturation':benefit,
+        'coverage_not_inferred_as_refusal_or_unchosen_care':True,
         'wage_opportunity_cost':'NOT_INFERRED_FROM_CARE_ALONE',
         'unprovided_other_care':'UNKNOWN',
         'actor_gratitude_or_love':'NOT_INFERRED',
