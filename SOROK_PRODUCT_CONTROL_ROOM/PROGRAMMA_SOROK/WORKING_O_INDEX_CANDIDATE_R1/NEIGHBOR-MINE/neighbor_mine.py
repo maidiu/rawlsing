@@ -247,7 +247,7 @@ def main():
     v=sub.add_parser("validate"); v.add_argument("out",type=Path); v.add_argument("--expected-source-commit",required=True); v.add_argument("--expected-manifest-blob",required=True)
     for cmd in ("build","inspect","frontier","impact"):
         q=sub.add_parser(cmd); q.add_argument("out",type=Path); q.add_argument("--max-chars",type=int,default=3000)
-        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob");q.add_argument("--expected-package-manifest-sha256",required=True);q.add_argument("--organization",action="store_true");q.add_argument("--org-focus");q.add_argument("--org-limit",type=int,default=5);q.add_argument("--org-offset",type=int,default=0);q.add_argument("--actual",action="store_true")
+        q.add_argument("--expected-source-commit");q.add_argument("--expected-manifest-blob");q.add_argument("--expected-package-manifest-sha256",required=True);q.add_argument("--organization",action="store_true");q.add_argument("--org-focus");q.add_argument("--org-limit",type=int,default=5);q.add_argument("--org-offset",type=int,default=0);q.add_argument("--actual",action="store_true");q.add_argument("--shared-context",action="store_true",help="include explicitly qualified shared construction context with --actual")
         if cmd in ("frontier","impact"):
             q.add_argument("--limit",type=int,default=5);q.add_argument("--offset",type=int,default=0)
             if cmd=="frontier":q.add_argument("--lane",choices=["CO","NEIGHBOR"])
@@ -258,6 +258,7 @@ def main():
     a=p.parse_args()
     if a.cmd=="materialize": prepare(a.source.resolve(),a.out.resolve(),a.source_commit,a.manifest_blob,a.tool_commit); return
     if a.cmd=="validate": print(dump(verify(a.out.resolve(),a.expected_source_commit,a.expected_manifest_blob))); return
+    require(not a.shared_context or a.actual,"SHARED_CONTEXT_REQUIRES_ACTUAL")
     ident=getattr(a,"id",None)
     if a.organization and ident and ((a.cmd in ("build","inspect") and ":" in ident) or (a.cmd=="impact" and ident.startswith(("ACTUAL:","ACTUAL-REL:","ACTUAL-STATE:","REQUIRED-REL:","CORRESPONDENCE:R87:","TRANSFORMATION:R87:","REL:R87:")))):
         from neighbor_mine_org import query as org_query
@@ -277,7 +278,7 @@ def main():
         db=trusted(a.out.resolve(),a.expected_package_manifest_sha256)
         require((a.out.resolve()/"actual_source_lock.json").exists(),"ACTUAL_SCOPE_NOT_MATERIALIZED")
         focus=resolve(db,a.org_focus if a.cmd=="frontier" else ident)
-        response["actual_correspondence"]=view(db,focus,a.org_limit,a.org_offset,getattr(a,"lane",None))
+        response["actual_correspondence"]=view(db,focus,a.org_limit,a.org_offset,getattr(a,"lane",None),include_shared_context=a.shared_context)
         db.close()
     result=dump(response)
     require(0<a.max_chars<=500000 and len(result)<=a.max_chars,"OUTPUT_BOUND_EXCEEDED; narrow query or explicitly expand")

@@ -154,7 +154,7 @@ def extend(bundle,c,g):
     from neighbor_mine_actual_generative import extend_generative
     generative=extend_generative(bundle,g,lock,anchor,defs) if (bundle/"generative_spec_pins.json").exists() else {"relations":0,"comparisons":0,"constituent_comparisons":0,"required_relations":0,"transformations":0}
     return {"generative":generative,"visitor":visitor,"b13":b13,"routine":routine,"other":other,"reproduction":reproduction,"wage":wage,"b07":b07,"b06":b06,"cut":lock["cut"],"scope":lock["scope"],"source_files":len(lock["files"]),"implementation_modules":sum(x["role"]=="IMPLEMENTATION_PYTHON" for x in lock["files"]),"declared_symbols":len(defs),"static_call_sites":n_calls,"actual_relation_witnesses":len(relations)+b06["relations"]+b07["relations"]+wage["relations"]+reproduction["relations"]+other["relations"]+routine["relations"]+b13["relations"]+visitor["relations"]+generative["relations"],"specified_parent_comparisons":len(spec)+b06["comparisons"]+b07["comparisons"]+wage["comparisons"]+reproduction["comparisons"]+other["comparisons"]+routine["comparisons"]+b13["comparisons"]+visitor["comparisons"]+generative["comparisons"],"specified_constituent_comparisons":b07["constituent_comparisons"]+wage["constituent_comparisons"]+reproduction["constituent_comparisons"]+other["constituent_comparisons"]+routine["constituent_comparisons"]+b13["constituent_comparisons"]+visitor["constituent_comparisons"]+generative["constituent_comparisons"],"required_relation_objects":b07["required_relations"]+wage["required_relations"]+reproduction["required_relations"]+other["required_relations"]+routine["required_relations"]+b13["required_relations"]+visitor["required_relations"]+generative["required_relations"],"actual_state_objects":b07["states"],"derived_proposed_transformations":1+b06["transformations"]+b07["transformations"]+wage["transformations"]+reproduction["transformations"]+other["transformations"]+routine["transformations"]+b13["transformations"]+visitor["transformations"]+generative["transformations"],"execution":lock["execution"],"qualification":"All declared Python surface parsed and source locked, reachability and adequacy NOT assessed for most definitions. No exhaustive contemporary estate, no historical denominator or protected adoption."}
-def view(c,focus=None,limit=5,offset=0,lane=None):
+def view(c,focus=None,limit=5,offset=0,lane=None,include_shared_context=False):
     from neighbor_mine_org import current,participant_bindings
     require(1<=limit<=30 and offset>=0,"ACTUAL_QUERY_BOUND")
     kinds=("actual_function","actual_async_function","actual_class","actual_module")
@@ -202,9 +202,7 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             # Compact exact pins: full source versions independently inspectable.
             v["participant_bindings"]=[{"role":x["role"],"asserted_id":(x["asserted_endpoint"] or {}).get("id"),"asserted_version":(x["asserted_endpoint"] or {}).get("version"),"current_version":(x["current_endpoint"] or {}).get("version"),"disposition":x["disposition"]} for x in participant_bindings(c,v["version"])]
             focused.append(v)
-    from neighbor_mine_shared_context import shared_context
-    context=shared_context(c,focus,limit,offset) if focus else None
-    return {"shared_construction_context":context,"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,
+    result={"scope":"PINNED_R87_DECLARED_PYTHON_SURFACE_NOT_COMPLETE_REALIZATION","actual_source_objects":count,
             "objects_participating_in_inspected_relation_witness":named,"objects_without_this_slice_witness":count-named,
             "named_sourcefree_witness_participants":named,"source_boundary_only_participants":only,"named_and_boundary_participants":both,
             "participants_in_either_relation_grade":named+only,"objects_without_either_relation_grade":neither,
@@ -215,5 +213,9 @@ def view(c,focus=None,limit=5,offset=0,lane=None):
             "required_relation_objects":c.execute("SELECT count(*) FROM org_object WHERE kind='required_relation'").fetchone()[0],
             "transformation_total":len(rr),"transformation_collection_lane":"GLOBAL_UNFILTERED" if lane else "ALL_LANES","transformation_scope":"GLOBAL" if not focus else "FOCUSED_DIRECT_OR_ADJACENT","qualified_transformations":[dict(current(c,x,True),retrieval_qualification=("DIRECT_FOCUS_OR_CORRESPONDENCE_BASIS" if x in direct_tf else "ADJACENT_SHARED_WITNESS_NOT_DIRECT_REQUIREMENT" if focus else "GLOBAL_UNFOCUSED")) for x in rr[offset:offset+limit]],"focused_relations_and_correspondence":focused,
             "qualification":"No relation in this tranche is neither absence nor lack of implementation. Named sourcefree witness, source-only boundary and scoped local sourcefree adverse distinct. Legacy either-grade counts exclude adverse-only objects; all-evidence count separately exposed. Constituent comparisons not closed conditions. Actual candidate not protected."}
+    if include_shared_context:
+        from neighbor_mine_shared_context import shared_context
+        result["shared_construction_context"]=shared_context(c,focus,limit,offset) if focus else None
+    return result
 if __name__=="__main__":
     a=argparse.ArgumentParser();a.add_argument("bundle",type=Path);a.add_argument("checkout",type=Path);a.add_argument("review",type=Path);a.add_argument("lock",type=Path);a.add_argument("--b06-review",required=True,type=Path);a.add_argument("--b07-review",required=True,type=Path);p=a.parse_args();prepare(p.bundle.resolve(),p.checkout.resolve(),p.review.resolve(),p.lock.resolve(),p.b06_review.resolve(),p.b07_review.resolve())
