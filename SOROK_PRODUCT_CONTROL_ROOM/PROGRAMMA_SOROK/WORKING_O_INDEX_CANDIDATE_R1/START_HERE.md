@@ -1,5 +1,9 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+## A58 — four whole-life constructional undertakings
+
+[Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A58-20261204.json). Recruits A51–57, B30/B35–41, R66 matched age and practice, R63 material reproduction→later care/address, R37 substitution cost, R31 retention/access, historical P3 evidence sidecar, B45 material renewal. Four overlapping undertakings: historical substrate, distributed ontogenetic reproduction, historical constitution and inference economy, plural historical agency and encounter. All 17 existing front IDs represented; no new architecture or claim of full adequacy. Common 2,724/272 owner report; +31 direct, no new transformation ID. Next: actual remaining-estate BUILD and first-consumer synthesis; no indefinite local refinement.
+
 ## A57 — recursively acquired self-organization
 
 [Full synthesis](CIC_PARTITIONS/refinement_rounds/CIC-INTEGRATIVE-CONSTITUTIVE-REALIZATION-A57-20261204.json) · [G4-B41](CIC_PARTITIONS/refinement_rounds/CIC-G4-B-ADVERSARIAL-20261204-B41.json). R8 reflective form, R57 own-expression reconstitution, R61 actual private revaluation and later material action, current composition writer/reader. Join regulation of the method itself, privately produced material for later private acts, selective historical unavailability and generative composition. Common 2,693/272 owner report; A51–54/B35–39 scoped native projection, not full convergence; B44 scoped independent predecessor acceptance. No new direct/transform credit. Next: whole-estate reassessment, individual/collective time.
