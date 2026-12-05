@@ -299,14 +299,9 @@ def compose(constitution,access,limit=50):
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
     def source_available(f):
-        from .bounded_adult_history import adult_basis_available
-        if not adult_basis_available(constitution,f.get('adult_historical_basis')):return False
-        if f.get('routine_reorganization_basis'):
-            from .historical_routine_reorganization import method_standing
-            if not method_standing(constitution,f):return False
+        from .historical_formation import historical_form_standing
+        if not historical_form_standing(constitution,f):return False
         formation=f.get('historical_formation') or {}
-        from .historical_routine_reorganization import method_formation_sources_standing
-        if not method_formation_sources_standing(constitution,formation):return False
         from .historical_relational_formation import relational_basis_available
         if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
         from .historical_collective_formation import collective_basis_available

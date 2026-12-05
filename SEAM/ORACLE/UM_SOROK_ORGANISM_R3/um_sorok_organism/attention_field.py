@@ -78,9 +78,11 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None, activ
                              if type(t) is str)
     # New qualified work-care forms influence only their exact recruited
     # recipient nomination, not generic token ranking from a dormant form.
+    from .historical_formation import historical_form_standing
     standing_forms = [f for f in constitution.forms.values()
                     if f.get('lifecycle','ACTIVE')=='ACTIVE'
-                    and not (f.get('historical_formation') or {}).get('work_care_basis')]
+                    and not (f.get('historical_formation') or {}).get('work_care_basis')
+                    and historical_form_standing(constitution,f)]
     form_terms = set(t.casefold() for f in standing_forms
                      for t in f.get('cues',[]) if type(t) is str)
     historical_modalities={x.get('source_modality') for x in

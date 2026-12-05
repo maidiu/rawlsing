@@ -21,6 +21,7 @@ from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
+from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
@@ -1018,6 +1019,7 @@ class ConstitutiveRuntime:
         # BEFORE the independent world result. Even an externally injected
         # action cannot retroactively manufacture the actor's motives.
         pre_event_psychodynamics={}
+        pre_event_formed_courses={}
         principal_projection=None
         for aid,person in actors.items():
             constitution=materialize(person,world)
@@ -1027,6 +1029,8 @@ class ConstitutiveRuntime:
                 # All audit fields below are independently copied. No world
                 # or actor write, semantic call or phase transition intervenes.
                 principal_projection=(encounter,prior)
+            if any(f.get('historical_formation') for f in person['forms'].values()):
+                pre_event_formed_courses[aid]=freeze_formation_courses(person,prior)
             pre_event_psychodynamics[aid]={
                 'readset':copy(prior['readset']),
                 'recruited_form_refs':[x['id'] for x in prior['recruited']],
@@ -1347,7 +1351,13 @@ class ConstitutiveRuntime:
             # without inventing the counterfactual evidence they did not meet.
             collective_opening=received_collective_opening(actors[aid],experience,world,summary,objective_ref)
             autonomy=received_witnessed_autonomy(actors[aid],experience,objective_ref,summary)
+            formed_courses=[q for q in pre_event_formed_courses.get(aid,[])
+                if personally_done and personally_done.get('status')=='PERFORMED'
+                and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                and q['operation']==own and q['project_ref'] in own_selection.get('project_ids',
+                    [own_selection.get('project_id')])]
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'pre_event_formed_course_sources_analytic_only':formed_courses} if formed_courses else {}),
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
                 **({'witnessed_autonomy_basis_analytic_only':autonomy} if autonomy else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
@@ -1570,6 +1580,8 @@ class ConstitutiveRuntime:
                        actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_memory_reaccess': memory_reaccess}
                    if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_formation_sources':formation_sources}
+                    if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}
                     if (method_sources:=possible_exercised_method_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_qualified_symbolic_means_sources':symbolic_sources}

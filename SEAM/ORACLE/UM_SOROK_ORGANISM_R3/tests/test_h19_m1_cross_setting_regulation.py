@@ -21,7 +21,7 @@ class CrossSettingRegulation(unittest.TestCase):
     def test_continuing_child_recruits_exercised_method_at_distinct_site(self):
         h18.DevelopmentalReconstitution().child_course(self.continue_child)
 
-    def continue_child(self, db):
+    def continue_child(self, db, after_culture=None):
         ctl={'phase':'establish','offers':[],'basis':None,'mode':'admit'}
         def policy(task,p):
             aid=p.get('actor',{}).get('id')
@@ -223,3 +223,5 @@ class CrossSettingRegulation(unittest.TestCase):
                                 self.assertTrue(rt.verify()['valid'])
                                 print('H19 cultural',culture_mode,'new_project',formed,'method_source',culture_mode=='dependent','selected',spoken['attempt'],flush=True)
                             finally:rt.close()
+
+                            if after_culture and culture_mode=='dependent':after_culture(cultural)
