@@ -1,5 +1,8 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+**H05/H06 documentary readback repair (2026-12-05):** predecessor `e823cec871d6e9db6483ba8bbfa42c9976c108d5`, [failed CI 47461635884](https://github.com/maidiu/rawlsing/actions/runs/47461635884), job 145488363274; 17 checker unit tests passed. Exact defect: first readable-status ledger pin was 6b4fd9246d90a2157ec5eeba47efdacae6ff03bb instead of 501de3f390b00ca3413237b9a6c02749ded58bf9; source checker uses first regex match. Reproduced predicate by source inspection and exact blob comparison; all 11 inherited pinned blobs match, all 761 links checked against original registry with zero identity/title/qualification/duplicate/rejection errors using equivalent read-only JS logic. Corrected only the readable current pin and this checkpoint. Original historical text retained. No checker, ledger, source or grade change. Full successor CI not yet observed. [HQ handoff](https://github.com/maidiu/rawlsing/issues/1454#issuecomment-7439525548). Wider holds and owner receiving unchanged; next read actual successor CI and receive consequential construction. No construction pause.
+
+
 ## H05/H06 — actual constructional receiving (2026-12-05 UTC)
 
 **G4 documentary receiving; authenticated author evidence, not engineering acceptance.** [Machine correspondence](CIC_PARTITIONS/refinement_rounds/CIC-HARMONIZER-CONSTRUCTION-RECEIVING-H05-H06-20261205.json) · [live ledger](LIVE_RECEIVING_LEDGER.json), PR-1459/1460.

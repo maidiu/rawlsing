@@ -1,5 +1,8 @@
 # O-INDEX readable candidate status — 21 November 2026
 
+Current ledger exact Git **blob `501de3f390b00ca3413237b9a6c02749ded58bf9`** — 206 recorded PR observations, 761 functional links, 144 inherited identities. H05/H06 documentary receiving at `e823cec871d6e9db6483ba8bbfa42c9976c108d5`; all historical status entries below retain their original cuts. Prior documentary CI [47461635884](https://github.com/maidiu/rawlsing/actions/runs/47461635884) RED: function-first reader selected the earlier ledger pin. Exact stale-pin correction only; no ledger, source, checker, test, evidence-grade or authority change. Successor CI to be observed separately.
+
+
 ## H05/H06 — actual constructional receiving (2026-12-05 UTC)
 
 **G4 documentary receiving; authenticated author evidence, not engineering acceptance.** [Machine correspondence](CIC_PARTITIONS/refinement_rounds/CIC-HARMONIZER-CONSTRUCTION-RECEIVING-H05-H06-20261205.json) · [live ledger](LIVE_RECEIVING_LEDGER.json), PR-1459/1460.
