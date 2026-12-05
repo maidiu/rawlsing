@@ -15,6 +15,7 @@ from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
 from .historical_collective_formation import received_collective_opening, possible_collective_formation
+from .historical_recovery_formation import received_resumed_care, possible_recovery_formation
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -1436,6 +1437,9 @@ class ConstitutiveRuntime:
                 conserve_costly_offered_care(
                     actors[aid],experience,objective_ref,actor_attempt,
                     summary,bodily_before[aid],actors[aid]['body'])
+            resumed=received_resumed_care(actors[aid],experience,objective_ref,world,summary,bodily_before[aid])
+            if resumed:
+                actors[aid]['evidence_paths'][-1]['resumed_care_basis_analytic_only']=resumed
             possible_care_practice=candidate_care_commitment(
                 actors[aid],experience,objective_ref)
             # A person can later seek to repeat an actually exercised
@@ -1643,6 +1647,8 @@ class ConstitutiveRuntime:
                     possible_notice_revisions(actors[aid],experience,objective_ref)),
                 **({'historically_possible_collective_formations':collective_formations}
                    if (collective_formations:=possible_collective_formation(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_recovery_formations':recovery_formations}
+                   if (recovery_formations:=possible_recovery_formation(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_public_procedure_learning':copy(
                     institutional_learning),
                 'historically_possible_institutional_relational_differences':copy(

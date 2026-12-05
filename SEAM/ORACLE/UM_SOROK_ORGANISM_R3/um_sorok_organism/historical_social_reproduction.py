@@ -15,7 +15,7 @@ from decimal import Decimal
 from .types import GRADE, copy, stable_id
 from .routine_sources import (verify_qualified_period_envelope, live_routine_situational_reason,
                               LIVED_CLASS, lived_work_permission_boundaries,
-                              realized_lived_process, match_reciprocal_routine_claims)
+                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND)
 from .organism import eligible
 from .mediated_efficacy import COMPONENTS, preproject_exercise_basis, qualified_project_exercise_basis
 from .material_conjunction import qualify_aggregate_material_gate
@@ -24,7 +24,7 @@ from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
     qualify_period_purchase,settle_period_purchases,_allocate)
 
-from .period_reserve import claim_key, plan_reserve, commit_reserve
+from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
 DAY_HOURS=24.0
 PROVISIONAL_REST_RESERVE=8.0
@@ -33,7 +33,7 @@ KINDS=frozenset({'QUALIFIED_ROUTINE_PRACTICE',
                  'QUALIFIED_REPRODUCTIVE_CARE',
                  'QUALIFIED_WAGE_LABOR',
                  'QUALIFIED_MATERIAL_FEEDING',SELF_MEAL_KIND,PURCHASE_KIND,
-                 'QUALIFIED_OTHER_OBLIGATION'})
+                 'QUALIFIED_OTHER_OBLIGATION',REST_RECOVERY_KIND})
 
 
 def _number(value, name, *, zero=True):
@@ -102,6 +102,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
+        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+            raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
         conditional=raw.get('routine_window_application')
         if conditional not in (None,'SITUATED_CONDITIONAL_ROUTINE'):
@@ -183,7 +185,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 continue
         operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',
                     'QUALIFIED_WAGE_LABOR':'WORK',
-                    PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD'}.get(raw['kind']))
+                    PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD',
+                    REST_RECOVERY_KIND:'REST'}.get(raw['kind']))
         if raw['kind']=='QUALIFIED_ROUTINE_PRACTICE':
             operation=raw.get('operation')
         if raw.get('preproject_exercise_ref') is not None:
@@ -617,6 +620,7 @@ def apply_period_allocation(world,actors,allocation):
     provisioned=settle_provisioning(world,actors,allocation)
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
     commit_reserve(actors,reserve)
+    recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
     receipt={
         'id':ref,'start_clock':start,'end_clock':start+days,
         'actor_hour_claims_per_day':copy(
@@ -626,6 +630,7 @@ def apply_period_allocation(world,actors,allocation):
         **({'preproject_practice_loads':practice_loads} if practice_loads else {}),
         **({'project_practice_loads':project_loads} if project_loads else {}),
         **({'lived_practice_loads':lived_practice_loads} if lived_practice_loads else {}),
+        **({'rest_recovery_periods':recovery} if recovery else {}),
         'simultaneous_body_reserves':list(reserve['actors'].values()),
         'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,

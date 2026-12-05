@@ -253,7 +253,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
-            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
+            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
@@ -271,6 +271,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 if 'collective_opening_basis_ref' in c:
                     from .historical_collective_formation import qualify_collective_formation
                     try:formation['collective_opening_basis']=qualify_collective_formation(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'resumed_care_basis_ref' in c:
+                    from .historical_recovery_formation import qualify_recovery_formation
+                    try:formation['resumed_care_basis']=qualify_recovery_formation(actor,experience,event_ref,c,form,formation)
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],

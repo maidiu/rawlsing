@@ -100,3 +100,62 @@ def commit_reserve(actors, plan):
         body=actors[aid]['body'];after=Decimal(str(body['comfort']))+gain
         if after>1:raise ValueError('PERIOD_RESERVE_COMFORT_NONCONSERVATION')
         body['comfort']=float(after)
+
+
+def settle_rest_recovery(world,actors,allocation,reserve,allocation_ref):
+    """Conserve separately qualified recovery at the END of a modeled period.
+
+    The nominal 0.0015/hour coefficient is an explicit provisional simulation
+    choice, not a physiological rate. No unmodeled time confers recovery.
+    Recovery cannot finance earlier work, care or practice in the same
+    unordered period; those claims use the opening (after coarse decay)
+    reserve already settled by commit_reserve. Only a subsequent period or
+    situated action receives the changed body.
+    """
+    from .routine_sources import REST_RECOVERY_KIND, LIVED_CLASS
+    start=allocation['start_clock'];days=allocation['days']
+    if world['clock']!=start:raise ValueError('REST_RECOVERY_CLOCK_MISMATCH')
+    rows={};seen=set()
+    for proc in allocation['qualified']:
+        if proc['kind']!=REST_RECOVERY_KIND:continue
+        aid=proc['actor'];ref=proc['source_ref']
+        if ref in seen or (proc.get('source_registry_confirmation') or {}).get('source_grade')!=LIVED_CLASS:
+            raise ValueError('REST_RECOVERY_UNQUALIFIED_OR_DUPLICATE_SOURCE')
+        seen.add(ref)
+        eligible(actors[aid]['body'],'REST')
+        source=world['routine_source_registry'].get(ref,{})
+        if (source.get('operation')!='REST' or source.get('actor')!=aid
+                or source.get('location')!=proc['location']):
+            raise ValueError('REST_RECOVERY_SOURCE_SCOPE_MISMATCH')
+        hours=(Decimal(str(proc['hours_per_active_day']))
+               *Decimal(str(proc['provisional_exposure_fraction']))*Decimal(days))
+        nominal=(hours*Decimal('0.0015')).quantize(UNIT,rounding=ROUND_DOWN)
+        row={'id':stable_id('period_rest_recovery',{'allocation':allocation_ref,'source':ref}),
+             'source_ref':ref,'actor':aid,'location':proc['location'],
+             'start_clock':start,'end_clock':start+days,'modeled_hours':float(hours),
+             'requested_units':str(nominal)}
+        rows.setdefault(aid,[]).append(row)
+    effects=[];after={}
+    for aid,claims in sorted(rows.items()):
+        before=Decimal(str(actors[aid]['body']['rest']))
+        expenditure=reserve['actors'].get(aid)
+        if expenditure is not None and before!=Decimal(str(expenditure['rest_after'])):
+            raise ValueError('REST_RECOVERY_INTERVENING_BODY_WRITE')
+        headroom=(Decimal(1)-before).quantize(UNIT,rounding=ROUND_DOWN)
+        amounts={r['id']:v for r,v in _allocate(headroom,claims)}
+        final=before+sum(amounts.values(),Decimal(0))
+        if final>1:raise ValueError('REST_RECOVERY_NONCONSERVATION')
+        after[aid]=float(final)
+        for row in sorted(claims,key=lambda r:r['id']):
+            actual=amounts.get(row['id'],Decimal(0));nominal=Decimal(row.pop('requested_units'))
+            row.update(nominal_rest_recovery_model=float(nominal),
+                       actual_rest_recovery_model=float(actual),
+                       unused_recovery_headroom_limited=float(nominal-actual),
+                       rest_before_recovery=float(before),rest_after_recovery=float(final),
+                       prior_reserve_receipt_ref=expenditure['id'] if expenditure else None,
+                       recovery_policy='BOUNDED_PERIOD_END_REST_R1',
+                       not_same_period_financing_or_daily_events=True,grade=GRADE)
+            effects.append(row)
+    # Validate all receipts and body changes before the single boundary write.
+    for aid,value in after.items():actors[aid]['body']['rest']=value
+    return effects
