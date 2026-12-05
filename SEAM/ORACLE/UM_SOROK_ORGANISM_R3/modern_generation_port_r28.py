@@ -224,10 +224,105 @@ TYPED_FORMATION_OFFERS = {
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
+    "WORK_CARE_CONCERN": ("historically_possible_work_care_concerns",),
+    "CROSS_SETTING_CONCERN": ("historically_possible_cross_setting_concerns",),
+    "RECOVERY_CONCERN": ("historically_possible_recovery_formations",),
+    "AUTONOMY_CONCERN": ("historically_possible_autonomy_formations",),
+    "COLLECTIVE_CONCERN": ("historically_possible_collective_formations",),
 }
 
+# Semantic choice only; native ADD_FORM and historical standing remain owners.
+HISTORICAL_CONCERN_MEANS = {
+    "WORK_CARE_CONCERN": ("WORK","CARE"),
+    "CROSS_SETTING_CONCERN": ("SING",),
+    "RECOVERY_CONCERN": ("REST",),
+    "AUTONOMY_CONCERN": ("CARE","FEED"),
+    "COLLECTIVE_CONCERN": ("SIGN_HALL_PETITION",),
+}
+
+def historical_concern_meaning_check(kind,v):
+    project=kind in ("RECOVERY_CONCERN","AUTONOMY_CONCERN","COLLECTIVE_CONCERN")
+    required=("form","undertaking") if project else ("form",)
+    if kind=="AUTONOMY_CONCERN":required+=("means",)
+    require(exact_keys(v,required),"GEN_CONCERN_AUGMENT")
+    form=v["form"]
+    require(exact_keys(form,("id","kind","content"),("strength","tendencies")) and
+            text(form["id"],120) and form["kind"] in ("RELATIONAL_INVESTMENT","TENSION")
+            and text(form["content"],1024),"GEN_CONCERN_FORM")
+    if "strength" in form:
+        x=form["strength"]
+        require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_STRENGTH")
+    means=v.get("means",list(HISTORICAL_CONCERN_MEANS[kind]))
+    require(type(means) is list and bool(means) and len(means)<=len(HISTORICAL_CONCERN_MEANS[kind])
+            and all(type(x) is str and x in HISTORICAL_CONCERN_MEANS[kind] for x in means)
+            and len(means)==len(set(means)),"GEN_CONCERN_MEANS")
+    tendencies=form.get("tendencies",[])
+    require(type(tendencies) is list and len(tendencies)<=8 and
+            all(exact_keys(q,("action","polarity")) and q["action"] in means
+                and q["polarity"] in ("APPROACH","WITHHOLD") for q in tendencies)
+            and (kind!="WORK_CARE_CONCERN" or bool(tendencies)),"GEN_CONCERN_TENDENCIES")
+    if project:
+        u=v["undertaking"]
+        require(exact_keys(u,("id","object","motive"),("priority",)) and
+                text(u["id"],120) and text(u["object"]) and text(u["motive"]),
+                "GEN_CONCERN_UNDERTAKING")
+        if "priority" in u:
+            x=u["priority"]
+            require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_PRIORITY")
+
+def historical_concern_candidate(kind,q,v,packet):
+    # Unique fresh actor-local offer only; no invented receipt or scope.
+    e=packet.get("experience",{})
+    if not text(e.get("ref"),512) or e.get("actor")!=packet.get("actor",{}).get("id"):
+        return None
+    form=detached(v["form"]);means=list(HISTORICAL_CONCERN_MEANS[kind])
+    activity=None;project=detached(v.get("undertaking"))
+    if kind=="WORK_CARE_CONCERN":
+        key="work_care_basis_ref";target=q["recipient_ref"]
+        cues=[q["care_sign_ref"],q["recipient_presence_ref"]]
+        prior=[q["work_episode_ref"]];activity=q["project_refs"]
+        tags=[target];scope={"locations":[q["location"]],"counterpart":target}
+    elif kind=="CROSS_SETTING_CONCERN":
+        key="cross_setting_concern_basis_ref";earlier,later=q["courses"]
+        cues=later["received_sign_refs"];prior=[earlier["episode_ref"]]
+        activity=[earlier["project_ref"],later["project_ref"]]
+        tags=["coactor"];scope={"locations":[earlier["location"],later["location"]]}
+    elif kind=="RECOVERY_CONCERN":
+        key="resumed_care_basis_ref";target=q["recipient_ref"]
+        cues=[q["current_sign_ref"],q["recipient_presence_ref"]]
+        prior=[q["prior_care_episode_ref"],*q["rest_episode_refs"]]
+        tags=[target.lower()];scope={"locations":[q["location"]],"counterpart":target}
+    elif kind=="AUTONOMY_CONCERN":
+        key="witnessed_autonomy_basis_ref";target=q["recipient_ref"];means=v["means"]
+        by_op={}
+        for x in q["prior_exercised_care"]:
+            if x["operation"] in by_op:return None
+            by_op[x["operation"]]=x["episode_ref"]
+        if not set(means)<=by_op.keys():return None
+        cues=[q["witnessed_eat_cue_ref"],q["recipient_presence_ref"]]
+        prior=[by_op[x] for x in means]
+        tags=[target.lower()];scope={"locations":[q["location"]],"counterpart":target}
+        project["addressed_party_ref"]=target
+    elif kind=="COLLECTIVE_CONCERN":
+        key="collective_opening_basis_ref"
+        if q["possible_operation"]!="SIGN_HALL_PETITION":return None
+        cues=[q["received_opening_cue_ref"]];prior=[q["own_episode_ref"]]
+        tags=["sign_hall_petition"];scope={"locations":[q["location"]]}
+    else:raise RecursionRefusal("GEN_CONCERN_KIND")
+    if e.get("location")!=scope["locations"][-1]:return None
+    form.update(cues=tags,enables=means,scope=scope)
+    c={"kind":"ADD_FORM",key:q["id"],"form":form,
+       "formation_basis":{"experience_ref":e["ref"],"cue_refs":cues,
+                           "prior_episode_refs":prior,"source_form_refs":[]}}
+    if activity is not None:c["activity_refs"]=activity
+    if project is not None:c["new_undertaking"]={**project,"means":means}
+    return detached(c)
+
+
 def rich_meaning_check(kind,v):
-    if kind=="DELAYED_APPRAISAL":
+    if kind in HISTORICAL_CONCERN_MEANS:
+        historical_concern_meaning_check(kind,v)
+    elif kind=="DELAYED_APPRAISAL":
         require(exact_keys(v,("appraisal",)) and text(v["appraisal"],100),"GEN_APPRAISAL")
     elif kind=="ACTIVITY_AFFECT":
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
@@ -282,7 +377,9 @@ def rich_meaning_check(kind,v):
                     all(type(x) in (int,float) and isfinite(x) and x>0 for x in dose.values()),
                     "GEN_ROUTINE_REVISION_DOSE")
 
-def rich_candidate(kind,q,v):
+def rich_candidate(kind,q,v,packet=None):
+    if kind in HISTORICAL_CONCERN_MEANS:
+        return historical_concern_candidate(kind,q,v,packet)
     if kind=="DELAYED_APPRAISAL":
         return {"kind":"APPRAISE_EXPECTED_DIFFERENCE","expectation_ref":q["expectation_ref"],
                 "perceived_cue_ref":q["source_perceived_cue_ref"],**v}
@@ -519,7 +616,7 @@ class ConditionalPolicy:
                             continue
                         c={"kind":"MEMORY","ordinary_affect_memory_basis":q,**detached(extra)}
                     elif construct in TYPED_FORMATION_OFFERS:
-                        c=rich_candidate(construct,q,detached(extra))
+                        c=rich_candidate(construct,q,detached(extra),packet)
                         if c is None:
                             self.routes["typed_conditional_offer_unmet"]+=1
                             continue
@@ -1016,7 +1113,8 @@ class CheckpointProvider:
                                  "allocation_basis","allocation_owner_head","allocation_qualification_digest",
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
-                                 "alias_count","structured_field_count")}
+                                 "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
+                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi")}
             self.owner.record_checkpoint_update(aid,**rec)
     @staticmethod
     def bind(request,response):

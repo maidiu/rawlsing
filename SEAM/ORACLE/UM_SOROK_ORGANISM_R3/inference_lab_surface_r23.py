@@ -49,7 +49,25 @@ PLURAL_PINS={**ENSEMBLE_PINS,
 PLURAL_OPT_IN_PINS={**PLURAL_PINS,
     R3+"/um_sorok_organism/runtime.py":"6e758b098bd2902d49f780fae37ab64a51c8313f",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS)
+# H06 true joined M1/M2 candidate ddf25fd3f51209ce8de62fa22370704b4f94b4d1.
+# Candidate-local requalification only; the whole-tree execution and receiving
+# evidence are separate from this five-file guard.
+H06_JOINED_PINS={**PINS,
+    NEIGHBOR+"/neighbor_runtime.py":"22f1bc3a379b65a22d6c0534d32895560c1cae34",
+    R3+"/um_sorok_organism/runtime.py":"07f5118fa068eb6b75b3e24eed495ae6e5d2bf57",
+}
+# H16 true joined M1 / M2 H17 candidate c8dce962c6789a6f499d578d3b303d74bccd6047.
+# Qualification is limited to this complete owner profile, not every future
+# joined tree. H06 remains independently usable at its historical cut.
+H16_JOINED_PINS={**PINS,
+    NEIGHBOR+"/neighbor_runtime.py":"a88686de45d369fb834bec566b5fc18c0d7e38dd",
+    R3+"/um_sorok_organism/runtime.py":"d2b29e090310e8855e6379817dbda74de30f367e",
+}
+# C03 fixed H22/H23 + IE R4a + C02 candidate; actual court required.
+C03_JOINED_PINS={**H16_JOINED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"06d09cd06f938b0f87a47ced45dc155c590e98d8",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 
