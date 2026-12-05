@@ -15,6 +15,11 @@ def claim_key(proc):
     return stable_id('period_reserve_claim',proc)
 
 
+def supporter_claim_key(proc):
+    return stable_id('period_supporter_reserve_claim',{
+        'practice_claim':claim_key(proc),'supporter':proc['support_actor']})
+
+
 def plan_reserve(world, actors, allocation):
     days=allocation['days']; start=allocation['start_clock']
     by_actor={}; claims={}; receipts={}; care={}
@@ -36,6 +41,15 @@ def plan_reserve(world, actors, allocation):
         row={'id':key,'actor':aid,'source_ref':p['source_ref'],'kind':kind,
              'requested_units':str(Decimal(str(nominal))), 'modeled_hours':round(hours,5)}
         claims[key]=row;by_actor.setdefault(aid,[]).append(row)
+        if kind=='QUALIFIED_ROUTINE_PRACTICE' and p.get('mode')=='ASSISTED_COMPONENT_PRACTICE':
+            supporter=p['support_actor'];eligible(actors[supporter]['body'],'WAIT')
+            skey=supporter_claim_key(p)
+            if supporter==aid or skey in claims:raise ValueError('PERIOD_INVALID_SUPPORTER_CLAIM')
+            supporting={'id':skey,'actor':supporter,'source_ref':p['source_ref'],
+                'kind':'QUALIFIED_PRACTICE_SUPPORT_LOAD','supported_actor':aid,
+                'practice_claim_ref':key,'requested_units':str(Decimal(str(nominal))),
+                'modeled_hours':round(hours,5),'not_daily_consent_or_observed_help':True}
+            claims[skey]=supporting;by_actor.setdefault(supporter,[]).append(supporting)
     for aid,rows in sorted(by_actor.items()):
         before=Decimal(str(actors[aid]['body']['rest']))
         pool=before.quantize(UNIT,rounding=ROUND_DOWN)

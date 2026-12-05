@@ -387,6 +387,26 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
             'cue': copy(signs[0]), 'clock': world['clock'], 'operation': human_operation, 'grade': GRADE}
 
 
+def select_committed_human_event(world, actor, attempt, history):
+    """Return a unique already committed and presently qualified human source.
+
+    A same-clock administrative/transport tail is not a new human act. Every
+    candidate still passes the existing exact receipt checker (including
+    target, payload hash, source identity, current geometry and access).
+    Ambiguity fails closed. This does not extend adjacency across clock time.
+    """
+    matches=[]
+    for event in reversed(history):
+        if type(event) is not dict:continue
+        clock=event.get('clock')
+        if type(clock) is int and clock<world['clock']:break
+        if clock!=world['clock'] or event.get('kind')!='NEIGHBOR_USER_CONTRIBUTION':continue
+        if qualified_human_vocal_receipt(world,actor,attempt,event) is not None:
+            matches.append(event)
+            if len(matches)>1:return None
+    return matches[0] if matches else None
+
+
 def _field(world,a,b):
     ids=sorted((a,b));key='rel:'+':'.join(ids)
     return world['relations'].setdefault(key,{'id':key,'participants':ids,
@@ -1308,6 +1328,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if ensemble_occurrence:
         sign['ensemble_occurrence_ref']=ensemble_occurrence
         sign['ensemble_contribution_not_shared_intention']=True
+    # Explicit source identity survives unrelated same-clock transport tails.
+    event_summary['primary_occurrence_cue_ref']=sign['id']
+    public_event['primary_occurrence_cue_ref']=sign['id']
     witnesses=[a for a in actors if world['positions'].get(a)==loc]
     # World-level efficacy is NOT the actor's own explanatory model. Even an
     # independently authored coactor response does not make the principal's
@@ -1331,6 +1354,21 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         {'event':event_summary,
          'sourcefree_objective_efficacy_arrangement_analyst_only':arrangement},
         effects,witnesses,output)
+
+
+def _neutral_response(candidate, invited, requester):
+    """WAIT selected by the independent planner means no joint contribution.
+
+    It is a prospective decision, not a performed WAIT, explicit refusal,
+    or claim that the Other perceived the invitation. Never settle its body
+    or attribute the principal's purpose to this actor on that basis.
+    """
+    return (isinstance(candidate,Attempt) and candidate.actor==invited
+            and candidate.action=='WAIT' and candidate.target in (None,requester)
+            and candidate.object_ref is None
+            and candidate.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            and not candidate.purpose_selection.get('project_ids')
+            and not candidate.practical_selection.get('selected_project_refs'))
 
 
 class IndependentWorldAuthority:
@@ -1375,6 +1413,11 @@ class IndependentWorldAuthority:
                     request=replace(principal,target=other,practical_selection={
                         **principal.practical_selection,'ensemble_response_request':True})
                     candidate=self.__planner(request,copy(world),copy(actors))
+                    if _neutral_response(candidate,other,principal.actor):
+                        dispositions.append({'actor':other,'status':'INDEPENDENT_NONPARTICIPATION',
+                            'actor_state_hash':digest(actors[other]),
+                            'no_performed_wait_or_refusal_inferred':True})
+                        continue
                     if (not isinstance(candidate,Attempt) or candidate.actor!=other
                             or candidate.target!=principal.actor or candidate.action not in COOPERATIVE['SING']|{'REFUSE'}
                             or candidate.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):
@@ -1395,17 +1438,25 @@ class IndependentWorldAuthority:
             candidate=self.__planner(principal,copy(world),copy(actors))
             if not isinstance(candidate,Attempt) or candidate.actor!=principal.target:
                 raise ValueError('INDEPENDENT_COACTOR_POLICY_INVALID')
-            if candidate.action not in COOPERATIVE[principal.action]|{'REFUSE'}:
-                raise ValueError('INDEPENDENT_COACTOR_NOT_ELIGIBLE_TO_JOIN')
-            if candidate.target!=principal.actor:
-                raise ValueError('INDEPENDENT_COACTOR_TARGET_MISMATCH')
-            ok,reason=eligible(actors[candidate.actor]['body'],candidate.action)
-            if not ok:raise ValueError('COACTOR_BODILY_INELIGIBLE:'+reason)
-            partner=candidate
-            policy_receipt={'coactor':partner.actor,'action':partner.action,
-                'actor_state_hash':digest(actors[partner.actor]),
-                'world_state_hash':digest(world),'plan_basis':copy(partner.basis),
-                'policy_grade':'SOURCEFREE_INDEPENDENT_ACTOR_PROSPECTIVE'}
+            if _neutral_response(candidate,principal.target,principal.actor):
+                policy_receipt={'coactor':candidate.actor,'action':None,
+                    'disposition':'INDEPENDENT_NONPARTICIPATION',
+                    'actor_state_hash':digest(actors[candidate.actor]),
+                    'world_state_hash':digest(world),
+                    'no_performed_wait_or_refusal_inferred':True,
+                    'policy_grade':'SOURCEFREE_INDEPENDENT_ACTOR_PROSPECTIVE'}
+            else:
+                if candidate.action not in COOPERATIVE[principal.action]|{'REFUSE'}:
+                    raise ValueError('INDEPENDENT_COACTOR_NOT_ELIGIBLE_TO_JOIN')
+                if candidate.target!=principal.actor:
+                    raise ValueError('INDEPENDENT_COACTOR_TARGET_MISMATCH')
+                ok,reason=eligible(actors[candidate.actor]['body'],candidate.action)
+                if not ok:raise ValueError('COACTOR_BODILY_INELIGIBLE:'+reason)
+                partner=candidate
+                policy_receipt={'coactor':partner.actor,'action':partner.action,
+                    'actor_state_hash':digest(actors[partner.actor]),
+                    'world_state_hash':digest(world),'plan_basis':copy(partner.basis),
+                    'policy_grade':'SOURCEFREE_INDEPENDENT_ACTOR_PROSPECTIVE'}
         human_vocal = (qualified_human_vocal_receipt(
             world, actors[principal.actor], principal, committed_human_event)
             if committed_human_event is not None else None)
