@@ -1,12 +1,13 @@
 name: R008 single-tree continuing organism convergence
 on:
   push:
-    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1]
+    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1, agent/convergence-h16-r33-causal-repair-20261205-r1]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   integrated-generation:
+    if: github.ref_name != 'agent/convergence-h16-r33-causal-repair-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,3 +36,74 @@ jobs:
         run: |
           python -c 'import os,um_sorok_organism.runtime as r; os.path.commonpath([r.__file__,os.environ["GITHUB_WORKSPACE"]])==os.environ["GITHUB_WORKSPACE"] or __import__("sys").exit("WRONG_OWNER"); import unittest; unittest.main(module=None,argv=["unittest","-v","test_modern_generation_port_r28","test_joined_generation_r33","test_live_turn_r38","test_rich_formation_r44","test_continuing_life_r52"])'
           python -O -m unittest -q test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52
+
+  r33-causal-trace:
+    if: github.ref_name == 'agent/convergence-h16-r33-causal-repair-20261205-r1'
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ['9928a747bbedd0b9af9ac1b5c52a24b396b4aaac', 'b37fe31282e74494bf149569ec69879f5bd5e9fb']
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.target }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Trace exact unchanged R33 course and historical bodily transitions
+        env:
+          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH
+          TARGET: ${{ matrix.target }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          git rev-parse HEAD
+          python - <<'PY'
+          import json, unittest
+          from um_sorok_organism.runtime import ConstitutiveRuntime as RT
+          from um_sorok_organism.organism import eligible
+          import um_sorok_organism.runtime as rm
+          import um_sorok_organism.ordinary_life as ol
+          from test_joined_generation_r33 import JoinedGenerationCourt
+          from neighbor_runtime import NeighborEncounter
+          def log(kind, **data):
+              print("C02_TRACE "+json.dumps({"kind":kind,**data},sort_keys=True,default=str),flush=True)
+          def snapshot(a):
+              b=a["body"];return {"rest":b["rest"],"nutrition":b["nutrition"],"motor":b["motor"],"language":b["language"],"speak":eligible(b,"SPEAK"),"care":eligible(b,"CARE")}
+          original=ol.passage
+          def passage(world,actors,days,processes=None):
+              before=snapshot(actors["father"]) if "father" in actors else None
+              start=world["clock"]
+              out=original(world,actors,days,processes)
+              if before:log("period",start=start,days=days,before=before,after=snapshot(actors["father"]),processes=[{k:p.get(k) for k in ("actor","kind","hours_per_active_day","provisional_exposure_fraction")} for p in (processes or []) if p.get("actor")=="father"])
+              return out
+          ol.passage=passage
+          for key,value in list(vars(rm).items()):
+              if value is original:setattr(rm,key,passage)
+          step=RT.step
+          def step_trace(self,actor_id,*a,**kw):
+              before=self.ledger.actor("father")[1]
+              clock=self.ledger.world()[1]["clock"]
+              out=step(self,actor_id,*a,**kw)
+              after=self.ledger.actor("father")[1]
+              log("step",clock=clock,actor=actor_id,attempt=out.get("attempt"),status=out.get("status"),before=snapshot(before),after=snapshot(after))
+              return out
+          RT.step=step_trace
+          plan=RT._actor_plan
+          def plan_trace(self,actor_id,world,actors,*a,**kw):
+              out=plan(self,actor_id,world,actors,*a,**kw)
+              if actor_id=="father":log("plan",clock=world["clock"],body=snapshot(actors[actor_id]),result=str(out)[:1200])
+              return out
+          RT._actor_plan=plan_trace
+          move=NeighborEncounter.contribute
+          def move_trace(self,*a,**kw):
+              out=move(self,*a,**kw)
+              log("visitor",args=a,body=snapshot(self.runtime.ledger.actor("father")[1]))
+              return out
+          NeighborEncounter.contribute=move_trace
+          suite=unittest.TestSuite([JoinedGenerationCourt("test_joined_historical_and_live_modes_same_ledger")])
+          result=unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.wasSuccessful():raise SystemExit(1)
+          PY
