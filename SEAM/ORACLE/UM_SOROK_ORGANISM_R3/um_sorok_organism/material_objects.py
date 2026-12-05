@@ -105,14 +105,16 @@ def _productive_application_id(row):
     return stable_id('actual_productive_means_application',{k:v for k,v in row.items() if k!='id'})
 
 
-def _plan_productive_means(world,actor,location,product_ref,uses):
+def _plan_productive_means(world,actor,location,product_ref,uses,*,operation='MAKE_OBJECT'):
     """Actual productive use changes the independently held means itself.
 
-    Explicit fictional law, discrete successful making only. No aggregate
+    Explicit fictional law, discrete successful making or particular repair. No aggregate
     daily acts, inferred recognition, automatic transfer or empirical wear law.
     """
+    if operation not in ('MAKE_OBJECT','REPAIR'):raise ValueError('PRODUCTIVE_MEANS_WRONG_OPERATION')
     rows=[]
     for ref,use in sorted(uses.items()):
+        if ref==product_ref:raise ValueError('PRODUCTIVE_MEANS_TARGET_IS_MEANS')
         right=qualified_borrowed_means(world,actor,location,ref)
         if right[0]!='MET':raise ValueError('PRODUCTIVE_MEANS_RIGHT_CHANGED')
         obj=world['material_objects'][ref];prior=obj['condition']
@@ -125,7 +127,8 @@ def _plan_productive_means(world,actor,location,product_ref,uses):
              'rule_refs':sorted(use['rule_refs']),'source_refs':sorted(use['source_refs']),
              'rule_digests':dict(sorted(use['rule_digests'].items())),
              'condition_prior':prior,'condition_after':after,
-             'provisional_wear_per_product':use['wear'],
+             **({'provisional_wear_per_product':use['wear']} if operation=='MAKE_OBJECT' else
+                {'operation':'REPAIR','provisional_wear_per_repair':use['wear']}),
              'cause_class':'ACTUAL_QUALIFIED_PRODUCTIVE_USE',
              'owner_unchanged':True,'personally_observed_by_actors':'NOT_INFERRED',
              'grade':GRADE}
@@ -139,10 +142,13 @@ def resolve_productive_means_application(world,application_ref):
           for r in obj.get('objective_condition_history',[]) if r.get('id')==application_ref]
     if len(rows)!=1:raise ValueError('PRODUCTIVE_MEANS_APPLICATION_NOT_UNIQUE')
     obj,row=rows[0]
-    if (row.get('cause_class')!='ACTUAL_QUALIFIED_PRODUCTIVE_USE'
+    operation=row.get('operation','MAKE_OBJECT')
+    wear_key={'MAKE_OBJECT':'provisional_wear_per_product','REPAIR':'provisional_wear_per_repair'}.get(operation)
+    if (wear_key is None or wear_key not in row or row.get('product_ref')==obj['id']
+            or row.get('cause_class')!='ACTUAL_QUALIFIED_PRODUCTIVE_USE'
             or row['id']!=_productive_application_id(row) or row['world_ref']!=world['id']
             or row['object_ref']!=obj['id'] or row['clock']!=row['gate_clock']+1
-            or row['condition_after']!=round(max(0,row['condition_prior']-row['provisional_wear_per_product']),5)):
+            or row['condition_after']!=round(max(0,row['condition_prior']-row[wear_key]),5)):
         raise ValueError('PRODUCTIVE_MEANS_APPLICATION_DRIFT')
     # The actual accepted custody occurrence remains required after return.
     _loan_state(world,obj)
@@ -156,31 +162,40 @@ def resolve_productive_means_application(world,application_ref):
         and not any(r['clock']>accepted[0]['clock'] and r['kind']=='RETURN_ARTIFACT_LOAN' for r in prior)
         and _loan_charter(world,obj,row['gate_clock'])==accepted[0]['charter_basis'])
     audits=[r['objective_rule_evaluation'] for r in world.get('material_gate_audit',[])
-            if r.get('clock')==row['clock'] and r.get('actor')==row['actor'] and r.get('operation')=='MAKE_OBJECT']
+            if r.get('clock')==row['clock'] and r.get('actor')==row['actor'] and r.get('operation')==operation]
     gated=(len(audits)==1 and audits[0].get('decision')=='PERMITTED_BY_ALL_RULES'
            and row['accepted_loan_ref'] in audits[0].get('readset',[])
            and all(any(x['rule_ref']==ref and x['decision']=='PERMITTED_BY_RULE'
+                       and (operation!='REPAIR' or x.get('target_object_ref')==row['product_ref'])
                        and any(c.get('actual_source_ref')==row['accepted_loan_ref'] and c['status']=='MET'
                                for c in x['clause_outcomes']) for x in audits[0]['evaluations'])
                    for ref in row['rule_refs']))
     product=world.get('material_objects',{}).get(row['product_ref'],{})
-    labor=[r for r in product.get('objective_labor_history',[]) if r.get('operation')=='MAKE_OBJECT'
+    labor=[r for r in product.get('objective_labor_history',[]) if r.get('operation')==operation
            and r.get('actor')==row['actor'] and r.get('clock')==row['clock']
            and r.get('site')==row['location'] and application_ref in r.get('productive_means_application_refs',[])]
-    claims=[r for r in world.get('material_claims',[]) if r.get('kind')=='OBJECT_PRODUCED'
+    claims=[r for r in world.get('material_claims',[]) if r.get('kind')==('OBJECT_PRODUCED' if operation=='MAKE_OBJECT' else 'OBJECT_REPAIRED_WITH_BORROWED_MEANS')
             and r.get('object_ref')==row['product_ref'] and r.get('worker')==row['actor']
             and r.get('clock')==row['clock'] and application_ref in r.get('productive_means_application_refs',[])]
-    events=[r for r in world.get('public_history',[]) if r.get('action')=='MAKE_OBJECT'
+    events=[r for r in world.get('public_history',[]) if r.get('action')==operation
             and r.get('status')=='PERFORMED' and r.get('actor')==row['actor']
             and r.get('clock')==row['clock'] and r.get('worked_material_object_ref')==row['product_ref']]
     rules=[r for r in world.get('institutional_access_rules',[]) if r.get('id') in row['rule_refs']
-           and r.get('operation')=='MAKE_OBJECT' and r.get('location') in (row['location'],'*')
+           and r.get('operation')==operation and r.get('location') in (row['location'],'*')
+           and (operation!='REPAIR' or r.get('target_object_ref')==row['product_ref'])
            and r.get('effective_from',0)<=row['gate_clock']
            and (r.get('effective_until') is None or r['effective_until']>=row['gate_clock'])
            and any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and p.get('object_ref')==obj['id']
-                   and p.get('wear_per_product')==row['provisional_wear_per_product'] for p in r.get('all_of',[]))]
+                   and p.get('wear_per_product' if operation=='MAKE_OBJECT' else 'wear_per_repair')==row[wear_key] for p in r.get('all_of',[]))]
     if (not accepted_still_active or not gated or not all(len(x)==1 for x in (accepted,labor,claims,events))
-            or product.get('maker')!=row['actor'] or product.get('created_clock')!=row['clock']
+            or (operation=='MAKE_OBJECT' and (product.get('maker')!=row['actor'] or product.get('created_clock')!=row['clock']))
+            or (operation=='REPAIR' and (product.get('created_clock',row['clock'])>=row['clock']
+                or labor[0].get('material_stock_units')!=1 or claims[0].get('material_used')!=1
+                or labor[0].get('stock_before')-labor[0].get('stock_after')!=1
+                or claims[0].get('condition_before')!=labor[0].get('condition_before')
+                or claims[0].get('condition_after')!=labor[0].get('condition_after')
+                or claims[0].get('condition_after')<=claims[0].get('condition_before')
+                or claims[0].get('actual_owner')!=labor[0].get('owner_before')))
             or sorted(r['id'] for r in rules)!=row['rule_refs']
             or sorted({r['source_ref'] for r in rules})!=row['source_refs']
             or {r['id']:digest(r) for r in rules}!=row['rule_digests']):
@@ -207,6 +222,10 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<1:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_NOT_AVAILABLE'}
+    from .material_conjunction import productive_means_rules
+    gate,uses=productive_means_rules(world,actor_id,location,operation='REPAIR',object_ref=object_ref)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'REPAIR_MEANS_NOT_AUTHORIZED'}
     prior=obj.get('condition')
     if type(prior) not in (int,float) or not 0<=prior<=1:
         raise ValueError('OBJECT_INVALID_CONDITION')
@@ -219,6 +238,9 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         technique=active_repair_technique(actor_state,location)
     increment=technique['basis']['provisional_condition_increment'] if technique else .24
     updated=round(min(1,prior+increment),5)
+    applications=_plan_productive_means(world,actor_id,location,object_ref,uses,operation='REPAIR')
+    refs=[r['id'] for r in applications]
+    before=_stock(site)
     site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
@@ -228,13 +250,25 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         'owner_before':obj.get('owner'),
         'recipient_of_repaired_output':obj.get('owner'),
         'stock_after':remaining,
+        **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
         **({'acquired_component_technique_ref':technique['id']} if technique else {}),
         'ownership_not_transferred_by_repair':True,
         'grade':GRADE})
+    for row in applications:
+        tool=world['material_objects'][row['object_ref']]
+        tool['condition']=row['condition_after']
+        tool.setdefault('objective_condition_history',[]).append(row)
+    if refs:
+        world.setdefault('material_claims',[]).append({'clock':world['clock']+1,
+            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS','object_ref':object_ref,
+            'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
+            'condition_before':prior,'condition_after':updated,
+            'productive_means_application_refs':refs,'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_REPAIRED',
             'object_ref':object_ref,'condition_prior':prior,
             'condition_after':updated,'owner':obj.get('owner'),
             'source_labor_event_clock':world['clock']+1,
+            **({'productive_means_application_refs':refs} if refs else {}),
             **({'acquired_component_technique_ref':technique['id']} if technique else {}),
             'grade':GRADE}
 
