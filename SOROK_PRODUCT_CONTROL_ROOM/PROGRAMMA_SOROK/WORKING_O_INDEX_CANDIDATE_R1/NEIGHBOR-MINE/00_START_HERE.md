@@ -1,3 +1,24 @@
+# REMONT constructional infusion — 2026-12-05
+
+**Native common contextual receiving of 15 historical SR-P identities through six shared relationships.** 158 exact participant bindings, 35 existing transformations linked. All prior graph rows and source tables conserved; 272 transformations, 555 memberships, 3255 directly compared constituents unchanged. No engineering, direct-grade promotion, independent or protected acceptance.
+
+Source [consolidated handoff](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7440278929). [Exact append delta](REMONT_constructional_infusion_delta.json) · [native receipt](REMONT_constructional_infusion_receipt.json) · [query receipt](REMONT_constructional_infusion_query_receipt.json) · [replay source](apply_remont_constructional_infusion.py).
+
+Current working ZIP: `/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_REMONT_INFUSION_20261205.zip` (file ID `file_00000000aac88212ad4ef3b51dd3e008`); SHA256 `98e45ebefedc8f0674e1292bb610115745455224395e1931ae0f1cd077b97db2`, manifest `816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd`, DB `223ff0782d6adcf03f4f7e6afbcf614b14be2325690632d42deac2c686765b22`; 592 payloads authenticated, byte-identical Library readback. Prior B76 ZIP remains immutable and usable at its exact scope. Selection pointer unchanged.
+
+From authenticated disposable extraction: 
+
+```sh
+D=816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd
+python -B neighbor_mine.py build . REL:R87:REMONT:motive_recruitment_end_genesis --organization --actual --shared-context --org-limit 10 --expected-package-manifest-sha256 "$D" --max-chars 500000
+python -B neighbor_mine.py frontier . --organization --actual --shared-context --org-focus REL:R87:REMONT:material_institutional_reproduction --org-limit 4 --limit 1 --expected-package-manifest-sha256 "$D" --max-chars 500000
+python -B neighbor_mine.py impact . ACTUAL-REL:R87:B16:conflict_to_activity --organization --actual --shared-context --org-limit 2 --limit 1 --expected-package-manifest-sha256 "$D" --max-chars 500000
+```
+
+Each six-context record has exact constituent/correspondence, transformation, actual and front navigation. P004 17-pin and H11 41-pin original previews verified and disposable append/idempotence/rollback exercised, not separately installed; P023 15 published pins verified, original preview body unavailable. H11 cited only as qualified candidate evidence. M1 H10 successor 31dce91be81bbbed3e79474cb1043d500cb5ece1 observed, separate return not adjudicated. All previous adverse and authority holds remain; technical repairs remain REMONT. Next: ordinary source-qualified construction-return receiving, not assessment sweep. No protected write.
+
+---
+
 # NEIGHBOR-MINE — constructional service / current entry
 
 Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452) live; use the current role evergreen first: [MINE-A](PROMPT_A.md), [MINE-B](PROMPT_B.md), [NEIGHBOR-MINE-REMONT](PROMPT_REMONT.md). Standalone acquisition concluded. Actual construction returns and consequential builder questions govern. Currentness/OATH and custody unchanged.
