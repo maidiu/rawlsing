@@ -5,7 +5,7 @@ missing positioned evidence stays unresolved. A blocked actor sees a public
 refusal, not the world's privileged administrative explanation.
 """
 import math
-from .types import GRADE, copy
+from .types import GRADE, copy, digest
 from .organism import ACTIONS
 
 
@@ -57,8 +57,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
             elif kind=='BORROWED_ARTIFACT_MEANS':
-                valid=(_valid_material_condition_clause(clause)
-                       and row['operation'] in ('PRACTICE','MAKE_OBJECT'))
+                valid=_valid_borrowed_means_clause(clause,row['operation'])
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
                 valid=set(clause)=={'kind','procedure_ref'} and nonempty(clause['procedure_ref']) and row['location']=='hall' and row['operation']=='PRACTICE'
             elif kind in ('HAS_SITE_PERMISSION','SHIFT_OCCUPIED'):
@@ -79,6 +78,19 @@ def _valid_material_condition_clause(clause):
             and type(clause['minimum_condition']) in (int,float)
             and math.isfinite(clause['minimum_condition'])
             and 0<clause['minimum_condition']<=1)
+
+
+def _condition_part(clause):
+    return {k:v for k,v in clause.items() if k!='wear_per_product'}
+
+
+def _valid_borrowed_means_clause(clause,operation):
+    if operation not in ('PRACTICE','MAKE_OBJECT') or not _valid_material_condition_clause(_condition_part(clause)):
+        return False
+    if 'wear_per_product' not in clause:return True
+    wear=clause['wear_per_product']
+    return (operation=='MAKE_OBJECT' and type(wear) in (int,float)
+            and math.isfinite(wear) and 0<wear<=1 and round(wear,5)==wear)
 
 
 def _material_condition(world,location,p):
@@ -103,12 +115,12 @@ def _predicate(world,actor,location,p):
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
     if kind=='BORROWED_ARTIFACT_MEANS':
-        if not _valid_material_condition_clause(p):
+        if not _valid_borrowed_means_clause(p,'MAKE_OBJECT'):
             raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')
         from .material_objects import qualified_borrowed_means
         right=qualified_borrowed_means(world,actor,location,p['object_ref'])
         if right[0]!='MET':return right
-        condition=_material_condition(world,location,p)
+        condition=_material_condition(world,location,_condition_part(p))
         return (*condition,right[2]) if condition[0]!='MET' else right
     if kind=='INSTITUTIONAL_PRACTICE_OPENING':
         from .institutional_reproduction import practice_opening_predicate
@@ -175,7 +187,7 @@ def evaluate_material_conjunction(world,actor,location,operation):
         clauses=rule.get('all_of')
         if type(clauses) is not list or not clauses:
             raise ValueError('UNQUALIFIED_CONJUNCTIVE_RULE')
-        if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' for p in clauses) and operation not in ('PRACTICE','MAKE_OBJECT'):
+        if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and not _valid_borrowed_means_clause(p,operation) for p in clauses):
             raise ValueError('CONJUNCTION_BORROWED_MEANS_WRONG_OPERATION')
         values=[_predicate(world,actor,location,p) for p in clauses]
         decision=('BLOCKED' if any(v[0]=='NOT_MET' for v in values)
@@ -184,6 +196,9 @@ def evaluate_material_conjunction(world,actor,location,operation):
         evaluations.append({'rule_ref':rule.get('id',rule['source_ref']),
             'source_ref':rule['source_ref'],'decision':decision,
             'clause_outcomes':[{'status':v[0],'basis':v[1],**({'actual_source_ref':v[2]} if len(v)==3 else {})} for v in values]})
+    # A single physical tool cannot acquire conflicting use laws merely
+    # because several institutions mention it. Refuse an ambiguous dose.
+    _productive_means_clauses(rules)
     overall=('BLOCKED' if any(v['decision']=='BLOCKED' for v in evaluations)
              else 'UNRESOLVED' if any(v['decision']=='UNRESOLVED' for v in evaluations)
              else 'PERMITTED_BY_ALL_RULES')
@@ -191,6 +206,32 @@ def evaluate_material_conjunction(world,actor,location,operation):
         'readset':list(dict.fromkeys([v['source_ref'] for v in evaluations]+[c['actual_source_ref'] for v in evaluations for c in v['clause_outcomes'] if 'actual_source_ref' in c])),
         'unknown_not_denial':True,'actor_explanation_not_inferred':True,
         'no_additive_demographic_weights':True,'grade':GRADE}
+
+
+def _productive_means_clauses(rules):
+    """Explicit material expenditure; a mere gate is not a use event."""
+    uses={}
+    for rule in rules:
+        for p in rule['all_of']:
+            if p.get('kind')!='BORROWED_ARTIFACT_MEANS' or 'wear_per_product' not in p:continue
+            ref=p['object_ref'];wear=p['wear_per_product']
+            row=uses.setdefault(ref,{'wear':wear,'rule_refs':set(),'source_refs':set(),'rule_digests':{}})
+            if row['wear']!=wear:raise ValueError('PRODUCTIVE_MEANS_CONFLICTING_WEAR')
+            row['rule_refs'].add(rule['id']);row['source_refs'].add(rule['source_ref'])
+            prior=row['rule_digests'].setdefault(rule['id'],digest(rule))
+            if prior!=digest(rule):raise ValueError('PRODUCTIVE_MEANS_CONFLICTING_RULE_ID')
+    return uses
+
+
+def productive_means_rules(world,actor,location):
+    """The currently operative MAKE gate owns this bounded means condition."""
+    gate=evaluate_material_conjunction(world,actor,location,'MAKE_OBJECT')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return gate,{}
+    rules=[r for r in world.get('institutional_access_rules',[])
+           if r.get('status','ACTIVE')=='ACTIVE' and r.get('operation')=='MAKE_OBJECT'
+           and r.get('location') in (location,'*') and r.get('effective_from',0)<=world['clock']
+           and (r.get('effective_until') is None or r['effective_until']>=world['clock'])]
+    return gate,_productive_means_clauses(rules)
 
 
 def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
@@ -261,7 +302,7 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
             if p.get('kind')=='BORROWED_ARTIFACT_MEANS':
                 from .material_objects import borrowed_means_boundaries
                 for t in borrowed_means_boundaries(world,p['object_ref'],start,end):add(t)
-                add_wear_boundary(p)
+                add_wear_boundary(_condition_part(p))
     for row in world.get('positioned_material_records',[]):
         if type(row) is dict and row.get('actor')==actor and row.get('field') in fields:
             interval(row)
