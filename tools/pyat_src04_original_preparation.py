@@ -1241,10 +1241,25 @@ def run_bound_physical(args,repo):
                 "phase":"HELD_UNPARTITIONED_SOURCE_ROWS","source_sha256":config.active_source_sha256,
                 "source_rows":incidence.row_count,"held":census["held"]})
             require(False,"HELD_UNPARTITIONED_SOURCE_ROWS")
+        # ISOLATED NATIVE ECONOMIC COURT ONLY: emulate 256 MiB / 64 writers
+        # using exactly one fresh Andorra writer. No whole-wave default change.
+        from rawlsing_next.pre553_r5_codec import R5TypedValueCodec
+        missing_keys=set(census["observed"])-set(entries)
+        require(plan["source_id"]=="SRC35" and plan["partition_variable"]=="B_COUNTRY"
+                and incidence.source_sha256=="2bd2a20fc565e7e7b4b2030fd8457db4d0d88160c5ee5186e9ea6c267209af7d"
+                and incidence.row_count==97220 and len(incidence.variables)==613
+                and len(entries)==65 and len(census["observed"])==66
+                and set(entries)<=set(census["observed"]) and len(missing_keys)==1,
+                "ANDORRA_COURT_REQUIRES_65_RETAINED_COUNTRIES_AND_ONE_FRESH")
+        missing_key=next(iter(missing_keys))
+        missing_value=R5TypedValueCodec().decode(json.loads(missing_key))
+        require(type(missing_value) in (int,float) and missing_value==20
+                and census["observed"][missing_key]==1004,
+                "ANDORRA_COURT_ONLY_EXACT_COUNTRY20")
         retained=tuple(CountryReceipt(**item["receipt"]) for item in entries.values())
         for path,receipt in build_country_set(incidence,country_variable=plan["partition_variable"],
                 root=root,require_current=live,retained_receipts=retained,
-                max_open_countries=64,pending_bytes=64*1024*1024,min_free_bytes=RESERVE,
+                max_open_countries=64,pending_bytes=4*1024*1024,min_free_bytes=RESERVE,
                 on_progress=progress):
             live()
             item={"path":path.name,"receipt":dataclasses.asdict(receipt)}
