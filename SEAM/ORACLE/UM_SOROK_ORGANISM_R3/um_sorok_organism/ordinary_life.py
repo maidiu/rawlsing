@@ -1,12 +1,92 @@
 """Low-cost historical density with **no fictitious microevent receipts**."""
-from .types import stable_id, GRADE, copy
+import math
+from .types import stable_id, GRADE, copy, digest
 from .organism import mature
 from .material_objects import advance_material_wear
 from .mediated_efficacy import conserve_compressed_practice
 from .historical_social_reproduction import (
     qualify_period_allocation, apply_period_allocation)
 from .period_reserve import claim_key, supporter_claim_key
+from .material_conjunction import NUTRITION_SUPPORT_GRADE, validate_practice_nutrition_model
+COARSE_NUTRITION_DECAY_PER_DAY=.0008
 
+
+def _practice_nutrition_model(world,site):
+    """Optional authored site premise; never supplied by a personal candidate.
+
+    This is an engineering approximation of a sufficient opening nutritional
+    reserve for a bounded aggregate course, not a health or learning law.
+    """
+    models=world['sites'][site]
+    pins=world.get('structural_history_origin',{}).get('practice_nutrition_support',{})
+    if 'practice_nutrition_support' not in models:
+        if site in pins:raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
+        return None
+    model=validate_practice_nutrition_model(models['practice_nutrition_support'])
+    if pins.get(site)!=digest(model):raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
+    return model
+
+
+def _period_nutrition_provision(world, allocation, aid, start, end):
+    """Bind bodily replenishment to the existing physical settlement owner."""
+    refs=allocation.get('material_feeding_period_refs',[])+allocation.get('material_self_meal_period_refs',[])
+    if len(refs)!=len(set(refs)):raise ValueError('PRACTICE_NUTRITION_DUPLICATE_PROVISION_REF')
+    rows=world.get('material_provisioning_periods',[])+world.get('material_self_meal_periods',[])
+    relevant=[]
+    for ref in refs:
+        hits=[r for r in rows if r['id']==ref]
+        if len(hits)!=1 or (hits[0]['start_clock'],hits[0]['end_clock'])!=(start,end):
+            raise ValueError('PRACTICE_NUTRITION_PROVISION_SOURCE_DIVERGENCE')
+        if hits[0]['recipient']==aid:relevant.append(hits[0])
+    gains=[r['actual_recipient_nutrition_gain'] for r in relevant]
+    if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in gains):
+        raise ValueError('PRACTICE_NUTRITION_INVALID_PROVISION_GAIN')
+    return sorted(r['id'] for r in relevant),math.fsum(gains)
+
+
+def _nutrition_support_rows(model, required, opening, after_decay, actors, world, allocation, start, days):
+    """A later feeding settlement cannot finance earlier unordered practice."""
+    if model is None:return []
+    rows=[]
+    for aid in sorted({c['actor'] for c in required}):
+        before=opening[aid];lower=after_decay[aid];after=actors[aid]['body']['nutrition']
+        if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in (before,lower,after)) or lower>before:
+            raise ValueError('PRACTICE_NUTRITION_INVALID_BODY_HISTORY')
+        refs,gain=_period_nutrition_provision(world,allocation,aid,start,start+days)
+        if not math.isclose(after-lower,gain,abs_tol=1e-8,rel_tol=0.):
+            raise ValueError('PRACTICE_NUTRITION_NONCONSERVATION')
+        # The inherited body decay floor is NOT evidence that a long
+        # unsupported interval maintained adequate nourishment.
+        bound=min(lower,max(0.,round(before-COARSE_NUTRITION_DECAY_PER_DAY*days,4)))
+        rows.append({'actor':aid,'model':copy(model),'opening_nutrition':before,
+            'nutrition_after_coarse_decay_before_provision':lower,
+            'nutrition_after_actual_period_provision':after,
+            'unclamped_no_provision_bound_model':bound,'actual_provision_refs':refs,
+            'actual_provision_gain_model':gain,'coverage':float(bound>=model['minimum_nutrition']),
+            'end_provision_not_retroactive':True,'not_daily_health_or_learning_proof':True})
+    return rows
+
+
+def _nutrition_coverage(rows, actor_ids, world, allocation, start, days):
+    if not rows:return 1.
+    if [r['actor'] for r in rows]!=sorted(set(actor_ids)):
+        raise ValueError('PRACTICE_NUTRITION_BEARER_DIVERGENCE')
+    for r in rows:
+        m=r['model'];before=r['opening_nutrition'];lower=r['nutrition_after_coarse_decay_before_provision'];after=r['nutrition_after_actual_period_provision']
+        # Historical qualification reads the frozen authored model, not a
+        # later site configuration. The enclosing dose owns the exact digest.
+        validate_practice_nutrition_model(m)
+        if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in (before,lower,after)):
+            raise ValueError('PRACTICE_NUTRITION_INVALID_BODY_HISTORY')
+        refs,gain=_period_nutrition_provision(world,allocation,r['actor'],start,start+days)
+        bound=min(lower,max(0.,round(before-COARSE_NUTRITION_DECAY_PER_DAY*days,4)))
+        if (lower>before or r['coverage']!=float(bound>=m['minimum_nutrition'])
+                or r.get('unclamped_no_provision_bound_model')!=bound
+                or r.get('actual_provision_refs')!=refs or r.get('actual_provision_gain_model')!=gain
+                or not math.isclose(after-lower,gain,abs_tol=1e-8,rel_tol=0.)
+                or r.get('end_provision_not_retroactive') is not True):
+            raise ValueError('PRACTICE_NUTRITION_HISTORY_DIVERGENCE')
+    return min(r['coverage'] for r in rows)
 
 def passage(world,actors,days,processes=None):
     if type(days) is not int or days<1 or days>3650:raise ValueError('UNSUPPORTED_TIME_PASSAGE')
@@ -33,14 +113,17 @@ def passage(world,actors,days,processes=None):
     # Retain the sourced proposal and settle material expenditures before
     # deriving the separate effective practice dose. Age alone cannot create
     # practice and a reserve shortfall cannot cancel independently sourced pay.
+    practices=[p for p in effective_processes if type(p) is dict and p.get('kind')=='QUALIFIED_ROUTINE_PRACTICE']
+    nutrition_models={p['location']:_practice_nutrition_model(world,p['location']) for p in practices}
+    opening_nutrition={aid:a['body']['nutrition'] for aid,a in actors.items()}
     for a in actors.values():
         mature(a,days)
         b=a['body']
-        b['nutrition']=min(b['nutrition'],round(max(.12,b['nutrition']-.0008*days),4))
+        b['nutrition']=min(b['nutrition'],round(max(.12,b['nutrition']-COARSE_NUTRITION_DECAY_PER_DAY*days),4))
         b['rest']=min(b['rest'],round(max(.15,b['rest']-.00035*days),4))
+    nutrition_after_decay={aid:a['body']['nutrition'] for aid,a in actors.items()}
     allocation_receipt=apply_period_allocation(world,actors,allocation)
     claims={r['id']:r for r in allocation_receipt['simultaneous_body_reserve_claims']}
-    practices=[p for p in effective_processes if type(p) is dict and p.get('kind')=='QUALIFIED_ROUTINE_PRACTICE']
     practice_evidence=[];dose_receipts=[]
     for process in practices:
         own=claims[claim_key(process)]
@@ -54,7 +137,8 @@ def passage(world,actors,days,processes=None):
             if group is not None:
                 required.extend(claims[claim_key(p)] for p in practices
                                 if p is not process and p.get(group_field)==group)
-        coverage=min(c['reserve_coverage'] for c in required)
+        nutrition=_nutrition_support_rows(nutrition_models[process['location']], required, opening_nutrition,nutrition_after_decay,actors,world,allocation_receipt,start,days)
+        coverage=min(min(c['reserve_coverage'] for c in required),_nutrition_coverage(nutrition,[c['actor'] for c in required],world,allocation_receipt,start,days))
         source_fraction=process['provisional_exposure_fraction']
         effective_fraction=source_fraction*coverage
         record={'actor':process['actor'],'operation':process['operation'],
@@ -65,6 +149,7 @@ def passage(world,actors,days,processes=None):
             'supported_hours':round(days*effective_fraction*process['hours_per_active_day'],5),
             'own_reserve_claim_ref':own['id'],
             'required_reserve_claim_refs':sorted({c['id'] for c in required}),
+            **({'required_nutrition_support':nutrition} if nutrition else {}),
             'no_individual_practice_events_or_competence_inferred':True,'grade':GRADE}
         record['id']=stable_id('supported_period_practice',record)
         if effective_fraction>0:
@@ -198,7 +283,10 @@ def resolve_plural_practice_application(world, period_ref, source_ref):
     if len(common)!=3 or group!=stable_id('plural_routine_group',{'sources':refs,'shared_exercises':common}):
         raise ValueError('PLURAL_APPLICATION_ANCHOR_DIVERGENCE')
     required=sorted(c['id'] for c in claims);coverage=min(c['reserve_coverage'] for c in claims)
+    nutrition=doses[0][1].get('required_nutrition_support',[])
+    coverage=min(coverage,_nutrition_coverage(nutrition,[c['actor'] for c in claims],world,allocation,start,end-start))
     for p,d in doses:
+        if d.get('required_nutrition_support',[])!=nutrition:raise ValueError('PLURAL_APPLICATION_NUTRITION_DIVERGENCE')
         fraction=p['provisional_exposure_fraction'];effective=fraction*coverage
         if (d['required_reserve_claim_refs']!=required or d['source_qualified_exposure_fraction']!=fraction
                 or d['supported_exposure_fraction']!=effective
