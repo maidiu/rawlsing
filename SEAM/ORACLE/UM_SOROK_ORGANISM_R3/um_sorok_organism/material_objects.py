@@ -428,6 +428,44 @@ def validate_artifact_custody(world,obj):
                  or obj.get('possessor')!=obj.get('owner')))):
         _loan_state(world,obj)
 
+def qualified_borrowed_means(world, actor, location, object_ref):
+    """A particular accepted loan is a potential material means, not a motive.
+
+    This reader is used only by an explicit authored institutional use rule.
+    Ordinary circulation alone does not grant any new operation. Reuse exact
+    production/custody/occurrence and current charter owners. A retained
+    return obligation is not retained permission to use the object.
+    """
+    obj=world.get('material_objects',{}).get(object_ref)
+    if type(obj) is not dict or obj.get('id')!=object_ref:
+        return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
+    _,active,last=_loan_state(world,obj)
+    if active is None:
+        return ('NOT_MET','NO_ACCEPTED_ARTIFACT_MEANS')
+    ref=active['id']
+    if actor!=active['borrower'] or obj.get('possessor')!=actor:
+        return ('NOT_MET','ARTIFACT_MEANS_HELD_BY_OTHER',ref)
+    if obj.get('location')!=location or world.get('positions',{}).get(actor)!=location:
+        return ('NOT_MET','ARTIFACT_MEANS_NOT_PERSONALLY_SITUATED',ref)
+    if world['clock']>active['deadline']:
+        return ('NOT_MET','ARTIFACT_MEANS_LOAN_EXPIRED',ref)
+    if _loan_charter(world,obj)!=active['charter_basis']:
+        return ('NOT_MET','ARTIFACT_MEANS_CHARTER_NO_LONGER_OPERATIVE',ref)
+    return ('MET','ACTUAL_PERSONAL_BORROWED_MEANS',ref)
+
+
+def borrowed_means_boundaries(world, object_ref, start, end):
+    """Only actual retained loan and authored charter clocks; no future acts."""
+    obj=world.get('material_objects',{}).get(object_ref)
+    if type(obj) is not dict or obj.get('id')!=object_ref:return []
+    _,active,_=_loan_state(world,obj)
+    if active is None:return []
+    times={active['deadline']+1}
+    institution=world['institutions'].get(obj['owner'],{})
+    times.update(r['effective_from'] for r in institution.get('artifact_loan_charter_successions',[]))
+    return sorted(t for t in times if start<t<=end)
+
+
 def settle_artifact_custody(world,actors,attempt,location):
     """Offer, accept, carry and deposit are distinct actual bodily acts.
 

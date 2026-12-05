@@ -56,6 +56,9 @@ def admit_authored_structural_history(world, actor_ids, spec):
                 valid=set(clause)=={'kind','equals'} and clause['equals'] in world['sites']
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
+            elif kind=='BORROWED_ARTIFACT_MEANS':
+                valid=(_valid_material_condition_clause(clause)
+                       and row['operation'] in ('PRACTICE','MAKE_OBJECT'))
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
                 valid=set(clause)=={'kind','procedure_ref'} and nonempty(clause['procedure_ref']) and row['location']=='hall' and row['operation']=='PRACTICE'
             elif kind in ('HAS_SITE_PERMISSION','SHIFT_OCCUPIED'):
@@ -99,6 +102,14 @@ def _predicate(world,actor,location,p):
     kind=p.get('kind')
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
+    if kind=='BORROWED_ARTIFACT_MEANS':
+        if not _valid_material_condition_clause(p):
+            raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')
+        from .material_objects import qualified_borrowed_means
+        right=qualified_borrowed_means(world,actor,location,p['object_ref'])
+        if right[0]!='MET':return right
+        condition=_material_condition(world,location,p)
+        return (*condition,right[2]) if condition[0]!='MET' else right
     if kind=='INSTITUTIONAL_PRACTICE_OPENING':
         from .institutional_reproduction import practice_opening_predicate
         return practice_opening_predicate(world,actor,location,p)
@@ -164,6 +175,8 @@ def evaluate_material_conjunction(world,actor,location,operation):
         clauses=rule.get('all_of')
         if type(clauses) is not list or not clauses:
             raise ValueError('UNQUALIFIED_CONJUNCTIVE_RULE')
+        if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' for p in clauses) and operation not in ('PRACTICE','MAKE_OBJECT'):
+            raise ValueError('CONJUNCTION_BORROWED_MEANS_WRONG_OPERATION')
         values=[_predicate(world,actor,location,p) for p in clauses]
         decision=('BLOCKED' if any(v[0]=='NOT_MET' for v in values)
                   else 'UNRESOLVED' if any(v[0]=='UNKNOWN' for v in values)
@@ -245,6 +258,10 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
                 for station in practice_opening_station_conditions(world,actor,p):add_wear_boundary(station)
             if p.get('kind')=='SHIFT_OCCUPIED':shift=True
             if p.get('kind')=='MATERIAL_OBJECT_CONDITION':add_wear_boundary(p)
+            if p.get('kind')=='BORROWED_ARTIFACT_MEANS':
+                from .material_objects import borrowed_means_boundaries
+                for t in borrowed_means_boundaries(world,p['object_ref'],start,end):add(t)
+                add_wear_boundary(p)
     for row in world.get('positioned_material_records',[]):
         if type(row) is dict and row.get('actor')==actor and row.get('field') in fields:
             interval(row)
