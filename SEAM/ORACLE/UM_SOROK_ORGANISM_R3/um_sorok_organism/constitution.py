@@ -310,6 +310,8 @@ def compose(constitution,access,limit=50):
         if not recovery_basis_available(constitution,access,formation.get('resumed_care_basis')):return False
         from .historical_witnessed_autonomy import autonomy_basis_available
         if not autonomy_basis_available(constitution,access,formation.get('witnessed_autonomy_basis')):return False
+        from .historical_cross_setting import cross_setting_basis_available
+        if not cross_setting_basis_available(constitution,access,formation.get('cross_setting_concern_basis')):return False
         basis=formation.get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():

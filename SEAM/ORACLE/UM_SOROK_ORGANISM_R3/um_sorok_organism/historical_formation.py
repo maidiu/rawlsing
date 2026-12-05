@@ -181,8 +181,11 @@ def install_source_links(actor, form_id, links, receipt):
             actor['links'].append(link)
     for pid in receipt['activity_refs'] + ([receipt['new_undertaking_ref']]
             if receipt.get('new_undertaking_ref') else []):
+        cross=receipt.get('cross_setting_concern_basis')
+        contexts=([s['exercise']['location'] for s in cross['sources']
+                   if s['exercise']['project_ref']==pid] if cross else [])
         link = {'source':form_id,'target':pid,'relation':'RECRUITS_ACTIVITY',
-                'contexts':[],'origin':[receipt['event']],
+                'contexts':contexts,'origin':[receipt['event']],
                 'evidence':copy(receipt),'grade':GRADE}
         if link not in actor.setdefault('activity_links', []):
             actor['activity_links'].append(link)
