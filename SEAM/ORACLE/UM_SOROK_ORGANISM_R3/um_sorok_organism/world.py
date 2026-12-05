@@ -24,7 +24,7 @@ from .labor_dependency import (
     CONTRIBUTE as WORK_POOL,DRAW as WORK_DRAW,
     accept_work_terms,suspend_worker,withdraw_labor,
     fund_worker_relief,draw_worker_relief,work_permission,
-    retain_wage_arrears,settle_arrears_from_sale,ARREARS_POLICY)
+    retain_wage_arrears,settle_arrears_from_sale,inspect_own_wage_statement,ARREARS_POLICY)
 from dataclasses import asdict
 import hmac, hashlib, os, json, math
 from decimal import Decimal
@@ -572,6 +572,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     future_care_obligation_ref=None
     actual_meeting_ref=None
     inspected_public_notice=None
+    own_wage_statement=None
     inspected_material_object=None
     worked_material_object=None
     human_signal_prefix=False
@@ -1109,7 +1110,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 if notice['id']==attempt.object_ref]
         if len(public)==1:
             inspected_public_notice=public[0]
-            output='PUBLIC_NOTICE_INSPECTED'
+            own_wage_statement=inspect_own_wage_statement(world,aid,loc,inspected_public_notice)
+            if own_wage_statement is not None:
+                status=own_wage_statement['status'];output=own_wage_statement['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            else:output='PUBLIC_NOTICE_INSPECTED' 
         else:
             objects=[obj for obj in material_objects_present(world,loc)
                      if obj['id']==attempt.object_ref]
@@ -1244,7 +1249,20 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)
-    if inspected_public_notice is not None:
+    if own_wage_statement is not None and status=='PERFORMED':
+        # The source-bound inquiry is an actual own sensory receipt, not
+        # the entire accounting archive or a public statement about income.
+        event_summary['own_wage_statement_analyst_only']=copy(own_wage_statement)
+        sign=add_cue(world,'performed_inspect',
+            ['inspect','public_notice','own_wage_statement',
+             'repaid_arrears:'+own_wage_statement['repaid_arrears'],
+             'outstanding_arrears:'+own_wage_statement['outstanding_arrears']],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,
+            description='Own wage statement: repaid arrears '+own_wage_statement['repaid_arrears']+
+                        '; outstanding arrears '+own_wage_statement['outstanding_arrears']+'.')
+        sign['public_notice_ref']=own_wage_statement['notice_ref']
+        sign['world_rule_truth_not_inferred_from_public_text']=True
+    elif inspected_public_notice is not None:
         # The personally received cue contains only what the institution
         # actually put on its public notice, not its private causal archive.
         # No separate second cue replaces the selected event cue in the

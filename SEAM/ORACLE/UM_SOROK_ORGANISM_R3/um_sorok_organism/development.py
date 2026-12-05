@@ -253,13 +253,21 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
-            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
+            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or form['kind']=='TENSION' or form.get('tendencies'):
                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
                     from .historical_relational_formation import qualify_reconstitution
                     try:formation['witnessed_relational_basis']=qualify_reconstitution(actor,experience,event_ref,c,form,formation)
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'relational_revaluation' in c:
+                    from .historical_relational_formation import qualify_revaluation
+                    if 'witnessed_relational_basis' not in formation:
+                        raise InvalidDevelopment('RELATIONAL_REVALUATION_REQUIRES_WITNESSED_FORM')
+                    try:
+                        revision=qualify_revaluation(actor,experience,c,form,formation,formation['witnessed_relational_basis'])
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                    formation['witnessed_relational_basis']['later_relational_revaluation']=revision
                 form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
@@ -278,6 +286,15 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 actor['projects'].append(undertaking)
             actor['forms'][ident]=form
             if formation is not None:install_source_links(actor,ident,source_links,formation)
+            if 'relational_revaluation' in c:
+                # The earlier form stands; a newly recruited differentiation
+                # can restrain it through the incumbent inhibition graph.
+                revision=formation['witnessed_relational_basis']['later_relational_revaluation']
+                link={'source':ident,'target':revision['predecessor_form_ref'],
+                      'relation':revision['relation'],'contexts':[experience['location']],
+                      'origin':[event_ref],'evidence':copy(revision),'grade':GRADE}
+                link['id']=link_ref(link)
+                actor['links'].append(link)
             report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL',
                            **({'historical_formation':copy(formation)} if formation is not None else {})})
         elif op=='LINK_FORMS':

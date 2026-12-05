@@ -319,7 +319,8 @@ def possible_witnessed_third_party_relation(actor, experience):
     previous=actor.get('other_models',{})
     if type(previous) is not dict:
         return []
-    from .historical_relational_formation import witnessed_receipts
+    from .historical_relational_formation import witnessed_receipts,revaluation_offers
+    revisions=revaluation_offers(actor,experience)
     issued={r['witnessed_cue_ref']:r['id'] for r in witnessed_receipts(actor,experience)}
     candidates=[]
     for cue in experience.get('perceived_cues',[]):
@@ -346,6 +347,7 @@ def possible_witnessed_third_party_relation(actor, experience):
                 old_source[-3:] if type(old_source) is list else []),
             'prior_target_models_actor_hypotheses_only':copy(
                 old_target[-3:] if type(old_target) is list else []),
+            'qualified_later_revaluations':[copy(r) for r in revisions if r['later_witness_ref']==issued.get(cue['id'])],
             'no_mandatory_revaluation':True,
             'no_private_other_psychology_or_consent_inferred':True,
             'grade':GRADE})

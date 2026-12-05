@@ -123,7 +123,19 @@ def register_work_regime(world,actors,spec):
                       "worker acceptance. Workers may be suspended.",
         "origin_rule_ref":ref,
         "posted_terms_not_signed_consent":True,"grade":GRADE})
+    # A public sign offers an inquiry, not the worker's private balance.
+    # No new action or administrative actor is manufactured.
+    if repayment is not None:
+        desk=stable_id("posted_private_wage_inquiry",{"regime":ref})
+        world["work_regimes"][site]["wage_inquiry_notice_ref"]=desk
+        world["public_notices"].append({
+            "id":desk,"public":True,"location":site,
+            "effective_from":world["clock"],"effective_until":None,
+            "public_terms":["wage_inquiry","private_statement_available"],
+            "public_text":"Workers may inspect their own outstanding and repaid wages here.",
+            "origin_rule_ref":ref,"grade":GRADE})
     return {"regime_ref":ref,"terms_notice_ref":notice,
+            **({"wage_inquiry_notice_ref":desk} if repayment is not None else {}),
             "enforcement_service_ref":enforcement,
             "relief_pool_ref":relief}
 
@@ -318,6 +330,36 @@ def _qualified_debts(world,regime,clock):
                 total>Decimal(str(_money(settlement.get("actual_sale_revenue"),"ARREARS_SALE_REVENUE")))):
             raise ValueError("R19_ARREARS_SETTLEMENT_NONCONSERVATION")
     return out,processed_sources
+
+
+def inspect_own_wage_statement(world,who,site,notice):
+    """Return only actual worker-specific earned arrears and repayment.
+
+    Public desk identity alone conveys no private facts. No account-history
+    dump, inferred understanding, bank balance, or automatic experience.
+    The existing INSPECT path supplies a personally accessible sign.
+    """
+    from decimal import Decimal
+    regime=_regime(world,site)
+    if not regime or notice.get("id")!=regime.get("wage_inquiry_notice_ref"):
+        return None
+    expected=stable_id("posted_private_wage_inquiry",{"regime":regime["id"]})
+    if (notice["id"]!=expected or notice.get("origin_rule_ref")!=regime["id"]
+            or regime.get("arrears_repayment_policy")!=ARREARS_POLICY
+            or world.get("positions",{}).get(who)!=site):
+        raise ValueError("R19_WAGE_INQUIRY_UNQUALIFIED_SOURCE")
+    if who not in regime["contracts"]:
+        return {"status":"BLOCKED","outcome":"NO_OWN_WAGE_RECORD_AVAILABLE"}
+    debts,_=_qualified_debts(world,regime,world["clock"])
+    own=[r for r in debts.values() if r["debt"]["worker"]==who
+         and r["due_clock"]<=world["clock"]]
+    paid=sum((r["paid"] for r in own),Decimal(0))
+    due=sum((r["amount"] for r in own),Decimal(0))
+    return {"status":"PERFORMED","outcome":"OWN_WAGE_STATEMENT_INSPECTED",
+            "notice_ref":expected,"worker":who,"as_of_clock":world["clock"],
+            "repaid_arrears":format(paid,".5f"),"outstanding_arrears":format(due-paid,".5f"),
+            "unbound_legacy_liabilities_not_included":True,
+            "not_current_cash_balance_or_actor_comprehension":True}
 
 
 def _sale_basis(world, micro_claim_index, purchase_period_ref):

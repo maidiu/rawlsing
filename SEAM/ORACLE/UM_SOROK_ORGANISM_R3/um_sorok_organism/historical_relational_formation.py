@@ -134,20 +134,22 @@ def qualify_reconstitution(actor,experience,event_ref,candidate,form,receipt):
             'not_other_mind_or_obligation':True,'grade':GRADE}
 
 
-def relational_basis_available(constitution,access,receipt):
+def _basis_intact(owner, receipt, seen=frozenset()):
+    """Standing actor-owned ancestry, independently of present co-presence.
+
+    Later revaluation never edits the earlier evidence or grants access to it.
+    Strict temporal descent and unique named rows exclude self-supporting
+    chains. A lost source disables its dependent organization, not all care.
+    """
     if receipt is None:return True
-    b=receipt['witness']
-    if (constitution.actor!=b['actor'] or access.actor!=b['actor'] or
-            b['clock']>access.world_clock or b['location']!=access.location or len(_paths(constitution,b))!=1):return False
-    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
-    if not {b['source_actor_ref'],b['target_actor_ref']}<=present:return False
-    models=_models(constitution,b)
+    b=receipt['witness'];aid=owner.get('id') if type(owner) is dict else owner.actor
+    if b['actor']!=aid or len(_paths(owner,b))!=1:return False
+    models=_models(owner,b)
     if len(models)!=1 or digest(models[0])!=receipt['model_digest']:return False
-    projects={p['id']:p for p in constitution.projects}
-    # Rejoin each named historical occurrence; no fixed recent-history window.
+    projects={p['id']:p for p in _get(owner,'projects')}
     refs={e['id'] for e in receipt['source_episodes']}
-    episodes=[r for e in constitution.lived_genesis_episodes if e.get('id') in refs and
-              (r:=_episode_receipt(constitution,e,b)) is not None and r in receipt['source_episodes']]
+    episodes=[r for e in _get(owner,'lived_genesis_episodes') if e.get('id') in refs and
+              (r:=_episode_receipt(owner,e,b)) is not None and r in receipt['source_episodes']]
     if len(episodes)!=len(receipt['source_episodes']) or len({e['id'] for e in episodes})!=len(episodes):return False
     for pid in receipt['source_project_refs']:
         p=projects.get(pid)
@@ -161,4 +163,84 @@ def relational_basis_available(constitution,access,receipt):
         if (not p or p.get('addressed_party_ref')!=b['target_actor_ref'] or
                 p.get('witnessed_relational_basis')!=receipt or
                 not set(p.get('means',[]))<={e['operation'] for e in episodes}):return False
+    revision=receipt.get('later_relational_revaluation')
+    if revision is not None:
+        fid=revision['predecessor_form_ref']
+        forms=_get(owner,'forms');old=forms.get(fid,{})
+        prior=old.get('historical_formation',{}).get('witnessed_relational_basis')
+        if (fid in seen or not prior or digest(prior)!=revision['predecessor_basis_digest'] or
+                not _contrast(prior['witness'],b) or revision['later_witness_ref']!=b['id'] or
+                not set(receipt['qualified_operations'])<=set(prior['qualified_operations']) or
+                revision['relation'] not in ('INHIBITS','COMPETES')):return False
+        if not _basis_intact(owner,prior,seen|{fid}):return False
     return True
+
+
+def relational_basis_available(constitution,access,receipt):
+    if receipt is None:return True
+    b=receipt['witness']
+    if (constitution.actor!=b['actor'] or access.actor!=b['actor'] or
+            b['clock']>access.world_clock or b['location']!=access.location):return False
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    if not {b['source_actor_ref'],b['target_actor_ref']}<=present:return False
+    return _basis_intact(constitution,receipt)
+
+
+def _contrast(earlier,later):
+    # Provisional bounded contrast: care vs imposition. A later sign does
+    # not itself decide whether the actor restrains, sustains or contests an
+    # earlier personal investment. Other kinds of revaluation remain open.
+    care={'performed_care','performed_feed'}
+    return (earlier['clock']<later['clock'] and
+        all(earlier[k]==later[k] for k in ('actor','source_actor_ref','target_actor_ref','location')) and
+        ((earlier['witnessed_kind'] in care and later['witnessed_kind']=='performed_impose') or
+         (earlier['witnessed_kind']=='performed_impose' and later['witnessed_kind'] in care)))
+
+
+def revaluation_offers(actor,experience):
+    """Optional, actor-local differentiation of an older standing form.
+
+    No offer from an unseen act, a different pair, or mere passage of time.
+    The basis is derived again at admission; offered IDs are not permission
+    to invent meaning, polarity, scope, or independently exercised means.
+    """
+    result=[]
+    for w in witnessed_receipts(actor,experience):
+        present={c.get('source_actor') for c in experience['perceived_cues'] if c.get('kind')=='coactor_present'}
+        if not {w['source_actor_ref'],w['target_actor_ref']}<=present:continue
+        for fid,f in actor.get('forms',{}).items():
+            prior=f.get('historical_formation',{}).get('witnessed_relational_basis')
+            if not prior or f.get('lifecycle','ACTIVE')=='ENDED' or not _contrast(prior['witness'],w):continue
+            if not _basis_intact(actor,prior):continue
+            basis={'actor':actor['id'],'predecessor_form_ref':fid,
+                'predecessor_basis_digest':digest(prior),'later_witness_ref':w['id']}
+            ref=stable_id('witnessed_relational_revaluation',basis)
+            if any(x.get('historical_formation',{}).get('witnessed_relational_basis',{}).get('later_relational_revaluation',{}).get('id')==ref
+                    for x in actor['forms'].values()):continue
+            result.append({'id':ref,**basis,'earlier_witnessed_kind':prior['witness']['witnessed_kind'],
+                'later_witnessed_kind':w['witnessed_kind'],'qualified_operations':copy(prior['qualified_operations']),
+                'predecessor_personal_meaning_analytic_only':f.get('content'),
+                'allowed_relations':['INHIBITS','COMPETES'],
+                'not_automatic_change_or_knowledge_of_other_mind':True})
+    return result
+
+
+def qualify_revaluation(actor,experience,candidate,form,formation,receipt):
+    req=candidate.get('relational_revaluation')
+    if (type(req) is not dict or set(req)!={'ref','relation'} or
+            req['relation'] not in ('INHIBITS','COMPETES') or candidate.get('kind')!='DIFFERENTIATE'):
+        raise ValueError('RELATIONAL_REVALUATION_REQUEST_INVALID')
+    rows=[o for o in revaluation_offers(actor,experience) if o['id']==req['ref']]
+    if len(rows)!=1:raise ValueError('RELATIONAL_REVALUATION_UNISSUED_CONTRAST')
+    o=rows[0];old=actor['forms'][o['predecessor_form_ref']]
+    if (receipt['witness']['id']!=o['later_witness_ref'] or
+            o['predecessor_form_ref'] not in formation['source_form_refs'] or
+            not set(receipt['qualified_operations'])<=set(o['qualified_operations']) or
+            form.get('scope')!=old.get('scope') or form.get('content')==old.get('content') or
+            form.get('lifecycle','ACTIVE')!='ACTIVE' or
+            candidate.get('new_undertaking') is not None):
+        raise ValueError('RELATIONAL_REVALUATION_PREDECESSOR_OR_SCOPE_MISMATCH')
+    return {'id':o['id'],'predecessor_form_ref':o['predecessor_form_ref'],
+            'predecessor_basis_digest':o['predecessor_basis_digest'],
+            'later_witness_ref':o['later_witness_ref'],'relation':req['relation'],
+            'earlier_organization_retained':True,'grade':GRADE}

@@ -227,8 +227,9 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
         for p in r.get('all_of',[]):
             if p.get('kind')=='RECORDED_POSITION':fields.add(p.get('field'))
             if p.get('kind')=='INSTITUTIONAL_PRACTICE_OPENING':
-                from .institutional_reproduction import PRACTICE_OPENING_FIELD
+                from .institutional_reproduction import PRACTICE_OPENING_FIELD, practice_opening_station_conditions
                 fields.add(PRACTICE_OPENING_FIELD)
+                for station in practice_opening_station_conditions(world,actor,p):add_wear_boundary(station)
             if p.get('kind')=='SHIFT_OCCUPIED':shift=True
             if p.get('kind')=='MATERIAL_OBJECT_CONDITION':add_wear_boundary(p)
     for row in world.get('positioned_material_records',[]):
