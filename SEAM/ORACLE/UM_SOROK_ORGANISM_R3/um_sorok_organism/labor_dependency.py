@@ -7,7 +7,8 @@ fund a temporary exclusion, but cannot forge that worker's acceptance.
 Actual wages can be transferred into a finite independently funded relief
 pool. None of these states is an actor's entire psyche or a theory of class.
 """
-from .types import GRADE,stable_id
+from .types import GRADE,stable_id,copy,digest
+from math import isfinite
 
 ACCEPT="ACCEPT_WORK_TERMS"
 SUSPEND="SUSPEND_WAGE_WORK"
@@ -45,6 +46,106 @@ def _transfer(world,payer,receiver,amount,kind,source,intention):
         "actor_selection_source":intention,
         "no_unobserved_motive_or_other_consent":True})
     return ref
+
+
+# H14: a source-qualified institution may provide fewer recurring paid hours
+# than the worker's own historical work course would otherwise claim. This is
+# a world-side condition, NOT a worker's duty, intention, consent or knowledge.
+AGGREGATE_CAPACITY_POLICY="SOURCEFREE_DATED_RECURRING_WORK_CAPACITY_R1"
+
+
+def _capacity_windows(windows, workers, *, registered_at):
+    if type(windows) is not list or not 1<=len(windows)<=128:
+        raise ValueError("WORK_CAPACITY_INVALID_WINDOWS")
+    seen=set();by_worker={}
+    for row in windows:
+        if (type(row) is not dict or set(row)!={"worker","source_ref","effective_from",
+                "effective_until","max_hours_per_active_day"}):
+            raise ValueError("WORK_CAPACITY_INVALID_WINDOW")
+        worker=row["worker"];source=row["source_ref"];start=row["effective_from"]
+        end=row["effective_until"];hours=row["max_hours_per_active_day"]
+        if (type(worker) is not str or worker not in workers or
+                type(source) is not str or not source.strip() or source in seen or
+                type(start) is not int or type(end) is not int or
+                start<registered_at or end<=start or end-start>3650 or
+                type(hours) not in (int,float) or not isfinite(hours) or not 0<=hours<=16):
+            raise ValueError("WORK_CAPACITY_UNQUALIFIED_WINDOW")
+        seen.add(source);by_worker.setdefault(worker,[]).append(row)
+    for rows in by_worker.values():
+        rows.sort(key=lambda x:x["effective_from"])
+        if any(a["effective_until"]>b["effective_from"] for a,b in zip(rows,rows[1:])):
+            raise ValueError("WORK_CAPACITY_OVERLAPPING_WINDOWS")
+    return sorted(copy(windows),key=lambda x:(x["worker"],x["effective_from"]))
+
+
+def _make_work_capacity(spec,regime_ref,site,controller,workers,clock):
+    if "aggregate_work_capacity_windows" not in spec:return None
+    rows=_capacity_windows(spec["aggregate_work_capacity_windows"],workers,registered_at=clock)
+    basis={"policy":AGGREGATE_CAPACITY_POLICY,"regime_ref":regime_ref,
+           "location":site,"controller":controller,"institution_source_ref":spec["source_ref"],
+           "registered_at_clock":clock,"windows":rows}
+    return {"id":stable_id("aggregate_work_capacity",basis),"basis_sha256":digest(basis),"basis":basis}
+
+
+def _qualified_work_capacity(world,site):
+    regime=_regime(world,site)
+    prior=next((x["aggregate_work_capacity"] for x in reversed(world.get("wage_labor_periods",[]))
+                if x.get("site")==site and x.get("aggregate_work_capacity")),None)
+    if not regime:
+        if prior:raise ValueError("WORK_CAPACITY_MISSING_HISTORICAL_POLICY")
+        return None
+    record=regime.get("aggregate_work_capacity")
+    ref=regime.get("aggregate_work_capacity_ref")
+    if record is None and ref is None:
+        # Do not silently discard an already operative independently sourced
+        # restriction after it has produced a wage history.
+        if prior:
+            raise ValueError("WORK_CAPACITY_MISSING_HISTORICAL_POLICY")
+        return None
+    if type(record) is not dict or set(record)!={"id","basis_sha256","basis"}:
+        raise ValueError("WORK_CAPACITY_POLICY_MISMATCH")
+    from .world import _effective_material_controller
+    controller,error=_effective_material_controller(world,site,world["sites"][site])
+    if error or controller!=regime["controller"]:
+        raise ValueError("WORK_CAPACITY_CONTROLLER_MISMATCH")
+    b=record["basis"]
+    if (type(b) is not dict or set(b)!={"policy","regime_ref","location","controller",
+            "institution_source_ref","registered_at_clock","windows"} or
+            b.get("policy")!=AGGREGATE_CAPACITY_POLICY or b.get("regime_ref")!=regime["id"] or
+            b.get("location")!=site or b.get("controller")!=regime["controller"] or
+            b.get("institution_source_ref")!=regime["source_ref"] or
+            type(b.get("registered_at_clock")) is not int or not 0<=b["registered_at_clock"]<=world["clock"]):
+        raise ValueError("WORK_CAPACITY_POLICY_MISMATCH")
+    rows=_capacity_windows(b["windows"],regime["eligible_workers"],registered_at=b["registered_at_clock"])
+    if (rows!=b["windows"] or record["id"]!=ref or ref!=stable_id("aggregate_work_capacity",b)
+            or record["basis_sha256"]!=digest(b)
+            or (prior is not None and (prior.get("policy_ref")!=ref or
+                        prior.get("policy_sha256")!=record["basis_sha256"]))):
+        raise ValueError("WORK_CAPACITY_POLICY_MISMATCH")
+    return record
+
+
+def recurring_work_capacity(world,worker,site,clock=None):
+    """Objective aggregate availability only. A micro WORK attempt is not
+    a day of recurring labor; even a zero recurring ceiling is not itself
+    a ban on a particular situated act under the ordinary work contract.
+    """
+    policy=_qualified_work_capacity(world,site)
+    if not policy:return None
+    at=world["clock"] if clock is None else clock
+    for row in policy["basis"]["windows"]:
+        if row["worker"]==worker and row["effective_from"]<=at<row["effective_until"]:
+            return {"policy_ref":policy["id"],"policy_sha256":policy["basis_sha256"],
+                    "window_ref":stable_id("aggregate_work_capacity_window",{"policy":policy["id"],"window":row}),
+                    **copy(row),"not_a_worker_duty_or_personal_knowledge":True}
+    return None
+
+
+def recurring_work_capacity_boundaries(world,worker,site,start,end):
+    policy=_qualified_work_capacity(world,site)
+    if not policy:return []
+    return sorted({t for row in policy["basis"]["windows"] if row["worker"]==worker
+                   for t in (row["effective_from"],row["effective_until"]) if start<t<=end})
 
 
 def register_work_regime(world,actors,spec):
@@ -85,6 +186,7 @@ def register_work_regime(world,actors,spec):
         raise ValueError("R19_WORK_UNPAID_CONTRACT_CANNOT_PASS_AS_WAGE")
     ref=stable_id("fictional_work_regime",{
         "site":site,"controller":controller,"source":spec["source_ref"]})
+    capacity=_make_work_capacity(spec,ref,site,controller,workers,world["clock"])
     notice=stable_id("posted_wage_terms",{"regime":ref})
     enforcement=stable_id("labor_enforcement_service",{"regime":ref})
     relief=stable_id("independent_worker_relief_pool",{"regime":ref})
@@ -107,6 +209,8 @@ def register_work_regime(world,actors,spec):
         "source_ref":spec["source_ref"],
         "contracts":{},
         "suspensions":[],
+        **({"aggregate_work_capacity_ref":capacity["id"],
+            "aggregate_work_capacity":capacity} if capacity else {}),
         "enforcement_service_ref":enforcement,
         "relief_pool_ref":relief,
         "relief_policy":"EXPLICIT_SOURCEFREE_TEMPORARY_SUSPENSION_SUPPORT",
@@ -135,6 +239,7 @@ def register_work_regime(world,actors,spec):
             "public_text":"Workers may inspect their own outstanding and repaid wages here.",
             "origin_rule_ref":ref,"grade":GRADE})
     return {"regime_ref":ref,"terms_notice_ref":notice,
+            **({"aggregate_work_capacity_ref":capacity["id"]} if capacity else {}),
             **({"wage_inquiry_notice_ref":desk} if repayment is not None else {}),
             "enforcement_service_ref":enforcement,
             "relief_pool_ref":relief}

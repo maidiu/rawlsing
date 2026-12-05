@@ -546,7 +546,7 @@ def lived_work_permission_boundaries(world,actor,site,start,end):
     assuming access over a compressed span merely because work was possible
     at its first instant. No new institution or actor interpretation.
     """
-    from .labor_dependency import work_permission
+    from .labor_dependency import work_permission,recurring_work_capacity_boundaries
     regime=world.get('work_regimes',{}).get(site)
     if not regime:return []
     times=set()
@@ -554,9 +554,12 @@ def lived_work_permission_boundaries(world,actor,site,start,end):
         if item.get('worker')==actor:
             for t in (item.get('start_clock'),item.get('through_clock',-1)+1):
                 if type(t) is int and start<t<=end:times.add(t)
-    return [t for t in sorted(times)
+    permission_changes={t for t in times
             if work_permission({**world,'clock':t-1},actor,site)!=
-               work_permission({**world,'clock':t},actor,site)]
+               work_permission({**world,'clock':t},actor,site)}
+    # Exact capacity-source transitions require the same temporal split,
+    # even if two consecutive windows happen to have equal ceilings.
+    return sorted(permission_changes|set(recurring_work_capacity_boundaries(world,actor,site,start,end)))
 
 
 def effective_routine_dose(row):
