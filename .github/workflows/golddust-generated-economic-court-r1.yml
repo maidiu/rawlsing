@@ -29,7 +29,7 @@ jobs:
             test "$bytes" = "$2"
           }
           check_blob rawlsing_next/pre553_country_numeric_carrier.py 940674ebde1e7e42b5cacf207bac9c5901bbff5d
-          check_blob rawlsing_next/pre553_physical_decoder.py ebebe14b496d17a7d6cd1f2b58e6fefa9b1545
+          check_blob rawlsing_next/pre553_physical_decoder.py ebebe14b496d17a7d6cd1f1d2b58e6fefa9b1545
           check_blob tools/pyat_country_campaign_court.py b6e6aae479eca75c86c77d641e9b612d25078c0c
           mkdir -m 700 "$RUNNER_TEMP/golddust-economic"
           python -B WORKER_RETURNS/GOLDDUST_ECONOMIC_COURT_R1/physical_schedule_court.py run "$RUNNER_TEMP/golddust-economic"
