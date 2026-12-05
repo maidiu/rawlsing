@@ -59,6 +59,12 @@ class LifeCheckpoint:
                  e("mother-care",2,"mother",{"mother":policy([care("nadia")]),"nadia":child([])}),
                  e("orient1",3,"nadia",{"nadia":child([action("ORIENT")])}),
                  e("orient2",4,"nadia",{"nadia":child([action("ORIENT")])})]
+        elif self.defer_recovery and not self.resumed and n==6:
+            # A finite additional ordinary-life batch respects the existing
+            # 3..5 prospective event ABI. No age advance or body injection.
+            out=[e("ordinary-speech-2",1,"father",{"father":policy([action("SPEAK"),action("WAIT")])}),
+                 e("ordinary-speech-3",2,"father",{"father":policy([action("SPEAK"),action("WAIT")])}),
+                 e("ordinary-maternal-pause",3,"mother",{"mother":policy([action("WAIT")])})]
         else:
             span=70 if self.resumed else 100
             deplete=self.defer_recovery and not self.resumed and n==5
@@ -71,13 +77,6 @@ class LifeCheckpoint:
                  e("child",span+3,"nadia",{"nadia":child([action("PRACTICE"),action("ORIENT"),action("WAIT")])}),
                  e("address",span+4,"nadia",{"nadia":child([address(),action("ORIENT")]),
                      "mother":policy([action("REFUSE")]),"father":policy([action("REFUSE")])})]
-            if deplete:
-                # Same earlier history; an alternative ACTUAL situated vocal
-                # course expends the residual reserve instead of taking REST.
-                # The lawful WAIT fallback remains if SPEAK becomes unavailable.
-                for k in (5,6):
-                    out.append(e("ordinary-speech-"+str(k),span+k,"father",
-                                 {"father":policy([action("SPEAK"),action("WAIT")])}))
         if self.resumed and r["mode"]=="BOOTSTRAP":
             refs=ctx["actor_contexts"]["father"]["recent_lived_source_refs"]
             out[-1]["circumstances"]["next_analytic_reads"]=[
@@ -200,11 +199,13 @@ class JoinedGenerationCourt(unittest.TestCase):
                     if i==2:
                         self.assertEqual(advanced["records"][0]["objective"]["attempt"],"SPEAK" if exhausted else "REST")
                         if exhausted:
-                            vocal=[advanced["records"][k]["objective"] for k in (0,4,5)]
+                            extra=g.advance()
+                            vocal=[advanced["records"][0]["objective"]]+[row["objective"] for row in extra["records"][:2]]
                             self.assertEqual([x["attempt"] for x in vocal],["SPEAK"]*3)
                             self.assertTrue(all(x["status"]=="PERFORMED" for x in vocal))
+                            self.assertEqual(rt.ledger.actor("nadia")[1]["age_days"],300)
                         g.finish();handoff=g.terminal_handoff()
-                        self.assertEqual(len(g.owner.checkpoint_receipts()),6)
+                        self.assertEqual(len(g.owner.checkpoint_receipts()),7 if exhausted else 6)
                         before=deepcopy(rt.ledger.actors());prefix=rt.ledger.events()
                 finally:g.close();rt.close()
             self.assertEqual(before["nadia"]["experienced_care_events"][:len(actual_before)],actual_before)
