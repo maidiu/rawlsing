@@ -456,4 +456,88 @@ class HandoffCourt(unittest.TestCase):
             "offer":field,"index":0,"construct":rule["construct"],"augment":rule["augment"]}]}),
             {"task":"development","candidates":[c]})
 
+
+    def test_profiled_checkpoint_to_cold_live_concern_consequence(self):
+        import sys
+        root=Path(__file__).resolve().parents[1]
+        for p in (root,root.parents[1]/"NEIGHBORMULCH"/"tests"):
+            if str(p) not in sys.path:sys.path.insert(0,str(p))
+        import test_neighbor_material_support_r17
+        from neighbor_runtime import NeighborEncounter
+        import mii
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.types import adult,newborn,blank_world
+        from modern_generation_port_r28 import ModernDevelopmentOwner,ModernGeneration
+        from live_turn_port_r38 import LiveTurnSession
+        from test_modern_generation_port_r28 import action,policy,event,retro
+        results=[]
+        for profile in (SONNET,DEEP):
+            for nominate in (True,False):
+                with self.subTest(profile=profile.family,nominate=nominate),tempfile.TemporaryDirectory() as d:
+                    folder=Path(d);db=folder/"life.sqlite";rt=ConstitutiveRuntime(str(db))
+                    w=blank_world();w["accounts"]["workshop_steward"]=100.
+                    a=adult("mother","Mother","workshop");a["body"]["rest"]=.99
+                    a["projects"]=[{"id":"work","object":"livelihood","means":["WORK"],"status":"active"},
+                        {"id":"care","object":"Nadia care","means":["CARE"],"addressed_party_ref":"nadia","status":"active"}]
+                    n=newborn("nadia","Nadia","workshop");n["body"]["comfort"]=.1
+                    rt.ledger.initialize(w,[a,n])
+                    rule={"offer":"historically_possible_work_care_concerns","construct":"WORK_CARE_CONCERN",
+                        "augment":{"form":{"id":"work_care","kind":"TENSION",
+                            "content":"Livelihood and care make different demands on my available time.",
+                            "tendencies":[{"action":"CARE","polarity":"APPROACH"},
+                                {"action":"WORK","polarity":"WITHHOLD"}]}}}
+                    def hist(wire):
+                        self.assertIn("HISTORICAL CONCERN CONSTRUCTORS",system(wire)) if body(wire)["mode"]!="TERMINAL" else None
+                        req=body(wire);ctx=req["context"];clock=ctx["clock"]
+                        if req["mode"]=="TERMINAL":return reply(profile,{"retrospective":retro(req),"prospective":None})
+                        self.assertEqual(req["mode"],"BOOTSTRAP")
+                        self.assertNotIn("work_care",rt.snapshot("mother")["forms"])
+                        policies=[policy([action("WORK",{"project_id":"work"}),action("WAIT")]),
+                            policy([action("CARE",{"project_id":"care","world_request":{"addressed_party_ref":"nadia"},
+                                "binding_status":"QUALIFIED_AS_PRESENT"}),action("WAIT")],[rule] if nominate else []),
+                            policy([action("REST"),action("WAIT")])]
+                        return reply(profile,{"retrospective":None,"prospective":[
+                            event(ctx,"concern-"+str(i),clock+i+1,"mother",{"mother":p}) for i,p in enumerate(policies)]})
+                    hp=ExplicitDevelopmentalCheckpointProvider(**opts(profile),sourcefree_checkpoint_attested=True,transport=hist)
+                    owner=ModernDevelopmentOwner(rt,"mother",folder/"owner.sqlite",sourcefree_attested=True)
+                    g=ModernGeneration(owner,hp,folder/"batch.sqlite",folder/"cycle.json")
+                    try:
+                        batch=g.bootstrap()
+                        self.assertEqual([v["objective"]["attempt"] for v in batch["records"]][:2],["WORK","CARE"])
+                        self.assertEqual(batch["records"][1]["consequences"]["conditional_routes"].get("typed_work_care_concern",0),int(nominate))
+                        self.assertTrue(all(v["consequences"]["remote_calls_during_event"]==0 for v in batch["records"]))
+                        self.assertEqual("work_care" in rt.snapshot("mother")["forms"],nominate)
+                        g.finish();self.assertTrue(g.engine.verify());g.terminal_handoff()
+                        self.assertEqual(hp.usage_snapshot()["total"],2)
+                        self.assertTrue(rt.verify()["valid"])
+                    finally:g.close();rt.close()
+                    rt=ConstitutiveRuntime(str(db))
+                    def live(wire):
+                        self.assertIn("HISTORICAL CONCERN CONSTRUCTORS",system(wire))
+                        self.assertEqual(body(wire)["principal"],"mother")
+                        # Identical later policy in both arms. It selects
+                        # against the actual present recruited organization.
+                        return reply(profile,{"policies":{"mother":policy([
+                            {"action":"WAIT","current_match":{"kind":"HISTORICALLY_RECRUITED_WORK_CARE_CONCERN","ref":"work_care"}},
+                            action("WORK",{"project_id":"work"}),action("WAIT")])}})
+                    lp=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=live)
+                    session=LiveTurnSession(rt,lp,folder/"live.sqlite",sourcefree_attested=True)
+                    try:
+                        encounter=NeighborEncounter(rt,"visitor",mii_module=mii)
+                        money=rt.ledger.world()[1]["accounts"]["mother"]
+                        out=session.owner_actor_beat(encounter,"mother")
+                        self.assertEqual(out["attempt"],"WAIT" if nominate else "WORK")
+                        self.assertEqual(rt.ledger.world()[1]["accounts"]["mother"]>money,not nominate)
+                        self.assertEqual(lp.usage_snapshot()["total"],1)
+                        receipt=session.custody.receipts()[-1]
+                        self.assertEqual(receipt["outcome"],"ACTUAL_TURN_COMMITTED")
+                        self.assertEqual(receipt["transport_receipt"]["attempts"],1)
+                        self.assertTrue(rt.verify()["valid"])
+                        results.append({"family":profile.family,"nominate":nominate,"later":out["attempt"],
+                            "checkpoint_calls":2,"live_calls":1,
+                            "native":digest({"actors":rt.ledger.actors(),"world":rt.ledger.world(),"events":rt.ledger.events()})})
+                    finally:session.close();rt.close()
+        for i in (0,1):self.assertEqual(results[i]["native"],results[i+2]["native"])
+        print("HANDOFF_R4_COLD_LIVE",canonical(results))
+
 if __name__=="__main__":unittest.main()
