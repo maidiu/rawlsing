@@ -8,6 +8,19 @@ import math
 from .types import GRADE, copy, digest
 from .organism import ACTIONS
 
+NUTRITION_SUPPORT_GRADE='EXPLICIT_SOURCEFREE_PRACTICE_NUTRITION_MODEL'
+
+
+def validate_practice_nutrition_model(model):
+    """Bounded authored aggregate practice premise, not measured physiology."""
+    if (type(model) is not dict or set(model)!={'grade','source_ref','minimum_nutrition'}
+            or model['grade']!=NUTRITION_SUPPORT_GRADE
+            or type(model['source_ref']) is not str or not model['source_ref'].strip()
+            or type(model['minimum_nutrition']) not in (int,float)
+            or not math.isfinite(model['minimum_nutrition']) or not 0<model['minimum_nutrition']<=1):
+        raise ValueError('PRACTICE_NUTRITION_MODEL_UNQUALIFIED')
+    return copy(model)
+
 
 def admit_authored_structural_history(world, actor_ids, spec):
     """Initialize existing conjunctive material reader from authored inputs.
@@ -16,7 +29,8 @@ def admit_authored_structural_history(world, actor_ids, spec):
     receipt can issue objective facts. Caller supplies explicit fictional
     world premises. All checks precede mutation of the world.
     """
-    if (type(spec) is not dict or set(spec)!={'grade','source_ref','positions','rules'}
+    required={'grade','source_ref','positions','rules'}
+    if (type(spec) is not dict or not required<=set(spec)<=required|{'practice_nutrition_support'}
             or spec['grade']!='EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY'
             or type(spec['source_ref']) is not str or not spec['source_ref'].strip()
             or type(spec['positions']) is not list or type(spec['rules']) is not list
@@ -26,6 +40,12 @@ def admit_authored_structural_history(world, actor_ids, spec):
     def interval(row):
         a,b=row.get('effective_from'),row.get('effective_until')
         return type(a) is int and a>=0 and (b is None or type(b) is int and b>=a)
+    nutrition=spec.get('practice_nutrition_support',{})
+    if type(nutrition) is not dict or not set(nutrition)<=set(world['sites']):
+        raise ValueError('PRACTICE_NUTRITION_MODEL_UNKNOWN_SITE')
+    nutrition={site:validate_practice_nutrition_model(model) for site,model in nutrition.items()}
+    if any('practice_nutrition_support' in world['sites'][site] for site in nutrition):
+        raise ValueError('PRACTICE_NUTRITION_MODEL_ALREADY_CONDITIONED')
     positions=copy(spec['positions']);rules=copy(spec['rules'])
     ids=set()
     for row in positions:
@@ -64,12 +84,14 @@ def admit_authored_structural_history(world, actor_ids, spec):
                 valid=set(clause)=={'kind'}
             else:valid=False
             if not valid:raise ValueError('STRUCTURAL_HISTORY_INVALID_CLAUSE')
+    for site,model in nutrition.items():world['sites'][site]['practice_nutrition_support']=model
     world['positioned_material_records'].extend(positions)
     world['institutional_access_rules'].extend(rules)
     world['structural_history_origin']={'source_ref':spec['source_ref'],
             'grade':spec['grade'],'native_structural_authority':False,
             'position_refs':[p['id'] for p in positions],
-            'rule_refs':[p['id'] for p in rules]}
+            'rule_refs':[p['id'] for p in rules],
+            **({'practice_nutrition_support':{site:digest(model) for site,model in sorted(nutrition.items())}} if nutrition else {})}
 
 
 def _valid_material_condition_clause(clause):

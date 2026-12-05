@@ -4,6 +4,7 @@ Existing routine and reflective form owners retain the history. A modeled
 period is an analytic condition, not remembered daily activity. A new form
 can inform a fresh lawful revision; it cannot write a dose or force a choice.
 """
+from math import isfinite
 from .types import stable_id, digest, copy, GRADE
 from .historical_symbolic_means import performed_episode
 
@@ -36,6 +37,50 @@ def _episode(a,event,experience,operation,option,project=None):
     if not performed_episode({'id':_aid(a),'evidence_paths':_get(a,'evidence_paths',[]),
                              'participation_history':_get(a,'participation_history',[])},e):return None
     return e,path
+
+
+
+def _realized_course(a, routine, receipt):
+    """Read the actual effect of a particular own historical course.
+
+    An allocated practice window and even a realized bodily expenditure are
+    not necessarily supported practice. The independent period owner may have
+    withheld every unit of practice (e.g. material deprivation or inadequate
+    support). Preserve that allocation and its load, but do not let them
+    produce a newly learned psychological method as if practice occurred.
+    For practice, bind the precise, positive actor-local aggregate exposure;
+    never import another participant's reserves or the world audit as memory.
+    Other material/recovery courses retain their distinct existing warrant.
+    """
+    from .routine_sources import ROUTINE_OPS
+    hours = receipt.get('own_modeled_hours')
+    refs = receipt.get('own_aggregate_effect_refs')
+    if (receipt.get('coverage') != 'AGGREGATE_MODELED'
+            or type(hours) not in (int, float) or not isfinite(hours) or hours <= 0
+            or type(refs) is not list or not refs):
+        return False
+    if ROUTINE_OPS.get(routine['operation'], 'QUALIFIED_ROUTINE_PRACTICE') != 'QUALIFIED_ROUTINE_PRACTICE':
+        return True
+    supported = receipt.get('own_supported_practice_hours')
+    fraction = receipt.get('own_supported_practice_fraction')
+    dose = receipt.get('own_supported_practice_ref')
+    if (type(supported) not in (int, float) or not isfinite(supported)
+            or not 0 < supported <= hours
+            or type(fraction) not in (int, float) or not isfinite(fraction)
+            or not 0 < fraction <= 1 or type(dose) is not str or not dose):
+        return False
+    exposure = _one([e for e in _get(a, 'practice_exposures', [])
+                     if e.get('id') in refs and e.get('actor') == _aid(a)
+                     and e.get('source_ref') == routine['id']
+                     and e.get('operation') == routine['operation']
+                     and e.get('location') == routine['location']
+                     and e.get('start_clock') == receipt.get('from_clock')
+                     and e.get('end_clock') == receipt.get('through_clock')
+                     and e.get('supported_period_practice_ref') == dose
+                     and e.get('supported_exposure_fraction') == fraction
+                     and e.get('grade') == 'SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'
+                     and e.get('individual_microevents_not_invented') is True])
+    return exposure is not None
 
 
 def _source_rows(a, event, experience, clock, location):
@@ -75,9 +120,9 @@ def _source_rows(a, event, experience, clock, location):
             if (not earlier or earlier[0]['clock']!=rev['clock']
                     or earlier[0].get('location')!=location
                     or earlier[1].get('selected_project_refs')!=own['selected_project_refs']):continue
-            receipts=[q for q in lived.get('modeled_course_receipts',[]) if q.get('coverage')=='AGGREGATE_MODELED'
-                and q.get('own_modeled_hours',0)>0 and q.get('own_aggregate_effect_refs')
-                and rev['clock']<=q.get('from_clock',-1)<q.get('through_clock',-1)<clock]
+            receipts=[q for q in lived.get('modeled_course_receipts',[])
+                if rev['clock']<=q.get('from_clock',-1)<q.get('through_clock',-1)<clock
+                and _realized_course(a,lived,q)]
             # Require the actual realized distinct course AFTER the revision,
             # not a counterfactual claim that the revision caused all effects.
             if not receipts:continue
