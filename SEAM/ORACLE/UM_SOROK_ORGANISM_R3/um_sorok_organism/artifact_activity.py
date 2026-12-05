@@ -7,7 +7,7 @@ No new persistent store or automatic competence/assent.
 """
 from types import SimpleNamespace
 from .types import GRADE, stable_id, copy
-from .material_objects import ARTIFACT_LOAN_ACTIONS, _loan_charter, _loan_state
+from .material_objects import ARTIFACT_LOAN_ACTIONS, _loan_charter, _loan_state, _has_loan_succession, artifact_return_only
 from .organism import eligible
 
 
@@ -79,12 +79,13 @@ def projected_loan_opportunities(actor, world, access):
         if not obj or obj.get('location') != loc:
             continue
         charter = _loan_charter(world,obj)
-        if charter is None:
+        if charter is None and not _has_loan_succession(world,obj):
             continue
         pending, active, _ = _loan_state(world,obj)
         origin = obj['material_source_location']
-        if (active is None and loc == origin and aid in charter['lenders']
-                and (pending is None or now+1 > pending['deadline'])):
+        if (charter is not None and active is None and loc == origin and aid in charter['lenders']
+                and (pending is None or now+1 > pending['deadline']
+                     or (_has_loan_succession(world,obj) and pending['charter_basis']!=charter))):
             for other in sorted(present - {None,aid}):
                 offer('OFFER_ARTIFACT_LOAN',obj,other,'PRESENT_OBJECT_AUTHORIZED_OFFER_NOT_ASSENT')
         if pending and not active and pending['borrower'] == aid and loc == origin:
@@ -97,7 +98,8 @@ def projected_loan_opportunities(actor, world, access):
                        for c in access.cues)
             if current or _received_path(actor,cue):
                 offer('ACCEPT_ARTIFACT_LOAN',obj,pending['lender'],'OWN_RECEIVED_LIVE_OFFER_NOT_ASSENT',cue)
-        if active and active['borrower'] == aid and active['charter_basis'] == charter:
+        return_only=artifact_return_only(world,obj,active)
+        if active and active['borrower'] == aid and (active['charter_basis'] == charter or return_only):
             cue = _source_event(world,obj,active)
             if not _received_path(actor,cue,'ACCEPT_ARTIFACT_LOAN'):
                 continue
@@ -105,8 +107,8 @@ def projected_loan_opportunities(actor, world, access):
                 familiar = {p['site'] for p in familiar_destination_rows(SimpleNamespace(
                     actor=aid, evidence_paths=actor.get('evidence_paths', []),
                     lived_genesis_episodes=actor.get('lived_genesis_episodes', [])), access)}
-            for dest in sorted((set(charter['destinations']) & (familiar|{origin}))-{loc}):
-                if now+1 <= active['deadline'] or dest == origin:
+            for dest in sorted((set(active['charter_basis']['destinations']) & (familiar|{origin}))-{loc}):
+                if (not return_only and now+1 <= active['deadline']) or dest == origin:
                     offer('CARRY_ARTIFACT',obj,dest,'OWN_ENACTED_CUSTODY_FAMILIAR_DESTINATION',cue)
             if loc == origin:
                 offer('RETURN_ARTIFACT_LOAN',obj,active['lender'],'OWN_ENACTED_CUSTODY_AT_DEPOSIT_SITE',cue)

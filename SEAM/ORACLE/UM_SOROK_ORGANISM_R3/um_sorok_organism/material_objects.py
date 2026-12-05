@@ -8,7 +8,7 @@ or recognition. A subsequent actor can encounter an object made before them.
 These operations are sourcefree bounded material approximations.
 """
 import math
-from .types import stable_id, GRADE, copy
+from .types import stable_id, GRADE, copy, digest
 from .organism import eligible
 from .practical_powers import active_repair_technique
 
@@ -254,18 +254,11 @@ def advance_material_wear(world,days,start_clock):
 ARTIFACT_LOAN_ACTIONS=frozenset({'OFFER_ARTIFACT_LOAN','ACCEPT_ARTIFACT_LOAN',
                                  'CARRY_ARTIFACT','RETURN_ARTIFACT_LOAN'})
 
-def _loan_charter(world,obj):
-    owner=obj.get('owner'); origin=obj.get('material_source_location')
-    if type(owner) is not str or type(origin) is not str:return None
-    institution=world.get('institutions',{}).get(owner,{})
-    c=institution.get('artifact_loan_charter')
-    if c is None:return None
-    from .world import _effective_material_controller,_qualified_members
-    actual,ambiguous=_effective_material_controller(world,origin,world['sites'].get(origin,{}))
+def _validate_loan_charter(world, origin, c):
+    from .world import _qualified_members
     if (type(c) is not dict or set(c)!={'id','source_ref','duration_ticks','lenders','destinations'}
             or any(type(c[k]) is not str or not c[k] for k in ('id','source_ref'))
-            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650
-            or ambiguous or actual!=owner):
+            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650):
         raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CHARTER')
     lenders=_qualified_members(c,'lenders','ARTIFACT_LOAN_INVALID_LENDERS')
     destinations=_qualified_members(c,'destinations','ARTIFACT_LOAN_INVALID_DESTINATIONS')
@@ -274,6 +267,74 @@ def _loan_charter(world,obj):
         raise ValueError('ARTIFACT_LOAN_INVALID_DESTINATIONS')
     return c
 
+
+def _loan_charter(world,obj,clock=None):
+    """Resolve a sourcefree authored institutional history, not an actor's belief.
+
+    Optional succession is independently conditioned in the initial world. It
+    uses the incumbent clock; no timer, auto-return, or new power store. Each
+    successor has a distinct source and exact digest of its predecessor, and
+    may withdraw future lending entirely. Old custody rows are never rewritten.
+    """
+    owner=obj.get('owner'); origin=obj.get('material_source_location')
+    if type(owner) is not str or type(origin) is not str:return None
+    institution=world.get('institutions',{}).get(owner,{})
+    c=institution.get('artifact_loan_charter')
+    history=institution.get('artifact_loan_charter_successions')
+    if c is None and history is None:return None
+    from .world import _effective_material_controller
+    actual,ambiguous=_effective_material_controller(world,origin,world['sites'].get(origin,{}))
+    if ambiguous or actual!=owner:raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CHARTER')
+    if c is not None:_validate_loan_charter(world,origin,c)
+    if history is None:return c
+    if type(history) is not list or not history or c is None:
+        raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+    moment=world['clock'] if clock is None else clock
+    if type(moment) is not int or not 0<=moment<=world['clock']+1:
+        raise ValueError('ARTIFACT_LOAN_INVALID_POLICY_CLOCK')
+    selected=c; prior=c; previous=0; sources={c['source_ref']}; ids={c['id']}
+    for row in history:
+        if (type(row) is not dict or set(row)!={'effective_from','source_ref','prior_charter_digest','charter'}
+                or type(row['effective_from']) is not int or row['effective_from']<=previous
+                or type(row['source_ref']) is not str or not row['source_ref'] or row['source_ref'] in sources
+                or row['prior_charter_digest']!=digest(prior)):
+            raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+        successor=row['charter']
+        if successor is not None:
+            _validate_loan_charter(world,origin,successor)
+            if successor['id'] in ids or successor['source_ref']!=row['source_ref']:
+                raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+            ids.add(successor['id'])
+        elif prior is None:
+            raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+        previous=row['effective_from'];sources.add(row['source_ref']);prior=successor
+        if previous<=moment:selected=successor
+    return selected
+
+
+def _has_loan_succession(world,obj):
+    return 'artifact_loan_charter_successions' in world.get('institutions',{}).get(obj.get('owner'),{})
+
+
+def artifact_return_only(world,obj,active,clock=None):
+    """A previously accepted obligation survives qualified policy replacement.
+
+    Call with the active row from _loan_state. Old outbound permission does
+    not survive; only return to the original deposit site can be attempted.
+    The ordinary independent bodily, entry and structural gates still decide.
+    """
+    current=_loan_charter(world,obj,clock)
+    return bool(active and _has_loan_succession(world,obj) and current!=active['charter_basis'])
+
+
+def _loan_policy_source(world,obj):
+    if not _has_loan_succession(world,obj):return None
+    institution=world['institutions'][obj['owner']]
+    return digest({'world':world['id'],'owner':obj['owner'],'origin':obj['material_source_location'],
+        'initial':institution.get('artifact_loan_charter'),
+        'successions':institution['artifact_loan_charter_successions']})
+
+
 def _custody_id(world,obj,row):
     return stable_id('actual_artifact_custody',{'world':world['id'],'artifact':obj['id'],
         'kind':row['kind'],'clock':row['clock'],'actor':row['actor'],
@@ -281,7 +342,8 @@ def _custody_id(world,obj,row):
         'from_site':row['from_site'],'to_site':row['to_site'],
         'charter_ref':row['charter_ref'],'charter_source':row['charter_source'],
         'charter_basis':row['charter_basis'],
-        'borrower':row['borrower'],'lender':row['lender'],'deadline':row['deadline']})
+        'borrower':row['borrower'],'lender':row['lender'],'deadline':row['deadline'],
+        **({'policy_history_digest':row['policy_history_digest']} if 'policy_history_digest' in row else {})})
 
 def _loan_state(world,obj):
     # Check actual material production and every subsequent custody occurrence;
@@ -298,11 +360,16 @@ def _loan_state(world,obj):
     rows=obj.get('custody_history',[])
     if type(rows) is not list:raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
     offer=None;active=None;last=None;location=origin;holder=owner;at=created
+    succession=_has_loan_succession(world,obj)
+    if succession:_loan_charter(world,obj)  # validate the whole authored chain, including future rows
+    policy_source=_loan_policy_source(world,obj)
     for row in rows:
         if (type(row) is not dict or type(row.get('clock')) is not int or not at<row['clock']<=world['clock']
                 or row.get('kind') not in ARTIFACT_LOAN_ACTIONS or row.get('prior_ref')!=(last['id'] if last else None)
                 or row.get('from_site')!=location or row.get('id')!=_custody_id(world,obj,row)):
             raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
+        if row.get('policy_history_digest')!=policy_source:
+            raise ValueError('ARTIFACT_LOAN_POLICY_HISTORY_SOURCE_DRIFT')
         event=[e for e in world.get('public_history',[]) if e.get('clock')==row['clock']
                and e.get('action')==row['kind'] and e.get('actor')==row['actor']
                and e.get('target')==row['target'] and e.get('object_ref')==obj['id']
@@ -312,8 +379,11 @@ def _loan_state(world,obj):
                 and c.get('custody')==row]
         if len(event)!=1 or len(claims)!=1:raise ValueError('ARTIFACT_LOAN_NO_EXACT_OCCURRENCE')
         op=row['kind']
+        policy=_loan_charter(world,obj,row['clock']) if succession else None
         if op=='OFFER_ARTIFACT_LOAN':
-            if active or (offer and row['clock']<=offer['deadline']) or holder!=owner or location!=origin:
+            if ((succession and row['charter_basis']!=policy) or active
+                    or (offer and row['clock']<=offer['deadline'] and (not succession or offer['charter_basis']==policy))
+                    or holder!=owner or location!=origin):
                 raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
             charter=row['charter_basis']
             if (type(charter) is not dict or row['charter_ref']!=charter.get('id')
@@ -330,12 +400,13 @@ def _loan_state(world,obj):
             if not basis or any(row.get(k)!=basis.get(k) for k in ('borrower','lender','deadline','charter_ref','charter_source','charter_basis')) or row['actor']!=basis['borrower']:
                 raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
             if op=='ACCEPT_ARTIFACT_LOAN':
-                if active or row['target']!=basis['lender'] or row['clock']>basis['deadline'] or row['to_site']!=origin:
+                if ((succession and policy!=basis['charter_basis']) or active or row['target']!=basis['lender']
+                        or row['clock']>basis['deadline'] or row['to_site']!=origin):
                     raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
                 holder=row['borrower'];active=row;offer=None
             elif op=='CARRY_ARTIFACT':
                 if (row['target']!=row['to_site'] or row['to_site'] not in basis['charter_basis']['destinations']
-                        or (row['clock']>basis['deadline'] and row['to_site']!=origin)):
+                        or ((row['clock']>basis['deadline'] or (succession and policy!=basis['charter_basis'])) and row['to_site']!=origin)):
                     raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
                 location=row['to_site']
             else:
@@ -371,23 +442,28 @@ def settle_artifact_custody(world,actors,attempt,location):
     obj=world.get('material_objects',{}).get(ref)
     if type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location or obj.get('visible') is not True:
         return denied('ARTIFACT_NOT_PRESENT')
-    c=_loan_charter(world,obj)
-    if c is None:return denied('NO_ARTIFACT_LOAN_CHARTER')
-    offer,active,last=_loan_state(world,obj);now=world['clock']+1;origin=obj['material_source_location'];dest=location
+    now=world['clock']+1;origin=obj['material_source_location'];dest=location
+    c=_loan_charter(world,obj,now)
+    succession=_has_loan_succession(world,obj)
+    if c is None and not succession:return denied('NO_ARTIFACT_LOAN_CHARTER')
+    offer,active,last=_loan_state(world,obj)
     if op=='OFFER_ARTIFACT_LOAN':
-        if (active or (offer and now<=offer['deadline']) or location!=origin
-                or aid not in c['lenders'] or target not in actors or target==aid
+        if (c is None or active or (offer and now<=offer['deadline'] and (not succession or offer['charter_basis']==c))
+                or location!=origin or aid not in c['lenders'] or target not in actors or target==aid
                 or world['positions'].get(target)!=location):return denied('ARTIFACT_OFFER_NOT_AUTHORIZED')
         lender=aid;borrower=target;deadline=now+c['duration_ticks']
+        contractual=c
     else:
         b=offer if op=='ACCEPT_ARTIFACT_LOAN' else active
-        if not b or aid!=b['borrower'] or b['charter_ref']!=c['id'] or b['charter_source']!=c['source_ref'] or b['charter_basis']!=c:
-            return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        if not b or aid!=b['borrower']:return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        return_only=bool(succession and active and b is active and b['charter_basis']!=c)
+        if b['charter_basis']!=c and not return_only:return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        contractual=b['charter_basis']  # conserve the actual accepted terms, not the new policy
         lender=b['lender'];borrower=b['borrower'];deadline=b['deadline']
         if op=='ACCEPT_ARTIFACT_LOAN':
             if active or target!=lender or location!=origin or now>deadline:return denied('ARTIFACT_OFFER_NO_LONGER_AVAILABLE')
         elif op=='CARRY_ARTIFACT':
-            if target==location or target not in c['destinations'] or (now>deadline and target!=origin):
+            if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
@@ -399,8 +475,9 @@ def settle_artifact_custody(world,actors,attempt,location):
             if target!=lender or location!=origin:return denied('ARTIFACT_RETURN_REQUIRES_ACTUAL_DEPOSIT')
         else:raise ValueError('ARTIFACT_LOAN_UNKNOWN_OPERATION')
     row={'kind':op,'clock':now,'actor':aid,'target':target,'prior_ref':last['id'] if last else None,
-         'from_site':location,'to_site':dest,'charter_ref':c['id'],'charter_source':c['source_ref'],'charter_basis':copy(c),
+         'from_site':location,'to_site':dest,'charter_ref':contractual['id'],'charter_source':contractual['source_ref'],'charter_basis':copy(contractual),
          'borrower':borrower,'lender':lender,'deadline':deadline}
+    if succession:row['policy_history_digest']=_loan_policy_source(world,obj)
     row['id']=_custody_id(world,obj,row)
     obj.setdefault('custody_history',[]).append(row)
     if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower

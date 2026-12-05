@@ -183,8 +183,12 @@ def actor_access(actor,world):
     # A publicly posted objective practice can make participation feasible
     # without implying the person already cares about this institution.
     if actor['body']['sensor'] >= .05:
-        env += [v['operation'] for v in current_institutional_opportunities(
-            world,actor['id'],location)]
+        institutional=current_institutional_opportunities(world,actor['id'],location)
+        env += [v['operation'] for v in institutional]
+        if any(v['operation']=='SIGN_HALL_PETITION' for v in institutional):
+            from .historical_collective_formation import projected_petition_opportunity
+            opportunity=projected_petition_opportunity(world,actor,location)
+            if opportunity: cues.append(opportunity)
     if any(c.get('kind')=='coactor_present' for c in cues):
         env.append('PLEDGE_CARE')
     if actor['body']['sensor'] >= .05 and can_make(world,actor['id'],location):
@@ -300,6 +304,8 @@ def compose(constitution,access,limit=50):
         formation=f.get('historical_formation') or {}
         from .historical_relational_formation import relational_basis_available
         if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
+        from .historical_collective_formation import collective_basis_available
+        if not collective_basis_available(constitution,access,formation.get('collective_opening_basis')):return False
         basis=formation.get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():

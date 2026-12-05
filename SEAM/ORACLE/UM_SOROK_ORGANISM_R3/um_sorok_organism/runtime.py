@@ -14,6 +14,7 @@ from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
+from .historical_collective_formation import received_collective_opening, possible_collective_formation
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -1317,7 +1318,9 @@ class ConstitutiveRuntime:
             # An action changes the opportunities and signals subsequently
             # accessible to its author. We retain the actually received path,
             # without inventing the counterfactual evidence they did not meet.
+            collective_opening=received_collective_opening(actors[aid],experience,world,summary,objective_ref)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -1638,6 +1641,8 @@ class ConstitutiveRuntime:
                     possible_notice_expectations(actors[aid],experience,objective_ref)),
                 'historically_possible_notice_revisions':copy(
                     possible_notice_revisions(actors[aid],experience,objective_ref)),
+                **({'historically_possible_collective_formations':collective_formations}
+                   if (collective_formations:=possible_collective_formation(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_public_procedure_learning':copy(
                     institutional_learning),
                 'historically_possible_institutional_relational_differences':copy(

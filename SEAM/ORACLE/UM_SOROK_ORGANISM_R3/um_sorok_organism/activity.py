@@ -371,6 +371,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         if p.get('symbolic_means_basis') is not None:
             from .historical_symbolic_means import symbolic_basis_available
             if not symbolic_basis_available(constitution,encounter,p['symbolic_means_basis']):continue
+        if p.get('collective_opening_basis') is not None:
+            from .historical_collective_formation import collective_basis_available
+            if not collective_basis_available(constitution,encounter,p['collective_opening_basis']):continue
         ordinary=p.get('ordinary_vocal_genesis_basis')
         if ordinary is not None and not ordinary_vocal_project_site(
                 ordinary_project_actor_view(constitution),p,
