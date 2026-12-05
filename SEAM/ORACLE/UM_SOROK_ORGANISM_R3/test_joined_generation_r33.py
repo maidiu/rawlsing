@@ -13,6 +13,7 @@ from neighbor_runtime import NeighborEncounter
 import mii
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import newborn,canonical
+from um_sorok_organism.organism import eligible
 from um_sorok_organism.semantics import HeuristicSemanticProvider,ValidatingSemanticService
 from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider
 from modern_generation_port_r28 import (
@@ -33,8 +34,9 @@ def address():
             "rank_by":"LATEST_PERSONALLY_SENSED_REGULATION"}
 
 class LifeCheckpoint:
-    def __init__(self,sid,*,acquire=True,resumed=False):
+    def __init__(self,sid,*,acquire=True,resumed=False,defer_recovery=False):
         self.sid=sid;self.acquire=acquire;self.resumed=resumed;self.requests=[]
+        self.defer_recovery=defer_recovery
     def call(self,r):
         self.requests.append(r);ctx=r["context"];t=ctx["clock"];n=len(self.requests)
         ret=retro(r)
@@ -59,7 +61,8 @@ class LifeCheckpoint:
                  e("orient2",4,"nadia",{"nadia":child([action("ORIENT")])})]
         else:
             span=70 if self.resumed else 100
-            first=e("ordinary",span+1,"father",{"father":policy([care("nadia"),action("REST"),action("WAIT")]),
+            father_actions=[care("nadia"),action("WAIT")] if self.defer_recovery else [care("nadia"),action("REST"),action("WAIT")]
+            first=e("ordinary",span+1,"father",{"father":policy(father_actions),
                                                    "nadia":child([])},span=span)
             first["circumstances"]["period_ref"]="care"
             out=[first,e("mother",span+2,"mother",{"mother":policy([care("nadia"),action("REST"),action("WAIT")]),
@@ -116,7 +119,7 @@ class JoinedGenerationCourt(unittest.TestCase):
     def generation(self,rt,folder,p,**kw):
         folder.mkdir(exist_ok=True)
         return ModernGenerationCourt.generation(self,rt,folder,"mother",p,**kw)
-    def setup(self,db,extra_projects=None):
+    def setup(self,db,extra_projects=None,*,high_care_load=False):
         calls=[]
         class Constructor(HeuristicSemanticProvider):
             def propose(self,task,p):
@@ -139,13 +142,14 @@ class JoinedGenerationCourt(unittest.TestCase):
             "counterpart_id":"father","counterpart_name":"Father","counterpart_packet":None,
             "child_id":"nadia","child_name":"Nadia","prior_shared_effects":"RETAIN_EXISTING_ACTUAL_HISTORY"}])["source_seal_id"]
         procs=[]
-        for aid,begin,end in [("mother",9,54),("father",19,99)]:
+        for aid,begin,end in [("mother",9,54),("father",19,213 if high_care_load else 99)]:
+            heavy=high_care_load and aid=="father"
             src=rt.register_historical_routine_source({"kind":"QUALIFIED_REPRODUCTIVE_CARE","actor":aid,
-                "location":"home","start_clock":begin,"end_clock":end,"max_hours_per_active_day":2,
+                "location":"home","start_clock":begin,"end_clock":end,"max_hours_per_active_day":4 if heavy else 2,
                 "description":"bounded fictional care premise, not willingness"})
             procs.append({"kind":"QUALIFIED_REPRODUCTIVE_CARE","actor":aid,"location":"home",
-                          "source_ref":src["source_ref"],"recipient":"nadia","hours_per_active_day":1.,
-                          "provisional_exposure_fraction":.25})
+                          "source_ref":src["source_ref"],"recipient":"nadia","hours_per_active_day":4. if heavy else 1.,
+                          "provisional_exposure_fraction":1. if heavy else .25})
         # Actual actor-specific reception conditions, not authored awareness.
         rt.register_sourcefree_recursive_encounter_paths({"grade":"SOURCEFREE_TEST_ONLY",
              "source_ref":"fictional:joined:hearing","paths":[{"observer":"mother","source_actor":"father",
@@ -156,10 +160,17 @@ class JoinedGenerationCourt(unittest.TestCase):
         self.joined_course(False)
     def test_joined_historical_and_one_response_live_same_ledger(self):
         self.joined_course(True)
-    def joined_course(self,one_response):
+    def test_historically_exhausted_father_recovers_in_live_mode(self):
+        self.joined_course(False,exhausted=True)
+    def test_historically_exhausted_father_recovers_in_one_response_mode(self):
+        self.joined_course(True,exhausted=True)
+    def joined_course(self,one_response,*,exhausted=False):
+        # A heavier source-qualified care course plus a controlled decision to
+        # defer rest creates the adverse history. No body writes or fabricated
+        # episodes. Original history retains its lawful historical REST.
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d);db=root/"life.sqlite";rt,sid,catalog,constructors=self.setup(db)
-            p=LifeCheckpoint(sid);args={"family_sources":(sid,),"period_catalog":catalog,"qualified_interval_cuts":True}
+            root=Path(d);db=root/"life.sqlite";rt,sid,catalog,constructors=self.setup(db,high_care_load=exhausted)
+            p=LifeCheckpoint(sid,defer_recovery=exhausted);args={"family_sources":(sid,),"period_catalog":catalog,"qualified_interval_cuts":True}
             hist=root/"historical";g=self.generation(rt,hist,p,**args)
             try:
                 first=g.bootstrap()
@@ -177,9 +188,10 @@ class JoinedGenerationCourt(unittest.TestCase):
             for i in range(3):
                 rt=ConstitutiveRuntime(str(db));g=self.generation(rt,hist,p,**args)
                 try:
-                    g.advance();self.assertEqual(rt.ledger.actor("nadia")[1]["age_days"],100*(i+1))
+                    advanced=g.advance();self.assertEqual(rt.ledger.actor("nadia")[1]["age_days"],100*(i+1))
                     self.assertTrue(rt.verify()["valid"])
                     if i==2:
+                        self.assertEqual(advanced["records"][0]["objective"]["attempt"],"WAIT" if exhausted else "REST")
                         g.finish();handoff=g.terminal_handoff()
                         self.assertEqual(len(g.owner.checkpoint_receipts()),6)
                         before=deepcopy(rt.ledger.actors());prefix=rt.ledger.events()
@@ -189,11 +201,13 @@ class JoinedGenerationCourt(unittest.TestCase):
             # Existing live owner/transport, separate from generation checkpoints.
             # The visitor acts only through actual authored commands.
             phase={"target":"visitor"}
+            lexical_offers=[]
             def mock(req):
                 doc=json.loads(req["messages"][1]["content"]);task=doc["task"];packet=doc["actor_source_packet"]
                 if task=="actor_attempt":
                     opts=[q for q in packet.get("addressed_lexical_options",[]) if
                           q.get("world_request",{}).get("addressed_party_ref")==phase["target"] and q.get("project_id")]
+                    lexical_offers.append(len(opts))
                     if len(opts)==1:
                         ans={"task":task,"practical_option_id":opts[0]["option_id"],"speech_intent":"Greet the actual visitor."}
                     else:
@@ -218,6 +232,7 @@ class JoinedGenerationCourt(unittest.TestCase):
                     self.assertEqual(doc["principal"],"father")
                     opts=[q for q in packet.get("addressed_lexical_options",[]) if
                         q.get("world_request",{}).get("addressed_party_ref")=="visitor" and q.get("project_id")]
+                    lexical_offers.append(len(opts))
                     acts=([{"action":"SPEAK","pool":"addressed_lexical_options","option_match":{
                          "project_id":opts[0]["project_id"],"world_request":{"addressed_party_ref":"visitor"}},
                          "speech_intent":"Greet the actual visitor."}] if len(opts)==1 else [])
@@ -248,19 +263,33 @@ class JoinedGenerationCourt(unittest.TestCase):
                          "sightline":"unobstructed","hearing":True,"sound_path":"audible"}
                          for a in ("father","mother","nadia")}},request_id="geometry")
                 self.assertEqual(n.contribute("enter","MOVE",destination="home")["status"],"PERFORMED")
-                # The prior 300-day trajectory actually leaves father fatigued.
-                # Respect his body's refusal of SPEAK. Rest is selected via
-                # the real actor policy; no injected state or forced greeting.
+                # Check the actual inherited body before any live selection.
+                # The old unconditional REST expectation depended on a period
+                # rest floor minting reserve; both real historical outcomes
+                # now retain an explicit causal discriminating assertion.
+                entry_body=rt.ledger.actor("father")[1]["body"]
+                self.assertEqual(entry_body,before["father"]["body"])
+                self.assertEqual(eligible(entry_body,"SPEAK"),(False,"FATIGUE") if exhausted else (True,"ELIGIBLE"))
                 attempts=[];expression_calls=None
+                live_rest=[entry_body["rest"]]
                 for _ in range(3):
                     old_count=wire.usage_snapshot()["total"]
                     out=live.owner_actor_beat(n,"father") if live else n.independent_actor_beat("father")
                     attempts.append(out["attempt"])
+                    live_body=rt.ledger.actor("father")[1]["body"]
+                    live_rest.append(live_body["rest"])
+                    if out["attempt"]=="REST":
+                        self.assertEqual(out["status"],"PERFORMED")
+                        self.assertGreater(live_body["rest"],live_rest[-2])
+                        self.assertEqual(eligible(live_body,"SPEAK"),(True,"ELIGIBLE"))
                     if out["attempt"]=="SPEAK":
                         expression_calls=(live.custody.receipts()[-1]["local_semantic_tasks"]["expression"] if live else
                             sum(x["task"]=="expression" for x in wire.usage_snapshot()["receipts"][old_count:]))
                         break
-                self.assertEqual(attempts[0],"REST")
+                self.assertEqual(attempts,["REST","SPEAK"] if exhausted else ["SPEAK"])
+                self.assertEqual(lexical_offers,[0,1] if exhausted else [1])
+                print("R33_EMBODIED_HISTORY "+json.dumps({"exhausted":exhausted,"one_response":one_response,
+                    "entry_rest":entry_body["rest"],"attempts":attempts,"live_rest":live_rest,"lexical_offers":lexical_offers},sort_keys=True))
                 self.assertEqual(out["attempt"],"SPEAK")
                 self.assertEqual(out["status"],"PERFORMED")
                 self.assertEqual(expression_calls,1)
