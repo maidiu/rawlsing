@@ -1,0 +1,37 @@
+name: GOLDDUST bounded generated economic court R1
+on:
+  push:
+    branches:
+      - agent/golddust-economic-court-r1-20261204
+permissions:
+  contents: read
+jobs:
+  physical-schedule:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pandas pyreadstat pyarrow duckdb psutil
+      - name: Exact inherited runtime and generated-only scheduling court
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          test "$(git hash-object rawlsing_next/pre553_country_numeric_carrier.py)" = 940674ebde1e7e42b5cacf207bac9c5901bbff5d
+          test "$(git hash-object rawlsing_next/pre553_physical_decoder.py)" = ebebe14b496d17a7d6cd1f2b58e6fefa9b1545
+          test "$(git hash-object tools/pyat_country_campaign_court.py)" = b6e6aae479eca75c86c77d641e9b612d25078c0c
+          mkdir -m 700 "$RUNNER_TEMP/golddust-economic"
+          python -B WORKER_RETURNS/GOLDDUST_ECONOMIC_COURT_R1/physical_schedule_court.py run "$RUNNER_TEMP/golddust-economic"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-economic-receipts
+          path: |
+            ${{ runner.temp }}/golddust-economic/result.json
+            ${{ runner.temp }}/golddust-economic/resources-*.json
+            ${{ runner.temp }}/golddust-economic/verify-resources-*.json
+            ${{ runner.temp }}/golddust-economic/pending-*/build.json
+          if-no-files-found: warn
