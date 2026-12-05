@@ -305,6 +305,8 @@ def compose(constitution,access,limit=50):
             from .historical_routine_reorganization import method_standing
             if not method_standing(constitution,f):return False
         formation=f.get('historical_formation') or {}
+        from .historical_routine_reorganization import method_formation_sources_standing
+        if not method_formation_sources_standing(constitution,formation):return False
         from .historical_relational_formation import relational_basis_available
         if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
         from .historical_collective_formation import collective_basis_available

@@ -20,6 +20,9 @@ import test_h19_m2_nourished_continuation as h19
 
 class DevelopmentalReconstitution(unittest.TestCase):
     def test_child_acquired_method_becomes_means_of_further_acquisition(self):
+        self.child_course()
+
+    def child_course(self, continuation=None):
         h = h19.NourishedContinuation()
         ctl = {'phase': 'quiet', 'op': 'REST', 'feed': True, 'admit': True,
                'offers': [], 'revision_methods': []}
@@ -228,6 +231,8 @@ class DevelopmentalReconstitution(unittest.TestCase):
                               'later_supported_hours', final['supported_practice_doses'][0]['supported_hours'], flush=True)
                     finally:
                         rt.close()
+                    if continuation is not None and mode == 'supported':
+                        continuation(db)
 
 
 if __name__ == '__main__':

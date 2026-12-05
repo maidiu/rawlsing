@@ -87,11 +87,21 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     previous_events = {e['event_ref'] for e in prior}
     source_forms = actor['forms']
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
+    method_uses=[]
     for fid in source_refs:
         f = source_forms[fid]
         from .bounded_adult_history import adult_basis_available
         require(adult_basis_available(actor,f.get('adult_historical_basis')),
                 'SEVERED_ADULT_HISTORICAL_FORM')
+        method_use=None
+        if f.get('routine_reorganization_basis'):
+            # Explicitly recruiting a historically learned method as a source
+            # for another organization needs its *actual* earlier exercise,
+            # not just the method's words or a matching sign.
+            from .historical_routine_reorganization import exercised_method_source_rows
+            uses=exercised_method_source_rows(actor,f,experience['location'],experience['clock'],prior_refs)
+            require(bool(uses),'UNEXERCISED_REGULATORY_METHOD_SOURCE')
+            method_use=uses[0];method_uses.append(method_use)
         origins = set(f.get('origin', []))
         # A pre-world recruited adult form may constitute a selected project
         # whose actual result supplies a different sign. This is a source
@@ -106,7 +116,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
                 for l in actor.get('activity_links',[])))
         require(f.get('actor', actor['id']) == actor['id'] and origins and
                 event_ref not in origins and
-                (origins & previous_events or pre_event_adult_link or
+                (origins & previous_events or pre_event_adult_link or method_use is not None or
                  {t.casefold() for t in f.get('cues', [])} & available_terms),
                 'UNRELATED_SOURCE_FORM')
         # A prior dormant form can contribute historical vocabulary, not
@@ -165,6 +175,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
                            'source_actor':c.get('source_actor')} for c in selected],
         'prior_episodes':[{'ref':e['id'],'event':e['event_ref'],'experience_ref':e['experience_ref']} for e in prior],
         'source_form_refs':copy(source_refs),'activity_refs':copy(activity_refs),
+        **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
@@ -273,4 +284,6 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
                 **({'newly_composed_means':copy(symbolic)} if symbolic else {}),
                 'received_sign_refs':
                     [q['ref'] for q in receipt['received_signs']],
+                **({'regulatory_method_uses':copy(receipt['regulatory_method_uses'])}
+                   if receipt.get('regulatory_method_uses') else {}),
                 'not_an_actor_self_account':True,'not_future_other_consent':True}}

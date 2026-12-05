@@ -365,6 +365,13 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        undertaking=p.get('historical_undertaking_basis') or {}
+        source_form=constitution.forms.get(undertaking.get('form_ref'),{})
+        formation=source_form.get('historical_formation') or {}
+        if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
+            from .historical_routine_reorganization import method_formation_sources_standing
+            if (undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses')
+                    or not method_formation_sources_standing(constitution,formation)):continue
         if p.get('source_product_takeup_basis') is not None:
             from .historical_productive_source import product_project_available
             if not product_project_available(constitution,p,encounter.location):continue

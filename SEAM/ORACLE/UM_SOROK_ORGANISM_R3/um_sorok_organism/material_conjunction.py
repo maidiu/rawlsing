@@ -13,13 +13,60 @@ NUTRITION_SUPPORT_GRADE='EXPLICIT_SOURCEFREE_PRACTICE_NUTRITION_MODEL'
 
 def validate_practice_nutrition_model(model):
     """Bounded authored aggregate practice premise, not measured physiology."""
-    if (type(model) is not dict or set(model)!={'grade','source_ref','minimum_nutrition'}
+    if (type(model) is not dict or not {'grade','source_ref','minimum_nutrition'}<=set(model)<=
+            {'grade','source_ref','minimum_nutrition','settlement_rhythm'}
             or model['grade']!=NUTRITION_SUPPORT_GRADE
             or type(model['source_ref']) is not str or not model['source_ref'].strip()
             or type(model['minimum_nutrition']) not in (int,float)
             or not math.isfinite(model['minimum_nutrition']) or not 0<model['minimum_nutrition']<=1):
         raise ValueError('PRACTICE_NUTRITION_MODEL_UNQUALIFIED')
+    if 'settlement_rhythm' in model:
+        rhythm=model['settlement_rhythm']
+        if (type(rhythm) is not dict or set(rhythm)!={'from_clock','through_clock','interval_days'}
+                or any(type(rhythm[k]) is not int for k in rhythm)
+                or not 0<=rhythm['from_clock']<rhythm['through_clock']<=rhythm['from_clock']+3650
+                or not 1<=rhythm['interval_days']<=90):
+            raise ValueError('REPRODUCTION_SETTLEMENT_RHYTHM_UNQUALIFIED')
     return copy(model)
+
+
+def practice_nutrition_model(world,site):
+    """Read the existing world-authored model, never a person's proposal."""
+    local=world['sites'][site]
+    pins=world.get('structural_history_origin',{}).get('practice_nutrition_support',{})
+    if 'practice_nutrition_support' not in local:
+        if site in pins:raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
+        return None
+    model=validate_practice_nutrition_model(local['practice_nutrition_support'])
+    if pins.get(site)!=digest(model):raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
+    return model
+
+
+def reproduction_settlement_limits(world,processes,clock):
+    """Prospective finite boundaries for an existing material supply course.
+
+    No new scheduler, promised meal, stock, recipient benefit or assent.
+    The clock owner may cut an unordered period; only its actual independent
+    material allocation settles whatever is feasible. Earlier interruptions
+    never reset the authored phase. Expiry is itself a boundary.
+    """
+    kinds={'QUALIFIED_MATERIAL_FEEDING','QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE'}
+    sites={p['location'] for p in processes if type(p) is dict and p.get('kind') in kinds
+           and p.get('location') in world['sites']}
+    result=[]
+    for site in sorted(sites):
+        model=practice_nutrition_model(world,site)
+        if model is None or 'settlement_rhythm' not in model:continue
+        rhythm=model['settlement_rhythm'];origin= rhythm['from_clock'];expiry=rhythm['through_clock']
+        if clock>=expiry:continue
+        boundary=(origin if clock<origin else
+                  min(expiry,origin+((clock-origin)//rhythm['interval_days']+1)*rhythm['interval_days']))
+        result.append({'location':site,'source_ref':model['source_ref'],'model_digest':digest(model),
+            'next_boundary':boundary,'settlement_rhythm':copy(rhythm),
+            'material_source_refs':sorted({p['source_ref'] for p in processes
+                  if type(p) is dict and p.get('kind') in kinds and p.get('location')==site}),
+            'not_actual_delivery_or_personal_experience':True})
+    return result
 
 
 def admit_authored_structural_history(world, actor_ids, spec):
@@ -44,8 +91,19 @@ def admit_authored_structural_history(world, actor_ids, spec):
     if type(nutrition) is not dict or not set(nutrition)<=set(world['sites']):
         raise ValueError('PRACTICE_NUTRITION_MODEL_UNKNOWN_SITE')
     nutrition={site:validate_practice_nutrition_model(model) for site,model in nutrition.items()}
+    if any(model.get('settlement_rhythm',{}).get('from_clock',world['clock'])<world['clock']
+           for model in nutrition.values()):
+        raise ValueError('REPRODUCTION_SETTLEMENT_RHYTHM_RETROACTIVE')
     if any('practice_nutrition_support' in world['sites'][site] for site in nutrition):
         raise ValueError('PRACTICE_NUTRITION_MODEL_ALREADY_CONDITIONED')
+    # Independently authored later structural history must not silently erase
+    # an earlier site's material premise. Preserve only these verified pins;
+    # the existing position/rule authority semantics remain unchanged.
+    previous_pins=copy(world.get('structural_history_origin',{}).get('practice_nutrition_support',{}))
+    if not set(previous_pins)<=set(world['sites']):
+        raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
+    for site in previous_pins:practice_nutrition_model(world,site)
+    all_pins={**previous_pins,**{site:digest(model) for site,model in sorted(nutrition.items())}}
     positions=copy(spec['positions']);rules=copy(spec['rules'])
     ids=set()
     for row in positions:
@@ -91,7 +149,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
             'grade':spec['grade'],'native_structural_authority':False,
             'position_refs':[p['id'] for p in positions],
             'rule_refs':[p['id'] for p in rules],
-            **({'practice_nutrition_support':{site:digest(model) for site,model in sorted(nutrition.items())}} if nutrition else {})}
+            **({'practice_nutrition_support':all_pins} if all_pins else {})}
 
 
 def _valid_material_condition_clause(clause):

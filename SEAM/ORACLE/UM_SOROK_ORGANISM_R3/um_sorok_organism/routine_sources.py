@@ -683,6 +683,13 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
               'basis':copy(basis),'effective_dose':effective,
               'interpretive_hypothesis':meaning,'not_retroactive_or_actor_self_report':True,
               **({'regulatory_method_ref':method} if method is not None else {})}
+    if method is not None:
+        form=actor['forms'][method]
+        if form['routine_reorganization_basis']['location']!=basis['location']:
+            from .historical_routine_reorganization import cross_setting_method_basis
+            transfer=cross_setting_method_basis(actor,form,basis)
+            if transfer is None:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD_TRANSFER')
+            revision['regulatory_method_transfer_basis']=transfer
     row.setdefault('revisions',[]).append(revision)
     return {'kind':'REVISE_RECURRENT_ROUTINE','status':'ADMITTED_SOURCEFREE_FICTIONAL',
             'routine_ref':row['id'],'project_ref':project['id'],'revision_ref':revision['id'],
