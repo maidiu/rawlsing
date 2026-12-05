@@ -258,6 +258,8 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
             **({'witnessed_relational_basis':copy(triadic)} if triadic else {}),
             **({'collective_opening_basis':copy(receipt['collective_opening_basis'])}
                if receipt.get('collective_opening_basis') else {}),
+            **({'witnessed_autonomy_basis':copy(receipt['witnessed_autonomy_basis'])}
+               if receipt.get('witnessed_autonomy_basis') else {}),
             **({'resumed_care_basis':copy(receipt['resumed_care_basis'])}
                if receipt.get('resumed_care_basis') else {}),
             'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,

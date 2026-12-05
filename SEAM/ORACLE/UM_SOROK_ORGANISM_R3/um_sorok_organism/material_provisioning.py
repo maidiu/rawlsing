@@ -92,7 +92,9 @@ def qualify_feeding(world,actors,process,start,days):
         "giver":giver,"recipient":recipient,
         "source":process["source_ref"],"location":loc,
         "origin":origin,"start":start,"days":days})
+    policy=(process.get('source_registry_confirmation') or {}).get('feeding_policy')
     return {
+        **({'feeding_policy':policy} if policy else {}),
         "id":key,"giver":giver,"recipient":recipient,"location":loc,
         "origin":origin,"source_ref":process["source_ref"],
         "requested_units":str(requested),
@@ -132,7 +134,55 @@ def _allocate(pool, claims):
     return list(zip(claims,amounts))
 
 
-def settle_provisioning(world, actors, allocation):
+def plan_supplemental_feeding(world,actors,allocation):
+    """A bounded opt-in material arrangement, not automatic emancipation.
+
+    Only a separately qualified own-food EAT course with an exclusive held
+    stock pool can offset this one authored supplementary FEED course. The
+    child must actually consume the planned units at settlement. No inference
+    of future ability, perceived obligation, or another's unobserved choice.
+    Reserve the full time envelope; released effort cannot finance any other
+    same-period activity. Ordinary care and non-opt-in feeding are untouched.
+    """
+    from .routine_sources import SUPPLEMENTAL_FEEDING_POLICY
+    start=allocation['start_clock'];days=allocation['days']
+    processes=[p for p in allocation['qualified'] if p['kind'] in (PROVISION_KIND,SELF_MEAL_KIND)]
+    if not any((p.get('source_registry_confirmation') or {}).get('feeding_policy') for p in processes):return {}
+    claims=[qualify_feeding(world,actors,p,start,days) for p in processes]
+    if len({c['id'] for c in claims})!=len(claims):raise ValueError('PROVISION_DUPLICATE_SOURCE_CLAIM')
+    plan={};seen=set()
+    for claim in sorted(claims,key=lambda c:c['id']):
+        if not claim.get('feeding_policy'):continue
+        r=claim['recipient'];ref=claim['source_ref'];loc=claim['location']
+        if (claim['feeding_policy']!=SUPPLEMENTAL_FEEDING_POLICY or r in seen or ref in plan):
+            raise ValueError('SUPPLEMENTAL_FEEDING_AMBIGUOUS_COURSE')
+        seen.add(r)
+        own=[c for c in claims if c['recipient']==r and c['location']==loc and c.get('self_meal') and c['origin']=='GIVER_HELD_FOOD']
+        pool=[c for c in claims if c['origin']=='GIVER_HELD_FOOD' and c['giver']==r]
+        # With multiple or competing own-pool claims, do not assume a priority
+        # over others. Retain the full supplementary course conservatively.
+        own_delivery=Decimal(0);own_refs=[];reason='NO_EXCLUSIVE_QUALIFIED_OWN_FOOD_COURSE'
+        if len(own)==len(pool)==1:
+            meal=own[0]
+            own_delivery=min(_available(world,meal['origin'],r,loc),Decimal(meal['requested_units']))
+            own_refs=[meal['id']];reason='EXCLUSIVE_QUALIFIED_OWN_FOOD_COURSE'
+        requested=Decimal(claim['requested_units']);offset=min(requested,own_delivery)
+        residual=requested-offset
+        hours=Decimal(str(claim['modeled_labor_hours']))
+        residual_hours=(hours*residual/requested).quantize(UNIT,rounding=ROUND_UP)
+        row={'feeding_policy':SUPPLEMENTAL_FEEDING_POLICY,'source_ref':ref,
+             'giver':claim['giver'],'recipient':r,'claim_ref':claim['id'],
+             'own_meal_claim_refs':own_refs,'qualified_own_food_delivery_units':float(own_delivery),
+             'original_requested_food_units':float(requested),'substituted_own_food_units':float(offset),
+             'supplemental_requested_food_units':float(residual),
+             'reserved_feeding_hours':float(hours),'modeled_supplemental_hours':float(residual_hours),
+             'released_effort_hours_not_reallocated':float(hours-residual_hours),
+             'qualification':reason,'no_consent_or_further_time_use_inferred':True}
+        plan[ref]=row
+    return plan
+
+
+def settle_provisioning(world, actors, allocation, *, supplemental=None):
     """World-owned scarce stocks settle before actor developmental inference.
 
     All pools and IDs validated before mutation. The caller uses its existing
@@ -142,6 +192,16 @@ def settle_provisioning(world, actors, allocation):
     procs=[p for p in allocation["qualified"]
            if p.get("kind") in (PROVISION_KIND,SELF_MEAL_KIND)]
     claims=[qualify_feeding(world,actors,p,start,days) for p in procs]
+    current_plan=plan_supplemental_feeding(world,actors,allocation)
+    if supplemental is not None and supplemental!=current_plan:
+        raise ValueError('SUPPLEMENTAL_FEEDING_INTERVENING_WORLD_CHANGE')
+    supplemental=current_plan
+    for claim in claims:
+        plan=supplemental.get(claim['source_ref'])
+        if plan:
+            if claim['id']!=plan['claim_ref']:raise ValueError('SUPPLEMENTAL_FEEDING_CLAIM_MISMATCH')
+            claim['requested_units']=str(Decimal(str(plan['supplemental_requested_food_units'])))
+            claim['modeled_labor_hours']=plan['modeled_supplemental_hours']
     if len({c["id"] for c in claims})!=len(claims):
         raise ValueError("PROVISION_DUPLICATE_SOURCE_CLAIM")
     pools={}
@@ -207,7 +267,10 @@ def settle_provisioning(world, actors, allocation):
                 "nominal_recipient_nutrition_gain_model":float(nominal),
                 "actual_recipient_nutrition_gain":0.0,
                 "nutrition_allocation_policy":"PROPORTIONAL_SIMULTANEOUS_BODILY_CAPACITY_R1",
+                **({'supplemental_feeding_basis':copy(supplemental[claim['source_ref']])}
+                   if claim['source_ref'] in supplemental else {}),
                 "material_status":(
+                    "OWN_PROVISION_COVERED_SUPPLEMENT" if requested==0 and claim['source_ref'] in supplemental else
                     "INSTITUTIONAL_RIGHTS_DENIED" if denied else
                     "FULLY_PROVISIONED" if shortage==0 else
                     "PARTIALLY_PROVISIONED" if amount>0 else
@@ -220,6 +283,16 @@ def settle_provisioning(world, actors, allocation):
                 "no_actor_causal_comprehension_inferred":True,
                 "policy":"PROPORTIONAL_DECLARED_CLAIMS_R1",
                 "grade":"SOURCEFREE_QUALIFIED_MATERIAL_PROVISIONING"})
+    # Verify actual material delivery, not just the standing EAT source,
+    # before any world/body change. Qualified plan must survive settlement.
+    for plan in supplemental.values():
+        own=[r for r in outcomes if r['claim_ref'] in plan['own_meal_claim_refs']]
+        if (len(own)!=len(plan['own_meal_claim_refs']) or
+                any(not r.get('self_meal') or r['recipient']!=plan['recipient'] for r in own) or
+                sum((Decimal(str(r['consumed_food_units'])) for r in own),Decimal(0))!=Decimal(str(plan['qualified_own_food_delivery_units']))):
+            raise ValueError('SUPPLEMENTAL_FEEDING_ACTUAL_OWN_DELIVERY_MISMATCH')
+        receipt=next(r for r in outcomes if r['claim_ref']==plan['claim_ref'])
+        receipt['supplemental_feeding_basis']['actual_own_meal_period_refs']=[r['id'] for r in own]
     # An unordered aggregate period provides no evidence that the first
     # iterated source fed first. Allocate limited bodily headroom among
     # simultaneous modeled effects, separately from physical food delivery.

@@ -20,7 +20,7 @@ def supporter_claim_key(proc):
         'practice_claim':claim_key(proc),'supporter':proc['support_actor']})
 
 
-def plan_reserve(world, actors, allocation):
+def plan_reserve(world, actors, allocation, *, supplemental=None):
     days=allocation['days']; start=allocation['start_clock']
     by_actor={}; claims={}; receipts={}; care={}
     for p in allocation['qualified']:
@@ -34,12 +34,19 @@ def plan_reserve(world, actors, allocation):
             continue
         eligible(actors[aid]['body'],'WAIT')
         hours=p['hours_per_active_day']*p['provisional_exposure_fraction']*days
+        supplement=(supplemental or {}).get(p['source_ref'])
+        if supplement is not None:
+            if kind!='QUALIFIED_MATERIAL_FEEDING':raise ValueError('SUPPLEMENTAL_RESERVE_WRONG_KIND')
+            hours=supplement['modeled_supplemental_hours']
         nominal=round(min(.12,hours*.00012) if kind=='QUALIFIED_REPRODUCTIVE_CARE'
                       else hours*.00012,5)
         key=claim_key(p)
         if key in claims:raise ValueError('PERIOD_RESERVE_DUPLICATE_CLAIM')
         row={'id':key,'actor':aid,'source_ref':p['source_ref'],'kind':kind,
              'requested_units':str(Decimal(str(nominal))), 'modeled_hours':round(hours,5)}
+        if supplement is not None:
+            row.update(reserved_feeding_hours=supplement['reserved_feeding_hours'],
+                released_effort_hours_not_reallocated=supplement['released_effort_hours_not_reallocated'])
         claims[key]=row;by_actor.setdefault(aid,[]).append(row)
         if kind=='QUALIFIED_ROUTINE_PRACTICE' and p.get('mode')=='ASSISTED_COMPONENT_PRACTICE':
             supporter=p['support_actor'];eligible(actors[supporter]['body'],'WAIT')

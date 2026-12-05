@@ -16,6 +16,7 @@ from .development import admit, recurring_provisional_growth, possible_practice_
 from .historical_memory_access import possible_memory_reaccess
 from .historical_collective_formation import received_collective_opening, possible_collective_formation
 from .historical_recovery_formation import received_resumed_care, possible_recovery_formation
+from .historical_witnessed_autonomy import received_witnessed_autonomy, possible_autonomy_formation
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -1168,6 +1169,13 @@ class ConstitutiveRuntime:
                     and c.get('kind') in ('performed_care','performed_feed','performed_impose')
                     and c.get('source_actor')!=aid and c.get('actor_accessible_target_ref')!=aid
                     for person in (c.get('source_actor'),c.get('actor_accessible_target_ref'))}
+                # A directly visible meal can likewise carry its visible
+                # eater's co-presence, not the eater's private food source.
+                if summary.get('action')=='EAT' and summary.get('status')=='PERFORMED':
+                    witnessed_people.update(c.get('source_actor') for c in personal_cues
+                        if c.get('id')==primary_cue_ref and c.get('kind')=='performed_eat'
+                        and c.get('source_actor')==summary.get('actor')
+                        and c.get('modality')=='visual' and c.get('private_to') is None)
                 personal_cues += [c for c in access.cues if c.get('kind')=='coactor_present'
                     and c.get('source_actor') in witnessed_people]
             if participated:
@@ -1320,8 +1328,10 @@ class ConstitutiveRuntime:
             # accessible to its author. We retain the actually received path,
             # without inventing the counterfactual evidence they did not meet.
             collective_opening=received_collective_opening(actors[aid],experience,world,summary,objective_ref)
+            autonomy=received_witnessed_autonomy(actors[aid],experience,objective_ref,summary)
             actors[aid].setdefault('evidence_paths',[]).append({
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
+                **({'witnessed_autonomy_basis_analytic_only':autonomy} if autonomy else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),
@@ -1647,6 +1657,8 @@ class ConstitutiveRuntime:
                     possible_notice_revisions(actors[aid],experience,objective_ref)),
                 **({'historically_possible_collective_formations':collective_formations}
                    if (collective_formations:=possible_collective_formation(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_autonomy_formations':autonomy_formations}
+                   if (autonomy_formations:=possible_autonomy_formation(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_recovery_formations':recovery_formations}
                    if (recovery_formations:=possible_recovery_formation(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_public_procedure_learning':copy(
