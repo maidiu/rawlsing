@@ -131,3 +131,83 @@ def passage(world,actors,days,processes=None):
     conserve_routine_period(world,actors,period,allocation_receipt)
     world['historical_periods'].append(period)
     return period
+
+
+def resolve_plural_practice_application(world, period_ref, source_ref):
+    """Read one historically settled plural contribution, not a future offer.
+
+    Separate the enduring personal project from the particular roster and
+    common realized course. Reconstruct only from the existing registry,
+    settled period, matched sources and finite bodily reserve receipts.
+    This is an objective reader; no perception, assent or motive follows.
+    An absent/unsettled source returns None rather than borrowing another
+    participant's or another group's actual practice.
+    """
+    from .routine_sources import LIVED_CLASS
+    def exact(rows, predicate, label):
+        found=[r for r in rows if predicate(r)]
+        if len(found)!=1:raise ValueError('PLURAL_APPLICATION_'+label)
+        return found[0]
+    periods=[p for p in world.get('historical_periods',[]) if p['id']==period_ref]
+    if not periods:return None
+    if len(periods)!=1:raise ValueError('PLURAL_APPLICATION_PERIOD_NOT_UNIQUE')
+    period=periods[0];start,end=period['start'],period['end']
+    own=[p for p in period['processes'] if p.get('source_ref')==source_ref]
+    if not own:return None
+    if len(own)!=1:raise ValueError('PLURAL_APPLICATION_SOURCE_NOT_UNIQUE')
+    own=own[0];group=own.get('plural_routine_group_ref')
+    if group is None:return None
+    members=own['coactivity_group'];site=own['location']
+    rows=[p for p in period['processes'] if p.get('plural_routine_group_ref')==group]
+    refs=sorted(p['source_ref'] for p in rows)
+    if (members!=sorted(set(members)) or len(members)<3 or len(members)>5
+            or sorted(p['actor'] for p in rows)!=members or len(set(refs))!=len(refs)):
+        raise ValueError('PLURAL_APPLICATION_GROUP_DIVERGENCE')
+    registry=world['routine_source_registry'];basis=[]
+    allocation=exact(world.get('historical_time_allocations',[]),
+        lambda a:a['id']==period['qualified_material_time_allocation_ref'],'ALLOCATION_NOT_UNIQUE')
+    if ((allocation['start_clock'],allocation['end_clock'])!=(start,end)
+            or allocation['supported_practice_doses']!=period['supported_practice_doses']):
+        raise ValueError('PLURAL_APPLICATION_ALLOCATION_DIVERGENCE')
+    claims=[];doses=[]
+    for p in rows:
+        s=registry.get(p['source_ref'],{});q=s.get('process',{})
+        fields=('actor','location','operation','routine_project_ref','coactivity_group','source_ref','mode','kind')
+        if (s.get('evidence_class')!=LIVED_CLASS or s.get('id')!=p['source_ref']
+                or s.get('actor')!=p['actor'] or s.get('location')!=site or s.get('operation')!=p['operation']
+                or not s['from_clock']<=start<end<=s['through_clock']
+                or any(q.get(k)!=p.get(k) for k in fields)
+                or p['coactivity_group']!=members or p['location']!=site
+                or p['mode']!='PLURAL_COMPONENT_PRACTICE' or p['kind']!='QUALIFIED_ROUTINE_PRACTICE'
+                or p['matched_group_source_refs']!=[r for r in refs if r!=p['source_ref']]):
+            raise ValueError('PLURAL_APPLICATION_SOURCE_DIVERGENCE')
+        anchors=s['basis_event_refs']
+        if len(anchors)!=3 or len(set(anchors))!=3:raise ValueError('PLURAL_APPLICATION_ANCHOR_DIVERGENCE')
+        basis.append(set(anchors))
+        c=exact(allocation['simultaneous_body_reserve_claims'],lambda c:c['id']==claim_key(p),'CLAIM_NOT_UNIQUE')
+        if (c['actor'],c['source_ref'],c['kind'])!=(p['actor'],p['source_ref'],p['kind']):
+            raise ValueError('PLURAL_APPLICATION_CLAIM_DIVERGENCE')
+        claims.append(c)
+        d=exact(period['supported_practice_doses'],lambda d:d['source_ref']==p['source_ref'],'DOSE_NOT_UNIQUE')
+        if ((d['actor'],d['operation'],d['start_clock'],d['end_clock'],d['own_reserve_claim_ref'])!=
+                (p['actor'],p['operation'],start,end,c['id']) or d['id']!=stable_id('supported_period_practice',
+                    {k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})):
+            raise ValueError('PLURAL_APPLICATION_DOSE_DIVERGENCE')
+        doses.append((p,d))
+    common=sorted(set.intersection(*basis))
+    if len(common)!=3 or group!=stable_id('plural_routine_group',{'sources':refs,'shared_exercises':common}):
+        raise ValueError('PLURAL_APPLICATION_ANCHOR_DIVERGENCE')
+    required=sorted(c['id'] for c in claims);coverage=min(c['reserve_coverage'] for c in claims)
+    for p,d in doses:
+        fraction=p['provisional_exposure_fraction'];effective=fraction*coverage
+        if (d['required_reserve_claim_refs']!=required or d['source_qualified_exposure_fraction']!=fraction
+                or d['supported_exposure_fraction']!=effective
+                or d['source_qualified_hours']!=round((end-start)*fraction*p['hours_per_active_day'],5)
+                or d['supported_hours']!=round((end-start)*effective*p['hours_per_active_day'],5)):
+            raise ValueError('PLURAL_APPLICATION_DOSE_DIVERGENCE')
+    dose=next(d for p,d in doses if p['source_ref']==source_ref)
+    return {'period_ref':period_ref,'allocation_ref':allocation['id'],'source_ref':source_ref,
+            'actor':own['actor'],'project_ref':own['routine_project_ref'],'operation':own['operation'],
+            'location':site,'roster':copy(members),'group_ref':group,'own_supported_practice_ref':dose['id'],
+            'own_supported_hours':dose['supported_hours'],'from_clock':start,'through_clock':end,
+            'not_personal_receipt_or_future_assent':True}

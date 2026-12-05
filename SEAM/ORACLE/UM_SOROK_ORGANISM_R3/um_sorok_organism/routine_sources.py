@@ -290,11 +290,15 @@ def possible_recurrent_routines(actor,experience,event_ref):
                   and not (current['operation'] in ('PRACTICE','SING','JOIN','MAKE_SPACE')
                            and type(row.get('location')) is str
                            and row['location']!=current['location'])
-                  and not (row.get('project_ref')!=current['project_ref'] and (
-                       (current.get('coactivity_partner') and row.get('coactivity_partner')
-                        and row['coactivity_partner']!=current['coactivity_partner']) or
-                       (current.get('coactivity_group') and row.get('coactivity_group')
-                        and row['coactivity_group']!=current['coactivity_group'])))]
+                  and not (row.get('project_ref')!=current['project_ref']
+                           and current.get('coactivity_partner') and row.get('coactivity_partner')
+                           and row['coactivity_partner']!=current['coactivity_partner'])
+                  # An enduring purpose can recruit a newly exercised roster.
+                  # Same roster still excludes duplicate standing courses;
+                  # each different roster needs its own three actual anchors.
+                  and not (current['operation'] in ('SING','JOIN','MAKE_SPACE')
+                           and current.get('coactivity_group') and row.get('coactivity_group')
+                           and row['coactivity_group']!=current['coactivity_group'])]
     clock=current['clock']
     # A retired claim has no future standing. A new course requires three
     # new particular exercises after retirement, not revival of its source.

@@ -56,6 +56,11 @@ def _source_rows(a, event, experience, clock, location):
     routines=_routines(a)
     lived=_one([r for p,r in routines if p['id']==exercise['project_ref']
                 and r.get('operation')==exercise['operation'] and r.get('location')==location
+                # Same enduring project and operation can have distinct lived
+                # courses. Qualify the particular independently exercised one,
+                # not all courses of that project or an arbitrary first match.
+                and all(r.get(k)==exercise.get(k) for k in
+                        ('coactivity_group','coactivity_partner','recipient','food_origin','market_seller'))
                 and r.get('admitted_clock',clock)<clock and r.get('through_clock',0)>clock])
     if not lived:return
     for p,r in routines:
