@@ -9,6 +9,7 @@ from .psychodynamics import enact_currents
 from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs
 from .plans import qualified_learned_compositions
 from .practical_difference import practical_alternatives, familiar_destination_rows
+from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
 from .attention_field import situate_attention
@@ -286,7 +287,17 @@ def compose(constitution,access,limit=50):
     # present, and the form is then misrepresented as the project's cause.
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
+    def source_available(f):
+        from .bounded_adult_history import adult_basis_available
+        if not adult_basis_available(constitution,f.get('adult_historical_basis')):return False
+        formation=f.get('historical_formation') or {}
+        from .historical_relational_formation import relational_basis_available
+        if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
+        basis=formation.get('symbolic_means_basis')
+        return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():
+        if not source_available(f):
+            dormant.append(fid);continue
         if f.get('lifecycle') in ('ENDED','DORMANT'):
             dormant.append(fid);continue
         if f.get('body_min',0)>constitution.body['motor']:inhibited.append(fid);continue
@@ -306,7 +317,7 @@ def compose(constitution,access,limit=50):
     qualified={fid for fid,f in forms.items()
         if f.get('lifecycle') not in ('ENDED','DORMANT')
         and f.get('body_min',0)<=constitution.body['motor']
-        and _form_in_scope(f,access)}
+        and _form_in_scope(f,access) and source_available(f)}
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
         and (not link.get('contexts') or access.location in link['contexts'])]
@@ -319,6 +330,8 @@ def compose(constitution,access,limit=50):
 
     closure=_positive_reachability(positive,qualified)
 
+    indirect_reached=set()
+
     def joint_recruitment(start,blocked=frozenset()):
         """Qualified link/motif closure, with no hidden mutable actor state."""
         reached=closure(start,blocked)
@@ -328,7 +341,7 @@ def compose(constitution,access,limit=50):
             projected=derive_relational_metabolism(
                 constitution,access,
                 {fid:forms[fid] for fid in sorted(reached)},
-                set(inhibited)|set(blocked))
+                set(blocked)&indirect_reached)
             proposed=set()
             for route in projected['recruitment_candidates']:
                 target=route['target_form']
@@ -346,8 +359,9 @@ def compose(constitution,access,limit=50):
     # no-inhibition contexts formerly evaluated this closure three times.
     joint_recruitment=_same_composition_recruitment(joint_recruitment)
     potentially_active,_=joint_recruitment(seed)
+    indirect_reached.update(potentially_active)
     conservative_veto={link['target'] for link in negative
-                       if link['source'] in potentially_active}
+                       if link['source'] in potentially_active and link['target'] in potentially_active}
     # Only the graph among genuinely reachable forms can discriminate the
     # acyclic A inhibits B inhibits C case. Absent/cyclic forms cannot be
     # self-authorized as a stable victor of psychic contradiction.
@@ -379,14 +393,14 @@ def compose(constitution,access,limit=50):
         # Support-dependent inhibitors therefore cannot manufacture actions.
         surviving,_=joint_recruitment(seed,stratified)
         surviving_veto={link['target'] for link in negative
-                        if link['source'] in surviving}
+                        if link['source'] in surviving and link['target'] in potentially_active}
         if surviving_veto==stratified:
             vetoed=stratified
 
     inhibited.extend(sorted(vetoed))
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
-    relational=derive_relational_metabolism(constitution,access,active,vetoed)
+    relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
     partition_refs=[]
     for link in valid_links:
         if link.get('relation')=='QUARANTINES_FROM' and link['source'] in active:

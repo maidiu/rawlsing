@@ -363,6 +363,14 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        from .bounded_adult_history import adult_basis_available
+        if not adult_basis_available(constitution,p.get('adult_historical_basis')):continue
+        if p.get('witnessed_relational_basis') is not None:
+            from .historical_relational_formation import relational_basis_available
+            if not relational_basis_available(constitution,encounter,p['witnessed_relational_basis']):continue
+        if p.get('symbolic_means_basis') is not None:
+            from .historical_symbolic_means import symbolic_basis_available
+            if not symbolic_basis_available(constitution,encounter,p['symbolic_means_basis']):continue
         ordinary=p.get('ordinary_vocal_genesis_basis')
         if ordinary is not None and not ordinary_vocal_project_site(
                 ordinary_project_actor_view(constitution),p,

@@ -6,8 +6,9 @@ has authority over world settlement. Care is recorded as costly reproduction
 without imputing unobserved wages, morality, or gendered duty.
 Sourcefree fixture, not a universal historical institutional model.
 """
+import math
 from .types import stable_id, GRADE
-from .organism import ACTIONS
+from .organism import ACTIONS, eligible
 
 PETITION_OPERATION='SIGN_HALL_PETITION'
 
@@ -89,6 +90,53 @@ def retain_material_care(world,giver,recipient,*,clock,location,effect):
     return record
 
 
+def settle_actual_care(world, actors, giver, recipient, location, *, contingent=False):
+    """One independently settled embodied contribution, direct or responsive.
+
+    Caller must supply a qualified actor attempt; this owner rechecks the
+    actual location, body and material/institutional conjunction. The runtime
+    charges ACTIONS['CARE'] exactly once from the returned PERFORMED row.
+    Neither this settlement nor its ledger record establishes gratitude,
+    shared purpose, subsequent consent or any recipient's interpretation.
+    """
+    from .material_conjunction import evaluate_material_conjunction
+    if (giver not in actors or recipient not in actors or giver==recipient
+            or location not in world.get('sites',{})
+            or any(world['positions'].get(a)!=location for a in (giver,recipient))):
+        return {'status':'PARTIAL','outcome':'CARE_TARGET_ABSENT','care_ref':None}
+    ok,reason=eligible(actors[giver]['body'],'CARE')
+    if not ok:
+        return {'status':'BLOCKED','outcome':'CARE_BODY_'+reason,'care_ref':None}
+    b=actors[recipient]['body']
+    eligible(b,'WAIT')
+    gate=evaluate_material_conjunction(world,giver,location,'CARE')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'CARE_GATE_NOT_ALLOWED','care_ref':None}
+    before=b['comfort'];arousal=b['arousal']
+    b['comfort']=round(min(1.,before+(.12 if contingent else .18)),5)
+    if contingent:b['arousal']=round(max(0.,arousal-.12),5)
+    clock=world['clock']+1
+    row=retain_material_care(world,giver,recipient,clock=clock,
+                            location=location,effect='RECEIVED_CARE')
+    row.update(settlement_kind='CONTINGENT_RESPONSE' if contingent else 'DIRECT_CARE',
+               recipient_comfort_before=before,recipient_comfort_after=b['comfort'],
+               recipient_arousal_before=arousal,recipient_arousal_after=b['arousal'],
+               giver_rest_before_body_settlement=actors[giver]['body']['rest'],
+               body_cost_settlement='EXISTING_RUNTIME_PERFORMED_ROW',
+               objective_rule_readset=gate['readset'])
+    # Exact giver/recipient pair, one actual settlement, not an inferred debt
+    # borne by the family as a whole. Late care remains care.
+    for due in world.get('scheduled_obligations',[]):
+        if (due.get('status')=='PENDING'
+                and due.get('responsible_actor')==giver
+                and due.get('recipient')==recipient
+                and due.get('kind')=='ACTOR_PROMISED_FUTURE_CARE'):
+            due.update(status='FULFILLED_BY_ACTUAL_CARE',fulfilled_at_clock=clock,
+                       fulfillment_care_labor_ref=row['id'])
+    return {'status':'PERFORMED','outcome':'CARE_GIVEN','care_ref':row['id'],
+            'comfort_before':before,'comfort_after':b['comfort']}
+
+
 def current_institutional_opportunities(world,actor_id,location):
     if not hall_petition_available(world,actor_id,location):
         return []
@@ -96,3 +144,202 @@ def current_institutional_opportunities(world,actor_id,location):
         'affected_site':'hall','rule':'PUBLIC_QUORUM_PETITION',
         'other_people_must_contribute_independently':True,
         'sourcefree_only':True,'grade':GRADE}]
+
+
+# H05: the existing hall board may recognize a particular independently
+# performed cultural contribution as a finite practical opening. This is an
+# opt-in fictional institutional procedure, not a new actor power or universal
+# entitlement. Store the actual change in the existing positioned record owner.
+PRACTICE_OPENING_KIND='ACTUAL_HALL_PRACTICE_OPENING'
+PRACTICE_OPENING_FIELD='hall_practice_opening'
+
+
+def _practice_charter(world):
+    board=world.get('institutions',{}).get('hall_board',{})
+    c=board.get('practice_opening_procedure')
+    if c is None:return None
+    if (type(c) is not dict or set(c) not in ({'id','source_ref','duration_ticks'},
+                            {'id','source_ref','duration_ticks','material_minimum_condition'})
+            or ('material_minimum_condition' in c and
+                (type(c['material_minimum_condition']) not in (int,float) or
+                 not math.isfinite(c['material_minimum_condition']) or
+                 not 0<c['material_minimum_condition']<=1))
+            or any(type(c[k]) is not str or not c[k].strip() for k in ('id','source_ref'))
+            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650
+            or board.get('controls')!='hall'):
+        raise ValueError('PRACTICE_OPENING_UNQUALIFIED_CHARTER')
+    members=board.get('members')
+    if type(members) is not list or any(type(x) is not str or not x for x in members):
+        raise ValueError('PRACTICE_OPENING_INVALID_MEMBER_ROSTER')
+    return c
+
+
+def _station_basis(world,learner,ref,before_clock,inspection_clock=None):
+    """An actually produced institution-owned artifact, not a nominated ID.
+
+    Only the actual learner's own earlier inspection qualifies this particular
+    procedure. A different person's inspection or mere presence is insufficient.
+    The record does not establish comprehension or a new motive.
+    """
+    if type(ref) is not str or not ref:return None
+    obj=world.get('material_objects',{}).get(ref)
+    if (type(obj) is not dict or obj.get('id')!=ref or
+            obj.get('kind')!='WORKED_MATERIAL_ARTIFACT' or
+            obj.get('owner')!='hall_board' or obj.get('material_source_location')!='hall'):
+        return None
+    maker=obj.get('maker');clock=obj.get('created_clock')
+    if type(maker) is not str or type(clock) is not int or clock>=before_clock:return None
+    production=[x for x in world.get('material_claims',[]) if
+        x.get('kind')=='OBJECT_PRODUCED' and x.get('object_ref')==ref and
+        x.get('worker')==maker and x.get('actual_owner')=='hall_board' and
+        x.get('clock')==clock and x.get('material_used')==2]
+    occurrence=[x for x in world.get('public_history',[]) if
+        x.get('clock')==clock and x.get('actor')==maker and
+        x.get('action')=='MAKE_OBJECT' and x.get('status')=='PERFORMED' and
+        x.get('worked_material_object_ref')==ref]
+    if len(production)!=1 or len(occurrence)!=1:return None
+    inspections=[x for x in world.get('public_history',[]) if
+        type(x.get('clock')) is int and clock<x['clock']<before_clock and
+        x.get('actor')==learner and x.get('action')=='INSPECT' and
+        x.get('status')=='PERFORMED' and x.get('inspected_material_object_ref')==ref and
+        (inspection_clock is None or x['clock']==inspection_clock)]
+    if not inspections:return None
+    at=max(x['clock'] for x in inspections)
+    if sum(x['clock']==at for x in inspections)!=1:return None
+    signs=[x for x in world.get('cues',[]) if x.get('clock')==at
+           and x.get('kind')=='performed_inspect' and x.get('source_actor')==learner
+           and x.get('private_to')==learner and x.get('material_object_ref')==ref
+           and x.get('location')=='hall' and type(x.get('id')) is str]
+    if len(signs)!=1:return None
+    return {'station_object_ref':ref,'station_creation_clock':clock,
+            'station_inspection_clock':at,'station_inspection_cue_ref':signs[0]['id']}
+
+
+def _opening_identity(world,c,actor,support,start,station):
+    return stable_id('actual_hall_practice_opening',{
+        'world':world['id'],'procedure':c['id'],'source':c['source_ref'],
+        'learner':actor,'supporter':support,'clock':start,**station})
+
+
+def practice_opening_station_conditions(world,actor,clause):
+    """Existing temporal gate reads the same bound artifact wear predicate."""
+    c=_practice_charter(world)
+    if not c or c['id']!=clause['procedure_ref'] or 'material_minimum_condition' not in c:return []
+    return [{'kind':'MATERIAL_OBJECT_CONDITION','object_ref':r['station_object_ref'],
+             'minimum_condition':c['material_minimum_condition']}
+            for r in world.get('positioned_material_records',[])
+            if r.get('kind')==PRACTICE_OPENING_KIND and r.get('actor')==actor
+            and r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref']
+            and type(r.get('station_object_ref')) is str]
+
+
+def practice_opening_predicate(world,actor,location,clause):
+    c=_practice_charter(world)
+    if c is None or c['id']!=clause['procedure_ref'] or location!='hall':
+        return ('UNKNOWN','NO_CURRENT_QUALIFIED_PRACTICE_PROCEDURE')
+    rows=[r for r in world.get('positioned_material_records',[])
+          if type(r) is dict and r.get('kind')==PRACTICE_OPENING_KIND
+          and r.get('actor')==actor and r.get('field')==PRACTICE_OPENING_FIELD
+          and r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref']]
+    active=[]
+    for r in rows:
+        start=r.get('effective_from');end=r.get('effective_until');support=r.get('support_actor')
+        station={}
+        if 'material_minimum_condition' in c:
+            station=_station_basis(world,actor,r.get('station_object_ref'),start,
+                                   r.get('station_inspection_clock')) if type(start) is int else None
+            if not station or any(r.get(k)!=v for k,v in station.items()):
+                raise ValueError('PRACTICE_OPENING_NO_EXACT_STATION_BASIS')
+        elif any(k.startswith('station_') for k in r):
+            raise ValueError('PRACTICE_OPENING_UNEXPECTED_STATION')
+        if (type(start) is not int or type(end) is not int or start<1
+                or end!=start+c['duration_ticks']-1 or type(support) is not str or support==actor
+                or r.get('source_ref')!=r.get('id')
+                or r.get('id')!=_opening_identity(world,c,actor,support,start,station)):
+            raise ValueError('PRACTICE_OPENING_INVALID_ACTUAL_RECORD')
+        # The position record must retain the actual relation and event that
+        # produced it. An ordinary authored RECORDED_POSITION is not this
+        # authority; a fabricated stable id alone is not sufficient.
+        field=world.get('relations',{}).get('rel:'+':'.join(sorted((actor,support))),{})
+        joint=[j for j in field.get('history',[]) if j.get('clock')==start-1
+               and j.get('activity')=='SING'
+               and j.get('contributions')==[{'actor':actor,'act':'SING'},{'actor':support,'act':'MAKE_SPACE'}]
+               and {'kind':'INSTITUTIONAL_PRACTICE_OPENING','position_record_ref':r['id']} in j.get('material_effects',[])]
+        events=[e for e in world.get('public_history',[]) if e.get('clock')==start
+                and e.get('actor')==actor and e.get('action')=='SING' and e.get('coactor')==support
+                and e.get('coactor_action')=='MAKE_SPACE' and e.get('status')=='PERFORMED'
+                and e.get('outcome')=='JOINT_ACTIVITY_PERFORMED'
+                and (not station or e.get('object_ref')==station['station_object_ref'])]
+        if len(joint)!=1 or len(events)!=1:
+            raise ValueError('PRACTICE_OPENING_NO_EXACT_ACTUAL_CONTRIBUTION')
+        if start<=world['clock']<=end:active.append(r)
+    if len(active)>1:raise ValueError('PRACTICE_OPENING_AMBIGUOUS_ACTIVE_RECORD')
+    if not active:return ('NOT_MET','NO_ACTIVE_PRACTICE_OPENING')
+    if 'material_minimum_condition' in c:
+        from .material_conjunction import _material_condition
+        condition=_material_condition(world,location,{'kind':'MATERIAL_OBJECT_CONDITION',
+            'object_ref':active[0]['station_object_ref'],'minimum_condition':c['material_minimum_condition']})
+        if condition[0]!='MET':return (condition[0],condition[1],active[0]['source_ref'])
+    return ('MET','ACTUAL_FINITE_PRACTICE_OPENING',active[0]['source_ref'])
+
+
+def recognize_actual_practice_opening(world,actors,principal,partner,location):
+    """Called only after actual joint SING / MAKE_SPACE settlement.
+
+    Independent partner performance is an institutional condition, not a
+    teaching motive, observed understanding, automatic practice or skill.
+    The current charter determines whether this particular contribution is
+    capable of opening later practice. No retrospective grant or forced renewal.
+    """
+    if location!='hall' or principal.action!='SING' or partner.action!='MAKE_SPACE':return None
+    c=_practice_charter(world)
+    if c is None:return None
+    aid=principal.actor;support=partner.actor
+    if (aid==support or principal.target!=support or partner.target!=aid
+            or partner.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or aid not in actors or support not in actors
+            or world['positions'].get(aid)!=location or world['positions'].get(support)!=location
+            or support not in world['institutions']['hall_board']['members']):return None
+    # Recognize only a currently applicable actual rule of THIS institution.
+    now=world['clock'];rules=[r for r in world.get('institutional_access_rules',[])
+        if r.get('status','ACTIVE')=='ACTIVE' and r.get('location')==location
+        and r.get('operation')=='PRACTICE' and r.get('effective_from',0)<=now
+        and (r.get('effective_until') is None or r['effective_until']>=now)
+        and {'kind':'INSTITUTIONAL_PRACTICE_OPENING','procedure_ref':c['id']} in r.get('all_of',[])
+        and {'kind':'HAS_SITE_PERMISSION'} in r.get('all_of',[])]
+    if len(rules)!=1:return None
+    site=world['sites']['hall'];grants=site.get('admitted',[])
+    if type(grants) is not list or any(type(x) is not str for x in grants):raise ValueError('PRACTICE_OPENING_INVALID_SITE_GRANTS')
+    if site.get('access')!='public' and (aid not in grants or support not in grants):return None
+    clause={'kind':'INSTITUTIONAL_PRACTICE_OPENING','procedure_ref':c['id']}
+    practice_opening_predicate(world,aid,location,clause)
+    # A broken station does not authorize an overlapping substitute grant.
+    if any(r.get('kind')==PRACTICE_OPENING_KIND and r.get('actor')==aid and
+           r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref'] and
+           r['effective_from']<=now<=r['effective_until'] for r in world.get('positioned_material_records',[])):
+        return None
+    start=now+1;end=start+c['duration_ticks']-1
+    station={}
+    if 'material_minimum_condition' in c:
+        station=_station_basis(world,aid,principal.object_ref,start)
+        if not station:return None
+        personally_received=[e for e in actors[aid].get('object_encounters',[]) if
+            e.get('actor')==aid and e.get('material_object_ref')==principal.object_ref
+            and e.get('source_kind')=='performed_inspect' and
+            e.get('personally_attempted_operation')=='INSPECT' and
+            e.get('perceived_cue_ref')==station['station_inspection_cue_ref']]
+        if len(personally_received)!=1:return None
+        from .material_conjunction import _material_condition
+        condition=_material_condition(world,location,{'kind':'MATERIAL_OBJECT_CONDITION',
+            'object_ref':station['station_object_ref'],'minimum_condition':c['material_minimum_condition']})
+        if condition[0]!='MET':return None
+    ref=_opening_identity(world,c,aid,support,start,station)
+    row={'id':ref,'kind':PRACTICE_OPENING_KIND,'actor':aid,'field':PRACTICE_OPENING_FIELD,
+         'value':c['id'],'source_ref':ref,'procedure_source_ref':c['source_ref'],
+         'support_actor':support,'effective_from':start,'effective_until':end,
+         'actual_principal_operation':'SING','actual_independent_support_operation':'MAKE_SPACE',
+         'rule_ref':rules[0]['id'],**station,'no_motive_learning_or_future_participation_inferred':True,'grade':GRADE}
+    if any(r.get('id')==ref for r in world.get('positioned_material_records',[])):
+        raise ValueError('PRACTICE_OPENING_DUPLICATE_SOURCE')
+    world.setdefault('positioned_material_records',[]).append(row)
+    return row

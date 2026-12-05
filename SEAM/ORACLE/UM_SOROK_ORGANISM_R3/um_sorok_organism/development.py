@@ -49,6 +49,7 @@ from .institutional_procedure_learning import (
 )
 from .routine_sources import admit_recurrent_routine, admit_routine_revision
 import math
+from .historical_formation import qualify_formation, install_source_links, qualify_new_undertaking, InvalidHistoricalFormation
 
 class InvalidDevelopment(ValueError): pass
 
@@ -87,6 +88,12 @@ KINDS={'MEDIATOR','TENSION','PRACTICE','EXPECTATION','DISCRIMINATION','RELATIONA
 # owner-adjacent sourcefree relational read, not redefined locally.
 
 
+def validate_project_status(value):
+    if type(value) is not str or value not in ('active','inactive','dormant','suspended','ended','completed','abandoned'):
+        raise InvalidDevelopment('INVALID_PROJECT_LIFECYCLE')
+    return value
+
+
 def validate_activity_priority(value):
     # Project importance is deliberately NOT capped at 1: existing acquired
     # purposes may have intense salience. It must, however, be a finite,
@@ -116,7 +123,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
             raise InvalidDevelopment('CURRENT_TRIAL_ISSUER_ACTOR_MISMATCH')
         # An issued exploratory operation cannot mature into a declared
         # enduring project through a synonymous generic ADD_PROJECT.
-        if any(c.get('kind')=='ADD_PROJECT' for c in candidates):
+        if any(c.get('kind')=='ADD_PROJECT' or 'new_undertaking' in c for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_ACQUIRE_DURABLE_PROJECT')
         if any(c.get('kind')=='REORGANIZE_PROJECT' for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_REORGANIZE_DURABLE_PROJECT')
@@ -245,6 +252,23 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             validate_tendencies(form)
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+            formation=None
+            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or form['kind']=='TENSION' or form.get('tendencies'):
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'witnessed_relation_model_ref' in c:
+                    from .historical_relational_formation import qualify_reconstitution
+                    try:formation['witnessed_relational_basis']=qualify_reconstitution(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'relational_revaluation' in c:
+                    from .historical_relational_formation import qualify_revaluation
+                    if 'witnessed_relational_basis' not in formation:
+                        raise InvalidDevelopment('RELATIONAL_REVALUATION_REQUIRES_WITNESSED_FORM')
+                    try:
+                        revision=qualify_revaluation(actor,experience,c,form,formation,formation['witnessed_relational_basis'])
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                    formation['witnessed_relational_basis']['later_relational_revaluation']=revision
+                form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
                          'evidence':evidence})
@@ -252,8 +276,27 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             form.setdefault('access','tacit')
             form.setdefault('strength',.4)
             form.setdefault('body_min',0)
+            undertaking=None
+            if 'new_undertaking' in c:
+                try:undertaking=qualify_new_undertaking(actor,experience,event_ref,c,form,formation)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                # This link is admitted atomically with the new form and end;
+                # it is not a claimed prior project or an exercised future act.
+                formation['new_undertaking_ref']=undertaking['id']
+                actor['projects'].append(undertaking)
             actor['forms'][ident]=form
-            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
+            if formation is not None:install_source_links(actor,ident,source_links,formation)
+            if 'relational_revaluation' in c:
+                # The earlier form stands; a newly recruited differentiation
+                # can restrain it through the incumbent inhibition graph.
+                revision=formation['witnessed_relational_basis']['later_relational_revaluation']
+                link={'source':ident,'target':revision['predecessor_form_ref'],
+                      'relation':revision['relation'],'contexts':[experience['location']],
+                      'origin':[event_ref],'evidence':copy(revision),'grade':GRADE}
+                link['id']=link_ref(link)
+                actor['links'].append(link)
+            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL',
+                           **({'historical_formation':copy(formation)} if formation is not None else {})})
         elif op=='LINK_FORMS':
             a,b=c.get('source'),c.get('target')
             if a not in actor['forms'] or b not in actor['forms'] or c.get('relation') not in RELATIONS:
@@ -838,6 +881,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_NEW_PROJECT')
             if any(not isinstance(op,str) or op not in ACTIONS for op in project['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            validate_project_status(project.get('status','active'))
             validate_activity_priority(project.get('priority',.4))
             if 'contextual_only' in project and type(project['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')
@@ -952,6 +996,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_PROJECT_MEANS')
             if 'means' in c and any(x not in ACTIONS for x in c['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            if 'status' in c:validate_project_status(c['status'])
             if 'priority' in c:validate_activity_priority(c['priority'])
             if 'contextual_only' in c and type(c['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')
@@ -1084,6 +1129,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     'witnessed_cue_ref':cited,
                     'only_actor_local_interpretation_of_witnessed_act':True,
                     'not_other_private_state_or_target_consent':True})
+            if 'operative_model_ref' in c:
+                from .historical_relational_formation import qualify_model
+                try:entry['operative_witness']=qualify_model(actor,experience,event_ref,c)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
             actor['other_models'].setdefault(other,[]).append(entry)
             report.append({'kind':op,'other_ref':other,
                            'about_relation_with_ref':about,

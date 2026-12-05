@@ -19,12 +19,19 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'their real respondent\'s private psyche. Return forms, links, projects, '+
   'fictional_backfill. Forms must have id, kind, cues, enables, scope, access, '+
   'object, strength. Distinguish interpretive proposals and uncertain histories. '+
-  'Never make another person\'s conduct or survey source facts up.'),
+  'Never make another person\'s conduct or survey source facts up. '
+  'If historical_organization_mode is BOUNDED_FICTIONAL_BACKFILL, return historical_organization only (plus task): '
+  'periods with id,constraint_ref,start_age_day,end_age_day,participation_fraction,support_configuration; '
+  'formations with period_refs,form,project (or null); relations with source,target,relation. '
+  'Use only issued practice constraints for period bounds, cue terms, operation and site. Invent particular '
+  'meanings and ends, not objective historical facts. Forms need id,kind,content,object,cues,enables,scope,access; '
+  'projects need id,object,motive,means. Never copy question-keyed forms, assert past events or add parallel unqualified forms/projects.'),
  'actor_attempt': (
   'From the actor\'s OWN accessible situation, presently recruited psychology, '+
   'bodily abilities, object-directed activity and explicitly supplied eligible '+
   'options, choose one ACTION that is literally present in options. '+
   'It can be ordinary continuation or refusal, not a maximally dramatic event. '+
+  'When responding to an invitation, offered WAIT is neutral nonparticipation: no project, target, performed response or refusal. '+
   'No omniscient world facts; no invented other-person participation.'),
  'development': (
   'Propose possible FICTIONAL psychological afterlife caused by THIS actor\'s '+
@@ -37,7 +44,20 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'without adult linguistic concepts. Analysts may use mature language '+
   'but must not assign that conceptual competence to the child. Every '+
   'proposed form must be operative, with cues and possible effects, not a '+
-  'pretentious personality gloss. No fabrication of unexperienced facts.'),
+  'pretentious personality gloss. No fabrication of unexperienced facts. '
+  'For new TENSION or tendencies use ADD_FORM with formation_basis: experience_ref, '
+  'cue_refs, prior_episode_refs, source_form_refs (three lists of exact local refs). '
+  'The actor must actually have received the signs; cite exercised or previously '
+  'acquired means. Source links can be proposed with source_form_ref and relation. '
+  'An ADD_FORM may additionally create new_undertaking: id, object, motive, means, optional '
+  'addressed_party_ref, priority, expected_difference. Supply independently performed non-trial '
+  'means only; an addressed Other requires their received contribution and form scope. '
+  'This creates a new contextual end, not a prior undertaken course or future consent. '
+  'Exception: historically_qualified_symbolic_means_sources supplies actual cultural reference, acquired vocal coordination and independent solo exercise for a novel object-bound public SPEAK use. '
+  'Construct a particular meaning and end with means [SPEAK], no addressee, and new_undertaking.symbolic_means_basis_ref naming an exact supplied id. Include its formation_sign_ref among cue_refs. This is not a learned word or past successful SPEAK. '
+  'An actual third-party relation offer may be taken up with CHANGE_OTHER_MODEL and its exact operative_model_ref, then ADD_FORM with witnessed_relation_model_ref equal to that ref. Cite the witnessed sign, both present Others, actual prior independently exercised addressed CARE/FEED, scope counterpart and location. Link its prior project or propose a new contextual undertaking for the witnessed recipient; choose a particular investment or withholding, not inferred affection or consent. A model alone need not become operative. '
+  'A witnessed offer may include qualified_later_revaluations. To differentiate a standing prior form after an actual contrasting act, use DIFFERENTIATE with relational_revaluation {ref,relation: INHIBITS or COMPETES}, the exact later witnessed_relation_model_ref, and cite the predecessor in source_form_refs; retain its scope and previously exercised means. Do not erase the prior form, mandate valence, or confuse a later Other act with consent. '
+  'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+
   'silent, evasive, mistaken, conflicted or refuse. Do not disclose the full '+
