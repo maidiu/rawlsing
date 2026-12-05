@@ -583,6 +583,8 @@ class ExplicitJSONLLMProvider:
             "THIN_BIOGRAPHY or AUTHORED_WORLD_HISTORY may have no instrument. "
             "Construct operative historically plausible forms and projects "
             "from supplied context without inventing survey answers. "
+            "For BOUNDED_FICTIONAL_BACKFILL return historical_organization: periods (id, constraint_ref, start_age_day, end_age_day, participation_fraction, support_configuration), formations (period_refs, form, project or null), relations (source, target, relation). "
+            "Use exact issued practice constraints for operations, locations, cue terms and age/dose bounds. Form fields id, kind, content, object, cues, enables, scope, access; project fields id, object, motive, means. No parallel unqualified forms/projects or answer-keyed forms. Invent meanings and ends, not objective past events. "
             "Preserve supplied alternatives and uncertainty; do not infer "
             "objective institutional rules or other people's consent from attitudes. "
             "For blind_adult_interview no cached source answers are present "

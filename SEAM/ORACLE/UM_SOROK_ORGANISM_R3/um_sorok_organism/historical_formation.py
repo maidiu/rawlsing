@@ -89,10 +89,24 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
     for fid in source_refs:
         f = source_forms[fid]
+        from .bounded_adult_history import adult_basis_available
+        require(adult_basis_available(actor,f.get('adult_historical_basis')),
+                'SEVERED_ADULT_HISTORICAL_FORM')
         origins = set(f.get('origin', []))
+        # A pre-world recruited adult form may constitute a selected project
+        # whose actual result supplies a different sign. This is a source
+        # path, not inferred recollection of a hypothetical childhood event.
+        pre_event_adult_link = (bool(f.get('adult_historical_basis')) and
+            fid in current[0].get('pre_event_adult_historical_recruitment_analytic_only',[]) and
+            experience.get('status')=='PERFORMED' and
+            current[0].get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE' and
+            any(l.get('source')==fid and l.get('relation')=='RECRUITS_ACTIVITY' and
+                l.get('target') in current[0].get('selected_project_refs',[]) and
+                (not l.get('contexts') or experience.get('location') in l['contexts'])
+                for l in actor.get('activity_links',[])))
         require(f.get('actor', actor['id']) == actor['id'] and origins and
                 event_ref not in origins and
-                (origins & previous_events or
+                (origins & previous_events or pre_event_adult_link or
                  {t.casefold() for t in f.get('cues', [])} & available_terms),
                 'UNRELATED_SOURCE_FORM')
         # A prior dormant form can contribute historical vocabulary, not

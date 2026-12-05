@@ -19,7 +19,13 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'their real respondent\'s private psyche. Return forms, links, projects, '+
   'fictional_backfill. Forms must have id, kind, cues, enables, scope, access, '+
   'object, strength. Distinguish interpretive proposals and uncertain histories. '+
-  'Never make another person\'s conduct or survey source facts up.'),
+  'Never make another person\'s conduct or survey source facts up. '
+  'If historical_organization_mode is BOUNDED_FICTIONAL_BACKFILL, return historical_organization only (plus task): '
+  'periods with id,constraint_ref,start_age_day,end_age_day,participation_fraction,support_configuration; '
+  'formations with period_refs,form,project (or null); relations with source,target,relation. '
+  'Use only issued practice constraints for period bounds, cue terms, operation and site. Invent particular '
+  'meanings and ends, not objective historical facts. Forms need id,kind,content,object,cues,enables,scope,access; '
+  'projects need id,object,motive,means. Never copy question-keyed forms, assert past events or add parallel unqualified forms/projects.'),
  'actor_attempt': (
   'From the actor\'s OWN accessible situation, presently recruited psychology, '+
   'bodily abilities, object-directed activity and explicitly supplied eligible '+

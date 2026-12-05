@@ -288,6 +288,8 @@ def compose(constitution,access,limit=50):
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
     def source_available(f):
+        from .bounded_adult_history import adult_basis_available
+        if not adult_basis_available(constitution,f.get('adult_historical_basis')):return False
         basis=(f.get('historical_formation') or {}).get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():

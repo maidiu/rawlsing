@@ -1310,6 +1310,11 @@ class ConstitutiveRuntime:
                 'selected_project_refs':copy(own_selection.get(
                     'project_ids',([own_selection['project_id']]
                         if own_selection.get('project_id') else []))),
+                **({'pre_event_adult_historical_recruitment_analytic_only': [
+                    fid for fid in pre_event_psychodynamics[aid]['recruited_form_refs']
+                    if actors[aid]['forms'].get(fid,{}).get('adult_historical_basis')]}
+                   if personally_done and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                   and any(f.get('adult_historical_basis') for f in actors[aid]['forms'].values()) else {}),
                 **({'interactivity_deferral':copy(experience['own_practical_selection']['interactivity_deferral'])}
                    if (experience.get('own_practical_selection') or {}).get('interactivity_deferral') else {}),
                 **({'undertaking_attention':copy(attention_receipt)} if attention_receipt else {}),
