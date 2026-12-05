@@ -88,6 +88,7 @@ from .material_conjunction import admit_authored_structural_history
 from .operative_witness import freeze_operative_witness
 from .parents import construct_parent, interview_readout, select_staged_counterpart
 from .semantics import ValidatingSemanticService
+from .historical_relational_formation import witnessed_receipts
 from .relational_metabolism import (
     possible_witnessed_third_party_relation,
     possible_lived_cross_context_revaluations, possible_care_authority_revaluations)
@@ -1142,6 +1143,17 @@ class ConstitutiveRuntime:
                 personal_cues += [x for x in access.cues
                     if x.get('ensemble_occurrence_ref')==summary['ensemble_occurrence_ref']
                     and x['id']!=primary_cue_ref]
+            # A passive witness to a personally received directed act can
+            # also receive the actually visible source/target co-presence.
+            # Do not widen reception to unrelated people or invisible roles.
+            if not participated:
+                witnessed_people={person for c in personal_cues
+                    if c.get('public_person_directed_act_not_private_intention') is True
+                    and c.get('kind') in ('performed_care','performed_feed','performed_impose')
+                    and c.get('source_actor')!=aid and c.get('actor_accessible_target_ref')!=aid
+                    for person in (c.get('source_actor'),c.get('actor_accessible_target_ref'))}
+                personal_cues += [c for c in access.cues if c.get('kind')=='coactor_present'
+                    and c.get('source_actor') in witnessed_people]
             if participated:
                 # The presently co-situated other can be sensed without
                 # revealing their motives or private biography. The earlier
@@ -1351,6 +1363,8 @@ class ConstitutiveRuntime:
                    if experience.get('performed_repair_technique_ref_analytic_only') else {}),
                 **({'received_local_vocal_context':local_vocal}
                    if (local_vocal:=received_local_vocal_context(actors[aid],experience)) else {}),
+                **({'witnessed_third_party_receipts':witnessed_receipts(actors[aid],experience)}
+                   if witnessed_receipts(actors[aid],experience) else {}),
                 'received_cue_refs':[c['id'] for c in personal_cues],
                 'received_cue_tags':sorted({str(tag).lower()
                     for cue in personal_cues for tag in cue.get('tags',[])}),

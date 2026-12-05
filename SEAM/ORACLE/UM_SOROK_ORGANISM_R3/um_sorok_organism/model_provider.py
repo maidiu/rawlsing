@@ -55,6 +55,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'This creates a new contextual end, not a prior undertaken course or future consent. '
   'Exception: historically_qualified_symbolic_means_sources supplies actual cultural reference, acquired vocal coordination and independent solo exercise for a novel object-bound public SPEAK use. '
   'Construct a particular meaning and end with means [SPEAK], no addressee, and new_undertaking.symbolic_means_basis_ref naming an exact supplied id. Include its formation_sign_ref among cue_refs. This is not a learned word or past successful SPEAK. '
+  'An actual third-party relation offer may be taken up with CHANGE_OTHER_MODEL and its exact operative_model_ref, then ADD_FORM with witnessed_relation_model_ref equal to that ref. Cite the witnessed sign, both present Others, actual prior independently exercised addressed CARE/FEED, scope counterpart and location. Link its prior project or propose a new contextual undertaking for the witnessed recipient; choose a particular investment or withholding, not inferred affection or consent. A model alone need not become operative. '
   'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+

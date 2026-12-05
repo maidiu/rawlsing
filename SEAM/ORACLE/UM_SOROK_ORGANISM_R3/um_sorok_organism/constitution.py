@@ -290,7 +290,10 @@ def compose(constitution,access,limit=50):
     def source_available(f):
         from .bounded_adult_history import adult_basis_available
         if not adult_basis_available(constitution,f.get('adult_historical_basis')):return False
-        basis=(f.get('historical_formation') or {}).get('symbolic_means_basis')
+        formation=f.get('historical_formation') or {}
+        from .historical_relational_formation import relational_basis_available
+        if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
+        basis=formation.get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():
         if not source_available(f):

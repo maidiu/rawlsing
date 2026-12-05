@@ -4,7 +4,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .institutional_reproduction import (
-    contribute_to_hall_petition, settle_actual_care)
+    contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening)
 from .material_conjunction import evaluate_material_conjunction
 from .practical_inquiry import notices_present
 from .material_objects import (
@@ -23,7 +23,8 @@ from .labor_dependency import (
     ACCEPT as WORK_ACCEPT,SUSPEND as WORK_SUSPEND,RESIGN as WORK_RESIGN,
     CONTRIBUTE as WORK_POOL,DRAW as WORK_DRAW,
     accept_work_terms,suspend_worker,withdraw_labor,
-    fund_worker_relief,draw_worker_relief,work_permission)
+    fund_worker_relief,draw_worker_relief,work_permission,
+    retain_wage_arrears,settle_arrears_from_sale,ARREARS_POLICY)
 from dataclasses import asdict
 import hmac, hashlib, os, json, math
 from decimal import Decimal
@@ -576,6 +577,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     human_signal_prefix=False
     coactor_material_effect=None
     coactor_contribution_cue_refs=[]
+    practice_opening=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action)
@@ -677,15 +679,27 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 if seller!=aid:
                     buyer_next=_exact_material_delta(buyer_balance,-paid,'INVALID_BUYER_TRANSFER_PRECISION')
                     seller_next=_exact_material_delta(seller_balance,paid,'INVALID_SELLER_TRANSFER_PRECISION')
-                site['food']=food_next
-                if seller!=aid:
-                    world['accounts'][aid]=buyer_next
-                    world['accounts'][seller]=seller_next
-                world.setdefault('holdings',{}).setdefault(aid,{'food':0})['food']=holdings_next
-                world.setdefault('material_claims',[]).append({
+                purchase={
                     'clock':world['clock'],'kind':('FOOD_PURCHASE' if seller!=aid else 'SELF_STOCK_REALLOCATION'),
                     'buyer':aid,'site':loc,'seller':seller,'price_paid':(paid if seller!=aid else 0),
-                    'goods_transferred':1,'not_actor_psychic_motive':True})
+                    'goods_transferred':1,'not_actor_psychic_motive':True}
+                # Plan the optional independent payroll disposition against the
+                # actual purchase receipt, before mutating any sale quantities.
+                accounts=copy(world['accounts'])
+                if seller!=aid:accounts.update({aid:buyer_next,seller:seller_next})
+                claims=[*world.get('material_claims',[]),purchase]
+                regime=world.get('work_regimes',{}).get(loc,{})
+                settlement=None
+                if seller!=aid and seller==regime.get('controller') and regime.get('arrears_repayment_policy')==ARREARS_POLICY:
+                    staged={**world,'accounts':accounts,'material_claims':claims,
+                            'wage_arrears_settlements':list(world.get('wage_arrears_settlements',[]))}
+                    settlement=settle_arrears_from_sale(staged,micro_claim_index=len(claims))
+                site['food']=food_next
+                world['accounts'].update(accounts)
+                world.setdefault('holdings',{}).setdefault(aid,{'food':0})['food']=holdings_next
+                world.setdefault('material_claims',[]).append(purchase)
+                if settlement is not None:
+                    world.setdefault('wage_arrears_settlements',[]).append(settlement)
                 output='FOOD_PURCHASED'
     elif attempt.action=='WORK' and work_permission(
             world,aid,loc) not in (
@@ -732,16 +746,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             site['stock']=stock_next
             world['accounts'][controller]=employer_next
             world['accounts'][aid]=worker_next
+            regime=world.get('work_regimes',{}).get(loc)
             claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2,
                    'controller':controller,'wage':paid,'wage_due':due,
-                   'wage_unpaid':unpaid,'worker_control_of_output':False}
+                   'wage_unpaid':unpaid,'worker_control_of_output':False,
+                   **({'work_regime_ref':regime['id']} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})}
             world.setdefault('material_claims',[]).append(claim)
             if unpaid>0:
                 # A lack of cash does not erase an objectively configured wage
                 # claim. This is an employer liability, not a worker's belief.
-                world.setdefault('wage_arrears',[]).append({'clock':world['clock'],
+                retain_wage_arrears(world,{'clock':world['clock'],
                     'worker':aid,'controller':controller,'site':loc,
-                    'amount':unpaid,'material_claim_index':len(world['material_claims'])})
+                    'amount':unpaid,'material_claim_index':len(world['material_claims'])},regime)
             output='PRODUCED_GOODS_CONTROLLED_BY_OTHER'
         else:
             # No controller exists: this is not a wage relationship.
@@ -1001,6 +1017,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 field['observed_patterns'].append('REPEATED_JOINT_ACT_OBSERVED')
             if status=='PERFORMED':
                 output='JOINT_ACTIVITY_PERFORMED'
+                if attempt.action=='SING' and partner_attempt.action=='MAKE_SPACE':
+                    practice_opening=recognize_actual_practice_opening(world,actors,attempt,partner_attempt,loc)
+                    if practice_opening is not None:
+                        joint['material_effects'].append({'kind':'INSTITUTIONAL_PRACTICE_OPENING',
+                            'position_record_ref':practice_opening['id']})
         else:
             status='PARTIAL';output='INDEPENDENT_COACTOR_DID_NOT_JOIN'
     elif attempt.action=='SING' and attempt.practical_selection.get('selected_ensemble_invitation'):
@@ -1131,6 +1152,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if practice_opening is not None:
+        event_summary['practice_opening_record_ref']=practice_opening['id']
     if opportunity_ref is not None:
         event_summary['obligation_opportunity_ref']=opportunity_ref
     if coactor_material_effect is not None:
@@ -1167,7 +1190,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
         perceptible_outcome='ATE_FOOD'
-    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref')}
+    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
     # New cues are actual public world consequences, not actor introspection.
@@ -1212,6 +1235,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if partner_attempt.action in ('CARE','FEED'):
             response_sign['actor_accessible_target_ref']=aid
             response_sign['public_person_directed_act_not_private_intention']=True
+        if practice_opening is not None:
+            # The outward contribution carries a bounded institutional sign,
+            # not private charter/position audit or asserted comprehension.
+            response_sign['tags']+=['institutional_practice_opening']
+            response_sign['description']='An actual contribution opens a period of practice.'
+            response_sign['actor_accessible_target_ref']=aid
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)

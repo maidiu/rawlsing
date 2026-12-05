@@ -231,8 +231,10 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     target = p.get('addressed_party_ref')
     sources = {x['source_actor'] for x in receipt['received_signs'] if
                x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
+    triadic = receipt.get('witnessed_relational_basis')
     if target is not None:
-        require(type(target) is str and target in sources and
+        require(type(target) is str and (target in sources or (triadic is not None and
+                target==triadic['witness']['target_actor_ref'] and triadic.get('new_undertaking_ref')==p['id'])) and
                 form.get('scope',{}).get('counterpart') == target,
                 'UNDERTAKING_UNQUALIFIED_COUNTERPART')
     priority = p.get('priority',.4)
@@ -253,6 +255,7 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
             'origin':[event_ref],'grade':GRADE,
             **({'symbolic_means_basis':copy(symbolic),'material_object_ref':symbolic['object_ref']}
                if symbolic else {}),
+            **({'witnessed_relational_basis':copy(triadic)} if triadic else {}),
             'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,
                 'experience_ref':experience['ref'],'form_ref':form['id'],
                 'exercised_operations':sorted(set(means)&exercised),

@@ -456,6 +456,7 @@ class ExplicitJSONLLMProvider:
             "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
             "and new_undertaking.symbolic_means_basis_ref equal to a supplied id. Include its formation_sign_ref "
             "in cue_refs. This does not infer a learned word, prior successful SPEAK or future reception. "
+            "For witnessed relations, optionally issue CHANGE_OTHER_MODEL with exact operative_model_ref from the witnessed offer, then ADD_FORM with witnessed_relation_model_ref equal to that ref; cite the actual witnessed sign, both present Others and prior independently performed particular addressed CARE/FEED. Link its existing exercised project or construct a new undertaking addressed to the witnessed recipient; the latter does not establish consent. Use scoped RELATIONAL_INVESTMENT or TENSION; choose meaning and polarity, no inferred consent or obligatory care. A model without an operative form is valid. "
             "For preverbal actors these are analyst labels for tacit organization only. "
             "Recruitment tags and operations must be traceable to cited signs and "
             "personally exercised means or prior active form means. Preserve tacit "

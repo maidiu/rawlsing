@@ -523,9 +523,11 @@ def _work(world,actors,proc,start,days,plan,*,reserve=None):
         'grade':'SOURCEFREE_QUALIFIED_AGGREGATE_WAGE'}
     world.setdefault('wage_labor_periods',[]).append(row)
     if unpaid>0:
-        world.setdefault('wage_arrears',[]).append({
-            'aggregate_labor_ref':ref,'worker':a,'controller':controller,
-            'amount':unpaid,'period_end_clock':start+days})
+        from .labor_dependency import retain_wage_arrears,ARREARS_POLICY
+        regime=world.get('work_regimes',{}).get(site)
+        retain_wage_arrears(world,{'aggregate_labor_ref':ref,'worker':a,'controller':controller,
+            'amount':unpaid,'period_end_clock':start+days,
+            **({'site':site} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})},regime)
     return row
 
 

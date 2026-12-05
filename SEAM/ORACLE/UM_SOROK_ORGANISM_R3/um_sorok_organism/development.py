@@ -253,9 +253,13 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
-            if 'formation_basis' in c or 'new_undertaking' in c or form['kind']=='TENSION' or form.get('tendencies'):
+            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'witnessed_relation_model_ref' in c:
+                    from .historical_relational_formation import qualify_reconstitution
+                    try:formation['witnessed_relational_basis']=qualify_reconstitution(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
@@ -1108,6 +1112,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     'witnessed_cue_ref':cited,
                     'only_actor_local_interpretation_of_witnessed_act':True,
                     'not_other_private_state_or_target_consent':True})
+            if 'operative_model_ref' in c:
+                from .historical_relational_formation import qualify_model
+                try:entry['operative_witness']=qualify_model(actor,experience,event_ref,c)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
             actor['other_models'].setdefault(other,[]).append(entry)
             report.append({'kind':op,'other_ref':other,
                            'about_relation_with_ref':about,
