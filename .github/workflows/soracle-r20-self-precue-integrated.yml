@@ -28,6 +28,7 @@ on:
       - agent/soracle-co-mulchineer-counterhistory-release-20261126-r1
       - agent/soracle-co-mulchineer-released-attention-20261126-r1
       - agent/inference-economy-semantic-port-r1-20261126
+      - agent/inference-economy-comprehensive-handoffs-r1-20261205
       - agent/inference-economy-h16-r23-convergence-20261205-r1
       - agent/soracle-co-mulchineer-cross-object-generability-20261126-r1
       - agent/soracle-co-mulchineer-acquired-apprehension-20261127-r1
@@ -52,6 +53,23 @@ permissions:
   contents: read
 
 jobs:
+  comprehensive-handoffs:
+    if: github.ref_name == 'agent/inference-economy-comprehensive-handoffs-r1-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source identity and focused handoff execution
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          git rev-parse HEAD
+          python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

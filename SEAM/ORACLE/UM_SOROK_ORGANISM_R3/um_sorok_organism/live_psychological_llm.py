@@ -270,11 +270,19 @@ class ExplicitJSONLLMProvider:
                  timeout_seconds=45,transport=None,compact_task_prompt=False,
                  metrics_capacity=0,compact_exact_packet=False,compact_structured_packet=False,
                  profile_semantic_demand=False,completion_token_limit=None,
-                 completion_limit_field="max_completion_tokens"):
+                 completion_limit_field="max_completion_tokens",inference_profile=None):
         u=urlparse(endpoint)
+        from .inference_handoffs import InferenceProfile
+        if inference_profile is not None:
+            if (type(inference_profile) is not InferenceProfile or inference_profile.model!=model
+                    or inference_profile.endpoint!=endpoint or completion_token_limit is None
+                    or completion_limit_field!="max_tokens"):
+                raise ValueError("HANDOFF_EXPLICIT_PROFILE_BINDING")
+        self.inference_profile=inference_profile
+        native_sonnet=(inference_profile is not None and inference_profile.protocol=="ANTHROPIC_MESSAGES")
         if (u.scheme!="https" or not u.hostname or u.username or
                 u.password or u.fragment or u.query or
-                not u.path.endswith("/chat/completions")):
+                not (u.path.endswith("/chat/completions") or (native_sonnet and u.path=="/v1/messages"))):
             raise ValueError("EXPLICIT_MODEL_ENDPOINT_MUST_BE_HTTPS_CHAT_COMPLETIONS")
         if not allow_private_actor_data:
             raise ValueError("REMOTE_ACTOR_PSYCHOLOGICAL_DISCLOSURE_NEEDS_EXPLICIT_OPT_IN")
@@ -321,10 +329,11 @@ class ExplicitJSONLLMProvider:
 
     def _request(self,payload):
         encoded=canonical(payload).encode("utf-8")
-        req=Request(self.endpoint,data=encoded,headers={
-            "Content-Type":"application/json",
-            "Authorization":"Bearer "+self._api_key},
-            method="POST")
+        headers={"Content-Type":"application/json"}
+        if self.inference_profile is not None and self.inference_profile.protocol=="ANTHROPIC_MESSAGES":
+            headers.update({"x-api-key":self._api_key,"anthropic-version":"2023-06-01"})
+        else:headers["Authorization"]="Bearer "+self._api_key
+        req=Request(self.endpoint,data=encoded,headers=headers,method="POST")
         opener=build_opener(_NoRedirect())
         try:
             with opener.open(req,timeout=self.timeout_seconds) as response:
@@ -345,6 +354,9 @@ class ExplicitJSONLLMProvider:
         if receipt is not None:receipt["attempts"]=1
         result=self._transport(copy(payload)) if self._transport is not None else self._request(payload)
         if receipt is not None:receipt["usage"]=self._reported_usage(result)
+        if self.inference_profile is not None:
+            from .inference_handoffs import normalize_reply
+            return normalize_reply(self.inference_profile,result)
         return result
 
     def usage_snapshot(self):
@@ -362,12 +374,49 @@ class ExplicitJSONLLMProvider:
         def count(obj,key):
             v=obj.get(key) if type(obj) is dict else None
             return v if type(v) is int and v>=0 else None
+        if "input_tokens" in usage or "output_tokens" in usage:
+            # Anthropic reports uncached input separately; budget must see
+            # all input, including cache reads/writes at conservative rates.
+            uncached=count(usage,"input_tokens")
+            read=count(usage,"cache_read_input_tokens")
+            write=count(usage,"cache_creation_input_tokens")
+            a=(uncached+(read or 0)+(write or 0) if uncached is not None
+                and all(k not in usage or usage[k] is None or count(usage,k) is not None
+                    for k in ("cache_read_input_tokens","cache_creation_input_tokens")) else None)
+            b=count(usage,"output_tokens")
+            return {"input_tokens":a,"output_tokens":b,
+                    "total_tokens":a+b if a is not None and b is not None else None,
+                    "cached_input_tokens":read,"cache_write_tokens":write,"reasoning_tokens":None}
         return {"input_tokens":count(usage,"prompt_tokens"),
                 "output_tokens":count(usage,"completion_tokens"),
                 "total_tokens":count(usage,"total_tokens"),
                 "cached_input_tokens":count(usage.get("prompt_tokens_details"),"cached_tokens"),
                 "cache_write_tokens":count(usage.get("prompt_tokens_details"),"cache_write_tokens"),
                 "reasoning_tokens":count(usage.get("completion_tokens_details"),"reasoning_tokens")}
+
+    def _compile_profile_wire(self,task,packet,instructions,body,legacy):
+        if self.inference_profile is None:return legacy
+        from .inference_handoffs import compile_wire
+        wire,_=compile_wire(self.inference_profile,task,packet,instructions,body,
+                            self.completion_token_limit,self.completion_limit_field)
+        return wire
+
+    def _record_profile_wire(self,task,packet,wire,receipt):
+        if receipt is None or self.inference_profile is None:return
+        from .inference_handoffs import active_handoffs
+        from .types import digest
+        system=wire["system"] if "system" in wire else wire["messages"][0]["content"]
+        receipt.update(prompt_variant="PROFILED_HANDOFF_R1",instruction_bytes=len(system.encode("utf-8")),
+            request_bytes=len(canonical(wire).encode("utf-8")),
+            handoff_ids=list(active_handoffs(task,packet)),
+            inference_profile_sha256=self.inference_profile.identity,
+            prompt_sha256=digest(system))
+
+    def configured_wire_contract_identity(self):
+        from .types import digest
+        base=self.wire_contract_identity()
+        return base if self.inference_profile is None else digest({"base":base,
+            "inference_profile":self.inference_profile.identity})
 
     @staticmethod
     def _task_prompt(task,instructions):
@@ -686,12 +735,13 @@ class ExplicitJSONLLMProvider:
                 "Do not rewrite earlier activity, extend the window, infer the Other's "
                 "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
         def request(prompt,body):
-            return {"model":self.model,
+            legacy={"model":self.model,
                  "messages":[{"role":"system","content":prompt},
                              {"role":"user","content":canonical(body)}],
                  "response_format":{"type":"json_object"},
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
+            return self._compile_profile_wire(task,packet,prompt,body,legacy)
         body={"task":task,"actor_source_packet":packet}
         req=request(instructions,body)
         if self.compact_exact_packet:
@@ -734,6 +784,7 @@ class ExplicitJSONLLMProvider:
         if receipt is not None:
             receipt["instruction_bytes"]=len(instructions.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+        self._record_profile_wire(task,packet,req,receipt)
         result=self._dispatch_wire(req,receipt)
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
@@ -946,8 +997,10 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                  "response_format":{"type":"json_object"},
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
+            req=self._compile_profile_wire("developmental_checkpoint",request,_CHECKPOINT_INSTRUCTIONS,request,req)
             receipt["instruction_bytes"]=len(_CHECKPOINT_INSTRUCTIONS.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+            self._record_profile_wire("developmental_checkpoint",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
             if set(data)!={"retrospective","prospective"}:
@@ -1099,10 +1152,11 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             receipt["packet_bytes"]=n;receipt["wire_packet_bytes"]=n
             if n>512*1024:raise ValueError("LIVE_TURN_PACKET_LIMIT")
             def wire_req(value,instructions):
-                return {"model":self.model,"messages":[{"role":"system","content":instructions},
+                legacy={"model":self.model,"messages":[{"role":"system","content":instructions},
                     {"role":"user","content":canonical(value)}],"response_format":{"type":"json_object"},
                     **({self.completion_limit_field:self.completion_token_limit}
                        if self.completion_token_limit is not None else {})}
+                return self._compile_profile_wire("live_conditional_turn",request,instructions,value,legacy)
             req=wire_req(request,_LIVE_TURN_INSTRUCTIONS)
             projection=copy(request)
             source=request["principal_packet"]
@@ -1128,8 +1182,9 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
                     receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
                     receipt["alias_count"]=len(projection.get("principal_exact_aliases",{}))
                     receipt["structured_field_count"]=len(projection.get("principal_reconstructed_fields",{}))
-            receipt["instruction_bytes"]=len(req["messages"][0]["content"].encode("utf-8"))
+            receipt["instruction_bytes"]=len((req["system"] if "system" in req else req["messages"][0]["content"]).encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+            self._record_profile_wire("live_conditional_turn",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
             if (not {"policies"}<=set(data)<={"policies","private_rehearsal"}
