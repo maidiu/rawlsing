@@ -46,6 +46,7 @@ from .historical_symbolic_means import symbolic_formation_sources
 from .practical_inquiry import retain_personal_notice_exposure
 from .material_investments import (
     retain_personal_object_encounter, possible_object_investments)
+from .historical_new_direction import possible_independent_directions
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
 from .expectation_afterlife import (source_qualified_appraisal_candidates,
@@ -1633,6 +1634,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_cross_object_significance':copy(cross_object)}
                    if (cross_object:=possible_cross_object_significance(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_independent_directions':directions}
+                   if (directions:=possible_independent_directions(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_incidental_takeup':[
                     q for end in actors[aid].get('possible_ends',[])
                     if end.get('status')=='POSSIBLE_NOT_ACQUIRED_MOTIVE'

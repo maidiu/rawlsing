@@ -391,6 +391,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             continue
         from .reflective_regulation import ordinary_private_project_site
         if not ordinary_private_project_site(constitution,p,encounter):continue
+        if p.get('possible_end_ref') is not None or p.get('incidental_takeup_basis') is not None:
+            from .historical_new_direction import direction_project_available
+            if not direction_project_available(constitution,p,encounter.location):continue
         if p.get('incidental_takeup_basis') is not None:
             if not any(c.get('kind')=='material_object_present'
                        and c.get('material_object_ref')==p.get('material_object_ref')

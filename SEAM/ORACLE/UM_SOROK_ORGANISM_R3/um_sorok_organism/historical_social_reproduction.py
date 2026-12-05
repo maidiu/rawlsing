@@ -96,9 +96,11 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     claims=[];seen_lived=set()
     preproject_slots=set()
     routine_slots=set()
-    scoped_project_slots=set()
+    scoped_project_slots=set();capacity_slots=set()
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
+        if "aggregate_work_capacity" in raw:
+            raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
@@ -234,6 +236,35 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'coverage':'UNRESOLVED_FROM_ENTRY_BODY_NOT_ELIGIBLE',
                     'not_proof_of_later_inability_or_actor_experience':True})
                 continue
+        if raw['kind']=='QUALIFIED_WAGE_LABOR':
+            from .labor_dependency import recurring_work_capacity
+            cap=recurring_work_capacity(world,a,site,start_clock)
+            if cap is not None:
+                # Bounded first realization: no duplicate course may each
+                # spend the same worker's independent paid-hour capacity.
+                slot=(a,site)
+                if slot in capacity_slots:raise ValueError('WORK_CAPACITY_AMBIGUOUS_MULTIPLE_COURSES')
+                capacity_slots.add(slot)
+                requested=hours*fraction;available=cap['max_hours_per_active_day']
+                actual=min(requested,available)
+                cap={**cap,'requested_modeled_hours_per_day':requested,
+                     'capacity_bounded_modeled_hours_per_day':actual,
+                     'unavailable_recurring_hours_per_day':requested-actual,
+                     'not_actor_revision_or_inferred_choice':True}
+                if actual==0 and requested>0:
+                    situationally_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
+                        'actor':a,'location':site,'start_clock':start_clock,'end_clock':start_clock+days,
+                        'reason':'NO_RECURRING_PAID_WORK_CAPACITY','proposed_routine':copy(raw),
+                        'aggregate_work_capacity':cap,
+                        'unexecuted_premise_not_missed_duty_or_sensed_event':True})
+                    continue
+                # Source verification and actor revision were already read.
+                # Only the objective effective period is bounded. Keep the
+                # original registry and actor-local dose untouched.
+                raw={**raw,'aggregate_work_capacity':cap}
+                if actual<requested:
+                    hours=actual;fraction=1.
+                    raw.update(hours_per_active_day=hours,provisional_exposure_fraction=fraction)
         if raw['kind']=='QUALIFIED_ROUTINE_PRACTICE':
             # A future age or future relief cannot retroactively establish
             # a child's bodily participation throughout the preceding period.
@@ -517,6 +548,8 @@ def _work(world,actors,proc,start,days,plan,*,reserve=None):
         'wage_due_sourcefree_model':owed,
         'actual_paid_model':paid,'wage_arrears':unpaid,
         'work_regime_ref':claim['regime_ref'],
+        **({'aggregate_work_capacity':copy(proc['aggregate_work_capacity'])}
+           if proc.get('aggregate_work_capacity') else {}),
         'allocation_policy':'PROPORTIONAL_UNORDERED_AGGREGATE_WAGE_CLAIMS_R1',
         'simultaneous_employer_claim_count':claim['simultaneous_claim_count'],
         'employer_opening_balance_model':claim['employer_opening_balance'],

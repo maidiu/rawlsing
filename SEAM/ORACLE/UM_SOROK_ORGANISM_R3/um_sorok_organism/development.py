@@ -37,6 +37,7 @@ from .social_vocal_development import admit_vocal_coordination
 from .prospective_horizon import record_possible_end_trial
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
+from .historical_new_direction import possible_independent_directions, KIND as DIRECTION_KIND
 from .functional_correspondence import (admit_functional_correspondence,
                                          admit_functional_revision)
 from .material_investments import admit_material_investment
@@ -613,12 +614,15 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 matches=[q['incidental_object_end_basis'] for q in
                     (possible_unintended_goods(actor,experience,
                         experience.get('own_practical_selection'),event_ref)
-                     + possible_cross_object_significance(actor,experience,event_ref))
+                     + possible_cross_object_significance(actor,experience,event_ref)
+                     + possible_independent_directions(actor,experience,event_ref))
                     if q.get('incidental_object_end_basis')==c['incidental_object_end_basis']
                     and q['source_cue_ref']==ref
                     and q['world_material_object_ref']==origin_object]
                 if len(matches)!=1 or any(x not in ('INSPECT','REPAIR') for x in possible):
                     raise InvalidDevelopment('INCIDENTAL_END_SOURCE_NOT_QUALIFIED')
+                if matches[0].get('relation_kind')==DIRECTION_KIND and possible!=['INSPECT','REPAIR']:
+                    raise InvalidDevelopment('NEW_DIRECTION_REQUIRES_QUALIFIED_EXPLORATORY_AND_PRACTICAL_MEANS')
                 end['incidental_object_end_basis']=copy(matches[0])
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
@@ -811,6 +815,8 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     any(type(x) is not str or x not in end['possible_means']
                         for x in requested) or len(set(requested))!=len(requested)):
                 raise InvalidDevelopment('UNLICENSED_TAKEUP_MEANS')
+            if incidental and 'historical_direction_basis_ref' in incidental and requested!=['REPAIR']:
+                raise InvalidDevelopment('NEW_DIRECTION_TAKEUP_REQUIRES_ACTUALLY_EXERCISED_REPAIR')
             priority=c.get('priority',.35)
             validate_activity_priority(priority)
             project_id=stable_id('emergent_project',{

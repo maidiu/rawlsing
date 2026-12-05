@@ -178,10 +178,12 @@ def policy_check(policy):
                         rule["resolver"]=="EXISTING_PLURAL_CARE_SOURCE_RESOLUTION" and
                         not rule.get("augment"),"GEN_RESOLVER_SCOPE")
             if "construct" in rule:
-                require(rule["construct"] in (*TYPED_FORMATION_OFFERS,"LEXICAL_PROJECT_REVALUATION","CROSS_OBJECT_POSSIBLE_END","INCIDENTAL_END_TAKEUP")
+                require(rule["construct"] in (*TYPED_FORMATION_OFFERS,"LEXICAL_PROJECT_REVALUATION","CROSS_OBJECT_POSSIBLE_END","INCIDENTAL_END_TAKEUP","INDEPENDENT_DIRECTION_POSSIBLE_END","INDEPENDENT_DIRECTION_TAKEUP")
                         and not rule.get("resolver"),"GEN_TYPED_CONSTRUCTION")
                 require(rule["offer"] in TYPED_FORMATION_OFFERS.get(rule["construct"],()) or rule["offer"]=={"LEXICAL_PROJECT_REVALUATION":"historically_possible_lexical_project_revaluations",
                     "CROSS_OBJECT_POSSIBLE_END":"historically_possible_cross_object_significance",
+                    "INDEPENDENT_DIRECTION_POSSIBLE_END":"historically_possible_independent_directions",
+                    "INDEPENDENT_DIRECTION_TAKEUP":"historically_possible_incidental_takeup",
                     "INCIDENTAL_END_TAKEUP":"historically_possible_incidental_takeup"}.get(rule["construct"]),
                     "GEN_TYPED_CONSTRUCTION_OFFER")
             # Only semantic fields, never an invented source ref or owner basis.
@@ -194,13 +196,15 @@ def policy_check(policy):
                 v=rule.get("augment",{});require(exact_keys(v,("priority","personal_significance")) and
                     type(v["priority"]) in (int,float) and isfinite(v["priority"]) and v["priority"]>=0 and
                     text(v["personal_significance"]),"GEN_LEXICAL_MEANING")
-            elif rule.get("construct")=="CROSS_OBJECT_POSSIBLE_END":
+            elif rule.get("construct") in ("CROSS_OBJECT_POSSIBLE_END","INDEPENDENT_DIRECTION_POSSIBLE_END"):
                 v=rule.get("augment",{});require(exact_keys(v,("possible_object","possible_means","cue_terms")) and
-                    text(v["possible_object"]) and v["possible_means"]==["INSPECT"] and
+                    text(v["possible_object"]) and v["possible_means"]==(["INSPECT","REPAIR"] if rule["construct"]=="INDEPENDENT_DIRECTION_POSSIBLE_END" else ["INSPECT"]) and
                     isinstance(v["cue_terms"],list) and 1<=len(v["cue_terms"])<=12 and
                     all(text(k,80) for k in v["cue_terms"]),"GEN_CROSS_OBJECT_MEANING")
             elif rule.get("construct")=="INCIDENTAL_END_TAKEUP":
                 require(rule.get("augment")=={"means":["INSPECT"]},"GEN_TAKEUP_MEANS")
+            elif rule.get("construct")=="INDEPENDENT_DIRECTION_TAKEUP":
+                require(rule.get("augment")=={"means":["REPAIR"]},"GEN_DIRECTION_TAKEUP_MEANS")
             else:require(set(rule.get("augment",{}))<=allowed,"GEN_NOMINATION_AUGMENT")
 
 # R44: typed wrappers for existing native offer grammars. The offered basis
@@ -498,11 +502,14 @@ class ConditionalPolicy:
                     elif construct=="LEXICAL_PROJECT_REVALUATION":
                         c={"kind":"REORGANIZE_PROJECT","project_id":q["project_id"],
                            "lexical_revaluation_basis":q["lexical_revaluation_basis"],**detached(extra)}
-                    elif construct=="CROSS_OBJECT_POSSIBLE_END":
+                    elif construct in ("CROSS_OBJECT_POSSIBLE_END","INDEPENDENT_DIRECTION_POSSIBLE_END"):
                         c={"kind":"NOTICE_POSSIBLE_END","perceived_cue_ref":q["source_cue_ref"],
                            "origin_material_object_ref":q["world_material_object_ref"],
                            "incidental_object_end_basis":q["incidental_object_end_basis"],**detached(extra)}
-                    elif construct=="INCIDENTAL_END_TAKEUP":
+                    elif construct in ("INCIDENTAL_END_TAKEUP","INDEPENDENT_DIRECTION_TAKEUP"):
+                        if ("historical_direction_basis_ref" in q)!=(construct=="INDEPENDENT_DIRECTION_TAKEUP"):
+                            self.routes["typed_conditional_offer_unmet"]+=1
+                            continue
                         c={"kind":"TAKE_UP_POSSIBLE_END","possible_end_ref":q["possible_end_ref"],
                            "later_perceived_cue_ref":q["later_perceived_cue_ref"],
                            "incidental_takeup_basis":q,**detached(extra)}

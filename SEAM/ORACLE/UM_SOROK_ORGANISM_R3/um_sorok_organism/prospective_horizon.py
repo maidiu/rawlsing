@@ -48,6 +48,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
             continue
         if end.get('status') != 'POSSIBLE_NOT_ACQUIRED_MOTIVE':
             continue
+        from .historical_new_direction import direction_basis_available,KIND
+        direction=end.get('incidental_object_end_basis') or {}
+        if not direction_basis_available(constitution,direction,access.location):continue
         private_ground=private_end_ground(constitution.memories,end,constitution.actor,
                                            access.location,constitution.clock,history=constitution)
         if not (end.get('origin_event') and end.get('experience_ref')
@@ -99,6 +102,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
         elif not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
             continue
         means = end.get('possible_means', [])
+        if direction.get('relation_kind')==KIND:means=['INSPECT']
         if not isinstance(means, list):
             continue
         # A new means is a one-trial local possibility, not a mutation of
@@ -130,6 +134,11 @@ def project_trial_horizons(constitution, access, candidate_actions,
         for operation in dict.fromkeys(x for x in means if type(x) is str):
             option = op_index.get(operation)
             if not option:
+                continue
+            if direction.get('relation_kind')==KIND and not any(
+                    a.get('project_id') is None and a.get('operation')==operation
+                    and a.get('world_request',{}).get('material_object_ref')==source_object
+                    for a in option.get('practical_alternatives',[])):
                 continue
             # An R34 novel-means bridge is consumed only by its own new
             # operation, never by an unrelated original-cue trial.
@@ -296,6 +305,10 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         if (not ground or trial.get('private_rehearsal_ref')!=ground['id']
                 or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):
             raise ValueError('PRIVATE_END_TRIAL_UNQUALIFIED_REHEARSAL')
+    from .historical_new_direction import direction_basis_available,KIND
+    direction=end.get('incidental_object_end_basis') or {}
+    if direction.get('relation_kind')==KIND and (not direction_basis_available(actor,direction,experience.get('location')) or trial['operation']!='INSPECT' or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):
+        raise ValueError('NEW_DIRECTION_TRIAL_UNQUALIFIED')
     novel=trial['operation'] not in end.get('possible_means',[])
     if novel:
         matches=[b for b in actor.get('functional_bindings',[])
