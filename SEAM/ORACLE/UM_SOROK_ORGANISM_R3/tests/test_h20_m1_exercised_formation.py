@@ -22,7 +22,7 @@ class FurtherInquiry(unittest.TestCase):
             h19.CrossSettingRegulation().continue_child(db,self.inquiry_course)
         h18.DevelopmentalReconstitution().child_course(continuation)
 
-    def inquiry_course(self,base):
+    def inquiry_course(self,base,continuation=None,modes=('admit','abstain','expired','forge')):
         ctl={'phase':'quiet','obj':None,'end':None,'project':None,'mode':'admit','offers':[]}
         def policy(task,p):
             aid=p.get('actor',{}).get('id');phase=ctl['phase']
@@ -95,7 +95,7 @@ class FurtherInquiry(unittest.TestCase):
                 self.assertEqual(world(r)['sites']['home']['stock'],stock-2)
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
-            for mode in ('admit','abstain','expired','forge'):
+            for mode in modes:
                 with self.subTest(mode=mode):
                     db=root/(mode+'.db');shutil.copyfile(seed,db);r=runtime(db);ctl.update(mode=mode,end=None,project=None,phase='quiet')
                     try:
@@ -135,4 +135,6 @@ class FurtherInquiry(unittest.TestCase):
                         if mode=='abstain':selected(r,'independent_later')
                         self.assertTrue(r.verify()['valid'])
                         print('H20 further inquiry',mode,'formed',formed,'later',later['attempt'],later['status'],'nutrition',state(r)['body']['nutrition'],flush=True)
+                        if continuation and mode=='admit':
+                            r.close();continuation(db,ctl['obj'],ctl['project'])
                     finally:r.close()

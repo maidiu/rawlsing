@@ -302,6 +302,8 @@ def compose(constitution,access,limit=50):
         from .historical_formation import historical_form_standing
         if not historical_form_standing(constitution,f):return False
         formation=f.get('historical_formation') or {}
+        changed=formation.get('changed_encounter_basis')
+        if changed is not None and not any(c.get('kind')=='material_object_present' and c.get('material_object_ref')==changed['object_ref'] for c in access.cues):return False
         from .historical_relational_formation import relational_basis_available
         if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
         from .historical_collective_formation import collective_basis_available

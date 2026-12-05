@@ -21,7 +21,7 @@ from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
-from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources
+from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
@@ -1580,6 +1580,8 @@ class ConstitutiveRuntime:
                        actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_memory_reaccess': memory_reaccess}
                    if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_changed_formed_encounters':changed_encounters}
+                    if (changed_encounters:=possible_changed_formed_encounters(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}

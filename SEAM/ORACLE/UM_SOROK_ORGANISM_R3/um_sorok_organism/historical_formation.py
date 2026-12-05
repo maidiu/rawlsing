@@ -158,6 +158,80 @@ def exercised_formation_uses_standing(owner,formation):
     return True
 
 
+
+def _inspected_appearance(owner, use):
+    """The personally received description, not objective condition or cause."""
+    aid=_get(owner,'id',_get(owner,'actor'))
+    rows=[]
+    from .historical_productive_reciprocity import APPEARANCES
+    for q in _get(owner,'object_encounters',[]):
+        obj=q.get('material_object_ref');sign=q.get('perceived_cue_ref')
+        if (q.get('actor')==aid and isinstance(obj,str) and q.get('event_ref')==use['event_ref']
+                and q.get('experience_ref')==use['experience_ref'] and sign in use['received_sign_refs']
+                and q.get('source_kind')=='performed_inspect' and q.get('personally_attempted_operation')=='INSPECT'
+                and q.get('received_public_description') in APPEARANCES
+                and q.get('id')==stable_id('object_experience',{'actor':aid,'event':use['event_ref'],'cue':sign,'object':obj})):
+            rows.append({'object_ref':obj,'sign_ref':sign,'appearance':q['received_public_description'],
+                         'encounter_ref':q['id'],'encounter_digest':digest(q)})
+    return _unique(rows)
+
+
+def _changed_encounter_rows(owner, source, location, clock, event):
+    """Earlier and later actual exercises of a single historically formed course.
+
+    A changed received distinction is not itself proof of a false prior belief.
+    The model may construct a revised, opposed, or unresolved personal meaning.
+    Bind the latest comparable prior exercise: no cherry-picking a stale contrast.
+    """
+    if type(clock) is not int:return []
+    uses=exercised_formation_source_rows(owner,source,location,clock+1)
+    current=[u for u in uses if u['event_ref']==event and u['operation']=='INSPECT']
+    result=[]
+    for later in current:
+        seen=_inspected_appearance(owner,later)
+        if not seen:continue
+        prior=[]
+        for u in uses:
+            if (u['event_ref']==event or u['operation']!='INSPECT' or u['project_ref']!=later['project_ref']):continue
+            q=_inspected_appearance(owner,u)
+            if q and q['object_ref']==seen['object_ref']:
+                prior.append((u,q))
+        if not prior:continue
+        earlier,old=prior[0]
+        if old['appearance']==seen['appearance']:continue
+        b={'actor':_get(owner,'id',_get(owner,'actor')),'source_form_ref':source['id'],
+           'location':location,'clock':clock,'object_ref':seen['object_ref'],
+           'prior_use':earlier,'later_use':later,'earlier_receipt':old,'later_receipt':seen,
+           'not_a_causal_explanation_or_proof_of_false_belief':True,'grade':GRADE}
+        result.append({'id':stable_id('changed_formed_encounter',b),**b})
+    return result
+
+
+def possible_changed_formed_encounters(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or not experience.get('own_practical_selection')):return []
+    result=[]
+    for f in actor.get('forms',{}).values():
+        if not f.get('historical_formation') or not historical_form_standing(actor,f):continue
+        for b in _changed_encounter_rows(actor,f,experience['location'],experience['clock'],event_ref):
+            if any((x.get('historical_formation') or {}).get('changed_encounter_basis',{}).get('id')==b['id'] for x in actor['forms'].values()):continue
+            result.append({'basis_ref':b['id'],'source_form_ref':f['id'],'prior_episode_ref':b['prior_use']['episode_ref'],
+                'earlier_appearance':b['earlier_receipt']['appearance'],'later_appearance':b['later_receipt']['appearance'],
+                'current_sign_ref':b['later_receipt']['sign_ref'],'object_ref':b['object_ref'],
+                'project_ref':b['later_use']['project_ref'],'optional_changed_meaning_not_forced_correction':True})
+    return result[:8]
+
+
+def changed_encounter_standing(owner,formation):
+    b=formation.get('changed_encounter_basis')
+    claim=formation.get('changed_encounter_basis_ref')
+    if b is None:return claim is None
+    if not isinstance(b,dict) or not isinstance(claim,str) or b.get('id')!=claim:return False
+    f=_get(owner,'forms',{}).get(b.get('source_form_ref'))
+    if not f or f['id'] not in formation.get('exercised_form_source_refs',[]):return False
+    return b in _changed_encounter_rows(owner,f,b.get('location'),b.get('clock'),formation.get('event'))
+
+
 def historical_form_standing(owner, form, seen=frozenset()):
     """Common reader of existing historical owners, not a recruitment test.
 
@@ -176,7 +250,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not adult_basis_available(owner,form.get('adult_historical_basis')):return False
     if form.get('routine_reorganization_basis') and not method_standing(owner,form):return False
     formation=form.get('historical_formation') or {}
-    if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation):return False
+    if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation) or not changed_encounter_standing(owner,formation):return False
     # Retain differentiated owners: no current access or activity status is
     # manufactured from a standing result. Only consult owners with a basis.
     if (b:=formation.get('cross_setting_concern_basis')) is not None:
@@ -222,7 +296,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -363,6 +437,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         p = projects[pid]
         require(p.get('status','active') == 'active' and set(p.get('means', [])) <= operations
                 and bool(set(p.get('means', [])) & effects), 'UNQUALIFIED_ACTIVITY_MEANS')
+    changed=None
+    if 'changed_encounter_basis_ref' in basis:
+        for fid in exercised_refs:
+            for b in _changed_encounter_rows(actor,source_forms[fid],experience['location'],experience['clock'],event_ref):
+                if (b['id']==basis['changed_encounter_basis_ref'] and b['prior_use']['episode_ref'] in prior_refs
+                        and b['later_receipt']['sign_ref'] in cue_refs and b['later_use']['project_ref'] in activity_refs
+                        and any(l['source_form_ref']==fid and l['relation'] in ('REVALUES','CONTRADICTS') for l in links)):
+                    require(changed is None,'AMBIGUOUS_CHANGED_ENCOUNTER');changed=b
+        require(changed is not None,'UNQUALIFIED_CHANGED_ENCOUNTER')
     receipt = {'actor':actor['id'], 'event':event_ref, 'experience_ref':experience['ref'],
         'received_signs':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags', [])),
                            'source_actor':c.get('source_actor')} for c in selected],
@@ -370,6 +453,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         'source_form_refs':copy(source_refs),'activity_refs':copy(activity_refs),
         **({'regulatory_method_uses':copy(method_uses)} if method_uses else {}),
         **({'exercised_form_source_refs':copy(exercised_refs),'exercised_formation_uses':copy(formation_uses)} if exercised_refs else {}),
+        **({'changed_encounter_basis_ref':changed['id'],'changed_encounter_basis':copy(changed)} if changed is not None else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
