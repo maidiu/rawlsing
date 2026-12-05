@@ -626,7 +626,9 @@ def possible_routine_revisions(actor,experience,event_ref):
                                     'selected_project_refs':copy(selected.get('selected_project_refs',[])),
                                     'option_ref':selected.get('option_id')} if own_witness else None),
                    'received_directed_act':copy(directed) if directed else None}
-            modes=['RETIRE','RESUME'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
+            # Re-establish a paused commitment at a new bounded dose
+            # without a fictional intermediate full-dose commitment.
+            modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
             out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
                         'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
                         'through_clock':row['through_clock'],
@@ -658,7 +660,7 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
             if k=='food_units_per_active_day' and round(v,5)!=v:
                 raise ValueError('LIVED_ROUTINE_REVISION_INVALID_DOSE')
         effective={'state':'ACTIVE',**copy(dose)}
-        if effective==prior:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
+        if dose=={k:v for k,v in prior.items() if k!='state'}:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
     else:
         effective={**prior,'state':{'PAUSE':'PAUSED','RESUME':'ACTIVE','RETIRE':'RETIRED'}[mode]}
     if set(candidate)!=fields:raise ValueError('LIVED_ROUTINE_REVISION_INVALID_FIELDS')
@@ -799,10 +801,87 @@ def conserve_routine_period(world,actors,period,allocation):
                 # overlapping commitments or other people's bodies.
                 receipt['own_combined_practice_load_ref']=load['id']
             receipt['own_aggregate_effect_refs']=own_refs
+        # Preserve a revision's material afterlife even when withheld.
+        # A PAUSE is not an unqualified absence; an independent denial is
+        # not its achievement. This world/analytic join is NOT personal receipt.
+        if source.get('revisions') or row.get('revisions'):
+            if source.get('revisions',[])!=row.get('revisions',[]):
+                raise ValueError('LIVED_ROUTINE_REVISION_ACTOR_WORLD_DIVERGENCE')
+            revision=source['revisions'][-1]
+            if revision['clock']>start:
+                raise ValueError('LIVED_ROUTINE_REVISION_AFTER_PERIOD_START')
+            matching=[x for x in held if x['source_ref']==ref]
+            if actual:
+                if matching or actual.get('routine_revision_ref')!=revision['id']:
+                    raise ValueError('LIVED_ROUTINE_REVISION_APPLICATION_MISMATCH')
+                disposition='REVISED_DOSE_SETTLED'
+            else:
+                if len(matching)!=1:
+                    raise ValueError('LIVED_ROUTINE_REVISION_APPLICATION_MISMATCH')
+                reason=matching[0].get('reason')
+                state=revision['effective_dose']['state']
+                disposition=('INACTIVE_BY_OWN_REVISION' if state in ('PAUSED','RETIRED')
+                             and reason=='ACTOR_ROUTINE_'+state else
+                             'WITHHELD_UNDER_INDEPENDENT_OR_OTHER_CONDITION')
+            application={'actor':aid,'routine_ref':ref,'project_ref':p['id'],
+                         'revision_ref':revision['id'],'revision_event_ref':revision['event_ref'],
+                         'period_ref':period['id'],'allocation_ref':allocation['id'],
+                         'from_clock':start,'through_clock':end,
+                         'standing_effective_dose':copy(revision['effective_dose']),
+                         'disposition':disposition,'own_modeled_hours':receipt['own_modeled_hours'],
+                         'own_aggregate_effect_refs':copy(receipt.get('own_aggregate_effect_refs',[])),
+                         'not_counterfactual_causation_or_personal_receipt':True}
+            application['id']=stable_id('routine_revision_material_application',application)
+            period.setdefault('routine_revision_material_applications',[]).append(application)
+            receipt['standing_revision_ref']=revision['id']
+            receipt['revision_material_application_ref']=application['id']
         records=row.setdefault('modeled_course_receipts',[])
         if any(x.get('period_ref')==period['id'] for x in records):
             raise ValueError('LIVED_ROUTINE_DUPLICATE_PERIOD_RECEIPT')
         records.append(receipt)
+
+
+def resolve_routine_revision_material_application(world,actor,application_ref):
+    """Read an exact already settled application for the *owner* only.
+
+    This is objective evidence for a later consumer to join to actual
+    actor-local reception. It is not permission to present the receipt as
+    memory, to infer subjective significance, or to select a future dose.
+    Historical periods predating this feature need not have an application.
+    """
+    hits=[(p,a) for p in world.get('historical_periods',[])
+          for a in p.get('routine_revision_material_applications',[])
+          if a.get('id')==application_ref]
+    if not hits:return None
+    if len(hits)!=1:raise ValueError('LIVED_ROUTINE_APPLICATION_NOT_UNIQUE')
+    period,app=hits[0]
+    if app['actor']!=actor['id']:
+        raise ValueError('LIVED_ROUTINE_APPLICATION_WRONG_ACTOR')
+    source=world.get('routine_source_registry',{}).get(app['routine_ref'],{})
+    rows=[r for p in actor.get('projects',[]) if p['id']==app['project_ref']
+          for r in p.get('recurrent_routines',[]) if r['id']==app['routine_ref']]
+    if (len(rows)!=1 or source.get('evidence_class')!=LIVED_CLASS
+            or source.get('actor')!=actor['id'] or source.get('process',{}).get('routine_project_ref')!=app['project_ref']
+            or rows[0].get('revisions',[])!=source.get('revisions',[])):
+        raise ValueError('LIVED_ROUTINE_APPLICATION_SOURCE_DIVERGENCE')
+    row=rows[0]
+    revisions=[v for v in row['revisions'] if v['clock']<=period['start']]
+    receipts=[r for r in row.get('modeled_course_receipts',[]) if r['period_ref']==period['id']]
+    allocations=[a for a in world.get('historical_time_allocations',[]) if a['id']==app['allocation_ref']]
+    if (not revisions or len(receipts)!=1 or len(allocations)!=1
+            or app['id']!=stable_id('routine_revision_material_application',{k:v for k,v in app.items() if k!='id'})
+            or app['period_ref']!=period['id'] or app['allocation_ref']!=period['qualified_material_time_allocation_ref']
+            or (app['from_clock'],app['through_clock'])!=(period['start'],period['end'])
+            or (allocations[0]['start_clock'],allocations[0]['end_clock'])!=(period['start'],period['end'])
+            or app['revision_ref']!=revisions[-1]['id'] or app['revision_event_ref']!=revisions[-1]['event_ref']
+            or app['standing_effective_dose']!=revisions[-1]['effective_dose']
+            or receipts[0].get('revision_material_application_ref')!=app['id']
+            or receipts[0].get('standing_revision_ref')!=app['revision_ref']
+            or receipts[0]['allocation_ref']!=app['allocation_ref']
+            or receipts[0]['own_modeled_hours']!=app['own_modeled_hours']
+            or receipts[0].get('own_aggregate_effect_refs',[])!=app['own_aggregate_effect_refs']):
+        raise ValueError('LIVED_ROUTINE_APPLICATION_RECEIPT_DIVERGENCE')
+    return copy(app)
 
 
 def match_reciprocal_routine_claims(world,claims):
