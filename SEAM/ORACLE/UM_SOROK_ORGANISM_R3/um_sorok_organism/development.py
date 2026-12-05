@@ -253,7 +253,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
-            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
+            if 'formation_basis' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
@@ -283,6 +283,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 if 'cross_setting_concern_basis_ref' in c:
                     from .historical_cross_setting import qualify_cross_setting_concern
                     try:formation['cross_setting_concern_basis']=qualify_cross_setting_concern(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'work_care_basis_ref' in c:
+                    from .historical_work_care import qualify_work_care
+                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation)
                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
                 form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],

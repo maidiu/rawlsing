@@ -312,6 +312,8 @@ def compose(constitution,access,limit=50):
         if not autonomy_basis_available(constitution,access,formation.get('witnessed_autonomy_basis')):return False
         from .historical_cross_setting import cross_setting_basis_available
         if not cross_setting_basis_available(constitution,access,formation.get('cross_setting_concern_basis')):return False
+        from .historical_work_care import work_care_available
+        if not work_care_available(constitution,access,formation.get('work_care_basis')):return False
         basis=formation.get('symbolic_means_basis')
         return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():
@@ -323,7 +325,11 @@ def compose(constitution,access,limit=50):
         if not _form_in_scope(f,access):
             dormant.append(fid);continue
         match=set(str(x).lower() for x in f.get('cues',[]))
-        if match & (cues|project_tags) or f.get('always_recruitable'):
+        # A source-qualified work/care organization recruits from the actual
+        # particular social field, before lexical cue matching. The source
+        # check above already requires independently accessible co-presence.
+        work_care=(f.get('historical_formation') or {}).get('work_care_basis')
+        if work_care or match & (cues|project_tags) or f.get('always_recruitable'):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -420,6 +426,11 @@ def compose(constitution,access,limit=50):
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
     relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
+    for fid,f in active.items():
+        if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
+            currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
+                'ref':fid,'basis_ref':basis['id'],'not_actor_conscious_intent':True,
+                'presemantic_particular_social_field':True,'grade':GRADE})
     partition_refs=[]
     for link in valid_links:
         if link.get('relation')=='QUARANTINES_FROM' and link['source'] in active:
@@ -775,7 +786,7 @@ def compose(constitution,access,limit=50):
     # focal, costly practical consideration. Tacit recruited psychology used
     # original access; only deliberate means/beneficiary binding uses the
     # presently nominated, scarce attentional field.
-    attention=situate_attention(constitution,access,historical=historical)
+    attention=situate_attention(constitution,access,historical=historical,active_forms=active)
     cross_object=attention['frame'].get('cross_object_attention',[])
     currents+=copy(cross_object)
     # Attach actor/clock/project-specific practical ALTERNATIVES beneath the

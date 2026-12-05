@@ -361,6 +361,7 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     actual_tags={str(t).lower() for c in encounter.cues for t in c.get('tags',[])}
     sources=set(recruited_form_ids)
     from .historical_cross_setting import cross_setting_link_available
+    from .historical_work_care import work_care_link_available
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
@@ -400,7 +401,8 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             if link.get('relation')=='RECRUITS_ACTIVITY'
             and link.get('source') in sources and link.get('target')==p['id']
             and (not link.get('contexts') or encounter.location in link['contexts'])
-            and cross_setting_link_available(constitution,encounter,link)]
+            and cross_setting_link_available(constitution,encounter,link)
+            and work_care_link_available(constitution,encounter,link)]
         if p.get('contextual_only') and not (cue_match or recruiting or p.get('incidental_takeup_basis') is not None): continue
         x=copy(p)
         # Retain the stored project and its means, but only project currently

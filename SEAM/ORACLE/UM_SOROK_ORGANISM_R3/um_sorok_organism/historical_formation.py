@@ -184,6 +184,8 @@ def install_source_links(actor, form_id, links, receipt):
         cross=receipt.get('cross_setting_concern_basis')
         contexts=([s['exercise']['location'] for s in cross['sources']
                    if s['exercise']['project_ref']==pid] if cross else [])
+        if receipt.get('work_care_basis'):
+            contexts=[receipt['work_care_basis']['care']['location']]
         link = {'source':form_id,'target':pid,'relation':'RECRUITS_ACTIVITY',
                 'contexts':contexts,'origin':[receipt['event']],
                 'evidence':copy(receipt),'grade':GRADE}

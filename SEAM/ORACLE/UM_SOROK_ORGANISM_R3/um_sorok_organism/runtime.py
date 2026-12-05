@@ -18,6 +18,7 @@ from .historical_collective_formation import received_collective_opening, possib
 from .historical_recovery_formation import received_resumed_care, possible_recovery_formation
 from .historical_witnessed_autonomy import received_witnessed_autonomy, possible_autonomy_formation
 from .historical_cross_setting import possible_cross_setting_concerns
+from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -1584,6 +1585,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_routine_revisions':routine_revisions}
                    if (routine_revisions:=possible_routine_revisions(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_work_care_concerns':work_care_concerns}
+                   if (work_care_concerns:=possible_work_care_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_cross_setting_concerns':cross_setting_concerns}
                    if (cross_setting_concerns:=possible_cross_setting_concerns(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_ordinary_context_transfers':copy(transfers)}
