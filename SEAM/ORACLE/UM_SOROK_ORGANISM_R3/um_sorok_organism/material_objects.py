@@ -49,13 +49,20 @@ def produce_artifact(world,actor_id,location):
         return {'status':'BLOCKED','outcome':'MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<2:
         return {'status':'BLOCKED','outcome':'INSUFFICIENT_ARTIFACT_MATERIAL'}
+    from .material_conjunction import productive_means_rules
+    gate,uses=productive_means_rules(world,actor_id,location)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'PRODUCTIVE_MEANS_NOT_AUTHORIZED'}
     before=_stock(site)
     from .world import _exact_material_delta
-    site['stock']=_exact_material_delta(before,-2,'INVALID_ARTIFACT_STOCK_DELTA')
+    remaining=_exact_material_delta(before,-2,'INVALID_ARTIFACT_STOCK_DELTA')
     owner=controller if type(controller) is str and controller else actor_id
     ref=stable_id('material_artifact',{
         'actor':actor_id,'world':world['id'],'clock':world['clock']+1,
-        'count':len(world.setdefault('material_objects',{}))})
+        'count':len(world.get('material_objects',{}))})
+    # All current rights and material changes are qualified before mutation.
+    applications=_plan_productive_means(world,actor_id,location,ref,uses)
+    refs=[r['id'] for r in applications]
     obj={
         'id':ref,'kind':'WORKED_MATERIAL_ARTIFACT',
         'location':location,'created_clock':world['clock']+1,
@@ -67,24 +74,118 @@ def produce_artifact(world,actor_id,location):
             'site':location,'status':'PERFORMED',
             'recipient_of_output':owner,
             'effective_material_controller':controller,
-            'stock_before':before,'stock_after':site['stock'],
+            'stock_before':before,'stock_after':remaining,
+            **({'productive_means_application_refs':refs} if refs else {}),
             'consent_or_affection':'NOT_INFERRED','grade':GRADE}],
         'material_source_location':location,
         'condition_not_actor_belief':True,
         'actor_meanings':'EACH_ACTOR_OWNS_OWN_INTERPRETATION',
         'grade':GRADE,
     }
-    world['material_objects'][ref]=obj
+    site['stock']=remaining
+    world.setdefault('material_objects',{})[ref]=obj
+    for row in applications:
+        tool=world['material_objects'][row['object_ref']]
+        tool['condition']=row['condition_after']
+        tool.setdefault('objective_condition_history',[]).append(row)
     world.setdefault('material_claims',[]).append({
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **({'productive_means_application_refs':refs} if refs else {}),
         'wage_entitlement':'NOT_INFERRED_FROM_PRODUCTION_ALONE',
         'owner_not_identical_with_maker':owner!=actor_id,
         'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_PRODUCED',
             'object_ref':ref,'real_maker':actor_id,'objective_owner':owner,
-            'material_consumed':2,'grade':GRADE}
+            'material_consumed':2,**({'productive_means_application_refs':refs} if refs else {}),'grade':GRADE}
+
+
+def _productive_application_id(row):
+    return stable_id('actual_productive_means_application',{k:v for k,v in row.items() if k!='id'})
+
+
+def _plan_productive_means(world,actor,location,product_ref,uses):
+    """Actual productive use changes the independently held means itself.
+
+    Explicit fictional law, discrete successful making only. No aggregate
+    daily acts, inferred recognition, automatic transfer or empirical wear law.
+    """
+    rows=[]
+    for ref,use in sorted(uses.items()):
+        right=qualified_borrowed_means(world,actor,location,ref)
+        if right[0]!='MET':raise ValueError('PRODUCTIVE_MEANS_RIGHT_CHANGED')
+        obj=world['material_objects'][ref];prior=obj['condition']
+        if type(prior) not in (int,float) or not math.isfinite(prior) or not 0<=prior<=1:
+            raise ValueError('PRODUCTIVE_MEANS_INVALID_CONDITION')
+        after=round(max(0,prior-use['wear']),5)
+        row={'world_ref':world['id'],'object_ref':ref,'product_ref':product_ref,
+             'actor':actor,'location':location,'clock':world['clock']+1,
+             'gate_clock':world['clock'],'accepted_loan_ref':right[2],
+             'rule_refs':sorted(use['rule_refs']),'source_refs':sorted(use['source_refs']),
+             'rule_digests':dict(sorted(use['rule_digests'].items())),
+             'condition_prior':prior,'condition_after':after,
+             'provisional_wear_per_product':use['wear'],
+             'cause_class':'ACTUAL_QUALIFIED_PRODUCTIVE_USE',
+             'owner_unchanged':True,'personally_observed_by_actors':'NOT_INFERRED',
+             'grade':GRADE}
+        row['id']=_productive_application_id(row);rows.append(row)
+    return rows
+
+
+def resolve_productive_means_application(world,application_ref):
+    """Objective source-qualified material afterlife, NOT actor access/uptake."""
+    rows=[(obj,r) for obj in world.get('material_objects',{}).values()
+          for r in obj.get('objective_condition_history',[]) if r.get('id')==application_ref]
+    if len(rows)!=1:raise ValueError('PRODUCTIVE_MEANS_APPLICATION_NOT_UNIQUE')
+    obj,row=rows[0]
+    if (row.get('cause_class')!='ACTUAL_QUALIFIED_PRODUCTIVE_USE'
+            or row['id']!=_productive_application_id(row) or row['world_ref']!=world['id']
+            or row['object_ref']!=obj['id'] or row['clock']!=row['gate_clock']+1
+            or row['condition_after']!=round(max(0,row['condition_prior']-row['provisional_wear_per_product']),5)):
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_DRIFT')
+    # The actual accepted custody occurrence remains required after return.
+    _loan_state(world,obj)
+    accepted=[r for r in obj.get('custody_history',[]) if r['id']==row['accepted_loan_ref']
+              and r['kind']=='ACCEPT_ARTIFACT_LOAN' and r['borrower']==row['actor']
+              and r['clock']<=row['gate_clock']<=r['deadline']]
+    prior=[r for r in obj.get('custody_history',[]) if r['clock']<=row['gate_clock']]
+    latest=prior[-1] if prior else {}
+    accepted_still_active=(len(accepted)==1 and latest.get('kind') in ('ACCEPT_ARTIFACT_LOAN','CARRY_ARTIFACT')
+        and latest.get('borrower')==row['actor'] and latest.get('to_site')==row['location']
+        and not any(r['clock']>accepted[0]['clock'] and r['kind']=='RETURN_ARTIFACT_LOAN' for r in prior)
+        and _loan_charter(world,obj,row['gate_clock'])==accepted[0]['charter_basis'])
+    audits=[r['objective_rule_evaluation'] for r in world.get('material_gate_audit',[])
+            if r.get('clock')==row['clock'] and r.get('actor')==row['actor'] and r.get('operation')=='MAKE_OBJECT']
+    gated=(len(audits)==1 and audits[0].get('decision')=='PERMITTED_BY_ALL_RULES'
+           and row['accepted_loan_ref'] in audits[0].get('readset',[])
+           and all(any(x['rule_ref']==ref and x['decision']=='PERMITTED_BY_RULE'
+                       and any(c.get('actual_source_ref')==row['accepted_loan_ref'] and c['status']=='MET'
+                               for c in x['clause_outcomes']) for x in audits[0]['evaluations'])
+                   for ref in row['rule_refs']))
+    product=world.get('material_objects',{}).get(row['product_ref'],{})
+    labor=[r for r in product.get('objective_labor_history',[]) if r.get('operation')=='MAKE_OBJECT'
+           and r.get('actor')==row['actor'] and r.get('clock')==row['clock']
+           and r.get('site')==row['location'] and application_ref in r.get('productive_means_application_refs',[])]
+    claims=[r for r in world.get('material_claims',[]) if r.get('kind')=='OBJECT_PRODUCED'
+            and r.get('object_ref')==row['product_ref'] and r.get('worker')==row['actor']
+            and r.get('clock')==row['clock'] and application_ref in r.get('productive_means_application_refs',[])]
+    events=[r for r in world.get('public_history',[]) if r.get('action')=='MAKE_OBJECT'
+            and r.get('status')=='PERFORMED' and r.get('actor')==row['actor']
+            and r.get('clock')==row['clock'] and r.get('worked_material_object_ref')==row['product_ref']]
+    rules=[r for r in world.get('institutional_access_rules',[]) if r.get('id') in row['rule_refs']
+           and r.get('operation')=='MAKE_OBJECT' and r.get('location') in (row['location'],'*')
+           and r.get('effective_from',0)<=row['gate_clock']
+           and (r.get('effective_until') is None or r['effective_until']>=row['gate_clock'])
+           and any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and p.get('object_ref')==obj['id']
+                   and p.get('wear_per_product')==row['provisional_wear_per_product'] for p in r.get('all_of',[]))]
+    if (not accepted_still_active or not gated or not all(len(x)==1 for x in (accepted,labor,claims,events))
+            or product.get('maker')!=row['actor'] or product.get('created_clock')!=row['clock']
+            or sorted(r['id'] for r in rules)!=row['rule_refs']
+            or sorted({r['source_ref'] for r in rules})!=row['source_refs']
+            or {r['id']:digest(r) for r in rules}!=row['rule_digests']):
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_UNBOUND')
+    return copy(row)
 
 
 def material_objects_present(world,location):

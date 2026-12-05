@@ -27,14 +27,18 @@ class RegulatoryMethod(unittest.TestCase):
                 if phase in ('pause','resize','resume'):
                     wanted={'pause':'PRACTICE','resize':'CARE','resume':'PRACTICE'}[phase]
                     chosen={'pause':'PAUSE','resize':'RESIZE','resume':'RESUME'}[phase]
+                    if phase=='resume' and mode in ('resized_reentry','no_method_reentry','forged_reentry','dormant_reentry','denied_reentry'):chosen='RESIZE'
                     rows=[q for q in p.get('historically_possible_routine_revisions',[]) if q['basis']['operation']==wanted and chosen in q['allowed_modes']]
                     self.assertEqual(len(rows),1);q=rows[0];methods=q.get('historically_available_regulatory_methods',[])
                     ctl['methods'].append(deepcopy(methods))
                     if phase=='pause' or (methods and mode!='abstain'):
                         c={'kind':'REVISE_RECURRENT_ROUTINE','basis':q['basis'],'mode':chosen,
                            'interpretive_hypothesis':'Consider the relation between my continuing commitments.'}
-                        if chosen=='RESIZE':c['dose']={'hours_per_active_day':2.,'provisional_exposure_fraction':1.}
+                        if chosen=='RESIZE':c['dose']={'hours_per_active_day':3. if phase=='resume' and mode=='denied_reentry' else 2.,'provisional_exposure_fraction':1.}
                         if phase!='pause':c['regulatory_method_ref']=methods[0]['method_ref']
+                        if phase=='resume' and mode=='no_method_reentry':c.pop('regulatory_method_ref')
+                        if phase=='resume' and mode=='forged_reentry':c['regulatory_method_ref']='invented'
+                        if phase=='resume' and mode=='dormant_reentry':c['regulatory_method_ref']=ctl['first_method']
                         if mode=='forged_use' and phase=='resize':c['regulatory_method_ref']='invented'
                         cs.append(c)
                 if phase in ('form','revise_method'):
@@ -73,6 +77,7 @@ class RegulatoryMethod(unittest.TestCase):
             self.assertEqual(bool(ctl['offers'][-1]),mode!='no_period')
             active=mode not in ('no_period','abstain');self.assertEqual(len(forms()),int(active))
             first=deepcopy(forms()[0]) if active else None
+            if first:ctl['first_method']=first['id']
             if active:
                 self.assertTrue(method_standing(state(),first));broken=deepcopy(state());broken['evidence_paths']=[p for p in broken['evidence_paths'] if p['event']!=first['routine_reorganization_basis']['revision_event_ref']]
                 self.assertFalse(method_standing(broken,first))
@@ -97,12 +102,35 @@ class RegulatoryMethod(unittest.TestCase):
                 rt.close();rt=ConstitutiveRuntime(str(db),semantic=svc)
                 ctl.update(phase='quiet',op='REST',project='recovery')
                 self.assertEqual(rt.step('mother')['attempt'],'WAIT') # the revised method has operative withholding
+                if mode in ('forged_reentry','dormant_reentry'):
+                    before=rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']
+                    with self.assertRaisesRegex(InvalidDevelopment,'LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD'):selected('CARE','care','resume')
+                    self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']));return
                 selected('CARE','care','resume')
                 culture=next(p for p in state()['projects'] if p['id']=='culture')['recurrent_routines'][0]
-                self.assertEqual(culture['revisions'][-1]['mode'],'RESUME');self.assertEqual(culture['revisions'][-1]['regulatory_method_ref'],new['id'])
-                # Actual competing claims now exceed finite hours; method not a planner.
-                p=rt.background(2,f.processes(rt,work))['period'];self.assertFalse(p['supported_practice_doses'])
-                self.assertTrue(p['situationally_withheld_processes']);self.assertEqual(len(forms()),2)
+                resized=mode in ('resized_reentry','no_method_reentry','denied_reentry')
+                self.assertEqual(culture['revisions'][-1]['mode'],'RESIZE' if resized else 'RESUME')
+                if mode=='no_method_reentry':self.assertNotIn('regulatory_method_ref',culture['revisions'][-1])
+                else:self.assertEqual(culture['revisions'][-1]['regulatory_method_ref'],new['id'])
+                # Actual competing claims remain independently settled.
+                p=rt.background(2,f.processes(rt,work))['period']
+                if resized:
+                    from um_sorok_organism.routine_sources import resolve_routine_revision_material_application
+                    app=next(a for a in p['routine_revision_material_applications'] if a['project_ref']=='culture')
+                    self.assertEqual(app['revision_ref'],culture['revisions'][-1]['id'])
+                    settled=mode!='denied_reentry'
+                    self.assertEqual(app['disposition'],'REVISED_DOSE_SETTLED' if settled else 'WITHHELD_UNDER_INDEPENDENT_OR_OTHER_CONDITION')
+                    self.assertEqual(bool(p['supported_practice_doses']),settled)
+                    if settled:self.assertEqual(p['actor_time_claims']['mother'],16.)
+                    world=rt.ledger.world()[1];self.assertEqual(resolve_routine_revision_material_application(world,state(),app['id']),app)
+                    # All previous exact method ancestors remain resolvable; no
+                    # update to historical receipt digests to fit the new version.
+                    self.assertTrue(method_standing(state(),new));self.assertTrue(method_standing(state(),old))
+                    rt.close();rt=ConstitutiveRuntime(str(db),semantic=svc)
+                    self.assertEqual(resolve_routine_revision_material_application(rt.ledger.world()[1],state(),app['id']),app)
+                else:
+                    self.assertFalse(p['supported_practice_doses']);self.assertTrue(p['situationally_withheld_processes'])
+                self.assertEqual(len(forms()),2)
             else:self.assertEqual(len(forms()),0)
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
@@ -111,4 +139,8 @@ class RegulatoryMethod(unittest.TestCase):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
     def test_forged_source_and_method_atomic_refusal(self):
         for mode in ('forged_formation','forged_use'):
+            with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_method_informs_independently_settled_changed_dose_reentry(self):
+        for mode in ('resized_reentry','no_method_reentry','forged_reentry','dormant_reentry','denied_reentry'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)

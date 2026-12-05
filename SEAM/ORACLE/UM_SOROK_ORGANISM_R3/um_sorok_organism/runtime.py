@@ -22,6 +22,7 @@ from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .historical_routine_reorganization import possible_regulatory_methods
 from .historical_productive_source import possible_product_takeups
+from .historical_productive_reciprocity import possible_reciprocal_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
     offer_focal_encounters, received_focal_encounter, personally_received_directed_act,
@@ -1643,6 +1644,8 @@ class ConstitutiveRuntime:
                 'historically_proposed_functional':copy(functional_genesis),
                 'historically_possible_functional_revisions':copy(
                     possible_functional_revisions(actors[aid],experience,objective_ref)),
+                **({'historically_possible_reciprocal_material_meanings':reciprocal_meanings}
+                   if (reciprocal_meanings:=possible_reciprocal_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_material_meanings':copy(
                     material_meaning_proposals),
                 'historically_possible_incidental_goods':copy(

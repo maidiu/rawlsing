@@ -90,7 +90,7 @@ def policy_check(policy):
         if "option_match" in rule:
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= {"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
                     "GEN_ACTION_MATCH")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
@@ -220,6 +220,7 @@ TYPED_FORMATION_OFFERS = {
     "LIVED_CROSS_CONTEXT_REVALUATION": ("historically_possible_lived_cross_context_revaluations",),
     "WITNESSED_OTHER_RELATION": ("historically_possible_witnessed_third_party_relations",),
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
+    "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -249,6 +250,10 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="RECIPROCAL_MATERIAL_MEANING":
+        require(exact_keys(v,("orientation","personal_meaning")) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                text(v["personal_meaning"],1000),"GEN_RECIPROCAL_MATERIAL_MEANING")
     elif kind=="REGULATORY_METHOD":
         require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
@@ -300,6 +305,10 @@ def rich_candidate(kind,q,v):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind=="RECIPROCAL_MATERIAL_MEANING":
+        if v["orientation"] not in q["possible_orientations"]:return None
+        return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":q["material_object_ref"],
+                "reciprocal_material_basis_ref":q["basis_ref"],**v}
     if kind=="REGULATORY_METHOD":
         if v["future_operation"] not in q["possible_operations"]:return None
         return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
@@ -321,7 +330,7 @@ def rich_candidate(kind,q,v):
             d=v["dose"]
             if (set(d)!=set(ceiling) or any(d[k]>ceiling[k] for k in d)
                     or ("food_units_per_active_day" in d and round(d["food_units_per_active_day"],5)!=d["food_units_per_active_day"])
-                    or {"state":"ACTIVE",**d}==q["basis"]["prior_effective_dose"]):
+                    or d=={k:x for k,x in q["basis"]["prior_effective_dose"].items() if k!="state"}):
                 return None
         v=detached(v)
         if v.pop("use_available_method",False):
