@@ -30,6 +30,47 @@ _ALLOWED = frozenset({'SAY', 'MOVE', 'WAIT', 'LEAVE', 'LOOK', 'REPAIR', 'MAKE_OB
                       'SIGN_HALL_PETITION', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER', 'WITHDRAW_PLEDGE', 'PROPOSE_MEETING', 'CHECK_IN_MEETING', 'WITHDRAW_MEETING','ACCEPT_COUNTER_MEETING'})
 
 
+def _unique_current_event(history, world_id, clock, kind):
+    """A present committed occurrence is not the last transport row."""
+    rows=[e for e in history if e.get('kind')==kind and e.get('clock')==clock
+          and e.get('envelope',{}).get('world')==world_id]
+    return rows[0] if len(rows)==1 else {}
+
+
+def _exact_current_actor_occurrence(world, history, world_id):
+    event=_unique_current_event(history,world_id,world['clock'],'ACTOR_LIFE_TRANSITION')
+    actual=event.get('envelope',{}).get('payload',{}).get('actual',{})
+    if (type(actual) is not dict or actual.get('clock')!=world['clock']
+            or actual.get('actor')!=event.get('actor_id')):return {},{},{}
+    ref=actual.get('primary_occurrence_cue_ref')
+    if ref is None:
+        # Compatibility only with an actual legacy tail, never guess which
+        # of several same-clock signs an old unbound event produced.
+        if not history or event!=history[-1]:return {},{},{}
+        public=(world.get('public_history') or [{}])[-1]
+        cue=(world.get('cues') or [{}])[-1]
+    else:
+        if type(ref) is not str or not ref:return {},{},{}
+        publics=[r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==ref]
+        cues=[c for c in world.get('cues',[]) if c.get('id')==ref]
+        if len(publics)!=1 or len(cues)!=1:return {},{},{}
+        public,cue=publics[0],cues[0]
+    action=actual.get('action')
+    if (type(action) is not str or any(public.get(k)!=actual.get(k) for k in ('actor','target','action','status','clock'))
+            or cue.get('kind')!='performed_'+action.lower()
+            or cue.get('source_actor')!=actual['actor'] or cue.get('clock')!=world['clock']):
+        return {},{},{}
+    return event,public,cue
+
+
+def _exact_committed_user_source(history, world_id, clock, source_ref):
+    if type(source_ref) is not str or not source_ref:return {}
+    rows=[e for e in history if e.get('kind')=='NEIGHBOR_USER_CONTRIBUTION'
+          and e.get('clock')==clock and e.get('envelope',{}).get('world')==world_id
+          and e.get('envelope',{}).get('payload',{}).get('user_event_ref')==source_ref]
+    return rows[0] if len(rows)==1 else {}
+
+
 def _text(value: Any, label: str, maximum: int = 500) -> str:
     if type(value) is not str or not value.strip() or len(value) > maximum:
         raise EncounterRefusal('INVALID_' + label)
@@ -1582,7 +1623,8 @@ class NeighborEncounter:
         # not the process-local generated prose. This is a finite MII exposure
         # of the present occurrence, NOT historical reconstruction or a new
         # sensory world. The sound itself does not encode words or identity.
-        last_event = history[-1]
+        last_event,source_public,source_cue = _exact_current_actor_occurrence(
+            world,history,self.runtime.world_id)
         envelope = last_event.get('envelope', {})
         actual = envelope.get('payload', {}).get('actual', {})
         current_clock = world['clock']
@@ -1602,8 +1644,8 @@ class NeighborEncounter:
                 and actual.get('human_directed_signal_prefix_performed') is True
                 and world.get('public_history') and world.get('cues'))
         if directed_signal:
-            public = world['public_history'][-1]
-            cue = world['cues'][-1]
+            public = source_public
+            cue = source_cue
             prefix_ref = actual.get('human_directed_signal_cue_ref')
             if (type(prefix_ref) is str
                     and public.get('human_directed_signal_cue_ref') == prefix_ref
@@ -1653,7 +1695,7 @@ class NeighborEncounter:
                                   if e.get('event_ref') == offer_ref]
                         if len(signs)==len(settlements)==len(offers)==1:
                             sign, settlement, offer = signs[0], settlements[0], offers[0]
-                            prev = history[-2] if len(history)>1 else {}
+                            prev = _exact_committed_user_source(history,self.runtime.world_id,current_clock-1,offer_ref)
                             prior = prev.get('envelope',{}).get('payload',{})
                             if (sign.get('kind')=='performed_human_food_transfer'
                                     and sign.get('modality')=='visual'
@@ -1699,8 +1741,8 @@ class NeighborEncounter:
                 and actual.get('actor') == last_event.get('actor_id')
                 and actual.get('status') == 'PERFORMED'
                 and world.get('public_history') and world.get('cues')):
-            historical_public = world['public_history'][-1]
-            cue = world['cues'][-1]
+            historical_public = source_public
+            cue = source_cue
             action = actual.get('action')
             # CO currently appends exactly one primary sign as the last cue
             # for this world resolution; refuse mismatches rather than guess.
@@ -1810,11 +1852,11 @@ class NeighborEncounter:
                 and envelope.get('payload',{}).get('actor_selection_grade')
                     =='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
                 and world.get('public_history') and world.get('cues')):
-            public=world['public_history'][-1]
-            cue=world['cues'][-1]
+            public=source_public
+            cue=source_cue
             offer_ref=actual.get('human_food_offer_refused_event_ref')
             sign_ref=actual.get('human_food_refusal_cue_ref')
-            prev=history[-2] if len(history)>1 else {}
+            prev=_exact_committed_user_source(history,self.runtime.world_id,current_clock-1,offer_ref)
             prior=prev.get('envelope',{}).get('payload',{})
             offers=[e for e in world.get('neighbor_user_events',[])
                     if e.get('event_ref')==offer_ref]
@@ -1860,12 +1902,11 @@ class NeighborEncounter:
         # or a scripted event with an assigned actor response. Receive only
         # the committed local sign. Do not render its analyst description as
         # spoken words or expose its proposal's required actor locations.
-        if (audible and last_event.get('kind') == 'SOURCEFREE_CONTINGENT_WORLD_NOTICE'
-                and last_event.get('clock') == current_clock
-                and envelope.get('world') == self.runtime.world_id
-                and world.get('cues')):
-            source_receipt = envelope.get('payload', {})
-            cue = world['cues'][-1]
+        notice_event=_unique_current_event(history,self.runtime.world_id,current_clock,'SOURCEFREE_CONTINGENT_WORLD_NOTICE')
+        if audible and notice_event and world.get('cues'):
+            source_receipt = notice_event.get('envelope',{}).get('payload', {})
+            notice_cues=[c for c in world['cues'] if c.get('id')==source_receipt.get('cue_ref')]
+            cue=notice_cues[0] if len(notice_cues)==1 else {}
             if (type(source_receipt) is dict
                     and source_receipt.get('independent_branch_eligibility')
                         == 'ELIGIBLE_SOURCEFREE_NOTICE_ONLY'
@@ -1887,7 +1928,7 @@ class NeighborEncounter:
                 mandatory.append({'kind': 'CO_PUBLIC_OCCURRENCE',
                     'text': 'An external sound is audible nearby.',
                     'modality': 'auditory',
-                    'source_event_ref': last_event['id'],
+                    'source_event_ref': notice_event['id'],
                     'source_cue_ref': cue['id'],
                     'source': 'EXISTING_CO_BRANCH_LOCAL_CONTINGENT_SIGN',
                     'lexical_content': 'NOT_CAPTURED_OR_RECONSTRUCTED',
@@ -1918,7 +1959,7 @@ class NeighborEncounter:
             if (not human_signal_attempt and not particular_refusal and not lexical_attempt
                     and visible_identity and actor_location == loc
                     and at_clock == world['clock']
-                    and last['id'] == receipt
+                    and last.get('id') == receipt
                     and last['kind'] == 'ACTOR_LIFE_TRANSITION'
                     and last['actor_id'] == self._last_actor_ref
                     and last['clock'] == world['clock']
