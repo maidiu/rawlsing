@@ -7,7 +7,7 @@ independent questionnaire reproduction.
 from .types import adult, copy, stable_id, GRADE
 from .psychodynamics import validate_tendencies
 from .organism import ACTIONS
-from .development import validate_activity_priority
+from .development import validate_activity_priority, validate_project_status
 from .relational_metabolism import validate_motif, refuse_unissued_cross_context_history
 from .practical_difference import validate_expected_difference
 from .historical_parent_bridge import (historically_conditioned_entrances, adult_conditioning_input,
@@ -67,6 +67,7 @@ def construct_parent(actor_id,name,source_packet,semantic):
             if not isinstance(project,dict) or not isinstance(project.get('means',[]),list) or any(not isinstance(op,str) or op not in ACTIONS for op in project.get('means',[])):
                 raise ValueError('UNSUPPORTED_ACTIVITY_MEANS')
             validate_activity_priority(project.get('priority',.5))
+            validate_project_status(project.get('status','active'))
             if 'expected_difference' in project:
                 project['expected_difference']=validate_expected_difference(
                     project['expected_difference'])

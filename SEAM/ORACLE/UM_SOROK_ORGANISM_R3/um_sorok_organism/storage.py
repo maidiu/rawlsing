@@ -506,6 +506,43 @@ class ResearchLedger:
                 'envelope':json.loads(p),'envelope_bytes':p,
                 'previous_hash':prev,'chain_hash':h}
 
+    def committed_neighbor_contribution_at_clock(self, wid, clock, user_event_ref):
+        """Unique exact human source at the current modeled clock.
+
+        Same-clock administrative commits do not replace a speech occurrence.
+        Hydrate only matching-clock human contribution rows, never the entire
+        event history. The caller still qualifies sensory and world evidence.
+        This bounded read does not replace the full historical chain audit.
+        """
+        if (type(wid) is not str or type(clock) is not int or clock < 0
+                or type(user_event_ref) is not str or not user_event_ref):
+            raise ValueError('INVALID_NEIGHBOR_CONTRIBUTION_LOOKUP')
+        found=None
+        rows=self.conn.execute(
+            'SELECT seq,eid,world_id,clock,actor_id,kind,payload,previous_hash,chain_hash '
+            'FROM events WHERE world_id=? AND clock=? AND kind=? ORDER BY seq DESC',
+            (wid,clock,'NEIGHBOR_USER_CONTRIBUTION'))
+        for seq,e,event_world,tick,aid,kind,p,prev,h in rows:
+            try:
+                envelope=json.loads(p)
+                if envelope.get('payload',{}).get('user_event_ref')!=user_event_ref:
+                    continue
+                if (canonical(envelope)!=p or envelope['world']!=event_world
+                        or envelope['clock']!=tick or envelope['actor']!=aid
+                        or envelope['kind']!=kind
+                        or _canonical_event_hashes(envelope,p,prev,e)!=(e,h)):
+                    raise Conflict('INVALID_COMMITTED_NEIGHBOR_SOURCE')
+                prior=self.conn.execute('SELECT chain_hash FROM events WHERE seq<? ORDER BY seq DESC LIMIT 1',(seq,)).fetchone()
+                later=self.conn.execute('SELECT previous_hash FROM events WHERE seq>? ORDER BY seq LIMIT 1',(seq,)).fetchone()
+                if (prev!=(prior[0] if prior else 'GENESIS') or (later and later[0]!=h)):
+                    raise Conflict('INVALID_COMMITTED_NEIGHBOR_SOURCE_LINK')
+            except (ValueError,TypeError,KeyError,AttributeError) as exc:
+                raise Conflict('INVALID_COMMITTED_NEIGHBOR_SOURCE') from exc
+            if found is not None:return None
+            found={'id':e,'world_id':event_world,'clock':tick,'actor_id':aid,'kind':kind,
+                   'envelope':envelope,'envelope_bytes':p,'previous_hash':prev,'chain_hash':h}
+        return found
+
     def verify_chain(self):
         """Fail closed in ordinary AND Python -O interpreters.
 

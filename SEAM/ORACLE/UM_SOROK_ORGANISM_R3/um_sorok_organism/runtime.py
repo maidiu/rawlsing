@@ -497,14 +497,20 @@ class ConstitutiveRuntime:
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
             correspondence_options=(offer_correspondence_attention(actor,world,e)
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
-            # Query one committed tail row only for a potentially receivable
-            # directed human utterance; no whole-history hydration per beat.
-            focal_options=(offer_focal_encounters(actor,e,
-                situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]),
-                world=world,ledger_event=(self.ledger.latest_event()
-                    if any(c.get('visitor_speech_addressed_to_recipient') is True
-                           for c in e.cues) else None))
-                if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
+            # Qualify the actual current speech source, not an unrelated global
+            # ledger tail. Never broaden clock adjacency or sensory eligibility.
+            focal_options=[]
+            if requesting_actor is None and any(o['action']=='ORIENT' for o in options):
+                focal_refs=situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[])
+                speech_refs={c['visitor_event_ref'] for c in e.cues
+                    if c.get('id') in focal_refs and c.get('clock')==world['clock']
+                    and c.get('visitor_speech_addressed_to_recipient') is True
+                    and type(c.get('visitor_event_ref')) is str}
+                speech_event=(self.ledger.committed_neighbor_contribution_at_clock(
+                    world['id'],world['clock'],next(iter(speech_refs)))
+                    if len(speech_refs)==1 else None)
+                focal_options=offer_focal_encounters(actor,e,focal_refs,
+                    world=world,ledger_event=speech_event)
             proposed=self.semantic.proposal('actor_attempt',{'actor':{'id':actor_id,'role':actor['role'],
                 'body':copy(actor['body'])},
                 'accessible':{k:v for k,v in asdict(e).items() if k!='inaccessible_count'},
