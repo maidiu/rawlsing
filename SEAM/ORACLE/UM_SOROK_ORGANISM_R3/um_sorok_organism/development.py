@@ -61,7 +61,7 @@ def _text_list(value,error):
 
 ALLOWED={'ADD_FORM','LINK_FORMS','DIFFERENTIATE','CHANGE_RECRUITMENT_SCOPE',
          'CHANGE_STRENGTH','SET_DORMANT','REACTIVATE','REORGANIZE_PROJECT',
-         'TRACE','MEMORY','ACCESS_DECREASE','ACTOR_SELF_MODEL','ADD_PROJECT','CHANGE_OTHER_MODEL','LINK_ACTIVITY',
+         'TRACE','MEMORY','ACCESS_DECREASE','ACCESS_RESTORE','ACTOR_SELF_MODEL','ADD_PROJECT','CHANGE_OTHER_MODEL','LINK_ACTIVITY',
          'ACQUIRE_COMPOSITION_METHOD','ACQUIRE_RELATIONAL_MOTIF',
          'REVALUE_RELATION','REORGANIZE_RELATIONAL_MOTIF',
          'NOTICE_POSSIBLE_END','NOTICE_PRIVATE_POSSIBLE_END','TAKE_UP_POSSIBLE_END',
@@ -1008,6 +1008,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 if field in c:project[field]=copy(c[field])
             project.setdefault('history',[]).append(evidence)
             report.append({'kind':op,'project':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
+        elif op=='ACCESS_RESTORE':
+            from .historical_memory_access import admit_memory_reaccess
+            try:report.append(admit_memory_reaccess(actor,experience,event_ref,c))
+            except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
         elif op=='ACCESS_DECREASE':
             if c not in possible_practice_memory_access_decrease(actor,experience,event_ref):
                 raise InvalidDevelopment('MEMORY_ACCESS_DECREASE_UNQUALIFIED_HISTORY')

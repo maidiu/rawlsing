@@ -84,6 +84,8 @@ def passage(world,actors,days,processes=None):
     # microevents. Do not manufacture a daily series of fictitious repairs.
     material_wear=advance_material_wear(world,days,start)
     world['clock']+=days
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
     elapsed_human_windows=settle_human_offer_deadlines(world)
     elapsed_meetings=settle_meeting_deadlines(world)

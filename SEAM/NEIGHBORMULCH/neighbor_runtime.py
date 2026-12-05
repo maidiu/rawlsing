@@ -20,6 +20,7 @@ from um_sorok_organism.types import digest, stable_id, GRADE
 from um_sorok_organism.world import add_cue
 from um_sorok_organism.material_objects import material_objects_present
 from um_sorok_organism.practical_inquiry import notices_present
+from um_sorok_organism.institutional_reproduction import settle_finite_hall_window
 
 
 class EncounterRefusal(ValueError):
@@ -343,6 +344,7 @@ class NeighborEncounter:
             return {'status': 'ALREADY_BOUND', 'source_hash': digest(existing)}
         world['neighbor_sensory_source'] = deepcopy(conditions)
         world['clock'] += 1
+        settle_finite_hall_window(world)
         receipt = self.runtime.ledger.commit(self.runtime.world_id, version, world,
             {}, {}, 'NEIGHBOR_SOURCEFREE_GEOMETRY', None,
             {'request_id': request_id, 'source_hash': digest(conditions),
@@ -575,6 +577,7 @@ class NeighborEncounter:
         material_outcome = None
         made_object_ref = None
         policy_ref = None
+        hall_signature_ref = None
         # An explicitly authored administrative withdrawal is possible
         # during absence, but its historical occurrence is not a bodily
         # visit, utterance, or recipient-directed communication.
@@ -689,10 +692,11 @@ class NeighborEncounter:
             # owns opportunity, duplicate exclusion, quorum and policy.
             from um_sorok_organism.institutional_reproduction import (
                 contribute_to_hall_petition)
-            actual = contribute_to_hall_petition(world, self.user_id, loc)
+            actual = contribute_to_hall_petition(world, self.user_id, loc, participant_kind='HUMAN_AUTHORED_NEIGHBOR')
             status = actual['status']
             material_outcome = actual['outcome']
             policy_ref = actual.get('policy_receipt')
+            hall_signature_ref = actual.get('signature_ref')
         elif operation == 'MAKE_OBJECT':
             # A human-authored material contribution is not a generated
             # actor's technical power. The existing owner settles actual
@@ -887,11 +891,13 @@ class NeighborEncounter:
             event.update(material_outcome=material_outcome,
                          institutional_policy_ref=policy_ref,
                          no_inferred_common_motive=True)
+            if hall_signature_ref is not None:event['hall_petition_signature_ref']=hall_signature_ref
         if material_gate is not None and material_gate['readset']:
             # Analyst/world receipt only, not a visitor or actor concept.
             event['objective_material_gate_decision'] = material_gate['decision']
             event['objective_material_gate_source_refs'] = deepcopy(material_gate['readset'])
         world.setdefault('neighbor_user_events', []).append(event)
+        settle_finite_hall_window(world)
         world.setdefault('neighbor_user_requests', {})[req_key] = {
             'event_ref': ref, 'payload_hash': payload_hash, 'status': status,
             'ledger_receipt': None,

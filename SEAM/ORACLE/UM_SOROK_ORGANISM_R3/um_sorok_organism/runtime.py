@@ -13,6 +13,7 @@ from .constitution import materialize, actor_access, compose
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
+from .historical_memory_access import possible_memory_reaccess
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
@@ -324,6 +325,8 @@ class ConstitutiveRuntime:
                     modality=modality,private_to=private_to,source_actor=actor_id,
                     clock_offset=1,lasting_ticks=lasting_ticks)
         world['clock']+=1
+        from .institutional_reproduction import settle_finite_hall_window
+        settle_finite_hall_window(world)
         from .continuity_clock import settle_meeting_deadlines
         settle_meeting_deadlines(world)
         receipt=self.ledger.commit(self.world_id,wv,world,{}, {},'OBJECTIVE_CUE',actor_id,
@@ -363,6 +366,8 @@ class ConstitutiveRuntime:
         cue['contingent_offer_hash']=offer_hash
         cue['external_sign_only_not_verified_news_or_world_damage']=True
         world['clock']+=1
+        from .institutional_reproduction import settle_finite_hall_window
+        settle_finite_hall_window(world)
         from .continuity_clock import settle_meeting_deadlines
         settle_meeting_deadlines(world)
         committed=self.ledger.commit(self.world_id,v,world,{}, {},
@@ -1528,6 +1533,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_memory_access_decreases':memory_access_candidates}
                    if (memory_access_candidates:=possible_practice_memory_access_decrease(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_memory_reaccess': memory_reaccess}
+                   if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_qualified_symbolic_means_sources':symbolic_sources}
                     if (symbolic_sources:=symbolic_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_repair_techniques':copy(

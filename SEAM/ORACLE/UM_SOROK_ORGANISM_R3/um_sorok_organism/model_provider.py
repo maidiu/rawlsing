@@ -39,7 +39,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'sourcefree hypotheses, not laws of human learning. Use candidate kinds '+
   'ADD_FORM, LINK_FORMS, DIFFERENTIATE, CHANGE_RECRUITMENT_SCOPE, '+
   'CHANGE_STRENGTH, SET_DORMANT, REACTIVATE, REORGANIZE_PROJECT, ADD_PROJECT, '+
-  'TRACE, MEMORY, ACTOR_SELF_MODEL, NO_CHANGE. Preserve nonchange. An infant '+
+  'TRACE, MEMORY, ACCESS_DECREASE, ACCESS_RESTORE, ACTOR_SELF_MODEL, NO_CHANGE. Preserve nonchange. An infant '+
   'can acquire sensory, temporal, motor, affective and relational practices '+
   'without adult linguistic concepts. Analysts may use mature language '+
   'but must not assign that conceptual competence to the child. Every '+
@@ -57,6 +57,8 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'Construct a particular meaning and end with means [SPEAK], no addressee, and new_undertaking.symbolic_means_basis_ref naming an exact supplied id. Include its formation_sign_ref among cue_refs. An ordinary basis is not a learned word or past successful SPEAK. A source explicitly marked RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS instead binds an actual prior object-specific expressive undertaking and a new own inspection of that object in another setting: propose a particular new meaning or no change, not automatic transfer. '
   'An actual third-party relation offer may be taken up with CHANGE_OTHER_MODEL and its exact operative_model_ref, then ADD_FORM with witnessed_relation_model_ref equal to that ref. Cite the witnessed sign, both present Others, actual prior independently exercised addressed CARE/FEED, scope counterpart and location. Link its prior project or propose a new contextual undertaking for the witnessed recipient; choose a particular investment or withholding, not inferred affection or consent. A model alone need not become operative. '
   'A witnessed offer may include qualified_later_revaluations. To differentiate a standing prior form after an actual contrasting act, use DIFFERENTIATE with relational_revaluation {ref,relation: INHIBITS or COMPETES}, the exact later witnessed_relation_model_ref, and cite the predecessor in source_form_refs; retain its scope and previously exercised means. Do not erase the prior form, mandate valence, or confuse a later Other act with consent. '
+  'For historically_possible_memory_reaccess select an exact ACCESS_RESTORE or abstain. '
+  'The offered source handles are analyst-only, not recovered content. Do not infer accurate recall. '
   'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+

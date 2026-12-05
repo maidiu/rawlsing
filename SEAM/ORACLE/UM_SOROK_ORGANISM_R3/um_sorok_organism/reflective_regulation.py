@@ -228,7 +228,9 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
     # Limit what is offered, not the age of evidence. A memory that remains
     # explicitly accessible is not silently forgotten because unrelated
     # events displaced its origin from an arbitrary tail window.
+    from .historical_memory_access import restored_access_qualified
     memories=[m for m in actor.get('memories',[]) if m.get('status')=='ACTOR_ACCESSIBLE'
+              and restored_access_qualified(actor,m,clock)
               and isinstance(m.get('origin'),list) and len(m['origin'])==1
               and type(m['origin'][0]) is str]
     origins={m['origin'][0] for m in memories}

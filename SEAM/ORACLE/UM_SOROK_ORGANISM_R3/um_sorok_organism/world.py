@@ -4,7 +4,8 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .institutional_reproduction import (
-    contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening)
+    contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
+    finite_hall_procedure, finite_hall_state, settle_finite_hall_window)
 from .material_conjunction import evaluate_material_conjunction
 from .practical_inquiry import notices_present
 from .material_objects import (
@@ -541,6 +542,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     The world never accepts a caller-provided consent boolean. Consent is not
     required for IMPOSITION; imposed consequences do not imply willing contribution.
     """
+    hall_state=finite_hall_state(world)
+    if hall_state is not None and world['sites']['hall']['access']!=('public' if hall_state['active'] else 'controlled'):
+        raise ValueError('FINITE_HALL_ACCESS_CACHE_MISMATCH')
     aid=attempt.actor
     if aid not in actors or aid not in world['positions']:
         raise ValueError('UNREGISTERED_ACTOR')
@@ -567,6 +571,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             'not_actor_self_knowledge':True})
     partner_valid=False
     policy_receipt=None
+    hall_signature_ref=None
     care_labor_receipt=None
     material_feeding_ref=None
     selected_self_meal_receipt=None
@@ -794,12 +799,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 site['stock']=_exact_material_delta(stock,-1,'INVALID_SITE_STOCK_DELTA');output='REPAIR_PERFORMED'
     elif attempt.action=='OPEN_HALL':
         members=_qualified_members(world['institutions']['hall_board'],'members','INVALID_INSTITUTION_MEMBERSHIP')
-        if aid not in members:status='BLOCKED';output='NO_INSTITUTIONAL_AUTHORITY'
+        if finite_hall_procedure(world) is not None:status='BLOCKED';output='COLLECTIVE_FINITE_HALL_PROCEDURE_CONTROLS'
+        elif aid not in members:status='BLOCKED';output='NO_INSTITUTIONAL_AUTHORITY'
         else:
             world['sites']['hall']['access']='public';output='HALL_OPENED'
     elif attempt.action=='DENY_HALL':
         members=_qualified_members(world['institutions']['hall_board'],'members','INVALID_INSTITUTION_MEMBERSHIP')
-        if aid not in members:status='BLOCKED';output='NO_INSTITUTIONAL_AUTHORITY'
+        if finite_hall_procedure(world) is not None:status='BLOCKED';output='COLLECTIVE_FINITE_HALL_PROCEDURE_CONTROLS'
+        elif aid not in members:status='BLOCKED';output='NO_INSTITUTIONAL_AUTHORITY'
         else:world['sites']['hall']['access']='controlled';output='HALL_ACCESS_RESTRICTED'
     elif attempt.action in ('ACCEPT_MEETING','COUNTER_MEETING','MEET_VISITOR'):
         from .continuity_clock import perform_meeting_action
@@ -828,6 +835,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         status=institutional['status']
         output=institutional['outcome']
         policy_receipt=institutional.get('policy_receipt')
+        hall_signature_ref=institutional.get('signature_ref')
     elif attempt.action==WORK_ACCEPT:
         institutional=accept_work_terms(
             world,actors,aid,loc,attempt.intention)
@@ -1162,6 +1170,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
     if practice_opening is not None:
@@ -1205,6 +1214,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    settle_finite_hall_window(world)
     # New cues are actual public world consequences, not actor introspection.
     # World effects persist even when no participant currently perceives them.
     # Public, witness-accessible sign is not a world-audit report. A refused

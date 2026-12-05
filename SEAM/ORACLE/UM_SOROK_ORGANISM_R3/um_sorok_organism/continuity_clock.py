@@ -456,6 +456,12 @@ def next_discontinuity(world, actors, horizon):
             candidates.append({'at':expiry+1,'kind':'PUBLIC_SIGN_EXPIRES',
                 'actor':None,'source_ref':cue.get('id'),
                 'expiration_not_actor_forgetting':True})
+    from .institutional_reproduction import finite_hall_state
+    hall=finite_hall_state(world)
+    if hall is not None and hall['active']:
+        opening=hall['active'];at=opening['effective_until']+1
+        if clock<at<=end:candidates.append({'at':at,'kind':'INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+            'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
     candidates.sort(key=lambda d:(d['at'],
@@ -506,7 +512,7 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'high_resolution_actor_event':None,
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
-    if target['kind']=='STRUCTURAL_GATE_TRANSITION':
+    if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
