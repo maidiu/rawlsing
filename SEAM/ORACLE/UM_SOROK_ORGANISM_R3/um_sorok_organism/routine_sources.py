@@ -22,6 +22,10 @@ LIVED_CLASS='SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL'
 ROUTINE_OPS={'CARE':'QUALIFIED_REPRODUCTIVE_CARE','FEED':'QUALIFIED_MATERIAL_FEEDING',
              'WORK':'QUALIFIED_WAGE_LABOR','EAT':'QUALIFIED_SELF_MEAL','BUY_FOOD':'QUALIFIED_FOOD_PURCHASE',
              'PRACTICE':'QUALIFIED_ROUTINE_PRACTICE','SING':'QUALIFIED_ROUTINE_PRACTICE'}
+# A personally enacted rest course can qualify bounded modeled recovery.
+# No authored fixture kind or mere unclaimed hours grant recovery.
+REST_RECOVERY_KIND='QUALIFIED_REST_RECOVERY'
+ROUTINE_OPS['REST']=REST_RECOVERY_KIND
 MAX_ROUTINE_WINDOW=90
 # Bounded existing world-defined cooperative contributions, not a general
 # teamwork law. Common prior event identities still required for each pair.
@@ -176,6 +180,8 @@ def routine_exercise_receipt(actor,experience,event_ref):
           and x.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE']
     if len(rows)!=1:return None
     if op=='WORK' and rows[0].get('objective_outcome')!='PRODUCED_GOODS_CONTROLLED_BY_OTHER':
+        return None
+    if op=='REST' and rows[0].get('objective_outcome')!='BODY_RESTED':
         return None
     felt=experience.get('felt_enactment') or {}
     if felt.get('attempted_operation')!=op or felt.get('objective_result_not_inferred') is not True:
@@ -685,6 +691,11 @@ def conserve_routine_period(world,actors,period,allocation):
                     elif key=='material_purchase_periods':
                         receipt['own_purchased_food_units_model']=effect['purchased_food_units']
                         receipt['own_purchase_paid_model']=effect['actual_paid_model']
+            # Recovery is a period-boundary effect, not remembered episodes.
+            for effect in allocation.get('rest_recovery_periods',[]):
+                if effect['source_ref']==ref and effect['actor']==aid:
+                    own_refs.append(effect['id'])
+                    receipt['own_rest_recovery_model']=effect['actual_rest_recovery_model']
             own_refs.extend(x['id'] for x in actor.get('practice_exposures',[])
                             if x.get('source_ref')==ref and x.get('end_clock')==end)
             for load in allocation.get('lived_practice_loads',[]):
