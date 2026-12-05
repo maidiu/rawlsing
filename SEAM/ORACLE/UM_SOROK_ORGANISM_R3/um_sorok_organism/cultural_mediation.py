@@ -278,8 +278,28 @@ def possible_reference_revision(actor,experience,event_ref):
     if choice.get("world_request",{}).get("operation")!="INSPECT":
         return []
     obj=choice.get("world_request",{}).get("material_object_ref")
-    refs=[r for r in actor.get("cultural_reference_practices",[])
-          if r.get("object_ref")==obj and r.get("status")==ACQUIRED]
+    chosen_ref=choice.get("cultural_reference_ref")
+    chosen_clock=choice.get("as_of_clock")
+    # The same thing can sustain several acquired practices, each through
+    # a different historical occasion. Do not infer which was exercised
+    # from object identity, list order, or the number of standing records.
+    if (type(chosen_ref) is not str or not chosen_ref
+            or type(obj) is not str or choice.get("actor")!=actor["id"]
+            or choice.get("project_id") is not None
+            or type(chosen_clock) is not int
+            or type(experience.get("clock")) is not int
+            or chosen_clock>=experience["clock"]
+            or choice.get("option_id")!=stable_id("culturally_acquired_object_inquiry",{
+                "actor":actor["id"],"clock":chosen_clock,"reference":chosen_ref})):
+        return []
+    # Allow a practice acquired at the preceding event boundary to be used
+    # immediately. Recheck its exact own demonstration and inspection, not
+    # an objective description of what the speaker intended.
+    refs=[r for r,_,_ in qualified_exercised_cultural_sources(
+            actor["id"],chosen_clock+1,actor.get("cultural_reference_practices",[]),
+            actor.get("cultural_demonstrations",[]),actor.get("object_encounters",[]))
+          if r["id"]==chosen_ref and r["object_ref"]==obj
+          and r.get("location")==experience.get("location")]
     if len(refs)!=1:return []
     return [{"kind":"REVISE_SITUATED_CULTURAL_REFERENCE",
              "practice_ref":refs[0]["id"],

@@ -855,6 +855,14 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            # A particular learned cultural reference is a historical course,
+            # not the object itself. Preserve only an explicitly selected,
+            # issued inquiry alternative, before independent world settlement.
+            if (action=='INSPECT' and selected_alternative
+                    and selected_alternative.get('grounds_status')=='ACTOR_ACQUIRED_SITUATED_CULTURAL_REFERENCE'
+                    and proposed.get('practical_option_id')==selected_alternative['option_id']
+                    and trial_choice is None and not selected_refs):
+                practical['cultural_reference_ref']=selected_alternative['cultural_reference_ref']
             if 'speech_intent' in proposed:
                 intent=proposed['speech_intent']
                 if (action!='SPEAK' or requesting_actor is not None

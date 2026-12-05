@@ -177,7 +177,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
             elif kind=='BORROWED_ARTIFACT_MEANS':
-                valid=_valid_borrowed_means_clause(clause,row['operation'])
+                valid=_valid_borrowed_means_clause(clause,row['operation'],row.get('target_object_ref'))
             elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
                 valid=set(clause)=={'kind','procedure_ref'} and nonempty(clause['procedure_ref']) and row['location']=='hall' and row['operation']=='PRACTICE'
             elif kind in ('HAS_SITE_PERMISSION','SHIFT_OCCUPIED'):
@@ -204,16 +204,23 @@ def _valid_material_condition_clause(clause):
 
 
 def _condition_part(clause):
-    return {k:v for k,v in clause.items() if k!='wear_per_product'}
+    return {k:v for k,v in clause.items() if k not in ('wear_per_product','wear_per_repair')}
 
 
-def _valid_borrowed_means_clause(clause,operation):
-    if operation not in ('PRACTICE','MAKE_OBJECT') or not _valid_material_condition_clause(_condition_part(clause)):
+def _valid_borrowed_means_clause(clause,operation,target_object_ref=None):
+    if operation not in ('PRACTICE','MAKE_OBJECT','REPAIR') or not _valid_material_condition_clause(_condition_part(clause)):
         return False
-    if 'wear_per_product' not in clause:return True
-    wear=clause['wear_per_product']
-    return (operation=='MAKE_OBJECT' and type(wear) in (int,float)
-            and math.isfinite(wear) and 0<wear<=1 and round(wear,5)==wear)
+    # The particular object worked on and the borrowed means of working on
+    # it are different material relations. No generic site repair is licensed.
+    if operation=='REPAIR' and (not target_object_ref or target_object_ref==clause['object_ref']):
+        return False
+    wear_keys=set(clause)&{'wear_per_product','wear_per_repair'}
+    if not wear_keys:return True
+    expected={'MAKE_OBJECT':'wear_per_product','REPAIR':'wear_per_repair'}.get(operation)
+    if wear_keys!={expected}:return False
+    wear=clause[expected]
+    return (type(wear) in (int,float) and math.isfinite(wear)
+            and 0<wear<=1 and round(wear,5)==wear)
 
 
 def _material_condition(world,location,p):
@@ -233,12 +240,12 @@ def _material_condition(world,location,p):
             'ACTUAL_PARTICULAR_ARTIFACT_CONDITION')
 
 
-def _predicate(world,actor,location,p):
+def _predicate(world,actor,location,p,operation=None,target_object_ref=None):
     kind=p.get('kind')
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
     if kind=='BORROWED_ARTIFACT_MEANS':
-        if not _valid_borrowed_means_clause(p,'MAKE_OBJECT'):
+        if not _valid_borrowed_means_clause(p,operation,target_object_ref):
             raise ValueError('CONJUNCTION_INVALID_BORROWED_MEANS')
         from .material_objects import qualified_borrowed_means
         right=qualified_borrowed_means(world,actor,location,p['object_ref'])
@@ -313,9 +320,9 @@ def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=No
         clauses=rule.get('all_of')
         if type(clauses) is not list or not clauses:
             raise ValueError('UNQUALIFIED_CONJUNCTIVE_RULE')
-        if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and not _valid_borrowed_means_clause(p,operation) for p in clauses):
+        if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and not _valid_borrowed_means_clause(p,operation,rule.get('target_object_ref')) for p in clauses):
             raise ValueError('CONJUNCTION_BORROWED_MEANS_WRONG_OPERATION')
-        values=[_predicate(world,actor,location,p) for p in clauses]
+        values=[_predicate(world,actor,location,p,operation,rule.get('target_object_ref')) for p in clauses]
         decision=('BLOCKED' if any(v[0]=='NOT_MET' for v in values)
                   else 'UNRESOLVED' if any(v[0]=='UNKNOWN' for v in values)
                   else 'PERMITTED_BY_RULE')
@@ -340,8 +347,10 @@ def _productive_means_clauses(rules):
     uses={}
     for rule in rules:
         for p in rule['all_of']:
-            if p.get('kind')!='BORROWED_ARTIFACT_MEANS' or 'wear_per_product' not in p:continue
-            ref=p['object_ref'];wear=p['wear_per_product']
+            if p.get('kind')!='BORROWED_ARTIFACT_MEANS':continue
+            key={'MAKE_OBJECT':'wear_per_product','REPAIR':'wear_per_repair'}.get(rule['operation'])
+            if key is None or key not in p:continue
+            ref=p['object_ref'];wear=p[key]
             row=uses.setdefault(ref,{'wear':wear,'rule_refs':set(),'source_refs':set(),'rule_digests':{}})
             if row['wear']!=wear:raise ValueError('PRODUCTIVE_MEANS_CONFLICTING_WEAR')
             row['rule_refs'].add(rule['id']);row['source_refs'].add(rule['source_ref'])
@@ -350,12 +359,14 @@ def _productive_means_clauses(rules):
     return uses
 
 
-def productive_means_rules(world,actor,location):
-    """The currently operative MAKE gate owns this bounded means condition."""
-    gate=evaluate_material_conjunction(world,actor,location,'MAKE_OBJECT')
+def productive_means_rules(world,actor,location,*,operation='MAKE_OBJECT',object_ref=None):
+    """The current particular operation owns its independently qualified means."""
+    if operation not in ('MAKE_OBJECT','REPAIR'):raise ValueError('PRODUCTIVE_MEANS_WRONG_OPERATION')
+    gate=evaluate_material_conjunction(world,actor,location,operation,object_ref=object_ref)
     if gate['decision'] in ('BLOCKED','UNRESOLVED'):return gate,{}
     rules=[r for r in world.get('institutional_access_rules',[])
-           if r.get('status','ACTIVE')=='ACTIVE' and r.get('operation')=='MAKE_OBJECT'
+           if r.get('status','ACTIVE')=='ACTIVE' and r.get('operation')==operation
+           and _target_rule_matches(r,object_ref)
            and r.get('location') in (location,'*') and r.get('effective_from',0)<=world['clock']
            and (r.get('effective_until') is None or r['effective_until']>=world['clock'])]
     return gate,_productive_means_clauses(rules)
