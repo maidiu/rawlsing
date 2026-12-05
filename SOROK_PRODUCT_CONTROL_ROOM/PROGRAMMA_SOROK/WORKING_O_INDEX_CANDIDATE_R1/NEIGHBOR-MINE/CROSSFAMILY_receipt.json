@@ -1,0 +1,178 @@
+{
+  "base_manifest": "993025520c5e85c4311efd48b0e3e459947591ff70d8f450ce96536d39fa9743",
+  "base_db": "8013832fa02cef9f9b52496bde51eaa1aa23f0375e60d504d923987cdd6d8e92",
+  "records": [
+    {
+      "id": "REL:R87:HARMONIZER:AG01_H08:general_generative_efficacy",
+      "version": "7e8353c7616ab8428d4722e36cf1922621e8d640051d884957c9daedcbe5e4ad",
+      "preview_version": "1420fdc88577c5f207bff92a955668ab0b92516962e668df1860db881384b35a",
+      "participants": 51,
+      "transforms": 6,
+      "correspondence": "CORRESPONDENCE:R87:B68_SEMANTIC_FORMATION:CO-A:CO-A-R142.C06",
+      "reverse_actual": "ACTUAL-REL:R87:B34:acquired_method_vs_compositional_hypothesis",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:CONSTRUCTION:H19_M2:nourished_continuing_development",
+      "version": "b00c17f03f6dbf9c08fa68b7b1611084e2c55381f41271a35037bc27a0e3d8b1",
+      "preview_version": "8314375a31644675c3396560c2595daaefa5d42cf4bf3e39eeb97791fc45230d",
+      "participants": 30,
+      "transforms": 4,
+      "correspondence": "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+      "reverse_actual": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:CONSTRUCTION:H20_M2:finite_reproductive_renewal",
+      "version": "56f811e8ddb055caa24daa8553a10f69c5942de5ff82e31d09f37c77748fbfeb",
+      "preview_version": "40fa391fba6b87dac9b61eed45533ac19ce89ceda3fb44a72ced942d1193dfbf",
+      "participants": 39,
+      "transforms": 7,
+      "correspondence": "CORRESPONDENCE:R87:ACTUAL_COURSES:CO-B:B-CO-R164.11",
+      "reverse_actual": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:HARMONIZER_A:AG02:recursive_acquisition_continuing_child",
+      "version": "766c9b77100ce9acd07a5ef29eed1e0306131d10f35ba8e392d03f575c51570d",
+      "preview_version": "77c99e5657a423b916071d234877d113436f6c897e576f2285eccba353bdb526",
+      "participants": 20,
+      "transforms": 5,
+      "correspondence": "CORRESPONDENCE:R87:B66_EARLY_LIFE:CO-B:B-CO-R149.03",
+      "reverse_actual": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+      "navigation": "PASS"
+    },
+    {
+      "id": "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development",
+      "version": "3ea6e653d0924dfa2053ad44bc2a365be29311b2bbeef23068b54edb60de2cff",
+      "preview_version": "98759fc2a6772e3ccb337cda3eda63c7052d463220a089b6134c3142f092aa60",
+      "participants": 30,
+      "transforms": 7,
+      "correspondence": "CORRESPONDENCE:R87:B68_SEMANTIC_FORMATION:CO-A:CO-A-R142.C06",
+      "reverse_actual": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+      "navigation": "PASS"
+    }
+  ],
+  "original_proposals": {
+    "H08": {
+      "original_base": "89a689759fde4d460ef475b547bd3047857f0d715f0eccdec52ecc7eb5d3e306",
+      "version": "b88ac4c7c771f5e4b80c9327b72cb56bd5cf4751a95fddbcf307d535904f239d",
+      "participants": 39,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "H19M2": {
+      "original_base": "89a689759fde4d460ef475b547bd3047857f0d715f0eccdec52ecc7eb5d3e306",
+      "version": "db2c2b2686aab77d8111a1820d1c5fb33dbacfeb6244a688b40a4cd6d6a4104d",
+      "participants": 25,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "H20": {
+      "original_base": "89a689759fde4d460ef475b547bd3047857f0d715f0eccdec52ecc7eb5d3e306",
+      "version": "e5b37a96305663e2bda0868ca51fdb64e3ff56dfe21cee04893877c6e296e454",
+      "participants": 31,
+      "original_exact_preview_reproduced": true,
+      "all_current_pins": true
+    },
+    "AG01": {
+      "exact_original_builds": [
+        {
+          "id": "REL:R87:B68_SEMANTIC_FORMATION:historical_proposal_and_native_efficacy",
+          "version": "4338ce670635b6f0fac81c661c862095b84ed3570d742d5268af3cec0129ebca",
+          "bindings": 11
+        },
+        {
+          "id": "REL:R87:G4_A47_JOIN:generativity",
+          "version": "8e052a4e02949dd6751572b13c7d811c13b1cfbe677b06a5762b3eb75c7f558c",
+          "bindings": 11
+        },
+        {
+          "id": "REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+          "version": "3c1bb8c632783bb97ec43a4389b58da00b394ec41217dfcc7d750bcd3e7a03be",
+          "bindings": 33
+        }
+      ]
+    },
+    "AG02": {
+      "exact_original_builds": [
+        {
+          "id": "ACTUAL-REL:R87:B66_EARLY_LIFE:ordinary_plural_development",
+          "version": "1a80efb7af67a3d6b27dbbb4e77485b117effc5ab5fbd777de4c68b850048787",
+          "bindings": 18
+        },
+        {
+          "id": "REL:R87:CONSTRUCTION:H15_M1:recursive_method_and_productive_source",
+          "version": "8837a09f0881241ce40a041efdc6599f7cf33fb401cdbf58df2df8a7a293c868",
+          "bindings": 34
+        }
+      ]
+    }
+  },
+  "cross_context_reverse": [
+    [
+      "REL:R87:MINE_B:BG01:recursive_source_standing_and_reanchoring",
+      "REL:R87:HARMONIZER:AG01_H08:general_generative_efficacy"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H09:historical_nonselected_efficacy",
+      "REL:R87:HARMONIZER:AG01_H08:general_generative_efficacy"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H19_M2:nourished_continuing_development",
+      "REL:R87:CONSTRUCTION:H20_M2:finite_reproductive_renewal"
+    ],
+    [
+      "REL:R87:MINE_B:BG02_H18:realized_practice_and_recursive_development",
+      "REL:R87:HARMONIZER_A:AG02:recursive_acquisition_continuing_child"
+    ],
+    [
+      "REL:R87:HARMONIZER_A:AG02:recursive_acquisition_continuing_child",
+      "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H20_M2:finite_reproductive_renewal",
+      "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H10:child_epistemic_continuation",
+      "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development"
+    ]
+  ],
+  "native_preview_apply_idempotence_rollback": 8,
+  "negative_controls_refused": 24,
+  "direct_before_after": [
+    3255,
+    3255
+  ],
+  "transforms_before_after": [
+    272,
+    272
+  ],
+  "context_memberships": "555 unchanged",
+  "source_tables_conserved": true,
+  "conservation": {
+    "org_object": {
+      "before": 18514,
+      "after": 18519,
+      "loss": 0
+    },
+    "org_version": {
+      "before": 21474,
+      "after": 21479,
+      "loss": 0
+    },
+    "org_head": {
+      "before": 18514,
+      "after": 18519,
+      "loss": 0
+    },
+    "org_participant": {
+      "before": 48899,
+      "after": 49069,
+      "loss": 0
+    }
+  },
+  "integrity": "OK_FK0",
+  "scope": "Actual source-qualified common documentary construction context, original independent proposals and author receipts distinct; no new organism test, assessment credit, protected adoption or live qualification. No approval gate."
+}
