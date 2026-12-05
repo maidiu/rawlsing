@@ -789,6 +789,15 @@ class ExplicitJSONLLMProvider:
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
+        if task=="development" and self.inference_profile is not None and self.inference_profile.development_scaffold:
+            from .inference_handoffs import expand_development_decisions
+            from .types import digest
+            if receipt is not None:
+                receipt["development_semantic_response_sha256"]=digest(data)
+            data=expand_development_decisions(packet,data)
+            if receipt is not None:
+                receipt["development_native_response_sha256"]=digest(data)
+                receipt["development_response_abi"]="INDEXED_DEVELOPMENT_DECISIONS_V1"
         if task=="development" and type(data.get("candidates")) is not list:
             raise ValueError("REMOTE_MODEL_BAD_DEVELOPMENT_CANDIDATES")
         if task=="actor_attempt":

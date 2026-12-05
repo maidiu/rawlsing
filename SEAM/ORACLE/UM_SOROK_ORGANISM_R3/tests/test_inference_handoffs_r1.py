@@ -280,4 +280,92 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(results[0]["native_state"],results[1]["native_state"])
         print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
 
+
+    def test_development_indexed_semantic_decisions_actual_owner_course(self):
+        from dataclasses import replace
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from test_early_ordinary_practice_r66 import EarlyOrdinaryPractice
+        original=CallbackLLMProvider.propose
+        owner=EarlyOrdinaryPractice()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            baseline=owner.productive_ordinary_arm(root/"native.db",True,transfer=True,affect=True,local_period=True)
+            for profile in (SONNET,DEEP):
+                p=replace(profile,development_scaffold=True)
+                pending={}; measures=[];kinds=[]
+                def answer(wire):
+                    self.assertIn("DEVELOPMENT DECISIONS V1",system(wire))
+                    self.assertEqual(body(wire)["actor_source_packet"],pending["packet"])
+                    return reply(p,pending["decisions"])
+                provider=ExplicitJSONLLMProvider(**opts(p),transport=answer)
+                def bridge(callback,task,packet):
+                    native=original(callback,task,packet)
+                    if task!="development":return native
+                    decisions=[];targeted=[]
+                    for c in native["candidates"]:
+                        if c.get("kind")=="ACQUIRE_ACTIVITY_AFFECT" and c.get("basis",{}).get("formation_source")=="OWN_ORDINARY_PROJECT_EXERCISE":
+                            field="historically_possible_activity_affects"
+                            decisions.append({"offer":field,"index":packet[field].index(c["basis"]),
+                                "construct":"ACTIVITY_AFFECT","augment":{k:c[k] for k in ("affect_name","personal_sense","course_orientation")}})
+                            targeted.append("ACTIVITY_AFFECT")
+                        elif c.get("ordinary_vocal_context_transfer"):
+                            field="historically_possible_ordinary_context_transfers"
+                            decisions.append({"offer":field,"index":packet[field].index(c),"construct":"EXACT","augment":{}})
+                            targeted.append("CONTEXT_TRANSFER")
+                        else:decisions.append({"candidate":c})
+                    if not targeted:return native
+                    pending.update(packet=packet,decisions={"task":task,"decisions":decisions})
+                    expanded=provider.propose(task,packet)
+                    self.assertEqual(expanded,native)
+                    kinds.extend(targeted)
+                    measures.append((len(canonical(native).encode()),len(canonical(pending["decisions"]).encode())))
+                    receipt=provider.usage_snapshot()["receipts"][-1]
+                    self.assertEqual(receipt["development_response_abi"],"INDEXED_DEVELOPMENT_DECISIONS_V1")
+                    self.assertEqual(receipt["development_native_response_sha256"],digest(native))
+                    self.assertEqual(receipt["development_semantic_response_sha256"],digest(pending["decisions"]))
+                    return expanded
+                with patch.object(CallbackLLMProvider,"propose",bridge):
+                    after=owner.productive_ordinary_arm(root/(p.family+".db"),True,transfer=True,affect=True,local_period=True)
+                self.assertEqual(after,baseline)
+                self.assertEqual(kinds.count("CONTEXT_TRANSFER"),1)
+                self.assertEqual(kinds.count("ACTIVITY_AFFECT"),4)
+                self.assertEqual(len(after["projects"][0]["ordinary_vocal_context_transfers"]),1)
+                affects=[a for e in after["expectations"] for a in e.get("affective_organizations",[])]
+                self.assertEqual(len(affects),4)
+                self.assertEqual({a["basis"]["location"] for a in affects},{"home","workshop"})
+                self.assertTrue(any(a["depth"]==2 for a in affects))
+                self.assertEqual(after["practice_exposures"][-1]["modeled_practice_hours"],15)
+                self.assertEqual(sum(x for x,y in measures)>sum(y for x,y in measures),True)
+                print("HANDOFF_R3_ACTUAL_DEVELOPMENT",canonical({"family":p.family,"nominations":kinds,
+                    "native_bytes":sum(x for x,y in measures),"decision_bytes":sum(y for x,y in measures),
+                    "native_actor_sha256":digest(after),"fixture_only":True}))
+
+    def test_development_indexed_decision_negative_controls(self):
+        from um_sorok_organism.inference_handoffs import expand_development_decisions
+        from dataclasses import replace
+        from copy import deepcopy
+        from modern_generation_port_r28 import RecursionRefusal
+        field="historically_possible_activity_affects"
+        row={"formation_source":"OWN_ORDINARY_PROJECT_EXERCISE","location":"home"}
+        packet={"actor":{"id":"a"},field:[row]}
+        item={"offer":field,"index":0,"construct":"ACTIVITY_AFFECT","augment":{
+            "affect_name":"ambivalence","personal_sense":"Meaning remains unresolved.",
+            "course_orientation":"NO_DIRECT_TENDENCY"}}
+        decision=lambda q:{"task":"development","decisions":[q]}
+        out=expand_development_decisions(packet,decision(item))
+        self.assertEqual(out["candidates"][0]["basis"],row)
+        self.assertEqual(out["candidates"][0]["course_orientation"],"NO_DIRECT_TENDENCY")
+        for bad in (dict(item,index=True),dict(item,index=-1),dict(item,index=1),
+                    dict(item,offer="actor_forms"),dict(item,construct="RECURRENT_ROUTINE"),
+                    dict(item,augment={**item["augment"],"basis":{"invented":True}})):
+            with self.assertRaises((ValueError,RecursionRefusal)) as caught:
+                expand_development_decisions(packet,decision(bad))
+            self.assertNotIsInstance(caught.exception,(KeyError,IndexError,TypeError))
+        with self.assertRaisesRegex(ValueError,"AMBIGUOUS"):
+            expand_development_decisions({**packet,field:[row,deepcopy(row)]},decision(item))
+        with self.assertRaisesRegex(ValueError,"SHAPE"):
+            expand_development_decisions(packet,{"task":"development","decisions":[],"candidates":[]})
+        self.assertEqual(expand_development_decisions(packet,{"task":"development","decisions":[]})["candidates"],[])
+        self.assertNotEqual(SONNET.identity,replace(SONNET,development_scaffold=True).identity)
+
 if __name__=="__main__":unittest.main()

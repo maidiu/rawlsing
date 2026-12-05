@@ -253,9 +253,11 @@ class InferenceProfile:
     effort: str = "default"
     thinking: str = "default"
     checkpoint_scaffold: bool = False
+    development_scaffold: bool = False
 
     def __post_init__(self):
         if type(self.checkpoint_scaffold) is not bool:raise ValueError("HANDOFF_CHECKPOINT_SCAFFOLD_FLAG")
+        if type(self.development_scaffold) is not bool:raise ValueError("HANDOFF_DEVELOPMENT_SCAFFOLD_FLAG")
         u=urlparse(self.endpoint)
         if u.scheme!="https" or not u.hostname or u.username or u.password or u.query or u.fragment:
             raise ValueError("HANDOFF_ENDPOINT")
@@ -289,14 +291,18 @@ class InferenceProfile:
         from pathlib import Path
         from hashlib import sha256
         return digest({"version":"HANDOFF_ENGINEERING_R1","profile":asdict(self),
-            "contracts":inventory(),"compiler_source_sha256":sha256(Path(__file__).read_bytes()).hexdigest()})
+            "contracts":inventory(),"compiler_source_sha256":sha256(Path(__file__).read_bytes()).hexdigest(),
+            **({"native_conditional_compiler_sha256":sha256((Path(__file__).resolve().parents[1]/"modern_generation_port_r28.py").read_bytes()).hexdigest()} if self.development_scaffold else {})})
 
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
     scaffold=task=="developmental_checkpoint" and profile.checkpoint_scaffold
     if scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
+    development_scaffold=task=="development" and profile.development_scaffold
+    if development_scaffold:incumbent+=development_decision_instructions(packet)
     def output_contract(x):
+        if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
         if scaffold and x.id=="RETROSPECTIVE_INTERPRETATION":
             return "retrospective: ordered arrays of interpretation objects, one array per actual event; null on bootstrap"
         if scaffold and x.id=="PROSPECTIVE_HISTORY":
@@ -334,6 +340,7 @@ def prompt(profile, task, packet, incumbent):
         "live_conditional_turn":'{"policies":{"<ACTOR_ID>":{...}}}',
     }
     if scaffold:examples[task]=checkpoint_shape_example(packet["mode"])
+    if development_scaffold:examples[task]='{"task":"development","decisions":[{"offer":"<CURRENT_OFFER>","index":0,"construct":"<ALLOWED_CONSTRUCT>","augment":{}},{"candidate":{...}}]}'
     brief="\n".join(str(i+1)+". "+x.id+": "+x.problem+" "+x.responsibility+
         " Return: "+output_contract(x)+" Admission: "+x.admission for i,x in enumerate(rows))
     return (incumbent+"\nFUNCTIONAL WORK ORDER (not additional calls):\n"+brief+
@@ -485,3 +492,99 @@ def expand_checkpoint_decisions(request,response):
         if span is not None:event["interval"]={"mode":"ACTUAL","span":span}
         native.append(event)
     return {"retrospective":native_ret,"prospective":native}
+
+
+# Isolated post-experience development, not a new psychological owner.
+# Exact complete offers already supported by ConditionalPolicy; other
+# operations use the complete native candidate path until separately traced.
+_EXACT_DEVELOPMENT_OFFERS=(
+    "historically_possible_ordinary_context_transfers",
+    "historically_possible_source_product_takeups",
+    "historically_possible_care_practice_revisions",
+    "historically_possible_relief_reconstitution",
+    "historically_possible_provisioning_reorganizations",
+    "historically_possible_commons_provisioning_reorganizations",
+)
+
+def development_offer_contract(packet):
+    """Derive the available decision vocabulary from the *existing* compiler.
+    This is only a wire schema, not proof that an offer will be admitted.
+    """
+    from modern_generation_port_r28 import TYPED_FORMATION_OFFERS
+    result={}
+    for kind,fields in TYPED_FORMATION_OFFERS.items():
+        # Requires a preceding same-dispatch affect nomination. Keep its
+        # full native candidate path rather than independently synthesize it.
+        if kind=="ORDINARY_AFFECT_MEMORY":continue
+        for field in fields:
+            if type(packet.get(field)) is list and packet[field]:
+                result.setdefault(field,[]).append(kind)
+    for field in _EXACT_DEVELOPMENT_OFFERS:
+        if (type(packet.get(field)) is list and packet[field] and
+                all(type(q) is dict and type(q.get("kind")) is str for q in packet[field])):
+            result.setdefault(field,[]).append("EXACT")
+    return result
+
+def development_decision_instructions(packet):
+    vocabulary=development_offer_contract(packet)
+    return ("\nDEVELOPMENT DECISIONS V1 — response ABI overrides only the outer candidates array. "
+        "Return task development and an ordered decisions array. Every item is either "
+        "{candidate: <complete native candidate from the incumbent grammar>} or "
+        "{offer: <current actor packet field>, index: <zero-based index in its original ordered list>, "
+        "construct: <allowed construct>, augment: <only its semantic fields>}. "
+        "The computer copies the exact fresh offered basis and invokes the existing conditional compiler. "
+        "Do not copy its source IDs into augment; use EXACT with empty augment only for a complete offered candidate. "
+        "Do not use an index for cross-actor evidence, imagined outcomes, a different packet, or a future offer. "
+        "Ambiguous identical offers are refused; an unavailable or inadmissible nomination is not an automatic fallback. "
+        "For unlisted constructions, including new forms and source-bound affect memory, use the full candidate form. "
+        "Preserve ordering when one new organization depends on another. "
+        "Consider the same actual activity's contradictory meanings and the different senses it may acquire across settings. "
+        "An affect may organize approach, withholding, or no direct tendency; a higher-order affect may concern a prior affect itself. "
+        "Do not collapse these into a single emotional score. "
+        "A complete offer is an opportunity, not an obligation or achieved effect. "
+        "An empty decisions array is deliberate nonformation, not omitted work. "
+        "Current indexed offer vocabulary: "+canonical(vocabulary))
+
+def expand_development_decisions(packet,response):
+    """Lower explicit semantic choices through the incumbent conditional
+    compiler, never the local heuristic. Native development still admits.
+    Full native candidates remain available; no retry or silent drop.
+    """
+    from modern_generation_port_r28 import ConditionalPolicy,policy_check
+    if (type(response) is not dict or set(response)!={"task","decisions"} or
+            response["task"]!="development" or type(response["decisions"]) is not list or
+            len(response["decisions"])>128):
+        raise ValueError("DEVELOPMENT_DECISIONS_SHAPE")
+    vocabulary=development_offer_contract(packet)
+    actor=packet.get("actor",{}).get("id")
+    if not isinstance(actor,str) or not actor:
+        raise ValueError("DEVELOPMENT_DECISIONS_ACTOR")
+    candidates=[]
+    for item in response["decisions"]:
+        if type(item) is not dict:raise ValueError("DEVELOPMENT_DECISION_OBJECT")
+        if set(item)=={"candidate"}:
+            c=item["candidate"]
+            if type(c) is not dict or type(c.get("kind")) is not str:
+                raise ValueError("DEVELOPMENT_NATIVE_CANDIDATE")
+            candidates.append(c)
+            continue
+        if set(item)!={"offer","index","construct","augment"}:
+            raise ValueError("DEVELOPMENT_INDEXED_DECISION_SHAPE")
+        field,index,kind,augment=(item[k] for k in ("offer","index","construct","augment"))
+        if (type(field) is not str or type(kind) is not str or
+                kind not in vocabulary.get(field,[]) or type(index) is not int or
+                not 0<=index<len(packet[field]) or type(augment) is not dict):
+            raise ValueError("DEVELOPMENT_INDEXED_OFFER")
+        row=packet[field][index]
+        if type(row) is not dict or sum(q==row for q in packet[field])!=1:
+            raise ValueError("DEVELOPMENT_AMBIGUOUS_OFFER")
+        if kind=="EXACT" and augment:raise ValueError("DEVELOPMENT_EXACT_AUGMENT")
+        rule={"offer":field,"match":row,"augment":augment}
+        if kind!="EXACT":rule["construct"]=kind
+        policy={"formation":{"base":"NONE","rules":[rule]}}
+        policy_check(policy)
+        compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+        if len(compiled)!=1:raise ValueError("DEVELOPMENT_INDEXED_OFFER_UNMET")
+        candidates.append(compiled[0])
+    from .types import copy
+    return {"task":"development","candidates":copy(candidates)}
