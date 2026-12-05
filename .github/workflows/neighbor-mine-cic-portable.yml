@@ -15,6 +15,8 @@ jobs:
       SOURCE_SHA: f1a1eaa581f612044b2351b46ebcf944929aba75
       SOURCE_MANIFEST_BLOB: 80eb7436525089a47b7e1311e865a4c744c7d84d
       TOOL_SHA: ${{ github.event.pull_request.head.sha }}
+      # Portable package validation compares the exact payload set.
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
         with:

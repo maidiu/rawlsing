@@ -91,6 +91,8 @@ def prepare(root, out, commit, expected_blob, tool_commit):
         locks[name]={"git_blob":expected,"bytes":len(b),"sha256":sha(b)}
     shutil.copyfile(__file__,out/"neighbor_mine.py")
     shutil.copyfile(Path(__file__).with_name("test_neighbor_mine.py"),out/"test_neighbor_mine.py")
+    # Cold readers and tests import the physical connector even for plain SQLite.
+    shutil.copyfile(Path(__file__).with_name("neighbor_mine_physical.py"),out/"neighbor_mine_physical.py")
     reg=read(src/"01_SOURCE_OF_TRUTH_REGISTRY.json");led=read(src/"LIVE_RECEIVING_LEDGER.json")
     meta={"format":FORMAT,"source_commit":commit,"tool_commit":tool_commit,"native_manifest_blob":expected_blob,"native_snapshot":m["snapshot"],"source_locks":locks,"logical_sha256":sha(logical),"scope":"COMMON_CIC_PINNED_DOCUMENTARY_NOT_FULL_SPEC_OR_ACTUAL_IMPLEMENTATION","independent_review":"NOT_ISSUED","protected_receiving":"HELD","excluded":["B candidate/overlay","effective HOMESPEC replay","full O-Index/SOROKUDA functional inventory","live code and worker adjudication","relation inference"],"coverage":{"native_clusters":len(j["obligations"]),"native_criteria":len(records(j)),"native_paragraph_routes":len(route_rows(j)),"native_route_counts_by_lane":{lane:len(rows) for lane,rows in j["paragraph_routes"].items()},"original_registry_rows":len(registry_rows(reg)),"ledger_pr_records":len(ledger_rows(led)),"ledger_scoped_function_links":len(link_rows(led)),"native_refinement_rounds":len(j["refinement_rounds"]),"effective_homespec_denominator":None,"actual_function_denominator":None,"required_actual_relation_denominator":None}}
     c=conn(out/"neighbor_mine.sqlite",False)

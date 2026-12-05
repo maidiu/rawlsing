@@ -1,0 +1,324 @@
+{
+  "base_manifest": "816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd",
+  "base_db": "223ff0782d6adcf03f4f7e6afbcf614b14be2325690632d42deac2c686765b22",
+  "common_cut": "3a680da0e7bfc3f4b8d93c7b2fa470127ea428db",
+  "proposals": [
+    {
+      "key": "historical_pressure_attention_self",
+      "participants": 21,
+      "preview_version": "cbc39dcf1beb297f8db98a902b985b584564a9ee5ebeb84273ae3d91d95ee84b",
+      "transforms": 4,
+      "append_idempotence_rollback": "PASS",
+      "negative_controls": 3,
+      "disposable_exact_projection_build_and_reverse_impact": "PASS",
+      "proposal": {
+        "identity": "PROPOSAL:MINE_B:REMONT_R87:historical_pressure_attention_self",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd",
+        "basis_versions": [
+          "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+          "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+          "aa220c3dff99117bb9407e7c80ddab2ecd96aec3374873f729a44b8cd99b1789",
+          "28d51ac7d884a7aa75d1d969449945cc4e08ed6ec2c76820f86fd8372d73ca7a",
+          "7ed6525d6d2868bd3ecfe29f3f713c0ecd604ec0a496e4d0a3272bccdfeb4b62",
+          "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+          "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+          "6fdd93ceb2f296e5b71e7403791344153d0a3ad10eac1dea5994642fce9fcd5b",
+          "7f065ccda244693aed69f3d73f7292f4ba7e4fc2fbe63dce7d153119a7e9d7d7",
+          "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+          "7bbf6001ef9c44901f195931fe4c10aa16d4e8be906684de75cd44470f1addff",
+          "d24c9c668c6cd147c889901b7b2cca58ce20ccdba18a2afcd8e802663f66e76d",
+          "8f383d36e69ba8d5958df7f0c18c6909da10ed946fd7260692f646c1c6d22c50",
+          "e9dc2a8c2ae73c58bf3b5e79d2dab9dec1dd7fae8892224c1502789f946644c6",
+          "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+          "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+          "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+          "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff"
+        ],
+        "ancestor_versions": [
+          "085b5ac9753a2cfa00006310ec51d6b49e7e98e9f04845221cabc76077e6829b",
+          "9fba02c71b45baf01237e6f0d6b7e3dcd21708d1c97a9be1980a9e7ec96e7820",
+          "6173177f0f3d512fb1aedcc33362fc8c3c04cfd68ac8b7ff032253774db4ed62"
+        ],
+        "existing_receiving_record": "CO-A:CO-A-R53.C02.03",
+        "expected_receiving_version": "e9dc2a8c2ae73c58bf3b5e79d2dab9dec1dd7fae8892224c1502789f946644c6",
+        "participants": [
+          {
+            "id": "REL:R87:REMONT:motive_recruitment_end_genesis",
+            "expected_version": "085b5ac9753a2cfa00006310ec51d6b49e7e98e9f04845221cabc76077e6829b",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:opacity_reflexive_reconstitution",
+            "expected_version": "9fba02c71b45baf01237e6f0d6b7e3dcd21708d1c97a9be1980a9e7ec96e7820",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:embodied_enduring_material_significance",
+            "expected_version": "6173177f0f3d512fb1aedcc33362fc8c3c04cfd68ac8b7ff032253774db4ed62",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+            "expected_version": "b8f3ababf3871f9f3cac5194f56413186ff05f7d17ea873b6a5f1d6fc0fc790f",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B19:self",
+            "expected_version": "b6f2e7da0c15aa5bf2fd5e53491dc0f894955dd088602b58dc8b47e0abcebb70",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:SENSORY_DEEPENING:attention",
+            "expected_version": "aa220c3dff99117bb9407e7c80ddab2ecd96aec3374873f729a44b8cd99b1789",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B32:correspondence_transport_and_attention",
+            "expected_version": "28d51ac7d884a7aa75d1d969449945cc4e08ed6ec2c76820f86fd8372d73ca7a",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "ACTUAL-REL:R87:HISTORICAL_CONSTITUTION:genesis",
+            "expected_version": "7ed6525d6d2868bd3ecfe29f3f713c0ecd604ec0a496e4d0a3272bccdfeb4b62",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B19:operative_self_account",
+            "expected_version": "7aee3cd565b851ab3ec4e1fdac099d7cd098cb2b0bbc82bf5c08bb318d021372",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B17:historical_orientation_reopen",
+            "expected_version": "9558544f79139655cbce718c3aa742bb858c25877dccddff44e197f51f59e2a7",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B32:correspondence_transport_and_attention",
+            "expected_version": "6fdd93ceb2f296e5b71e7403791344153d0a3ad10eac1dea5994642fce9fcd5b",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_self_organization.py::pre_cue_pressures",
+            "expected_version": "7f065ccda244693aed69f3d73f7292f4ba7e4fc2fbe63dce7d153119a7e9d7d7",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py::compose",
+            "expected_version": "abf615cf7bc02d4e33b7546666c6a2ef4713190c25b4798dc3f2f0bc91733e83",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py::situate_attention",
+            "expected_version": "7bbf6001ef9c44901f195931fe4c10aa16d4e8be906684de75cd44470f1addff",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/psychodynamics.py::enact_currents",
+            "expected_version": "d24c9c668c6cd147c889901b7b2cca58ce20ccdba18a2afcd8e802663f66e76d",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:SENSORY_DEEPENING:CO-A:CO-A-R53.C02.03",
+            "expected_version": "8f383d36e69ba8d5958df7f0c18c6909da10ed946fd7260692f646c1c6d22c50",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "CO-A:CO-A-R53.C02.03",
+            "expected_version": "e9dc2a8c2ae73c58bf3b5e79d2dab9dec1dd7fae8892224c1502789f946644c6",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:8",
+            "expected_version": "484e76a5aeb2c590f30e240c53f3d6705e8ed8e73ff1494703034f6b0e448b6f",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:12",
+            "expected_version": "5e6de5eca8183dcd91a1d6d53580192f2e5ca622b0a59759ce8accfc37143001",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:15",
+            "expected_version": "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:16",
+            "expected_version": "8d6f37fc1e2884619144deb6aa44afc29adb055835d97549a779094ceff66aff",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          }
+        ],
+        "payload": {
+          "historical_ids": [
+            "SR-P022",
+            "SR-P019",
+            "SR-P009"
+          ],
+          "distinction": "P022 historical cue-gated deficit and P019 historical inert self-model remain true at original cut, not a contemporary absence verdict. Existing incumbent pre_cue_pressures precedes token matching but follows objective actor_access; REPEATED_LIVED_BODY_COURSE requires exact current co-presence set/site and eligible bodily operation. enact_currents consumes history against available actions; attention consumes historical modality bias later. Existing B19 operative self and B17 reopen are bounded historical witness capital. Not generalized pressure, new motive, perception, or accurate self-knowledge.",
+          "remaining": "Join presemantic historical pressure, access, differentiated perception/focus, optional semantic formation and actual later practical selection without treating focus as the total iceberg or accessible cues as automatically received. Separate current co-presence condition from prior personal significance, actor-local pressure from independent Other fact, and operative self-claim from causal truth. Preserve B32 transport/focal reception adverse.",
+          "contrast": "Matched body/site/actual available signs: vary acquired historical orientation (including opposed or inhibited self-organization) and source severance; then vary novel cue vs no cue, co-presence mismatch, competing irrelevant transport while holding focal address fixed. Measure current readset, form recruitment, focal nomination, actual receipt and later act/null separately. Do not force old cue or project, new motive, consciousness, or safety.",
+          "source_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+          "source_blobs": {
+            "historical_self_organization.py": "6be4834b6c004806a55ddf7818f51edbb14bfa3d",
+            "constitution.py": "a335159ecccaf5991a4ea0c14e8049ba8b5c83bd",
+            "attention_field.py": "45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb"
+          },
+          "qualification": "Independent source inspection and existing graph witness readback, no fresh organism execution or changed grade."
+        }
+      }
+    },
+    {
+      "key": "reproductive_conditions_personal_joint_development",
+      "participants": 17,
+      "preview_version": "64e226c81ca2d20071c20c90e2e796fc50719192c9da6060d6e0140322f1a33e",
+      "transforms": 4,
+      "append_idempotence_rollback": "PASS",
+      "negative_controls": 3,
+      "disposable_exact_projection_build_and_reverse_impact": "PASS",
+      "proposal": {
+        "identity": "PROPOSAL:MINE_B:REMONT_R87:reproductive_conditions_personal_joint_development",
+        "kind": "relation",
+        "relation_type": "proposed_shared_construction_relationship",
+        "grade": "PROVISIONAL_ORGANIZATION_PROPOSAL",
+        "expected_version": null,
+        "base_manifest_sha256": "816b69f0d3304994549fc4c52c56c9f5e101c3d0024270510435c3e4b83f2ebd",
+        "basis_versions": [
+          "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+          "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+          "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+          "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+          "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+          "30336f0238f200aa196bf32e8e541ecf7833a32d4f60220d5714d2356cbcf2b3",
+          "f1a055ede601b1223d1e772bc6df3caaa5cbbae9854597c8dfd421d5201fc5dc",
+          "a0c6ab2d7c4b46fdbf8d1559cfadb8d80bbad8e89a9c2038d6aea3c732b8bb63",
+          "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+          "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+          "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+          "f9ee0106d57778e6ff1c41eb77ce73e70d447b0f7f1466276705a6915ee4bdbf",
+          "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+          "79bc6ee09713a55a326385247d7cb476ffa2e179f8e24ccc69887cd4ba3dd27b",
+          "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe"
+        ],
+        "ancestor_versions": [
+          "87a7356aca9afa0a07f6684b514cf6064d7ccd88cf1ad3bfac711f4729e647d6",
+          "0434852c43c66d11854192047e5fddf8e829383028d30198f44efe89adf70a34"
+        ],
+        "existing_receiving_record": "NEIGHBOR-A:NEI-A-R088.C05",
+        "expected_receiving_version": "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+        "participants": [
+          {
+            "id": "REL:R87:REMONT:material_institutional_reproduction",
+            "expected_version": "87a7356aca9afa0a07f6684b514cf6064d7ccd88cf1ad3bfac711f4729e647d6",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "REL:R87:REMONT:independent_relational_development",
+            "expected_version": "0434852c43c66d11854192047e5fddf8e829383028d30198f44efe89adf70a34",
+            "role": "prior_shared_construction_relationship"
+          },
+          {
+            "id": "TRANSFORMATION:R87:OTHER:cross_grain_reproductive_cost",
+            "expected_version": "b7b819d2ae7a9c612764320d469673a62a969923be9c2add3c56a387bef1f860",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:B17:dependency",
+            "expected_version": "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:RELATIONAL_POWERS:method",
+            "expected_version": "414c139d689e6fd5627e1e6acf9b338366c94de9a5c14e1978d33cf7dfd107ca",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "TRANSFORMATION:R87:MINE_B26:actual_rest_not_reserve",
+            "expected_version": "ec0c72eda7248b8530dc1e69057a0736583bef6865bea582cb7e597b612416e4",
+            "role": "existing_transformation_exact_member"
+          },
+          {
+            "id": "ACTUAL-REL:R87:B18:joined_child_development_material_reproductive_contrast",
+            "expected_version": "65db72431d23072fe905fbc176cb0b54e2136b8adbac65d25cbd656152ec675c",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL-REL:R87:ROUTINE:recurrent_child_practice",
+            "expected_version": "30336f0238f200aa196bf32e8e541ecf7833a32d4f60220d5714d2356cbcf2b3",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_social_reproduction.py::apply_period_allocation",
+            "expected_version": "f1a055ede601b1223d1e772bc6df3caaa5cbbae9854597c8dfd421d5201fc5dc",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py::conserve_routine_period",
+            "expected_version": "a0c6ab2d7c4b46fdbf8d1559cfadb8d80bbad8e89a9c2038d6aea3c732b8bb63",
+            "role": "common_writer_adjacent_actual_context"
+          },
+          {
+            "id": "CORRESPONDENCE:R87:OTHER:NEIGHBOR-A:NEI-A-R088.C05",
+            "expected_version": "eedbb53bda113f89c0c93b181f96970740ccdd4b1f0bd8a39db52ddce883337e",
+            "role": "correspondence_basis"
+          },
+          {
+            "id": "NEIGHBOR-A:NEI-A-R088.C05",
+            "expected_version": "a3570a416ea34f6531cc69e32f454ce78d2e96d1a9e9f363d2435d216401426d",
+            "role": "specified_native_constituent_scope"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:2",
+            "expected_version": "81da161dc189a6c093613248b476572de8a052d5d5636f686fbfdad01ef5da89",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:3",
+            "expected_version": "f9ee0106d57778e6ff1c41eb77ce73e70d447b0f7f1466276705a6915ee4bdbf",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:5",
+            "expected_version": "4950f20dc792904496db4455bb5e84be17e1fd877f84321df8ea27cc849e4f03",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:9",
+            "expected_version": "79bc6ee09713a55a326385247d7cb476ffa2e179f8e24ccc69887cd4ba3dd27b",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          },
+          {
+            "id": "REL:R87:B74:front_consolidation:15",
+            "expected_version": "031f43245fae83bc87abacbdc65659dd7a40e1943dcd2e9c8c62a86d0acf9abe",
+            "role": "related_existing_front_not_compulsory_prerequisite"
+          }
+        ],
+        "payload": {
+          "historical_ids": [
+            "SR-P005",
+            "SR-P006",
+            "SR-P015",
+            "SR-P016"
+          ],
+          "distinction": "H11 M1 witnessed outward EAT, prior personally exercised addressed care, and optional relation-local undertaking are distinct from H11 M2 objective burden relief. H12 M2 plural independently anchored groups settle supported hours from distinct bearers, not joint skill, consent, affection or actor knowledge of all reserves. Existing B18 and recurrent practice supply joined development/period capital.",
+          "remaining": "Preserve independently borne time, actual rest and group-specific material contribution as conditions of future joint and actor-local development; actual interruption can change practical powers without automatic psychological interpretation. Later different meanings may arise from similar public acts under unequal hidden material conditions.",
+          "contrast": "Same nominal hours and same visible EAT: vary true self-provision vs supplied food, one group interruption vs both standing, witness presence vs absence, and optional personal uptake vs abstention. Cold-reopen then attempt same and changed group practice; test group-specific actual power, own dose and independent Other choice, plus separate later actor-local reconstitution. No resource transfer across unqualified groups, no hidden stock leakage, no arithmetic-to-attachment or compulsory motive.",
+          "candidate_sources": {
+            "M1": "90343b561c0796ca2b24a105bffa715685e89d3d",
+            "M2": "c175d6a0547b0b2003f07769c9dc38d8555a7063",
+            "historical_witnessed_autonomy.py": "e43a3c679b9c7bb8d4daed0e68cd1f519d656e38",
+            "test_h11_m1_witnessed_autonomy.py": "40b6966753663e2a7df96c50836c748d913369f2",
+            "historical_social_reproduction.py": "4ad7fea96b4304cb38155074fa1af3964a2c4281",
+            "routine_sources.py": "617cf93992067e5f146fc3a1fccb0050f8c19c61",
+            "test_h12_m2_distributed_practice.py": "4639caa7c2746e9f7bf6d5155b67676016bef4df"
+          },
+          "qualification": "Incumbent native graph pins are not successor code pins. Candidate source/test inspection only, not joined execution or owner receiving."
+        }
+      }
+    }
+  ],
+  "scope": "Independent proposals only. No common writes or grade change. Disposable projected navigation only."
+}
