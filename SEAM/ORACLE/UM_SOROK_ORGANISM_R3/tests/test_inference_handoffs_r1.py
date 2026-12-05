@@ -118,6 +118,9 @@ class HandoffCourt(unittest.TestCase):
         import sys
         root=Path(__file__).resolve().parents[1]
         if str(root) not in sys.path:sys.path.insert(0,str(root))
+        neighbor=root.parents[1]/"NEIGHBORMULCH"/"tests"
+        if str(neighbor) not in sys.path:sys.path.insert(0,str(neighbor))
+        import test_neighbor_material_support_r17  # existing owner bootstrap
         import test_joined_generation_r33 as joined
         from test_continuing_life_r52 import Live
         from continuing_life_r52 import ContinuingLife
