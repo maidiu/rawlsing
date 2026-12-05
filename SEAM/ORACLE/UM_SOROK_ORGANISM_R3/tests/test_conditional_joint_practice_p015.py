@@ -62,6 +62,8 @@ class SourceQualifiedJointPractice(unittest.TestCase):
         participate(child,"event3",status="PERFORMED",partner="mother")
         child["body"]["comfort"]=.3
         world=blank_world()
+        # Three synthetic participation events already occurred.
+        world["clock"]=3
         world["positions"][child["id"]]="home"
         constitution=materialize(child,world)
         access=AccessibleEncounter(
@@ -97,8 +99,9 @@ class SourceQualifiedJointPractice(unittest.TestCase):
         admit(child,present,"world:event2",
               possible_joint_practice(child,present,"world:event2"))
         world=blank_world();world["positions"]["nadia"]="home"
+        world["clock"]=2
         constitution=materialize(child,world)
-        access=AccessibleEncounter(actor="nadia",world_clock=0,
+        access=AccessibleEncounter(actor="nadia",world_clock=world["clock"],
             location="home",cues=[],affordances=["SIGNAL"],
             access_receipts=[])
         self.assertEqual(conditional_assistance_options(
