@@ -277,16 +277,18 @@ def possible_recurrent_routines(actor,experience,event_ref):
     current=routine_exercise_receipt(actor,experience,event_ref)
     if current is None:return []
     project=next(p for p in actor['projects'] if p['id']==current['project_ref'])
-    # Different particular reciprocal relationships can recruit the same
+    # Different particular reciprocal or plural relationships can recruit the same
     # component. They are distinct courses, not competing descriptions of
     # one event. Keep the original component-wide exclusion for solitary
     # courses and for the same project or counterpart. The period allocator
-    # still owns the total finite time of every actor and every matched pair.
+    # still owns the total finite time of every actor and every matched arrangement.
     all_routines=[row for p in actor['projects'] for row in p.get('recurrent_routines',[])
                   if row.get('operation')==current['operation']
-                  and not (current.get('coactivity_partner') and row.get('coactivity_partner')
-                           and row.get('coactivity_partner')!=current['coactivity_partner']
-                           and row.get('project_ref')!=current['project_ref'])]
+                  and not (row.get('project_ref')!=current['project_ref'] and (
+                       (current.get('coactivity_partner') and row.get('coactivity_partner')
+                        and row['coactivity_partner']!=current['coactivity_partner']) or
+                       (current.get('coactivity_group') and row.get('coactivity_group')
+                        and row['coactivity_group']!=current['coactivity_group'])))]
     clock=current['clock']
     # A retired claim has no future standing. A new course requires three
     # new particular exercises after retirement, not revival of its source.
@@ -373,6 +375,39 @@ def admit_recurrent_routine(actor,experience,event_ref,candidate):
             'routine_ref':ref,'project_ref':project['id'],'grade':LIVED_CLASS}
 
 
+def _qualify_plural_course_anchors(world, row):
+    """The same particular group must remain bound to its actual occasions.
+
+    A second ensemble is a different course, not a substitute member set.
+    Reuse the recorded actor-owned admission and world occurrence; neither
+    the roster label nor a fabricated shared event identity can license time.
+    """
+    group=row['coactivity_group'];aid=row['actor'];op=row['operation'];site=row['location']
+    exercises=row['basis']['exercises']
+    if (type(group) is not list or not 3<=len(group)<=5 or group!=sorted(set(group))
+            or aid not in group or len(exercises)!=3
+            or len({x.get('event_ref') for x in exercises})!=3
+            or len({x.get('ensemble_occurrence_ref') for x in exercises})!=3):
+        raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+    for exercise in exercises:
+        if (exercise.get('actor')!=aid or exercise.get('operation')!=op
+                or exercise.get('location')!=site or exercise.get('coactivity_group')!=group
+                or exercise.get('project_ref')!=row['project_ref']):
+            raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        rows=[q for q in world.get('ensemble_occurrences',[])
+              if q['id']==exercise.get('ensemble_occurrence_ref')]
+        if len(rows)!=1:raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        occurrence=rows[0]
+        contributions=occurrence['actual_contributions']
+        joined=sorted(x['actor'] for x in contributions if x['status']=='PERFORMED' and x['action']!='REFUSE')
+        if (occurrence['joined_actor_refs']!=group or joined!=group
+                or occurrence['location']!=site or occurrence['clock']!=exercise['clock']
+                or occurrence['id']!=stable_id('ensemble_occurrence',{'world':world['id'],
+                    'clock':occurrence['clock'],'principal':occurrence['principal'],'contributions':contributions})
+                or not any(c['actor']==aid and c['status']=='PERFORMED' and c['action']==op for c in contributions)):
+            raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+
+
 def register_admitted_routine(world,actor,report,event_ref):
     """Register the exact admitted course in the EXISTING world source registry.
 
@@ -400,16 +435,7 @@ def register_admitted_routine(world,actor,report,event_ref):
     if row.get('coactivity_partner'):process['coactivity_partner']=row['coactivity_partner']
     if row.get('coactivity_group'):
         group=row['coactivity_group']
-        # Requalify every shared anchor from actual world occurrence;
-        # registration cannot substitute a group of mere co-present actors.
-        for exercise in row['basis']['exercises']:
-            rows=[q for q in world.get('ensemble_occurrences',[])
-                  if q['id']==exercise.get('ensemble_occurrence_ref')]
-            if (len(rows)!=1 or rows[0]['joined_actor_refs']!=group
-                    or rows[0]['location']!=site or rows[0]['clock']!=exercise['clock']
-                    or not any(c['actor']==aid and c['status']=='PERFORMED' and c['action']==op
-                               for c in rows[0]['actual_contributions'])):
-                raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        _qualify_plural_course_anchors(world,row)
         process['coactivity_group']=copy(group)
     if op in ('CARE','FEED'):process['recipient']=row['recipient']
     if op in ('FEED','EAT','BUY_FOOD'):process.update({'supply_origin':row['food_origin'],
@@ -468,8 +494,15 @@ def live_routine_situational_reason(world,actors,process):
     if row.get('revisions'):
         state=row['revisions'][-1]['effective_dose']['state']
         if state!='ACTIVE':return 'ACTOR_ROUTINE_'+state
-    if row['process'].get('coactivity_group') and project.get('addressed_party_ref') is not None:
-        return 'PARTICULAR_PLURAL_PROJECT_NO_LONGER_UNADDRESSED'
+    if row['process'].get('coactivity_group'):
+        if project.get('addressed_party_ref') is not None:
+            return 'PARTICULAR_PLURAL_PROJECT_NO_LONGER_UNADDRESSED'
+        admitted=receipts[0];basis=admitted['basis']
+        if (admitted.get('coactivity_group')!=row['process']['coactivity_group']
+                or basis.get('coactivity_group')!=row['process']['coactivity_group']
+                or [x['event_ref'] for x in basis['exercises']]!=row['basis_event_refs']):
+            raise ValueError('LIVED_PLURAL_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+        _qualify_plural_course_anchors(world,admitted)
     if row['process'].get('coactivity_partner'):
         if project.get('addressed_party_ref')!=row['process']['coactivity_partner']:
             return 'PARTICULAR_COACTIVITY_COUNTERPART_CHANGED'
@@ -722,6 +755,20 @@ def conserve_routine_period(world,actors,period,allocation):
                     receipt['own_rest_recovery_model']=effect['actual_rest_recovery_model']
             own_refs.extend(x['id'] for x in actor.get('practice_exposures',[])
                             if x.get('source_ref')==ref and x.get('end_clock')==end)
+            # Nominal time is not independently realized joint practice. The
+            # period owner has already intersected all required body claims.
+            # Retain this person's own dose, never the other bearers' reserves.
+            doses=[x for x in allocation.get('supported_practice_doses',[])
+                   if x['source_ref']==ref and x['actor']==aid]
+            if actual['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                if len(doses)!=1:raise ValueError('LIVED_ROUTINE_MISSING_OWN_SUPPORTED_DOSE')
+                dose=doses[0]
+                receipt['own_supported_practice_hours']=dose['supported_hours']
+                receipt['own_supported_practice_fraction']=dose['supported_exposure_fraction']
+                receipt['own_supported_practice_ref']=dose['id']
+                if dose.get('actual_practice_exposure_ref') is not None:
+                    if dose['actual_practice_exposure_ref'] not in own_refs:
+                        raise ValueError('LIVED_ROUTINE_UNBOUND_SUPPORTED_EXPOSURE')
             for load in allocation.get('lived_practice_loads',[]):
                 if load['actor']!=aid:continue
                 claim=next((x for x in load['claims'] if x['source_ref']==ref),None)
