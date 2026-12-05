@@ -112,7 +112,7 @@ def worker(source, root, mib):
     print("SCHEDULE_BUILD",mib,elapsed,scans,flush=True)
 
 def add_cell(h, cell):
-    payload=_encode_cell(cell)
+    payload=_encode_cell(cell).encode('utf-8')
     # Exact row/slot identity as well as the incumbent typed raw/state token.
     h.update(struct.pack(">QQQ",cell.row_ordinal,cell.variable_ordinal,len(payload)))
     h.update(payload)
