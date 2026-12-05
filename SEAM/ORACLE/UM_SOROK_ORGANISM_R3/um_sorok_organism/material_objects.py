@@ -8,7 +8,7 @@ or recognition. A subsequent actor can encounter an object made before them.
 These operations are sourcefree bounded material approximations.
 """
 import math
-from .types import stable_id, GRADE
+from .types import stable_id, GRADE, copy
 from .organism import eligible
 from .practical_powers import active_repair_technique
 
@@ -88,11 +88,11 @@ def produce_artifact(world,actor_id,location):
 
 
 def material_objects_present(world,location):
-    return sorted([
-        x for x in world.get('material_objects',{}).values()
+    objects=[x for x in world.get('material_objects',{}).values()
         if type(x) is dict and x.get('location')==location
-        and x.get('visible') is True and type(x.get('id')) is str],
-        key=lambda x:x['id'])
+        and x.get('visible') is True and type(x.get('id')) is str]
+    for obj in objects:validate_artifact_custody(world,obj)
+    return sorted(objects,key=lambda x:x['id'])
 
 
 def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
@@ -100,6 +100,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     obj=world.get('material_objects',{}).get(object_ref)
     if type(obj) is not dict or obj.get('location')!=location:
         return {'status':'BLOCKED','outcome':'MATERIAL_OBJECT_NOT_PRESENT'}
+    validate_artifact_custody(world,obj)
     site=world.get('sites',{}).get(location,{})
     if not _material_right(world,location,actor_id)[0]:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_USE_NOT_AUTHORIZED'}
@@ -245,3 +246,168 @@ def advance_material_wear(world,days,start_clock):
         obj.setdefault('objective_condition_history',[]).append(effect)
         receipts.append(effect)
     return receipts
+
+
+# A sourcefree institution can put its actual artifacts into circulation. The
+# existing artifact, actual claims and public occurrences are the sole owners.
+# Title, custody, location, subjective meaning and practical mastery are distinct.
+ARTIFACT_LOAN_ACTIONS=frozenset({'OFFER_ARTIFACT_LOAN','ACCEPT_ARTIFACT_LOAN',
+                                 'CARRY_ARTIFACT','RETURN_ARTIFACT_LOAN'})
+
+def _loan_charter(world,obj):
+    owner=obj.get('owner'); origin=obj.get('material_source_location')
+    if type(owner) is not str or type(origin) is not str:return None
+    institution=world.get('institutions',{}).get(owner,{})
+    c=institution.get('artifact_loan_charter')
+    if c is None:return None
+    from .world import _effective_material_controller,_qualified_members
+    actual,ambiguous=_effective_material_controller(world,origin,world['sites'].get(origin,{}))
+    if (type(c) is not dict or set(c)!={'id','source_ref','duration_ticks','lenders','destinations'}
+            or any(type(c[k]) is not str or not c[k] for k in ('id','source_ref'))
+            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650
+            or ambiguous or actual!=owner):
+        raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CHARTER')
+    lenders=_qualified_members(c,'lenders','ARTIFACT_LOAN_INVALID_LENDERS')
+    destinations=_qualified_members(c,'destinations','ARTIFACT_LOAN_INVALID_DESTINATIONS')
+    if (len(set(lenders))!=len(lenders) or len(set(destinations))!=len(destinations)
+            or origin not in destinations or any(x not in world['sites'] for x in destinations)):
+        raise ValueError('ARTIFACT_LOAN_INVALID_DESTINATIONS')
+    return c
+
+def _custody_id(world,obj,row):
+    return stable_id('actual_artifact_custody',{'world':world['id'],'artifact':obj['id'],
+        'kind':row['kind'],'clock':row['clock'],'actor':row['actor'],
+        'target':row['target'],'prior_ref':row['prior_ref'],
+        'from_site':row['from_site'],'to_site':row['to_site'],
+        'charter_ref':row['charter_ref'],'charter_source':row['charter_source'],
+        'charter_basis':row['charter_basis'],
+        'borrower':row['borrower'],'lender':row['lender'],'deadline':row['deadline']})
+
+def _loan_state(world,obj):
+    # Check actual material production and every subsequent custody occurrence;
+    # a nominated holder, duplicate history or rewritten location grants nothing.
+    origin=obj.get('material_source_location'); owner=obj.get('owner'); maker=obj.get('maker');created=obj.get('created_clock')
+    produced=[r for r in world.get('material_claims',[]) if r.get('kind')=='OBJECT_PRODUCED'
+              and r.get('object_ref')==obj['id'] and r.get('actual_owner')==owner
+              and r.get('worker')==maker and r.get('clock')==created and r.get('material_used')==2]
+    made=[r for r in world.get('public_history',[]) if r.get('action')=='MAKE_OBJECT'
+          and r.get('status')=='PERFORMED' and r.get('worked_material_object_ref')==obj['id']
+          and r.get('clock')==created and r.get('actor')==maker]
+    if len(produced)!=1 or len(made)!=1 or type(created) is not int:
+        raise ValueError('ARTIFACT_LOAN_NO_ACTUAL_PRODUCTION')
+    rows=obj.get('custody_history',[])
+    if type(rows) is not list:raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
+    offer=None;active=None;last=None;location=origin;holder=owner;at=created
+    for row in rows:
+        if (type(row) is not dict or type(row.get('clock')) is not int or not at<row['clock']<=world['clock']
+                or row.get('kind') not in ARTIFACT_LOAN_ACTIONS or row.get('prior_ref')!=(last['id'] if last else None)
+                or row.get('from_site')!=location or row.get('id')!=_custody_id(world,obj,row)):
+            raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
+        event=[e for e in world.get('public_history',[]) if e.get('clock')==row['clock']
+               and e.get('action')==row['kind'] and e.get('actor')==row['actor']
+               and e.get('target')==row['target'] and e.get('object_ref')==obj['id']
+               and e.get('status')=='PERFORMED' and e.get('artifact_custody_ref')==row['id']]
+        claims=[c for c in world.get('material_claims',[]) if c.get('kind')=='ARTIFACT_CUSTODY'
+                and c.get('object_ref')==obj['id'] and c.get('actual_owner')==owner
+                and c.get('custody')==row]
+        if len(event)!=1 or len(claims)!=1:raise ValueError('ARTIFACT_LOAN_NO_EXACT_OCCURRENCE')
+        op=row['kind']
+        if op=='OFFER_ARTIFACT_LOAN':
+            if active or (offer and row['clock']<=offer['deadline']) or holder!=owner or location!=origin:
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            charter=row['charter_basis']
+            if (type(charter) is not dict or row['charter_ref']!=charter.get('id')
+                    or row['charter_source']!=charter.get('source_ref')
+                    or type(charter.get('duration_ticks')) is not int or not 1<=charter['duration_ticks']<=3650
+                    or type(charter.get('lenders')) is not list or row['lender'] not in charter['lenders']
+                    or type(charter.get('destinations')) is not list or origin not in charter['destinations']
+                    or row['deadline']!=row['clock']+charter['duration_ticks']
+                    or row['actor']!=row['lender'] or row['target']!=row['borrower'] or row['borrower']==row['lender']):
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            offer=row
+        else:
+            basis=offer if op=='ACCEPT_ARTIFACT_LOAN' else active
+            if not basis or any(row.get(k)!=basis.get(k) for k in ('borrower','lender','deadline','charter_ref','charter_source','charter_basis')) or row['actor']!=basis['borrower']:
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            if op=='ACCEPT_ARTIFACT_LOAN':
+                if active or row['target']!=basis['lender'] or row['clock']>basis['deadline'] or row['to_site']!=origin:
+                    raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                holder=row['borrower'];active=row;offer=None
+            elif op=='CARRY_ARTIFACT':
+                if (row['target']!=row['to_site'] or row['to_site'] not in basis['charter_basis']['destinations']
+                        or (row['clock']>basis['deadline'] and row['to_site']!=origin)):
+                    raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                location=row['to_site']
+            else:
+                if row['target']!=basis['lender'] or location!=origin:raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                holder=owner;active=None
+        if row['to_site']!=location:raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+        at=row['clock'];last=row
+    if obj.get('possessor')!=holder or obj.get('location')!=location:
+        raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CUSTODY_STATE')
+    return offer,active,last
+
+def validate_artifact_custody(world,obj):
+    # Existing stationary artifacts do not need a new loan protocol. Any
+    # circulated artifact must keep the exact material history available to
+    # first consumers of its presence, condition and repair.
+    if ('custody_history' in obj or (obj.get('material_source_location') is not None
+            and world.get('institutions',{}).get(obj.get('owner'),{}).get('artifact_loan_charter') is not None
+            and (obj.get('location')!=obj['material_source_location']
+                 or obj.get('possessor')!=obj.get('owner')))):
+        _loan_state(world,obj)
+
+def settle_artifact_custody(world,actors,attempt,location):
+    """Offer, accept, carry and deposit are distinct actual bodily acts.
+
+    An expired offer cannot be accepted; an overdue artifact does not teleport
+    home. Its custodian may return it, or leave it where it really is. Ordinary
+    MOVE does not move an object. No actor or institution is assumed to consent.
+    """
+    from .world import _qualified_members
+    from .material_conjunction import evaluate_material_conjunction
+    def denied(reason):return {'status':'BLOCKED','outcome':reason}
+    aid=attempt.actor;op=attempt.action;target=attempt.target;ref=attempt.object_ref
+    obj=world.get('material_objects',{}).get(ref)
+    if type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location or obj.get('visible') is not True:
+        return denied('ARTIFACT_NOT_PRESENT')
+    c=_loan_charter(world,obj)
+    if c is None:return denied('NO_ARTIFACT_LOAN_CHARTER')
+    offer,active,last=_loan_state(world,obj);now=world['clock']+1;origin=obj['material_source_location'];dest=location
+    if op=='OFFER_ARTIFACT_LOAN':
+        if (active or (offer and now<=offer['deadline']) or location!=origin
+                or aid not in c['lenders'] or target not in actors or target==aid
+                or world['positions'].get(target)!=location):return denied('ARTIFACT_OFFER_NOT_AUTHORIZED')
+        lender=aid;borrower=target;deadline=now+c['duration_ticks']
+    else:
+        b=offer if op=='ACCEPT_ARTIFACT_LOAN' else active
+        if not b or aid!=b['borrower'] or b['charter_ref']!=c['id'] or b['charter_source']!=c['source_ref'] or b['charter_basis']!=c:
+            return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        lender=b['lender'];borrower=b['borrower'];deadline=b['deadline']
+        if op=='ACCEPT_ARTIFACT_LOAN':
+            if active or target!=lender or location!=origin or now>deadline:return denied('ARTIFACT_OFFER_NO_LONGER_AVAILABLE')
+        elif op=='CARRY_ARTIFACT':
+            if target==location or target not in c['destinations'] or (now>deadline and target!=origin):
+                return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
+            if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
+                return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
+            site=world['sites'][target]
+            if site['access']!='public' and aid not in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION'):
+                return denied('ARTIFACT_DESTINATION_ACCESS_DENIED')
+            dest=target
+        elif op=='RETURN_ARTIFACT_LOAN':
+            if target!=lender or location!=origin:return denied('ARTIFACT_RETURN_REQUIRES_ACTUAL_DEPOSIT')
+        else:raise ValueError('ARTIFACT_LOAN_UNKNOWN_OPERATION')
+    row={'kind':op,'clock':now,'actor':aid,'target':target,'prior_ref':last['id'] if last else None,
+         'from_site':location,'to_site':dest,'charter_ref':c['id'],'charter_source':c['source_ref'],'charter_basis':copy(c),
+         'borrower':borrower,'lender':lender,'deadline':deadline}
+    row['id']=_custody_id(world,obj,row)
+    obj.setdefault('custody_history',[]).append(row)
+    if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower
+    elif op=='CARRY_ARTIFACT':
+        obj['location']=dest;world['positions'][aid]=dest;actors[aid]['location']=dest
+    elif op=='RETURN_ARTIFACT_LOAN':obj['possessor']=obj['owner']
+    world.setdefault('material_claims',[]).append({'kind':'ARTIFACT_CUSTODY','clock':now,
+        'object_ref':ref,'actual_owner':obj['owner'],'custody':copy(row),
+        'title_transferred':False,'grade':GRADE})
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','object_ref':ref,'custody_ref':row['id']}

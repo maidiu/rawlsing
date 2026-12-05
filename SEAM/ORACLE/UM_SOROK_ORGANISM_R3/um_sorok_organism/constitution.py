@@ -20,6 +20,8 @@ from .distributed_power import conditional_assistance_options, current_addressed
 from .practical_powers import situated_exercised_repertoire
 from .practical_inquiry import offer_actor_inquiry, notices_present
 from .institutional_procedure_learning import annotate_notice_expectations
+from .artifact_activity import projected_loan_opportunities, loan_alternatives
+from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
     material_opportunity_from_history)
@@ -213,6 +215,11 @@ def actor_access(actor,world):
     if any(c.get('kind')=='visitor_vocal_partner' for c in cues):
         env.append('SING')
     env+=['REST','WAIT','ORIENT','SIGNAL']
+    # Role-scoped material alternatives: not all objective custody history.
+    loan_rows=projected_loan_opportunities(actor,world,AccessibleEncounter(
+        actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(loan_rows)
+    env.extend(c['operation'] for c in loan_rows)
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -722,6 +729,15 @@ def compose(constitution,access,limit=50):
             actions.setdefault(action,{'action':action,'score':.045,
                 'basis':['ACTUAL_ADDRESSED_MEETING_SIGN'],
                 'opportunity':'PARTICULAR_TIME_BOUND_MEETING_NOT_ASSUMED_DUTY'})
+    for operation in sorted(ARTIFACT_LOAN_ACTIONS):
+        if operation in access.affordances and loan_alternatives(constitution,access,operation):
+            actions.setdefault(operation,{'action':operation,'score':.075,
+                'basis':['PARTICULAR_ACTOR_ACCESSIBLE_ARTIFACT_COURSE'],
+                'opportunity':'MATERIAL_CULTURAL_CIRCULATION_NOT_ASSENT'})
+    # A pre-existing abstract project cannot create a material object binding.
+    for operation in ARTIFACT_LOAN_ACTIONS:
+        if operation in actions and not loan_alternatives(constitution,access,operation):
+            del actions[operation]
     for a,q in actions.items():
         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
             q['score']*=.45
@@ -782,6 +798,11 @@ def compose(constitution,access,limit=50):
         if option['action'] in MEETING_ACTIONS:
             option['practical_alternatives']=meeting_options(
                 constitution,attention['focus_access'],option['action'])
+        if option['action'] in ARTIFACT_LOAN_ACTIONS:
+            # Specific custody operations require explicit issued object/party.
+            # This route is a situated possibility, not an inferred project.
+            option['practical_alternatives']=loan_alternatives(constitution,access,option['action'])
+            option['project_courses']=[]
         annotate_material_alternatives(option,invested)
         if option['action']=='INSPECT':
             for alt in option['practical_alternatives']:

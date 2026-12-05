@@ -10,6 +10,7 @@ from pathlib import Path
 from .types import newborn, blank_world, Attempt, copy, GRADE, digest, stable_id
 from .storage import ResearchLedger
 from .constitution import materialize, actor_access, compose
+from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
@@ -643,6 +644,10 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            if action in ARTIFACT_LOAN_ACTIONS and (option_id is None
+                    or selected_alternative is None or selected_refs
+                    or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_ARTIFACT_CUSTODY_COURSE'):
+                raise ValueError('ARTIFACT_CUSTODY_EXACT_ACTOR_OPTION_REQUIRED')
             plural_courses=[]
             if len(selected_refs)>1 and action in ('CARE','FEED'):
                 for pid in selected_refs:
@@ -938,6 +943,8 @@ class ConstitutiveRuntime:
         actors=self.ledger.actors()
         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
+        if requested_action is None and attempt.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
+            raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and attempt.action in ('CARE','FEED') and target is not None
@@ -1028,6 +1035,8 @@ class ConstitutiveRuntime:
             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
+        if requested_action is None and principal.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
+            raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and principal.action in ('CARE','FEED') and target is not None

@@ -8,7 +8,8 @@ from .institutional_reproduction import (
 from .material_conjunction import evaluate_material_conjunction
 from .practical_inquiry import notices_present
 from .material_objects import (
-    produce_artifact, repair_artifact, material_objects_present, apparent_material_condition)
+    produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
+    ARTIFACT_LOAN_ACTIONS, settle_artifact_custody)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available,
@@ -579,6 +580,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     coactor_material_effect=None
     coactor_contribution_cue_refs=[]
     practice_opening=None
+    artifact_custody=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action)
@@ -764,6 +766,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             # No controller exists: this is not a wage relationship.
             site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
             output='MATERIAL_STOCK_PRODUCED'
+    elif attempt.action in ARTIFACT_LOAN_ACTIONS:
+        artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
+        status=artifact_custody['status'];output=artifact_custody['outcome']
     elif attempt.action=='MAKE_OBJECT':
         worked_material_object=produce_artifact(world,aid,loc)
         status=worked_material_object['status']
@@ -1157,6 +1162,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if artifact_custody is not None and status=='PERFORMED':
+        event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
     if practice_opening is not None:
         event_summary['practice_opening_record_ref']=practice_opening['id']
     if opportunity_ref is not None:
@@ -1305,6 +1312,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['human_directed_signal_prefix_performed']=True
             event_summary['human_directed_signal_cue_ref']=sign['id']
             public_event['human_directed_signal_cue_ref']=sign['id']
+        if artifact_custody is not None and status=='PERFORMED':
+            sign['material_object_ref']=attempt.object_ref
+            sign['tags']+=['actual_artifact_custody_act']
         if worked_material_object and worked_material_object.get('object_ref'):
             sign['material_object_ref']=worked_material_object['object_ref']
             sign['actor_sensed_object_not_full_object_provenance']=True

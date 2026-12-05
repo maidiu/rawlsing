@@ -84,6 +84,8 @@ def _material_condition(world,location,p):
     obj=world.get('material_objects',{}).get(p['object_ref'])
     if type(obj) is not dict or obj.get('id')!=p['object_ref']:
         return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
+    from .material_objects import validate_artifact_custody
+    validate_artifact_custody(world,obj)
     if obj.get('location')!=location:
         return ('NOT_MET','REQUIRED_ARTIFACT_ELSEWHERE')
     condition=obj.get('condition')
