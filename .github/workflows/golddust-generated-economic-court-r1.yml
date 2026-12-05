@@ -20,9 +20,17 @@ jobs:
           PYTHONPATH: .
           PYTHONDONTWRITEBYTECODE: '1'
         run: |
-          test "$(git hash-object rawlsing_next/pre553_country_numeric_carrier.py)" = 940674ebde1e7e42b5cacf207bac9c5901bbff5d
-          test "$(git hash-object rawlsing_next/pre553_physical_decoder.py)" = ebebe14b496d17a7d6cd1f2b58e6fefa9b1545
-          test "$(git hash-object tools/pyat_country_campaign_court.py)" = b6e6aae479eca75c86c77d641e9b612d25078c0c
+          set -euxo pipefail
+          check_blob() {
+            actual=$(git rev-parse "HEAD:$1")
+            bytes=$(git hash-object --no-filters "$1")
+            printf '%s commit=%s raw=%s expected=%s\n' "$1" "$actual" "$bytes" "$2"
+            test "$actual" = "$2"
+            test "$bytes" = "$2"
+          }
+          check_blob rawlsing_next/pre553_country_numeric_carrier.py 940674ebde1e7e42b5cacf207bac9c5901bbff5d
+          check_blob rawlsing_next/pre553_physical_decoder.py ebebe14b496d17a7d6cd1f2b58e6fefa9b1545
+          check_blob tools/pyat_country_campaign_court.py b6e6aae479eca75c86c77d641e9b612d25078c0c
           mkdir -m 700 "$RUNNER_TEMP/golddust-economic"
           python -B WORKER_RETURNS/GOLDDUST_ECONOMIC_COURT_R1/physical_schedule_court.py run "$RUNNER_TEMP/golddust-economic"
       - uses: actions/upload-artifact@v4
