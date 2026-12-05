@@ -78,7 +78,9 @@ def projected_loan_opportunities(actor, world, access):
         obj = world.get('material_objects', {}).get(ref)
         if not obj or obj.get('location') != loc:
             continue
-        charter = _loan_charter(world,obj)
+        # Qualify only the immediately attempted settlement, not an actor
+        # prediction or a disclosure of the authored future policy history.
+        charter = _loan_charter(world,obj,now+1)
         if charter is None and not _has_loan_succession(world,obj):
             continue
         pending, active, _ = _loan_state(world,obj)
@@ -98,7 +100,7 @@ def projected_loan_opportunities(actor, world, access):
                        for c in access.cues)
             if current or _received_path(actor,cue):
                 offer('ACCEPT_ARTIFACT_LOAN',obj,pending['lender'],'OWN_RECEIVED_LIVE_OFFER_NOT_ASSENT',cue)
-        return_only=artifact_return_only(world,obj,active)
+        return_only=artifact_return_only(world,obj,active,now+1)
         if active and active['borrower'] == aid and (active['charter_basis'] == charter or return_only):
             cue = _source_event(world,obj,active)
             if not _received_path(actor,cue,'ACCEPT_ARTIFACT_LOAN'):
