@@ -22,7 +22,7 @@ from .material_conjunction import qualify_aggregate_material_gate
 from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
-    qualify_period_purchase,settle_period_purchases,_allocate)
+    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding)
 
 from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
@@ -560,7 +560,8 @@ def apply_period_allocation(world,actors,allocation):
     care=[];wages=[];practice_loads=[];project_loads=[];lived_practice_by_actor={}
     opening_cash=copy(world['accounts'])
     wage_plan=_plan_wages(world,allocation['qualified'],start,days)
-    reserve=plan_reserve(world,actors,allocation)
+    supplemental=plan_supplemental_feeding(world,actors,allocation)
+    reserve=plan_reserve(world,actors,allocation,supplemental=supplemental)
     # Stable processing is not a claim about historical chronological order.
     for proc in sorted(allocation['qualified'],key=claim_key):
         if proc['kind']=='QUALIFIED_REPRODUCTIVE_CARE':
@@ -617,7 +618,7 @@ def apply_period_allocation(world,actors,allocation):
             'rest_before':before,'rest_after':body['rest_after'],
             'not_observed_daily_events':True,'not_a_measured_physiological_law':True,
             'grade':GRADE})
-    provisioned=settle_provisioning(world,actors,allocation)
+    provisioned=settle_provisioning(world,actors,allocation,supplemental=supplemental)
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)

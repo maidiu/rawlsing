@@ -25,6 +25,7 @@ ROUTINE_OPS={'CARE':'QUALIFIED_REPRODUCTIVE_CARE','FEED':'QUALIFIED_MATERIAL_FEE
 # A personally enacted rest course can qualify bounded modeled recovery.
 # No authored fixture kind or mere unclaimed hours grant recovery.
 REST_RECOVERY_KIND='QUALIFIED_REST_RECOVERY'
+SUPPLEMENTAL_FEEDING_POLICY='SOURCEFREE_OWN_FOOD_FIRST_SUPPLEMENT_R1'
 ROUTINE_OPS['REST']=REST_RECOVERY_KIND
 MAX_ROUTINE_WINDOW=90
 # Bounded existing world-defined cooperative contributions, not a general
@@ -70,6 +71,19 @@ def register_sourcefree_period_envelope(world,actors,spec):
                 or not qualified_project_exercise_basis(actors[actor],p,x,op,location,world['clock'])):
             raise ValueError('PROJECT_SOURCE_NO_ACTUAL_SELECTED_EXERCISE')
         developmental={'practice_project_ref':p,'project_exercise_ref':x,'practice_operation':op}
+    # An explicitly bounded supplementary course is not inferred from age,
+    # capacity, affection, or another actor's admission. It is a separate
+    # fictional world premise, confined to one actual recipient and site.
+    if 'feeding_policy' in spec:
+        recipient=spec.get('recipient')
+        if (spec['kind']!='QUALIFIED_MATERIAL_FEEDING'
+                or spec['feeding_policy']!=SUPPLEMENTAL_FEEDING_POLICY
+                or type(recipient) is not str or recipient==actor
+                or recipient not in actors or world.get('positions',{}).get(recipient)!=location
+                or actors[recipient].get('location')!=location):
+            raise ValueError('SUPPLEMENTAL_FEEDING_UNQUALIFIED_SOURCE_SCOPE')
+        developmental.update(feeding_policy=SUPPLEMENTAL_FEEDING_POLICY,
+                             supplemental_recipient=recipient)
     key=stable_id('routine_sourcefree_envelope',{
         'world':world['id'],'actor':actor,'kind':spec['kind'],
         'location':location,'start':start,'end':end,
@@ -134,6 +148,16 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
                        'practice_operation':source['practice_operation']}
     elif 'practice_project_ref' in process or 'project_exercise_ref' in process:
         raise ValueError('PROJECT_ROUTINE_UNREGISTERED_BASIS')
+    if source.get('feeding_policy') is not None:
+        if (source['evidence_class']!=SCENARIO_CLASS
+                or source['kind']!='QUALIFIED_MATERIAL_FEEDING'
+                or source['feeding_policy']!=SUPPLEMENTAL_FEEDING_POLICY
+                or process.get('recipient')!=source.get('supplemental_recipient')):
+            raise ValueError('SUPPLEMENTAL_FEEDING_SOURCE_SCOPE_MISMATCH')
+        developmental.update(feeding_policy=SUPPLEMENTAL_FEEDING_POLICY,
+                             supplemental_recipient=source['supplemental_recipient'])
+    if 'feeding_policy' in process or 'supplemental_recipient' in process:
+        raise ValueError('SUPPLEMENTAL_FEEDING_POLICY_MUST_BE_SOURCE_OWNED')
     return {
         **developmental,'source_ref':source['id'],
         'source_grade':source['evidence_class'],
