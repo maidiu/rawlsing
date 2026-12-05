@@ -49,7 +49,14 @@ PLURAL_PINS={**ENSEMBLE_PINS,
 PLURAL_OPT_IN_PINS={**PLURAL_PINS,
     R3+"/um_sorok_organism/runtime.py":"6e758b098bd2902d49f780fae37ab64a51c8313f",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS)
+# H06 true joined M1/M2 candidate ddf25fd3f51209ce8de62fa22370704b4f94b4d1.
+# Candidate-local requalification only; the whole-tree execution and receiving
+# evidence are separate from this five-file guard.
+H06_JOINED_PINS={**PINS,
+    NEIGHBOR+"/neighbor_runtime.py":"22f1bc3a379b65a22d6c0534d32895560c1cae34",
+    R3+"/um_sorok_organism/runtime.py":"07f5118fa068eb6b75b3e24eed495ae6e5d2bf57",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 

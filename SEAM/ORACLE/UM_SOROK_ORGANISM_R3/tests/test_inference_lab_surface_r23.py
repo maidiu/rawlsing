@@ -49,4 +49,37 @@ class SurfaceIntakeR23(unittest.TestCase):
             if x not in ("source_head","workload_sha256","witness_sha256")}
             for k,v in results.items()}))
 
+    def test_exact_complete_source_profile_and_unknown_mixed_refusals(self):
+        from unittest.mock import patch
+        from pathlib import Path
+        import inference_lab_surface_r23 as surface
+        # Check actual checkout bytes, not a claimed set of individual hashes.
+        actual=surface.source_pins()
+        self.assertIn(actual,surface.SOURCE_PROFILES)
+        self.assertEqual(len(actual),5)
+        runtime=surface.R3+"/um_sorok_organism/runtime.py"
+        neighbor=surface.NEIGHBOR+"/neighbor_runtime.py"
+        mixed={**surface.H06_JOINED_PINS,runtime:surface.PLURAL_OPT_IN_PINS[runtime]}
+        reverse={**surface.H06_JOINED_PINS,neighbor:surface.PLURAL_OPT_IN_PINS[neighbor]}
+        unknown={**surface.H06_JOINED_PINS,runtime:"0"*40}
+        self.assertNotIn(mixed,surface.SOURCE_PROFILES)
+        self.assertNotIn(reverse,surface.SOURCE_PROFILES)
+        for bad in (mixed,reverse,unknown):
+            def hash_object(args,*,text):
+                path=Path(args[-1]).relative_to(surface.REPO).as_posix()
+                self.assertTrue(text)
+                return bad[path]+"\\n"
+            with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
+                with self.assertRaisesRegex(ValueError,"R23_INHERITED_SOURCE_DRIFT"):
+                    surface.capture_surface(HEAD)
+        # Historical complete tuples remain accepted by the same guard.
+        for approved in surface.SOURCE_PROFILES:
+            def hash_object(args,*,text):
+                return approved[Path(args[-1]).relative_to(surface.REPO).as_posix()]+"\\n"
+            with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
+                self.assertEqual(surface.source_pins(),approved)
+        print("R23_PROFILE_GUARD "+canonical({"actual":actual,"negative_cases":3,
+                                              "complete_profiles":len(surface.SOURCE_PROFILES)}))
+
+
 if __name__=="__main__":unittest.main()
