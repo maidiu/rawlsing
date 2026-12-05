@@ -177,4 +177,107 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(results[0]["native"],results[1]["native"])
         print("HANDOFF_ACTUAL_LIFE "+canonical(results))
 
+
+    def test_checkpoint_deterministic_envelope_and_refusals(self):
+        from copy import deepcopy
+        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions
+        r={"mode":"ORDINARY","context":{"clock":20,"source_ref":"actual-source"},
+            "previous":{"batch_id":"b","history_hash":"h","events":[{"event_id":"earlier"}]}}
+        policy={"actions":[],"formation":{"base":"NONE","rules":[]}}
+        def row(**kwargs):return {"principal":"actor","operation":"CONTINUE_ACTOR_LIFE",
+            "circumstances":{"policies":{"actor":policy}},**kwargs}
+        ret=[[{"actor":"actor","meaning":"A possible interpretation","disposition":"REHEARSE"}]]
+        response={"retrospective":ret,"prospective":[row(span=10),row(),row()]}
+        response["prospective"][0]["circumstances"]["retrospective_event_index"]=0
+        response["prospective"][-1]["circumstances"]["next_analytic_reads"]=[
+            {"kind":"ACTOR_DOMAIN","actor":"actor","domain":"memories"}]
+        out=expand_checkpoint_decisions(r,response)
+        self.assertEqual(out,expand_checkpoint_decisions(r,response))
+        self.assertEqual(out["retrospective"]["impressions"][0]["interpretations"],ret[0])
+        self.assertEqual(out["retrospective"]["event_ids"],["earlier"])
+        self.assertEqual([x["event_time"] for x in out["prospective"]],[31,32,33])
+        self.assertEqual(out["prospective"][0]["circumstances"]["retrospective_event_id"],"earlier")
+        self.assertEqual(len({x["event_id"] for x in out["prospective"]}),3)
+        self.assertEqual(out["prospective"][0]["circumstances"]["policies"],{"actor":policy})
+        cases=[]
+        bad=deepcopy(response);bad["prospective"][-1]["next_analytic_reads"]=[];cases.append(bad)
+        bad=deepcopy(response);bad["prospective"][0]["circumstances"]["next_analytic_reads"]=[];cases.append(bad)
+        bad=deepcopy(response);bad["retrospective"]=[];cases.append(bad)
+        bad=deepcopy(response);bad["prospective"][0]["event_time"]=31;cases.append(bad)
+        bad=deepcopy(response);bad["prospective"][0]["circumstances"]["retrospective_event_index"]=True;cases.append(bad)
+        bad=deepcopy(response);bad["prospective"][0]["span"]=False;cases.append(bad)
+        bad=deepcopy(response);bad["prospective"][0]["circumstances"]["rehearsal"]={};cases.append(bad)
+        for bad in cases:
+            with self.assertRaises(ValueError):expand_checkpoint_decisions(r,bad)
+
+    def test_actual_scaffold_history_live_resume(self):
+        import sys
+        from dataclasses import replace
+        root=Path(__file__).resolve().parents[1]
+        for p in (root,root.parents[1]/"NEIGHBORMULCH"/"tests"):
+            if str(p) not in sys.path:sys.path.insert(0,str(p))
+        import test_neighbor_material_support_r17
+        import test_joined_generation_r33 as joined
+        from test_continuing_life_r52 import Live
+        from continuing_life_r52 import ContinuingLife
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions
+        import mii
+        results=[]
+        for base in (SONNET,DEEP):
+            profile=replace(base,checkpoint_scaffold=True)
+            with tempfile.TemporaryDirectory() as d:
+                folder=Path(d);db=folder/"life.sqlite"
+                rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
+                first=joined.LifeCheckpoint(sid);second=joined.LifeCheckpoint(sid,resumed=True);l=Live()
+                compressed=[];full=[]
+                def hist(w):
+                    r=body(w)
+                    native=(first if len(first.requests)<4 else second).call(r)
+                    ret=native["retrospective"];pros=native["prospective"]
+                    semantic={"retrospective":None if ret is None else [v["interpretations"] for v in ret["impressions"]],
+                              "prospective":None if pros is None else [
+                                  {"principal":v["participants"][0],"operation":v["operation"],
+                                   "circumstances":v["circumstances"],
+                                   **({"span":v["interval"]["span"]} if v.get("interval") else {})}
+                                  for v in pros]}
+                    expanded=expand_checkpoint_decisions(r,semantic)
+                    if pros:
+                        for a,b in zip(pros,expanded["prospective"]):
+                            self.assertEqual({k:v for k,v in a.items() if k!="event_id"},
+                                             {k:v for k,v in b.items() if k!="event_id"})
+                    self.assertEqual(expanded["retrospective"],ret)
+                    self.assertIn("INSIDE circumstances",system(w))
+                    self.assertNotIn("The retrospective object must",system(w))
+                    full.append(len(canonical(native).encode()))
+                    compressed.append(len(canonical(semantic).encode()))
+                    return reply(profile,semantic)
+                hp=ExplicitDevelopmentalCheckpointProvider(**opts(profile),
+                    sourcefree_checkpoint_attested=True,transport=hist)
+                lp=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,
+                    transport=lambda w:reply(profile,l.call(expand_live_wire_request(body(w)))))
+                def opened(runtime):return ContinuingLife(runtime,folder/"operator","mother",
+                    historical_provider=hp,live_provider=lp,family_sources=(sid,),period_catalog=catalog,
+                    sourcefree_attested=True,mii_module=mii)
+                life=opened(rt)
+                try:
+                    for _ in range(3):life.historical_checkpoint()
+                    life.finish_history();life.independent_absent_beat()
+                finally:life.close();rt.close()
+                rt=ConstitutiveRuntime(str(db));life=opened(rt)
+                try:
+                    life.resume_history();life.finish_history()
+                    self.assertEqual(rt.snapshot("nadia")["age_days"],170)
+                    self.assertTrue(rt.verify()["valid"])
+                    self.assertFalse(life.status()["held"])
+                    self.assertEqual(len(hp.usage_snapshot()["receipts"]),6)
+                    self.assertTrue(all(x["checkpoint_response_abi"]=="SEMANTIC_DECISIONS_V1" for x in hp.usage_snapshot()["receipts"]))
+                    self.assertLess(sum(compressed),sum(full))
+                    results.append({"family":profile.family,"calls":7,"semantic_response_bytes":sum(compressed),
+                        "native_response_bytes":sum(full),"native_state":digest({"actors":rt.ledger.actors(),
+                            "world":rt.ledger.world(),"events":rt.ledger.events()})})
+                finally:life.close();rt.close()
+        self.assertEqual(results[0]["native_state"],results[1]["native_state"])
+        print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
+
 if __name__=="__main__":unittest.main()
