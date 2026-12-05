@@ -70,7 +70,7 @@ jobs:
         if: github.ref_name == 'agent/inference-economy-h06-r23-requalification-20261205-r1'
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
-          test "$(git cat-file -p HEAD | sed -n 's/^parent //p')" = "ddf25fd3f51209ce8de62fa22370704b4f94b4d1"
+          test "$(git cat-file -p HEAD | sed -n 's/^parent //p')" = "787db3ba36ab88f1f71b8387a3a3fab2da4bf0dc"
           python -c 'from inference_lab_surface_r23 import source_pins,H06_JOINED_PINS; import sys; sys.exit(0 if source_pins()==H06_JOINED_PINS else 1)'
           python -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v

@@ -68,14 +68,14 @@ class SurfaceIntakeR23(unittest.TestCase):
             def hash_object(args,*,text):
                 path=Path(args[-1]).relative_to(surface.REPO).as_posix()
                 self.assertTrue(text)
-                return bad[path]+"\\n"
+                return bad[path]+chr(10)
             with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
                 with self.assertRaisesRegex(ValueError,"R23_INHERITED_SOURCE_DRIFT"):
                     surface.capture_surface(HEAD)
         # Historical complete tuples remain accepted by the same guard.
         for approved in surface.SOURCE_PROFILES:
             def hash_object(args,*,text):
-                return approved[Path(args[-1]).relative_to(surface.REPO).as_posix()]+"\\n"
+                return approved[Path(args[-1]).relative_to(surface.REPO).as_posix()]+chr(10)
             with patch.object(surface.subprocess,"check_output",side_effect=hash_object):
                 self.assertEqual(surface.source_pins(),approved)
         print("R23_PROFILE_GUARD "+canonical({"actual":actual,"negative_cases":3,
