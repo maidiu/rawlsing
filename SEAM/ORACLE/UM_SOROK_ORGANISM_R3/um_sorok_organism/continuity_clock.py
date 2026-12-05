@@ -7,7 +7,7 @@ scheduling threshold was an experienced violation, or close other actors'
 rights. The actual runtime/world owners still author their own transactions.
 """
 from .types import GRADE, stable_id, copy
-from .material_conjunction import next_material_gate_discontinuity
+from .material_conjunction import next_material_gate_discontinuity, reproduction_settlement_limits
 
 MAX_HORIZON=3650
 
@@ -489,6 +489,12 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
     world=runtime.ledger.world(runtime.world_id)[1]
     actors=runtime.ledger.actors()
     target=next_discontinuity(world,actors,horizon)
+    renewal=reproduction_settlement_limits(world,processes or [],world['clock'])
+    cut=min((r['next_boundary'] for r in renewal),default=world['clock']+horizon+1)
+    if cut<=world['clock']+horizon and (target is None or cut<target['at']):
+        target={'kind':'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','at':cut,
+                'source_refs':sorted({r['source_ref'] for r in renewal if r['next_boundary']==cut}),
+                'not_actual_delivery_or_personal_experience':True}
     if target is None:
         aggregate=runtime.background(horizon,processes=processes)
         return {'historical_discontinuity':None,
@@ -512,7 +518,8 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'high_resolution_actor_event':None,
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
-    if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES'):
+    if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
@@ -787,6 +794,8 @@ def qualified_recurrent_interval(world,schedule,clock,limit):
         if p['kind'] in ('QUALIFIED_MATERIAL_FEEDING','QUALIFIED_SELF_MEAL') and p.get('supply_origin')=='SHARED_SITE_FOOD':
             times=shared_food_permission_boundaries(world,p['actor'],p['location'],clock,end)
             if times:end=min(end,times[0])
+    renewal=reproduction_settlement_limits(world,active,clock)
+    if renewal:end=min(end,*(r['next_boundary'] for r in renewal))
     if end<=clock:raise ValueError('MIXED_HISTORY_EMPTY_ROUTINE_INTERVAL')
     return end,active
 

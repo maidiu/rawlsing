@@ -7,24 +7,13 @@ from .mediated_efficacy import conserve_compressed_practice
 from .historical_social_reproduction import (
     qualify_period_allocation, apply_period_allocation)
 from .period_reserve import claim_key, supporter_claim_key
-from .material_conjunction import NUTRITION_SUPPORT_GRADE, validate_practice_nutrition_model
+from .material_conjunction import (NUTRITION_SUPPORT_GRADE, validate_practice_nutrition_model,
+    practice_nutrition_model, reproduction_settlement_limits)
 COARSE_NUTRITION_DECAY_PER_DAY=.0008
 
 
 def _practice_nutrition_model(world,site):
-    """Optional authored site premise; never supplied by a personal candidate.
-
-    This is an engineering approximation of a sufficient opening nutritional
-    reserve for a bounded aggregate course, not a health or learning law.
-    """
-    models=world['sites'][site]
-    pins=world.get('structural_history_origin',{}).get('practice_nutrition_support',{})
-    if 'practice_nutrition_support' not in models:
-        if site in pins:raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
-        return None
-    model=validate_practice_nutrition_model(models['practice_nutrition_support'])
-    if pins.get(site)!=digest(model):raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
-    return model
+    return practice_nutrition_model(world,site)
 
 
 def _period_nutrition_provision(world, allocation, aid, start, end):
@@ -100,6 +89,11 @@ def passage(world,actors,days,processes=None):
                p['kind'].startswith('QUALIFIED_')]
     allocation=qualify_period_allocation(
         world,actors,qualified,start,days)
+    # An explicit prospective material renewal rhythm bounds the unordered
+    # interval, not the actor's conduct. Refuse direct bypass before any write.
+    renewal=reproduction_settlement_limits(world,qualified,start)
+    if any(row['next_boundary']<start+days for row in renewal):
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_REPRODUCTION_SETTLEMENT')
     effective_iter=iter(allocation['qualified'])
     held={p['input_index'] for k in ('structurally_withheld_processes',
                                      'bodily_withheld_processes','situationally_withheld_processes')
@@ -206,6 +200,7 @@ def passage(world,actors,days,processes=None):
           if allocation_receipt.get('material_purchase_period_refs') else {}),
        **({'rest_recovery_refs':[r['id'] for r in allocation_receipt['rest_recovery_periods']]}
           if allocation_receipt.get('rest_recovery_periods') else {}),
+       **({'material_reproduction_settlement_limits':renewal} if renewal else {}),
        'actor_time_claims':allocation_receipt['actor_hour_claims_per_day'],
        'material_object_condition_process_refs':[r['id'] for r in material_wear],
        'qualified_aggregate_practice_refs':practice_evidence,
