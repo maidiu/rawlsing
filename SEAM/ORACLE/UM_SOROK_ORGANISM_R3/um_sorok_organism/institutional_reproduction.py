@@ -13,11 +13,134 @@ from .organism import ACTIONS, eligible
 PETITION_OPERATION='SIGN_HALL_PETITION'
 
 
+# H08: an opt-in recurring collective institution. Its public interval is
+# reproduced by actual new contributions, not by copying the first petition.
+# The old perpetual petition and direct board actions remain lawful when this
+# explicitly authored finite procedure is absent.
+def finite_hall_procedure(world):
+    board=world.get('institutions',{}).get('hall_board',{})
+    c=board.get('petition_procedure',{})
+    if type(c) is not dict or 'public_window_ticks' not in c:
+        if any(type(p) is dict and p.get('kind')=='ACTUAL_FINITE_HALL_OPENING' for p in board.get('rule_history',[])) or any(type(r) is dict and 'round' in r for r in board.get('hall_petition_signatures',[])):
+            raise ValueError('FINITE_HALL_CHARTER_SUCCESSION_UNQUALIFIED')
+        return None
+    if (type(c.get('public_window_ticks')) is not int or not 1<=c['public_window_ticks']<=3650
+            or type(c.get('quorum')) is not int or not 2<=c['quorum']<=64
+            or c.get('enabled') is not True or type(c.get('id')) is not str or not c['id']
+            or type(c.get('source_ref')) is not str or not c['source_ref']
+            or type(c.get('posted_at')) is not list or not c['posted_at']
+            or any(type(x) is not str or x not in world['sites'] for x in c['posted_at'])):
+        raise ValueError('FINITE_HALL_UNQUALIFIED_PROCEDURE')
+    return c
+
+
+def _finite_signature_id(world,c,row):
+    return stable_id('finite_hall_signature',{'world':world['id'],'procedure':c,
+        'actor':row['actor'],'participant_kind':row['participant_kind'],'clock':row['clock'],'round':row['round'],'site':row['location']})
+
+
+def _finite_policy(world,c,rows):
+    at=rows[-1]['clock']+1
+    basis={'kind':'ACTUAL_FINITE_HALL_OPENING','site':'hall','feature':'access',
+        'effective_from':at,'effective_until':at+c['public_window_ticks']-1,
+        'prior':'controlled','after':'public','round':rows[0]['round'],
+        'procedure_basis':c,'signature_refs':[x['id'] for x in rows],
+        'objective_signer_refs':sorted(x['actor'] for x in rows),
+        'applies_to_absent_actors':True,'no_group_mind':True,'grade':GRADE}
+    from .types import copy
+    return {'id':stable_id('finite_hall_policy',{'world':world['id'],**basis}),**copy(basis)}
+
+
+def finite_hall_state(world):
+    """Replay the institution's actual signed rounds, independently of cached access.
+
+    Every finite signature requires a unique performed occurrence; every opening
+    requires the exact complete quorum. Projecting the clock does not issue acts.
+    A charter replacement is not silently interpreted as continued authority.
+    """
+    c=finite_hall_procedure(world)
+    if c is None:return None
+    board=world['institutions']['hall_board']; rows=board.get('hall_petition_signatures',[])
+    policies=board.get('rule_history',[])
+    if type(rows) is not list or type(policies) is not list:raise ValueError('FINITE_HALL_INVALID_HISTORY')
+    openings=[p for p in policies if type(p) is dict and p.get('kind')=='ACTUAL_FINITE_HALL_OPENING']
+    # This is an opt-in sourcefree initialization, not migration of old petitions.
+    if len(openings)!=len(policies):raise ValueError('FINITE_HALL_UNQUALIFIED_PRIOR_POLICY')
+    pending=[];expected=[];last=-1
+    # A long actual life can have many unrelated public occurrences. Index
+    # the exact petition readset once rather than rescan it for each signature.
+    event_index={}
+    for event in world.get('public_history',[]):
+        if event.get('action')==PETITION_OPERATION and event.get('status')=='PERFORMED':
+            ref=event.get('hall_petition_signature_ref')
+            if type(ref) is str:event_index.setdefault(ref,[]).append(event)
+    for event in world.get('neighbor_user_events',[]):
+        if event.get('operation')==PETITION_OPERATION and event.get('status')=='PERFORMED':
+            ref=event.get('hall_petition_signature_ref')
+            if type(ref) is str:event_index.setdefault(ref,[]).append(event)
+    for row in rows:
+        if (type(row) is not dict or type(row.get('clock')) is not int or not last<row['clock']<world['clock']
+                or type(row.get('actor')) is not str or not row['actor']
+                or row.get('participant_kind') not in ('ACTOR','HUMAN_AUTHORED_NEIGHBOR')
+                or row.get('location') not in c['posted_at'] or row.get('round')!=len(expected)
+                or row.get('procedure_ref')!=c['id'] or row.get('id')!=_finite_signature_id(world,c,row)
+                or row['actor'] in {x['actor'] for x in pending}
+                or (expected and row['clock']<=expected[-1]['effective_until'])):
+            raise ValueError('FINITE_HALL_INVALID_SIGNATURE')
+        events=event_index.get(row['id'],[])
+        human=row['participant_kind']=='HUMAN_AUTHORED_NEIGHBOR'
+        if (len(events)!=1 or events[0].get('clock')!=row['clock']+1
+                or (events[0].get('user') if human else events[0].get('actor'))!=row['actor']
+                or (human and (events[0].get('destination')!=row['location'] or not events[0].get('event_ref')))):raise ValueError('FINITE_HALL_NO_EXACT_SIGNATURE_OCCURRENCE')
+        last=row['clock'];pending.append(row)
+        if len(pending)==c['quorum']:
+            policy=_finite_policy(world,c,pending)
+            if events[0].get('institutional_policy_ref')!=policy['id']:
+                raise ValueError('FINITE_HALL_NO_EXACT_POLICY_OCCURRENCE')
+            expected.append(policy);pending=[]
+    if openings!=expected:raise ValueError('FINITE_HALL_POLICY_HISTORY_MISMATCH')
+    active=expected[-1] if expected and world['clock']<=expected[-1]['effective_until'] else None
+    return {'round':len(expected),'pending':pending,'active':active,'openings':expected}
+
+
+def settle_finite_hall_window(world):
+    """Update existing access carrier at the actual committed clock.
+
+    Expiration does not eject anyone, erase custody, or manufacture experience.
+    The immutable opening interval itself warrants the later loss of access.
+    """
+    state=finite_hall_state(world)
+    if state is None:return None
+    world['sites']['hall']['access']='public' if state['active'] else 'controlled'
+    return state
+
+
+def _contribute_finite_hall(world,actor,location,c,state,participant_kind):
+    if state['active'] or actor in {x['actor'] for x in state['pending']} or location not in c['posted_at']:
+        return {'status':'BLOCKED','outcome':'NO_VALID_PETITION_OPPORTUNITY','institutional_rule_change':False}
+    if participant_kind not in ('ACTOR','HUMAN_AUTHORED_NEIGHBOR'):raise ValueError('FINITE_HALL_PARTICIPANT_KIND')
+    row={'actor':actor,'participant_kind':participant_kind,'clock':world['clock'],'round':state['round'],'location':location,
+        'procedure_ref':c['id'],'contribution':'ACTUALLY_PERFORMED',
+        'bodily_cost':ACTIONS[PETITION_OPERATION]['cost'],'not_a_claim_of_shared_motive':True,'grade':GRADE}
+    row['id']=_finite_signature_id(world,c,row)
+    board=world['institutions']['hall_board'];board['hall_petition_signatures'].append(row)
+    pending=state['pending']+[row]; opened=len(pending)==c['quorum'];policy=None
+    if opened:
+        policy=_finite_policy(world,c,pending);board['rule_history'].append(policy)
+        world['sites']['hall']['access']='public'
+    return {'status':'PERFORMED','outcome':'HALL_OPENED_BY_ACTUAL_COLLECTIVE_CONTRIBUTIONS' if opened else 'HALL_PETITION_PENDING',
+        'institutional_rule_change':opened,'policy_receipt':policy['id'] if policy else None,
+        'signature_ref':row['id'],'contributors_count':len(pending),'quorum':c['quorum']}
+
+
 def hall_petition_available(world, actor_id, location):
     board=world.get('institutions',{}).get('hall_board',{})
     procedure=board.get('petition_procedure',{})
     if not isinstance(procedure,dict) or not procedure.get('enabled'):
         return False
+    if finite_hall_procedure(world) is not None:
+        state=finite_hall_state(world)
+        return not state['active'] and location in procedure['posted_at'] and actor_id not in {r['actor'] for r in state['pending']}
     if world.get('sites',{}).get('hall',{}).get('access')=='public':
         return False
     if location not in procedure.get('posted_at',[]):
@@ -27,8 +150,11 @@ def hall_petition_available(world, actor_id, location):
     return actor_id not in signers
 
 
-def contribute_to_hall_petition(world,actor_id,location):
+def contribute_to_hall_petition(world,actor_id,location,*,participant_kind='ACTOR'):
     """Conserve the actual signatures and date the collective effect."""
+    finite=finite_hall_procedure(world)
+    if finite is not None:
+        return _contribute_finite_hall(world,actor_id,location,finite,finite_hall_state(world),participant_kind)
     if not hall_petition_available(world,actor_id,location):
         return {'status':'BLOCKED','outcome':'NO_VALID_PETITION_OPPORTUNITY',
                 'institutional_rule_change':False}

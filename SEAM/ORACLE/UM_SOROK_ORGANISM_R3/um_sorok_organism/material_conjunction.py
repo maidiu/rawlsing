@@ -123,7 +123,14 @@ def _predicate(world,actor,location,p):
         site=world.get('sites',{}).get(location,{})
         grants=site.get('admitted',[])
         if type(grants) is not list or any(type(x) is not str or not x for x in grants):return ('UNKNOWN','SITE_REGISTER_UNQUALIFIED')
-        return ('MET' if site.get('access')=='public' or actor in grants
+        public=site.get('access')=='public'
+        if location=='hall':
+            from .institutional_reproduction import finite_hall_state
+            state=finite_hall_state(world)
+            if state is not None:
+                public=state['active'] is not None
+                if public and actor not in grants:return ('MET','EFFECTIVE_COLLECTIVE_PERMISSION',state['active']['id'])
+        return ('MET' if public or actor in grants
                 else 'NOT_MET','EFFECTIVE_PERMISSION')
     if kind=='SHIFT_OCCUPIED':
         schedule=world.get('ambient',{}).get('work_shifts',{})
@@ -195,6 +202,10 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
         until=r.get('effective_until')
         if type(until) is int:add(until+1)
     fields=set();shift=False;object_refs=set()
+    if location=='hall' and any(p.get('kind')=='HAS_SITE_PERMISSION' for r in rules for p in r.get('all_of',[])):
+        from .institutional_reproduction import finite_hall_state
+        state=finite_hall_state(world)
+        if state is not None and state['active']:add(state['active']['effective_until']+1)
     # These forecasts concern compressed passage under the very same wear
     # law as the material owner, never a conjectured intervening repair.
     from .material_objects import projected_material_condition
