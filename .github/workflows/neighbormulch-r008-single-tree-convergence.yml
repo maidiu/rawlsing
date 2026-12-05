@@ -1,12 +1,13 @@
 name: R008 single-tree continuing organism convergence
 on:
   push:
-    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1]
+    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1, agent/convergence-h16-r33-causal-repair-20261205-r1]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   integrated-generation:
+    if: github.ref_name != 'agent/convergence-h16-r33-causal-repair-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,3 +36,59 @@ jobs:
         run: |
           python -c 'import os,um_sorok_organism.runtime as r; os.path.commonpath([r.__file__,os.environ["GITHUB_WORKSPACE"]])==os.environ["GITHUB_WORKSPACE"] or __import__("sys").exit("WRONG_OWNER"); import unittest; unittest.main(module=None,argv=["unittest","-v","test_modern_generation_port_r28","test_joined_generation_r33","test_live_turn_r38","test_rich_formation_r44","test_continuing_life_r52"])'
           python -O -m unittest -q test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52
+
+  repaired-r33:
+    if: github.ref_name == 'agent/convergence-h16-r33-causal-repair-20261205-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact R33 recovered and exhausted history court
+        env:
+          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH
+          MODE: ${{ matrix.mode }}
+        run: |
+          git rev-parse HEAD
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py)" = b964352d6acfcea58cdce5adc5f316f1bab51c13
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = d2b29e090310e8855e6379817dbda74de30f367e
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/period_reserve.py)" = 3cd722ffa88e3e1711b79d05a91449abff93a45b
+          if [ "$MODE" = optimized ]; then
+            python -O -m unittest -v test_joined_generation_r33.JoinedGenerationCourt
+          else
+            python -m unittest -v test_joined_generation_r33.JoinedGenerationCourt
+          fi
+  full-repaired-generation:
+    if: github.ref_name == 'agent/convergence-h16-r33-causal-repair-20261205-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exact joined generation ancestry suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH
+          MODE: ${{ matrix.mode }}
+        run: |
+          git rev-parse HEAD
+          if [ "$MODE" = optimized ]; then
+            python -O -m unittest -v test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52
+          else
+            python -m unittest -v test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52
+          fi
