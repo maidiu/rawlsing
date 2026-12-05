@@ -219,6 +219,7 @@ TYPED_FORMATION_OFFERS = {
     "RECURRENT_WORK_ORIENTATION": ("historically_possible_recurrent_livelihood_orientation",),
     "LIVED_CROSS_CONTEXT_REVALUATION": ("historically_possible_lived_cross_context_revaluations",),
     "WITNESSED_OTHER_RELATION": ("historically_possible_witnessed_third_party_relations",),
+    "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -248,6 +249,10 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="REGULATORY_METHOD":
+        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
+                text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
+                text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
     elif kind=="RECURRENT_ROUTINE":
         require(exact_keys(v,("window_days","hours_per_active_day","provisional_exposure_fraction"),
                            ("food_units_per_active_day",)) and
@@ -260,7 +265,8 @@ def rich_meaning_check(kind,v):
                  round(v["food_units_per_active_day"],5)==v["food_units_per_active_day"]),
                 "GEN_ROUTINE_DOSE")
     elif kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
-        require(exact_keys(v,("mode","interpretive_hypothesis"),("dose",)) and
+        require(exact_keys(v,("mode","interpretive_hypothesis"),("dose","use_available_method")) and
+                ("use_available_method" not in v or v["use_available_method"] is True) and
                 v["mode"] in ("PAUSE","RESUME","RETIRE","RESIZE") and
                 text(v["interpretive_hypothesis"],512) and
                 (("dose" in v)==(v["mode"]=="RESIZE")),"GEN_ROUTINE_REVISION_MODE")
@@ -294,6 +300,10 @@ def rich_candidate(kind,q,v):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind=="REGULATORY_METHOD":
+        if v["future_operation"] not in q["possible_operations"]:return None
+        return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
+                "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
     if kind=="RECURRENT_ROUTINE":
         require(q.get("kind")=="ACQUIRE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_OFFER")
         food=q["basis"]["operation"] in ("FEED","EAT","BUY_FOOD")
@@ -313,6 +323,11 @@ def rich_candidate(kind,q,v):
                     or ("food_units_per_active_day" in d and round(d["food_units_per_active_day"],5)!=d["food_units_per_active_day"])
                     or {"state":"ACTIVE",**d}==q["basis"]["prior_effective_dose"]):
                 return None
+        v=detached(v)
+        if v.pop("use_available_method",False):
+            methods=q.get("historically_available_regulatory_methods",[])
+            if len(methods)!=1:return None
+            v["regulatory_method_ref"]=methods[0]["method_ref"]
         return {"kind":"REVISE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     raise RecursionRefusal("GEN_UNKNOWN_RICH_CONSTRUCTION")
 

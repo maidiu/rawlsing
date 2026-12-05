@@ -627,7 +627,10 @@ def possible_routine_revisions(actor,experience,event_ref):
                                     'option_ref':selected.get('option_id')} if own_witness else None),
                    'received_directed_act':copy(directed) if directed else None}
             modes=['RETIRE','RESUME'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
+            from .historical_routine_reorganization import available_methods
+            methods=available_methods(actor,basis)
             out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
+                        **({'historically_available_regulatory_methods':methods} if methods else {}),
                         'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
                         'through_clock':row['through_clock'],
                         'not_conscious_self_report_or_proof_of_future_action':True})
@@ -661,13 +664,19 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
         if effective==prior:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
     else:
         effective={**prior,'state':{'PAUSE':'PAUSED','RESUME':'ACTIVE','RETIRE':'RETIRED'}[mode]}
+    method=candidate.get('regulatory_method_ref')
+    if 'regulatory_method_ref' in candidate:
+        fields.add('regulatory_method_ref')
+        if not any(m['method_ref']==method for m in q.get('historically_available_regulatory_methods',[])):
+            raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD')
     if set(candidate)!=fields:raise ValueError('LIVED_ROUTINE_REVISION_INVALID_FIELDS')
     basis=q['basis'];project=next(p for p in actor['projects'] if p['id']==basis['project_ref'])
     row=next(x for x in project['recurrent_routines'] if x['id']==basis['routine_ref'])
     revision={'id':stable_id('routine_revision',{'event':event_ref,'candidate':candidate}),
               'event_ref':event_ref,'clock':experience['clock'],'mode':mode,
               'basis':copy(basis),'effective_dose':effective,
-              'interpretive_hypothesis':meaning,'not_retroactive_or_actor_self_report':True}
+              'interpretive_hypothesis':meaning,'not_retroactive_or_actor_self_report':True,
+              **({'regulatory_method_ref':method} if method is not None else {})}
     row.setdefault('revisions',[]).append(revision)
     return {'kind':'REVISE_RECURRENT_ROUTINE','status':'ADMITTED_SOURCEFREE_FICTIONAL',
             'routine_ref':row['id'],'project_ref':project['id'],'revision_ref':revision['id'],

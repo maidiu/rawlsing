@@ -69,6 +69,10 @@ def acquire_reflective_regulation(actor, experience, event_ref, proposal,
     location = actor.get('location')
     if type(location) is not str or not location:
         raise ValueError('REFLECTIVE_NO_ACTUAL_LOCATION')
+    method_basis=None
+    if 'routine_reorganization_basis_ref' in proposal:
+        from .historical_routine_reorganization import qualify_method
+        method_basis=qualify_method(actor,experience,event_ref,proposal)
     # This is not a direct action entitlement, nor an introspectively certain
     # motive. It is a recruitable, fallible self-organizing operation.
     ident = _ref('regulation',{'actor':actor['id'],'event':event_ref,
@@ -92,6 +96,14 @@ def acquire_reflective_regulation(actor, experience, event_ref, proposal,
             'source_grade':GRADE}
     # Development owner commits atomically on detached actor; this helper
     # makes its only actor-local change to that staged copy.
+    if method_basis is not None:
+        form['routine_reorganization_basis']=method_basis
+        form['content']=proposal['method_meaning']
+        parent=method_basis['prior_method_ref']
+        if parent is not None:
+            # New optional constitution of the method, not deletion of its history.
+            actor['forms'][parent]['lifecycle']='DORMANT'
+            actor['forms'][parent]['superseded_by_regulatory_method']=ident
     actor.setdefault('forms', {})[ident] = form
     return {'kind':'ACQUIRE_REFLECTIVE_REGULATION','form':ident,
             'historical_source_ref':source, 'polarity':tendency,

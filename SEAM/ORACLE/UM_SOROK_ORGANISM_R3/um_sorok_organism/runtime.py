@@ -20,6 +20,8 @@ from .historical_witnessed_autonomy import received_witnessed_autonomy, possible
 from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
+from .historical_routine_reorganization import possible_regulatory_methods
+from .historical_productive_source import possible_product_takeups
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
     offer_focal_encounters, received_focal_encounter, personally_received_directed_act,
@@ -117,6 +119,18 @@ def _bind_actor_trial_particular_object(alternatives, trial):
     if type(object_ref) is not str or not object_ref:
         raise ValueError('TRIAL_MATERIAL_OBJECT_NOT_UNIQUELY_BINDABLE')
     operation=trial.get('operation')
+    if operation=='MAKE_OBJECT':
+        # Formative object is not the not-yet-existing product. The ordinary
+        # production course leaves exact borrowed means to the world rule.
+        # This is not a caller-selected substitute tool or grant of use.
+        rows=[a for a in alternatives if a.get('operation')==operation
+              and a.get('project_id') is None
+              and a.get('binding_status')=='UNATTRIBUTED_OPERATION'
+              and a.get('grounds_status')=='EXPLORATORY_OR_UNRESOLVED_PROJECT_END'
+              and a.get('world_request')=={'operation':operation,
+                  'addressed_party_ref':None,'material_object_ref':None}]
+        if len(rows)==1:return rows[0]
+        raise ValueError('TRIAL_MATERIAL_OBJECT_NOT_UNIQUELY_BINDABLE')
     matches=[a for a in alternatives if
              type(a) is dict and a.get('operation')==operation
              and a.get('project_id') is None
@@ -1583,6 +1597,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_recurrent_routines':routine_candidates}
                    if (routine_candidates:=possible_recurrent_routines(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_regulatory_methods':regulatory_methods}
+                   if (regulatory_methods:=possible_regulatory_methods(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_routine_revisions':routine_revisions}
                    if (routine_revisions:=possible_routine_revisions(
                        actors[aid],experience,objective_ref)) else {}),
@@ -1636,6 +1652,8 @@ class ConstitutiveRuntime:
                        actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_independent_directions':directions}
                    if (directions:=possible_independent_directions(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_source_product_takeups':product_takeups}
+                   if (product_takeups:=possible_product_takeups(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_incidental_takeup':[
                     q for end in actors[aid].get('possible_ends',[])
                     if end.get('status')=='POSSIBLE_NOT_ACQUIRED_MOTIVE'

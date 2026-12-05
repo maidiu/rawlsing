@@ -301,6 +301,9 @@ def compose(constitution,access,limit=50):
     def source_available(f):
         from .bounded_adult_history import adult_basis_available
         if not adult_basis_available(constitution,f.get('adult_historical_basis')):return False
+        if f.get('routine_reorganization_basis'):
+            from .historical_routine_reorganization import method_standing
+            if not method_standing(constitution,f):return False
         formation=f.get('historical_formation') or {}
         from .historical_relational_formation import relational_basis_available
         if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False

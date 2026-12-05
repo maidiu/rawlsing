@@ -817,6 +817,15 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('UNLICENSED_TAKEUP_MEANS')
             if incidental and 'historical_direction_basis_ref' in incidental and requested!=['REPAIR']:
                 raise InvalidDevelopment('NEW_DIRECTION_TAKEUP_REQUIRES_ACTUALLY_EXERCISED_REPAIR')
+            source_product=None
+            if 'MAKE_OBJECT' in requested and end.get('origin_material_object_ref') is not None:
+                from .historical_productive_source import qualify_product_takeup
+                source_product=qualify_product_takeup(actor,end,event_ref,experience['ref'],experience['clock'],experience['location'])
+                if (source_product is None or requested!=['MAKE_OBJECT']
+                        or c.get('source_product_takeup_basis_ref')!=source_product['id']
+                        or claimed_later_sign!=source_product['later_inspection']['sign_ref']):
+                    raise InvalidDevelopment('SOURCE_PRODUCT_TAKEUP_REQUIRES_DISTINCT_LIVED_PRODUCT_ENCOUNTER')
+                takeup_evidence['source_product_takeup_basis']=copy(source_product)
             priority=c.get('priority',.35)
             validate_activity_priority(priority)
             project_id=stable_id('emergent_project',{
@@ -859,6 +868,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 project['contextual_only']=True
                 takeup_evidence['incidental_takeup_basis']=copy(incidental)
                 project['takeup_evidence']=copy(takeup_evidence)
+            if source_product is not None:project['source_product_takeup_basis']=copy(source_product)
             actor['projects'].append(project)
             end.setdefault('subsequent_takeup',[]).append({
                 'event':event_ref,'experience_ref':experience['ref'],

@@ -140,6 +140,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
                     and a.get('world_request',{}).get('material_object_ref')==source_object
                     for a in option.get('practical_alternatives',[])):
                 continue
+            if operation=='MAKE_OBJECT' and source_object is not None:
+                from .historical_productive_source import source_standing
+                if not source_standing(constitution,end):continue
             # An R34 novel-means bridge is consumed only by its own new
             # operation, never by an unrelated original-cue trial.
             op_bridge=bridge if bridge_operation in (None,operation) else None
@@ -365,6 +368,14 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         'not_a_conscious_self_report': True,
         'grade': GRADE,
     }
+    if (trial['operation']=='MAKE_OBJECT' and trial.get('source_material_object_ref') is not None
+            and experience.get('status')=='PERFORMED'):
+        products=[c for c in experience.get('perceived_cues',[]) if c.get('kind')=='performed_make_object'
+                  and c.get('source_actor')==actor['id'] and isinstance(c.get('material_object_ref'),str)
+                  and c['material_object_ref']!=trial['source_material_object_ref']]
+        if len(products)==1:
+            witness['personally_received_produced_object_ref']=products[0]['material_object_ref']
+            witness['produced_object_cue_ref']=products[0]['id']
     if trial.get('selected_human_food_offer_ref') is not None:
         selected=experience.get('own_practical_selection') or {}
         if (selected.get('selected_human_food_offer_ref')!=trial['selected_human_food_offer_ref']

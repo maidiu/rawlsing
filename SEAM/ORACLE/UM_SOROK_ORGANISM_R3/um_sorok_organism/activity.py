@@ -365,6 +365,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        if p.get('source_product_takeup_basis') is not None:
+            from .historical_productive_source import product_project_available
+            if not product_project_available(constitution,p,encounter.location):continue
         from .bounded_adult_history import adult_basis_available
         if not adult_basis_available(constitution,p.get('adult_historical_basis')):continue
         if p.get('witnessed_relational_basis') is not None:
