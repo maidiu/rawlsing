@@ -277,13 +277,19 @@ def possible_recurrent_routines(actor,experience,event_ref):
     current=routine_exercise_receipt(actor,experience,event_ref)
     if current is None:return []
     project=next(p for p in actor['projects'] if p['id']==current['project_ref'])
-    # Different particular reciprocal or plural relationships can recruit the same
-    # component. They are distinct courses, not competing descriptions of
-    # one event. Keep the original component-wide exclusion for solitary
-    # courses and for the same project or counterpart. The period allocator
-    # still owns the total finite time of every actor and every matched arrangement.
+    # A practical course is situated: an actual local series can establish
+    # a distinct practice at a second site while the original course stands.
+    # This is not transfer of competence, permission, assent or prior hours.
+    # The existing source receipt/period gate only executes the occupied site.
+    # Limit this construction to component practice. Work, care, provisioning
+    # and recovery retain their prior exclusions and material source rules.
+    # Distinct particular reciprocal/plural relationships at one site keep
+    # their existing separation; same-site duplicate admission stays refused.
     all_routines=[row for p in actor['projects'] for row in p.get('recurrent_routines',[])
                   if row.get('operation')==current['operation']
+                  and not (current['operation'] in ('PRACTICE','SING','JOIN','MAKE_SPACE')
+                           and type(row.get('location')) is str
+                           and row['location']!=current['location'])
                   and not (row.get('project_ref')!=current['project_ref'] and (
                        (current.get('coactivity_partner') and row.get('coactivity_partner')
                         and row['coactivity_partner']!=current['coactivity_partner']) or
@@ -489,6 +495,16 @@ def live_routine_situational_reason(world,actors,process):
     if (len(receipts)!=1 or receipts[0]['through_clock']!=row['through_clock']
             or receipts[0]['basis']['admission_event_ref']!=row['admission_event_ref']):
         raise ValueError('LIVED_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+    if row['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+        admitted=receipts[0];basis=admitted['basis'];exercises=basis['exercises']
+        expected={'actor':a['id'],'project_ref':project['id'],'operation':op,
+                  'location':process['location']}
+        if (not all(admitted.get(k)==v and basis.get(k)==v for k,v in expected.items())
+                or row.get('location')!=process['location']
+                or len(exercises)!=3 or len({x.get('event_ref') for x in exercises})!=3
+                or [x.get('event_ref') for x in exercises]!=row['basis_event_refs']
+                or any(not all(x.get(k)==v for k,v in expected.items()) for x in exercises)):
+            raise ValueError('LIVED_PRACTICE_LOCAL_SOURCE_DIVERGENCE')
     if receipts[0].get('revisions',[])!=row.get('revisions',[]):
         raise ValueError('LIVED_ROUTINE_REVISION_ACTOR_WORLD_DIVERGENCE')
     if row.get('revisions'):
