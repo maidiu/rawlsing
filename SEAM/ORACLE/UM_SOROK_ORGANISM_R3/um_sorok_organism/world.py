@@ -4,7 +4,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .institutional_reproduction import (
-    contribute_to_hall_petition, settle_actual_care)
+    contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening)
 from .material_conjunction import evaluate_material_conjunction
 from .practical_inquiry import notices_present
 from .material_objects import (
@@ -577,6 +577,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     human_signal_prefix=False
     coactor_material_effect=None
     coactor_contribution_cue_refs=[]
+    practice_opening=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action)
@@ -1016,6 +1017,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 field['observed_patterns'].append('REPEATED_JOINT_ACT_OBSERVED')
             if status=='PERFORMED':
                 output='JOINT_ACTIVITY_PERFORMED'
+                if attempt.action=='SING' and partner_attempt.action=='MAKE_SPACE':
+                    practice_opening=recognize_actual_practice_opening(world,actors,attempt,partner_attempt,loc)
+                    if practice_opening is not None:
+                        joint['material_effects'].append({'kind':'INSTITUTIONAL_PRACTICE_OPENING',
+                            'position_record_ref':practice_opening['id']})
         else:
             status='PARTIAL';output='INDEPENDENT_COACTOR_DID_NOT_JOIN'
     elif attempt.action=='SING' and attempt.practical_selection.get('selected_ensemble_invitation'):
@@ -1146,6 +1152,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if practice_opening is not None:
+        event_summary['practice_opening_record_ref']=practice_opening['id']
     if opportunity_ref is not None:
         event_summary['obligation_opportunity_ref']=opportunity_ref
     if coactor_material_effect is not None:
@@ -1182,7 +1190,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
         perceptible_outcome='ATE_FOOD'
-    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref')}
+    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
     # New cues are actual public world consequences, not actor introspection.
@@ -1227,6 +1235,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if partner_attempt.action in ('CARE','FEED'):
             response_sign['actor_accessible_target_ref']=aid
             response_sign['public_person_directed_act_not_private_intention']=True
+        if practice_opening is not None:
+            # The outward contribution carries a bounded institutional sign,
+            # not private charter/position audit or asserted comprehension.
+            response_sign['tags']+=['institutional_practice_opening']
+            response_sign['description']='An actual contribution opens a period of practice.'
+            response_sign['actor_accessible_target_ref']=aid
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)

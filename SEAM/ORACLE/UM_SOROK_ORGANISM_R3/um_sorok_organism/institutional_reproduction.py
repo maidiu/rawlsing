@@ -143,3 +143,107 @@ def current_institutional_opportunities(world,actor_id,location):
         'affected_site':'hall','rule':'PUBLIC_QUORUM_PETITION',
         'other_people_must_contribute_independently':True,
         'sourcefree_only':True,'grade':GRADE}]
+
+
+# H05: the existing hall board may recognize a particular independently
+# performed cultural contribution as a finite practical opening. This is an
+# opt-in fictional institutional procedure, not a new actor power or universal
+# entitlement. Store the actual change in the existing positioned record owner.
+PRACTICE_OPENING_KIND='ACTUAL_HALL_PRACTICE_OPENING'
+PRACTICE_OPENING_FIELD='hall_practice_opening'
+
+
+def _practice_charter(world):
+    board=world.get('institutions',{}).get('hall_board',{})
+    c=board.get('practice_opening_procedure')
+    if c is None:return None
+    if (type(c) is not dict or set(c)!={'id','source_ref','duration_ticks'}
+            or any(type(c[k]) is not str or not c[k].strip() for k in ('id','source_ref'))
+            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650
+            or board.get('controls')!='hall'):
+        raise ValueError('PRACTICE_OPENING_UNQUALIFIED_CHARTER')
+    members=board.get('members')
+    if type(members) is not list or any(type(x) is not str or not x for x in members):
+        raise ValueError('PRACTICE_OPENING_INVALID_MEMBER_ROSTER')
+    return c
+
+
+def practice_opening_predicate(world,actor,location,clause):
+    c=_practice_charter(world)
+    if c is None or c['id']!=clause['procedure_ref'] or location!='hall':
+        return ('UNKNOWN','NO_CURRENT_QUALIFIED_PRACTICE_PROCEDURE')
+    rows=[r for r in world.get('positioned_material_records',[])
+          if type(r) is dict and r.get('kind')==PRACTICE_OPENING_KIND
+          and r.get('actor')==actor and r.get('field')==PRACTICE_OPENING_FIELD
+          and r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref']]
+    active=[]
+    for r in rows:
+        start=r.get('effective_from');end=r.get('effective_until');support=r.get('support_actor')
+        if (type(start) is not int or type(end) is not int or start<1
+                or end!=start+c['duration_ticks']-1 or type(support) is not str or support==actor
+                or r.get('source_ref')!=r.get('id')
+                or r.get('id')!=stable_id('actual_hall_practice_opening',{
+                    'world':world['id'],'procedure':c['id'],'source':c['source_ref'],
+                    'learner':actor,'supporter':support,'clock':start})):
+            raise ValueError('PRACTICE_OPENING_INVALID_ACTUAL_RECORD')
+        # The position record must retain the actual relation and event that
+        # produced it. An ordinary authored RECORDED_POSITION is not this
+        # authority; a fabricated stable id alone is not sufficient.
+        field=world.get('relations',{}).get('rel:'+':'.join(sorted((actor,support))),{})
+        joint=[j for j in field.get('history',[]) if j.get('clock')==start-1
+               and j.get('activity')=='SING'
+               and j.get('contributions')==[{'actor':actor,'act':'SING'},{'actor':support,'act':'MAKE_SPACE'}]
+               and {'kind':'INSTITUTIONAL_PRACTICE_OPENING','position_record_ref':r['id']} in j.get('material_effects',[])]
+        events=[e for e in world.get('public_history',[]) if e.get('clock')==start
+                and e.get('actor')==actor and e.get('action')=='SING' and e.get('coactor')==support
+                and e.get('coactor_action')=='MAKE_SPACE' and e.get('status')=='PERFORMED'
+                and e.get('outcome')=='JOINT_ACTIVITY_PERFORMED']
+        if len(joint)!=1 or len(events)!=1:
+            raise ValueError('PRACTICE_OPENING_NO_EXACT_ACTUAL_CONTRIBUTION')
+        if start<=world['clock']<=end:active.append(r)
+    if len(active)>1:raise ValueError('PRACTICE_OPENING_AMBIGUOUS_ACTIVE_RECORD')
+    return ('MET','ACTUAL_FINITE_PRACTICE_OPENING',active[0]['source_ref']) if active else ('NOT_MET','NO_ACTIVE_PRACTICE_OPENING')
+
+
+def recognize_actual_practice_opening(world,actors,principal,partner,location):
+    """Called only after actual joint SING / MAKE_SPACE settlement.
+
+    Independent partner performance is an institutional condition, not a
+    teaching motive, observed understanding, automatic practice or skill.
+    The current charter determines whether this particular contribution is
+    capable of opening later practice. No retrospective grant or forced renewal.
+    """
+    if location!='hall' or principal.action!='SING' or partner.action!='MAKE_SPACE':return None
+    c=_practice_charter(world)
+    if c is None:return None
+    aid=principal.actor;support=partner.actor
+    if (aid==support or principal.target!=support or partner.target!=aid
+            or partner.intention!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or aid not in actors or support not in actors
+            or world['positions'].get(aid)!=location or world['positions'].get(support)!=location
+            or support not in world['institutions']['hall_board']['members']):return None
+    # Recognize only a currently applicable actual rule of THIS institution.
+    now=world['clock'];rules=[r for r in world.get('institutional_access_rules',[])
+        if r.get('status','ACTIVE')=='ACTIVE' and r.get('location')==location
+        and r.get('operation')=='PRACTICE' and r.get('effective_from',0)<=now
+        and (r.get('effective_until') is None or r['effective_until']>=now)
+        and {'kind':'INSTITUTIONAL_PRACTICE_OPENING','procedure_ref':c['id']} in r.get('all_of',[])
+        and {'kind':'HAS_SITE_PERMISSION'} in r.get('all_of',[])]
+    if len(rules)!=1:return None
+    site=world['sites']['hall'];grants=site.get('admitted',[])
+    if type(grants) is not list or any(type(x) is not str for x in grants):raise ValueError('PRACTICE_OPENING_INVALID_SITE_GRANTS')
+    if site.get('access')!='public' and (aid not in grants or support not in grants):return None
+    clause={'kind':'INSTITUTIONAL_PRACTICE_OPENING','procedure_ref':c['id']}
+    if practice_opening_predicate(world,aid,location,clause)[0]=='MET':return None
+    start=now+1;end=start+c['duration_ticks']-1
+    ref=stable_id('actual_hall_practice_opening',{'world':world['id'],'procedure':c['id'],
+        'source':c['source_ref'],'learner':aid,'supporter':support,'clock':start})
+    row={'id':ref,'kind':PRACTICE_OPENING_KIND,'actor':aid,'field':PRACTICE_OPENING_FIELD,
+         'value':c['id'],'source_ref':ref,'procedure_source_ref':c['source_ref'],
+         'support_actor':support,'effective_from':start,'effective_until':end,
+         'actual_principal_operation':'SING','actual_independent_support_operation':'MAKE_SPACE',
+         'rule_ref':rules[0]['id'],'no_motive_learning_or_future_participation_inferred':True,'grade':GRADE}
+    if any(r.get('id')==ref for r in world.get('positioned_material_records',[])):
+        raise ValueError('PRACTICE_OPENING_DUPLICATE_SOURCE')
+    world.setdefault('positioned_material_records',[]).append(row)
+    return row

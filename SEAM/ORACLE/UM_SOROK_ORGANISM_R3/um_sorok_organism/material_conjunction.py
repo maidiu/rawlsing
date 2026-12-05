@@ -56,6 +56,8 @@ def admit_authored_structural_history(world, actor_ids, spec):
                 valid=set(clause)=={'kind','equals'} and clause['equals'] in world['sites']
             elif kind=='MATERIAL_OBJECT_CONDITION':
                 valid=_valid_material_condition_clause(clause)
+            elif kind=='INSTITUTIONAL_PRACTICE_OPENING':
+                valid=set(clause)=={'kind','procedure_ref'} and nonempty(clause['procedure_ref']) and row['location']=='hall' and row['operation']=='PRACTICE'
             elif kind in ('HAS_SITE_PERMISSION','SHIFT_OCCUPIED'):
                 valid=set(clause)=={'kind'}
             else:valid=False
@@ -95,6 +97,9 @@ def _predicate(world,actor,location,p):
     kind=p.get('kind')
     if kind=='MATERIAL_OBJECT_CONDITION':
         return _material_condition(world,location,p)
+    if kind=='INSTITUTIONAL_PRACTICE_OPENING':
+        from .institutional_reproduction import practice_opening_predicate
+        return practice_opening_predicate(world,actor,location,p)
     if kind=='RECORDED_POSITION':
         field=p.get('field')
         records=[r for r in world.get('positioned_material_records',[])
@@ -115,7 +120,7 @@ def _predicate(world,actor,location,p):
     if kind=='HAS_SITE_PERMISSION':
         site=world.get('sites',{}).get(location,{})
         grants=site.get('admitted',[])
-        if type(grants) is not list:return ('UNKNOWN','SITE_REGISTER_UNQUALIFIED')
+        if type(grants) is not list or any(type(x) is not str or not x for x in grants):return ('UNKNOWN','SITE_REGISTER_UNQUALIFIED')
         return ('MET' if site.get('access')=='public' or actor in grants
                 else 'NOT_MET','EFFECTIVE_PERMISSION')
     if kind=='SHIFT_OCCUPIED':
@@ -156,12 +161,12 @@ def evaluate_material_conjunction(world,actor,location,operation):
                   else 'PERMITTED_BY_RULE')
         evaluations.append({'rule_ref':rule.get('id',rule['source_ref']),
             'source_ref':rule['source_ref'],'decision':decision,
-            'clause_outcomes':[{'status':v[0],'basis':v[1]} for v in values]})
+            'clause_outcomes':[{'status':v[0],'basis':v[1],**({'actual_source_ref':v[2]} if len(v)==3 else {})} for v in values]})
     overall=('BLOCKED' if any(v['decision']=='BLOCKED' for v in evaluations)
              else 'UNRESOLVED' if any(v['decision']=='UNRESOLVED' for v in evaluations)
              else 'PERMITTED_BY_ALL_RULES')
     return {'decision':overall,'evaluations':evaluations,
-        'readset':[v['source_ref'] for v in evaluations],
+        'readset':list(dict.fromkeys([v['source_ref'] for v in evaluations]+[c['actual_source_ref'] for v in evaluations for c in v['clause_outcomes'] if 'actual_source_ref' in c])),
         'unknown_not_denial':True,'actor_explanation_not_inferred':True,
         'no_additive_demographic_weights':True,'grade':GRADE}
 
@@ -221,6 +226,9 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
         interval(r)
         for p in r.get('all_of',[]):
             if p.get('kind')=='RECORDED_POSITION':fields.add(p.get('field'))
+            if p.get('kind')=='INSTITUTIONAL_PRACTICE_OPENING':
+                from .institutional_reproduction import PRACTICE_OPENING_FIELD
+                fields.add(PRACTICE_OPENING_FIELD)
             if p.get('kind')=='SHIFT_OCCUPIED':shift=True
             if p.get('kind')=='MATERIAL_OBJECT_CONDITION':add_wear_boundary(p)
     for row in world.get('positioned_material_records',[]):
