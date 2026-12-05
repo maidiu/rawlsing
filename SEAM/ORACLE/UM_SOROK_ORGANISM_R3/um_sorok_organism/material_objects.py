@@ -200,6 +200,22 @@ def resolve_productive_means_application(world,application_ref):
             or sorted({r['source_ref'] for r in rules})!=row['source_refs']
             or {r['id']:digest(r) for r in rules}!=row['rule_digests']):
         raise ValueError('PRODUCTIVE_MEANS_APPLICATION_UNBOUND')
+    scaled=any(p.get('repair_effectiveness')=='CONDITION_SCALED_R1' and p.get('object_ref')==obj['id']
+               for r in rules for p in r['all_of'])
+    if scaled:
+        e=row.get('repair_effectiveness');base=e.get('base_increment') if isinstance(e,dict) else None
+        if (operation!='REPAIR' or type(base) not in (int,float) or not math.isfinite(base) or not 0<base<=1
+                or e!={'law':'CONDITION_SCALED_R1','base_increment':base,
+                       'effective_increment':round(base*row['condition_prior'],5),
+                       'target_condition_prior':labor[0]['condition_before'],
+                       'target_condition_after':labor[0]['condition_after'],'tool_ref':obj['id'],
+                       'technique_ref':labor[0].get('acquired_component_technique_ref')}
+                or (e['technique_ref'] is None and base!=.24)
+                or labor[0].get('repair_effectiveness')!=e or claims[0].get('repair_effectiveness')!=e
+                or e['target_condition_after']!=round(min(1,e['target_condition_prior']+e['effective_increment']),5)):
+            raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_DRIFT')
+    elif 'repair_effectiveness' in row:
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_UNSOURCED')
     return copy(row)
 
 
@@ -237,8 +253,26 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     if actor_state is not None and actor_state.get('id')==actor_id:
         technique=active_repair_technique(actor_state,location)
     increment=technique['basis']['provisional_condition_increment'] if technique else .24
-    updated=round(min(1,prior+increment),5)
     applications=_plan_productive_means(world,actor_id,location,object_ref,uses,operation='REPAIR')
+    # Independently qualified means can affect efficacy, not just access.
+    # Explicit fictional law uses pre-use condition, never after-use wear.
+    # Preserve the inherited technique increment as the independent base.
+    scaled=[row for row in applications if 'repair_effectiveness' in uses[row['object_ref']]]
+    effect={}
+    if scaled:
+        if len(scaled)!=1:raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_REPAIR_EFFECTIVENESS')
+        row=scaled[0]
+        effective=round(increment*row['condition_prior'],5)
+        updated=round(min(1,prior+effective),5)
+        if updated<=prior:return {'status':'PARTIAL','outcome':'REPAIR_MEANS_NO_RESOLVABLE_GAIN'}
+        effect={'law':'CONDITION_SCALED_R1','base_increment':increment,
+                'effective_increment':effective,'target_condition_prior':prior,
+                'target_condition_after':updated,'tool_ref':row['object_ref'],
+                'technique_ref':technique['id'] if technique else None}
+        row['repair_effectiveness']=copy(effect)
+        row['id']=_productive_application_id(row)
+    else:
+        updated=round(min(1,prior+increment),5)
     refs=[r['id'] for r in applications]
     before=_stock(site)
     site['stock']=remaining
@@ -252,6 +286,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         'stock_after':remaining,
         **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
         **({'acquired_component_technique_ref':technique['id']} if technique else {}),
+        **({'repair_effectiveness':copy(effect)} if effect else {}),
         'ownership_not_transferred_by_repair':True,
         'grade':GRADE})
     for row in applications:
@@ -263,7 +298,8 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
             'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS','object_ref':object_ref,
             'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
             'condition_before':prior,'condition_after':updated,
-            'productive_means_application_refs':refs,'grade':GRADE})
+            'productive_means_application_refs':refs,
+            **({'repair_effectiveness':copy(effect)} if effect else {}),'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_REPAIRED',
             'object_ref':object_ref,'condition_prior':prior,
             'condition_after':updated,'owner':obj.get('owner'),
