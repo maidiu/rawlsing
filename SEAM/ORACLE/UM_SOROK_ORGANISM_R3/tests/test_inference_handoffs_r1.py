@@ -368,4 +368,92 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(expand_development_decisions(packet,{"task":"development","decisions":[]})["candidates"],[])
         self.assertNotEqual(SONNET.identity,replace(SONNET,development_scaffold=True).identity)
 
+
+    def test_combined_historical_concerns_actual_owner_courts(self):
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check,TYPED_FORMATION_OFFERS
+        from test_h13_m1_work_care import WorkCareLife
+        from test_h12_m1_cross_setting_life import CrossSettingLife
+        from test_h11_m1_witnessed_autonomy import WitnessedAutonomy
+        from test_h10_m1_recovery_formation import RecoveryFormation
+        from test_h09_m1_collective_formation import CollectiveFormation
+        original=CallbackLLMProvider.propose
+        mapping={"work_care_basis_ref":"WORK_CARE_CONCERN","cross_setting_concern_basis_ref":"CROSS_SETTING_CONCERN",
+            "witnessed_autonomy_basis_ref":"AUTONOMY_CONCERN","resumed_care_basis_ref":"RECOVERY_CONCERN",
+            "collective_opening_basis_ref":"COLLECTIVE_CONCERN"}
+        counts={};measures=[]
+        def bridge(callback,task,packet):
+            native=original(callback,task,packet)
+            if task!="development":return native
+            lowered=[]
+            for c in native["candidates"]:
+                hit=[k for k in mapping if k in c]
+                if not hit:
+                    lowered.append(c);continue
+                self.assertEqual(len(hit),1)
+                kind=mapping[hit[0]];field=TYPED_FORMATION_OFFERS[kind][0]
+                aug={"form":{k:v for k,v in c["form"].items() if k in ("id","kind","content","strength","tendencies")}}
+                if "new_undertaking" in c:
+                    aug["undertaking"]={k:v for k,v in c["new_undertaking"].items() if k in ("id","object","motive","priority")}
+                if kind=="AUTONOMY_CONCERN":aug["means"]=c["form"]["enables"]
+                rule={"offer":field,"construct":kind,"augment":aug}
+                pol={"formation":{"base":"NONE","rules":[rule]}}
+                policy_check(pol)
+                p=ConditionalPolicy({packet["actor"]["id"]:pol})
+                result=p.propose(task,packet)["candidates"]
+                self.assertEqual(result,[c])
+                self.assertEqual(p.routes["typed_"+kind.lower()],1)
+                counts[kind]=counts.get(kind,0)+1
+                measures.append((len(canonical(c).encode()),len(canonical(rule).encode())))
+                lowered.extend(result)
+            return {"task":"development","candidates":lowered}
+        with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge):
+            root=Path(d)
+            for mode in ("withhold","ambivalent","sustain","abstain","injected"):
+                WorkCareLife().arm(root/("work-"+mode),mode)
+            for mode in ("formed","abstain"):
+                CrossSettingLife().arm(root/("cross-"+mode),mode)
+            WitnessedAutonomy().arm(root/"autonomy")
+            WitnessedAutonomy().arm(root/"autonomy-abstain",nominate=False)
+            RecoveryFormation().arm(root/"recovery")
+            RecoveryFormation().arm(root/"recovery-abstain",nominate=False)
+            CollectiveFormation().arm(root/"collective","formed")
+            CollectiveFormation().arm(root/"collective-abstain","abstain")
+        self.assertEqual(set(counts),set(mapping.values()))
+        print("HANDOFF_R4_NATIVE_CONCERNS",canonical({"nominations":counts,"full_candidate_bytes":sum(x for x,y in measures),
+            "conditional_rule_bytes":sum(y for x,y in measures),"fixture_only":True}))
+
+    def test_combined_concern_refusals_and_indexed_abi(self):
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check,RecursionRefusal
+        from um_sorok_organism.inference_handoffs import expand_development_decisions
+        from copy import deepcopy
+        field="historically_possible_work_care_concerns"
+        q={"id":"source","recipient_ref":"child","location":"workshop","work_episode_ref":"earlier",
+            "care_sign_ref":"care","recipient_presence_ref":"presence","project_refs":["work","care"]}
+        packet={"actor":{"id":"mother"},"experience":{"ref":"actual","actor":"mother","location":"workshop"},field:[q]}
+        form={"id":"meaning","kind":"TENSION","content":"Contradictory commitments.",
+            "tendencies":[{"action":"WORK","polarity":"WITHHOLD"},{"action":"WORK","polarity":"APPROACH"}]}
+        rule={"offer":field,"construct":"WORK_CARE_CONCERN","augment":{"form":form}}
+        def policy(r):return {"formation":{"base":"NONE","rules":[r]}}
+        def compile(p,r=rule):
+            pol=policy(r);policy_check(pol)
+            return ConditionalPolicy({"mother":pol}).propose("development",p)["candidates"]
+        c=compile(packet)[0]
+        self.assertEqual(c["formation_basis"]["experience_ref"],"actual")
+        self.assertEqual(c["activity_refs"],["work","care"])
+        self.assertEqual(c["form"]["tendencies"],form["tendencies"])
+        self.assertEqual(compile({**packet,field:[]}),[])
+        self.assertEqual(compile({**packet,field:[q,deepcopy(q)]}),[])
+        self.assertEqual(compile({**packet,"experience":{**packet["experience"],"actor":"other"}}),[])
+        self.assertEqual(compile({**packet,"experience":{**packet["experience"],"location":"other"}}),[])
+        self.assertEqual(compile(packet,{**rule,"match":{"id":"not-current"}}),[])
+        for aug in ({"form":{**form,"scope":{"locations":["invented"]}}},
+                    {"form":{**form,"tendencies":[{"action":"EAT","polarity":"APPROACH"}]}},
+                    {"form":form,"formation_basis":{"experience_ref":"invented"}},
+                    {"form":form,"undertaking":{"id":"new","object":"invented","motive":"invented"}}):
+            with self.assertRaises(RecursionRefusal):policy_check(policy({**rule,"augment":aug}))
+        self.assertEqual(expand_development_decisions(packet,{"task":"development","decisions":[{
+            "offer":field,"index":0,"construct":rule["construct"],"augment":rule["augment"]}]}),
+            {"task":"development","candidates":[c]})
+
 if __name__=="__main__":unittest.main()
