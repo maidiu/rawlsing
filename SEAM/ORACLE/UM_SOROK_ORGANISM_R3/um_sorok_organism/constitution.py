@@ -9,6 +9,7 @@ from .psychodynamics import enact_currents
 from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs
 from .plans import qualified_learned_compositions
 from .practical_difference import practical_alternatives, familiar_destination_rows
+from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
 from .attention_field import situate_attention
@@ -286,7 +287,12 @@ def compose(constitution,access,limit=50):
     # present, and the form is then misrepresented as the project's cause.
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
+    def source_available(f):
+        basis=(f.get('historical_formation') or {}).get('symbolic_means_basis')
+        return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():
+        if not source_available(f):
+            dormant.append(fid);continue
         if f.get('lifecycle') in ('ENDED','DORMANT'):
             dormant.append(fid);continue
         if f.get('body_min',0)>constitution.body['motor']:inhibited.append(fid);continue
@@ -306,7 +312,7 @@ def compose(constitution,access,limit=50):
     qualified={fid for fid,f in forms.items()
         if f.get('lifecycle') not in ('ENDED','DORMANT')
         and f.get('body_min',0)<=constitution.body['motor']
-        and _form_in_scope(f,access)}
+        and _form_in_scope(f,access) and source_available(f)}
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
         and (not link.get('contexts') or access.location in link['contexts'])]

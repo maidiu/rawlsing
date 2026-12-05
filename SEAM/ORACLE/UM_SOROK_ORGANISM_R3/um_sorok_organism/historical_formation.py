@@ -8,6 +8,7 @@ personal interpretation or establish an empirical developmental law.
 from .types import copy, GRADE, stable_id
 from .practical_difference import validate_expected_difference
 from math import isfinite
+from .historical_symbolic_means import performed_episode, qualify_symbolic_means
 from .relational_metabolism import RELATIONS, link_ref
 
 
@@ -81,7 +82,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         available_terms.update(t.casefold() for t in e.get('received_sign_tags', []) if type(t) is str)
         locations.add(e.get('location'))
         counterparts.update(s.get('source_actor') for s in e.get('personally_perceived_sign_sources', []))
-        if not e.get('unfinished_own_activity') and e.get('actor_felt_attempt'):
+        if e.get('actor_felt_attempt') and performed_episode(actor,e):
             operations.add(e['actor_felt_attempt'])
     previous_events = {e['event_ref'] for e in prior}
     source_forms = actor['forms']
@@ -113,6 +114,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
             set(scope.get('locations', [])) <= locations and
             (scope.get('counterpart') is None or scope['counterpart'] in counterparts),
             'UNQUALIFIED_SCOPE')
+    symbolic = None
+    new_undertaking = candidate.get('new_undertaking') or {}
+    if 'symbolic_means_basis_ref' in new_undertaking:
+        try:
+            symbolic = qualify_symbolic_means(actor, experience, event_ref,
+                new_undertaking['symbolic_means_basis_ref'], cue_refs)
+        except ValueError as exc:
+            raise InvalidHistoricalFormation(str(exc)) from exc
+        operations.add(symbolic['operation'])
     effects = set(form.get('enables', []))
     for tendency in form.get('tendencies', []):
         effects.add(tendency['action'])
@@ -142,6 +152,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         'prior_episodes':[{'ref':e['id'],'event':e['event_ref'],'experience_ref':e['experience_ref']} for e in prior],
         'source_form_refs':copy(source_refs),'activity_refs':copy(activity_refs),
         'qualified_operations':sorted(effects),
+        **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
     return receipt, links
 
@@ -172,7 +183,7 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     """
     p = candidate.get('new_undertaking')
     require(type(p) is dict and set(p) <= {'id','object','motive','means',
-            'addressed_party_ref','priority','expected_difference'}, 'UNDERTAKING_FIELDS')
+            'addressed_party_ref','priority','expected_difference','symbolic_means_basis_ref'}, 'UNDERTAKING_FIELDS')
     require(form.get('lifecycle','ACTIVE') == 'ACTIVE', 'UNDERTAKING_DORMANT_FORM')
     for key in ('id','object','motive'):
         require(type(p.get(key)) is str and 0 < len(p[key].strip()) <= 512,
@@ -193,9 +204,16 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     for e in actor.get('lived_genesis_episodes', []):
         if e['id'] in {q['ref'] for q in receipt['prior_episodes']} and (
                 e.get('selection_source') == 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' and
-                not e.get('unfinished_own_activity') and not e.get('selected_possible_end_trial_ref')):
+                performed_episode(actor,e) and not e.get('selected_possible_end_trial_ref')):
             exercised.add(e.get('actor_felt_attempt'))
-    require(set(means) <= exercised, 'UNDERTAKING_UNEXERCISED_MEANS')
+    symbolic = receipt.get('symbolic_means_basis')
+    if symbolic is not None:
+        require(means == ['SPEAK'] and form.get('enables') == ['SPEAK']
+                and p.get('addressed_party_ref') is None, 'SYMBOLIC_MEANS_EXACT_PUBLIC_OBJECT')
+        # New composition, not a falsely attributed earlier SPEAK.
+        require('SPEAK' not in exercised, 'SYMBOLIC_MEANS_NOT_PRIOR_EXERCISE')
+    else:
+        require(set(means) <= exercised, 'UNDERTAKING_UNEXERCISED_MEANS')
     target = p.get('addressed_party_ref')
     sources = {x['source_actor'] for x in receipt['received_signs'] if
                x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
@@ -219,8 +237,12 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     return {**copy(p),'means':copy(means),'priority':priority,'expected_difference':expected,
             'status':'active','contextual_only':True,'cue_terms':[],
             'origin':[event_ref],'grade':GRADE,
+            **({'symbolic_means_basis':copy(symbolic),'material_object_ref':symbolic['object_ref']}
+               if symbolic else {}),
             'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,
                 'experience_ref':experience['ref'],'form_ref':form['id'],
-                'exercised_operations':sorted(means),'received_sign_refs':
+                'exercised_operations':sorted(set(means)&exercised),
+                **({'newly_composed_means':copy(symbolic)} if symbolic else {}),
+                'received_sign_refs':
                     [q['ref'] for q in receipt['received_signs']],
                 'not_an_actor_self_account':True,'not_future_other_consent':True}}

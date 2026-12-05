@@ -25,6 +25,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'bodily abilities, object-directed activity and explicitly supplied eligible '+
   'options, choose one ACTION that is literally present in options. '+
   'It can be ordinary continuation or refusal, not a maximally dramatic event. '+
+  'When responding to an invitation, offered WAIT is neutral nonparticipation: no project, target, performed response or refusal. '+
   'No omniscient world facts; no invented other-person participation.'),
  'development': (
   'Propose possible FICTIONAL psychological afterlife caused by THIS actor\'s '+
@@ -46,6 +47,8 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'addressed_party_ref, priority, expected_difference. Supply independently performed non-trial '
   'means only; an addressed Other requires their received contribution and form scope. '
   'This creates a new contextual end, not a prior undertaken course or future consent. '
+  'Exception: historically_qualified_symbolic_means_sources supplies actual cultural reference, acquired vocal coordination and independent solo exercise for a novel object-bound public SPEAK use. '
+  'Construct a particular meaning and end with means [SPEAK], no addressee, and new_undertaking.symbolic_means_basis_ref naming an exact supplied id. Include its formation_sign_ref among cue_refs. This is not a learned word or past successful SPEAK. '
   'Invent the personal interpretation, not the source or means; abstain if unqualified.'),
  'expression': (
   'Render a short actor-accessible outward surface only. The person may be '+

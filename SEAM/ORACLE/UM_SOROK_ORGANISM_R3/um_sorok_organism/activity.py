@@ -363,6 +363,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        if p.get('symbolic_means_basis') is not None:
+            from .historical_symbolic_means import symbolic_basis_available
+            if not symbolic_basis_available(constitution,encounter,p['symbolic_means_basis']):continue
         ordinary=p.get('ordinary_vocal_genesis_basis')
         if ordinary is not None and not ordinary_vocal_project_site(
                 ordinary_project_actor_view(constitution),p,

@@ -35,6 +35,7 @@ from .historical_self_organization import (possible_lived_directional_orientatio
                                            possible_retrospective_orientation_revisions)
 from .distributed_power import record_actor_participation
 from .practical_powers import retain_exercised_power, possible_repair_technique
+from .historical_symbolic_means import symbolic_formation_sources
 from .practical_inquiry import retain_personal_notice_exposure
 from .material_investments import (
     retain_personal_object_encounter, possible_object_investments)
@@ -91,7 +92,7 @@ from .relational_metabolism import (
     possible_witnessed_third_party_relation,
     possible_lived_cross_context_revaluations, possible_care_authority_revaluations)
 from .world import (IndependentWorldAuthority, COOPERATIVE, add_cue,
-                    register_recursive_encounter_paths, qualified_human_vocal_receipt)
+                    register_recursive_encounter_paths, qualified_human_vocal_receipt, select_committed_human_event)
 
 def _bind_actor_trial_particular_object(alternatives, trial):
     """Choose one perceived thing, not one asserted explanation for perceiving it.
@@ -392,6 +393,9 @@ class ConstitutiveRuntime:
             allowed,_=eligible(actor['body'],'REFUSE')
             if allowed:opts.append({'action':'REFUSE','score':.07,'basis':['independent_actor_refusal'],
                                     'opportunity':'ACTOR_RIGHT'})
+            # Neutral nonparticipation is a prospective Other-owned choice, not an act.
+            opts.append({'action':'WAIT','score':.0,'basis':['independent_neutral_nonparticipation'],
+                         'opportunity':'NO_PERFORMED_RESPONSE'})
             options=sorted(opts,key=lambda x:(-x['score'],x['action']))
         if requested_action is not None:
             # Injected actor conduct is disclosed, never called self-generated.
@@ -686,7 +690,7 @@ class ConstitutiveRuntime:
             # back to a generic site operation, even in a multi-course act.
             object_courses=[p for p in actor.get('projects',[])
                             if p['id'] in selected_refs
-                            and p.get('incidental_takeup_basis') is not None]
+                            and (p.get('incidental_takeup_basis') is not None or p.get('symbolic_means_basis') is not None)]
             if object_courses and (len(selected_refs)!=1
                     or not selected_alternative
                     or selected_alternative.get('project_id')!=object_courses[0]['id']
@@ -812,6 +816,8 @@ class ConstitutiveRuntime:
                            'addressed_party_ref':bound_target,
                            'material_object_ref':bound_object},
                        'selected_material_object_ref':bound_object,
+                       **({'symbolic_means_basis_ref':selected_alternative['symbolic_means_basis_ref']}
+                          if selected_alternative and selected_alternative.get('symbolic_means_basis_ref') else {}),
                        'source_co_regulation_orientation_ref':(
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
@@ -950,6 +956,10 @@ class ConstitutiveRuntime:
                       principal.actor,principal.action)[0]
         if other.target not in (None,principal.actor):
             raise ValueError('INDEPENDENT_RESPONSE_ADDRESSEE_CONFLICT')
+        if other.action=='WAIT':
+            if other.target is not None or other.object_ref is not None or other.practical_selection.get('selected_project_refs'):
+                raise ValueError('NEUTRAL_RESPONSE_NOT_AN_UNDERTAKING')
+            return other
         other.target=principal.actor
         return other
 
@@ -1031,22 +1041,26 @@ class ConstitutiveRuntime:
         # A caller never supplies another actor's response. The world owner
         # obtains it from the installed independently constituted actor policy.
         human_vocal = None
+        committed_human_event = None
         if (principal.action in ('SING','SIGNAL','REFUSE','ACCEPT_MEETING','COUNTER_MEETING','MEET_VISITOR') and principal.target in
                 world.get('neighbor_users', {}) and requested_action is None):
             history = self.ledger.events()
+            committed_human_event = select_committed_human_event(world, actors[actor_id], principal, history)
             human_vocal = qualified_human_vocal_receipt(
-                world, actors[actor_id], principal, history[-1] if history else None)
+                world, actors[actor_id], principal, committed_human_event) if committed_human_event else None
         if human_vocal is None:
             actual,partner,coactor_policy_receipt=self.authority.resolve(world,actors,principal)
         else:
             actual,partner,coactor_policy_receipt=self.authority.resolve(
-                world,actors,principal,committed_human_event=history[-1])
+                world,actors,principal,committed_human_event=committed_human_event)
         ensemble_plans={}
         if coactor_policy_receipt and 'ensemble_attempts' in coactor_policy_receipt:
             ensemble_plans={x['actor']:Attempt(**x) for x in coactor_policy_receipt['ensemble_attempts']}
         resolved=asdict(actual)
         summary=resolved['world_delta']['event']
-        primary_cue_ref=world['cues'][-1]['id']
+        primary_cue_ref=summary['primary_occurrence_cue_ref']
+        if sum(x.get('id')==primary_cue_ref for x in world['cues'])!=1:
+            raise ValueError('PRIMARY_OCCURRENCE_CUE_NOT_UNIQUE')
         # Use the existing expression task ONCE, at the point where the
         # actual SPEAK is locally settled but no event/experience committed.
         # This is lexical realization, not post-hoc narration or a new act.
@@ -1486,6 +1500,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_memory_access_decreases':memory_access_candidates}
                    if (memory_access_candidates:=possible_practice_memory_access_decrease(
                        actors[aid],experience,objective_ref)) else {}),
+                **({'historically_qualified_symbolic_means_sources':symbolic_sources}
+                    if (symbolic_sources:=symbolic_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_repair_techniques':copy(
                     possible_repair_technique(actors[aid],experience,objective_ref)),
                 'actor_historical_orientations_analyst_only':copy(

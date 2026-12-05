@@ -123,6 +123,11 @@ def practical_alternatives(constitution,access,option):
                 or not any(c.get('kind')=='material_object_present'
                            and c.get('material_object_ref')==object_ref for c in access.cues)):
             continue
+        symbolic=project.get('symbolic_means_basis')
+        if symbolic is not None:
+            from .historical_symbolic_means import symbolic_basis_available
+            if act!='SPEAK' or not symbolic_basis_available(constitution,access,symbolic):continue
+            object_ref=symbolic['object_ref']
         target=project.get('addressed_party_ref')
         if project.get('provisioning_means_basis') and act in ('WORK','BUY_FOOD'):
             # Material acquisition serves a particular care undertaking but
@@ -178,6 +183,7 @@ def practical_alternatives(constitution,access,option):
                 'acquired_joint_practice_ref':conditional['practice_ref'],
                 'partner_consent':'MUST_BE_INDEPENDENTLY_AUTHORED'}
                if conditional is not None else {}),
+            **({'symbolic_means_basis_ref':symbolic['id']} if symbolic is not None else {}),
             'binding_status':('QUALIFIED_AS_PRESENT' if target and reachable else
                     'NO_ADDRESSED_PARTY' if target is None else 'UNBOUND_PARTY_NOT_PRESENT'),
             'recruitment_pressures':{

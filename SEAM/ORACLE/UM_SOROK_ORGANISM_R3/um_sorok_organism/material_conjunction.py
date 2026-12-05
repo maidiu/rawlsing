@@ -4,6 +4,7 @@ Only source-qualified material rules can block a world action. Contradictory or
 missing positioned evidence stays unresolved. A blocked actor sees a public
 refusal, not the world's privileged administrative explanation.
 """
+import math
 from .types import GRADE, copy
 from .organism import ACTIONS
 
@@ -53,6 +54,8 @@ def admit_authored_structural_history(world, actor_ids, spec):
                     nonempty(clause[k]) for k in ('field','equals'))
             elif kind=='CURRENT_SITE':
                 valid=set(clause)=={'kind','equals'} and clause['equals'] in world['sites']
+            elif kind=='MATERIAL_OBJECT_CONDITION':
+                valid=_valid_material_condition_clause(clause)
             elif kind in ('HAS_SITE_PERMISSION','SHIFT_OCCUPIED'):
                 valid=set(clause)=={'kind'}
             else:valid=False
@@ -65,8 +68,33 @@ def admit_authored_structural_history(world, actor_ids, spec):
             'rule_refs':[p['id'] for p in rules]}
 
 
+def _valid_material_condition_clause(clause):
+    return (set(clause)=={'kind','object_ref','minimum_condition'}
+            and type(clause['object_ref']) is str and bool(clause['object_ref'])
+            and type(clause['minimum_condition']) in (int,float)
+            and math.isfinite(clause['minimum_condition'])
+            and 0<clause['minimum_condition']<=1)
+
+
+def _material_condition(world,location,p):
+    if not _valid_material_condition_clause(p):
+        raise ValueError('CONJUNCTION_INVALID_MATERIAL_CONDITION')
+    obj=world.get('material_objects',{}).get(p['object_ref'])
+    if type(obj) is not dict or obj.get('id')!=p['object_ref']:
+        return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
+    if obj.get('location')!=location:
+        return ('NOT_MET','REQUIRED_ARTIFACT_ELSEWHERE')
+    condition=obj.get('condition')
+    if type(condition) not in (int,float) or not math.isfinite(condition) or not 0<=condition<=1:
+        return ('UNKNOWN','UNQUALIFIED_ARTIFACT_CONDITION')
+    return ('MET' if condition>=p['minimum_condition'] else 'NOT_MET',
+            'ACTUAL_PARTICULAR_ARTIFACT_CONDITION')
+
+
 def _predicate(world,actor,location,p):
     kind=p.get('kind')
+    if kind=='MATERIAL_OBJECT_CONDITION':
+        return _material_condition(world,location,p)
     if kind=='RECORDED_POSITION':
         field=p.get('field')
         records=[r for r in world.get('positioned_material_records',[])
@@ -159,12 +187,42 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
         add(r.get('effective_from',0))
         until=r.get('effective_until')
         if type(until) is int:add(until+1)
-    fields=set();shift=False
+    fields=set();shift=False;object_refs=set()
+    # These forecasts concern compressed passage under the very same wear
+    # law as the material owner, never a conjectured intervening repair.
+    from .material_objects import projected_material_condition
+    def wear_view(t):
+        if not object_refs:return {**world,'clock':t}
+        objects=dict(world.get('material_objects',{}))
+        for ref in object_refs:
+            obj=objects.get(ref)
+            if type(obj) is dict and type(obj.get('condition')) in (int,float):
+                objects[ref]={**obj,'condition':projected_material_condition(
+                    obj['condition'],max(0,t-world['clock']))}
+        return {**world,'clock':t,'material_objects':objects}
+    def add_wear_boundary(p):
+        if not _valid_material_condition_clause(p):
+            raise ValueError('CONJUNCTION_INVALID_MATERIAL_CONDITION')
+        ref=p['object_ref'];obj=world.get('material_objects',{}).get(ref)
+        if (type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location
+                or type(obj.get('condition')) not in (int,float)
+                or not math.isfinite(obj['condition']) or not 0<=obj['condition']<=1):return
+        object_refs.add(ref)
+        def met(t):return projected_material_condition(obj['condition'],
+                    max(0,t-world['clock']))>=p['minimum_condition']
+        if not met(start) or met(end):return
+        lo=start;hi=end
+        while hi-lo>1:
+            mid=(lo+hi)//2
+            if met(mid):lo=mid
+            else:hi=mid
+        add(hi)
     for r in rules:
         interval(r)
         for p in r.get('all_of',[]):
             if p.get('kind')=='RECORDED_POSITION':fields.add(p.get('field'))
             if p.get('kind')=='SHIFT_OCCUPIED':shift=True
+            if p.get('kind')=='MATERIAL_OBJECT_CONDITION':add_wear_boundary(p)
     for row in world.get('positioned_material_records',[]):
         if type(row) is dict and row.get('actor')==actor and row.get('field') in fields:
             interval(row)
@@ -178,8 +236,8 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end):
                         add(s.get('start'));add(s.get('end'))
     out=[]
     for t in sorted(times):
-        before=evaluate_material_conjunction({**world,'clock':t-1},actor,location,operation)
-        after=evaluate_material_conjunction({**world,'clock':t},actor,location,operation)
+        before=evaluate_material_conjunction(wear_view(t-1),actor,location,operation)
+        after=evaluate_material_conjunction(wear_view(t),actor,location,operation)
         if before!=after:
             out.append({'at':t,'kind':'STRUCTURAL_GATE_TRANSITION',
                         'actor':actor,'location':location,'operation':operation,
