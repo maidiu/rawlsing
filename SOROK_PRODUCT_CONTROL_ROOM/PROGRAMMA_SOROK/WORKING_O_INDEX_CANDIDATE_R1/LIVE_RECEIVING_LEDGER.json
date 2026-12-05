@@ -30724,7 +30724,7 @@
       "test": {
         "executed_sha": "38773745bcccb243d503e1574b786d02bc4feec9",
         "verdict": "Exact hosted focused log: 6/6 each normal/-O; four matched 170-day hermetic histories, 7 calls each, same native state; response bytes 11739->6404. Full inherited log unavailable; no actual provider execution.",
-        "receipt": "https://github.com/maidiu/rawlsing/actions/runs/47568841781/job/145825717558",
+        "receipt": "https://github.com/maidiu/rawlsing/actions/runs/47568510371/job/145825717558",
         "grade": "SCOPED_EXACT_HOSTED_LOG_READBACK_NO_LIVE_PROVIDER_OR_INDEPENDENT_ACCEPTANCE",
         "applied_to_head": true,
         "normal": 6,
@@ -30748,11 +30748,18 @@
             "head": "38773745bcccb243d503e1574b786d02bc4feec9",
             "status": "in_progress",
             "conclusion": null
+          },
+          {
+            "run": 47568510371,
+            "head": "38773745bcccb243d503e1574b786d02bc4feec9",
+            "status": "in_progress",
+            "conclusion": null,
+            "scope": "push workflow; comprehensive-handoffs job 145825717558 completed success; inherited job pending"
           }
         ],
         "full_inherited_job": {
           "job_id": 145825717871,
-          "status": "LOG_UNAVAILABLE_AT_INSPECTION"
+          "status": "IN_PROGRESS_LOG_NOT_YET_AVAILABLE"
         }
       },
       "review": {

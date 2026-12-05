@@ -1,6 +1,6 @@
 # O-INDEX readable candidate status — 21 November 2026
 
-Current ledger exact Git **blob `6deae75bcf2cb736b722798b0b49b1ea55b479ab`** — 209 recorded PR observations, 774 functional links, 144 inherited identities. Historical ledger pins below remain historical.
+Current ledger exact Git **blob `64b1acd994c38ab2117d699cbb8aaa05a8d018bd`** — 209 recorded PR observations, 774 functional links, 144 inherited identities. Historical ledger pins below remain historical.
 
 ## H20 / INFERENCE ECONOMY R2 — construction receiving (2026-12-05 UTC)
 
