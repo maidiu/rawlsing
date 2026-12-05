@@ -23,7 +23,8 @@ from .labor_dependency import (
     ACCEPT as WORK_ACCEPT,SUSPEND as WORK_SUSPEND,RESIGN as WORK_RESIGN,
     CONTRIBUTE as WORK_POOL,DRAW as WORK_DRAW,
     accept_work_terms,suspend_worker,withdraw_labor,
-    fund_worker_relief,draw_worker_relief,work_permission)
+    fund_worker_relief,draw_worker_relief,work_permission,
+    retain_wage_arrears,settle_arrears_from_sale,ARREARS_POLICY)
 from dataclasses import asdict
 import hmac, hashlib, os, json, math
 from decimal import Decimal
@@ -677,15 +678,27 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 if seller!=aid:
                     buyer_next=_exact_material_delta(buyer_balance,-paid,'INVALID_BUYER_TRANSFER_PRECISION')
                     seller_next=_exact_material_delta(seller_balance,paid,'INVALID_SELLER_TRANSFER_PRECISION')
-                site['food']=food_next
-                if seller!=aid:
-                    world['accounts'][aid]=buyer_next
-                    world['accounts'][seller]=seller_next
-                world.setdefault('holdings',{}).setdefault(aid,{'food':0})['food']=holdings_next
-                world.setdefault('material_claims',[]).append({
+                purchase={
                     'clock':world['clock'],'kind':('FOOD_PURCHASE' if seller!=aid else 'SELF_STOCK_REALLOCATION'),
                     'buyer':aid,'site':loc,'seller':seller,'price_paid':(paid if seller!=aid else 0),
-                    'goods_transferred':1,'not_actor_psychic_motive':True})
+                    'goods_transferred':1,'not_actor_psychic_motive':True}
+                # Plan the optional independent payroll disposition against the
+                # actual purchase receipt, before mutating any sale quantities.
+                accounts=copy(world['accounts'])
+                if seller!=aid:accounts.update({aid:buyer_next,seller:seller_next})
+                claims=[*world.get('material_claims',[]),purchase]
+                regime=world.get('work_regimes',{}).get(loc,{})
+                settlement=None
+                if seller!=aid and seller==regime.get('controller') and regime.get('arrears_repayment_policy')==ARREARS_POLICY:
+                    staged={**world,'accounts':accounts,'material_claims':claims,
+                            'wage_arrears_settlements':list(world.get('wage_arrears_settlements',[]))}
+                    settlement=settle_arrears_from_sale(staged,micro_claim_index=len(claims))
+                site['food']=food_next
+                world['accounts'].update(accounts)
+                world.setdefault('holdings',{}).setdefault(aid,{'food':0})['food']=holdings_next
+                world.setdefault('material_claims',[]).append(purchase)
+                if settlement is not None:
+                    world.setdefault('wage_arrears_settlements',[]).append(settlement)
                 output='FOOD_PURCHASED'
     elif attempt.action=='WORK' and work_permission(
             world,aid,loc) not in (
@@ -732,16 +745,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             site['stock']=stock_next
             world['accounts'][controller]=employer_next
             world['accounts'][aid]=worker_next
+            regime=world.get('work_regimes',{}).get(loc)
             claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2,
                    'controller':controller,'wage':paid,'wage_due':due,
-                   'wage_unpaid':unpaid,'worker_control_of_output':False}
+                   'wage_unpaid':unpaid,'worker_control_of_output':False,
+                   **({'work_regime_ref':regime['id']} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})}
             world.setdefault('material_claims',[]).append(claim)
             if unpaid>0:
                 # A lack of cash does not erase an objectively configured wage
                 # claim. This is an employer liability, not a worker's belief.
-                world.setdefault('wage_arrears',[]).append({'clock':world['clock'],
+                retain_wage_arrears(world,{'clock':world['clock'],
                     'worker':aid,'controller':controller,'site':loc,
-                    'amount':unpaid,'material_claim_index':len(world['material_claims'])})
+                    'amount':unpaid,'material_claim_index':len(world['material_claims'])},regime)
             output='PRODUCED_GOODS_CONTROLLED_BY_OTHER'
         else:
             # No controller exists: this is not a wage relationship.

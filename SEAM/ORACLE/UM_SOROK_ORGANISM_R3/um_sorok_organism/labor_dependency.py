@@ -17,6 +17,7 @@ DRAW="DRAW_WAGE_RELIEF"
 SERVICE_COST=1.0
 RELIEF_UNIT=.25
 SUSPENSION_TICKS=4
+ARREARS_POLICY="SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1"
 
 
 def _money(value,what):
@@ -51,6 +52,9 @@ def register_work_regime(world,actors,spec):
     if type(spec) is not dict or spec.get("grade")!=(
             "EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO"):
         raise ValueError("R19_WORK_REGIME_UNQUALIFIED")
+    repayment=spec.get("arrears_repayment_policy")
+    if repayment is not None and repayment!=ARREARS_POLICY:
+        raise ValueError("R19_UNQUALIFIED_ARREARS_REPAYMENT_POLICY")
     site=spec.get("site")
     if type(site) is not str or site not in world.get("sites",{}):
         raise ValueError("R19_WORK_UNKNOWN_SITE")
@@ -106,6 +110,7 @@ def register_work_regime(world,actors,spec):
         "enforcement_service_ref":enforcement,
         "relief_pool_ref":relief,
         "relief_policy":"EXPLICIT_SOURCEFREE_TEMPORARY_SUSPENSION_SUPPORT",
+        **({"arrears_repayment_policy":repayment} if repayment is not None else {}),
         "employer_ownership_not_the_delegates_personality":True,
         "not_yet_any_worker_consented":True,
         "grade":GRADE}
@@ -237,6 +242,161 @@ def withdraw_labor(world,actors,who,site,intention):
     return {"status":"PERFORMED","outcome":"WORKER_WITHDREW_FUTURE_LABOR"}
 
 
+def retain_wage_arrears(world, debt, regime):
+    """Keep the original debt immutable; disbursements have their own ancestry.
+
+    Only prospective regime-bound claims participate in the explicitly declared
+    repayment policy. Older unbound arrears remain owed, not silently erased.
+    """
+    if regime and regime.get("arrears_repayment_policy")==ARREARS_POLICY:
+        debt={**debt,"work_regime_ref":regime["id"]}
+        debt["id"]=stable_id("wage_arrears_liability",debt)
+    world.setdefault("wage_arrears",[]).append(debt)
+
+
+def _qualified_debts(world,regime,clock):
+    from decimal import Decimal
+    out={}
+    for debt in world.get("wage_arrears",[]):
+        if debt.get("work_regime_ref")!=regime["id"]:continue
+        who=debt.get("worker");ref=debt.get("id")
+        if (type(ref) is not str or ref in out or ref!=stable_id(
+                "wage_arrears_liability",{k:v for k,v in debt.items() if k!="id"})
+                or who not in regime["contracts"] or who==regime["controller"]
+                or debt.get("controller")!=regime["controller"]
+                or debt.get("site")!=regime["site"]):
+            raise ValueError("R19_UNQUALIFIED_ARREARS_LIABILITY")
+        amount=Decimal(str(_money(debt.get("amount"),"ARREARS_AMOUNT")))
+        if amount<=0:raise ValueError("R19_INVALID_ARREARS_AMOUNT")
+        if "material_claim_index" in debt:
+            n=debt["material_claim_index"];rows=world.get("material_claims",[])
+            if type(n) is not int or not 1<=n<=len(rows):
+                raise ValueError("R19_ARREARS_MICRO_SOURCE_ABSENT")
+            source=rows[n-1];due_clock=debt.get("clock",-1)+1
+            valid=(source.get("clock")==debt.get("clock") and
+                   source.get("goods_produced",0)>0 and source.get("wage_unpaid")==float(amount))
+        else:
+            rows=[r for r in world.get("wage_labor_periods",[])
+                  if r.get("id")==debt.get("aggregate_labor_ref")]
+            if len(rows)!=1:raise ValueError("R19_ARREARS_PERIOD_SOURCE_ABSENT")
+            source=rows[0];due_clock=debt.get("period_end_clock")
+            valid=(source.get("end_clock")==due_clock and
+                   source.get("grade")=="SOURCEFREE_QUALIFIED_AGGREGATE_WAGE" and
+                   source.get("wage_arrears")==float(amount))
+        due=_money(source.get("wage_due" if "material_claim_index" in debt else "wage_due_sourcefree_model"),"ORIGINAL_WAGE_DUE")
+        paid=_money(source.get("wage" if "material_claim_index" in debt else "actual_paid_model"),"ORIGINAL_WAGE_PAID")
+        if (Decimal(str(due))!=Decimal(str(paid))+amount or not valid or type(due_clock) is not int or due_clock<0
+                or any(source.get(k)!=debt.get(k) for k in
+                       ("worker","controller","site","work_regime_ref"))):
+            raise ValueError("R19_ARREARS_SOURCE_MISMATCH")
+        out[ref]={"debt":debt,"amount":amount,"due_clock":due_clock,"paid":Decimal(0)}
+    seen=set();processed_sources=set()
+    for settlement in world.get("wage_arrears_settlements",[]):
+        if settlement.get("regime_ref")!=regime["id"]:continue
+        ref=settlement.get("id");source_ref=settlement.get("sale_source_ref")
+        if (not ref or ref in seen or not source_ref or source_ref in processed_sources
+                or ref!=stable_id("sale_funded_wage_arrears_settlement",
+                                 {k:v for k,v in settlement.items() if k!="id"})):
+            raise ValueError("R19_ARREARS_SETTLEMENT_IDENTITY")
+        sale,loc,sale_clock,revenue,actual_ref=_sale_basis(world,settlement.get("micro_claim_index"),settlement.get("purchase_period_ref"))
+        if (source_ref!=actual_ref or loc!=regime["site"] or sale_clock!=settlement.get("clock")
+                or sale.get("seller")!=regime["controller"] or sale.get("buyer")==regime["controller"]
+                or revenue!=settlement.get("actual_sale_revenue") or settlement.get("policy")!=ARREARS_POLICY):
+            raise ValueError("R19_ARREARS_SETTLEMENT_SALE_SOURCE_MISMATCH")
+        seen.add(ref);processed_sources.add(source_ref)
+        total=Decimal(0);liabilities=set()
+        for payment in settlement.get("payments",[]):
+            debt_ref=payment.get("liability_ref");row=out.get(debt_ref)
+            amount=Decimal(str(_money(payment.get("paid"),"ARREARS_PAYMENT")))
+            if (row is None or debt_ref in liabilities or amount<=0 or
+                    payment.get("worker")!=row["debt"]["worker"] or
+                    settlement["clock"]<row["due_clock"]):
+                raise ValueError("R19_ARREARS_PAYMENT_SOURCE_MISMATCH")
+            liabilities.add(debt_ref);row["paid"]+=amount;total+=amount
+            if row["paid"]>row["amount"]:raise ValueError("R19_ARREARS_OVERPAYMENT")
+        if (total!=Decimal(str(_money(settlement.get("paid_total"),"ARREARS_SETTLED_TOTAL"))) or
+                total>Decimal(str(_money(settlement.get("actual_sale_revenue"),"ARREARS_SALE_REVENUE")))):
+            raise ValueError("R19_ARREARS_SETTLEMENT_NONCONSERVATION")
+    return out,processed_sources
+
+
+def _sale_basis(world, micro_claim_index, purchase_period_ref):
+    """Read exact persisted sale identity, not a caller's declared revenue."""
+    if (micro_claim_index is None)==(purchase_period_ref is None):
+        raise ValueError("R19_ARREARS_EXACTLY_ONE_SALE_SOURCE")
+    if micro_claim_index is not None:
+        rows=world.get("material_claims",[])
+        if type(micro_claim_index) is not int or not 1<=micro_claim_index<=len(rows):
+            raise ValueError("R19_ARREARS_UNKNOWN_SALE")
+        sale=rows[micro_claim_index-1]
+        if sale.get("kind")!="FOOD_PURCHASE":
+            raise ValueError("R19_ARREARS_NOT_CURRENT_ACTUAL_SALE")
+        loc=sale["site"];clock=sale["clock"]+1;value=sale["price_paid"]
+        source_ref=stable_id("micro_sale_receipt",{"index":micro_claim_index,"claim":sale})
+    else:
+        rows=[r for r in world.get("material_purchase_periods",[]) if r.get("id")==purchase_period_ref]
+        if len(rows)!=1:raise ValueError("R19_ARREARS_UNKNOWN_PERIOD_SALE")
+        sale=rows[0]
+        if sale.get("grade")!=GRADE:
+            raise ValueError("R19_ARREARS_NOT_CURRENT_ACTUAL_PERIOD_SALE")
+        loc=sale["location"];clock=sale["end_clock"];value=sale["actual_paid_model"]
+        source_ref=purchase_period_ref
+    return sale,loc,clock,value,source_ref
+
+
+def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_ref=None):
+    """An opt-in employer's actual new revenue can fund older earned claims.
+
+    One exact independently settled purchase is a finite budget, never an
+    inferred worker action, additional labor, credit creation, or authority
+    over the buyer. Existing period and micro sale receipts are the only
+    entrance. Original unpaid amounts persist; repayment is additive.
+    """
+    from decimal import Decimal
+    from .material_provisioning import _allocate
+    from .world import _exact_material_delta
+    sale,loc,clock,value,source_ref=_sale_basis(world,micro_claim_index,purchase_period_ref)
+    if (micro_claim_index is not None and sale["clock"]!=world["clock"] or
+            purchase_period_ref is not None and sale["start_clock"]!=world["clock"]):
+        raise ValueError("R19_ARREARS_NOT_CURRENT_SALE")
+    regime=_regime(world,loc)
+    if not regime or regime.get("arrears_repayment_policy")!=ARREARS_POLICY:return None
+    employer=regime["controller"]
+    if sale.get("seller")!=employer or sale.get("buyer")==employer:
+        raise ValueError("R19_ARREARS_SALE_CONTROLLER_MISMATCH")
+    revenue=Decimal(str(_money(value,"ARREARS_SALE_REVENUE")))
+    if revenue<=0:return None
+    debts,used=_qualified_debts(world,regime,clock)
+    if source_ref in used:raise ValueError("R19_ARREARS_SALE_ALREADY_SETTLED")
+    claims=[{"id":ref,"requested_units":str(r["amount"]-r["paid"])}
+            for ref,r in debts.items() if r["due_clock"]<=clock and r["paid"]<r["amount"]]
+    cash=_money(world["accounts"].get(employer,0),"ARREARS_EMPLOYER_CASH")
+    allocation=_allocate(min(revenue,Decimal(str(cash))),claims)
+    transfers={};payments=[]
+    for claim,paid in allocation:
+        if not paid:continue
+        who=debts[claim["id"]]["debt"]["worker"]
+        if Decimal(str(float(paid)))!=paid:raise ValueError("R19_ARREARS_PAYMENT_PRECISION")
+        transfers[who]=transfers.get(who,Decimal(0))+paid
+        payments.append({"liability_ref":claim["id"],"worker":who,"paid":float(paid)})
+    total=sum(transfers.values(),Decimal(0))
+    # Validate every debit and credit before any account or receipt change.
+    after={who:_exact_material_delta(_money(world["accounts"].get(who,0),"ARREARS_WORKER_CASH"),
+                                    amount,"ARREARS_WORKER_DELTA") for who,amount in transfers.items()}
+    if Decimal(str(float(total)))!=total:raise ValueError("R19_ARREARS_TOTAL_PRECISION")
+    after[employer]=_exact_material_delta(cash,-total,"ARREARS_EMPLOYER_DELTA")
+    result={"regime_ref":regime["id"],"controller":employer,"site":loc,"clock":clock,
+            "sale_source_ref":source_ref,"actual_sale_revenue":float(revenue),
+            **({"micro_claim_index":micro_claim_index} if micro_claim_index is not None
+               else {"purchase_period_ref":purchase_period_ref}),
+            "paid_total":float(total),"payments":payments,"policy":ARREARS_POLICY,
+            "no_additional_labor_or_actor_knowledge_inferred":True,"grade":GRADE}
+    result["id"]=stable_id("sale_funded_wage_arrears_settlement",result)
+    world["accounts"].update(after)
+    world.setdefault("wage_arrears_settlements",[]).append(result)
+    return result
+
+
 def _uncommitted_paid_wage(world,regime,who,site):
     """Actual wage receipts less previously funded transfers, never salary owed.
 
@@ -285,6 +445,12 @@ def _uncommitted_paid_wage(world,regime,who,site):
             raise ValueError('R19_AGGREGATE_WAGE_NONCONSERVATION')
         seen.add(ref)
         paid+=Decimal(str(actual))
+    if regime.get("arrears_repayment_policy")==ARREARS_POLICY:
+        debts,_=_qualified_debts(world,regime,world["clock"])
+        for settlement in world.get("wage_arrears_settlements",[]):
+            if settlement.get("regime_ref")!=regime["id"] or settlement["clock"]>world["clock"]:continue
+            paid+=sum((Decimal(str(p["paid"])) for p in settlement["payments"]
+                       if p["worker"]==who),Decimal(0))
     assigned=sum((Decimal(str(_money(x["amount"],"PAST_RELIEF_TRANSFER")))
         for x in world.get("material_claims",[])
         if type(x) is dict and x.get("kind")=="ACTUAL_WAGE_FUNDED_RELIEF"

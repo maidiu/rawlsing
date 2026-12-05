@@ -369,6 +369,14 @@ def settle_period_purchases(world,actors,allocation,opening_cash,*,reserve=None)
             row.update(own_rest_expenditure_model=claim['realized_rest_expenditure_model'],
                        simultaneous_reserve_claim_ref=claim['id'])
     world.setdefault("material_purchase_periods",[]).extend(out)
+    # Reuse the same world-owned revenue disposition. Purchase budgets were
+    # already fixed from opening cash: the resulting wage payment cannot buy
+    # food retroactively in this historical interval.
+    from .labor_dependency import settle_arrears_from_sale,ARREARS_POLICY
+    for row in sorted(out,key=lambda x:x["id"]):
+        regime=world.get("work_regimes",{}).get(row["location"],{})
+        if row["seller"]==regime.get("controller") and regime.get("arrears_repayment_policy")==ARREARS_POLICY:
+            settle_arrears_from_sale(world,purchase_period_ref=row["id"])
     return out
 
 
