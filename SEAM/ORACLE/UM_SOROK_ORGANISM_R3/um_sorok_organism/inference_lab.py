@@ -708,7 +708,7 @@ class CombinedAllocationProvider:
                 "compact_structured_packet":p.compact_structured_packet,
                 "compact_task_prompt":p.compact_task_prompt,
                 "timeout_seconds":p.timeout_seconds,
-                "wire_contract":p.wire_contract_identity()})
+                "wire_contract":p.configured_wire_contract_identity()})
         self.envelope=demand_envelope;self.envelope_dispatch=sourcefree_envelope_dispatch
         if type(sourcefree_envelope_dispatch) is not bool or (sourcefree_envelope_dispatch and demand_envelope is None):
             raise ValueError("LAB_DEMAND_DISPATCH_OPTIONS")

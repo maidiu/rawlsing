@@ -28,6 +28,7 @@ on:
       - agent/soracle-co-mulchineer-counterhistory-release-20261126-r1
       - agent/soracle-co-mulchineer-released-attention-20261126-r1
       - agent/inference-economy-semantic-port-r1-20261126
+      - agent/inference-economy-h22-dependent-intake-20261205-r1
       - agent/soracle-co-mulchineer-cross-object-generability-20261126-r1
       - agent/soracle-co-mulchineer-acquired-apprehension-20261127-r1
       - agent/soracle-co-mulchineer-expressive-self-reconstitution-20261127-r1
@@ -51,7 +52,26 @@ permissions:
   contents: read
 
 jobs:
+  r5-contemporary:
+    if: github.ref_name == 'agent/inference-economy-h22-dependent-intake-20261205-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact contemporary parent and inherited native dependency court
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          git rev-parse HEAD
+          test "$(git cat-file -p HEAD | sed -n 's/^parent //p')" = "d8b60b4469b21fa9bc01bc7eb91fa1ace01a430f"
+          python -m unittest discover -s tests -p 'test_inference_dependent_intake_r5.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_dependent_intake_r5.py' -v
   r20-organism:
+    if: github.ref_name != 'agent/inference-economy-h22-dependent-intake-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
