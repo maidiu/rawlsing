@@ -1,0 +1,31 @@
+name: NEIGHBOR-MINE current authenticated package transport
+on:
+  push:
+    branches: [archive/neighbor-mine-portable]
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Authenticate and reconstruct current package from GitHub only
+        run: python -B SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/materialize.py "$RUNNER_TEMP/neighbor-mine"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-current-authenticated
+          path: |
+            ${{ runner.temp }}/neighbor-mine/*.zip
+            ${{ runner.temp }}/neighbor-mine/native_frontier_receipt.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
