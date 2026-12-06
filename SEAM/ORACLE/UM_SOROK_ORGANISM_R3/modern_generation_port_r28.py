@@ -170,7 +170,9 @@ def policy_check(policy):
         else:
             require(exact_keys(rule,("offer",),("match","augment","resolver","construct")) and
                     isinstance(rule["offer"],str) and
-                    rule["offer"].startswith(("historically_possible_","historically_proposed_")) and
+                    (rule["offer"].startswith(("historically_possible_","historically_proposed_")) or
+                     rule.get("construct") in DEPENDENT_FORMATION_OFFERS and
+                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
             if "resolver" in rule:
@@ -229,7 +231,97 @@ TYPED_FORMATION_OFFERS = {
     "RECOVERY_CONCERN": ("historically_possible_recovery_formations",),
     "AUTONOMY_CONCERN": ("historically_possible_autonomy_formations",),
     "COLLECTIVE_CONCERN": ("historically_possible_collective_formations",),
+    "SYMBOLIC_UNDERTAKING": ("historically_qualified_symbolic_means_sources",),
+    "EXERCISED_FORM_INQUIRY": ("historically_exercised_formation_sources",),
+    "CHANGED_FORMED_ENCOUNTER": ("historically_possible_changed_formed_encounters",),
 }
+DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
+    ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
+
+def dependent_formation_meaning_check(kind,v):
+    # Semantic proposals, not authority to issue history or permissions.
+    require(exact_keys(v,("form","undertaking"),("method_match",)) if kind=="SYMBOLIC_UNDERTAKING"
+            else exact_keys(v,("form","relation")),"GEN_DEPENDENT_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content"),("strength","tendencies")) and
+            text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024),"GEN_DEPENDENT_FORM")
+    if "strength" in f:
+        x=f["strength"]
+        require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_DEPENDENT_STRENGTH")
+    operation="SPEAK" if kind=="SYMBOLIC_UNDERTAKING" else "INSPECT"
+    tendencies=f.get("tendencies",[])
+    require(type(tendencies) is list and len(tendencies)<=8 and
+            all(exact_keys(x,("action","polarity"),("cue_terms",)) and
+                x["action"]==operation and x["polarity"] in ("APPROACH","WITHHOLD") and
+                ("cue_terms" not in x or x["cue_terms"]==["material_object"]) for x in tendencies),
+            "GEN_DEPENDENT_TENDENCIES")
+    if kind=="SYMBOLIC_UNDERTAKING":
+        u=v["undertaking"]
+        require(exact_keys(u,("id","object","motive"),("priority",)) and
+                all(text(u[k]) for k in ("id","object","motive")),"GEN_SYMBOLIC_UNDERTAKING")
+        if "priority" in u:
+            x=u["priority"]
+            require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_SYMBOLIC_PRIORITY")
+        if "method_match" in v:
+            match=v["method_match"]
+            require(type(match) is dict and set(match)<={"method_ref","meaning_hypothesis"} and
+                    all(text(x) for x in match.values()),"GEN_SYMBOLIC_METHOD_MATCH")
+    else:
+        require(v["relation"] in (("DERIVED_FROM",) if kind=="EXERCISED_FORM_INQUIRY"
+                                  else ("REVALUES","CONTRADICTS")),"GEN_DEPENDENT_RELATION")
+
+def dependent_formation_candidate(kind,q,v,packet):
+    e=packet.get("experience",{});actor=packet.get("actor",{}).get("id")
+    chosen=e.get("own_practical_selection") or {}
+    if (not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512) or
+            not text(e.get("location")) or e.get("own_action")!="INSPECT" or
+            e.get("status")!="PERFORMED" or e.get("participated") is not True or
+            chosen.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" or chosen.get("possible_end_trial")):
+        return None
+    obj=(chosen.get("world_request") or {}).get("material_object_ref")
+    if not text(obj,512):return None
+    signs=[c for c in e.get("perceived_cues",[]) if c.get("kind")=="performed_inspect"
+           and c.get("source_actor")==actor and c.get("material_object_ref")==obj]
+    if len(signs)!=1:return None
+    sign=signs[0]["id"]
+    if "material_object" not in signs[0].get("tags",[]):return None
+    f=detached(v["form"]);f.update(cues=["material_object"],
+        enables=["SPEAK" if kind=="SYMBOLIC_UNDERTAKING" else "INSPECT"],
+        scope={"locations":[e["location"]]})
+    basis={"experience_ref":e["ref"],"cue_refs":[sign],"prior_episode_refs":[],"source_form_refs":[]}
+    c={"kind":"DIFFERENTIATE" if kind=="CHANGED_FORMED_ENCOUNTER" else "ADD_FORM",
+       "form":f,"formation_basis":basis}
+    if kind=="SYMBOLIC_UNDERTAKING":
+        if (q.get("actor")!=actor or q.get("location")!=e["location"] or q.get("object_ref")!=obj
+                or q.get("operation")!="SPEAK" or q.get("formation_experience_ref")!=e["ref"]
+                or q.get("formation_sign_ref")!=sign or not text(q.get("id"),512)):return None
+        if "method_match" in v:
+            methods=[x for x in packet.get("historically_exercised_regulatory_method_sources",[])
+                     if subset(x,v["method_match"])]
+            if len(methods)!=1:return None
+            method=methods[0]
+            if not text(method.get("method_ref"),512) or not text(method.get("prior_episode_ref"),512):return None
+            basis["source_form_refs"]=[method["method_ref"]]
+            basis["prior_episode_refs"]=[method["prior_episode_ref"]]
+            c["source_links"]=[{"source_form_ref":method["method_ref"],"relation":"DERIVED_FROM"}]
+        c["new_undertaking"]={**detached(v["undertaking"]),"means":["SPEAK"],
+                              "symbolic_means_basis_ref":q["id"]}
+    else:
+        projects=chosen.get("selected_project_refs")
+        if type(projects) is not list or len(projects)!=1 or not text(projects[0],512):return None
+        fid=q.get("source_form_ref");prior=q.get("prior_episode_ref")
+        if not text(fid,512) or not text(prior,512):return None
+        basis.update(prior_episode_refs=[prior],source_form_refs=[fid],exercised_form_source_refs=[fid])
+        c["activity_refs"]=projects
+        c["source_links"]=[{"source_form_ref":fid,"relation":v["relation"]}]
+        if kind=="CHANGED_FORMED_ENCOUNTER":
+            if (q.get("current_sign_ref")!=sign or q.get("object_ref")!=obj or
+                    q.get("project_ref")!=projects[0] or not text(q.get("basis_ref"),512) or
+                    q.get("earlier_appearance")==q.get("later_appearance")):return None
+            basis["changed_encounter_basis_ref"]=q["basis_ref"]
+    return detached(c)
+
 
 # Semantic choice only; native ADD_FORM and historical standing remain owners.
 HISTORICAL_CONCERN_MEANS = {
@@ -320,7 +412,9 @@ def historical_concern_candidate(kind,q,v,packet):
 
 
 def rich_meaning_check(kind,v):
-    if kind in HISTORICAL_CONCERN_MEANS:
+    if kind in DEPENDENT_FORMATION_OFFERS:
+        dependent_formation_meaning_check(kind,v)
+    elif kind in HISTORICAL_CONCERN_MEANS:
         historical_concern_meaning_check(kind,v)
     elif kind=="DELAYED_APPRAISAL":
         require(exact_keys(v,("appraisal",)) and text(v["appraisal"],100),"GEN_APPRAISAL")
@@ -378,6 +472,8 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in DEPENDENT_FORMATION_OFFERS:
+        return dependent_formation_candidate(kind,q,v,packet)
     if kind in HISTORICAL_CONCERN_MEANS:
         return historical_concern_candidate(kind,q,v,packet)
     if kind=="DELAYED_APPRAISAL":
