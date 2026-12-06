@@ -5500,6 +5500,20 @@
       },
       "hosted_grade": "SUCCESSOR_EXACT_REPLAY_LOCAL_TWICE__NO_HOSTED_SUCCESSOR_EXECUTION_YET",
       "limits": "Exact input archive Git blobs verified; reconstruct R1 then R2; hosted successor and other-account operation unverified."
+    },
+    "google_drive": {
+      "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "path": "/Google Drive/RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A",
+      "file_id": "1NEGVzqP9FRnE4JnOz08jarvuBjKXFSof",
+      "file_url": "https://drive.google.com/file/d/1NEGVzqP9FRnE4JnOz08jarvuBjKXFSof/view?usp=drivesdk",
+      "bytes": 37729404,
+      "expected_sha256": "08bb38e20502e8ac63cb88ea5cde439235ed8a1236a9924d481fcce4123c1b6f",
+      "readback": "UPLOAD_SUCCEEDED__FOLDER_READBACK_ID_NAME_SIZE_MATCH__REMOTE_SHA256_NOT_RERUN",
+      "prior_r1_file_id": "1kaXCXY1LJIJjcZ5weoLukF8p5qoaPYq1",
+      "detached_source_file_id": "18qtJWDUN2kQketSWT2ywRzOJnK5nRwXb",
+      "receipt_file_id": "1dEl7CiUnPAolJlIkV6M9yjM0-TSwfwsV",
+      "decisions_file_id": "1tmxRZAdiZL8Icz_H-RdDHLvxZBBCe4n8",
+      "transaction_file_id": "1TE44FA5aBkvgymieOoclPIKZB25aBv_g"
     }
   },
   "programma_receiving_proposal": {
@@ -11194,5 +11208,11 @@
       "json": "f2081d41452a5fb5d7061fcf340af725e4ee07af"
     },
     "hold": "HQ_CURRENTNESS_HOLD"
+  },
+  "publication_destination": {
+    "directive": "User 2026-12-06: publish results to actual Google Drive RAWLSING-SHARED, appropriate role folder. ChatGPT Library same-name folder is not a substitute.",
+    "primary": "/Google Drive/RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A",
+    "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+    "github": "Maintain exact matching common STATUS and existing private carrier; no authority change."
   }
 }

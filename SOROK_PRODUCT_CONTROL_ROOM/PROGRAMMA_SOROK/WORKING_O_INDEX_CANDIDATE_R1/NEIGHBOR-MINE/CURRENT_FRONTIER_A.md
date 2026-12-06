@@ -2,7 +2,9 @@
 
 Actual native successor transaction: 14 revised heads (13 newly reconciled identities, one further R1 refinement), five new exact source-qualified contexts (H27 M1, H27 M2, AG09, AG11, H15). Cumulative 26/272 reconciled: 18 joined interconstitution, six bounded local realization, two partial; 246 unreconciled, not absent. Preserve original 555 contextual memberships, 3598 constituent identities and 3255 direct comparisons. H27 M2 two original pins conserved as historical exact versions, not silently rebound. Separate M1/M2 execution cuts; no empirical or live claim from H15. All adverse remain. Native RECEIVE for contexts, exact CAS successor revisions for transformations. See H01_RESIDUAL_R2_receipt.json.
 
-Package: /RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_H01_RESIDUAL_R2_AUTHENTICATED_20261206.zip
+Prior ChatGPT Library copy: /RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_H01_RESIDUAL_R2_AUTHENTICATED_20261206.zip
+Primary Google Drive package: https://drive.google.com/file/d/1NEGVzqP9FRnE4JnOz08jarvuBjKXFSof/view?usp=drivesdk
+Google Drive folder: https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu (upload and folder readback ID/name/size verified; remote SHA-256 not rerun).
 SHA256: 08bb38e20502e8ac63cb88ea5cde439235ed8a1236a9924d481fcce4123c1b6f
 Manifest: 141fab643bc05425f754a28919588e46d73258f1e00b1e3a130db4128edb6a06
 DB: dfc5a4b69e113a15f1379c13ae541b6208e55f4f58e079e6a5a043b7531d2374
