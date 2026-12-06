@@ -1,0 +1,21 @@
+// Exact source adapter to existing G4 replay helper.
+import fs from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const bundle=path.resolve(process.argv[2]);
+const lock=JSON.parse(fs.readFileSync(path.join(bundle,'r2_source_locks.json'),'utf8'));
+const file=d=>path.join(bundle,'r2_source',d.cut,d.path);
+const byPath=(ref,p)=>{let a=lock.files.filter(d=>lock.cuts[d.cut]===ref&&d.path===p);if(a.length!==1)throw Error('SOURCE_LOCATOR:'+ref+':'+p);return a[0]};
+const byBlob=b=>{let a=lock.files.filter(d=>d.blob===b);if(!a.length)throw Error('SOURCE_BLOB:'+b);return a[0]};
+const fetchFile=async(ref,p)=>{const d=byPath(ref,p);return {sha:d.blob,content:fs.readFileSync(file(d),'utf8')}};
+const fetchBlob=async(b)=>fs.readFileSync(file(byBlob(b)),'utf8');
+const helper=lock.files.find(d=>d.role==='INHERITED_REPLAY_TOOL');
+const {acquireCoB,projectCoB}=await import(pathToFileURL(file(helper)));
+const pointer=lock.files.find(d=>d.namespace==='CO-B'&&d.role==='TERMINAL_POINTER');
+const base=lock.files.filter(d=>d.namespace==='CO-B'&&d.role==='BASE_PARTITION');
+const a=await acquireCoB({fetchFile,fetchBlob,ref:lock.cuts.pm,expectedPointer:pointer.blob,partitionPaths:base.map(d=>d.path),baseCorrection:{recorded:lock.co_b_base_correction.recorded,verified:lock.co_b_base_correction.verified}});
+const ids=a.partitions.flatMap(p=>p.records.filter(r=>r.record_type==='REQUIREMENT').map(r=>r.id));
+const projection=projectCoB(a,ids);
+const selected=new Set([...projection.parents,...projection.source_coverage].map(x=>x.id));
+const outside=a.overlays.flatMap(o=>o.records.filter(r=>r.record_type==='FIELD_AMENDMENT'&&!selected.has(r.target_id)).map(r=>({revision:o.revision,id:r.id,target_id:r.target_id,target_record_type:r.target_record_type||null,field:r.field})));
+console.log(JSON.stringify({pointer:a.pointer,base:a.base,baseCommit:a.baseCommit,baseCorrection:a.baseCorrection,order:a.order,projection,unapplied_field_amendments:outside,scope:{required_parents:ids.length,linked_coverage:projection.source_coverage.length,unapplied_field_amendments:outside.length,qualification:"Existing G4 helper all parent IDs and linked coverage; original raw overlays and auxiliary scopes conserved; not complete CO-B effective reconstruction if any outside fields or auxiliary scope remain."}}));

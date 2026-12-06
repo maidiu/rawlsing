@@ -1,0 +1,35 @@
+{
+  "validated_manifest_before_query_receipt": "01fa32d8f18bd41b83194ead8b00c4b19b4bf2b23f61f47c3dedba9651422fd7",
+  "queries": {
+    "BUILD_H19": {
+      "sha256": "389a32301ae12bfbc07be56ee5edc4ecf82aea68ef9854bb61a6a0e3102fd512",
+      "bytes": 51405,
+      "exit": 0,
+      "focus": "REL:R87:CONSTRUCTION:H19_M1:cross_setting_cross_family_generative_development",
+      "scope": "AUTHENTICATED_PINNED_DERIVED_ORGANIZATION_NOT_REALIZATION"
+    },
+    "BUILD_H20": {
+      "sha256": "8f058a056a4d77e2513f769159770d27c8e6a7bae67c653a96b4b830cc8573c1",
+      "bytes": 70911,
+      "exit": 0,
+      "focus": "REL:R87:CONSTRUCTION:H20_M2:finite_reproductive_renewal",
+      "scope": "AUTHENTICATED_PINNED_DERIVED_ORGANIZATION_NOT_REALIZATION"
+    },
+    "FRONTIER": {
+      "sha256": "cc18374f69310da43c2a746eccffc3e2e7007e8c3ea3e6cdac92e05ef730a912",
+      "bytes": 4477,
+      "exit": 0,
+      "focus": null,
+      "scope": "COMMON_CIC_PINNED_DOCUMENTARY_NOT_FULL_SPEC_OR_ACTUAL_IMPLEMENTATION"
+    },
+    "IMPACT": {
+      "sha256": "7a67a8685be982a84fec327c22573218ea5d5ab2b559873a31ddf85b75d98505",
+      "bytes": 73876,
+      "exit": 0,
+      "focus": "REL:R87:HARMONIZER_B:H10:child_epistemic_continuation",
+      "scope": "AUTHENTICATED_PINNED_DERIVED_ORGANIZATION_NOT_REALIZATION"
+    }
+  },
+  "initial_caller_limit_failure": "SHARED_CONTEXT_QUERY_BOUND (40 > existing max 30), rollback verified exact original DB; corrected caller to 30 without guard change.",
+  "verification_scope": "Actual native CLI queries on appended successor. No new runtime or independent qualification."
+}

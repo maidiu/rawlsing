@@ -1,0 +1,240 @@
+{
+  "conservation": {
+    "org_object": {
+      "prior": 10104,
+      "added": 50,
+      "total": 10154,
+      "prior_minus_new": 0
+    },
+    "org_version": {
+      "prior": 12857,
+      "added": 50,
+      "total": 12907,
+      "prior_minus_new": 0
+    },
+    "org_head": {
+      "prior": 10104,
+      "added": 50,
+      "total": 10154,
+      "prior_minus_new": 0
+    },
+    "org_participant": {
+      "prior": 11090,
+      "added": 145,
+      "total": 11235,
+      "prior_minus_new": 0
+    }
+  },
+  "b13": {
+    "relations": 4,
+    "named": 4,
+    "comparisons": 13,
+    "constituent_comparisons": 15,
+    "required_relations": 14,
+    "reused_required_relations": 1,
+    "transformations": 2,
+    "independent_judgments": 2,
+    "objects": 50,
+    "participants": 145,
+    "before_pins": 45,
+    "scope": "B13 independent reproduction of A triadic adverse and scoped prior graph/63-pin checks; exact additive B13 proposal incorporated as independent judgments, no owner/HOME/semantic promotion. Original B13 evidence retained separately, not routine package content. Visitor-specific comparisons remain UNASSESSED_TARGET_RELATION. A did not independently rerun B13 cultural probe or full R24 suite.",
+    "review_cut": "ea1e1aec2e3defd047c5dd964a24dcf137baa605",
+    "delta_sha256": "1dee4559f0a836b0bc94776a6a5e48c4685c0d53f24554808d4a4fa39dd78a93"
+  },
+  "intermediate_manifest": "592bab863d4e064c36695365858bdd3138852e90b5cbff6b709120af054365a6",
+  "intermediate_db": "b390404b181b601eb11d3fdc73f5f1cb2da5b4143f36a83f1ddba792f4087193",
+  "native_view_digests": {
+    "criterion": {
+      "count": 191,
+      "sha256": "8c0e122d546e2a254423817786f495b2fa1e8b9913dcd74b2bf97b6800db86bc"
+    },
+    "evidence": {
+      "count": 376,
+      "sha256": "cbfe8bea3014986a45f81a06300889c7b095afe20b8361ae2d1e75308fbb68a8"
+    },
+    "functional_link": {
+      "count": 742,
+      "sha256": "c5c95a751e3eb7f49271f93d252c1ee48e8fde4d872fad911a4582b7701d0dc8"
+    },
+    "ledger_pr": {
+      "count": 204,
+      "sha256": "ddd3b54137680cdfde3369cdc6b9ee4f9147e47fb1f50b4cbb933dc1af56f7f5"
+    },
+    "logical_cic": {
+      "count": 1,
+      "sha256": "05791c87de9f6e35f8262e5f5b9c8e4c8e950274a81d21c680fe73d6e681a613"
+    },
+    "obligation": {
+      "count": 58,
+      "sha256": "f4e2622a795b01e8f2c757d177c79dd0be878f598c7986049885f5f99c06ac08"
+    },
+    "original_function": {
+      "count": 144,
+      "sha256": "13735130d71288da1d3acb51f96aa5498fb24a724296736a1f6b044c2018d021"
+    },
+    "paragraph_route": {
+      "count": 719,
+      "sha256": "77098620b81236b93070d5ce1e0822a1333b7c1a7496c38c2fe509a605ce0698"
+    },
+    "r2_effective": {
+      "count": 575,
+      "sha256": "ddbb71b32680b0b2856b6ca7b091435a8aee9cfe3c9a95b975c2accce801791e"
+    },
+    "r2_record": {
+      "count": 13124,
+      "sha256": "120bb10d446bb11f3bc63563565243587b6d0ca898caa42ecfcb12748e905425"
+    },
+    "r2_source": {
+      "count": 86,
+      "sha256": "35c30cbb538548252c941bdc0a990c4bf05e76befaae148a8cbd033f0ddce276"
+    },
+    "refinement_round": {
+      "count": 36,
+      "sha256": "392f221f48e926458871d08f44c731f1b9c4229b9e266e90bf5d8d60f918c3ec"
+    },
+    "source_file": {
+      "count": 102,
+      "sha256": "ca9030a9b60cd66bb1694e5035504d4724faf10c633ce14839ec96e7adedcd13"
+    }
+  },
+  "physical_before": {
+    "page_size": 4096,
+    "page_count": 18465,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 49696768,
+      "sqlite_autoindex_nm_chunk_1": 2715648,
+      "org_participant": 2674688,
+      "nm_payload": 2420736,
+      "org_version_nm": 2199552,
+      "r2_record_nm": 1826816,
+      "sqlite_autoindex_nm_payload_1": 1712128,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_2": 1363968,
+      "sqlite_autoindex_org_version_nm_1": 1138688,
+      "org_head": 1073152,
+      "sqlite_autoindex_org_participant_1": 999424,
+      "sqlite_autoindex_org_head_2": 913408,
+      "org_object": 557056,
+      "org_member": 483328,
+      "org_object_versions": 479232,
+      "sqlite_autoindex_org_object_1": 409600,
+      "sqlite_autoindex_org_head_1": 409600,
+      "r2_type": 266240,
+      "org_successor": 237568,
+      "org_relation_type": 184320,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "meta": 77824,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "physical_after": {
+    "page_size": 4096,
+    "page_count": 18507,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 49737728,
+      "sqlite_autoindex_nm_chunk_1": 2719744,
+      "org_participant": 2715648,
+      "nm_payload": 2424832,
+      "org_version_nm": 2211840,
+      "r2_record_nm": 1826816,
+      "sqlite_autoindex_nm_payload_1": 1712128,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_2": 1376256,
+      "sqlite_autoindex_org_version_nm_1": 1142784,
+      "org_head": 1077248,
+      "sqlite_autoindex_org_participant_1": 1003520,
+      "sqlite_autoindex_org_head_2": 913408,
+      "org_object": 561152,
+      "org_member": 491520,
+      "org_object_versions": 487424,
+      "sqlite_autoindex_org_object_1": 417792,
+      "sqlite_autoindex_org_head_1": 417792,
+      "r2_type": 266240,
+      "org_successor": 237568,
+      "org_relation_type": 188416,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "meta": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "delta_cas": {
+    "payload_count": 88,
+    "chunk_count": 96,
+    "unique_chunk_body_bytes": 33096
+  },
+  "growth_bytes": 172032,
+  "append_seconds": 5.99217772799966,
+  "scope": "Exact B13 delta reconstruction on disjoint current intermediate, all 45 original pins unchanged. Independent proposed judgments preserved, no new authority."
+}

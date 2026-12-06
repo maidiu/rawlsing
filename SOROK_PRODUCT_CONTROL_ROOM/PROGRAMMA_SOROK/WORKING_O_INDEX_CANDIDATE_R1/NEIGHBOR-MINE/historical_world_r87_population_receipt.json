@@ -1,0 +1,272 @@
+{
+  "conservation": {
+    "org_object": {
+      "prior": 13085,
+      "added": 175,
+      "total": 13260,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_version": {
+      "prior": 16045,
+      "added": 175,
+      "total": 16220,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_head": {
+      "prior": 13085,
+      "added": 175,
+      "total": 13260,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    },
+    "org_participant": {
+      "prior": 26172,
+      "added": 630,
+      "total": 26802,
+      "prior_minus_new": 0,
+      "exactly_authorized_head_changes": 0
+    }
+  },
+  "advanced_criterion_heads": [],
+  "historical_world_r87_intake": {
+    "independent_exact": {
+      "B27_delta.json": {
+        "objects": 105,
+        "bindings": 413,
+        "pins": 156,
+        "kinds": {
+          "relation": 9,
+          "comparison": 87,
+          "transformation": 9
+        },
+        "archive_sha256": "5042ec057c448f58e13b2880b728c74fa3c5a993ae1ba6428ce50e1f75113552",
+        "manifest_sha256": "bdd3b92d8efd8ff404df1e235fe31a31c42db592cdc82ff27880b41429edf6b4",
+        "delta_sha256": "98811b3f112d061daf3f486e4e0d58a12dfb27aae40a893aab71ab85716c537b",
+        "exact": true
+      }
+    },
+    "author": {
+      "new_leaf_comparisons": 58,
+      "dispositions": {
+        "I": 9,
+        "P": 43,
+        "U": 2,
+        "M": 4
+      },
+      "source_boundary_relations": 6,
+      "transformations": 6,
+      "exact_before_pins": 95
+    },
+    "parents": 612,
+    "scope": "B27 exact original receipt, coherent prior-world and historical constitution deepening, no new runtime execution."
+  },
+  "predecessor_manifest": "8edc037105e9b82b49f8bfc8b9f1e0ff94395b35f2faa99bfd2189627ff71041",
+  "predecessor_db": "4acedccb19ff3eb9484bb1fb622fb234b5aac4321a0b83553daf3b44987649d4",
+  "inherited_source_custody_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "native_view_digests": {
+    "criterion": {
+      "count": 191,
+      "sha256": "8c0e122d546e2a254423817786f495b2fa1e8b9913dcd74b2bf97b6800db86bc"
+    },
+    "evidence": {
+      "count": 376,
+      "sha256": "cbfe8bea3014986a45f81a06300889c7b095afe20b8361ae2d1e75308fbb68a8"
+    },
+    "functional_link": {
+      "count": 742,
+      "sha256": "c5c95a751e3eb7f49271f93d252c1ee48e8fde4d872fad911a4582b7701d0dc8"
+    },
+    "ledger_pr": {
+      "count": 204,
+      "sha256": "ddd3b54137680cdfde3369cdc6b9ee4f9147e47fb1f50b4cbb933dc1af56f7f5"
+    },
+    "logical_cic": {
+      "count": 1,
+      "sha256": "05791c87de9f6e35f8262e5f5b9c8e4c8e950274a81d21c680fe73d6e681a613"
+    },
+    "obligation": {
+      "count": 58,
+      "sha256": "f4e2622a795b01e8f2c757d177c79dd0be878f598c7986049885f5f99c06ac08"
+    },
+    "original_function": {
+      "count": 144,
+      "sha256": "13735130d71288da1d3acb51f96aa5498fb24a724296736a1f6b044c2018d021"
+    },
+    "paragraph_route": {
+      "count": 719,
+      "sha256": "77098620b81236b93070d5ce1e0822a1333b7c1a7496c38c2fe509a605ce0698"
+    },
+    "r2_effective": {
+      "count": 575,
+      "sha256": "ddbb71b32680b0b2856b6ca7b091435a8aee9cfe3c9a95b975c2accce801791e"
+    },
+    "r2_record": {
+      "count": 13124,
+      "sha256": "120bb10d446bb11f3bc63563565243587b6d0ca898caa42ecfcb12748e905425"
+    },
+    "r2_source": {
+      "count": 86,
+      "sha256": "35c30cbb538548252c941bdc0a990c4bf05e76befaae148a8cbd033f0ddce276"
+    },
+    "refinement_round": {
+      "count": 36,
+      "sha256": "392f221f48e926458871d08f44c731f1b9c4229b9e266e90bf5d8d60f918c3ec"
+    },
+    "source_file": {
+      "count": 102,
+      "sha256": "ca9030a9b60cd66bb1694e5035504d4724faf10c633ce14839ec96e7adedcd13"
+    }
+  },
+  "physical_before": {
+    "page_size": 4096,
+    "page_count": 22988,
+    "freelist": 0,
+    "physical_by_table": {
+      "nm_chunk": 57171968,
+      "org_participant": 7507968,
+      "org_version_nm": 2912256,
+      "sqlite_autoindex_nm_chunk_1": 2883584,
+      "nm_payload": 2772992,
+      "sqlite_autoindex_org_participant_1": 2322432,
+      "sqlite_autoindex_nm_payload_1": 1875968,
+      "sqlite_autoindex_org_version_nm_2": 1863680,
+      "r2_record_nm": 1826816,
+      "org_member": 1585152,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "org_head": 1445888,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1327104,
+      "sqlite_autoindex_org_head_2": 1060864,
+      "org_object": 765952,
+      "org_object_versions": 720896,
+      "sqlite_autoindex_org_object_1": 638976,
+      "sqlite_autoindex_org_head_1": 638976,
+      "org_relation_type": 319488,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "meta": 200704,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "physical_after": {
+    "page_size": 4096,
+    "page_count": 23225,
+    "freelist": 1,
+    "physical_by_table": {
+      "nm_chunk": 57536512,
+      "org_participant": 7716864,
+      "org_version_nm": 2953216,
+      "sqlite_autoindex_nm_chunk_1": 2912256,
+      "nm_payload": 2789376,
+      "sqlite_autoindex_org_participant_1": 2371584,
+      "sqlite_autoindex_nm_payload_1": 1916928,
+      "sqlite_autoindex_org_version_nm_2": 1892352,
+      "r2_record_nm": 1826816,
+      "org_member": 1646592,
+      "sqlite_autoindex_r2_record_nm_2": 1511424,
+      "org_head": 1470464,
+      "sqlite_autoindex_r2_record_nm_1": 1417216,
+      "sqlite_autoindex_org_version_nm_1": 1343488,
+      "sqlite_autoindex_org_head_2": 1064960,
+      "org_object": 782336,
+      "org_object_versions": 741376,
+      "sqlite_autoindex_org_object_1": 655360,
+      "sqlite_autoindex_org_head_1": 655360,
+      "org_relation_type": 331776,
+      "r2_type": 266240,
+      "org_successor": 258048,
+      "meta": 200704,
+      "r2_native_id": 176128,
+      "r2_bank_link": 118784,
+      "sqlite_autoindex_r2_bank_link_1": 81920,
+      "r2_effective_nm": 49152,
+      "r2_source_nm": 36864,
+      "sqlite_schema": 28672,
+      "sqlite_autoindex_r2_effective_nm_1": 24576,
+      "source_file_nm": 24576,
+      "paragraph_route_nm": 24576,
+      "criterion_nm": 24576,
+      "sqlite_autoindex_paragraph_route_nm_1": 20480,
+      "functional_link_nm": 20480,
+      "sqlite_autoindex_r2_source_nm_1": 16384,
+      "sqlite_autoindex_functional_link_nm_2": 16384,
+      "sqlite_autoindex_functional_link_nm_1": 16384,
+      "sqlite_autoindex_evidence_nm_1": 16384,
+      "r2_owner": 16384,
+      "paragraph_route_lane": 16384,
+      "ledger_pr_nm": 16384,
+      "functional_link_id": 16384,
+      "evidence_nm": 16384,
+      "sqlite_autoindex_source_file_nm_1": 12288,
+      "sqlite_autoindex_paragraph_route_nm_2": 12288,
+      "sqlite_autoindex_criterion_nm_1": 12288,
+      "sqlite_autoindex_original_function_nm_2": 4096,
+      "sqlite_autoindex_original_function_nm_1": 4096,
+      "sqlite_autoindex_obligation_nm_2": 4096,
+      "sqlite_autoindex_obligation_nm_1": 4096,
+      "sqlite_autoindex_meta_1": 4096,
+      "sqlite_autoindex_ledger_pr_nm_1": 4096,
+      "sqlite_autoindex_criterion_nm_2": 4096,
+      "refinement_round_nm": 4096,
+      "original_function_nm": 4096,
+      "obligation_nm": 4096,
+      "logical_cic_nm": 4096,
+      "criterion_lane": 4096
+    }
+  },
+  "cas_before": {
+    "payload_count": 39923,
+    "chunk_count": 64077,
+    "unique_chunk_body_bytes": 45877504
+  },
+  "cas_after": {
+    "payload_count": 40273,
+    "chunk_count": 64498,
+    "unique_chunk_body_bytes": 46176676
+  },
+  "delta_cas": {
+    "payload_count": 350,
+    "chunk_count": 421,
+    "unique_chunk_body_bytes": 299172
+  },
+  "native_sources_changed": false,
+  "growth_bytes": 970752,
+  "append_and_verification_seconds": 8.178506649000155
+}

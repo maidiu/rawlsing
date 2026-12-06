@@ -1,0 +1,90 @@
+{
+  "predecessor": "721118e1f682d1e73d0462384f177d750ff81bb6",
+  "actual_cut": "9928a747bbedd0b9af9ac1b5c52a24b396b4aaac",
+  "previous_candidate": {
+    "file_id": "file_0000000084808212aa1822cabef2d531",
+    "library_file_id": "libfile_6b5641b4aa608191820f49d241de2ac8",
+    "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_P23_RECOVERY_20261204.zip",
+    "bytes": 16586480,
+    "sha256": "fcd033021f6108e2b8219187f7bf33e4608c945a019cd6ce0a58f6bfa752a5d7",
+    "manifest_sha256": "1a8ac2d52f99ac549fa57912334d367e1e70bee8e79d01e478a8ad917040ab10",
+    "db_sha256": "ff49ae47c2539477b9cd3acafcfffd8c4a019862b131afad9f21270d392f9137",
+    "db_bytes": 111489024,
+    "payloads": 399,
+    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK; COLD_BUILD_AND_REVERSE_IMPACT_PASS"
+  },
+  "candidate": {
+    "file_id": "file_00000000cb5082129c3f2b3544a7a878",
+    "library_file_id": "libfile_28e1d2a16bac81918f68cd0c0af8517d",
+    "path": "/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_B44_G4_20261204.zip",
+    "bytes": 29961981,
+    "sha256": "a9921b17c78fbf436c055d224653019bc4a9ca26cf1dfd422ee55d86d96dad9e",
+    "manifest_sha256": "faca5590d6b5dfc7dcd5687f3859099c2ff0404aae04d876600d9c211d8a45de",
+    "db_sha256": "f3a68c3829dd687a6ff4b912a3a50a29a1a666db23a17889bd4277dfc27c150e",
+    "db_bytes": 111861760,
+    "payloads": 404,
+    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK; COLD_BUILD_AND_REVERSE_IMPACT_PASS"
+  },
+  "receipt_in_archive": "B44_G4_native_receiving.json",
+  "receipt_sha256": "8609590a67b279b4d283505fb98b2eb4fa6bd5bb9811e91325667aef716b561a",
+  "script_in_archive": "apply_b44_g4_receiving.py",
+  "script_sha256": "46cd2558d1714e7f10e377f1e2193ef8f3cfa088dc353c845c6ed3e852b21295",
+  "projection_sha256": "3f31f2186f6ff9b75e42ce01a463da2a1fad589a5fce0238d2fe23031120817a",
+  "pins_sha256": "156db52bee9e5e1d2068b9efe92d40be7652f68aa8d7b6e4a71cfe5d44374094",
+  "direct_before": 2683,
+  "direct_after": 2693,
+  "transformations_before": 272,
+  "transformations_after": 272,
+  "objects_after": 16838,
+  "versions_after": 19798,
+  "bindings_after": 39676,
+  "old_heads_conserved": 16776,
+  "loss": 0,
+  "physical_source_tables_conserved": true,
+  "integrity": "OK_FK0",
+  "cold_queries": {
+    "build": {
+      "focus": "CO-A:CO-A-R129.C03",
+      "output_sha256": "b69bca3337c14881a8086ae01277645b21c9690a241716801814447d2824cf0c"
+    },
+    "impact": {
+      "focus": "REL:R87:G4_A52_JOIN:0",
+      "output_sha256": "ba4756030a137dfda9702c59ce0b031ab0d52ee052d92ae425d3bf1e73eb1f97"
+    }
+  },
+  "B44": {
+    "archive_sha256": "15b6a3c60dafcb0ae37b101a32cc4106d414c11d2f753f4b1c66422ba87226b8",
+    "delta_sha256": "d18155e5bb6e53a53fe619dd81cdcc7c82370462755986daab2cd460935fe214",
+    "objects": 24,
+    "bindings": 80,
+    "pins": 35,
+    "new_distinct": 10,
+    "dispositions": "1 bounded I/9 P",
+    "independent_receiving": "ACCEPT_SCOPED B42/B43 exact tuples, C9 original UNCERTAIN corrected binding, two exact B43 reverse routes at predecessor 8b336ffa5aa1ec40ee54601f7991f98b1df27919",
+    "actual": "Eight-arm childhood acquired conditional address: changed selection versus independent refusal and settlement; malformed ancestry ablation operative, normal reachability not established; separate seeded six-arm project reader, not actual genesis or transferable competence."
+  },
+  "G4": {
+    "A_cut": "c99f08a5635ce4994dd522955412da8ba1cb7332",
+    "B_cut": "2d0ba7e6f051fa01c8eb305791e778a650e9dc87",
+    "round_blobs": {
+      "A51": "32b16520edeab881cb832d51854151d3d2d2e513",
+      "A52": "4021466d7e865aef635399807669a1e2c9d94502",
+      "A53": "e2a353ac369903d23451ecbf8e4c27553aaa1396",
+      "A54": "da674e497941897afc4f9ce1586aa220db7a3374",
+      "B35": "c7a8edfbc394970c2d9fee3603504687e4420d86",
+      "B36": "62394ed1c5cf5eb4a8b4528aa44cbe3e81d6db8b",
+      "B37": "d24634b98b5f216031421fcdacbd1f3c50d8a4e6",
+      "B38": "d7a1736a40c7dc5b413eebce3936787d8d61849b",
+      "B39": "8c03d48706c578a0760bc88cbe4ff969cc14a385"
+    },
+    "scopes": 38,
+    "transform_pin_incidences": 120,
+    "distinct_transform_pins": 36,
+    "criterion_incidences": 172,
+    "author_context_edges": 35,
+    "scope_projection_fnv32": 3768436658,
+    "pin_projection_fnv32": 2532559166,
+    "qualification": "Exact titles, criterion IDs and transformation pins compared to source projection, locally verified pins; paraphrased relationship summaries, author navigation links not original source dependencies. FNV32 not cryptographic source identity. Actual-evidence and front membership fields not literally replayed; full source remains at exact Git locator."
+  },
+  "limits": "No new organism execution, full detached derivation, or literal full CIC convergence. B44 independent court is scoped to predecessor, not independent acceptance of this combined candidate. No new transformations or new G4 direct comparisons. No protected action. Wider HQ_CURRENTNESS_HOLD retained."
+}

@@ -1,0 +1,29 @@
+{
+  "BUILD": {
+    "status": "PASS",
+    "output_sha256": "2cf67775a3ee4f667681485fa61526c43e87003c67509616768fb0dd4fb9f07c",
+    "bytes": 65155,
+    "scope": "fresh CLI query on append candidate"
+  },
+  "FRONTIER": {
+    "status": "PASS",
+    "output_sha256": "b494e52c94554bd4fc339677787c05be7fdbf86d063d780c04dc003d4c9025b6",
+    "bytes": 6492,
+    "scope": "fresh CLI query on append candidate"
+  },
+  "IMPACT": {
+    "status": "PASS",
+    "output_sha256": "14314cfee4f7d590fea3ba4fe4555b3948cfeb629a5d07b72fd76302f6ffce8b",
+    "bytes": 65358,
+    "scope": "fresh CLI query on append candidate"
+  },
+  "IMPACT_focus": {
+    "status": "PASS",
+    "output_sha256": "052df82721a83eac22c0125073bdef165b2343a2e94a7143735d1c4f09342c42",
+    "bytes": 59526,
+    "scope": "fresh CLI query on append candidate"
+  },
+  "initial_impact_refusal": "OUTPUT_BOUND_EXCEEDED because request exceeded CLI 500000 max; corrected caller limit and page size, guard unchanged; both subsequent IMPACT calls PASS.",
+  "all_six_native_shared_context_and_reverse_actual_routes": "PASS (receipt records)",
+  "db_sha256_after_queries": "223ff0782d6adcf03f4f7e6afbcf614b14be2325690632d42deac2c686765b22"
+}

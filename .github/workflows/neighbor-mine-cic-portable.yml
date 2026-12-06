@@ -1,0 +1,302 @@
+name: NEIGHBOR-MINE pinned CIC portable materialization
+on:
+  pull_request:
+    paths:
+      - 'SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/**'
+      - '.github/workflows/neighbor-mine-cic-portable.yml'
+permissions:
+  contents: read
+jobs:
+  materialize:
+    if: github.event.pull_request.number == 1452 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'agent/neighbor-mine-relational-infrastructure-20261201-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SOURCE_SHA: f1a1eaa581f612044b2351b46ebcf944929aba75
+      SOURCE_MANIFEST_BLOB: 80eb7436525089a47b7e1311e865a4c744c7d84d
+      TOOL_SHA: ${{ github.event.pull_request.head.sha }}
+      # Portable package validation compares the exact payload set.
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: apparatus
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1a1eaa581f612044b2351b46ebcf944929aba75
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify existing native CIC semantic/documentary validator
+        working-directory: source/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1
+        run: python check_cic.py --self-test
+      - name: Construct actual pinned CIC portable package and adversarial cold read
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C apparatus rev-parse HEAD)" = "$TOOL_SHA"
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python "$code/neighbor_mine.py" materialize "source/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB" --tool-commit "$TOOL_SHA"
+          python "$code/test_neighbor_mine.py" bundle --source-commit "$SOURCE_SHA" --manifest-blob "$SOURCE_MANIFEST_BLOB" | tee "$RUNNER_TEMP/neighbor_mine_test_receipt.txt"
+          pkg=$(sha256sum bundle/MANIFEST.json | cut -d' ' -f1)
+          python bundle/neighbor_mine.py build bundle CO-CIC-008.01 --expected-package-manifest-sha256 "$pkg" --detail --max-chars 30000 > "$RUNNER_TEMP/BUILD_CO-CIC-008.01.json"
+          python bundle/neighbor_mine.py build bundle NEIGHBOR-CIC-005.03 --expected-package-manifest-sha256 "$pkg" --detail --max-chars 60000 > "$RUNNER_TEMP/BUILD_NEIGHBOR-CIC-005.03.json"
+          python bundle/neighbor_mine.py impact bundle M16 --expected-package-manifest-sha256 "$pkg" --limit 3 --max-chars 12000 > "$RUNNER_TEMP/IMPACT_M16.json"
+          python bundle/neighbor_mine.py frontier bundle --expected-package-manifest-sha256 "$pkg" --lane CO --limit 3
+          cp "$RUNNER_TEMP/neighbor_mine_test_receipt.txt" "$RUNNER_TEMP/BUILD_CO-CIC-008.01.json" "$RUNNER_TEMP/BUILD_NEIGHBOR-CIC-005.03.json" "$RUNNER_TEMP/IMPACT_M16.json" bundle/
+          python -B - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine import make_manifest
+          p=Path("bundle");m=json.loads((p/"MANIFEST.json").read_bytes());m.pop("payloads")
+          make_manifest(p,m)
+          PY
+          python bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+      - uses: actions/checkout@v4
+        with:
+          ref: 4a9b062e9da45d9ca5342232c78cf9043bd6b675
+          path: r2_checkouts/pm
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A01_HOME_L0001_L0168.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A02_HOME_L0169_L0364.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03E1_HOME_L0365_L0456.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N1_NORMALIZED_A01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A03N2_NORMALIZED_A02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A04_HOME_L0457_L0580.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A05_HOME_L0581_L0715.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A06_HOME_L0716_L0870.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07R1_EXTRACTION_READBACK.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A07_HOME_L0871_L1068.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_AUTHOR_FREEZE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08F_U01_DIRECT_USER_CORRECTIONS.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A08T2_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_AUTHOR_RESPONSE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_AUTHOR_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_DUEL_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D1_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_AUTHOR_RESPONSES.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_EFFECTIVE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R1_TARGETED_SEMANTIC_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2R2_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D2_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_AUTHOR_RESPONSES.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R1_TARGETED_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_PROVISIONAL_CORRESPONDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R2_REPLAY_RECEIPT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_LATE_B_RECEIVING_AND_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3R3_U02_DIRECT_USER_AUTHORITY_CHALLENGE.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_B_CORRECTION_VERDICTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_CHECKPOINT.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D3_REVIEW_FINDINGS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4A_EARLY_HOME_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4B_LATER_HOME_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D4_HOME_REVIEW_CROSSWALK.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5A_ORIGINAL_PROPOSITION_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D5B_LATER_PROPOSITIONS_AND_SOURCE_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D7R1_CROSSWALK_CONSERVATION_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/A09D9R1_FINAL_A_SOURCE_CLASSIFICATIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D02_R1_B_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D03_R1_B_OPERATIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D04_R1_B_HOME_CORRECTIVE_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D05_R1_B_ORIGINAL_HOMESPEC_SOURCE_CORRECTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R1_B_TARGETED_SCOPE_AND_CROSSWALK_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D06_R2_B_RECIPROCAL_RESIDUAL_REPAIRS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/DUEL/D07_R1_B_FINAL_A09D9_RECEIVING_AMENDMENTS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/SUCCESSION/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HOMESPEC_B.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_03.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_04.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_05.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_TRANCHE_06.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/B_DUEL_03.jsonl
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: af5bc86dd39c7d48c4ba6e0888ee3752693e3fa2
+          path: r2_checkouts/neighbor
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/SUCCESSION/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A.json
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HOMESPEC_A_SOURCE_FOUNDATION.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_01.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/A_DUEL_02.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b040e100c07d4100b87389fd03cf8542a154f65
+          path: r2_checkouts/co
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/30_THREE_AGENT_MULCH_20261119_R1/00_START_HERE_THE_CONSTITUTIVE_ORGANISM.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 30571b36e550894ed96644bdaa039e3ab98b61ce
+          path: r2_checkouts/bank
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/IDEAS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/FUNCTIONS.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/CODE_AND_EVIDENCE.jsonl
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/SOURCE_LOCK.json
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/SOROKUDA_BANK/DOCUMENT_LOCATOR_252.jsonl
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1a1eaa581f612044b2351b46ebcf944929aba75
+          path: r2_checkouts/common
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/replay_co_b.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 573fe8577ff52e881341b28c37cf46c2b389aa96
+          path: r2_checkouts/co_b_base
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/LATEST.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/normalized-01-04.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-05.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-06.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-07.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-08-09.json
+            SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/tranche-10-12.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: f1ed9d41ea8c5d004786b8218dfeec86a9afbf82
+          path: r2_checkouts/neighbor_frozen
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/12_NEIGHBOR_THEORYMULCH_CURRENT.md
+          sparse-checkout-cone-mode: false
+      - name: Acquire terminal HOMESPEC and bank sources; execute scoped replay
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_r2.py" acquire bundle r2_checkouts "$code/r2_source_locks.json"
+          lock=$(sha256sum "$code/r2_source_locks.json" | cut -d' ' -f1)
+          python -B bundle/test_neighbor_mine_r2.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/r2_test_receipt.txt"
+          cp "$RUNNER_TEMP/r2_test_receipt.txt" bundle/
+          python -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine_r2 import rehash
+          rehash(Path("bundle"))
+          PY
+          python -B bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+          python -B bundle/neighbor_mine_r2.py validate bundle --expected-lock-sha256 "$lock"
+      - uses: actions/checkout@v4
+        with:
+          ref: 45589034bf85356ad0c8fcc0fa7127aaa927b502
+          path: b03_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9928a747bbedd0b9af9ac1b5c52a24b396b4aaac
+          path: actual_r87
+          persist-credentials: false
+          sparse-checkout: |
+            SEAM/ORACLE/UM_SOROK_ORGANISM_R3/
+            SEAM/NEIGHBORMULCH/
+          sparse-checkout-cone-mode: true
+      - uses: actions/checkout@v4
+        with:
+          ref: d7303263fd13ad54db5b8b00f35f32dadce22083
+          path: b05_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B05_EXPRESSIVE_RECEPTION_CONSTRUCTION_MULCH.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3d9369a197f72ee7337599dd293df75ef26c7e03
+          path: b06_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B06_PREPROJECT_ORDINARY_LIFE_CORRESPONDENCE.md
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1ab354d085428dac374721b323beeaaf03f3a5e5
+          path: b07_review
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md
+          sparse-checkout-cone-mode: false
+      - name: Acquire declared contemporary R87 source scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_actual.py" bundle actual_r87 b05_review "$code/actual_source_lock.json" --b06-review b06_review --b07-review b07_review
+      - name: Materialize recursive organization and B03 source-anchored MULCH
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="apparatus/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE"
+          python -B "$code/neighbor_mine_org.py" materialize bundle "b03_review/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md"
+          lock=$(sha256sum "$code/r2_source_locks.json" | cut -d' ' -f1)
+          python -B bundle/test_neighbor_mine_org.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/org_test_receipt.txt"
+          cp "$RUNNER_TEMP/org_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_effective.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/neighbor_effective_test_receipt.txt"
+          cp "$RUNNER_TEMP/neighbor_effective_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_co.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/co_effective_test_receipt.txt"
+          cp "$RUNNER_TEMP/co_effective_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_b04.py bundle | tee "$RUNNER_TEMP/b04_repair_test_receipt.txt"
+          cp "$RUNNER_TEMP/b04_repair_test_receipt.txt" bundle/
+          python -B bundle/test_neighbor_mine_actual.py bundle --expected-lock-sha256 "$lock" | tee "$RUNNER_TEMP/actual_r87_test_receipt.txt"
+          cp "$RUNNER_TEMP/actual_r87_test_receipt.txt" bundle/
+          python -B - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0,"bundle")
+          from neighbor_mine_r2 import rehash
+          rehash(Path("bundle"))
+          PY
+          pkg=$(sha256sum bundle/MANIFEST.json | cut -d' ' -f1)
+          python -B bundle/neighbor_mine.py validate bundle --expected-source-commit "$SOURCE_SHA" --expected-manifest-blob "$SOURCE_MANIFEST_BLOB"
+          python -B bundle/neighbor_mine_r2.py validate bundle --expected-lock-sha256 "$lock"
+          python -B bundle/neighbor_mine_org.py validate bundle --expected-lock-sha256 "$lock"
+          python -B bundle/neighbor_mine.py frontier bundle --organization --org-focus GROUP:B03:expressive_act_independent_receptions_optional_reentry --org-limit 20 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/MULCH_B03.json"
+          python -B bundle/neighbor_mine.py build bundle CO-CIC-014.04 --organization --detail --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/BUILD_B03_CO.json"
+          python -B bundle/neighbor_mine.py impact bundle N08 --organization --org-limit 12 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/IMPACT_B03_N08.json"
+          python -B bundle/neighbor_mine.py impact bundle ACTUAL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/expectation_afterlife.py::own_vocal_reception --organization --actual --org-limit 20 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/ACTUAL_R87_IMPACT.json"
+          python -B bundle/neighbor_mine.py frontier bundle --actual --org-limit 5 --max-chars 120000 --expected-package-manifest-sha256 "$pkg" > "$RUNNER_TEMP/ACTUAL_R87_FRONTIER.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neighbor-mine-r87-b07-power-correspondence-pinned
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 7
