@@ -1,0 +1,32 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R5",
+  "base_carrier_commit": "cca913f75f2378e646941238676b55f2b39abcf7",
+  "base_replay_index": "H01_RESIDUAL_R4/REPLAY.json",
+  "base_package_sha256": "00a4f0d13f1bb6d9454eb827ffe7a4229884561caa85f08406de20a06dc11e01",
+  "base_manifest_sha256": "2c4745d0e4e83bfa59a34b07e006646696eccb30d3ae3dd436036e12458732d2",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R5_replay_inputs.zip",
+    "bytes": 1145932,
+    "sha256": "5867156cc18f8f7b79fcf279b5957d5650851b3c3a41c441189b8ac207917db3",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "ce61e77950d036811c79805216398b869861e09d"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 557932,
+        "git_blob": "d752e51e0f38e88f99f6f8373915e64c20f8c778"
+      }
+    ]
+  },
+  "successor_package_sha256": "acf20da15eacf5cb840ae46682c4880381237008cf6fb0c280b13437ecb0dab2",
+  "successor_manifest_sha256": "cca0846c30cd4d6468790e0a0dd01a5437a3200683253f17abe350e78479685b",
+  "successor_db_sha256": "9da43e36f687b28dd6763ed447bc420d9df1a4e8c1f355a97297e39dab408db3",
+  "bytes": 42378136,
+  "payloads": 965,
+  "invocation": "Reconstruct R4 per its REPLAY.json; extract authenticated R4 into clean directory. Concatenate inputs-000.bin and inputs-001.bin, verify input archive SHA256, extract inputs into work directory; from directory run python -B apply_h01_residual_r5.py . successor.zip; verify successor hashes and every payload. Observed Python 3.13.5, SQLite 3.46.1, zlib 1.3.1; hosted/other-account operation not yet verified.",
+  "verification": "Two clean local reconstructions byte-identical; all 965 payloads authenticated; full Google Drive remote byte readback SHA256 match. Targeted native BUILD and inspect-version passed. No new organism execution by MINE-A."
+}
