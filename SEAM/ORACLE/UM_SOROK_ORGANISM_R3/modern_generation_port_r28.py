@@ -45,7 +45,44 @@ ANALYTIC_DOMAINS = (
 MAX_ANALYTIC_READS = 12
 MAX_ANALYTIC_BYTES = 256*1024
 MAX_DOMAIN_PAGE=32
+MAX_DOMAIN_SELECT=8
+# Explicit native attributes; no free-text match, inferred relevance, arbitrary
+# nested traversal, or cross-actor join. Each full returned row is exact.
+SELECT_FIELDS={
+    "memories":({"id","status","experience"},{"origin","cue_terms"}),
+    "traces":({"id","status","experience"},{"origin","cue_terms"}),
+    "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
+    "evidence_paths":({"event","experience_ref","own_action","purpose_status"},{"received_cue_refs","selected_project_refs"}),
+    "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
+    "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
+    "projects":({"id","status","addressed_party_ref"},{"means"}),
+    "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
+}
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
+    require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
+    eqfields,listfields=SELECT_FIELDS[domain]
+    require(type(equals) is dict and type(contains) is dict and
+            1<=len(equals)+len(contains)<=4 and set(equals)<=eqfields and set(contains)<=listfields and
+            all(text(v,512) for v in (*equals.values(),*contains.values())),
+            "GEN_SELECT_PREDICATE")
+    require(type(offset) is int and offset>=0 and type(limit) is int and 1<=limit<=MAX_DOMAIN_SELECT,
+            "GEN_SELECT_BOUNDS")
+    rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
+    def matches(v):
+        return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
+                and all(type(v.get(k)) is list and x in v[k] for k,x in contains.items()))
+    found=[(k,v) for k,v in rows if matches(v)]
+    require(offset<=len(found),"GEN_SELECT_OFFSET")
+    # An ambiguous identity is never silently selected by position.
+    require(all(counts[k]==1 for k,_ in found),"GEN_SELECT_AMBIGUOUS_ROW")
+    page=found[offset:offset+limit]
+    return {"domain_count":len(rows),"matched_count":len(found),"offset":offset,"limit":limit,
+            "next_offset":offset+limit if offset+limit<len(found) else None,
+            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v)} for k,v in page],
+            "exact_predicate_not_relevance_or_actor_access":True}
+
 
 def exact_domain_rows(value):
     """Derived handles, not a second store or a claim of conscious access."""
@@ -234,6 +271,7 @@ TYPED_FORMATION_OFFERS = {
     "SYMBOLIC_UNDERTAKING": ("historically_qualified_symbolic_means_sources",),
     "EXERCISED_FORM_INQUIRY": ("historically_exercised_formation_sources",),
     "CHANGED_FORMED_ENCOUNTER": ("historically_possible_changed_formed_encounters",),
+    "RETROSPECTIVE_REVALUATION": ("historically_possible_retrospective_orientation_revisions",),
 }
 DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
     ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
@@ -412,7 +450,10 @@ def historical_concern_candidate(kind,q,v,packet):
 
 
 def rich_meaning_check(kind,v):
-    if kind in DEPENDENT_FORMATION_OFFERS:
+    if kind=="RETROSPECTIVE_REVALUATION":
+        require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
+                "GEN_RETROSPECTIVE_MEANING")
+    elif kind in DEPENDENT_FORMATION_OFFERS:
         dependent_formation_meaning_check(kind,v)
     elif kind in HISTORICAL_CONCERN_MEANS:
         historical_concern_meaning_check(kind,v)
@@ -472,6 +513,25 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind=="RETROSPECTIVE_REVALUATION":
+        # An analyst read, past memory, or imagined rehearsal is insufficient.
+        # Native R61 owner must have issued the fresh candidate AFTER actual
+        # selected private activity and later acquired/exercised repair means.
+        rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+        e=packet.get("experience",{});basis=q.get("retrospective_repair_revaluation_basis",{})
+        if (not rec or rec.get("actor")!=packet.get("actor",{}).get("id") or
+                e.get("actor")!=rec.get("actor") or e.get("own_action")!="WAIT" or
+                e.get("status")!="PERFORMED" or not e.get("participated") or
+                rec.get("experience_ref")!=e.get("ref") or
+                q.get("kind")!="REVISE_HISTORICAL_ORIENTATION" or q.get("revision_mode")!="INHIBIT" or
+                not text(q.get("orientation_ref"),512) or
+                any(basis.get(k)!=rec.get(j) or not text(rec.get(j),512) for k,j in
+                    (("rehearsal_ref","id"),("rehearsal_event_ref","event_ref"),
+                     ("rehearsal_experience_ref","experience_ref"),("memory_ref","memory_ref"),
+                     ("earlier_event_ref","memory_event_ref"))) or
+                "interpretive_hypothesis" in q):
+            return None
+        return {**detached(q),**detached(v)}
     if kind in DEPENDENT_FORMATION_OFFERS:
         return dependent_formation_candidate(kind,q,v,packet)
     if kind in HISTORICAL_CONCERN_MEANS:
@@ -837,15 +897,18 @@ class ModernDevelopmentOwner:
         for read in reads:
             require(isinstance(read,dict) and read.get("actor") in people,"GEN_ANALYTIC_READ_ACTOR")
             aid=read["actor"];kind=read.get("kind")
-            if kind in ("ACTOR_DOMAIN","ACTOR_DOMAIN_PAGE","ACTOR_ROW"):
-                extra={"ACTOR_DOMAIN":(),"ACTOR_DOMAIN_PAGE":("offset","limit"),"ACTOR_ROW":("row_ref",)}[kind]
+            if kind in ("ACTOR_DOMAIN","ACTOR_DOMAIN_PAGE","ACTOR_ROW","ACTOR_DOMAIN_SELECT"):
+                extra={"ACTOR_DOMAIN":(),"ACTOR_DOMAIN_PAGE":("offset","limit"),"ACTOR_ROW":("row_ref",),
+                       "ACTOR_DOMAIN_SELECT":("equals","contains","offset","limit")}[kind]
                 require(exact_keys(read,("kind","actor","domain",*extra)) and read["domain"] in ANALYTIC_DOMAINS,
                         "GEN_ANALYTIC_READ_DOMAIN")
                 require(read["domain"] in people[aid],"GEN_ANALYTIC_READ_DOMAIN_ABSENT")
                 value=people[aid][read["domain"]]
                 identity={"current_state":now.state_hash,"domain":read["domain"],
                           "domain_digest":digest(value)}
-                if kind!="ACTOR_DOMAIN":
+                if kind=="ACTOR_DOMAIN_SELECT":
+                    value=exact_selected_domain_rows(value,read["domain"],read["equals"],read["contains"],read["offset"],read["limit"])
+                elif kind!="ACTOR_DOMAIN":
                     rows=exact_domain_rows(value)
                     if kind=="ACTOR_DOMAIN_PAGE":
                         offset,limit=read["offset"],read["limit"]

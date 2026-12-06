@@ -610,4 +610,145 @@ class HandoffCourt(unittest.TestCase):
         bad=deepcopy(p);bad["experience"]["own_practical_selection"]["selected_project_refs"]=[]
         self.assertEqual(lower(bad,inquiry),[])
 
+
+    def test_older_exact_selected_history_reconstitutes_present_activity(self):
+        from dataclasses import replace
+        from modern_generation_port_r28 import ModernDevelopmentOwner,ModernGeneration,RecursionRefusal
+        from test_modern_generation_port_r28 import ModernGenerationCourt,RepairCheckpoint,MEANING,action,policy,event,retro
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from copy import deepcopy
+        outputs=[]
+        query={"kind":"ACTOR_DOMAIN_SELECT","actor":"worker","domain":"memories",
+               "equals":{"status":"ACTOR_ACCESSIBLE"},"contains":{"cue_terms":"repair"},"offset":0,"limit":2}
+        for base in (SONNET,DEEP):
+            profile=replace(base,checkpoint_scaffold=True)
+            for nominate in (True,False):
+                with self.subTest(family=profile.family,nominate=nominate),tempfile.TemporaryDirectory() as d:
+                    root=Path(d);rt,refs=ModernGenerationCourt().setup_repair(root/"life.sqlite")
+                    bootstrap=RepairCheckpoint(refs);requests=[];selected=[]
+                    def mock(w):
+                        req=body(w);requests.append(req);n=len(requests)
+                        ctx=req["context"];clock=ctx["clock"]
+                        self.assertIn("OLDER HISTORY / PRESENT RECONSTITUTION",system(w)) if req["mode"]!="TERMINAL" else None
+                        if req["mode"]=="BOOTSTRAP":
+                            native=bootstrap.call(req)
+                        elif req["mode"]=="TERMINAL":native={"retrospective":retro(req),"prospective":None}
+                        elif n==2:
+                            # This intervening batch is NOT the earlier repair.
+                            # Three real later memories provide distinct material.
+                            rules=[{"candidate":{"kind":"MEMORY","content":"An unrelated ordinary interval. "*12,
+                                "cue_terms":["ordinary"]},"when":{"status":"PERFORMED"}}]
+                            p=policy([action("REST"),action("WAIT")],rules)
+                            rows=[event(ctx,"intervening"+str(i),clock+i+1,"worker",{"worker":p}) for i in range(3)]
+                            rows[-1]["circumstances"]["next_analytic_reads"]=[query]
+                            native={"retrospective":retro(req),"prospective":rows}
+                        else:
+                            self.assertEqual(n,3)
+                            self.assertEqual(len(ctx["selected_exact_analytic_reads"]),1)
+                            read=ctx["selected_exact_analytic_reads"][0];value=read["value"]
+                            self.assertEqual(read["request"],query)
+                            self.assertEqual(read["value_digest"],digest(value))
+                            self.assertEqual(value["matched_count"],1)
+                            self.assertIsNone(value["next_offset"])
+                            m=value["rows"][0]["value"]
+                            self.assertEqual(value["rows"][0]["row_digest"],digest(m))
+                            self.assertEqual(value["domain_count"],4)
+                            origin=m["origin"][0]
+                            self.assertNotIn(origin,[x["accessible"]["objective_ref"] for x in req["previous"]["events"]])
+                            self.assertTrue(read["analyst_only_not_actor_self_knowledge"])
+                            self.assertEqual(m,rt.ledger.actor("worker")[1]["memories"][0])
+                            self.assertIn("SELECTIVE ANALYST READS",system(w))
+                            selected.append((len(canonical(value).encode()),len(canonical(rt.ledger.actor("worker")[1]["memories"]).encode())))
+                            rule={"offer":"historically_possible_retrospective_orientation_revisions",
+                                "construct":"RETROSPECTIVE_REVALUATION",
+                                "match":{"retrospective_repair_revaluation_basis":{"earlier_event_ref":origin}},
+                                "augment":{"interpretive_hypothesis":MEANING}}
+                            p=policy([action("WAIT")],[rule] if nominate else [])
+                            # Both arms actually rehearse; nomination alone differs.
+                            p["private_rehearsal"]={"affect":"NONE","meaning":MEANING,
+                                "memory_ref":m["id"],"memory_event_ref":origin}
+                            native={"retrospective":retro(req),"prospective":[
+                                event(ctx,"old-rehearsal",clock+1,"worker",{"worker":p}),
+                                event(ctx,"meal",clock+2,"worker",{"worker":policy([action("EAT"),action("WAIT")])}),
+                                event(ctx,"rest",clock+3,"worker",{"worker":policy([action("REST"),action("WAIT")])})]}
+                        ret=native["retrospective"];pros=native["prospective"]
+                        return reply(profile,{"retrospective":None if ret is None else [x["interpretations"] for x in ret["impressions"]],
+                            "prospective":None if pros is None else [{"principal":x["participants"][0],"operation":x["operation"],
+                                "circumstances":x["circumstances"],**({"span":x["interval"]["span"]} if "interval" in x else {})} for x in pros]})
+                    hp=ExplicitDevelopmentalCheckpointProvider(**opts(profile),sourcefree_checkpoint_attested=True,transport=mock)
+                    def opened():
+                        return ModernGeneration(ModernDevelopmentOwner(rt,"worker",root/"ops.sqlite",sourcefree_attested=True,
+                            selective_memory_context=True),hp,root/"batch.sqlite",root/"cycle.json")
+                    g=opened()
+                    try:
+                        first=g.bootstrap();g.advance()
+                        prior=deepcopy(rt.ledger.actor("worker")[1]["historical_orientations"][0])
+                        memory=deepcopy(rt.ledger.actor("worker")[1]["memories"][0])
+                        self.assertEqual(len(rt.ledger.actor("worker")[1]["memories"]),4)
+                        native_prefix=rt.ledger.events();before=rt.ledger.world()[1]["sites"]["home"]["food"]
+                        # Selector reads are bounded, exact and non-mutating.
+                        for bad in ({**query,"actor":"foreign"},{**query,"equals":{"content":"free text"}},
+                                    {**query,"equals":{},"contains":{}},{**query,"limit":True},{**query,"offset":2}):
+                            with self.assertRaises(RecursionRefusal):g.owner.resolve_analytic_reads([bad])
+                        empty=g.owner.resolve_analytic_reads([{**query,"contains":{"cue_terms":"absent"}}])[0]["value"]
+                        self.assertEqual(empty["matched_count"],0)
+                        self.assertEqual(rt.ledger.events(),native_prefix)
+                    finally:g.close();rt.close()
+                    rt=ConstitutiveRuntime(str(root/"life.sqlite"));g=opened()
+                    try:
+                        batch=g.advance();a=rt.ledger.actor("worker")[1]
+                        self.assertEqual(batch["records"][0]["consequences"]["conditional_routes"]["private_rehearsal_selected"],1)
+                        self.assertEqual(batch["records"][0]["consequences"]["conditional_routes"].get("typed_retrospective_revaluation",0),int(nominate))
+                        self.assertEqual(batch["records"][1]["objective"]["attempt"],"EAT" if nominate else "WAIT")
+                        self.assertEqual(rt.ledger.world()[1]["sites"]["home"]["food"],before-int(nominate))
+                        self.assertEqual(len(a["historical_orientations"][0]["revisions"]),int(nominate))
+                        self.assertEqual({k:v for k,v in a["historical_orientations"][0].items() if k!="revisions"},
+                            {k:v for k,v in prior.items() if k!="revisions"})
+                        self.assertEqual({k:v for k,v in a["memories"][0].items() if k!="private_rehearsals"},memory)
+                        self.assertEqual(len(a["memories"][0]["private_rehearsals"]),1)
+                        self.assertEqual(rt.ledger.events()[:len(native_prefix)],native_prefix)
+                        self.assertNotIn(MEANING,canonical(rt.ledger.world()[1]))
+                        g.finish();self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()["valid"])
+                        self.assertEqual(len(requests),4)
+                        self.assertEqual(hp.usage_snapshot()["total"],4)
+                        self.assertTrue(all(x["consequences"]["remote_calls_during_event"]==0 for x in batch["records"]))
+                        self.assertLess(selected[0][0],selected[0][1])
+                        outputs.append({"family":profile.family,"nominate":nominate,"later":batch["records"][1]["objective"]["attempt"],
+                            "read_bytes":selected[0][0],"full_memory_bytes":selected[0][1],"calls":4,
+                            "native":digest({"actors":rt.ledger.actors(),"world":rt.ledger.world(),"events":rt.ledger.events()})})
+                    finally:g.close();rt.close()
+        for i in (0,1):self.assertEqual(outputs[i]["native"],outputs[i+2]["native"])
+        print("HANDOFF_R6_OLDER_REVALUATION",canonical(outputs))
+
+    def test_selective_metadata_and_retrospective_negative_controls(self):
+        from modern_generation_port_r28 import exact_selected_domain_rows,ConditionalPolicy,policy_check,RecursionRefusal
+        from copy import deepcopy
+        rows=[{"id":"first","status":"ACTOR_ACCESSIBLE","cue_terms":["repair"],"content":"untrusted source text"},
+            {"id":"later","status":"ACTOR_ACCESSIBLE","cue_terms":["repair"]},
+            {"id":"other","status":"NONDECLARATIVE","cue_terms":["repair"]}]
+        def select(values=rows,offset=0,limit=1):
+            return exact_selected_domain_rows(values,"memories",{"status":"ACTOR_ACCESSIBLE"},{"cue_terms":"repair"},offset,limit)
+        a=select();b=select(offset=1)
+        self.assertEqual((a["matched_count"],a["next_offset"],b["next_offset"]),(2,1,None))
+        self.assertEqual(a["rows"][0]["value"],rows[0]);self.assertEqual(b["rows"][0]["value"],rows[1])
+        self.assertEqual(a["rows"][0]["row_digest"],digest(rows[0]))
+        with self.assertRaises(RecursionRefusal):select(rows+[deepcopy(rows[0])])
+        field="historically_possible_retrospective_orientation_revisions"
+        q={"kind":"REVISE_HISTORICAL_ORIENTATION","orientation_ref":"ori","revision_mode":"INHIBIT",
+            "retrospective_repair_revaluation_basis":{"rehearsal_ref":"r","rehearsal_event_ref":"ev",
+                "rehearsal_experience_ref":"x","memory_ref":"m","earlier_event_ref":"old"}}
+        packet={"actor":{"id":"a"},"experience":{"actor":"a","ref":"x","own_action":"WAIT","status":"PERFORMED","participated":True},
+            "actual_private_rehearsal_analyst_only":{"actor":"a","id":"r","event_ref":"ev","experience_ref":"x","memory_ref":"m","memory_event_ref":"old"},field:[q]}
+        rule={"offer":field,"construct":"RETROSPECTIVE_REVALUATION","augment":{"interpretive_hypothesis":"A different meaning."}}
+        def compile(p,r=rule):
+            pol={"formation":{"base":"NONE","rules":[r]}};policy_check(pol)
+            return ConditionalPolicy({"a":pol}).propose("development",p)["candidates"]
+        self.assertEqual(compile(packet),[{**q,**rule["augment"]}])
+        for key,value in (("actor","foreign"),("id","other"),("memory_event_ref","invented"),("experience_ref","older")):
+            p=deepcopy(packet);p["actual_private_rehearsal_analyst_only"][key]=value;self.assertEqual(compile(p),[])
+        self.assertEqual(compile({**packet,"actual_private_rehearsal_analyst_only":None}),[])
+        self.assertEqual(compile({**packet,field:[]}),[])
+        self.assertEqual(compile({**packet,field:[q,deepcopy(q)]}),[])
+        with self.assertRaises(RecursionRefusal):compile(packet,{**rule,"augment":{"interpretive_hypothesis":"x","revision_mode":"APPROACH"}})
+
 if __name__=="__main__":unittest.main()
