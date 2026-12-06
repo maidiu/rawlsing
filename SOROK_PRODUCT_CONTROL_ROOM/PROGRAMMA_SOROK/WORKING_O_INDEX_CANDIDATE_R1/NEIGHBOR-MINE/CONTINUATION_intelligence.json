@@ -1,0 +1,153 @@
+{
+  "base_manifest": "ad2a979af0f6c7547ae23873385cad1b90b2aeb4f02268349fc6dac4f418dc14",
+  "base_db": "9e8cdc1ea57d5ff24fc254f4b7ee08f2312f9d037e427645d5ff46366680be29",
+  "base_common_head": "9ea68bd9ce71663b8fd6b1d692e006318490cc0d",
+  "scope": "Exact source-qualified contextual receiving; author and independent witness scopes preserved; no protected adoption, new engineering or fresh organism execution.",
+  "sources": {
+    "BG03": {
+      "archive_sha256": "144b2679418e979589aa886bd7796bcba6c96fc2ec1542cc6e5fbd565c94902d",
+      "file_id": "file_000000001ec882129c8eaacd5c1e40e6",
+      "comment_id": "7444597330",
+      "archive_members": 14
+    },
+    "BG04": {
+      "archive_sha256": "d3a036d09251ad5d7f5dcca05cb9f4b908446e46f2337e05f78b878491685265",
+      "file_id": "file_0000000077d482129d578785e7355e0b",
+      "comment_id": "7445446906",
+      "archive_members": 15
+    },
+    "BG05": {
+      "archive_sha256": "c16ddb2cdfa6200921cfba1931a64cce8be22107a28914620480e04784c45ca5",
+      "file_id": "file_00000000189882128521a9dba8cb037a",
+      "comment_id": "7447019985",
+      "archive_members": 13
+    },
+    "H13": {
+      "archive_sha256": "54b643e18436cec1793f835f508824dde59becc5d50be0306827dfef53da916c",
+      "file_id": "file_00000000b8148212815a574e27b16d23",
+      "comment_id": "7445428825",
+      "archive_members": 22
+    },
+    "M21": {
+      "archive_sha256": "ca8d677ec521317211f6c3ff567728e83909f6d4266187b41e0ed0c27877319a",
+      "file_id": "file_00000000abcc821291d27c4e7937b3b6",
+      "comment_id": "7444616372",
+      "archive_members": 28
+    },
+    "X20": {
+      "archive_sha256": "733f6f672e40454f806e50fbcefa76870ac3a1047d150127d8db53a9e7e4446c",
+      "file_id": "file_00000000ff148212b10dcd811ae07aac",
+      "comment_id": "7445287301",
+      "archive_members": 185,
+      "head": "1b9fdfb4e6afa777ec5f6daa8325462db2e896a4",
+      "verified_source_subset": 151,
+      "changed_files": [
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h19_m1_cross_setting_regulation.py",
+          "old_sha": "f06646508970180d7c3fed88200def15495855d3",
+          "sha": "43c2a9882a173251f3092c781e6a52577c2a069b"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h20_m1_exercised_formation.py",
+          "old_sha": null,
+          "sha": "9ed0fdf824b104527246f3884c8484cef7ac73bf"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h21_m2_particular_access.py",
+          "old_sha": null,
+          "sha": "e8e9ae9a1db8e79a148d9045c782055a189f5ce7"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/activity.py",
+          "old_sha": "4fd8a7b87ca1896d58390423cf846fcc71a211f1",
+          "sha": "7992668927103ea2285cff577e250d747b732f22"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py",
+          "old_sha": "9896437ee8809d15c6e01d405e0a2966663258ed",
+          "sha": "988042b0467beb49bbda53e365c86aececb51704"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py",
+          "old_sha": "32013ad6624738a3d92e8003b43f51e120794798",
+          "sha": "6c0c0a7aab4383d621bbc7473579b0a44893ec79"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py",
+          "old_sha": "1790bbd64ca37454b0c7e37ec8d7cb5f200bab9c",
+          "sha": "b7590f8ceb9a6e7d176dca633dea5cec21db3068"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py",
+          "old_sha": "03f7de65213995d91be44910dc662007cdf424d1",
+          "sha": "6790a0c70c8bca86fd927045f6a1b44148365b57"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_conjunction.py",
+          "old_sha": "0abf30afb50b1a9a8962b5d17a15dbb04514995a",
+          "sha": "77c319bc682e43d7f278530d78353785f9b1a808"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/model_provider.py",
+          "old_sha": "cb076a4fa3cd0e12f4bed37b749ec9cd0e43c97e",
+          "sha": "3ccd37e0b7987c915f016b5c018cf160c3297107"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "old_sha": "f4fad112671e695e43bcc76823c23da7845d0808",
+          "sha": "95be28442938da5b4afd1a06d447ca564d85e89e"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py",
+          "old_sha": "38f57ba87527fe3993344be951669e90ef8a634d",
+          "sha": "70e27171dc2d9adcbb1826d74d28b77181272f8d"
+        }
+      ]
+    },
+    "X21": {
+      "archive_sha256": "dee9c691b0e21200002d6e331cce43e45db6862d58a3f2200b7985faf9468896",
+      "file_id": "file_0000000063188212a29dab464fbc2c99",
+      "comment_id": "7445444238",
+      "archive_members": 162,
+      "head": "ee256cbb708f68502534bad4fa46663d9f8b6c08",
+      "verified_source_subset": 152,
+      "changed_files": [
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h20_m1_exercised_formation.py",
+          "old_sha": "9ed0fdf824b104527246f3884c8484cef7ac73bf",
+          "sha": "ccb1f03e01f7c8f4952ae54abcfac314445b0b37"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h21_m1_contrary_encounter.py",
+          "old_sha": null,
+          "sha": "ce02c8783a8d6d088636a0eed21cdcbd4cdf0084"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py",
+          "old_sha": "6c0c0a7aab4383d621bbc7473579b0a44893ec79",
+          "sha": "d82e4f8cc2d7a6ad6888bd918c72bbdecc66d3c9"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py",
+          "old_sha": "b7590f8ceb9a6e7d176dca633dea5cec21db3068",
+          "sha": "cbf046df5a294cffc7b5f1571b0298ff54cd195c"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/live_psychological_llm.py",
+          "old_sha": "6790a0c70c8bca86fd927045f6a1b44148365b57",
+          "sha": "e7ccafd6d3a1bb27907b261413b52d201c3bdf08"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/model_provider.py",
+          "old_sha": "3ccd37e0b7987c915f016b5c018cf160c3297107",
+          "sha": "e12803087f193471c60217d8432a9b4abbcd50eb"
+        },
+        {
+          "path": "SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py",
+          "old_sha": "95be28442938da5b4afd1a06d447ca564d85e89e",
+          "sha": "330c60acbedf70b94b906a1195501f74909fdac8"
+        }
+      ]
+    }
+  }
+}
