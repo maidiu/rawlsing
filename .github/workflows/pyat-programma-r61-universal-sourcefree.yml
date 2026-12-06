@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: ignore
 
   golddust-focused:
-    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201' || github.head_ref == 'agent/golddust-b-r9-lifecycle-receiving-20261203'
+    if: github.head_ref == 'agent/golddust-universal-a-r1-20261130' || github.head_ref == 'agent/golddust-b-r5-receiving-20261201' || github.head_ref == 'agent/golddust-b-r6-physical-entrance-20261201' || github.head_ref == 'agent/golddust-b-r9-lifecycle-receiving-20261203' || github.head_ref == 'agent/golddust-harmonizer-r10-activation-20261205'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -85,6 +85,25 @@ jobs:
           git show 41e60564924caf4747bf50041fdaa9989d534428:WORKER_RETURNS/ANVIL_ALL35_C11_INPUTS_20261118/resolve_config.py > "$GOLDDUST_JOINED_RESOLVER"
           test "$(git hash-object "$GOLDDUST_JOINED_RESOLVER")" = c9c5fb4332c328e4f4f9bd8de66fe759a41dbc5a
           python -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_pre553_partition_projection.py rawlsing_next/tests/test_pre553_source_ownership_reconciliation.py rawlsing_next/tests/test_pre553_source_mapping_metadata.py rawlsing_next/tests/test_pre553_unresolved_response_country.py rawlsing_next/tests/test_pyat_src35_wvs7_local_c11.py rawlsing_next/tests/test_pre553_country_numeric_carrier.py rawlsing_next/tests/test_pre553_source_backed_c11_facade.py rawlsing_next/tests/test_golddust_operator.py --junitxml=golddust-focused-sourcefree.xml
+      - name: HARMONIZER compiler successor and exact typed-parent guard
+        if: github.head_ref == 'agent/golddust-harmonizer-r10-activation-20261205'
+        env:
+          PYTHONPATH: .
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_golddust_joined_conformance_b3.py rawlsing_next/tests/test_golddust_legacy_auxiliary_b5.py rawlsing_next/tests/test_golddust_reference_only_rules_b4.py rawlsing_next/tests/test_golddust_typed_conformance_b2.py rawlsing_next/tests/test_golddust_uniformization_b.py rawlsing_next/tests/test_semantic_translation_r9.py rawlsing_next/tests/test_golddust_exact_parent_binding_b.py --junitxml=golddust-harmonizer-sourcefree.xml
+          python -O -m pytest -q -p no:cacheprovider -o addopts='' rawlsing_next/tests/test_golddust_exact_parent_binding_b.py --junitxml=golddust-exact-parent-optimized.xml
+      - uses: actions/upload-artifact@v4
+        if: always() && github.head_ref == 'agent/golddust-harmonizer-r10-activation-20261205'
+        with:
+          name: golddust-harmonizer-sourcefree
+          path: |
+            golddust-harmonizer-sourcefree.xml
+            golddust-exact-parent-optimized.xml
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
