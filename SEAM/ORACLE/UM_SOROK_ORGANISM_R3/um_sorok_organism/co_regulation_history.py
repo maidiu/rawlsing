@@ -410,6 +410,63 @@ def record_lived_co_regulation_response(actor, experience, selection, event_ref,
     return receipt
 
 
+def _revisable_response_course(actor, orientation):
+    """A renewed relation is historically open, not immune to later failure.
+
+    Initial provisional paths retain their existing R14 warrant. For a reopened
+    path, count only personally sensed, particular failed calls *after* the
+    actual new care which reopened this same orientation. Old disappointment
+    remains history, not a substitute for another lived contradiction. Neither
+    a refusal nor a failed material contribution proves a private motive.
+    """
+    phase=orientation.get('interpretation_phase','PROVISIONAL')
+    unfinished=[x for x in orientation.get('response_history',[])
+                if x.get('analyst_qualified_experience_class')==
+                'UNFINISHED_ATTEMPT_WITH_RECEIVED_SIGN']
+    if phase=='PROVISIONAL':
+        return unfinished,None
+    if phase!='OPEN_AFTER_LIVED_CARE_NOT_SETTLED_TRUST':
+        return [],None
+    history=orientation.get('interpretation_history',[])
+    if not history:return [],None
+    reopen=history[-1]
+    if (reopen.get('before')!='UNRESOLVED_AFTER_NONRESPONSE' or
+            reopen.get('after')!=phase):return [],None
+    aid=actor['id']; other=orientation['caregiver_ref']
+    care=[x for x in actor.get('experienced_care_events',[])
+          if x.get('id')==reopen.get('personally_lived_care_ref')
+          and x.get('event_ref')==reopen.get('event_ref')
+          and x.get('actor')==aid and x.get('giver_ref')==other
+          and type(x.get('clock')) is int
+          and any(v>0 for v in x.get('actual_felt_body_change_model',{}).values())]
+    if len(care)!=1:return [],None
+    c=care[0]
+    def exact_path(event,experience,sign,own=None):
+        return len([p for p in actor.get('evidence_paths',[])
+                    if p.get('event')==event and p.get('experience_ref')==experience
+                    and sign in p.get('received_cue_refs',[])
+                    and (own is None or p.get('own_action')==own)])==1
+    if (c['id']!=stable_id('personally_experienced_care',{
+            'actor':aid,'event':c['event_ref'],'care_cue':c['received_cue_ref']})
+            or not exact_path(c['event_ref'],c['experience_ref'],c['received_cue_ref'])):
+        return [],None
+    recent=[]
+    for x in unfinished:
+        if (x.get('actor')!=aid or x.get('orientation_ref')!=orientation['id']
+                or x.get('caregiver_ref')!=other
+                or x.get('attempted_operation')!='SIGNAL'
+                or x.get('actor_experienced_attempt_status')!='PARTIAL'
+                or type(x.get('event_clock')) is not int or x['event_clock']<=c['clock']):
+            continue
+        if (x.get('id')!=stable_id('lived_co_regulation_response',{
+                'actor':aid,'orientation':orientation['id'],'event':x['event_ref'],
+                'sign':x['received_sign_ref']})
+                or not exact_path(x['event_ref'],x['experience_ref'],x['received_sign_ref'],'SIGNAL')):
+            continue
+        recent.append(x)
+    return recent,c['id']
+
+
 def possible_revision_after_nonresponse(actor,experience,event_ref):
     """Recurrent actually sensed unfinished calls may destabilize a shortcut.
 
@@ -421,12 +478,8 @@ def possible_revision_after_nonresponse(actor,experience,event_ref):
         raise ValueError('COREGULATION_REVISION_FOREIGN_ACTOR')
     candidates=[]
     for orientation in actor.get('co_regulation_orientations',[]):
-        if orientation.get('status')!='ACTIVE' or orientation.get(
-                'interpretation_phase','PROVISIONAL')!='PROVISIONAL':
-            continue
-        recent=[x for x in orientation.get('response_history',[])
-                if x.get('analyst_qualified_experience_class')==
-                'UNFINISHED_ATTEMPT_WITH_RECEIVED_SIGN']
+        if orientation.get('status')!='ACTIVE':continue
+        recent,reopened_from=_revisable_response_course(actor,orientation)
         if (len({x['event_ref'] for x in recent})<2
                 or recent[-1]['event_ref']!=event_ref):
             continue
@@ -435,6 +488,7 @@ def possible_revision_after_nonresponse(actor,experience,event_ref):
             'orientation_ref':orientation['id'],
             'recent_nonresponse_ref':recent[-1]['id'],
             'contradicting_lived_response_refs':[x['id'] for x in recent[-8:]],
+            **({'reopened_from_lived_care_ref':reopened_from} if reopened_from else {}),
             'candidate':'SUSPEND_EXCLUSIVE_CALL_SHORTCUT',
             'not_an_inference_of_lack_of_love':True,
             'not_a_child_conscious_theory':True,
@@ -474,10 +528,9 @@ def admit_co_regulation_revision(actor,experience,event_ref,proposal):
           if type(c) is dict and type(c.get('id')) is str}
     if response[0]['received_sign_ref'] not in sign:
         raise ValueError('COREGULATION_REVISE_NO_CURRENT_PERCEPTION')
-    previous=[x for x in orientation.get('response_history',[])
-              if x.get('analyst_qualified_experience_class')==
-                 'UNFINISHED_ATTEMPT_WITH_RECEIVED_SIGN']
-    if len({x['event_ref'] for x in previous})<2:
+    previous,reopened_from=_revisable_response_course(actor,orientation)
+    if (len({x['event_ref'] for x in previous})<2 or
+            previous[-1]['id']!=response[0]['id']):
         raise ValueError('COREGULATION_REVISE_LACKS_DISTINCT_HISTORY')
     phase=proposal.get('interpretation_phase')
     if phase!='UNRESOLVED_AFTER_NONRESPONSE':
@@ -489,6 +542,9 @@ def admit_co_regulation_revision(actor,experience,event_ref,proposal):
         'before':old,'after':phase,'changed_at_event':event_ref,
         'experience_ref':experience.get('ref'),
         'new_lived_response_ref':response[0]['id'],
+        **({'reopened_from_lived_care_ref':reopened_from,
+            'fresh_nonresponse_refs':[x['id'] for x in previous[-8:]]}
+           if reopened_from else {}),
         'could_still_seek_other_help':'UNKNOWN',
         'caregiver_moral_truth':'NOT_INFERRED',
         'grade':GRADE})
