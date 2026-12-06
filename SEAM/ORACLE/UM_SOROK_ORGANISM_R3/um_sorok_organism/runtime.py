@@ -22,6 +22,7 @@ from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
 from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters
+from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
@@ -85,7 +86,7 @@ from .social_vocal_development import (
 from .labor_dependency import register_work_regime
 from .co_regulation_history import (
     possible_acquired_regulation, record_lived_co_regulation_response,
-    possible_revision_after_nonresponse)
+    possible_revision_after_nonresponse, possible_exercised_coregulation_sources)
 from .plural_care_paths import (
     conserve_lived_high_resolution_care, plural_acquisition_candidate,
     sourcequalified_reopening)
@@ -1364,7 +1365,9 @@ class ConstitutiveRuntime:
                 and own_selection['status']=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
                 and q['operation']==own and q['project_ref'] in own_selection.get('project_ids',
                     [own_selection.get('project_id')])]
+            affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'selected_exercised_affect_candidates_analytic_only':affect_sources} if affect_sources else {}),
                 **({'pre_event_formed_course_sources_analytic_only':formed_courses} if formed_courses else {}),
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
                 **({'witnessed_autonomy_basis_analytic_only':autonomy} if autonomy else {}),
@@ -1590,6 +1593,10 @@ class ConstitutiveRuntime:
                    if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_changed_formed_encounters':changed_encounters}
                     if (changed_encounters:=possible_changed_formed_encounters(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_coregulation_sources':coregulation_sources}
+                    if (coregulation_sources:=possible_exercised_coregulation_sources(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_affect_sources':affect_sources}
+                    if (affect_sources:=possible_exercised_affect_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}

@@ -67,7 +67,12 @@ H16_JOINED_PINS={**PINS,
 C03_JOINED_PINS={**H16_JOINED_PINS,
     R3+"/um_sorok_organism/runtime.py":"06d09cd06f938b0f87a47ced45dc155c590e98d8",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS)
+# C07 exact H26 M1/M2 + R8a candidate; this is a candidate-local
+# explicit complete tuple, subject to original four-arm execution and receiving.
+C07_JOINED_PINS={**C03_JOINED_PINS,
+    R3+"/um_sorok_organism/runtime.py":"04a62a5d1d1431ed2ff85d8c9301a92b972c21fe",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS,C07_JOINED_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 

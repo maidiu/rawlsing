@@ -48,6 +48,16 @@ def _available(world, origin, giver, location):
     return _quantity(site.get("food",0),"SHARED_FOOD")
 
 
+def commons_draw_available(world,location,*,self_meal):
+    """Available amount, not a promise or inferred personal understanding."""
+    from .material_conjunction import commons_reserve_model
+    pool=_quantity(world['sites'][location].get('mutual_aid_food',0),'INDEPENDENT_COMMONS_FOOD')
+    model=commons_reserve_model(world,location)
+    if self_meal and model is not None:
+        return max(Decimal(0),pool-_quantity(model['reserved_units'],'COMMONS_RESERVE',positive=True))
+    return pool
+
+
 def qualify_feeding(world,actors,process,start,days):
     """Qualify source-verified, site-local child provisioning BEFORE any write."""
     self_meal=process.get("kind")==SELF_MEAL_KIND
@@ -87,6 +97,7 @@ def qualify_feeding(world,actors,process,start,days):
     if requested<=0:
         raise ValueError("PROVISION_ZERO_REQUEST")
     _available(world,origin,giver,loc)
+    if origin=='MUTUAL_AID_FOOD':commons_draw_available(world,loc,self_meal=self_meal)
     if origin=="SHARED_SITE_FOOD" and shared_food_permission_boundaries(world,giver,loc,start,start+days-1):
         raise ValueError("PROVISION_SPLIT_AT_EFFECTIVE_FOOD_PERMISSION_CHANGE")
     key=stable_id("provisioning_claim",{
@@ -133,6 +144,25 @@ def _allocate(pool, claims):
     if sum(amounts,Decimal(0))!=actual:
         raise ValueError("PROVISION_NONCONSERVATION")
     return list(zip(claims,amounts))
+
+
+def _allocate_commons_with_reserve(pool,claims,model):
+    """One simultaneous allocation, not fictitious chronological meals.
+
+    First distribute the bounded reserve across qualified other-feeding
+    claims, then divide remaining surplus across all still-unmet claims.
+    Unused reserve remains in the pool; it is not reassigned to self meals.
+    """
+    if model is None:return _allocate(pool,claims)
+    reserve=min(pool,_quantity(model['reserved_units'],'COMMONS_RESERVE',positive=True))
+    first={c['id']:v for c,v in _allocate(reserve,[c for c in claims if not c.get('self_meal')])}
+    remainder=[{**c,'requested_units':str(Decimal(c['requested_units'])-first.get(c['id'],Decimal(0)))} for c in claims]
+    second={c['id']:v for c,v in _allocate(pool-reserve,remainder)}
+    out=[(c,first.get(c['id'],Decimal(0))+second.get(c['id'],Decimal(0))) for c in sorted(claims,key=lambda c:c['id'])]
+    if (sum((v for c,v in out),Decimal(0))>pool or any(v>Decimal(c['requested_units']) for c,v in out)
+            or sum((v for c,v in out if c.get('self_meal')),Decimal(0))>pool-reserve):
+        raise ValueError('COMMONS_RESERVE_NONCONSERVATION')
+    return out
 
 
 def plan_supplemental_feeding(world,actors,allocation):
@@ -232,7 +262,10 @@ def settle_provisioning(world, actors, allocation, *, supplemental=None):
             claim for claim in items if
             origin in ("GIVER_HELD_FOOD","MUTUAL_AID_FOOD") or
             can_draw_shared_food(world,claim["giver"],loc)]
-        alloc=_allocate(pool,eligible_claims)
+        from .material_conjunction import commons_reserve_model
+        reserve_model=commons_reserve_model(world,loc) if origin=='MUTUAL_AID_FOOD' else None
+        alloc=_allocate_commons_with_reserve(pool,eligible_claims,reserve_model)
+        unrestricted={c['id']:v for c,v in _allocate(pool,eligible_claims)} if reserve_model else {}
         allowed_amounts={claim["id"]:amount for claim,amount in alloc}
         delivered=sum(allowed_amounts.values(),Decimal(0))
         changes.append((key,pool-delivered))
@@ -242,6 +275,7 @@ def settle_provisioning(world, actors, allocation, *, supplemental=None):
                     not can_draw_shared_food(world,claim["giver"],loc))
             requested=Decimal(claim["requested_units"])
             shortage=requested-amount
+            reserve_difference=max(Decimal(0),unrestricted.get(claim['id'],amount)-amount)
             # Provisional physiology: max 0.02 body nutrition per unit. It
             # does NOT certify a diet or infer hunger satisfaction from hours.
             recipient=claim["recipient"]
@@ -261,7 +295,10 @@ def settle_provisioning(world, actors, allocation, *, supplemental=None):
                 "uncovered_due_to_institutional_rights_units":(
                     float(requested) if denied else 0.0),
                 "uncovered_due_to_material_shortage_units":(
-                    0.0 if denied else float(shortage)),
+                    0.0 if denied else float(shortage-reserve_difference)),
+                **({'commons_reserve_basis':copy(reserve_model),
+                    'uncovered_due_to_reserved_allocation_units':float(reserve_difference),
+                    'comparison_to_unrestricted_proportional_rule_not_lived_loss':True} if reserve_model else {}),
                 "physical_stock_was_present_but_inaccessible":(
                     bool(denied and pool>0)),
                 "modeled_labor_hours":claim["modeled_labor_hours"],
@@ -273,6 +310,7 @@ def settle_provisioning(world, actors, allocation, *, supplemental=None):
                 "material_status":(
                     "OWN_PROVISION_COVERED_SUPPLEMENT" if requested==0 and claim['source_ref'] in supplemental else
                     "INSTITUTIONAL_RIGHTS_DENIED" if denied else
+                    "UNPROVISIONED_RESERVED_ALLOCATION" if amount==0 and reserve_difference>0 else
                     "FULLY_PROVISIONED" if shortage==0 else
                     "PARTIALLY_PROVISIONED" if amount>0 else
                     "UNPROVISIONED_NO_AVAILABLE_FOOD"),
@@ -464,7 +502,7 @@ def visitor_held_food_available(world, giver, location):
                 "food",0),"VISITOR_HELD_FOOD")>=1)
 
 
-def current_feeding_sources(world,giver,location):
+def current_feeding_sources(world,giver,location,*,self_meal=False):
     """Existing eligible sources, not another person's private stock or a promise.
 
     A sourcefree local practical power is not a claim of subjective
@@ -479,7 +517,7 @@ def current_feeding_sources(world,giver,location):
     if _quantity(world.get("holdings",{}).get(giver,{}).get("food",0),
                  "GIVER_HELD_FOOD")>=1:
         out.append("GIVER_HELD_FOOD")
-    if _quantity(site.get("mutual_aid_food",0),"INDEPENDENT_COMMONS_FOOD")>=1:
+    if commons_draw_available(world,location,self_meal=self_meal)>=1:
         out.append("MUTUAL_AID_FOOD")
     if (site.get("shared_household_food") is True
             and site.get("provisioning_rule")=="PROPORTIONAL_DECLARED_CLAIMS_R1"
@@ -529,7 +567,7 @@ def offer_self_meal_source_alternatives(world,access,option):
     default IDs and avoiding unnecessary semantic expansion.
     """
     if option.get("action")!="EAT":return []
-    sources=[s for s in current_feeding_sources(world,access.actor,access.location)
+    sources=[s for s in current_feeding_sources(world,access.actor,access.location,self_meal=True)
              if s!="SHARED_SITE_FOOD" or access.location=="home"]
     if len(sources)<2:return []
     out=[]
@@ -561,7 +599,7 @@ def settle_selected_self_meal(world,actor,location,source,selection_source):
     if (selection_source!="ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE"
             or type(source) is not str or source not in ORIGINS
             or (source=="SHARED_SITE_FOOD" and location!="home")
-            or source not in current_feeding_sources(world,actor,location)):
+            or source not in current_feeding_sources(world,actor,location,self_meal=True)):
         return "BLOCKED","SELECTED_SELF_MEAL_SOURCE_UNAVAILABLE",None
     before=_available(world,source,actor,location)
     after=before-Decimal(1)
@@ -580,6 +618,10 @@ def settle_selected_self_meal(world,actor,location,source,selection_source):
         "food_source":source,"pool_holder":actor if source=="GIVER_HELD_FOOD" else location,
         "pool_before":float(before),"pool_after":float(after),"consumed_units":1,
         "other_person_need_or_actor_intention_not_inferred":True,"grade":GRADE}
+    if source=="MUTUAL_AID_FOOD":
+        from .material_conjunction import commons_reserve_model
+        model=commons_reserve_model(world,location)
+        if model is not None:receipt["objective_commons_reserve_basis"]=model
     return "PERFORMED",outcome,receipt
 
 
@@ -631,8 +673,7 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
     else:
         # A collectively built store is not the controller's original pantry
         # and does not inherit that pantry's unilateral title.
-        commons=_quantity(world["sites"][location].get(
-            "mutual_aid_food",0),"INDEPENDENT_COMMONS_FOOD")
+        commons=commons_draw_available(world,location,self_meal=False)
         if commons>=1:
             origin="MUTUAL_AID_FOOD"
             next_food=commons-Decimal(1)
@@ -691,6 +732,10 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
         "grade":GRADE}
     if any(r.get("target_recipient_ref")==recipient for r in gate.get("evaluations",[])):
         receipt["objective_particular_recipient_gate_readset"]=copy(gate["readset"])
+    if origin=="MUTUAL_AID_FOOD":
+        from .material_conjunction import commons_reserve_model
+        model=commons_reserve_model(world,location)
+        if model is not None:receipt["objective_commons_reserve_basis"]=model
     if selected_food_source is not None:
         receipt.update(explicit_actor_selected_food_source=selected_food_source,
                        food_pool_holder=(giver if origin=="GIVER_HELD_FOOD" else location),

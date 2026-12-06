@@ -918,4 +918,145 @@ class HandoffCourt(unittest.TestCase):
         for bad in cases:
             with self.assertRaises(ValueError):expand_adult_history_decisions(packet,bad)
 
+
+    def test_paired_indexed_entrances_continuing_history_live_and_blind(self):
+        from dataclasses import replace
+        from copy import deepcopy
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.semantics import ValidatingSemanticService,CallbackLLMProvider
+        from um_sorok_organism.inference_handoffs import compare_paired_parent_probes
+        from test_h04_m1_adult_backfill import source,ANSWERS,QUESTIONS
+        from test_modern_generation_port_r28 import action,policy,event,retro
+        from continuing_life_r52 import ContinuingLife
+        import test_joined_generation_r33
+        import mii
+        results=[]
+        for base in (SONNET,DEEP):
+            prof=replace(base,adult_scaffold=True,blind_scaffold=True)
+            with self.subTest(family=prof.family),tempfile.TemporaryDirectory() as d:
+                root=Path(d);db=root/"life.sqlite";constructors=[];requests=[];live_requests=[]
+                def constructor(w):
+                    p=body(w)["actor_source_packet"];aid=p["actor_id"];constructors.append(aid)
+                    self.assertEqual(set(p["pseudo_respondent"]["answers"]),set(ANSWERS))
+                    self.assertEqual(p["pseudo_respondent"]["source_ref"],"fictional:"+aid)
+                    self.assertNotIn("fictional:"+("father" if aid=="mother" else "mother"),canonical(p))
+                    c=p["issued_practice_constraints"]["period-constraint"]
+                    self.assertEqual(c["operation"],"PRACTICE" if aid=="mother" else "WORK")
+                    plan={"periods":[{"id":"period","constraint_index":0,"start_age_day":7000,
+                        "end_age_day":8000,"participation_fraction":.5,"support_configuration":"ARRANGEMENT_UNRESOLVED"}],
+                        "formations":[{"period_indices":[0],"form":{"id":"formed","kind":"PRACTICE",
+                        "content":"A particular personally meaningful ordinary activity.",
+                        "object":"continuing contribution","cue_indices":[0],"operation_indices":[0],"location_indices":[0],"access":"tacit"},
+                        "project":{"id":"undertaking","object":"continue my contribution","motive":"something lasting","operation_indices":[0],"priority":.8}}],
+                        "relations":[]}
+                    return reply(prof,{"task":"adult_constructor","history":plan})
+                p=ExplicitJSONLLMProvider(**opts(prof),transport=constructor)
+                def source_for(a,op):
+                    row=source(op);row["source_ref"]="fictional:"+a
+                    row["answers"]=deepcopy(ANSWERS)
+                    if a=="father":row["answers"]["q001"]="more often"
+                    return row
+                packets={"mother":source_for("mother","PRACTICE"),"father":source_for("father","WORK")}
+                rt=ConstitutiveRuntime(str(db),semantic=ValidatingSemanticService(p))
+                rt.initialize_antecedent_adult("mother","Mother",packets["mother"],
+                    other_adults=[("father","Father",packets["father"])])
+                self.assertEqual(constructors,["mother","father"])
+                def local(task,p):
+                    if task=="actor_attempt":return {"task":task,"action":"WAIT"}
+                    if task=="development":return {"task":task,"candidates":[]}
+                    if task=="expression":return {"task":task,"surface":"Ordinary life."}
+                    raise AssertionError(task)
+                rt.semantic=ValidatingSemanticService(CallbackLLMProvider(local))
+                # Authored placement is actual native movement, not inferred cohabitation.
+                for a in ("mother","father"):
+                    self.assertEqual(rt.step(a,requested_action="MOVE",object_ref="workshop")["status"],"PERFORMED")
+                # The same actual morning arrangement remains perceivable for both adults.
+                rt.cue(kind="morning",tags=["morning_arrangement"],location="workshop",lasting_ticks=6)
+                born=rt.ledger.world()[1]["clock"]
+                sid=rt.register_family_pathways("mother",[{"id":"retained","source_ref":"fictional:family",
+                    "intersection_clock":born+2,"intersection_site":"workshop","conception_clock":born+3,"birth_clock":born+5,
+                    "counterpart_id":"father","counterpart_name":"Father","counterpart_packet":None,
+                    "child_id":"nadia","child_name":"Nadia","prior_shared_effects":"RETAIN_EXISTING_ACTUAL_HISTORY"}])["source_seal_id"]
+                def probes():
+                    services={};seen=[]
+                    for aid in ("mother","father"):
+                        def transport(w,aid=aid):
+                            doc=body(w)["actor_source_packet"];seen.append(aid)
+                            self.assertEqual(doc["actor"]["actor_id"],aid)
+                            self.assertNotIn("pseudo_respondent",doc);self.assertNotIn("answers",doc["actor"])
+                            self.assertEqual(doc["instrument"],QUESTIONS)
+                            keys=sorted(doc["evidence_roster"]);idx=keys.index("form:formed")
+                            forms=doc["actor"]["acquired_non_questionnaire_forms"]
+                            # Deliberately compare to different fixture targets only AFTER readout.
+                            value=1 if "WORK" in forms["formed"]["enables"] else 0
+                            return reply(prof,{"task":"blind_adult_interview","bundles":[[idx]],"answers":[[value,0],None,None]})
+                        services[aid]=ValidatingSemanticService(ExplicitJSONLLMProvider(**opts(prof),transport=transport))
+                    report=compare_paired_parent_probes(rt,{a:QUESTIONS for a in packets},
+                        {a:v["answers"] for a,v in packets.items()},services,sourcefree_attested=True)
+                    self.assertEqual(seen,["father","mother"])
+                    self.assertEqual(report["joint_correspondence"],"NOT_EVALUATED")
+                    self.assertEqual([report["parents"][a]["counts"] for a in packets],
+                        [{"FIXTURE_EXACT_MATCH":1,"FIXTURE_EXACT_MISMATCH":0,"ABSTAINED":2}]*2)
+                    return report
+                before=probes()
+                def history(w):
+                    req=body(w);requests.append(req);ctx=req["context"];clock=ctx["clock"]
+                    if req["mode"]=="TERMINAL":return reply(prof,{"retrospective":retro(req),"prospective":None})
+                    self.assertIn("CONTINUING ADULT AND FAMILY LIFE",system(w))
+                    self.assertNotIn("pseudo_respondent",canonical(req))
+                    def row(label,delta,a,acts,span=0):
+                        return event(ctx,label,clock+delta,a,{a:policy(acts)},span=span)
+                    if len(requests)==1:
+                        first=row("father-work",1,"father",[action("WORK",{"project_id":"undertaking"}),action("WAIT")])
+                        second=row("mother-practice",2,"mother",[action("PRACTICE",{"project_id":"undertaking"}),action("WAIT")])
+                        second["circumstances"]["family"]={"kind":"INTERSECTION","source_seal_id":sid,"pathway_id":"retained"}
+                        third=row("directed-encounter",3,"father",[action("PLEDGE_CARE",{"world_request":{"addressed_party_ref":"mother"}}),action("WAIT")])
+                        third["circumstances"]["family"]={"kind":"CONCEPTION","source_seal_id":sid}
+                        fourth=event(ctx,"birth",clock+5,"mother",{},span=2);fourth["operation"]="REALIZE_FAMILY_BIRTH"
+                        fourth["circumstances"]["family"]={"kind":"BIRTH","source_seal_id":sid}
+                        rows=[first,second,third,fourth]
+                    else:
+                        rows=[row("mother-rest",1,"mother",[action("REST"),action("WAIT")]),
+                              row("father-rest",2,"father",[action("REST"),action("WAIT")]),
+                              row("child-orientation",3,"nadia",[action("ORIENT"),action("WAIT")])]
+                    return reply(prof,{"retrospective":retro(req),"prospective":rows})
+                def live(w):
+                    req=body(w);live_requests.append(req)
+                    self.assertIn("CONTINUING ADULT AND FAMILY LIFE",system(w))
+                    self.assertNotIn("pseudo_respondent",canonical(req))
+                    return reply(prof,{"policies":{a:policy([action("REST"),action("WAIT")]) if a==req["principal"] else policy([])
+                        for a in [req["principal"],*req["peer_tips"]]}})
+                hp=ExplicitDevelopmentalCheckpointProvider(**opts(prof),sourcefree_checkpoint_attested=True,transport=history)
+                lp=ExplicitLiveTurnProvider(**opts(prof),sourcefree_live_attested=True,transport=live)
+                def open_life():return ContinuingLife(rt,root/"operator","mother",historical_provider=hp,
+                    live_provider=lp,sourcefree_attested=True,family_sources=(sid,),mii_module=mii)
+                life=open_life()
+                try:
+                    batch=life.historical_checkpoint()
+                    self.assertEqual([x["objective"]["attempt"] for x in batch["records"][:3]],["WORK","PRACTICE","PLEDGE_CARE"])
+                    self.assertEqual(rt.ledger.world()[1]["family_genesis"]["stage"],"CHILD_BORN")
+                    self.assertEqual(set(rt.ledger.actors()),{"mother","father","nadia"})
+                    life.historical_checkpoint();life.finish_history();prefix=rt.ledger.events()
+                    self.assertEqual(rt.ledger.world()[1]["accounts"]["father"],.25)
+                    self.assertEqual(constructors,["mother","father"])
+                finally:life.close();rt.close()
+                rt=ConstitutiveRuntime(str(db));life=open_life()
+                try:
+                    life.independent_absent_beat();life.resume_history();life.finish_history()
+                    self.assertEqual(rt.ledger.events()[:len(prefix)],prefix)
+                    after=probes()
+                    self.assertNotEqual(before["native_head"],after["native_head"])
+                    self.assertEqual(constructors,["mother","father"])
+                    self.assertEqual(len(live_requests),1)
+                    self.assertEqual(len(requests),5)
+                    self.assertTrue(rt.verify()["valid"])
+                    self.assertFalse(life.status()["held"])
+                    results.append({"family":prof.family,"constructors":len(constructors),"historical_calls":len(requests),
+                        "live_calls":len(live_requests),"blind_calls":4,"native":digest({"actors":rt.ledger.actors(),
+                        "world":rt.ledger.world(),"events":rt.ledger.events()})})
+                finally:life.close();rt.close()
+        self.assertEqual(len(results),2)
+        self.assertEqual(results[0]["native"],results[1]["native"])
+        print("HANDOFF_R8_PAIRED_LIFE",canonical(results))
+
 if __name__=="__main__":unittest.main()
