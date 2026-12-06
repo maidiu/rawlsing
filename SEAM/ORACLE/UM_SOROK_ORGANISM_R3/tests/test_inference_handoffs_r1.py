@@ -274,18 +274,28 @@ class HandoffCourt(unittest.TestCase):
         from test_continuing_life_r52 import Live
         from continuing_life_r52 import ContinuingLife
         from um_sorok_organism.runtime import ConstitutiveRuntime
-        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions
+        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions,expand_checkpoint_wire_request
         import mii
         results=[]
-        for base,principal_abi in ((SONNET,False),(DEEP,False),(SONNET,True),(DEEP,True)):
-            profile=replace(base,checkpoint_scaffold=True,checkpoint_principal_policy=principal_abi)
+        for base,principal_abi,reuse in ((SONNET,False,False),(DEEP,False,False),(SONNET,True,False),(DEEP,True,False),
+                                         (SONNET,False,True),(DEEP,True,True)):
+            profile=replace(base,checkpoint_scaffold=True,checkpoint_principal_policy=principal_abi,
+                            checkpoint_situated_reuse=reuse)
             with tempfile.TemporaryDirectory() as d:
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
                 first=joined.LifeCheckpoint(sid);second=joined.LifeCheckpoint(sid,resumed=True);l=Live()
-                compressed=[];full=[];terminal_savings=[]
+                compressed=[];full=[];terminal_savings=[];situated_savings=[]
                 def hist(w):
-                    r=body(w)
+                    from um_sorok_organism import inference_handoffs as ih
+                    from um_sorok_organism.live_psychological_llm import _CHECKPOINT_INSTRUCTIONS
+                    r=expand_checkpoint_wire_request(body(w))
+                    if "checkpoint_situated_references" in body(w):
+                        self.assertTrue(reuse)
+                        self.assertIn("SAME-CALL SITUATED REFERENCES",system(w))
+                        old,_=ih.compile_wire(profile,"developmental_checkpoint",r,_CHECKPOINT_INSTRUCTIONS,r,8192,"max_tokens")
+                        saved=len(canonical(old).encode())-len(canonical(w).encode())
+                        self.assertGreater(saved,0);situated_savings.append(saved)
                     native=(first if len(first.requests)<4 else second).call(r)
                     ret=native["retrospective"];pros=native["prospective"]
                     semantic={"retrospective":None if ret is None else [v["interpretations"] for v in ret["impressions"]],
@@ -311,7 +321,7 @@ class HandoffCourt(unittest.TestCase):
                         self.assertIn("INTERPRET_ONLY or ABSTAIN",system(w))
                         self.assertNotIn("Typed formation extensions",system(w))
                     self.assertNotIn("The retrospective object must",system(w))
-                    if r["mode"]=="TERMINAL" and not principal_abi:
+                    if r["mode"]=="TERMINAL" and not principal_abi and not reuse:
                         from um_sorok_organism import inference_handoffs as ih
                         from um_sorok_organism.live_psychological_llm import _CHECKPOINT_INSTRUCTIONS
                         with patch.object(ih,"checkpoint_principal_instructions",
@@ -354,6 +364,9 @@ class HandoffCourt(unittest.TestCase):
                     self.assertEqual(sum(g["attempts"] for g in econ["groups"].values()),7)
                     self.assertEqual(sum(g["compiled_body_bytes"] for g in econ["groups"].values()),
                         sum(r["request_bytes"] for r in receipts))
+                    print("HANDOFF_R13_SITUATED "+canonical({"family":profile.family,"principal_abi":principal_abi,
+                        "reuse":reuse,"saved_bytes":sum(situated_savings),"projected_calls":len(situated_savings),
+                        "refs":sum(r.get("situated_reference_count",0) for r in receipts),"wire_bytes":sum(r["request_bytes"] for r in receipts)}))
                     print("HANDOFF_R12_WIRE "+canonical({"family":profile.family,
                         "principal_abi":principal_abi,"terminal_savings":terminal_savings,"accounting":econ}))
                     results.append({"family":profile.family,"calls":7,"semantic_response_bytes":sum(compressed),
@@ -362,6 +375,61 @@ class HandoffCourt(unittest.TestCase):
                 finally:life.close();rt.close()
         self.assertEqual(len({r["native_state"] for r in results}),1)
         print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
+
+
+    def test_situated_reference_strict_inverse_and_terminal_grammar(self):
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import (compile_checkpoint_situated_references,
+            expand_checkpoint_wire_request,_situated_project_course,_situated_pressures)
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.live_psychological_llm import _CHECKPOINT_INSTRUCTIONS
+        project={"id":"p","object":"particular object "*20,"motive":"particular motive "*20,
+                 "recruitment_basis":["r"*120]}
+        actor={"projects":[project],"current_situated":{"actor":"a","clock":3,"candidate_actions":[]}}
+        c=_situated_project_course(actor,"p")
+        a={"action":"WORK","basis":["b"*150],"support_currents":["c"*180],
+           "project_courses":[copy(c)],"practical_alternatives":[]}
+        a["practical_alternatives"]=[{"option_id":"1","recruitment_pressures":_situated_pressures(a),
+            "anticipated_difference":{"feature":"different object "*24}},
+            {"option_id":"2","recruitment_pressures":_situated_pressures(a),
+            "anticipated_difference":{"feature":"different object "*24}}]
+        a["practical_alternatives"][1]["recruitment_pressures"]["psychodynamic_status"]="NOT_EQUAL"
+        actor["current_situated"]["candidate_actions"]=[a,copy(a)]
+        other=copy(actor);other["current_situated"]["actor"]="other";other["projects"]=[]
+        native={"mode":"TERMINAL","context":{"actor_contexts":{"a":actor,"other":other},
+            "selected_exact_analytic_reads":[]},"previous":{"events":[]}}
+        original=canonical(native)
+        wire,count=compile_checkpoint_situated_references(native)
+        self.assertGreater(count,0);self.assertEqual(canonical(native),original)
+        self.assertEqual(canonical(expand_checkpoint_wire_request(wire)),original)
+        ac=wire["context"]["actor_contexts"]["a"];oc=wire["context"]["actor_contexts"]["other"]
+        self.assertEqual(ac["current_situated"]["candidate_actions"][0]["project_courses"][0],
+            {"project_id":"p","$project_course":True})
+        self.assertEqual(oc["current_situated"]["candidate_actions"][0]["project_courses"][0],c)
+        self.assertEqual(ac["current_situated"]["candidate_actions"][0]["practical_alternatives"][0]["recruitment_pressures"],
+            {"$option_pressures":True})
+        for mutate in (
+            lambda x:x["context"]["actor_contexts"]["a"]["current_situated"]["candidate_actions"][0]["project_courses"][0].update(project_id="missing"),
+            lambda x:x["context"]["actor_contexts"]["a"]["current_situated"]["candidate_actions"][0]["project_courses"][0].update(extra=True),
+            lambda x:x["context"]["actor_contexts"]["a"]["current_situated"]["candidate_actions"][0]["practical_alternatives"][0].update(anticipated_difference={"$situated_value":True}),
+            lambda x:x["context"]["actor_contexts"]["a"]["current_situated"]["candidate_actions"][0].update(arbitrary={"$situated_value":0}),
+            lambda x:x["context"]["actor_contexts"]["a"]["situated_wire_values"].append({"field":"basis","value":[]}),
+            lambda x:x.update(checkpoint_situated_references=1)):
+            bad=copy(wire);mutate(bad)
+            with self.assertRaises(ValueError):expand_checkpoint_wire_request(bad)
+        for base in (SONNET,DEEP):
+            p=replace(base,checkpoint_scaffold=True,checkpoint_situated_reuse=True)
+            out,_=compile_wire(p,"developmental_checkpoint",native,_CHECKPOINT_INSTRUCTIONS,wire,8192,"max_tokens")
+            self.assertIn("SAME-CALL SITUATED REFERENCES",system(out))
+            self.assertIn("INTERPRET_ONLY or ABSTAIN",system(out))
+            self.assertNotIn("Typed formation extensions",system(out))
+            # R10 rule must also survive terminal ABI reduction.
+            projected=copy(wire);projected["checkpoint_context_references"]=[]
+            out,_=compile_wire(p,"developmental_checkpoint",native,_CHECKPOINT_INSTRUCTIONS,projected,8192,"max_tokens")
+            self.assertIn("SAME-CALL CHECKPOINT REFERENCES",system(out))
+        colliding=copy(native);colliding["context"]["actor_contexts"]["a"]["current_situated"]["arbitrary"]={"$situated_value":0}
+        projected,n=compile_checkpoint_situated_references(colliding)
+        self.assertEqual(n,0);self.assertEqual(projected,colliding)
 
 
     def test_development_indexed_semantic_decisions_actual_owner_course(self):
