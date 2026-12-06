@@ -363,7 +363,8 @@ def prompt(profile, task, packet, incumbent):
     rows=[BY_ID[i] for i in ids]
     scaffold=task=="developmental_checkpoint" and profile.checkpoint_scaffold
     principal_abi=scaffold and profile.checkpoint_principal_policy
-    if principal_abi:incumbent=checkpoint_principal_instructions(incumbent,packet["mode"])
+    if principal_abi or (scaffold and packet.get("mode")=="TERMINAL"):
+        incumbent=checkpoint_principal_instructions(incumbent,packet["mode"])
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)

@@ -293,10 +293,13 @@ def _practice_charter(world):
         raise ValueError('PRACTICE_OPENING_CAPACITY_CHARTER_MISMATCH')
     if c is None:return None
     required={'id','source_ref','duration_ticks'}
-    optional={'material_minimum_condition','concurrent_places'}
+    optional={'material_minimum_condition','concurrent_places','reassign_station_within_place'}
     if (type(c) is not dict or not required<=set(c) or set(c)-required-optional
             or ('concurrent_places' in c and
                 (type(c['concurrent_places']) is not int or not 1<=c['concurrent_places']<=64))
+            or ('reassign_station_within_place' in c and
+                (c['reassign_station_within_place'] is not True or
+                 not {'material_minimum_condition','concurrent_places'}<=set(c)))
             or ('material_minimum_condition' in c and
                 (type(c['material_minimum_condition']) not in (int,float) or
                  not math.isfinite(c['material_minimum_condition']) or
@@ -352,10 +355,11 @@ def _station_basis(world,learner,ref,before_clock,inspection_clock=None):
             'station_inspection_clock':at,'station_inspection_cue_ref':signs[0]['id']}
 
 
-def _opening_identity(world,c,actor,support,start,station):
+def _opening_identity(world,c,actor,support,start,station,*,replaces=None,end=None):
     basis={'world':world['id'],'procedure':c['id'],'source':c['source_ref'],
         'learner':actor,'supporter':support,'clock':start,**station}
     if 'concurrent_places' in c:basis['capacity_policy']=c
+    if replaces is not None:basis.update(replaces_opening_ref=replaces,effective_until=end)
     return stable_id('actual_hall_practice_opening',basis)
 
 
@@ -369,6 +373,34 @@ def practice_opening_station_conditions(world,actor,clause):
             if r.get('kind')==PRACTICE_OPENING_KIND and r.get('actor')==actor
             and r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref']
             and type(r.get('station_object_ref')) is str]
+
+
+def _practice_opening_operative_ends(rows,c):
+    """Retain the original grant and tenure; a qualified successor changes
+    only the operative station within that tenure, never the number of places.
+    Every predecessor is unique and earlier; no fork or cross-learner transfer.
+    """
+    by_ref={r['id']:r for r in rows}
+    ends={r['id']:r['effective_until'] for r in rows}
+    replaced=set()
+    for row in rows:
+        if 'replaces_opening_ref' not in row:continue
+        ref=row['replaces_opening_ref']
+        old=by_ref.get(ref) if type(ref) is str else None
+        if (not c.get('reassign_station_within_place') or old is None or ref in replaced
+                or old['actor']!=row['actor']
+                or not old['effective_from']<row['effective_from']<=old['effective_until']
+                or old['effective_until']!=row['effective_until']
+                or old['station_object_ref']==row['station_object_ref']):
+            raise ValueError('PRACTICE_OPENING_INVALID_STATION_SUCCESSION')
+        replaced.add(ref)
+        ends[ref]=row['effective_from']-1
+    return ends
+
+
+def _active_practice_rows(rows,c,clock):
+    ends=_practice_opening_operative_ends(rows,c)
+    return [r for r in rows if r['effective_from']<=clock<=ends[r['id']]]
 
 
 def _qualified_practice_opening_rows(world,c,actor=None):
@@ -395,10 +427,15 @@ def _qualified_practice_opening_rows(world,c,actor=None):
                 raise ValueError('PRACTICE_OPENING_NO_EXACT_STATION_BASIS')
         elif any(k.startswith('station_') for k in r):
             raise ValueError('PRACTICE_OPENING_UNEXPECTED_STATION')
-        if (type(start) is not int or type(end) is not int or start<1
-                or end!=start+c['duration_ticks']-1 or type(support) is not str or support==learner
+        replaces=r.get('replaces_opening_ref')
+        if ('replaces_opening_ref' in r and (not c.get('reassign_station_within_place') or
+                type(replaces) is not str or not replaces)):
+            raise ValueError('PRACTICE_OPENING_INVALID_STATION_SUCCESSION')
+        if (type(start) is not int or type(end) is not int or start<1 or end<start
+                or (replaces is None and end!=start+c['duration_ticks']-1)
+                or type(support) is not str or support==learner
                 or r.get('source_ref')!=r.get('id')
-                or r.get('id')!=_opening_identity(world,c,learner,support,start,station)):
+                or r.get('id')!=_opening_identity(world,c,learner,support,start,station,replaces=replaces,end=end)):
             raise ValueError('PRACTICE_OPENING_INVALID_ACTUAL_RECORD')
         # The position record must retain the actual relation and event that
         # produced it. An ordinary authored RECORDED_POSITION is not this
@@ -428,10 +465,11 @@ def _qualified_practice_opening_rows(world,c,actor=None):
         # Inclusive intervals: expiration releases a place at end + 1, not
         # when somebody leaves the hall, changes purpose or stops exercising.
         # Validate the entire retained allocation, not just today's count.
+        ends=_practice_opening_operative_ends(rows,c)
         changes=[]
         for r in rows:
             changes.extend(((r['effective_from'],1,r['actor']),
-                            (r['effective_until']+1,-1,r['actor'])))
+                            (ends[r['id']]+1,-1,r['actor'])))
         occupied=set()
         for _,delta,learner in sorted(changes):
             if delta<0:
@@ -450,7 +488,7 @@ def practice_opening_predicate(world,actor,location,clause):
     if c is None or c['id']!=clause['procedure_ref'] or location!='hall':
         return ('UNKNOWN','NO_CURRENT_QUALIFIED_PRACTICE_PROCEDURE')
     rows=_qualified_practice_opening_rows(world,c,actor)
-    active=[r for r in rows if r['actor']==actor and r['effective_from']<=world['clock']<=r['effective_until']]
+    active=[r for r in _active_practice_rows(rows,c,world['clock']) if r['actor']==actor]
     if len(active)>1:raise ValueError('PRACTICE_OPENING_AMBIGUOUS_ACTIVE_RECORD')
     if not active:return ('NOT_MET','NO_ACTIVE_PRACTICE_OPENING')
     if 'material_minimum_condition' in c:
@@ -491,19 +529,26 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
     if site.get('access')!='public' and (aid not in grants or support not in grants):return None
     clause={'kind':'INSTITUTIONAL_PRACTICE_OPENING','procedure_ref':c['id']}
     practice_opening_predicate(world,aid,location,clause)
-    # A broken station does not authorize an overlapping substitute grant.
-    if any(r.get('kind')==PRACTICE_OPENING_KIND and r.get('actor')==aid and
-           r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref'] and
-           r['effective_from']<=now<=r['effective_until'] for r in world.get('positioned_material_records',[])):
-        return None
     start=now+1;end=start+c['duration_ticks']-1
-    if 'concurrent_places' in c:
-        rows=_qualified_practice_opening_rows(world,c,aid)
-        # Existing actual openings precede the present act; do not preempt
-        # another life or borrow its place. A successful SING/MAKE_SPACE is
-        # still successful when the separate institutional opening is denied.
-        if sum(r['effective_from']<=start<=r['effective_until'] for r in rows)>=c['concurrent_places']:
-            return None
+    rows=_qualified_practice_opening_rows(world,c,aid)
+    active=_active_practice_rows(rows,c,start)
+    own=[r for r in active if r['actor']==aid]
+    if len(own)>1:raise ValueError('PRACTICE_OPENING_AMBIGUOUS_ACTIVE_RECORD')
+    replaces=None
+    if own:
+        # Reassignment is itself another actual independently settled
+        # cultural act under an explicit charter. It cannot renew tenure,
+        # release a place for someone else, or silently substitute a tool.
+        if (not c.get('reassign_station_within_place') or
+                principal.object_ref==own[0].get('station_object_ref')):return None
+        replaces=own[0]['id'];end=own[0]['effective_until']
+    elif 'concurrent_places' in c and len(active)>=c['concurrent_places']:
+        return None
+    # Legacy unbounded and ordinary fixed charters retain their old policy
+    # against renewal while the existing grant is still current.
+    if not c.get('reassign_station_within_place') and any(
+            r['actor']==aid for r in _active_practice_rows(rows,c,now)):
+        return None
     station={}
     if 'material_minimum_condition' in c:
         station=_station_basis(world,aid,principal.object_ref,start)
@@ -518,7 +563,7 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
         condition=_material_condition(world,location,{'kind':'MATERIAL_OBJECT_CONDITION',
             'object_ref':station['station_object_ref'],'minimum_condition':c['material_minimum_condition']})
         if condition[0]!='MET':return None
-    ref=_opening_identity(world,c,aid,support,start,station)
+    ref=_opening_identity(world,c,aid,support,start,station,replaces=replaces,end=end)
     row={'id':ref,'kind':PRACTICE_OPENING_KIND,'actor':aid,'field':PRACTICE_OPENING_FIELD,
          'value':c['id'],'source_ref':ref,'procedure_source_ref':c['source_ref'],
          'support_actor':support,'effective_from':start,'effective_until':end,
@@ -526,6 +571,7 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
          'rule_ref':rules[0]['id'],**station,'no_motive_learning_or_future_participation_inferred':True,'grade':GRADE}
     if 'concurrent_places' in c:
         row['capacity_policy']=dict(c)
+    if replaces is not None:row['replaces_opening_ref']=replaces
     if any(r.get('id')==ref for r in world.get('positioned_material_records',[])):
         raise ValueError('PRACTICE_OPENING_DUPLICATE_SOURCE')
     world.setdefault('positioned_material_records',[]).append(row)

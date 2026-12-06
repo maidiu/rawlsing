@@ -224,7 +224,7 @@ def selected_rows(document,*,per_task=1,tasks=None):
 
 
 def compare_frozen(document,arms,*,per_task=1,tasks=None,sequence_ids=None,
-                   rotate_arms=False,on_observation=None):
+                   rotate_arms=False,on_observation=None,include_wire_attribution=False):
     """Matched frozen proposal workloads, not owner admission or life equivalence.
 
     No choice of winner, auto escalation, retry, or psychological rating.
@@ -240,6 +240,7 @@ def compare_frozen(document,arms,*,per_task=1,tasks=None,sequence_ids=None,
                 or len(set(sequence_ids))!=len(sequence_ids)):
             raise ValueError("LAB_SEQUENCE_SELECTION")
         rows=[all_rows[i] for i in sequence_ids]
+    if type(include_wire_attribution) is not bool:raise ValueError("LAB_WIRE_ATTRIBUTION_FLAG")
     if type(rotate_arms) is not bool or (on_observation is not None and not callable(on_observation)):
         raise ValueError("LAB_COMPARISON_OPTIONS")
     if type(arms) is not dict or not arms:raise ValueError("LAB_ARMS_REQUIRED")
@@ -283,7 +284,15 @@ def compare_frozen(document,arms,*,per_task=1,tasks=None,sequence_ids=None,
             "workload_sha256":document["sha256"],
             "source_head":document["payload"]["source_head"],
             "scope":"PROPOSAL_ONLY_NOT_ADMITTED_DEVELOPMENT",
-            "observations":observations,"totals":summarize(observations)}
+            "observations":observations,"totals":summarize(observations),
+            **({"wire_attribution":_wire_comparison_totals(observations)} if include_wire_attribution else {})}
+
+def _wire_comparison_totals(observations):
+    from .wire_economy import summarize_wire_receipts
+    arms={}
+    for row in observations:
+        arms.setdefault(row["arm"],[]).append(row.get("metric") or {"task":row["task"]})
+    return {name:summarize_wire_receipts(rows) for name,rows in arms.items()}
 
 
 def summarize(observations):
