@@ -210,6 +210,59 @@ class HandoffCourt(unittest.TestCase):
         for bad in cases:
             with self.assertRaises(ValueError):expand_checkpoint_decisions(r,bad)
 
+    def test_principal_policy_f02_regression_and_actor_boundary(self):
+        from copy import deepcopy
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import (
+            expand_checkpoint_principal_decisions,expand_checkpoint_decisions)
+        from um_sorok_organism.live_psychological_llm import _CHECKPOINT_INSTRUCTIONS
+        r={"mode":"BOOTSTRAP","context":{"clock":20,"source_ref":"s",
+            "actor_contexts":{"a":{},"b":{}}},"previous":None}
+        own={"actions":[{"action":"WAIT"}],"formation":{"base":"LOCAL","rules":[]}}
+        peer={"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}
+        legacy={"retrospective":None,"prospective":[{"principal":"a",
+            "operation":"CONTINUE_ACTOR_LIFE","circumstances":{"policies":{"a":own,"b":peer}}}
+            for _ in range(3)]}
+        semantic={"retrospective":None,"prospective":[{"principal":"a",
+            "operation":"CONTINUE_ACTOR_LIFE","principal_policy":{"actions":[{"action":"WAIT"}],
+            "formation":{"base":"LOCAL"}},"other_policies":[{"actor":"b","policy":peer}],
+            "circumstances":{}} for _ in range(3)]}
+        expected=expand_checkpoint_decisions(r,legacy)
+        self.assertEqual(expand_checkpoint_principal_decisions(r,semantic),expected)
+        self.assertNotIn("rules",semantic["prospective"][0]["principal_policy"]["formation"])
+        bad=[]
+        # F02 reported shape: a policy body in the actor-map slot, plus omitted rules.
+        f02=deepcopy(legacy);f02["prospective"][0]["circumstances"]["policies"]={"actions":[{"action":"WAIT"}],"formation":{"base":"LOCAL"}}
+        bad.append(f02)
+        for key,value in (("principal","foreign"),("other_policies",[{"actor":"a","policy":peer}]),
+                          ("other_policies",[{"actor":"foreign","policy":peer}]),("principal_policy",[]),
+                          ("circumstances",{"policies":{}})):
+            x=deepcopy(semantic);x["prospective"][0][key]=value;bad.append(x)
+        for x in bad:
+            with self.assertRaises(ValueError):expand_checkpoint_principal_decisions(r,x)
+        for base in (SONNET,DEEP):
+            with self.assertRaises(ValueError):replace(base,checkpoint_principal_policy=True)
+            p=replace(base,checkpoint_scaffold=True,checkpoint_principal_policy=True)
+            wire,_=compile_wire(p,"developmental_checkpoint",r,_CHECKPOINT_INSTRUCTIONS,r,8192,"max_tokens")
+            self.assertIn('"principal_policy"',system(wire))
+            self.assertIn('"other_policies"',system(wire))
+            self.assertIn('"actions":[{"action":"WAIT"}]',system(wire))
+            self.assertEqual(body(wire),r)
+            provider=ExplicitDevelopmentalCheckpointProvider(**opts(p),
+                sourcefree_checkpoint_attested=True,transport=lambda w:reply(p,semantic))
+            r["context"]["grade"]="PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
+            self.assertEqual(provider.call(r),expand_checkpoint_decisions(r,legacy))
+            receipt=provider.usage_snapshot()["receipts"][-1]
+            self.assertEqual(receipt["checkpoint_response_abi"],"PRINCIPAL_POLICY_V2")
+            terminal={"mode":"TERMINAL","context":r["context"],
+                      "previous":{"batch_id":"b","history_hash":"h","events":[{"event_id":"e"}]}}
+            w,_=compile_wire(p,"developmental_checkpoint",terminal,_CHECKPOINT_INSTRUCTIONS,terminal,8192,"max_tokens")
+            self.assertNotIn("Typed formation extensions",system(w))
+            self.assertNotIn("historically_possible_repair_techniques",system(w))
+            self.assertIn("No REHEARSE",system(w))
+            self.assertEqual(expand_checkpoint_principal_decisions(terminal,{"retrospective":[[]],"prospective":None}),
+                             expand_checkpoint_decisions(terminal,{"retrospective":[[]],"prospective":None}))
+
     def test_actual_scaffold_history_live_resume(self):
         import sys
         from dataclasses import replace
@@ -221,11 +274,11 @@ class HandoffCourt(unittest.TestCase):
         from test_continuing_life_r52 import Live
         from continuing_life_r52 import ContinuingLife
         from um_sorok_organism.runtime import ConstitutiveRuntime
-        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions
+        from um_sorok_organism.inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions
         import mii
         results=[]
-        for base in (SONNET,DEEP):
-            profile=replace(base,checkpoint_scaffold=True)
+        for base,principal_abi in ((SONNET,False),(DEEP,False),(SONNET,True),(DEEP,True)):
+            profile=replace(base,checkpoint_scaffold=True,checkpoint_principal_policy=principal_abi)
             with tempfile.TemporaryDirectory() as d:
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
@@ -241,13 +294,19 @@ class HandoffCourt(unittest.TestCase):
                                    "circumstances":v["circumstances"],
                                    **({"span":v["interval"]["span"]} if v.get("interval") else {})}
                                   for v in pros]}
-                    expanded=expand_checkpoint_decisions(r,semantic)
+                    if principal_abi and pros:
+                        for v in semantic["prospective"]:
+                            c=dict(v["circumstances"]);policies=c.pop("policies")
+                            v["circumstances"]=c;v["principal_policy"]=policies.get(v["principal"])
+                            v["other_policies"]=[{"actor":a,"policy":p} for a,p in policies.items() if a!=v["principal"]]
+                    expanded=(expand_checkpoint_principal_decisions if principal_abi else expand_checkpoint_decisions)(r,semantic)
                     if pros:
                         for a,b in zip(pros,expanded["prospective"]):
                             self.assertEqual({k:v for k,v in a.items() if k!="event_id"},
                                              {k:v for k,v in b.items() if k!="event_id"})
                     self.assertEqual(expanded["retrospective"],ret)
-                    self.assertIn("INSIDE circumstances",system(w))
+                    if not principal_abi or r["mode"]!="TERMINAL":
+                        self.assertIn("INSIDE circumstances",system(w))
                     self.assertNotIn("The retrospective object must",system(w))
                     full.append(len(canonical(native).encode()))
                     compressed.append(len(canonical(semantic).encode()))
@@ -271,13 +330,14 @@ class HandoffCourt(unittest.TestCase):
                     self.assertTrue(rt.verify()["valid"])
                     self.assertFalse(life.status()["held"])
                     self.assertEqual(len(hp.usage_snapshot()["receipts"]),6)
-                    self.assertTrue(all(x["checkpoint_response_abi"]=="SEMANTIC_DECISIONS_V1" for x in hp.usage_snapshot()["receipts"]))
-                    self.assertLess(sum(compressed),sum(full))
+                    abi="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
+                    self.assertTrue(all(x["checkpoint_response_abi"]==abi for x in hp.usage_snapshot()["receipts"]))
+                    if not principal_abi:self.assertLess(sum(compressed),sum(full))
                     results.append({"family":profile.family,"calls":7,"semantic_response_bytes":sum(compressed),
                         "native_response_bytes":sum(full),"native_state":digest({"actors":rt.ledger.actors(),
                             "world":rt.ledger.world(),"events":rt.ledger.events()})})
                 finally:life.close();rt.close()
-        self.assertEqual(results[0]["native_state"],results[1]["native_state"])
+        self.assertEqual(len({r["native_state"] for r in results}),1)
         print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
 
 
