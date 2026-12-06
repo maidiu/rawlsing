@@ -80,7 +80,8 @@ from .care_commitment_genesis import (
     conserve_costly_offered_care,candidate_care_commitment,possible_all_care_practice_revisions)
 from .cultural_mediation import (
     conserve_personally_heard_reference,
-    possible_cultural_object_inquiry,possible_reference_revision)
+    possible_cultural_object_inquiry,possible_reference_revision,
+    freeze_exercised_cultural_inquiry,possible_exercised_cultural_inquiry_sources)
 from .social_vocal_development import (
     conserve_reciprocated_vocal_turn,possible_vocal_coordination)
 from .labor_dependency import register_work_regime
@@ -1366,7 +1367,9 @@ class ConstitutiveRuntime:
                 and q['operation']==own and q['project_ref'] in own_selection.get('project_ids',
                     [own_selection.get('project_id')])]
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
+            cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'selected_cultural_inquiry_analytic_only':cultural_use} if cultural_use else {}),
                 **({'selected_exercised_affect_candidates_analytic_only':affect_sources} if affect_sources else {}),
                 **({'pre_event_formed_course_sources_analytic_only':formed_courses} if formed_courses else {}),
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
@@ -1593,6 +1596,8 @@ class ConstitutiveRuntime:
                    if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_changed_formed_encounters':changed_encounters}
                     if (changed_encounters:=possible_changed_formed_encounters(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_cultural_inquiry_sources':cultural_sources}
+                    if (cultural_sources:=possible_exercised_cultural_inquiry_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_coregulation_sources':coregulation_sources}
                     if (coregulation_sources:=possible_exercised_coregulation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_affect_sources':affect_sources}

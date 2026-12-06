@@ -254,6 +254,8 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not exercised_affect_uses_standing(owner,formation):return False
     from .co_regulation_history import exercised_coregulation_uses_standing
     if not exercised_coregulation_uses_standing(owner,formation):return False
+    from .cultural_mediation import exercised_cultural_inquiry_uses_standing
+    if not exercised_cultural_inquiry_uses_standing(owner,formation):return False
     if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation) or not changed_encounter_standing(owner,formation):return False
     # Retain differentiated owners: no current access or activity status is
     # manufactured from a standing result. Only consult owners with a basis.
@@ -300,7 +302,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -462,6 +464,12 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         coregulation_use=_unique([u for u in possible_exercised_coregulation_sources(actor,experience,event_ref)
                          if u['id']==basis['exercised_coregulation_source_ref'] and u['episode_ref'] in prior_refs])
         require(coregulation_use is not None,'UNQUALIFIED_EXERCISED_COREGULATION_SOURCE')
+    cultural_use=None
+    if 'exercised_cultural_inquiry_source_ref' in basis:
+        from .cultural_mediation import possible_exercised_cultural_inquiry_sources
+        cultural_use=_unique([u for u in possible_exercised_cultural_inquiry_sources(actor,experience,event_ref)
+                             if u['id']==basis['exercised_cultural_inquiry_source_ref'] and u['episode_ref'] in prior_refs])
+        require(cultural_use is not None,'UNQUALIFIED_EXERCISED_CULTURAL_INQUIRY_SOURCE')
     receipt = {'actor':actor['id'], 'event':event_ref, 'experience_ref':experience['ref'],
         'received_signs':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags', [])),
                            'source_actor':c.get('source_actor')} for c in selected],
@@ -472,6 +480,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         **({'changed_encounter_basis_ref':changed['id'],'changed_encounter_basis':copy(changed)} if changed is not None else {}),
         **({'exercised_affect_source_ref':affect_use['id'],'exercised_affect_use':copy(affect_use)} if affect_use else {}),
         **({'exercised_coregulation_source_ref':coregulation_use['id'],'exercised_coregulation_use':copy(coregulation_use)} if coregulation_use else {}),
+        **({'exercised_cultural_inquiry_source_ref':cultural_use['id'],'exercised_cultural_inquiry_use':copy(cultural_use)} if cultural_use else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
@@ -589,4 +598,6 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
                     'exercised_affect_use':copy(receipt['exercised_affect_use'])} if receipt.get('exercised_affect_source_ref') else {}),
                 **({'exercised_coregulation_source_ref':receipt['exercised_coregulation_source_ref'],
                     'exercised_coregulation_use':copy(receipt['exercised_coregulation_use'])} if receipt.get('exercised_coregulation_source_ref') else {}),
+                **({'exercised_cultural_inquiry_source_ref':receipt['exercised_cultural_inquiry_source_ref'],
+                    'exercised_cultural_inquiry_use':copy(receipt['exercised_cultural_inquiry_use'])} if receipt.get('exercised_cultural_inquiry_source_ref') else {}),
                 'not_an_actor_self_account':True,'not_future_other_consent':True}}
