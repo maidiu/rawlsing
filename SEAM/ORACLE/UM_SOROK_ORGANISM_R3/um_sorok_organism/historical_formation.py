@@ -351,6 +351,68 @@ def changed_encounter_standing(owner,formation):
     return b in _changed_encounter_rows(owner,f,b.get('location'),b.get('clock'),formation.get('event'))
 
 
+def _particular_repair_basis(owner,event,experience_ref,obj,sign):
+    """An actual selected repair of this object, not generic repair ability.
+
+    Read existing actor-local power, encounter, episode and path receipts. A
+    durable orientation can retain its object while independent access, stock
+    or permission disappear. This is retained-native-history qualification.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'))
+    if not all(type(x) is str and x for x in (aid,event,experience_ref,obj,sign)):return None
+    ep=_receiving_exercise(owner,event,experience_ref)
+    if (not ep or ep.get('actor_felt_attempt')!='REPAIR' or
+            not any(q.get('cue_ref')==sign and q.get('kind')=='performed_repair'
+                    and q.get('source_actor')==aid for q in ep.get('personally_perceived_sign_sources',[]))):return None
+    path=_unique([q for q in _get(owner,'evidence_paths',[]) if q.get('event')==event
+                and q.get('experience_ref')==experience_ref and q.get('own_action')=='REPAIR'
+                and q.get('practical_option_ref')==ep.get('selected_practical_option_ref')
+                and sign in q.get('received_cue_refs',[])])
+    power=_unique([q for q in _get(owner,'power_exercises',[]) if q.get('actor')==aid
+                and q.get('event_ref')==event and q.get('experience_ref')==experience_ref
+                and q.get('operation')=='REPAIR' and q.get('worked_object_ref')==obj
+                and q.get('own_selected_repair_sign_ref')==sign
+                and q.get('own_selected_option_ref')==ep.get('selected_practical_option_ref')
+                and q.get('attempt_status_analyst_receipt')=='PERFORMED'
+                and q.get('id')==stable_id('power_exercise',{'actor':aid,'world_event':event,'operation':'REPAIR'})
+                and q.get('encounter_location')==ep.get('location') and q.get('event_clock')==ep.get('clock')])
+    enc=_unique([q for q in _get(owner,'object_encounters',[]) if q.get('actor')==aid
+                and q.get('event_ref')==event and q.get('experience_ref')==experience_ref
+                and q.get('material_object_ref')==obj and q.get('perceived_cue_ref')==sign
+                and q.get('source_kind')=='performed_repair' and q.get('personally_attempted_operation')=='REPAIR'
+                and q.get('id')==stable_id('object_experience',{'actor':aid,'event':event,'cue':sign,'object':obj})])
+    if not path or not power or not enc:return None
+    return {'actor':aid,'event_ref':event,'experience_ref':experience_ref,'location':ep['location'],
+            'object_ref':obj,'sign_ref':sign,'episode_ref':ep['id'],'option_ref':ep['selected_practical_option_ref'],
+            'episode_digest':digest(ep),'path_digest':digest(path),'power_digest':digest(power),
+            'encounter_digest':digest(enc),'not_current_permission_or_resource':True}
+
+
+def particular_repair_standing(owner,formation):
+    b=formation.get('particular_repair_basis')
+    if b is None:return True
+    return (isinstance(b,dict) and b.get('event_ref')==formation.get('event')
+            and b.get('experience_ref')==formation.get('experience_ref')
+            and b.get('sign_ref') in {q.get('ref') for q in formation.get('received_signs',[])}
+            and _particular_repair_basis(owner,b.get('event_ref'),b.get('experience_ref'),
+                        b.get('object_ref'),b.get('sign_ref'))==b)
+
+
+def particular_repair_project_available(owner,project,access):
+    b=project.get('particular_repair_basis')
+    u=project.get('historical_undertaking_basis') or {}
+    form=_get(owner,'forms',{}).get(u.get('form_ref'),{})
+    f=form.get('historical_formation') or {}
+    if b is None and f.get('particular_repair_basis') is None and u.get('particular_repair_basis') is None:return True
+    return (isinstance(b,dict) and b==f.get('particular_repair_basis')==u.get('particular_repair_basis')
+            and f.get('new_undertaking_ref')==project.get('id') and project.get('means')==['REPAIR']
+            and project.get('material_object_ref')==b.get('object_ref')
+            and project.get('addressed_party_ref') is None and b.get('location')==access.location
+            and historical_form_standing(owner,form)
+            and any(c.get('kind')=='material_object_present' and c.get('material_object_ref')==b['object_ref']
+                    for c in access.cues))
+
+
 def historical_form_standing(owner, form, seen=frozenset()):
     """Common reader of existing historical owners, not a recruitment test.
 
@@ -369,6 +431,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not adult_basis_available(owner,form.get('adult_historical_basis')):return False
     if form.get('routine_reorganization_basis') and not method_standing(owner,form):return False
     formation=form.get('historical_formation') or {}
+    if not particular_repair_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
     from .co_regulation_history import exercised_coregulation_uses_standing
@@ -662,7 +725,7 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     """
     p = candidate.get('new_undertaking')
     require(type(p) is dict and set(p) <= {'id','object','motive','means',
-            'addressed_party_ref','priority','expected_difference','symbolic_means_basis_ref'}, 'UNDERTAKING_FIELDS')
+            'addressed_party_ref','priority','expected_difference','symbolic_means_basis_ref','material_object_ref'}, 'UNDERTAKING_FIELDS')
     require(form.get('lifecycle','ACTIVE') == 'ACTIVE', 'UNDERTAKING_DORMANT_FORM')
     for key in ('id','object','motive'):
         require(type(p.get(key)) is str and 0 < len(p[key].strip()) <= 512,
@@ -704,6 +767,21 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
                 target==triadic['witness']['target_actor_ref'] and triadic.get('new_undertaking_ref')==p['id'])) and
                 form.get('scope',{}).get('counterpart') == target,
                 'UNDERTAKING_UNQUALIFIED_COUNTERPART')
+    repair_basis=None
+    if 'material_object_ref' in p:
+        obj=p['material_object_ref']
+        require(type(obj) is str and obj and means==['REPAIR'] and target is None and symbolic is None
+                and experience.get('own_action')=='REPAIR' and experience.get('status')=='PERFORMED'
+                and chosen.get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+                and (chosen.get('world_request') or {}).get('material_object_ref')==obj,
+                'UNDERTAKING_PARTICULAR_REPAIR_SELECTION')
+        sign=_unique([c for c in experience.get('perceived_cues',[]) if c.get('kind')=='performed_repair'
+                    and c.get('source_actor')==actor['id'] and c.get('material_object_ref')==obj
+                    and c.get('id') in {q['ref'] for q in receipt['received_signs']}])
+        require(sign is not None,'UNDERTAKING_PARTICULAR_REPAIR_SIGN')
+        repair_basis=_particular_repair_basis(actor,event_ref,experience['ref'],obj,sign['id'])
+        require(repair_basis is not None,'UNDERTAKING_PARTICULAR_REPAIR_HISTORY')
+        receipt['particular_repair_basis']=repair_basis
     priority = p.get('priority',.4)
     require(type(priority) in (int,float) and isfinite(priority) and priority >= 0,
             'UNDERTAKING_PRIORITY')
@@ -720,6 +798,7 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     return {**copy(p),'means':copy(means),'priority':priority,'expected_difference':expected,
             'status':'active','contextual_only':True,'cue_terms':[],
             'origin':[event_ref],'grade':GRADE,
+            **({'particular_repair_basis':copy(repair_basis)} if repair_basis else {}),
             **({'symbolic_means_basis':copy(symbolic),'material_object_ref':symbolic['object_ref']}
                if symbolic else {}),
             **({'witnessed_relational_basis':copy(triadic)} if triadic else {}),
@@ -732,6 +811,7 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
             'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,
                 'experience_ref':experience['ref'],'form_ref':form['id'],
                 'exercised_operations':sorted(set(means)&exercised),
+                **({'particular_repair_basis':copy(repair_basis)} if repair_basis else {}),
                 **({'newly_composed_means':copy(symbolic)} if symbolic else {}),
                 'received_sign_refs':
                     [q['ref'] for q in receipt['received_signs']],

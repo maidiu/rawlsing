@@ -123,6 +123,10 @@ def practical_alternatives(constitution,access,option):
                 or not any(c.get('kind')=='material_object_present'
                            and c.get('material_object_ref')==object_ref for c in access.cues)):
             continue
+        if project.get('particular_repair_basis') is not None:
+            from .historical_formation import particular_repair_project_available
+            if act!='REPAIR' or not particular_repair_project_available(constitution,project,access):continue
+            object_ref=project['material_object_ref']
         symbolic=project.get('symbolic_means_basis')
         if symbolic is not None:
             from .historical_symbolic_means import symbolic_basis_available

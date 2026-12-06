@@ -368,6 +368,8 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         undertaking=p.get('historical_undertaking_basis') or {}
         source_form=constitution.forms.get(undertaking.get('form_ref'),{})
         formation=source_form.get('historical_formation') or {}
+        from .historical_formation import particular_repair_project_available
+        if not particular_repair_project_available(constitution,p,encounter):continue
         if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
             if undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses'):continue
         if undertaking and any(undertaking.get(key)!=formation.get(key)

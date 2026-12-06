@@ -451,6 +451,7 @@ class ExplicitJSONLLMProvider:
             "Every means must be personally performed on an independently selected non-trial "
             "occasion; the new end is not retroactive and does not grant the Other's assent. "
             "An address requires a received contribution by that person and scoped form. "
+            "For a distinct REPAIR undertaking only, optional material_object_ref may bind the exact object of this personally selected, actually performed and received repair. Cite its own performed_repair sign; do not bind another object or infer access, stock, skill or rights. Later repair remains independently settled. "
             "Exception: historically_qualified_symbolic_means_sources supplies exact acquired cultural reference, "
             "vocal coordination, independent solo exercise and current received object inspection. "
             "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
