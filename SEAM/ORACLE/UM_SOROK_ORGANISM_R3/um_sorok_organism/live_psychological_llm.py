@@ -795,6 +795,16 @@ class ExplicitJSONLLMProvider:
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
+        if self.inference_profile is not None and task in ("adult_constructor","blind_adult_interview"):
+            from .inference_handoffs import parent_response_abi,expand_parent_decisions
+            from .types import digest
+            abi=parent_response_abi(self.inference_profile,task,packet)
+            if abi:
+                if receipt is not None:receipt["parent_semantic_response_sha256"]=digest(data)
+                data=expand_parent_decisions(abi,packet,data)
+                if receipt is not None:
+                    receipt["parent_native_response_sha256"]=digest(data)
+                    receipt["parent_response_abi"]=abi
         if task=="development" and self.inference_profile is not None and self.inference_profile.development_scaffold:
             from .inference_handoffs import expand_development_decisions
             from .types import digest

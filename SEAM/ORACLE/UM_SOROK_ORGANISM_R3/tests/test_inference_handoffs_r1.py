@@ -751,4 +751,171 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(compile({**packet,field:[q,deepcopy(q)]}),[])
         with self.assertRaises(RecursionRefusal):compile(packet,{**rule,"augment":{"interpretive_hypothesis":"x","revision_mode":"APPROACH"}})
 
+
+    def test_parent_indexed_abduction_actual_life_and_independent_probe(self):
+        from dataclasses import replace
+        from test_h04_m1_adult_backfill import AdultBackfill
+        from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+        from um_sorok_organism.inference_handoffs import expand_parent_decisions
+        from copy import deepcopy
+        class Indexed(AdultBackfill):
+            def __init__(self,profile):
+                super().__init__();self.profile=profile;self.measures=[]
+            def provider(self,mode,seen):
+                native=super().provider(mode,seen).provider
+                profile=self.profile
+                def lower(task,p):
+                    expected=native.propose(task,p)
+                    if task not in ("adult_constructor","blind_adult_interview"):return expected
+                    if task=="adult_constructor":
+                        source=p["issued_practice_constraints"];keys=sorted(source)
+                        plan=deepcopy(expected["historical_organization"])
+                        refs=[v["id"] for v in plan["periods"]]
+                        for v in plan["periods"]:v["constraint_index"]=keys.index(v.pop("constraint_ref"))
+                        for row in plan["formations"]:
+                            inds=[refs.index(x) for x in row.pop("period_refs")];row["period_indices"]=inds
+                            constraints=[source[keys[plan["periods"][i]["constraint_index"]]] for i in inds]
+                            cues=sorted({v for c in constraints for v in c["cue_terms"]})
+                            ops=sorted({c["operation"] for c in constraints});locs=sorted({c["location"] for c in constraints})
+                            f=row["form"]
+                            f["cue_indices"]=[cues.index(x) for x in f.pop("cues")]
+                            f["operation_indices"]=[ops.index(x) for x in f.pop("enables")]
+                            f["location_indices"]=[locs.index(x) for x in f.pop("scope")["locations"]]
+                            if row["project"] is not None:row["project"]["operation_indices"]=[ops.index(x) for x in row["project"].pop("means")]
+                        ids=[x["form"]["id"] for x in plan["formations"]]
+                        for row in plan["relations"]:
+                            row["source_index"]=ids.index(row.pop("source"));row["target_index"]=ids.index(row.pop("target"))
+                        result={"task":task,"history":plan};abi="ADULT_BOUND_PERIODS_V1"
+                    else:
+                        keys=sorted(p["evidence_roster"]);bundles=[];answers=[]
+                        for q in p["instrument"]:
+                            if q["id"] not in expected["responses"]:answers.append(None);continue
+                            x=expected["responses"][q["id"]];bundle=[keys.index(k) for k in x["source_refs"]]
+                            if bundle not in bundles:bundles.append(bundle)
+                            answers.append([next(i for i,v in enumerate(q["values"]) if type(v) is type(x["value"]) and v==x["value"]),bundles.index(bundle)])
+                        result={"task":task,"bundles":bundles,"answers":answers};abi="BLIND_BUNDLED_READOUT_V1"
+                    def transport(wire):
+                        self.assertEqual(body(wire)["actor_source_packet"],p)
+                        if task=="blind_adult_interview":
+                            self.assertNotIn("pseudo_respondent",body(wire)["actor_source_packet"])
+                            self.assertIn("BLIND BUNDLED READOUT V1",system(wire))
+                        else:self.assertIn("ADULT BOUND PERIODS V1",system(wire))
+                        return reply(profile,result)
+                    # No constructor message or retained provider conversation
+                    # enters the separate blind readout dispatch.
+                    provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport)
+                    actual=provider.propose(task,p)
+                    self.assertEqual(actual,expected)
+                    receipt=provider.usage_snapshot()["receipts"][-1]
+                    self.assertEqual(receipt["parent_response_abi"],abi)
+                    self.assertEqual(receipt["parent_native_response_sha256"],digest(expected))
+                    self.measures.append((task,len(canonical(expected).encode()),len(canonical(result).encode())))
+                    return actual
+                return ValidatingSemanticService(CallbackLLMProvider(lower))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);arms=[("WORK","formed",False),("PRACTICE","formed",False),
+                               ("WORK","inhibit",False),("WORK","conflict",False),
+                               ("WORK","formed",True),("WORK","afterlife",False)]
+            baseline=[AdultBackfill().run_arm(root/f"base{i}.db",op,mode=mode,deny=deny) for i,(op,mode,deny) in enumerate(arms)]
+            for base in (SONNET,DEEP):
+                profile=replace(base,adult_scaffold=True,blind_scaffold=True)
+                owner=Indexed(profile)
+                actual=[owner.run_arm(root/f"{profile.family}{i}.db",op,mode=mode,deny=deny) for i,(op,mode,deny) in enumerate(arms)]
+                self.assertEqual(actual,baseline)
+                self.assertEqual(len(owner.measures),12)
+                print("HANDOFF_R7_PARENT_LIFE",canonical({"family":profile.family,"arms":len(arms),
+                    "constructor_bytes":[sum(v[i] for v in owner.measures if v[0]=="adult_constructor") for i in (1,2)],
+                    "blind_bytes":[sum(v[i] for v in owner.measures if v[0]=="blind_adult_interview") for i in (1,2)],
+                    "native":digest([x[4] for x in actual]),"fixture_only":True}))
+
+    def test_whole_blind_instrument_bundles_typed_values_and_abstention(self):
+        from dataclasses import replace
+        from test_h04_m1_adult_backfill import AdultBackfill,source
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.semantics import ValidatingSemanticService
+        from um_sorok_organism.inference_handoffs import expand_blind_bundled_decisions
+        from copy import deepcopy
+        # Whole supplied synthetic instrument, not a PYAT qualification.
+        questions=[{"id":f"item-{i:03}","wording":("Does the workshop activity matter?" if i%4!=3 else "Unrelated unknown circumstance?"),
+            "values":[False,1,"uncertain"]} for i in range(96)]
+        targets={q["id"]:q["values"][i%3] for i,q in enumerate(questions)}
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for base in (SONNET,DEEP):
+                profile=replace(base,adult_scaffold=True,blind_scaffold=True)
+                seen=[];svc=AdultBackfill().provider("formed",seen)
+                rt=ConstitutiveRuntime(str(root/(base.family+".db")),semantic=svc)
+                try:
+                    packet=source();packet["answers"]=targets
+                    rt.initialize([("parent","Parent",packet)])
+                    self.assertEqual(seen[0]["pseudo_respondent"]["answers"],targets)
+                    self.assertEqual(rt.ledger.actor("parent")[1]["initialization"]["observed_question_count"],96)
+                    native_before=rt.ledger.events();actor_before=rt.ledger.actor("parent")[1]
+                    wires=[];full=[]
+                    def blind(w):
+                        p=body(w)["actor_source_packet"];wires.append(p)
+                        self.assertEqual(p["instrument"],questions)
+                        self.assertNotIn("pseudo_respondent",p)
+                        self.assertNotIn("source_ref",p["actor"])
+                        self.assertNotIn("answers",p["actor"])
+                        self.assertIn("formed",p["actor"]["acquired_non_questionnaire_forms"])
+                        keys=sorted(p["evidence_roster"])
+                        bundle=[keys.index("form:formed"),keys.index("project:undertaking")]
+                        # Controlled semantic fixture, not empirical inference:
+                        # answers follow actual operative form and wording, not targets.
+                        decisions={"task":"blind_adult_interview","bundles":[bundle],
+                            "answers":[[1,0] if "workshop activity" in q["wording"] else None for q in p["instrument"]]}
+                        expected=expand_blind_bundled_decisions(p,decisions)
+                        full.append((len(canonical(expected).encode()),len(canonical(decisions).encode())))
+                        for bad in ({"task":"blind_adult_interview","bundles":[bundle],"answers":decisions["answers"][:-1]},
+                            {**decisions,"bundles":[[True]]},{**decisions,"bundles":[[len(keys)]]},
+                            {**decisions,"answers":[[True,0]]+decisions["answers"][1:]},
+                            {**decisions,"bundles":[bundle,bundle]},
+                            {**decisions,"bundles":[bundle,[keys.index("form:formed")]]},
+                            {**decisions,"responses":{}}):
+                            with self.assertRaises(ValueError):expand_blind_bundled_decisions(p,bad)
+                        return reply(profile,decisions)
+                    provider=ExplicitJSONLLMProvider(**opts(profile),transport=blind)
+                    rt.semantic=ValidatingSemanticService(provider)
+                    probe=rt.blind_interview_evidenced("parent",questions)
+                    self.assertEqual(probe["question_count"],96);self.assertEqual(probe["answer_count"],72)
+                    self.assertEqual(len(probe["unanswered"]),24)
+                    self.assertTrue(all(type(v) is int and v==1 for v in probe["responses"].values()))
+                    self.assertEqual(probe["respondent_fidelity"],"NOT_MEASURED")
+                    self.assertEqual(probe["whole_joint_correspondence"],"NOT_EVALUATED_IN_THIS_CALL")
+                    self.assertEqual(rt.ledger.events(),native_before);self.assertEqual(rt.ledger.actor("parent")[1],actor_before)
+                    self.assertEqual(len(wires),1);self.assertLess(full[0][1],full[0][0])
+                    # Exact whole supplied fixture denominator, comparison only
+                    # after blind output; no population or joint-fidelity claim.
+                    matches=sum(type(v) is type(targets[k]) and v==targets[k] for k,v in probe["responses"].items())
+                    self.assertEqual(matches,24)
+                    self.assertNotEqual(profile.identity,base.identity)
+                    print("HANDOFF_R7_WHOLE_BLIND",canonical({"family":profile.family,"questions":96,"answered":72,"abstained":24,
+                        "fixture_exact_matches":matches,"fixture_exact_mismatches":72-matches,"native_bytes":full[0][0],
+                        "indexed_bytes":full[0][1],"calls":1,"fixture_only":True}))
+                finally:rt.close()
+
+    def test_adult_indexed_source_and_parallel_shape_refusals(self):
+        from um_sorok_organism.inference_handoffs import expand_adult_history_decisions
+        from copy import deepcopy
+        packet={"historical_organization_mode":"BOUNDED_FICTIONAL_BACKFILL",
+            "issued_practice_constraints":{"a":{"operation":"WORK","location":"workshop","cue_terms":["work"]}}}
+        response={"task":"adult_constructor","history":{"periods":[{"id":"p","constraint_index":0,"start_age_day":1,
+            "end_age_day":2,"participation_fraction":1,"support_configuration":"ARRANGEMENT_UNRESOLVED"}],
+            "formations":[{"period_indices":[0],"form":{"id":"f","kind":"PRACTICE","content":"Meaning",
+                "object":"work","cue_indices":[0],"operation_indices":[0],"location_indices":[0]},
+                "project":{"id":"u","object":"work","motive":"meaning","operation_indices":[0]}}],"relations":[]}}
+        native=expand_adult_history_decisions(packet,response)["historical_organization"]
+        self.assertEqual(native["periods"][0]["constraint_ref"],"a")
+        self.assertEqual(native["formations"][0]["form"]["scope"],{"locations":["workshop"]})
+        cases=[]
+        bad=deepcopy(response);bad["history"]["periods"][0]["constraint_index"]=True;cases.append(bad)
+        bad=deepcopy(response);bad["history"]["formations"][0]["period_indices"]=[1];cases.append(bad)
+        bad=deepcopy(response);bad["history"]["formations"][0]["period_indices"]=[0,0];cases.append(bad)
+        bad=deepcopy(response);bad["history"]["formations"][0]["form"]["scope"]={"locations":["invented"]};cases.append(bad)
+        bad=deepcopy(response);bad["history"]["formations"][0]["form"]["operation_indices"]=[1];cases.append(bad)
+        bad=deepcopy(response);bad["historical_organization"]={};cases.append(bad)
+        for bad in cases:
+            with self.assertRaises(ValueError):expand_adult_history_decisions(packet,bad)
+
 if __name__=="__main__":unittest.main()

@@ -294,10 +294,13 @@ class InferenceProfile:
     thinking: str = "default"
     checkpoint_scaffold: bool = False
     development_scaffold: bool = False
+    adult_scaffold: bool = False
+    blind_scaffold: bool = False
 
     def __post_init__(self):
         if type(self.checkpoint_scaffold) is not bool:raise ValueError("HANDOFF_CHECKPOINT_SCAFFOLD_FLAG")
         if type(self.development_scaffold) is not bool:raise ValueError("HANDOFF_DEVELOPMENT_SCAFFOLD_FLAG")
+        if type(self.adult_scaffold) is not bool or type(self.blind_scaffold) is not bool:raise ValueError("HANDOFF_PARENT_SCAFFOLD_FLAG")
         u=urlparse(self.endpoint)
         if u.scheme!="https" or not u.hostname or u.username or u.password or u.query or u.fragment:
             raise ValueError("HANDOFF_ENDPOINT")
@@ -332,7 +335,10 @@ class InferenceProfile:
         from hashlib import sha256
         return digest({"version":"HANDOFF_ENGINEERING_R1","profile":asdict(self),
             "contracts":inventory(),"compiler_source_sha256":sha256(Path(__file__).read_bytes()).hexdigest(),
-            "native_conditional_compiler_sha256":sha256((Path(__file__).resolve().parents[1]/"modern_generation_port_r28.py").read_bytes()).hexdigest()})
+            "native_conditional_compiler_sha256":sha256((Path(__file__).resolve().parents[1]/"modern_generation_port_r28.py").read_bytes()).hexdigest(),
+            **({"parent_owner_source_sha256":{name:sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                for name in ("parents.py","bounded_adult_history.py","historical_parent_bridge.py","blind_parent_probes.py")}}
+                if self.adult_scaffold or self.blind_scaffold else {})})
 
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
@@ -341,6 +347,8 @@ def prompt(profile, task, packet, incumbent):
     if scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
+    parent_abi=parent_response_abi(profile,task,packet)
+    if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
         incumbent+="\nHISTORICAL CONCERN CONSTRUCTORS (conditional, existing owner only). In formation.rules use {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{form:{id,kind,content,strength?,tendencies?},undertaking?:{id,object,motive,priority?},means?:[operation...]}}. IDs label novel organization only; no invented historical handles. Form kind RELATIONAL_INVESTMENT or TENSION, content novel personal meaning, strength optional 0..1. Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. WORK_CARE_CONCERN from historically_possible_work_care_concerns: WORK and CARE, at least one tendency, no undertaking. CROSS_SETTING_CONCERN from historically_possible_cross_setting_concerns: SING, no undertaking, no shared group motive. RECOVERY_CONCERN from historically_possible_recovery_formations: REST and required new unaddressed undertaking. AUTONOMY_CONCERN from historically_possible_autonomy_formations: required undertaking and means chosen only from prior actually exercised CARE/FEED. COLLECTIVE_CONCERN from historically_possible_collective_formations: SIGN_HALL_PETITION and required undertaking. Existing compiler copies exact source handles, scope, cues, activities and recipient from actual fresh offer. No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. Do not force compulsory conflict, recovery or shared interest. Example shape, not an instruction to form: {\"offer\":\"historically_possible_work_care_concerns\",\"construct\":\"WORK_CARE_CONCERN\",\"augment\":{\"form\":{\"id\":\"particular-new-concern\",\"kind\":\"TENSION\",\"content\":\"<particular meaning>\",\"tendencies\":[{\"action\":\"WORK\",\"polarity\":\"WITHHOLD\"},{\"action\":\"CARE\",\"polarity\":\"APPROACH\"}]}}}. For indexed isolated decisions use same construct/augment with current list index instead of match."
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
@@ -350,6 +358,7 @@ def prompt(profile, task, packet, incumbent):
     if task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         incumbent+="\nSELECTIVE ANALYST READS: On the final prospective circumstances, ACTOR_DOMAIN_SELECT {kind:\"ACTOR_DOMAIN_SELECT\",actor,domain,equals:{...},contains:{...},offset:0,limit:1..8} returns exact full native rows matching 1–4 conjunctive, case-sensitive string attributes. equals is exact scalar, contains is exact list member, not semantic similarity. Both dictionaries required, one may be empty. Domains and fields: memories/traces equals id,status,experience; contains origin,cue_terms. lived_genesis_episodes equals id,actor,event_ref,experience_ref,location,actor_felt_attempt,selection_source; contains received_sign_refs,received_sign_tags,selected_project_refs. evidence_paths equals event,experience_ref,own_action,purpose_status; contains received_cue_refs,selected_project_refs. historical_orientations equals id,actor,location,origin_event,origin_experience_ref,operation,orientation_mode; contains coexperienced_other_refs. power_exercises equals id,actor,operation,event_ref,experience_ref,encounter_location,attempt_status_analyst_receipt. projects equals id,status,addressed_party_ref; contains means. forms equals id,kind,lifecycle; contains origin,cues,enables. Result shows matched_count, next_offset, row_ref, digest and actual value. Zero matches is evidence of exact query absence only, not absence of a psychological significance. No arbitrary search, no ranking, no new actor access. Use this when a discriminating attribute is known but exact row id is not; retrieve broader native pages or domain only when necessary. Existing 12-read/256KiB ceiling applies."
     def output_contract(x):
+        if parent_abi:return "Use the indexed parent response ABI below, not native envelopes; native admission remains unchanged."
         if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
         if scaffold and x.id=="RETROSPECTIVE_INTERPRETATION":
             return "retrospective: ordered arrays of interpretation objects, one array per actual event; null on bootstrap"
@@ -388,6 +397,8 @@ def prompt(profile, task, packet, incumbent):
         "live_conditional_turn":'{"policies":{"<ACTOR_ID>":{...}}}',
     }
     if scaffold:examples[task]=checkpoint_shape_example(packet["mode"])
+    if parent_abi=="ADULT_BOUND_PERIODS_V1":examples[task]='{"task":"adult_constructor","history":{"periods":[...],"formations":[...],"relations":[...]}}'
+    if parent_abi=="BLIND_BUNDLED_READOUT_V1":examples[task]='{"task":"blind_adult_interview","bundles":[[0,1]],"answers":[[0,0],null,...]}'
     if development_scaffold:examples[task]='{"task":"development","decisions":[{"offer":"<CURRENT_OFFER>","index":0,"construct":"<ALLOWED_CONSTRUCT>","augment":{}},{"candidate":{...}}]}'
     brief="\n".join(str(i+1)+". "+x.id+": "+x.problem+" "+x.responsibility+
         " Return: "+output_contract(x)+" Admission: "+x.admission for i,x in enumerate(rows))
@@ -636,3 +647,135 @@ def expand_development_decisions(packet,response):
         candidates.append(compiled[0])
     from .types import copy
     return {"task":"development","candidates":copy(candidates)}
+
+
+def parent_response_abi(profile,task,packet):
+    if profile is None:return None
+    if (task=="adult_constructor" and profile.adult_scaffold and
+            packet.get("historical_organization_mode")=="BOUNDED_FICTIONAL_BACKFILL"):
+        return "ADULT_BOUND_PERIODS_V1"
+    if task=="blind_adult_interview" and profile.blind_scaffold and "evidence_roster" in packet:
+        return "BLIND_BUNDLED_READOUT_V1"
+    return None
+
+def parent_decision_instructions(abi,packet):
+    if abi=="ADULT_BOUND_PERIODS_V1":
+        return ("\nADULT BOUND PERIODS V1 — overrides the native response envelope only. "
+            "Construct one coherent but underidentified particular fictional adult from the ENTIRE supplied survey configuration, routing, historical alternatives and material practice constraints, not one form per answer. "
+            "Consider livelihood, time, embodied practice, dependency, other people, differentiated meanings and enduring contradiction insofar as the supplied history permits. "
+            "Do not fill missing historical evidence with certainty, moral stereotypes, asserted answers, invented observation or institutional rights. "
+            "Return {task:'adult_constructor',history:{periods:[...],formations:[...],relations:[...]}} (valid JSON). "
+            "Each period has id, constraint_index, start_age_day, end_age_day, participation_fraction, support_configuration. "
+            "constraint_index is zero-based in the sorted issued_practice_constraints keys listed below. "
+            "Preserve exact time/dose bounds and one compatible alternative. id labels a new fictional period only. "
+            "Each formation has period_indices (distinct zero-based indices in your ordered periods), form, project (object or null). "
+            "Supply full native form semantic fields including id, kind, content, object and optional tendencies/strength/access/lifecycle, "
+            "except replace cues/enables/scope by cue_indices, operation_indices, location_indices. "
+            "For that formation derive three sorted unique catalogs from only the constraints of its selected periods: cue_terms strings, operation strings, location strings. "
+            "Choose explicit subsets of the catalogs; do not automatically take every cue, means or location. "
+            "Empty operation_indices is allowed for a form with a qualified withholding/approach tendency. Tendencies retain exact operation names, polarity and any qualified cue_terms. "
+            "Project keeps native semantic fields including id, object, motive, priority and optional expected_difference, but replaces means with operation_indices in the SAME catalog. "
+            "Relations have source_index,target_index (indices in your formations) and native relation. "
+            "Native owner validates each plan and decides whether organization is operative; no generated world outcomes or real prior lived events. "
+            "Do not repeat native and indexed envelopes. Constraint keys in index order: "+canonical(sorted(packet["issued_practice_constraints"])))
+    if abi=="BLIND_BUNDLED_READOUT_V1":
+        return ("\nBLIND BUNDLED READOUT V1 — overrides only the native responses envelope. "
+            "This is a fresh target-free actor-only functional interpretation, never a continuation of constructor's source answers. "
+            "Read the entire supplied instrument, including wording, distinct permitted typed values and any supplied routing/context. "
+            "Do not invent eligibility, equivalence of questions, unsupported response or causal truth. "
+            "Return {task:'blind_adult_interview',bundles:[[evidence_index,...],...],answers:[...]} in valid JSON. "
+            "The evidence indices are zero-based in the sorted exact roster keys below. A bundle is a nonempty ordered set of distinct evidence indices. "
+            "answers must contain exactly one entry per supplied instrument question IN ITS ORDER: null for abstention, or [value_index,bundle_index]. "
+            "value_index refers to that question's original ordered values, preserving type; bundle_index refers to your bundles. "
+            "Reuse a bundle only when that very same particular evidence is genuinely relevant; inspect each question individually in relation to the whole. "
+            "No unused/duplicate bundles, no guessed answer for coverage, no external data. Source citations are hypotheses, not validated entailment. "
+            "The computer restores question identities, typed values, evidence IDs and fixed native status. "
+            "No prior source-answer target is supplied. Evidence keys in index order: "+canonical(sorted(packet["evidence_roster"])))
+    raise ValueError("HANDOFF_PARENT_ABI")
+
+def _parent_keys(value,required,optional=()):
+    if type(value) is not dict or not set(required)<=set(value)<=set(required)|set(optional):
+        raise ValueError("HANDOFF_PARENT_SHAPE")
+
+def _parent_index(value,items):
+    if type(value) is not int or not 0<=value<len(items):
+        raise ValueError("HANDOFF_PARENT_INDEX")
+    return items[value]
+
+def _parent_indices(values,items,*,nonempty=True,limit=64):
+    if (type(values) is not list or len(values)>limit or nonempty and not values or
+            any(type(v) is not int for v in values) or len(set(values))!=len(values)):
+        raise ValueError("HANDOFF_PARENT_INDICES")
+    return [_parent_index(v,items) for v in values]
+
+def expand_adult_history_decisions(packet,response):
+    from .types import copy
+    if packet.get("historical_organization_mode")!="BOUNDED_FICTIONAL_BACKFILL":
+        raise ValueError("HANDOFF_ADULT_MODE")
+    _parent_keys(response,("task","history"))
+    if response["task"]!="adult_constructor":raise ValueError("HANDOFF_ADULT_TASK")
+    plan=response["history"];_parent_keys(plan,("periods","formations","relations"))
+    if any(type(plan[k]) is not list or len(plan[k])>64 for k in plan):
+        raise ValueError("HANDOFF_ADULT_PLAN_SIZE")
+    constraints=packet["issued_practice_constraints"];keys=sorted(constraints)
+    periods=[];formations=[];relations=[]
+    for row in plan["periods"]:
+        _parent_keys(row,("id","constraint_index","start_age_day","end_age_day","participation_fraction","support_configuration"))
+        if type(row["id"]) is not str or not row["id"].strip() or any(p["id"]==row["id"] for p in periods):
+            raise ValueError("HANDOFF_ADULT_PERIOD_ID")
+        p=copy(row);p["constraint_ref"]=_parent_index(p.pop("constraint_index"),keys);periods.append(p)
+    for row in plan["formations"]:
+        _parent_keys(row,("period_indices","form","project"))
+        selected=_parent_indices(row["period_indices"],periods)
+        basis=[constraints[p["constraint_ref"]] for p in selected]
+        cues=sorted({v for c in basis for v in c["cue_terms"]})
+        operations=sorted({c["operation"] for c in basis})
+        locations=sorted({c["location"] for c in basis})
+        f=copy(row["form"])
+        _parent_keys(f,("id","kind","content","object","cue_indices","operation_indices","location_indices"),
+            ("access","strength","body_min","tendencies","lifecycle"))
+        f["cues"]=_parent_indices(f.pop("cue_indices"),cues)
+        f["enables"]=_parent_indices(f.pop("operation_indices"),operations,nonempty=False)
+        f["scope"]={"locations":_parent_indices(f.pop("location_indices"),locations)}
+        p=copy(row["project"])
+        if p is not None:
+            _parent_keys(p,("id","object","motive","operation_indices"),("priority","expected_difference"))
+            p["means"]=_parent_indices(p.pop("operation_indices"),operations)
+        formations.append({"period_refs":[p["id"] for p in selected],"form":f,"project":p})
+    for row in plan["relations"]:
+        _parent_keys(row,("source_index","target_index","relation"))
+        relations.append({"source":_parent_index(row["source_index"],formations)["form"]["id"],
+                          "target":_parent_index(row["target_index"],formations)["form"]["id"],
+                          "relation":row["relation"]})
+    return {"task":"adult_constructor","historical_organization":{"periods":periods,"formations":formations,"relations":relations}}
+
+def expand_blind_bundled_decisions(packet,response):
+    from .types import copy
+    from .blind_parent_probes import _instrument
+    _parent_keys(response,("task","bundles","answers"))
+    if response["task"]!="blind_adult_interview":raise ValueError("HANDOFF_BLIND_TASK")
+    questions=packet["instrument"];_instrument(questions)
+    roster=sorted(packet["evidence_roster"])
+    bundles=response["bundles"];answers=response["answers"]
+    if (type(bundles) is not list or len(bundles)>len(questions) or
+            type(answers) is not list or len(answers)!=len(questions)):
+        raise ValueError("HANDOFF_BLIND_WHOLE_INSTRUMENT")
+    expanded=[];seen=set()
+    for bundle in bundles:
+        refs=_parent_indices(bundle,roster,limit=len(roster))
+        key=tuple(sorted(refs))
+        if key in seen:raise ValueError("HANDOFF_BLIND_DUPLICATE_BUNDLE")
+        seen.add(key);expanded.append(refs)
+    out={};used=set()
+    for q,a in zip(questions,answers):
+        if a is None:continue
+        if type(a) is not list or len(a)!=2:raise ValueError("HANDOFF_BLIND_ANSWER_SHAPE")
+        value=_parent_index(a[0],q["values"]);refs=_parent_index(a[1],expanded);used.add(a[1])
+        out[q["id"]]={"value":copy(value),"source_refs":copy(refs),"status":"HYPOTHETICAL_ACTOR_FUNCTION_READOUT"}
+    if used!=set(range(len(bundles))):raise ValueError("HANDOFF_BLIND_UNUSED_BUNDLE")
+    return {"task":"blind_adult_interview","responses":out}
+
+def expand_parent_decisions(abi,packet,response):
+    if abi=="ADULT_BOUND_PERIODS_V1":return expand_adult_history_decisions(packet,response)
+    if abi=="BLIND_BUNDLED_READOUT_V1":return expand_blind_bundled_decisions(packet,response)
+    raise ValueError("HANDOFF_PARENT_ABI")

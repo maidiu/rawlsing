@@ -235,7 +235,7 @@ def settle_actual_care(world, actors, giver, recipient, location, *, contingent=
         return {'status':'BLOCKED','outcome':'CARE_BODY_'+reason,'care_ref':None}
     b=actors[recipient]['body']
     eligible(b,'WAIT')
-    gate=evaluate_material_conjunction(world,giver,location,'CARE')
+    gate=evaluate_material_conjunction(world,giver,location,'CARE',recipient_ref=recipient)
     if gate['decision'] in ('BLOCKED','UNRESOLVED'):
         return {'status':'BLOCKED','outcome':'CARE_GATE_NOT_ALLOWED','care_ref':None}
     before=b['comfort'];arousal=b['arousal']
