@@ -1,26 +1,13 @@
-# Household interconstitution and historically mediated affect — five native contexts
+# Current MINE-A frontier — H01_RESIDUAL_R1 (2026-12-06)
 
-**MULCHINEERs first; MINE-A concurrently; independent MINE-B not a receiving gate.** Five shared contexts, 113 exact participant bindings, 272 transformations/555 memberships/3255 direct unchanged. All prior graph/source rows conserved. Two original previews reproduced exactly (BG07 successor 16, H11 31 pins), four H11 original BUILD pins and H24 original BG06 BUILD 14 bindings matched. Seven disposable append/idempotence/rollback courts, 21 negative refusals, seven cold BUILD/FRONTIER/IMPACT queries and seven explicit cross-context reverse routes passed. Five source archives authenticated; 159 H24 Python identities and all six changed live blob pins verified. No fresh organism execution.
+Actual native successor transaction: 13 transformation heads revised, 9 joined at bounded candidate scope, 3 bounded local, 1 partial. 259 not reconciled in this pass (not absent). Preserve 272 identities, 555 original contextual memberships and 3255 direct comparisons. Historical exact pins deliberately retained; no automatic rebind or authority promotion. See H01_RESIDUAL_R1_receipt.json for before/after versions, exact context pins, actual scope and remaining work. Existing public RECEIVE refuses transformation identity (RECEIVE_PROPOSAL_SCOPE); exact CAS predecessor successor transaction with rollback/idempotence/stale checks, no schema change.
 
-[Native intelligence](HOUSEHOLD_intelligence.json) · [Exact append delta](HOUSEHOLD_delta.json) · [Receipt](HOUSEHOLD_receipt.json) · [Query receipt](HOUSEHOLD_query_receipt.json) · [Replay](apply_household.py). Original probes/proposals/previews/failed attempts and exact source locks inside authenticated ZIP.
+Package: /RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_H01_RESIDUAL_R1_AUTHENTICATED_20261206.zip
+SHA256: 0db9ff435bdf4e537a7311272fb2b632089347847c3c77af23f2bd9d3006fa46
+Manifest: d2fbfeb9af93df01bcbb643fdaae880959001063453055dd901b001cfa9e87ea
+DB: 38a98903a09551f3ed4e134a6f85d4bf39c7614b4aaf36918154179398dcaac2
+GitHub exact replay carrier: 26d3dead8f5fb4219ecd97b7465a00dad22d6d39 (existing binary carrier is predecessor; successor replay hosted/other-account not yet verified). Two clean local replays byte-identical, shared readback exact. 931 authenticated payloads.
 
-Current ZIP: `/Rawlsing/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_HOUSEHOLD_INTERCONSTITUTION_20261205.zip`, file ID `file_0000000080308212b6de5474d4cb5f56`, SHA256 `2fa118bb9cb5c696b8cb3be6b52a39718c0396bd92b6804b5dc384222ab3ff85`, manifest `82af1afbbf3eb898d8caa725ab21f9161d1e487938addfe3d18c463774eb24c3`, DB `ad9d27b9e6d367c6132c2543ba60a243a5df1e2a04b4b2c32bb6cef3d6e1403f`. 928 payloads authenticated, byte-identical Library readback. Prior package immutable; selection pointer unchanged.
+Next: continue H01-to-live substantive residual reduction, including H27/M1/M2, CONVERGENCE C07/C08 and IE R9/R10, preserving exact independent/adverse grades. Full HQ currentness and protected paired receiving held; no new organism run or engineering lease; no blanket gate.
 
-## Ordinary builder navigation
-```sh
-D=82af1afbbf3eb898d8caa725ab21f9161d1e487938addfe3d18c463774eb24c3
-python -B neighbor_mine.py build . REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution --organization --actual --shared-context --org-limit 2 --expected-package-manifest-sha256 "$D" --max-chars 500000
-python -B neighbor_mine.py build . REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence --organization --actual --shared-context --org-limit 2 --expected-package-manifest-sha256 "$D" --max-chars 500000
-python -B neighbor_mine.py build . REL:R87:HARMONIZER_A:AG08:adult_reconstitution_child_development --organization --actual --shared-context --org-limit 2 --expected-package-manifest-sha256 "$D" --max-chars 500000
-python -B neighbor_mine.py impact . REL:R87:CONSTRUCTION:H24_M1:recurrent_relational_material_reconstitution --organization --actual --shared-context --org-limit 2 --limit 1 --expected-package-manifest-sha256 "$D" --max-chars 500000
-```
-
-- A-G07: actual received paternal repair enables optional specific indirect configuration dormancy without deleting or directly reinstating inhibited source, subsequent INSPECT/new formation versus WAIT. Status/witness co-vary; exact lived reorganization warrant remains bounded.
-- H24 M1 true H23/H24 M2 join: actual sanction-conditioned relational partition changes selected CARE versus CONTRIBUTE_FOOD_COMMONS, independently settled feeding, optional newly acquired commons means; recurrent received sanction optionally reconstitutes link. BG06 original detached adverse preserved alongside author exact read-side requalification, latest-source severance restores prior projection, earlier severance denies dependent revision, ordinary care and fresh direct frustration conserved. Author 27 focused/mode and matched corrected BG06 rows, not independent repair acceptance; wider run interrupted.
-- B-G07: actual plural selected purpose distinct from incidental overlap; optional cross-affect alters SPEAK/ORIENT and FEED/CARE, independent Other consumes stock/displaces cue, fresh matched WAIT restores recruitment but actual FEED blocks. No universal shared-origin rule, automatic satisfaction, clinical or live proof.
-- A-G08: changed adult organization becomes another life’s developmental condition through actual independently settled activity; particular CARE versus FEED changes child bodily receipt, optional further orientation and cold SIGNAL with refusal versus abstention WAIT. R65 newborn fixture not R66 long ontogenesis. No automatic psychic transfer or moral reward.
-- H11: practical frustration does not erase historical inquiry standing; blocked/PARTIAL attempt is not necessarily received contrary appraisal or correction. Connect H20/H22 actual comparative/refunctioning capital without claiming H11 itself demonstrates learned correction.
-
-Exact hosted convergence C03a 47590028064, C04 47590261183, C05 47593980634: all ten executed required jobs success at each respective HEAD, three conditional skipped. Separate owner scopes, independent technical receiving/protected adoption outstanding. C05 H23/H24 M2/R6a convergence is not H24 M1. Prior documentary CI success 47594527830; portable failure 47594527801 job145908296620 now refuses absent bundle/reproduction_floor_probe_receipt.json (not the older missing module). No workflow mutation or claim of portable green. Preserve owner authority/selection and wider currentness holds. No new engineering dispatch, assessment or compulsory MINE-B review. CONTINUE.
-
-[Immutable preceding frontier](https://github.com/maidiu/rawlsing/blob/d4f1ab086f4ffc0cc5aad5942fd2c7103f814d58/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/CURRENT_FRONTIER_A.md).
+Previous frontier is preserved in common predecessor 6d853d613bdf653d6b40cd1ae3202455c0477275.
