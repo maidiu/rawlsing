@@ -22,6 +22,11 @@ LIVED_CLASS='SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL'
 ROUTINE_OPS={'CARE':'QUALIFIED_REPRODUCTIVE_CARE','FEED':'QUALIFIED_MATERIAL_FEEDING',
              'WORK':'QUALIFIED_WAGE_LABOR','EAT':'QUALIFIED_SELF_MEAL','BUY_FOOD':'QUALIFIED_FOOD_PURCHASE',
              'PRACTICE':'QUALIFIED_ROUTINE_PRACTICE','SING':'QUALIFIED_ROUTINE_PRACTICE'}
+# A personally enacted rest course can qualify bounded modeled recovery.
+# No authored fixture kind or mere unclaimed hours grant recovery.
+REST_RECOVERY_KIND='QUALIFIED_REST_RECOVERY'
+SUPPLEMENTAL_FEEDING_POLICY='SOURCEFREE_OWN_FOOD_FIRST_SUPPLEMENT_R1'
+ROUTINE_OPS['REST']=REST_RECOVERY_KIND
 MAX_ROUTINE_WINDOW=90
 # Bounded existing world-defined cooperative contributions, not a general
 # teamwork law. Common prior event identities still required for each pair.
@@ -66,6 +71,19 @@ def register_sourcefree_period_envelope(world,actors,spec):
                 or not qualified_project_exercise_basis(actors[actor],p,x,op,location,world['clock'])):
             raise ValueError('PROJECT_SOURCE_NO_ACTUAL_SELECTED_EXERCISE')
         developmental={'practice_project_ref':p,'project_exercise_ref':x,'practice_operation':op}
+    # An explicitly bounded supplementary course is not inferred from age,
+    # capacity, affection, or another actor's admission. It is a separate
+    # fictional world premise, confined to one actual recipient and site.
+    if 'feeding_policy' in spec:
+        recipient=spec.get('recipient')
+        if (spec['kind']!='QUALIFIED_MATERIAL_FEEDING'
+                or spec['feeding_policy']!=SUPPLEMENTAL_FEEDING_POLICY
+                or type(recipient) is not str or recipient==actor
+                or recipient not in actors or world.get('positions',{}).get(recipient)!=location
+                or actors[recipient].get('location')!=location):
+            raise ValueError('SUPPLEMENTAL_FEEDING_UNQUALIFIED_SOURCE_SCOPE')
+        developmental.update(feeding_policy=SUPPLEMENTAL_FEEDING_POLICY,
+                             supplemental_recipient=recipient)
     key=stable_id('routine_sourcefree_envelope',{
         'world':world['id'],'actor':actor,'kind':spec['kind'],
         'location':location,'start':start,'end':end,
@@ -130,6 +148,16 @@ def verify_qualified_period_envelope(world,process,start_clock,days):
                        'practice_operation':source['practice_operation']}
     elif 'practice_project_ref' in process or 'project_exercise_ref' in process:
         raise ValueError('PROJECT_ROUTINE_UNREGISTERED_BASIS')
+    if source.get('feeding_policy') is not None:
+        if (source['evidence_class']!=SCENARIO_CLASS
+                or source['kind']!='QUALIFIED_MATERIAL_FEEDING'
+                or source['feeding_policy']!=SUPPLEMENTAL_FEEDING_POLICY
+                or process.get('recipient')!=source.get('supplemental_recipient')):
+            raise ValueError('SUPPLEMENTAL_FEEDING_SOURCE_SCOPE_MISMATCH')
+        developmental.update(feeding_policy=SUPPLEMENTAL_FEEDING_POLICY,
+                             supplemental_recipient=source['supplemental_recipient'])
+    if 'feeding_policy' in process or 'supplemental_recipient' in process:
+        raise ValueError('SUPPLEMENTAL_FEEDING_POLICY_MUST_BE_SOURCE_OWNED')
     return {
         **developmental,'source_ref':source['id'],
         'source_grade':source['evidence_class'],
@@ -176,6 +204,8 @@ def routine_exercise_receipt(actor,experience,event_ref):
           and x.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE']
     if len(rows)!=1:return None
     if op=='WORK' and rows[0].get('objective_outcome')!='PRODUCED_GOODS_CONTROLLED_BY_OTHER':
+        return None
+    if op=='REST' and rows[0].get('objective_outcome')!='BODY_RESTED':
         return None
     felt=experience.get('felt_enactment') or {}
     if felt.get('attempted_operation')!=op or felt.get('objective_result_not_inferred') is not True:
@@ -247,16 +277,24 @@ def possible_recurrent_routines(actor,experience,event_ref):
     current=routine_exercise_receipt(actor,experience,event_ref)
     if current is None:return []
     project=next(p for p in actor['projects'] if p['id']==current['project_ref'])
-    # Different particular reciprocal relationships can recruit the same
-    # component. They are distinct courses, not competing descriptions of
-    # one event. Keep the original component-wide exclusion for solitary
-    # courses and for the same project or counterpart. The period allocator
-    # still owns the total finite time of every actor and every matched pair.
+    # A practical course is situated: an actual local series can establish
+    # a distinct practice at a second site while the original course stands.
+    # This is not transfer of competence, permission, assent or prior hours.
+    # The existing source receipt/period gate only executes the occupied site.
+    # Limit this construction to component practice. Work, care, provisioning
+    # and recovery retain their prior exclusions and material source rules.
+    # Distinct particular reciprocal/plural relationships at one site keep
+    # their existing separation; same-site duplicate admission stays refused.
     all_routines=[row for p in actor['projects'] for row in p.get('recurrent_routines',[])
                   if row.get('operation')==current['operation']
-                  and not (current.get('coactivity_partner') and row.get('coactivity_partner')
-                           and row.get('coactivity_partner')!=current['coactivity_partner']
-                           and row.get('project_ref')!=current['project_ref'])]
+                  and not (current['operation'] in ('PRACTICE','SING','JOIN','MAKE_SPACE')
+                           and type(row.get('location')) is str
+                           and row['location']!=current['location'])
+                  and not (row.get('project_ref')!=current['project_ref'] and (
+                       (current.get('coactivity_partner') and row.get('coactivity_partner')
+                        and row['coactivity_partner']!=current['coactivity_partner']) or
+                       (current.get('coactivity_group') and row.get('coactivity_group')
+                        and row['coactivity_group']!=current['coactivity_group'])))]
     clock=current['clock']
     # A retired claim has no future standing. A new course requires three
     # new particular exercises after retirement, not revival of its source.
@@ -343,6 +381,39 @@ def admit_recurrent_routine(actor,experience,event_ref,candidate):
             'routine_ref':ref,'project_ref':project['id'],'grade':LIVED_CLASS}
 
 
+def _qualify_plural_course_anchors(world, row):
+    """The same particular group must remain bound to its actual occasions.
+
+    A second ensemble is a different course, not a substitute member set.
+    Reuse the recorded actor-owned admission and world occurrence; neither
+    the roster label nor a fabricated shared event identity can license time.
+    """
+    group=row['coactivity_group'];aid=row['actor'];op=row['operation'];site=row['location']
+    exercises=row['basis']['exercises']
+    if (type(group) is not list or not 3<=len(group)<=5 or group!=sorted(set(group))
+            or aid not in group or len(exercises)!=3
+            or len({x.get('event_ref') for x in exercises})!=3
+            or len({x.get('ensemble_occurrence_ref') for x in exercises})!=3):
+        raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+    for exercise in exercises:
+        if (exercise.get('actor')!=aid or exercise.get('operation')!=op
+                or exercise.get('location')!=site or exercise.get('coactivity_group')!=group
+                or exercise.get('project_ref')!=row['project_ref']):
+            raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        rows=[q for q in world.get('ensemble_occurrences',[])
+              if q['id']==exercise.get('ensemble_occurrence_ref')]
+        if len(rows)!=1:raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        occurrence=rows[0]
+        contributions=occurrence['actual_contributions']
+        joined=sorted(x['actor'] for x in contributions if x['status']=='PERFORMED' and x['action']!='REFUSE')
+        if (occurrence['joined_actor_refs']!=group or joined!=group
+                or occurrence['location']!=site or occurrence['clock']!=exercise['clock']
+                or occurrence['id']!=stable_id('ensemble_occurrence',{'world':world['id'],
+                    'clock':occurrence['clock'],'principal':occurrence['principal'],'contributions':contributions})
+                or not any(c['actor']==aid and c['status']=='PERFORMED' and c['action']==op for c in contributions)):
+            raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+
+
 def register_admitted_routine(world,actor,report,event_ref):
     """Register the exact admitted course in the EXISTING world source registry.
 
@@ -370,16 +441,7 @@ def register_admitted_routine(world,actor,report,event_ref):
     if row.get('coactivity_partner'):process['coactivity_partner']=row['coactivity_partner']
     if row.get('coactivity_group'):
         group=row['coactivity_group']
-        # Requalify every shared anchor from actual world occurrence;
-        # registration cannot substitute a group of mere co-present actors.
-        for exercise in row['basis']['exercises']:
-            rows=[q for q in world.get('ensemble_occurrences',[])
-                  if q['id']==exercise.get('ensemble_occurrence_ref')]
-            if (len(rows)!=1 or rows[0]['joined_actor_refs']!=group
-                    or rows[0]['location']!=site or rows[0]['clock']!=exercise['clock']
-                    or not any(c['actor']==aid and c['status']=='PERFORMED' and c['action']==op
-                               for c in rows[0]['actual_contributions'])):
-                raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
+        _qualify_plural_course_anchors(world,row)
         process['coactivity_group']=copy(group)
     if op in ('CARE','FEED'):process['recipient']=row['recipient']
     if op in ('FEED','EAT','BUY_FOOD'):process.update({'supply_origin':row['food_origin'],
@@ -433,13 +495,30 @@ def live_routine_situational_reason(world,actors,process):
     if (len(receipts)!=1 or receipts[0]['through_clock']!=row['through_clock']
             or receipts[0]['basis']['admission_event_ref']!=row['admission_event_ref']):
         raise ValueError('LIVED_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+    if row['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+        admitted=receipts[0];basis=admitted['basis'];exercises=basis['exercises']
+        expected={'actor':a['id'],'project_ref':project['id'],'operation':op,
+                  'location':process['location']}
+        if (not all(admitted.get(k)==v and basis.get(k)==v for k,v in expected.items())
+                or row.get('location')!=process['location']
+                or len(exercises)!=3 or len({x.get('event_ref') for x in exercises})!=3
+                or [x.get('event_ref') for x in exercises]!=row['basis_event_refs']
+                or any(not all(x.get(k)==v for k,v in expected.items()) for x in exercises)):
+            raise ValueError('LIVED_PRACTICE_LOCAL_SOURCE_DIVERGENCE')
     if receipts[0].get('revisions',[])!=row.get('revisions',[]):
         raise ValueError('LIVED_ROUTINE_REVISION_ACTOR_WORLD_DIVERGENCE')
     if row.get('revisions'):
         state=row['revisions'][-1]['effective_dose']['state']
         if state!='ACTIVE':return 'ACTOR_ROUTINE_'+state
-    if row['process'].get('coactivity_group') and project.get('addressed_party_ref') is not None:
-        return 'PARTICULAR_PLURAL_PROJECT_NO_LONGER_UNADDRESSED'
+    if row['process'].get('coactivity_group'):
+        if project.get('addressed_party_ref') is not None:
+            return 'PARTICULAR_PLURAL_PROJECT_NO_LONGER_UNADDRESSED'
+        admitted=receipts[0];basis=admitted['basis']
+        if (admitted.get('coactivity_group')!=row['process']['coactivity_group']
+                or basis.get('coactivity_group')!=row['process']['coactivity_group']
+                or [x['event_ref'] for x in basis['exercises']]!=row['basis_event_refs']):
+            raise ValueError('LIVED_PLURAL_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+        _qualify_plural_course_anchors(world,admitted)
     if row['process'].get('coactivity_partner'):
         if project.get('addressed_party_ref')!=row['process']['coactivity_partner']:
             return 'PARTICULAR_COACTIVITY_COUNTERPART_CHANGED'
@@ -467,7 +546,7 @@ def lived_work_permission_boundaries(world,actor,site,start,end):
     assuming access over a compressed span merely because work was possible
     at its first instant. No new institution or actor interpretation.
     """
-    from .labor_dependency import work_permission
+    from .labor_dependency import work_permission,recurring_work_capacity_boundaries
     regime=world.get('work_regimes',{}).get(site)
     if not regime:return []
     times=set()
@@ -475,9 +554,12 @@ def lived_work_permission_boundaries(world,actor,site,start,end):
         if item.get('worker')==actor:
             for t in (item.get('start_clock'),item.get('through_clock',-1)+1):
                 if type(t) is int and start<t<=end:times.add(t)
-    return [t for t in sorted(times)
+    permission_changes={t for t in times
             if work_permission({**world,'clock':t-1},actor,site)!=
-               work_permission({**world,'clock':t},actor,site)]
+               work_permission({**world,'clock':t},actor,site)}
+    # Exact capacity-source transitions require the same temporal split,
+    # even if two consecutive windows happen to have equal ceilings.
+    return sorted(permission_changes|set(recurring_work_capacity_boundaries(world,actor,site,start,end)))
 
 
 def effective_routine_dose(row):
@@ -544,7 +626,9 @@ def possible_routine_revisions(actor,experience,event_ref):
                                     'selected_project_refs':copy(selected.get('selected_project_refs',[])),
                                     'option_ref':selected.get('option_id')} if own_witness else None),
                    'received_directed_act':copy(directed) if directed else None}
-            modes=['RETIRE','RESUME'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
+            # Re-establish a paused commitment at a new bounded dose
+            # without a fictional intermediate full-dose commitment.
+            modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
             out.append({'kind':'REVISE_RECURRENT_ROUTINE','basis':basis,'allowed_modes':modes,
                         'original_ceiling':effective_routine_dose({k:v for k,v in row.items() if k!='revisions'}),
                         'through_clock':row['through_clock'],
@@ -576,7 +660,7 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
             if k=='food_units_per_active_day' and round(v,5)!=v:
                 raise ValueError('LIVED_ROUTINE_REVISION_INVALID_DOSE')
         effective={'state':'ACTIVE',**copy(dose)}
-        if effective==prior:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
+        if dose=={k:v for k,v in prior.items() if k!='state'}:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
     else:
         effective={**prior,'state':{'PAUSE':'PAUSED','RESUME':'ACTIVE','RETIRE':'RETIRED'}[mode]}
     if set(candidate)!=fields:raise ValueError('LIVED_ROUTINE_REVISION_INVALID_FIELDS')
@@ -685,8 +769,27 @@ def conserve_routine_period(world,actors,period,allocation):
                     elif key=='material_purchase_periods':
                         receipt['own_purchased_food_units_model']=effect['purchased_food_units']
                         receipt['own_purchase_paid_model']=effect['actual_paid_model']
+            # Recovery is a period-boundary effect, not remembered episodes.
+            for effect in allocation.get('rest_recovery_periods',[]):
+                if effect['source_ref']==ref and effect['actor']==aid:
+                    own_refs.append(effect['id'])
+                    receipt['own_rest_recovery_model']=effect['actual_rest_recovery_model']
             own_refs.extend(x['id'] for x in actor.get('practice_exposures',[])
                             if x.get('source_ref')==ref and x.get('end_clock')==end)
+            # Nominal time is not independently realized joint practice. The
+            # period owner has already intersected all required body claims.
+            # Retain this person's own dose, never the other bearers' reserves.
+            doses=[x for x in allocation.get('supported_practice_doses',[])
+                   if x['source_ref']==ref and x['actor']==aid]
+            if actual['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                if len(doses)!=1:raise ValueError('LIVED_ROUTINE_MISSING_OWN_SUPPORTED_DOSE')
+                dose=doses[0]
+                receipt['own_supported_practice_hours']=dose['supported_hours']
+                receipt['own_supported_practice_fraction']=dose['supported_exposure_fraction']
+                receipt['own_supported_practice_ref']=dose['id']
+                if dose.get('actual_practice_exposure_ref') is not None:
+                    if dose['actual_practice_exposure_ref'] not in own_refs:
+                        raise ValueError('LIVED_ROUTINE_UNBOUND_SUPPORTED_EXPOSURE')
             for load in allocation.get('lived_practice_loads',[]):
                 if load['actor']!=aid:continue
                 claim=next((x for x in load['claims'] if x['source_ref']==ref),None)
@@ -698,10 +801,87 @@ def conserve_routine_period(world,actors,period,allocation):
                 # overlapping commitments or other people's bodies.
                 receipt['own_combined_practice_load_ref']=load['id']
             receipt['own_aggregate_effect_refs']=own_refs
+        # Preserve a revision's material afterlife even when withheld.
+        # A PAUSE is not an unqualified absence; an independent denial is
+        # not its achievement. This world/analytic join is NOT personal receipt.
+        if source.get('revisions') or row.get('revisions'):
+            if source.get('revisions',[])!=row.get('revisions',[]):
+                raise ValueError('LIVED_ROUTINE_REVISION_ACTOR_WORLD_DIVERGENCE')
+            revision=source['revisions'][-1]
+            if revision['clock']>start:
+                raise ValueError('LIVED_ROUTINE_REVISION_AFTER_PERIOD_START')
+            matching=[x for x in held if x['source_ref']==ref]
+            if actual:
+                if matching or actual.get('routine_revision_ref')!=revision['id']:
+                    raise ValueError('LIVED_ROUTINE_REVISION_APPLICATION_MISMATCH')
+                disposition='REVISED_DOSE_SETTLED'
+            else:
+                if len(matching)!=1:
+                    raise ValueError('LIVED_ROUTINE_REVISION_APPLICATION_MISMATCH')
+                reason=matching[0].get('reason')
+                state=revision['effective_dose']['state']
+                disposition=('INACTIVE_BY_OWN_REVISION' if state in ('PAUSED','RETIRED')
+                             and reason=='ACTOR_ROUTINE_'+state else
+                             'WITHHELD_UNDER_INDEPENDENT_OR_OTHER_CONDITION')
+            application={'actor':aid,'routine_ref':ref,'project_ref':p['id'],
+                         'revision_ref':revision['id'],'revision_event_ref':revision['event_ref'],
+                         'period_ref':period['id'],'allocation_ref':allocation['id'],
+                         'from_clock':start,'through_clock':end,
+                         'standing_effective_dose':copy(revision['effective_dose']),
+                         'disposition':disposition,'own_modeled_hours':receipt['own_modeled_hours'],
+                         'own_aggregate_effect_refs':copy(receipt.get('own_aggregate_effect_refs',[])),
+                         'not_counterfactual_causation_or_personal_receipt':True}
+            application['id']=stable_id('routine_revision_material_application',application)
+            period.setdefault('routine_revision_material_applications',[]).append(application)
+            receipt['standing_revision_ref']=revision['id']
+            receipt['revision_material_application_ref']=application['id']
         records=row.setdefault('modeled_course_receipts',[])
         if any(x.get('period_ref')==period['id'] for x in records):
             raise ValueError('LIVED_ROUTINE_DUPLICATE_PERIOD_RECEIPT')
         records.append(receipt)
+
+
+def resolve_routine_revision_material_application(world,actor,application_ref):
+    """Read an exact already settled application for the *owner* only.
+
+    This is objective evidence for a later consumer to join to actual
+    actor-local reception. It is not permission to present the receipt as
+    memory, to infer subjective significance, or to select a future dose.
+    Historical periods predating this feature need not have an application.
+    """
+    hits=[(p,a) for p in world.get('historical_periods',[])
+          for a in p.get('routine_revision_material_applications',[])
+          if a.get('id')==application_ref]
+    if not hits:return None
+    if len(hits)!=1:raise ValueError('LIVED_ROUTINE_APPLICATION_NOT_UNIQUE')
+    period,app=hits[0]
+    if app['actor']!=actor['id']:
+        raise ValueError('LIVED_ROUTINE_APPLICATION_WRONG_ACTOR')
+    source=world.get('routine_source_registry',{}).get(app['routine_ref'],{})
+    rows=[r for p in actor.get('projects',[]) if p['id']==app['project_ref']
+          for r in p.get('recurrent_routines',[]) if r['id']==app['routine_ref']]
+    if (len(rows)!=1 or source.get('evidence_class')!=LIVED_CLASS
+            or source.get('actor')!=actor['id'] or source.get('process',{}).get('routine_project_ref')!=app['project_ref']
+            or rows[0].get('revisions',[])!=source.get('revisions',[])):
+        raise ValueError('LIVED_ROUTINE_APPLICATION_SOURCE_DIVERGENCE')
+    row=rows[0]
+    revisions=[v for v in row['revisions'] if v['clock']<=period['start']]
+    receipts=[r for r in row.get('modeled_course_receipts',[]) if r['period_ref']==period['id']]
+    allocations=[a for a in world.get('historical_time_allocations',[]) if a['id']==app['allocation_ref']]
+    if (not revisions or len(receipts)!=1 or len(allocations)!=1
+            or app['id']!=stable_id('routine_revision_material_application',{k:v for k,v in app.items() if k!='id'})
+            or app['period_ref']!=period['id'] or app['allocation_ref']!=period['qualified_material_time_allocation_ref']
+            or (app['from_clock'],app['through_clock'])!=(period['start'],period['end'])
+            or (allocations[0]['start_clock'],allocations[0]['end_clock'])!=(period['start'],period['end'])
+            or app['revision_ref']!=revisions[-1]['id'] or app['revision_event_ref']!=revisions[-1]['event_ref']
+            or app['standing_effective_dose']!=revisions[-1]['effective_dose']
+            or receipts[0].get('revision_material_application_ref')!=app['id']
+            or receipts[0].get('standing_revision_ref')!=app['revision_ref']
+            or receipts[0]['allocation_ref']!=app['allocation_ref']
+            or receipts[0]['own_modeled_hours']!=app['own_modeled_hours']
+            or receipts[0].get('own_aggregate_effect_refs',[])!=app['own_aggregate_effect_refs']):
+        raise ValueError('LIVED_ROUTINE_APPLICATION_RECEIPT_DIVERGENCE')
+    return copy(app)
 
 
 def match_reciprocal_routine_claims(world,claims):

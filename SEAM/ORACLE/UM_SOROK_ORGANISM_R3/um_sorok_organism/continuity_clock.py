@@ -7,7 +7,7 @@ scheduling threshold was an experienced violation, or close other actors'
 rights. The actual runtime/world owners still author their own transactions.
 """
 from .types import GRADE, stable_id, copy
-from .material_conjunction import next_material_gate_discontinuity
+from .material_conjunction import next_material_gate_discontinuity, reproduction_settlement_limits
 
 MAX_HORIZON=3650
 
@@ -358,6 +358,52 @@ def perform_meeting_action(world,attempt,receipt):
     return 'PERFORMED','PARTICULAR_MEETING_PERFORMED',row['id']
 
 
+# Provisional opportunity cadence in modeled clock beats, not a human
+# deadline, reward function or second scheduler. Each pending source gets a
+# fresh independent opportunity; it cannot occupy every successive beat.
+OBLIGATION_REOFFER_BEATS=7
+
+def _opportunity_clock(obligation, clock):
+    due=obligation.get('due_clock')
+    last=obligation.get('last_opportunity_clock')
+    if type(due) is not int or due<0:
+        raise ValueError('CONTINUITY_INVALID_DUE_CLOCK')
+    if last is not None and (type(last) is not int or not due<=last<=clock):
+        raise ValueError('CONTINUITY_INVALID_OPPORTUNITY_CLOCK')
+    return max(clock,due,last+OBLIGATION_REOFFER_BEATS if last is not None else due)
+
+def pending_actor_opportunity(world, actor):
+    """Read the same source ordering used by next_discontinuity."""
+    clock=world['clock']
+    candidates=[r for r in world.get('scheduled_obligations',[])
+        if type(r) is dict and r.get('status')=='PENDING'
+        and r.get('kind') not in (HUMAN_OFFER_KIND,MEETING_KIND)
+        and r.get('responsible_actor')==actor
+        and _opportunity_clock(r,clock)==clock]
+    return min(candidates,key=lambda r:(r.get('last_opportunity_clock',-1),
+                    r['due_clock'],str(r.get('id'))),default=None)
+
+def record_actor_opportunity(world, obligation, actor, operation, status):
+    """Called inside the existing world transaction after actual settlement.
+
+    An opportunity receipt is not consciousness of a promise or its breach.
+    A refusal, unrelated act, blocked act or WAIT is an independent outcome.
+    """
+    if obligation is None:return None
+    now=world['clock']
+    if (obligation.get('responsible_actor')!=actor
+            or not any(r is obligation for r in world.get('scheduled_obligations',[]))
+            or obligation['due_clock']>now-1):
+        raise ValueError('CONTINUITY_OPPORTUNITY_NOT_ACTUAL_SOURCE')
+    record={'id':stable_id('obligation_opportunity',{'world':world['id'],
+        'source':obligation['id'],'actor':actor,'clock':now}),
+        'clock':now,'actor':actor,'attempted_operation':operation,'status':status,
+        'obligation_status_after':obligation['status'],
+        'no_knowledge_consent_or_fulfillment_inferred':True,'grade':GRADE}
+    obligation['last_opportunity_clock']=now
+    obligation.setdefault('opportunity_history',[]).append(record)
+    return record['id']
+
 def next_discontinuity(world, actors, horizon):
     if type(horizon) is not int or not 1<=horizon<=MAX_HORIZON:
         raise ValueError('CONTINUITY_UNSUPPORTED_HORIZON')
@@ -397,10 +443,12 @@ def next_discontinuity(world, actors, horizon):
             # A record remains objectively pending even when its bearer is
             # unavailable; inventing a substitute would be false coactivity.
             continue
-        if due<=end:
-            candidates.append({'at':max(clock,due),'kind':'OBLIGATION_DUE',
+        at=_opportunity_clock(obligation,clock)
+        if at<=end:
+            candidates.append({'at':at,'kind':'OBLIGATION_DUE',
                 'actor':actor,'source_ref':obligation.get('id'),
-                'not_proof_of_broken_promise':True})
+                'previous_opportunity_clock':obligation.get('last_opportunity_clock',-1),
+                'due_clock':due,'not_proof_of_broken_promise':True})
     for cue in world.get('cues',[]):
         if not isinstance(cue,dict):continue
         expiry=cue.get('last_access_clock')
@@ -408,13 +456,20 @@ def next_discontinuity(world, actors, horizon):
             candidates.append({'at':expiry+1,'kind':'PUBLIC_SIGN_EXPIRES',
                 'actor':None,'source_ref':cue.get('id'),
                 'expiration_not_actor_forgetting':True})
+    from .institutional_reproduction import finite_hall_state
+    hall=finite_hall_state(world)
+    if hall is not None and hall['active']:
+        opening=hall['active'];at=opening['effective_until']+1
+        if clock<at<=end:candidates.append({'at':at,'kind':'INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+            'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
     candidates.sort(key=lambda d:(d['at'],
                         -1 if d['kind']=='CONDITIONAL_FAMILY_BIRTH' else
                         0 if d['kind']=='OBLIGATION_DUE' else
                         1 if d['kind']=='STRUCTURAL_GATE_TRANSITION' else 2,
-                        str(d.get('source_ref'))))
+                        d.get('previous_opportunity_clock',-1),
+                        d.get('due_clock',-1),str(d.get('source_ref'))))
     return candidates[0] if candidates else None
 
 
@@ -434,6 +489,12 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
     world=runtime.ledger.world(runtime.world_id)[1]
     actors=runtime.ledger.actors()
     target=next_discontinuity(world,actors,horizon)
+    renewal=reproduction_settlement_limits(world,processes or [],world['clock'])
+    cut=min((r['next_boundary'] for r in renewal),default=world['clock']+horizon+1)
+    if cut<=world['clock']+horizon and (target is None or cut<target['at']):
+        target={'kind':'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','at':cut,
+                'source_refs':sorted({r['source_ref'] for r in renewal if r['next_boundary']==cut}),
+                'not_actual_delivery_or_personal_experience':True}
     if target is None:
         aggregate=runtime.background(horizon,processes=processes)
         return {'historical_discontinuity':None,
@@ -457,7 +518,8 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'high_resolution_actor_event':None,
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
-    if target['kind']=='STRUCTURAL_GATE_TRANSITION':
+    if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
@@ -732,6 +794,8 @@ def qualified_recurrent_interval(world,schedule,clock,limit):
         if p['kind'] in ('QUALIFIED_MATERIAL_FEEDING','QUALIFIED_SELF_MEAL') and p.get('supply_origin')=='SHARED_SITE_FOOD':
             times=shared_food_permission_boundaries(world,p['actor'],p['location'],clock,end)
             if times:end=min(end,times[0])
+    renewal=reproduction_settlement_limits(world,active,clock)
+    if renewal:end=min(end,*(r['next_boundary'] for r in renewal))
     if end<=clock:raise ValueError('MIXED_HISTORY_EMPTY_ROUTINE_INTERVAL')
     return end,active
 
