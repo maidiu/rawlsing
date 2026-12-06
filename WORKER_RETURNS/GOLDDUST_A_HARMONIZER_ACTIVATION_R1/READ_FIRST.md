@@ -1,5 +1,12 @@
-# GOLDDUST A — R10 activation on R13 (2026-12-05)
+# GOLDDUST A — R10 activation on R13 (Directive 001-B, 2026-12-06)
 
+**CONTROLLING SUCCESSION:** exact corrected and CI-executed runtime `f12c84d3ecff502a35aeb8dcba1692527fef9b8b`, #1476, https://github.com/maidiu/rawlsing/actions/runs/47704878754/job/146257006465 (91+8 existing; 123 HARMONIZER; 2 optimized). Use a detached clean worktree at that exact runtime; obtain the updated staging helper from the handoff commit separately. The old 3c294fce runtime is historical and not selected for new activation. Distinct B receiving of the integrated cut and competent selected science/host/retention decisions still required. No new native dispatch or grant from this file.
+
+Executive 001-B: first actually received, independently eligible instrument (AB1 33-body successor or another exact PM-received scope), reuse authenticated physical carriers and compatible existing preparations. Do not automatically run the historical all-seven OG conservation plan below: it is an existing optional differential court if the affected mechanism/OSHA requires it, not a prerequisite for every new scoped preparation. Preserve prior artifacts, do not repeat a valid preparation unless an operative dependency changes. No whole-wave WVS7 rerun, no new investigation or FORGE permission. Exact existing Andorra provider/pilot stays separate. Once actual source and first-consumer decisions are received, coordinate with PYAT under #1097/#960; existing CountryWorkloadSession and issuer/authority gate, no new query engine. Return exact first fault or matched new preparation/reopening and measured cost.
+
+---
+
+## Historical R1 handoff retained for executable instructions (runtime pin superseded above)
 Exact runtime: `3c294fce1b3e50874bf04f82953cf432d9e4692b`, branch `agent/golddust-harmonizer-r10-activation-20261205`, direct R13 parent `eded4c7d038b1474e7c8994ecfa70aa043b038a8`. **Keep the runtime worktree at the exact first commit above**. Fetch the staging utility and this handoff separately using git show/archive; never modify the runtime worktree. No new pipeline, science receipt, registry, or provider API. OSHA applies; exact Andorra experiment `08a78921df8b6741fe11c530fbf515167923a02c` and its physical/provider/config/retention pins untouched. No simultaneous resource competition with Andorra. No resumption of the canceled 47 WVS7 cold reopens. Native authority does not travel with compiler code.
 
 ## 1. First bounded native OG conservation — SRC04 ArabBar1

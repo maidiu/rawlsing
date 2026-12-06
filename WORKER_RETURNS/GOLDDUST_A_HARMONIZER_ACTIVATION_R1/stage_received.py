@@ -6,8 +6,8 @@ Use exact independently selected input pins, never hashes inferred as authority.
 import argparse, hashlib, json, os, subprocess, sys
 from pathlib import Path
 
-RUNTIME_HEAD='3c294fce1b3e50874bf04f82953cf432d9e4692b'
-COMPILER='91ccb8559d3f987d6814e99c25f8f5f7c59d88c51d361f89cfb02bbf73cfb92d'
+RUNTIME_HEAD='f12c84d3ecff502a35aeb8dcba1692527fef9b8b'
+COMPILER='41de859f223a33561d0968ec54f473cba6f942220f42344975123f0298e6fa4a'
 CLI='5f134aafd6a83127293076ce5137736b19781dabe3e3b957c8068411f3e632bd'
 
 def sha(p):
@@ -23,7 +23,7 @@ def disjoint(a,b):return not a.is_relative_to(b) and not b.is_relative_to(a)
 def stage(runtime,old_profile,profile_pin,old_plan,plan_pin,root,*,receipt_inputs=None,receipt_pin=None,expected_unchanged=False,ab1_provider=None,ab1_provider_pin=None):
     """Metadata only, all paths private. Existing loader validates before launch."""
     runtime=runtime.resolve();root=root.absolute();need(root==root.resolve() and not root.exists(),'NEW_PRIVATE_ROOT_REQUIRED')
-    need(sha(runtime/'rawlsing_next/pre553_source_mapping_metadata.py')==COMPILER and sha(runtime/'tools/compile_source_mapping_successor.py')==CLI,'EXACT_R10_COMPILER_REQUIRED')
+    need(sha(runtime/'rawlsing_next/pre553_source_mapping_metadata.py')==COMPILER and sha(runtime/'tools/compile_source_mapping_successor.py')==CLI,'EXACT_CORRECTED_R10_COMPILER_REQUIRED')
     sys.path.insert(0,str(runtime));from tools import pyat_src04_original_preparation as g
     from rawlsing_next.pre553_r157_projection_adapter import canonical_config_hash,SourceConfig
     p,cfg,pairs=g.load_bound_profile(old_profile,profile_pin);g.inspect_bound_inputs(old_profile,profile_pin,old_plan,plan_pin)
