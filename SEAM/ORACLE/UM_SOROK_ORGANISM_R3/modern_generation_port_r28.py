@@ -45,7 +45,44 @@ ANALYTIC_DOMAINS = (
 MAX_ANALYTIC_READS = 12
 MAX_ANALYTIC_BYTES = 256*1024
 MAX_DOMAIN_PAGE=32
+MAX_DOMAIN_SELECT=8
+# Explicit native attributes; no free-text match, inferred relevance, arbitrary
+# nested traversal, or cross-actor join. Each full returned row is exact.
+SELECT_FIELDS={
+    "memories":({"id","status","experience"},{"origin","cue_terms"}),
+    "traces":({"id","status","experience"},{"origin","cue_terms"}),
+    "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
+    "evidence_paths":({"event","experience_ref","own_action","purpose_status"},{"received_cue_refs","selected_project_refs"}),
+    "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
+    "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
+    "projects":({"id","status","addressed_party_ref"},{"means"}),
+    "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
+}
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
+    require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
+    eqfields,listfields=SELECT_FIELDS[domain]
+    require(type(equals) is dict and type(contains) is dict and
+            1<=len(equals)+len(contains)<=4 and set(equals)<=eqfields and set(contains)<=listfields and
+            all(text(v,512) for v in (*equals.values(),*contains.values())),
+            "GEN_SELECT_PREDICATE")
+    require(type(offset) is int and offset>=0 and type(limit) is int and 1<=limit<=MAX_DOMAIN_SELECT,
+            "GEN_SELECT_BOUNDS")
+    rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
+    def matches(v):
+        return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
+                and all(type(v.get(k)) is list and x in v[k] for k,x in contains.items()))
+    found=[(k,v) for k,v in rows if matches(v)]
+    require(offset<=len(found),"GEN_SELECT_OFFSET")
+    # An ambiguous identity is never silently selected by position.
+    require(all(counts[k]==1 for k,_ in found),"GEN_SELECT_AMBIGUOUS_ROW")
+    page=found[offset:offset+limit]
+    return {"domain_count":len(rows),"matched_count":len(found),"offset":offset,"limit":limit,
+            "next_offset":offset+limit if offset+limit<len(found) else None,
+            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v)} for k,v in page],
+            "exact_predicate_not_relevance_or_actor_access":True}
+
 
 def exact_domain_rows(value):
     """Derived handles, not a second store or a claim of conscious access."""
@@ -170,7 +207,9 @@ def policy_check(policy):
         else:
             require(exact_keys(rule,("offer",),("match","augment","resolver","construct")) and
                     isinstance(rule["offer"],str) and
-                    rule["offer"].startswith(("historically_possible_","historically_proposed_")) and
+                    (rule["offer"].startswith(("historically_possible_","historically_proposed_")) or
+                     rule.get("construct") in DEPENDENT_FORMATION_OFFERS and
+                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
             if "resolver" in rule:
@@ -224,10 +263,201 @@ TYPED_FORMATION_OFFERS = {
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
+    "WORK_CARE_CONCERN": ("historically_possible_work_care_concerns",),
+    "CROSS_SETTING_CONCERN": ("historically_possible_cross_setting_concerns",),
+    "RECOVERY_CONCERN": ("historically_possible_recovery_formations",),
+    "AUTONOMY_CONCERN": ("historically_possible_autonomy_formations",),
+    "COLLECTIVE_CONCERN": ("historically_possible_collective_formations",),
+    "SYMBOLIC_UNDERTAKING": ("historically_qualified_symbolic_means_sources",),
+    "EXERCISED_FORM_INQUIRY": ("historically_exercised_formation_sources",),
+    "CHANGED_FORMED_ENCOUNTER": ("historically_possible_changed_formed_encounters",),
+    "RETROSPECTIVE_REVALUATION": ("historically_possible_retrospective_orientation_revisions",),
+}
+DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
+    ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
+
+def dependent_formation_meaning_check(kind,v):
+    # Semantic proposals, not authority to issue history or permissions.
+    require(exact_keys(v,("form","undertaking"),("method_match",)) if kind=="SYMBOLIC_UNDERTAKING"
+            else exact_keys(v,("form","relation")),"GEN_DEPENDENT_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content"),("strength","tendencies")) and
+            text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024),"GEN_DEPENDENT_FORM")
+    if "strength" in f:
+        x=f["strength"]
+        require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_DEPENDENT_STRENGTH")
+    operation="SPEAK" if kind=="SYMBOLIC_UNDERTAKING" else "INSPECT"
+    tendencies=f.get("tendencies",[])
+    require(type(tendencies) is list and len(tendencies)<=8 and
+            all(exact_keys(x,("action","polarity"),("cue_terms",)) and
+                x["action"]==operation and x["polarity"] in ("APPROACH","WITHHOLD") and
+                ("cue_terms" not in x or x["cue_terms"]==["material_object"]) for x in tendencies),
+            "GEN_DEPENDENT_TENDENCIES")
+    if kind=="SYMBOLIC_UNDERTAKING":
+        u=v["undertaking"]
+        require(exact_keys(u,("id","object","motive"),("priority",)) and
+                all(text(u[k]) for k in ("id","object","motive")),"GEN_SYMBOLIC_UNDERTAKING")
+        if "priority" in u:
+            x=u["priority"]
+            require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_SYMBOLIC_PRIORITY")
+        if "method_match" in v:
+            match=v["method_match"]
+            require(type(match) is dict and set(match)<={"method_ref","meaning_hypothesis"} and
+                    all(text(x) for x in match.values()),"GEN_SYMBOLIC_METHOD_MATCH")
+    else:
+        require(v["relation"] in (("DERIVED_FROM",) if kind=="EXERCISED_FORM_INQUIRY"
+                                  else ("REVALUES","CONTRADICTS")),"GEN_DEPENDENT_RELATION")
+
+def dependent_formation_candidate(kind,q,v,packet):
+    e=packet.get("experience",{});actor=packet.get("actor",{}).get("id")
+    chosen=e.get("own_practical_selection") or {}
+    if (not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512) or
+            not text(e.get("location")) or e.get("own_action")!="INSPECT" or
+            e.get("status")!="PERFORMED" or e.get("participated") is not True or
+            chosen.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT" or chosen.get("possible_end_trial")):
+        return None
+    obj=(chosen.get("world_request") or {}).get("material_object_ref")
+    if not text(obj,512):return None
+    signs=[c for c in e.get("perceived_cues",[]) if c.get("kind")=="performed_inspect"
+           and c.get("source_actor")==actor and c.get("material_object_ref")==obj]
+    if len(signs)!=1:return None
+    sign=signs[0]["id"]
+    if "material_object" not in signs[0].get("tags",[]):return None
+    f=detached(v["form"]);f.update(cues=["material_object"],
+        enables=["SPEAK" if kind=="SYMBOLIC_UNDERTAKING" else "INSPECT"],
+        scope={"locations":[e["location"]]})
+    basis={"experience_ref":e["ref"],"cue_refs":[sign],"prior_episode_refs":[],"source_form_refs":[]}
+    c={"kind":"DIFFERENTIATE" if kind=="CHANGED_FORMED_ENCOUNTER" else "ADD_FORM",
+       "form":f,"formation_basis":basis}
+    if kind=="SYMBOLIC_UNDERTAKING":
+        if (q.get("actor")!=actor or q.get("location")!=e["location"] or q.get("object_ref")!=obj
+                or q.get("operation")!="SPEAK" or q.get("formation_experience_ref")!=e["ref"]
+                or q.get("formation_sign_ref")!=sign or not text(q.get("id"),512)):return None
+        if "method_match" in v:
+            methods=[x for x in packet.get("historically_exercised_regulatory_method_sources",[])
+                     if subset(x,v["method_match"])]
+            if len(methods)!=1:return None
+            method=methods[0]
+            if not text(method.get("method_ref"),512) or not text(method.get("prior_episode_ref"),512):return None
+            basis["source_form_refs"]=[method["method_ref"]]
+            basis["prior_episode_refs"]=[method["prior_episode_ref"]]
+            c["source_links"]=[{"source_form_ref":method["method_ref"],"relation":"DERIVED_FROM"}]
+        c["new_undertaking"]={**detached(v["undertaking"]),"means":["SPEAK"],
+                              "symbolic_means_basis_ref":q["id"]}
+    else:
+        projects=chosen.get("selected_project_refs")
+        if type(projects) is not list or len(projects)!=1 or not text(projects[0],512):return None
+        fid=q.get("source_form_ref");prior=q.get("prior_episode_ref")
+        if not text(fid,512) or not text(prior,512):return None
+        basis.update(prior_episode_refs=[prior],source_form_refs=[fid],exercised_form_source_refs=[fid])
+        c["activity_refs"]=projects
+        c["source_links"]=[{"source_form_ref":fid,"relation":v["relation"]}]
+        if kind=="CHANGED_FORMED_ENCOUNTER":
+            if (q.get("current_sign_ref")!=sign or q.get("object_ref")!=obj or
+                    q.get("project_ref")!=projects[0] or not text(q.get("basis_ref"),512) or
+                    q.get("earlier_appearance")==q.get("later_appearance")):return None
+            basis["changed_encounter_basis_ref"]=q["basis_ref"]
+    return detached(c)
+
+
+# Semantic choice only; native ADD_FORM and historical standing remain owners.
+HISTORICAL_CONCERN_MEANS = {
+    "WORK_CARE_CONCERN": ("WORK","CARE"),
+    "CROSS_SETTING_CONCERN": ("SING",),
+    "RECOVERY_CONCERN": ("REST",),
+    "AUTONOMY_CONCERN": ("CARE","FEED"),
+    "COLLECTIVE_CONCERN": ("SIGN_HALL_PETITION",),
 }
 
+def historical_concern_meaning_check(kind,v):
+    project=kind in ("RECOVERY_CONCERN","AUTONOMY_CONCERN","COLLECTIVE_CONCERN")
+    required=("form","undertaking") if project else ("form",)
+    if kind=="AUTONOMY_CONCERN":required+=("means",)
+    require(exact_keys(v,required),"GEN_CONCERN_AUGMENT")
+    form=v["form"]
+    require(exact_keys(form,("id","kind","content"),("strength","tendencies")) and
+            text(form["id"],120) and form["kind"] in ("RELATIONAL_INVESTMENT","TENSION")
+            and text(form["content"],1024),"GEN_CONCERN_FORM")
+    if "strength" in form:
+        x=form["strength"]
+        require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_STRENGTH")
+    means=v.get("means",list(HISTORICAL_CONCERN_MEANS[kind]))
+    require(type(means) is list and bool(means) and len(means)<=len(HISTORICAL_CONCERN_MEANS[kind])
+            and all(type(x) is str and x in HISTORICAL_CONCERN_MEANS[kind] for x in means)
+            and len(means)==len(set(means)),"GEN_CONCERN_MEANS")
+    tendencies=form.get("tendencies",[])
+    require(type(tendencies) is list and len(tendencies)<=8 and
+            all(exact_keys(q,("action","polarity")) and q["action"] in means
+                and q["polarity"] in ("APPROACH","WITHHOLD") for q in tendencies)
+            and (kind!="WORK_CARE_CONCERN" or bool(tendencies)),"GEN_CONCERN_TENDENCIES")
+    if project:
+        u=v["undertaking"]
+        require(exact_keys(u,("id","object","motive"),("priority",)) and
+                text(u["id"],120) and text(u["object"]) and text(u["motive"]),
+                "GEN_CONCERN_UNDERTAKING")
+        if "priority" in u:
+            x=u["priority"]
+            require(type(x) in (int,float) and isfinite(x) and 0<=x<=1,"GEN_CONCERN_PRIORITY")
+
+def historical_concern_candidate(kind,q,v,packet):
+    # Unique fresh actor-local offer only; no invented receipt or scope.
+    e=packet.get("experience",{})
+    if not text(e.get("ref"),512) or e.get("actor")!=packet.get("actor",{}).get("id"):
+        return None
+    form=detached(v["form"]);means=list(HISTORICAL_CONCERN_MEANS[kind])
+    activity=None;project=detached(v.get("undertaking"))
+    if kind=="WORK_CARE_CONCERN":
+        key="work_care_basis_ref";target=q["recipient_ref"]
+        cues=[q["care_sign_ref"],q["recipient_presence_ref"]]
+        prior=[q["work_episode_ref"]];activity=q["project_refs"]
+        tags=[target];scope={"locations":[q["location"]],"counterpart":target}
+    elif kind=="CROSS_SETTING_CONCERN":
+        key="cross_setting_concern_basis_ref";earlier,later=q["courses"]
+        cues=later["received_sign_refs"];prior=[earlier["episode_ref"]]
+        activity=[earlier["project_ref"],later["project_ref"]]
+        tags=["coactor"];scope={"locations":[earlier["location"],later["location"]]}
+    elif kind=="RECOVERY_CONCERN":
+        key="resumed_care_basis_ref";target=q["recipient_ref"]
+        cues=[q["current_sign_ref"],q["recipient_presence_ref"]]
+        prior=[q["prior_care_episode_ref"],*q["rest_episode_refs"]]
+        tags=[target.lower()];scope={"locations":[q["location"]],"counterpart":target}
+    elif kind=="AUTONOMY_CONCERN":
+        key="witnessed_autonomy_basis_ref";target=q["recipient_ref"];means=v["means"]
+        by_op={}
+        for x in q["prior_exercised_care"]:
+            if x["operation"] in by_op:return None
+            by_op[x["operation"]]=x["episode_ref"]
+        if not set(means)<=by_op.keys():return None
+        cues=[q["witnessed_eat_cue_ref"],q["recipient_presence_ref"]]
+        prior=[by_op[x] for x in means]
+        tags=[target.lower()];scope={"locations":[q["location"]],"counterpart":target}
+        project["addressed_party_ref"]=target
+    elif kind=="COLLECTIVE_CONCERN":
+        key="collective_opening_basis_ref"
+        if q["possible_operation"]!="SIGN_HALL_PETITION":return None
+        cues=[q["received_opening_cue_ref"]];prior=[q["own_episode_ref"]]
+        tags=["sign_hall_petition"];scope={"locations":[q["location"]]}
+    else:raise RecursionRefusal("GEN_CONCERN_KIND")
+    if e.get("location")!=scope["locations"][-1]:return None
+    form.update(cues=tags,enables=means,scope=scope)
+    c={"kind":"ADD_FORM",key:q["id"],"form":form,
+       "formation_basis":{"experience_ref":e["ref"],"cue_refs":cues,
+                           "prior_episode_refs":prior,"source_form_refs":[]}}
+    if activity is not None:c["activity_refs"]=activity
+    if project is not None:c["new_undertaking"]={**project,"means":means}
+    return detached(c)
+
+
 def rich_meaning_check(kind,v):
-    if kind=="DELAYED_APPRAISAL":
+    if kind=="RETROSPECTIVE_REVALUATION":
+        require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
+                "GEN_RETROSPECTIVE_MEANING")
+    elif kind in DEPENDENT_FORMATION_OFFERS:
+        dependent_formation_meaning_check(kind,v)
+    elif kind in HISTORICAL_CONCERN_MEANS:
+        historical_concern_meaning_check(kind,v)
+    elif kind=="DELAYED_APPRAISAL":
         require(exact_keys(v,("appraisal",)) and text(v["appraisal"],100),"GEN_APPRAISAL")
     elif kind=="ACTIVITY_AFFECT":
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
@@ -282,7 +512,30 @@ def rich_meaning_check(kind,v):
                     all(type(x) in (int,float) and isfinite(x) and x>0 for x in dose.values()),
                     "GEN_ROUTINE_REVISION_DOSE")
 
-def rich_candidate(kind,q,v):
+def rich_candidate(kind,q,v,packet=None):
+    if kind=="RETROSPECTIVE_REVALUATION":
+        # An analyst read, past memory, or imagined rehearsal is insufficient.
+        # Native R61 owner must have issued the fresh candidate AFTER actual
+        # selected private activity and later acquired/exercised repair means.
+        rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+        e=packet.get("experience",{});basis=q.get("retrospective_repair_revaluation_basis",{})
+        if (not rec or rec.get("actor")!=packet.get("actor",{}).get("id") or
+                e.get("actor")!=rec.get("actor") or e.get("own_action")!="WAIT" or
+                e.get("status")!="PERFORMED" or not e.get("participated") or
+                rec.get("experience_ref")!=e.get("ref") or
+                q.get("kind")!="REVISE_HISTORICAL_ORIENTATION" or q.get("revision_mode")!="INHIBIT" or
+                not text(q.get("orientation_ref"),512) or
+                any(basis.get(k)!=rec.get(j) or not text(rec.get(j),512) for k,j in
+                    (("rehearsal_ref","id"),("rehearsal_event_ref","event_ref"),
+                     ("rehearsal_experience_ref","experience_ref"),("memory_ref","memory_ref"),
+                     ("earlier_event_ref","memory_event_ref"))) or
+                "interpretive_hypothesis" in q):
+            return None
+        return {**detached(q),**detached(v)}
+    if kind in DEPENDENT_FORMATION_OFFERS:
+        return dependent_formation_candidate(kind,q,v,packet)
+    if kind in HISTORICAL_CONCERN_MEANS:
+        return historical_concern_candidate(kind,q,v,packet)
     if kind=="DELAYED_APPRAISAL":
         return {"kind":"APPRAISE_EXPECTED_DIFFERENCE","expectation_ref":q["expectation_ref"],
                 "perceived_cue_ref":q["source_perceived_cue_ref"],**v}
@@ -519,7 +772,7 @@ class ConditionalPolicy:
                             continue
                         c={"kind":"MEMORY","ordinary_affect_memory_basis":q,**detached(extra)}
                     elif construct in TYPED_FORMATION_OFFERS:
-                        c=rich_candidate(construct,q,detached(extra))
+                        c=rich_candidate(construct,q,detached(extra),packet)
                         if c is None:
                             self.routes["typed_conditional_offer_unmet"]+=1
                             continue
@@ -644,15 +897,18 @@ class ModernDevelopmentOwner:
         for read in reads:
             require(isinstance(read,dict) and read.get("actor") in people,"GEN_ANALYTIC_READ_ACTOR")
             aid=read["actor"];kind=read.get("kind")
-            if kind in ("ACTOR_DOMAIN","ACTOR_DOMAIN_PAGE","ACTOR_ROW"):
-                extra={"ACTOR_DOMAIN":(),"ACTOR_DOMAIN_PAGE":("offset","limit"),"ACTOR_ROW":("row_ref",)}[kind]
+            if kind in ("ACTOR_DOMAIN","ACTOR_DOMAIN_PAGE","ACTOR_ROW","ACTOR_DOMAIN_SELECT"):
+                extra={"ACTOR_DOMAIN":(),"ACTOR_DOMAIN_PAGE":("offset","limit"),"ACTOR_ROW":("row_ref",),
+                       "ACTOR_DOMAIN_SELECT":("equals","contains","offset","limit")}[kind]
                 require(exact_keys(read,("kind","actor","domain",*extra)) and read["domain"] in ANALYTIC_DOMAINS,
                         "GEN_ANALYTIC_READ_DOMAIN")
                 require(read["domain"] in people[aid],"GEN_ANALYTIC_READ_DOMAIN_ABSENT")
                 value=people[aid][read["domain"]]
                 identity={"current_state":now.state_hash,"domain":read["domain"],
                           "domain_digest":digest(value)}
-                if kind!="ACTOR_DOMAIN":
+                if kind=="ACTOR_DOMAIN_SELECT":
+                    value=exact_selected_domain_rows(value,read["domain"],read["equals"],read["contains"],read["offset"],read["limit"])
+                elif kind!="ACTOR_DOMAIN":
                     rows=exact_domain_rows(value)
                     if kind=="ACTOR_DOMAIN_PAGE":
                         offset,limit=read["offset"],read["limit"]
@@ -1016,7 +1272,8 @@ class CheckpointProvider:
                                  "allocation_basis","allocation_owner_head","allocation_qualification_digest",
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
-                                 "alias_count","structured_field_count")}
+                                 "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
+                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi")}
             self.owner.record_checkpoint_update(aid,**rec)
     @staticmethod
     def bind(request,response):
