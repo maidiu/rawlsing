@@ -349,7 +349,7 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
     if human_operation == 'OFFER_FEED':
         if (attempt.practical_selection.get('selected_human_food_offer_ref') != event.get('event_ref')
                 or not visitor_held_food_available(world, attempt.target, loc)
-                or evaluate_material_conjunction(world, attempt.target, loc, 'FEED')['decision']
+                or evaluate_material_conjunction(world, attempt.target, loc, 'FEED',recipient_ref=attempt.actor)['decision']
                     in ('BLOCKED','UNRESOLVED')):
             return None
     authored = {'user': attempt.target, 'operation': human_operation,
@@ -562,7 +562,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if attempt.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' else None)
     # Structural conditions bite where the world attempts an operation, not
     # as identity scores preloaded into a psychological selector.
-    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=attempt.object_ref)
+    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=attempt.object_ref,recipient_ref=target)
     if material_gate['readset']:
         world.setdefault('material_gate_audit',[]).append({
             'clock':world['clock']+1,'actor':aid,
@@ -588,7 +588,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     artifact_custody=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
-        partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action,object_ref=partner_attempt.object_ref)
+        partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action,object_ref=partner_attempt.object_ref,recipient_ref=partner_attempt.target)
         if partner_gate['readset']:
             world.setdefault('material_gate_audit',[]).append({
                 'clock':world['clock']+1,'actor':partner_attempt.actor,
@@ -1043,7 +1043,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # A blocked/refused contribution is not a member of a shared act.
         joined=[aid]
         for other in ensemble_attempts:
-            gate=evaluate_material_conjunction(world,other.actor,loc,other.action,object_ref=other.object_ref)
+            gate=evaluate_material_conjunction(world,other.actor,loc,other.action,object_ref=other.object_ref,recipient_ref=other.target)
             if gate['readset']:
                 world.setdefault('material_gate_audit',[]).append({
                     'clock':world['clock']+1,'actor':other.actor,'operation':other.action,

@@ -160,6 +160,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     not _actor_at_site(world,actors,recipient,site)):
                 raise ValueError('HISTORICAL_TIME_NO_CO_PRESENT_CARE_RECIPIENT')
             if not any('CARE' in p.get('means',[]) and
+                       p.get('addressed_party_ref') in (None,recipient) and
                        p.get('status','active')=='active'
                        for p in actors[a].get('projects',[])):
                 raise ValueError('HISTORICAL_TIME_NO_PRACTICED_CARE_COURSE')
@@ -211,7 +212,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             elif slot in scoped_project_slots:
                 raise ValueError('PROJECT_ROUTINE_DUPLICATE_COMPONENT_WINDOW')
             routine_slots.add(slot)
-        gate=qualify_aggregate_material_gate(world,a,site,operation,start_clock,days)
+        gate=qualify_aggregate_material_gate(world,a,site,operation,start_clock,days,recipient_ref=raw.get('recipient'))
         if gate is not None and gate['readset']:
             if gate['decision'] in ('BLOCKED','UNRESOLVED'):
                 # The source qualifies a proposed modeled routine, not a
