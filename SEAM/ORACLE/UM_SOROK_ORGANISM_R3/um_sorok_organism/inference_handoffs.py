@@ -308,8 +308,11 @@ class InferenceProfile:
     development_scaffold: bool = False
     adult_scaffold: bool = False
     blind_scaffold: bool = False
+    checkpoint_principal_policy: bool = False
 
     def __post_init__(self):
+        if type(self.checkpoint_principal_policy) is not bool or (self.checkpoint_principal_policy and not self.checkpoint_scaffold):
+            raise ValueError("HANDOFF_PRINCIPAL_POLICY_REQUIRES_CHECKPOINT_SCAFFOLD")
         if type(self.checkpoint_scaffold) is not bool:raise ValueError("HANDOFF_CHECKPOINT_SCAFFOLD_FLAG")
         if type(self.development_scaffold) is not bool:raise ValueError("HANDOFF_DEVELOPMENT_SCAFFOLD_FLAG")
         if type(self.adult_scaffold) is not bool or type(self.blind_scaffold) is not bool:raise ValueError("HANDOFF_PARENT_SCAFFOLD_FLAG")
@@ -356,7 +359,9 @@ def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
     scaffold=task=="developmental_checkpoint" and profile.checkpoint_scaffold
-    if scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
+    principal_abi=scaffold and profile.checkpoint_principal_policy
+    if principal_abi:incumbent=checkpoint_principal_instructions(incumbent,packet["mode"])
+    elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     parent_abi=parent_response_abi(profile,task,packet)
@@ -376,8 +381,12 @@ def prompt(profile, task, packet, incumbent):
         if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
         if scaffold and x.id=="RETROSPECTIVE_INTERPRETATION":
             return "retrospective: ordered arrays of interpretation objects, one array per actual event; null on bootstrap"
+        if principal_abi and x.id=="PROSPECTIVE_HISTORY":
+            return "prospective: 3–5 semantic surfaces with principal, operation, principal_policy, circumstances, optional other_policies and span; null on terminal"
         if scaffold and x.id=="PROSPECTIVE_HISTORY":
             return "prospective: 3–5 semantic surfaces with principal, operation, circumstances, optional span; null on terminal"
+        if principal_abi:
+            return "Only within the single combined checkpoint envelope and its actor-local policy slots; not a separate task response."
         return x.response
     # Only instructions are rearranged/added. The supplied packet is never
     # reduced here, and incumbent schema/authority clauses remain verbatim.
@@ -395,7 +404,8 @@ def prompt(profile, task, packet, incumbent):
         return ("<role>Historically situated semantic construction; not the world authority.</role>\n"
             "<owner_contract>\n"+incumbent+"\n</owner_contract>\n"
             "<task_functions>\n"+blocks+"\n</task_functions>\n"
-            "<output_discipline>"+caution+" Return one JSON object only.</output_discipline>"),ids
+            "<output_discipline>"+caution+" Return one JSON object only.</output_discipline>"+
+            ("\n<checkpoint_example>Illustrative shape only; replace actor, choices and event count with actual qualified context. "+checkpoint_principal_example(packet["mode"])+"</checkpoint_example>" if principal_abi else "")),ids
     examples={
         "development":'{"task":"development","candidates":[]}',
         "blind_adult_interview":'{"task":"blind_adult_interview","responses":{}}',
@@ -410,7 +420,8 @@ def prompt(profile, task, packet, incumbent):
             if packet.get("mode")=="TERMINAL" else '{"retrospective":{...},"prospective":[...]}'),
         "live_conditional_turn":'{"policies":{"<ACTOR_ID>":{...}}}',
     }
-    if scaffold:examples[task]=checkpoint_shape_example(packet["mode"])
+    if principal_abi:examples[task]=checkpoint_principal_example(packet["mode"])
+    elif scaffold:examples[task]=checkpoint_shape_example(packet["mode"])
     if parent_abi=="ADULT_BOUND_PERIODS_V1":examples[task]='{"task":"adult_constructor","history":{"periods":[...],"formations":[...],"relations":[...]}}'
     if parent_abi=="BLIND_BUNDLED_READOUT_V1":examples[task]='{"task":"blind_adult_interview","bundles":[[0,1]],"answers":[[0,0],null,...]}'
     if development_scaffold:examples[task]='{"task":"development","decisions":[{"offer":"<CURRENT_OFFER>","index":0,"construct":"<ALLOWED_CONSTRUCT>","augment":{}},{"candidate":{...}}]}'
@@ -566,6 +577,117 @@ def expand_checkpoint_decisions(request,response):
         native.append(event)
     return {"retrospective":native_ret,"prospective":native}
 
+
+
+def checkpoint_principal_instructions(native,mode):
+    """V2: actual checkpoint function first, not a standalone task anthology."""
+    if mode=="TERMINAL":
+        return """You are analyst-level historical interpretation machinery for a continuing
+fictional material-social organism, not an actor's conscious self or a world owner.
+Return exactly {"retrospective": [...], "prospective": null}.
+Retrospective is an ordered array of arrays, one inner array per actual previous
+event. Each interpretation has exactly {actor, meaning, disposition}; actor
+must have actually personally received that event; meaning nonblank <=512
+characters; disposition INTERPRET_ONLY or ABSTAIN. No REHEARSE, policy,
+future event, invented access, actor-state write or alteration of previous
+awareness at terminal closure. Empty inner arrays are lawful. Distinguish
+private interpretation from objective history and another person's knowledge.
+Return one JSON object only."""
+    if mode not in ("BOOTSTRAP","ORDINARY"):
+        raise ValueError("HANDOFF_CHECKPOINT_REQUEST_MODE")
+    instructions=checkpoint_semantic_instructions(native)
+    role="You are the analyst-level sourcefree developmental construction machinery"
+    if instructions.count(role)!=1:
+        raise ValueError("HANDOFF_CHECKPOINT_ROLE_DRIFT")
+    extensions,main=instructions.split(role)
+    old="event_id, source_refs, participants or interval. Circumstances contains policies;\noptional period_ref, family, retrospective_event_index, next_analytic_reads."
+    new="""event_id, source_refs, participants or interval. V2 prospective rows must
+also have principal_policy: one actor_policy object for the selected principal,
+or null for no supplied principal policy. Optional other_policies is an array
+of {actor, policy} for distinct EXISTING other actors, each independently
+considered; omit actors that require no model policy. Never emit policies
+or actor-ID maps inside circumstances. Circumstances contains only optional
+period_ref, family, retrospective_event_index, next_analytic_reads."""
+    if main.count(old)!=1:raise ValueError("HANDOFF_CHECKPOINT_SCHEMA_DRIFT")
+    main=main.replace(old,new)
+    main=main.replace("empty policies and no rehearsal.","principal_policy null, no other_policies and no rehearsal.")
+    main=main.replace("circumstances, optional span}.","circumstances, principal_policy, optional other_policies, optional span}.")
+    main=main.replace('formation:{base:"LOCAL" or "NONE",rules:[...]}','formation:{base:"LOCAL" or "NONE",rules:[...]}')
+    return role+main+"""
+V2 policy binding: the compiler uses the actual actor roster to lower each
+principal_policy and other_policies entry to the original actor-ID map.
+For formation, explicit {"base":"LOCAL"} or {"base":"NONE"} abbreviates
+an empty rules list ONLY; it does not invent a nomination. No extra keys,
+duplicate actors, mixed V1 map, arbitrary references or automatic repair.
+The compiler/native owner checks the exact original policy grammar. A policy
+may be conditional on particular acquired_object_orientations already offered
+for an actual practical option. Distinguish their significance and competing
+standing projects; do not force a different action merely to demonstrate use.
+The nonempty example shows nesting, not a desired action, policy or outcome.
+"""+"\n"+extensions
+
+def checkpoint_principal_example(mode):
+    row={"principal":"EXAMPLE_ACTOR","operation":"CONTINUE_ACTOR_LIFE",
+         "principal_policy":{"actions":[{"action":"WAIT"}],"formation":{"base":"LOCAL","rules":[]}},
+         "other_policies":[{"actor":"EXAMPLE_OTHER","policy":{"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}}],
+         "circumstances":{}}
+    other={"principal":"EXAMPLE_ACTOR","operation":"CONTINUE_ACTOR_LIFE",
+           "principal_policy":None,"circumstances":{}}
+    return canonical({"retrospective":None if mode=="BOOTSTRAP" else [[],[]],
+        "prospective":None if mode=="TERMINAL" else [row,other,other]})
+
+def expand_checkpoint_principal_decisions(request,response):
+    """Strict V2 ABI; delegate exact envelopes and all native ownership to V1."""
+    from .types import copy
+    if type(response) is not dict or set(response)!={"retrospective","prospective"}:
+        raise ValueError("HANDOFF_CHECKPOINT_DECISIONS_SHAPE")
+    if type(request) is not dict or set(request)!={"mode","context","previous"}:
+        raise ValueError("HANDOFF_CHECKPOINT_REQUEST_SHAPE")
+    if request["mode"]=="TERMINAL":
+        return expand_checkpoint_decisions(request,response)
+    from modern_generation_port_r28 import policy_check
+    contexts=request["context"].get("actor_contexts")
+    if type(contexts) is not dict or not contexts:
+        raise ValueError("HANDOFF_PRINCIPAL_POLICY_ROSTER")
+    if type(response["prospective"]) is not list or not 3<=len(response["prospective"])<=5:
+        raise ValueError("HANDOFF_PROSPECTIVE_COUNT")
+    def compiled_policy(value):
+        if type(value) is not dict:
+            raise ValueError("HANDOFF_PRINCIPAL_POLICY_OBJECT")
+        result=copy(value)
+        if type(result.get("formation")) is dict and set(result["formation"])=={"base"}:
+            result["formation"]["rules"]=[]
+        policy_check(result)
+        return result
+    converted=copy(response)
+    required={"principal","operation","principal_policy","circumstances"}
+    for row in converted["prospective"]:
+        if type(row) is not dict or not required<=set(row) or set(row)-required-{"other_policies","span"}:
+            raise ValueError("HANDOFF_PRINCIPAL_POLICY_SURFACE")
+        principal=row["principal"]
+        if type(principal) is not str or principal not in contexts:
+            raise ValueError("HANDOFF_PRINCIPAL_POLICY_ROSTER")
+        c=row["circumstances"]
+        if type(c) is not dict or "policies" in c:
+            raise ValueError("HANDOFF_MIXED_POLICY_ABI")
+        policies={}
+        own=row.pop("principal_policy")
+        if own is not None:policies[principal]=compiled_policy(own)
+        others=row.pop("other_policies",[])
+        if type(others) is not list or len(others)>len(contexts)-1:
+            raise ValueError("HANDOFF_OTHER_POLICY_COUNT")
+        seen={principal}
+        for entry in others:
+            if type(entry) is not dict or set(entry)!={"actor","policy"}:
+                raise ValueError("HANDOFF_OTHER_POLICY_SHAPE")
+            actor=entry["actor"]
+            if type(actor) is not str or actor not in contexts or actor in seen:
+                raise ValueError("HANDOFF_OTHER_POLICY_ACTOR")
+            seen.add(actor);policies[actor]=compiled_policy(entry["policy"])
+        if row["operation"]=="REALIZE_FAMILY_BIRTH" and policies:
+            raise ValueError("HANDOFF_BIRTH_POLICY_NOT_EMPTY")
+        c["policies"]=policies
+    return expand_checkpoint_decisions(request,converted)
 
 # Isolated post-experience development, not a new psychological owner.
 # Exact complete offers already supported by ConditionalPolicy; other

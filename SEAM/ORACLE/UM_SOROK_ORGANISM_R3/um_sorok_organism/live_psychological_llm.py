@@ -1035,12 +1035,13 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
             if set(data)!={"retrospective","prospective"}:
                 raise ValueError("CHECKPOINT_RESPONSE_SHAPE")
             if self.inference_profile is not None and self.inference_profile.checkpoint_scaffold:
-                from .inference_handoffs import expand_checkpoint_decisions
+                from .inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions
                 from .types import digest
                 receipt["checkpoint_semantic_response_sha256"]=digest(data)
-                data=expand_checkpoint_decisions(request,data)
+                principal_abi=self.inference_profile.checkpoint_principal_policy
+                receipt["checkpoint_response_abi"]="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
+                data=(expand_checkpoint_principal_decisions if principal_abi else expand_checkpoint_decisions)(request,data)
                 receipt["checkpoint_native_response_sha256"]=digest(data)
-                receipt["checkpoint_response_abi"]="SEMANTIC_DECISIONS_V1"
             receipt["outcome"]="PROPOSAL_RETURNED"
             return copy(data)
         finally:
