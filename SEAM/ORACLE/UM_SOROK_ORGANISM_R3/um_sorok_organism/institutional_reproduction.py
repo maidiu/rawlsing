@@ -293,7 +293,7 @@ def _practice_charter(world):
         raise ValueError('PRACTICE_OPENING_CAPACITY_CHARTER_MISMATCH')
     if c is None:return None
     required={'id','source_ref','duration_ticks'}
-    optional={'material_minimum_condition','concurrent_places','reassign_station_within_place','collective_capacity'}
+    optional={'material_minimum_condition','concurrent_places','reassign_station_within_place','collective_capacity','exclusive_material_stations'}
     if (type(c) is not dict or not required<=set(c) or set(c)-required-optional
             or ('concurrent_places' in c and
                 (type(c['concurrent_places']) is not int or not 1<=c['concurrent_places']<=64))
@@ -317,6 +317,9 @@ def _practice_charter(world):
                 or type(expansion['extra_places']) is not int
                 or not 1<=expansion['extra_places']<=64-c['concurrent_places']):
             raise ValueError('PRACTICE_OPENING_UNQUALIFIED_COLLECTIVE_CAPACITY')
+    if 'exclusive_material_stations' in c and (c['exclusive_material_stations'] is not True or
+            not {'material_minimum_condition','concurrent_places','collective_capacity'}<=set(c)):
+        raise ValueError('PRACTICE_OPENING_UNQUALIFIED_EXCLUSIVE_STATIONS')
     members=board.get('members')
     if type(members) is not list or any(type(x) is not str or not x for x in members):
         raise ValueError('PRACTICE_OPENING_INVALID_MEMBER_ROSTER')
@@ -503,6 +506,23 @@ def _qualified_practice_opening_rows(world,c,actor=None):
                 limit=c['collective_capacity']['extra_places'] if collective else c['concurrent_places']
                 if sum(ref==collective for ref in occupied.values())>limit:
                     raise ValueError('PRACTICE_OPENING_CAPACITY_OVERALLOCATED')
+        if c.get('exclusive_material_stations'):
+            # A station is a finite material means across ALL legal pools.
+            # Retained but inactive predecessors do not reserve it forever.
+            # A worn or unused station still belongs to its current tenure.
+            station_changes=[]
+            for r in rows:
+                station_changes.extend(((r['effective_from'],1,r['station_object_ref'],r['id']),
+                    (ends[r['id']]+1,-1,r['station_object_ref'],r['id'])))
+            stations={}
+            for _,delta,ref,opening in sorted(station_changes):
+                if delta<0:
+                    if stations.pop(ref,None)!=opening:
+                        raise ValueError('PRACTICE_OPENING_STATION_HISTORY_MISMATCH')
+                else:
+                    if ref in stations:
+                        raise ValueError('PRACTICE_OPENING_MATERIAL_STATION_OVERALLOCATED')
+                    stations[ref]=opening
     return rows
 
 
@@ -591,6 +611,14 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
         condition=_material_condition(world,location,{'kind':'MATERIAL_OBJECT_CONDITION',
             'object_ref':station['station_object_ref'],'minimum_condition':c['material_minimum_condition']})
         if condition[0]!='MET':return None
+    if c.get('exclusive_material_stations') and any(
+            r['station_object_ref']==station['station_object_ref'] and r['actor']!=aid
+            for r in active):
+        # Agreement and actual cooperation cannot duplicate a material means.
+        # No debt, stock, ownership or permission is fabricated here. A new
+        # station must be produced by the existing material owner or become
+        # available through actual tenure expiry/reassignment.
+        return None
     ref=_opening_identity(world,c,aid,support,start,station,replaces=replaces,end=end,collective=collective)
     row={'id':ref,'kind':PRACTICE_OPENING_KIND,'actor':aid,'field':PRACTICE_OPENING_FIELD,
          'value':c['id'],'source_ref':ref,'procedure_source_ref':c['source_ref'],
