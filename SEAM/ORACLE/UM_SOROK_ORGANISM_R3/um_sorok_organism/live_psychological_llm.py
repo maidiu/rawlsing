@@ -351,7 +351,10 @@ class ExplicitJSONLLMProvider:
     def _dispatch_wire(self,payload,receipt):
         # Shared final wire boundary; reservation adapters can refuse before
         # transport without falsely counting a physical invocation.
-        if receipt is not None:receipt["attempts"]=1
+        if receipt is not None:
+            from .wire_economy import wire_attribution
+            receipt["wire_attribution"]=wire_attribution(payload)
+            receipt["attempts"]=1
         result=self._transport(copy(payload)) if self._transport is not None else self._request(payload)
         if receipt is not None:receipt["usage"]=self._reported_usage(result)
         if self.inference_profile is not None:
@@ -1006,6 +1009,7 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                     "PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
                     or (request["previous"] is None)!=(request["mode"]=="BOOTSTRAP")):
                 raise ValueError("CHECKPOINT_UNQUALIFIED_REQUEST")
+            receipt["checkpoint_mode"]=request["mode"]
             body=canonical(request)
             n=len(body.encode("utf-8"))
             receipt["packet_bytes"]=n;receipt["wire_packet_bytes"]=n

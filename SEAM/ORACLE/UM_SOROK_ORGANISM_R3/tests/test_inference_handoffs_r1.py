@@ -283,7 +283,7 @@ class HandoffCourt(unittest.TestCase):
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,_=joined.JoinedGenerationCourt.setup(self,db)
                 first=joined.LifeCheckpoint(sid);second=joined.LifeCheckpoint(sid,resumed=True);l=Live()
-                compressed=[];full=[]
+                compressed=[];full=[];terminal_savings=[]
                 def hist(w):
                     r=body(w)
                     native=(first if len(first.requests)<4 else second).call(r)
@@ -305,9 +305,22 @@ class HandoffCourt(unittest.TestCase):
                             self.assertEqual({k:v for k,v in a.items() if k!="event_id"},
                                              {k:v for k,v in b.items() if k!="event_id"})
                     self.assertEqual(expanded["retrospective"],ret)
-                    if not principal_abi or r["mode"]!="TERMINAL":
+                    if r["mode"]!="TERMINAL":
                         self.assertIn("INSIDE circumstances",system(w))
+                    else:
+                        self.assertIn("INTERPRET_ONLY or ABSTAIN",system(w))
+                        self.assertNotIn("Typed formation extensions",system(w))
                     self.assertNotIn("The retrospective object must",system(w))
+                    if r["mode"]=="TERMINAL" and not principal_abi:
+                        from um_sorok_organism import inference_handoffs as ih
+                        from um_sorok_organism.live_psychological_llm import _CHECKPOINT_INSTRUCTIONS
+                        with patch.object(ih,"checkpoint_principal_instructions",
+                            side_effect=lambda native,mode:ih.checkpoint_semantic_instructions(native)):
+                            old,_=ih.compile_wire(profile,"developmental_checkpoint",r,_CHECKPOINT_INSTRUCTIONS,
+                                r,8192,"max_tokens")
+                        saved=len(canonical(old).encode())-len(canonical(w).encode())
+                        self.assertGreater(saved,0)
+                        terminal_savings.append(saved)
                     full.append(len(canonical(native).encode()))
                     compressed.append(len(canonical(semantic).encode()))
                     return reply(profile,semantic)
@@ -333,6 +346,16 @@ class HandoffCourt(unittest.TestCase):
                     abi="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
                     self.assertTrue(all(x["checkpoint_response_abi"]==abi for x in hp.usage_snapshot()["receipts"]))
                     if not principal_abi:self.assertLess(sum(compressed),sum(full))
+                    from um_sorok_organism.wire_economy import summarize_wire_receipts
+                    receipts=hp.usage_snapshot()["receipts"]+lp.usage_snapshot()["receipts"]
+                    self.assertEqual(len(receipts),7)
+                    self.assertTrue(all(r.get("wire_attribution") for r in receipts))
+                    econ=summarize_wire_receipts(receipts)
+                    self.assertEqual(sum(g["attempts"] for g in econ["groups"].values()),7)
+                    self.assertEqual(sum(g["compiled_body_bytes"] for g in econ["groups"].values()),
+                        sum(r["request_bytes"] for r in receipts))
+                    print("HANDOFF_R12_WIRE "+canonical({"family":profile.family,
+                        "principal_abi":principal_abi,"terminal_savings":terminal_savings,"accounting":econ}))
                     results.append({"family":profile.family,"calls":7,"semantic_response_bytes":sum(compressed),
                         "native_response_bytes":sum(full),"native_state":digest({"actors":rt.ledger.actors(),
                             "world":rt.ledger.world(),"events":rt.ledger.events()})})
