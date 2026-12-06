@@ -970,7 +970,8 @@ class HandoffCourt(unittest.TestCase):
                 # Authored placement is actual native movement, not inferred cohabitation.
                 for a in ("mother","father"):
                     self.assertEqual(rt.step(a,requested_action="MOVE",object_ref="workshop")["status"],"PERFORMED")
-                rt.cue(kind="morning",tags=["morning_arrangement"],location="workshop",lasting_ticks=0)
+                # The same actual morning arrangement remains perceivable for both adults.
+                rt.cue(kind="morning",tags=["morning_arrangement"],location="workshop",lasting_ticks=6)
                 born=rt.ledger.world()[1]["clock"]
                 sid=rt.register_family_pathways("mother",[{"id":"retained","source_ref":"fictional:family",
                     "intersection_clock":born+2,"intersection_site":"workshop","conception_clock":born+3,"birth_clock":born+5,
@@ -1054,6 +1055,7 @@ class HandoffCourt(unittest.TestCase):
                         "live_calls":len(live_requests),"blind_calls":4,"native":digest({"actors":rt.ledger.actors(),
                         "world":rt.ledger.world(),"events":rt.ledger.events()})})
                 finally:life.close();rt.close()
+        self.assertEqual(len(results),2)
         self.assertEqual(results[0]["native"],results[1]["native"])
         print("HANDOFF_R8_PAIRED_LIFE",canonical(results))
 

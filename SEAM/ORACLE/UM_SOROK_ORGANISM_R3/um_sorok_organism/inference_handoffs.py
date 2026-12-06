@@ -813,6 +813,8 @@ def compare_paired_parent_probes(runtime,question_contracts,targets,services,*,s
             len(question_contracts)!=2 or set(question_contracts)!=set(targets) or
             set(question_contracts)!=set(services)):
         raise ValueError("HANDOFF_PARENT_COMPARISON_PAIR")
+    # Freeze supplied comparison contracts before any external semantic call.
+    question_contracts=copy(question_contracts);targets=copy(targets);services=dict(services)
     actors=sorted(question_contracts)
     # Guard all target semantics and supplied services before the first call.
     if len({id(services[a]) for a in actors})!=2 or len({id(services[a].provider) for a in actors})!=2:
