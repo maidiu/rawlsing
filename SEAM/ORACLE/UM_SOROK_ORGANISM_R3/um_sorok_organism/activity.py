@@ -1076,7 +1076,10 @@ def possible_commons_provisioning_reorganizations(actor,experience,event_ref):
                   and e.get('selected_practical_option_ref') is not None]
         if len(own)==len(episodes)==1:prior.append(x)
     if not prior:return []
-    blocked=max(prior,key=lambda x:x['clock'])
+    # Qualify a complete obstruction -> contribution -> actual feeding course.
+    # A new, independent obstruction after a contribution does not erase the
+    # earlier lived history. Still require a qualified obstruction BEFORE the
+    # contribution; never use a later refusal as retrospective authorization.
     donations=[]
     for path in paths:
         x=path.get('own_commons_receipt_analytic_only',{})
@@ -1084,10 +1087,13 @@ def possible_commons_provisioning_reorganizations(actor,experience,event_ref):
                 and x.get('event_ref')==path.get('event')
                 and x.get('experience_ref')==path.get('experience_ref')
                 and x.get('cue_ref') in path.get('received_cue_refs',[])
-                and type(x.get('clock')) is int and blocked['clock']<x['clock']<clock):
+                and type(x.get('clock')) is int and x['clock']<clock
+                and any(b['clock']<x['clock'] for b in prior)):
             donations.append(x)
     if not donations:return []
     donation=max(donations,key=lambda x:x['clock'])
+    blocked=max((b for b in prior if b['clock']<donation['clock']),
+                key=lambda x:x['clock'])
     basis={'actor':aid,'location':site,'recipient_ref':target,
            'blocked_feeding_ref':blocked['id'],'blocked_event_ref':blocked['event_ref'],
            'actual_commons_ref':donation['commons_ref'],'contribution_event_ref':donation['event_ref'],

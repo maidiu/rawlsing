@@ -63,6 +63,7 @@ class HouseholdConjunction(unittest.TestCase):
                 step(rt,'controller','quiet',requested_action='INSPECT',object_ref=src['notice_ref'])
                 self.assertEqual(step(rt,'controller',requested_action='INSTALL_PANTRY_GATE')['status'],'PERFORMED')
                 self.assertEqual(step(rt,'giver','blocked')['status'],'BLOCKED')
+                initial_block=deepcopy(a(rt,'giver')['material_dependency_encounters'][-1])
                 step(rt,'giver','quiet',requested_action='MOVE',object_ref='workshop')
                 self.assertEqual(step(rt,'giver',requested_action='BUY_FOOD')['status'],'PERFORMED')
                 step(rt,'giver',requested_action='MOVE',object_ref='home')
@@ -109,6 +110,14 @@ class HouseholdConjunction(unittest.TestCase):
                         self.assertEqual(actual['material_food_source'],'GIVER_HELD_FOOD' if partition else 'MUTUAL_AID_FOOD')
                         project=next(x for x in a(rt,'giver')['projects'] if x['id']=='feed_child')
                         self.assertEqual(bool(project.get('commons_provisioning_basis')),not partition)
+                        if not partition:
+                            basis=project['commons_provisioning_basis']
+                            self.assertEqual(basis['blocked_event_ref'],initial_block['event_ref'])
+                            self.assertEqual(basis['blocked_feeding_ref'],initial_block['id'])
+                            history=a(rt,'giver')['material_dependency_encounters']
+                            self.assertIn(initial_block,history)
+                            self.assertTrue(any(x['clock']>initial_block['clock'] for x in history))
+                            self.assertEqual(project['means'],['FEED','CONTRIBUTE_FOOD_COMMONS'])
                         self.assertTrue(rt.verify()['valid'])
                         rows.append({'partition':partition,'choice':choice['attempt'],'closed':refused['status'],'open':fed['status'],'source':actual['material_food_source']})
                     finally:rt.close()
