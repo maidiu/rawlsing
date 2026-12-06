@@ -21,7 +21,7 @@ from um_sorok_organism.material_conjunction import admit_authored_structural_his
 
 
 class FurtherPurposeFromAffect(unittest.TestCase):
-    def arm(self, db, mode):
+    def arm(self, db, mode, continuation=None, continuation_policy=None):
         ctl = {'stage': 'first', 'origins': {}}
         higher_formed = mode not in ('no_affect', 'independent_no_affect')
         has_source = higher_formed and mode not in ('injected', 'unexercised')
@@ -30,6 +30,8 @@ class FurtherPurposeFromAffect(unittest.TestCase):
 
         def policy(task, p):
             stage = ctl['stage']; aid = p.get('actor', {}).get('id')
+            if stage == 'reciprocal' and continuation_policy is not None:
+                return continuation_policy(task,p)
             if task == 'expression':
                 return {'task': task, 'surface': 'Ordinary life.'}
             if task == 'actor_attempt':
@@ -193,6 +195,9 @@ class FurtherPurposeFromAffect(unittest.TestCase):
                 print('H25 affect', mode, 'formed', formed, 'later', later['attempt'], 'rest', rest_after,
                       'pre_feed_rest', before_rest, 'feeding', feed['attempt'], feed['status'], 'food', 0 if fed else 1,
                       'child_nutrition', child_before, child_after, flush=True)
+            if continuation is not None:
+                ctl['stage']='reciprocal'
+                continuation(rt, runtime)
             self.assertTrue(rt.verify()['valid'])
         finally:
             rt.close()

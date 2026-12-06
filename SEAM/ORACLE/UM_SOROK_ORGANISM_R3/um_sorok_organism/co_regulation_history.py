@@ -10,7 +10,7 @@ existing development.admit transaction. A later ACTUALLY SENSED co-presence
 can qualify a fictional semantic proposal to seek this particular person.
 The world then independently decides whether that person participates.
 """
-from .types import GRADE, stable_id, copy
+from .types import GRADE, stable_id, copy, digest
 from .organism import eligible
 from .plural_care_paths import _delta
 
@@ -551,3 +551,112 @@ def admit_co_regulation_revision(actor,experience,event_ref,proposal):
     orientation['interpretation_phase']=phase
     return {'kind':'REVISE_CO_REGULATION_ORIENTATION',
             'orientation_ref':ident,'phase':phase,'grade':GRADE}
+
+
+def exercised_coregulation_sources(owner, location, before_clock, episode_refs=None):
+    """A fulfilled own particular call can become material of further formation.
+
+    Distinguish independently selected signal, personally lived positive care,
+    and historical formation. The read does not infer rejection from an
+    unfinished call, identify the other's reasons, or grant new permission.
+    This bounded route requires high-resolution original care, not aggregate
+    care alone; other formations need not cite this route.
+    """
+    from .historical_symbolic_means import performed_episode
+    def get(k, default=None):
+        return owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    aid=get('id',get('actor'))
+    orientations=[o for o in get('co_regulation_orientations',[]) if o.get('response_history')]
+    if not orientations or type(before_clock) is not int or type(location) is not str:return []
+    paths=get('evidence_paths',[]);episodes=get('lived_genesis_episodes',[]); cares=get('experienced_care_events',[])
+    view={'id':aid,'evidence_paths':paths,'participation_history':get('participation_history',[])}
+    def one(rows):return rows[0] if len(rows)==1 else None
+    def path(event,experience,cue):
+        return one([p for p in paths if p.get('event')==event and p.get('experience_ref')==experience
+                    and cue in p.get('received_cue_refs',[])])
+    def qualified_care(c,other):
+        return (c.get('actor')==aid and c.get('giver_ref')==other and type(c.get('clock')) is int
+                and c.get('id')==stable_id('personally_experienced_care',{'actor':aid,'event':c.get('event_ref'),'care_cue':c.get('received_cue_ref')})
+                and any(type(v) in (int,float) and 0<v<=1 for v in c.get('actual_felt_body_change_model',{}).values())
+                and path(c.get('event_ref'),c.get('experience_ref'),c.get('received_cue_ref')) is not None)
+    out=[]
+    for o in orientations:
+        other=o.get('caregiver_ref');origin=o.get('origin_event_clock');refs=o.get('source_lived_care_event_refs',[])
+        if (o.get('actor')!=aid or type(origin) is not int or not refs or o.get('source_care_period_refs')
+                or len(set(refs))!=len(refs) or o.get('scope_location') not in (None,location)
+                or o.get('id')!=stable_id('acquired_coregulation',{'actor':aid,'partner':other,'event':o.get('origin_event'),
+                    'periods':[],'lived_events':refs,'cue':o.get('current_perceived_cue_ref')})
+                or o.get('current_perceived_cue_ref')!='presence:'+str(other)+':'+str(origin)
+                or path(o.get('origin_event'),o.get('experience_ref'),o.get('current_perceived_cue_ref')) is None):continue
+        original=[c for c in cares if c.get('id') in refs and qualified_care(c,other) and c['clock']<origin]
+        if len(original)!=len(refs) or {c['id'] for c in original}!=set(refs):continue
+        for r in o.get('response_history',[]):
+            clock=r.get('event_clock');ev=r.get('event_ref');ex=r.get('experience_ref');sign=r.get('received_sign_ref')
+            if (r.get('actor')!=aid or r.get('orientation_ref')!=o['id'] or r.get('caregiver_ref')!=other
+                    or r.get('actor_experienced_attempt_status')!='PERFORMED' or r.get('attempted_operation')!='SIGNAL'
+                    or type(clock) is not int or not origin<clock<before_clock
+                    or r.get('id')!=stable_id('lived_co_regulation_response',{'actor':aid,'orientation':o['id'],'event':ev,'sign':sign})):continue
+            c=one([c for c in cares if c.get('event_ref')==ev and c.get('experience_ref')==ex and c.get('received_cue_ref')==sign
+                   and c.get('clock')==clock and c.get('location')==location
+                   and c.get('source_care_event_type')=='INDEPENDENT_CARE_RESPONSE_TO_SIGNAL' and qualified_care(c,other)])
+            ep=one([e for e in episodes if e.get('actor')==aid and e.get('event_ref')==ev and e.get('experience_ref')==ex
+                    and e.get('clock')==clock and e.get('location')==location and e.get('actor_felt_attempt')=='SIGNAL'
+                    and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                    and e.get('selected_addressed_party_ref')==other and not e.get('selected_possible_end_trial_ref')
+                    and e.get('id')==stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
+                    and (episode_refs is None or e.get('id') in episode_refs)])
+            pp=path(ev,ex,sign)
+            if not c or not ep or not pp or not performed_episode(view,ep):continue
+            # Bind the positive care difference to the independent actual
+            # participation receipt rather than trusting a detached label.
+            part=one([q for q in view['participation_history'] if q.get('actor')==aid and q.get('event_ref')==ev
+                      and q.get('experience_ref')==ex and q.get('own_attempted_operation')=='SIGNAL'
+                      and q.get('own_status')=='PERFORMED' and q.get('reciprocated_partner_actor_visible')==other
+                      and q.get('experienced_clock')==clock and sign in q.get('received_cue_refs',[])])
+            if not part or sign not in ep.get('received_sign_refs',[]):continue
+            delta={q['feature']:round(q['after']-q['prior'],5) for q in part['bodily_differences_objective_analytic_not_actor_beliefs']
+                   if q.get('feature') in ('comfort','nutrition')}
+            if c.get('actual_felt_body_change_model')!=delta:continue
+            option=stable_id('historically_addressed_signal',{'actor':aid,'clock':clock-1,'partner':other,'orientation':o['id']})
+            if ep.get('selected_practical_option_ref')!=option or pp.get('practical_option_ref')!=option:continue
+            b={'actor':aid,'orientation_ref':o['id'],'caregiver_ref':other,'event_ref':ev,'experience_ref':ex,
+               'episode_ref':ep['id'],'response_ref':r['id'],'care_ref':c['id'],'location':location,'clock':clock,
+               'as_of_clock':before_clock,'episode_digest':digest(ep),'participation_digest':digest(part),
+               'original_care_digests':[digest(x) for x in original],'response_digest':digest(r),'care_digest':digest(c),
+               'not_knowledge_of_other_motive_or_future_response':True}
+            out.append({'id':stable_id('exercised_coregulation_source',b),**b})
+    return sorted(out,key=lambda x:(x['clock'],x['id']),reverse=True)
+
+
+def possible_exercised_coregulation_sources(actor, experience, event_ref):
+    # Fresh independently selected performed receiving act, not passive care or
+    # a same-event claim. The existing formation owner qualifies its means.
+    sel=experience.get('own_practical_selection') or {}
+    if (experience.get('actor')!=actor.get('id') or experience.get('status')!='PERFORMED'
+            or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('possible_end_trial')
+            or experience.get('own_action') in (None,'SIGNAL','WAIT')):return []
+    rows=exercised_coregulation_sources(actor,experience['location'],experience['clock'])
+    if not rows:return []
+    from .expectation_afterlife import _affect_receiving_episode
+    if not _affect_receiving_episode(actor,event_ref,experience['ref']):return []
+    # One most recent qualified exercise per particular orientation.
+    out=[];seen=set()
+    for row in rows:
+        if row['orientation_ref'] in seen:continue
+        seen.add(row['orientation_ref']);out.append(row)
+        if len(out)==8:break
+    return out
+
+
+def exercised_coregulation_uses_standing(owner, formation):
+    claim=formation.get('exercised_coregulation_source_ref');use=formation.get('exercised_coregulation_use')
+    if claim is None and use is None:return True
+    if not isinstance(use,dict) or claim!=use.get('id'):return False
+    prior={x.get('ref') for x in formation.get('prior_episodes',[])}
+    if use.get('episode_ref') not in prior:return False
+    from .expectation_afterlife import _affect_receiving_episode
+    ep=_affect_receiving_episode(owner,formation.get('event'),formation.get('experience_ref'))
+    if (not ep or ep.get('clock')!=use.get('as_of_clock') or ep.get('location')!=use.get('location')
+            or ep.get('actor_felt_attempt') in (None,'SIGNAL','WAIT') or not formation.get('received_signs')
+            or not {x['ref'] for x in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
+    return use in exercised_coregulation_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']])

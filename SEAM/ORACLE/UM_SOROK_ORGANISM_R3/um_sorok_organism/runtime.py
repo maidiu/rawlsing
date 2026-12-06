@@ -86,7 +86,7 @@ from .social_vocal_development import (
 from .labor_dependency import register_work_regime
 from .co_regulation_history import (
     possible_acquired_regulation, record_lived_co_regulation_response,
-    possible_revision_after_nonresponse)
+    possible_revision_after_nonresponse, possible_exercised_coregulation_sources)
 from .plural_care_paths import (
     conserve_lived_high_resolution_care, plural_acquisition_candidate,
     sourcequalified_reopening)
@@ -1593,6 +1593,8 @@ class ConstitutiveRuntime:
                    if (memory_reaccess:=possible_memory_reaccess(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_changed_formed_encounters':changed_encounters}
                     if (changed_encounters:=possible_changed_formed_encounters(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_exercised_coregulation_sources':coregulation_sources}
+                    if (coregulation_sources:=possible_exercised_coregulation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_affect_sources':affect_sources}
                     if (affect_sources:=possible_exercised_affect_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
