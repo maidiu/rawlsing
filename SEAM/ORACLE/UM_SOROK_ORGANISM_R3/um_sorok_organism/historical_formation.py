@@ -152,10 +152,44 @@ def _receiving_basis(owner,formation):
     ep=_receiving_exercise(owner,formation.get('event'),formation.get('experience_ref'))
     if not ep or not formation.get('received_signs'):return None
     if not {s['ref'] for s in formation['received_signs']}<=set(ep.get('received_sign_refs',[])):return None
-    return {'episode_ref':ep['id'],'episode_digest':digest(ep),'location':ep['location'],
+    result={'episode_ref':ep['id'],'episode_digest':digest(ep),'location':ep['location'],
             'clock':ep['clock'],'operation':ep['actor_felt_attempt'],
             'selected_project_refs':copy(ep.get('selected_project_refs',[])),
             'not_imported_means_or_permission':True}
+    # A particular selected, received independent opening can qualify a new
+    # practical formation. This is not an objective entitlement or causal
+    # explanation of the choice. Preserve the original episode and the
+    # subsequent own performed activity as distinct historical constituents.
+    paths=_get(owner,'evidence_paths',[]);aid=_get(owner,'id',_get(owner,'actor'))
+    path=_unique([p for p in paths if p.get('event')==ep['event_ref'] and p.get('experience_ref')==ep['experience_ref']])
+    witness=(path or {}).get('pre_world_operative_policy_witness_analytic_only') or {}
+    choice=witness.get('situated_practice_opening_choice')
+    if choice is not None:
+        if not isinstance(choice,dict) or choice.get('not_current_permission_or_conscious_reason') is not True:return None
+        b=choice.get('source');clock=witness.get('as_of_clock')
+        if not isinstance(b,dict) or not all(isinstance(b.get(k),str) and b[k] for k in ('cue_ref','support_actor','receiving_actor','location')):return None
+        if (ep['actor_felt_attempt']!='PRACTICE' or witness.get('actor')!=aid or
+                witness.get('chosen_operation')!='PRACTICE' or type(clock) is not int or clock>=ep['clock'] or
+                b.get('receiving_actor')!=aid or b.get('location')!=ep['location'] or
+                b.get('support_actor') in (None,aid) or type(b.get('sign_clock')) is not int or b['sign_clock']>clock or
+                choice.get('option_ref')!=ep.get('selected_practical_option_ref') or
+                choice.get('option_ref')!=stable_id('situated_practice_opening',{'actor':aid,'clock':clock,'source':b})):
+            return None
+        prior=_unique([e for e in _get(owner,'lived_genesis_episodes',[])
+            if e.get('actor')==aid and e.get('location')==ep['location'] and
+                b['sign_clock']<=e.get('clock',-1)<=clock and e.get('actor_felt_attempt')=='SING'
+                and not e.get('unfinished_own_activity') and b.get('cue_ref') in e.get('received_sign_refs',[])
+                and 'institutional_practice_opening' in e.get('received_sign_tags',[])
+                and any(q.get('cue_ref')==b.get('cue_ref') and q.get('kind')=='performed_make_space'
+                        and q.get('source_actor')==b.get('support_actor') for q in e.get('personally_perceived_sign_sources',[]))])
+        if prior is None:return None
+        view={'id':aid,'evidence_paths':paths,'participation_history':_get(owner,'participation_history',[])}
+        earlier=_unique([p for p in paths if p.get('event')==prior['event_ref'] and p.get('experience_ref')==prior['experience_ref']])
+        if (not earlier or b['cue_ref'] not in earlier.get('received_cue_refs',[]) or
+                not performed_episode(view,prior)):return None
+        result['particular_opening_choice']={'choice':copy(choice),'prior_episode_ref':prior['id'],
+            'prior_episode_digest':digest(prior),'not_current_permission_or_conscious_reason':True}
+    return result
 
 
 def possible_exercised_formation_sources(actor,experience,event_ref):

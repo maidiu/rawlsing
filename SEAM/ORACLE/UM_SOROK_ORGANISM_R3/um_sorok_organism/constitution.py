@@ -191,6 +191,16 @@ def actor_access(actor,world):
             if opportunity: cues.append(opportunity)
     if any(c.get('kind')=='coactor_present' for c in cues):
         env.append('PLEDGE_CARE')
+    if (location=='hall' and 'SITE_ACCESS' in env and actor['body']['sensor'] >= .05
+            and any(c.get('kind')=='coactor_present' for c in cues)):
+        # Own institutional position can make an ordinary contribution
+        # possible without a prior project. The material owner still settles
+        # actual eligibility, capacity, counterpart and station independently.
+        from .institutional_reproduction import _practice_charter
+        board=world.get('institutions',{}).get('hall_board',{})
+        if (actor['id'] in _qualified_members(board,'members','INVALID_HALL_MEMBERS') and
+                _practice_charter(world) is not None):
+            env.append('MAKE_SPACE')
     if actor['body']['sensor'] >= .05 and can_make(world,actor['id'],location):
         env.append('MAKE_OBJECT')
     if any(x.get('kind')=='material_object_present' for x in cues):
@@ -723,6 +733,26 @@ def compose(constitution,access,limit=50):
         actions.setdefault('PRACTICE',{'action':'PRACTICE','score':.025,
             'basis':['BODILY_EXPLORATION_POSSIBLE_WITHOUT_PRIOR_PRACTICE'],
             'opportunity':'FIRST_EXERCISE_NOT_ACQUIRED_PURPOSE'})
+    # A personally accessible contribution can open a distinct exploratory
+    # course even after other forms/powers have developed. In particular,
+    # earlier vocal exercise must not exhaust bodily exploration. This is a
+    # situated possibility, not an institutional grant, acquired project,
+    # comprehension of a charter, or prediction of actual settlement.
+    opening_signs=[c['id'] for c in access.cues
+        if c.get('kind')=='performed_make_space'
+        and c.get('actor_accessible_target_ref')==constitution.actor
+        and c.get('source_actor') not in (None,constitution.actor)
+        and 'institutional_practice_opening' in c.get('tags',[])]
+    if (opening_signs and 'SITE_ACCESS' in access.affordances
+            and eligible(constitution.body,'PRACTICE')[0]):
+        entry=actions.setdefault('PRACTICE',{'action':'PRACTICE','score':.035,
+            'basis':[],'opportunity':'PERSONALLY_ACCESSIBLE_PRACTICE_OPENING'})
+        entry['basis'].append('PARTICULAR_OTHER_CONTRIBUTION_TO_PRACTICE')
+        entry['practice_opening_sign_refs']=opening_signs
+    if 'MAKE_SPACE' in access.affordances and eligible(constitution.body,'MAKE_SPACE')[0]:
+        entry=actions.setdefault('MAKE_SPACE',{'action':'MAKE_SPACE','score':.035,
+            'basis':[],'opportunity':'SITUATED_INSTITUTIONAL_CONTRIBUTION'})
+        entry['basis'].append('OWN_INSTITUTIONAL_POSITION_POSSIBLE_CONTRIBUTION')
     if 'PLEDGE_CARE' in access.affordances:
         status,why=eligible(constitution.body,'PLEDGE_CARE')
         if status:

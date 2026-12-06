@@ -251,6 +251,31 @@ def practical_alternatives(constitution,access,option):
         'binding_status':'UNATTRIBUTED_OPERATION',
         'not_actor_self_account':True,'not_world_outcome':True,
         'source_grade':GRADE,'priority':None})
+    if act=='PRACTICE':
+        # Preserve the generic alternative. A particular currently attended
+        # independent contribution is a different, explicitly selectable
+        # exploratory course, never an already formed purpose or a grant.
+        for cue in access.cues:
+            if (cue.get('id') not in option.get('practice_opening_sign_refs',[]) or
+                    cue.get('kind')!='performed_make_space' or
+                    cue.get('actor_accessible_target_ref')!=actor or
+                    cue.get('source_actor') in (None,actor) or
+                    'institutional_practice_opening' not in cue.get('tags',[])):
+                continue
+            basis={'cue_ref':cue['id'],'support_actor':cue['source_actor'],
+                   'receiving_actor':actor,'location':access.location,
+                   'sign_clock':cue['clock']}
+            alts.append({'option_id':stable_id('situated_practice_opening',
+                    {'actor':actor,'clock':clock,'source':basis}),
+                'actor':actor,'as_of_clock':clock,'operation':act,'project_id':None,
+                'grounds_status':'PERSONALLY_ACCESSIBLE_PRACTICE_OPENING',
+                'binding_status':'PARTICULAR_SIGN_NOT_CURRENT_PERMISSION',
+                'practice_opening_basis':basis,
+                'world_request':{'operation':act,'addressed_party_ref':None,
+                                 'material_object_ref':None},
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,
+                'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
+                'source_grade':GRADE})
     if act=='MOVE':
         for destination in familiar_destination_rows(constitution,access):
             site=destination['site']
