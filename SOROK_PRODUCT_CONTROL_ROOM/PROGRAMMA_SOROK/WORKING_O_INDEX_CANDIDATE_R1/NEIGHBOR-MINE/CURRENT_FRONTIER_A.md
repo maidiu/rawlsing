@@ -1,15 +1,14 @@
-# Current MINE-A frontier — H01_RESIDUAL_R2 (2026-12-06)
+# Current MINE-A frontier — H01_RESIDUAL_R3 (2026-12-06)
 
-Actual native successor transaction: 14 revised heads (13 newly reconciled identities, one further R1 refinement), five new exact source-qualified contexts (H27 M1, H27 M2, AG09, AG11, H15). Cumulative 26/272 reconciled: 18 joined interconstitution, six bounded local realization, two partial; 246 unreconciled, not absent. Preserve original 555 contextual memberships, 3598 constituent identities and 3255 direct comparisons. H27 M2 two original pins conserved as historical exact versions, not silently rebound. Separate M1/M2 execution cuts; no empirical or live claim from H15. All adverse remain. Native RECEIVE for contexts, exact CAS successor revisions for transformations. See H01_RESIDUAL_R2_receipt.json.
+Actual native transaction: 20 revised transformation heads (12 newly reconciled, 8 refinements), seven exact qualified contexts H28 M1/M2, BH16, BG10/BG11, IE R12, C08/C09/C10a/C11 inspection. Cumulative 38/272: 23 joined interconstitution, 9 bounded local realization, 6 partial; 234 unreconciled, not absent. 555 original contextual memberships, 3598 constituent identities, 3255 direct comparisons preserved. Prior exact pins and prior grades/history conserved; no silent rebind. BG10 changes B41 contextual partition to partial on independent actual same-event failure; earlier positive witnesses and candidate patch kept but no owner repair admitted. BG11 distinguishes witness and recipient, not injury or love. H28/cross-setting transfer, finite station replacement, C10a actual later practice and R12 exact wire accounting are bounded candidate evidence, not full generalized or live science. C11 focused routes passed separately; two CO jobs pending at inspected cut. No new organism execution by MINE-A. See H01_RESIDUAL_R3_receipt.json for exact versions and remaining constructive residuals.
 
-Prior ChatGPT Library copy: /RAWLSING-SHARED/NEIGHBOR-MINE/WORKER-RETURNS/A/NEIGHBOR_MINE_R87_H01_RESIDUAL_R2_AUTHENTICATED_20261206.zip
-Primary Google Drive package: https://drive.google.com/file/d/1NEGVzqP9FRnE4JnOz08jarvuBjKXFSof/view?usp=drivesdk
-Google Drive folder: https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu (upload and folder readback ID/name/size verified; remote SHA-256 not rerun).
-SHA256: 08bb38e20502e8ac63cb88ea5cde439235ed8a1236a9924d481fcce4123c1b6f
-Manifest: 141fab643bc05425f754a28919588e46d73258f1e00b1e3a130db4128edb6a06
-DB: dfc5a4b69e113a15f1379c13ae541b6208e55f4f58e079e6a5a043b7531d2374
-GitHub carrier: eddf12c1a17583bcfd653c26c24c8e1c0c90960a; exact R2 input archive two verified binary blobs over R1 replay. Two clean local replays byte-identical; all 939 payloads authenticated; shared readback exact. Earlier nondeterministic front count serialization package unselected; hosted and other-account execution not yet verified.
+Primary Google Drive package: https://drive.google.com/file/d/1SDX6ntdmzERoWF-DzCUtnqNuCb7mgu16/view?usp=drivesdk
+Folder: https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu
+SHA256: ad19b73488dfdccfa4f51cf3bc7760263c2f479d114fc979d34aede7d593aec9
+Manifest: 180933436c85c07d77fb627e0958bc012c815343a1ad42a134db9034806e6287
+DB: 110f9934b7bc020963ea885f2d8552350a8998226e3272c850c6976e6de3d00c
+GitHub exact replay carrier: 698236a9edd59d631a0982e2957756f7a5474b65; four verified input blobs over R2. Two clean local replays byte-identical, all 949 payloads authenticated, full Google Drive readback exact, cold BUILD success (initial output-bound refusal resolved by explicit larger bound). No hosted successor or other-account execution yet.
 
-Next: Continue substantive residual reduction: CONVERGENCE/IE exact receipts; further practical-material, institutional, historical and generative transformation residuals. Publish coherent successive native packages; no new gate or engineering lease. Full HQ_CURRENTNESS_HOLD, no protected receiving or new organism execution.
+Next: Continue substantial native residual reduction using newest MINE-B/HARMONIZER/MULCHINEER and actual CONVERGENCE/IE successor evidence. Prioritize generative/private/historical/world and practical labor/time/independent institution circuits, not numerical coverage or duplicate construction. Preserve BG10 owner custody; receive exact C11 full result and actual joined cross-H28 compound if produced. Publish actual Drive and GitHub carrier; no new gate.
 
-Previous frontier in 32538ce389965f6210907fc20b08707eb3df2b9c.
+Previous frontier in f3b1c7a8188e8d7b2a909352e6e314df8b3fa02f. Full HQ_CURRENTNESS_HOLD on task/lease, competent owners, SOROKUDA and independent/protected paired convergence. No protected write.
