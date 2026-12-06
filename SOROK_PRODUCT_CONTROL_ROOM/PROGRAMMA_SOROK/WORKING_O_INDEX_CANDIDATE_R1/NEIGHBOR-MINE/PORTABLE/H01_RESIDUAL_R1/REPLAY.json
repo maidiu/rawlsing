@@ -1,0 +1,18 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R1",
+  "base_carrier_commit": "7084ccaa2225e46c4dc16baf4c4b31f834b14d3d",
+  "base_package_index_blob": "4eeee03f0937b9b1d86480cc9b0ce13abaac4d20",
+  "base_package_sha256": "2fa118bb9cb5c696b8cb3be6b52a39718c0396bd92b6804b5dc384222ab3ff85",
+  "base_manifest_sha256": "82af1afbbf3eb898d8caa725ab21f9161d1e487938addfe3d18c463774eb24c3",
+  "source_archive_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "successor_package_sha256": "0db9ff435bdf4e537a7311272fb2b632089347847c3c77af23f2bd9d3006fa46",
+  "successor_manifest_sha256": "d2fbfeb9af93df01bcbb643fdaae880959001063453055dd901b001cfa9e87ea",
+  "successor_db_sha256": "38a98903a09551f3ed4e134a6f85d4bf39c7614b4aaf36918154179398dcaac2",
+  "bytes": 36455674,
+  "payloads": 931,
+  "python": "3.13.5",
+  "sqlite": "3.46.1",
+  "zlib": "1.3.1",
+  "invocation": "Extract exact predecessor package into clean work directory; copy exact script and decisions from this directory into work directory; python -B apply_h01_residual_r1.py . successor.zip; authenticate all payloads and compare exact expected SHA-256. Do not run without -B or overwrite inherited caches. Existing binary carrier and its artifact remain predecessor only.",
+  "verification": "Two clean local replays byte-identical, exact shared Library readback; no hosted successor workflow or account-2 execution yet."
+}
