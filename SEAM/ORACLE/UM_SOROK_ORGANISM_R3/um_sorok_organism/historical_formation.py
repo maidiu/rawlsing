@@ -129,18 +129,58 @@ def exercised_formation_source_rows(owner,form,location,before_clock,episode_ref
     return [r for _,r in sorted(rows,key=lambda x:(x[0],x[1]['id']),reverse=True)]
 
 
+def _receiving_exercise(owner,event_ref,experience_ref):
+    # Same personally received, independently selected, non-trial exercise
+    # court already used by the differentiated affect owner. No world rights.
+    from .expectation_afterlife import _affect_receiving_episode
+    return _affect_receiving_episode(owner,event_ref,experience_ref)
+
+
+def _formation_ingredients(owner,form,location,clock,episode_refs=None,*,cross=False):
+    local=exercised_formation_source_rows(owner,form,location,clock,episode_refs)
+    if not cross:return local
+    # Discover other actual settings from this actor's own history, not a
+    # world map, other actor's history, or the candidate's proposed scope.
+    locations=sorted({e['location'] for e in _get(owner,'lived_genesis_episodes',[])
+        if isinstance(e.get('location'),str) and e['location']!=location
+        and (episode_refs is None or e.get('id') in episode_refs)})
+    return local+[r for loc in locations for r in
+        exercised_formation_source_rows(owner,form,loc,clock,episode_refs)]
+
+
+def _receiving_basis(owner,formation):
+    ep=_receiving_exercise(owner,formation.get('event'),formation.get('experience_ref'))
+    if not ep or not formation.get('received_signs'):return None
+    if not {s['ref'] for s in formation['received_signs']}<=set(ep.get('received_sign_refs',[])):return None
+    return {'episode_ref':ep['id'],'episode_digest':digest(ep),'location':ep['location'],
+            'clock':ep['clock'],'operation':ep['actor_felt_attempt'],
+            'selected_project_refs':copy(ep.get('selected_project_refs',[])),
+            'not_imported_means_or_permission':True}
+
+
 def possible_exercised_formation_sources(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
             or not experience.get('participated') or not experience.get('own_practical_selection')):return []
-    result=[]
+    result=[];cross_result=[]
+    receiving=_receiving_exercise(actor,event_ref,experience['ref'])
     for f in actor.get('forms',{}).values():
         if not (f.get('historical_formation') or {}).get('new_undertaking_ref') and not (f.get('historical_formation') or {}).get('activity_refs'):continue
         if not historical_form_standing(actor,f):continue
-        rows=exercised_formation_source_rows(actor,f,experience['location'],experience['clock'])
-        if rows:
-            q=rows[0];result.append({'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
+        rows=_formation_ingredients(actor,f,experience['location'],experience['clock'],cross=receiving is not None)
+        seen_locations=set()
+        for q in rows:
+            loc=q['location']
+            if loc in seen_locations:continue
+            seen_locations.add(loc)
+            offer={'source_form_ref':f['id'],'prior_episode_ref':q['episode_ref'],
                 'exercised_operation':q['operation'],'meaning_hypothesis':f['content'],
-                'optional_historical_ingredient_not_current_permission_or_self_account':True})
+                'optional_historical_ingredient_not_current_permission_or_self_account':True}
+            if loc==experience['location']:result.append(offer)
+            else:cross_result.append({**offer,'source_location':loc,'receiving_location':experience['location'],
+                                      'requires_independently_exercised_receiving_means':True})
+    # Preserve local offers; at least one qualified other-setting ingredient
+    # can surface even when many local forms compete for the bounded packet.
+    if cross_result:return (result[:6]+cross_result[:max(2,8-min(6,len(result)))])[:8]
     return result[:8]
 
 
@@ -151,6 +191,22 @@ def exercised_formation_uses_standing(owner,formation):
             or len(claims)!=len(uses) or {u.get('source_form_ref') for u in uses}!=set(claims)
             or not set(claims)<=set(formation.get('source_form_refs',[]))):return False
     forms=_get(owner,'forms',{});prior={e['ref'] for e in formation.get('prior_episodes',[])}
+    cross=formation.get('cross_setting_exercised_formation_receipt')
+    if uses or cross is not None:
+        ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('event_ref')==formation.get('event')
+                    and e.get('experience_ref')==formation.get('experience_ref') and e.get('actor')==_get(owner,'id',_get(owner,'actor'))])
+        if cross is not None or (ep and any(u.get('location')!=ep.get('location') for u in uses)):
+            fresh=_receiving_basis(owner,formation)
+            if (not fresh or fresh!=cross or not uses or not any(u.get('location')!=fresh['location'] for u in uses)
+                    or any(u.get('as_of_clock')!=fresh['clock'] for u in uses)
+                    or not set(formation.get('activity_refs',[]))<=set(fresh['selected_project_refs'])):return False
+            local={fresh['operation']}
+            if formation.get('symbolic_means_basis'):local.add('SPEAK')
+            if not set(formation.get('qualified_operations',[]))<=local:return False
+        elif ep is None:
+            # An exercised source must not survive loss of its receiving
+            # episode, including removal of the optional cross-setting tag.
+            return False
     for u in uses:
         f=forms.get(u['source_form_ref'])
         if (not f or u.get('episode_ref') not in prior or u not in exercised_formation_source_rows(
@@ -363,7 +419,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         require(historical_form_standing(actor,f),'SEVERED_HISTORICAL_FORM_SOURCE')
         form_use=None
         if fid in exercised_refs:
-            uses=exercised_formation_source_rows(actor,f,experience['location'],experience['clock'],prior_refs)
+            uses=_formation_ingredients(actor,f,experience['location'],experience['clock'],prior_refs,
+                cross=_receiving_exercise(actor,event_ref,experience['ref']) is not None)
             require(bool(uses),'UNEXERCISED_FORMATION_SOURCE')
             form_use=uses[0];formation_uses.append(form_use)
         method_use=None
@@ -426,6 +483,20 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         require({t.casefold() for t in tendency.get('cue_terms', [])} <= available_terms,
                 'UNQUALIFIED_TENDENCY_TERMS')
     require(effects and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
+    cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
+    if cross_setting:
+        # The earlier exercise supplies significance, not the local means,
+        # target, cues, access or activity. A distinct local exercise may
+        # constitute a new purpose even when the old operation is unavailable.
+        local_ops={experience['own_action']}
+        if symbolic is not None:local_ops.add(symbolic['operation'])
+        require(effects<=local_ops,'CROSS_SETTING_UNEXERCISED_RECEIVING_MEANS')
+        require(scope.get('locations')==[experience['location']] and
+                (scope.get('counterpart') is None or scope['counterpart'] in {c.get('source_actor') for c in selected}),
+                'CROSS_SETTING_RECEIVING_SCOPE')
+        require(triggers<=set().union(*(terms(c) for c in selected)), 'CROSS_SETTING_UNRECEIVED_RECRUITMENT_TERMS')
+        require(all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
+                    for tnd in form.get('tendencies',[])), 'CROSS_SETTING_UNRECEIVED_TENDENCY_TERMS')
     links = candidate.get('source_links', [])
     require(type(links) is list and len(links) <= 8 and all(type(l) is dict and
             set(l) == {'source_form_ref','relation'} and
@@ -438,6 +509,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     for e in prior:
         selected_projects.update(e.get('selected_project_refs') or [])
     projects = {p['id']:p for p in actor.get('projects', [])}
+    if cross_setting:
+        require(set(activity_refs)<=set(current[0].get('selected_project_refs',[])), 'CROSS_SETTING_UNEXERCISED_RECEIVING_ACTIVITY')
+        operations=local_ops
     require(set(activity_refs) <= selected_projects & projects.keys(), 'UNEXERCISED_ACTIVITY')
     for pid in activity_refs:
         p = projects[pid]
@@ -484,6 +558,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
+    if cross_setting:
+        receiving=_receiving_basis(actor,receipt)
+        require(receiving is not None,'CROSS_SETTING_RECEIVING_EPISODE')
+        receipt['cross_setting_exercised_formation_receipt']=receiving
     return receipt, links
 
 
@@ -542,6 +620,8 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
                 performed_episode(actor,e) and not e.get('selected_possible_end_trial_ref')):
             exercised.add(e.get('actor_felt_attempt'))
     symbolic = receipt.get('symbolic_means_basis')
+    if receipt.get('cross_setting_exercised_formation_receipt'):
+        exercised={experience['own_action']}
     if symbolic is not None:
         require(means == ['SPEAK'] and form.get('enables') == ['SPEAK']
                 and p.get('addressed_party_ref') is None, 'SYMBOLIC_MEANS_EXACT_PUBLIC_OBJECT')
