@@ -1264,7 +1264,10 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         result=_compile_continuing_received_od(copy.deepcopy(dict(parent_document)),extraction,
             expected_receipt_id=r['id'],expected_receipt_artifact_sha256=r['source_sha'],
             expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=plan['input_sha256'])
-        need(document==result['document'],'CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH')
+        # Python equality collapses distinct canonical numeric representations.
+        # Compare the already checked candidate pin to the reconstructed identity.
+        need(expected_config_sha256==canonical_sha256(result['document']),
+             'CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH')
         return {'scope':'H1_H2_CONTINUING_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY',
                 'fields':result['fields'],'field_rule_refs':result['field_rule_refs'],
                 'group_refs':result['group_memberships'],'shared_objects':result['objects'],
