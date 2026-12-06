@@ -680,14 +680,15 @@ class HandoffCourt(unittest.TestCase):
         outputs=[]
         query={"kind":"ACTOR_DOMAIN_SELECT","actor":"worker","domain":"memories",
                "equals":{"status":"ACTOR_ACCESSIBLE"},"contains":{"cue_terms":"repair"},"offset":0,"limit":2}
-        for base in (SONNET,DEEP):
-            profile=replace(base,checkpoint_scaffold=True)
+        from um_sorok_organism.inference_handoffs import expand_checkpoint_wire_request
+        for base,reuse in ((SONNET,False),(DEEP,False),(SONNET,True),(DEEP,True)):
+            profile=replace(base,checkpoint_scaffold=True,checkpoint_context_reuse=reuse)
             for nominate in (True,False):
-                with self.subTest(family=profile.family,nominate=nominate),tempfile.TemporaryDirectory() as d:
+                with self.subTest(family=profile.family,nominate=nominate,reuse=reuse),tempfile.TemporaryDirectory() as d:
                     root=Path(d);rt,refs=ModernGenerationCourt().setup_repair(root/"life.sqlite")
                     bootstrap=RepairCheckpoint(refs);requests=[];selected=[]
                     def mock(w):
-                        req=body(w);requests.append(req);n=len(requests)
+                        req=expand_checkpoint_wire_request(body(w));requests.append(req);n=len(requests)
                         ctx=req["context"];clock=ctx["clock"]
                         self.assertIn("OLDER HISTORY / PRESENT RECONSTITUTION",system(w)) if req["mode"]!="TERMINAL" else None
                         if req["mode"]=="BOOTSTRAP":
@@ -700,12 +701,16 @@ class HandoffCourt(unittest.TestCase):
                                 "cue_terms":["ordinary"]},"when":{"status":"PERFORMED"}}]
                             p=policy([action("REST"),action("WAIT")],rules)
                             rows=[event(ctx,"intervening"+str(i),clock+i+1,"worker",{"worker":p}) for i in range(3)]
-                            rows[-1]["circumstances"]["next_analytic_reads"]=[query]
+                            rows[-1]["circumstances"]["next_analytic_reads"]=[query,{"kind":"ACTOR_DOMAIN","actor":"worker","domain":"memories"}]
                             native={"retrospective":retro(req),"prospective":rows}
                         else:
                             self.assertEqual(n,3)
-                            self.assertEqual(len(ctx["selected_exact_analytic_reads"]),1)
+                            self.assertEqual(len(ctx["selected_exact_analytic_reads"]),2)
                             read=ctx["selected_exact_analytic_reads"][0];value=read["value"]
+                            self.assertEqual(ctx["selected_exact_analytic_reads"][1]["value"],rt.ledger.actor("worker")[1]["memories"])
+                            if reuse:
+                                self.assertIn("checkpoint_context_references",body(w))
+                                self.assertIn("SAME-CALL CHECKPOINT REFERENCES",system(w))
                             self.assertEqual(read["request"],query)
                             self.assertEqual(read["value_digest"],digest(value))
                             self.assertEqual(value["matched_count"],1)
@@ -773,12 +778,57 @@ class HandoffCourt(unittest.TestCase):
                         self.assertEqual(hp.usage_snapshot()["total"],4)
                         self.assertTrue(all(x["consequences"]["remote_calls_during_event"]==0 for x in batch["records"]))
                         self.assertLess(selected[0][0],selected[0][1])
-                        outputs.append({"family":profile.family,"nominate":nominate,"later":batch["records"][1]["objective"]["attempt"],
+                        receipt=hp.usage_snapshot()["receipts"][2]
+                        if reuse:self.assertEqual(receipt["packet_variant"],"CHECKPOINT_EXACT_CONTEXT_REFERENCES")
+                        outputs.append({"family":profile.family,"nominate":nominate,"reuse":reuse,"later":batch["records"][1]["objective"]["attempt"],
+                            "request_bytes":receipt["request_bytes"],"aliases":receipt["alias_count"],
                             "read_bytes":selected[0][0],"full_memory_bytes":selected[0][1],"calls":4,
                             "native":digest({"actors":rt.ledger.actors(),"world":rt.ledger.world(),"events":rt.ledger.events()})})
                     finally:g.close();rt.close()
-        for i in (0,1):self.assertEqual(outputs[i]["native"],outputs[i+2]["native"])
-        print("HANDOFF_R6_OLDER_REVALUATION",canonical(outputs))
+        for i in (0,1):
+            self.assertEqual(len({outputs[j]["native"] for j in (i,i+2,i+4,i+6)}),1)
+        for i in range(4):
+            self.assertLess(outputs[i+4]["request_bytes"],outputs[i]["request_bytes"])
+            self.assertGreater(outputs[i+4]["aliases"],0)
+        print("HANDOFF_R10_OLDER_REVALUATION_CONTEXT",canonical(outputs))
+
+
+    def test_checkpoint_context_exact_read_boundaries(self):
+        from copy import deepcopy
+        from um_sorok_organism.inference_handoffs import (
+            compile_checkpoint_context_references,expand_checkpoint_wire_request)
+        memory={"id":"m","status":"ACTOR_ACCESSIBLE","content":"Exact retained memory. "*100}
+        event={"event_ref":"old","personal_meaning":"Earlier actual experience. "*100}
+        other={"id":"m","status":"ACTOR_ACCESSIBLE","content":"Other private memory. "*100}
+        read=lambda ask,value,source:{"request":ask,"source":source,"value":value,
+            "value_digest":digest(value),"analyst_only_not_actor_self_knowledge":True}
+        request={"mode":"ORDINARY","previous":{"events":[{"accessible":{"objective_ref":"old",
+            "by_actor":{"a":event,"b":{"other":True}}}}]},"context":{"actor_contexts":{
+            "a":{"accessible_memories":[memory]},"b":{"accessible_memories":[other]}},
+            "selected_exact_analytic_reads":[
+                read({"kind":"ACTOR_DOMAIN","actor":"a","domain":"memories"},[memory],{"domain_digest":digest([memory])}),
+                read({"kind":"ACTOR_ROW","actor":"a","domain":"memories","row_ref":"id:m"},memory,{}),
+                read({"kind":"ACTUAL_EXPERIENCE","actor":"a","objective_ref":"old"},event,{}),
+                read({"kind":"ACTOR_ROW","actor":"b","domain":"memories","row_ref":"id:m"},memory,{})]}}
+        original=deepcopy(request);wire=compile_checkpoint_context_references(request)
+        self.assertEqual(request,original)
+        self.assertEqual(len(wire["checkpoint_context_references"]),3)
+        self.assertEqual(expand_checkpoint_wire_request(wire),original)
+        self.assertEqual(wire["context"]["selected_exact_analytic_reads"][3]["value"],memory)
+        for change in ("foreign","wrong_event","duplicate","present","wrong_digest","negative","missing","ambiguous"):
+            bad=deepcopy(wire)
+            readset=bad["context"]["selected_exact_analytic_reads"]
+            refs=bad["checkpoint_context_references"]
+            if change=="foreign":readset[0]["request"]["actor"]="b"
+            elif change=="wrong_event":readset[2]["request"]["objective_ref"]="elsewhere"
+            elif change=="duplicate":refs.append(deepcopy(refs[0]))
+            elif change=="present":readset[0]["value"]=[memory]
+            elif change=="wrong_digest":readset[1]["value_digest"]="wrong"
+            elif change=="negative":refs[0]["read"]=-1
+            elif change=="missing":refs.pop()
+            elif change=="ambiguous":bad["context"]["actor_contexts"]["a"]["accessible_memories"].append(memory)
+            with self.subTest(change=change),self.assertRaises(ValueError):
+                expand_checkpoint_wire_request(bad)
 
     def test_selective_metadata_and_retrospective_negative_controls(self):
         from modern_generation_port_r28 import exact_selected_domain_rows,ConditionalPolicy,policy_check,RecursionRefusal

@@ -729,6 +729,8 @@ class ExplicitJSONLLMProvider:
             instructions+=(" Optional ADD_FORM or DIFFERENTIATE from a changed formed encounter: cite formation_basis.changed_encounter_basis_ref, source_form_refs and exercised_form_source_refs, prior_episode_refs, current_sign_ref in cue_refs, exact activity_refs and a REVALUES or CONTRADICTS source link. Actual changed appearance is not proof of false belief, private motive or cause; preserve opposed currents or abstain.")
         if task=="development" and packet.get("historically_exercised_coregulation_sources"):
             instructions+=(" Optional ADD_FORM or DIFFERENTIATE: cite historically_exercised_coregulation_sources id as formation_basis.exercised_coregulation_source_ref and episode_ref in prior_episode_refs, with distinct independently performed receiving activity. Prior own call with received actual care is not proof of motive, future care or new means. Independent formation or abstention lawful.")
+        if task=="development" and packet.get("historically_exercised_cultural_inquiry_sources"):
+            instructions+=(" Optional formation from historically_exercised_cultural_inquiry_sources: cite exact id as formation_basis.exercised_cultural_inquiry_source_ref and episode_ref in prior_episode_refs. Prior particular exercised cultural inquiry can contribute to distinct actually performed activity; not speaker intent, conscious reason or permission. Qualify receiving means independently or abstain.")
         if task=="development" and packet.get("historically_exercised_affect_sources"):
             instructions+=(" Optional ADD_FORM or DIFFERENTIATE from historically_exercised_affect_sources: cite exact id as formation_basis.exercised_affect_source_ref and episode_ref in prior_episode_refs. Earlier actually exercised affective course can contribute to a distinct receiving activity; not proof of choice causality or a means grant. Qualify all receiving signs and new undertaking means independently, or abstain.")
         if task=="development" and packet.get("historically_exercised_formation_sources"):
@@ -1027,6 +1029,17 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
             req=self._compile_profile_wire("developmental_checkpoint",request,_CHECKPOINT_INSTRUCTIONS,request,req)
+            if self.inference_profile is not None and self.inference_profile.checkpoint_context_reuse:
+                from .inference_handoffs import compile_checkpoint_context_references, _CHECKPOINT_CONTEXT_REUSE_RULES
+                projection=compile_checkpoint_context_references(request)
+                if "checkpoint_context_references" in projection:
+                    trial=self._compile_profile_wire("developmental_checkpoint",request,
+                        _CHECKPOINT_INSTRUCTIONS+_CHECKPOINT_CONTEXT_REUSE_RULES,projection,req)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]="CHECKPOINT_EXACT_CONTEXT_REFERENCES"
+                        receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
+                        receipt["alias_count"]=len(projection["checkpoint_context_references"])
             receipt["instruction_bytes"]=len(_CHECKPOINT_INSTRUCTIONS.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("developmental_checkpoint",request,req,receipt)

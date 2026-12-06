@@ -8,7 +8,7 @@ reply proves a psychological result. No extra model invocation.
 from dataclasses import dataclass, asdict
 from urllib.parse import urlparse
 import re
-from .types import canonical, digest
+from .types import canonical, digest, copy
 
 # id, actual producer/consumer, condition, problem, organization, obligation,
 # return, admission, future consequence, cadence. Distinct functions can
@@ -309,8 +309,11 @@ class InferenceProfile:
     adult_scaffold: bool = False
     blind_scaffold: bool = False
     checkpoint_principal_policy: bool = False
+    checkpoint_context_reuse: bool = False
 
     def __post_init__(self):
+        if type(self.checkpoint_context_reuse) is not bool:
+            raise ValueError("HANDOFF_CHECKPOINT_CONTEXT_REUSE_FLAG")
         if type(self.checkpoint_principal_policy) is not bool or (self.checkpoint_principal_policy and not self.checkpoint_scaffold):
             raise ValueError("HANDOFF_PRINCIPAL_POLICY_REQUIRES_CHECKPOINT_SCAFFOLD")
         if type(self.checkpoint_scaffold) is not bool:raise ValueError("HANDOFF_CHECKPOINT_SCAFFOLD_FLAG")
@@ -431,6 +434,161 @@ def prompt(profile, task, packet, incumbent):
         "\nCHECK before returning: "+caution+
         "\nJSON shape illustration only (ellipsis/placeholders must be replaced; empty examples show syntax, not preferred decisions): "+
         examples[task]+"\nReturn one valid JSON object, no Markdown."),ids
+
+
+# Exact same-call context reuse for the existing historical checkpoint.
+# Do not use cross-actor matches, infer equivalence, or omit any historical
+# receipt or selection metadata. A selected analyst read remains a read.
+_CHECKPOINT_CONTEXT_REUSE_RULES = (
+    "\nSAME-CALL CHECKPOINT REFERENCES: selected_exact_analytic_reads retain their "
+    "request, source and digest. checkpoint_context_references lists only missing "
+    "values by read index and optional row index (null means the read value). "
+    "For ACTOR_DOMAIN use the same actor's current domain list; for ACTOR_ROW "
+    "or ACTOR_DOMAIN_SELECT use source_index in that actor's corresponding list. "
+    "Domains map memories to accessible_memories, projects to projects, "
+    "possible_ends to possible_ends, historical_orientations to "
+    "analyst_only_historical_orientations. For ACTUAL_EXPERIENCE use "
+    "previous.events[source_index].accessible.by_actor[request.actor], "
+    "with the same objective_ref. All references restore exact values, not "
+    "new access, causal explanation, memory change or knowledge of another actor. "
+    "Selected rows, their order, counts, history and source scope remain distinct."
+)
+_CHECKPOINT_DOMAIN_CONTEXT = {
+    "memories":"accessible_memories",
+    "projects":"projects",
+    "possible_ends":"possible_ends",
+    "historical_orientations":"analyst_only_historical_orientations",
+}
+
+
+def _checkpoint_reference_value(request, ref):
+    """Resolve only the source allowed by the original qualified read."""
+    if (type(ref) is not dict or set(ref)!={"read","row","source_index"}
+            or type(ref["read"]) is not int or ref["read"]<0
+            or (ref["row"] is not None and (type(ref["row"]) is not int or ref["row"]<0))
+            or (ref["source_index"] is not None and
+                (type(ref["source_index"]) is not int or ref["source_index"]<0))):
+        raise ValueError("CHECKPOINT_CONTEXT_REFERENCE_SHAPE")
+    context=request["context"]
+    read=context["selected_exact_analytic_reads"][ref["read"]]
+    asked=read["request"];aid=asked["actor"];kind=asked["kind"]
+    if read.get("analyst_only_not_actor_self_knowledge") is not True:
+        raise ValueError("CHECKPOINT_CONTEXT_READ_SCOPE")
+    actors=context["actor_contexts"]
+    if aid not in actors:
+        raise ValueError("CHECKPOINT_CONTEXT_ACTOR")
+    idx=ref["source_index"];row=ref["row"]
+    if kind=="ACTUAL_EXPERIENCE":
+        if row is not None or idx is None:
+            raise ValueError("CHECKPOINT_CONTEXT_EXPERIENCE_REFERENCE")
+        event=request["previous"]["events"][idx]["accessible"]
+        if event["objective_ref"]!=asked["objective_ref"]:
+            raise ValueError("CHECKPOINT_CONTEXT_EXPERIENCE_ID")
+        target=read
+        value=event["by_actor"][aid]
+        expected=read["value_digest"]
+    else:
+        domain=asked["domain"]
+        source=actors[aid][_CHECKPOINT_DOMAIN_CONTEXT[domain]]
+        if type(source) is not list:
+            raise ValueError("CHECKPOINT_CONTEXT_DOMAIN")
+        if kind=="ACTOR_DOMAIN":
+            if row is not None or idx is not None:
+                raise ValueError("CHECKPOINT_CONTEXT_WHOLE_DOMAIN_REFERENCE")
+            target=read;value=source;expected=read["value_digest"]
+            if read["source"]["domain_digest"]!=expected:
+                raise ValueError("CHECKPOINT_CONTEXT_WHOLE_DOMAIN_DIGEST")
+        elif kind in ("ACTOR_ROW","ACTOR_DOMAIN_SELECT"):
+            if idx is None or (kind=="ACTOR_ROW")!=(row is None):
+                raise ValueError("CHECKPOINT_CONTEXT_ROW_REFERENCE")
+            if row is None:
+                target=read;expected=read["value_digest"]
+                row_ref=asked["row_ref"]
+            else:
+                target=read["value"]["rows"][row]
+                expected=target["row_digest"];row_ref=target["row_ref"]
+            from modern_generation_port_r28 import exact_domain_rows
+            rows=exact_domain_rows(source)
+            resolved_ref,value=rows[idx]
+            if resolved_ref!=row_ref or sum(k==row_ref for k,_ in rows)!=1:
+                raise ValueError("CHECKPOINT_CONTEXT_ROW_ID")
+        else:
+            raise ValueError("CHECKPOINT_CONTEXT_READ_KIND")
+    if digest(value)!=expected:
+        raise ValueError("CHECKPOINT_CONTEXT_VALUE_DIGEST")
+    return target,value
+
+
+def expand_checkpoint_wire_request(wire):
+    """Exact inverse for transport qualification; never alters native access."""
+    if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references"}:
+        raise ValueError("CHECKPOINT_CONTEXT_WIRE_FIELDS")
+    result=copy(wire)
+    refs=result.pop("checkpoint_context_references",[])
+    if type(refs) is not list or not {"mode","context","previous"}<=set(result):
+        raise ValueError("CHECKPOINT_CONTEXT_REFERENCE_LIST")
+    seen=set()
+    for ref in refs:
+        try:
+            target,value=_checkpoint_reference_value(result,ref)
+            key=(ref["read"],ref["row"])
+            if key in seen or "value" in target:
+                raise ValueError("CHECKPOINT_CONTEXT_DUPLICATE_OR_PRESENT")
+            seen.add(key);target["value"]=copy(value)
+        except (KeyError,IndexError,TypeError) as exc:
+            raise ValueError("CHECKPOINT_CONTEXT_REFERENCE_UNRESOLVED") from exc
+    # Selected-domain result includes retained selection metadata and row values.
+    # Verify its complete native digest after restoring all referenced rows.
+    for read in result["context"].get("selected_exact_analytic_reads",[]):
+        if "value" not in read or digest(read["value"])!=read["value_digest"]:
+            raise ValueError("CHECKPOINT_CONTEXT_READ_DIGEST")
+    return result
+
+
+def compile_checkpoint_context_references(request):
+    """Select exact aliases on this call only, never trim the working set."""
+    projected=copy(request);refs=[]
+    context=request["context"];actors=context.get("actor_contexts",{})
+    for i,read in enumerate(context.get("selected_exact_analytic_reads",[])):
+        asked=read["request"];kind=asked["kind"];aid=asked["actor"]
+        if kind=="ACTUAL_EXPERIENCE":
+            previous=request.get("previous")
+            sources=previous.get("events",[]) if previous is not None else []
+            pairs=[(None,j) for j,event in enumerate(sources)
+                   if event["accessible"].get("objective_ref")==asked["objective_ref"]]
+        elif asked.get("domain") in _CHECKPOINT_DOMAIN_CONTEXT and aid in actors:
+            source=actors[aid].get(_CHECKPOINT_DOMAIN_CONTEXT[asked["domain"]])
+            if type(source) is not list:continue
+            if kind=="ACTOR_DOMAIN":pairs=[(None,None)]
+            elif kind in ("ACTOR_ROW","ACTOR_DOMAIN_SELECT"):
+                from modern_generation_port_r28 import exact_domain_rows
+                rows=exact_domain_rows(source)
+                targets=([(None,asked["row_ref"])] if kind=="ACTOR_ROW" else
+                         [(k,r["row_ref"]) for k,r in enumerate(read["value"]["rows"])])
+                positions={}
+                for j,(key,_) in enumerate(rows):positions.setdefault(key,[]).append(j)
+                pairs=[(k,positions[key][0]) for k,key in targets if len(positions.get(key,[]))==1]
+            else:continue
+        else:continue
+        for row,idx in pairs:
+            ref={"read":i,"row":row,"source_index":idx}
+            try:
+                target,value=_checkpoint_reference_value(request,ref)
+                # Both digest AND canonical equality: projection never changes data.
+                if canonical(target["value"])!=canonical(value):continue
+                if len(canonical(target["value"]).encode("utf-8"))<=len(canonical(ref).encode("utf-8")):continue
+                destination=projected["context"]["selected_exact_analytic_reads"][i]
+                if row is not None:destination=destination["value"]["rows"][row]
+                if "value" not in destination:continue
+                del destination["value"];refs.append(ref)
+            except (KeyError,IndexError,TypeError,ValueError):
+                continue
+    if refs:
+        projected["checkpoint_context_references"]=refs
+        if canonical(expand_checkpoint_wire_request(projected))!=canonical(request):
+            raise ValueError("CHECKPOINT_CONTEXT_PROJECTION_NOT_REVERSIBLE")
+    return projected
+
 
 def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
