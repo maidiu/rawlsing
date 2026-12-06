@@ -42,6 +42,39 @@ def practice_nutrition_model(world,site):
     return model
 
 
+COMMONS_RESERVE_POLICY='RESERVED_FEED_THEN_PROPORTIONAL_SURPLUS_R1'
+
+
+def validate_commons_reserve(model):
+    """A bounded, authored use rule for one independently contributed pool.
+
+    Neither an inferred moral priority nor a new source of food. A FEED may
+    draw the reserve; EAT may draw only surplus. The existing recipient gate
+    and actual body/material settlement still govern each contribution.
+    """
+    if (type(model) is not dict or set(model)!={'source_ref','policy','reserved_units'}
+            or type(model['source_ref']) is not str or not model['source_ref'].strip()
+            or model['policy']!=COMMONS_RESERVE_POLICY
+            or type(model['reserved_units']) not in (int,float)
+            or not math.isfinite(model['reserved_units'])
+            or not 0<model['reserved_units']<=1000000
+            or round(model['reserved_units'],5)!=model['reserved_units']):
+        raise ValueError('COMMONS_RESERVE_UNQUALIFIED')
+    return copy(model)
+
+
+def commons_reserve_model(world,site):
+    local=world['sites'][site]
+    pins=world.get('structural_history_origin',{}).get('commons_reproductive_reserve',{})
+    if type(pins) is not dict:raise ValueError('COMMONS_RESERVE_SOURCE_DIVERGENCE')
+    if 'commons_reproductive_reserve' not in local:
+        if site in pins:raise ValueError('COMMONS_RESERVE_SOURCE_DIVERGENCE')
+        return None
+    model=validate_commons_reserve(local['commons_reproductive_reserve'])
+    if pins.get(site)!=digest(model):raise ValueError('COMMONS_RESERVE_SOURCE_DIVERGENCE')
+    return model
+
+
 def reproduction_settlement_limits(world,processes,clock):
     """Prospective finite boundaries for an existing material supply course.
 
@@ -128,7 +161,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
     world premises. All checks precede mutation of the world.
     """
     required={'grade','source_ref','positions','rules'}
-    if (type(spec) is not dict or not required<=set(spec)<=required|{'practice_nutrition_support'}
+    if (type(spec) is not dict or not required<=set(spec)<=required|{'practice_nutrition_support','commons_reproductive_reserve'}
             or spec['grade']!='EXPLICIT_SOURCEFREE_STRUCTURAL_HISTORY'
             or type(spec['source_ref']) is not str or not spec['source_ref'].strip()
             or type(spec['positions']) is not list or type(spec['rules']) is not list
@@ -155,6 +188,18 @@ def admit_authored_structural_history(world, actor_ids, spec):
         raise ValueError('PRACTICE_NUTRITION_MODEL_SOURCE_DIVERGENCE')
     for site in previous_pins:practice_nutrition_model(world,site)
     all_pins={**previous_pins,**{site:digest(model) for site,model in sorted(nutrition.items())}}
+    reserves=spec.get('commons_reproductive_reserve',{})
+    if type(reserves) is not dict or not set(reserves)<=set(world['sites']):
+        raise ValueError('COMMONS_RESERVE_UNKNOWN_SITE')
+    reserves={site:validate_commons_reserve(model) for site,model in reserves.items()}
+    if any(model['source_ref']!=spec['source_ref'] for model in reserves.values()):
+        raise ValueError('COMMONS_RESERVE_SOURCE_MISMATCH')
+    reserve_pins=copy(world.get('structural_history_origin',{}).get('commons_reproductive_reserve',{}))
+    if type(reserve_pins) is not dict or not set(reserve_pins)<=set(world['sites']):
+        raise ValueError('COMMONS_RESERVE_SOURCE_DIVERGENCE')
+    for site in world['sites']:commons_reserve_model(world,site)
+    if set(reserves)&set(reserve_pins):raise ValueError('COMMONS_RESERVE_ALREADY_CONDITIONED')
+    reserve_pins.update({site:digest(model) for site,model in reserves.items()})
     object_pins=_particular_object_rule_pins(world)
     recipient_pins=_particular_recipient_rule_pins(world)
     existing_ids={r.get('id') for r in world.get('institutional_access_rules',[]) if type(r) is dict}
@@ -216,6 +261,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
             else:valid=False
             if not valid:raise ValueError('STRUCTURAL_HISTORY_INVALID_CLAUSE')
     for site,model in nutrition.items():world['sites'][site]['practice_nutrition_support']=model
+    for site,model in reserves.items():world['sites'][site]['commons_reproductive_reserve']=model
     world['positioned_material_records'].extend(positions)
     world['institutional_access_rules'].extend(rules)
     world['structural_history_origin']={'source_ref':spec['source_ref'],
@@ -224,7 +270,8 @@ def admit_authored_structural_history(world, actor_ids, spec):
             'rule_refs':[p['id'] for p in rules],
             **({'practice_nutrition_support':all_pins} if all_pins else {}),
             **({'particular_object_rules':object_pins} if object_pins else {}),
-            **({'particular_recipient_rules':recipient_pins} if recipient_pins else {})}
+            **({'particular_recipient_rules':recipient_pins} if recipient_pins else {}),
+            **({'commons_reproductive_reserve':reserve_pins} if reserve_pins else {})}
 
 
 def _valid_material_condition_clause(clause):

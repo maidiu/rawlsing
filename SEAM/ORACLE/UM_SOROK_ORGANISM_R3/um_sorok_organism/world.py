@@ -6,14 +6,14 @@ from .organism import eligible
 from .institutional_reproduction import (
     contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
     finite_hall_procedure, finite_hall_state, settle_finite_hall_window)
-from .material_conjunction import evaluate_material_conjunction
+from .material_conjunction import evaluate_material_conjunction, commons_reserve_model
 from .practical_inquiry import notices_present
 from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
     ARTIFACT_LOAN_ACTIONS, settle_artifact_custody)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
-from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available,
+from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
                                    settle_selected_self_meal)
 from .food_access_struggle import (
     contribute_food_petition,can_draw_shared_food)
@@ -640,9 +640,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             next_owned=_exact_material_delta(owned,-1,'INVALID_OWNED_FOOD_DELTA')
             world.setdefault('holdings',{}).setdefault(aid,{'food':0})['food']=next_owned
             output='ATE_OWNED_FOOD'
-        elif _nonnegative_transfer_amount(
-                site.get('mutual_aid_food',0),
-                'INVALID_MUTUAL_AID_FOOD')>=1:
+        elif (commons_draw_available(world,loc,self_meal=True)>=1
+              if commons_reserve_model(world,loc) is not None else
+              _nonnegative_transfer_amount(site.get('mutual_aid_food',0),'INVALID_MUTUAL_AID_FOOD')>=1):
             site['mutual_aid_food']=_exact_material_delta(
                 site['mutual_aid_food'],-1,
                 'INVALID_COMMONS_FOOD_DELTA')
