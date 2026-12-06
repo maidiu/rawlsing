@@ -45,6 +45,15 @@ HANDOFFS = (
    "Install only issued periods, bounded participation and qualified operative forms/projects",
    "Historical basis is rechecked at actual recruitment and blind readout.",
    "Bounded practice periods replace fictitious microevent histories."),
+ H("ANTECEDENT_CONTINUITY","parents.construct_parent / historical_parent_bridge / continuing native generation",
+   "Independently constructed adults become actual participants in shared history",
+   "Recruit particular existing organization under present opportunities without reconstructing the adult or explaining conduct directly from survey answers.",
+   "Current separate actor-local contexts, operative native means, exact historical sources and distinct present relations",
+   "Select each actor's own contingent activity and optional development; interpret later consequences without treating genealogy as shared will.",
+   "Existing historical/live conditional policies and separately authorized family pathway",
+   "Existing native activity, family admission, continuing-life and historical standing owners",
+   "Actual shared or separate activity, reception and acquired new organization; later independent blind probe",
+   "No new adult constructor call at family binding or historical/live boundary."),
  H("FAMILY_INTERSECTION","parents.select_staged_counterpart / runtime.select_family_intersection",
    "Sealed situated genealogy options at actual maternal state","Choose a conditional fictional pathway or abstain.",
    "Current mother and eligible pathway IDs, not candidates' hidden lives",
@@ -275,10 +284,13 @@ def active_handoffs(task, packet):
         if mode not in ("BOOTSTRAP","ORDINARY"):raise ValueError("HANDOFF_CHECKPOINT_MODE")
         ids=[] if mode=="BOOTSTRAP" else ["RETROSPECTIVE_INTERPRETATION"]
         ids.extend(("PROSPECTIVE_HISTORY","SITUATED_SELECTION","FORMATION","ROUTINE_HYPERCOMPRESSION","ANALYTIC_RETRIEVAL","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN","EXERCISED_FORM_DEPENDENCY","RETROSPECTIVE_RECONSTITUTION"))
-        if packet.get("context",{}).get("conditional_family_sources_analyst_only"):ids.append("FAMILY_INTERSECTION")
+        ctx=packet.get("context",{})
+        if ctx.get("conditional_family_sources_analyst_only"):ids.append("FAMILY_INTERSECTION")
+        if any(a.get("role")=="adult" for a in ctx.get("actor_contexts",{}).values()):
+            ids.append("ANTECEDENT_CONTINUITY")
         return tuple(ids)
     if task=="live_conditional_turn":
-        return ("CONDITIONAL_LIVE","SITUATED_SELECTION","INDEPENDENT_OTHER","PRIVATE_EXPLORATION",
+        return ("ANTECEDENT_CONTINUITY","CONDITIONAL_LIVE","SITUATED_SELECTION","INDEPENDENT_OTHER","PRIVATE_EXPLORATION",
                 "FORMATION","LEXICAL_REALIZATION","OUTWARD_SURFACE","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN","EXERCISED_FORM_DEPENDENCY","RETROSPECTIVE_RECONSTITUTION")
     raise ValueError("HANDOFF_TASK_UNQUALIFIED")
 
@@ -357,6 +369,8 @@ def prompt(profile, task, packet, incumbent):
         incumbent+="\nOLDER HISTORY / PRESENT RECONSTITUTION. A prior analyst read is not a newly accessible memory or a causal explanation. For a selected present recollective act use actor_policy.private_rehearsal={affect:\"NONE\",meaning:<particular imagined meaning>,memory_ref:<exact actor memory id>,memory_event_ref:<its actual origin>} only if warranted; actual current rehearsal options must match. An optional RETROSPECTIVE_REVALUATION rule on historically_possible_retrospective_orientation_revisions with augment {interpretive_hypothesis:<particular fallible meaning>} binds the fresh actual private rehearsal and native exercised-means offer; optional match on retrospective_repair_revaluation_basis.earlier_event_ref narrows it. Mere retrieval, old words, WAIT alone or a different actor's history do not qualify. Prior-batch REHEARSE carrier still supported; older actual memories may be approached by private_rehearsal instead, not fabricated previous-event IDs. Neither route rewrites earlier awareness. Choose no revision when not warranted."
     if task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         incumbent+="\nSELECTIVE ANALYST READS: On the final prospective circumstances, ACTOR_DOMAIN_SELECT {kind:\"ACTOR_DOMAIN_SELECT\",actor,domain,equals:{...},contains:{...},offset:0,limit:1..8} returns exact full native rows matching 1–4 conjunctive, case-sensitive string attributes. equals is exact scalar, contains is exact list member, not semantic similarity. Both dictionaries required, one may be empty. Domains and fields: memories/traces equals id,status,experience; contains origin,cue_terms. lived_genesis_episodes equals id,actor,event_ref,experience_ref,location,actor_felt_attempt,selection_source; contains received_sign_refs,received_sign_tags,selected_project_refs. evidence_paths equals event,experience_ref,own_action,purpose_status; contains received_cue_refs,selected_project_refs. historical_orientations equals id,actor,location,origin_event,origin_experience_ref,operation,orientation_mode; contains coexperienced_other_refs. power_exercises equals id,actor,operation,event_ref,experience_ref,encounter_location,attempt_status_analyst_receipt. projects equals id,status,addressed_party_ref; contains means. forms equals id,kind,lifecycle; contains origin,cues,enables. Result shows matched_count, next_offset, row_ref, digest and actual value. Zero matches is evidence of exact query absence only, not absence of a psychological significance. No arbitrary search, no ranking, no new actor access. Use this when a discriminating attribute is known but exact row id is not; retrieve broader native pages or domain only when necessary. Existing 12-read/256KiB ceiling applies."
+    if task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" and "ANTECEDENT_CONTINUITY" in ids):
+        incumbent+="\nCONTINUING ADULT AND FAMILY LIFE. The adults already exist. Their initial organization may have a bounded fictional historical basis rather than recorded lived events. Do not re-create them, re-ask their questionnaire or derive conduct from an inferred survey answer. For each adult separately inspect actual current recruited and suspended alternatives, operative undertakings, bodily conditions, local material possibilities, independently continuing Others and actual historical receipts. Retain unresolved opposed tendencies and dormant forms. A past acquired means does not guarantee present exercise; an acquired historical form does not make its historical hypothesis an observed event. Use the existing exact analyst domain reads when a particular earlier source or inactive form is necessary; analyst access is not personal awareness. In a family branch, conditional selection, actual directed encounter, conception premise, birth, caregiving and material reproduction remain distinct. No shared will, reciprocal attachment, implicit reproductive consent, automatic parent identity transformation or child psyche follows from genealogy. Plan independent actual opportunities and responses; subsequent formation is optional and must use the new actor-local experience. In live mode do not use a peer's private organization as the principal's knowledge. Do not generate new survey targets or infer empirical correspondence from this course."
     def output_contract(x):
         if parent_abi:return "Use the indexed parent response ABI below, not native envelopes; native admission remains unchanged."
         if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
@@ -779,3 +793,73 @@ def expand_parent_decisions(abi,packet,response):
     if abi=="ADULT_BOUND_PERIODS_V1":return expand_adult_history_decisions(packet,response)
     if abi=="BLIND_BUNDLED_READOUT_V1":return expand_blind_bundled_decisions(packet,response)
     raise ValueError("HANDOFF_PARENT_ABI")
+
+
+def compare_paired_parent_probes(runtime,question_contracts,targets,services,*,sourcefree_attested=False):
+    """Read-only controlled analyst comparison, using native P013, not PYAT scoring.
+
+    Each actor receives only their own instrument, operative actor packet and
+    exact permitted evidence. Targets enter ONLY the subsequent analyst
+    comparison. Caller supplies separate, fresh semantic services, never a
+    constructor transcript. No persistence or automatic retry, no new ledger,
+    no claim of independent empirical adequacy or joint-distribution fit.
+    Requires quiescent native owner; competing writes cause refusal.
+    """
+    from .blind_parent_probes import _instrument,blind_operational_interview
+    from .types import copy
+    if sourcefree_attested is not True:
+        raise ValueError("HANDOFF_PARENT_COMPARISON_SOURCEFREE_ONLY")
+    if (any(type(x) is not dict for x in (question_contracts,targets,services)) or
+            len(question_contracts)!=2 or set(question_contracts)!=set(targets) or
+            set(question_contracts)!=set(services)):
+        raise ValueError("HANDOFF_PARENT_COMPARISON_PAIR")
+    # Freeze supplied comparison contracts before any external semantic call.
+    question_contracts=copy(question_contracts);targets=copy(targets);services=dict(services)
+    actors=sorted(question_contracts)
+    # Guard all target semantics and supplied services before the first call.
+    if len({id(services[a]) for a in actors})!=2 or len({id(services[a].provider) for a in actors})!=2:
+        raise ValueError("HANDOFF_PARENT_COMPARISON_SEPARATE_SERVICES")
+    for aid in actors:
+        _instrument(question_contracts[aid])
+        q=question_contracts[aid];source=targets[aid]
+        if (type(source) is not dict or set(source)!={x["id"] for x in q} or
+                any(not any(type(source[x["id"]]) is type(v) and source[x["id"]]==v for v in x["values"]) for x in q)):
+            raise ValueError("HANDOFF_PARENT_COMPARISON_TARGET_CONTRACT")
+    start=runtime.verify()
+    if start.get("valid") is not True:raise ValueError("HANDOFF_PARENT_COMPARISON_CHAIN")
+    _,world=runtime.ledger.world(runtime.world_id)
+    snapshots={a:runtime.ledger.actor(a)[1] for a in actors}
+    if any(x.get("role")!="adult" for x in snapshots.values()):
+        raise ValueError("HANDOFF_PARENT_COMPARISON_ADULTS")
+    def unchanged():
+        now=runtime.verify()
+        if (not now.get("valid") or now["last_hash"]!=start["last_hash"] or
+                runtime.ledger.world(runtime.world_id)[1]!=world or
+                any(runtime.ledger.actor(a)[1]!=snapshots[a] for a in actors)):
+            raise ValueError("HANDOFF_PARENT_COMPARISON_NATIVE_DRIFT")
+    unchanged()
+    probes={}
+    # Do not feed target or one parent's generated response to the next.
+    for a in actors:
+        probes[a]=blind_operational_interview(copy(snapshots[a]),copy(question_contracts[a]),services[a],copy(world))
+        unchanged()
+    rows={}
+    for a in actors:
+        result=probes[a];observed=targets[a]
+        dispositions={}
+        for q in question_contracts[a]:
+            k=q["id"]
+            if k not in result["responses"]:status="ABSTAINED"
+            elif type(result["responses"][k]) is type(observed[k]) and result["responses"][k]==observed[k]:
+                status="FIXTURE_EXACT_MATCH"
+            else:status="FIXTURE_EXACT_MISMATCH"
+            dispositions[k]=status
+        counts={k:sum(v==k for v in dispositions.values()) for k in
+            ("FIXTURE_EXACT_MATCH","FIXTURE_EXACT_MISMATCH","ABSTAINED")}
+        rows[a]={"question_contract_sha256":digest(question_contracts[a]),
+            "target_sha256":digest(observed),"actor_snapshot_sha256":digest(snapshots[a]),
+            "probe":result,"dispositions":dispositions,"counts":counts}
+    return {"grade":"SOURCEFREE_PAIRED_DESCRIPTIVE_COMPARISON_NOT_PYAT_QUALIFICATION",
+            "native_head":start["last_hash"],"clock":world["clock"],"parents":rows,
+            "joint_correspondence":"NOT_EVALUATED","causal_or_empirical_fidelity":"NOT_ESTABLISHED",
+            "source_targets_not_passed_to_probe":True,"read_only_native":True}

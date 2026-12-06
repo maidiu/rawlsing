@@ -371,8 +371,8 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
             if undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses'):continue
         if undertaking and any(undertaking.get(key)!=formation.get(key)
-                for key in ('exercised_form_source_refs','exercised_formation_uses')):continue
-        if formation.get('source_form_refs') or undertaking.get('regulatory_method_uses') or undertaking.get('exercised_form_source_refs'):
+                for key in ('exercised_form_source_refs','exercised_formation_uses','exercised_affect_source_ref','exercised_affect_use')):continue
+        if formation.get('source_form_refs') or undertaking.get('regulatory_method_uses') or undertaking.get('exercised_form_source_refs') or undertaking.get('exercised_affect_source_ref') or formation.get('exercised_affect_source_ref'):
             from .historical_formation import historical_form_standing
             if not historical_form_standing(constitution,source_form):continue
         if p.get('source_product_takeup_basis') is not None:
