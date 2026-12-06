@@ -218,6 +218,31 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
     return result[:8]
 
 
+def _explicit_prior_witnesses(owner, prior):
+    """Retain the actual named earlier episodes, including unfulfilled activity.
+
+    The exercised-source reader only requalifies the selected performed
+    ingredient. A second explicitly cited, possibly blocked experience must
+    not become decorative once the form is admitted. This bounded receipt
+    uses retained native history, not an assertion of compacted-source proof.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'))
+    if not isinstance(prior,list) or any(not isinstance(q,dict) for q in prior):return None
+    rows=[];seen=set()
+    for q in prior:
+        ref=q.get('ref');event=q.get('event');ex=q.get('experience_ref')
+        if not all(isinstance(k,str) and k for k in (ref,event,ex)) or ref in seen:return None
+        seen.add(ref)
+        ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('actor')==aid
+                    and e.get('id')==ref and e.get('event_ref')==event and e.get('experience_ref')==ex])
+        path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==ex])
+        if (not ep or not path or ref!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+                or not set(ep.get('received_sign_refs',[]))<=set(path.get('received_cue_refs',[]))
+                or (ep.get('actor_felt_attempt') and ep['actor_felt_attempt']!=path.get('own_action'))):return None
+        rows.append({'episode_ref':ref,'episode_digest':digest(ep),'path_digest':digest(path)})
+    return rows
+
+
 def exercised_formation_uses_standing(owner,formation):
     claims=formation.get('exercised_form_source_refs',[]);uses=formation.get('exercised_formation_uses',[])
     if (not isinstance(claims,list) or not isinstance(uses,list) or any(not isinstance(r,str) for r in claims)
@@ -226,6 +251,10 @@ def exercised_formation_uses_standing(owner,formation):
             or not set(claims)<=set(formation.get('source_form_refs',[]))):return False
     forms=_get(owner,'forms',{});prior={e['ref'] for e in formation.get('prior_episodes',[])}
     cross=formation.get('cross_setting_exercised_formation_receipt')
+    if 'explicit_prior_episode_witnesses' in formation:
+        retained=formation['explicit_prior_episode_witnesses']
+        fresh=_explicit_prior_witnesses(owner,formation.get('prior_episodes'))
+        if cross is None or not fresh or fresh!=retained:return False
     if uses or cross is not None:
         ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('event_ref')==formation.get('event')
                     and e.get('experience_ref')==formation.get('experience_ref') and e.get('actor')==_get(owner,'id',_get(owner,'actor'))])
@@ -596,6 +625,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         receiving=_receiving_basis(actor,receipt)
         require(receiving is not None,'CROSS_SETTING_RECEIVING_EPISODE')
         receipt['cross_setting_exercised_formation_receipt']=receiving
+        witnesses=_explicit_prior_witnesses(actor,receipt['prior_episodes'])
+        require(bool(witnesses),'CROSS_SETTING_PRIOR_EPISODE_WITNESSES')
+        receipt['explicit_prior_episode_witnesses']=witnesses
     return receipt, links
 
 

@@ -346,6 +346,8 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment(str(exc)) from exc
             link=next(x for x in actor['links'] if link_ref(x)==c['relation_id'])
             link.setdefault('id',c['relation_id'])
+            # Owner records order within this atomic development batch.
+            revision['admission_ordinal']=idx
             link.setdefault('contextual_revaluations',[]).append(revision)
             report.append({'kind':op,'relation':link['id'],'status':'ADMITTED_CONTEXTUAL_CARE_AUTHORITY_REVALUATION'})
         elif op=='REVALUE_RELATION':
@@ -362,7 +364,8 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     not all(type(x) is str for x in contexts)):
                 raise InvalidDevelopment('INVALID_RELATIONAL_REVALUATION_SCOPE')
             old={'relation':link['relation'],'contexts':copy(link.get('contexts',[])),
-                 'event':event_ref,'prior_origin':copy(link.get('origin',[]))}
+                 'event':event_ref,'prior_origin':copy(link.get('origin',[])),
+                 'admission_ordinal':idx}
             if 'lived_institutional_difference' in c:
                 # A contradiction in actually experienced public practices
                 # may occasion a different *personal* relation. The model
