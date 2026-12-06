@@ -629,7 +629,7 @@ class HandoffCourt(unittest.TestCase):
                     def mock(w):
                         req=body(w);requests.append(req);n=len(requests)
                         ctx=req["context"];clock=ctx["clock"]
-                        self.assertIn("RETROSPECTIVE_RECONSTITUTION",system(w)) if req["mode"]!="TERMINAL" else None
+                        self.assertIn("OLDER HISTORY / PRESENT RECONSTITUTION",system(w)) if req["mode"]!="TERMINAL" else None
                         if req["mode"]=="BOOTSTRAP":
                             native=bootstrap.call(req)
                         elif req["mode"]=="TERMINAL":native={"retrospective":retro(req),"prospective":None}
