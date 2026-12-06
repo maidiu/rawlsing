@@ -204,7 +204,7 @@ def _valid_material_condition_clause(clause):
 
 
 def _condition_part(clause):
-    return {k:v for k,v in clause.items() if k not in ('wear_per_product','wear_per_repair','repair_effectiveness')}
+    return {k:v for k,v in clause.items() if k not in ('wear_per_product','wear_per_repair','repair_effectiveness','production_effectiveness')}
 
 
 def _valid_borrowed_means_clause(clause,operation,target_object_ref=None):
@@ -216,6 +216,8 @@ def _valid_borrowed_means_clause(clause,operation,target_object_ref=None):
         return False
     wear_keys=set(clause)&{'wear_per_product','wear_per_repair'}
     if 'repair_effectiveness' in clause and (operation!='REPAIR' or wear_keys!={'wear_per_repair'} or clause['repair_effectiveness']!='CONDITION_SCALED_R1'):
+        return False
+    if 'production_effectiveness' in clause and (operation!='MAKE_OBJECT' or wear_keys!={'wear_per_product'} or clause['production_effectiveness']!='CONDITION_SCALED_R1'):
         return False
     if not wear_keys:return True
     expected={'MAKE_OBJECT':'wear_per_product','REPAIR':'wear_per_repair'}.get(operation)
@@ -354,15 +356,16 @@ def _productive_means_clauses(rules):
             if key is None or key not in p:continue
             ref=p['object_ref'];wear=p[key]
             row=uses.setdefault(ref,{'wear':wear,'rule_refs':set(),'source_refs':set(),'rule_digests':{}})
-            law=p.get('repair_effectiveness')
-            if law is not None:
-                row['repair_effectiveness']=law
+            for law_key in ('repair_effectiveness','production_effectiveness'):
+                if law_key in p:row[law_key]=p[law_key]
             if row['wear']!=wear:raise ValueError('PRODUCTIVE_MEANS_CONFLICTING_WEAR')
             row['rule_refs'].add(rule['id']);row['source_refs'].add(rule['source_ref'])
             prior=row['rule_digests'].setdefault(rule['id'],digest(rule))
             if prior!=digest(rule):raise ValueError('PRODUCTIVE_MEANS_CONFLICTING_RULE_ID')
     if sum('repair_effectiveness' in u for u in uses.values())>1:
         raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_REPAIR_EFFECTIVENESS')
+    if sum('production_effectiveness' in u for u in uses.values())>1:
+        raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_PRODUCTION_EFFECTIVENESS')
     return uses
 
 
