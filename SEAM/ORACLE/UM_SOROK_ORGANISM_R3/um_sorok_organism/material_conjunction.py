@@ -94,8 +94,30 @@ def _particular_object_rule_pins(world):
     return copy(pins)
 
 
-def _target_rule_matches(rule,object_ref):
-    return 'target_object_ref' not in rule or rule['target_object_ref']==object_ref
+PARTICULAR_RECIPIENT_RULE_OPERATIONS=frozenset(('CARE','FEED'))
+
+
+def _particular_recipient_rule_pins(world):
+    """Conserve the independently authored *recipient*, not a generic care duty."""
+    pins=world.get('structural_history_origin',{}).get('particular_recipient_rules',{})
+    all_rows=[r for r in world.get('institutional_access_rules',[]) if type(r) is dict]
+    rows=[r for r in all_rows if 'target_recipient_ref' in r]
+    if (type(pins) is not dict or len(rows)!=len(pins)
+            or any(type(r.get('id')) is not str for r in rows)
+            or len({r['id'] for r in rows})!=len(rows)
+            or any(sum(q.get('id')==key for q in all_rows)!=1 for key in pins)
+            or any(r['id'] not in pins or pins[r['id']]!=digest(r)
+                   or r.get('operation') not in PARTICULAR_RECIPIENT_RULE_OPERATIONS
+                   or 'target_object_ref' in r or type(r.get('target_recipient_ref')) is not str
+                   or not r['target_recipient_ref'] for r in rows)):
+        raise ValueError('PARTICULAR_RECIPIENT_RULE_SOURCE_DIVERGENCE')
+    return copy(pins)
+
+
+def _target_rule_matches(rule,object_ref,recipient_ref=None):
+    return (('target_object_ref' not in rule or rule['target_object_ref']==object_ref)
+            and ('target_recipient_ref' not in rule or recipient_ref is None
+                 or rule['target_recipient_ref']==recipient_ref))
 
 
 def admit_authored_structural_history(world, actor_ids, spec):
@@ -134,6 +156,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
     for site in previous_pins:practice_nutrition_model(world,site)
     all_pins={**previous_pins,**{site:digest(model) for site,model in sorted(nutrition.items())}}
     object_pins=_particular_object_rule_pins(world)
+    recipient_pins=_particular_recipient_rule_pins(world)
     existing_ids={r.get('id') for r in world.get('institutional_access_rules',[]) if type(r) is dict}
     positions=copy(spec['positions']);rules=copy(spec['rules'])
     ids=set()
@@ -147,7 +170,7 @@ def admit_authored_structural_history(world, actor_ids, spec):
         ids.add(row['id'])
     for row in rules:
         required_rule={'id','operation','location','source_ref','all_of','effective_from','effective_until'}
-        if (type(row) is not dict or not required_rule<=set(row)<=required_rule|{'target_object_ref'}
+        if (type(row) is not dict or not required_rule<=set(row)<=required_rule|{'target_object_ref','target_recipient_ref'}
                 or not all(nonempty(row[k]) for k in ('id','operation','location','source_ref'))
                 or row['operation'] not in ACTIONS or
                 row['location'] not in (*world['sites'],'*') or not interval(row)
@@ -156,6 +179,14 @@ def admit_authored_structural_history(world, actor_ids, spec):
             raise ValueError('STRUCTURAL_HISTORY_INVALID_RULE')
         ids.add(row['id'])
         if row['id'] in object_pins:raise ValueError('PARTICULAR_OBJECT_RULE_ID_REUSE')
+        if row['id'] in recipient_pins:raise ValueError('PARTICULAR_RECIPIENT_RULE_ID_REUSE')
+        if 'target_recipient_ref' in row:
+            ref=row['target_recipient_ref']
+            if (row['operation'] not in PARTICULAR_RECIPIENT_RULE_OPERATIONS
+                    or 'target_object_ref' in row or not nonempty(ref) or ref not in actor_ids
+                    or row['id'] in existing_ids or row['effective_from']<world['clock']):
+                raise ValueError('PARTICULAR_RECIPIENT_RULE_UNQUALIFIED')
+            recipient_pins[row['id']]=digest(row)
         if 'target_object_ref' in row:
             ref=row['target_object_ref']
             if (row['operation'] not in PARTICULAR_OBJECT_RULE_OPERATIONS or not nonempty(ref)
@@ -192,7 +223,8 @@ def admit_authored_structural_history(world, actor_ids, spec):
             'position_refs':[p['id'] for p in positions],
             'rule_refs':[p['id'] for p in rules],
             **({'practice_nutrition_support':all_pins} if all_pins else {}),
-            **({'particular_object_rules':object_pins} if object_pins else {})}
+            **({'particular_object_rules':object_pins} if object_pins else {}),
+            **({'particular_recipient_rules':recipient_pins} if recipient_pins else {})}
 
 
 def _valid_material_condition_clause(clause):
@@ -304,13 +336,14 @@ def _predicate(world,actor,location,p,operation=None,target_object_ref=None):
     raise ValueError('CONJUNCTION_UNSUPPORTED_PREDICATE')
 
 
-def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=None):
+def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=None,recipient_ref=None):
     if operation in PARTICULAR_OBJECT_RULE_OPERATIONS:
         _particular_object_rule_pins(world)
+    _particular_recipient_rule_pins(world)
     rules=[r for r in world.get('institutional_access_rules',[])
            if type(r) is dict and r.get('status','ACTIVE')=='ACTIVE'
            and r.get('operation')==operation
-           and _target_rule_matches(r,object_ref)
+           and _target_rule_matches(r,object_ref,recipient_ref)
            and r.get('location') in (location,'*')
            and r.get('effective_from',0)<=world['clock']
            and (r.get('effective_until') is None or r['effective_until']>=world['clock'])]
@@ -326,13 +359,16 @@ def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=No
             raise ValueError('UNQUALIFIED_CONJUNCTIVE_RULE')
         if any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and not _valid_borrowed_means_clause(p,operation,rule.get('target_object_ref')) for p in clauses):
             raise ValueError('CONJUNCTION_BORROWED_MEANS_WRONG_OPERATION')
-        values=[_predicate(world,actor,location,p,operation,rule.get('target_object_ref')) for p in clauses]
+        values=([('UNKNOWN','PARTICULAR_RECIPIENT_NOT_RESOLVED')]
+                if 'target_recipient_ref' in rule and recipient_ref is None else
+                [_predicate(world,actor,location,p,operation,rule.get('target_object_ref')) for p in clauses])
         decision=('BLOCKED' if any(v[0]=='NOT_MET' for v in values)
                   else 'UNRESOLVED' if any(v[0]=='UNKNOWN' for v in values)
                   else 'PERMITTED_BY_RULE')
         evaluations.append({'rule_ref':rule.get('id',rule['source_ref']),
             'source_ref':rule['source_ref'],'decision':decision,
             **({'target_object_ref':rule['target_object_ref']} if 'target_object_ref' in rule else {}),
+            **({'target_recipient_ref':rule['target_recipient_ref']} if 'target_recipient_ref' in rule else {}),
             'clause_outcomes':[{'status':v[0],'basis':v[1],**({'actual_source_ref':v[2]} if len(v)==3 else {})} for v in values]})
     # A single physical tool cannot acquire conflicting use laws merely
     # because several institutions mention it. Refuse an ambiguous dose.
@@ -382,7 +418,7 @@ def productive_means_rules(world,actor,location,*,operation='MAKE_OBJECT',object
     return gate,_productive_means_clauses(rules)
 
 
-def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*,object_ref=None):
+def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*,object_ref=None,recipient_ref=None):
     """Read actual source-qualified changes in the existing gate, not psyche.
 
     Time interval (start,end]; authored effective_until is inclusive.
@@ -394,9 +430,10 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*
         raise ValueError('STRUCTURAL_GATE_INVALID_INTERVAL')
     if operation in PARTICULAR_OBJECT_RULE_OPERATIONS:
         _particular_object_rule_pins(world)
+    _particular_recipient_rule_pins(world)
     rules=[r for r in world.get('institutional_access_rules',[])
            if type(r) is dict and r.get('status','ACTIVE')=='ACTIVE'
-           and r.get('operation')==operation and _target_rule_matches(r,object_ref)
+           and r.get('operation')==operation and _target_rule_matches(r,object_ref,recipient_ref)
            and r.get('location') in (location,'*')]
     if not rules:return []
     times=set()
@@ -467,12 +504,13 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*
                         add(s.get('start'));add(s.get('end'))
     out=[]
     for t in sorted(times):
-        before=evaluate_material_conjunction(wear_view(t-1),actor,location,operation,object_ref=object_ref)
-        after=evaluate_material_conjunction(wear_view(t),actor,location,operation,object_ref=object_ref)
+        before=evaluate_material_conjunction(wear_view(t-1),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref)
+        after=evaluate_material_conjunction(wear_view(t),actor,location,operation,object_ref=object_ref,recipient_ref=recipient_ref)
         if before!=after:
             out.append({'at':t,'kind':'STRUCTURAL_GATE_TRANSITION',
                         'actor':actor,'location':location,'operation':operation,
                         **({'target_object_ref':object_ref} if object_ref is not None else {}),
+                        **({'target_recipient_ref':recipient_ref} if recipient_ref is not None else {}),
                         'source_refs':sorted(set(before['readset']+after['readset'])),
                         'before_decision':before['decision'],'after_decision':after['decision'],
                         'objective_clock_not_actor_experience':True,'grade':GRADE})
@@ -490,19 +528,27 @@ def next_material_gate_discontinuity(world,actors,horizon):
                     if type(r) is dict and r.get('status','ACTIVE')=='ACTIVE'
                     and r.get('location') in (location,'*') and r.get('operation') in ACTIONS})
         _particular_object_rule_pins(world)
+        _particular_recipient_rule_pins(world)
         for op in ops:
-            targets=sorted({r['target_object_ref'] for r in world.get('institutional_access_rules',[])
-                            if type(r) is dict and r.get('operation')==op
-                            and r.get('location') in (location,'*') and 'target_object_ref' in r})
+            scoped=[r for r in world.get('institutional_access_rules',[])
+                    if type(r) is dict and r.get('operation')==op and r.get('location') in (location,'*')]
+            targets=sorted({r['target_object_ref'] for r in scoped if 'target_object_ref' in r})
+            # Actual co-situated distinct recipients, not generic missing addresses.
+            recipients=(sorted(a for a in actors if a!=actor and world['positions'].get(a)==location)
+                        if op in PARTICULAR_RECIPIENT_RULE_OPERATIONS and any('target_recipient_ref' in r for r in scoped)
+                        else [None])
+            if not recipients and any('target_recipient_ref' not in r for r in scoped):
+                recipients=[None]
             for ref in (None,*targets):
-                rows=temporal_material_gate_boundaries(world,actor,location,op,start,end,object_ref=ref)
-                if rows and (best is None or rows[0]['at']<best['at']):
-                    best=rows[0]
-                    end=best['at']
+                for recipient in recipients:
+                    rows=temporal_material_gate_boundaries(world,actor,location,op,start,end,
+                        object_ref=ref,recipient_ref=recipient)
+                    if rows and (best is None or rows[0]['at']<best['at']):
+                        best=rows[0];end=best['at']
     return best
 
 
-def qualify_aggregate_material_gate(world,actor,location,operation,start,days):
+def qualify_aggregate_material_gate(world,actor,location,operation,start,days,*,recipient_ref=None):
     """Do not let compressed exposure bypass the high-resolution rule.
 
     A transition inside the interval requires a split; a boundary exactly
@@ -511,6 +557,6 @@ def qualify_aggregate_material_gate(world,actor,location,operation,start,days):
     """
     if operation not in ACTIONS:return None
     if temporal_material_gate_boundaries(world,actor,location,operation,
-                                         start,start+days-1):
+                                         start,start+days-1,recipient_ref=recipient_ref):
         raise ValueError('HISTORICAL_TIME_SPLIT_AT_STRUCTURAL_GATE')
-    return evaluate_material_conjunction({**world,'clock':start},actor,location,operation)
+    return evaluate_material_conjunction({**world,'clock':start},actor,location,operation,recipient_ref=recipient_ref)
