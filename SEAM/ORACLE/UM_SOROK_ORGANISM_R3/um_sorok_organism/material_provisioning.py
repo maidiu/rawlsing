@@ -69,7 +69,8 @@ def qualify_feeding(world,actors,process,start,days):
             actors[recipient].get("location")!=loc):
         raise ValueError("PROVISION_NOT_COLOCATED")
     if not any(p.get("status","active")=="active" and
-               ("EAT" if self_meal else "CARE") in p.get("means",[])
+               ("EAT" if self_meal else "CARE") in p.get("means",[]) and
+               (self_meal or p.get("addressed_party_ref") in (None,recipient))
                for p in actors[giver].get("projects",[])):
         raise ValueError("PROVISION_NO_HISTORICAL_SELF_MEAL_COURSE" if self_meal else "PROVISION_NO_HISTORICAL_CARE_COURSE")
     if self_meal and origin=="SHARED_SITE_FOOD" and loc!="home":
@@ -605,6 +606,10 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
             or actors[recipient].get("location")!=location):
         return {"status":"BLOCKED","outcome":"RECIPIENT_NOT_PRESENT",
                 "material_feeding_ref":None}
+    from .material_conjunction import evaluate_material_conjunction
+    gate=evaluate_material_conjunction(world,giver,location,'FEED',recipient_ref=recipient)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {"status":"BLOCKED","outcome":"FEED_GATE_NOT_ALLOWED","material_feeding_ref":None}
     held=_quantity(world.get("holdings",{}).get(
         giver,{}).get("food",0),"GIVER_HELD_FOOD")
     if selected_food_source is not None:
@@ -684,6 +689,8 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
         "caregiver_intent_or_love":"NOT_INFERRED",
         "not_compressed_fiction":True,
         "grade":GRADE}
+    if any(r.get("target_recipient_ref")==recipient for r in gate.get("evaluations",[])):
+        receipt["objective_particular_recipient_gate_readset"]=copy(gate["readset"])
     if selected_food_source is not None:
         receipt.update(explicit_actor_selected_food_source=selected_food_source,
                        food_pool_holder=(giver if origin=="GIVER_HELD_FOOD" else location),
