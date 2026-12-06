@@ -73,10 +73,14 @@ class ReproducedOtherPossibility(unittest.TestCase):
                     self.assertTrue(signs);sign=signs[-1]
                     cue='make_object' if 'make_object' in sign.get('tags',[]) else sign['kind']
                     if 'material_object' in sign.get('tags',[]):cue='material_object'
+                    # Unlike a momentary performed-operation sign, actual co-presence
+                    # of the institutional participant is a locally received cue
+                    # that can recur after intervening activity and cold reopening.
+                    presence,=[q for q in ex['perceived_cues'] if q.get('kind')=='coactor_present' and q.get('source_actor')=='teacher']
                     cs=[{'kind':'ADD_FORM','form':{'id':'new_work_form','kind':'MEDIATOR',
                         'content':'Make further usable things for another person.',
-                        'cues':[cue],'enables':['MAKE_OBJECT'],'scope':{'locations':['hall']}},
-                        'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[sign['id']],
+                        'cues':[cue,'teacher'],'enables':['MAKE_OBJECT'],'scope':{'locations':['hall']}},
+                        'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[sign['id'],presence['id']],
                             'prior_episode_refs':[q['prior_episode_ref']],'source_form_refs':['home_care'],
                             'exercised_form_source_refs':['home_care']},
                         'new_undertaking':{'id':'new_work','object':'Further usable things',
@@ -143,6 +147,9 @@ class ReproducedOtherPossibility(unittest.TestCase):
             ctl['phase']='initial_practice';x=r.step('nadia');self.assertEqual((x['attempt'],x['status']),('PRACTICE','PERFORMED'))
             frozen=(r.ledger.world(),r.ledger.actors());r.close();r=runtime()
             self.assertEqual(frozen,(r.ledger.world(),r.ledger.actors()))
+            if formed:
+                self.assertTrue(historical_form_standing(a('worker'),a('worker')['forms']['new_work_form']))
+                self.assertIn('new_work_form',{q['id'] for q in r.situated('worker')['recruited']})
             ctl['phase']='replacement';x=r.step('worker')
             self.assertEqual((x['attempt'],x['status']),('MAKE_OBJECT' if formed else 'WAIT','PERFORMED'))
             second=None
