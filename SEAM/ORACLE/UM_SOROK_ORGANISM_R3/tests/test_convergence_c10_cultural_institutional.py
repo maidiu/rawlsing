@@ -22,6 +22,7 @@ class CulturalInstitutionalAfterlife(unittest.TestCase):
             for places,admit in ((2,True),(2,False),(1,False)):
                 with self.subTest(places=places,admit=admit):
                     rows.append(self.arm(Path(d)/f'{places}-{admit}.db',places,admit))
+        self.assertEqual(len(rows),3)
         self.assertEqual(rows[0]['before'],rows[1]['before'])
         self.assertEqual(rows[0]['after'],rows[1]['after'])
         self.assertEqual([x['later'] for x in rows],['PRACTICE','WAIT','WAIT'])
@@ -35,8 +36,8 @@ class CulturalInstitutionalAfterlife(unittest.TestCase):
             if not rows:return {'task':'actor_attempt','action':'WAIT'}
             return {'task':'actor_attempt','practical_option_id':rows[0]['option_id']}
         def policy(task,p):
-            who=p['actor']['id'];stage=ctl['stage']
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            who=p['actor']['id'];stage=ctl['stage']
             if task=='actor_attempt':
                 if who=='teacher' and p.get('requesting_actor'):return {'task':task,'action':'MAKE_SPACE'}
                 if who=='adult' and stage=='occupy':return {'task':task,'action':'SING'}
