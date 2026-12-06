@@ -1,0 +1,557 @@
+{
+  "round": "H01_RESIDUAL_R2_20261206",
+  "base_manifest": "d2fbfeb9af93df01bcbb643fdaae880959001063453055dd901b001cfa9e87ea",
+  "base_db": "38a98903a09551f3ed4e134a6f85d4bf39c7614b4aaf36918154179398dcaac2",
+  "sources": {
+    "H27M1": {
+      "file": "H27_M1_cultural_reciprocity_return.zip",
+      "sha256": "e86f4b0f7cb5da6a7112f1e6712f8c67bc7e143a26eded5c4abb5549c073e3ff",
+      "receipt": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7451268452",
+      "cut": "1e4dfc623537dd2deb2e7c7d9be69d76e20d2f0d",
+      "scope": "Author 14 methods per mode, exact H26 M1/M2 join, 164 Python identities; seven arms, no live or independent acceptance. Earlier failed attempts retained.",
+      "archive_members": 180,
+      "declared_verified": 164,
+      "manifest_sha256": "24e886de0796573ba05c7863bf0e4fa5201b6aa0d2a80a72e1293379911391da"
+    },
+    "H27M2": {
+      "file": "H27_M2_return.zip",
+      "sha256": "91225a765e7178cc5f79c771820c04e6c7292fc8869f2ae40e319e5c60c72669",
+      "receipt": "https://github.com/maidiu/rawlsing/issues/1458#issuecomment-7451274263",
+      "cut": "2558638896588e7fb4383699e996936ad01c2613",
+      "scope": "Author 36 focused per mode, H26 overlay plus H27 M2; wider regression interrupted, H26 CI adverse retained. Not H27 M1/M2 joined execution.",
+      "archive_members": 27,
+      "declared_verified": 26,
+      "manifest_sha256": "9485bec45af13106b95a62f049ada64fe5b568979c0e038878bda11ee684b9ad"
+    },
+    "AG09": {
+      "file": "HARMONIZER_A_AG09_20261205.zip",
+      "sha256": "69e82e447f670b4f6d5ae0ac208c73bdf24a826f82d58e683a1a137c407c7353",
+      "receipt": "https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7449594801",
+      "cut": "H24 M1 5688d4d0f494346cce89b102d7f873114e91bff9 / H25 M2 fc994ded6b1f69ad4b8ab172982156f0d560afda",
+      "scope": "HARMONIZER A authored four compound arms per mode and five inherited methods per mode on disposable subset; attributed BG07 independent evidence, not complete R66.",
+      "archive_members": 14,
+      "declared_verified": 13,
+      "manifest_sha256": "518cbf97772c4b249520265ed724b77c8117c20ab51d089efb439faea1dcdd1b"
+    },
+    "AG11": {
+      "file": "HARMONIZER_A_AG11_20261205.zip",
+      "sha256": "5d97165ad9fa68c7afd8b60348a2486bf9a322ccca18a31c2fa7cdf74e7597c0",
+      "receipt": "https://github.com/maidiu/rawlsing/pull/1473#issuecomment-7451199307",
+      "cut": "H26 M1 2e075521c5dd4190915212270058c78e66dbe1c5 / H26 M2 8bfb1ab5849724889f86876deec6daf965dcc171",
+      "scope": "HARMONIZER A four recurrence arms each mode, five inherited methods each mode; disposable subset, actual relocation/body cost not one-variable contrast.",
+      "archive_members": 14,
+      "declared_verified": 13,
+      "manifest_sha256": "b9273dc500c6ffc5beef8dcb199a326900d4d54c886cffda66049436c69569b8"
+    },
+    "BH15": {
+      "file": "HARMONIZER_B_H15_20261205.zip",
+      "sha256": "cabb0a2921130dde8629865318983aa52e3ae2d32a9c6be66bff61ce8bfb7a6b",
+      "receipt": "https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7451269677",
+      "cut": "H26 M1 2e075521c5dd4190915212270058c78e66dbe1c5",
+      "scope": "Independent HARMONIZER-B author controlled R66 project/no-project contrasts, both modes, no H27 or independent technical acceptance of common successor.",
+      "archive_members": 21,
+      "declared_verified": 20,
+      "manifest_sha256": "f74d625ada90e44f0534089f91efd2abed880440ec3e8b4c083c28dd9446af03"
+    }
+  },
+  "contexts": {
+    "H27M1": {
+      "id": "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development",
+      "version": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+      "preview": "07673b9f18537b8fed48dee5af71ec11260c62a9d1093e41087b067e4cf11504",
+      "participants": 12,
+      "original_historical_pin_differences": []
+    },
+    "H27M2": {
+      "id": "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES",
+      "version": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f",
+      "preview": "84e15b21d91659afd20e0cfc29f7fb868ebcfd91451514365bd6cceca815288e",
+      "participants": 48,
+      "original_historical_pin_differences": [
+        {
+          "id": "TRANSFORMATION:R87:REPRO:material_child_receipt",
+          "original": "268f1d950efc5f972042c62ec7afcf6e8e9cefa196c8dce50b06d9fdddcdaedc",
+          "observed": "76218ef8a35d7ec3d6f12b81f179b87dea36176a1561a70810857bd3f83b2f9d"
+        },
+        {
+          "id": "TRANSFORMATION:R87:MINE_B26:nutrition_and_actual_food",
+          "original": "4e186c0120b1022eab8a613cb55b4c6d4a499babb6d0a3c00c8d98d77eb8ea9c",
+          "observed": "060b8f022b951201fb1c29125277a04aab8d5fc7d4cb51f7d6a2f84c9a228788"
+        }
+      ]
+    },
+    "AG09": {
+      "id": "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development",
+      "version": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b",
+      "preview": "8dca1ebab8fa6b271e134c34c166fe3347a217cf9a9883f472d9d3c028382456",
+      "participants": 12,
+      "original_historical_pin_differences": []
+    },
+    "AG11": {
+      "id": "REL:R87:HARMONIZER_A:AG11:interruptible_acquired_purpose_recurrence",
+      "version": "12989ce252cac07358de355cffee82043f24782e0cb759fd49342fcb182a3a70",
+      "preview": "28715dc3b4c534c3b547a90dbd5a99f478b12f53148060eaf0a449b80bff9a27",
+      "participants": 8,
+      "original_historical_pin_differences": []
+    },
+    "BH15": {
+      "id": "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation",
+      "version": "4839a0d2c7d7b9d71188cf4e13e7f45267172b01ac1e13a5f06ce264b8aad5e3",
+      "preview": "b347b4753426cc94b3a0fe9d1f98ba3056ec5f42d14b3e1f8b4a6c3cd77c7fad",
+      "participants": 27,
+      "original_historical_pin_differences": []
+    }
+  },
+  "records": [
+    {
+      "identity": "TRANSFORMATION:R87:ROUTINE:acquisition_beyond_seeded_projects",
+      "before": "bd787df638d36a4238fbfd7ef9d89edc32cc81c70b2732f2ca8fb9d9c33b7884",
+      "after": "1b8138214fa26d945be2f669544ea62abb7f277090f5f87cce9edc3b445f85e4",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Conserve existing optional three-event routine admission, aggregate-to-micro practice reader and prospective revision. Join actually emergent practical ends and differentiated actor-local organization to recurring action and later changed choice, with matched prior history and abstention; no compulsory adoption, inferred stable personality or duplicate routine owner.",
+      "demonstrated_scope": "Historically formed restorative purpose, actual particular exercise, optional recurring admission, independent compressed bodily effect, location-specific withholding and actual later reentry are now joined without reformation. Generic REST does not supply project exercise; admission and source survive interruption.",
+      "remaining_residual": "Reuse this entire joined path. Extend genuinely acquired particular care/practical purposes to repeated actual qualified course, later independent livelihood/child consequence and reconstitution. Practiced care without project_id is not automatically a project exercise; resolve lawful actual receipt path, not fictional attribution or new scheduler. Varied situations, live and full join qualification separate.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_A:AG11:interruptible_acquired_purpose_recurrence": "12989ce252cac07358de355cffee82043f24782e0cb759fd49342fcb182a3a70"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+      "before": "942a3185cd30161293f9757162fa8ba8b48b8d7cfb81b07d2a6fdd456333278c",
+      "after": "8dc8a95bc82e3a5bd0552e80282d6183d33cd2097fbb143eed629e64e4ba58d7",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual source-shaped synthetic owner contrast: single heard source and one personal INSPECT admits one practice; matched later exact failed inquiry yields one suspension. Two distinct INSPECTs with same heard source admit two active practices; same failed inquiry yields no revision candidate because guard requires exactly one active ref. Restored single suspends. Single suspended reference permits old demonstration alternative labelled UNTESTED despite retained actual-shaped exercise; may be legitimate renewed inquiry, not proof of forgetting or unwanted choice. Preserve distinct actual exercises, qualify revision by particular reference/lineage and actual selected course, retain renewed trial rather than blanket suspension or historical erasure. Actual object/labor and meaning independent; acquired attention not lexical mastery or shared meaning. Need durable authored symbolic content, audience-specific reception and historically qualified changed use. No full runtime or model execution in this contrast.",
+      "demonstrated_scope": "Exact selected and performed acquired particular reference now conditions own further formation and reciprocal R66 conduct; source suspension and severance have distinct effects; later independent Other response and child uptake actually exercised.",
+      "remaining_residual": "Preserve earlier two-active-reference adverse unless exact successor demonstrates it fixed. Extend competing references with particular revision, independently varied symbolic content and reception, further culturally qualified actor-local uses and broader histories. No lexical mastery or shared meaning inference. No repeat of bounded reciprocal reference pathway.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression",
+      "before": "0c228b897c71e0d2e4a5d917a0a3d62bce73a25634c2eb426f985776a0a8d18a",
+      "after": "62cdea980be0f0e4c62e93c8bee0dc5959849bd26faea0a36d4dfd03fbe0345d",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual own auditory reception of SPEAK, independently qualified repeated acquired cadence and actual later own expression can become new affective object. Realized cadence only unambiguous selected single project and qualified practice; does not report private cause. Source-bounded voice route, not actual general self-surprise, bodily gesture, another person’s later interpretation or deliberative disclosure. Reuse exact occurrence and own/other independent receipt, allow no own receipt, later reflection, contradictory new meaning and no formation. Preserve distinction of physical manner, socially acquired style, felt affect, self-understanding and other interpretation.",
+      "demonstrated_scope": "Own distinct expressive activity, received maternal reference, later addressed independent speech, child personal receipt and optional uptake have operative reciprocal afterlife. H15 differentiates private significance from same public vocal sign and no required acquisition.",
+      "remaining_residual": "Extend actual perceptible variation of embodied expression, audience-specific interpretation and privacy, optional own surprise/reflection, unreceived and unintended expression, and general expressive means; H27 does not establish lexical mastery or independently authored spontaneous thought. Keep older single-project cadence boundary.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+        "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation": "4839a0d2c7d7b9d71188cf4e13e7f45267172b01ac1e13a5f06ce264b8aad5e3"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B28:institutions_as_historically_reproduced_power",
+      "before": "9afda75b227f95ad3629979e9b81dfd67ffd8fb3c22c7eab4ec16916f23c68c9",
+      "after": "c7870b3d5656cee1c00d7fba401920569758130aa56ce5f2fa3172c89a173dbd",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Expand existing institutional and material authority owners to actual formation/reproduction/withdrawal of roles, obligations, membership, control and resources, independent collective and individual actions, historically changing legitimation and risk. Preserve actual access and actor-specific acquired authority orientation as separately qualified, not universal institution/authoritarian score.",
+      "demonstrated_scope": "Finite independent practice access actually allocates unequal opportunity under particular historical charter, expiry and fresh cooperation; eligibility differs from actual exercise and feeding. Temporal recipient gate also changes independent fulfillment despite willing adult selection.",
+      "remaining_residual": "Extend actual historically reproduced and contested charter/role changes, cancellation/renegotiation, alternative distribution and independently borne costs, legitimation and actor-relative reception; no fairness or general institution closure. Preserve no source or power transfer on absence/expiry.",
+      "context_pins": {
+        "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f",
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B17:dependency",
+      "before": "6d482c3524f0002822794391af517336bc2f421fae35f900a37b4d770587d7e3",
+      "after": "9a9ea36a314f41c920750805a72e4a7c0d86e7a587c2c378ec807327717f0693",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Bounded conditional practice and later interruption/new solo end; actual distinction of historical enabler/current means, not proof of helper welfare, care meaning, reciprocal acquired skill or acknowledged negative dependence. Extend independent participant formation and changed subsequent relation, conventions, unequal cost, continued need and refusals.",
+      "demonstrated_scope": "In continuing R66, child acquired expression conditions mother's independent cultural undertaking and independently selected response, then child's optional new undertaking; early/deferred material care contrasts establish independent fulfillment vs mere selected aid and preserved older source.",
+      "remaining_residual": "Extend beyond these directed cultural and care courses to multiple helpers, differing burdens and competing practices, helper welfare and actual negative dependence, independently generated meanings and longer historical continuity. Never infer duty or transfer another's form.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B18:interactivity",
+      "before": "8d7edbf6c4f0cf115ad1cc56b7e46e08c5ba2b1bd7536e4a959b68583b0e8564",
+      "after": "9d52c8f2ea163c6cd9197485d900ee8a7e67476988b30abb163e3b5d8ec793b4",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual reversed deferral and independent recipient consequence supports a bounded historical interactivity relation, optional admission and both courses retained. Extend varied bodily/time/cost allocation, interrupted schedules, multiple activities and meanings that do not automatically rank or imply counterfactual lost outcome; actual felt conflict vs nonconflict separate.",
+      "demonstrated_scope": "Plural historical purposes/higher affect and material timing produce a subsequent distinct independent household course; optional purpose recurrence competes with actual care bodily costs and site withdrawal while older purpose survives.",
+      "remaining_residual": "Extend different simultaneously pursued activities and costs, opposed meanings and non-ranked interactivity across longer histories; actual felt conflict, subject-specific causal appraisal and live semantic variation remain distinct. No proof of full cost conservation or complete R66.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b",
+        "REL:R87:HARMONIZER_A:AG11:interruptible_acquired_purpose_recurrence": "12989ce252cac07358de355cffee82043f24782e0cb759fd49342fcb182a3a70"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "before": "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "after": "5724ba14a5de8d7f3628ee94f1f7b0ce973b5827170ad29088e9e919d1d95944",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Extend the existing affect/expectation owner with optional historically qualified noninstrumental pleasure, wanting, disapproval and attachment distinctions and specific relations between them; preserve no direct tendency, ambiguity, unsafe enjoyment and independent consent. Do not force one emotional interpretation, declare pleasure proof of benefit, or remove legitimate qualification. Retired undertakings may remain objects of historical significance without reactivating the project.",
+      "demonstrated_scope": "Controlled historically qualified delight without direct tendency versus improvement approach and abstention differentiate cold affect on identical selected expressive act and public cue, with forged source refusal; AG09 actual higher-affect consequences are separate.",
+      "remaining_residual": "Extend lived meaning generation, disapproval/attachment and retrospective revaluation, distinct actual selection and nonselection causes, unsafe enjoyment and independent consent. H15 matched callback fixes later SING, so no new causal effect or empirically experienced pleasure inferred.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation": "4839a0d2c7d7b9d71188cf4e13e7f45267172b01ac1e13a5f06ce264b8aad5e3",
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends",
+      "before": "44147bf22cacb30e65cec9b2165d04cab78db5a297ba889e91709f4043bd9456",
+      "after": "f9a5a366b14fac07dbcd78722c521e0e72bdd83381c74301b484381714614bfc",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Reuse existing ordinary vocal positive genesis, incidental consequence, prospective trial, activity and ordinary period owners to enable historically qualified positive and noninstrumental courses of broader kinds, quiet company, enjoyment, play, rest, boredom, disappointment and unchanged significance. No requirement for problem, deficit, utility, visitor involvement, action or durable formation. Preserve independently borne time and competing ends; do not infer pleasure from successful exercise.",
+      "demonstrated_scope": "Actual repeated project-free SING, two optional ends declined, no product or acquired undertaking; separately, matched project SING has independent sound receipt and optional differentiated significance with unchanged action. No deficit or compulsory formation needed.",
+      "remaining_residual": "Construct actual historically qualified audible pattern variation and optional further use, play and imaginative object meaning distinct from material change, quiet company, boredom, no reception and separately experienced coactivity. Reuse vocal/body and independent sign owner; no generic PLAY verb, reward or inferred pleasure.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation": "4839a0d2c7d7b9d71188cf4e13e7f45267172b01ac1e13a5f06ce264b8aad5e3"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B27:ordinary_positive_companionship_without_required_uptake",
+      "before": "8cf520028587907d86f4e5aa97fcf3dbbb52f2761086e14b2ad86ae19d4aa79d",
+      "after": "36aa9a7ef6deefa6af039373e7847b164e87cbf051d546ac7b38f8bd479963f3",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "partial",
+      "before_residual": "Extend ordinary encounter/expressive practice and independent actor-local activity-affect owners for noninstrumental enjoyment, playful expression, quiet co-presence and separately experienced joint rhythm, with actual acts, no compulsory reciprocity, major transformation, teaching, attachment or crisis. Product quality and human actual experience require separate appropriate evidence.",
+      "demonstrated_scope": "Father's independent hearing and child's repeated ordinary vocal act are operative without new form/project/product; private significance is not shared by mere sound receipt. This is a bounded constituent, not actual separately selected joint play or companionship.",
+      "remaining_residual": "Join actual optional reciprocal ordinary coactivity with independently varied public rhythm, silence/decline and private significance, no compulsory uptake or teaching. Need distinguish merely present listener from jointly performed, separately received encounter; human product quality remains separate.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation": "4839a0d2c7d7b9d71188cf4e13e7f45267172b01ac1e13a5f06ce264b8aad5e3"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:REPRO:embodied_history_scope",
+      "before": "b81c09961e30b3d33e6b8e55516cc2ec799557bb355acec082e923bec36b03f1",
+      "after": "d503e8b8b1ef4564280978b5c4ae632eea4f9383aadb278e61d2ab6f24a58812",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Retain R60 embodied counterhistory and entry-time qualification; widen actual acquired bodily vs regulatory/motive and slow development conditions, source/provisional coefficients, alternate temporal partitions. No general maturity milestone or skill inference.",
+      "demonstrated_scope": "Separate temporal feeding histories can have equal immediate nutrition yet different qualified source and later actual response; finite institutional access and nutrition jointly determine realized hours in H27 M2, not learning. Distinct embodied relief, exercise, local formation and agency preserved.",
+      "remaining_residual": "Extend slower differentiated motor/sensory development, actual acquisition vs bodily condition, long temporal partitions, undernutrition and recurrent supportive/withheld practice; maintain provisional coefficients, no milestones, no automatic learning or full R66 qualification.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b",
+        "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses",
+      "before": "2f00802b48dd30af07107e199ee16ebdd7abd0737c71c8575c08e3b7b94f068b",
+      "after": "e25cc6677950d0fe9d9cc857bb2ff5fc9c7adf556d3df416d52ebba498147afa",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Connect actual earlier historical source and changed circumstances to differentiated present availability, current relational scope and actual practice. Preserve qualified old trace, changed efficacy, actual new loss, no change and competing courses; do not conflate access decrease, lifecycle label, extinction, retrospective narrative or reduced labor. Keep existing history owners; no conserved energy or fixed integration sequence.",
+      "demonstrated_scope": "Suspended particular cultural reference retains prior exercise and further undertaking; site-withheld acquired routine can resume on actual return; prior feeding history and later gate differ without retrospective deletion.",
+      "remaining_residual": "Extend negative and opposed histories, independent changed life conditions, private opacity and wider domain refunctioning beyond exact supported routes. Do not infer access decline, extinction, forgetting or universal integration from source standing.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+        "REL:R87:HARMONIZER_A:AG11:interruptible_acquired_purpose_recurrence": "12989ce252cac07358de355cffee82043f24782e0cb759fd49342fcb182a3a70",
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B18:material_life",
+      "before": "522723db4aaf93f264a34524a517fcf7a384ff8e053eeb1a931f292bdcf04f07",
+      "after": "5563ca9790b789f0c665dbc3ce423b59518adafc66aefe37fb26e87a56a5443e",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual independent material cost and acquired personal organization coexist in one long continuing child history; not general cost conservation (known RED), empirical development or proof that wage work caused particular feelings. Extend distinct support/authority/recipient changes, alternative genuine projects, schedules and coherent longer biographical history without imposed teleology.",
+      "demonstrated_scope": "AG09 joins historically qualified affect, independent timed feeding and optional child orientation then later independent response in one bounded R65-type course. H27 M1 actual R66 adult-child reciprocal cultural formation and H27 M2 finite practice access are distinct additional paths. No one H27 M1/M2 combined course or wage causality proved.",
+      "remaining_residual": "Join actual finite institutional practice/feeding and reciprocal historically acquired purposes in a continuing R66 course, varied support/authority, real cost bearers and durable consequences; prior care-floor and order adverse untouched. No inferred feeling, empirical law or full cross-owner convergence.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b",
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+        "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+      "before": "7303b3702c67bc378a73b2f1f0d04e5c0764b8bcac638cbba81111ff0f67b057",
+      "after": "0232f87f9decaa996a086bac3d2faca2fad7ae9eb6ce814606518f217bdacad2",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "not_reconciled_in_this_pass",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend existing routine/period/world and actor genesis owners for independently occurring ordinary social reproduction across coverage types, causal ordering, actual alternative opportunity, qualified interval reconstitution beyond facility/location scope. Reuse explicit withholding, no-coverage and receipt grades. Add developmental and material resolution when causal need warrants, not invented daily scenes or universal LLM calls.",
+      "demonstrated_scope": "Actual acquired routine and ordinary generic REST produce distinct qualified period claims, independently withheld site and later restored same source; finite institutional access and nutrition produce distinct realized practice duration. One period event, not manufactured microhistory.",
+      "remaining_residual": "Extend causal ordering and distinct overlapping ordinary social reproduction across independent participants and interruption/reentry, at both bounded aggregate and detailed scope, actual subsequent child receipt and optional formation. Reuse existing period owner, no universal LLM calls or fictitious daily events.",
+      "context_pins": {
+        "REL:R87:HARMONIZER_A:AG11:interruptible_acquired_purpose_recurrence": "12989ce252cac07358de355cffee82043f24782e0cb759fd49342fcb182a3a70",
+        "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f"
+      }
+    },
+    {
+      "identity": "TRANSFORMATION:R87:REPRO:material_child_receipt",
+      "before": "76218ef8a35d7ec3d6f12b81f179b87dea36176a1561a70810857bd3f83b2f9d",
+      "after": "576a9a3c049d929b9fe47c903d339c9cafe6bb9c5747090cb3403b4cccc4c2f5",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Do not rebuild independent feed-to-child-receipt or supported practice. Extend the compound adult-history-to-child development through R66 continuing ontogenesis, varied channels and long-term formative reentry; retain actual third-party burden and child/adult authority separation. Wider empirical/model and integration grade remains open.",
+      "demonstrated_scope": "R1 material receipt and R65 AG08 retained; AG09 demonstrates equal immediate material result yet different temporal source and later independent response; H27 M1 supplies genuine R66 reciprocal cultural continuity. H27 M2 supplies independent finite access x nutrition -> realized exercise in separate cut.",
+      "remaining_residual": "Do not rebuild demonstrated independent receipt or R66 reciprocal cultural uptake. Still join finite material feeding/practice with adult historically reconstituted care and continuing R66 child acquisition, varied conditions and broader long-term afterlife in the same joined course; no automatic learning, moral reward or independent/protected claim.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H27_M1:reciprocal_cultural_development": "3276863b4d1f3a92b5cc3cea37367b8dd84f7665a9658a436f5b0440e84638ed",
+        "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development": "18897c6573511ff0291b6743227d93e86bc5b37beb90bc7cf125b9ffaa26275b",
+        "REL:R87:H27:M2:R87:FINITE_INSTITUTIONAL_PRACTICE_PLACES": "c2eae119dae66466b6494bef218f30da3c47bfaf5285c66f1c0479801dca7e1f"
+      }
+    }
+  ],
+  "native_transformations": 272,
+  "distribution": {
+    "bounded_local_realization": 6,
+    "joined_interconstitution": 18,
+    "not_reconciled_in_this_pass": 246,
+    "partial": 2
+  },
+  "front_identity_membership_not_rebound": {
+    "REL:R87:G4_A62_FRONT:10:FULL_CONTEXT": {
+      "title": "10. Embodied history and consequential endings",
+      "original_identity_memberships": 15,
+      "revised_members": [
+        "TRANSFORMATION:R87:REPRO:embodied_history_scope"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 13,
+        "joined_interconstitution": 2
+      }
+    },
+    "REL:R87:G4_A62_FRONT:11:FULL_CONTEXT": {
+      "title": "11. Public history and mediated objective life",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 14,
+        "joined_interconstitution": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:12:FULL_CONTEXT": {
+      "title": "12. Truthful projection of opaque person",
+      "original_identity_memberships": 52,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 48,
+        "joined_interconstitution": 3,
+        "bounded_local_realization": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:13:FULL_CONTEXT": {
+      "title": "13. Human sovereignty and resource economy",
+      "original_identity_memberships": 32,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 32
+      }
+    },
+    "REL:R87:G4_A62_FRONT:14:FULL_CONTEXT": {
+      "title": "14. Historical entrance and actual genealogy",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:REPRO:material_child_receipt"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 27,
+        "joined_interconstitution": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT": {
+      "title": "15. Enduring contradiction and functional reorganization",
+      "original_identity_memberships": 54,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression",
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 46,
+        "joined_interconstitution": 4,
+        "bounded_local_realization": 3,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:16:FULL_CONTEXT": {
+      "title": "16. Practical ultimacy and sovereignty of ends",
+      "original_identity_memberships": 20,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 18,
+        "bounded_local_realization": 2
+      }
+    },
+    "REL:R87:G4_A62_FRONT:17:FULL_CONTEXT": {
+      "title": "17. Material object, surviving liability and institutional operation",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:MINE_B28:institutions_as_historically_reproduced_power"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 25,
+        "joined_interconstitution": 1,
+        "bounded_local_realization": 1,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:1:FULL_CONTEXT": {
+      "title": "1. Objective social constitution",
+      "original_identity_memberships": 16,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 16
+      }
+    },
+    "REL:R87:G4_A62_FRONT:2:FULL_CONTEXT": {
+      "title": "2. Social reproduction of authority",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 14,
+        "joined_interconstitution": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:3:FULL_CONTEXT": {
+      "title": "3. Particular Other afterlife",
+      "original_identity_memberships": 31,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression",
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 29,
+        "joined_interconstitution": 1,
+        "bounded_local_realization": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:4:FULL_CONTEXT": {
+      "title": "4. Objectified symbolic life and generative means",
+      "original_identity_memberships": 53,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression",
+        "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends",
+        "TRANSFORMATION:R87:ROUTINE:acquisition_beyond_seeded_projects"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 43,
+        "joined_interconstitution": 6,
+        "bounded_local_realization": 3,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:5:FULL_CONTEXT": {
+      "title": "5. Socially distributed practical economy",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:B17:dependency",
+        "TRANSFORMATION:R87:B18:material_life",
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+        "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 40,
+        "joined_interconstitution": 4,
+        "bounded_local_realization": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:6:FULL_CONTEXT": {
+      "title": "6. Temporally independent interconstitution",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+        "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 43,
+        "joined_interconstitution": 2
+      }
+    },
+    "REL:R87:G4_A62_FRONT:7:FULL_CONTEXT": {
+      "title": "7. Actual asynchronous human and actor interactivity",
+      "original_identity_memberships": 26,
+      "revised_members": [
+        "TRANSFORMATION:R87:B18:interactivity"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 25,
+        "joined_interconstitution": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT": {
+      "title": "8. Conscious availability and capable psychological construction",
+      "original_identity_memberships": 63,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:expression",
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends",
+        "TRANSFORMATION:R87:MINE_B41:temporal_retention_refunction_and_opposed_courses"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 52,
+        "joined_interconstitution": 6,
+        "bounded_local_realization": 4,
+        "partial": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:9:FULL_CONTEXT": {
+      "title": "9. Positive ordinary life and independent company",
+      "original_identity_memberships": 17,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B27:ordinary_positive_companionship_without_required_uptake",
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+        "TRANSFORMATION:R87:MINE_B35:ordinary_noninstrumental_activity_and_open_ends"
+      ],
+      "cumulative_distribution": {
+        "not_reconciled_in_this_pass": 13,
+        "partial": 1,
+        "joined_interconstitution": 1,
+        "bounded_local_realization": 2
+      }
+    }
+  },
+  "native_transaction": "Existing RECEIVE provisional previews for contexts; existing CAS successor transaction for actual transformations. Historical proposal pins conserved without silent rebind.",
+  "tests": {
+    "context_rollback_idempotence": 5,
+    "context_negative_controls": 15,
+    "transformation_rollback_idempotence": 14,
+    "stale_expected_refused": 14,
+    "integrity": "OK_FK0",
+    "all_prior_versions_and_participants_conserved": true,
+    "all_source_tables_conserved": 14,
+    "original_cas_rows_conserved": true,
+    "direct_comparisons_conserved": 3255
+  },
+  "counts": {
+    "objects_before": 18539,
+    "objects_after": 18544,
+    "versions_before": 21512,
+    "versions_after": 21531,
+    "participants_before": 49719,
+    "participants_after": 50053
+  },
+  "scope": "No fresh organism execution, no protected adoption or universal discharge. H27 M1/M2 distinct cuts; H15 not empirically experienced delight. Inherited adverse retained. HQ_CURRENTNESS_HOLD wider owner/independent/protected convergence."
+}
