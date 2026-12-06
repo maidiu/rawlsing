@@ -166,6 +166,15 @@ HANDOFFS = (
    "Existing compiler binds exact local scope; native ADD_FORM/new undertaking admission",
    "Later self-maintenance, differentiated care or independently contributed institutional renewal.",
    "Bounded current formation, not automatic recurrent compliance."),
+ H("EXERCISED_FORM_DEPENDENCY","historical_symbolic_means / historical_formation / historical_routine_reorganization",
+   "Actual own inspection with qualified cultural means, or previous exercised form and a distinct later inquiry",
+   "Construct a new end or meaning without mistaking historical possession for actual use.",
+   "Fresh exact symbolic, exercised method, exercised formation or changed-encounter source offers",
+   "Supply particular new content/end or revaluation, distinguish independent formation from dependence; preserve contradictions.",
+   "SYMBOLIC_UNDERTAKING, EXERCISED_FORM_INQUIRY or CHANGED_FORMED_ENCOUNTER semantic augmentation",
+   "Existing conditional compiler binds fresh receipt and explicit dependence; native owner requalifies standing",
+   "Actual later public expression, independent other inquiry and dependent recruitment; source severance removes only qualified effect.",
+   "No automatic portability, belief correction, source invention or causal explanation."),
  H("ROUTINE_HYPERCOMPRESSION","development.admit / routine_sources / ordinary_life",
    "Repeated own activity or fresh revision offer","Nominate bounded recurring premise or change; do not fabricate daily history.",
    "Exact period/cost/food/time ceiling, actual prior practice and optional method",
@@ -248,18 +257,19 @@ def active_handoffs(task, packet):
             if any(any(p in k for p in parts) for k in keys): ids.append(ident)
         if any(packet.get(k) for k in ("historically_possible_work_care_concerns","historically_possible_cross_setting_concerns")):ids.append("CONTRADICTORY_CONCERN")
         if any(packet.get(k) for k in ("historically_possible_recovery_formations","historically_possible_autonomy_formations","historically_possible_collective_formations")):ids.append("REPRODUCTIVE_CONCERN")
+        if any(packet.get(k) for k in ("historically_qualified_symbolic_means_sources","historically_exercised_regulatory_method_sources","historically_exercised_formation_sources","historically_possible_changed_formed_encounters")):ids.append("EXERCISED_FORM_DEPENDENCY")
         return tuple(ids)
     if task=="developmental_checkpoint":
         mode=packet.get("mode")
         if mode=="TERMINAL":return ("RETROSPECTIVE_INTERPRETATION",)
         if mode not in ("BOOTSTRAP","ORDINARY"):raise ValueError("HANDOFF_CHECKPOINT_MODE")
         ids=[] if mode=="BOOTSTRAP" else ["RETROSPECTIVE_INTERPRETATION"]
-        ids.extend(("PROSPECTIVE_HISTORY","SITUATED_SELECTION","FORMATION","ROUTINE_HYPERCOMPRESSION","ANALYTIC_RETRIEVAL","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN"))
+        ids.extend(("PROSPECTIVE_HISTORY","SITUATED_SELECTION","FORMATION","ROUTINE_HYPERCOMPRESSION","ANALYTIC_RETRIEVAL","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN","EXERCISED_FORM_DEPENDENCY"))
         if packet.get("context",{}).get("conditional_family_sources_analyst_only"):ids.append("FAMILY_INTERSECTION")
         return tuple(ids)
     if task=="live_conditional_turn":
         return ("CONDITIONAL_LIVE","SITUATED_SELECTION","INDEPENDENT_OTHER","PRIVATE_EXPLORATION",
-                "FORMATION","LEXICAL_REALIZATION","OUTWARD_SURFACE","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN")
+                "FORMATION","LEXICAL_REALIZATION","OUTWARD_SURFACE","CONTRADICTORY_CONCERN","REPRODUCTIVE_CONCERN","EXERCISED_FORM_DEPENDENCY")
     raise ValueError("HANDOFF_TASK_UNQUALIFIED")
 
 # Explicitly configured families only. Historical unprofiled replay is kept
@@ -323,6 +333,8 @@ def prompt(profile, task, packet, incumbent):
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
         incumbent+="\nHISTORICAL CONCERN CONSTRUCTORS (conditional, existing owner only). In formation.rules use {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{form:{id,kind,content,strength?,tendencies?},undertaking?:{id,object,motive,priority?},means?:[operation...]}}. IDs label novel organization only; no invented historical handles. Form kind RELATIONAL_INVESTMENT or TENSION, content novel personal meaning, strength optional 0..1. Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. WORK_CARE_CONCERN from historically_possible_work_care_concerns: WORK and CARE, at least one tendency, no undertaking. CROSS_SETTING_CONCERN from historically_possible_cross_setting_concerns: SING, no undertaking, no shared group motive. RECOVERY_CONCERN from historically_possible_recovery_formations: REST and required new unaddressed undertaking. AUTONOMY_CONCERN from historically_possible_autonomy_formations: required undertaking and means chosen only from prior actually exercised CARE/FEED. COLLECTIVE_CONCERN from historically_possible_collective_formations: SIGN_HALL_PETITION and required undertaking. Existing compiler copies exact source handles, scope, cues, activities and recipient from actual fresh offer. No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. Do not force compulsory conflict, recovery or shared interest. Example shape, not an instruction to form: {\"offer\":\"historically_possible_work_care_concerns\",\"construct\":\"WORK_CARE_CONCERN\",\"augment\":{\"form\":{\"id\":\"particular-new-concern\",\"kind\":\"TENSION\",\"content\":\"<particular meaning>\",\"tendencies\":[{\"action\":\"WORK\",\"polarity\":\"WITHHOLD\"},{\"action\":\"CARE\",\"polarity\":\"APPROACH\"}]}}}. For indexed isolated decisions use same construct/augment with current list index instead of match."
+    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
+        incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet."
     def output_contract(x):
         if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
         if scaffold and x.id=="RETROSPECTIVE_INTERPRETATION":

@@ -1,13 +1,13 @@
 name: R008 single-tree continuing organism convergence
 on:
   push:
-    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1, agent/convergence-h16-r33-causal-repair-20261205-r1, agent/convergence-c03-h22-h23-r4a-20261205-r1]
+    branches: [agent/neighbormulch-r008-joined-co-economy-20261128-r1, agent/soracle-r008-hostile-repair-receiving-20261128-r1, agent/convergence-h16-r33-causal-repair-20261205-r1, agent/convergence-c03-h22-h23-r4a-20261205-r1, agent/convergence-c04-h22-h24-r5-20261205-r1]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   integrated-generation:
-    if: github.ref_name != 'agent/convergence-h16-r33-causal-repair-20261205-r1' && github.ref_name != 'agent/convergence-c03-h22-h23-r4a-20261205-r1'
+    if: github.ref_name != 'agent/convergence-h16-r33-causal-repair-20261205-r1' && github.ref_name != 'agent/convergence-c03-h22-h23-r4a-20261205-r1' && github.ref_name != 'agent/convergence-c04-h22-h24-r5-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -94,7 +94,7 @@ jobs:
           fi
 
   c03-regression:
-    if: github.ref_name == 'agent/convergence-c03-h22-h23-r4a-20261205-r1'
+    if: github.ref_name == 'agent/convergence-c03-h22-h23-r4a-20261205-r1' || github.ref_name == 'agent/convergence-c04-h22-h24-r5-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -125,6 +125,10 @@ jobs:
               python $opt -m unittest discover -s SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests -p test_inference_lab_surface_r23.py -v
               python $opt -m unittest discover -s SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests -p test_inference_handoffs_r1.py -v
               python $opt -m unittest discover -s SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests -p 'test_h2[0-3]*.py' -v
+              if [ "$GITHUB_REF_NAME" = 'agent/convergence-c04-h22-h24-r5-20261205-r1' ]; then
+                python $opt -m unittest discover -s SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests -p 'test_h24_m2_production_alternatives.py' -v
+                python $opt -m unittest discover -s SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests -p 'test_inference_dependent_intake_r5.py' -v
+              fi
               python $opt -m unittest -v test_joined_generation_r33 test_neighbor_elastic_meeting_r008 test_neighbor_meeting_time_r38 ;;
             co) cd SEAM/ORACLE/UM_SOROK_ORGANISM_R3; python $opt -m unittest discover -s tests -v ;;
             neighbor) python $opt -m unittest discover -s SEAM/NEIGHBORMULCH/tests -v ;;
@@ -133,7 +137,7 @@ jobs:
           git diff --exit-code HEAD
 
   c03-cultural-revision:
-    if: github.ref_name == 'agent/convergence-c03-h22-h23-r4a-20261205-r1'
+    if: github.ref_name == 'agent/convergence-c03-h22-h23-r4a-20261205-r1' || github.ref_name == 'agent/convergence-c04-h22-h24-r5-20261205-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:

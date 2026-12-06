@@ -62,12 +62,26 @@ def produce_artifact(world,actor_id,location):
         'count':len(world.get('material_objects',{}))})
     # All current rights and material changes are qualified before mutation.
     applications=_plan_productive_means(world,actor_id,location,ref,uses)
+    # Same pre-use material condition operator as repair, but production
+    # creates a distinct object rather than improving an existing target.
+    # This opt-in fictional law does not change inherited unscaled outputs.
+    scaled=[row for row in applications if 'production_effectiveness' in uses[row['object_ref']]]
+    effect={}
+    output_condition=.56
+    if scaled:
+        if len(scaled)!=1:raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_PRODUCTION_EFFECTIVENESS')
+        row=scaled[0]
+        output_condition=round(.56*row['condition_prior'],5)
+        effect={'law':'CONDITION_SCALED_R1','base_condition':.56,
+                'output_condition':output_condition,'tool_ref':row['object_ref']}
+        row['production_effectiveness']=copy(effect)
+        row['id']=_productive_application_id(row)
     refs=[r['id'] for r in applications]
     obj={
         'id':ref,'kind':'WORKED_MATERIAL_ARTIFACT',
         'location':location,'created_clock':world['clock']+1,
         'maker':actor_id,'owner':owner,'possessor':owner,
-        'condition':.56,'visible':True,
+        'condition':output_condition,'visible':True,
         'objective_labor_history':[{
             'clock':world['clock']+1,'actor':actor_id,
             'operation':'MAKE_OBJECT','material_stock_units':2,
@@ -76,6 +90,7 @@ def produce_artifact(world,actor_id,location):
             'effective_material_controller':controller,
             'stock_before':before,'stock_after':remaining,
             **({'productive_means_application_refs':refs} if refs else {}),
+            **({'production_effectiveness':copy(effect)} if effect else {}),
             'consent_or_affection':'NOT_INFERRED','grade':GRADE}],
         'material_source_location':location,
         'condition_not_actor_belief':True,
@@ -93,6 +108,7 @@ def produce_artifact(world,actor_id,location):
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
         **({'productive_means_application_refs':refs} if refs else {}),
+        **({'production_effectiveness':copy(effect)} if effect else {}),
         'wage_entitlement':'NOT_INFERRED_FROM_PRODUCTION_ALONE',
         'owner_not_identical_with_maker':owner!=actor_id,
         'grade':GRADE})
@@ -216,6 +232,19 @@ def resolve_productive_means_application(world,application_ref):
             raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_DRIFT')
     elif 'repair_effectiveness' in row:
         raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_UNSOURCED')
+    production_scaled=any(p.get('production_effectiveness')=='CONDITION_SCALED_R1' and p.get('object_ref')==obj['id']
+                          for r in rules for p in r['all_of'])
+    if production_scaled:
+        expected={'law':'CONDITION_SCALED_R1','base_condition':.56,
+                  'output_condition':round(.56*row['condition_prior'],5),'tool_ref':obj['id']}
+        if (operation!='MAKE_OBJECT' or row.get('production_effectiveness')!=expected
+                or labor[0].get('production_effectiveness')!=expected or claims[0].get('production_effectiveness')!=expected
+                or labor[0].get('material_stock_units')!=2 or claims[0].get('material_used')!=2
+                or labor[0].get('stock_before',0)-labor[0].get('stock_after',0)!=2
+                or claims[0].get('actual_owner')!=labor[0].get('recipient_of_output')):
+            raise ValueError('PRODUCTIVE_MEANS_APPLICATION_PRODUCTION_DRIFT')
+    elif 'production_effectiveness' in row:
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_PRODUCTION_UNSOURCED')
     return copy(row)
 
 

@@ -540,4 +540,74 @@ class HandoffCourt(unittest.TestCase):
         for i in (0,1):self.assertEqual(results[i]["native"],results[i+2]["native"])
         print("HANDOFF_R4_COLD_LIVE",canonical(results))
 
+
+    def test_symbolic_undertaking_native_owner_course(self):
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check
+        from test_h02_m1_symbolic_means import SymbolicMeans
+        original=CallbackLLMProvider.propose;measures=[]
+        def bridge(cb,task,p):
+            native=original(cb,task,p)
+            if task!="development":return native
+            result=[]
+            for c in native["candidates"]:
+                u=c.get("new_undertaking",{});ref=u.get("symbolic_means_basis_ref")
+                rows=[q for q in p.get("historically_qualified_symbolic_means_sources",[]) if q["id"]==ref]
+                if not ref or len(rows)!=1:
+                    # Preserve actual forged-source refusal and non-symbolic candidates.
+                    result.append(c);continue
+                rule={"offer":"historically_qualified_symbolic_means_sources","construct":"SYMBOLIC_UNDERTAKING",
+                    "match":{"id":ref},"augment":{"form":{k:v for k,v in c["form"].items() if k in ("id","kind","content","strength","tendencies")},
+                    "undertaking":{k:v for k,v in u.items() if k in ("id","object","motive","priority")}}}
+                policy={"formation":{"base":"NONE","rules":[rule]}};policy_check(policy)
+                lowered=ConditionalPolicy({p["actor"]["id"]:policy}).propose(task,p)["candidates"]
+                self.assertEqual(lowered,[c]);result.extend(lowered)
+                measures.append((len(canonical(c).encode()),len(canonical(rule).encode())))
+            return {"task":task,"candidates":result}
+        with patch.object(CallbackLLMProvider,"propose",bridge):
+            SymbolicMeans().test_new_symbolic_use_without_original_responder()
+        self.assertTrue(measures)
+        print("HANDOFF_R5_SYMBOLIC",canonical({"nominations":len(measures),"full_candidate_bytes":sum(x for x,y in measures),
+            "conditional_rule_bytes":sum(y for x,y in measures),"fixture_only":True}))
+
+    def test_dependent_formation_conditional_refusals(self):
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check,RecursionRefusal
+        from copy import deepcopy
+        p={"actor":{"id":"nadia"},"experience":{"actor":"nadia","ref":"fresh","location":"home",
+            "own_action":"INSPECT","status":"PERFORMED","participated":True,
+            "own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","world_request":{"material_object_ref":"object"},
+                "selected_project_refs":["inquiry"]},
+            "perceived_cues":[{"id":"seen","kind":"performed_inspect","source_actor":"nadia","material_object_ref":"object","tags":["material_object"]}]},
+            "historically_qualified_symbolic_means_sources":[{"id":"symbolic","actor":"nadia","location":"home","object_ref":"object",
+                "operation":"SPEAK","formation_experience_ref":"fresh","formation_sign_ref":"seen"}],
+            "historically_exercised_regulatory_method_sources":[{"method_ref":"method","prior_episode_ref":"used-method"}],
+            "historically_exercised_formation_sources":[{"source_form_ref":"form","prior_episode_ref":"used-form","exercised_operation":"SPEAK"}],
+            "historically_possible_changed_formed_encounters":[{"source_form_ref":"form","prior_episode_ref":"used-form","basis_ref":"change",
+                "current_sign_ref":"seen","object_ref":"object","project_ref":"inquiry","earlier_appearance":"rough","later_appearance":"smooth"}]}
+        f={"id":"new-form","kind":"MEDIATOR","content":"Looking matters differently."}
+        sym={"offer":"historically_qualified_symbolic_means_sources","construct":"SYMBOLIC_UNDERTAKING","augment":{
+            "form":f,"undertaking":{"id":"show","object":"Share this object","motive":"Invite another look"},"method_match":{}}}
+        inquiry={"offer":"historically_exercised_formation_sources","construct":"EXERCISED_FORM_INQUIRY","augment":{"form":f,"relation":"DERIVED_FROM"}}
+        changed={"offer":"historically_possible_changed_formed_encounters","construct":"CHANGED_FORMED_ENCOUNTER","augment":{"form":f,"relation":"REVALUES"}}
+        def lower(packet,rule):
+            policy={"formation":{"base":"NONE","rules":[rule]}};policy_check(policy)
+            return ConditionalPolicy({"nadia":policy}).propose("development",packet)["candidates"]
+        self.assertEqual(lower(p,sym)[0]["formation_basis"]["prior_episode_refs"],["used-method"])
+        self.assertEqual(lower(p,inquiry)[0]["formation_basis"]["exercised_form_source_refs"],["form"])
+        self.assertEqual(lower(p,changed)[0]["formation_basis"]["changed_encounter_basis_ref"],"change")
+        for rule in (sym,inquiry,changed):
+            for key,val in (("status","BLOCKED"),("actor","other"),("perceived_cues",[])):
+                bad=deepcopy(p);bad["experience"][key]=val;self.assertEqual(lower(bad,rule),[])
+            bad=deepcopy(p);bad[rule["offer"]]*=2;self.assertEqual(lower(bad,rule),[])
+            bad=deepcopy(p);bad[rule["offer"]]=[];self.assertEqual(lower(bad,rule),[])
+        self.assertEqual(lower({**p,"historically_exercised_regulatory_method_sources":[]},sym),[])
+        bad=deepcopy(sym);del bad["augment"]["method_match"]
+        self.assertEqual(lower(p,bad)[0]["formation_basis"]["source_form_refs"],[])
+        bad=deepcopy(changed);bad["augment"]["form"]["scope"]={"locations":["invented"]}
+        with self.assertRaises(RecursionRefusal):lower(p,bad)
+        bad=deepcopy(p);bad["historically_possible_changed_formed_encounters"][0]["later_appearance"]="rough"
+        self.assertEqual(lower(bad,changed),[])
+        bad=deepcopy(p);bad["experience"]["own_practical_selection"]["selected_project_refs"]=[]
+        self.assertEqual(lower(bad,inquiry),[])
+
 if __name__=="__main__":unittest.main()
