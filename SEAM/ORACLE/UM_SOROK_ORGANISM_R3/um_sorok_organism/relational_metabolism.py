@@ -319,6 +319,9 @@ def possible_witnessed_third_party_relation(actor, experience):
     previous=actor.get('other_models',{})
     if type(previous) is not dict:
         return []
+    from .historical_relational_formation import witnessed_receipts,revaluation_offers
+    revisions=revaluation_offers(actor,experience)
+    issued={r['witnessed_cue_ref']:r['id'] for r in witnessed_receipts(actor,experience)}
     candidates=[]
     for cue in experience.get('perceived_cues',[]):
         if type(cue) is not dict:
@@ -339,10 +342,12 @@ def possible_witnessed_third_party_relation(actor, experience):
             'actor':actor['id'],'source_actor_ref':source,
             'target_actor_ref':target,'witnessed_act':kind.removeprefix('performed_').upper(),
             'witnessed_cue_ref':cue['id'],
+            **({'operative_model_ref':issued[cue['id']]} if cue['id'] in issued else {}),
             'prior_source_models_actor_hypotheses_only':copy(
                 old_source[-3:] if type(old_source) is list else []),
             'prior_target_models_actor_hypotheses_only':copy(
                 old_target[-3:] if type(old_target) is list else []),
+            'qualified_later_revaluations':[copy(r) for r in revisions if r['later_witness_ref']==issued.get(cue['id'])],
             'no_mandatory_revaluation':True,
             'no_private_other_psychology_or_consent_inferred':True,
             'grade':GRADE})
@@ -537,6 +542,127 @@ def qualify_lived_cross_context_revaluation(actor, experience, event_ref, candid
 
 
 
+def care_authority_revision_standing(actor, link, revision):
+    """Re-read the retained particular history, not the current Other's conduct.
+
+    The old relationship and the admitted interpretation remain stored even
+    when a required source is absent. Only the operative local projection is
+    withheld. No replay of old acts or inference of the Other's intention.
+    """
+    from .care_commitment_genesis import _qualified_care_sources
+    from .historical_formation import historical_form_standing
+    b=revision.get('basis',{}); encounter=b.get('care_authority_encounter',{})
+    aid=actor.get('id'); site=revision.get('location'); clock=encounter.get('clock')
+    event=revision.get('event_ref'); experience=revision.get('experience_ref')
+    paths=actor.get('evidence_paths',[]); forms=actor.get('forms',{})
+    endpoints=(b.get('caring_form_ref'),b.get('material_frustration_form_ref'))
+    if (not event or not experience or type(clock) is not int or not site
+            or b.get('relation_ref')!=link_ref(link)
+            or set(endpoints)!={link.get('source'),link.get('target')}
+            or endpoints[0]==endpoints[1] or any(x not in forms for x in endpoints)
+            or b.get('location')!=site or encounter.get('location')!=site
+            or encounter.get('actor')!=aid
+            or encounter.get('formation_source')!='WITNESSED_POWER_OF_CARE_RECIPIENT'
+            or encounter.get('power_event_ref')!=event
+            or encounter.get('power_experience_ref')!=experience
+            or b.get('previous_situated_relation')!=revision.get('previous_relation')
+            or revision.get('previous_relation') not in RELATIONS
+            or revision.get('new_relation') not in RELATIONS
+            or revision.get('new_relation')==revision.get('previous_relation')
+            or not any(p.get('event') in link.get('origin',[]) for p in paths)):
+        return False
+    caring,frustrated=(forms[x] for x in endpoints)
+    if any(f.get('actor')!=aid or not historical_form_standing(actor,f)
+           or not any(p.get('event') in f.get('origin',[])
+                      and p.get('experience_ref')==f.get('evidence',{}).get('experience_ref')
+                      for p in paths) for f in (caring,frustrated)):
+        return False
+    practice=[r for r in actor.get('care_practical_commitments',[])
+              if r.get('id')==encounter.get('practice_ref') and r.get('actor')==aid
+              and r.get('recipient_ref')==encounter.get('recipient_ref')
+              and r.get('status')=='HISTORICALLY_PRACTICED_CONTINGENT_CARE']
+    if len(practice)!=1:return False
+    sources=_qualified_care_sources(actor,practice[0],site)
+    if (not sources or sources[-1]['clock']>=clock
+            or [x['id'] for x in sources]!=encounter.get('earlier_contribution_refs')
+            or [x['event_ref'] for x in sources]!=encounter.get('earlier_care_event_refs')
+            or not set(caring.get('origin',[])).intersection(encounter['earlier_care_event_refs'])):
+        return False
+    blocked=[x for x in actor.get('material_dependency_encounters',[])
+             if x.get('id')==b.get('earlier_blocked_feeding_ref')
+             and x.get('event_ref')==b.get('earlier_blocked_event_ref')
+             and x.get('event_ref') in frustrated.get('origin',[])
+             and x.get('actor')==aid and x.get('location')==site
+             and x.get('own_operation_attempted')=='FEED'
+             and type(x.get('clock')) is int and x['clock']<clock
+             and any(p.get('event')==x.get('event_ref')
+                     and p.get('experience_ref')==x.get('experience_ref')
+                     and p.get('own_action')=='FEED'
+                     and x.get('received_nonperformance_sign_ref') in p.get('received_cue_refs',[])
+                     for p in paths)]
+    if len(blocked)!=1:return False
+    sign=encounter.get('received_power_sign',{}); source=encounter.get('recipient_ref')
+    cue=sign.get('received_cue_ref')
+    if not cue or not source or sign.get('source_actor_ref')!=source:return False
+    received=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience
+              and cue in p.get('received_cue_refs',[])]
+    if len(received)!=1:return False
+    path=received[0]
+    if sign.get('operation')=='SANCTION_PANTRY_ACCESS':
+        expected={'actor':aid,'source_actor_ref':source,'operation':'SANCTION_PANTRY_ACCESS',
+                  'location':site,'clock':clock,'event_ref':event,'experience_ref':experience,
+                  'received_cue_ref':cue}
+        rec=path.get('received_enacted_food_power',{})
+        return all(rec.get(k)==v for k,v in expected.items())
+    if sign.get('operation')=='IMPOSE':
+        target=sign.get('visible_target_ref')
+        expected={'actor':aid,'experience_ref':experience,'clock':clock,'location':site,
+                  'source_actor_ref':source,'target_actor_ref':target,
+                  'witnessed_cue_ref':cue,'witnessed_kind':'performed_impose'}
+        return (type(target) is str and target not in (aid,source)
+                and any(all(rec.get(k)==v for k,v in expected.items())
+                        for rec in path.get('witnessed_third_party_receipts',[])))
+    return False
+
+
+def qualified_relation_links(actor):
+    """Materialize only source-standing local revisions, conserving raw history.
+
+    A later revision that expressly rests on an earlier situated relation may
+    not revive an unqualified intermediate interpretation. Different local
+    histories remain independent. No current access or action is a condition
+    for historical standing.
+    """
+    result=[]
+    event_order=None
+    for link in actor.get('links',[]):
+        if not link.get('contextual_revaluations'):
+            result.append(copy(link));continue
+        if event_order is None:
+            event_order={p.get('event'):i for i,p in enumerate(actor.get('evidence_paths',[]))}
+        row=copy(link); accepted=[]; by_site={}; seen_events=set()
+        for rev in link['contextual_revaluations']:
+            site=rev.get('location'); ev=rev.get('event_ref'); rank=event_order.get(ev)
+            if rank is None or ev in seen_events:continue
+            seen_events.add(ev)
+            predecessor=by_site.get(site)
+            # A later general relation revision does not erase earlier local
+            # history. Read the general relation as it stood on that earlier
+            # event, insofar as the retained event ordering establishes it.
+            previous=next((r['relation'] for r in link.get('relational_history',[])
+                           if event_order.get(r.get('event'),-1)>rank),link['relation'])
+            if predecessor is not None:previous=predecessor['new_relation']
+            claimed=rev.get('basis',{}).get('previous_contextual_revaluation_event_ref')
+            if claimed is not None and (not predecessor or claimed!=predecessor['event_ref']):continue
+            if (predecessor is not None and event_order[predecessor['event_ref']]>=rank):continue
+            if (rev.get('previous_relation')==previous
+                    and care_authority_revision_standing(actor,link,rev)):
+                accepted.append(copy(rev));by_site[site]=rev
+        row['contextual_revaluations']=accepted
+        result.append(row)
+    return result
+
+
 def situated_relation_links(links,location):
     """A later revaluation can be local; do not overwrite the old relation
     in every other activity field. The historical link retains its identity."""
@@ -571,7 +697,10 @@ def possible_care_authority_revaluations(actor,experience,event_ref):
     from .care_commitment_genesis import lived_care_authority_encounters
     aid=actor['id'];paths=actor.get('evidence_paths',[]);forms=actor.get('forms',{})
     out=[]
-    for b in lived_care_authority_encounters(actor,experience,event_ref):
+    encounters=lived_care_authority_encounters(actor,experience,event_ref)
+    if not encounters:return out
+    qualified={link_ref(q):q for q in qualified_relation_links(actor)}
+    for b in encounters:
         site=b['location'];clock=b['clock']
         blocked=[x for x in actor.get('material_dependency_encounters',[])
                  if x.get('actor')==aid and x.get('location')==site
@@ -601,13 +730,16 @@ def possible_care_authority_revaluations(actor,experience,event_ref):
                 if not set(caring['origin']).intersection(b['earlier_care_event_refs']):continue
                 matches=[x for x in blocked if x['event_ref'] in frustrated['origin']]
                 if len(matches)!=1:continue
-                current=situated_relation_links([link],site)[0]['relation']
+                projection=situated_relation_links([qualified[link_ref(link)]],site)[0]
+                current=projection['relation']
                 basis={'care_authority_encounter':copy(b),'relation_ref':link_ref(link),
                        'caring_form_ref':caring['id'],'material_frustration_form_ref':frustrated['id'],
                        'earlier_blocked_feeding_ref':matches[0]['id'],
                        'earlier_blocked_event_ref':matches[0]['event_ref'],
                        'previous_situated_relation':current,'location':site,
                        'not_a_proven_institutional_causal_explanation':True}
+                if projection.get('contextual_revaluation_event_ref'):
+                    basis['previous_contextual_revaluation_event_ref']=projection['contextual_revaluation_event_ref']
                 out.append({'kind':'REVALUE_RELATION','relation_id':link_ref(link),
                             'lived_care_authority_basis':basis,
                             'new_relation_choices':sorted(RELATIONS-{current}),

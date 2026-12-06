@@ -90,7 +90,7 @@ def policy_check(policy):
         if "option_match" in rule:
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= {"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
                     "GEN_ACTION_MATCH")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
@@ -178,10 +178,12 @@ def policy_check(policy):
                         rule["resolver"]=="EXISTING_PLURAL_CARE_SOURCE_RESOLUTION" and
                         not rule.get("augment"),"GEN_RESOLVER_SCOPE")
             if "construct" in rule:
-                require(rule["construct"] in (*TYPED_FORMATION_OFFERS,"LEXICAL_PROJECT_REVALUATION","CROSS_OBJECT_POSSIBLE_END","INCIDENTAL_END_TAKEUP")
+                require(rule["construct"] in (*TYPED_FORMATION_OFFERS,"LEXICAL_PROJECT_REVALUATION","CROSS_OBJECT_POSSIBLE_END","INCIDENTAL_END_TAKEUP","INDEPENDENT_DIRECTION_POSSIBLE_END","INDEPENDENT_DIRECTION_TAKEUP")
                         and not rule.get("resolver"),"GEN_TYPED_CONSTRUCTION")
                 require(rule["offer"] in TYPED_FORMATION_OFFERS.get(rule["construct"],()) or rule["offer"]=={"LEXICAL_PROJECT_REVALUATION":"historically_possible_lexical_project_revaluations",
                     "CROSS_OBJECT_POSSIBLE_END":"historically_possible_cross_object_significance",
+                    "INDEPENDENT_DIRECTION_POSSIBLE_END":"historically_possible_independent_directions",
+                    "INDEPENDENT_DIRECTION_TAKEUP":"historically_possible_incidental_takeup",
                     "INCIDENTAL_END_TAKEUP":"historically_possible_incidental_takeup"}.get(rule["construct"]),
                     "GEN_TYPED_CONSTRUCTION_OFFER")
             # Only semantic fields, never an invented source ref or owner basis.
@@ -194,13 +196,15 @@ def policy_check(policy):
                 v=rule.get("augment",{});require(exact_keys(v,("priority","personal_significance")) and
                     type(v["priority"]) in (int,float) and isfinite(v["priority"]) and v["priority"]>=0 and
                     text(v["personal_significance"]),"GEN_LEXICAL_MEANING")
-            elif rule.get("construct")=="CROSS_OBJECT_POSSIBLE_END":
+            elif rule.get("construct") in ("CROSS_OBJECT_POSSIBLE_END","INDEPENDENT_DIRECTION_POSSIBLE_END"):
                 v=rule.get("augment",{});require(exact_keys(v,("possible_object","possible_means","cue_terms")) and
-                    text(v["possible_object"]) and v["possible_means"]==["INSPECT"] and
+                    text(v["possible_object"]) and v["possible_means"]==(["INSPECT","REPAIR"] if rule["construct"]=="INDEPENDENT_DIRECTION_POSSIBLE_END" else ["INSPECT"]) and
                     isinstance(v["cue_terms"],list) and 1<=len(v["cue_terms"])<=12 and
                     all(text(k,80) for k in v["cue_terms"]),"GEN_CROSS_OBJECT_MEANING")
             elif rule.get("construct")=="INCIDENTAL_END_TAKEUP":
                 require(rule.get("augment")=={"means":["INSPECT"]},"GEN_TAKEUP_MEANS")
+            elif rule.get("construct")=="INDEPENDENT_DIRECTION_TAKEUP":
+                require(rule.get("augment")=={"means":["REPAIR"]},"GEN_DIRECTION_TAKEUP_MEANS")
             else:require(set(rule.get("augment",{}))<=allowed,"GEN_NOMINATION_AUGMENT")
 
 # R44: typed wrappers for existing native offer grammars. The offered basis
@@ -215,6 +219,8 @@ TYPED_FORMATION_OFFERS = {
     "RECURRENT_WORK_ORIENTATION": ("historically_possible_recurrent_livelihood_orientation",),
     "LIVED_CROSS_CONTEXT_REVALUATION": ("historically_possible_lived_cross_context_revaluations",),
     "WITNESSED_OTHER_RELATION": ("historically_possible_witnessed_third_party_relations",),
+    "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
+    "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -244,6 +250,14 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="RECIPROCAL_MATERIAL_MEANING":
+        require(exact_keys(v,("orientation","personal_meaning")) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                text(v["personal_meaning"],1000),"GEN_RECIPROCAL_MATERIAL_MEANING")
+    elif kind=="REGULATORY_METHOD":
+        require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
+                text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
+                text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
     elif kind=="RECURRENT_ROUTINE":
         require(exact_keys(v,("window_days","hours_per_active_day","provisional_exposure_fraction"),
                            ("food_units_per_active_day",)) and
@@ -256,7 +270,8 @@ def rich_meaning_check(kind,v):
                  round(v["food_units_per_active_day"],5)==v["food_units_per_active_day"]),
                 "GEN_ROUTINE_DOSE")
     elif kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
-        require(exact_keys(v,("mode","interpretive_hypothesis"),("dose",)) and
+        require(exact_keys(v,("mode","interpretive_hypothesis"),("dose","use_available_method")) and
+                ("use_available_method" not in v or v["use_available_method"] is True) and
                 v["mode"] in ("PAUSE","RESUME","RETIRE","RESIZE") and
                 text(v["interpretive_hypothesis"],512) and
                 (("dose" in v)==(v["mode"]=="RESIZE")),"GEN_ROUTINE_REVISION_MODE")
@@ -290,6 +305,14 @@ def rich_candidate(kind,q,v):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind=="RECIPROCAL_MATERIAL_MEANING":
+        if v["orientation"] not in q["possible_orientations"]:return None
+        return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":q["material_object_ref"],
+                "reciprocal_material_basis_ref":q["basis_ref"],**v}
+    if kind=="REGULATORY_METHOD":
+        if v["future_operation"] not in q["possible_operations"]:return None
+        return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
+                "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
     if kind=="RECURRENT_ROUTINE":
         require(q.get("kind")=="ACQUIRE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_OFFER")
         food=q["basis"]["operation"] in ("FEED","EAT","BUY_FOOD")
@@ -307,8 +330,13 @@ def rich_candidate(kind,q,v):
             d=v["dose"]
             if (set(d)!=set(ceiling) or any(d[k]>ceiling[k] for k in d)
                     or ("food_units_per_active_day" in d and round(d["food_units_per_active_day"],5)!=d["food_units_per_active_day"])
-                    or {"state":"ACTIVE",**d}==q["basis"]["prior_effective_dose"]):
+                    or d=={k:x for k,x in q["basis"]["prior_effective_dose"].items() if k!="state"}):
                 return None
+        v=detached(v)
+        if v.pop("use_available_method",False):
+            methods=q.get("historically_available_regulatory_methods",[])
+            if len(methods)!=1:return None
+            v["regulatory_method_ref"]=methods[0]["method_ref"]
         return {"kind":"REVISE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     raise RecursionRefusal("GEN_UNKNOWN_RICH_CONSTRUCTION")
 
@@ -498,11 +526,14 @@ class ConditionalPolicy:
                     elif construct=="LEXICAL_PROJECT_REVALUATION":
                         c={"kind":"REORGANIZE_PROJECT","project_id":q["project_id"],
                            "lexical_revaluation_basis":q["lexical_revaluation_basis"],**detached(extra)}
-                    elif construct=="CROSS_OBJECT_POSSIBLE_END":
+                    elif construct in ("CROSS_OBJECT_POSSIBLE_END","INDEPENDENT_DIRECTION_POSSIBLE_END"):
                         c={"kind":"NOTICE_POSSIBLE_END","perceived_cue_ref":q["source_cue_ref"],
                            "origin_material_object_ref":q["world_material_object_ref"],
                            "incidental_object_end_basis":q["incidental_object_end_basis"],**detached(extra)}
-                    elif construct=="INCIDENTAL_END_TAKEUP":
+                    elif construct in ("INCIDENTAL_END_TAKEUP","INDEPENDENT_DIRECTION_TAKEUP"):
+                        if ("historical_direction_basis_ref" in q)!=(construct=="INDEPENDENT_DIRECTION_TAKEUP"):
+                            self.routes["typed_conditional_offer_unmet"]+=1
+                            continue
                         c={"kind":"TAKE_UP_POSSIBLE_END","possible_end_ref":q["possible_end_ref"],
                            "later_perceived_cue_ref":q["later_perceived_cue_ref"],
                            "incidental_takeup_basis":q,**detached(extra)}

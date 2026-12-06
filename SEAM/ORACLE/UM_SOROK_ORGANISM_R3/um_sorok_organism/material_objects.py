@@ -8,17 +8,24 @@ or recognition. A subsequent actor can encounter an object made before them.
 These operations are sourcefree bounded material approximations.
 """
 import math
-from .types import stable_id, GRADE
+from .types import stable_id, GRADE, copy, digest
 from .organism import eligible
 from .practical_powers import active_repair_technique
 
 
-def _material_right(site, actor):
-    controller=site.get('controller')
-    rights=site.get('material_use_grants',[])
-    if type(rights) is not list:
-        raise ValueError('OBJECT_INVALID_MATERIAL_RIGHTS')
-    return controller is None or controller==actor or actor in rights
+def _material_right(world, location, actor):
+    """Use the incumbent objective controller, not a denormalized site label.
+
+    Import lazily: world imports this owner for its actual operation dispatch.
+    Entry, visibility and possession of a skill do not convey material rights.
+    """
+    from .world import _effective_material_controller, _qualified_members
+    site=world.get('sites',{}).get(location)
+    if type(site) is not dict:
+        return False,None
+    controller,unqualified=_effective_material_controller(world,location,site)
+    grants=_qualified_members(site,'material_use_grants','OBJECT_INVALID_MATERIAL_RIGHTS')
+    return (not unqualified and (controller is None or actor in grants)),controller
 
 
 def _stock(site):
@@ -30,59 +37,223 @@ def _stock(site):
 
 def can_make(world,actor,location):
     site=world.get('sites',{}).get(location)
-    return (type(site) is dict and _material_right(site,actor)
+    return (type(site) is dict and _material_right(world,location,actor)[0]
             and _stock(site)>=2)
 
 
 def produce_artifact(world,actor_id,location):
     """Actually consume available material and preserve unequal ownership."""
     site=world.get('sites',{}).get(location)
-    if not isinstance(site,dict) or not _material_right(site,actor_id):
+    allowed,controller=_material_right(world,location,actor_id)
+    if not allowed:
         return {'status':'BLOCKED','outcome':'MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<2:
         return {'status':'BLOCKED','outcome':'INSUFFICIENT_ARTIFACT_MATERIAL'}
+    from .material_conjunction import productive_means_rules
+    gate,uses=productive_means_rules(world,actor_id,location)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'PRODUCTIVE_MEANS_NOT_AUTHORIZED'}
     before=_stock(site)
-    site['stock']=before-2
-    controller=site.get('controller')
+    from .world import _exact_material_delta
+    remaining=_exact_material_delta(before,-2,'INVALID_ARTIFACT_STOCK_DELTA')
     owner=controller if type(controller) is str and controller else actor_id
     ref=stable_id('material_artifact',{
         'actor':actor_id,'world':world['id'],'clock':world['clock']+1,
-        'count':len(world.setdefault('material_objects',{}))})
+        'count':len(world.get('material_objects',{}))})
+    # All current rights and material changes are qualified before mutation.
+    applications=_plan_productive_means(world,actor_id,location,ref,uses)
+    # Same pre-use material condition operator as repair, but production
+    # creates a distinct object rather than improving an existing target.
+    # This opt-in fictional law does not change inherited unscaled outputs.
+    scaled=[row for row in applications if 'production_effectiveness' in uses[row['object_ref']]]
+    effect={}
+    output_condition=.56
+    if scaled:
+        if len(scaled)!=1:raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_PRODUCTION_EFFECTIVENESS')
+        row=scaled[0]
+        output_condition=round(.56*row['condition_prior'],5)
+        effect={'law':'CONDITION_SCALED_R1','base_condition':.56,
+                'output_condition':output_condition,'tool_ref':row['object_ref']}
+        row['production_effectiveness']=copy(effect)
+        row['id']=_productive_application_id(row)
+    refs=[r['id'] for r in applications]
     obj={
         'id':ref,'kind':'WORKED_MATERIAL_ARTIFACT',
         'location':location,'created_clock':world['clock']+1,
         'maker':actor_id,'owner':owner,'possessor':owner,
-        'condition':.56,'visible':True,
+        'condition':output_condition,'visible':True,
         'objective_labor_history':[{
             'clock':world['clock']+1,'actor':actor_id,
             'operation':'MAKE_OBJECT','material_stock_units':2,
             'site':location,'status':'PERFORMED',
             'recipient_of_output':owner,
+            'effective_material_controller':controller,
+            'stock_before':before,'stock_after':remaining,
+            **({'productive_means_application_refs':refs} if refs else {}),
+            **({'production_effectiveness':copy(effect)} if effect else {}),
             'consent_or_affection':'NOT_INFERRED','grade':GRADE}],
         'material_source_location':location,
         'condition_not_actor_belief':True,
         'actor_meanings':'EACH_ACTOR_OWNS_OWN_INTERPRETATION',
         'grade':GRADE,
     }
-    world['material_objects'][ref]=obj
+    site['stock']=remaining
+    world.setdefault('material_objects',{})[ref]=obj
+    for row in applications:
+        tool=world['material_objects'][row['object_ref']]
+        tool['condition']=row['condition_after']
+        tool.setdefault('objective_condition_history',[]).append(row)
     world.setdefault('material_claims',[]).append({
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **({'productive_means_application_refs':refs} if refs else {}),
+        **({'production_effectiveness':copy(effect)} if effect else {}),
         'wage_entitlement':'NOT_INFERRED_FROM_PRODUCTION_ALONE',
         'owner_not_identical_with_maker':owner!=actor_id,
         'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_PRODUCED',
             'object_ref':ref,'real_maker':actor_id,'objective_owner':owner,
-            'material_consumed':2,'grade':GRADE}
+            'material_consumed':2,**({'productive_means_application_refs':refs} if refs else {}),'grade':GRADE}
+
+
+def _productive_application_id(row):
+    return stable_id('actual_productive_means_application',{k:v for k,v in row.items() if k!='id'})
+
+
+def _plan_productive_means(world,actor,location,product_ref,uses,*,operation='MAKE_OBJECT'):
+    """Actual productive use changes the independently held means itself.
+
+    Explicit fictional law, discrete successful making or particular repair. No aggregate
+    daily acts, inferred recognition, automatic transfer or empirical wear law.
+    """
+    if operation not in ('MAKE_OBJECT','REPAIR'):raise ValueError('PRODUCTIVE_MEANS_WRONG_OPERATION')
+    rows=[]
+    for ref,use in sorted(uses.items()):
+        if ref==product_ref:raise ValueError('PRODUCTIVE_MEANS_TARGET_IS_MEANS')
+        right=qualified_borrowed_means(world,actor,location,ref)
+        if right[0]!='MET':raise ValueError('PRODUCTIVE_MEANS_RIGHT_CHANGED')
+        obj=world['material_objects'][ref];prior=obj['condition']
+        if type(prior) not in (int,float) or not math.isfinite(prior) or not 0<=prior<=1:
+            raise ValueError('PRODUCTIVE_MEANS_INVALID_CONDITION')
+        after=round(max(0,prior-use['wear']),5)
+        row={'world_ref':world['id'],'object_ref':ref,'product_ref':product_ref,
+             'actor':actor,'location':location,'clock':world['clock']+1,
+             'gate_clock':world['clock'],'accepted_loan_ref':right[2],
+             'rule_refs':sorted(use['rule_refs']),'source_refs':sorted(use['source_refs']),
+             'rule_digests':dict(sorted(use['rule_digests'].items())),
+             'condition_prior':prior,'condition_after':after,
+             **({'provisional_wear_per_product':use['wear']} if operation=='MAKE_OBJECT' else
+                {'operation':'REPAIR','provisional_wear_per_repair':use['wear']}),
+             'cause_class':'ACTUAL_QUALIFIED_PRODUCTIVE_USE',
+             'owner_unchanged':True,'personally_observed_by_actors':'NOT_INFERRED',
+             'grade':GRADE}
+        row['id']=_productive_application_id(row);rows.append(row)
+    return rows
+
+
+def resolve_productive_means_application(world,application_ref):
+    """Objective source-qualified material afterlife, NOT actor access/uptake."""
+    rows=[(obj,r) for obj in world.get('material_objects',{}).values()
+          for r in obj.get('objective_condition_history',[]) if r.get('id')==application_ref]
+    if len(rows)!=1:raise ValueError('PRODUCTIVE_MEANS_APPLICATION_NOT_UNIQUE')
+    obj,row=rows[0]
+    operation=row.get('operation','MAKE_OBJECT')
+    wear_key={'MAKE_OBJECT':'provisional_wear_per_product','REPAIR':'provisional_wear_per_repair'}.get(operation)
+    if (wear_key is None or wear_key not in row or row.get('product_ref')==obj['id']
+            or row.get('cause_class')!='ACTUAL_QUALIFIED_PRODUCTIVE_USE'
+            or row['id']!=_productive_application_id(row) or row['world_ref']!=world['id']
+            or row['object_ref']!=obj['id'] or row['clock']!=row['gate_clock']+1
+            or row['condition_after']!=round(max(0,row['condition_prior']-row[wear_key]),5)):
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_DRIFT')
+    # The actual accepted custody occurrence remains required after return.
+    _loan_state(world,obj)
+    accepted=[r for r in obj.get('custody_history',[]) if r['id']==row['accepted_loan_ref']
+              and r['kind']=='ACCEPT_ARTIFACT_LOAN' and r['borrower']==row['actor']
+              and r['clock']<=row['gate_clock']<=r['deadline']]
+    prior=[r for r in obj.get('custody_history',[]) if r['clock']<=row['gate_clock']]
+    latest=prior[-1] if prior else {}
+    accepted_still_active=(len(accepted)==1 and latest.get('kind') in ('ACCEPT_ARTIFACT_LOAN','CARRY_ARTIFACT')
+        and latest.get('borrower')==row['actor'] and latest.get('to_site')==row['location']
+        and not any(r['clock']>accepted[0]['clock'] and r['kind']=='RETURN_ARTIFACT_LOAN' for r in prior)
+        and _loan_charter(world,obj,row['gate_clock'])==accepted[0]['charter_basis'])
+    audits=[r['objective_rule_evaluation'] for r in world.get('material_gate_audit',[])
+            if r.get('clock')==row['clock'] and r.get('actor')==row['actor'] and r.get('operation')==operation]
+    gated=(len(audits)==1 and audits[0].get('decision')=='PERMITTED_BY_ALL_RULES'
+           and row['accepted_loan_ref'] in audits[0].get('readset',[])
+           and all(any(x['rule_ref']==ref and x['decision']=='PERMITTED_BY_RULE'
+                       and (operation!='REPAIR' or x.get('target_object_ref')==row['product_ref'])
+                       and any(c.get('actual_source_ref')==row['accepted_loan_ref'] and c['status']=='MET'
+                               for c in x['clause_outcomes']) for x in audits[0]['evaluations'])
+                   for ref in row['rule_refs']))
+    product=world.get('material_objects',{}).get(row['product_ref'],{})
+    labor=[r for r in product.get('objective_labor_history',[]) if r.get('operation')==operation
+           and r.get('actor')==row['actor'] and r.get('clock')==row['clock']
+           and r.get('site')==row['location'] and application_ref in r.get('productive_means_application_refs',[])]
+    claims=[r for r in world.get('material_claims',[]) if r.get('kind')==('OBJECT_PRODUCED' if operation=='MAKE_OBJECT' else 'OBJECT_REPAIRED_WITH_BORROWED_MEANS')
+            and r.get('object_ref')==row['product_ref'] and r.get('worker')==row['actor']
+            and r.get('clock')==row['clock'] and application_ref in r.get('productive_means_application_refs',[])]
+    events=[r for r in world.get('public_history',[]) if r.get('action')==operation
+            and r.get('status')=='PERFORMED' and r.get('actor')==row['actor']
+            and r.get('clock')==row['clock'] and r.get('worked_material_object_ref')==row['product_ref']]
+    rules=[r for r in world.get('institutional_access_rules',[]) if r.get('id') in row['rule_refs']
+           and r.get('operation')==operation and r.get('location') in (row['location'],'*')
+           and (operation!='REPAIR' or r.get('target_object_ref')==row['product_ref'])
+           and r.get('effective_from',0)<=row['gate_clock']
+           and (r.get('effective_until') is None or r['effective_until']>=row['gate_clock'])
+           and any(p.get('kind')=='BORROWED_ARTIFACT_MEANS' and p.get('object_ref')==obj['id']
+                   and p.get('wear_per_product' if operation=='MAKE_OBJECT' else 'wear_per_repair')==row[wear_key] for p in r.get('all_of',[]))]
+    if (not accepted_still_active or not gated or not all(len(x)==1 for x in (accepted,labor,claims,events))
+            or (operation=='MAKE_OBJECT' and (product.get('maker')!=row['actor'] or product.get('created_clock')!=row['clock']))
+            or (operation=='REPAIR' and (product.get('created_clock',row['clock'])>=row['clock']
+                or labor[0].get('material_stock_units')!=1 or claims[0].get('material_used')!=1
+                or labor[0].get('stock_before')-labor[0].get('stock_after')!=1
+                or claims[0].get('condition_before')!=labor[0].get('condition_before')
+                or claims[0].get('condition_after')!=labor[0].get('condition_after')
+                or claims[0].get('condition_after')<=claims[0].get('condition_before')
+                or claims[0].get('actual_owner')!=labor[0].get('owner_before')))
+            or sorted(r['id'] for r in rules)!=row['rule_refs']
+            or sorted({r['source_ref'] for r in rules})!=row['source_refs']
+            or {r['id']:digest(r) for r in rules}!=row['rule_digests']):
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_UNBOUND')
+    scaled=any(p.get('repair_effectiveness')=='CONDITION_SCALED_R1' and p.get('object_ref')==obj['id']
+               for r in rules for p in r['all_of'])
+    if scaled:
+        e=row.get('repair_effectiveness');base=e.get('base_increment') if isinstance(e,dict) else None
+        if (operation!='REPAIR' or type(base) not in (int,float) or not math.isfinite(base) or not 0<base<=1
+                or e!={'law':'CONDITION_SCALED_R1','base_increment':base,
+                       'effective_increment':round(base*row['condition_prior'],5),
+                       'target_condition_prior':labor[0]['condition_before'],
+                       'target_condition_after':labor[0]['condition_after'],'tool_ref':obj['id'],
+                       'technique_ref':labor[0].get('acquired_component_technique_ref')}
+                or (e['technique_ref'] is None and base!=.24)
+                or labor[0].get('repair_effectiveness')!=e or claims[0].get('repair_effectiveness')!=e
+                or e['target_condition_after']!=round(min(1,e['target_condition_prior']+e['effective_increment']),5)):
+            raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_DRIFT')
+    elif 'repair_effectiveness' in row:
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_EFFECTIVENESS_UNSOURCED')
+    production_scaled=any(p.get('production_effectiveness')=='CONDITION_SCALED_R1' and p.get('object_ref')==obj['id']
+                          for r in rules for p in r['all_of'])
+    if production_scaled:
+        expected={'law':'CONDITION_SCALED_R1','base_condition':.56,
+                  'output_condition':round(.56*row['condition_prior'],5),'tool_ref':obj['id']}
+        if (operation!='MAKE_OBJECT' or row.get('production_effectiveness')!=expected
+                or labor[0].get('production_effectiveness')!=expected or claims[0].get('production_effectiveness')!=expected
+                or labor[0].get('material_stock_units')!=2 or claims[0].get('material_used')!=2
+                or labor[0].get('stock_before',0)-labor[0].get('stock_after',0)!=2
+                or claims[0].get('actual_owner')!=labor[0].get('recipient_of_output')):
+            raise ValueError('PRODUCTIVE_MEANS_APPLICATION_PRODUCTION_DRIFT')
+    elif 'production_effectiveness' in row:
+        raise ValueError('PRODUCTIVE_MEANS_APPLICATION_PRODUCTION_UNSOURCED')
+    return copy(row)
 
 
 def material_objects_present(world,location):
-    return sorted([
-        x for x in world.get('material_objects',{}).values()
+    objects=[x for x in world.get('material_objects',{}).values()
         if type(x) is dict and x.get('location')==location
-        and x.get('visible') is True and type(x.get('id')) is str],
-        key=lambda x:x['id'])
+        and x.get('visible') is True and type(x.get('id')) is str]
+    for obj in objects:validate_artifact_custody(world,obj)
+    return sorted(objects,key=lambda x:x['id'])
 
 
 def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
@@ -90,35 +261,79 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     obj=world.get('material_objects',{}).get(object_ref)
     if type(obj) is not dict or obj.get('location')!=location:
         return {'status':'BLOCKED','outcome':'MATERIAL_OBJECT_NOT_PRESENT'}
+    validate_artifact_custody(world,obj)
     site=world.get('sites',{}).get(location,{})
-    if not _material_right(site,actor_id):
+    if not _material_right(world,location,actor_id)[0]:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<1:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_NOT_AVAILABLE'}
+    from .material_conjunction import productive_means_rules
+    gate,uses=productive_means_rules(world,actor_id,location,operation='REPAIR',object_ref=object_ref)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):
+        return {'status':'BLOCKED','outcome':'REPAIR_MEANS_NOT_AUTHORIZED'}
     prior=obj.get('condition')
     if type(prior) not in (int,float) or not 0<=prior<=1:
         raise ValueError('OBJECT_INVALID_CONDITION')
     if prior>=.98:
         return {'status':'PARTIAL','outcome':'ARTIFACT_ALREADY_IN_GOOD_CONDITION'}
-    site['stock']=_stock(site)-1
+    from .world import _exact_material_delta
+    remaining=_exact_material_delta(_stock(site),-1,'INVALID_REPAIR_STOCK_DELTA')
     technique=None
     if actor_state is not None and actor_state.get('id')==actor_id:
         technique=active_repair_technique(actor_state,location)
     increment=technique['basis']['provisional_condition_increment'] if technique else .24
-    updated=round(min(1,prior+increment),5)
+    applications=_plan_productive_means(world,actor_id,location,object_ref,uses,operation='REPAIR')
+    # Independently qualified means can affect efficacy, not just access.
+    # Explicit fictional law uses pre-use condition, never after-use wear.
+    # Preserve the inherited technique increment as the independent base.
+    scaled=[row for row in applications if 'repair_effectiveness' in uses[row['object_ref']]]
+    effect={}
+    if scaled:
+        if len(scaled)!=1:raise ValueError('PRODUCTIVE_MEANS_AMBIGUOUS_REPAIR_EFFECTIVENESS')
+        row=scaled[0]
+        effective=round(increment*row['condition_prior'],5)
+        updated=round(min(1,prior+effective),5)
+        if updated<=prior:return {'status':'PARTIAL','outcome':'REPAIR_MEANS_NO_RESOLVABLE_GAIN'}
+        effect={'law':'CONDITION_SCALED_R1','base_increment':increment,
+                'effective_increment':effective,'target_condition_prior':prior,
+                'target_condition_after':updated,'tool_ref':row['object_ref'],
+                'technique_ref':technique['id'] if technique else None}
+        row['repair_effectiveness']=copy(effect)
+        row['id']=_productive_application_id(row)
+    else:
+        updated=round(min(1,prior+increment),5)
+    refs=[r['id'] for r in applications]
+    before=_stock(site)
+    site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
         'clock':world['clock']+1,'actor':actor_id,
         'operation':'REPAIR','material_stock_units':1,
         'condition_before':prior,'condition_after':updated,
         'owner_before':obj.get('owner'),
+        'recipient_of_repaired_output':obj.get('owner'),
+        'stock_after':remaining,
+        **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
         **({'acquired_component_technique_ref':technique['id']} if technique else {}),
+        **({'repair_effectiveness':copy(effect)} if effect else {}),
         'ownership_not_transferred_by_repair':True,
         'grade':GRADE})
+    for row in applications:
+        tool=world['material_objects'][row['object_ref']]
+        tool['condition']=row['condition_after']
+        tool.setdefault('objective_condition_history',[]).append(row)
+    if refs:
+        world.setdefault('material_claims',[]).append({'clock':world['clock']+1,
+            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS','object_ref':object_ref,
+            'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
+            'condition_before':prior,'condition_after':updated,
+            'productive_means_application_refs':refs,
+            **({'repair_effectiveness':copy(effect)} if effect else {}),'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_REPAIRED',
             'object_ref':object_ref,'condition_prior':prior,
             'condition_after':updated,'owner':obj.get('owner'),
             'source_labor_event_clock':world['clock']+1,
+            **({'productive_means_application_refs':refs} if refs else {}),
             **({'acquired_component_technique_ref':technique['id']} if technique else {}),
             'grade':GRADE}
 
@@ -178,6 +393,20 @@ def material_opportunity_from_history(constitution,access):
         'grade':GRADE}
 
 
+def projected_material_condition(condition,days):
+    """Same bounded wear law used by the continuing material owner."""
+    if (type(condition) not in (int,float) or not math.isfinite(condition)
+            or not 0<=condition<=1 or type(days) is not int or days<0):
+        raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
+    return round(max(0,condition-.0005*days),5)
+
+
+def apparent_material_condition(condition):
+    """Outward appearance only; no technical expertise or property title."""
+    return ('visibly_worn' if condition<.65 else
+            'apparently_repaired' if condition<.95 else 'apparently_sound')
+
+
 def advance_material_wear(world,days,start_clock):
     """Objective material aging during compressed periods, not narrated scenes.
 
@@ -198,7 +427,7 @@ def advance_material_wear(world,days,start_clock):
             raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
         # Physical aging is separate from voluntary care and skilled repair.
         # Never insert a fictional worker's action to explain passive wear.
-        new=round(max(0,old-.0005*days),5)
+        new=projected_material_condition(old,days)
         if new==old:continue
         obj['condition']=new
         rid=stable_id('ambient_object_change',{
@@ -217,3 +446,283 @@ def advance_material_wear(world,days,start_clock):
         obj.setdefault('objective_condition_history',[]).append(effect)
         receipts.append(effect)
     return receipts
+
+
+# A sourcefree institution can put its actual artifacts into circulation. The
+# existing artifact, actual claims and public occurrences are the sole owners.
+# Title, custody, location, subjective meaning and practical mastery are distinct.
+ARTIFACT_LOAN_ACTIONS=frozenset({'OFFER_ARTIFACT_LOAN','ACCEPT_ARTIFACT_LOAN',
+                                 'CARRY_ARTIFACT','RETURN_ARTIFACT_LOAN'})
+
+def _validate_loan_charter(world, origin, c):
+    from .world import _qualified_members
+    if (type(c) is not dict or set(c)!={'id','source_ref','duration_ticks','lenders','destinations'}
+            or any(type(c[k]) is not str or not c[k] for k in ('id','source_ref'))
+            or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650):
+        raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CHARTER')
+    lenders=_qualified_members(c,'lenders','ARTIFACT_LOAN_INVALID_LENDERS')
+    destinations=_qualified_members(c,'destinations','ARTIFACT_LOAN_INVALID_DESTINATIONS')
+    if (len(set(lenders))!=len(lenders) or len(set(destinations))!=len(destinations)
+            or origin not in destinations or any(x not in world['sites'] for x in destinations)):
+        raise ValueError('ARTIFACT_LOAN_INVALID_DESTINATIONS')
+    return c
+
+
+def _loan_charter(world,obj,clock=None):
+    """Resolve a sourcefree authored institutional history, not an actor's belief.
+
+    Optional succession is independently conditioned in the initial world. It
+    uses the incumbent clock; no timer, auto-return, or new power store. Each
+    successor has a distinct source and exact digest of its predecessor, and
+    may withdraw future lending entirely. Old custody rows are never rewritten.
+    """
+    owner=obj.get('owner'); origin=obj.get('material_source_location')
+    if type(owner) is not str or type(origin) is not str:return None
+    institution=world.get('institutions',{}).get(owner,{})
+    c=institution.get('artifact_loan_charter')
+    history=institution.get('artifact_loan_charter_successions')
+    if c is None and history is None:return None
+    from .world import _effective_material_controller
+    actual,ambiguous=_effective_material_controller(world,origin,world['sites'].get(origin,{}))
+    if ambiguous or actual!=owner:raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CHARTER')
+    if c is not None:_validate_loan_charter(world,origin,c)
+    if history is None:return c
+    if type(history) is not list or not history or c is None:
+        raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+    moment=world['clock'] if clock is None else clock
+    if type(moment) is not int or not 0<=moment<=world['clock']+1:
+        raise ValueError('ARTIFACT_LOAN_INVALID_POLICY_CLOCK')
+    selected=c; prior=c; previous=0; sources={c['source_ref']}; ids={c['id']}
+    for row in history:
+        if (type(row) is not dict or set(row)!={'effective_from','source_ref','prior_charter_digest','charter'}
+                or type(row['effective_from']) is not int or row['effective_from']<=previous
+                or type(row['source_ref']) is not str or not row['source_ref'] or row['source_ref'] in sources
+                or row['prior_charter_digest']!=digest(prior)):
+            raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+        successor=row['charter']
+        if successor is not None:
+            _validate_loan_charter(world,origin,successor)
+            if successor['id'] in ids or successor['source_ref']!=row['source_ref']:
+                raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+            ids.add(successor['id'])
+        elif prior is None:
+            raise ValueError('ARTIFACT_LOAN_INVALID_CHARTER_SUCCESSION')
+        previous=row['effective_from'];sources.add(row['source_ref']);prior=successor
+        if previous<=moment:selected=successor
+    return selected
+
+
+def _has_loan_succession(world,obj):
+    return 'artifact_loan_charter_successions' in world.get('institutions',{}).get(obj.get('owner'),{})
+
+
+def artifact_return_only(world,obj,active,clock=None):
+    """A previously accepted obligation survives qualified policy replacement.
+
+    Call with the active row from _loan_state. Old outbound permission does
+    not survive; only return to the original deposit site can be attempted.
+    The ordinary independent bodily, entry and structural gates still decide.
+    """
+    current=_loan_charter(world,obj,clock)
+    return bool(active and _has_loan_succession(world,obj) and current!=active['charter_basis'])
+
+
+def _loan_policy_source(world,obj):
+    if not _has_loan_succession(world,obj):return None
+    institution=world['institutions'][obj['owner']]
+    return digest({'world':world['id'],'owner':obj['owner'],'origin':obj['material_source_location'],
+        'initial':institution.get('artifact_loan_charter'),
+        'successions':institution['artifact_loan_charter_successions']})
+
+
+def _custody_id(world,obj,row):
+    return stable_id('actual_artifact_custody',{'world':world['id'],'artifact':obj['id'],
+        'kind':row['kind'],'clock':row['clock'],'actor':row['actor'],
+        'target':row['target'],'prior_ref':row['prior_ref'],
+        'from_site':row['from_site'],'to_site':row['to_site'],
+        'charter_ref':row['charter_ref'],'charter_source':row['charter_source'],
+        'charter_basis':row['charter_basis'],
+        'borrower':row['borrower'],'lender':row['lender'],'deadline':row['deadline'],
+        **({'policy_history_digest':row['policy_history_digest']} if 'policy_history_digest' in row else {})})
+
+def _loan_state(world,obj):
+    # Check actual material production and every subsequent custody occurrence;
+    # a nominated holder, duplicate history or rewritten location grants nothing.
+    origin=obj.get('material_source_location'); owner=obj.get('owner'); maker=obj.get('maker');created=obj.get('created_clock')
+    produced=[r for r in world.get('material_claims',[]) if r.get('kind')=='OBJECT_PRODUCED'
+              and r.get('object_ref')==obj['id'] and r.get('actual_owner')==owner
+              and r.get('worker')==maker and r.get('clock')==created and r.get('material_used')==2]
+    made=[r for r in world.get('public_history',[]) if r.get('action')=='MAKE_OBJECT'
+          and r.get('status')=='PERFORMED' and r.get('worked_material_object_ref')==obj['id']
+          and r.get('clock')==created and r.get('actor')==maker]
+    if len(produced)!=1 or len(made)!=1 or type(created) is not int:
+        raise ValueError('ARTIFACT_LOAN_NO_ACTUAL_PRODUCTION')
+    rows=obj.get('custody_history',[])
+    if type(rows) is not list:raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
+    offer=None;active=None;last=None;location=origin;holder=owner;at=created
+    succession=_has_loan_succession(world,obj)
+    if succession:_loan_charter(world,obj)  # validate the whole authored chain, including future rows
+    policy_source=_loan_policy_source(world,obj)
+    for row in rows:
+        if (type(row) is not dict or type(row.get('clock')) is not int or not at<row['clock']<=world['clock']
+                or row.get('kind') not in ARTIFACT_LOAN_ACTIONS or row.get('prior_ref')!=(last['id'] if last else None)
+                or row.get('from_site')!=location or row.get('id')!=_custody_id(world,obj,row)):
+            raise ValueError('ARTIFACT_LOAN_INVALID_HISTORY')
+        if row.get('policy_history_digest')!=policy_source:
+            raise ValueError('ARTIFACT_LOAN_POLICY_HISTORY_SOURCE_DRIFT')
+        event=[e for e in world.get('public_history',[]) if e.get('clock')==row['clock']
+               and e.get('action')==row['kind'] and e.get('actor')==row['actor']
+               and e.get('target')==row['target'] and e.get('object_ref')==obj['id']
+               and e.get('status')=='PERFORMED' and e.get('artifact_custody_ref')==row['id']]
+        claims=[c for c in world.get('material_claims',[]) if c.get('kind')=='ARTIFACT_CUSTODY'
+                and c.get('object_ref')==obj['id'] and c.get('actual_owner')==owner
+                and c.get('custody')==row]
+        if len(event)!=1 or len(claims)!=1:raise ValueError('ARTIFACT_LOAN_NO_EXACT_OCCURRENCE')
+        op=row['kind']
+        policy=_loan_charter(world,obj,row['clock']) if succession else None
+        if op=='OFFER_ARTIFACT_LOAN':
+            if ((succession and row['charter_basis']!=policy) or active
+                    or (offer and row['clock']<=offer['deadline'] and (not succession or offer['charter_basis']==policy))
+                    or holder!=owner or location!=origin):
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            charter=row['charter_basis']
+            if (type(charter) is not dict or row['charter_ref']!=charter.get('id')
+                    or row['charter_source']!=charter.get('source_ref')
+                    or type(charter.get('duration_ticks')) is not int or not 1<=charter['duration_ticks']<=3650
+                    or type(charter.get('lenders')) is not list or row['lender'] not in charter['lenders']
+                    or type(charter.get('destinations')) is not list or origin not in charter['destinations']
+                    or row['deadline']!=row['clock']+charter['duration_ticks']
+                    or row['actor']!=row['lender'] or row['target']!=row['borrower'] or row['borrower']==row['lender']):
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            offer=row
+        else:
+            basis=offer if op=='ACCEPT_ARTIFACT_LOAN' else active
+            if not basis or any(row.get(k)!=basis.get(k) for k in ('borrower','lender','deadline','charter_ref','charter_source','charter_basis')) or row['actor']!=basis['borrower']:
+                raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+            if op=='ACCEPT_ARTIFACT_LOAN':
+                if ((succession and policy!=basis['charter_basis']) or active or row['target']!=basis['lender']
+                        or row['clock']>basis['deadline'] or row['to_site']!=origin):
+                    raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                holder=row['borrower'];active=row;offer=None
+            elif op=='CARRY_ARTIFACT':
+                if (row['target']!=row['to_site'] or row['to_site'] not in basis['charter_basis']['destinations']
+                        or ((row['clock']>basis['deadline'] or (succession and policy!=basis['charter_basis'])) and row['to_site']!=origin)):
+                    raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                location=row['to_site']
+            else:
+                if row['target']!=basis['lender'] or location!=origin:raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+                holder=owner;active=None
+        if row['to_site']!=location:raise ValueError('ARTIFACT_LOAN_INVALID_TRANSITION')
+        at=row['clock'];last=row
+    if obj.get('possessor')!=holder or obj.get('location')!=location:
+        raise ValueError('ARTIFACT_LOAN_UNQUALIFIED_CUSTODY_STATE')
+    return offer,active,last
+
+def validate_artifact_custody(world,obj):
+    # Existing stationary artifacts do not need a new loan protocol. Any
+    # circulated artifact must keep the exact material history available to
+    # first consumers of its presence, condition and repair.
+    if ('custody_history' in obj or (obj.get('material_source_location') is not None
+            and world.get('institutions',{}).get(obj.get('owner'),{}).get('artifact_loan_charter') is not None
+            and (obj.get('location')!=obj['material_source_location']
+                 or obj.get('possessor')!=obj.get('owner')))):
+        _loan_state(world,obj)
+
+def qualified_borrowed_means(world, actor, location, object_ref):
+    """A particular accepted loan is a potential material means, not a motive.
+
+    This reader is used only by an explicit authored institutional use rule.
+    Ordinary circulation alone does not grant any new operation. Reuse exact
+    production/custody/occurrence and current charter owners. A retained
+    return obligation is not retained permission to use the object.
+    """
+    obj=world.get('material_objects',{}).get(object_ref)
+    if type(obj) is not dict or obj.get('id')!=object_ref:
+        return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
+    _,active,last=_loan_state(world,obj)
+    if active is None:
+        return ('NOT_MET','NO_ACCEPTED_ARTIFACT_MEANS')
+    ref=active['id']
+    if actor!=active['borrower'] or obj.get('possessor')!=actor:
+        return ('NOT_MET','ARTIFACT_MEANS_HELD_BY_OTHER',ref)
+    if obj.get('location')!=location or world.get('positions',{}).get(actor)!=location:
+        return ('NOT_MET','ARTIFACT_MEANS_NOT_PERSONALLY_SITUATED',ref)
+    if world['clock']>active['deadline']:
+        return ('NOT_MET','ARTIFACT_MEANS_LOAN_EXPIRED',ref)
+    if _loan_charter(world,obj)!=active['charter_basis']:
+        return ('NOT_MET','ARTIFACT_MEANS_CHARTER_NO_LONGER_OPERATIVE',ref)
+    return ('MET','ACTUAL_PERSONAL_BORROWED_MEANS',ref)
+
+
+def borrowed_means_boundaries(world, object_ref, start, end):
+    """Only actual retained loan and authored charter clocks; no future acts."""
+    obj=world.get('material_objects',{}).get(object_ref)
+    if type(obj) is not dict or obj.get('id')!=object_ref:return []
+    _,active,_=_loan_state(world,obj)
+    if active is None:return []
+    times={active['deadline']+1}
+    institution=world['institutions'].get(obj['owner'],{})
+    times.update(r['effective_from'] for r in institution.get('artifact_loan_charter_successions',[]))
+    return sorted(t for t in times if start<t<=end)
+
+
+def settle_artifact_custody(world,actors,attempt,location):
+    """Offer, accept, carry and deposit are distinct actual bodily acts.
+
+    An expired offer cannot be accepted; an overdue artifact does not teleport
+    home. Its custodian may return it, or leave it where it really is. Ordinary
+    MOVE does not move an object. No actor or institution is assumed to consent.
+    """
+    from .world import _qualified_members
+    from .material_conjunction import evaluate_material_conjunction
+    def denied(reason):return {'status':'BLOCKED','outcome':reason}
+    aid=attempt.actor;op=attempt.action;target=attempt.target;ref=attempt.object_ref
+    obj=world.get('material_objects',{}).get(ref)
+    if type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location or obj.get('visible') is not True:
+        return denied('ARTIFACT_NOT_PRESENT')
+    now=world['clock']+1;origin=obj['material_source_location'];dest=location
+    c=_loan_charter(world,obj,now)
+    succession=_has_loan_succession(world,obj)
+    if c is None and not succession:return denied('NO_ARTIFACT_LOAN_CHARTER')
+    offer,active,last=_loan_state(world,obj)
+    if op=='OFFER_ARTIFACT_LOAN':
+        if (c is None or active or (offer and now<=offer['deadline'] and (not succession or offer['charter_basis']==c))
+                or location!=origin or aid not in c['lenders'] or target not in actors or target==aid
+                or world['positions'].get(target)!=location):return denied('ARTIFACT_OFFER_NOT_AUTHORIZED')
+        lender=aid;borrower=target;deadline=now+c['duration_ticks']
+        contractual=c
+    else:
+        b=offer if op=='ACCEPT_ARTIFACT_LOAN' else active
+        if not b or aid!=b['borrower']:return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        return_only=bool(succession and active and b is active and b['charter_basis']!=c)
+        if b['charter_basis']!=c and not return_only:return denied('NO_OWN_QUALIFIED_ARTIFACT_LOAN')
+        contractual=b['charter_basis']  # conserve the actual accepted terms, not the new policy
+        lender=b['lender'];borrower=b['borrower'];deadline=b['deadline']
+        if op=='ACCEPT_ARTIFACT_LOAN':
+            if active or target!=lender or location!=origin or now>deadline:return denied('ARTIFACT_OFFER_NO_LONGER_AVAILABLE')
+        elif op=='CARRY_ARTIFACT':
+            if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
+                return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
+            if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
+                return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
+            site=world['sites'][target]
+            if site['access']!='public' and aid not in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION'):
+                return denied('ARTIFACT_DESTINATION_ACCESS_DENIED')
+            dest=target
+        elif op=='RETURN_ARTIFACT_LOAN':
+            if target!=lender or location!=origin:return denied('ARTIFACT_RETURN_REQUIRES_ACTUAL_DEPOSIT')
+        else:raise ValueError('ARTIFACT_LOAN_UNKNOWN_OPERATION')
+    row={'kind':op,'clock':now,'actor':aid,'target':target,'prior_ref':last['id'] if last else None,
+         'from_site':location,'to_site':dest,'charter_ref':contractual['id'],'charter_source':contractual['source_ref'],'charter_basis':copy(contractual),
+         'borrower':borrower,'lender':lender,'deadline':deadline}
+    if succession:row['policy_history_digest']=_loan_policy_source(world,obj)
+    row['id']=_custody_id(world,obj,row)
+    obj.setdefault('custody_history',[]).append(row)
+    if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower
+    elif op=='CARRY_ARTIFACT':
+        obj['location']=dest;world['positions'][aid]=dest;actors[aid]['location']=dest
+    elif op=='RETURN_ARTIFACT_LOAN':obj['possessor']=obj['owner']
+    world.setdefault('material_claims',[]).append({'kind':'ARTIFACT_CUSTODY','clock':now,
+        'object_ref':ref,'actual_owner':obj['owner'],'custody':copy(row),
+        'title_transferred':False,'grade':GRADE})
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','object_ref':ref,'custody_ref':row['id']}

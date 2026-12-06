@@ -6,9 +6,10 @@ from .types import Constitution, Situated, AccessibleEncounter, copy, GRADE
 from .organism import eligible, ACTIONS
 from .activity import eligible_activities, annotate_interactivity_relations
 from .psychodynamics import enact_currents
-from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs
+from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links
 from .plans import qualified_learned_compositions
 from .practical_difference import practical_alternatives, familiar_destination_rows
+from .historical_symbolic_means import symbolic_basis_available
 from .preproject_agency import recruit_preproject_anticipations
 from .prospective_horizon import project_trial_horizons
 from .attention_field import situate_attention
@@ -19,6 +20,8 @@ from .distributed_power import conditional_assistance_options, current_addressed
 from .practical_powers import situated_exercised_repertoire
 from .practical_inquiry import offer_actor_inquiry, notices_present
 from .institutional_procedure_learning import annotate_notice_expectations
+from .artifact_activity import projected_loan_opportunities, loan_alternatives
+from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
     material_opportunity_from_history)
@@ -50,7 +53,7 @@ def materialize(actor,world):
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
         role=actor['role'],age_days=actor['age_days'],
-        forms=copy(actor['forms']),links=copy(actor['links']),projects=copy(actor['projects']),
+        forms=copy(actor['forms']),links=qualified_relation_links(actor),projects=copy(actor['projects']),
         activity_links=copy(actor.get('activity_links',[])),
         composition_methods=copy(actor.get('composition_methods',[])),
         relational_motifs=copy(actor.get('relational_motifs',[])),
@@ -180,8 +183,12 @@ def actor_access(actor,world):
     # A publicly posted objective practice can make participation feasible
     # without implying the person already cares about this institution.
     if actor['body']['sensor'] >= .05:
-        env += [v['operation'] for v in current_institutional_opportunities(
-            world,actor['id'],location)]
+        institutional=current_institutional_opportunities(world,actor['id'],location)
+        env += [v['operation'] for v in institutional]
+        if any(v['operation']=='SIGN_HALL_PETITION' for v in institutional):
+            from .historical_collective_formation import projected_petition_opportunity
+            opportunity=projected_petition_opportunity(world,actor,location)
+            if opportunity: cues.append(opportunity)
     if any(c.get('kind')=='coactor_present' for c in cues):
         env.append('PLEDGE_CARE')
     if actor['body']['sensor'] >= .05 and can_make(world,actor['id'],location):
@@ -212,6 +219,11 @@ def actor_access(actor,world):
     if any(c.get('kind')=='visitor_vocal_partner' for c in cues):
         env.append('SING')
     env+=['REST','WAIT','ORIENT','SIGNAL']
+    # Role-scoped material alternatives: not all objective custody history.
+    loan_rows=projected_loan_opportunities(actor,world,AccessibleEncounter(
+        actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(loan_rows)
+    env.extend(c['operation'] for c in loan_rows)
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -286,14 +298,40 @@ def compose(constitution,access,limit=50):
     # present, and the form is then misrepresented as the project's cause.
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
+    def source_available(f):
+        from .historical_formation import historical_form_standing
+        if not historical_form_standing(constitution,f):return False
+        formation=f.get('historical_formation') or {}
+        changed=formation.get('changed_encounter_basis')
+        if changed is not None and not any(c.get('kind')=='material_object_present' and c.get('material_object_ref')==changed['object_ref'] for c in access.cues):return False
+        from .historical_relational_formation import relational_basis_available
+        if not relational_basis_available(constitution,access,formation.get('witnessed_relational_basis')):return False
+        from .historical_collective_formation import collective_basis_available
+        if not collective_basis_available(constitution,access,formation.get('collective_opening_basis')):return False
+        from .historical_recovery_formation import recovery_basis_available
+        if not recovery_basis_available(constitution,access,formation.get('resumed_care_basis')):return False
+        from .historical_witnessed_autonomy import autonomy_basis_available
+        if not autonomy_basis_available(constitution,access,formation.get('witnessed_autonomy_basis')):return False
+        from .historical_cross_setting import cross_setting_basis_available
+        if not cross_setting_basis_available(constitution,access,formation.get('cross_setting_concern_basis')):return False
+        from .historical_work_care import work_care_available
+        if not work_care_available(constitution,access,formation.get('work_care_basis')):return False
+        basis=formation.get('symbolic_means_basis')
+        return basis is None or symbolic_basis_available(constitution,access,basis)
     for fid,f in forms.items():
+        if not source_available(f):
+            dormant.append(fid);continue
         if f.get('lifecycle') in ('ENDED','DORMANT'):
             dormant.append(fid);continue
         if f.get('body_min',0)>constitution.body['motor']:inhibited.append(fid);continue
         if not _form_in_scope(f,access):
             dormant.append(fid);continue
         match=set(str(x).lower() for x in f.get('cues',[]))
-        if match & (cues|project_tags) or f.get('always_recruitable'):
+        # A source-qualified work/care organization recruits from the actual
+        # particular social field, before lexical cue matching. The source
+        # check above already requires independently accessible co-presence.
+        work_care=(f.get('historical_formation') or {}).get('work_care_basis')
+        if work_care or match & (cues|project_tags) or f.get('always_recruitable'):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -306,7 +344,7 @@ def compose(constitution,access,limit=50):
     qualified={fid for fid,f in forms.items()
         if f.get('lifecycle') not in ('ENDED','DORMANT')
         and f.get('body_min',0)<=constitution.body['motor']
-        and _form_in_scope(f,access)}
+        and _form_in_scope(f,access) and source_available(f)}
     valid_links=[link for link in situated_relation_links(constitution.links,access.location)
         if link.get('source') in forms and link.get('target') in forms
         and (not link.get('contexts') or access.location in link['contexts'])]
@@ -319,6 +357,8 @@ def compose(constitution,access,limit=50):
 
     closure=_positive_reachability(positive,qualified)
 
+    indirect_reached=set()
+
     def joint_recruitment(start,blocked=frozenset()):
         """Qualified link/motif closure, with no hidden mutable actor state."""
         reached=closure(start,blocked)
@@ -328,7 +368,7 @@ def compose(constitution,access,limit=50):
             projected=derive_relational_metabolism(
                 constitution,access,
                 {fid:forms[fid] for fid in sorted(reached)},
-                set(inhibited)|set(blocked))
+                set(blocked)&indirect_reached)
             proposed=set()
             for route in projected['recruitment_candidates']:
                 target=route['target_form']
@@ -346,8 +386,9 @@ def compose(constitution,access,limit=50):
     # no-inhibition contexts formerly evaluated this closure three times.
     joint_recruitment=_same_composition_recruitment(joint_recruitment)
     potentially_active,_=joint_recruitment(seed)
+    indirect_reached.update(potentially_active)
     conservative_veto={link['target'] for link in negative
-                       if link['source'] in potentially_active}
+                       if link['source'] in potentially_active and link['target'] in potentially_active}
     # Only the graph among genuinely reachable forms can discriminate the
     # acyclic A inhibits B inhibits C case. Absent/cyclic forms cannot be
     # self-authorized as a stable victor of psychic contradiction.
@@ -379,14 +420,19 @@ def compose(constitution,access,limit=50):
         # Support-dependent inhibitors therefore cannot manufacture actions.
         surviving,_=joint_recruitment(seed,stratified)
         surviving_veto={link['target'] for link in negative
-                        if link['source'] in surviving}
+                        if link['source'] in surviving and link['target'] in potentially_active}
         if surviving_veto==stratified:
             vetoed=stratified
 
     inhibited.extend(sorted(vetoed))
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
-    relational=derive_relational_metabolism(constitution,access,active,vetoed)
+    relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
+    for fid,f in active.items():
+        if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
+            currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
+                'ref':fid,'basis_ref':basis['id'],'not_actor_conscious_intent':True,
+                'presemantic_particular_social_field':True,'grade':GRADE})
     partition_refs=[]
     for link in valid_links:
         if link.get('relation')=='QUARANTINES_FROM' and link['source'] in active:
@@ -708,6 +754,15 @@ def compose(constitution,access,limit=50):
             actions.setdefault(action,{'action':action,'score':.045,
                 'basis':['ACTUAL_ADDRESSED_MEETING_SIGN'],
                 'opportunity':'PARTICULAR_TIME_BOUND_MEETING_NOT_ASSUMED_DUTY'})
+    for operation in sorted(ARTIFACT_LOAN_ACTIONS):
+        if operation in access.affordances and loan_alternatives(constitution,access,operation):
+            actions.setdefault(operation,{'action':operation,'score':.075,
+                'basis':['PARTICULAR_ACTOR_ACCESSIBLE_ARTIFACT_COURSE'],
+                'opportunity':'MATERIAL_CULTURAL_CIRCULATION_NOT_ASSENT'})
+    # A pre-existing abstract project cannot create a material object binding.
+    for operation in ARTIFACT_LOAN_ACTIONS:
+        if operation in actions and not loan_alternatives(constitution,access,operation):
+            del actions[operation]
     for a,q in actions.items():
         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
             q['score']*=.45
@@ -733,7 +788,7 @@ def compose(constitution,access,limit=50):
     # focal, costly practical consideration. Tacit recruited psychology used
     # original access; only deliberate means/beneficiary binding uses the
     # presently nominated, scarce attentional field.
-    attention=situate_attention(constitution,access,historical=historical)
+    attention=situate_attention(constitution,access,historical=historical,active_forms=active)
     cross_object=attention['frame'].get('cross_object_attention',[])
     currents+=copy(cross_object)
     # Attach actor/clock/project-specific practical ALTERNATIVES beneath the
@@ -768,6 +823,11 @@ def compose(constitution,access,limit=50):
         if option['action'] in MEETING_ACTIONS:
             option['practical_alternatives']=meeting_options(
                 constitution,attention['focus_access'],option['action'])
+        if option['action'] in ARTIFACT_LOAN_ACTIONS:
+            # Specific custody operations require explicit issued object/party.
+            # This route is a situated possibility, not an inferred project.
+            option['practical_alternatives']=loan_alternatives(constitution,access,option['action'])
+            option['project_courses']=[]
         annotate_material_alternatives(option,invested)
         if option['action']=='INSPECT':
             for alt in option['practical_alternatives']:

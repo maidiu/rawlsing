@@ -11,7 +11,7 @@ First reader: existing constitution practical alternatives and semantic choice.
 This is a sourcefree fictional policy, not a universal preference for truth,
 a measured updating law, or an imported theory of conscious reflection.
 """
-from .types import GRADE, copy, stable_id
+from .types import GRADE, copy, stable_id, digest
 
 
 def source_qualified_appraisal_candidates(actor, experience, event_ref):
@@ -577,3 +577,179 @@ def possible_self_expression_affects(actor, experience, event_ref):
              'cue_terms':copy(aff['basis']['cue_terms']),
              'expressive_operation':'SPEAK',
              'not_conscious_self_explanation_or_observer_interpretation':True}]
+
+
+# H25: a historically exercised affect can become an ingredient of a different
+# undertaking. This bounded reader covers the ordinary appraised activity
+# family (including shared origins), not every expressive/embodied affect.
+def _history(owner, key):
+    return owner.get(key, []) if isinstance(owner, dict) else getattr(owner,key,[])
+
+
+def _one(rows):
+    return rows[0] if len(rows)==1 else None
+
+
+def _affect_history(owner, expectation, aff, seen=frozenset()):
+    """Qualify the original appraisal and received sign, not current assent.
+
+    Later appraisal, project dormancy or absence of the old situation does
+    not erase a genuinely lived source. This is not proof of its truth.
+    """
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    b=aff.get('basis',{}); ident=aff.get('id')
+    if (not ident or ident in seen or b.get('formation_source') is not None
+            or aff.get('actor')!=aid or expectation.get('actor')!=aid
+            or aff.get('expectation_ref')!=expectation.get('id')
+            or b.get('expectation_ref')!=expectation.get('id')
+            or aff.get('project_ref')!=expectation.get('project_id')
+            or b.get('project_ref')!=expectation.get('project_id')
+            or b.get('origin_event_ref')!=expectation.get('origin_event')
+            or b.get('current_event_ref')!=aff.get('origin_event_ref')
+            or ident!=stable_id('activity_affect',{'actor':aid,'basis':b})):
+        return False
+    paths=_history(owner,'evidence_paths')
+    def path(event):
+        return _one([(i,p) for i,p in enumerate(paths) if p.get('event')==event])
+    origin=path(expectation.get('origin_event')); prior=path(b.get('appraisal_event_ref')); current=path(b.get('current_event_ref'))
+    appraisal=_one([a for a in expectation.get('appraisal_history',[])
+                    if a.get('event')==b.get('appraisal_event_ref') and a.get('perceived_cue_ref')==b.get('appraisal_cue_ref')])
+    if (not origin or not prior or not current or not appraisal or not origin[0]<prior[0]<current[0]
+            or origin[1].get('experience_ref')!=expectation.get('origin_experience_ref')
+            or origin[1].get('purpose_status') not in ('ACTOR_POLICY_SELECTED_PROJECT_COURSE','ACTOR_POLICY_SELECTED_MULTIPLE_PROJECT_COURSES')
+            or expectation.get('project_id') not in origin[1].get('selected_project_refs',[])
+            or (expectation.get('shared_selected_operation_ref') or expectation.get('practical_option_id'))!=origin[1].get('practical_option_ref')
+            or prior[1].get('experience_ref')!=appraisal.get('experience_ref')
+            or b.get('actor_appraisal')!=appraisal.get('appraisal')
+            or appraisal.get('appraisal') not in ('ACTOR_INTERPRETS_SUPPORTED','ACTOR_INTERPRETS_DISAPPOINTED','MEANING_UNRESOLVED')
+            or not set(b.get('cue_terms',[]))
+            or not set(b['cue_terms'])<=set(t.casefold() for t in expectation.get('anticipated_difference',{}).get('sign_tags',[]))
+            or not set(t.casefold() for t in expectation.get('anticipated_difference',{}).get('sign_tags',[])) & set(appraisal.get('appraised_sign_tags',[]))
+            or b.get('appraisal_cue_ref') not in prior[1].get('received_cue_refs',[])
+            or b.get('appraisal_cue_ref') not in appraisal.get('actual_received_sign_refs',[])
+            or current[1].get('experience_ref')!=b.get('current_experience_ref')
+            or b.get('current_cue_ref') not in current[1].get('received_cue_refs',[])
+            or b.get('current_cue_ref') in prior[1].get('received_cue_refs',[])):
+        return False
+    if expectation.get('shared_selected_operation_ref') is not None and (
+            expectation['shared_selected_operation_ref']!=origin[1].get('practical_option_ref')
+            or expectation.get('shared_selected_project_refs')!=origin[1].get('selected_project_refs')):return False
+    target=b.get('object_affect_ref')
+    if target is None:return aff.get('depth')==1
+    pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])
+               if a.get('id')==target])
+    if not pair or aff.get('depth')!=2 or pair[1].get('depth')!=1:return False
+    other,parent=pair;parent_path=path(parent.get('origin_event_ref'))
+    shared=(expectation.get('shared_selected_operation_ref') is not None
+            and expectation['shared_selected_operation_ref']==other.get('shared_selected_operation_ref')
+            and expectation.get('origin_event')==other.get('origin_event'))
+    return bool(parent_path and parent_path[0]<current[0] and (other['id']==expectation['id'] or shared)
+                and _affect_history(owner,other,parent,seen|{ident}))
+
+
+def freeze_exercised_affect_candidates(selection):
+    """Only the explicitly selected alternative, not all offered courses."""
+    if (selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or selection.get('possible_end_trial') or not selection.get('option_id')
+            or not isinstance(selection.get('project_id'),str)):return []
+    rows=[r for r in selection.get('selected_course_affects_analytic_only',[])
+          if r.get('option_id')==selection['option_id'] and r.get('project_id')==selection.get('project_id')]
+    if len(rows)!=1:return []
+    return [{'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':rows[0]['project_id'],
+             'option_ref':rows[0]['option_id']} for a in rows[0]['affects']
+            if a.get('depth')==2 and a.get('basis',{}).get('formation_source') is None]
+
+
+def exercised_affect_source_rows(owner, location, before_clock, episode_refs=None):
+    from .historical_symbolic_means import performed_episode
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    paths=_history(owner,'evidence_paths');rows=[]
+    if type(before_clock) is not int or type(location) is not str:return []
+    bearing={p.get('event') for p in paths if p.get('selected_exercised_affect_candidates_analytic_only')}
+    if not bearing:return []
+    # Only examine episodes with compact settled selection receipts. An old
+    # source is not discarded merely because newer activities occurred.
+    by_event={}
+    for p in paths:
+        ev=p.get('event')
+        if ev in bearing:by_event[ev]=None if ev in by_event else p
+    view={'id':aid,'evidence_paths':paths,'participation_history':_history(owner,'participation_history')}
+    for ep in _history(owner,'lived_genesis_episodes'):
+        if (ep.get('event_ref') not in bearing or ep.get('actor')!=aid or ep.get('location')!=location or type(ep.get('clock')) is not int
+                or ep['clock']>=before_clock or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or ep.get('selected_possible_end_trial_ref') or len(ep.get('selected_project_refs',[]))!=1
+                or (episode_refs is not None and ep.get('id') not in episode_refs)):continue
+        ev=ep['event_ref'];ex=ep['experience_ref'];pid=ep['selected_project_refs'][0];op=ep.get('actor_felt_attempt')
+        path=by_event.get(ev)
+        if (not path or path.get('experience_ref')!=ex or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                or path.get('selected_project_refs')!=[pid] or path.get('practical_option_ref')!=ep.get('selected_practical_option_ref')
+                or not path.get('selected_exercised_affect_candidates_analytic_only') or not performed_episode(view,ep)):
+            continue
+        if ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex}):continue
+        project=_one([p for p in _history(owner,'projects') if p.get('id')==pid])
+        if not project:continue
+        own=_one([h for h in project.get('operational_history',[]) if h.get('event')==ev and h.get('operation')==op
+                  and h.get('project')==pid and h.get('performed_status')=='PERFORMED'
+                  and h.get('selected_at_actor_attempt') is True and h.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'])
+        if not own:continue
+        for w in path['selected_exercised_affect_candidates_analytic_only']:
+            pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])
+                       if a.get('id')==w.get('affect_ref')])
+            if (not pair or w.get('project_ref')!=pid or w.get('option_ref')!=path.get('practical_option_ref')
+                    or pair[1].get('project_ref')!=pid or pair[1].get('depth')!=2 or digest(pair[1])!=w.get('affect_digest')
+                    or pair[1]['basis'].get('location')!=location or not _affect_history(owner,*pair)):
+                continue
+            origin=_one([i for i,p in enumerate(paths) if p.get('event')==pair[1]['origin_event_ref']])
+            index=next(i for i,p in enumerate(paths) if p is path)
+            if origin is None or origin>=index:continue
+            received=sorted(set(ep.get('received_sign_refs',[])) & set(path.get('received_cue_refs',[])))
+            if not received:continue
+            b={'actor':aid,'affect_ref':pair[1]['id'],'affect_digest':w['affect_digest'],'project_ref':pid,
+               'episode_ref':ep['id'],'event_ref':ev,'experience_ref':ex,'operation':op,'location':location,
+               'as_of_clock':before_clock,'episode_digest':digest(ep),'selection_digest':digest(w),
+               'operational_receipt_digest':digest(own),'received_sign_refs':received,
+               'not_causal_choice_or_new_means_grant':True,'grade':GRADE}
+            rows.append((ep['clock'],{'id':stable_id('exercised_activity_affect_source',b),**b}))
+    return [r for _,r in sorted(rows,key=lambda v:(v[0],v[1]['id']),reverse=True)]
+
+
+def _affect_receiving_episode(owner,event,experience_ref):
+    from .historical_symbolic_means import performed_episode
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    paths=_history(owner,'evidence_paths')
+    ep=_one([e for e in _history(owner,'lived_genesis_episodes')
+             if e.get('actor')==aid and e.get('event_ref')==event and e.get('experience_ref')==experience_ref])
+    if (not ep or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience_ref})
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('selected_possible_end_trial_ref') or not ep.get('selected_practical_option_ref')
+            or not performed_episode({'id':aid,'evidence_paths':paths,'participation_history':_history(owner,'participation_history')},ep)):
+        return None
+    return ep
+
+
+def possible_exercised_affect_sources(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or not experience.get('participated') or (experience.get('own_practical_selection') or {}).get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or (experience.get('own_practical_selection') or {}).get('possible_end_trial')):return []
+    rows=exercised_affect_source_rows(actor,experience['location'],experience['clock'])
+    if not rows or not _affect_receiving_episode(actor,event_ref,experience['ref']):return []
+    # A distinct actual activity is the receiving occasion; no self-confirming
+    # re-description of the same performed operation as a new purpose.
+    result=[];seen=set()
+    for r in rows:
+        if r['operation']==experience.get('own_action') or r['affect_ref'] in seen:continue
+        seen.add(r['affect_ref']);result.append(r)
+        if len(result)==8:break
+    return result
+
+
+def exercised_affect_uses_standing(owner, formation):
+    claim=formation.get('exercised_affect_source_ref');use=formation.get('exercised_affect_use')
+    if claim is None and use is None:return True
+    if (not isinstance(claim,str) or not isinstance(use,dict) or claim!=use.get('id')
+            or use.get('episode_ref') not in {e['ref'] for e in formation.get('prior_episodes',[])}):return False
+    ep=_affect_receiving_episode(owner,formation.get('event'),formation.get('experience_ref'))
+    if (not ep or ep.get('location')!=use.get('location') or ep.get('clock')!=use.get('as_of_clock')
+            or ep.get('actor_felt_attempt')==use.get('operation') or not formation.get('received_signs')
+            or not {r.get('ref') for r in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
+    return use in exercised_affect_source_rows(owner,use.get('location'),use.get('as_of_clock'),[use.get('episode_ref')])

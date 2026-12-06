@@ -48,6 +48,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
             continue
         if end.get('status') != 'POSSIBLE_NOT_ACQUIRED_MOTIVE':
             continue
+        from .historical_new_direction import direction_basis_available,KIND
+        direction=end.get('incidental_object_end_basis') or {}
+        if not direction_basis_available(constitution,direction,access.location):continue
         private_ground=private_end_ground(constitution.memories,end,constitution.actor,
                                            access.location,constitution.clock,history=constitution)
         if not (end.get('origin_event') and end.get('experience_ref')
@@ -99,6 +102,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
         elif not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
             continue
         means = end.get('possible_means', [])
+        if direction.get('relation_kind')==KIND:means=['INSPECT']
         if not isinstance(means, list):
             continue
         # A new means is a one-trial local possibility, not a mutation of
@@ -131,6 +135,14 @@ def project_trial_horizons(constitution, access, candidate_actions,
             option = op_index.get(operation)
             if not option:
                 continue
+            if direction.get('relation_kind')==KIND and not any(
+                    a.get('project_id') is None and a.get('operation')==operation
+                    and a.get('world_request',{}).get('material_object_ref')==source_object
+                    for a in option.get('practical_alternatives',[])):
+                continue
+            if operation=='MAKE_OBJECT' and source_object is not None:
+                from .historical_productive_source import source_standing
+                if not source_standing(constitution,end):continue
             # An R34 novel-means bridge is consumed only by its own new
             # operation, never by an unrelated original-cue trial.
             op_bridge=bridge if bridge_operation in (None,operation) else None
@@ -296,6 +308,10 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         if (not ground or trial.get('private_rehearsal_ref')!=ground['id']
                 or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):
             raise ValueError('PRIVATE_END_TRIAL_UNQUALIFIED_REHEARSAL')
+    from .historical_new_direction import direction_basis_available,KIND
+    direction=end.get('incidental_object_end_basis') or {}
+    if direction.get('relation_kind')==KIND and (not direction_basis_available(actor,direction,experience.get('location')) or trial['operation']!='INSPECT' or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):
+        raise ValueError('NEW_DIRECTION_TRIAL_UNQUALIFIED')
     novel=trial['operation'] not in end.get('possible_means',[])
     if novel:
         matches=[b for b in actor.get('functional_bindings',[])
@@ -352,6 +368,14 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         'not_a_conscious_self_report': True,
         'grade': GRADE,
     }
+    if (trial['operation']=='MAKE_OBJECT' and trial.get('source_material_object_ref') is not None
+            and experience.get('status')=='PERFORMED'):
+        products=[c for c in experience.get('perceived_cues',[]) if c.get('kind')=='performed_make_object'
+                  and c.get('source_actor')==actor['id'] and isinstance(c.get('material_object_ref'),str)
+                  and c['material_object_ref']!=trial['source_material_object_ref']]
+        if len(products)==1:
+            witness['personally_received_produced_object_ref']=products[0]['material_object_ref']
+            witness['produced_object_cue_ref']=products[0]['id']
     if trial.get('selected_human_food_offer_ref') is not None:
         selected=experience.get('own_practical_selection') or {}
         if (selected.get('selected_human_food_offer_ref')!=trial['selected_human_food_offer_ref']

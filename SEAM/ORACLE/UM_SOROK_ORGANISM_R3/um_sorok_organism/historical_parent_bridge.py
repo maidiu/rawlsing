@@ -99,19 +99,22 @@ def actor_only_interview_packet(actor, instrument, world=None):
         raise ValueError('BLIND_INTERVIEW_ACTOR_NOT_ADULT')
     if type(instrument) is not list or any(type(q) is not str for q in instrument):
         raise ValueError('BLIND_INTERVIEW_INVALID_INSTRUMENT')
+    from .bounded_adult_history import adult_basis_available
     retained={}
     for fid,f in actor.get('forms',{}).items():
         if type(f) is not dict:continue
         # The fallback adult constructor literally encodes the response in
         # MEDIATOR content. Removing its answer key alone is insufficient.
-        if 'asserted_answer' in f or f.get('object') in instrument:
+        if ('asserted_answer' in f or f.get('object') in instrument or
+                not adult_basis_available(actor,f.get('adult_historical_basis'))):
             continue
         retained[fid]=copy(f)
     operative={
         'actor_id':actor['id'],'age_days':actor.get('age_days'),
         'body':copy(actor['body']),
         'acquired_non_questionnaire_forms':retained,
-        'activities':copy(actor.get('projects',[])),
+        'activities':[copy(p) for p in actor.get('projects',[])
+                      if adult_basis_available(actor,p.get('adult_historical_basis'))],
         'links':[copy(l) for l in actor.get('links',[])
                  if l.get('source') in retained and l.get('target') in retained],
         'experienced_participation':copy(actor.get('participation_history',[])[-96:]),

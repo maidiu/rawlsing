@@ -41,6 +41,10 @@ def retain_personal_object_encounter(actor,experience,event_ref):
             'actor_love_shame_valuation':'NOT_ESTABLISHED',
             'grade':GRADE,
         }
+        if cue.get('kind') in ('performed_accept_artifact_loan','performed_return_artifact_loan'):
+            # Actual received outward source only, not complete custody history.
+            row.update(received_source_actor=cue.get('source_actor'),
+                       received_clock=cue.get('clock'),received_location=cue.get('location'))
         actor.setdefault('object_encounters',[]).append(row)
         receipts.append({'kind':'RETAIN_OBJECT_ENCOUNTER','ref':rid,
                          'material_object_ref':obj,'grade':GRADE})
@@ -93,6 +97,10 @@ def admit_material_investment(actor,experience,event_ref,candidate):
            x.get('event_ref')==event_ref]
     if not prior:
         raise ValueError('OBJECT_INVESTMENT_NO_ACTUAL_PERSONAL_SOURCE')
+    reciprocal=None
+    if 'reciprocal_material_basis_ref' in candidate or 'personal_meaning' in candidate:
+        from .historical_productive_reciprocity import qualify_reciprocal_material_meaning
+        reciprocal=qualify_reciprocal_material_meaning(actor,experience,event_ref,candidate)
     # Admit incompatible affects separately; no forced coherent 'true attitude'.
     record={
         'id':stable_id('material_investment',{'actor':actor['id'],
@@ -109,6 +117,9 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         'status':'ACTIVE','sourcefree_semantic_hypothesis':True,
         'grade':GRADE,
     }
+    if reciprocal is not None:
+        record.update(reciprocal_material_basis=reciprocal,personal_meaning=candidate['personal_meaning'],
+                      personal_meaning_not_verified_explanation=True)
     if any(x.get('id')==record['id'] for x in actor.get('material_investments',[])):
         raise ValueError('OBJECT_DUPLICATE_INVESTMENT')
     actor.setdefault('material_investments',[]).append(record)
@@ -127,6 +138,14 @@ def recruit_material_investments(constitution,access):
     admitted=[x for x in getattr(constitution,'material_investments',[])
               if x.get('material_object_ref') in present
               and x.get('status')=='ACTIVE']
+    from .historical_productive_reciprocity import reciprocal_basis_standing
+    admitted=[x for x in admitted if ('reciprocal_material_basis' not in x and 'personal_meaning' not in x)
+              or (isinstance(x.get('reciprocal_material_basis'),dict)
+                  and isinstance(x.get('personal_meaning'),str) and bool(x['personal_meaning'].strip())
+                  and x['reciprocal_material_basis'].get('material_object_ref')==x.get('material_object_ref')
+                  and x.get('actor')==constitution.actor
+                  and x['reciprocal_material_basis'].get('location')==access.location
+                  and reciprocal_basis_standing(constitution,x['reciprocal_material_basis']))]
     groups={}
     for x in admitted:
         groups.setdefault(x['material_object_ref'],[]).append(x)
@@ -180,6 +199,10 @@ def annotate_material_alternatives(option,invested):
             'SUSTAIN' in alt['acquired_object_orientations'] and
             'WITHHOLD' in alt['acquired_object_orientations'])
         alt['not_a_world_permission_or_actor_self_report']=True
+        meanings=[{'investment_ref':r['id'],'personal_meaning':r['personal_meaning'],
+                   'orientation':r['orientation'],'not_verified_causal_explanation':True}
+                  for r in rows if 'reciprocal_material_basis' in r]
+        if meanings:alt['acquired_reciprocal_material_meanings']=meanings
     return option
 
 

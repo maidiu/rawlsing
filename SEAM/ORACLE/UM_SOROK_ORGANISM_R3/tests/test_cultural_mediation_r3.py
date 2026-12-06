@@ -19,6 +19,7 @@ from um_sorok_organism.cultural_mediation import (
     choose_culturally_situated_object_inquiry,
     possible_reference_revision,admit_reference_revision)
 from um_sorok_organism.development import admit,InvalidDevelopment
+from um_sorok_organism.material_investments import retain_personal_object_encounter
 from um_sorok_organism.runtime import ConstitutiveRuntime
 
 SEED={"source_ref":"SOURCEFREE_FICTIONAL_PARENT_NOT_PYAT",
@@ -154,25 +155,81 @@ class SourceSpecificCulture(unittest.TestCase):
         seen=heard_experience(n,w)
         conserve_personally_heard_reference(n,seen,"world:speech",w)
         own=inspected_experience(n,w,2)
+        # Mirror runtime ordering: retain the personally exercised material
+        # encounter before admitting the cultural practice. The detached
+        # fixture is not itself a ledger-backed world execution.
+        retain_personal_object_encounter(n,own,"world:inspect")
         admit(n,own,"world:inspect",possible_cultural_object_inquiry(
             n,own,"world:inspect"))
+        original=copy.deepcopy(n["cultural_reference_practices"][0])
+        access=AccessibleEncounter(actor="nadia",world_clock=2,
+            location="home",cues=[{"id":"visible:a",
+                "kind":"material_object_present",
+                "material_object_ref":"artifact:a"}],
+            affordances=["INSPECT"],access_receipts=[])
+        alternatives=cultural_object_alternatives(
+            materialize(n,w),access,{"action":"INSPECT"})
+        selected=choose_culturally_situated_object_inquiry([{
+            "action":"INSPECT","practical_alternatives":alternatives}])
+        self.assertIsNotNone(selected)
+        issued=[q for q in alternatives
+                if q["option_id"]==selected["practical_option_id"]]
+        self.assertEqual(len(issued),1)
+        choice=issued[0]
+        self.assertEqual(choice["cultural_reference_ref"],original["id"])
+        self.assertEqual(choice["as_of_clock"],2)
         failed={"actor":"nadia","clock":3,"ref":"private:failed",
+                "location":"home",
                 "own_action":"INSPECT","status":"PARTIAL",
                 "felt_enactment":{"attempted_operation":"INSPECT",
                                   "objective_result_not_inferred":True},
                 "participated":True,"perceived_cues":[],
                 "own_practical_selection":{"world_request":{
                     "operation":"INSPECT","material_object_ref":"artifact:a"}}}
+        # Preserve the original incomplete fixture as a negative, even when
+        # exactly one cultural practice points at the material object.
+        before=copy.deepcopy(n)
+        self.assertEqual(possible_reference_revision(
+            n,failed,"world:lost_object"),[])
+        qualified=copy.deepcopy(failed)
+        qualified["own_practical_selection"]=copy.deepcopy(choice)
         revisions=possible_reference_revision(
-            n,failed,"world:lost_object")
+            n,qualified,"world:lost_object")
         self.assertEqual(len(revisions),1)
-        admit(n,failed,"world:lost_object",revisions)
+        self.assertEqual(revisions[0]["practice_ref"],original["id"])
+        # Exact choice, temporal identity, and both lived source records
+        # are necessary. A same-object or forged proposal must not revise.
+        for key,value in [("actor","father"),("as_of_clock",3),
+                          ("cultural_reference_ref","invented"),
+                          ("option_id","invented")]:
+            with self.subTest(forged_selection=key):
+                bad=copy.deepcopy(qualified)
+                bad["own_practical_selection"][key]=value
+                self.assertEqual(possible_reference_revision(
+                    n,bad,"world:lost_object"),[])
+        for key in ("cultural_demonstrations","object_encounters"):
+            with self.subTest(severed_source=key):
+                severed=copy.deepcopy(n)
+                severed[key]=[]
+                self.assertEqual(possible_reference_revision(
+                    severed,qualified,"world:lost_object"),[])
+        forged=dict(revisions[0],practice_ref="invented")
+        with self.assertRaises(InvalidDevelopment):
+            admit(n,qualified,"world:lost_object",[forged])
+        self.assertEqual(n,before)
+        admit(n,qualified,"world:lost_object",revisions)
         row=n["cultural_reference_practices"][0]
         self.assertEqual(row["status"],
                          "SUSPENDED_AFTER_FAILED_OBJECT_INQUIRY")
         self.assertEqual(row["source_event_refs"],
                          ["world:speech","world:inspect"])
         self.assertEqual(len(row["revisions"]),1)
+        self.assertEqual(row["revisions"][0]["prior_status"],original["status"])
+        self.assertEqual({k:v for k,v in row.items()
+                          if k not in ("status","revisions")},
+                         {k:v for k,v in original.items()
+                          if k not in ("status","revisions")})
+
 
 
 class JoinedNadiaWorld(unittest.TestCase):
