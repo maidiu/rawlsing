@@ -5457,7 +5457,28 @@
     "db_sha256": "ad9d27b9e6d367c6132c2543ba60a243a5df1e2a04b4b2c32bb6cef3d6e1403f",
     "db_bytes": 122994688,
     "payloads": 928,
-    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK_CMP_SHA256_ALL_LOCAL_PAYLOADS_AUTHENTICATED"
+    "readback": "BYTE_IDENTICAL_LIBRARY_READBACK_CMP_SHA256_ALL_LOCAL_PAYLOADS_AUTHENTICATED",
+    "github_transport": {
+      "carrier_branch": "archive/neighbor-mine-portable",
+      "carrier_commit": "7084ccaa2225e46c4dc16baf4c4b31f834b14d3d",
+      "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/PACKAGE.json",
+      "index_blob": "4eeee03f0937b9b1d86480cc9b0ce13abaac4d20",
+      "source_common_head": "8e8215d6c3456926547040f6c8081b21a66fe2b6",
+      "source_common_status_blob": "3b435536d2dbfa32ae467bd47c56b197f0a503c4",
+      "package_sha256": "2fa118bb9cb5c696b8cb3be6b52a39718c0396bd92b6804b5dc384222ab3ff85",
+      "source_archive_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+      "workflow_run": 47663343612,
+      "artifact_id": 15992379840,
+      "hosted_grade": "GITHUB_ONLY_EXACT_PACKAGE_REASSEMBLY_AND_NATIVE_FRONTIER_EXECUTED",
+      "prior_artifact_download_readback": {
+        "carrier_commit": "4f65b929f3955516e550e07f3df34e61667aeb89",
+        "run": 47663236627,
+        "artifact_id": 15993551550,
+        "outer_crc": "OK",
+        "both_archive_sha256": "MATCH"
+      },
+      "limits": "Transport only; no native judgment, independent acceptance or protected promotion. Account 2 access not yet observed. Every successor requires exact matching carrier publication and receipt; artifact is expiring convenience, committed bytes durable."
+    }
   },
   "programma_receiving_proposal": {
     "status": "PENDING_GUIDE_INTEGRATION__HQ_CURRENTNESS_HOLD",
