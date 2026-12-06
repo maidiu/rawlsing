@@ -131,3 +131,30 @@ jobs:
             generation) python $opt -m unittest -v test_modern_generation_port_r28 test_joined_generation_r33 test_live_turn_r38 test_rich_formation_r44 test_continuing_life_r52 ;;
           esac
           git diff --exit-code HEAD
+
+  c03-cultural-revision:
+    if: github.ref_name == 'agent/convergence-c03-h22-h23-r4a-20261205-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact inherited cultural fixture and H22 actual two-reference court
+        env:
+          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH
+          MODE: ${{ matrix.mode }}
+        run: |
+          git rev-parse HEAD HEAD^{tree}
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          opt=""
+          if [ "$MODE" = optimized ]; then opt="-O"; fi
+          python $opt -m unittest -v test_cultural_mediation_r3 test_h22_m1_particular_reference_reconstitution
+          git diff --exit-code HEAD
