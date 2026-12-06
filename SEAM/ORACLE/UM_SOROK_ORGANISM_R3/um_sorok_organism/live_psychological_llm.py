@@ -1017,6 +1017,17 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
             req=self._compile_profile_wire("developmental_checkpoint",request,_CHECKPOINT_INSTRUCTIONS,request,req)
+            if self.inference_profile is not None and self.inference_profile.checkpoint_context_reuse:
+                from .inference_handoffs import compile_checkpoint_context_references, _CHECKPOINT_CONTEXT_REUSE_RULES
+                projection=compile_checkpoint_context_references(request)
+                if "checkpoint_context_references" in projection:
+                    trial=self._compile_profile_wire("developmental_checkpoint",request,
+                        _CHECKPOINT_INSTRUCTIONS+_CHECKPOINT_CONTEXT_REUSE_RULES,projection,req)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]="CHECKPOINT_EXACT_CONTEXT_REFERENCES"
+                        receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
+                        receipt["alias_count"]=len(projection["checkpoint_context_references"])
             receipt["instruction_bytes"]=len(_CHECKPOINT_INSTRUCTIONS.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("developmental_checkpoint",request,req,receipt)
