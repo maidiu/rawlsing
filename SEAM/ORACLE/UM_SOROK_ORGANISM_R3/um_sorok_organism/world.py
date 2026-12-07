@@ -16,7 +16,8 @@ from .material_objects import (
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
-                                   settle_selected_self_meal)
+                                   settle_selected_self_meal, plan_detailed_food_production, commit_food_production,
+                                   food_production_contract)
 from .food_access_struggle import (
     contribute_food_petition,can_draw_shared_food)
 from .food_power_reproduction import (
@@ -913,11 +914,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='WORK':
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
+        production_model=food_production_contract(world,loc)
         if unqualified:
             # Neither a missing issuer nor a mismatched owner converts an
             # institutionally controlled worksite into unowned production.
             status='BLOCKED';output='MATERIAL_CONTROLLER_UNQUALIFIED'
         elif controller==aid:
+            if production_model is not None and world['clock']>=production_model['effective_from']:
+                raise ValueError('FOOD_PRODUCTION_REQUIRES_INDEPENDENT_EMPLOYER')
             # Self-controlled production is not a transfer of wages between
             # independent parties. Preserve the real performed activity and
             # stock change without minting a bogus employer-to-self salary.
@@ -943,14 +947,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             # Qualify material and monetary deltas BEFORE any persisted write.
             # Rounding separately validated operands does not guarantee a real
             # debit, credit or added stock at large magnitudes.
-            stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
+            production=plan_detailed_food_production(world,loc,aid)
+            stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA') if production is None else None
             employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
             worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
-            site['stock']=stock_next
+            if production is None:site['stock']=stock_next
+            else:production_row=next(iter(commit_food_production(world,production).values()))
             world['accounts'][controller]=employer_next
             world['accounts'][aid]=worker_next
             regime=world.get('work_regimes',{}).get(loc)
-            claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2,
+            claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2 if production is None else 0,
+                   **({'food_production':production_row} if production is not None else {}),
                    'controller':controller,'wage':paid,'wage_due':due,
                    'wage_unpaid':unpaid,'worker_control_of_output':False,
                    **({'work_regime_ref':regime['id']} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})}
@@ -961,7 +968,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 retain_wage_arrears(world,{'clock':world['clock'],
                     'worker':aid,'controller':controller,'site':loc,
                     'amount':unpaid,'material_claim_index':len(world['material_claims'])},regime)
-            output='PRODUCED_GOODS_CONTROLLED_BY_OTHER'
+            output=('PRODUCED_GOODS_CONTROLLED_BY_OTHER' if production is None or production_row['food_output_units']>0
+                    else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
             site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
@@ -1366,7 +1374,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # produced one; a blocked WORK attempt or a non-employer site does not.
     last_claim=world.get('material_claims',[])[-1] if world.get('material_claims') else None
     claim_ref=(len(world['material_claims']) if attempt.action=='WORK' and
-               output=='PRODUCED_GOODS_CONTROLLED_BY_OTHER' and last_claim and
+               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT') and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,

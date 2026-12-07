@@ -185,6 +185,8 @@ def passage(world,actors,days,processes=None):
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
        'wage_period_refs':allocation_receipt['wage_period_refs'],
+       **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}
+          if allocation_receipt.get('food_production_period_refs') else {}),
        'material_feeding_period_refs':allocation_receipt[
            'material_feeding_period_refs'],
        'material_feeding_shortfall_refs':allocation_receipt[

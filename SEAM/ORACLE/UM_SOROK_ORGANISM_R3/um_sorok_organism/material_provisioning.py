@@ -758,3 +758,127 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
         "grade":GRADE})
     return {"status":"PERFORMED","outcome":"MATERIAL_FOOD_GIVEN",
             "material_feeding_ref":identity}
+
+
+# A finite institutional food-production model. Generic material stock is an
+# explicitly authored input to this particular process, not food or money.
+# The same contract governs detailed labor and aggregate labor. It never
+# supplies worker consent, title, an extra wage, a personally lived event or
+# a nutritional benefit merely because output exists.
+FOOD_PRODUCTION_POLICY = 'SOURCEFREE_FINITE_STOCK_TO_FOOD_R1'
+
+
+def food_production_contract(world, location):
+    from .world import _effective_material_controller
+    from .types import digest
+    site=world['sites'][location]
+    model=site.get('food_production')
+    histories=[r['food_production'] for r in world.get('material_claims',[])
+               if r.get('site')==location and 'food_production' in r]
+    histories += [r['food_production'] for r in world.get('wage_labor_periods',[])
+                  if r.get('site')==location and 'food_production' in r]
+    if model is None:
+        if histories:raise ValueError('FOOD_PRODUCTION_CHARTER_MISSING')
+        return None
+    controller,error=_effective_material_controller(world,location,site)
+    fields={'id','source_ref','controller','policy','effective_from','units_per_work_beat','units_per_work_hour'}
+    if (type(model) is not dict or set(model)!=fields or error or not controller
+            or controller!=model.get('controller') or model.get('policy')!=FOOD_PRODUCTION_POLICY
+            or any(type(model.get(k)) is not str or not model[k] for k in ('id','source_ref'))
+            or type(model.get('effective_from')) is not int or model['effective_from']<0
+            or site.get('earned_material_use') is not None):
+        raise ValueError('FOOD_PRODUCTION_INVALID_CHARTER')
+    for key in ('units_per_work_beat','units_per_work_hour'):
+        if _quantity(model[key],key,positive=True)>Decimal(16):
+            raise ValueError('FOOD_PRODUCTION_RATE_OUT_OF_BOUNDS')
+    if any(row.get('charter_digest')!=digest(model) for row in histories):
+        raise ValueError('FOOD_PRODUCTION_CHARTER_DIVERGENCE')
+    return model
+
+
+def food_production_boundaries(world,start,end):
+    out=[]
+    for loc in sorted(world['sites']):
+        model=food_production_contract(world,loc)
+        if model and start<model['effective_from']<=end:
+            out.append((model['effective_from'],model['id']))
+    return sorted(out)
+
+
+def _food_production_rows(world, location, model, claims, *, aggregate):
+    from .types import digest
+    from .world import _exact_material_delta
+    site=world['sites'][location]
+    stock=_quantity(site.get('stock',0),'PRODUCTION_OPENING_INPUTS')
+    food=_quantity(site.get('food',0),'PRODUCTION_OPENING_FOOD')
+    if len({r['id'] for r in claims})!=len(claims):raise ValueError('FOOD_PRODUCTION_DUPLICATE_LABOR')
+    assigned={r['id']:v for r,v in _allocate(stock,claims)}
+    total=sum(assigned.values(),Decimal(0))
+    after_stock=_exact_material_delta(float(stock),-float(total),'FOOD_PRODUCTION_INPUT_DEBIT')
+    after_food=_exact_material_delta(float(food),float(total),'FOOD_PRODUCTION_OUTPUT_CREDIT')
+    _quantity(after_stock,'PRODUCTION_FINAL_INPUTS');_quantity(after_food,'PRODUCTION_FINAL_FOOD')
+    rows={}
+    for claim in sorted(claims,key=lambda r:r['id']):
+        requested=Decimal(claim['requested_units']);actual=assigned.get(claim['id'],Decimal(0))
+        rows[claim['id']]={'id':stable_id('food_production',{'labor':claim['id'],'charter':digest(model)}),
+            'labor_ref':claim['id'],'charter_ref':model['id'],'charter_digest':digest(model),
+            'controller':model['controller'],'site':location,'worker':claim['worker'],
+            'requested_food_units':float(requested),'stock_input_consumed':float(actual),
+            'food_output_units':float(actual),'input_shortfall_units':float(requested-actual),
+            'opening_site_stock':float(stock),'closing_site_stock':after_stock,
+            'opening_site_food':float(food),'closing_site_food':after_food,
+            'simultaneous_labor_claims':len(claims),'output_not_worker_title_or_nutrition':True,
+            'aggregate_not_individual_work_events':aggregate,'grade':GRADE}
+    return {'site':location,'stock_before':float(stock),'food_before':float(food),
+            'stock_after':after_stock,'food_after':after_food,'rows':rows}
+
+
+def plan_detailed_food_production(world,location,worker):
+    model=food_production_contract(world,location)
+    if model is None or world['clock']<model['effective_from']:return None
+    if model['controller']==worker:raise ValueError('FOOD_PRODUCTION_REQUIRES_INDEPENDENT_EMPLOYER')
+    labor=stable_id('detailed_food_work',{'world':world['id'],'clock':world['clock']+1,'worker':worker,'site':location})
+    return _food_production_rows(world,location,model,[{'id':labor,'worker':worker,
+        'requested_units':str(_quantity(model['units_per_work_beat'],'BEAT_RATE',positive=True))}],aggregate=False)
+
+
+def commit_food_production(world,plan):
+    site=world['sites'][plan['site']]
+    if site.get('stock',0)!=plan['stock_before'] or site.get('food',0)!=plan['food_before']:
+        raise ValueError('FOOD_PRODUCTION_INTERVENING_INVENTORY_WRITE')
+    site['stock']=plan['stock_after'];site['food']=plan['food_after']
+    return plan['rows']
+
+
+def settle_period_food_production(world, wages, allocation):
+    """One simultaneous settlement after purchases/provisioning. Current
+    output cannot feed or finance that same unobserved period retroactively.
+    Labor and wage claims already settled; a shortage does not erase them.
+    """
+    start=allocation['start_clock'];end=start+allocation['days']
+    if world['clock']!=start:raise ValueError('FOOD_PRODUCTION_WRONG_PERIOD')
+    if any(start<t<end for t,_ in food_production_boundaries(world,start,end)):
+        raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
+    pools={};by_ref={};models={}
+    for w in wages:
+        loc=w['site'];model=food_production_contract(world,loc)
+        if model is None or start<model['effective_from']:continue
+        if (w['start_clock'],w['end_clock'],w['controller'])!=(start,end,model['controller']):
+            raise ValueError('FOOD_PRODUCTION_LABOR_SCOPE_MISMATCH')
+        matches=[p for p in allocation['qualified'] if p['kind']=='QUALIFIED_WAGE_LABOR'
+                 and p['source_ref']==w['source_ref'] and p['actor']==w['worker'] and p['location']==loc]
+        if len(matches)!=1 or w['id'] in by_ref:raise ValueError('FOOD_PRODUCTION_NO_UNIQUE_LABOR')
+        p=matches[0]
+        hours=Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*Decimal(allocation['days'])
+        quantity=(hours*Decimal(str(model['units_per_work_hour']))).quantize(UNIT,rounding=ROUND_DOWN)
+        _quantity(float(quantity),'PERIOD_OUTPUT_CAPACITY')
+        pools.setdefault(loc,[]).append({'id':w['id'],'worker':w['worker'],'requested_units':str(quantity)})
+        by_ref[w['id']]=w;models[loc]=model
+    plans=[_food_production_rows(world,loc,models[loc],claims,aggregate=True) for loc,claims in sorted(pools.items())]
+    refs=[]
+    for plan in plans:
+        for ref,row in commit_food_production(world,plan).items():
+            by_ref[ref]['food_production']=row
+            by_ref[ref]['physical_goods_output']='QUALIFIED_END_BOUNDARY_FOOD_CONVERSION'
+            refs.append(row['id'])
+    return refs

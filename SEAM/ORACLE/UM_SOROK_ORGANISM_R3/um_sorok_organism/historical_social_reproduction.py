@@ -22,7 +22,8 @@ from .material_conjunction import qualify_aggregate_material_gate
 from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
-    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding)
+    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding,
+    settle_period_food_production,food_production_boundaries)
 
 from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
@@ -92,6 +93,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
+        raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
     claims=[];seen_lived=set()
     preproject_slots=set()
@@ -654,6 +657,7 @@ def apply_period_allocation(world,actors,allocation):
             'grade':GRADE})
     provisioned=settle_provisioning(world,actors,allocation,supplemental=supplemental)
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
+    production_refs=settle_period_food_production(world,wages,allocation)
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
     receipt={
@@ -671,6 +675,7 @@ def apply_period_allocation(world,actors,allocation):
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
         'wage_period_refs':[x['id'] for x in wages],
+        **({'food_production_period_refs':production_refs} if production_refs else {}),
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
         'material_feeding_shortfall_refs':[
             x['id'] for x in provisioned if not x.get('self_meal') and x['uncovered_food_units']>0],
