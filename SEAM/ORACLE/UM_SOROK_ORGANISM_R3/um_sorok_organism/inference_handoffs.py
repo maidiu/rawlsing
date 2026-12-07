@@ -254,7 +254,7 @@ def active_handoffs(task, packet):
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")
-        if any(packet.get(k) for k in ("private_rehearsal_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
+        if any(packet.get(k) for k in ("private_rehearsal_options","private_comparison_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
             ids.append("PRIVATE_EXPLORATION")
         return tuple(ids)
     if task=="expression":
@@ -555,6 +555,22 @@ def lived_relational_instructions(task,packet,*,indexed=False):
             " ".join(briefs)+" Use native relation and polarity vocabulary. No copied evidence handles in augment. "
             "Abstain freely, preserve contradiction and private opacity; no added call.")
 
+def private_comparison_instructions(task,packet):
+    future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not future and (task!="actor_attempt" or not packet.get("private_comparison_options")):return ""
+    native=("For actor_attempt select two actually offered private_comparison_options with action WAIT, "
+            "private_rehearsal_id, private_rehearsal_companion_id and private_rehearsal_content. ")
+    policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
+            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF,'
+            'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
+            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref. '
+            'Use only actual source identities or bounded kind selectors; each must match exactly one fresh offered row. '
+            'Do not combine with private_rehearsal. No pair or ambiguous match falls through to ordinary conditional selection. ')
+    return ("\nACTUAL PRIVATE COMPARISON — "+(policy if future else native)+
+            "Two distinct personally accessible historical occurrences, never two variants of one memory or another actor's recollection. "
+            "New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
+            "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -568,6 +584,7 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
+    incumbent+=private_comparison_instructions(task,packet)
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts

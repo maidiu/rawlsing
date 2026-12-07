@@ -66,6 +66,26 @@ class LivedRelationCourt(unittest.TestCase):
                 provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport)
                 def bridge(self_provider,task,p):
                     native=original(self_provider,task,p)
+                    if task=="actor_attempt" and "private_rehearsal_companion_id" in native:
+                        from modern_generation_port_r28 import private_comparison_selection
+                        pool=p["private_comparison_options"]
+                        def selector(ident):
+                            q,=[q for q in pool if q["rehearsal_id"]==ident]
+                            out={"object_kind":"ORDINARY_MEMORY","memory_ref":q["memory_ref"],"memory_event_ref":q["memory_event_ref"]}
+                            for kind,field,key in (("RELATION","relation_object","source_form_ref"),
+                                                   ("LIVED_AFFECT","lived_affect_object","form_ref"),
+                                                   ("AFFECTIVE_MOTIF","affective_motif_object","motif_ref")):
+                                if q.get(field):out.update(object_kind=kind,object_match={key:q[field][key]})
+                            if q.get("affect_ref") is not None:out.update(object_kind="ACTIVITY_AFFECT",object_match=q["affect_ref"])
+                            return out
+                        r={"primary":selector(native["private_rehearsal_id"]),
+                           "companion":selector(native["private_rehearsal_companion_id"]),
+                           "meaning":native["private_rehearsal_content"]}
+                        pol={"private_comparison":r};policy_check(pol)
+                        selected=ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p)
+                        self.assertEqual(selected,native)
+                        counts["PAIRED_PRIVATE_SELECTION"]+=1
+                        return selected
                     if task!="development":return native
                     items=[];local=[]
                     for c in native["candidates"]:
@@ -97,4 +117,30 @@ class LivedRelationCourt(unittest.TestCase):
                 self.assertGreater(counts["LIVED_FORM_AFFECT"],0)
                 self.assertEqual(counts["AFFECTIVE_MOTIF"],7)
                 self.assertGreaterEqual(counts["AFFECTIVE_MOTIF_REVISION"],4)
+                self.assertGreater(counts["PAIRED_PRIVATE_SELECTION"],14)
                 print("R21_RELATIONAL_AFTERLIVES "+canonical({"child":child,"courses":7,"indexed":dict(counts)}),flush=True)
+
+    def test_private_comparison_exact_source_and_fallback(self):
+        from modern_generation_port_r28 import private_comparison_selection
+        from um_sorok_organism.inference_handoffs import private_comparison_instructions
+        a={"rehearsal_id":"first","memory_ref":"m1","memory_event_ref":"e1","affective_motif_object":{"motif_ref":"motif"}}
+        b={"rehearsal_id":"second","memory_ref":"m2","memory_event_ref":"e2"}
+        p={"actor":{"id":"a"},"options":[{"action":"WAIT"}],"private_comparison_options":[a,b],"requesting_actor":None}
+        r={"primary":{"object_kind":"AFFECTIVE_MOTIF","object_match":{"motif_ref":"motif"}},
+           "companion":{"object_kind":"ORDINARY_MEMORY","memory_ref":"m2"},"meaning":"a new comparison"}
+        pol={"private_comparison":r,"actions":[{"action":"WAIT"}]}
+        policy_check(pol)
+        c=ConditionalPolicy({"a":pol}).propose("actor_attempt",p)
+        self.assertEqual(c["private_rehearsal_companion_id"],"second")
+        self.assertEqual(c["private_rehearsal_id"],"first")
+        for bad in ([a],[a,b,{**a,"rehearsal_id":"another"}],[a,{**b,"memory_event_ref":"e1"}]):
+            self.assertIsNone(private_comparison_selection(r,{**p,"private_comparison_options":bad}))
+        self.assertIsNone(private_comparison_selection(r,{**p,"requesting_actor":"other"}))
+        self.assertIsNone(private_comparison_selection(r,{**p,"options":[]}))
+        for bad in ({**r,"primary":{"object_kind":"ORDINARY_MEMORY","object_match":{"forged":"x"}}},
+                    {**r,"meaning":"x"*513},{**r,"primary":{"object_kind":"AFFECTIVE_MOTIF","object_match":{"motif_ref":False}}}):
+            with self.assertRaises(RecursionRefusal):policy_check({"private_comparison":bad})
+        self.assertIn("policy.private_comparison",private_comparison_instructions("live_conditional_turn",{}))
+        self.assertIn("private_rehearsal_companion_id",private_comparison_instructions("actor_attempt",p))
+        self.assertEqual(private_comparison_instructions("actor_attempt",{}),"")
+        self.assertEqual(private_comparison_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")

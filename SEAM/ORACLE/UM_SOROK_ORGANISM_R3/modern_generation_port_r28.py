@@ -111,8 +111,66 @@ def exact_keys(value, required, optional=()):
 def subset(row, match):
     return isinstance(row,dict) and all(k in row and (subset(row[k],v) if isinstance(v,dict) else row[k]==v) for k,v in match.items())
 
+# Optional paired selection of existing actor-local private comparison
+# sources. No new pairing roster, scheduler, affect or memory owner.
+_COMPARISON_OBJECT_FIELDS={
+    "ORDINARY_MEMORY":None,"ACTIVITY_AFFECT":"affect_ref",
+    "RELATION":"relation_object","LIVED_AFFECT":"lived_affect_object","AFFECTIVE_MOTIF":"affective_motif_object",
+}
+_COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_form_ref"),
+                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",)}
+
+def private_comparison_selector_check(s):
+    require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
+            and s["object_kind"] in _COMPARISON_OBJECT_FIELDS
+            and all(text(s[k],512) for k in ("memory_ref","memory_event_ref") if k in s),
+            "GEN_PRIVATE_COMPARISON_SELECTOR")
+    kind=s["object_kind"];m=s.get("object_match")
+    if "object_match" in s:
+        if kind=="ACTIVITY_AFFECT":
+            require(text(m,512),"GEN_PRIVATE_COMPARISON_OBJECT")
+        else:
+            require(kind in _COMPARISON_OBJECT_KEYS and type(m) is dict and bool(m)
+                    and set(m)<=set(_COMPARISON_OBJECT_KEYS[kind])
+                    and all(text(v,512) for v in m.values()),"GEN_PRIVATE_COMPARISON_OBJECT")
+    # A broad kind-only nomination can be selected only if one current
+    # source actually matches. Ambiguity never authorizes tie-breaking.
+
+def private_comparison_matches(q,s):
+    if type(q) is not dict:return False
+    fields=[(kind,field) for kind,field in _COMPARISON_OBJECT_FIELDS.items()
+            if field is not None and q.get(field) is not None]
+    kind=s["object_kind"]
+    if kind=="ORDINARY_MEMORY":
+        if fields:return False
+    elif len(fields)!=1 or fields[0][0]!=kind:return False
+    if any(q.get(k)!=s[k] for k in ("memory_ref","memory_event_ref") if k in s):return False
+    if "object_match" in s:
+        v=q[fields[0][1]];m=s["object_match"]
+        if not (subset(v,m) if type(m) is dict else v==m):return False
+    return all(text(q.get(k),512) for k in ("rehearsal_id","memory_ref","memory_event_ref"))
+
+def private_comparison_selection(policy,packet):
+    if packet.get("requesting_actor") is not None:return None
+    if not any(q.get("action")=="WAIT" for q in packet.get("options",[])):return None
+    rows=packet.get("private_comparison_options",[])
+    if type(rows) is not list:return None
+    choices=[[q for q in rows if private_comparison_matches(q,policy[k])]
+             for k in ("primary","companion")]
+    if any(len(q)!=1 for q in choices):return None
+    a,b=choices[0][0],choices[1][0]
+    if any(a[k]==b[k] for k in ("rehearsal_id","memory_ref","memory_event_ref")):return None
+    return {"task":"actor_attempt","action":"WAIT","private_rehearsal_id":a["rehearsal_id"],
+            "private_rehearsal_companion_id":b["rehearsal_id"],
+            "private_rehearsal_content":policy["meaning"]}
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
+    if "private_comparison" in policy:
+        r=policy["private_comparison"]
+        require("private_rehearsal" not in policy and exact_keys(r,("primary","companion","meaning"))
+                and text(r["meaning"],512),"GEN_PRIVATE_COMPARISON_POLICY")
+        private_comparison_selector_check(r["primary"]);private_comparison_selector_check(r["companion"])
     if "private_rehearsal" in policy:
         r=policy["private_rehearsal"]
         require(exact_keys(r,("affect","meaning"),("memory_event_ref","memory_ref","affect_ref")) and
@@ -841,6 +899,13 @@ class ConditionalPolicy:
                     return {"task":task,"action":"WAIT","private_rehearsal_id":rows[0]["rehearsal_id"],
                             "private_rehearsal_content":retro["meaning"]}
                 self.routes["retrospective_rehearsal_not_currently_eligible"]+=1
+            paired=policy.get("private_comparison")
+            if paired and packet.get("requesting_actor") is None:
+                chosen=private_comparison_selection(paired,packet)
+                if chosen is not None:
+                    self.routes["private_comparison_selected"]+=1
+                    return chosen
+                self.routes["private_comparison_absent_or_ambiguous"]+=1
             r=policy.get("private_rehearsal")
             if r and packet.get("requesting_actor") is None:
                 rows=[q for q in packet.get("private_rehearsal_options",[])
