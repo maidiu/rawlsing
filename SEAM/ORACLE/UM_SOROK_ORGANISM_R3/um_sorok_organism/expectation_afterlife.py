@@ -247,13 +247,18 @@ def possible_activity_affects(actor, experience, event_ref):
     projects={p['id']:p for p in actor.get('projects',[]) if p.get('status','active')=='active'}
     expectations=[e for e in actor.get('expectations',[])[-128:]
                   if e.get('actor')==aid and e.get('project_id') in projects]
-    prior_affects=[]
+    prior_affects=[];lineage_digests={}
     for exp in expectations:
         for aff in exp.get('affective_organizations',[])[-16:]:
             anchor=by_event.get(aff.get('origin_event_ref'))
             if (aff.get('actor')==aid and aff.get('expectation_ref')==exp['id']
-                    and anchor is not None and anchor[0]<current[0]
-                    and aff.get('depth')==1):
+                    and anchor is not None and anchor[0]<current[0]):
+                depth=aff.get('depth')
+                if type(depth) is not int or depth<1:continue
+                if depth>1:
+                    lineage=_affect_history_digest(actor,exp,aff)
+                    if lineage is None:continue
+                    lineage_digests[aff['id']]=lineage
                 prior_affects.append((exp,aff))
     offers=possible_ordinary_project_affects(actor,experience,event_ref)
     for exp in expectations:
@@ -295,7 +300,14 @@ def possible_activity_affects(actor, experience, event_ref):
                         and other.get('origin_event')==exp.get('origin_event'))
                 if other['id']==exp['id'] or shared:
                     objects.append(aff['id'])
-            for target in sorted(set(x for x in objects if x is not None))+[None]:
+            # Higher-order historical organization is itself a possible object.
+            # Prioritize the most recently constituted deep objects within the
+            # existing finite offer budget, without imposing a depth ceiling.
+            parents={a['id']:a for _,a in prior_affects if a['id'] in objects}
+            deep=[a['id'] for _,a in reversed(prior_affects) if a['id'] in parents and a.get('depth',1)>1]
+            legacy=sorted(set(x for x in objects if x is not None and x not in lineage_digests))+[None]
+            targets=list(dict.fromkeys(([None]+deep[:4] if deep else [])+legacy))
+            for target in targets:
                 # An appraisal/object pair supplies at most one enduring
                 # organization here. Another experienced appraisal can
                 # develop another, without rewriting this one's ancestry.
@@ -309,6 +321,8 @@ def possible_activity_affects(actor, experience, event_ref):
                        'current_event_ref':event_ref,'current_experience_ref':experience['ref'],
                        'current_cue_ref':cue['id'],'cue_terms':matching,
                        'location':experience['location'],'object_affect_ref':target}
+                if target in parents and parents[target].get('depth',1)>1:
+                    basis['object_affect_constitution_digest']=lineage_digests[target]
                 offers.append(basis)
                 if len(offers)>=12:return offers
     return offers
@@ -331,12 +345,19 @@ def admit_activity_affect(actor, experience, event_ref, proposal):
     b=proposal['basis']
     exp=next(e for e in actor['expectations'] if e['id']==b['expectation_ref'])
     ident=stable_id('activity_affect',{'actor':actor['id'],'basis':b})
+    depth=2 if b['object_affect_ref'] is not None else 1
+    if 'object_affect_constitution_digest' in b:
+        parent=_one([(e,a) for e in actor['expectations'] for a in e.get('affective_organizations',[])
+                     if a.get('id')==b['object_affect_ref']])
+        if (not parent or _affect_history_digest(actor,*parent)!=b['object_affect_constitution_digest']):
+            raise ValueError('ACTIVITY_AFFECT_UNQUALIFIED_RECURSIVE_OBJECT')
+        depth=parent[1]['depth']+1
     rec={'id':ident,'actor':actor['id'],'expectation_ref':exp['id'],
          'project_ref':b['project_ref'],'origin_event_ref':event_ref,
          'basis':copy(b),'affect_name':proposal['affect_name'],
          'personal_sense':proposal['personal_sense'],
          'course_orientation':proposal['course_orientation'],
-         'depth':2 if b['object_affect_ref'] is not None else 1,
+         'depth':depth,
          'grade':GRADE,'fictional_semantic_construction_not_diagnosis':True,
          'not_conscious_reason_or_world_truth':True}
     exp.setdefault('affective_organizations',[]).append(rec)
@@ -360,6 +381,11 @@ def annotate_activity_affects(constitution, access, options):
             if (aff.get('actor')!=constitution.actor or aff.get('expectation_ref')!=exp['id']
                     or aff.get('project_ref')!=exp.get('project_id')
                     or b.get('location')!=access.location):continue
+            # Newly recursive relations are only operative while their exact
+            # historical chain stands; legacy/specialized owners are unchanged.
+            if (('object_affect_constitution_digest' in b or
+                 (type(aff.get('depth')) is int and aff['depth']>2))
+                    and not _affect_history(constitution,exp,aff)):continue
             if b.get('formation_source')=='OWN_ORDINARY_PROJECT_EXERCISE':
                 from .activity import ordinary_project_actor_view, ordinary_vocal_project_site
                 p=next((q for q in constitution.projects if q.get('id')==exp['project_id']),None)
@@ -590,7 +616,14 @@ def _one(rows):
     return rows[0] if len(rows)==1 else None
 
 
-def _affect_history(owner, expectation, aff, seen=frozenset()):
+def _affect_constitution_digest(aff):
+    # An acquired expressive practice may be attached later; it is not a
+    # rewriting of the original affective constitution.
+    return digest({k:aff.get(k) for k in ('id','actor','expectation_ref','project_ref',
+                   'origin_event_ref','basis','affect_name','personal_sense','course_orientation','depth')})
+
+
+def _affect_history_step(owner, expectation, aff):
     """Qualify the original appraisal and received sign, not current assent.
 
     Later appraisal, project dormancy or absence of the old situation does
@@ -598,7 +631,7 @@ def _affect_history(owner, expectation, aff, seen=frozenset()):
     """
     aid=owner.get('id') if isinstance(owner,dict) else owner.actor
     b=aff.get('basis',{}); ident=aff.get('id')
-    if (not ident or ident in seen or b.get('formation_source') is not None
+    if (not ident or type(aff.get('depth')) is not int or aff['depth']<1 or b.get('formation_source') is not None
             or aff.get('actor')!=aid or expectation.get('actor')!=aid
             or aff.get('expectation_ref')!=expectation.get('id')
             or b.get('expectation_ref')!=expectation.get('id')
@@ -635,16 +668,43 @@ def _affect_history(owner, expectation, aff, seen=frozenset()):
             expectation['shared_selected_operation_ref']!=origin[1].get('practical_option_ref')
             or expectation.get('shared_selected_project_refs')!=origin[1].get('selected_project_refs')):return False
     target=b.get('object_affect_ref')
-    if target is None:return aff.get('depth')==1
+    if target is None:return aff.get('depth')==1 and 'object_affect_constitution_digest' not in b
     pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])
                if a.get('id')==target])
-    if not pair or aff.get('depth')!=2 or pair[1].get('depth')!=1:return False
+    if (not pair or type(pair[1].get('depth')) is not int
+            or aff['depth']!=pair[1]['depth']+1):return False
+    if aff['depth']>2:
+        if not isinstance(b.get('object_affect_constitution_digest'),str):return False
+    elif 'object_affect_constitution_digest' in b:return False
     other,parent=pair;parent_path=path(parent.get('origin_event_ref'))
     shared=(expectation.get('shared_selected_operation_ref') is not None
             and expectation['shared_selected_operation_ref']==other.get('shared_selected_operation_ref')
             and expectation.get('origin_event')==other.get('origin_event'))
-    return bool(parent_path and parent_path[0]<current[0] and (other['id']==expectation['id'] or shared)
-                and _affect_history(owner,other,parent,seen|{ident}))
+    return (other,parent) if parent_path and parent_path[0]<current[0] and (other['id']==expectation['id'] or shared) else False
+
+
+def _affect_history_digest(owner, expectation, aff):
+    # Verify an arbitrarily deep finite chronological chain iteratively, then
+    # bind the exact immutable constitution of every ancestor from root to tip.
+    # Missing ancestry withholds this source claim, not the existence of affect.
+    seen=set();chain=[]
+    while True:
+        ident=aff.get('id')
+        if ident in seen:return None
+        seen.add(ident);chain.append(aff)
+        step=_affect_history_step(owner,expectation,aff)
+        if step is False:return None
+        if step is True:break
+        expectation,aff=step
+    lineage=None
+    for node in reversed(chain):
+        if node['depth']>2 and node['basis'].get('object_affect_constitution_digest')!=lineage:return None
+        lineage=digest({'ancestor_lineage':lineage,'constitution':_affect_constitution_digest(node)})
+    return lineage
+
+
+def _affect_history(owner, expectation, aff):
+    return _affect_history_digest(owner,expectation,aff) is not None
 
 
 def freeze_exercised_affect_candidates(selection):
@@ -657,7 +717,7 @@ def freeze_exercised_affect_candidates(selection):
     if len(rows)!=1:return []
     return [{'affect_ref':a['id'],'affect_digest':digest(a),'project_ref':rows[0]['project_id'],
              'option_ref':rows[0]['option_id']} for a in rows[0]['affects']
-            if a.get('depth')==2 and a.get('basis',{}).get('formation_source') is None]
+            if type(a.get('depth')) is int and a['depth']>=2 and a.get('basis',{}).get('formation_source') is None]
 
 
 def exercised_affect_source_rows(owner, location, before_clock, episode_refs=None):
@@ -696,7 +756,8 @@ def exercised_affect_source_rows(owner, location, before_clock, episode_refs=Non
             pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])
                        if a.get('id')==w.get('affect_ref')])
             if (not pair or w.get('project_ref')!=pid or w.get('option_ref')!=path.get('practical_option_ref')
-                    or pair[1].get('project_ref')!=pid or pair[1].get('depth')!=2 or digest(pair[1])!=w.get('affect_digest')
+                    or pair[1].get('project_ref')!=pid or type(pair[1].get('depth')) is not int
+                    or pair[1]['depth']<2 or digest(pair[1])!=w.get('affect_digest')
                     or pair[1]['basis'].get('location')!=location or not _affect_history(owner,*pair)):
                 continue
             origin=_one([i for i,p in enumerate(paths) if p.get('event')==pair[1]['origin_event_ref']])

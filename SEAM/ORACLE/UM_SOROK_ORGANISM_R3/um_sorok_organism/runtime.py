@@ -19,7 +19,7 @@ from .historical_recovery_formation import received_resumed_care, possible_recov
 from .historical_witnessed_autonomy import received_witnessed_autonomy, possible_autonomy_formation
 from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
-from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal
+from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
 from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
@@ -518,6 +518,7 @@ class ConstitutiveRuntime:
             flat_trials=[copy(t) for o in options for t in o.get('possible_end_trials',[])]
             private_options=(offer_private_rehearsals(actor,world['clock'],e.location,
                 [o['action'] for o in options]) if requesting_actor is None else [])
+            comparison_options=(offer_private_comparisons(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -540,6 +541,7 @@ class ConstitutiveRuntime:
                 **({'addressed_lexical_options':copy(addressed_options)} if addressed_options else {}),
                 'possible_end_trials':flat_trials,
                 'private_rehearsal_options':copy(private_options),
+                **({'private_comparison_options':copy(comparison_options)} if comparison_options else {}),
                 'undertaking_attention_options':copy(undertaking_options),
                 **({'correspondence_attention_options':correspondence_options} if correspondence_options else {}),
                 **({'focal_encounter_options':focal_options} if focal_options else {}),
@@ -547,8 +549,9 @@ class ConstitutiveRuntime:
                 'selected_option_is_not_conscious_intent':True,
                 'requesting_actor':requesting_actor,'requesting_action':requesting_action})
             private_choice=None
-            if 'private_rehearsal_id' in proposed or 'private_rehearsal_content' in proposed:
-                rows=[o for o in private_options if o['rehearsal_id']==proposed.get('private_rehearsal_id')]
+            if any(k in proposed for k in ('private_rehearsal_id','private_rehearsal_content','private_rehearsal_companion_id')):
+                paired='private_rehearsal_companion_id' in proposed
+                rows=[o for o in (comparison_options if paired else private_options) if o['rehearsal_id']==proposed.get('private_rehearsal_id')]
                 content=proposed.get('private_rehearsal_content')
                 if (len(rows)!=1 or proposed.get('action')!='WAIT'
                         or any(proposed.get(k) is not None for k in
@@ -556,6 +559,12 @@ class ConstitutiveRuntime:
                         or type(content) is not str or not content.strip() or len(content)>512):
                     raise ValueError('PRIVATE_REHEARSAL_UNISSUED_OR_CONFLICTING_SELECTION')
                 private_choice={'option':copy(rows[0]),'imagined_content':content}
+                if paired:
+                    companions=[q for q in comparison_options if q['rehearsal_id']==proposed['private_rehearsal_companion_id']]
+                    if (len(companions)!=1 or companions[0]['memory_ref']==rows[0]['memory_ref']
+                            or companions[0]['memory_event_ref']==rows[0]['memory_event_ref']):
+                        raise ValueError('PRIVATE_COMPARISON_UNISSUED_OR_SAME_SOURCE')
+                    private_choice['companion']=copy(companions[0])
             undertaking_choice=None
             if 'undertaking_attention_id' in proposed:
                 rows=[o for o in undertaking_options
@@ -1384,6 +1393,9 @@ class ConstitutiveRuntime:
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'private_comparison_analytic_only':[q['rehearsal_id'] for q in
+                        (actor_attempt.practical_selection['private_rehearsal']['option'],actor_attempt.practical_selection['private_rehearsal']['companion'])]}
+                   if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('companion') else {}),
                 **({'selected_cultural_inquiry_analytic_only':cultural_use} if cultural_use else {}),
                 **({'selected_historical_object_invitation_analytic_only':copy(
                     experience['own_practical_selection']['selected_historical_object_invitation'])}
@@ -1823,6 +1835,8 @@ class ConstitutiveRuntime:
             expression_access['own_practical_selection'].pop('selected_self_meal_source_option_ref',None)
             expression_access['own_practical_selection'].pop('selected_meeting',None)
             expression_access['own_practical_selection'].pop('private_rehearsal',None)
+            if (expression_access['own_practical_selection'].get('possible_end_trial') or {}).get('private_rehearsal_ref'):
+                expression_access['own_practical_selection'].pop('possible_end_trial',None)
             expression_access['own_practical_selection'].pop('undertaking_attention',None)
             expression_access['own_practical_selection'].pop('focal_encounter',None)
             expression_access['own_practical_selection'].pop('cross_object_attention_analytic_only',None)

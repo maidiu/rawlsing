@@ -6,6 +6,12 @@ from copy import deepcopy
 from pathlib import Path
 import tempfile
 import unittest
+import sys
+ROOT=Path(__file__).resolve().parents[3]
+for path in (ROOT/'SEAM'/'ORACLE'/'UM_SOROK_ORGANISM_R3',
+             ROOT/'WORKER_RETURNS'/'SOROK-P6-ONE-LIVING-HOUSE-R1',
+             ROOT/'SEAM'/'NEIGHBORMULCH'):
+    sys.path.insert(0,str(path))
 import mii
 from neighbor_runtime import (NeighborEncounter, EncounterRefusal,
     _exact_current_actor_occurrence, _secondary_ordinary_occurrences, _own_vocal_coordination)

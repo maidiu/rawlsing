@@ -111,7 +111,7 @@ def acquire_reflective_regulation(actor, experience, event_ref, proposal,
 
 # Private activity extends the acquired self-organization owner. A WAIT is
 # only the public carrier of elapsed time, never evidence of thinking.
-from .types import stable_id, copy
+from .types import stable_id, copy, digest
 
 _PRIVATE_MEANS=('REST','ORIENT','EAT')
 
@@ -225,7 +225,7 @@ def private_trial_path_matches(history,trial):
                 and p.get('selected_project_refs')==[])
 
 
-def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None):
+def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
     Historical memory is fallible acquired content, not a replay of a world
@@ -259,7 +259,7 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 or episode.get('experience_ref')!=m.get('experience')
                 or episode.get('actor')!=aid
                 or type(episode.get('clock')) is not int or episode['clock']>clock
-                or episode.get('location')!=location):continue
+                or (not comparison and episode.get('location')!=location)):continue
         cues=sorted(set(path.get('received_cue_refs',[]))&set(episode.get('received_sign_refs',[])))
         if not cues:continue
         if m.get('ordinary_affect_memory'):
@@ -275,11 +275,13 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
         # Keep the memory-only course distinct from affect-directed rehearsal.
         for aff in [*linked,None]:
             ar=aff['id'] if aff else None
-            if any(x.get('affect_ref')==ar for x in m.get('private_rehearsals',[])):continue
+            if not comparison and any(x.get('affect_ref')==ar for x in m.get('private_rehearsals',[])):continue
             basis={'actor':aid,'as_of_clock':clock,'location':location,
                    'memory_ref':m['id'],'memory_event_ref':origins[0],
                    'memory_experience_ref':m['experience'],'historical_received_cue_refs':cues,
                    'affect_ref':ar,'possible_means':means}
+            if comparison:
+                basis['comparison_source_location']=episode['location']
             if aff is not None and m.get('ordinary_affect_memory'):
                 basis['ordinary_affect_memory']=copy(m['ordinary_affect_memory'])
             if m.get('undertaking_attention'):
@@ -306,6 +308,66 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
     return out
 
 
+def _comparison_source_witness(history, aid, option):
+    """Exact personally retained source, not a claim of truthful recollection.
+    Explicitly cited comparison sources retain their original witnesses; this
+    does not impose raw-episode retention on every kind of implicit memory.
+    """
+    basis={k:copy(v) for k,v in option.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+    if option.get('actor')!=aid or option.get('rehearsal_id')!=stable_id('private_rehearsal_option',basis):return None
+    ref=option.get('memory_event_ref')
+    memories=[m for m in _history_rows(history,'memories') if m.get('id')==option.get('memory_ref')]
+    path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{ref}).get(ref)
+    ep=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{ref}).get(ref)
+    if len(memories)!=1 or not path or not ep:return None
+    m=memories[0]
+    if type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
+    if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
+    if 'remembered_content_hypothesis' in option and option['remembered_content_hypothesis']!=m['content'][:400]:return None
+    if (m.get('origin')!=[ref] or m.get('experience')!=option.get('memory_experience_ref')
+            or ep.get('actor')!=aid or ep.get('location')!=option.get('comparison_source_location')
+            or path.get('experience_ref')!=m['experience'] or ep.get('experience_ref')!=m['experience']
+            or sorted(set(path.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[])))!=option.get('historical_received_cue_refs')):return None
+    for k in ('focal_encounter','undertaking_attention','correspondence_attention'):
+        if m.get(k)!=option.get(k) or (m.get(k) and path.get(k)!=m[k]):return None
+    ar=option.get('affect_ref');aff=None
+    if ar is not None:
+        matches=[a for a in _affects_at_origins(history,aid,{ref}).get(ref,[]) if a.get('id')==ar]
+        if len(matches)!=1:return None
+        aff=matches[0]
+        if m.get('ordinary_affect_memory') and not _qualified_ordinary_memory_link(m,aff,path,ep):return None
+        if 'affective_object' in option and aff!=option['affective_object']:return None
+    immutable={k:copy(m.get(k)) for k in ('id','origin','experience','content','cue_terms','ordinary_affect_memory','focal_encounter','undertaking_attention','correspondence_attention')}
+    return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':digest(ep),'affect_digest':digest(aff)}
+
+
+def offer_private_comparisons(actor,clock,location,available_operations,*,body=None):
+    """Flat bounded source roster; the semantic actor may select two distinct
+    origins, not a Cartesian product or a pre-authored meaning association.
+    Cross-setting recollection grants no transferred practical capacity.
+    """
+    rows=offer_private_rehearsals(actor,clock,location,available_operations,body=body,comparison=True)
+    # Keep distinct origins; a memory's affective and memory-only forms are
+    # both legitimate but are not two different historical occurrences.
+    rows=[q for q in rows if _comparison_source_witness(actor,actor['id'],q)]
+    return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
+
+
+def private_comparison_standing(history, aid, rec):
+    sources=rec.get('comparison_sources')
+    if not isinstance(sources,list) or len(sources)!=2:return False
+    options=[s.get('option',{}) for s in sources]
+    if (len({o.get('memory_ref') for o in options})!=2 or len({o.get('memory_event_ref') for o in options})!=2
+            or any(o.get('actor')!=aid or o.get('location')!=rec.get('location') for o in options)
+            or options[0].get('memory_ref')!=rec.get('memory_ref')):return False
+    if any(_comparison_source_witness(history,aid,o)!=s for o,s in zip(options,sources)):return False
+    ref=rec.get('event_ref')
+    path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{ref}).get(ref)
+    return bool(path and path.get('experience_ref')==rec.get('experience_ref')
+                and path.get('own_action')=='WAIT' and path.get('selected_project_refs')==[]
+                and path.get('private_comparison_analytic_only')==[o['rehearsal_id'] for o in options])
+
+
 def perform_private_rehearsal(actor,experience,event_ref,selection,before):
     """Retain an explicitly selected internal act in the existing memory owner.
 
@@ -326,9 +388,17 @@ def perform_private_rehearsal(actor,experience,event_ref,selection,before):
             or experience.get('clock')!=opt.get('as_of_clock',-2)+1
             or opt.get('location')!=experience.get('location')):
         raise ValueError('PRIVATE_REHEARSAL_NO_ACTUAL_SELECTED_INTERVAL')
-    offers=offer_private_rehearsals(actor,opt['as_of_clock'],opt['location'],
-                                    ['WAIT',*opt['possible_means']],body=before)
+    companion=chosen.get('companion')
+    offers=(offer_private_comparisons if companion is not None else offer_private_rehearsals)(
+        actor,opt['as_of_clock'],opt['location'],['WAIT',*opt['possible_means']],body=before)
     if opt not in offers:raise ValueError('PRIVATE_REHEARSAL_STALE_OR_FOREIGN_SOURCE')
+    comparison_sources=None
+    if companion is not None:
+        if (companion not in offers or companion['memory_ref']==opt['memory_ref']
+                or companion['memory_event_ref']==opt['memory_event_ref']):
+            raise ValueError('PRIVATE_COMPARISON_UNQUALIFIED_DISTINCT_SOURCE')
+        comparison_sources=[_comparison_source_witness(actor,actor['id'],q) for q in (opt,companion)]
+        if not all(comparison_sources):raise ValueError('PRIVATE_COMPARISON_SOURCE_STANDING')
     m=next(x for x in actor['memories'] if x['id']==opt['memory_ref'])
     rec={'id':stable_id('private_rehearsal',{'actor':actor['id'],'event':event_ref,
                      'option':opt['rehearsal_id']}),'actor':actor['id'],
@@ -348,6 +418,9 @@ def perform_private_rehearsal(actor,experience,event_ref,selection,before):
         rec['correspondence_attention']=copy(opt['correspondence_attention'])
     if opt.get('focal_encounter'):
         rec['focal_encounter']=copy(opt['focal_encounter'])
+    if comparison_sources is not None:
+        rec['comparison_sources']=comparison_sources
+        if not private_comparison_standing(actor,actor['id'],rec):raise ValueError('PRIVATE_COMPARISON_NO_ACTUAL_INTERVAL')
     m.setdefault('private_rehearsals',[]).append(rec)
     return rec
 
@@ -388,6 +461,9 @@ def admit_private_possible_end(actor,experience,event_ref,proposal):
         end['private_correspondence_attention']=copy(rec['correspondence_attention'])
     if rec.get('focal_encounter'):
         end['private_focal_encounter']=copy(rec['focal_encounter'])
+    if rec.get('comparison_sources'):
+        if not private_comparison_standing(actor,actor['id'],rec):raise ValueError('PRIVATE_COMPARISON_END_SOURCE_STANDING')
+        end['private_comparison_sources']=copy(rec['comparison_sources'])
     actor.setdefault('possible_ends',[]).append(end)
     return {'kind':'NOTICE_PRIVATE_POSSIBLE_END','possible_end':ident,'grade':GRADE}
 
@@ -402,6 +478,8 @@ def private_end_ground(memories,end,aid,location,clock,*,history=None):
           and r.get('location')==location==end.get('private_location')
           and r.get('clock',clock)<=clock
           and r.get('affect_ref')==end.get('private_affect_ref')
+          and r.get('comparison_sources')==end.get('private_comparison_sources')
+          and (not r.get('comparison_sources') or (history is not None and private_comparison_standing(history,aid,r)))
           and r.get('ordinary_affect_memory')==end.get('private_ordinary_affect_memory')
           and (r.get('ordinary_affect_memory') is None
                or (r['ordinary_affect_memory']==m.get('ordinary_affect_memory')
@@ -418,8 +496,10 @@ def ordinary_private_project_site(constitution,project,access):
     """
     takeup=project.get('takeup_evidence',{}).get('private_takeup_basis',{})
     source=takeup.get('ordinary_affect_memory')
-    if source is None:return True
-    if (source.get('location')!=access.location
+    comparison=takeup.get('comparison_sources')
+    if source is None and comparison is None:
+        return not any(e.get('id')==project.get('possible_end_ref') and e.get('private_comparison_sources') for e in constitution.possible_ends)
+    if (takeup.get('location', (source or {}).get('location'))!=access.location
             or constitution.actor!=access.actor
             or type(project.get('means')) is not list
             or len(project['means'])!=1 or project['means'][0] not in _PRIVATE_MEANS):return False
@@ -428,6 +508,7 @@ def ordinary_private_project_site(constitution,project,access):
           if e.get('id')==project.get('possible_end_ref')
           and e.get('status')=='TAKEN_UP_AS_PRACTICAL_PROJECT'
           and e.get('private_ordinary_affect_memory')==source
+          and e.get('private_comparison_sources')==comparison
           and e.get('private_rehearsal_ref')==takeup.get('rehearsal_ref')
           and any(t.get('project_ref')==project['id']
                   and t.get('event')==takeup.get('later_event_ref')
