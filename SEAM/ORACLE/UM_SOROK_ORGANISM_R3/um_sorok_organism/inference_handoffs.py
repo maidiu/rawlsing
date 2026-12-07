@@ -254,7 +254,7 @@ def active_handoffs(task, packet):
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")
-        if any(packet.get(k) for k in ("private_rehearsal_options","private_comparison_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
+        if any(packet.get(k) for k in ("private_rehearsal_options","private_comparison_options","nondeclarative_representation_options","mature_nondeclarative_companion_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
             ids.append("PRIVATE_EXPLORATION")
         return tuple(ids)
     if task=="expression":
@@ -1206,14 +1206,54 @@ _ACTOR_SELECTION_ROSTERS = {
     "correspondence_attention_options": ("attention_id", "correspondence_attention_id", "ORIENT"),
     "focal_encounter_options": ("attention_id", "focal_encounter_id", "ORIENT"),
 }
-_ACTOR_SELECTION_NATIVE_FIELDS = frozenset(v[1] for v in _ACTOR_SELECTION_ROSTERS.values()) | {"private_rehearsal_companion_id"}
+_ACTOR_SELECTION_NATIVE_FIELDS = frozenset(v[1] for v in _ACTOR_SELECTION_ROSTERS.values()) | {
+    "private_rehearsal_companion_id","nondeclarative_rehearsal_id",
+    "nondeclarative_companion_id","mature_nondeclarative_companion_id"}
+
+def nondeclarative_rule_from_indices(packet,selection):
+    """Current-only indexed nomination, lowered through the SAME conditional
+    selection compiler used in historical continuation. No extra owner.
+    """
+    from modern_generation_port_r28 import nondeclarative_policy_check
+    if (type(selection) is not dict or not {"roster","index"}<=set(selection)
+            or set(selection)-{"roster","index","companion_index","mature_companion_index"}
+            or selection["roster"]!="nondeclarative_representation_options"
+            or "companion_index" in selection and "mature_companion_index" in selection):
+        raise ValueError("NONDECLARATIVE_INDEX_SHAPE")
+    aid=packet.get("actor",{}).get("id")
+    def row(pool,index,key):
+        rows=packet.get(pool)
+        if (type(rows) is not list or type(index) is not int or not 0<=index<len(rows)
+                or any(type(q) is not dict or q.get("actor")!=aid for q in rows)):
+            raise ValueError("NONDECLARATIVE_INDEX_UNISSUED")
+        r=rows[index];ident=r.get(key)
+        if type(ident) is not str or not ident or sum(q.get(key)==ident for q in rows)!=1:
+            raise ValueError("NONDECLARATIVE_INDEX_AMBIGUOUS")
+        return r
+    def trace(i):
+        r=row("nondeclarative_representation_options",i,"rehearsal_id")
+        source=r.get("source")
+        if type(source) is not dict or any(type(source.get(k)) is not str or not source[k]
+                for k in ("trace_ref","form_ref","event_ref")):raise ValueError("NONDECLARATIVE_INDEX_SOURCE")
+        return {k:source[k] for k in ("trace_ref","form_ref","event_ref")}
+    rule={"primary":trace(selection["index"])}
+    if "companion_index" in selection:rule["companion"]=trace(selection["companion_index"])
+    if "mature_companion_index" in selection:
+        r=row("mature_nondeclarative_companion_options",selection["mature_companion_index"],"companion_id")
+        m=r.get("memory_option",{})
+        rule["mature_companion"]={"form_ref":r.get("form_ref"),"memory_ref":m.get("memory_ref"),
+                                  "memory_event_ref":m.get("memory_event_ref")}
+    nondeclarative_policy_check(rule)
+    return rule
+
 
 
 def actor_attempt_index_instructions(packet):
     rows = [k for k in _ACTOR_SELECTION_ROSTERS
             if type(packet.get(k)) is list and packet[k]]
     comparisons=packet.get("private_comparison_options",[])
-    if not rows and not comparisons:
+    nondecl=packet.get("nondeclarative_representation_options",[])
+    if not rows and not comparisons and not nondecl:
         return ""
     pair_rule=(
         " For actual private_comparison_options only, a distinct ordered pair "
@@ -1221,6 +1261,11 @@ def actor_attempt_index_instructions(packet):
         "selects two exact issued memories; supply private_rehearsal_content. "
         "Do not infer awareness, a changed affect or a revision from comparison alone."
         if type(comparisons) is list and len(comparisons)>=2 else "")
+    nondecl_rule=(" For a nonlinguistic re-presentation use selection={roster:nondeclarative_representation_options,"
+        "index:<primary>,companion_index?:<distinct trace>,mature_companion_index?:<index in separate "
+        "mature_nondeclarative_companion_options>}. Choose at most one companion kind and no private_rehearsal_content, "
+        "speech intent or other purpose. Only actual actor-local qualified sources; WAIT is the carrier, not conscious recollection."
+        if nondecl else "")
     return (
         "\nINDEXED ACTOR ATTEMPT: instead of transcribing the selected native ID, "
         "you may include selection={roster:<exact roster name>,index:<zero-based integer>} "
@@ -1235,7 +1280,7 @@ def actor_attempt_index_instructions(packet):
         "An index does not acquire a motive, imply another actor's participation, "
         "or perform an action. Action-only and original exact-ID responses remain "
         "valid. Explicitly choose any additional purpose or semantic content as "
-        "required by the existing instructions."+pair_rule
+        "required by the existing instructions."+pair_rule+nondecl_rule
     )
 
 
@@ -1246,6 +1291,23 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
+    if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
+        from modern_generation_port_r28 import select_nondeclarative_representation
+        if set(response)-{"task","selection","action"} or response.get("action","WAIT")!="WAIT":
+            raise ValueError("NONDECLARATIVE_INDEX_CONFLICT")
+        rule=nondeclarative_rule_from_indices(packet,selection)
+        native=select_nondeclarative_representation(rule,packet)
+        if native is None:raise ValueError("NONDECLARATIVE_INDEX_NOT_QUALIFIED")
+        # Selection identity must survive lowering, not merely operation.
+        primary=packet["nondeclarative_representation_options"][selection["index"]]["rehearsal_id"]
+        if native["nondeclarative_rehearsal_id"]!=primary:raise ValueError("NONDECLARATIVE_INDEX_IDENTITY")
+        if "companion_index" in selection and native.get("nondeclarative_companion_id")!=packet[
+                "nondeclarative_representation_options"][selection["companion_index"]]["rehearsal_id"]:
+            raise ValueError("NONDECLARATIVE_INDEX_COMPANION_IDENTITY")
+        if "mature_companion_index" in selection and native.get("mature_nondeclarative_companion_id")!=packet[
+                "mature_nondeclarative_companion_options"][selection["mature_companion_index"]]["companion_id"]:
+            raise ValueError("NONDECLARATIVE_INDEX_MATURE_IDENTITY")
+        return native
     if type(selection) is dict and selection.get("roster")=="private_comparison_options":
         if (set(selection)!={"roster","index","companion_index"}
                 or type(selection["index"]) is not int
@@ -1312,7 +1374,7 @@ def live_principal_index_instructions(packet):
     if not rosters:return ""
     return ("\nCURRENT PRINCIPAL SELECTION ABI (optional). For an actual currently issued "
         "principal option, you may instead return {principal_selection:{selection:{roster,index,"
-        "companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
+        "companion_index?,mature_companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
         "other_policies?:[{actor,policy}]}. All indices refer to the complete decoded principal_packet, "
         "never a peer's roster or future checkpoint. principal_policy must not contain an alternative "
         "action or private-selection rule. Supply separately chosen peer policies only for issued peer_tips "
@@ -1365,7 +1427,10 @@ def expand_live_principal_selection(request,response):
         raise ValueError("LIVE_PRINCIPAL_SELECTION_FIELDS")
     native=expand_actor_attempt_selection(p,{"task":"actor_attempt",**semantic})
     select=semantic["selection"];pool=select["roster"];row=p[pool][select["index"]]
-    if pool=="private_comparison_options":
+    if pool=="nondeclarative_representation_options":
+        if set(semantic)!={"selection"}:raise ValueError("LIVE_PRINCIPAL_NONDECLARATIVE_CONTENT")
+        policy["nondeclarative_representation"]=nondeclarative_rule_from_indices(p,select)
+    elif pool=="private_comparison_options":
         if set(semantic)!={"selection","private_rehearsal_content"}:
             raise ValueError("LIVE_PRINCIPAL_COMPARISON_CONTENT")
         companion=p[pool][select["companion_index"]]

@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from collections import Counter
 from um_sorok_organism.types import copy,digest
-from um_sorok_organism.inference_handoffs import expand_development_decisions
+from um_sorok_organism.inference_handoffs import expand_development_decisions,expand_actor_attempt_selection,expand_live_principal_selection
 from modern_generation_port_r28 import ConditionalPolicy,policy_check
 
 
@@ -120,12 +120,26 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
             policy={"nondeclarative_representation":rule};policy_check(policy)
             out=ConditionalPolicy({p["actor"]["id"]:policy}).propose(task,p)
             self.assertEqual(out,native)
+            selection={"roster":"nondeclarative_representation_options",
+                "index":next(i for i,q in enumerate(rows) if q["rehearsal_id"]==native["nondeclarative_rehearsal_id"])}
+            if "nondeclarative_companion_id" in native:
+                selection["companion_index"]=next(i for i,q in enumerate(rows) if q["rehearsal_id"]==native["nondeclarative_companion_id"])
+            if "mature_nondeclarative_companion_id" in native:
+                selection["mature_companion_index"]=next(i for i,q in enumerate(p["mature_nondeclarative_companion_options"])
+                    if q["companion_id"]==native["mature_nondeclarative_companion_id"])
+            self.assertEqual(expand_actor_attempt_selection(p,{"task":task,"selection":selection}),native)
+            req={"principal":p["actor"]["id"],"principal_packet":p,"peer_tips":{}}
+            compact={"principal_selection":{"selection":selection},"principal_policy":{"formation":{"base":"NONE","rules":[]}}}
+            lowered=expand_live_principal_selection(req,compact)
+            self.assertEqual(ConditionalPolicy(lowered["policies"]).propose(task,p),native)
+            counts["indexed"]+=1
             counts["mixed" if "mature_companion" in rule else "paired" if "companion" in rule else "single"]+=1
             return out
         with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge):
             for mode in ("both","oppose","no_comparison"):
                 with self.subTest(mode=mode):owner.WholeLife().arm(Path(d)/mode,mode)
         self.assertGreater(counts["paired"],0);self.assertGreater(counts["mixed"],0)
+        self.assertEqual(counts["indexed"],counts["paired"]+counts["mixed"]+counts["single"])
         self.assertGreater(counts["native_forgery"],0)
         self.assertGreater(counts["AFFECTIVE_MOTIF"],0);self.assertGreater(counts["PRIVATE_MOTIF_MEMORY"],0)
         print("NONDECLARATIVE_WHOLE_LIFE",dict(counts),flush=True)

@@ -185,3 +185,8 @@ Use existing H44 nonlinguistic trace and later mature memory-companion owner. Co
 ## Nonlinguistic representation to operative motif and later remembered private activity (candidate)
 
 Extend the existing AFFECTIVE_MOTIF compiler to H44 actual NONDECLARATIVE_REPRESENTATION basis, requiring current performed WAIT, exact owner receipt digest and two distinct typed origins or qualified later memory/form companion. PRIVATE_MOTIF_MEMORY uses the SAME actual acquisition basis and semantic content only; empty sensory cue terms, native owner must actually admit the preceding motif in ordered development. No autobiographical reconstruction, new means, new model call or owner. Actual H44 compound course bridges both acquisition and later private-memory carriers; negative forged native proposals remain unmodified. Execution pending.
+
+
+## Current indexed nondeclarative selection (candidate)
+
+The isolated actor attempt and combined live principal ABI now use one indexed lowering for existing nondeclarative trace options and optional distinct trace or separate mature memory companion. Reuses the historical conditional source selector and requires exact native ID equality. No language field, future stale index, mixed private activity, or new capacity. Existing H44 actual paired and mixed courses assert indexed/native/conditional equality, native hostile attempts remain hostile. Execution pending.
