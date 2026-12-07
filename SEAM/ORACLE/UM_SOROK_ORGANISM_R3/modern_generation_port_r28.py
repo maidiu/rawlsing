@@ -209,7 +209,9 @@ def policy_check(policy):
                     isinstance(rule["offer"],str) and
                     (rule["offer"].startswith(("historically_possible_","historically_proposed_")) or
                      rule.get("construct") in DEPENDENT_FORMATION_OFFERS and
-                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]]) and
+                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]] or
+                     rule.get("construct") in EXERCISED_POWER_SOURCE_FIELDS and
+                     rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
             if "resolver" in rule:
