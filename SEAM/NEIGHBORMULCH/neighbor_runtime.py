@@ -72,6 +72,202 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
     return rows[0] if len(rows)==1 else {}
 
 
+
+# Finite outward signs of actually performed ordinary activity. These are
+# deliberately not the audit outcome, a generated description of an unseen
+# activity, an assertion of why it occurred, or a claim of subjective pleasure.
+# The CO owner already supplies visual/auditory occurrence modalities.
+_ORDINARY_VISUAL_OCCURRENCES = {
+    'MOVE': 'Someone moves nearby.',
+    'ORIENT': 'Someone turns nearby.',
+    'REST': 'Someone is resting nearby.',
+    'EAT': 'Someone is eating nearby.',
+    'WORK': 'Someone is working nearby.',
+    'PRACTICE': 'Someone is practicing nearby.',
+    'MAKE_OBJECT': 'Someone is making something nearby.',
+    'REPAIR': 'Someone is repairing something nearby.',
+    'CARE': 'Someone attends to another person nearby.',
+    'FEED': 'Someone gives another person food nearby.',
+    'MAKE_SPACE': 'Someone makes space nearby.',
+    'JOIN': 'Someone joins the activity nearby.',
+}
+
+
+def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
+                                    audible, visible):
+    """Project the independent additional contributions of ONE actual event.
+
+    A principal's performed SING is not evidence that the people invited
+    actually joined. Use existing CO coactor/ensemble receipts and the exact
+    separately emitted signs, never the invitation or generated response text.
+    No change to world state, a new participation record, a human inference,
+    or a common psychological interpretation. Missing/ambiguous source
+    withholds the affected additional sign, not the qualified primary sound.
+    """
+    if not event or not public or not primary:
+        return []
+    payload = event.get('envelope', {}).get('payload', {})
+    actual = payload.get('actual', {})
+    principal = actual.get('actor')
+    clock = world['clock']
+    if (actual.get('status') != 'PERFORMED' or actual.get('clock') != clock
+            or primary.get('clock') != clock or primary.get('location') != location
+            or primary.get('private_to') is not None
+            or actual.get('primary_occurrence_cue_ref') != primary.get('id')
+            or public.get('primary_occurrence_cue_ref') != primary.get('id')):
+        return []
+    policy = payload.get('coactor_policy_receipt') or {}
+    cues = world.get('cues', [])
+    if type(policy) is not dict:
+        return []
+    result = []
+
+    def offer(cue, actor, action, kind, source):
+        if (type(cue) is not dict or type(actor) is not str or actor == principal
+                or world.get('positions', {}).get(actor) != location
+                or type(cue.get('id')) is not str or cue.get('id') == primary.get('id')
+                or sum(c.get('id') == cue['id'] for c in cues) != 1
+                or cue.get('kind') != kind or cue.get('source_actor') != actor
+                or cue.get('clock') != clock or cue.get('last_access_clock', -1) < clock
+                or cue.get('location') != location or cue.get('private_to') is not None):
+            return
+        modality = cue.get('modality')
+        sounds = {'SING': 'Singing sounds nearby.', 'SPEAK': 'Speech sounds nearby.'}
+        visual = {**_ORDINARY_VISUAL_OCCURRENCES, 'REFUSE': 'A refusal is made nearby.'}
+        if audible and modality == 'auditory' and action in sounds:
+            text = sounds[action]
+            extra = {'speaker_identity': 'NOT_ESTABLISHED',
+                     'lexical_content': 'NOT_CAPTURED_OR_RECONSTRUCTED'}
+        elif visible and modality == 'visual' and action in visual:
+            text = visual[action]
+            extra = {}
+        else:
+            return
+        result.append({'kind': 'CO_PUBLIC_OCCURRENCE', 'text': text,
+            'modality': modality, 'source_event_ref': event['id'],
+            'source_cue_ref': cue['id'], 'source': source,
+            'interpretation': 'NONE', **extra})
+
+    refs = actual.get('coactor_contribution_cue_refs', [])
+    if (type(refs) is list and len(refs) == 1 and type(refs[0]) is str
+            and public.get('coactor_contribution_cue_refs') == refs
+            and actual.get('outcome') == 'JOINT_ACTIVITY_PERFORMED'
+            and policy.get('policy_grade') == 'SOURCEFREE_INDEPENDENT_ACTOR_PROSPECTIVE'
+            and payload.get('coactor_selection_grade') == 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):
+        actor, action = actual.get('coactor'), actual.get('coactor_action')
+        plan = payload.get('coactor_attempt') or {}
+        matches = [c for c in cues if c.get('id') == refs[0]]
+        if (type(actor) is str and type(action) is str and type(plan) is dict
+                and public.get('coactor') == actor and public.get('coactor_action') == action
+                and policy.get('coactor') == actor and policy.get('action') == action
+                and plan.get('actor') == actor and plan.get('action') == action
+                and plan.get('target') == principal and len(matches) == 1
+                and 'independent_coactor_contribution' in matches[0].get('tags', [])):
+            offer(matches[0], actor, action, 'performed_' + action.lower(),
+                  'EXISTING_CO_INDEPENDENT_COACTOR_SIGN')
+
+    ref = actual.get('ensemble_occurrence_ref')
+    contributions = actual.get('ensemble_contributions')
+    if (type(ref) is not str or public.get('ensemble_occurrence_ref') != ref
+            or primary.get('ensemble_occurrence_ref') != ref
+            or actual.get('action') != 'SING'
+            or policy.get('policy_grade') != 'SOURCEFREE_INDEPENDENT_PLURAL_PROSPECTIVE'
+            or type(contributions) is not list):
+        return result
+    rows = [r for r in world.get('ensemble_occurrences', []) if r.get('id') == ref]
+    if (len(rows) != 1 or rows[0].get('actual_contributions') != contributions
+            or rows[0].get('principal') != principal or rows[0].get('clock') != clock
+            or rows[0].get('location') != location or rows[0].get('grade') != GRADE
+            or ref != stable_id('ensemble_occurrence', {'world': world['id'],
+                'clock': clock, 'principal': principal, 'contributions': contributions})):
+        return result
+    attempts = policy.get('ensemble_attempts', [])
+    if type(attempts) is not list or any(type(a) is not dict for a in attempts):
+        return result
+    if any(type(r) is not dict for r in contributions):
+        return result
+    for row in contributions:
+        actor, action = row.get('actor'), row.get('action')
+        if (type(actor) is not str or actor == principal or type(action) is not str
+                or row.get('status') != 'PERFORMED'
+                or sum(r.get('actor') == actor for r in contributions) != 1):
+            continue
+        plans = [a for a in attempts if a.get('actor') == actor]
+        if (len(plans) != 1 or plans[0].get('action') != action
+                or plans[0].get('target') != principal
+                or plans[0].get('intention') != 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'):
+            continue
+        kind = 'performed_ensemble_' + action.lower()
+        matches = [c for c in cues if c.get('ensemble_occurrence_ref') == ref
+                   and c.get('source_actor') == actor and c.get('kind') == kind]
+        if len(matches) == 1 and 'ensemble_contribution' in matches[0].get('tags', []):
+            offer(matches[0], actor, action, kind, 'EXISTING_CO_ENSEMBLE_CONTRIBUTION_SIGN')
+    return result
+
+
+def _own_vocal_coordination(world, history, event, public, cue, user_id, location):
+    """This visitor's authored contribution and another's actual response.
+
+    This is a read of the existing qualified adjacent-turn settlement. It is
+    not a shared feeling, a claim of synchronized music, a new human act or
+    access to the other participant's project. The caller must separately
+    qualify present auditory and visual access before using the result.
+    """
+    payload = event.get('envelope', {}).get('payload', {})
+    actual = payload.get('actual', {})
+    actor, ref = actual.get('actor'), actual.get('human_vocal_event_ref')
+    clock = world['clock']
+    if (type(actor) is not str or type(ref) is not str or actor == user_id
+            or world.get('positions', {}).get(actor) != location
+            or actual.get('target') != user_id or actual.get('action') != 'SING'
+            or actual.get('status') != 'PERFORMED' or actual.get('clock') != clock
+            or actual.get('outcome') != 'JOINT_ACTIVITY_PERFORMED'
+            or payload.get('actor_selection_grade') != 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or any(public.get(k) != actual.get(k) for k in
+                   ('actor','action','target','status','clock','human_vocal_event_ref','outcome'))
+            or cue.get('id') != actual.get('primary_occurrence_cue_ref')
+            or cue.get('source_actor') != actor or cue.get('kind') != 'performed_sing'
+            or cue.get('modality') != 'auditory' or cue.get('location') != location
+            or cue.get('clock') != clock or cue.get('last_access_clock', -1) < clock
+            or cue.get('private_to') is not None):
+        return {}
+    previous = _exact_committed_user_source(history, world['id'], clock-1, ref)
+    receipt = previous.get('envelope', {}).get('payload', {})
+    offers = [x for x in world.get('neighbor_user_events', []) if x.get('event_ref') == ref]
+    if len(offers) != 1:
+        return {}
+    own = offers[0]
+    authored = {'user':user_id,'operation':'SING','text':None,'destination':None,
+                'target_actor_ref':actor}
+    if (receipt.get('performed') is not True or receipt.get('user') != user_id
+            or own.get('user') != user_id or own.get('operation') != 'SING'
+            or own.get('target_actor_ref') != actor or own.get('clock') != clock-1
+            or own.get('destination') != location or own.get('status') != 'PERFORMED'
+            or own.get('payload_hash') != digest(authored)
+            or receipt.get('payload_hash') != own.get('payload_hash')
+            or ref != stable_id('neighbor_user', {'user':user_id,
+                'request_id':own.get('request_id'),'payload_hash':own.get('payload_hash')})):
+        return {}
+    # This receipt was actually settled, not merely available to the actor.
+    participants = sorted((actor,user_id))
+    relations = [r for r in world.get('relations', {}).values()
+                 if r.get('participants') == participants]
+    if len(relations) != 1:
+        return {}
+    actual_pair = [{'actor':actor,'act':'SING'},
+                   {'human_participant':user_id,'act':'SING','committed_user_event_ref':ref}]
+    rows = [r for r in relations[0].get('history', [])
+            if r.get('clock') == clock-1 and r.get('activity') == 'SING'
+            and r.get('contributions') == actual_pair
+            and r.get('adjacent_turn_vocal_coordination') is True
+            and r.get('no_future_consent_or_shared_motive') is True]
+    if len(rows) != 1:
+        return {}
+    return {'coordination_route':'ACTUAL_ADJACENT_VOCAL_CONTRIBUTIONS',
+            'own_contribution_ref':ref,
+            'coordination_not_shared_meaning_or_future_assent':True}
+
+
 def _text(value: Any, label: str, maximum: int = 500) -> str:
     if type(value) is not str or not value.strip() or len(value) > maximum:
         raise EncounterRefusal('INVALID_' + label)
@@ -1773,8 +1969,7 @@ class NeighborEncounter:
                           'SING': 'Singing sounds nearby.',
                           'SIGNAL': 'A signal sounds nearby.',
                           'ASK': 'Speech sounds nearby.'}
-                movements = {'MOVE': 'Someone moves nearby.',
-                             'ORIENT': 'Someone turns nearby.'}
+                movements = {k:v for k,v in _ORDINARY_VISUAL_OCCURRENCES.items() if k != 'JOIN'}
                 if (audible and cue.get('modality') == 'auditory'
                         and action in sounds):
                     # R47 emits a physical vocal manner, not private affect.
@@ -1825,6 +2020,9 @@ class NeighborEncounter:
                                 'VOLUNTARILY_ADDRESSED_TO_SELF' if addressed==self.user_id else
                                 'AUDIBLE_NOT_ADDRESSED_TO_SELF')
                             lexical['address_does_not_establish_trust_or_confidentiality']=True
+                    coordination = (_own_vocal_coordination(
+                        world, history, last_event, historical_public, cue, self.user_id, loc)
+                        if action == 'SING' and visible_identity else {})
                     mandatory.append({'kind': 'CO_PUBLIC_OCCURRENCE',
                         'text': text, 'modality': 'auditory',
                         'source_event_ref': last_event['id'],
@@ -1832,7 +2030,7 @@ class NeighborEncounter:
                         'source': 'EXISTING_CO_PUBLIC_WORLD_SIGN',
                         'speaker_identity': 'NOT_ESTABLISHED',
                         'lexical_content': 'NOT_CAPTURED_OR_RECONSTRUCTED',
-                        **lexical,
+                        **lexical, **coordination,
                         'interpretation': 'NONE'})
                 elif (visible_identity and cue.get('modality') == 'visual'
                         and action in movements):
@@ -1842,6 +2040,13 @@ class NeighborEncounter:
                         'source_cue_ref': cue['id'],
                         'source': 'EXISTING_CO_PUBLIC_WORLD_SIGN',
                         'interpretation': 'NONE'})
+        # The principal's audible or visible act is not the entire scene.
+        # Independently performed additional contributions have their own
+        # sensory signs; absent/unavailable/refused contributions are not
+        # silently turned into a common action or common meaning.
+        mandatory.extend(_secondary_ordinary_occurrences(
+            world, last_event, source_public, source_cue, location=loc,
+            audible=audible, visible=visible_identity))
         # R19: a particular material offer can be refused, independently of
         # its benefit. Do not interpret silence, WAIT, or a generic refusal
         # as a response to this human's offer. Only the actual source-bound
