@@ -464,18 +464,28 @@ def historical_concern_candidate(kind,q,v,packet):
 
 
 def exercised_power_meaning_check(v):
-    # Narrow optional ADD_FORM carrier. Complete native candidate remains
-    # available for differentiation, undertakings and additional dependencies.
-    require(exact_keys(v,("form","receiving_signs")),"GEN_EXERCISED_POWER_AUGMENT")
+    # Optional native ADD_FORM and distinct undertaking. The owner, not
+    # this carrier, qualifies actual exercised means and enduring standing.
+    require(exact_keys(v,("form","receiving_signs"),("new_undertaking",)),"GEN_EXERCISED_POWER_AUGMENT")
     f=v["form"]
-    require(exact_keys(f,("id","kind","content","cues","enables","scope","access"),
-                       ("strength","tendencies")) and text(f["id"],120)
+    require(exact_keys(f,("id","kind","content","cues","enables","scope"),
+                       ("access","strength","tendencies")) and text(f["id"],120)
             and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
             and text(f["content"],1024)
             and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
             and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
-            and type(f["scope"]) is dict and type(f["access"]) is str,
+            and type(f["scope"]) is dict and ("access" not in f or type(f["access"]) is str),
             "GEN_EXERCISED_POWER_FORM")
+    if "new_undertaking" in v:
+        p=v["new_undertaking"]
+        require(exact_keys(p,("id","object","motive","means"),("priority",))
+                and all(text(p[k],512) for k in ("id","object","motive"))
+                and type(p["means"]) is list and 1<=len(p["means"])<=8
+                and all(type(x) is str and x in f["enables"] for x in p["means"])
+                and len(set(p["means"]))==len(p["means"])
+                and ("priority" not in p or type(p["priority"]) in (int,float)
+                     and isfinite(p["priority"]) and 0<=p["priority"]<=1),
+                "GEN_EXERCISED_POWER_UNDERTAKING")
     signs=v["receiving_signs"]
     require(type(signs) is list and 1<=len(signs)<=8 and
             all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
@@ -510,7 +520,8 @@ def exercised_power_candidate(kind,q,v,packet):
     field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
     return {"kind":"ADD_FORM","form":detached(v["form"]),
             "formation_basis":{"experience_ref":e["ref"],"cue_refs":refs,
-               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]}}
+               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]},
+            **({"new_undertaking":detached(v["new_undertaking"])} if "new_undertaking" in v else {})}
 
 def rich_meaning_check(kind,v):
     if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(v)

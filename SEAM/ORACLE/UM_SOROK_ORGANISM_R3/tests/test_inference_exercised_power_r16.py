@@ -46,6 +46,12 @@ class ExercisedPowerCourt(unittest.TestCase):
             with self.assertRaises((ValueError,RecursionRefusal)):
                 lower(p,{**item,"augment":{**item["augment"],"formation_basis":{"invented":True}}})
             self.assertEqual(expand_development_decisions(p,{"task":"development","decisions":[]})["candidates"],[])
+            new={"id":"new-end","object":"return to an occasion","motive":"particular significance","means":["REST"],"priority":.7}
+            aug={**item["augment"],"new_undertaking":new}
+            self.assertEqual(lower(p,{**item,"augment":aug})["candidates"][0]["new_undertaking"],new)
+            for bad in ({**new,"means":["SPEAK"]},{**new,"priority":True},{**new,"addressed_party_ref":"other"},{**new,"means":["REST","REST"]}):
+                with self.assertRaises((ValueError,RecursionRefusal)):
+                    lower(p,{**item,"augment":{**aug,"new_undertaking":bad}})
         self.assertEqual(exercised_power_instructions("development",{},indexed=True),"")
         self.assertEqual(exercised_power_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
 
@@ -105,3 +111,70 @@ class ExercisedPowerCourt(unittest.TestCase):
                     self.assertEqual(counts.count("EXERCISED_AFFECT_FORMATION"),int(mode=="approach"))
                     print("R16_JOINED_RECURSION "+canonical({"domain":domain,"mode":mode,
                           "native_result":actual,"indexed_constructs":counts}),flush=True)
+
+    def test_actual_reciprocal_purpose_and_cultural_undertaking(self):
+        try:
+            from test_h26_m1_reciprocal_purpose import ReciprocalPurpose
+            from test_convergence_c10_cultural_institutional import CulturalInstitutionalAfterlife
+        except ModuleNotFoundError as e:
+            if e.name not in ("test_h26_m1_reciprocal_purpose","test_convergence_c10_cultural_institutional") or os.getenv("R16_REQUIRE_JOINED"):raise
+            self.skipTest("Current exercised-source owners required")
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        original=CallbackLLMProvider.propose
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for kind,profile in (("EXERCISED_COREGULATION_FORMATION",SONNET),
+                                 ("EXERCISED_CULTURAL_INQUIRY_FORMATION",DEEP)):
+                field,basis=EXERCISED_POWER_SOURCE_FIELDS[kind]
+                active=replace(profile,development_scaffold=True);pending={};counts=[]
+                def transport(w):
+                    self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
+                    self.assertIn(kind,system(w))
+                    self.assertIn("new_undertaking",system(w))
+                    return reply(active,pending["response"])
+                provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
+                def bridge(self_provider,task,p):
+                    native=original(self_provider,task,p)
+                    if task!="development":return native
+                    items=[];local=[]
+                    for c in native["candidates"]:
+                        b=c.get("formation_basis",{})
+                        if c.get("kind")!="ADD_FORM" or not b.get(basis) or "new_undertaking" not in c:
+                            items.append({"candidate":c});continue
+                        offers=[q for q in p.get(field,[]) if q["id"]==b[basis]]
+                        if len(offers)!=1:
+                            # Preserve the original owner's adversarial
+                            # complete-candidate path, including forged refs.
+                            items.append({"candidate":c});continue
+                        q=offers[0]
+                        aug={"form":c["form"],"receiving_signs":[{"id":x} for x in b["cue_refs"]],
+                             "new_undertaking":c["new_undertaking"]}
+                        item={"offer":field,"index":p[field].index(q),"construct":kind,"augment":aug}
+                        rule={"offer":field,"construct":kind,"match":q,"augment":aug}
+                        pol={"formation":{"base":"NONE","rules":[rule]}}
+                        policy_check(pol)
+                        self.assertEqual(ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p)["candidates"],[c])
+                        items.append(item);local.append(kind)
+                    if not local:return native
+                    pending.update(packet=p,response={"task":task,"decisions":items})
+                    out=provider.propose(task,p);self.assertEqual(out,native)
+                    counts.extend(local)
+                    return out
+                with patch.object(CallbackLLMProvider,"propose",bridge):
+                    if kind=="EXERCISED_COREGULATION_FORMATION":
+                        court=ReciprocalPurpose()
+                        for mode in ("formed","abstain","blocked","injected","independent","independent_injected","forge"):
+                            before=len(counts);court.arm(root/(mode+".db"),mode)
+                            self.assertEqual(len(counts)-before,int(mode=="formed"))
+                        result={"courses":7,"qualified_indexed":len(counts),"native_controls_preserved":True}
+                    else:
+                        court=CulturalInstitutionalAfterlife()
+                        rows=[court.arm(root/f"hall-{places}-{admit}.db",places,admit)
+                              for places,admit in ((2,True),(2,False),(1,False))]
+                        self.assertEqual(rows[0]["before"],rows[1]["before"])
+                        self.assertEqual(rows[0]["after"],rows[1]["after"])
+                        self.assertEqual([x["later"] for x in rows],["PRACTICE","WAIT","WAIT"])
+                        self.assertEqual(len(counts),3)
+                        result={"courses":3,"qualified_indexed":len(counts),"later":[x["later"] for x in rows]}
+                print("R17_RECIPROCAL_UNDERTAKING "+canonical({"kind":kind,**result}),flush=True)

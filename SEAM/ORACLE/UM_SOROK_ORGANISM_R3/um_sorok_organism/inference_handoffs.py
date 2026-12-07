@@ -419,8 +419,8 @@ def exercised_power_instructions(task,packet,*,indexed=False):
     if prospective or indexed:
         carrier=("Future conditional formation.rules {offer,construct,match?,augment}." if prospective
                  else "Actual indexed decisions {offer,index,construct,augment}.")
-        grammar=(' Shared optional augment {form:{id,kind,content,cues,enables,scope,access,strength?,tendencies?},'
-                 'receiving_signs:[{kind?,source_actor?,material_object_ref?,id?},...]}. Each sign selector must match '
+        grammar=(' Shared optional augment {form:{id,kind,content,cues,enables,scope,access?,strength?,tendencies?},'
+                 'receiving_signs:[{kind?,source_actor?,material_object_ref?,id?},...],new_undertaking?:{id,object,motive,means,priority?}}. Each sign selector must match '
                  'one actually received current sign; specify particular sign(s), not mere presence. '
                  'Compiler binds the current experience, offered prior episode and source; no copied source handles in augment. ')
     else:
@@ -432,9 +432,11 @@ def exercised_power_instructions(task,packet,*,indexed=False):
             "An earlier actually exercised affective, co-regulatory or cultural-inquiry organization can contribute "
             "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
             "No imputed conscious causal explanation, transferred skill, social permission or Other's consent. "
-            "Current signs and all enabled operations need independent native grounds. Keep earlier and contradictory "
-            "organization; decline whenever no new formation is warranted. For DIFFERENTIATE, multiple source dependencies "
-            "or new undertaking use the full native candidate; no added call.")
+            "Current signs and all enabled operations need independent native grounds. A new_undertaking is optional; "
+            "its means must be among the new form’s enabled operations and independently qualified by actual exercise, "
+            "not inferred from the source’s significance. Preserve earlier and contradictory organization; decline whenever "
+            "no new formation is warranted. For DIFFERENTIATE, multiple source dependencies, addressed or material-specific "
+            "undertakings use the full native candidate; no added call.")
 
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
