@@ -17,8 +17,9 @@ from typing import Any
 import fcntl
 
 from um_sorok_organism.types import digest, stable_id, GRADE
-from um_sorok_organism.world import add_cue
-from um_sorok_organism.material_objects import material_objects_present
+from um_sorok_organism.world import add_cue, effective_site_sensory_conditions
+from um_sorok_organism.material_objects import (material_objects_present, ordinary_surface,
+    ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object)
 from um_sorok_organism.practical_inquiry import notices_present
 from um_sorok_organism.institutional_reproduction import settle_finite_hall_window
 
@@ -28,7 +29,7 @@ class EncounterRefusal(ValueError):
 
 
 _ALLOWED = frozenset({'SAY', 'MOVE', 'WAIT', 'LEAVE', 'LOOK', 'REPAIR', 'MAKE_OBJECT',
-                      'SIGN_HALL_PETITION', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER', 'WITHDRAW_PLEDGE', 'PROPOSE_MEETING', 'CHECK_IN_MEETING', 'WITHDRAW_MEETING','ACCEPT_COUNTER_MEETING'})
+                      'SIGN_HALL_PETITION', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER', 'WITHDRAW_PLEDGE', 'PROPOSE_MEETING', 'CHECK_IN_MEETING', 'WITHDRAW_MEETING','ACCEPT_COUNTER_MEETING'}) | ORDINARY_OBJECT_ACTIONS
 
 
 def _unique_current_event(history, world_id, clock, kind):
@@ -79,6 +80,9 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
 # The CO owner already supplies visual/auditory occurrence modalities.
 _ORDINARY_VISUAL_OCCURRENCES = {
     'MOVE': 'Someone moves nearby.',
+    'TURN_OBJECT': 'Someone turns an object nearby.',
+    'PLACE_OBJECT': 'Someone sets an object down nearby.',
+    'CARRY_OBJECT': 'Someone carries an object nearby.',
     'ORIENT': 'Someone turns nearby.',
     'REST': 'Someone is resting nearby.',
     'EAT': 'Someone is eating nearby.',
@@ -208,7 +212,7 @@ def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
 def _current_addressed_reply_basis(world, history, user_id, actor_id, cue_ref, location):
     """Current finite addressed words may be answered, never presumed understood."""
     from um_sorok_organism.world import qualified_addressed_utterance_basis
-    sight=_bound_source(world).get('user_conditions',{}).get(location,{})
+    sight=_user_sensory(world,location)
     if (sight.get('light')!='lit' or sight.get('sightline')!='unobstructed'
             or sight.get('hearing') is not True or sight.get('sound_path')!='audible'
             or world.get('positions',{}).get(actor_id)!=location):return None
@@ -333,6 +337,14 @@ def _bound_source(world: dict) -> dict:
     return conditions
 
 
+def _user_sensory(world,location):
+    return effective_site_sensory_conditions(world,location,_bound_source(world).get('user_conditions',{}).get(location,{}))
+
+def _actor_sensory(world,source,actor,location):
+    row=source.get('actor_conditions',{}).get(actor)
+    return effective_site_sensory_conditions(world,location,row) if isinstance(row,dict) else None
+
+
 def _public_material_projection(world: dict, location: str) -> dict:
     """Finite read projection of actual CO artifacts into protected MII.
 
@@ -366,6 +378,7 @@ def _public_material_projection(world: dict, location: str) -> dict:
                 and row.get('location') == location
                 and row.get('visible') is not False
                 and row.get('kind') != 'WORKED_MATERIAL_ARTIFACT'
+                and 'surface_features' not in row
                 and type(row.get('public_glance')) is str):
             view[ref] = {'location': location,
                          'public_glance': row['public_glance'],
@@ -373,6 +386,15 @@ def _public_material_projection(world: dict, location: str) -> dict:
                          'grade': row.get('grade')}
     for row in material_objects_present(world, location):
         ref = row['id']
+        if row.get('kind')=='ORDINARY_MATERIAL_OBJECT' and ('surface_features' in row or 'ordinary_handling' in row):
+            glance=ordinary_surface(world,row)
+            close=ordinary_surface(world,row,close=True)
+            state=ordinary_object_state(world,row)
+            placement=(' On '+state['surface']+'.') if state is not None else ''
+            view[ref]={'location':location,'public_glance':'An object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
+                'public_close':'Visible surface: '+ordinary_surface_text(close)+'.'+placement,
+                'grade':'SOURCEFREE_TEST_ONLY','source_kind':'ORDINARY_MATERIAL_SURFACE'}
+            continue
         condition = row.get('condition')
         if (row.get('kind') != 'WORKED_MATERIAL_ARTIFACT'
                 or row.get('grade') != GRADE
@@ -383,10 +405,13 @@ def _public_material_projection(world: dict, location: str) -> dict:
         appearance = ('It appears worn.' if condition < .65 else
                       'It appears repaired.' if condition < .95 else
                       'It appears sound.')
+        glance=ordinary_surface(world,row)
+        close=ordinary_surface(world,row,close=True)
         view[ref] = {'location': location,
-                     'public_glance': 'A worked material object is here.',
-                     'public_close': appearance,
-                     'grade': 'SOURCEFREE_TEST_ONLY'}
+                     'public_glance': 'A worked material object is here.'+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
+                     'public_close': appearance+(' '+ordinary_surface_text(close)+'.' if close else ''),
+                     'grade': 'SOURCEFREE_TEST_ONLY',
+                     **({'source_kind':'ORDINARY_MATERIAL_SURFACE'} if close else {})}
     return view
 
 
@@ -433,7 +458,7 @@ def sensory_evidence(world: dict, actor: dict, visitor: dict, operation: str,
     materially possible signs, NOT proof of actor attention or understanding.
     """
     source = _bound_source(world)
-    row = source.get('actor_conditions', {}).get(actor['id'])
+    row = _actor_sensory(world,source,actor['id'],destination)
     if not isinstance(row, dict):
         return []
     if world['positions'].get(actor['id']) != destination:
@@ -547,7 +572,7 @@ def departure_evidence(world: dict, actor: dict, *, origin: str, event_ref: str)
     # A missing sensory source cannot trap a real human in the visit.
     if not isinstance(source,dict) or source.get('grade') != 'SOURCEFREE_TEST_ONLY':
         return []
-    row = source.get('actor_conditions', {}).get(actor['id'])
+    row = _actor_sensory(world,source,actor['id'],origin)
     if not isinstance(row, dict) or world['positions'].get(actor['id']) != origin:
         return []
     result = []
@@ -789,7 +814,7 @@ class NeighborEncounter:
             text = _text(text, 'USER_SPEECH')
         elif text is not None:
             raise EncounterRefusal('UNAUTHORED_EXTRA_SPEECH')
-        if operation == 'MOVE':
+        if operation in ('MOVE','CARRY_OBJECT','PLACE_OBJECT'):
             destination = _text(destination, 'DESTINATION', 100)
         elif destination is not None:
             raise EncounterRefusal('UNAUTHORED_DESTINATION')
@@ -799,8 +824,8 @@ class NeighborEncounter:
             target_object_ref = _text(target_object_ref, 'LOOK_TARGET', 100)
             if cover_text is not None:
                 cover_text = _text(cover_text, 'COVER_SPEECH')
-        elif operation == 'REPAIR':
-            target_object_ref = _text(target_object_ref, 'REPAIR_TARGET', 100)
+        elif operation == 'REPAIR' or operation in ORDINARY_OBJECT_ACTIONS:
+            target_object_ref = _text(target_object_ref, 'MATERIAL_TARGET', 100)
             if cover_text is not None:
                 raise EncounterRefusal('UNAUTHORED_REPAIR_SPEECH')
         elif target_object_ref is not None or cover_text is not None:
@@ -833,7 +858,7 @@ class NeighborEncounter:
             # Preserve existing operation event IDs and old replay hashes.
             request_payload.update(target_object_ref=target_object_ref,
                                    cover_text=cover_text)
-        elif operation == 'REPAIR':
+        elif operation == 'REPAIR' or operation in ORDINARY_OBJECT_ACTIONS:
             request_payload['target_object_ref'] = target_object_ref
         elif operation in ('SAY','WAIT') and target_actor_ref is not None:
             request_payload['target_actor_ref'] = target_actor_ref
@@ -874,6 +899,7 @@ class NeighborEncounter:
             if reply_basis is None:raise EncounterRefusal('NO_CURRENT_QUALIFIED_ADDRESSED_WORDS')
         status = 'PERFORMED'
         material_outcome = None
+        ordinary_object_act = None
         made_object_ref = None
         policy_ref = None
         hall_signature_ref = None
@@ -927,7 +953,7 @@ class NeighborEncounter:
         # the same authored operation. Unresolved authorization is not an
         # affirmative denial, even when neither permits a material effect.
         material_gate = None
-        if (operation in ('REPAIR', 'MAKE_OBJECT', 'SING', 'SIGN_HALL_PETITION', 'OFFER_FEED')
+        if (operation in ORDINARY_OBJECT_ACTIONS or operation in ('REPAIR', 'MAKE_OBJECT', 'SING', 'SIGN_HALL_PETITION', 'OFFER_FEED')
                 or (operation=='WAIT' and target_actor_ref is not None)):
             from um_sorok_organism.material_conjunction import evaluate_material_conjunction
             material_gate = evaluate_material_conjunction(
@@ -942,6 +968,19 @@ class NeighborEncounter:
         if material_gate is not None and material_gate['decision'] in ('BLOCKED', 'UNRESOLVED'):
             status = 'BLOCKED'
             material_outcome = 'VISITOR_MATERIAL_ATTEMPT_NOT_AVAILABLE'
+        elif operation in ORDINARY_OBJECT_ACTIONS:
+            sight=_user_sensory(world,loc)
+            if (sight.get('light')!='lit' or sight.get('sightline')!='unobstructed'
+                    or (operation=='CARRY_OBJECT' and (destination not in world['sites']
+                        or not self._destination_permitted(world,destination)
+                        or destination not in world.get('neighbor_routes',{}).get(origin,[])))):
+                status='BLOCKED';material_outcome='VISITOR_ORDINARY_OBJECT_UNAVAILABLE'
+            else:
+                human_ref=stable_id('neighbor_user',{'user':self.user_id,'request_id':request_id,'payload_hash':payload_hash})
+                ordinary_object_act=settle_ordinary_object(world,self.user_id,'HUMAN',loc,operation,target_object_ref,destination,human_event_ref=human_ref)
+                status=ordinary_object_act['status'];material_outcome=ordinary_object_act['outcome']
+                if status=='PERFORMED' and operation=='CARRY_OBJECT':
+                    loc=destination;person.update(present=True,location=loc)
         elif operation == 'MOVE':
             if destination not in world['sites']:
                 status = 'BLOCKED'
@@ -960,7 +999,7 @@ class NeighborEncounter:
             person['present'] = False
         elif operation == 'LOOK':
             source = _bound_source(world)
-            sight = source.get('user_conditions', {}).get(loc, {})
+            sight = _user_sensory(world,loc)
             candidate = _public_encounter_projection(world, loc).get(target_object_ref)
             # P6 outward ORIENT is a bodily attempt, NOT P6 INSPECT_OBJECT.
             # Keep the world-owned physical target/location/public status.
@@ -976,7 +1015,7 @@ class NeighborEncounter:
             # Unaddressed singing is ordinary activity; only an explicitly
             # authored, presently accessible addressee can qualify a joint
             # occasion. The visitor cannot bind the addressee's response.
-            sight = _bound_source(world).get('user_conditions', {}).get(loc, {})
+            sight = _user_sensory(world,loc)
             if (target_actor_ref not in self.runtime.ledger.actors()
                     or world['positions'].get(target_actor_ref) != loc
                     or sight.get('light') != 'lit'
@@ -1003,7 +1042,7 @@ class NeighborEncounter:
             # stock, artifact identity and ownership. Explicit local grant
             # remains necessary even at a controllerless site.
             from um_sorok_organism.material_objects import produce_artifact
-            sight = _bound_source(world).get('user_conditions', {}).get(loc, {})
+            sight = _user_sensory(world,loc)
             site = world.get('sites', {}).get(loc, {})
             grants = site.get('material_use_grants', [])
             if (type(grants) is list and self.user_id in grants
@@ -1024,7 +1063,7 @@ class NeighborEncounter:
             # Even at a controllerless site require an explicit visitor grant.
             from um_sorok_organism.material_objects import repair_artifact
             source = _bound_source(world)
-            sight = source.get('user_conditions', {}).get(loc, {})
+            sight = _user_sensory(world,loc)
             site = world.get('sites', {}).get(loc, {})
             grants = site.get('material_use_grants', [])
             target = world.get('material_objects', {}).get(target_object_ref)
@@ -1113,7 +1152,7 @@ class NeighborEncounter:
                         # acknowledgement is not evidence that the speaker heard
                         # the earlier sign. No private exposure/ref enters CO.
                         cue['visitor_event_ref'] = ref
-                        sight = _bound_source(world)['actor_conditions'][actor_id]
+                        sight = _actor_sensory(world,_bound_source(world),actor_id,loc)
                         visible_speaker = (sight.get('visual') is True
                             and sight.get('light') == 'lit'
                             and sight.get('sightline') == 'unobstructed'
@@ -1154,10 +1193,25 @@ class NeighborEncounter:
                     evidence.append({'actor': actor_id, 'event_ref': ref,
                                      'cue_ref': cue['id'], 'modality': sign['modality'],
                                      'basis': sign['kind'], 'grade': sign['grade']})
+        if ordinary_object_act is not None and status=='PERFORMED':
+            for aid,actor in self.runtime.ledger.actors().items():
+                from um_sorok_organism.material_objects import ordinary_actor_visual_access
+                if not ordinary_actor_visual_access(world,actor,loc):continue
+                features={k:v for k,v in ordinary_object_act['visible_features'].items() if k!='pattern'}
+                from um_sorok_organism.material_objects import ordinary_surface_tags
+                cue=add_cue(world,'visitor_ordinary_object_activity',
+                    ['ordinary_object_activity',operation.lower()]+ordinary_surface_tags(features),
+                    location=loc,modality='visual',source_actor=None,private_to=aid,
+                    description='A visitor changes an object nearby; '+ordinary_surface_text(features)+'.')
+                cue.update(visitor_event_ref=ref,material_object_ref=target_object_ref,
+                    material_surface_features=features,ordinary_object_act_ref=ordinary_object_act['receipt']['id'],
+                    no_assent_or_affect_inferred=True)
+                evidence.append({'actor':aid,'event_ref':ref,'cue_ref':cue['id'],'modality':'visual',
+                    'basis':'visitor_ordinary_object_activity','grade':'SOURCEFREE_TEST_ONLY'})
         # The origin and destination are independently accessible settings.
         # A repeated LEAVE or blocked movement is not another departure.
         if (status == 'PERFORMED' and was_present and isinstance(origin,str)
-                and (operation == 'LEAVE' or (operation == 'MOVE' and loc != origin))):
+                and (operation == 'LEAVE' or (operation in ('MOVE','CARRY_OBJECT') and loc != origin))):
             for actor_id, actor in self.runtime.ledger.actors().items():
                 for sign in departure_evidence(world, actor, origin=origin, event_ref=ref):
                     cue = add_cue(world, sign['kind'], sign['tags'], location=origin,
@@ -1177,6 +1231,11 @@ class NeighborEncounter:
                  'clock': world['clock'], 'status': status,
                  'perceptual_candidates': evidence,
                  'no_inference_of_actor_uptake': True}
+        if operation in ORDINARY_OBJECT_ACTIONS:
+            event.update(target_object_ref=target_object_ref,ordinary_object_target=destination,
+                         material_outcome=material_outcome)
+            if ordinary_object_act is not None and status=='PERFORMED':
+                event['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
         if operation == 'LOOK':
             event.update(target_object_ref=target_object_ref,
                          authored_cover_text=cover_text,
@@ -1235,6 +1294,7 @@ class NeighborEncounter:
              'user': self.user_id, 'payload_hash': payload_hash,
              'performed': status == 'PERFORMED',
              'candidate_cue_refs': [e['cue_ref'] for e in evidence],
+             **({'ordinary_object_act_ref':ordinary_object_act['receipt']['id']} if ordinary_object_act is not None and status=='PERFORMED' else {}),
              **({'meeting_ref':meeting_ref} if meeting_ref is not None else {}),
              **({'target_commitment_ref':target_commitment_ref}
                 if operation in ('WITHDRAW_PLEDGE','WITHDRAW_MEETING','ACCEPT_COUNTER_MEETING') or
@@ -1917,7 +1977,7 @@ class NeighborEncounter:
             raise EncounterRefusal('USER_NOT_PRESENT')
         loc = visitor['location']
         source = _bound_source(world)
-        user_view = source.get('user_conditions', {}).get(loc, {})
+        user_view = _user_sensory(world,loc)
         audible = (user_view.get('hearing') is True and
                    user_view.get('sound_path') == 'audible')
         # Translate the precommitted, sourcefree world conditions into the
@@ -1965,7 +2025,7 @@ class NeighborEncounter:
         if (committed_look is not None and selected in offered
                 and published[selected].get('grade') == 'SOURCEFREE_TEST_ONLY'
                 and type(published[selected].get('public_close')) is str
-                and (published[selected].get('source_kind') != 'INCIDENTALLY_EXPOSED_DOCUMENT'
+                and (published[selected].get('source_kind') not in ('INCIDENTALLY_EXPOSED_DOCUMENT','ORDINARY_MATERIAL_SURFACE')
                      or look_receipt is not None)
                 and self.mii.close_available(mii_house, self.user_id, selected)):
             offered[selected] = published[selected]['public_close']

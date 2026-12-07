@@ -464,6 +464,9 @@ def next_discontinuity(world, actors, horizon):
             'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
+    from .world import present_environment_boundary
+    environment=present_environment_boundary(world,horizon)
+    if environment:candidates.append(environment)
     candidates.sort(key=lambda d:(d['at'],
                         -1 if d['kind']=='CONDITIONAL_FAMILY_BIRTH' else
                         0 if d['kind']=='OBLIGATION_DUE' else
@@ -519,7 +522,7 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
     if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
-                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY'):
+                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
