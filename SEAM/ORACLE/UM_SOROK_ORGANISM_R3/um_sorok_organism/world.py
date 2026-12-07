@@ -5,6 +5,7 @@ from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
+from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
 from .institutional_reproduction import (
     contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
@@ -15,7 +16,8 @@ from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
     ARTIFACT_LOAN_ACTIONS, settle_artifact_custody, ordinary_surface,
     ordinary_surface_tags, ordinary_surface_text, ordinary_actor_visual_access,
-    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features)
+    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features,
+    ordinary_arrangement, ordinary_arrangement_tags, ordinary_arrangement_text)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
@@ -193,13 +195,15 @@ def register_recursive_encounter_paths(world, actors, spec):
     if type(history) is not list:
         raise ValueError('ENCOUNTER_PATH_HISTORY_INVALID')
     prepared=[]
+    participants=set(actors)|set(world.get('neighbor_users',{}))
     for row in spec['paths']:
         if type(row) is not dict or set(row)!=fields:
             raise ValueError('ENCOUNTER_PATH_INVALID_FIELDS')
         observer=row['observer']; source=row['source_actor']
         start=row['from_clock']; end=row['through_clock']
         if (type(observer) is not str or type(source) is not str
-                or observer==source or observer not in actors or source not in actors
+                or observer==source or observer not in participants or source not in participants
+                or (observer not in actors and source not in actors)
                 or type(row['location']) is not str
                 or row['location'] not in world['sites']
                 or type(start) is not int or type(end) is not int
@@ -247,6 +251,39 @@ def recursive_encounter_channels(world, observer, source, location):
             'audible':p['hearing'] is True and p['sound_path']=='audible',
             'visible':p['visual'] is True and p['light']=='lit'
                 and p['sightline']=='unobstructed' and p['facing']=='source'}
+
+
+def participant_encounter_channels(world, observer, source, location, *, audible, visible):
+    """Narrow existing local eligibility by a finite directed human/actor path.
+
+    No registered path preserves the inherited geometry. Once a pair/site has
+    an explicit path, gaps and expiry do not silently reopen it. Actor-actor
+    readers keep their existing contract. No attention or knowledge inferred.
+    """
+    rows=[p for p in world.get('recursive_encounter_paths',[]) if
+          p.get('observer')==observer and p.get('source_actor')==source and p.get('location')==location]
+    if not rows:return bool(audible),bool(visible)
+    fields=('observer','source_actor','location','from_clock','through_clock','hearing',
+            'sound_path','visual','light','sightline','facing')
+    for row in rows:
+        raw={k:row[k] for k in fields}
+        if row.get('grade')!='SOURCEFREE_TEST_ONLY' or row.get('id')!=stable_id('recursive_sensory_path',{
+                'world':world['id'],'source_ref':row.get('source_ref'),'path':raw}):
+            raise ValueError('ENCOUNTER_PATH_SOURCE_SEVERED')
+    path=recursive_encounter_channels(world,observer,source,location)
+    if path is None:return False,False
+    return bool(audible and path['audible']),bool(visible and path['visible'])
+
+
+def next_participant_path_boundary(world,horizon):
+    """Temporal opportunity boundaries, not synthesized encounters."""
+    clock=world['clock']; humans=world.get('neighbor_users',{}); out=[]
+    for p in world.get('recursive_encounter_paths',[]):
+        if p.get('observer') not in humans and p.get('source_actor') not in humans:continue
+        for at in (p['from_clock'],p['through_clock']+1):
+            if clock<at<=clock+horizon:out.append({'at':at,'kind':'PARTICIPANT_SENSORY_PATH_TRANSITION',
+                'actor':None,'source_ref':p['id'],'not_actor_attention_or_experience':True,'grade':GRADE})
+    return min(out,key=lambda r:(r['at'],r['source_ref']),default=None)
 
 
 def attach_actual_utterance(world,attempt,summary,text):
@@ -448,7 +485,9 @@ def visible_vocal_visitors(world, actor, location):
     return sorted(ref for ref, person in world.get('neighbor_users', {}).items()
                   if type(ref) is str and ref not in world['positions']
                   and type(person) is dict and person.get('present') is True
-                  and person.get('location') == location)
+                  and person.get('location') == location
+                  and participant_encounter_channels(world,actor['id'],ref,location,
+                      audible=True,visible=True)[1])
 
 
 def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
@@ -517,7 +556,8 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         return None
     senses = world.get('neighbor_sensory_source', {}).get(
         'actor_conditions', {}).get(actor['id'], {})
-    if human_operation == 'SING' and (senses.get('hearing') is not True or senses.get('sound_path') != 'audible'):
+    if human_operation == 'SING' and not participant_encounter_channels(world,actor['id'],attempt.target,loc,
+            audible=senses.get('hearing') is True and senses.get('sound_path')=='audible',visible=True)[0]:
         return None
     sign_kind = {'SING':'visitor_vocal_practice','OFFER_FEED':'visitor_food_offer',
                  'WAIT':'visitor_quiet_offer'}[human_operation]
@@ -775,6 +815,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     ordinary_object_act=None
     mobility_ref=None
     household_support=None
+    residential_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
@@ -810,6 +851,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action in RESIDENCE_OPERATIONS:
+        residential_receipt=settle_residential_action(world,actors,attempt,loc)
+        status=residential_receipt['status'];output=residential_receipt['outcome']
     elif attempt.action in HOUSEHOLD_OPERATIONS:
         household_support=settle_household_action(world,actors,attempt,loc)
         status=household_support['status'];output=household_support['outcome']
@@ -825,7 +869,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ORDINARY_OBJECT_ACTIONS:
         if not ordinary_actor_visual_access(world,actor,loc):
             status='BLOCKED';output='ORDINARY_OBJECT_NOT_VISUALLY_AVAILABLE'
-        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not (
+        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not residence_entry_allowed(world,aid,target) or not (
                 world['sites'][target].get('access')=='public' or aid in _qualified_members(
                     world['sites'][target],'admitted','INVALID_SITE_ADMISSION'))):
             status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
@@ -842,7 +886,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
-            if (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
+            if residence_entry_allowed(world,aid,attempt.object_ref) and (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
                 permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
                 if permitted:
                     if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge)
@@ -1425,6 +1469,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                    'co_present_not_verified_witnessing':True}
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
+    if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
@@ -1463,6 +1508,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     perceptible_outcome=(output if status=='PERFORMED' else 'ATTEMPT_NOT_COMPLETED')
     if attempt.action in DEPENDENT_CARE_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_CARE_ARRANGEMENT_ACTIVITY'
+    if attempt.action in RESIDENCE_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_RESIDENTIAL_ACTIVITY_PERFORMED'
     if attempt.action in HOUSEHOLD_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_HOUSEHOLD_ACTIVITY_PERFORMED'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
@@ -1577,6 +1624,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['material_surface_features']=features
             sign['tags']+=ordinary_surface_tags(features)
             sign['description']+='; '+ordinary_surface_text(features)
+        arrangement=ordinary_arrangement(world,inspected_material_object,close=True)
+        if arrangement:
+            sign['ordinary_material_arrangement']=arrangement
+            sign['tags']+=ordinary_arrangement_tags(arrangement)
+            sign['description']+=ordinary_arrangement_text(arrangement)
     else:
         sign=add_cue(world,'performed_'+attempt.action.lower(),
                 [attempt.action.lower(),perceptible_outcome.lower()],

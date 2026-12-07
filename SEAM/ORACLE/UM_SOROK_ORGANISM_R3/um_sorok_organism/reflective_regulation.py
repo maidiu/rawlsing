@@ -266,7 +266,9 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
             from .relational_metabolism import private_motif_memory_witness
             if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
         elif not cues:continue
-        if m.get('ordinary_affect_memory'):
+        if pm:
+            linked=[]
+        elif m.get('ordinary_affect_memory'):
             linked=[a for a in affects.get(origins[0],[])
                     if _qualified_ordinary_memory_link(m,a,path,episode)]
             # A specially formed memory can refer only to its exact affect,
@@ -286,7 +288,12 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                    'affect_ref':ar,'possible_means':means}
             if comparison:
                 basis['comparison_source_location']=episode['location']
-            if pm:basis['private_motif_memory']=copy(pm)
+            if pm:
+                from .relational_metabolism import affective_motif_object
+                obj=affective_motif_object(actor,m,pm['motif_ref'])
+                if not obj:continue
+                basis['private_motif_memory']=copy(pm)
+                basis['affective_motif_object']=obj
             if aff is not None and m.get('ordinary_affect_memory'):
                 basis['ordinary_affect_memory']=copy(m['ordinary_affect_memory'])
             if m.get('undertaking_attention'):
@@ -358,6 +365,12 @@ def _comparison_source_witness(history, aid, option):
     m=memories[0]
     if type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
     if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
+    # A later loss cannot erase a previously qualified comparison. A broken
+    # restoration cannot retroactively qualify a subsequent selection either.
+    from .historical_memory_access import _is_comparison_access,_comparison_access_chain
+    if _is_comparison_access(m):
+        owner=history if isinstance(history,dict) else {**vars(history),'id':aid}
+        if _comparison_access_chain(owner,m,option['as_of_clock'])!='ACCESSIBLE':return None
     if 'remembered_content_hypothesis' in option and option['remembered_content_hypothesis']!=m['content'][:400]:return None
     if (m.get('origin')!=[ref] or m.get('experience')!=option.get('memory_experience_ref')
             or ep.get('actor')!=aid or ep.get('location')!=option.get('comparison_source_location')
@@ -370,6 +383,7 @@ def _comparison_source_witness(history, aid, option):
         from .relational_metabolism import private_motif_memory_witness
         if not pm or pm!=option.get('private_motif_memory') or private_motif_memory_witness(history,m,pm.get('motif_ref'))!=pm:return None
         if option.get('affective_motif_object',{}).get('motif_ref')!=pm['motif_ref']:return None
+        if option.get('affect_ref') is not None or option.get('relation_object') or option.get('lived_affect_object'):return None
     if 'relation_object' in option:
         obj=option['relation_object']
         if not isinstance(obj,dict) or _historical_relation_object(history,m,obj.get('relation_ref'))!=obj:return None
@@ -405,7 +419,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     # memories of their founding event. No arbitrary private iceberg browse.
     variants=[]
     for q in rows:
-        if q.get('affect_ref') is not None:continue
+        if q.get('affect_ref') is not None or q.get('private_motif_memory'):continue
         m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
         for link in actor.get('links',[]):
             if not link.get('historically_reconstitutive_edge'):continue
@@ -422,7 +436,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
     for q in rows:
-        if q.get('affect_ref') is not None or q.get('relation_object'):continue
+        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('private_motif_memory'):continue
         for f in actor['forms'].values():
             if not f.get('lived_affect') or f.get('origin')!=[q['memory_event_ref']] or not lived_affect_standing(actor,f):continue
             opt={**copy(q),'lived_affect_object':_lived_affect_object(actor,f)}
@@ -435,7 +449,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     from .relational_metabolism import affective_motif_object
     motifs=[]
     for q in rows:
-        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('lived_affect_object'):continue
+        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('lived_affect_object') or q.get('private_motif_memory'):continue
         m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
         for motif in actor.get('relational_motifs',[]):
             obj=affective_motif_object(actor,m,motif['id'])

@@ -545,7 +545,7 @@ class ExplicitJSONLLMProvider:
             "or abstain. Acquired facility can continue without episodic accessibility; "
             "no loss of historical content, skill, knowledge or healing is inferred. "
             "For historically_possible_independent_directions optionally NOTICE_POSSIBLE_END with exact incidental_object_end_basis, perceived_cue_ref and origin_material_object_ref, a particular new object of activity, cue_terms [material_object] and possible_means [INSPECT, REPAIR]. A separate actual INSPECT trial and later independent REPAIR may qualify historically_possible_incidental_takeup; nominate exact TAKE_UP_POSSIBLE_END with its offered basis and means [REPAIR] or abstain. No released time, other motive, mastery or material right inferred. "
-            "For historically_possible_memory_reaccess nominate the exact ACCESS_RESTORE or abstain. "
+            "A selected historical comparison may occasion an optional exact ACCESS_DECREASE of a retained focal source; loss of access is not loss of its formation, nor a compulsory response. A later personally received same-counterpart, same-site encounter may qualify an optional exact ACCESS_RESTORE without asserting recovered content or accurate recollection. For historically_possible_memory_reaccess nominate the exact ACCESS_RESTORE or abstain. "
             "The qualified later own encounter can permit access to retained content, not prove accurate recall. "
             "Source handles are analyst-only and must not be narrated as a conscious memory. "
             "For actor_attempt you may deliberately orient to an issued undertaking "

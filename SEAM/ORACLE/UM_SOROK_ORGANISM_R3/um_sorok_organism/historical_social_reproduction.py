@@ -93,6 +93,10 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .residential_tenure import next_residential_boundary
+    residence_cut=next_residential_boundary(world,days)
+    if residence_cut is not None and residence_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_RESIDENTIAL_SETTLEMENT')
     from .household_reproduction import next_household_boundary
     household_cut=next_household_boundary(world,days)
     if household_cut is not None and household_cut['at']<start_clock+days:

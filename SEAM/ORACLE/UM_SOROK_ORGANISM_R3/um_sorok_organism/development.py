@@ -190,6 +190,9 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     retained memory and exact formation ancestry do not become the technique,
     and the technique does not depend on recalling them. No age-based decay.
     """
+    if experience.get('own_action')=='WAIT':
+        from .historical_memory_access import possible_compared_memory_access_decrease
+        return possible_compared_memory_access_decrease(actor,experience,event_ref)
     if (experience.get('actor')!=actor['id'] or not experience.get('participated')
             or experience.get('own_action')!='REPAIR' or experience.get('status')!='PERFORMED'):
         return []

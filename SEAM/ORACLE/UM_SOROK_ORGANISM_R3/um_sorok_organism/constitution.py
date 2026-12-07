@@ -25,7 +25,8 @@ from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
     material_opportunity_from_history, ordinary_surface, ordinary_surface_tags,
-    ordinary_actor_visual_access, ordinary_object_options, ordinary_object_state, ORDINARY_OBJECT_ACTIONS)
+    ordinary_actor_visual_access, ordinary_object_options, ordinary_object_state, ORDINARY_OBJECT_ACTIONS,
+    ordinary_arrangement, ordinary_arrangement_tags)
 from .material_investments import (
     invested_material_action_options, annotate_material_alternatives)
 from .mediated_efficacy import situated_component_efficacy
@@ -173,11 +174,14 @@ def actor_access(actor,world):
         for obj in material_objects_present(world,location):
             if ('surface_features' in obj or 'ordinary_handling' in obj) and not ordinary_actor_visual_access(world,actor,location):continue
             features=ordinary_surface(world,obj)
+            arrangement=ordinary_arrangement(world,obj)
+            if arrangement and not ordinary_actor_visual_access(world,actor,location):continue
             cues.append({
                 'id':'material_object_visible:'+obj['id']+':'+str(world['clock']),
                 'clock':world['clock'],'kind':'material_object_present',
                 'material_object_ref':obj['id'],
-                'tags':['material_object','object_present']+ordinary_surface_tags(features),
+                'tags':['material_object','object_present']+ordinary_surface_tags(features)+ordinary_arrangement_tags(arrangement),
+                **({'ordinary_material_arrangement':arrangement} if arrangement else {}),
                 **({'material_surface_features':features} if features else {}),
                 'modality':'visual','location':location,
                 'description':'a visible material object',

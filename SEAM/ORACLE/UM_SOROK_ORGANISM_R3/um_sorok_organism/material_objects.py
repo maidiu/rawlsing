@@ -169,6 +169,8 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
         if form is None or form['controller']!=owner:
             return {'status':'BLOCKED','outcome':'ORDINARY_PRODUCT_FORM_UNAVAILABLE'}
         handling=_product_handling(form,location)
+        if not ordinary_surface_room(world,location,form['surface']):
+            return {'status':'BLOCKED','outcome':'ORDINARY_SURFACE_FULL'}
         origin={'form_ref':form['id'],'form_digest':digest(form),'site':location,
                 'clock':world['clock']+1,'maker':actor_id,'owner':owner,'object_ref':ref}
         origin['id']=stable_id('ordinary_product_origin',origin)
@@ -368,6 +370,8 @@ def resolve_productive_means_application(world,application_ref):
 
 
 def material_objects_present(world,location):
+    if world.get('sites',{}).get(location,{}).get('ordinary_surface_limits') is not None:
+        ordinary_layout(world)
     objects=[x for x in world.get('material_objects',{}).values()
         if type(x) is dict and x.get('location')==location
         and x.get('visible') is True and type(x.get('id')) is str]
@@ -772,6 +776,107 @@ def ordinary_object_state(world,obj):
     return prior
 
 
+
+def ordinary_surface_limits(world):
+    """Authored objective finite capacity of existing ordinary surfaces.
+
+    No new reservation store, property title, social right or subjective value.
+    Unconfigured surfaces retain inherited capacity assumptions.
+    """
+    limits={}
+    for site,row in world.get('sites',{}).items():
+        spec=row.get('ordinary_surface_limits')
+        if spec is None:continue
+        if (type(spec) is not dict or not spec or not set(spec)<=set(_ordinary_surfaces(world,site))
+                or any(type(v) is not int or not 1<=v<=64 for v in spec.values())):
+            raise ValueError('INVALID_ORDINARY_SURFACE_LIMITS')
+        limits.update({(site,k):v for k,v in spec.items()})
+    return limits
+
+
+def ordinary_layout(world):
+    """Replay actual cross-object occupancy through time, not current caches.
+
+    Existing per-object source validation owns each individual act. The
+    merged physical timeline conserves finite shared capacity, including
+    production and inter-setting carriage. No artificial collective act.
+    """
+    limits=ordinary_surface_limits(world)
+    if not limits:return {},{}
+    events=[];states={};used={};occupied={}
+    for ref,obj in world.get('material_objects',{}).items():
+        if 'ordinary_handling' not in obj:continue
+        state=ordinary_object_state(world,obj);states[ref]=state
+        c=obj['ordinary_handling'];initial=_ordinary_initial(c)
+        clock=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1
+        events.append((clock,ref,None,initial))
+        for row in obj.get('ordinary_handling_history',[]):
+            before,after=row['before'],row['after']
+            if (before['location'],before['surface'])!=(after['location'],after['surface']):
+                events.append((row['clock'],ref,before,after))
+    events.sort(key=lambda e:(e[0],e[1]));clocks=set()
+    for clock,ref,before,after in events:
+        # Only initial fictional placements can share a clock. Actual
+        # independent physical changes each belong to one transaction.
+        if clock>=0 and clock in clocks:raise ValueError('ORDINARY_LAYOUT_AMBIGUOUS_TIME')
+        if clock>=0:clocks.add(clock)
+        if before is not None:
+            key=(before['location'],before['surface'])
+            if occupied.get(ref)!=key:raise ValueError('ORDINARY_LAYOUT_SOURCE_MISMATCH')
+            used[key]-=1
+        key=(after['location'],after['surface']);occupied[ref]=key
+        used[key]=used.get(key,0)+1
+        if key in limits and used[key]>limits[key]:raise ValueError('ORDINARY_LAYOUT_CAPACITY_EXCEEDED')
+    return states,used
+
+
+def ordinary_surface_room(world,site,surface,exclude=None):
+    limits=ordinary_surface_limits(world);key=(site,surface)
+    if key not in limits:return True
+    states,used=ordinary_layout(world)
+    old=states.get(exclude,{})
+    return used.get(key,0)-(1 if (old.get('location'),old.get('surface'))==key else 0)<limits[key]
+
+
+def ordinary_arrangement(world,obj,*,close=False):
+    """Actual presently visible co-surface composition, never owner history.
+
+    A finite physical arrangement can have its own acquired significance.
+    Counts and feature multiplicity are material relations, not a common
+    interpretation or a claim that every member was individually attended.
+    """
+    limits=ordinary_surface_limits(world)
+    if not limits or 'ordinary_handling' not in obj:return {}
+    states,_=ordinary_layout(world);state=states.get(obj.get('id'))
+    if state is None:return {}
+    key=(state['location'],state['surface'])
+    if key not in limits:return {}
+    faces=[]
+    for ref,x in states.items():
+        if (x['location'],x['surface'])!=key:continue
+        member=world['material_objects'][ref]
+        if member.get('visible') is not True:continue
+        faces.append(_visible_face(member['ordinary_handling'],x,close=close))
+    counts={}
+    for face in faces:
+        for k in ('hue','contour'):
+            if k in face:
+                tag=k+':'+face[k];counts[tag]=counts.get(tag,0)+1
+        if close and face.get('marked')=='yes':counts['marked:yes']=counts.get('marked:yes',0)+1
+    return {'visible_count':len(faces),'feature_counts':dict(sorted(counts.items()))}
+
+
+def ordinary_arrangement_tags(arrangement):
+    if not arrangement:return []
+    return ['ordinary_arrangement:count:'+str(arrangement['visible_count'])]+[
+        'ordinary_arrangement:'+k+':'+str(v) for k,v in arrangement['feature_counts'].items()]
+
+
+def ordinary_arrangement_text(arrangement):
+    if not arrangement:return ''
+    return (' Visible arrangement: '+str(arrangement['visible_count'])+' objects; '+
+        ', '.join(k.replace(':',' ')+' '+str(v) for k,v in arrangement['feature_counts'].items())+'.')
+
 def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     """Current bounded opportunities, not an automatic motive or permission elsewhere."""
     c=_ordinary_contract(world,obj)
@@ -780,8 +885,8 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     if (state['location']!=location or obj.get('visible') is not True
             or participant not in c['participants']):return []
     options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
-            if x!=state['surface']]+[('CARRY_OBJECT',x) for x in c['destinations']
-            if x!=location and x in known_sites]
+            if x!=state['surface'] and ordinary_surface_room(world,location,x,obj['id'])]+[('CARRY_OBJECT',x) for x in c['destinations']
+            if x!=location and x in known_sites and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
     m=_marking_contract(c)
     if m is not None:
         marks=state['marks'][state['face']]
@@ -817,6 +922,8 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
     if not _mark_authorized(c,participant,operation):return blocked('MATERIAL_MARKING_NOT_AUTHORIZED')
     after=_ordinary_next(world,c,prior,operation,target)
     if after is None:return blocked('NO_ORDINARY_OBJECT_CHANGE_AVAILABLE')
+    if not ordinary_surface_room(world,after['location'],after['surface'],object_ref):
+        return blocked('ORDINARY_SURFACE_FULL')
     row={'clock':world['clock']+1,'participant':participant,'participant_kind':kind,
          'object_ref':object_ref,'operation':operation,'target':target,'contract_digest':digest(c),
          'before':prior,'after':after,'human_event_ref':human_event_ref}
