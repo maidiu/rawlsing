@@ -851,6 +851,42 @@ def _nondeclarative_record(owner,ref):
     return r if r and nondeclarative_representation_standing(a,r) else None
 
 
+def _independently_received_affect_basis(owner,event,experience,sign,parent=None):
+    """Affect can originate in actually received outward life with no own
+    attempt or bodily episode. Reuse the actor-local reception witness; do
+    not grant knowledge of the Other's motive, intention or objective cause.
+    """
+    from .reflective_regulation import _received_event_memory_witness
+    a=_lived_owner(owner)
+    w=_received_event_memory_witness(a,a['id'],{'origin':[event],'experience':experience},sign)
+    if not w:return None
+    p=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience])
+    exact=_one([q for q in p.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign])
+    if not exact:return None
+    terms=sorted({str(t).lower() for t in [exact['kind'],*exact.get('tags',[])] if t})
+    if not terms:return None
+    b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':event,
+       'current_experience_ref':experience,'clock':w['clock'],'location':w['location'],
+       'path_digest':w['path_digest'],'episode_digest':None,'source_kind':'INDEPENDENT_RECEIVED_SIGN',
+       'current_cue_ref':sign,'private_comparison_ref':None,'object_affect_ref':parent,
+       'received_event_witness':w,'cue_terms':terms,'not_conscious_reason_or_world_fact':True}
+    if parent is not None:
+        f=a.get('forms',{}).get(parent)
+        if (not f or not f.get('lived_affect') or parent not in p.get('pre_event_affective_recruitment_analytic_only',[])
+                or f['lived_affect']['basis']['clock']>=w['clock']):return None
+        b['object_affect_constitution']=_lived_affect_object(a,f)
+    return b
+
+
+def _rebuild_lived_affect_basis(owner,b):
+    if b.get('source_kind')=='INDEPENDENT_RECEIVED_SIGN':
+        return _independently_received_affect_basis(owner,b.get('current_event_ref'),b.get('current_experience_ref'),
+                                                     b.get('current_cue_ref'),b.get('object_affect_ref'))
+    receipt=_lived_receipt(owner,b.get('current_event_ref'),b.get('current_experience_ref'))
+    return _lived_affect_basis(owner,receipt,b.get('source_kind'),b.get('current_cue_ref'),
+                               b.get('private_comparison_ref'),b.get('object_affect_ref')) if receipt else None
+
+
 def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
@@ -918,8 +954,18 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             if motif_objects:b['affective_motif_object']=copy(motif_objects[0])
             obj=next(q for q in opts if any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object')))
             old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
-            if not old:return None
-            if obj.get('private_lived_affect_memory'):
+            if obj.get('received_event_memory'):
+                # The selected typed affect is grounded in this precise
+                # received sign, not a fabricated sensory/own-action episode.
+                f=a['forms'].get(obj.get('lived_affect_object',{}).get('form_ref'))
+                fb=(f or {}).get('lived_affect',{}).get('basis',{})
+                w=obj['received_event_memory']
+                if (not f or fb.get('source_kind')!='INDEPENDENT_RECEIVED_SIGN'
+                        or fb.get('current_cue_ref')!=w.get('sign_ref')
+                        or not lived_affect_standing(a,f)):return None
+                b['cue_terms']=copy(fb['cue_terms'])
+            elif not old:return None
+            elif obj.get('private_lived_affect_memory'):
                 # Reuse the standing affect's acquired terms, not an invented
                 # external sensation during the original private interval.
                 f=a['forms'].get(obj['private_lived_affect_memory']['form_ref'])
@@ -957,22 +1003,35 @@ def lived_affect_standing(owner,form,seen=frozenset()):
         or form.get('scope')!={'locations':[b.get('location')]} or form.get('content')!=rec.get('personal_sense')
         or rec.get('course_orientation') not in ('APPROACH','WITHHOLD','NO_DIRECT_TENDENCY')
         or fid!=stable_id('lived_form_affect',{'actor':a['id'],'basis':b})):return False
-    receipt=_lived_receipt(a,b.get('current_event_ref'),b.get('current_experience_ref'))
-    if not receipt:return False
     parent=b.get('object_affect_ref');depth=1
     if parent is not None:
         f=a.get('forms',{}).get(parent)
         if not f or not f.get('lived_affect') or f['lived_affect']['basis']['clock']>=b.get('clock',-1):return False
         if not lived_affect_standing(a,f,seen|{fid}):return False
         depth=f['lived_affect']['depth']+1
-    fresh=_lived_affect_basis(a,receipt,b.get('source_kind'),b.get('current_cue_ref'),b.get('private_comparison_ref'),parent)
+    fresh=_rebuild_lived_affect_basis(a,b)
     return bool(fresh==b and rec.get('depth')==depth)
 
 
 def possible_lived_affects(actor,experience,event_ref,selected=None,private_comparison=None):
     if experience.get('actor')!=actor['id']:return []
     receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt:return []
+    if not receipt:
+        from .reflective_regulation import received_event_source
+        reception=received_event_source(experience,event_ref)
+        if not reception or reception['actor']!=actor['id']:return []
+        active={f['id'] for f in (selected or {}).get('recruited',[]) if f.get('lived_affect')}
+        parents=[f['id'] for f in actor['forms'].values() if f['id'] in active and f.get('lived_affect')
+                 and lived_affect_standing(actor,f)]
+        out=[]
+        for c in reception['signs'][:8]:
+            b=_independently_received_affect_basis(actor,event_ref,experience['ref'],c['ref'])
+            if b and b['received_event_witness']['received_source_digest']==digest(reception):out.append(b)
+        for parent in reversed(parents[-8:]):
+            for c in reception['signs']:
+                b=_independently_received_affect_basis(actor,event_ref,experience['ref'],c['ref'],parent)
+                if b and b['received_event_witness']['received_source_digest']==digest(reception):out.append(b);break
+        return [b for b in out if not any(f.get('lived_affect',{}).get('basis')==b for f in actor['forms'].values())][:17]
     p,e=receipt;offers=[]
     # Only pre-existing actually situated typed forms can be objects of a
     # further lived receipt. Dormant typed objects need explicit comparison.
@@ -1004,8 +1063,9 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
 def admit_lived_affect(actor,experience,event_ref,proposal,issued):
     if set(proposal)!={'kind','basis','affect_name','personal_sense','course_orientation'} or proposal['basis'] not in issued:
         raise ValueError('LIVED_AFFECT_UNISSUED_HISTORY')
-    b=proposal['basis'];receipt=_lived_receipt(actor,event_ref,experience.get('ref'))
-    if not receipt or _lived_affect_basis(actor,receipt,b['source_kind'],b.get('current_cue_ref'),b.get('private_comparison_ref'),b.get('object_affect_ref'))!=b:
+    b=proposal['basis']
+    if (b.get('current_event_ref')!=event_ref or b.get('current_experience_ref')!=experience.get('ref')
+            or _rebuild_lived_affect_basis(actor,b)!=b):
         raise ValueError('LIVED_AFFECT_STALE_HISTORY')
     for k,limit in (('affect_name',80),('personal_sense',400)):
         v=proposal[k]

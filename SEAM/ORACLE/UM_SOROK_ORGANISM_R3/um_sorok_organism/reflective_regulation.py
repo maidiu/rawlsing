@@ -562,7 +562,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if received is not None or 'received_event_memory' in option:
         if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
                 or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
-                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','lived_affect_object','affective_motif_object'))):return None
+                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','affective_motif_object','material_investment_object'))):return None
     elif not ep or type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
     if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
     # A later loss cannot erase a previously qualified comparison. A broken
@@ -606,6 +606,9 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         from .expectation_afterlife import lived_affect_standing,_lived_affect_object
         obj=option['lived_affect_object'];f=_get_relation_forms(history).get(obj.get('form_ref'))
         if not f or not f.get('lived_affect') or f.get('origin')!=[ref] or not lived_affect_standing(history,f) or _lived_affect_object(history,f)!=obj:return None
+        if received is not None:
+            fb=f['lived_affect']['basis']
+            if fb.get('source_kind')!='INDEPENDENT_RECEIVED_SIGN' or fb.get('current_cue_ref')!=received['sign_ref']:return None
     if 'affective_motif_object' in option:
         from .relational_metabolism import affective_motif_object
         obj=option['affective_motif_object']
