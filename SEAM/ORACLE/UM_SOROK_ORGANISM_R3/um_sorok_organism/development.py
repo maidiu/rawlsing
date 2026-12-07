@@ -409,6 +409,12 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             found=next((x for x in motifs if x.get('id')==ident),None)
             if found is None:
                 raise InvalidDevelopment('UNKNOWN_RELATIONAL_MOTIF')
+            if 'care_authority_mediation_basis' in found or 'care_authority_lifecycle_basis' in c or 'care_authority_refunction_basis' in c:
+                from .relational_metabolism import admit_care_authority_lifecycle
+                try:admit_care_authority_lifecycle(actor,experience,event_ref,c,found)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'status':('ADMITTED_SOURCEFREE_CARE_AUTHORITY_REFUNCTION' if 'care_authority_refunction_basis' in c else 'ADMITTED_SOURCEFREE_CARE_AUTHORITY_LIFECYCLE')})
+                continue
             if found.get('affective_motif_origin'):
                 from .relational_metabolism import revise_affective_motif
                 try:revision=revise_affective_motif(actor,found,c,issued_affective_motifs,event_ref,experience)

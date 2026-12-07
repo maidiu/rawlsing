@@ -106,7 +106,8 @@ from .semantics import ValidatingSemanticService
 from .historical_relational_formation import witnessed_receipts
 from .relational_metabolism import (
     possible_witnessed_third_party_relation,
-    possible_lived_cross_context_revaluations, possible_care_authority_revaluations)
+    possible_lived_cross_context_revaluations, possible_care_authority_revaluations,
+    possible_care_authority_lifecycle_reorganizations)
 from .world import (IndependentWorldAuthority, COOPERATIVE, add_cue,
                     register_recursive_encounter_paths, qualified_human_vocal_receipt, select_committed_human_event)
 
@@ -1883,6 +1884,9 @@ class ConstitutiveRuntime:
                     possible_monitoring_changes(actors[aid],experience,objective_ref)),
                 **({'historically_possible_care_authority_revaluations':care_relation_revisions}
                    if (care_relation_revisions:=possible_care_authority_revaluations(
+                       actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_care_authority_lifecycle_reorganizations':care_lifecycle}
+                   if (care_lifecycle:=possible_care_authority_lifecycle_reorganizations(
                        actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_lived_cross_context_revaluations':copy(
                     possible_lived_cross_context_revaluations(
