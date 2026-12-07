@@ -875,6 +875,21 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         objects=[q['relation_object'] for q in opts if 'relation_object' in q]
         affect_objects=[q['lived_affect_object'] for q in opts if 'lived_affect_object' in q]
         motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
+        material_objects=[q['material_investment_object'] for q in opts if 'material_investment_object' in q]
+        if material_objects:
+            # A pair of own historical investments, not an automatic
+            # synthesis of opposed orientations or change of actual title.
+            if (objects or affect_objects or motif_objects or len(material_objects)!=2 or parent is not None
+                    or len({x['investment_ref'] for x in material_objects})!=2
+                    or len({x['material_object_ref'] for x in material_objects})!=1):return None
+            b['comparison_digest']=digest(r);b['material_investment_objects']=copy(material_objects)
+            terms=[]
+            for opt in opts:
+                old=_lived_receipt(a,opt['memory_event_ref'],opt['memory_experience_ref'])
+                if not old:return None
+                terms.append({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})
+            b['cue_terms']=sorted(terms[0]&terms[1])[:16]
+            return b if b['cue_terms'] else None
         pair=(len(motif_objects)==2 and not objects and not affect_objects
               and len({x['motif_ref'] for x in motif_objects})==2)
         if not pair and len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
@@ -904,7 +919,13 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
             obj=next(q for q in opts if any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object')))
             old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
             if not old:return None
-            if obj.get('private_motif_memory'):
+            if obj.get('private_lived_affect_memory'):
+                # Reuse the standing affect's acquired terms, not an invented
+                # external sensation during the original private interval.
+                f=a['forms'].get(obj['private_lived_affect_memory']['form_ref'])
+                if not f or not lived_affect_standing(a,f):return None
+                b['cue_terms']=copy(f['lived_affect']['basis']['cue_terms'])
+            elif obj.get('private_motif_memory'):
                 from .relational_metabolism import private_motif_memory_terms
                 b['cue_terms']=sorted(private_motif_memory_terms(a,obj['private_motif_memory']))[:16]
             else:b['cue_terms']=sorted({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})[:16]

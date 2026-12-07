@@ -95,6 +95,8 @@ def _receipt(a,ref,obj):
 def reciprocal_basis_standing(owner,b):
     a=_view(owner)
     if not isinstance(b,dict) or b.get('actor')!=a['id'] or not isinstance(b.get('material_object_ref'),str):return False
+    if b.get('relation_kind')==TITLE_KIND:return _title_standing(a,b)
+    if b.get('relation_kind')==RESITUATED_TITLE_KIND:return _resituated_standing(owner,a,b)
     obj=b['material_object_ref'];rows=[]
     for k,op in [('own_production','MAKE_OBJECT'),('earlier_inspection','INSPECT'),('own_offer','OFFER_ARTIFACT_LOAN'),
                  ('received_acceptance','ACCEPT_ARTIFACT_LOAN'),('received_return','RETURN_ARTIFACT_LOAN'),('later_inspection','INSPECT')]:
@@ -108,7 +110,7 @@ def reciprocal_basis_standing(owner,b):
     return b==_basis(a,obj,rows)
 
 
-def _possible(actor,experience,event_ref):
+def _possible_loan(actor,experience,event_ref):
     if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT'
             or experience.get('status')!='PERFORMED'):return []
     sel=experience.get('own_practical_selection') or {};obj=(sel.get('world_request') or {}).get('material_object_ref')
@@ -146,18 +148,177 @@ def _possible(actor,experience,event_ref):
     return [b]
 
 
+TITLE_KIND='PERSONALLY_LIVED_TITLE_TRANSITION'
+
+
+def _title_own(a,r,op):
+    o=_own(a,r,op)
+    if not o or r.get('received_source_actor')!=a['id'] or not isinstance(r.get('received_title_act_ref'),str):return None
+    if r.get('received_clock')!=o['clock'] or r.get('received_location')!=o['location']:return None
+    if r.get('received_public_description')!=op+'_PERFORMED':return None
+    return {**o,'title_act_sign_ref':r['received_title_act_ref']}
+
+
+def _title_received(a,r,op,other):
+    o=_received_custody(a,r,op,other)
+    if not o or not isinstance(r.get('received_title_act_ref'),str):return None
+    p=_one([p for p in a['evidence_paths'] if p.get('event')==o['event_ref'] and p.get('experience_ref')==o['experience_ref']])
+    if not p or not any(s.get('ref')==o['sign_ref'] and s.get('kind')==r['source_kind']
+                         and s.get('source_actor')==other for s in p.get('lived_affect_signs_analytic_only',[])):return None
+    return {**o,'title_act_sign_ref':r['received_title_act_ref']}
+
+
+def _title_basis(a,obj,role,prior,offer,accept,later):
+    rows=[prior,offer,accept,later]
+    if not all(rows) or not prior['clock']<offer['clock']<accept['clock']<later['clock']:return None
+    if len({r['location'] for r in rows})!=1:return None
+    if role=='OWN_OFFER':
+        other=offer.get('addressed_party_ref')
+        if other in (None,a['id']) or other!=accept.get('source_actor'):return None
+    elif role=='OWN_ACCEPTANCE':
+        other=accept.get('addressed_party_ref')
+        if other in (None,a['id']) or other!=offer.get('source_actor'):return None
+    else:return None
+    b={'relation_kind':TITLE_KIND,'actor':a['id'],'material_object_ref':obj,'location':later['location'],
+       'role':role,'earlier_inspection':prior,'offer_sign':offer,'acceptance_sign':accept,'later_inspection':later,
+       'same_transaction_not_inferred_from_visible_sequence':True,'not_current_title_or_material_right':True,
+       'other_persons_purpose':'NOT_KNOWN_FROM_TITLE','grade':GRADE}
+    return {'id':stable_id('reciprocal_productive_investment_basis',b),**b}
+
+
+def _title_standing(a,b):
+    obj=b['material_object_ref'];role=b.get('role');rows=[]
+    if role not in ('OWN_OFFER','OWN_ACCEPTANCE'):return False
+    for k,op,own in [('earlier_inspection','INSPECT',True),('offer_sign','OFFER_OBJECT_TITLE',role=='OWN_OFFER'),
+                     ('acceptance_sign','ACCEPT_OBJECT_TITLE',role=='OWN_ACCEPTANCE'),('later_inspection','INSPECT',True)]:
+        pin=b.get(k)
+        if not isinstance(pin,dict):return False
+        r=_receipt(a,pin.get('encounter_ref'),obj)
+        if not r:return False
+        fresh=(_own(a,r,op) if op=='INSPECT' else _title_own(a,r,op) if own else _title_received(a,r,op,pin.get('source_actor')))
+        if fresh!=pin:return False
+        rows.append(fresh)
+    return b==_title_basis(a,obj,role,*rows)
+
+
+def _possible_title(actor,experience,event_ref):
+    # Only actual chosen later inspection can support a new title-related meaning.
+    if experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED':return []
+    sel=experience.get('own_practical_selection') or {};obj=(sel.get('world_request') or {}).get('material_object_ref')
+    if not isinstance(obj,str) or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('possible_end_trial') is not None or sel.get('selected_project_refs')!=[]:return []
+    a=_view(actor);rs=[r for r in a['object_encounters'] if r.get('material_object_ref')==obj]
+    sign=_one([s for s in experience.get('perceived_cues',[]) if s.get('kind')=='performed_inspect' and s.get('source_actor')==a['id'] and s.get('material_object_ref')==obj])
+    if not sign:return []
+    current=_one([r for r in rs if r.get('event_ref')==event_ref and r.get('experience_ref')==experience['ref'] and r.get('perceived_cue_ref')==sign['id']])
+    later=_own(a,current,'INSPECT') if current else None
+    if not later:return []
+    def latest(rows):
+        if not rows:return None
+        return _one([r for r in rows if r['clock']==max(x['clock'] for x in rows)])
+    # Most recent personally qualified acceptance, not a search for a favourable older course.
+    accepts=[]
+    for r in rs:
+        o=_title_own(a,r,'ACCEPT_OBJECT_TITLE')
+        v=_title_received(a,r,'ACCEPT_OBJECT_TITLE',r.get('received_source_actor')) if r.get('received_source_actor') not in (None,a['id']) else None
+        for role,x in [('OWN_ACCEPTANCE',o),('OWN_OFFER',v)]:
+            if x and x['clock']<later['clock']:accepts.append({**x,'role':role})
+    accept=latest(accepts)
+    if not accept:return []
+    role=accept.pop('role');offers=[]
+    for r in rs:
+        o=(_title_own(a,r,'OFFER_OBJECT_TITLE') if role=='OWN_OFFER' else
+           _title_received(a,r,'OFFER_OBJECT_TITLE',r.get('received_source_actor')) if r.get('received_source_actor') not in (None,a['id']) else None)
+        if o and o['clock']<accept['clock']:offers.append(o)
+    offer=latest(offers)
+    if not offer:return []
+    prior=latest([o for r in rs if (o:=_own(a,r,'INSPECT')) and o['clock']<offer['clock']])
+    b=_title_basis(a,obj,role,prior,offer,accept,later)
+    if not b or any((x.get('reciprocal_material_basis') or {}).get('acceptance_sign',{}).get('event_ref')==accept['event_ref'] for x in actor.get('material_investments',[])):return []
+    return [b]
+
+
+RESITUATED_TITLE_KIND='PERSONALLY_RESITUATED_TITLE_INVESTMENT'
+
+
+def _investments(owner):
+    return owner.get('material_investments',[]) if isinstance(owner,dict) else getattr(owner,'material_investments',[])
+
+
+def _resituated_basis(a,prior,later):
+    old=prior.get('reciprocal_material_basis') or {}
+    obj=prior.get('material_object_ref')
+    if (old.get('relation_kind')!=TITLE_KIND or prior.get('actor')!=a['id'] or old.get('actor')!=a['id']
+            or prior.get('status')!='ACTIVE' or prior.get('orientation') not in ('SUSTAIN','WITHHOLD','UNRESOLVED')
+            or not isinstance(prior.get('personal_meaning'),str) or not prior['personal_meaning'].strip()
+            or old.get('material_object_ref')!=obj or not isinstance(obj,str)
+            or not _title_standing(a,old)):return None
+    # No context widening from transported property alone. Require own new
+    # selected performed perception of the exact material referent elsewhere.
+    if not later or old['location']==later['location'] or old['later_inspection']['clock']>=later['clock']:return None
+    b={'relation_kind':RESITUATED_TITLE_KIND,'actor':a['id'],'material_object_ref':obj,'location':later['location'],
+       'source_investment_ref':prior['id'],'source_investment_digest':digest(prior),'source_basis_ref':old['id'],
+       'earlier_inspection':old['later_inspection'],'later_inspection':later,'origin_location':old['location'],
+       'no_automatic_context_widening':True,'not_current_title_or_material_right':True,'grade':GRADE}
+    return {'id':stable_id('reciprocal_productive_investment_basis',b),**b}
+
+
+def _resituated_standing(owner,a,b):
+    prior=_one([r for r in _investments(owner) if r.get('id')==b.get('source_investment_ref') and r.get('material_object_ref')==b['material_object_ref']])
+    if not prior or not isinstance(b.get('later_inspection'),dict):return False
+    r=_receipt(a,b['later_inspection'].get('encounter_ref'),b['material_object_ref'])
+    return bool(r and b==_resituated_basis(a,prior,_own(a,r,'INSPECT')))
+
+
+def _possible_resituated(actor,experience,event_ref):
+    if experience.get('actor')!=actor['id'] or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED':return []
+    sel=experience.get('own_practical_selection') or {};obj=(sel.get('world_request') or {}).get('material_object_ref')
+    if not isinstance(obj,str) or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('possible_end_trial') is not None or sel.get('selected_project_refs')!=[]:return []
+    sign=_one([s for s in experience.get('perceived_cues',[]) if s.get('kind')=='performed_inspect' and s.get('source_actor')==actor['id'] and s.get('material_object_ref')==obj])
+    if not sign:return []
+    a=_view(actor);r=_one([r for r in a['object_encounters'] if r.get('material_object_ref')==obj and r.get('event_ref')==event_ref and r.get('experience_ref')==experience['ref'] and r.get('perceived_cue_ref')==sign['id']])
+    later=_own(a,r,'INSPECT') if r else None
+    if not later:return []
+    out=[]
+    for prior in _investments(actor):
+        if prior.get('material_object_ref')!=obj:continue
+        b=_resituated_basis(a,prior,later)
+        if not b:continue
+        # A separate context is not a repeated opportunity for identical
+        # source-basis proliferation. No recursive chain of derived bases.
+        if any((i.get('reciprocal_material_basis') or {}).get('source_investment_ref')==prior['id'] and
+               (i.get('reciprocal_material_basis') or {}).get('location')==later['location'] for i in _investments(actor)):continue
+        out.append(b)
+    return out[:6]
+
+
+def _possible(actor,experience,event_ref):
+    return _possible_loan(actor,experience,event_ref)+_possible_title(actor,experience,event_ref)+_possible_resituated(actor,experience,event_ref)
+
+
 def possible_reciprocal_material_meanings(actor,experience,event_ref):
-    # No analyst wear receipts, hidden borrower activity, numeric condition,
-    # title or interpreted motive enter the semantic offer.
-    return [{'basis_ref':b['id'],'material_object_ref':b['material_object_ref'],
-        'earlier_appearance':b['earlier_inspection']['description'],
-        'later_appearance':b['later_inspection']['description'],
-        'personally_received_return_ref':b['received_return']['sign_ref'],
-        'own_production_sign_ref':b['own_production']['sign_ref'],
-        'current_inspection_sign_ref':b['later_inspection']['sign_ref'],
-        'possible_personal_meaning_not_a_causal_explanation':True,
-        'possible_orientations':['SUSTAIN','WITHHOLD','UNRESOLVED'],'grade':GRADE}
-        for b in _possible(actor,experience,event_ref)]
+    # No objective title history, hidden use, numeric condition or other motive.
+    out=[]
+    for b in _possible(actor,experience,event_ref):
+        row={'basis_ref':b['id'],'material_object_ref':b['material_object_ref'],
+             'earlier_appearance':b['earlier_inspection']['description'],
+             'later_appearance':b['later_inspection']['description'],
+             'current_inspection_sign_ref':b['later_inspection']['sign_ref'],
+             'possible_personal_meaning_not_a_causal_explanation':True,
+             'possible_orientations':['SUSTAIN','WITHHOLD','UNRESOLVED'],'grade':GRADE}
+        if b.get('relation_kind')==TITLE_KIND:
+            row.update(historical_relation_kind=TITLE_KIND,own_role=b['role'],
+                personally_received_offer_sign_ref=b['offer_sign']['sign_ref'],
+                personally_received_acceptance_sign_ref=b['acceptance_sign']['sign_ref'],
+                not_current_title_or_material_right=True)
+        elif b.get('relation_kind')==RESITUATED_TITLE_KIND:
+            source=_one([i for i in _investments(actor) if i.get('id')==b['source_investment_ref']])
+            row.update(historical_relation_kind=RESITUATED_TITLE_KIND,prior_own_investment_ref=source['id'],
+                       prior_own_personal_meaning=source['personal_meaning'],prior_own_orientation=source['orientation'],
+                       earlier_lived_context=b['origin_location'],current_lived_context=b['location'],
+                       not_current_title_or_material_right=True)
+        else:row.update(personally_received_return_ref=b['received_return']['sign_ref'],own_production_sign_ref=b['own_production']['sign_ref'])
+        out.append(row)
+    return out
 
 
 def qualify_reciprocal_material_meaning(actor,experience,event_ref,candidate):

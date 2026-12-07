@@ -41,10 +41,13 @@ def retain_personal_object_encounter(actor,experience,event_ref):
             'actor_love_shame_valuation':'NOT_ESTABLISHED',
             'grade':GRADE,
         }
-        if cue.get('kind') in ('performed_accept_artifact_loan','performed_return_artifact_loan'):
+        if cue.get('kind') in ('performed_accept_artifact_loan','performed_return_artifact_loan',
+                              'performed_offer_object_title','performed_accept_object_title'):
             # Actual received outward source only, not complete custody history.
             row.update(received_source_actor=cue.get('source_actor'),
                        received_clock=cue.get('clock'),received_location=cue.get('location'))
+            if cue.get('kind') in ('performed_offer_object_title','performed_accept_object_title'):
+                row['received_title_act_ref']=cue.get('ordinary_title_act_ref')
         actor.setdefault('object_encounters',[]).append(row)
         receipts.append({'kind':'RETAIN_OBJECT_ENCOUNTER','ref':rid,
                          'material_object_ref':obj,'grade':GRADE})

@@ -356,6 +356,29 @@ def qualify_received_event_memory(actor,experience,event_ref,entry,candidate):
     if not received_event_memory_standing(actor,actor['id'],entry):raise ValueError('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
 
 
+def private_lived_affect_memory_witness(owner,memory,form_ref):
+    """A memory of an actual private affective formation, not a new sensory
+    event. Its specific form and forming interval must still stand.
+    """
+    from .expectation_afterlife import lived_affect_standing,_lived_affect_object,_lived_receipt,_comparison_record
+    a=owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
+    f=a.get('forms',{}).get(form_ref);aff=(f or {}).get('lived_affect') or {};b=aff.get('basis',{})
+    event=b.get('current_event_ref');experience=b.get('current_experience_ref')
+    if (not f or b.get('source_kind')!='PRIVATE_COMPARISON' or f.get('actor')!=a['id']
+            or memory.get('origin')!=[event] or memory.get('experience')!=experience
+            or memory.get('cue_terms')!=[] or type(memory.get('content')) is not str or not memory['content'].strip()
+            or not lived_affect_standing(a,f)):return None
+    rec=_comparison_record(a,b.get('private_comparison_ref'));receipt=_lived_receipt(a,event,experience)
+    if (not rec or not receipt or rec.get('event_ref')!=event or rec.get('experience_ref')!=experience
+            or rec.get('clock')!=b.get('clock') or receipt[1].get('clock')!=b.get('clock')
+            or receipt[0].get('own_action')!='WAIT' or rec.get('actor')!=a['id']
+            or any(q.get('option',{}).get('as_of_clock',-2)+1!=rec['clock'] for q in rec['comparison_sources'])):return None
+    return {'actor':a['id'],'form_ref':form_ref,'object':_lived_affect_object(a,f),
+            'event_ref':event,'experience_ref':experience,'clock':b['clock'],'location':b['location'],
+            'comparison_ref':rec['id'],'comparison_digest':digest(rec),'no_sensory_recollection_or_world_fact':True}
+
+
+
 def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
@@ -397,13 +420,15 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                     or (not comparison and episode.get('location')!=location)):continue
             cues=sorted(set(path.get('received_cue_refs',[]))&set(episode.get('received_sign_refs',[])))
             source_location=episode['location']
-        pm=m.get('private_motif_memory')
-        if pm:
+        pm=m.get('private_motif_memory');pa=m.get('private_lived_affect_memory')
+        if pa:
+            if pm or received is not None or not comparison or private_lived_affect_memory_witness(actor,m,pa.get('form_ref'))!=pa:continue
+        elif pm:
             from .relational_metabolism import private_motif_memory_witness
             if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
         elif not cues and 'lived_attempt_memory' not in m:continue
         if 'lived_attempt_memory' in m and (not comparison or not lived_attempt_memory_standing(actor,aid,m)):continue
-        if pm or received is not None:
+        if pm or pa or received is not None:
             linked=[]
         elif m.get('ordinary_affect_memory'):
             linked=[a for a in affects.get(origins[0],[])
@@ -432,6 +457,9 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 if not obj:continue
                 basis['private_motif_memory']=copy(pm)
                 basis['affective_motif_object']=obj
+            if pa:
+                basis['private_lived_affect_memory']=copy(pa)
+                basis['lived_affect_object']=copy(pa['object'])
             if 'lived_attempt_memory' in m:basis['lived_attempt_memory']=copy(m['lived_attempt_memory'])
             if 'private_product_memory' in m:
                 # Product memory is a distinct optional comparison source. Do not
@@ -494,6 +522,30 @@ def _relation_actor(history):
     return history.get('id') if isinstance(history,dict) else history.actor
 
 
+def _historical_material_investment_object(history,memory,investment_ref):
+    """One actor's historically qualified investment at its actual origin.
+
+    No world lookup, inferred ownership, current activation or counterparty
+    meaning. The memory is independently accessible at selection time.
+    """
+    from .historical_productive_reciprocity import reciprocal_basis_standing
+    aid=_relation_actor(history)
+    rows=[r for r in _history_rows(history,'material_investments') if r.get('id')==investment_ref]
+    if len(rows)!=1:return None
+    r=rows[0];b=r.get('reciprocal_material_basis')
+    if (not isinstance(b,dict) or r.get('actor')!=aid or r.get('status')!='ACTIVE'
+            or r.get('orientation') not in ('SUSTAIN','WITHHOLD','UNRESOLVED')
+            or type(r.get('personal_meaning')) is not str or not r['personal_meaning'].strip()
+            or memory.get('origin')!=[r.get('origin_event')] or memory.get('experience')!=r.get('experience_ref')
+            or b.get('material_object_ref')!=r.get('material_object_ref')
+            or b.get('later_inspection',{}).get('event_ref')!=r.get('origin_event')
+            or b.get('later_inspection',{}).get('experience_ref')!=r.get('experience_ref')
+            or not reciprocal_basis_standing(history,b)):return None
+    return {'investment_ref':investment_ref,'investment_digest':digest(r),'material_object_ref':r['material_object_ref'],
+            'origin_event_ref':r['origin_event'],'lived_context':b['location'],'orientation':r['orientation'],
+            'personal_meaning':r['personal_meaning'],'not_current_activation_or_material_authority':True}
+
+
 def _comparison_source_witness(history, aid, option, *, product_validator=None):
     """Exact personally retained source, not a claim of truthful recollection.
     Explicitly cited comparison sources retain their original witnesses; this
@@ -541,6 +593,12 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         if not pm or pm!=option.get('private_motif_memory') or private_motif_memory_witness(history,m,pm.get('motif_ref'))!=pm:return None
         if option.get('affective_motif_object',{}).get('motif_ref')!=pm['motif_ref']:return None
         if option.get('affect_ref') is not None or option.get('relation_object') or option.get('lived_affect_object'):return None
+    pa=m.get('private_lived_affect_memory')
+    if pa or 'private_lived_affect_memory' in option:
+        if (not pa or pa!=option.get('private_lived_affect_memory')
+                or private_lived_affect_memory_witness(history,m,pa.get('form_ref'))!=pa
+                or option.get('lived_affect_object')!=pa['object'] or option.get('affect_ref') is not None
+                or any(k in option for k in ('relation_object','affective_motif_object','private_motif_memory','material_investment_object'))):return None
     if 'relation_object' in option:
         obj=option['relation_object']
         if not isinstance(obj,dict) or _historical_relation_object(history,m,obj.get('relation_ref'))!=obj:return None
@@ -552,6 +610,11 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         from .relational_metabolism import affective_motif_object
         obj=option['affective_motif_object']
         if affective_motif_object(history,m,obj.get('motif_ref'))!=obj:return None
+    if 'material_investment_object' in option:
+        obj=option['material_investment_object']
+        if (not isinstance(obj,dict) or option.get('affect_ref') is not None
+                or any(k in option for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory'))
+                or _historical_material_investment_object(history,m,obj.get('investment_ref'))!=obj):return None
     ar=option.get('affect_ref');aff=None
     if ar is not None:
         matches=[a for a in _affects_at_origins(history,aid,{ref}).get(ref,[]) if a.get('id')==ar]
@@ -560,6 +623,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         if m.get('ordinary_affect_memory') and not _qualified_ordinary_memory_link(m,aff,path,ep):return None
         if 'affective_object' in option and aff!=option['affective_object']:return None
     immutable={k:copy(m.get(k)) for k in ('id','origin','experience','content','cue_terms','ordinary_affect_memory','focal_encounter','undertaking_attention','correspondence_attention')}
+    if pa:immutable['private_lived_affect_memory']=copy(pa)
     if received is not None:immutable['received_event_memory']=copy(received)
     if 'lived_attempt_memory' in m:immutable['lived_attempt_memory']=copy(m['lived_attempt_memory'])
     if 'private_product_memory' in m:immutable['private_product_memory']=copy(m['private_product_memory'])
@@ -579,7 +643,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     # memories of their founding event. No arbitrary private iceberg browse.
     variants=[]
     for q in rows:
-        if q.get('affect_ref') is not None or q.get('private_motif_memory'):continue
+        if q.get('affect_ref') is not None or q.get('private_motif_memory') or q.get('private_lived_affect_memory'):continue
         m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
         for link in actor.get('links',[]):
             if not link.get('historically_reconstitutive_edge'):continue
@@ -596,7 +660,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
     for q in rows:
-        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('private_motif_memory'):continue
+        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('private_motif_memory') or q.get('private_lived_affect_memory'):continue
         for f in actor['forms'].values():
             if not f.get('lived_affect') or f.get('origin')!=[q['memory_event_ref']] or not lived_affect_standing(actor,f):continue
             opt={**copy(q),'lived_affect_object':_lived_affect_object(actor,f)}
@@ -621,6 +685,20 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if len(motifs)>=8:break
         if len(motifs)>=8:break
     rows+=motifs
+    material=[]
+    for q in rows:
+        if q.get('affect_ref') is not None or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory')):continue
+        m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
+        for inv in actor.get('material_investments',[]):
+            obj=_historical_material_investment_object(actor,m,inv['id'])
+            if obj is None:continue
+            opt={**copy(q),'material_investment_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if _comparison_source_witness(actor,actor['id'],opt):material.append(opt)
+            if len(material)>=8:break
+        if len(material)>=8:break
+    rows+=material
     rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 

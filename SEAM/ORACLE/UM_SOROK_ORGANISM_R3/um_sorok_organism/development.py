@@ -247,6 +247,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'lived_attempt_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('LIVED_ATTEMPT_MEMORY_UNQUALIFIED')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
+        if 'private_lived_affect_memory_basis' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_LIVED_AFFECT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
                   'grade':GRADE,'semantic_hypothesis':True}
@@ -1176,6 +1177,18 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     raise InvalidDevelopment('FOCAL_MEMORY_UNQUALIFIED_ATTENTION')
                 entry['focal_encounter']=copy(receipt)
                 entry['remembered_meaning_not_other_mind']=True
+            if 'private_lived_affect_memory_basis' in c:
+                from .reflective_regulation import private_lived_affect_memory_witness,_capacity
+                b=c['private_lived_affect_memory_basis']
+                if (set(c)!={'kind','content','cue_terms','private_lived_affect_memory_basis'} or type(b) is not dict
+                        or b not in issued_lived_affects or b.get('source_kind')!='PRIVATE_COMPARISON'
+                        or b.get('current_event_ref')!=event_ref or not _capacity(actor['body'])
+                        or type(entry['content']) is not str or not entry['content'].strip() or len(entry['content'])>512 or entry['cue_terms']):
+                    raise InvalidDevelopment('PRIVATE_LIVED_AFFECT_MEMORY_UNQUALIFIED')
+                fs=[f for f in actor['forms'].values() if f.get('origin')==[event_ref] and f.get('lived_affect',{}).get('basis')==b]
+                if len(fs)!=1 or not (w:=private_lived_affect_memory_witness(actor,entry,fs[0]['id'])) or any(m.get('private_lived_affect_memory',{}).get('form_ref')==fs[0]['id'] for m in actor['memories']):
+                    raise InvalidDevelopment('PRIVATE_LIVED_AFFECT_MEMORY_UNQUALIFIED')
+                entry['private_lived_affect_memory']=w
             if 'private_motif_memory_basis_ref' in c:
                 from .relational_metabolism import private_motif_memory_witness
                 opts=[q for q in issued_affective_motifs if q['kind']=='ACQUIRE_RELATIONAL_MOTIF'
