@@ -93,6 +93,10 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .household_reproduction import next_household_boundary
+    household_cut=next_household_boundary(world,days)
+    if household_cut is not None and household_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_HOUSEHOLD_CONTRIBUTION')
     supply_cut=next_institutional_supply_boundary(world,days)
     if supply_cut is not None and supply_cut['at']<start_clock+days:
         raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_SUPPLY')
