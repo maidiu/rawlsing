@@ -18,6 +18,7 @@ import fcntl
 
 from um_sorok_organism.types import digest, stable_id, GRADE
 from um_sorok_organism.world import add_cue, effective_site_sensory_conditions
+from um_sorok_organism.ordinary_mobility import route_available, record_crossing
 from um_sorok_organism.material_objects import (material_objects_present, ordinary_surface,
     ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object)
 from um_sorok_organism.practical_inquiry import notices_present
@@ -80,6 +81,7 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
 # The CO owner already supplies visual/auditory occurrence modalities.
 _ORDINARY_VISUAL_OCCURRENCES = {
     'MOVE': 'Someone moves nearby.',
+    'CARRY_CHILD': 'An adult carries a child nearby.',
     'TURN_OBJECT': 'Someone turns an object nearby.',
     'PLACE_OBJECT': 'Someone sets an object down nearby.',
     'CARRY_OBJECT': 'Someone carries an object nearby.',
@@ -973,13 +975,17 @@ class NeighborEncounter:
             if (sight.get('light')!='lit' or sight.get('sightline')!='unobstructed'
                     or (operation=='CARRY_OBJECT' and (destination not in world['sites']
                         or not self._destination_permitted(world,destination)
-                        or destination not in world.get('neighbor_routes',{}).get(origin,[])))):
+                        or destination not in world.get('neighbor_routes',{}).get(origin,[])
+                        or not route_available(world,origin,destination,'OBJECT')[0]
+                        or not route_available(world,origin,destination,'HUMAN')[0]))):
                 status='BLOCKED';material_outcome='VISITOR_ORDINARY_OBJECT_UNAVAILABLE'
             else:
                 human_ref=stable_id('neighbor_user',{'user':self.user_id,'request_id':request_id,'payload_hash':payload_hash})
                 ordinary_object_act=settle_ordinary_object(world,self.user_id,'HUMAN',loc,operation,target_object_ref,destination,human_event_ref=human_ref)
                 status=ordinary_object_act['status'];material_outcome=ordinary_object_act['outcome']
                 if status=='PERFORMED' and operation=='CARRY_OBJECT':
+                    edge=route_available(world,origin,destination,'OBJECT')[1]
+                    if edge is not None:record_crossing(world,self.user_id,origin,destination,'OBJECT',edge)
                     loc=destination;person.update(present=True,location=loc)
         elif operation == 'MOVE':
             if destination not in world['sites']:
@@ -988,11 +994,14 @@ class NeighborEncounter:
                 status = 'BLOCKED'
             elif person['present']:
                 routes = world.get('neighbor_routes', {})
-                if destination not in routes.get(origin, []):
+                if destination not in routes.get(origin, []) or not route_available(world,origin,destination,'HUMAN')[0]:
                     status = 'BLOCKED'
             elif destination not in ('home', 'workshop'):
                 status = 'BLOCKED'
             if status == 'PERFORMED':
+                if person['present']:
+                    edge=route_available(world,origin,destination,'HUMAN')[1]
+                    if edge is not None:record_crossing(world,self.user_id,origin,destination,'HUMAN',edge)
                 loc = destination
                 person.update(present=True, location=destination)
         elif operation == 'LEAVE':

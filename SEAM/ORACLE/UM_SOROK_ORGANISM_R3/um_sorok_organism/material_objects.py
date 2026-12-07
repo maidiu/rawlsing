@@ -1021,6 +1021,8 @@ def settle_artifact_custody(world,actors,attempt,location):
         elif op=='CARRY_ARTIFACT':
             if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
+            from .ordinary_mobility import route_available
+            if not route_available(world,location,target,'OBJECT')[0]:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
             site=world['sites'][target]
@@ -1038,6 +1040,9 @@ def settle_artifact_custody(world,actors,attempt,location):
     obj.setdefault('custody_history',[]).append(row)
     if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower
     elif op=='CARRY_ARTIFACT':
+        from .ordinary_mobility import route_available,record_crossing
+        edge=route_available(world,location,dest,'OBJECT')[1]
+        if edge is not None:record_crossing(world,aid,location,dest,'OBJECT',edge)
         obj['location']=dest;world['positions'][aid]=dest;actors[aid]['location']=dest
     elif op=='RETURN_ARTIFACT_LOAN':obj['possessor']=obj['owner']
     world.setdefault('material_claims',[]).append({'kind':'ARTIFACT_CUSTODY','clock':now,

@@ -3,6 +3,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 """
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
+from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
 from .institutional_reproduction import (
     contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
     finite_hall_procedure, finite_hall_state, settle_finite_hall_window)
@@ -770,6 +771,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     practice_opening=None
     artifact_custody=None
     ordinary_object_act=None
+    mobility_ref=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action,object_ref=partner_attempt.object_ref,recipient_ref=partner_attempt.target)
@@ -804,6 +806,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action=='CARRY_CHILD':
+        mobility_ref,output=settle_dependent_mobility(world,actors,aid,target,attempt.object_ref)
+        if mobility_ref is None:status='BLOCKED'
+        else:
+            loc=attempt.object_ref
+            effects[target]={'action':'RECEIVED_DEPENDENT_TRANSPORT','bodily':True}
     elif attempt.action in ORDINARY_OBJECT_ACTIONS:
         if not ordinary_actor_visual_access(world,actor,loc):
             status='BLOCKED';output='ORDINARY_OBJECT_NOT_VISUALLY_AVAILABLE'
@@ -811,17 +819,26 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 world['sites'][target].get('access')=='public' or aid in _qualified_members(
                     world['sites'][target],'admitted','INVALID_SITE_ADMISSION'))):
             status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
+        elif attempt.action=='CARRY_OBJECT' and (not route_available(world,loc,target,'OBJECT')[0]
+                or evaluate_material_conjunction(world,aid,loc,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED')):
+            status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
         else:
             ordinary_object_act=settle_ordinary_object(world,aid,'ACTOR',loc,attempt.action,attempt.object_ref,target)
             status=ordinary_object_act['status'];output=ordinary_object_act['outcome']
             if status=='PERFORMED' and attempt.action=='CARRY_OBJECT':
+                edge=route_available(world,loc,target,'OBJECT')[1]
+                if edge is not None:mobility_ref=record_crossing(world,aid,loc,target,'OBJECT',edge)
                 world['positions'][aid]=target;actor['location']=target;loc=target
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
             if (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
-                world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref
-                output='MOVED'
+                permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
+                if permitted:
+                    if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge)
+                    world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref
+                    output='MOVED'
+                else:status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
             else:status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
         else:status='BLOCKED';output='UNKNOWN_DESTINATION'
     elif attempt.action=='EAT' and attempt.practical_selection.get('selected_self_meal_source') is not None:
@@ -1396,6 +1413,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
@@ -1442,7 +1460,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
         perceptible_outcome='ATE_FOOD'
-    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref')}
+    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
     settle_finite_hall_window(world)
@@ -1607,6 +1625,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['actual_independent_speech_response']=True
             sign['spoken_content']='NOT_CAPTURED_OR_RECONSTRUCTED'
             sign['vocal_interchange_not_lexical_comprehension']=True
+    if status=='PERFORMED' and attempt.action=='CARRY_CHILD':
+        sign['actor_accessible_target_ref']=target
+        sign['public_person_directed_act_not_private_intention']=True
+        sign['description']='An adult carries a child into this place.'
+        sign['tags']=['dependent_transport','bodily_relocation']
     if status=='PERFORMED' and attempt.action=='SPEAK':
         cadence=realized_vocal_cadence(actors[aid],attempt,loc)
         if cadence is not None:

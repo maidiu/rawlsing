@@ -25,6 +25,7 @@ ACTIONS = {
     'SPEAK':{'motor':0.02,'language':0.35,'cost':0.03},
     'REFUSE':{'motor':0.0,'language':0.0,'cost':0.01},
     'WAIT':{'motor':0.0,'language':0.0,'cost':0.0},
+    'CARRY_CHILD':{'motor':0.55,'language':0.0,'cost':0.14},
     'MOVE':{'motor':0.32,'language':0.0,'cost':0.06},
     'INSPECT':{'motor':0.10,'language':0.0,'cost':0.02},
     'TURN_OBJECT':{'motor':0.20,'language':0.0,'cost':0.04},
