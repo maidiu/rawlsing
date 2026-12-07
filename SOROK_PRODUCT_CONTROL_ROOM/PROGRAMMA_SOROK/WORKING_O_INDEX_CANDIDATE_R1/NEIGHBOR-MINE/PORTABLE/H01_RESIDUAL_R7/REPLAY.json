@@ -1,0 +1,37 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R7",
+  "base_carrier_commit": "7272267037711e42925ffba073a88f5c06698ae5",
+  "base_replay_index": "H01_RESIDUAL_R6/REPLAY.json",
+  "base_package_sha256": "664708a4adc2ed25c352584f95166bfc35e5035e2fb544a8af4bd8fac66d2588",
+  "base_manifest_sha256": "74aea146592cdf44ee41241f5db01c723b6e05eda6d2c1d8eb3acc65fccdad09",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R7_replay_inputs.zip",
+    "bytes": 1255658,
+    "sha256": "d3f91bf154d75bdc4f11b88e1d61e8a6ab852d2e94ca384b1777f1518122f851",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "da7316abb2a646982f2750e17dec922a69920298"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "91a8567c5ac217890660fd39fad780a816b404c5"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 79658,
+        "git_blob": "38503a6be842bc172d88eb582547afc5e9e91182"
+      }
+    ]
+  },
+  "successor_package_sha256": "fcf9ba0d20359865446eb9a0321b4ad301e2e30e553323d31ad47a516fcef182",
+  "successor_manifest_sha256": "58e2d221df09d3c71f62363f7bd6823d273758d260144e54a5d9e34961af20f0",
+  "successor_db_sha256": "c1fbd932d18639a8b6c8a0f88d2b05a0e1af43f544c174b6c717b6b1f25f9a0a",
+  "bytes": 45478585,
+  "payloads": 978,
+  "invocation": "Reconstruct R6 per its REPLAY.json; extract authenticated R6 into clean directory. Concatenate inputs-000.bin through inputs-002.bin in order, verify archive SHA256, extract inputs into work directory. Run python -B apply_h01_residual_r7.py . successor.zip; verify successor hashes and all payloads. Observed Python 3.13.5, SQLite 3.46.1, zlib 1.3.1; hosted/other-account execution not verified.",
+  "verification": "Two clean local transactions byte-identical; all 978 payloads, full remote Drive byte readback, native BUILD and inspect-version passed. No fresh organism run by MINE-A; attributed exact H21/H32/C13."
+}
