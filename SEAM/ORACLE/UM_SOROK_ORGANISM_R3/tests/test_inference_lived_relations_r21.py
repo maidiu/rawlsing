@@ -24,7 +24,9 @@ class LivedRelationCourt(unittest.TestCase):
             "event_ref":"event","experience_ref":"ex","motif_ref":"motif","comparison_ref":"comparison",
             "previous_effect":{"relation":"SUPPORTS","polarity":"APPROACH"},"not_self_known_motive_or_permission":True}}
         p={"actor":{"id":"a"},"experience":{**common,"ref":"ex","perceived_cues":[{"id":"sign","kind":"visitor_speech"}]},
-           "evidence_path":{"event":"event"},a:[b],m:[q,r]}
+           "evidence_path":{"event":"event"},a:[b],m:[q,r],
+           "actual_private_rehearsal_analyst_only":{**common,"id":"comparison","event_ref":"event",
+               "experience_ref":"ex","comparison_sources":[{"option":{"memory_ref":"one"}},{"option":{"memory_ref":"two"}}]}}
         items=[{"offer":a,"index":0,"construct":"LIVED_FORM_AFFECT","augment":{"affect_name":"welcome","personal_sense":"ordinary company","course_orientation":"NO_DIRECT_TENDENCY"}},
                {"offer":m,"index":0,"construct":"AFFECTIVE_MOTIF","augment":{"relation":"SUPPORTS","polarity":"APPROACH"}},
                {"offer":m,"index":1,"construct":"AFFECTIVE_MOTIF_REVISION","augment":{"new_relation":"INHIBITS","new_polarity":"WITHHOLD"}}]
@@ -43,6 +45,8 @@ class LivedRelationCourt(unittest.TestCase):
         with self.assertRaises((ValueError,RecursionRefusal)):lower(bad,[items[1]])
         with self.assertRaises((ValueError,RecursionRefusal)):lower(p,[{**items[2],"index":0}])
         self.assertEqual(lower(p,[]),[])
+        with self.assertRaises((ValueError,RecursionRefusal)):
+            lower({**p,"actual_private_rehearsal_analyst_only":None},[items[2]])
         self.assertEqual(lived_relational_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
         self.assertEqual(lived_relational_instructions("development",{}),"")
         self.assertIn("independently optional",lived_relational_instructions("development",p,indexed=True))

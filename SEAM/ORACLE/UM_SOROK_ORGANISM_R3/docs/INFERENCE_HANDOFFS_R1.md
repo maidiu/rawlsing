@@ -104,3 +104,6 @@ Existing H36/H37 actual comparison record is the source, not a fabricated future
 
 ## R26 — exact current comparison-roster transport economy
 Existing native comparison owner duplicates the same ordinary memory row for typed relation/lived-affect/motif objects. Extend the existing structured-field codec to encode only exact same-actor, earlier literal base plus distinct option id and single typed object. Full canonical inverse, actual complete body size gate, no history pruning or merged options; grammar only when used. Exact hostile reference/actor/duplicate tests and actual R23 joined live court compares full compiled reference body with projected body, no additional inference invocation. Content-free attribution counts current comparison fields. No claim of model adequacy or paid token/cost savings. Execution pending.
+
+### R26a exact comparison binding hardening
+For lived affect from private comparison and mutable motif revision, bind the actual current performed comparison receipt (actor,event,experience,clock,location and two-source roster), not just its issued basis ref. Strict received sign list for direct reconstitutive revision. No native admission change or widened access. Hostile absent receipt test. R22 earlier exact execution retains same corrected R21 acquisition/revision-flag adverse. Final run pending.
