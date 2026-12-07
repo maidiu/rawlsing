@@ -308,6 +308,36 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
     return out
 
 
+def _historical_relation_object(history, memory, relation_ref):
+    """Original acquired relation, not today's activation or a worldly fact.
+
+    Revision of its efficacy must not retroactively invalidate the memory
+    through which it was personally considered. Verify the founding identity.
+    """
+    from .historical_formation import reconstitutive_link_standing
+    from .relational_metabolism import link_ref
+    links=[l for l in _history_rows(history,'links') if link_ref(l)==relation_ref]
+    if len(links)!=1:return None
+    link=links[0];forms=_get_relation_forms(history)
+    form=forms.get(link.get('source'),{});receipt=form.get('historical_formation') or {}
+    if (not link.get('historically_reconstitutive_edge') or not receipt
+            or memory.get('origin')!=[receipt.get('event')]
+            or memory.get('experience')!=receipt.get('experience_ref')
+            or not reconstitutive_link_standing(history if isinstance(history,dict) else {**vars(history),'id':_relation_actor(history)},link)):
+        return None
+    return {'relation_ref':relation_ref,'source_form_ref':link['source'],'target_form_ref':link['target'],
+            'original_receipt_digest':digest(receipt),'original_contexts':copy(link.get('contexts',[])),
+            'not_current_activation_or_objective_fact':True}
+
+
+def _get_relation_forms(history):
+    return history.get('forms',{}) if isinstance(history,dict) else history.forms
+
+
+def _relation_actor(history):
+    return history.get('id') if isinstance(history,dict) else history.actor
+
+
 def _comparison_source_witness(history, aid, option):
     """Exact personally retained source, not a claim of truthful recollection.
     Explicitly cited comparison sources retain their original witnesses; this
@@ -330,6 +360,17 @@ def _comparison_source_witness(history, aid, option):
             or sorted(set(path.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[])))!=option.get('historical_received_cue_refs')):return None
     for k in ('focal_encounter','undertaking_attention','correspondence_attention'):
         if m.get(k)!=option.get(k) or (m.get(k) and path.get(k)!=m[k]):return None
+    if 'relation_object' in option:
+        obj=option['relation_object']
+        if not isinstance(obj,dict) or _historical_relation_object(history,m,obj.get('relation_ref'))!=obj:return None
+    if 'lived_affect_object' in option:
+        from .expectation_afterlife import lived_affect_standing,_lived_affect_object
+        obj=option['lived_affect_object'];f=_get_relation_forms(history).get(obj.get('form_ref'))
+        if not f or not f.get('lived_affect') or f.get('origin')!=[ref] or not lived_affect_standing(history,f) or _lived_affect_object(history,f)!=obj:return None
+    if 'affective_motif_object' in option:
+        from .relational_metabolism import affective_motif_object
+        obj=option['affective_motif_object']
+        if affective_motif_object(history,m,obj.get('motif_ref'))!=obj:return None
     ar=option.get('affect_ref');aff=None
     if ar is not None:
         matches=[a for a in _affects_at_origins(history,aid,{ref}).get(ref,[]) if a.get('id')==ar]
@@ -350,6 +391,52 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     # Keep distinct origins; a memory's affective and memory-only forms are
     # both legitimate but are not two different historical occurrences.
     rows=[q for q in rows if _comparison_source_witness(actor,actor['id'],q)]
+    # Offer separately selected relation objects only from actual accessible
+    # memories of their founding event. No arbitrary private iceberg browse.
+    variants=[]
+    for q in rows:
+        if q.get('affect_ref') is not None:continue
+        m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
+        for link in actor.get('links',[]):
+            if not link.get('historically_reconstitutive_edge'):continue
+            from .relational_metabolism import link_ref
+            obj=_historical_relation_object(actor,m,link_ref(link))
+            if obj is None:continue
+            opt={**copy(q),'relation_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if _comparison_source_witness(actor,actor['id'],opt):variants.append(opt)
+            if len(variants)>=8:break
+        if len(variants)>=8:break
+    rows+=variants
+    from .expectation_afterlife import lived_affect_standing,_lived_affect_object
+    typed=[]
+    for q in rows:
+        if q.get('affect_ref') is not None or q.get('relation_object'):continue
+        for f in actor['forms'].values():
+            if not f.get('lived_affect') or f.get('origin')!=[q['memory_event_ref']] or not lived_affect_standing(actor,f):continue
+            opt={**copy(q),'lived_affect_object':_lived_affect_object(actor,f)}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if _comparison_source_witness(actor,actor['id'],opt):typed.append(opt)
+            if len(typed)>=8:break
+        if len(typed)>=8:break
+    rows+=typed
+    from .relational_metabolism import affective_motif_object
+    motifs=[]
+    for q in rows:
+        if q.get('affect_ref') is not None or q.get('relation_object') or q.get('lived_affect_object'):continue
+        m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
+        for motif in actor.get('relational_motifs',[]):
+            obj=affective_motif_object(actor,m,motif['id'])
+            if obj is None:continue
+            opt={**copy(q),'affective_motif_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if _comparison_source_witness(actor,actor['id'],opt):motifs.append(opt)
+            if len(motifs)>=8:break
+        if len(motifs)>=8:break
+    rows+=motifs
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 
 

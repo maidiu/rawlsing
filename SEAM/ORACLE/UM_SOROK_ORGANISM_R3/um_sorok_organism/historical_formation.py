@@ -652,6 +652,152 @@ def reconstitutive_link_standing(actor, link):
     return link.get('id')==link_ref(identity)
 
 
+def _relation_revision_witness(actor, receipt):
+    ref=receipt.get('private_comparison_ref')
+    if ref is None:return _reconstitutive_current_witness(actor,receipt)
+    from .reflective_regulation import private_comparison_standing
+    rows=[r for m in actor.get('memories',[]) for r in m.get('private_rehearsals',[])
+          if r.get('id')==ref]
+    if len(rows)!=1:return None
+    rec=rows[0]
+    if (rec.get('event_ref')!=receipt.get('event') or rec.get('experience_ref')!=receipt.get('experience_ref')
+            or not private_comparison_standing(actor,actor['id'],rec)):return None
+    objects=[x['option']['relation_object'] for x in rec.get('comparison_sources',[]) if 'relation_object' in x.get('option',{})]
+    if len(objects)!=1 or objects[0].get('relation_ref')!=receipt.get('relation_ref'):return None
+    return {'kind':'ACTUAL_PRIVATE_RELATION_COMPARISON','comparison_digest':digest(rec),'relation_object':copy(objects[0])}
+
+
+def _relation_revision_basis(actor, link, experience, event_ref, current, prior_ref):
+    aid=actor['id'];site=experience.get('location')
+    if (experience.get('actor')!=aid or type(site) is not str or link.get('contexts')!=[site]
+            or event_ref in link.get('origin',[]) or not link.get('historically_reconstitutive_edge')
+            or link.get('relation') not in RECONSTITUTIVE_RELATIONS):return None
+    signs=[{'ref':q['id'],'kind':q.get('kind'),'tags':copy(q.get('tags',[])),
+            'source_actor':q.get('source_actor')} for q in experience.get('perceived_cues',[])
+            if q.get('kind') not in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')
+            and type(q.get('id')) is str]
+    receipt={'event':event_ref,'experience_ref':experience.get('ref'),'received_signs':signs}
+    if current.get('kind')=='PRIVATE_RELATION_OBJECT':
+        receipt.update(private_comparison_ref=current.get('comparison_ref'),relation_ref=link_ref(link),received_signs=[])
+    elif not signs:return None
+    witness=_relation_revision_witness(actor,receipt)
+    if witness is None:return None
+    return {'actor':aid,'relation_ref':link_ref(link),'source_form_ref':link['source'],
+            'target_form_ref':link['target'],'previous_relation':link['relation'],
+            'contexts':copy(link['contexts']),'prior_revision_ref':prior_ref,
+            'origin_receipt_digest':digest(link['evidence']),'current_receipt':receipt,
+            'current_witness':witness,'situated_relation_witness':copy(current),
+            'not_conscious_reason_or_objective_world_fact':True}
+
+
+def _valid_relation_revision_current(current, basis):
+    if isinstance(current,dict) and current.get('kind')=='PRIVATE_RELATION_OBJECT':
+        w=basis.get('current_witness',{});o=w.get('relation_object',{})
+        return (w.get('kind')=='ACTUAL_PRIVATE_RELATION_COMPARISON' and current.get('comparison_ref')==basis.get('current_receipt',{}).get('private_comparison_ref')
+                and o.get('relation_ref')==current.get('relation_ref')==basis.get('relation_ref')
+                and o.get('source_form_ref')==basis.get('source_form_ref') and o.get('target_form_ref')==basis.get('target_form_ref')
+                and o.get('original_receipt_digest')==basis.get('origin_receipt_digest')
+                and o.get('original_contexts')==basis.get('contexts') and current.get('relation')==basis.get('previous_relation'))
+    return (isinstance(current,dict) and current.get('kind') in ('OPERATIVE_RELATION','INDIRECT_INHIBITED_RELATION')
+        and current.get('relation_ref')==basis.get('relation_ref')
+        and current.get('source_form_ref')==basis.get('source_form_ref')
+        and current.get('target_form_ref')==basis.get('target_form_ref')
+        and current.get('relation')==basis.get('previous_relation')
+        and current.get('source_directly_recruited') is True)
+
+
+def project_reconstitutive_relation_revisions(actor, link):
+    """Read the valid prefix of an acquired relation's own further history.
+
+    A missing later receipt is not deletion of the earlier relation. The raw
+    actor ledger, older meanings and contextual care histories stay intact.
+    This is a bounded reader of H33 newly formed, single-setting edges, not
+    migration or a claim of cryptographic validation of arbitrary ledger edits.
+    """
+    if not link.get('historically_reconstitutive_edge'):return copy(link)
+    history=link.get('relational_history',[])
+    if not history:return copy(link)
+    row=copy(link);first=history[0];relation=first.get('relation');contexts=first.get('contexts',[])
+    prior=None;accepted=[];path_order={p.get('event'):i for i,p in enumerate(actor.get('evidence_paths',[]))}
+    rank=path_order.get((link.get('origin') or [None])[0],-1)
+    for old in history:
+        rev=old.get('reconstitutive_revision');b=rev.get('basis',{}) if isinstance(rev,dict) else {}
+        if not isinstance(rev,dict) or not isinstance(b,dict):break
+        ev=old.get('event');new=rev.get('new_relation');current=b.get('current_receipt',{})
+        new_rank=path_order.get(ev,-1)
+        if (new_rank<=rank or not isinstance(current,dict) or current.get('event')!=ev
+                or b.get('actor')!=actor.get('id') or b.get('relation_ref')!=link_ref(link)
+                or b.get('source_form_ref')!=link.get('source') or b.get('target_form_ref')!=link.get('target')
+                or b.get('previous_relation')!=relation or old.get('relation')!=relation
+                or b.get('contexts')!=contexts or old.get('contexts')!=contexts or len(contexts)!=1
+                or old.get('prior_origin')!=link.get('origin') or b.get('prior_revision_ref')!=prior
+                or b.get('origin_receipt_digest')!=digest(link['evidence'])
+                or not _valid_relation_revision_current(b.get('situated_relation_witness'),b)
+                or rev.get('basis_ref')!=stable_id('reconstitutive_relation_revision_basis',b)
+                or new not in RECONSTITUTIVE_RELATIONS or new==relation
+                or rev.get('id')!=stable_id('reconstitutive_relation_revision',{'basis_ref':rev.get('basis_ref'),'new_relation':new})
+                or _relation_revision_witness(actor,current)!=b.get('current_witness')
+                or b.get('current_witness') is None):break
+        accepted.append(copy(old));relation=new;prior=rev['id'];rank=new_rank
+    row['relation']=relation;row['contexts']=copy(contexts);row['relational_history']=accepted
+    return row
+
+
+def possible_reconstitutive_relation_revisions(actor,experience,event_ref,selected,private_comparison=None):
+    """Offer exact already situated relation, not all iceberg edges or motives.
+
+    The semantic proposal may change this operation of the person's existing
+    psychic organization or decline. Current receipt and old relation must be
+    independent facts. A single local context is the first bounded consumer.
+    """
+    byref={}
+    for c in selected.get('currents',[]):
+        if c.get('kind') in ('OPERATIVE_RELATION','INDIRECT_INHIBITED_RELATION') and c.get('source_directly_recruited') is True:
+            byref.setdefault(c.get('relation_ref'),[]).append(c)
+    out=[]
+    for link in actor.get('links',[]):
+        if not link.get('historically_reconstitutive_edge') or link.get('contextual_revaluations'):continue
+        if not reconstitutive_link_standing(actor,link):continue
+        projected=project_reconstitutive_relation_revisions(actor,link)
+        if projected.get('relational_history',[])!=link.get('relational_history',[]) or projected['relation']!=link['relation']:continue
+        currents=byref.get(link_ref(link),[])
+        if private_comparison is not None:
+            # The relation itself was selected as an object of actual private
+            # comparison. It need not be externally reactivated at this moment.
+            rec=private_comparison
+            objs=[x['option']['relation_object'] for x in rec.get('comparison_sources',[]) if 'relation_object' in x.get('option',{})]
+            if len(objs)==1 and objs[0].get('relation_ref')==link_ref(link):
+                currents=[{'kind':'PRIVATE_RELATION_OBJECT','relation_ref':link_ref(link),'relation':link['relation'],'comparison_ref':rec['id']}]
+        if len(currents)!=1:continue
+        prior=(link.get('relational_history') or [{}])[-1].get('reconstitutive_revision',{}).get('id')
+        b=_relation_revision_basis(actor,link,experience,event_ref,currents[0],prior)
+        if b is None or not _valid_relation_revision_current(currents[0],b):continue
+        out.append({'basis_ref':stable_id('reconstitutive_relation_revision_basis',b),'basis':b,
+                    'allowed_relations':sorted(RECONSTITUTIVE_RELATIONS-{link['relation']})})
+        if len(out)>=8:break
+    return out
+
+
+def qualify_reconstitutive_relation_revision(actor,link,experience,event_ref,candidate,issued):
+    matches=[q for q in issued if q.get('basis_ref')==candidate.get('reconstitution_basis_ref')]
+    require(len(matches)==1,'RECONSTITUTIVE_RELATION_REVISION_UNISSUED')
+    offer=matches[0];b=offer['basis'];new=candidate.get('new_relation')
+    require(new in offer['allowed_relations'] and candidate.get('relation_id')==link_ref(link)
+            and candidate.get('contexts',link['contexts'])==link['contexts']
+            and not link.get('contextual_revaluations') and reconstitutive_link_standing(actor,link),
+            'RECONSTITUTIVE_RELATION_REVISION_SCOPE')
+    projected=project_reconstitutive_relation_revisions(actor,link)
+    require(projected.get('relational_history',[])==link.get('relational_history',[])
+            and projected['relation']==link['relation'],'RECONSTITUTIVE_RELATION_REVISION_SEVERED_PREFIX')
+    prior=(link.get('relational_history') or [{}])[-1].get('reconstitutive_revision',{}).get('id')
+    require(_relation_revision_basis(actor,link,experience,event_ref,b['situated_relation_witness'],prior)==b
+            and _valid_relation_revision_current(b['situated_relation_witness'],b)
+            and offer['basis_ref']==stable_id('reconstitutive_relation_revision_basis',b),
+            'RECONSTITUTIVE_RELATION_REVISION_STALE')
+    return {'id':stable_id('reconstitutive_relation_revision',{'basis_ref':offer['basis_ref'],'new_relation':new}),
+            'basis_ref':offer['basis_ref'],'basis':copy(b),'new_relation':new}
+
+
 def historical_form_standing(owner, form, seen=frozenset()):
     """Common reader of existing historical owners, not a recruitment test.
 
@@ -667,6 +813,8 @@ def historical_form_standing(owner, form, seen=frozenset()):
     forms=owner.get('forms',{}) if isinstance(owner,dict) else owner.forms
     fid=form.get('id')
     if form.get('actor',aid)!=aid or (fid is not None and fid in seen):return False
+    from .expectation_afterlife import lived_affect_standing
+    if not lived_affect_standing(owner,form):return False
     if not adult_basis_available(owner,form.get('adult_historical_basis')):return False
     if form.get('routine_reorganization_basis') and not method_standing(owner,form):return False
     formation=form.get('historical_formation') or {}

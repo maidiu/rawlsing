@@ -6,7 +6,7 @@ from .types import Constitution, Situated, AccessibleEncounter, copy, GRADE
 from .organism import eligible, ACTIONS
 from .activity import eligible_activities, annotate_interactivity_relations
 from .psychodynamics import enact_currents
-from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links
+from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links, qualified_motifs
 from .plans import qualified_learned_compositions
 from .practical_difference import practical_alternatives, familiar_destination_rows
 from .historical_symbolic_means import symbolic_basis_available
@@ -56,7 +56,7 @@ def materialize(actor,world):
         forms=copy(actor['forms']),links=qualified_relation_links(actor),projects=copy(actor['projects']),
         activity_links=copy(actor.get('activity_links',[])),
         composition_methods=copy(actor.get('composition_methods',[])),
-        relational_motifs=copy(actor.get('relational_motifs',[])),
+        relational_motifs=qualified_motifs(actor),
         possible_ends=copy(actor.get('possible_ends',[])),
         evidence_paths=copy(actor.get('evidence_paths',[])),
         expectations=copy(actor.get('expectations',[])),
@@ -438,6 +438,14 @@ def compose(constitution,access,limit=50):
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
     relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
+    for fid in sorted(set(active)|(vetoed & potentially_active)):
+        f=forms[fid]
+        if (aff:=f.get('lived_affect')) is not None:
+            currents.append({'kind':'LIVED_AFFECT_CURRENT','ref':fid,'depth':aff['depth'],
+                'orientation':aff['course_orientation'],'directly_recruited':fid in active,
+                'object_affect_ref':aff['basis'].get('object_affect_ref'),
+                'relation_object':copy(aff['basis'].get('relation_object')),
+                'not_public_self_knowledge':True,'grade':GRADE})
     for fid,f in active.items():
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
             currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',

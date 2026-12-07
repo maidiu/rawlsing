@@ -167,6 +167,7 @@ def passage(world,actors,days,processes=None):
     world['clock']+=days
     from .institutional_reproduction import settle_finite_hall_window
     settle_finite_hall_window(world)
+    household_refs=[x['id'] for x in world.get('household_support_history',[]) if x['clock']==world['clock'] and x['kind']=='STANDING_CASH_SETTLEMENT']
     supply_refs=[x['id'] for x in world.get('institutional_supply_history',[]) if x['clock']==world['clock']]
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
     elapsed_human_windows=settle_human_offer_deadlines(world)
@@ -174,6 +175,7 @@ def passage(world,actors,days,processes=None):
     period={'id':stable_id('period',{'world':world['id'],'start':start,'days':days,'processes':processes}),
        'start':start,'end':world['clock'],'resolution':'AGGREGATE_MODELED',
        'processes':effective_processes,
+       **({'household_support_settlement_refs':household_refs} if household_refs else {}),
        **({'structurally_withheld_processes':copy(allocation_receipt['structurally_withheld_processes'])}
           if allocation_receipt.get('structurally_withheld_processes') else {}),
        **({'bodily_withheld_processes':copy(allocation_receipt['bodily_withheld_processes'])}

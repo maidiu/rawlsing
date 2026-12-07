@@ -82,6 +82,9 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
 _ORDINARY_VISUAL_OCCURRENCES = {
     'MOVE': 'Someone moves nearby.',
     'CARRY_CHILD': 'An adult carries a child nearby.',
+    'CONTRIBUTE_HOUSEHOLD_FOOD': 'Someone puts food into a shared store.',
+    'DELIVER_HOUSEHOLD_FOOD': 'Someone brings food into the household.',
+    'BUY_HOUSEHOLD_FOOD': 'Someone obtains food nearby.',
     'TURN_OBJECT': 'Someone turns an object nearby.',
     'PLACE_OBJECT': 'Someone sets an object down nearby.',
     'CARRY_OBJECT': 'Someone carries an object nearby.',

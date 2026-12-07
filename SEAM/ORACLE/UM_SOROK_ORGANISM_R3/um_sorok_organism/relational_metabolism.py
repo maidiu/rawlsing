@@ -272,6 +272,7 @@ def derive_relational_metabolism(constitution, access, active_forms, inhibited):
 def admit_motif(actor, candidate, event_ref, experience, index):
     """Prepare one bounded, actor-owned fictional motif for atomic admission."""
     motif = copy(candidate.get("motif", {}))
+    if 'affective_motif_origin' in motif or 'motif_history' in motif and any('affective_motif_revision' in h for h in motif['motif_history']):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REQUIRES_ISSUED_HISTORY')
     refuse_unissued_cross_context_history(motif)
     validate_motif(motif, actor["forms"])
     witness = motif.get("witnessed_source_actor_ref")
@@ -635,9 +636,10 @@ def qualified_relation_links(actor):
     """
     result=[]
     event_order=None
-    from .historical_formation import reconstitutive_link_standing
+    from .historical_formation import reconstitutive_link_standing, project_reconstitutive_relation_revisions
     for link in actor.get('links',[]):
         if not reconstitutive_link_standing(actor,link):continue
+        link=project_reconstitutive_relation_revisions(actor,link)
         if not link.get('contextual_revaluations'):
             result.append(copy(link));continue
         if event_order is None:
@@ -774,3 +776,163 @@ def qualify_care_authority_revaluation(actor,experience,event_ref,candidate):
             'location':b['location'],'previous_relation':b['previous_situated_relation'],
             'new_relation':candidate['new_relation'],'basis':b,
             'interpretive_hypothesis_not_causal_truth':h.strip(),'grade':GRADE}
+
+
+# A-G20: historically acquired affective configurations, using the existing
+# motif owner and the same relation-mediated current. Original and revised
+# operation stay distinguishable; private choice is not objective permission.
+def _motif_source(owner,f):
+    from .historical_formation import historical_form_standing
+    from .types import digest
+    if not f.get('origin') or not historical_form_standing(owner,f):return None
+    b=f.get('lived_affect') or f.get('historical_formation')
+    if not b:return None
+    return {'form_ref':f['id'],'origin':copy(f['origin']),'source_digest':digest(b)}
+
+
+def _affective_motif_basis(owner,event,experience,source_refs,action,sign):
+    from .expectation_afterlife import _lived_receipt,_lived_owner
+    from .types import digest
+    a=_lived_owner(owner);receipt=_lived_receipt(a,event,experience)
+    if not receipt or len(source_refs)!=2 or len(set(source_refs))!=2:return None
+    p,e=receipt
+    if not set(source_refs)<=set(p.get('pre_event_affective_recruitment_analytic_only',[])):return None
+    forms=a['forms'];s,t=[forms.get(x,{}) for x in source_refs]
+    if not s.get('lived_affect') or action not in t.get('enables',[]):return None
+    if s['lived_affect']['basis']['clock']>=e['clock'] or any(event in f.get('origin',[]) for f in (s,t)):return None
+    sources=[_motif_source(a,f) for f in (s,t)]
+    if not all(sources):return None
+    # Actual local receipt, not a bare co-presence or a model's remembered
+    # assertion. Origin from earlier distinct acquired configurations.
+    if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
+    rows=[q for q in p.get('lived_affect_signs_analytic_only',[]) if q['ref']==sign and q.get('kind') not in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')]
+    if len(rows)!=1:return None
+    return {'actor':a['id'],'event_ref':event,'experience_ref':experience,'clock':e['clock'],'location':e['location'],
+            'path_digest':digest(p),'episode_digest':digest(e),'received_sign_ref':sign,
+            'source_forms':source_refs,'source_witnesses':sources,'mediated_action':action,
+            'not_conscious_reason_or_permission':True}
+
+
+def affective_motif_origin_standing(owner,motif):
+    from .expectation_afterlife import _lived_owner
+    from .types import digest
+    a=_lived_owner(owner);orig=motif.get('affective_motif_origin')
+    if not isinstance(orig,dict):return False
+    b=orig.get('basis',{});base=orig.get('base',{})
+    if (not isinstance(base,dict) or motif.get('source_forms')!=b.get('source_forms')
+            or motif.get('origin')!=[b.get('event_ref')] or motif.get('experience_ref')!=b.get('experience_ref')
+            or orig.get('id')!=stable_id('affective_motif_origin',{'basis':b,'base':base})
+            or orig.get('motif_ref')!=motif.get('id')
+            or b.get('actor')!=a['id']):return False
+    if _affective_motif_basis(a,b.get('event_ref'),b.get('experience_ref'),b.get('source_forms',[]),b.get('mediated_action'),b.get('received_sign_ref'))!=b:return False
+    if (base.get('locations')!=[b['location']] or base.get('cue_terms')!=[] or base.get('status')!='ACTIVE'
+            or base.get('witnessed_source_actor_ref') is not None):return False
+    effects=base.get('effects',[])
+    return len(effects)==1 and _affective_effect_matches(effects[0],b)
+
+
+def _affective_effect_matches(effect,b):
+    return (set(effect)=={'kind','source','target','relation','mediated_action','polarity'}
+            and effect['kind']=='RELATION_MEDIATION' and [effect['source'],effect['target']]==b['source_forms']
+            and effect['relation'] in RELATIONS and effect['mediated_action']==b['mediated_action']
+            and effect['polarity'] in POLARITIES)
+
+
+def affective_motif_object(owner,memory,motif_ref):
+    from .expectation_afterlife import _lived_owner
+    from .types import digest
+    a=_lived_owner(owner);rows=[m for m in a.get('relational_motifs',[]) if m.get('id')==motif_ref]
+    if len(rows)!=1:return None
+    m=rows[0];o=m.get('affective_motif_origin')
+    if not o or not affective_motif_origin_standing(a,m) or memory.get('origin')!=m['origin'] or memory.get('experience')!=m['experience_ref']:return None
+    return {'motif_ref':motif_ref,'source_forms':copy(m['source_forms']),'origin_digest':digest(o),'not_current_activation_or_world_fact':True}
+
+
+def _affective_motif_revision_basis(owner,motif,rec,previous_ref,previous):
+    from .expectation_afterlife import _lived_owner,_comparison_record
+    from .types import digest
+    a=_lived_owner(owner)
+    if not rec or _comparison_record(a,rec.get('id'))!=rec:return None
+    opts=[x['option'] for x in rec['comparison_sources']]
+    objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
+    if len(objects)!=1 or objects[0].get('motif_ref')!=motif['id']:return None
+    o=motif['affective_motif_origin'];b=o['basis']
+    if rec['clock']<=b['clock'] or rec['location']!=b['location']:return None
+    return {'actor':a['id'],'motif_ref':motif['id'],'origin_digest':digest(o),
+            'comparison_ref':rec['id'],'comparison_digest':digest(rec),'event_ref':rec['event_ref'],
+            'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
+            'previous_revision_ref':previous_ref,'previous_effect':copy(previous),
+            'not_self_known_motive_or_permission':True}
+
+
+def project_affective_motif(owner,motif):
+    """Read a valid historical prefix; preserve old motif and unrelated forms."""
+    if 'affective_motif_origin' not in motif:return copy(motif)
+    from .expectation_afterlife import _comparison_record
+    if not affective_motif_origin_standing(owner,motif):return None
+    origin=motif['affective_motif_origin'];base=origin['base'];effect=copy(base['effects'][0]);prior=None;clock=origin['basis']['clock'];accepted=[]
+    for h in motif.get('motif_history',[]):
+        rev=h.get('affective_motif_revision',{});b=rev.get('basis',{});new=rev.get('new_effect',{})
+        rec=_comparison_record(owner,b.get('comparison_ref'))
+        if (not rec or rec['clock']<=clock or h.get('event')!=rec['event_ref'] or h.get('experience_ref')!=rec['experience_ref']
+            or b!=_affective_motif_revision_basis(owner,motif,rec,prior,effect)
+            or not _affective_effect_matches(new,origin['basis']) or new==effect
+            or rev.get('id')!=stable_id('affective_motif_revision',{'basis':b,'new_effect':new})):break
+        effect=copy(new);prior=rev['id'];clock=rec['clock'];accepted.append(copy(h))
+    row=copy(motif);row.update(copy(base));row['effects']=[effect];row['motif_history']=accepted
+    return row
+
+
+def qualified_motifs(actor):
+    return [q for m in actor.get('relational_motifs',[]) if (q:=project_affective_motif(actor,m)) is not None]
+
+
+def possible_affective_motifs(actor,experience,event,selected,private_comparison):
+    offers=[];active={f['id']:f for f in selected.get('recruited',[])}
+    forms=actor['forms']
+    if private_comparison and private_comparison.get('comparison_sources'):
+        objs=[x['option']['affective_motif_object'] for x in private_comparison['comparison_sources'] if 'affective_motif_object' in x['option']]
+        if len(objs)==1:
+            m=next((x for x in actor.get('relational_motifs',[]) if x['id']==objs[0]['motif_ref']),None)
+            proj=project_affective_motif(actor,m) if m else None
+            if proj and len(proj.get('motif_history',[]))==len(m.get('motif_history',[])):
+                prev=(m.get('motif_history') or [{}])[-1].get('affective_motif_revision',{}).get('id')
+                b=_affective_motif_revision_basis(actor,m,private_comparison,prev,proj['effects'][0])
+                if b:offers.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_revision_basis',b)})
+    # Existing actual forms, including zero-means affect, must be situated;
+    # only target's already acquired action is available for transduction.
+    for sid,s in active.items():
+        if not s.get('lived_affect'):continue
+        for tid,t in active.items():
+            if sid==tid:continue
+            for op in t.get('enables',[]):
+                for cue in experience.get('perceived_cues',[]):
+                    b=_affective_motif_basis(actor,event,experience['ref'],[sid,tid],op,cue['id'])
+                    if b:
+                        offers.append({'kind':'ACQUIRE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_basis',b)})
+                        break
+                if len(offers)>=12:return offers
+    return offers
+
+
+def admit_affective_motif(actor,motif,candidate,issued):
+    q=[x for x in issued if x.get('kind')=='ACQUIRE_RELATIONAL_MOTIF' and x.get('basis_ref')==candidate.get('affective_motif_basis_ref')]
+    if len(q)!=1:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_UNISSUED_HISTORY')
+    b=q[0]['basis'];base={k:copy(motif.get(k)) for k in ('effects','cue_terms','locations','status','witnessed_source_actor_ref')}
+    if motif['source_forms']!=b['source_forms'] or len(base['effects'])!=1 or not _affective_effect_matches(base['effects'][0],b):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_UNQUALIFIED_EFFECT')
+    motif['affective_motif_origin']={'id':stable_id('affective_motif_origin',{'basis':b,'base':base}),'motif_ref':motif['id'],'basis':copy(b),'base':base}
+    if not affective_motif_origin_standing(actor,motif):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_ORIGIN_UNQUALIFIED')
+
+
+def revise_affective_motif(actor,motif,candidate,issued,event,experience):
+    if set(candidate)!={'kind','motif_id','affective_motif_revision_basis_ref','new_relation','new_polarity'}:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_FIELDS')
+    rows=[q for q in issued if q.get('kind')=='REORGANIZE_RELATIONAL_MOTIF' and q.get('basis_ref')==candidate['affective_motif_revision_basis_ref'] and q['basis']['motif_ref']==motif['id']]
+    if len(rows)!=1:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_UNISSUED')
+    b=rows[0]['basis'];proj=project_affective_motif(actor,motif)
+    if not proj or len(proj['motif_history'])!=len(motif.get('motif_history',[])) or b['event_ref']!=event or b['experience_ref']!=experience['ref'] or proj['effects']!=[b['previous_effect']]:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_STALE')
+    new=copy(b['previous_effect']);new.update(relation=candidate['new_relation'],polarity=candidate['new_polarity'])
+    if not _affective_effect_matches(new,motif['affective_motif_origin']['basis']) or new==b['previous_effect']:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_NO_VALID_CHANGE')
+    rev={'id':stable_id('affective_motif_revision',{'basis':b,'new_effect':new}),'basis':copy(b),'new_effect':new}
+    motif.setdefault('motif_history',[]).append({'event':event,'experience_ref':experience['ref'],'affective_motif_revision':rev,'grade':GRADE});motif['effects']=[new]
+    if project_affective_motif(actor,motif)['effects']!=[new]:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_STANDING')
+    return rev

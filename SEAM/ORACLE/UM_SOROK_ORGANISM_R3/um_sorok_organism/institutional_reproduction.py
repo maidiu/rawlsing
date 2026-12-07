@@ -116,6 +116,8 @@ def settle_finite_hall_window(world):
     """
     from .material_provisioning import settle_institutional_supply
     settle_institutional_supply(world)
+    from .household_reproduction import settle_household_boundary
+    settle_household_boundary(world)
     state=finite_hall_state(world)
     if state is None:return None
     world['sites']['hall']['access']='public' if state['active'] else 'controlled'

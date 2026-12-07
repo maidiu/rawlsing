@@ -1465,6 +1465,8 @@ class ConstitutiveRuntime:
                    if (local_vocal:=received_local_vocal_context(actors[aid],experience)) else {}),
                 **({'witnessed_third_party_receipts':witnessed_receipts(actors[aid],experience)}
                    if witnessed_receipts(actors[aid],experience) else {}),
+                'pre_event_affective_recruitment_analytic_only':copy(pre_event_psychodynamics[aid]['recruited_form_refs']),
+                'lived_affect_signs_analytic_only':[{'ref':c['id'],'kind':c.get('kind'),'tags':copy(c.get('tags',[])),'source_actor':c.get('source_actor')} for c in personal_cues],
                 'received_cue_refs':[c['id'] for c in personal_cues],
                 'received_cue_tags':sorted({str(tag).lower()
                     for cue in personal_cues for tag in cue.get('tags',[])}),
@@ -1604,11 +1606,23 @@ class ConstitutiveRuntime:
             private_rehearsal=(perform_private_rehearsal(actors[aid],experience,objective_ref,
                 actor_attempt.practical_selection,bodily_before[aid])
                 if personally_done and actor_attempt is not None else None)
+            from .historical_formation import possible_reconstitutive_relation_revisions
+            relation_revisions=possible_reconstitutive_relation_revisions(actors[aid],experience,objective_ref,selected,private_rehearsal)
+            from .expectation_afterlife import possible_lived_affects
+            # Preserve the actual pre-action solicitation even when the selected focal sign
+            # expires during the objective turn; the experience still needs its own receipt.
+            affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
+            lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+            from .relational_metabolism import possible_affective_motifs
+            affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
                 'selected_constitution':selected,
+                **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
+                'historically_possible_lived_affects':copy(lived_affects),
+                'historically_possible_affective_motifs':copy(affective_motifs),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}
                    if (retrospective:=possible_retrospective_orientation_revisions(
@@ -1813,7 +1827,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
