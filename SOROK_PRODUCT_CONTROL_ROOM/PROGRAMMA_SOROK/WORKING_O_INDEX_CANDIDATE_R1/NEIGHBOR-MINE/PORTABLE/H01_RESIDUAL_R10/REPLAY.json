@@ -1,0 +1,37 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R10",
+  "base_carrier_commit": "762ea72c92da302980ee514391b3502ccf3fcddc",
+  "base_replay_index": "H01_RESIDUAL_R9/REPLAY.json",
+  "base_package_sha256": "4c8de36b2a1862d9d76eb9de9f422187da150c4b60caf164074e1dc7237f083b",
+  "base_manifest_sha256": "354fb072249da2d4f100aa30beda553c5a6fe08b86c1cb4a0bb5818afbf18a23",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R10_replay_inputs.zip",
+    "bytes": 1649623,
+    "sha256": "8fe9899780017ec020cf885d798e9e7983165a0355665c4003e11d5e2f56e3a1",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "ce3517812ffa1c59df88985e75771c313999304b"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "785b5ac3902f5b78e49417d2474d61c29e222977"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 473623,
+        "git_blob": "100be687146469342b23e2fd13add9e6d5af7ddb"
+      }
+    ]
+  },
+  "successor_package_sha256": "79470fc149c493a06f3689e24f54036a25cb4ff5c18a6a16d127ae75257c5c9f",
+  "successor_manifest_sha256": "c2c951ed246f2aa62115a2149335ae703ca5d012018b4b20942f48bd0340a7ef",
+  "successor_db_sha256": "bff3acc1b03bae239c702add6e0f89355c127ac0b3613566955c9962cf20107e",
+  "bytes": 52328931,
+  "payloads": 999,
+  "invocation": "Reconstruct R9 per its REPLAY.json; extract authenticated R9 into clean directory. Concatenate inputs-000.bin through inputs-002.bin in order, verify archive SHA256, extract inputs into work directory. Run python -B apply_h01_residual_r10.py . successor.zip; verify successor hashes and all payloads. Hosted/other-account execution not verified.",
+  "verification": "Two clean local transactions byte-identical; all 999 payloads authenticated. Fresh detached 193-path composition with four focused methods each mode, not compound or owner adoption."
+}
