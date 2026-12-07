@@ -1729,6 +1729,8 @@ class ConstitutiveRuntime:
                 'historically_possible_lived_affects':copy(lived_affects),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
+                   if private_rehearsal and private_rehearsal.get('comparison_sources') else {}),
                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}
                    if (retrospective:=possible_retrospective_orientation_revisions(
                        actors[aid],experience,objective_ref)) else {}),

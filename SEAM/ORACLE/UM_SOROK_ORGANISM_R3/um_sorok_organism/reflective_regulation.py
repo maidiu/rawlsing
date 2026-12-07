@@ -294,6 +294,11 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 if not obj:continue
                 basis['private_motif_memory']=copy(pm)
                 basis['affective_motif_object']=obj
+            if 'private_product_memory' in m:
+                # Product memory is a distinct optional comparison source. Do not
+                # silently degrade an invalid product to generic remembered content.
+                if not comparison or not private_product_memory_standing(actor,aid,m):continue
+                basis['private_product_memory']=copy(m['private_product_memory'])
             if aff is not None and m.get('ordinary_affect_memory'):
                 basis['ordinary_affect_memory']=copy(m['ordinary_affect_memory'])
             if m.get('undertaking_attention'):
@@ -350,7 +355,7 @@ def _relation_actor(history):
     return history.get('id') if isinstance(history,dict) else history.actor
 
 
-def _comparison_source_witness(history, aid, option):
+def _comparison_source_witness(history, aid, option, *, product_validator=None):
     """Exact personally retained source, not a claim of truthful recollection.
     Explicitly cited comparison sources retain their original witnesses; this
     does not impose raw-episode retention on every kind of implicit memory.
@@ -371,6 +376,9 @@ def _comparison_source_witness(history, aid, option):
     if _is_comparison_access(m):
         owner=history if isinstance(history,dict) else {**vars(history),'id':aid}
         if _comparison_access_chain(owner,m,option['as_of_clock'])!='ACCESSIBLE':return None
+    if 'private_product_memory' in m or 'private_product_memory' in option:
+        if ('private_product_memory' not in m or m['private_product_memory']!=option.get('private_product_memory')
+                or not (product_validator or private_product_memory_standing)(history,aid,m)):return None
     if 'remembered_content_hypothesis' in option and option['remembered_content_hypothesis']!=m['content'][:400]:return None
     if (m.get('origin')!=[ref] or m.get('experience')!=option.get('memory_experience_ref')
             or ep.get('actor')!=aid or ep.get('location')!=option.get('comparison_source_location')
@@ -403,6 +411,7 @@ def _comparison_source_witness(history, aid, option):
         if m.get('ordinary_affect_memory') and not _qualified_ordinary_memory_link(m,aff,path,ep):return None
         if 'affective_object' in option and aff!=option['affective_object']:return None
     immutable={k:copy(m.get(k)) for k in ('id','origin','experience','content','cue_terms','ordinary_affect_memory','focal_encounter','undertaking_attention','correspondence_attention')}
+    if 'private_product_memory' in m:immutable['private_product_memory']=copy(m['private_product_memory'])
     return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':digest(ep),'affect_digest':digest(aff)}
 
 
@@ -465,19 +474,106 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 
 
-def private_comparison_standing(history, aid, rec):
+def private_comparison_standing(history, aid, rec, *, product_validator=None):
     sources=rec.get('comparison_sources')
     if not isinstance(sources,list) or len(sources)!=2:return False
     options=[s.get('option',{}) for s in sources]
     if (len({o.get('memory_ref') for o in options})!=2 or len({o.get('memory_event_ref') for o in options})!=2
             or any(o.get('actor')!=aid or o.get('location')!=rec.get('location') for o in options)
             or options[0].get('memory_ref')!=rec.get('memory_ref')):return False
-    if any(_comparison_source_witness(history,aid,o)!=s for o,s in zip(options,sources)):return False
+    if any(_comparison_source_witness(history,aid,o,product_validator=product_validator)!=s for o,s in zip(options,sources)):return False
     ref=rec.get('event_ref')
     path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{ref}).get(ref)
     return bool(path and path.get('experience_ref')==rec.get('experience_ref')
                 and path.get('own_action')=='WAIT' and path.get('selected_project_refs')==[]
                 and path.get('private_comparison_analytic_only')==[o['rehearsal_id'] for o in options])
+
+
+
+def _product_local_source(history,aid,m,ref):
+    """Find an actual earlier comparison product, not a generic memory on WAIT.
+
+    Separate local receipt and chronological graph checks from source standing
+    so long qualified chains do not require Python recursion per generation.
+    """
+    from .historical_formation import _explicit_prior_witnesses
+    orig=m.get('origin');ex=m.get('experience')
+    if (type(ref) is not str or not ref or not isinstance(orig,list) or len(orig)!=1
+            or type(orig[0]) is not str or type(ex) is not str):return None
+    event=orig[0]
+    found=[(host,r) for host in _history_rows(history,'memories') for r in host.get('private_rehearsals',[])
+           if r.get('id')==ref]
+    if len(found)!=1:return None
+    host,rec=found[0]
+    sources=rec.get('comparison_sources')
+    if (not isinstance(sources,list) or len(sources)!=2 or any(not isinstance(q,dict) for q in sources)
+            or rec.get('actor')!=aid or rec.get('event_ref')!=event or rec.get('experience_ref')!=ex
+            or rec.get('memory_ref')!=host.get('id') or type(rec.get('clock')) is not int
+            or type(rec.get('imagined_content')) is not str or not rec['imagined_content'].strip()
+            or m.get('content')!=rec['imagined_content']):return None
+    options=[q.get('option') for q in sources]
+    if any(not isinstance(o,dict) for o in options):return None
+    if (ref!=stable_id('private_rehearsal',{'actor':aid,'event':event,'option':options[0].get('rehearsal_id')})
+            or any(o.get('as_of_clock')!=rec['clock']-1 or o.get('location')!=rec.get('location') for o in options)):
+        return None
+    ep=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{event}).get(event)
+    if not ep or ep.get('clock')!=rec['clock'] or ep.get('location')!=rec.get('location') or ep.get('actor_felt_attempt')!='WAIT':return None
+    identity=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+    own=_explicit_prior_witnesses(history,[{'ref':identity,'event':event,'experience_ref':ex}],retain_participation=True)
+    if not own or own[0].get('own_status')!='PERFORMED':return None
+    # Each dependency must be an actual strictly earlier lived origin. In
+    # particular a forged self-reference or cycle cannot become a product.
+    parents=[]
+    for opt in options:
+        rows=[p for p in _history_rows(history,'memories') if p.get('id')==opt.get('memory_ref')]
+        prior=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{opt.get('memory_event_ref')}).get(opt.get('memory_event_ref'))
+        if len(rows)!=1 or not prior or type(prior.get('clock')) is not int or prior['clock']>=rec['clock']:return None
+        if 'private_product_memory' in rows[0]:parents.append(rows[0])
+    receipt={'actor':aid,'memory_ref':m['id'],'comparison_ref':ref,'event_ref':event,
+             'experience_ref':ex,'clock':rec['clock'],'comparison_digest':digest(rec),
+             'interval_witness':own[0],'remembered_private_product_not_world_fact':True}
+    return receipt,rec,parents
+
+
+def private_product_memory_standing(history,aid,m):
+    """Verify an explicitly retained product through its finite actual ancestry.
+
+    Accessibility is separately checked when offering an operation. Later loss
+    of access does not itself erase the fact of earlier private activity.
+    Raw-history compaction successors are not inferred here.
+    """
+    verified=set(); visiting=set(); stack=[(m,False)]
+    while stack:
+        current,expanded=stack.pop();ident=current.get('id');stored=current.get('private_product_memory')
+        if ident in verified:continue
+        if not isinstance(stored,dict) or type(ident) is not str:return False
+        local=_product_local_source(history,aid,current,stored.get('comparison_ref'))
+        if not local or local[0]!=stored:return False
+        _,rec,parents=local
+        if not expanded:
+            if ident in visiting:return False
+            visiting.add(ident);stack.append((current,True));stack.extend((p,False) for p in parents if p['id'] not in verified)
+            continue
+        if any(p['id'] not in verified for p in parents):return False
+        if not private_comparison_standing(history,aid,rec,product_validator=lambda h,a,p: p.get('id') in verified):return False
+        visiting.remove(ident);verified.add(ident)
+    return m.get('id') in verified
+
+
+def qualify_private_product_memory(actor,experience,event_ref,entry,candidate):
+    """Optional specific memory of actual imagining. Ordinary MEMORY remains lawful."""
+    ref=candidate.get('private_product_ref')
+    if (candidate.get('kind')!='MEMORY' or set(candidate)-{'kind','content','cue_terms','manifestation','private_product_ref'}
+            or experience.get('actor')!=actor['id'] or experience.get('own_action')!='WAIT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or entry.get('origin')!=[event_ref] or entry.get('experience')!=experience.get('ref')
+            or any(m.get('private_product_memory',{}).get('comparison_ref')==ref for m in actor.get('memories',[]))):
+        raise ValueError('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
+    local=_product_local_source(actor,actor['id'],entry,ref)
+    if not local:raise ValueError('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
+    entry['private_product_memory']=local[0]
+    if not private_product_memory_standing(actor,actor['id'],entry):raise ValueError('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
+    return entry['private_product_memory']
 
 
 def perform_private_rehearsal(actor,experience,event_ref,selection,before):
