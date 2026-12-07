@@ -170,3 +170,8 @@ MATERIAL_EXERCISE_FORM uses the existing ADD_FORM qualification path for actual 
 ## Continuing recruitment from personally acquired material meaning (candidate)
 
 An optional recruited_form_ref guard in the existing conditional practical action rule tests actual fresh situated recruitment, not inventory membership or inferred motive. Unique already issued options remain necessary; foreign/duplicate/absent forms and requested interaction cannot satisfy this independent guard. The H36 surface-history course reuses one later conditional rule through formed/abstention/different-surface histories; exact same native selected attempt or WAIT. H41/H43 and whole ordinary material life remain unchanged. Accounting labels guard met/unmet separately from actual selection. No owner modification, no extra inference. Execution pending.
+
+
+## Independent social reproduction through current offer binding (candidate)
+
+Existing care-arrangement owner issues actor-local options from named projects and actual private received signs. A prospective conditional rule received_care_offer binds source actor, child and program to exactly one presently received offer and its uniquely issued response; no predicted future offer handle, inferred assent or shared household psyche. Separate material settlement/expiry remain authoritative. Existing H39 dependent travel, H40 household cash and H42 accept/decline/WAIT courses exercise exact current principal lowering and fresh conditional binding, no additional invocation. Execution pending.

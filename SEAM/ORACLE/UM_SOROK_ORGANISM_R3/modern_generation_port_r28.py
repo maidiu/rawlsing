@@ -346,6 +346,26 @@ def receipt_construct_candidate(rule,packet):
         return {"kind":"MEMORY",native_key:receipt["attention_id"],**detached(v)}
     return None
 
+def current_received_care_offer(packet,rule,actor,rows):
+    """Match a fresh native care alternative to its personally received offer.
+    No future offer ID, private world history, or presumed provider assent.
+    """
+    if packet.get("requesting_actor") is not None:return []
+    cues=packet.get("accessible",{}).get("cues",[])
+    if type(cues) is not list:return []
+    match=rule["received_care_offer"]
+    received=[q for q in cues if type(q) is dict and q.get("kind")=="dependent_care_offer"
+              and q.get("private_to")==actor and subset(q,match)
+              and text(q.get("dependent_care_offer_ref"),512)]
+    # The same offer can never be inferred from membership alone. Leave
+    # duplicate/competing personally received offers unresolved.
+    if len(received)!=1:return []
+    cue=received[0]
+    return [o for o in rows if o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+            and o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS"
+            and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
+            and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
     if "private_comparison" in policy:
@@ -362,8 +382,18 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "received_care_offer" in rule:
+            m=rule["received_care_offer"];o=rule.get("option_match",{})
+            require(rule["action"] in ("ACCEPT_DEPENDENT_CARE","DECLINE_DEPENDENT_CARE")
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and exact_keys(m,("source_actor","care_child_ref","care_program_ref"))
+                    and all(text(v,512) for v in m.values())
+                    and type(o) is dict and o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+                    and type(o.get("world_request",{})) is dict
+                    and "material_object_ref" not in o.get("world_request",{}),
+                    "GEN_RECEIVED_CARE_OFFER_MATCH")
         if "recruited_form_ref" in rule:
             require(text(rule["recruited_form_ref"],512) and "option_match" in rule
                     and rule.get("pool","practical_options")=="practical_options",
@@ -1203,6 +1233,9 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if "received_care_offer" in rule:
+                        rows=current_received_care_offer(packet,rule,actor,rows)
+                        self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "exclude_affect" in rule:
                         rows=[o for o in rows if not any(subset(a,rule["exclude_affect"])
                             for a in o.get("course_affective_organizations",[]))]

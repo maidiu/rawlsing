@@ -684,6 +684,17 @@ def prompt(profile, task, packet, incumbent):
             "At least one exact string attribute, no project, rank, intent or other actor's choice. "
             "Never assume future attention, unread content, another mind, a promise's fulfillment, or "
             "admission of new meaning. Fall through on ambiguity/absence. Do not turn WAIT or ORIENT into compulsory development.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nDEPENDENT CARE AND HOUSEHOLD REPRODUCTION: existing independent action rules use "
+            "actual practical_options and stable own project/world_request discriminants. "
+            "Dependent carry, household contributions and arrangement operations require the native exact option, "
+            "not a free action name. For future acceptance or decline of dependent care use "
+            "{action:ACCEPT_DEPENDENT_CARE|DECLINE_DEPENDENT_CARE,option_match:{grounds_status:ACTOR_LOCAL_DEPENDENT_CARE_COURSE,project_id?},"
+            "received_care_offer:{source_actor,care_child_ref,care_program_ref}}. "
+            "Bind exactly one actual privately received offer and its current own practical option, never guess its future material_object_ref. "
+            "This is only the provider's independently selected response; separate actual guardian offer, expiry, refusal, "
+            "grant, transfer and material settlement remain native. A household contribution does not establish a shared psyche. "
+            "Fall through when absent or ambiguous; no compulsory contribution or assent.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
