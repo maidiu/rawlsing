@@ -15,7 +15,8 @@ from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
     ARTIFACT_LOAN_ACTIONS, settle_artifact_custody, ordinary_surface,
     ordinary_surface_tags, ordinary_surface_text, ordinary_actor_visual_access,
-    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features)
+    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features,
+    ordinary_arrangement, ordinary_arrangement_tags, ordinary_arrangement_text)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
@@ -1615,6 +1616,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['material_surface_features']=features
             sign['tags']+=ordinary_surface_tags(features)
             sign['description']+='; '+ordinary_surface_text(features)
+        arrangement=ordinary_arrangement(world,inspected_material_object,close=True)
+        if arrangement:
+            sign['ordinary_material_arrangement']=arrangement
+            sign['tags']+=ordinary_arrangement_tags(arrangement)
+            sign['description']+=ordinary_arrangement_text(arrangement)
     else:
         sign=add_cue(world,'performed_'+attempt.action.lower(),
                 [attempt.action.lower(),perceptible_outcome.lower()],

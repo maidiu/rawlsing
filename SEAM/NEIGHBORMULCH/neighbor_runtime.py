@@ -20,7 +20,7 @@ from um_sorok_organism.types import digest, stable_id, GRADE
 from um_sorok_organism.world import add_cue, effective_site_sensory_conditions, participant_encounter_channels
 from um_sorok_organism.ordinary_mobility import route_available, record_crossing
 from um_sorok_organism.material_objects import (material_objects_present, ordinary_surface,
-    ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_glance_features)
+    ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_glance_features, ordinary_arrangement, ordinary_arrangement_text)
 from um_sorok_organism.practical_inquiry import notices_present
 from um_sorok_organism.institutional_reproduction import settle_finite_hall_window
 
@@ -409,8 +409,8 @@ def _public_material_projection(world: dict, location: str) -> dict:
             close=ordinary_surface(world,row,close=True)
             state=ordinary_object_state(world,row)
             placement=(' On '+state['surface']+'.') if state is not None else ''
-            view[ref]={'location':location,'public_glance':'An object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
-                'public_close':'Visible surface: '+ordinary_surface_text(close)+'.'+placement,
+            view[ref]={'location':location,'public_glance':'An object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else '')+ordinary_arrangement_text(ordinary_arrangement(world,row)),
+                'public_close':'Visible surface: '+ordinary_surface_text(close)+'.'+placement+ordinary_arrangement_text(ordinary_arrangement(world,row,close=True)),
                 'grade':'SOURCEFREE_TEST_ONLY','source_kind':'ORDINARY_MATERIAL_SURFACE'}
             continue
         condition = row.get('condition')
@@ -428,8 +428,8 @@ def _public_material_projection(world: dict, location: str) -> dict:
         state=ordinary_object_state(world,row) if 'ordinary_handling' in row else None
         placement=(' On '+state['surface']+'.') if state is not None else ''
         view[ref] = {'location': location,
-                     'public_glance': 'A worked material object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
-                     'public_close': appearance+placement+(' '+ordinary_surface_text(close)+'.' if close else ''),
+                     'public_glance': 'A worked material object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else '')+ordinary_arrangement_text(ordinary_arrangement(world,row)),
+                     'public_close': appearance+placement+(' '+ordinary_surface_text(close)+'.' if close else '')+ordinary_arrangement_text(ordinary_arrangement(world,row,close=True)),
                      'grade': 'SOURCEFREE_TEST_ONLY',
                      **({'source_kind':'ORDINARY_MATERIAL_SURFACE'} if close else {})}
     return view
