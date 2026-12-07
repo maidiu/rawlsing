@@ -362,8 +362,12 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "recruited_form_ref" in rule:
+            require(text(rule["recruited_form_ref"],512) and "option_match" in rule
+                    and rule.get("pool","practical_options")=="practical_options",
+                    "GEN_RECRUITED_FORM_GUARD")
         if rule.get("pool") in ATTENTION_POLICY_POOLS:
             _,fields=ATTENTION_POLICY_POOLS[rule["pool"]]
             m=rule.get("option_match")
@@ -1155,6 +1159,18 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "recruited_form_ref" in rule:
+                    forms=packet.get("situated",{}).get("recruited",[])
+                    matches=[f for f in forms if type(f) is dict
+                             and f.get("id")==rule["recruited_form_ref"]
+                             and f.get("actor",actor)==actor] if type(forms) is list else []
+                    # Qualification belongs to the actual current situated
+                    # owner. Inventory membership, old receipt or an analyst
+                    # read alone cannot satisfy the recruitment condition.
+                    if packet.get("requesting_actor") is not None or len(matches)!=1:
+                        self.routes["checkpoint_recruited_form_guard_unmet"]+=1
+                        continue
+                    self.routes["checkpoint_recruited_form_guard_met"]+=1
                 if "current_match" in rule and not any(subset(c,rule["current_match"]) for c in packet.get("situated",{}).get("currents",[])):
                     self.routes["checkpoint_current_guard_unmet"]+=1
                     continue

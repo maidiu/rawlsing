@@ -658,7 +658,12 @@ def prompt(profile, task, packet, incumbent):
             "performed sign and the exercised operation, empty prior/source refs and unrestricted scope. "
             "No project or new practical power, no shared cultural meaning, no obligation to form. "
             "Use in formation.rules for prospective policies, or as a current indexed development decision. "
-            "More complex or differently scoped formations use the full native candidate.")
+            "More complex or differently scoped formations use the full native candidate. "
+            "A later optional action rule {action,option_match,recruited_form_ref} uses the existing freshly "
+            "recruited actor-local form's exact id as a guard for a unique currently issued practical option. "
+            "It does not imply the object will be encountered or the form will be recruited. "
+            "The retained form inventory, remembered content or another actor's form cannot satisfy the guard; "
+            "fall through when not actually recruited or no unique option exists.")
     if development_scaffold and (packet.get("actual_private_rehearsal_analyst_only")
             or any(q.get("genesis_family")=="ACTUAL_PRIVATE_REHEARSAL"
                    for q in packet.get("actor_possible_ends",[]) if type(q) is dict)):

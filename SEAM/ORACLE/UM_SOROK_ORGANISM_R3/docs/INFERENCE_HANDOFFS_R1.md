@@ -165,3 +165,8 @@ Exact second parent 1cfa440924aed69be02de5ee110d5241f9da7bce. Preserve independe
 ## Ordinary material exercise and cultural recruitment (candidate)
 
 MATERIAL_EXERCISE_FORM uses the existing ADD_FORM qualification path for actual own INSPECT/TURN_OBJECT/MARK_OBJECT. Semantic content and personally received material-surface cues remain chosen; bind exact current received performed sign, native operation and no project. Narrowly bounded to the existing owner cross-object surface-history courses, not an alternate material owner. Fixed H44 M1 c3629005947ee86e13a4311f4235469bd78b4efc overlay conserves native H36/H41/H43 formation, abstention, different surface, production, childcare, later recruitment and privacy. No extra inference; execution pending.
+
+
+## Continuing recruitment from personally acquired material meaning (candidate)
+
+An optional recruited_form_ref guard in the existing conditional practical action rule tests actual fresh situated recruitment, not inventory membership or inferred motive. Unique already issued options remain necessary; foreign/duplicate/absent forms and requested interaction cannot satisfy this independent guard. The H36 surface-history course reuses one later conditional rule through formed/abstention/different-surface histories; exact same native selected attempt or WAIT. H41/H43 and whole ordinary material life remain unchanged. Accounting labels guard met/unmet separately from actual selection. No owner modification, no extra inference. Execution pending.
