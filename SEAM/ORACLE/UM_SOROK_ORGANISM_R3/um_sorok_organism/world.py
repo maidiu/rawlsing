@@ -193,13 +193,15 @@ def register_recursive_encounter_paths(world, actors, spec):
     if type(history) is not list:
         raise ValueError('ENCOUNTER_PATH_HISTORY_INVALID')
     prepared=[]
+    participants=set(actors)|set(world.get('neighbor_users',{}))
     for row in spec['paths']:
         if type(row) is not dict or set(row)!=fields:
             raise ValueError('ENCOUNTER_PATH_INVALID_FIELDS')
         observer=row['observer']; source=row['source_actor']
         start=row['from_clock']; end=row['through_clock']
         if (type(observer) is not str or type(source) is not str
-                or observer==source or observer not in actors or source not in actors
+                or observer==source or observer not in participants or source not in participants
+                or (observer not in actors and source not in actors)
                 or type(row['location']) is not str
                 or row['location'] not in world['sites']
                 or type(start) is not int or type(end) is not int
@@ -247,6 +249,39 @@ def recursive_encounter_channels(world, observer, source, location):
             'audible':p['hearing'] is True and p['sound_path']=='audible',
             'visible':p['visual'] is True and p['light']=='lit'
                 and p['sightline']=='unobstructed' and p['facing']=='source'}
+
+
+def participant_encounter_channels(world, observer, source, location, *, audible, visible):
+    """Narrow existing local eligibility by a finite directed human/actor path.
+
+    No registered path preserves the inherited geometry. Once a pair/site has
+    an explicit path, gaps and expiry do not silently reopen it. Actor-actor
+    readers keep their existing contract. No attention or knowledge inferred.
+    """
+    rows=[p for p in world.get('recursive_encounter_paths',[]) if
+          p.get('observer')==observer and p.get('source_actor')==source and p.get('location')==location]
+    if not rows:return bool(audible),bool(visible)
+    fields=('observer','source_actor','location','from_clock','through_clock','hearing',
+            'sound_path','visual','light','sightline','facing')
+    for row in rows:
+        raw={k:row[k] for k in fields}
+        if row.get('grade')!='SOURCEFREE_TEST_ONLY' or row.get('id')!=stable_id('recursive_sensory_path',{
+                'world':world['id'],'source_ref':row.get('source_ref'),'path':raw}):
+            raise ValueError('ENCOUNTER_PATH_SOURCE_SEVERED')
+    path=recursive_encounter_channels(world,observer,source,location)
+    if path is None:return False,False
+    return bool(audible and path['audible']),bool(visible and path['visible'])
+
+
+def next_participant_path_boundary(world,horizon):
+    """Temporal opportunity boundaries, not synthesized encounters."""
+    clock=world['clock']; humans=world.get('neighbor_users',{}); out=[]
+    for p in world.get('recursive_encounter_paths',[]):
+        if p.get('observer') not in humans and p.get('source_actor') not in humans:continue
+        for at in (p['from_clock'],p['through_clock']+1):
+            if clock<at<=clock+horizon:out.append({'at':at,'kind':'PARTICIPANT_SENSORY_PATH_TRANSITION',
+                'actor':None,'source_ref':p['id'],'not_actor_attention_or_experience':True,'grade':GRADE})
+    return min(out,key=lambda r:(r['at'],r['source_ref']),default=None)
 
 
 def attach_actual_utterance(world,attempt,summary,text):
@@ -448,7 +483,9 @@ def visible_vocal_visitors(world, actor, location):
     return sorted(ref for ref, person in world.get('neighbor_users', {}).items()
                   if type(ref) is str and ref not in world['positions']
                   and type(person) is dict and person.get('present') is True
-                  and person.get('location') == location)
+                  and person.get('location') == location
+                  and participant_encounter_channels(world,actor['id'],ref,location,
+                      audible=True,visible=True)[1])
 
 
 def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
@@ -517,7 +554,8 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         return None
     senses = world.get('neighbor_sensory_source', {}).get(
         'actor_conditions', {}).get(actor['id'], {})
-    if human_operation == 'SING' and (senses.get('hearing') is not True or senses.get('sound_path') != 'audible'):
+    if human_operation == 'SING' and not participant_encounter_channels(world,actor['id'],attempt.target,loc,
+            audible=senses.get('hearing') is True and senses.get('sound_path')=='audible',visible=True)[0]:
         return None
     sign_kind = {'SING':'visitor_vocal_practice','OFFER_FEED':'visitor_food_offer',
                  'WAIT':'visitor_quiet_offer'}[human_operation]

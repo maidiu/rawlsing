@@ -476,7 +476,9 @@ def next_discontinuity(world, actors, horizon):
             'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
-    from .world import present_environment_boundary
+    from .world import present_environment_boundary,next_participant_path_boundary
+    participant_path=next_participant_path_boundary(world,horizon)
+    if participant_path:candidates.append(participant_path)
     environment=present_environment_boundary(world,horizon)
     if environment:candidates.append(environment)
     candidates.sort(key=lambda d:(d['at'],

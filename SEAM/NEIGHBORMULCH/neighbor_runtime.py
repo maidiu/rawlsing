@@ -17,7 +17,7 @@ from typing import Any
 import fcntl
 
 from um_sorok_organism.types import digest, stable_id, GRADE
-from um_sorok_organism.world import add_cue, effective_site_sensory_conditions
+from um_sorok_organism.world import add_cue, effective_site_sensory_conditions, participant_encounter_channels
 from um_sorok_organism.ordinary_mobility import route_available, record_crossing
 from um_sorok_organism.material_objects import (material_objects_present, ordinary_surface,
     ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_glance_features)
@@ -105,7 +105,7 @@ _ORDINARY_VISUAL_OCCURRENCES = {
 
 
 def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
-                                    audible, visible):
+                                    audible, visible, observer=None):
     """Project the independent additional contributions of ONE actual event.
 
     A principal's performed SING is not evidence that the people invited
@@ -143,13 +143,15 @@ def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
                 or cue.get('location') != location or cue.get('private_to') is not None):
             return
         modality = cue.get('modality')
+        heard, seen = participant_encounter_channels(world,observer,actor,location,
+            audible=audible,visible=visible) if observer is not None else (audible,visible)
         sounds = {'SING': 'Singing sounds nearby.', 'SPEAK': 'Speech sounds nearby.'}
         visual = {**_ORDINARY_VISUAL_OCCURRENCES, 'REFUSE': 'A refusal is made nearby.'}
-        if audible and modality == 'auditory' and action in sounds:
+        if heard and modality == 'auditory' and action in sounds:
             text = sounds[action]
             extra = {'speaker_identity': 'NOT_ESTABLISHED',
                      'lexical_content': 'NOT_CAPTURED_OR_RECONSTRUCTED'}
-        elif visible and modality == 'visual' and action in visual:
+        elif seen and modality == 'visual' and action in visual:
             text = visual[action]
             extra = {}
         else:
@@ -223,6 +225,7 @@ def _current_addressed_reply_basis(world, history, user_id, actor_id, cue_ref, l
     if (sight.get('light')!='lit' or sight.get('sightline')!='unobstructed'
             or sight.get('hearing') is not True or sight.get('sound_path')!='audible'
             or world.get('positions',{}).get(actor_id)!=location):return None
+    if not all(participant_encounter_channels(world,user_id,actor_id,location,audible=True,visible=True)):return None
     event,public,cue=_exact_current_actor_occurrence(world,history,world['id'])
     actual=event.get('envelope',{}).get('payload',{}).get('actual',{})
     payload=event.get('envelope',{}).get('payload',{})
@@ -347,9 +350,17 @@ def _bound_source(world: dict) -> dict:
 def _user_sensory(world,location):
     return effective_site_sensory_conditions(world,location,_bound_source(world).get('user_conditions',{}).get(location,{}))
 
-def _actor_sensory(world,source,actor,location):
+def _actor_sensory(world,source,actor,location,visitor_ref=None):
     row=source.get('actor_conditions',{}).get(actor)
-    return effective_site_sensory_conditions(world,location,row) if isinstance(row,dict) else None
+    if not isinstance(row,dict):return None
+    row=effective_site_sensory_conditions(world,location,row)
+    if visitor_ref is not None:
+        heard,seen=participant_encounter_channels(world,actor,visitor_ref,location,
+            audible=row.get('hearing') is True and row.get('sound_path')=='audible',
+            visible=row.get('visual') is True and row.get('light')=='lit' and
+                row.get('sightline')=='unobstructed' and row.get('facing')=='entrance')
+        row={**row,'hearing':heard,'visual':seen}
+    return row
 
 
 def _public_material_projection(world: dict, location: str) -> dict:
@@ -467,7 +478,7 @@ def sensory_evidence(world: dict, actor: dict, visitor: dict, operation: str,
     materially possible signs, NOT proof of actor attention or understanding.
     """
     source = _bound_source(world)
-    row = _actor_sensory(world,source,actor['id'],destination)
+    row = _actor_sensory(world,source,actor['id'],destination,visitor.get('visitor_ref'))
     if not isinstance(row, dict):
         return []
     if world['positions'].get(actor['id']) != destination:
@@ -570,7 +581,7 @@ def sensory_evidence(world: dict, actor: dict, visitor: dict, operation: str,
     return result
 
 
-def departure_evidence(world: dict, actor: dict, *, origin: str, event_ref: str):
+def departure_evidence(world: dict, actor: dict, *, origin: str, event_ref: str, visitor_ref=None):
     """A real exit has a local phenomenal surface, not a claim of rejection.
 
     Caller must qualify an actual transition from presence. Only people at
@@ -581,7 +592,7 @@ def departure_evidence(world: dict, actor: dict, *, origin: str, event_ref: str)
     # A missing sensory source cannot trap a real human in the visit.
     if not isinstance(source,dict) or source.get('grade') != 'SOURCEFREE_TEST_ONLY':
         return []
-    row = _actor_sensory(world,source,actor['id'],origin)
+    row = _actor_sensory(world,source,actor['id'],origin,visitor_ref)
     if not isinstance(row, dict) or world['positions'].get(actor['id']) != origin:
         return []
     result = []
@@ -1145,7 +1156,7 @@ class NeighborEncounter:
             _bound_source(world)
             for actor_id, actor in self.runtime.ledger.actors().items():
                 eligible = sensory_evidence(world, actor,
-                    {'spoken_text': cover_text if operation == 'LOOK' else text,
+                    {'visitor_ref':self.user_id,'spoken_text': cover_text if operation == 'LOOK' else text,
                      'quiet_offer':operation=='WAIT' and actor_id==target_actor_ref},
                     operation, origin, loc, ref)
                 for sign in eligible:
@@ -1168,7 +1179,7 @@ class NeighborEncounter:
                         # acknowledgement is not evidence that the speaker heard
                         # the earlier sign. No private exposure/ref enters CO.
                         cue['visitor_event_ref'] = ref
-                        sight = _actor_sensory(world,_bound_source(world),actor_id,loc)
+                        sight = _actor_sensory(world,_bound_source(world),actor_id,loc,self.user_id)
                         visible_speaker = (sight.get('visual') is True
                             and sight.get('light') == 'lit'
                             and sight.get('sightline') == 'unobstructed'
@@ -1213,6 +1224,7 @@ class NeighborEncounter:
             for aid,actor in self.runtime.ledger.actors().items():
                 from um_sorok_organism.material_objects import ordinary_actor_visual_access
                 if not ordinary_actor_visual_access(world,actor,loc):continue
+                if not participant_encounter_channels(world,aid,self.user_id,loc,audible=True,visible=True)[1]:continue
                 features=ordinary_glance_features(ordinary_object_act['visible_features'])
                 from um_sorok_organism.material_objects import ordinary_surface_tags
                 cue=add_cue(world,'visitor_ordinary_object_activity',
@@ -1229,7 +1241,7 @@ class NeighborEncounter:
         if (status == 'PERFORMED' and was_present and isinstance(origin,str)
                 and (operation == 'LEAVE' or (operation in ('MOVE','CARRY_OBJECT') and loc != origin))):
             for actor_id, actor in self.runtime.ledger.actors().items():
-                for sign in departure_evidence(world, actor, origin=origin, event_ref=ref):
+                for sign in departure_evidence(world, actor, origin=origin, event_ref=ref,visitor_ref=self.user_id):
                     cue = add_cue(world, sign['kind'], sign['tags'], location=origin,
                                   modality=sign['modality'], description=sign['description'],
                                   source_actor=None, private_to=actor_id)
@@ -2049,7 +2061,8 @@ class NeighborEncounter:
                             and user_view.get('sightline') == 'unobstructed')
         mandatory = [{'kind': 'LOCATION', 'text': loc}]
         for actor_id, actor_loc in sorted(world['positions'].items()):
-            if visible_identity and actor_loc == loc:
+            if visible_identity and actor_loc == loc and participant_encounter_channels(
+                    world,self.user_id,actor_id,loc,audible=True,visible=True)[1]:
                 mandatory.append({'kind': 'CO_PRESENT_ACTOR',
                                   'actor_ref': actor_id, 'interpretation': 'NONE'})
         # Existing CO world.resolve publishes a modality-typed performed_*
@@ -2063,6 +2076,9 @@ class NeighborEncounter:
         envelope = last_event.get('envelope', {})
         actual = envelope.get('payload', {}).get('actual', {})
         current_clock = world['clock']
+        scene_audible,scene_visible=audible,visible_identity
+        audible,visible_identity=participant_encounter_channels(world,self.user_id,actual.get('actor'),loc,
+            audible=scene_audible,visible=scene_visible)
         # A partial joint settlement may contain an actually enacted signal.
         # Only the CO owner's explicit performed-prefix receipt can qualify
         # it; an arbitrary partial attempt, plan or narration cannot.
@@ -2281,7 +2297,7 @@ class NeighborEncounter:
         # silently turned into a common action or common meaning.
         mandatory.extend(_secondary_ordinary_occurrences(
             world, last_event, source_public, source_cue, location=loc,
-            audible=audible, visible=visible_identity))
+            audible=scene_audible, visible=scene_visible,observer=self.user_id))
         # R19: a particular material offer can be refused, independently of
         # its benefit. Do not interpret silence, WAIT, or a generic refusal
         # as a response to this human's offer. Only the actual source-bound
@@ -2349,7 +2365,7 @@ class NeighborEncounter:
         # the committed local sign. Do not render its analyst description as
         # spoken words or expose its proposal's required actor locations.
         notice_event=_unique_current_event(history,self.runtime.world_id,current_clock,'SOURCEFREE_CONTINGENT_WORLD_NOTICE')
-        if audible and notice_event and world.get('cues'):
+        if scene_audible and notice_event and world.get('cues'):
             source_receipt = notice_event.get('envelope',{}).get('payload', {})
             notice_cues=[c for c in world['cues'] if c.get('id')==source_receipt.get('cue_ref')]
             cue=notice_cues[0] if len(notice_cues)==1 else {}
