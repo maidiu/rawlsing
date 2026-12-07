@@ -1,0 +1,66 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R20",
+  "base_carrier_commit": "d9aac1f7be275c374094039b087f29796b1a8dff",
+  "base_replay_index": "H01_RESIDUAL_R19/REPLAY.json",
+  "base_package_sha256": "15a36aa27ef4cd5f36c57e876a83b4be2fa11c54252608696a27ec7f912a6150",
+  "base_manifest_sha256": "578032f415282aba0929830cece0cc4481c9810148f9dee279e792bb0d9c3502",
+  "replay_inputs": {
+    "filename": "H01_R20_replay_inputs.zip",
+    "bytes": 5256210,
+    "sha256": "163f36f826c74e2c69e9fe0802b8ebfe9133f40d1dead078a26de67d125e7bd8",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "7b7bdc65d47e9ee6bbd1a3c8ae49d4b81aa8efb3"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "61aab8d44153a685f94f06f10441693905e62a09"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "8ac1a53cd85561825650a94bd87d1c40029771b7"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "8235adfb6989bc775e9235093c254d94c2e38bc4"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 588000,
+        "git_blob": "ccea5faab0732ab2e184698701751c457303758d"
+      },
+      {
+        "path": "inputs-005.bin",
+        "bytes": 588000,
+        "git_blob": "1f1087acd237c82d8f844e39bc2d8962c1d10101"
+      },
+      {
+        "path": "inputs-006.bin",
+        "bytes": 588000,
+        "git_blob": "46e3b456e07acfbfca1c6b54087f085bb74e1281"
+      },
+      {
+        "path": "inputs-007.bin",
+        "bytes": 588000,
+        "git_blob": "3e3f760d45baee0b84b10d8121e75fce31708a5e"
+      },
+      {
+        "path": "inputs-008.bin",
+        "bytes": 552210,
+        "git_blob": "b290f0859e0f4496d9e14c110b875f4ab2eacd4b"
+      }
+    ]
+  },
+  "successor_package_sha256": "6c88e9a4c56cc3a5f3c19b79f87b61e78d92dcf16d77ee32d89da4b73227e1ed",
+  "successor_manifest_sha256": "d5cb9fb89ca7aaf619a9c792bf5d656c152b476b334e1b637f8833d0ef1095e8",
+  "successor_db_sha256": "49a3a8e6fcba8194e00f1a35a16887df46fd3c25aa5245f9e18d260efb980da4",
+  "bytes": 84239654,
+  "payloads": 1087,
+  "invocation": "Reconstruct R19 per REPLAY.json; extract authenticated R19. Concatenate parts in ascending order, authenticate replay ZIP, extract into working directory. Run python -B apply_h01_residual_r20.py . successor.zip. Verify all hashes.",
+  "verification": "Two byte-identical local replays; 34 selected methods per mode separately executed on qualified source projections. Replay authenticates evidence rather than reexecutes tests. Hosted/other-account replay unverified."
+}
