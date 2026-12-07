@@ -21,6 +21,7 @@ from .practical_powers import situated_exercised_repertoire
 from .practical_inquiry import offer_actor_inquiry, notices_present
 from .institutional_procedure_learning import annotate_notice_expectations
 from .artifact_activity import projected_loan_opportunities, loan_alternatives
+from .material_succession import OPERATIONS as TITLE_OPERATIONS,projected_title_opportunities,title_alternatives
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
@@ -260,6 +261,8 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(loan_rows)
     env.extend(c['operation'] for c in loan_rows)
+    title_rows=projected_title_opportunities(actor,world,AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(title_rows);env.extend(c['operation'] for c in title_rows)
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -828,6 +831,10 @@ def compose(constitution,access,limit=50):
                 'basis':['CURRENT_ORDINARY_OBJECT_OPPORTUNITY'],
                 'opportunity':'ACTUAL_ORDINARY_MATERIAL_ACTIVITY_NOT_ASSUMED_MOTIVE'})
         else:actions.pop(operation,None)
+    for operation in sorted(TITLE_OPERATIONS):
+        if operation in access.affordances and title_alternatives(constitution,access,operation):
+            actions.setdefault(operation,{'action':operation,'score':.075,'basis':['ACTOR_ACCESSIBLE_TITLE_COURSE'],'opportunity':'TITLE_TRANSFER_NOT_ASSUMED_MOTIVE'})
+        else:actions.pop(operation,None)
     for operation in sorted(ARTIFACT_LOAN_ACTIONS):
         if operation in access.affordances and loan_alternatives(constitution,access,operation):
             actions.setdefault(operation,{'action':operation,'score':.075,
@@ -909,6 +916,8 @@ def compose(constitution,access,limit=50):
                 for c in access.cues if c.get('kind')=='ordinary_object_opportunity'
                 and c['operation']==option['action']]
             option['project_courses']=[]
+        if option['action'] in TITLE_OPERATIONS:
+            option['practical_alternatives']=title_alternatives(constitution,access,option['action']);option['project_courses']=[]
         if option['action'] in ARTIFACT_LOAN_ACTIONS:
             # Specific custody operations require explicit issued object/party.
             # This route is a situated possibility, not an inferred project.

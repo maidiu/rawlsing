@@ -3,6 +3,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 """
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
+from .material_succession import OPERATIONS as TITLE_OPERATIONS,settle_title_action
 from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
 from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
@@ -340,6 +341,21 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='addressed_object_title_offer':
+        # The actual terms sign is scoped to its particular intended recipient,
+        # not an institutional audit or automatic acceptance/comprehension.
+        from .material_succession import title_state
+        obj=world.get('material_objects',{}).get(cue.get('material_object_ref'))
+        if (type(obj) is not dict or cue.get('private_to')!=actor['id'] or cue.get('modality')!='visual'
+                or actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):
+            return None
+        state=title_state(world,obj);offer=state['offer'] if state else None
+        if (not offer or offer['id']!=cue.get('ordinary_title_act_ref') or offer['buyer']!=actor['id']
+                or offer['actor']!=source or offer['clock']!=cue.get('clock') or offer['location']!=location
+                or offer['price']!=cue.get('offered_price')):return None
+        events=[e for e in world.get('public_history',[]) if e.get('ordinary_title_act_ref')==offer['id']
+                and e.get('title_offer_terms_cue_ref')==cue['id']]
+        if len(events)!=1:return None
     if cue.get('ordinary_object_act_ref') is not None:
         # These new physical signs have a source-bound visual opportunity,
         # even in legacy worlds without the separate recursive path matrix.
@@ -816,6 +832,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     mobility_ref=None
     household_support=None
     residential_receipt=None
+    title_receipt=None
     bodily_support_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
@@ -856,6 +873,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
         status=bodily_support_receipt['status'];output=bodily_support_receipt['outcome']
+    elif attempt.action in TITLE_OPERATIONS:
+        title_receipt=settle_title_action(world,actors,attempt,loc)
+        status=title_receipt['status'];output=title_receipt['outcome']
     elif attempt.action in RESIDENCE_OPERATIONS:
         residential_receipt=settle_residential_action(world,actors,attempt,loc)
         status=residential_receipt['status'];output=residential_receipt['outcome']
@@ -1480,6 +1500,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
+    if title_receipt is not None and status=='PERFORMED':event_summary['ordinary_title_act_ref']=title_receipt['receipt_ref']
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
@@ -1561,6 +1582,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         transfer_sign['human_offer_event_ref']=human_vocal['user_event_ref']
         event_summary['human_food_transfer_cue_ref']=transfer_sign['id']
         public_event['human_food_transfer_cue_ref']=transfer_sign['id']
+    if attempt.action=='OFFER_OBJECT_TITLE' and title_receipt is not None and status=='PERFORMED':
+        row=world['material_objects'][attempt.object_ref]['ordinary_title_history'][-1]
+        terms=add_cue(world,'addressed_object_title_offer',['object_title_offer'],location=loc,
+            modality='visual',private_to=target,source_actor=aid,
+            description='A particular object is offered for '+str(row['price'])+'.')
+        terms.update(material_object_ref=attempt.object_ref,ordinary_title_act_ref=row['id'],
+            offered_price=row['price'],not_acceptance_or_private_motive=True)
+        event_summary['title_offer_terms_cue_ref']=terms['id'];public_event['title_offer_terms_cue_ref']=terms['id']
     if ensemble_occurrence:
         # Source-specific signs precede the principal sign, which remains
         # last for inherited visitor readers. No other's private selection.
@@ -1659,6 +1688,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['human_directed_signal_prefix_performed']=True
             event_summary['human_directed_signal_cue_ref']=sign['id']
             public_event['human_directed_signal_cue_ref']=sign['id']
+        if title_receipt is not None and status=='PERFORMED':
+            sign['material_object_ref']=attempt.object_ref
+            sign['ordinary_title_act_ref']=title_receipt['receipt_ref']
         if artifact_custody is not None and status=='PERFORMED':
             sign['material_object_ref']=attempt.object_ref
             sign['tags']+=['actual_artifact_custody_act']

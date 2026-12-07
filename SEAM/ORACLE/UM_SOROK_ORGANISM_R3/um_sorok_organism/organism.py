@@ -3,6 +3,10 @@ from .types import copy
 import math
 
 ACTIONS = {
+    'OFFER_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.04},
+    'ACCEPT_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.04},
+    'DECLINE_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.02},
+    'WITHDRAW_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.02},
     'REST':{'motor':0.0,'language':0.0,'cost':0.0},
     'USE_BODILY_SUPPORT':{'motor':0.1,'language':0.0,'cost':0.02},
     'EAT':{'motor':0.10,'language':0.0,'cost':0.03},

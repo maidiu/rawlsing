@@ -387,6 +387,8 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     if type(obj) is not dict or obj.get('location')!=location:
         return {'status':'BLOCKED','outcome':'MATERIAL_OBJECT_NOT_PRESENT'}
     validate_artifact_custody(world,obj)
+    from .material_succession import use_authorized
+    if not use_authorized(world,obj,actor_id):return {'status':'BLOCKED','outcome':'TITLE_USE_NOT_AUTHORIZED'}
     site=world.get('sites',{}).get(location,{})
     if not _material_right(world,location,actor_id)[0]:
         return {'status':'BLOCKED','outcome':'REPAIR_MATERIAL_USE_NOT_AUTHORIZED'}
@@ -633,7 +635,7 @@ def validate_ordinary_product(world,obj):
     if origin is None and not claims:return
     if (type(origin) is not dict or len(claims)!=1 or claims[0].get('ordinary_product_origin')!=origin
             or origin.get('id')!=stable_id('ordinary_product_origin',{k:v for k,v in origin.items() if k!='id'})
-            or origin.get('object_ref')!=ref or origin.get('owner')!=obj.get('owner') or origin.get('maker')!=obj.get('maker')
+            or origin.get('object_ref')!=ref or origin.get('maker')!=obj.get('maker')
             or origin.get('clock')!=obj.get('created_clock') or origin.get('site')!=obj.get('material_source_location')
             or obj.get('kind')!='WORKED_MATERIAL_ARTIFACT' or 'custody_history' in obj):
         raise ValueError('ORDINARY_PRODUCT_ORIGIN_MISMATCH')
@@ -651,6 +653,8 @@ def validate_ordinary_product(world,obj):
     if (len(labor)!=1 or len(events)!=1 or claim.get('material_used')!=2 or claim.get('actual_owner')!=origin['owner']
             or claim.get('worker')!=origin['maker'] or claim.get('clock')!=origin['clock']):
         raise ValueError('ORDINARY_PRODUCT_ACTUAL_PRODUCTION_MISSING')
+    from .material_succession import title_state
+    title_state(world,obj)
 
 
 def ordinary_product_alternatives(world,actor,access,option):
@@ -739,6 +743,7 @@ def ordinary_object_state(world,obj):
     validate_ordinary_product(world,obj)
     if world.get('material_objects',{}).get(obj.get('id'))!=obj:
         raise ValueError('ORDINARY_OBJECT_IDENTITY_MISMATCH')
+    from .material_succession import use_authorized
     prior=_ordinary_initial(c);clock=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1;seen=set()
     rows=obj.get('ordinary_handling_history',[])
     if type(rows) is not list:raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
@@ -750,6 +755,7 @@ def ordinary_object_state(world,obj):
         if (type(row['clock']) is not int or not clock<row['clock']<=world['clock'] or ident in seen
                 or ident!=stable_id('ordinary_object_act',body) or row['object_ref']!=obj['id']
                 or row['contract_digest']!=digest(c) or row['participant'] not in c['participants']
+                or not use_authorized(world,obj,row['participant'],through=row['clock']-1)
                 or row['before']!=prior or row['operation'] not in ORDINARY_OBJECT_ACTIONS
                 or not _mark_authorized(c,row['participant'],row['operation'])
                 or _ordinary_next(world,c,prior,row['operation'],row['target'])!=row['after']):
@@ -882,8 +888,9 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     c=_ordinary_contract(world,obj)
     if c is None:return []
     state=ordinary_object_state(world,obj)
+    from .material_succession import use_authorized
     if (state['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants']):return []
+            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return []
     options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
             if x!=state['surface'] and ordinary_surface_room(world,location,x,obj['id'])]+[('CARRY_OBJECT',x) for x in c['destinations']
             if x!=location and x in known_sites and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
@@ -909,8 +916,9 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
     c=_ordinary_contract(world,obj)
     if c is None:return blocked('NO_ORDINARY_OBJECT_CONTRACT')
     prior=ordinary_object_state(world,obj)
+    from .material_succession import use_authorized
     if (prior['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants']):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
+            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
     if kind=='ACTOR':
         if world.get('positions',{}).get(participant)!=location or human_event_ref is not None:
             raise ValueError('INVALID_ORDINARY_OBJECT_ACTOR')

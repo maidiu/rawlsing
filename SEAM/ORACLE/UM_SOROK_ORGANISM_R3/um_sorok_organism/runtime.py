@@ -11,6 +11,7 @@ from .types import newborn, blank_world, Attempt, copy, GRADE, digest, stable_id
 from .storage import ResearchLedger
 from .constitution import materialize, actor_access, compose
 from .material_objects import ARTIFACT_LOAN_ACTIONS, ORDINARY_OBJECT_ACTIONS
+from .material_succession import OPERATIONS as TITLE_OPERATIONS
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
@@ -421,6 +422,12 @@ class ConstitutiveRuntime:
             e,situated=_principal_projection
         options=copy(situated['candidate_actions'])
         if requested_action is None and requesting_actor is None:
+            from .bodily_vulnerability import RECOVER,support_practical_alternatives
+            for o in options:
+                if o['action']==RECOVER:
+                    o['practical_alternatives']=support_practical_alternatives(world,actor,e,o)
+            options=[o for o in options if o['action']!=RECOVER or o['practical_alternatives']]
+        if requested_action is None and requesting_actor is None:
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS,residence_practical_alternatives
             for o in options:
                 if o['action'] in RESIDENCE_OPERATIONS:
@@ -745,6 +752,10 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            from .bodily_vulnerability import RECOVER
+            if action==RECOVER and (option_id is None or selected_alternative is None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_BODILY_SUPPORT_COURSE'):
+                raise ValueError('BODILY_SUPPORT_EXACT_ACTOR_OPTION_REQUIRED')
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
@@ -768,6 +779,9 @@ class ConstitutiveRuntime:
                 if (option_id is None or selected_alternative is None
                         or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_PRODUCTIVE_FORM'):
                     raise ValueError('EXACT_NAMED_PRODUCT_FORM_REQUIRED')
+            if action in TITLE_OPERATIONS and (option_id is None or selected_alternative is None or selected_refs
+                    or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE'):
+                raise ValueError('OBJECT_TITLE_EXACT_ACTOR_OPTION_REQUIRED')
             if action in ARTIFACT_LOAN_ACTIONS and (option_id is None
                     or selected_alternative is None or selected_refs
                     or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_ARTIFACT_CUSTODY_COURSE'):
@@ -1086,11 +1100,13 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+        if requested_action is None and attempt.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
+            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in RESIDENCE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
             raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
-        if requested_action is None and attempt.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
+        if requested_action is None and attempt.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS|TITLE_OPERATIONS) and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
@@ -1191,6 +1207,8 @@ class ConstitutiveRuntime:
         if requested_action is None and principal.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+        if requested_action is None and principal.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
+            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in RESIDENCE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
@@ -1200,7 +1218,7 @@ class ConstitutiveRuntime:
             raise ValueError('CARE_ARRANGEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=principal.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
-        if requested_action is None and principal.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
+        if requested_action is None and principal.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS|TITLE_OPERATIONS) and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')

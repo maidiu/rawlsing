@@ -81,6 +81,10 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
 # The CO owner already supplies visual/auditory occurrence modalities.
 _ORDINARY_VISUAL_OCCURRENCES = {
     'MOVE': 'Someone moves nearby.',
+    'OFFER_OBJECT_TITLE': 'Someone presents an object to another person.',
+    'ACCEPT_OBJECT_TITLE': 'Someone responds to an offered object.',
+    'DECLINE_OBJECT_TITLE': 'Someone responds to an offered object.',
+    'WITHDRAW_OBJECT_TITLE': 'Someone ends an offer of an object.',
     'CARRY_CHILD': 'An adult carries a child nearby.',
     'CONTRIBUTE_HOUSEHOLD_FOOD': 'Someone puts food into a shared store.',
     'DELIVER_HOUSEHOLD_FOOD': 'Someone brings food into the household.',
