@@ -445,6 +445,8 @@ def compose(constitution,access,limit=50):
                 'orientation':aff['course_orientation'],'directly_recruited':fid in active,
                 'object_affect_ref':aff['basis'].get('object_affect_ref'),
                 'relation_object':copy(aff['basis'].get('relation_object')),
+                **({'affective_motif_object':copy(aff['basis']['affective_motif_object'])}
+                   if 'affective_motif_object' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
     for fid,f in active.items():
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):

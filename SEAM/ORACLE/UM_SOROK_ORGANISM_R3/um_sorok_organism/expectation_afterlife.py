@@ -867,14 +867,18 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         opts=[q['option'] for q in r['comparison_sources']]
         objects=[q['relation_object'] for q in opts if 'relation_object' in q]
         affect_objects=[q['lived_affect_object'] for q in opts if 'lived_affect_object' in q]
-        if len(objects)+len(affect_objects)!=1:return None
+        motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
+        if len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
         if affect_objects and parent!=affect_objects[0]['form_ref']:return None
-        if objects and parent is not None:return None
+        if (objects or motif_objects) and parent is not None:return None
         b['comparison_digest']=digest(r);b['relation_object']=objects[0] if objects else None
         b['private_affect_object']=affect_objects[0] if affect_objects else None
+        # A historically acquired configuration may itself be valued, not
+        # only revised. Keep existing relation/affect basis identities intact.
+        if motif_objects:b['affective_motif_object']=copy(motif_objects[0])
         # Re-presentation may use the historically received discriminant of
         # the named object, not invented present perception.
-        obj=next(q for q in opts if 'relation_object' in q or 'lived_affect_object' in q)
+        obj=next(q for q in opts if any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object')))
         old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
         if not old:return None
         b['cue_terms']=sorted({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})[:16]
