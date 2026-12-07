@@ -190,3 +190,8 @@ Extend the existing AFFECTIVE_MOTIF compiler to H44 actual NONDECLARATIVE_REPRES
 ## Current indexed nondeclarative selection (candidate)
 
 The isolated actor attempt and combined live principal ABI now use one indexed lowering for existing nondeclarative trace options and optional distinct trace or separate mature memory companion. Reuses the historical conditional source selector and requires exact native ID equality. No language field, future stale index, mixed private activity, or new capacity. Existing H44 actual paired and mixed courses assert indexed/native/conditional equality, native hostile attempts remain hostile. Execution pending.
+
+
+## H40 attention continuity adverse and exact test-only correction
+
+b989d1c7 run 47751909470 job 146406459389: earlier fixed H40 private reconstitution and R21 tests passed; R26 undertaking afterlife failed inside original owner callback because absent independent continuation asks it to select while stage remains attend, requiring exactly one present undertaking option after visitor leaves. The assertion occurs before specialist lowering. Attributed specialist copy of that one R26 method from exact 388e075e with explicit stage=absent before independent continuation, retaining all original assertions and outcomes. No original owner fixture or native source edit; original adverse conserved, corrected execution pending. R26 correspondence court remains unmodified.
