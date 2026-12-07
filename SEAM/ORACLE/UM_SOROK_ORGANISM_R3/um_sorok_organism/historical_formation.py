@@ -12,6 +12,14 @@ from .historical_symbolic_means import performed_episode, qualify_symbolic_means
 from .relational_metabolism import RELATIONS, link_ref
 
 
+# The existing composition graph actually consumes these relations. A novel
+# meaning may change another form's situated efficacy without directly
+# enabling a new motor/social operation. Nonoperative descriptive relation
+# kinds remain available in the existing source-link grammar, not this claim.
+RECONSTITUTIVE_RELATIONS=frozenset({'RECRUITS','SUPPORTS','ACTIVATES','REINFORCES',
+                                  'INHIBITS','SUPPRESSES','COMPETES'})
+
+
 class InvalidHistoricalFormation(ValueError):
     pass
 
@@ -430,6 +438,111 @@ def particular_repair_project_available(owner,project,access):
                     for c in access.cues))
 
 
+def _reconstitutive_current_witness(owner, formation):
+    """An actual personal encounter, not an analyst's imagined episode."""
+    aid=_get(owner,'id',_get(owner,'actor'))
+    event=formation.get('event'); ex=formation.get('experience_ref')
+    if not isinstance(event,str) or not isinstance(ex,str):return None
+    row={'ref':stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex}),
+         'event':event,'experience_ref':ex}
+    path=_unique([p for p in _get(owner,'evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==ex])
+    signs=formation.get('received_signs',[])
+    if (not path or not isinstance(signs,list) or not signs or any(not isinstance(q,dict) or not isinstance(q.get('ref'),str) for q in signs)
+            or not {q['ref'] for q in signs}<=set(path.get('received_cue_refs',[]))):return None
+    witness=_explicit_prior_witnesses(owner,[row],retain_participation=True)
+    if witness:return {'kind':'LIVED_EPISODE','witness':witness[0]}
+    # A personally received sign from an independently settled occurrence
+    # need not be an own attempt or a bodily-relief episode. Retain the
+    # actual receipt without manufacturing either. Do not fall back when
+    # an own-attempt episode has been severed.
+    if (path.get('own_action') is None and path.get('purpose_status')=='NO_ACTOR_AUTHORED_ATTEMPT'
+            and any(q.get('source_actor') not in (None,aid) and q.get('kind') not in
+                    ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')
+                    for q in signs)):
+        return {'kind':'RECEIVED_OTHER_SIGN','path_digest':digest(path),'received_sign_refs':sorted(q['ref'] for q in signs)}
+    return None
+
+
+def _reconstitutive_target_witnesses(owner, formation):
+    """A prior formation can be a new historical power in its own right."""
+    forms=_get(owner,'forms',{}); prior=formation.get('prior_episodes',[])
+    events={q['event'] for q in prior}; result=[]
+    for q in formation.get('reconstitutive_source_links',[]):
+        fid=q['source_form_ref'];target=forms.get(fid,{})
+        origins=target.get('origin',[]); old=target.get('historical_formation') or {}
+        if not origins or formation.get('event') in origins:return None
+        if events & set(origins):
+            result.append({'form_ref':fid,'origins':copy(origins),'kind':'NAMED_LIVED_ORIGIN'})
+        elif (old.get('reconstitutive_current_witness',{}).get('kind') in ('RECEIVED_OTHER_SIGN','LIVED_EPISODE')
+                and old.get('event') in origins and _reconstitutive_current_witness(owner,old)==old['reconstitutive_current_witness']):
+            # The source is a prior actor-owned formation, not a fictitious
+            # prior attempted act. Its own source chain is checked by the
+            # existing recursive historical_form_standing reader.
+            result.append({'form_ref':fid,'origins':copy(origins),'kind':'RETAINED_FORMATION_ORIGIN',
+                           'receipt_digest':digest(old)})
+        else:return None
+    return result
+
+
+def reconstitutive_formation_standing(owner, form):
+    formation=form.get('historical_formation') or {}
+    directions=formation.get('reconstitutive_source_links')
+    if directions is None:return not ({'reconstitutive_current_witness','reconstitutive_target_witnesses'} & formation.keys())
+    if (not isinstance(directions,list) or not directions or not all(
+            type(q) is dict and set(q)=={'source_form_ref','relation','direction','contexts'}
+            and q['direction']=='FROM_NEW_FORM' and type(q['relation']) is str and q['relation'] in RECONSTITUTIVE_RELATIONS
+            and q['source_form_ref'] in formation.get('source_form_refs',[])
+            and type(q['contexts']) is list and bool(q['contexts'])
+            and all(type(c) is str and c for c in q['contexts']) for q in directions)):
+        return False
+    if ((formation.get('prior_episodes') and formation.get('retained_prior_episode_dependency') is not True)
+            or formation.get('actor')!=_get(owner,'id',_get(owner,'actor'))
+            or formation.get('event') not in form.get('origin',[])):return False
+    fresh=_reconstitutive_current_witness(owner,formation)
+    targets=_reconstitutive_target_witnesses(owner,formation)
+    return (fresh is not None and fresh==formation.get('reconstitutive_current_witness')
+            and targets is not None and targets==formation.get('reconstitutive_target_witnesses'))
+
+
+def reconstitutive_link_standing(actor, link):
+    """Read a formed graph edge from its original admitted direction.
+
+    A later genuine REVALUE_RELATION keeps the original identity and old
+    relation in history. Do not freeze a psychic relation at its genesis.
+    Ordinary inherited links are not subject to this new retained-history
+    requirement. This checks owner records, not a cryptographic ledger audit.
+    """
+    evidence=link.get('evidence') or {}
+    source=actor.get('forms',{}).get(link.get('source'),{})
+    source_receipt=source.get('historical_formation') or {}
+    declared=any(isinstance(q,dict) and q.get('source_form_ref')==link.get('target')
+                 for q in source_receipt.get('reconstitutive_source_links',[]))
+    if 'reconstitutive_source_links' not in evidence and not link.get('historically_reconstitutive_edge'):
+        # Removing edge-local metadata cannot turn the original declared
+        # outward relation into an unqualified legacy edge.
+        return not (declared and link.get('origin')==[source_receipt.get('event')])
+    # Incoming source links share the same formation receipt, but do not
+    # assert the new outward constitutive direction.
+    if not link.get('historically_reconstitutive_edge'):
+        # Only the actual original incoming direction is valid here. A
+        # dropped marker on an outward edge must not bypass qualification.
+        form=actor.get('forms',{}).get(link.get('target'),{})
+        return form.get('historical_formation')==evidence and link.get('source') in evidence.get('source_form_refs',[])
+    form=actor.get('forms',{}).get(link.get('source'))
+    if (not form or form.get('historical_formation')!=evidence
+            or not historical_form_standing(actor,form)
+            or link.get('origin')!=[evidence.get('event')]):return False
+    history=link.get('relational_history',[])
+    original_relation=history[0].get('relation') if history else link.get('relation')
+    original_contexts=history[0].get('contexts',[]) if history else link.get('contexts',[])
+    expected={'source_form_ref':link.get('target'),'relation':original_relation,
+              'direction':'FROM_NEW_FORM','contexts':original_contexts}
+    if expected not in evidence.get('reconstitutive_source_links',[]):return False
+    identity={'source':link['source'],'target':link['target'],'relation':original_relation,
+              'origin':link['origin']}
+    return link.get('id')==link_ref(identity)
+
+
 def historical_form_standing(owner, form, seen=frozenset()):
     """Common reader of existing historical owners, not a recruitment test.
 
@@ -448,6 +561,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not adult_basis_available(owner,form.get('adult_historical_basis')):return False
     if form.get('routine_reorganization_basis') and not method_standing(owner,form):return False
     formation=form.get('historical_formation') or {}
+    if not reconstitutive_formation_standing(owner,form):return False
     if not particular_repair_standing(owner,formation):return False
     from .expectation_afterlife import exercised_affect_uses_standing
     if not exercised_affect_uses_standing(owner,formation):return False
@@ -555,6 +669,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
             operations.add(e['actor_felt_attempt'])
     previous_events = {e['event_ref'] for e in prior}
     source_forms = actor['forms']
+    raw_links=candidate.get('source_links',[])
+    directed_targets={l.get('source_form_ref') for l in raw_links if type(l) is dict and l.get('direction')=='FROM_NEW_FORM' and type(l.get('source_form_ref')) is str} if isinstance(raw_links,list) else set()
     require(set(source_refs) <= source_forms.keys(), 'UNKNOWN_SOURCE_FORM')
     method_uses=[];formation_uses=[]
     for fid in source_refs:
@@ -590,9 +706,10 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
                 l.get('target') in current[0].get('selected_project_refs',[]) and
                 (not l.get('contexts') or experience.get('location') in l['contexts'])
                 for l in actor.get('activity_links',[])))
+        reconstitutive_source=(fid in directed_targets and (f.get('historical_formation') or {}).get('reconstitutive_current_witness',{}).get('kind') in ('RECEIVED_OTHER_SIGN','LIVED_EPISODE'))
         require(f.get('actor', actor['id']) == actor['id'] and origins and
                 event_ref not in origins and
-                (origins & previous_events or pre_event_adult_link or method_use is not None or form_use is not None or
+                (origins & previous_events or reconstitutive_source or pre_event_adult_link or method_use is not None or form_use is not None or
                  {t.casefold() for t in f.get('cues', [])} & available_terms),
                 'UNRELATED_SOURCE_FORM')
         # A prior dormant form can contribute historical vocabulary, not
@@ -628,7 +745,29 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         effects.add(tendency['action'])
         require({t.casefold() for t in tendency.get('cue_terms', [])} <= available_terms,
                 'UNQUALIFIED_TENDENCY_TERMS')
-    require(effects and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
+    links = candidate.get('source_links', [])
+    require(type(links) is list and len(links) <= 8 and all(type(l) is dict and
+            (set(l) == {'source_form_ref','relation'} or
+             (set(l)=={'source_form_ref','relation','direction'} and
+              l['direction']=='FROM_NEW_FORM' and type(l.get('relation')) is str and l.get('relation') in RECONSTITUTIVE_RELATIONS))
+            and type(l['source_form_ref']) is str and type(l['relation']) is str
+            and l['source_form_ref'] in source_refs and l['relation'] in RELATIONS for l in links),
+            'UNQUALIFIED_SOURCE_LINK')
+    directed=[l for l in links if l.get('direction')=='FROM_NEW_FORM']
+    # A new form can act on earlier organization rather than provide a new
+    # means. Anchor each target to an actual cited originating episode. Do
+    # not grant current access to its content, transfer a skill or certify
+    # the constructed interpretation as a worldly fact.
+    if directed:
+        require(len({(l['source_form_ref'],l['relation']) for l in directed})==len(directed),
+                'DUPLICATE_RECONSTITUTIVE_RELATION')
+        require(scope.get('locations') and experience['location'] in scope['locations'],
+                'RECONSTITUTION_REQUIRES_LIVED_LOCAL_SCOPE')
+        require(form.get('access','tacit') in ('tacit','articulated','controlled'),
+                'RECONSTITUTION_ACCESS')
+        require(form.get('lifecycle','ACTIVE')=='ACTIVE','RECONSTITUTION_INACTIVE_GENESIS')
+        retain_prior=bool(prior)
+    require((effects or directed) and effects <= operations, 'UNQUALIFIED_OPERATIVE_MEANS')
     cross_setting=any(u['location']!=experience['location'] for u in formation_uses)
     if cross_setting:
         # The earlier exercise supplies significance, not the local means,
@@ -643,11 +782,6 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         require(triggers<=set().union(*(terms(c) for c in selected)), 'CROSS_SETTING_UNRECEIVED_RECRUITMENT_TERMS')
         require(all({t.casefold() for t in tnd.get('cue_terms',[])}<=set().union(*(terms(c) for c in selected))
                     for tnd in form.get('tendencies',[])), 'CROSS_SETTING_UNRECEIVED_TENDENCY_TERMS')
-    links = candidate.get('source_links', [])
-    require(type(links) is list and len(links) <= 8 and all(type(l) is dict and
-            set(l) == {'source_form_ref','relation'} and
-            l['source_form_ref'] in source_refs and l['relation'] in RELATIONS for l in links),
-            'UNQUALIFIED_SOURCE_LINK')
     activity_refs = refs(candidate.get('activity_refs', []), 8)
     # Reconstitute recruitment of an existing undertaken activity, not a new
     # object of duty attributed by the analyst. Reuse native FORM->ACTIVITY.
@@ -716,14 +850,31 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         require(bool(witnesses),'EXPLICIT_PRIOR_DEPENDENCY_WITNESSES')
         receipt['retained_prior_episode_dependency']=True
         receipt['explicit_prior_episode_witnesses']=witnesses
+    if directed:
+        receipt['reconstitutive_source_links']=[{**copy(l),'contexts':copy(scope['locations'])} for l in directed]
+        targets=_reconstitutive_target_witnesses(actor,receipt)
+        require(targets is not None,'RECONSTITUTION_TARGET_ORIGIN_NOT_CITED')
+        receipt['reconstitutive_target_witnesses']=targets
+        current_witness=_reconstitutive_current_witness(actor,receipt)
+        require(current_witness is not None,'RECONSTITUTION_CURRENT_EPISODE_WITNESS')
+        receipt['reconstitutive_current_witness']=current_witness
     return receipt, links
 
 
 def install_source_links(actor, form_id, links, receipt):
     for proposal in links:
-        link = {'source':proposal['source_form_ref'],'target':form_id,
-                'relation':proposal['relation'],'contexts':[],
-                'origin':[receipt['event']], 'evidence':copy(receipt),'grade':GRADE}
+        outward=proposal.get('direction')=='FROM_NEW_FORM'
+        if outward:
+            qualified=next(q for q in receipt['reconstitutive_source_links']
+                           if q['source_form_ref']==proposal['source_form_ref'] and q['relation']==proposal['relation'])
+            link={'source':form_id,'target':proposal['source_form_ref'],
+                  'relation':proposal['relation'],'contexts':copy(qualified['contexts']),
+                  'historically_reconstitutive_edge':True,
+                  'origin':[receipt['event']],'evidence':copy(receipt),'grade':GRADE}
+        else:
+            link = {'source':proposal['source_form_ref'],'target':form_id,
+                    'relation':proposal['relation'],'contexts':[],
+                    'origin':[receipt['event']], 'evidence':copy(receipt),'grade':GRADE}
         link['id'] = link_ref(link)
         if not any(link_ref(old) == link['id'] for old in actor['links']):
             actor['links'].append(link)
