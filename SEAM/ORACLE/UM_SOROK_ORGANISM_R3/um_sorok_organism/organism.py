@@ -3,6 +3,7 @@ from .types import copy
 import math
 
 ACTIONS = {
+    'RECYCLE_OBJECT':{'motor':0.55,'language':0.10,'cost':0.14},
     'OFFER_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.04},
     'ACCEPT_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.04},
     'DECLINE_OBJECT_TITLE':{'motor':0.18,'language':0.35,'cost':0.02},

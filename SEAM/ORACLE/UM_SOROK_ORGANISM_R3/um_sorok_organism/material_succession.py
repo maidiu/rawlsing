@@ -108,6 +108,8 @@ def title_state(world,obj,*,through=None):
 
 
 def use_authorized(world,obj,participant,*,through=None):
+    from .material_afterlife import terminal_state
+    if terminal_state(world,obj,through=through):return False
     state=title_state(world,obj,through=through)
     if state is None:return True
     c=state['charter'];owner=state['owner']
