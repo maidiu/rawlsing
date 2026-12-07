@@ -64,8 +64,8 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
                {"actor":"a","rehearsal_id":"1","memory_ref":"m1","memory_event_ref":"e1",
                 "lived_affect_object":{"form_ref":"f1"}},
                {"actor":"a","rehearsal_id":"2","memory_ref":"m2","memory_event_ref":"e2"}]}
-        comparison={"primary":{"object_kind":"LIVED_AFFECT","object_ref":"f1"},
-                    "companion":{"object_kind":"MEMORY","memory_ref":"m2"},
+        comparison={"primary":{"object_kind":"LIVED_AFFECT","object_match":{"form_ref":"f1"}},
+                    "companion":{"object_kind":"ORDINARY_MEMORY","memory_ref":"m2"},
                     "meaning":"An acquired feeling beside a distinct memory."}
         policy={"private_comparison":comparison,"actions":[{"action":"WAIT"}]}
         policy_check(policy)
@@ -113,13 +113,8 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
                                     "companion_index":companion}
                     lowered=expand_actor_attempt_selection(p,r)
                     self.assertEqual(lowered,native);seen["comparison"]+=1
-                    from modern_generation_port_r28 import ConditionalPolicy,policy_check,COMPARISON_OBJECTS
-                    def match(q):
-                        for kind,(field,key) in COMPARISON_OBJECTS.items():
-                            if q.get(field) is not None:
-                                obj=q[field] if key is None else q[field][key]
-                                return {"object_kind":kind,"object_ref":obj,"memory_ref":q["memory_ref"]}
-                        return {"object_kind":"MEMORY","memory_ref":q["memory_ref"]}
+                    from modern_generation_port_r28 import ConditionalPolicy,policy_check
+                    from um_sorok_organism.inference_handoffs import _comparison_policy_match as match
                     policy={"private_comparison":{"primary":match(rows[primary]),"companion":match(rows[companion]),
                         "meaning":native["private_rehearsal_content"]}}
                     policy_check(policy)

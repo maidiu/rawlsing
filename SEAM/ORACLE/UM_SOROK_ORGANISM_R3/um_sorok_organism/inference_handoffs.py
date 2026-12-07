@@ -254,7 +254,7 @@ def active_handoffs(task, packet):
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")
-        if any(packet.get(k) for k in ("private_rehearsal_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
+        if any(packet.get(k) for k in ("private_rehearsal_options","private_comparison_options","possible_end_trials","focal_encounter_options","undertaking_attention_options","correspondence_attention_options")):
             ids.append("PRIVATE_EXPLORATION")
         return tuple(ids)
     if task=="expression":
@@ -554,6 +554,10 @@ def lived_relational_instructions(task,packet,*,indexed=False):
             briefs.append(b+': AFFECTIVE_MOTIF_REVISION augment {new_relation,new_polarity}. Bind an actually issued REORGANIZE_RELATIONAL_MOTIF offer. '
                 "Actual private comparison of that motif, not merely generic remembered words, may qualify a new relation and polarity. "
                 "Preserve historical origin and earlier revisions. Valuing the motif and revising it are independently optional.")
+    if future or packet.get("historically_possible_reconstitutive_relation_revisions"):
+        briefs.append("historically_possible_reconstitutive_relation_revisions: RECONSTITUTIVE_RELATION_REVISION augment {new_relation}. "
+            "Only the actual issued already constituted relation and fresh situated or private relation-comparison witness; "
+            "select a different allowed relation, preserving old relation history and scope. Independent of affect and motif revision.")
     if not briefs:return ""
     if not (future or indexed):
         # Complete native carrier: no indexed ABI implicitly introduced.
@@ -563,12 +567,52 @@ def lived_relational_instructions(task,packet,*,indexed=False):
                 "locations=[basis.location], cue_terms=[], effects=[{kind:RELATION_MEDIATION,source:first form,target:second form,"
                 "mediated_action:basis.mediated_action,relation,polarity}]. For issued REORGANIZE_RELATIONAL_MOTIF use "
                 "motif_id=basis.motif_ref, affective_motif_revision_basis_ref=basis_ref,new_relation,new_polarity. "
+                "For an actual issued reconstitutive relation revision use REVALUE_RELATION, relation_id=basis.relation_ref, "
+                "reconstitution_basis_ref=basis_ref and one allowed new_relation; preserve scope. "
                 "Independent optional valuation and revision; no new permission, fabricated source or conscious causal account.")
     return ("\nLIVED AFFECT AND RELATIONAL AFTERLIVES. "+
             ("Future conditional formation.rules {offer,construct,match?,augment}. " if future
              else "Actual indexed decisions {offer,index,construct,augment}. ")+
             " ".join(briefs)+" Use native relation and polarity vocabulary. No copied evidence handles in augment. "
             "Abstain freely, preserve contradiction and private opacity; no added call.")
+
+def private_comparison_instructions(task,packet):
+    future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not future and (task!="actor_attempt" or not packet.get("private_comparison_options")):return ""
+    native=("For actor_attempt select two actually offered private_comparison_options with action WAIT, "
+            "private_rehearsal_id, private_rehearsal_companion_id and private_rehearsal_content. ")
+    policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
+            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF,'
+            'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
+            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref. '
+            'Use only actual source identities or bounded kind selectors; each must match exactly one fresh offered row. '
+            'Do not combine with private_rehearsal. No pair or ambiguous match falls through to ordinary conditional selection. ')
+    return ("\nACTUAL PRIVATE COMPARISON — "+(policy if future else native)+
+            "Two distinct personally accessible historical occurrences, never two variants of one memory or another actor's recollection. "
+            "New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
+            "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
+
+def private_reconstitution_instructions(task,packet,*,indexed=False):
+    future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    if not future and (task!="development" or len(rec.get("comparison_sources",[]))!=2):return ""
+    if future or indexed:
+        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{form:{id,kind,content,cues,access?,strength?},'
+                'source_relations:[{source_form_ref,relation},...]}}')
+        if future:syntax+=" in formation.rules, optional match:{primary?:comparison_selector,companion?:comparison_selector}"
+        else:syntax+=" as an ordered development decision"
+        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison."
+    else:
+        syntax=("Use complete native ADD_FORM with enables=[], current local scope, formation_basis carrying current experience_ref, "
+                "cue_refs=[], actual comparison source episode refs, existing source_form_refs and private_comparison_ref; "
+                "source_links direction FROM_NEW_FORM. No new undertaking or activity_refs.")
+    return ("\nPRIVATE PSYCHIC RECONSTITUTION. "+syntax+
+            " Construct a new particular meaning which can alter recruitment or inhibition of prior organization. "
+            "Relation RECRUITS/SUPPORTS/ACTIVATES/REINFORCES/INHIBITS/SUPPRESSES/COMPETES. "
+            "Only the existing actor's form actually historically involved in one of the compared personal occurrences; "
+            "the native owner qualifies the lived origin or a bounded adult antecedent's actual later exercise. "
+            "A fictional initialization is never itself a remembered individual event. "
+            "No invented recollection, direct new means, public disclosure, compulsory formation, or extra inference call.")
 
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
@@ -583,6 +627,8 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
+    incumbent+=private_comparison_instructions(task,packet)
+    incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")
         or packet.get("actual_undertaking_attention_analyst_only")
@@ -597,18 +643,7 @@ def prompt(profile, task, packet, incumbent):
             "CORRESPONDENCE_MEMORY uses the same augment and optional match on message_ref/route_ref/sender_label. "
             "Only the exact actual selected and performed attention's receipt can bind. Opening is not comprehension; "
             "a promise is not fulfillment; a remembered interpretation is not new world truth. "
-            "For an actual performed two-source private comparison use "
-            "{receipt_construct:PRIVATE_COMPARISON_FORM,augment:{form:{id,kind,content,cues,access?,strength?,object?},"
-            "targets:[{form_ref,relation}]},match?:{primary:<comparison selector>,companion:<comparison selector>}}. "
-            "The form's local scope, zero new means, both cited prior episode refs, actual comparison and "
-            "directed source links bind from the existing receipt and supplied actor-only roster. "
-            "Choose which existing forms are meaningful targets and the novel content, cues and relations; "
-            "RECRUITS/SUPPORTS/ACTIVATES/REINFORCES/INHIBITS/SUPPRESSES/COMPETES. "
-            "An older omitted episode needs the existing full native route, not a fabricated handle. "
-            "No new undertaking or action authority follows. For an existing offered edge revision use "
-            "RECONSTITUTIVE_EDGE_REVISION on historically_possible_reconstitutive_relation_revisions "
-            "with augment {new_relation} in its exact offered allowed_relations. "
-            "These are optional independent developments, never compulsory effects of attention or comparison. "
+            "These are independently optional memories, never compulsory effects of attention. "
             "For indexed isolated decisions the receipt_construct item is another allowed item in decisions; "
             "future conditional policies put the same rule in formation.rules, without pre-issuing a future receipt.")
     if development_scaffold and (packet.get("actual_private_rehearsal_analyst_only")
@@ -623,15 +658,7 @@ def prompt(profile, task, packet, incumbent):
             "from imagining alone; the existing native owner adjudicates admission.")
     if profile.continuing_selection_scaffold and (task=="live_conditional_turn" or
             task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"):
-        incumbent+=("\nCONDITIONAL PRIVATE COMPARISON AND ATTENTION: on an actor's own policy, "
-            "optional private_comparison={primary:{object_kind,memory_ref?,memory_event_ref?,object_ref?},"
-            "companion:{object_kind,memory_ref?,memory_event_ref?,object_ref?},meaning}. "
-            "Each selector must name at least one exact retained source attribute; object_kind is MEMORY "
-            "(no affect or relation object), ORDINARY_AFFECT, RELATION, LIVED_AFFECT or AFFECTIVE_MOTIF. "
-            "Use only distinct actual remembered origins offered at execution; no invented future handle, "
-            "Cartesian pair search, pooled recollection or guaranteed recall. Cannot combine with private_rehearsal. "
-            "This proposes WAIT and a private comparison only if both exact actor-local sources are uniquely issued; "
-            "otherwise action rules continue. A retrospective directive takes precedence. "
+        incumbent+=("\nCONDITIONAL ATTENTION: "
             "For a uniquely issued attentional act, actions may contain {action:ORIENT,pool,option_match}. "
             "undertaking_attention_options match counterpart_ref/source_kind/source_event_ref/commitment_ref/location; "
             "correspondence_attention_options match message_ref/route_ref/sender_label/location; "
@@ -1247,16 +1274,17 @@ def live_principal_index_instructions(packet):
 
 
 def _comparison_policy_match(row):
-    from modern_generation_port_r28 import COMPARISON_OBJECTS
+    from modern_generation_port_r28 import _COMPARISON_OBJECT_FIELDS,_COMPARISON_OBJECT_KEYS
     if type(row.get("memory_ref")) is not str:raise ValueError("LIVE_COMPARISON_SOURCE")
-    m={"memory_ref":row["memory_ref"],"object_kind":"MEMORY"}
-    objects=[]
-    for kind,(key,subkey) in COMPARISON_OBJECTS.items():
-        raw=row.get(key)
-        ref=raw.get(subkey) if subkey is not None and type(raw) is dict else raw if subkey is None else None
-        if type(ref) is str and ref:objects.append((kind,ref))
+    m={"memory_ref":row["memory_ref"],"object_kind":"ORDINARY_MEMORY"}
+    objects=[(kind,row[field]) for kind,field in _COMPARISON_OBJECT_FIELDS.items()
+             if field is not None and row.get(field) is not None]
     if len(objects)>1:raise ValueError("LIVE_COMPARISON_OBJECT_AMBIGUOUS")
-    if objects:m.update(object_kind=objects[0][0],object_ref=objects[0][1])
+    if objects:
+        kind,raw=objects[0]
+        match=raw if kind=="ACTIVITY_AFFECT" else {
+            k:raw[k] for k in _COMPARISON_OBJECT_KEYS[kind] if k in raw} if type(raw) is dict else {}
+        m.update(object_kind=kind,object_match=match)
     return m
 
 

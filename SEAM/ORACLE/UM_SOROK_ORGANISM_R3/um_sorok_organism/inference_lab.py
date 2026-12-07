@@ -591,7 +591,7 @@ _CONSTITUTIVE_SITUATED_COUNTS=("recruited","dormant","inhibited","currents",
     "antagonisms","disagreements","suspended_actions","candidate_actions",
     "accessible_cues","learned_compositions","readset","unknowns")
 _CONSTITUTIVE_LIVE_OFFERS=("practical_options","possible_end_trials",
-    "private_rehearsal_options","undertaking_attention_options",
+    "private_rehearsal_options","private_comparison_options","undertaking_attention_options",
     "correspondence_attention_options","focal_encounter_options",
     "addressed_lexical_options","ensemble_options")
 
@@ -1117,7 +1117,10 @@ def open_budgeted_continuing_life(runtime,directory,actor,*,owner_head,budget,mo
 _CONSTITUTIVE_LOCAL_ROUTES=frozenset((
     "checkpoint_family_selection","retrospective_rehearsal_selected",
     "retrospective_rehearsal_not_currently_eligible","private_rehearsal_selected",
-    "private_rehearsal_absent_or_ambiguous","checkpoint_current_guard_unmet",
+    "private_rehearsal_absent_or_ambiguous","private_comparison_selected",
+    "private_comparison_absent_or_ambiguous","private_reconstitution_nominated","private_reconstitution_unmet",
+    "receipt_focal_memory","receipt_undertaking_memory","receipt_correspondence_memory","receipt_construct_unmet",
+    "checkpoint_current_guard_unmet",
     "checkpoint_current_project_rank","checkpoint_project_rank_tie_or_absent",
     "option_not_unique_or_absent","project_not_currently_offered",
     "checkpoint_actor_selection","retrospective_revision_nominated",
