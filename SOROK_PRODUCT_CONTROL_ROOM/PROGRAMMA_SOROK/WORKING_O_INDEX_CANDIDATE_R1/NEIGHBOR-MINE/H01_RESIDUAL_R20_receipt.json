@@ -1,0 +1,1286 @@
+{
+  "round": "H01_RESIDUAL_R20_20261207",
+  "base_manifest": "578032f415282aba0929830cece0cc4481c9810148f9dee279e792bb0d9c3502",
+  "base_db": "38bf7c93df562114d93289bbc75e941d06cbb439d86670bf66feed527bb759e0",
+  "sources": {
+    "AG32": {
+      "file": "HARMONIZER_A_AG32_20261207.zip",
+      "sha256": "7b14b4f58e29e13e15f0bddd51a0fb60ac820e675945c9e973a8184e096415ab",
+      "manifest": "MANIFEST.json",
+      "count": 23,
+      "archive_members": 24,
+      "declared_verified": 23,
+      "manifest_sha256": "fdc8a13b38d3f9aeab7aa387dbfa8fc9906c18e994185fb0ba017b8522f31aa9"
+    },
+    "AG33": {
+      "file": "HARMONIZER_A_AG33_20261207.zip",
+      "sha256": "14a1de5d1ef3cee1028a54fb86b2f70f72bf1ec69b05eb23391998349a411eff",
+      "manifest": "MANIFEST.json",
+      "count": 26,
+      "archive_members": 27,
+      "declared_verified": 26,
+      "manifest_sha256": "38cb5f3adb33ecef6ccaa846ac67ffecf5dd77de3b67df8e29eb72ed62257c78"
+    },
+    "HB3839": {
+      "file": "HARMONIZER_B_H38_H39_20261207.zip",
+      "sha256": "3fe5e353b9960bda7f5815f8b8573ee27f0075e0605a23998b84f818450820fa",
+      "manifest": "MANIFEST.json",
+      "count": 15,
+      "archive_members": 16,
+      "declared_verified": 15,
+      "manifest_sha256": "9b7e632766dcc86e013d280952f4c6e650187fbe7c22345b282aa4fea914627f"
+    },
+    "HB40": {
+      "file": "HARMONIZER_B_H40_20261207.zip",
+      "sha256": "b2611702bb832b888c8a117f45b527f678392b40ee95824b781ea407eddb22fb",
+      "manifest": "MANIFEST.json",
+      "count": 17,
+      "archive_members": 18,
+      "declared_verified": 17,
+      "manifest_sha256": "8ad3f7e268402b843b7895d7dd724661e3fa9e634766a3863f9dc8eaf1532bba"
+    },
+    "HB4142": {
+      "file": "HARMONIZER_B_H41_H42_20261207.zip",
+      "sha256": "2596e4ee56d963e0d720ed5e1f2e3eb40c11b761db07a1e4cce8d573ccc3827f",
+      "manifest": "MANIFEST.json",
+      "count": 33,
+      "archive_members": 34,
+      "declared_verified": 33,
+      "manifest_sha256": "d1b3ffec422aed74525d9f4dc86179a3624664981110c6481327b4cf12ed9960"
+    },
+    "REACCESS": {
+      "file": "DETACHED_REACCESS_return_20261207.zip",
+      "sha256": "fb1e37558324f8c8361f56ac3ede0764fb292c935160506058996f94ca478f33",
+      "manifest": "REACCESS_MANIFEST.json",
+      "count": 263,
+      "archive_members": 272,
+      "declared_verified": 263,
+      "manifest_sha256": "f91ee52fe9fff24c13462a484dc7763ed24235d097daf0d72a5942bb505f0807"
+    },
+    "PLURAL": {
+      "file": "DETACHED_PLURAL_AFFECT_return_20261207.zip",
+      "sha256": "8f20f0ee71bbedd1de22c8d8b2fcb77ed1f9c30dd8f8733835675e1b65a0921b",
+      "manifest": "PLURAL_AFFECT_MANIFEST.json",
+      "count": 270,
+      "archive_members": 283,
+      "declared_verified": 270,
+      "manifest_sha256": "22048a13aff9b77eb97f3ac7229da449d58094d59bea005fbeb187b95ebbda9b"
+    },
+    "H51": {
+      "file": "H51_M2_return.zip",
+      "sha256": "2c887abb8e3dac6c7c8fa961076e43306e41642de10502af1f5afbdef993dcd9",
+      "manifest": "MANIFEST.json",
+      "count": 278,
+      "archive_members": 279,
+      "declared_verified": 278,
+      "manifest_sha256": "707db86e6925d097c5d9e7c8a9c5e2f791820c2a5c34672ef8311282b618d997"
+    },
+    "EXEC": {
+      "file": "R20_EXECUTED_COURTS.zip",
+      "sha256": "05d14f0a33ac0878c1ff6078c715110b6e49b9f6ad0c4f25ee33ef049b6f832d",
+      "manifest": "MANIFEST.json",
+      "count": 50,
+      "archive_members": 51,
+      "declared_verified": 50,
+      "manifest_sha256": "516f76022121e25a87a1274bbe369c2d4bdd8eb5e5b6919059dc89c4b6096064"
+    }
+  },
+  "contexts": {
+    "RECURSION": {
+      "id": "REL:R87:CONSTRUCTION:H01_R20:RECURSION",
+      "version": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f",
+      "preview": "11f3dda0d6de3bb5c3d39e13578ff49179c8d7fb4845e8b4d9294b78932dcd27",
+      "participants": 14,
+      "original_historical_pin_differences": [
+        {
+          "id": "TRANSFORMATION:R87:B18:affect",
+          "original": "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70",
+          "observed": "22f91e8a61544baa37eef52b920c3c5c87436af1939452780055b38a23b998a8",
+          "source": "AG32"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B18:private",
+          "original": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57",
+          "observed": "27423fbde9d991b8e6f95069d11743b39eaeb0aac705c9aecb1b2e7b81243ff2",
+          "source": "AG32"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:memory",
+          "original": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46",
+          "observed": "90d7d0fd74c0ded48dfc4688ed4d198879a2ebaab9adfea91a553143c6288da0",
+          "source": "AG32"
+        },
+        {
+          "id": "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+          "original": "f0b1c4e9d5ff948d58a5be4907aae4f84a0a0cd4086c0f4b26604e37cfb5cd7a",
+          "observed": "bcd11cfbd5a5164a0afc340d97b32899f14ab3055acb1a434564329629098b16",
+          "source": "AG32"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B18:affect",
+          "original": "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70",
+          "observed": "22f91e8a61544baa37eef52b920c3c5c87436af1939452780055b38a23b998a8",
+          "source": "AG33"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B18:private",
+          "original": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57",
+          "observed": "27423fbde9d991b8e6f95069d11743b39eaeb0aac705c9aecb1b2e7b81243ff2",
+          "source": "AG33"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:memory",
+          "original": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46",
+          "observed": "90d7d0fd74c0ded48dfc4688ed4d198879a2ebaab9adfea91a553143c6288da0",
+          "source": "AG33"
+        },
+        {
+          "id": "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+          "original": "f0b1c4e9d5ff948d58a5be4907aae4f84a0a0cd4086c0f4b26604e37cfb5cd7a",
+          "observed": "bcd11cfbd5a5164a0afc340d97b32899f14ab3055acb1a434564329629098b16",
+          "source": "AG33"
+        }
+      ]
+    },
+    "ENDING": {
+      "id": "REL:R87:CONSTRUCTION:H01_R20:ENDING",
+      "version": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92",
+      "preview": "688baaeee64020c937f2668f877f71e47995b1703e91601d5a49c5ed4abeb2ec",
+      "participants": 24,
+      "original_historical_pin_differences": [
+        {
+          "id": "TRANSFORMATION:R87:ACTUAL_PROPERTY:title",
+          "original": "a0b01a015a6fecef6c2b5a4718854d769188041ac39e842a977e97ed7cf532ed",
+          "observed": "8f166a25aba1794928b58b7c8c3a2e3c6217db1d861ce6e134ea9348b5e56a2b",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:ending",
+          "original": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988",
+          "observed": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:memory",
+          "original": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46",
+          "observed": "90d7d0fd74c0ded48dfc4688ed4d198879a2ebaab9adfea91a553143c6288da0",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:MINE_B37:historical_reorganization_and_scope_of_release",
+          "original": "32062d4604672f87ebaf6bfc9d5cf1f3f62484e5870e509b348c777f5a08d848",
+          "observed": "bfe3e0712b23c767d18ea719a41df281bfaf9388a1e08c9b5212ea4a3966f7d9",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:MINE_B28:institutions_as_historically_reproduced_power",
+          "original": "b07a4c9625d5d9ebb384ccd7495ed956e6d4c6fcfce7b3c84a98fa2001f6c5fe",
+          "observed": "832ae41e5edf2752025dc14a7b4e665bdaa95e23cda1d786d4615b6d0c4ea26d",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B18:private",
+          "original": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57",
+          "observed": "27423fbde9d991b8e6f95069d11743b39eaeb0aac705c9aecb1b2e7b81243ff2",
+          "source": "HB3839"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:ending",
+          "original": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988",
+          "observed": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+          "source": "HB40"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:ending",
+          "original": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988",
+          "observed": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+          "source": "HB4142"
+        },
+        {
+          "id": "TRANSFORMATION:R87:A26_RIGHTS_ENDINGS:irreversible_ending",
+          "original": "dc6d2a708cfc26afa4870862b977f7fab4fa2f7d9447e1e3b3c4fb3d84bb9c43",
+          "observed": "2455cd26393b68acc6f823c0181ab55405c983f6e618091d95999ddda8173f3b",
+          "source": "HB4142"
+        }
+      ]
+    },
+    "OCCASION": {
+      "id": "REL:R87:CONSTRUCTION:H01_R20:OCCASION",
+      "version": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b",
+      "preview": "0e4c9d374538477e683ce5d32be82210b547f857f4ab475fac76945ae0fc62ac",
+      "participants": 18,
+      "original_historical_pin_differences": [
+        {
+          "id": "TRANSFORMATION:R87:B19:ending",
+          "original": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988",
+          "observed": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+          "source": "HB40"
+        },
+        {
+          "id": "TRANSFORMATION:R87:B19:ending",
+          "original": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988",
+          "observed": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+          "source": "HB4142"
+        }
+      ]
+    }
+  },
+  "recruited_existing_contexts": {},
+  "mulch_groupings": {
+    "RECURSION": {
+      "distinct_powers": [
+        "private meaning",
+        "recursive formation",
+        "source standing",
+        "access",
+        "later conduct"
+      ],
+      "existing_owners": [
+        "M1",
+        "HARMONIZER A"
+      ],
+      "minimum_next_construction": "Receive exact source-compatible integration; long nondeclarative continuity, compaction, independent formation/abstention and varied costs without forced recall.",
+      "scope": "detached executed candidate; not owner adoption or protected discharge"
+    },
+    "ENDING": {
+      "distinct_powers": [
+        "personal ending",
+        "material loss",
+        "historical reorganization",
+        "obligation survival"
+      ],
+      "existing_owners": [
+        "M1",
+        "M2",
+        "HARMONIZER B"
+      ],
+      "minimum_next_construction": "Actual relationship/person cessation across all living consumers and surviving liabilities; negotiated release and independently varied meanings; source-qualified integration.",
+      "scope": "detached executed candidate; not owner adoption or protected discharge"
+    },
+    "OCCASION": {
+      "distinct_powers": [
+        "independent occasion",
+        "actual finite activity",
+        "project ending",
+        "responsibility",
+        "recipient consequence",
+        "qualified personal eligibility"
+      ],
+      "existing_owners": [
+        "M1",
+        "M2",
+        "HARMONIZER B"
+      ],
+      "minimum_next_construction": "Dynamic independently negotiated times/withdrawal and broader competing independent obligations/costs; motivation/meaning of obligations, no attendance inference; exact owner intake.",
+      "scope": "detached executed candidate; not owner adoption or protected discharge"
+    }
+  },
+  "records": [
+    {
+      "identity": "TRANSFORMATION:R87:B18:affect",
+      "before": "22f91e8a61544baa37eef52b920c3c5c87436af1939452780055b38a23b998a8",
+      "after": "34727907bf0a5f1c362255e8b2098bd5159bf1cffeebe6b0378ae1f31cca4ef3",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Typed private affect accessibility and actual independently varied exercise beyond selected controlled contexts; no automatic direct tendency. Prior unresolved scope remains except explicitly narrowed bounded witness: No claim all affect paths are integrated or independently received. Remaining predecessor requirements outside the explicitly narrowed scope: Extend varied lived meaning and distinct higher-order valuation, actor-local opacity, varied continuing life and H37/AG27 owner intake; no subjective proof. Alternative acquired significance from red, general cultures and actual subjective feeling remain unproved.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "No general affect-as-direct-cause inference; broaden typed nondeclarative sources and independent formation/cost. Remaining predecessor scope outside these expressly narrowed witnesses: Typed private affect accessibility and actual independently varied exercise beyond selected controlled contexts; no automatic direct tendency. Prior unresolved scope remains except explicitly narrowed bounded witness: No claim all affect paths are integrated or independently received. Remaining predecessor requirements outside the explicitly narrowed scope: Extend varied lived meaning and distinct higher-order valuation, actor-local opacity, varied continuing life and H37/AG27 owner intake; no subjective proof. Alternative acquired significance from red, general cultures and actual subjective feeling remain unproved.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "AG32",
+          "member": "AG32_native_proposals.json",
+          "document_sha256": "18410a517e80f9df2b0582ba78b34a48776f553101b9dffab07a8ffbbb78e93b",
+          "expected_version": "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70"
+        },
+        {
+          "source": "AG33",
+          "member": "AG33_native_proposals.json",
+          "document_sha256": "df339a18d0416fd210a52793d6f35965a535647438f78cff0ae12c2d20f000a9",
+          "expected_version": "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B18:private",
+      "before": "27423fbde9d991b8e6f95069d11743b39eaeb0aac705c9aecb1b2e7b81243ff2",
+      "after": "f6cf8cd8901f9bc24335f37f05839dbcec5ecd05c8306bf08381da592350eee8",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Broader historically available private objects/contradiction; optional no formation, durable exact historical support and access. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Exact owner reaccess route need not be rebuilt; extend qualified private kinds, cross-setting and long residence/own-source compaction, optional nonformation; H37 distinct detached route not automatic owner intake. Broader child developmental kinds and alternate red-formation not demonstrated; no infant autobiography.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Exact two-parent private comparison and selective access are no longer merely missing; extend long personal histories, actual access opportunity and qualified compaction. Remaining predecessor scope outside these expressly narrowed witnesses: Broader historically available private objects/contradiction; optional no formation, durable exact historical support and access. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Exact owner reaccess route need not be rebuilt; extend qualified private kinds, cross-setting and long residence/own-source compaction, optional nonformation; H37 distinct detached route not automatic owner intake. Broader child developmental kinds and alternate red-formation not demonstrated; no infant autobiography.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f",
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "AG32",
+          "member": "AG32_native_proposals.json",
+          "document_sha256": "18410a517e80f9df2b0582ba78b34a48776f553101b9dffab07a8ffbbb78e93b",
+          "expected_version": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57"
+        },
+        {
+          "source": "AG33",
+          "member": "AG33_native_proposals.json",
+          "document_sha256": "df339a18d0416fd210a52793d6f35965a535647438f78cff0ae12c2d20f000a9",
+          "expected_version": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57"
+        },
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "19ca3a75a8007d4c4583540596104ddd20521afbe0d325ef62d5a739897cba57"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B19:memory",
+      "before": "90d7d0fd74c0ded48dfc4688ed4d198879a2ebaab9adfea91a553143c6288da0",
+      "after": "3f53b6ce022a00255c0a16be4080fb995962620cabca2c893678e51780e0074a",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend typed access decrease/restore and qualified compaction while ancestor standing survives; no forced recall or exhaustive history. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: General durable qualified compaction, nondeclarative/mature companion and long compound across contexts; no arbitrary text as memory or fabricated past.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Preserved standing despite loss of access now witnessed in recursive and material-ending courses; extend actual compaction, source-family variation and nondeclarative memory. Remaining predecessor scope outside these expressly narrowed witnesses: Extend typed access decrease/restore and qualified compaction while ancestor standing survives; no forced recall or exhaustive history. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: General durable qualified compaction, nondeclarative/mature companion and long compound across contexts; no arbitrary text as memory or fabricated past.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f",
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "AG32",
+          "member": "AG32_native_proposals.json",
+          "document_sha256": "18410a517e80f9df2b0582ba78b34a48776f553101b9dffab07a8ffbbb78e93b",
+          "expected_version": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46"
+        },
+        {
+          "source": "AG33",
+          "member": "AG33_native_proposals.json",
+          "document_sha256": "df339a18d0416fd210a52793d6f35965a535647438f78cff0ae12c2d20f000a9",
+          "expected_version": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46"
+        },
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "3043673ab5c2b09dc128a0a73abfcd58e165a13cd5417873b7c73ee6137bce46"
+        },
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "90d7d0fd74c0ded48dfc4688ed4d198879a2ebaab9adfea91a553143c6288da0"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+      "before": "bcd11cfbd5a5164a0afc340d97b32899f14ab3055acb1a434564329629098b16",
+      "after": "e209faf58096ebce1d33b594e34e8b8b245ea164dc6edf8a0bddbc32145f4ca6",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Keep causality grades separate: further affect alone may or may not change actual exercise; test independent choice and materially competing histories. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Extend qualified source families, economical standing, varied optional loss/reaccess and actual costs across whole life. Do not conflate H37 and H48 courses. Extend source-specific comparison beyond one support relation; no forced interpretation or revision.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Later actual conduct varies through qualified formation/graph differentiation, not direct affect. Broaden independent histories and competing material constraints. Remaining predecessor scope outside these expressly narrowed witnesses: Keep causality grades separate: further affect alone may or may not change actual exercise; test independent choice and materially competing histories. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Extend qualified source families, economical standing, varied optional loss/reaccess and actual costs across whole life. Do not conflate H37 and H48 courses. Extend source-specific comparison beyond one support relation; no forced interpretation or revision.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "AG32",
+          "member": "AG32_native_proposals.json",
+          "document_sha256": "18410a517e80f9df2b0582ba78b34a48776f553101b9dffab07a8ffbbb78e93b",
+          "expected_version": "f0b1c4e9d5ff948d58a5be4907aae4f84a0a0cd4086c0f4b26604e37cfb5cd7a"
+        },
+        {
+          "source": "AG33",
+          "member": "AG33_native_proposals.json",
+          "document_sha256": "df339a18d0416fd210a52793d6f35965a535647438f78cff0ae12c2d20f000a9",
+          "expected_version": "f0b1c4e9d5ff948d58a5be4907aae4f84a0a0cd4086c0f4b26604e37cfb5cd7a"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+      "before": "559cf1e19b6f37cfa748722cf0411864ac58ae9474c304b21607ec14361e2cad",
+      "after": "046cc1566a0513400f9c1b3ed856144402c39d3c0ef826e21c3754a519893e1f",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Retain distinct entrance and no invented infant memory; actual developmental continuation beyond birth shown only in separate AG27 histories. Remaining predecessor requirements outside the explicitly narrowed scope: Broader early nonverbal culturally acquired kinds and later transformed organization under material constraints; adult entrance distinct; no infant autobiography.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Mature two-parent recursive history is bounded actual formation, not infant genesis or real historical authority; retain early nonverbal and adult entrance requirements. Remaining predecessor scope outside these expressly narrowed witnesses: Retain distinct entrance and no invented infant memory; actual developmental continuation beyond birth shown only in separate AG27 histories. Remaining predecessor requirements outside the explicitly narrowed scope: Broader early nonverbal culturally acquired kinds and later transformed organization under material constraints; adult entrance distinct; no infant autobiography.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "AG32",
+          "member": "AG32_native_proposals.json",
+          "document_sha256": "18410a517e80f9df2b0582ba78b34a48776f553101b9dffab07a8ffbbb78e93b",
+          "expected_version": "559cf1e19b6f37cfa748722cf0411864ac58ae9474c304b21607ec14361e2cad"
+        },
+        {
+          "source": "AG33",
+          "member": "AG33_native_proposals.json",
+          "document_sha256": "df339a18d0416fd210a52793d6f35965a535647438f78cff0ae12c2d20f000a9",
+          "expected_version": "559cf1e19b6f37cfa748722cf0411864ac58ae9474c304b21607ec14361e2cad"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:conscious",
+      "before": "68d0c81515edceaa620561f9ea33c7182db0cc5bf4571c67fff5c2c0d8619168",
+      "after": "cb1f28ce962432f8fbc79467a13e7a978e383ecb74284af05c7bad783350de69",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Standing accessible-but-not-recruited field, varying recall/forgetting and interpretation, actual private duration/attention opportunity, general compartmentalization, no analyst dump, total consciousness or forced recall. Existing H13/H14 private routes conserved.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Selective personal access and nonformation distinct from historical standing; no universal conscious report, access duration or real self-knowledge. Remaining predecessor scope outside these expressly narrowed witnesses: Standing accessible-but-not-recruited field, varying recall/forgetting and interpretation, actual private duration/attention opportunity, general compartmentalization, no analyst dump, total consciousness or forced recall. Existing H13/H14 private routes conserved.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:contradiction",
+      "before": "2513e4361a7753087344efb7784f67ac31cc9e2f8be87e9cc006a6f718b092c8",
+      "after": "8cf689d4f43589fde52cce2f781f44748aed9f49634e42c12899cb4dc1c91b94",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Owner receive only incremental pair/care, plural independently originated contradictions and source families across actual material histories, ongoing nonresolution and differentiated costs, no generalized whole-person scalar.",
+      "demonstrated_scope": "AG32/33 six arms per mode and detached plural/H51 compatible courts; selective access vs durable standing and actual later graph-mediated WAIT/INSPECT distinguished.",
+      "remaining_residual": "Two distinct typed historical parents and recursive product standing observed; broaden contradictory life across independent settings and costs without forced resolution. Remaining predecessor scope outside these expressly narrowed witnesses: Owner receive only incremental pair/care, plural independently originated contradictions and source families across actual material histories, ongoing nonresolution and differentiated costs, no generalized whole-person scalar.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:RECURSION": "dde70ed86693b0438fd417e4a953c8aed6b1182ece00e601b6b94711aacdaf0f"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:ACTUAL_PROPERTY:meaning",
+      "before": "b5120d685a76af312545ff99fc7bb5cb123870d053a06f234e8a3421b4714523",
+      "after": "40b92820fbd5095fd97862efd348d504901fb6137b43de8b027d9d3efe029fac",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Extend actual gift/obligation/debt lifecycle with independent acceptance/refusal, source-qualified gratitude, humiliation, loyalty, anticipation, chosen dependence and future conduct; do not treat material transfer as emotional relation.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Material loss can leave qualified personal meaning; no automatic new meaning, transfer of right, obligation or affection. Remaining predecessor scope outside these expressly narrowed witnesses: Extend actual gift/obligation/debt lifecycle with independent acceptance/refusal, source-qualified gratitude, humiliation, loyalty, anticipation, chosen dependence and future conduct; do not treat material transfer as emotional relation.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "b5120d685a76af312545ff99fc7bb5cb123870d053a06f234e8a3421b4714523"
+        },
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "b5120d685a76af312545ff99fc7bb5cb123870d053a06f234e8a3421b4714523"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:ACTUAL_PROPERTY:title",
+      "before": "8f166a25aba1794928b58b7c8c3a2e3c6217db1d861ce6e134ea9348b5e56a2b",
+      "after": "c0a00a94aeae4aaadbddc0d2cb83edc901e59170069b356cd576ec3ab61a2fa9",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Title-holder permission for actual terminal recovery established in bounded charter; title persists as history but current use ceases. Actual title-only/custody-only separation and unauthorized taking remain. Prior requirements conserved except expressly narrowed witness: No title from psychic meaning. Actual title/custody separation and unauthorized taking still needed. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Extend differentiated title-only, custody-only and unauthorized taking; independent return/reclaim and continuing obligation, no inferred transfer from carrier or marker.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Retain historical title versus current availability and separately acquired meaning; actual custody/liability/enforcement wider cases remain. Remaining predecessor scope outside these expressly narrowed witnesses: Title-holder permission for actual terminal recovery established in bounded charter; title persists as history but current use ceases. Actual title-only/custody-only separation and unauthorized taking remain. Prior requirements conserved except expressly narrowed witness: No title from psychic meaning. Actual title/custody separation and unauthorized taking still needed. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Extend differentiated title-only, custody-only and unauthorized taking; independent return/reclaim and continuing obligation, no inferred transfer from carrier or marker.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "a0b01a015a6fecef6c2b5a4718854d769188041ac39e842a977e97ed7cf532ed"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B19:ending",
+      "before": "4c8bb91ef7daa5f297763a0b52701c8ddcb491782d2d0fa154a53640de67e931",
+      "after": "dfbb23aa691f13836aaf808970428ff3bf7141bf845095ea90a06d922ddb2c57",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Actual material cessation and independent expiry established, not person or own project/relationship ending. Surviving obligations and independent Other histories remain. Prior requirements conserved except expressly narrowed witness: Own project/relationship closure, surviving obligations and independent Other histories must remain differentiated; actual irreversible organized-life ending not demonstrated.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation. Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Own project ending and surviving independent pledges now joined with independently selected ordinary activity; not relationship/person cessation, automatic release or compulsory revival. Remaining predecessor scope outside these expressly narrowed witnesses: Actual material cessation and independent expiry established, not person or own project/relationship ending. Surviving obligations and independent Other histories remain. Prior requirements conserved except expressly narrowed witness: Own project/relationship closure, surviving obligations and independent Other histories must remain differentiated; actual irreversible organized-life ending not demonstrated.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92",
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988"
+        },
+        {
+          "source": "HB40",
+          "member": "H40_native_proposal.json",
+          "document_sha256": "c18ca2d7ecafef601b7bd3e2fe416ff37796b54810e986a3b96afeada987b8c6",
+          "expected_version": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988"
+        },
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "bc75a9b69d64d2ea1971ebecf4b6d58c13c23d861b83fc7ce07bf8fc5c6fe988"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:historical_status_and_subjective_afterlife",
+      "before": "e2f21083d3f572cd340fcd7b9de413634261181b80b8e1ac31a1cd656522e6c4",
+      "after": "0a1323c30fe8412a75a5d5d42cb45cbe133880013440cd65d8e0b3ae48382c8d",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual fallible human report/interpretation and later correction or absence, separate observed facts and optional source-qualified reconstitution; B32 and real human mind boundaries. No objectively compressed history as actor autobiography.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Terminal loss and personal ending can retain history and optional later effect; extend fallible reporting and independent later reinterpretation. Remaining predecessor scope outside these expressly narrowed witnesses: Actual fallible human report/interpretation and later correction or absence, separate observed facts and optional source-qualified reconstitution; B32 and real human mind boundaries. No objectively compressed history as actor autobiography.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "e2f21083d3f572cd340fcd7b9de413634261181b80b8e1ac31a1cd656522e6c4"
+        },
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "e2f21083d3f572cd340fcd7b9de413634261181b80b8e1ac31a1cd656522e6c4"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B37:historical_reorganization_and_scope_of_release",
+      "before": "bfe3e0712b23c767d18ea719a41df281bfaf9388a1e08c9b5212ea4a3966f7d9",
+      "after": "a64cea1bbf88654f7228799df6d39a1b04d248c47974048b87c4dc3d8d5d0cb5",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend actual source-specific reorganization/release including independent authority and material allocation, distinct current relation and past significance. Prior unresolved scope remains except explicitly narrowed bounded witness: General actual changed effect/content and multiple distinct local scopes, qualified refunction and durable historical standing, distinct material authority/actual labor release and personal relation; no compulsory reconciliation or automatic resource/time transfer.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation. Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Project release does not release separate obligations or compel reallocation. Broaden actual negotiated release and resource/time consequences. Remaining predecessor scope outside these expressly narrowed witnesses: Extend actual source-specific reorganization/release including independent authority and material allocation, distinct current relation and past significance. Prior unresolved scope remains except explicitly narrowed bounded witness: General actual changed effect/content and multiple distinct local scopes, qualified refunction and durable historical standing, distinct material authority/actual labor release and personal relation; no compulsory reconciliation or automatic resource/time transfer.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92",
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "32062d4604672f87ebaf6bfc9d5cf1f3f62484e5870e509b348c777f5a08d848"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B28:institutions_as_historically_reproduced_power",
+      "before": "832ae41e5edf2752025dc14a7b4e665bdaa95e23cda1d786d4615b6d0c4ea26d",
+      "after": "4541a5ccc43b0bdafb63458b11c098e1f7c4ab49d037dbabf6ce060ff1884ea9",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual acquired role, public historical roots and late admission, independent reproduction and opposed legitimacy. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Actual collective reproduction, opposed learned legitimacy, historical source and independent material transmission; no automatic knowledge or collective agency from gate. Extend actual changing membership, institutional reproduction and competing learned legitimacy. Remaining predecessor requirements outside the explicitly narrowed scope: Actual collective reproduction, opposed learned legitimacy, historical source and independent material transmission; no automatic knowledge or collective agency from gate.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Institutional ending with separate alternative actual work and later optional comparison; broaden real independent institutional reproduction and authority. Remaining predecessor scope outside these expressly narrowed witnesses: Actual acquired role, public historical roots and late admission, independent reproduction and opposed legitimacy. Prior unresolved scope remains except explicitly narrowed bounded witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Actual collective reproduction, opposed learned legitimacy, historical source and independent material transmission; no automatic knowledge or collective agency from gate. Extend actual changing membership, institutional reproduction and competing learned legitimacy. Remaining predecessor requirements outside the explicitly narrowed scope: Actual collective reproduction, opposed learned legitimacy, historical source and independent material transmission; no automatic knowledge or collective agency from gate.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "b07a4c9625d5d9ebb384ccd7495ed956e6d4c6fcfce7b3c84a98fa2001f6c5fe"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:WAGE:historical_meaning_and_dependency",
+      "before": "3eda117f274669e5b39b67d501ce4436078b33dea3de4693c7901f9ec5f7d48b",
+      "after": "28888e6511535d0b73914d6e28dd52992a669d0c9aba87f1657a6c7f6ed85e4d",
+      "historical_grade_unchanged": "A_SUCCESSOR_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Receive exact selector; then actual repeated wage/meaning variants. Remaining predecessor requirements outside the explicitly narrowed scope: Extend differing meanings, recurrent wage/psyche loop, varied employment and independent material history; preserve lawful no revision, no class destiny or subjective proof.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Alternative work and source-qualified reorganization after institution ending observed; no actual full class or real-world historical conditioning. Remaining predecessor scope outside these expressly narrowed witnesses: Receive exact selector; then actual repeated wage/meaning variants. Remaining predecessor requirements outside the explicitly narrowed scope: Extend differing meanings, recurrent wage/psyche loop, varied employment and independent material history; preserve lawful no revision, no class destiny or subjective proof.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "3eda117f274669e5b39b67d501ce4436078b33dea3de4693c7901f9ec5f7d48b"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B16:generative",
+      "before": "32e6280054aa6be774b0f2d2bc64536cfba3e83c2bc2a569a6ecdf19839a1734",
+      "after": "e49f579d510101e873865670cc90ba3fe5504a6845571abfef7cf3c0f5e0b023",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend acquired methods transforming means/ends and relations across differentiated life, independently actual consequences and lawful no effect; no forced project or semantic proof.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation. Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Later independent course after qualified ending or abstention; extend means and relations across varied material life. Remaining predecessor scope outside these expressly narrowed witnesses: Extend acquired methods transforming means/ends and relations across differentiated life, independently actual consequences and lawful no effect; no forced project or semantic proof.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92",
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB3839",
+          "member": "H38_H39_native_proposals.json",
+          "document_sha256": "7565f154a9892224f8719da440bc53ebb14c62a5a5e00e8c94d43dd4ed5141ee",
+          "expected_version": "32e6280054aa6be774b0f2d2bc64536cfba3e83c2bc2a569a6ecdf19839a1734"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:A26_RIGHTS_ENDINGS:irreversible_ending",
+      "before": "2455cd26393b68acc6f823c0181ab55405c983f6e618091d95999ddda8173f3b",
+      "after": "6f56fb992aa397bd3021939064e0bb94c0412e6d0c893f5010dd863f40c84488",
+      "historical_grade_unchanged": "A26_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Material irreversible ending now actually established, not organized person/relationship cessation. Surviving title, liability and counterpart history at person-level remain distinct. Prior requirements conserved except expressly narrowed witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Retain surviving title/liability, counterpart history and irreversible relation/person ending across living consumers; closure of institution is not person cessation. Genuine irreversible cessation remains separate. Remaining predecessor requirements outside the explicitly narrowed scope: Retain surviving title/liability, counterpart history and irreversible relation/person ending across living consumers; closure of institution is not person cessation.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Project ending, institutional ending and terminal object loss have distinct actual consequences; actual person/relationship cessation and surviving liabilities remain. Remaining predecessor scope outside these expressly narrowed witnesses: Material irreversible ending now actually established, not organized person/relationship cessation. Surviving title, liability and counterpart history at person-level remain distinct. Prior requirements conserved except expressly narrowed witness: No separate-cut incompatibility demonstrated for these selected methods. Still require actual cross-owner causal compound history; no common/owner or protected adoption from detached composition. Remaining predecessor requirements outside the explicitly narrowed scope: Retain surviving title/liability, counterpart history and irreversible relation/person ending across living consumers; closure of institution is not person cessation. Genuine irreversible cessation remains separate. Remaining predecessor requirements outside the explicitly narrowed scope: Retain surviving title/liability, counterpart history and irreversible relation/person ending across living consumers; closure of institution is not person cessation.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "dc6d2a708cfc26afa4870862b977f7fab4fa2f7d9447e1e3b3c4fb3d84bb9c43"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+      "before": "b8773d4d47396b4d41439e7f5aedd8f4faaf9d54c422fa872714a71266985e09",
+      "after": "275cf912d08c31ac70070e60a025698b37d3862e92f210a34b0965489edf417b",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Extend actual qualitative change in notice and inquiry, actor-owned surprise, independently received differentiated response, fallible appraisal and no novelty/uptake; distinguish actual end formation, trial, exercise and general method.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation. Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Later actual selective reorganization and independently performed activity after loss/ending; broader appraisal, novelty and source-bound interpretation still open. Remaining predecessor scope outside these expressly narrowed witnesses: Extend actual qualitative change in notice and inquiry, actor-owned surprise, independently received differentiated response, fallible appraisal and no novelty/uptake; distinguish actual end formation, trial, exercise and general method.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92",
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "b8773d4d47396b4d41439e7f5aedd8f4faaf9d54c422fa872714a71266985e09"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:B18:material_object",
+      "before": "2cb46e5f9068cc1e5a1a46ee21ce12c99d5da9f326dd7bb2664cea19476e190c",
+      "after": "7c56143470fe5de20683840cd70d967c3049a65c978902b70b579697b6a2d02e",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Terminal physical availability and historical personal investment distinguished, including nontransfer to new artifact. Diverse production, cross-site meanings and symbolic denotation remain. Prior requirements conserved except expressly narrowed witness: Preserve cultural source/denotation and plurality; actual cross-site no-automatic widening established only bounded same object. Prior unresolved scope remains except explicitly narrowed bounded witness: Extend skilled labor/cultural power, independently received meaning, divergent uses and changing relations across multiple contexts; no psychic significance inferred from title.",
+      "demonstrated_scope": "H38–42 originals and H51 successor regressions executed normal and optimized; personal ending and material/institution ending do not collapse historical standing or independent obligation.",
+      "remaining_residual": "Actual terminal artifact loss can leave personal historical significance; no transfer to successor artifact or broader symbol inference. Remaining predecessor scope outside these expressly narrowed witnesses: Terminal physical availability and historical personal investment distinguished, including nontransfer to new artifact. Diverse production, cross-site meanings and symbolic denotation remain. Prior requirements conserved except expressly narrowed witness: Preserve cultural source/denotation and plurality; actual cross-site no-automatic widening established only bounded same object. Prior unresolved scope remains except explicitly narrowed bounded witness: Extend skilled labor/cultural power, independently received meaning, divergent uses and changing relations across multiple contexts; no psychic significance inferred from title.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:ENDING": "cfbed94809e7e4b1b0629f9b9dbfaf28ef7f98ecc2c7ed65b27ff965a1f0bc92"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation",
+      "before": "5d93a6db6f6fb540be26fd66e4868ccdf662bd71c493f726b288c94326e67381",
+      "after": "75b3c218cf559a2d849055d40c77bc261e6fbaa179b2c9d9bf51fef9663f2264",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "partial",
+      "functional_adequacy": "partial",
+      "before_residual": "Meeting remains separate: actual accepted appointment vs competing independent duties, withdrawal and missed meeting, optional later appraisal. Prior unresolved scope remains except explicitly narrowed bounded witness: Existing exact modeled meeting proposals, counteroffer, user acceptance, check-in, actual independent choice and settlement, separate withdrawal and lapse without imputed recipient knowledge. Window eligibility does not establish whole-day practical compatibility or acquired commitment; need actual temporal allocation with competing independent duties and independently received effects of withdrawal/missed meeting, later fallible appraisal and optional subsequent course. No inferred future human availability or coercive product obligation. No new runtime contrast; prior scheduler adverse retained distinct.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Accepted occasion, actual participation/absence and surviving care commitments are now joined at bounded scope; independent temporal negotiation, actual acquired obligation meaning and reciprocal release remain. Remaining predecessor scope outside these expressly narrowed witnesses: Meeting remains separate: actual accepted appointment vs competing independent duties, withdrawal and missed meeting, optional later appraisal. Prior unresolved scope remains except explicitly narrowed bounded witness: Existing exact modeled meeting proposals, counteroffer, user acceptance, check-in, actual independent choice and settlement, separate withdrawal and lapse without imputed recipient knowledge. Window eligibility does not establish whole-day practical compatibility or acquired commitment; need actual temporal allocation with competing independent duties and independently received effects of withdrawal/missed meeting, later fallible appraisal and optional subsequent course. No inferred future human availability or coercive product obligation. No new runtime contrast; prior scheduler adverse retained distinct.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "5d93a6db6f6fb540be26fd66e4868ccdf662bd71c493f726b288c94326e67381"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+      "before": "fdff3617e15304ec2b9e02b8fb033f507d047333e581c17ab83e02ba7cab93f2",
+      "after": "c6b32161da76a5527862cb123b50f3491e45796c0d13a508098250cceca4c1bb",
+      "historical_grade_unchanged": "A_CONTINUATION_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Differing helper skills, burden and self-directed care purposes in one continuing family, varied harm and independent refusal, no automatic transfer of responsibility or right. BG17 and H43 selector still distinct candidate scopes.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Own care project ending leaves distinct actual giver/Other responsibilities; actual Other care settles only its own pledge. Broader caregiver burden/skills and independent recipient consequences remain. Remaining predecessor scope outside these expressly narrowed witnesses: Differing helper skills, burden and self-directed care purposes in one continuing family, varied harm and independent refusal, no automatic transfer of responsibility or right. BG17 and H43 selector still distinct candidate scopes.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "fdff3617e15304ec2b9e02b8fb033f507d047333e581c17ab83e02ba7cab93f2"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:ORDINARY_SCOPE:care",
+      "before": "f5636e85418cacd6bb5ef1cca928d12336b3694c07d834d08e488222084ed93e",
+      "after": "53431f3baef62747ea85c8aeeda6147611f2a582a76cc33ec43d816a6369f500",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Different co-regulation/nutrition exposure and actual personal receipt/meaning, independent giver burden and varied needs, actual continuing outcomes and no forced care. No love/motive or child welfare inferred from scalar.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Care fulfillment after leisure and personal ending depends on retained qualified form or separate refusal; no inferred affection, motivation, welfare or all-day compatibility. Remaining predecessor scope outside these expressly narrowed witnesses: Different co-regulation/nutrition exposure and actual personal receipt/meaning, independent giver burden and varied needs, actual continuing outcomes and no forced care. No love/motive or child welfare inferred from scalar.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": [
+        {
+          "source": "HB4142",
+          "member": "H41_H42_native_proposals.json",
+          "document_sha256": "bbe013d37b8990c0323390856cc0161728ac151d6c3e024f878a6013b7591ca7",
+          "expected_version": "f5636e85418cacd6bb5ef1cca928d12336b3694c07d834d08e488222084ed93e"
+        }
+      ]
+    },
+    {
+      "identity": "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+      "before": "bde71f723e9290bf3ed93ca73d9c4f0366a1c592e9cdcab309b325de9c53c8f6",
+      "after": "e36a53bd879e6c0f10179f5ffa75061025c5f9cba1ea5f052517608c61089ba0",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Material object remains historical evidence after loss, but no symbolic denotation or transmission established; earlier two-active-reference adverse conserved. Prior requirements conserved except expressly narrowed witness: Preserve earlier two-active-reference adverse; symbolic denotation and cultural transmission not just title investment. Prior unresolved scope remains except explicitly narrowed bounded witness: Preserve two-active-reference adverse. Build actual differentiated cultural meanings, conflicting institutions, independent appropriation and costs; marks are not cultural meaning by themselves.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Ordinary independently accepted SING/REST opportunities and actual participant representation, no inferred shared motive; actual plural cultural meanings and transmission remain. Remaining predecessor scope outside these expressly narrowed witnesses: Material object remains historical evidence after loss, but no symbolic denotation or transmission established; earlier two-active-reference adverse conserved. Prior requirements conserved except expressly narrowed witness: Preserve earlier two-active-reference adverse; symbolic denotation and cultural transmission not just title investment. Prior unresolved scope remains except explicitly narrowed bounded witness: Preserve two-active-reference adverse. Build actual differentiated cultural meanings, conflicting institutions, independent appropriation and costs; marks are not cultural meaning by themselves.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:FINITE_TIME:deferral",
+      "before": "8f737fbcce4ab35c5ccc09fe3d5b878f97d61227157a2306a9a3a2fe678e70e1",
+      "after": "013fcc85c2640249783516ea9f145d4fc7c089068954b598edca243502d90f36",
+      "historical_grade_unchanged": "PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Actual selected and performed course consumes finite extent, independent availability changes, postponed vs permanently lost vs independently replaced activity; no inferred counterfactual fulfillment or guilt from issued option. Distinguish time appropriation from cash.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Accepted finite leisure opportunity can remain unrepresented for one participant and proceed for another; competing durations and independent costs beyond authored windows remain. Remaining predecessor scope outside these expressly narrowed witnesses: Actual selected and performed course consumes finite extent, independent availability changes, postponed vs permanently lost vs independently replaced activity; no inferred counterfactual fulfillment or guilt from issued option. Distinguish time appropriation from cash.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+      "before": "95332101944494a889baf2057612f2a4d23744ea78763973f305b10669779736",
+      "after": "4e387bb3a56f94f51f935159a9b2b1eaaf938ec16a82fdb161d8d6404aa6f993",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Independent material expiry during absence at exact boundary and no phantom participation established. Other autonomous life, permissions and B32 focal-window scope remain. Prior requirements conserved except expressly narrowed witness: Independent evolving Other lives beyond wear/care fixtures, variable permissions/temporal opportunity, actual later source-specific receipt, B32 focal window exact repair. No retrospective exposure or imagined daily events.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Unrepresented participant is not imputed attendance or decline, independent other actual act and surviving separate pledges; broader actual absence and actor-originated times. Remaining predecessor scope outside these expressly narrowed witnesses: Independent material expiry during absence at exact boundary and no phantom participation established. Other autonomous life, permissions and B32 focal-window scope remain. Prior requirements conserved except expressly narrowed witness: Independent evolving Other lives beyond wear/care fixtures, variable permissions/temporal opportunity, actual later source-specific receipt, B32 focal window exact repair. No retrospective exposure or imagined daily events.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:joint_coordination_history_and_retrieval",
+      "before": "44cf397e661b6432fac4b7e27a7fc90c2dd170a5cd31eda11aacc1aafa83a939",
+      "after": "84e1c227eba001eb24fffe0a2aa5ec2e65e09f56f66182253e2645729d86a07a",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "bounded_local_realization",
+      "functional_adequacy": "bounded_local_realization",
+      "before_residual": "Actual acquired coordination method and actor-specific retrieval through changed temporal opportunity; independent refusal and cost; not mere adjacent joint signs or shared meaning.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Separate acceptance and actual leisure/CARE causal courses established; acquired coordination method and source-specific negotiation beyond fixed opportunity remain. Remaining predecessor scope outside these expressly narrowed witnesses: Actual acquired coordination method and actor-specific retrieval through changed temporal opportunity; independent refusal and cost; not mere adjacent joint signs or shared meaning.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": []
+    },
+    {
+      "identity": "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+      "before": "ce65d0628f5d1dd03f9620d5519c2f025332a7bda72210fe0c8b74661e53c305",
+      "after": "62d4dc0d04e75b06c47def059aa5718967fbfd9957abecf3c0f8fd97c11c8529",
+      "historical_grade_unchanged": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL",
+      "before_functional_adequacy": "joined_interconstitution",
+      "functional_adequacy": "joined_interconstitution",
+      "before_residual": "Actual causal ordering/interruption and partition invariance for independent repeated work, needs, cultural practice and later personally received consequence; no same-cut generality, fabricated daily episodes or all-process omission.",
+      "demonstrated_scope": "Fresh seven-arm R20 compound executed identically normal and optimized: independently accepted ordinary leisure, own care project ending or non-ending, independently actual participation or unrepresented person, surviving separate obligations and actual later qualified fulfillment/refusal.",
+      "remaining_residual": "Actual occasion and distinct obligation fulfillment coexist across actual intervals without forced phantom acts; test partition invariance and sustained mixed ordinary life. Remaining predecessor scope outside these expressly narrowed witnesses: Actual causal ordering/interruption and partition invariance for independent repeated work, needs, cultural practice and later personally received consequence; no same-cut generality, fabricated daily episodes or all-process omission.",
+      "context_pins": {
+        "REL:R87:CONSTRUCTION:H01_R20:OCCASION": "7c2ac0688779c85301d81f08278a1611bfe79012e6d51e2a3ffcc56c7581b25b"
+      },
+      "original_proposal_refs": []
+    }
+  ],
+  "native_transformations": 272,
+  "distribution": {
+    "bounded_local_realization": 83,
+    "joined_interconstitution": 104,
+    "partial": 85
+  },
+  "front_identity_membership_not_rebound": {
+    "REL:R87:G4_A62_FRONT:10:FULL_CONTEXT": {
+      "title": "10. Embodied history and consequential endings",
+      "original_identity_memberships": 15,
+      "revised_members": [
+        "TRANSFORMATION:R87:A26_RIGHTS_ENDINGS:irreversible_ending",
+        "TRANSFORMATION:R87:B19:ending",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:ORDINARY_SCOPE:care"
+      ],
+      "cumulative_distribution": {
+        "partial": 6,
+        "joined_interconstitution": 8,
+        "bounded_local_realization": 1
+      }
+    },
+    "REL:R87:G4_A62_FRONT:11:FULL_CONTEXT": {
+      "title": "11. Public history and mediated objective life",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "partial": 8,
+        "bounded_local_realization": 3,
+        "joined_interconstitution": 4
+      }
+    },
+    "REL:R87:G4_A62_FRONT:12:FULL_CONTEXT": {
+      "title": "12. Truthful projection of opaque person",
+      "original_identity_memberships": 52,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:conscious",
+        "TRANSFORMATION:R87:MINE_B29:historical_status_and_subjective_afterlife"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 23,
+        "joined_interconstitution": 14,
+        "partial": 15
+      }
+    },
+    "REL:R87:G4_A62_FRONT:13:FULL_CONTEXT": {
+      "title": "13. Human sovereignty and resource economy",
+      "original_identity_memberships": 32,
+      "revised_members": [
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 10,
+        "partial": 19,
+        "joined_interconstitution": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:14:FULL_CONTEXT": {
+      "title": "14. Historical entrance and actual genealogy",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:ORDINARY_SCOPE:care"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 8,
+        "partial": 11,
+        "joined_interconstitution": 9
+      }
+    },
+    "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT": {
+      "title": "15. Enduring contradiction and functional reorganization",
+      "original_identity_memberships": 54,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:meaning",
+        "TRANSFORMATION:R87:B18:affect",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:conscious",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:contradiction",
+        "TRANSFORMATION:R87:MINE_B29:historical_status_and_subjective_afterlife",
+        "TRANSFORMATION:R87:MINE_B37:historical_reorganization_and_scope_of_release"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 24,
+        "bounded_local_realization": 23,
+        "partial": 7
+      }
+    },
+    "REL:R87:G4_A62_FRONT:16:FULL_CONTEXT": {
+      "title": "16. Practical ultimacy and sovereignty of ends",
+      "original_identity_memberships": 20,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:meaning",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:contradiction",
+        "TRANSFORMATION:R87:MINE_B37:historical_reorganization_and_scope_of_release"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 13,
+        "bounded_local_realization": 5,
+        "partial": 2
+      }
+    },
+    "REL:R87:G4_A62_FRONT:17:FULL_CONTEXT": {
+      "title": "17. Material object, surviving liability and institutional operation",
+      "original_identity_memberships": 28,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:meaning",
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:title",
+        "TRANSFORMATION:R87:B18:material_object",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:MINE_B28:institutions_as_historically_reproduced_power"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 17,
+        "bounded_local_realization": 8,
+        "partial": 3
+      }
+    },
+    "REL:R87:G4_A62_FRONT:1:FULL_CONTEXT": {
+      "title": "1. Objective social constitution",
+      "original_identity_memberships": 16,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:title",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 5,
+        "joined_interconstitution": 6,
+        "partial": 5
+      }
+    },
+    "REL:R87:G4_A62_FRONT:2:FULL_CONTEXT": {
+      "title": "2. Social reproduction of authority",
+      "original_identity_memberships": 15,
+      "revised_members": [],
+      "cumulative_distribution": {
+        "partial": 4,
+        "joined_interconstitution": 6,
+        "bounded_local_realization": 5
+      }
+    },
+    "REL:R87:G4_A62_FRONT:3:FULL_CONTEXT": {
+      "title": "3. Particular Other afterlife",
+      "original_identity_memberships": 31,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_PROPERTY:meaning",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:contradiction",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:MINE_B29:joint_coordination_history_and_retrieval",
+        "TRANSFORMATION:R87:ORDINARY_SCOPE:care"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 13,
+        "joined_interconstitution": 10,
+        "partial": 8
+      }
+    },
+    "REL:R87:G4_A62_FRONT:4:FULL_CONTEXT": {
+      "title": "4. Objectified symbolic life and generative means",
+      "original_identity_memberships": 53,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:B16:generative",
+        "TRANSFORMATION:R87:B18:private",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:GENERATIVE:private_operation_and_later_actual_behavior",
+        "TRANSFORMATION:R87:MINE_B29:joint_coordination_history_and_retrieval"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 23,
+        "bounded_local_realization": 24,
+        "partial": 6
+      }
+    },
+    "REL:R87:G4_A62_FRONT:5:FULL_CONTEXT": {
+      "title": "5. Socially distributed practical economy",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:MINE_B29:joint_coordination_history_and_retrieval",
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes",
+        "TRANSFORMATION:R87:ORDINARY_SCOPE:care",
+        "TRANSFORMATION:R87:REPRO:plural_care_and_other_independence",
+        "TRANSFORMATION:R87:WAGE:historical_meaning_and_dependency"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 23,
+        "bounded_local_realization": 11,
+        "partial": 11
+      }
+    },
+    "REL:R87:G4_A62_FRONT:6:FULL_CONTEXT": {
+      "title": "6. Temporally independent interconstitution",
+      "original_identity_memberships": 45,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:MINE_B29:historical_status_and_subjective_afterlife",
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window",
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes"
+      ],
+      "cumulative_distribution": {
+        "bounded_local_realization": 14,
+        "partial": 18,
+        "joined_interconstitution": 13
+      }
+    },
+    "REL:R87:G4_A62_FRONT:7:FULL_CONTEXT": {
+      "title": "7. Actual asynchronous human and actor interactivity",
+      "original_identity_memberships": 26,
+      "revised_members": [
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:obligation",
+        "TRANSFORMATION:R87:FINITE_TIME:deferral",
+        "TRANSFORMATION:R87:MINE_B29:independent_life_absence_and_temporal_window"
+      ],
+      "cumulative_distribution": {
+        "partial": 9,
+        "bounded_local_realization": 10,
+        "joined_interconstitution": 7
+      }
+    },
+    "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT": {
+      "title": "8. Conscious availability and capable psychological construction",
+      "original_identity_memberships": 63,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:B19:memory",
+        "TRANSFORMATION:R87:CULTURAL_OBLIGATION:culture",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:conscious",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:contradiction",
+        "TRANSFORMATION:R87:HISTORICAL_CONSTITUTION:genesis",
+        "TRANSFORMATION:R87:MINE_B29:historical_status_and_subjective_afterlife",
+        "TRANSFORMATION:R87:MINE_B29:joint_coordination_history_and_retrieval",
+        "TRANSFORMATION:R87:MINE_B37:historical_reorganization_and_scope_of_release",
+        "TRANSFORMATION:R87:ORDINARY_SCOPE:care"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 25,
+        "bounded_local_realization": 21,
+        "partial": 17
+      }
+    },
+    "REL:R87:G4_A62_FRONT:9:FULL_CONTEXT": {
+      "title": "9. Positive ordinary life and independent company",
+      "original_identity_memberships": 17,
+      "revised_members": [
+        "TRANSFORMATION:R87:ACTUAL_COURSES:afterlife",
+        "TRANSFORMATION:R87:MINE_B29:ordinary_intervals_distinct_processes"
+      ],
+      "cumulative_distribution": {
+        "joined_interconstitution": 10,
+        "bounded_local_realization": 6,
+        "partial": 1
+      }
+    }
+  },
+  "native_transaction": "Existing RECEIVE provisional previews for contexts; existing CAS successor transaction for actual transformations. Historical proposal pins conserved without silent rebind.",
+  "tests": {
+    "context_rollback_idempotence": 3,
+    "context_negative_controls": 9,
+    "transformation_rollback_idempotence": 26,
+    "stale_expected_refused": 26,
+    "integrity": "OK_FK0",
+    "all_prior_versions_and_participants_conserved": true,
+    "all_source_tables_conserved": 14,
+    "original_cas_rows_conserved": true,
+    "direct_comparisons_conserved": 3255,
+    "selected_methods_per_mode": 34,
+    "compound_arms": [
+      {
+        "care_rows": 4,
+        "earlier_form_retained": true,
+        "giver_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "later_care_eligible": true,
+        "mode": "end_care",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "giver",
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "ended"
+      },
+      {
+        "care_rows": 3,
+        "earlier_form_retained": true,
+        "giver_obligation": "PENDING",
+        "later_care_eligible": true,
+        "mode": "end_refuse",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [
+          "giver"
+        ],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "ended"
+      },
+      {
+        "care_rows": 3,
+        "earlier_form_retained": true,
+        "giver_obligation": "PENDING",
+        "later_care_eligible": null,
+        "mode": "end_other",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "giver",
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "ended"
+      },
+      {
+        "care_rows": 3,
+        "earlier_form_retained": false,
+        "giver_obligation": "PENDING",
+        "later_care_eligible": false,
+        "mode": "end_no_form",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "giver",
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "ended"
+      },
+      {
+        "care_rows": 4,
+        "earlier_form_retained": true,
+        "giver_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "later_care_eligible": true,
+        "mode": "abstain",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "giver",
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "active"
+      },
+      {
+        "care_rows": 3,
+        "earlier_form_retained": true,
+        "giver_obligation": "PENDING",
+        "later_care_eligible": true,
+        "mode": "no_comparison",
+        "obligations_survived_leisure": true,
+        "opportunities": 2,
+        "ordinary_occasion_acts": [
+          "giver",
+          "other"
+        ],
+        "ordinary_occasion_unrepresented": [],
+        "other_obligation": "FULFILLED_BY_ACTUAL_CARE",
+        "project": "active"
+      },
+      {
+        "atomic_refusal": true,
+        "mode": "forged"
+      }
+    ],
+    "projection_path_counts": {
+      "ag32base": 263,
+      "ag": 263,
+      "hb": 270,
+      "hb51": 272,
+      "plural51": 274,
+      "h51receiver": 259,
+      "hb51receiver": 273
+    },
+    "exact_original_proposal_checks": {
+      "AG32_participant_pins": 140,
+      "AG32": 5,
+      "AG33_participant_pins": 140,
+      "AG33": 5,
+      "HB3839_participant_pins": 232,
+      "HB3839": 10,
+      "HB40_participant_pins": 9,
+      "HB40": 1,
+      "HB4142_participant_pins": 183,
+      "HB4142": 9
+    },
+    "original_proposals_not_revised_this_round": []
+  },
+  "counts": {
+    "objects_before": 18631,
+    "objects_after": 18634,
+    "versions_before": 22219,
+    "versions_after": 22248,
+    "participants_before": 62383,
+    "participants_after": 63107
+  },
+  "scope": "26 native refinements of the original 272; no grade elevation. Original thirty proposal records historically pinned. Fresh 34 selected methods per mode including new seven-arm ending/care/occasion compound, independently authored original tests and separately qualified source overlays. Not full suite, owner adoption, empirical validation, human authority, independent receiving or protected discharge. Initial AG invocation failures corrected and retained. Dynamic time negotiation, obligation motivation, person cessation and prior open historical/product residuals remain."
+}
