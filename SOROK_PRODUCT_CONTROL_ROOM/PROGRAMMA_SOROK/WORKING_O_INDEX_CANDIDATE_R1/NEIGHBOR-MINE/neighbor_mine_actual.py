@@ -40,7 +40,20 @@ def prepare(bundle,checkout,review,lock_path,b06_review,b07_review):
     raw=git(b07_review,"show",rr["cut"]+":"+rr["path"]);require(blob(raw)==rr["blob"],"B07_SOURCE_BYTES")
     (bundle/"B07_INSTITUTIONAL_POWER_CORRESPONDENCE.md").write_bytes(raw)
     shutil.copyfile(lock_path,bundle/LOCK_NAME)
-    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py","neighbor_mine_actual_b06.py","neighbor_mine_actual_b07.py","neighbor_mine_actual_wage.py","wage_spec_pins.json"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    # Mandatory stages consume exact reproduction and Other evidence. Optional
+    # stage modules may be imported on a cold bundle, but their activation locks
+    # are deliberately not copied here; the existing presence guards govern.
+    for n in ("neighbor_mine_actual.py","test_neighbor_mine_actual.py",
+              "neighbor_mine_actual_b06.py","neighbor_mine_actual_b07.py",
+              "neighbor_mine_actual_wage.py","wage_spec_pins.json",
+              "neighbor_mine_actual_reproduction.py","reproduction_floor_probe_receipt.json",
+              "probe_reproductive_care_floor.py","reproduction_spec_pins.json","reproduction_residuals.json",
+              "neighbor_mine_actual_other.py","probe_triadic_afterlife.py",
+              "triadic_afterlife_probe_receipt.json","other_spec_pins.json","other_residuals.json",
+              "neighbor_mine_actual_routine.py","neighbor_mine_b13_receive.py",
+              "neighbor_mine_actual_visitor.py","neighbor_mine_actual_generative.py",
+              "neighbor_mine_shared_context.py"):
+        shutil.copyfile(Path(__file__).with_name(n),bundle/n)
 class DirectCalls(ast.NodeVisitor):
     def __init__(self):self.calls=[]
     def visit_FunctionDef(self,n):pass
