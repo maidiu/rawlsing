@@ -394,10 +394,12 @@ def evaluate_material_conjunction(world,actor,location,operation,*,object_ref=No
            and r.get('location') in (location,'*')
            and r.get('effective_from',0)<=world['clock']
            and (r.get('effective_until') is None or r['effective_until']>=world['clock'])]
-    if not rules:
+    from .institutional_lifecycle import operation_evaluation
+    lifecycle=operation_evaluation(world,location,operation)
+    if not rules and lifecycle is None:
         return {'decision':'NO_ADDITIONAL_RULE','readset':[],
                 'unknown_not_denial':True,'grade':GRADE}
-    evaluations=[]
+    evaluations=[lifecycle] if lifecycle is not None else []
     for rule in rules:
         if type(rule.get('source_ref')) is not str or not rule['source_ref']:
             raise ValueError('UNSOURCED_INSTITUTIONAL_RULE')

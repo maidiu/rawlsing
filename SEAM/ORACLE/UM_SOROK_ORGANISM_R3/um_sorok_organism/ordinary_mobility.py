@@ -47,6 +47,8 @@ def _network(world):
     return n
 
 def route_available(world,origin,destination,mode,clock=None):
+    from .institutional_lifecycle import entry_allowed
+    if origin!=destination and not entry_allowed(world,destination,clock):return False,None
     n=_network(world)
     if n is None:return True,None
     if origin==destination:return True,None

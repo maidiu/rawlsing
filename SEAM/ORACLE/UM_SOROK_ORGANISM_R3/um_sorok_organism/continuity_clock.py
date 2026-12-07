@@ -412,6 +412,9 @@ def next_discontinuity(world, actors, horizon):
         raise ValueError('CONTINUITY_INVALID_WORLD_CLOCK')
     end=clock+horizon
     candidates=[]
+    from .institutional_lifecycle import next_boundary as next_lifecycle_boundary
+    lifecycle=next_lifecycle_boundary(world,horizon)
+    if lifecycle:candidates.append(lifecycle)
     from .material_provisioning import food_production_boundaries,next_institutional_supply_boundary
     supply=next_institutional_supply_boundary(world,horizon)
     if supply:candidates.append(supply)
@@ -543,7 +546,7 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'grade':GRADE}
     if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
                            'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION',
-                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES','RESIDENCE_SETTLEMENT_DUE','PARTICIPANT_SENSORY_PATH_TRANSITION','OCCUPATIONAL_EXPOSURE_SETTLEMENT_BOUNDARY'):
+                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES','RESIDENCE_SETTLEMENT_DUE','PARTICIPANT_SENSORY_PATH_TRANSITION','OCCUPATIONAL_EXPOSURE_SETTLEMENT_BOUNDARY','INSTITUTIONAL_LIFECYCLE_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,

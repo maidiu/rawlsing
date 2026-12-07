@@ -93,6 +93,9 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .institutional_lifecycle import next_boundary as next_lifecycle_boundary
+    lifecycle=next_lifecycle_boundary(world,days)
+    if lifecycle and lifecycle['at']<start_clock+days:raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_LIFECYCLE')
     from .bodily_vulnerability import next_exposure_boundary
     hazard_cut=next_exposure_boundary(world,days)
     if hazard_cut is not None and hazard_cut['at']<start_clock+days:
