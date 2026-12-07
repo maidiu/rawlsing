@@ -114,7 +114,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"})
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -182,7 +182,9 @@ def private_comparison_selection(policy,packet):
 def private_reconstitution_meaning_check(v,match):
     # Semantic material only: the old form is selected, not supplied;
     # neither its historical receipts nor the new form's means are invented.
-    require(exact_keys(v,("form","source_relations")) and exact_keys(match,(),("primary","companion")),
+    require(exact_keys(v,("form","source_relations"),("operation","source_form_refs","source_order"))
+            and v.get("operation","ADD_FORM") in ("ADD_FORM","DIFFERENTIATE")
+            and exact_keys(match,(),("primary","companion")),
             "GEN_PRIVATE_RECONSTITUTION_SHAPE")
     for s in match.values():private_comparison_selector_check(s)
     f=v["form"]
@@ -200,6 +202,15 @@ def private_reconstitution_meaning_check(v,match):
                    ("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES","INHIBITS","SUPPRESSES","COMPETES") for q in rows)
             and len({q["source_form_ref"] for q in rows})==len(rows),
             "GEN_PRIVATE_RECONSTITUTION_RELATIONS")
+    if "source_form_refs" in v:
+        refs=v["source_form_refs"]
+        require(type(refs) is list and 1<=len(refs)<=8 and all(text(q,512) for q in refs)
+                and len(set(refs))==len(refs) and {q["source_form_ref"] for q in rows}<=set(refs),
+                "GEN_PRIVATE_RECONSTITUTION_SOURCE_FORMS")
+    if "source_order" in v:
+        order=v["source_order"]
+        require(type(order) is list and len(order)==2 and all(type(i) is int for i in order)
+                and sorted(order)==[0,1],"GEN_PRIVATE_RECONSTITUTION_SOURCE_ORDER")
 
 def private_reconstitution_candidate(packet,v,match):
     from um_sorok_organism.types import stable_id
@@ -232,7 +243,7 @@ def private_reconstitution_candidate(packet,v,match):
         if k in match and not private_comparison_matches(opts[i],match[k]):return None
     forms=packet.get("actor_forms")
     if type(forms) is not dict:return None
-    refs=[q["source_form_ref"] for q in v["source_relations"]]
+    refs=v.get("source_form_refs",[q["source_form_ref"] for q in v["source_relations"]])
     if (v["form"]["id"] in forms or v["form"]["id"] in refs
             or any(type(forms.get(r)) is not dict or forms[r].get("actor")!=aid for r in refs)):return None
     # The comparison owner already retains exact personally lived episode
@@ -240,9 +251,10 @@ def private_reconstitution_candidate(packet,v,match):
     # actor/event/experience triple, not a reconstructed autobiography.
     prior=[stable_id("personally_lived_genesis_episode",{"actor":aid,"event":q["memory_event_ref"],
                   "experience":q["memory_experience_ref"]}) for q in opts]
-    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
-            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":prior,
-                 "source_form_refs":refs,"private_comparison_ref":rec["id"]},
+    order=v.get("source_order",[0,1])
+    return {"kind":v.get("operation","ADD_FORM"),"form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":[prior[i] for i in order],
+                 "source_form_refs":detached(refs),"private_comparison_ref":rec["id"]},
             "source_links":[{**detached(q),"direction":"FROM_NEW_FORM"} for q in v["source_relations"]]}
 
 # Current receipt constructors are distinct from a list of prospective
@@ -468,6 +480,53 @@ def select_nondeclarative_representation(rule,packet):
     return out
 
 
+TITLE_OPERATIONS=frozenset(("OFFER_OBJECT_TITLE","ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE","WITHDRAW_OBJECT_TITLE"))
+TITLE_RESPONSES=frozenset(("ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE"))
+
+def title_price(v):
+    return type(v) in (int,float) and isfinite(v) and v>=0
+
+def current_title_options(packet,rule,actor,rows):
+    """Consume the existing H49 owner-issued alternative, not title history.
+
+    Received source may be a currently visible terms sign OR an owner-qualified
+    earlier receipt. Do not require reading the sign again, infer a balance,
+    or infer success. All objective settlement remains with the owner.
+    """
+    if packet.get("requesting_actor") is not None:return []
+    access=packet.get("accessible",{})
+    clock=access.get("world_clock")
+    if type(clock) is not int:return []
+    op=rule["action"];out=[]
+    for q in rows:
+        w=q.get("world_request",{});binding=q.get("binding_status")
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock
+                or q.get("grounds_status")!="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
+                or q.get("operation")!=op or w.get("operation")!=op
+                or not text(w.get("material_object_ref"),512) or not text(w.get("addressed_party_ref"),512)
+                or w["addressed_party_ref"]==actor or q.get("project_id") is not None
+                or q.get("not_world_outcome") is not True or not text(q.get("option_id"),512)):
+            continue
+        if op in TITLE_RESPONSES:
+            price=q.get("offered_price")
+            if (binding!="OWN_RECEIVED_LIVE_TITLE_OFFER_NOT_ASSENT"
+                    or not text(q.get("qualified_own_source_cue_ref"),512) or not title_price(price)):continue
+            if "title_price_ceiling" in rule and price>rule["title_price_ceiling"]:continue
+            # Where currently visible, its actual terms cannot contradict the
+            # option. An absent cue is not proof of nonreceipt: owner validates
+            # earlier receipts independently.
+            signs=[c for c in access.get("cues",[]) if type(c) is dict
+                    and c.get("id")==q["qualified_own_source_cue_ref"]]
+            if signs and (len(signs)!=1 or signs[0].get("kind")!="addressed_object_title_offer"
+                    or signs[0].get("private_to")!=actor or signs[0].get("source_actor")!=w["addressed_party_ref"]
+                    or signs[0].get("material_object_ref")!=w["material_object_ref"]
+                    or not title_price(signs[0].get("offered_price")) or signs[0]["offered_price"]!=price):continue
+        elif binding!=("PRESENT_AUTHORIZED_TITLE_OFFER_NOT_ASSENT" if op=="OFFER_OBJECT_TITLE"
+                        else "OWN_ACTUAL_OFFER_MAY_BE_WITHDRAWN"):continue
+        out.append(q)
+    return out
+
+
 def current_received_care_offer(packet,rule,actor,rows):
     """Match a fresh native care alternative to its personally received offer.
     No future offer ID, private world history, or presumed provider assent.
@@ -507,8 +566,20 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer","title_price_ceiling")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if rule["action"] in TITLE_OPERATIONS:
+            o=rule.get("option_match",{})
+            require(rule.get("pool","practical_options")=="practical_options"
+                    and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
+                    and "project_id" not in rule and "speech_intent" not in rule,
+                    "GEN_TITLE_EXACT_OPTION_REQUIRED")
+        if "title_price_ceiling" in rule:
+            require(rule["action"] in TITLE_RESPONSES and title_price(rule["title_price_ceiling"]),
+                    "GEN_TITLE_PRICE_CEILING")
+        if "offered_price" in rule.get("option_match",{}):
+            require(rule["action"] in TITLE_RESPONSES and title_price(rule["option_match"]["offered_price"]),
+                    "GEN_TITLE_EXACT_PRICE")
         if "received_care_offer" in rule:
             m=rule["received_care_offer"];o=rule.get("option_match",{})
             require(rule["action"] in ("ACCEPT_DEPENDENT_CARE","DECLINE_DEPENDENT_CARE")
@@ -1546,6 +1617,9 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if action in TITLE_OPERATIONS:
+                        rows=current_title_options(packet,rule,actor,rows)
+                        self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -2179,7 +2253,9 @@ class CheckpointProvider:
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
                                  "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
-                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi")}
+                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi",
+                                 "request_sha256","wire_attribution","checkpoint_mode","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                 "checkpoint_semantic_response_bytes","checkpoint_native_response_bytes")}
             self.owner.record_checkpoint_update(aid,**rec)
     @staticmethod
     def bind(request,response):

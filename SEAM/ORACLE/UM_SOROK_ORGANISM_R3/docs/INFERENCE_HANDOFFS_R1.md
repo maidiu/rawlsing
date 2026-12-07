@@ -210,3 +210,16 @@ Exact M1 source 37657fae8fef09c5c80bf657d355e903960e634e. H45/H46 already implem
 ## Job 19 — recursive private products and differentiated access
 
 H47/H48 exact owner 37657fae8. PRIVATE_PRODUCT_MEMORY copies the actual comparison's already produced meaning exactly, with semantic cue terms only; no duplicate imagination or invented source. Expose existing complete ACCESS_DECREASE/RESTORE offers in indexed and conditional compilation. No augmentation; private product/motif cases bind actual current comparison or representation receipts and exact selected source witness for decrease. The native owner still qualifies ancestry, chronology and access transitions. Existing H47/H48 recursive and accessibility causal courses preserved with hostile native paths. Execution pending.
+
+## Job 20 — restored recursive product to differentiated operative graph
+
+Extend the existing private-comparison reconstitution compiler to preserve native ADD_FORM or DIFFERENTIATE, the distinct set of cited forms (not just link targets), and either citation order of the two actual compared source episodes. No change to the performed comparison's order or meaning. H47/H48 actual courses now bridge later graph construction as well as retention/accessibility, with H48 differentiated inhibition after optional restoration. No native owner modification or new inference invocation. Execution pending.
+
+
+## Job 21 — H49 title succession, detached owner consumer handoff
+
+Exact M2 f3736f8c0155443484e5476f14790fea17c49063 implements actual title settlement, actor-scoped offer-term projection and title_alternatives. Its pinned runtime/constitution do not yet consume title_alternatives in the independent actor attempt roster. This specialist candidate consumes those existing source rows with exact current actor/clock/operation/object/counterpart and received source qualification. Optional explicit offered-price equality or ceiling is a conditional response, not inferred knowledge of balances or guaranteed purchase. Current indexed live lowering remains exact. Actual H49 native producer and settlement court projects the existing owner alternatives explicitly, then executes research-authored material settlement; no independent runtime integration claim. No owner overwrite, no new material owner, no paid inference. Execution pending.
+
+
+## Durable wire/response-lowering custody (Job 22)
+R38 and historical checkpoint custody retain content-free canonical byte attribution, exact request digest, and semantic/native lowering lengths, with partial or missing receipts explicitly accounted for. Existing continuing-life economics reads these receipts, grouped by owner disposition, without a new ledger or claiming token cost, model adequacy, or counterfactual savings. Budget linkage rejects conflicting independent request digests when supplied. Actual R38 lexical and care tests exercise persistence beyond provider metrics retention. Execution pending at construction.
