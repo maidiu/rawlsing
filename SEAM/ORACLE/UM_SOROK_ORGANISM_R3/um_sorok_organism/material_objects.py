@@ -215,6 +215,9 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
     if origin is not None:
         obj['ordinary_handling']=handling
         obj['ordinary_product_origin']=copy(origin)
+        from .material_afterlife import charter as lifecycle_charter
+        lifecycle=lifecycle_charter(world,obj)
+        if lifecycle:obj['ordinary_lifecycle_digest']=digest(lifecycle)
         obj['objective_labor_history'][0]['ordinary_product_origin']=copy(origin)
     site['stock']=remaining
     world.setdefault('material_objects',{})[ref]=obj
@@ -372,6 +375,11 @@ def resolve_productive_means_application(world,application_ref):
 def material_objects_present(world,location):
     if world.get('sites',{}).get(location,{}).get('ordinary_surface_limits') is not None:
         ordinary_layout(world)
+    # Hidden terminal objects remain source-checkable, not publicly visible.
+    from .material_afterlife import terminal_state
+    for x in world.get('material_objects',{}).values():
+        if type(x) is dict and x.get('location')==location and ('ordinary_product_origin' in x or 'ordinary_terminal_record' in x):
+            terminal_state(world,x)
     objects=[x for x in world.get('material_objects',{}).values()
         if type(x) is dict and x.get('location')==location
         and x.get('visible') is True and type(x.get('id')) is str]
@@ -655,6 +663,8 @@ def validate_ordinary_product(world,obj):
         raise ValueError('ORDINARY_PRODUCT_ACTUAL_PRODUCTION_MISSING')
     from .material_succession import title_state
     title_state(world,obj)
+    from .material_afterlife import terminal_state
+    terminal_state(world,obj)
 
 
 def ordinary_product_alternatives(world,actor,access,option):
@@ -809,10 +819,12 @@ def ordinary_layout(world):
     """
     limits=ordinary_surface_limits(world)
     if not limits:return {},{}
+    from .material_afterlife import terminal_state
     events=[];states={};used={};occupied={}
     for ref,obj in world.get('material_objects',{}).items():
         if 'ordinary_handling' not in obj:continue
-        state=ordinary_object_state(world,obj);states[ref]=state
+        state=ordinary_object_state(world,obj);terminal=terminal_state(world,obj)
+        if terminal is None:states[ref]=state
         c=obj['ordinary_handling'];initial=_ordinary_initial(c)
         clock=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1
         events.append((clock,ref,None,initial))
@@ -820,16 +832,20 @@ def ordinary_layout(world):
             before,after=row['before'],row['after']
             if (before['location'],before['surface'])!=(after['location'],after['surface']):
                 events.append((row['clock'],ref,before,after))
-    events.sort(key=lambda e:(e[0],e[1]));clocks=set()
+        if terminal:events.append((terminal['clock'],ref,state,None))
+    # Expiry follows actual physical acts at the same closing clock.
+    events.sort(key=lambda e:(e[0],e[3] is None,e[1]));clocks=set()
     for clock,ref,before,after in events:
         # Only initial fictional placements can share a clock. Actual
         # independent physical changes each belong to one transaction.
-        if clock>=0 and clock in clocks:raise ValueError('ORDINARY_LAYOUT_AMBIGUOUS_TIME')
-        if clock>=0:clocks.add(clock)
+        if after is not None and clock>=0 and clock in clocks:raise ValueError('ORDINARY_LAYOUT_AMBIGUOUS_TIME')
+        if after is not None and clock>=0:clocks.add(clock)
         if before is not None:
             key=(before['location'],before['surface'])
             if occupied.get(ref)!=key:raise ValueError('ORDINARY_LAYOUT_SOURCE_MISMATCH')
             used[key]-=1
+        if after is None:
+            occupied.pop(ref);continue
         key=(after['location'],after['surface']);occupied[ref]=key
         used[key]=used.get(key,0)+1
         if key in limits and used[key]>limits[key]:raise ValueError('ORDINARY_LAYOUT_CAPACITY_EXCEEDED')
@@ -964,6 +980,7 @@ def ordinary_surface(world,obj,*,close=False):
     """
     if 'ordinary_handling' in obj:
         state=ordinary_object_state(world,obj)
+        if obj.get('visible') is not True:return {}
         features=obj['ordinary_handling']['faces'][state['face']]
     elif 'surface_features' in obj:features=obj['surface_features']
     else:return {}
@@ -1018,6 +1035,7 @@ def advance_material_wear(world,days,start_clock):
     for obj in world.get('material_objects',{}).values():
         if type(obj) is not dict or type(obj.get('id')) is not str:
             continue
+        if obj.get('ordinary_terminal_record') is not None:continue
         old=obj.get('condition')
         if type(old) not in (float,int) or not 0<=old<=1:
             raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
