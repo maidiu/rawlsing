@@ -26,7 +26,7 @@ class LivedRelationCourt(unittest.TestCase):
         p={"actor":{"id":"a"},"experience":{**common,"ref":"ex","perceived_cues":[{"id":"sign","kind":"visitor_speech"}]},
            "evidence_path":{"event":"event"},a:[b],m:[q,r],
            "actual_private_rehearsal_analyst_only":{**common,"id":"comparison","event_ref":"event",
-               "experience_ref":"ex","comparison_sources":[{},{}]}}
+               "experience_ref":"ex","comparison_sources":[{"option":{"memory_ref":"one"}},{"option":{"memory_ref":"two"}}]}}
         items=[{"offer":a,"index":0,"construct":"LIVED_FORM_AFFECT","augment":{"affect_name":"welcome","personal_sense":"ordinary company","course_orientation":"NO_DIRECT_TENDENCY"}},
                {"offer":m,"index":0,"construct":"AFFECTIVE_MOTIF","augment":{"relation":"SUPPORTS","polarity":"APPROACH"}},
                {"offer":m,"index":1,"construct":"AFFECTIVE_MOTIF_REVISION","augment":{"new_relation":"INHIBITS","new_polarity":"WITHHOLD"}}]
@@ -45,6 +45,8 @@ class LivedRelationCourt(unittest.TestCase):
         with self.assertRaises((ValueError,RecursionRefusal)):lower(bad,[items[1]])
         with self.assertRaises((ValueError,RecursionRefusal)):lower(p,[{**items[2],"index":0}])
         self.assertEqual(lower(p,[]),[])
+        with self.assertRaises((ValueError,RecursionRefusal)):
+            lower({**p,"actual_private_rehearsal_analyst_only":None},[items[2]])
         self.assertEqual(lived_relational_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
         self.assertEqual(lived_relational_instructions("development",{}),"")
         self.assertIn("independently optional",lived_relational_instructions("development",p,indexed=True))
@@ -192,7 +194,14 @@ class LivedRelationCourt(unittest.TestCase):
                         def transport(w):
                             self.assertIn("ACTUAL PRIVATE COMPARISON",system(w))
                             self.assertIn("LIVED AFFECT AND RELATIONAL AFTERLIVES",system(w))
-                            req=body(w);p=req["principal_packet"];self.assertEqual(req["principal"],aid)
+                            from um_sorok_organism.live_psychological_llm import expand_live_wire_request,_LIVE_TURN_INSTRUCTIONS
+                            from um_sorok_organism.inference_handoffs import compile_wire
+                            wire=body(w);req=expand_live_wire_request(wire);p=req["principal_packet"];self.assertEqual(req["principal"],aid)
+                            reference,_=compile_wire(profile,"live_conditional_turn",req,_LIVE_TURN_INSTRUCTIONS,req,8192,"max_tokens")
+                            saved=len(canonical(reference).encode())-len(canonical(w).encode())
+                            self.assertGreaterEqual(saved,0)
+                            shared="private_comparison_options" in wire.get("principal_reconstructed_fields",{})
+                            if shared:self.assertIn("ordered_comparison_rows",system(w))
                             # Fixture-controlled selection reads only the
                             # present actor's native selection packet.
                             current=local.propose("actor_attempt",p)
@@ -231,9 +240,10 @@ class LivedRelationCourt(unittest.TestCase):
                                         "Concern about this relational pattern","I feel differently about my earlier relation to company","WITHHOLD")
                             pol={"private_comparison":{"primary":s,"companion":comp,"meaning":current["private_rehearsal_content"]},
                                  "formation":{"base":"NONE","rules":rules},"expression":{"surface":"An ordinary moment."}}
-                            policy_check(pol);reservations.append((len(rules),len(canonical(w).encode())))
+                            policy_check(pol);reservations.append((len(rules),len(canonical(w).encode()),saved,shared))
                             return reply(profile,{"policies":{aid:pol}})
-                        provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport)
+                        provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
+                            compact_structured_packet=True)
                         session=LiveTurnSession(rt,provider,folder/f"{child}-{mode}-{len(calls)}-live.sqlite",sourcefree_attested=True)
                         try:
                             out=session._run(lambda:native_step(rt,aid,*args,**kw))
@@ -245,7 +255,8 @@ class LivedRelationCourt(unittest.TestCase):
                             self.assertEqual(row["conditional_routes"]["private_comparison_selected"],1)
                             self.assertEqual(row["local_semantic_tasks"]["development"],1)
                             self.assertEqual(sum(v for k,v in row["conditional_routes"].items() if k.startswith("typed_")),reservations[0][0])
-                            calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1]})
+                            calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1],
+                                "saved_bytes":reservations[0][2],"comparison_shared":reservations[0][3]})
                             return out
                         finally:session.close()
                     with patch.object(ConstitutiveRuntime,"step",wrapped):
@@ -253,7 +264,9 @@ class LivedRelationCourt(unittest.TestCase):
                     self.assertEqual(len(calls),2 if mode=="no_comparison" else 4 if mode=="twice" else 3)
                     observations.append({"child":child,"mode":mode,"combined_calls":len(calls),
                                          "local_nominations":sum(x["nominations"] for x in calls),
-                                         "wire_bytes":sum(x["wire_bytes"] for x in calls)})
+                                         "wire_bytes":sum(x["wire_bytes"] for x in calls),
+                                         "saved_bytes":sum(x["saved_bytes"] for x in calls),
+                                         "comparison_shared_calls":sum(x["comparison_shared"] for x in calls)})
         print("R23_ACTUAL_COMBINED_PRIVATE "+canonical(observations),flush=True)
 
     def test_reconstitutive_relation_revision_exact_binding(self):
@@ -407,3 +420,26 @@ class LivedRelationCourt(unittest.TestCase):
                     for mode in modes:owner.course(Path(d)/f"{label}-{mode}.db",mode)
                 self.assertGreaterEqual(sum(counts),2)
                 print("R25_PRIVATE_RECONSTITUTION "+canonical({"entrance":label,"courses":len(modes),"bound_candidates":sum(counts)}),flush=True)
+
+    def test_exact_comparison_roster_structured_inverse(self):
+        from um_sorok_organism.live_psychological_llm import (_compile_structured_fields,_expand_structured_fields,
+            _comparison_roster_descriptor)
+        base={"actor":"a","rehearsal_id":"one","memory_ref":"memory","memory_event_ref":"event",
+              "affect_ref":None,"remembered_content_hypothesis":"historically particular meaning "*20,
+              "historical_received_cue_refs":["sign-"+str(i) for i in range(12)]}
+        variant={**copy(base),"rehearsal_id":"two","relation_object":{"source_form_ref":"form"}}
+        different={**copy(base),"rehearsal_id":"three","memory_ref":"different","lived_affect_object":{"form_ref":"felt"}}
+        other={**copy(base),"rehearsal_id":"four","affective_motif_object":{"motif_ref":"motif"}}
+        packet={"actor":{"id":"a"},"private_comparison_options":[base,variant,different,other]}
+        projected,descs=_compile_structured_fields("actor_attempt",packet)
+        d=descs["private_comparison_options"];rows=d["ordered_comparison_rows"]
+        self.assertEqual(rows[1]["base_index"],0);self.assertIn("literal",rows[2]);self.assertEqual(rows[3]["base_index"],0)
+        self.assertEqual(_expand_structured_fields("actor_attempt",projected,descs),packet)
+        self.assertLess(len(canonical({"packet":projected,"descs":descs})),len(canonical({"packet":packet})))
+        for update in ({"base_index":True},{"base_index":1},{"base_index":3},{"object_field":"memory_ref"},{"rehearsal_id":"one"}):
+            bad=copy(descs);bad["private_comparison_options"]["ordered_comparison_rows"][1].update(update)
+            with self.assertRaises(ValueError):_expand_structured_fields("actor_attempt",projected,bad)
+        foreign=copy(packet);foreign["private_comparison_options"][0]["actor"]="other"
+        self.assertIsNone(_comparison_roster_descriptor(foreign))
+        ambiguous=copy(packet);ambiguous["private_comparison_options"].insert(1,{**base,"rehearsal_id":"duplicate-base"})
+        self.assertIsNone(_comparison_roster_descriptor(ambiguous))

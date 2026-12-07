@@ -148,3 +148,15 @@ R21 exact run47751239780 inherited/C16a/H40 material tests pass, new H39 court f
 
 ## R25 — private comparison as source of new operative relation
 Existing H36/H37 actual comparison record is the source, not a fabricated future offer. Optional RECONSTITUTE_RELATION private_construct in existing ConditionalPolicy and indexed development response; semantic new form meaning/cues/links only. Compiler derives current scope, empty direct means, actual comparison ref and prior episode identities from exact two retained source witnesses. Native standing, target historic involvement and bounded adult actual exercise qualification unchanged. Optional conditional primary/companion selectors; no new undertaking, private content disclosure, extra model call or new owner. Actual 11 existing lived/adult entrance courses through indexed lowering, hostile native paths preserved, plus independent binding controls. Execution pending.
+
+
+## R26 — exact current comparison-roster transport economy
+Existing native comparison owner duplicates the same ordinary memory row for typed relation/lived-affect/motif objects. Extend the existing structured-field codec to encode only exact same-actor, earlier literal base plus distinct option id and single typed object. Full canonical inverse, actual complete body size gate, no history pruning or merged options; grammar only when used. Exact hostile reference/actor/duplicate tests and actual R23 joined live court compares full compiled reference body with projected body, no additional inference invocation. Content-free attribution counts current comparison fields. No claim of model adequacy or paid token/cost savings. Execution pending.
+
+### R26a exact comparison binding hardening
+For lived affect from private comparison and mutable motif revision, bind the actual current performed comparison receipt (actor,event,experience,clock,location and two-source roster), not just its issued basis ref. Strict received sign list for direct reconstitutive revision. No native admission change or widened access. Hostile absent receipt test. R22 earlier exact execution retains same corrected R21 acquisition/revision-flag adverse. Final run pending.
+
+
+## R26 concurrent receiving
+
+Exact second parent 1cfa440924aed69be02de5ee110d5241f9da7bce. Preserve independent situated roster projection and current principal ABI while receiving R26 comparison-variant codec and R26a common actual-comparison witness helper. Combined projection preserves both reconstruction grammars when composed; full canonical inverse and complete wire size gate remain. Prior e0d432ce and 5402a5bf full regression jobs now GREEN (47749022837 and 47750916059); cdd40ea2 focused GREEN, full running. Exact joined execution pending.

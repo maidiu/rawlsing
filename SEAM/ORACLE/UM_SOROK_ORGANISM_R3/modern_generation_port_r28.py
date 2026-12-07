@@ -777,6 +777,16 @@ def lived_relational_meaning_check(kind,v):
         require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
                 "GEN_AFFECTIVE_MOTIF_MEANING")
 
+def _current_actual_comparison(packet,ref):
+    """Bind only the already performed owner record, never a remembered
+    hypothesis or the earlier selection packet."""
+    e=packet.get("experience",{});rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    a=packet.get("actor",{}).get("id");event=packet.get("evidence_path",{}).get("event")
+    return (text(ref,512) and rec.get("id")==ref and rec.get("actor")==a==e.get("actor")
+            and rec.get("event_ref")==event and rec.get("experience_ref")==e.get("ref")
+            and rec.get("clock")==e.get("clock") and rec.get("location")==e.get("location")
+            and type(rec.get("comparison_sources")) is list and len(rec["comparison_sources"])==2)
+
 def lived_relational_candidate(kind,q,v,packet):
     # Only binding of an actually issued owner offer. No reconstruction of
     # comparison, affect, historical standing, or current recruitment.
@@ -804,9 +814,10 @@ def lived_relational_candidate(kind,q,v,packet):
                     or rec.get("actor")!=a or rec.get("experience_ref")!=e["ref"]):return None
         elif (witness.get("kind") not in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION")
                 or witness.get("source_directly_recruited") is not True
-                or not receipt.get("received_signs")
-                or not all(any(c.get("id")==q.get("ref") for c in e.get("perceived_cues",[]) if type(c) is dict)
-                           for q in receipt["received_signs"] if type(q) is dict)):return None
+                or type(receipt.get("received_signs")) is not list or not receipt["received_signs"]
+                or not all(type(q) is dict and text(q.get("ref"),512) and
+                           any(c.get("id")==q["ref"] for c in e.get("perceived_cues",[]) if type(c) is dict)
+                           for q in receipt["received_signs"])):return None
         return {"kind":"REVALUE_RELATION","relation_id":b["relation_ref"],
                 "reconstitution_basis_ref":q["basis_ref"],"new_relation":v["new_relation"]}
     if (type(b) is not dict or not text(a) or e.get("actor")!=a or b.get("actor")!=a
@@ -815,12 +826,6 @@ def lived_relational_candidate(kind,q,v,packet):
         return None
     event=packet.get("evidence_path",{}).get("event")
     if not text(event,512):return None
-    def actual_comparison(ref):
-        rec=packet.get("actual_private_rehearsal_analyst_only") or {}
-        return (text(ref,512) and rec.get("id")==ref and rec.get("actor")==a
-                and rec.get("event_ref")==event and rec.get("experience_ref")==e["ref"]
-                and rec.get("clock")==e["clock"] and rec.get("location")==e.get("location")
-                and type(rec.get("comparison_sources")) is list and len(rec["comparison_sources"])==2)
     if kind=="LIVED_FORM_AFFECT":
         if (b.get("formation_source")!="LIVED_FORM_AFFECT"
                 or b.get("current_event_ref")!=event or b.get("current_experience_ref")!=e["ref"]
@@ -831,7 +836,7 @@ def lived_relational_candidate(kind,q,v,packet):
                        and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
                        for c in e.get("perceived_cues",[])):return None
         elif b.get("source_kind")=="PRIVATE_COMPARISON":
-            if not actual_comparison(b.get("private_comparison_ref")):return None
+            if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
         else:return None
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
     expected="ACQUIRE_RELATIONAL_MOTIF" if kind=="AFFECTIVE_MOTIF" else "REORGANIZE_RELATIONAL_MOTIF"
@@ -840,7 +845,7 @@ def lived_relational_candidate(kind,q,v,packet):
             or b.get("not_self_known_motive_or_permission" if kind=="AFFECTIVE_MOTIF_REVISION"
                      else "not_conscious_reason_or_permission") is not True):return None
     if kind=="AFFECTIVE_MOTIF_REVISION":
-        if not text(b.get("motif_ref"),512) or not actual_comparison(b.get("comparison_ref")):return None
+        if not text(b.get("motif_ref"),512) or not _current_actual_comparison(packet,b.get("comparison_ref")):return None
         old=b.get("previous_effect",{})
         if old.get("relation")==v["new_relation"] and old.get("polarity")==v["new_polarity"]:return None
         return {"kind":expected,"motif_id":b["motif_ref"],

@@ -125,7 +125,74 @@ _STRUCTURED_RULES=(
 )
 
 
+# The existing comparison owner offers typed variants of the same
+# previously offered ordinary memory row. Share only that exact common
+# representation, within this one actor and one current option roster.
+_COMPARISON_VARIANT_FIELDS=frozenset(("relation_object","lived_affect_object","affective_motif_object"))
+_COMPARISON_STRUCTURED_RULES=(
+    " For reconstructed private_comparison_options, read ordered_comparison_rows in order. "
+    "Each literal is one complete original option. Each row with base_index copies the earlier "
+    "literal ordinary-memory row at that zero-based index, replaces rehearsal_id, and adds the "
+    "single named typed object field with its exact object value. No other field changes. "
+    "Variants of the same memory do not constitute distinct historical occurrences. "
+    "These are still distinct offered options, not added actor knowledge or permission."
+)
+
+def _comparison_roster_descriptor(packet):
+    rows=packet.get("private_comparison_options")
+    aid=packet.get("actor",{}).get("id")
+    if (type(rows) is not list or not rows or type(aid) is not str or not aid
+            or any(type(r) is not dict or r.get("actor")!=aid or type(r.get("rehearsal_id")) is not str
+                   or not r["rehearsal_id"] for r in rows)
+            or len({r["rehearsal_id"] for r in rows})!=len(rows)):return None
+    out=[];bases={};count=0
+    for i,r in enumerate(rows):
+        fields=_COMPARISON_VARIANT_FIELDS&set(r)
+        if not fields and r.get("affect_ref") is None:
+            key=canonical({k:v for k,v in r.items() if k!="rehearsal_id"})
+            bases.setdefault(key,[]).append(i)
+        elif len(fields)==1:
+            field=next(iter(fields))
+            key=canonical({k:v for k,v in r.items() if k not in ("rehearsal_id",field)})
+            candidates=bases.get(key,[])
+            if len(candidates)==1 and type(r[field]) is dict and r[field]:
+                desc={"base_index":candidates[0],"rehearsal_id":r["rehearsal_id"],
+                      "object_field":field,"object":copy(r[field])}
+                if len(canonical(desc).encode("utf-8"))<len(canonical({"literal":r}).encode("utf-8")):
+                    out.append(desc);count+=1;continue
+        out.append({"literal":copy(r)})
+    return {"ordered_comparison_rows":out} if count else None
+
+def _expand_comparison_roster(packet,descriptor):
+    if type(descriptor) is not dict or set(descriptor)!={"ordered_comparison_rows"}:
+        raise ValueError("INVALID_COMPARISON_DESCRIPTOR")
+    items=descriptor["ordered_comparison_rows"];aid=packet.get("actor",{}).get("id")
+    if type(items) is not list or not items or type(aid) is not str or not aid:
+        raise ValueError("INVALID_COMPARISON_ROSTER")
+    rows=[];bases=set();ids=set()
+    for i,item in enumerate(items):
+        if type(item) is not dict:raise ValueError("INVALID_COMPARISON_ROW")
+        if set(item)=={"literal"}:
+            r=copy(item["literal"])
+            if type(r) is not dict:raise ValueError("INVALID_COMPARISON_LITERAL")
+            if not (_COMPARISON_VARIANT_FIELDS&set(r)) and r.get("affect_ref") is None:bases.add(i)
+        elif set(item)=={"base_index","rehearsal_id","object_field","object"}:
+            base=item["base_index"];field=item["object_field"]
+            if (type(base) is not int or base not in bases or type(field) is not str
+                    or field not in _COMPARISON_VARIANT_FIELDS or type(item["object"]) is not dict
+                    or not item["object"]):
+                raise ValueError("INVALID_COMPARISON_VARIANT")
+            r={**copy(rows[base]),"rehearsal_id":item["rehearsal_id"],field:copy(item["object"])}
+        else:raise ValueError("INVALID_COMPARISON_ROW_FIELDS")
+        rid=r.get("rehearsal_id")
+        if r.get("actor")!=aid or type(rid) is not str or not rid or rid in ids:
+            raise ValueError("INVALID_COMPARISON_ACTOR_OR_ID")
+        rows.append(r);ids.add(rid)
+    return rows
+
 def _structured_value(task,packet,field,descriptor):
+    if task=="actor_attempt" and field=="private_comparison_options":
+        return _expand_comparison_roster(packet,descriptor)
     if task=="actor_attempt" and field in ("practical_options","possible_end_trials"):
         if descriptor!="FROM_ORDERED_OPTIONS":
             raise ValueError("INVALID_STRUCTURED_OPTION_DESCRIPTOR")
@@ -161,6 +228,8 @@ def _compile_structured_fields(task,packet):
     fields={}
     if task=="actor_attempt":
         fields={k:"FROM_ORDERED_OPTIONS" for k in ("practical_options","possible_end_trials")}
+        comparison=_comparison_roster_descriptor(packet)
+        if comparison is not None:fields["private_comparison_options"]=comparison
     elif task=="development":
         try:
             forms=_packet_field(packet,("selected_constitution","recruited"))
@@ -239,7 +308,7 @@ def _semantic_packet_profile(task,packet):
             elif key=="situated":
                 group="operative_projection"
             elif key in ("options","practical_options","possible_end_trials",
-                         "private_rehearsal_options","undertaking_attention_options",
+                         "private_rehearsal_options","private_comparison_options","undertaking_attention_options",
                          "correspondence_attention_options","focal_encounter_options"):
                 group="practical_offer_fields"
         elif task=="development":
@@ -789,11 +858,12 @@ class ExplicitJSONLLMProvider:
                     path=tuple(field.split("."))
                     del _packet_field(trial_body["actor_source_packet"],path[:-1])[path[-1]]
                 trial_body["reconstructed_fields"]=descriptions
-                trial=request(instructions+_STRUCTURED_RULES,trial_body)
+                rules=_STRUCTURED_RULES+(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in descriptions else "")
+                trial=request(instructions+rules,trial_body)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     body=trial_body
-                    instructions+=_STRUCTURED_RULES
+                    instructions+=rules
                     if receipt is not None:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
@@ -1232,7 +1302,7 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
         from .types import digest
         return digest({"abi":"COMBINED_LIVE_V1","instructions":_LIVE_TURN_INSTRUCTIONS,
                        "exact_rules":_LIVE_EXACT_RULES,"alias_rules":_ALIAS_RULES,
-                       "structured_rules":_STRUCTURED_RULES})
+                       "structured_rules":_STRUCTURED_RULES,"comparison_rules":_COMPARISON_STRUCTURED_RULES})
 
     def call(self,request):
         receipt={"task":"live_conditional_turn","transport":"MOCK" if self._transport is not None else "HTTPS",
@@ -1276,7 +1346,8 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             if projection!=request:
                 if canonical(expand_live_wire_request(projection))!=body:
                     raise ValueError("LIVE_EXACT_PROJECTION_NOT_REVERSIBLE")
-                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES)
+                comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in projection.get("principal_reconstructed_fields",{}) else "")
+                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES+comparison_rules)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     receipt["packet_variant"]="ACTOR_TIPS_EXACT_PRINCIPAL"
@@ -1293,7 +1364,8 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
                     candidate["principal_situated_rosters"]=banks
                     if canonical(expand_live_wire_request(candidate))!=body:
                         raise ValueError("LIVE_SITUATED_PROJECTION_NOT_REVERSIBLE")
-                    rules=_LIVE_TURN_INSTRUCTIONS+(_LIVE_EXACT_RULES if seed!=request else "")+_LIVE_SITUATED_ROSTER_RULES
+                    comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in candidate.get("principal_reconstructed_fields",{}) else "")
+                    rules=_LIVE_TURN_INSTRUCTIONS+(_LIVE_EXACT_RULES if seed!=request else "")+comparison_rules+_LIVE_SITUATED_ROSTER_RULES
                     trial=wire_req(candidate,rules)
                     if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                         req=trial
