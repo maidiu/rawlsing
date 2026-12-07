@@ -1124,6 +1124,7 @@ _CONSTITUTIVE_LOCAL_ROUTES=frozenset((
     "receipt_focal_memory","receipt_undertaking_memory","receipt_correspondence_memory","receipt_construct_unmet",
     "checkpoint_current_guard_unmet","checkpoint_recruited_form_guard_met","checkpoint_recruited_form_guard_unmet",
     "receipt_material_exercise_form","checkpoint_received_care_offer_matched","checkpoint_received_care_offer_unmet",
+    "checkpoint_title_option_matched","checkpoint_title_option_unmet",
     "receipt_private_product_memory","memory_access_offer_unmet","memory_access_decrease_nominated","memory_access_restore_nominated",
     "checkpoint_current_project_rank","checkpoint_project_rank_tie_or_absent",
     "option_not_unique_or_absent","project_not_currently_offered",

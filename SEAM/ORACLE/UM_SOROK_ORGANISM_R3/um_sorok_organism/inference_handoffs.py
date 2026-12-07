@@ -741,6 +741,16 @@ def prompt(profile, task, packet, incumbent):
             "This is only the provider's independently selected response; separate actual guardian offer, expiry, refusal, "
             "grant, transfer and material settlement remain native. A household contribution does not establish a shared psyche. "
             "Fall through when absent or ambiguous; no compulsory contribution or assent.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nMATERIAL TITLE SUCCESSION. For an actual issued OFFER_OBJECT_TITLE, ACCEPT_OBJECT_TITLE, "
+            "DECLINE_OBJECT_TITLE or WITHDRAW_OBJECT_TITLE use the existing exact practical option with "
+            "grounds_status ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE, particular object and counterpart. "
+            "An independently authored future response rule may match the actual offered_price or specify "
+            "title_price_ceiling, conditional on an actually received owner-qualified terms option. "
+            "This ceiling is a chosen condition, not knowledge of hidden balances or a utility law. "
+            "No offered title, current price, receipt or assent is inferred when the native owner has issued no such option. "
+            "The offer, decline, withdrawal, actual payment and accepted title are separate occurrences; "
+            "prior production, material condition and common use are not erased. No automatic purchase or shared motive.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
