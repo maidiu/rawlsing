@@ -1,0 +1,47 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R8",
+  "base_carrier_commit": "f305435ba5cb0265608fa0f2d424bfe7a7f19fed",
+  "base_replay_index": "H01_RESIDUAL_R7/REPLAY.json",
+  "base_package_sha256": "fcf9ba0d20359865446eb9a0321b4ad301e2e30e553323d31ad47a516fcef182",
+  "base_manifest_sha256": "58e2d221df09d3c71f62363f7bd6823d273758d260144e54a5d9e34961af20f0",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R8_replay_inputs.zip",
+    "bytes": 2508010,
+    "sha256": "99f1a6cf51d4891ec6baa5bf5abdf28b8c35c46c431b549fa0b095374a903da3",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "707f0c7a193b201a63727235751380c5a1a39474"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "5a18f9a51dc5d11a6b0e1ec6cd1c67695dba28cd"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "518dd0228a314cac604eb3edc03e55e8f1d747cc"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "b8e81c22b0cd6549175bfd10360d9415980547c7"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 156010,
+        "git_blob": "c30cccdfe9dd293d2b18a579ea4633424982c44d"
+      }
+    ]
+  },
+  "successor_package_sha256": "bbeb6887879c3088438fb3787e421f82ae8605d5e4e25cdf807a260c2f2cec66",
+  "successor_manifest_sha256": "b53029b0022197391c4530d104b3f201a0784930905dfd5e5f9fb7386e88a9f5",
+  "successor_db_sha256": "def585dafdf0ff0a32470538a164565f4e667a55acc96b624a995aba91ee87fd",
+  "bytes": 48168827,
+  "payloads": 986,
+  "invocation": "Reconstruct R7 per its REPLAY.json; extract authenticated R7 into clean directory. Concatenate inputs-000.bin through inputs-004.bin in order, verify archive SHA256, extract inputs into work directory. Run python -B apply_h01_residual_r8.py . successor.zip; verify successor hashes and all payloads. Observed Python 3.13.5, SQLite 3.46.1, zlib 1.3.1; hosted/other-account execution not verified.",
+  "verification": "Two clean local transactions, all 986 payloads authenticated, full remote Drive byte readback exact. Fresh detached reciprocal H33 M1/H32 M2 181-path projection six methods each mode; archived execution, not fresh test execution during replay or compound causal proof."
+}
