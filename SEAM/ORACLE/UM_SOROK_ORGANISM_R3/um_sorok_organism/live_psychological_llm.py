@@ -1308,6 +1308,15 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             self._record_profile_wire("live_conditional_turn",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
+            if "principal_selection" in data:
+                if self.inference_profile is None or not self.inference_profile.live_principal_scaffold:
+                    raise ValueError("LIVE_PRINCIPAL_ABI_NOT_ENABLED")
+                from .inference_handoffs import expand_live_principal_selection
+                from .types import digest
+                receipt["live_semantic_response_sha256"]=digest(data)
+                data=expand_live_principal_selection(request,data)
+                receipt["live_native_response_sha256"]=digest(data)
+                receipt["live_response_abi"]="CURRENT_PRINCIPAL_SELECTION_V1"
             if (not {"policies"}<=set(data)<={"policies","private_rehearsal"}
                     or type(data["policies"]) is not dict):
                 raise ValueError("LIVE_TURN_RESPONSE_SHAPE")

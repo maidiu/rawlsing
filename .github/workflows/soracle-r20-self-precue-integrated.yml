@@ -113,6 +113,14 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH/tests"
           python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+      - name: Current principal one-response selection
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_R38: '1'
+        run: |
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_live_principal_selection.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_live_principal_selection.py' -v
       - name: Isolated indexed affective handoff lowering
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |

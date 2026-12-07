@@ -124,3 +124,8 @@ R20b full 938 per mode and H40 M2 actual 15 ticks/9 material intervals/zero sema
 ## Attention, memory, private end and independent trial (candidate)
 
 Consolidate focal, undertaking and correspondence MEMORY into one receipt-bound compiler with distinct owner keys and matching conditions. Actual selected ORIENT, actor-local experienced receipt and exact analyst offer must agree; unread/unattended/stale/foreign content remains unavailable. Existing NOTICE_END/TAKE_UP_END conditional private-possible-end rules also become available as isolated decision items through the same compiler, no second implementation. Fixed H40 overlay reuses actual R26/R29 owner tests (human pledge, independent time, absence, later private recollection/optional REST trial; correspondence delivery/open/decline/revoke/forgery), preserving native owner decisions and outcomes. No model calls added, no independent authority, execution pending.
+
+
+## Current principal selection inside combined one-response live turns (candidate)
+
+Opt-in live_principal_scaffold lowers one exact present principal roster selection (including private comparison/rehearsal and attentional routes) plus explicit formation/expression and separate peer policies into the existing ConditionalPolicy map. Reuses native option match allowlist, preflights full native actor_attempt response equality on the exact original packet, refuses unrepresentable/foreign/ambiguous choices, and preserves full policy escape. No current index in future historical policies, no new live owner, no new call or world authority. Actual R38 lexical revaluation and independently reciprocal care/refusal courts use both mock provider codecs and preserve owner native custody, cold continuation and call count. Execution pending.

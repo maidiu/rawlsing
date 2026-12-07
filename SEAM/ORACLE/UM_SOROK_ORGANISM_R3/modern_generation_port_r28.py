@@ -113,6 +113,8 @@ def subset(row, match):
 
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
+ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -303,8 +305,7 @@ def policy_check(policy):
             continue
         if "option_match" in rule:
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
-                    set(rule["option_match"])<= {"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
+                    set(rule["option_match"])<= ACTION_OPTION_MATCH_FIELDS,
                     "GEN_ACTION_MATCH")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and

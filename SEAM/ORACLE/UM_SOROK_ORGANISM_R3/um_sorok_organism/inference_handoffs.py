@@ -315,9 +315,12 @@ class InferenceProfile:
     actor_attempt_scaffold: bool = False
     affective_history_scaffold: bool = False
     continuing_selection_scaffold: bool = False
+    live_principal_scaffold: bool = False
     development_offer_scoped_contracts: bool = False
 
     def __post_init__(self):
+        if type(self.live_principal_scaffold) is not bool:
+            raise ValueError("HANDOFF_LIVE_PRINCIPAL_SCAFFOLD_FLAG")
         if type(self.continuing_selection_scaffold) is not bool:
             raise ValueError("HANDOFF_CONTINUING_SELECTION_SCAFFOLD_FLAG")
         if type(self.affective_history_scaffold) is not bool:
@@ -1225,10 +1228,112 @@ def expand_actor_attempt_selection(packet, response):
     return lowered
 
 
+
+def live_principal_index_instructions(packet):
+    rosters=actor_attempt_index_instructions(packet.get("principal_packet",{}))
+    if not rosters:return ""
+    return ("\nCURRENT PRINCIPAL SELECTION ABI (optional). For an actual currently issued "
+        "principal option, you may instead return {principal_selection:{selection:{roster,index,"
+        "companion_index?},speech_intent?,private_rehearsal_content?},principal_policy:{formation?,expression?},"
+        "other_policies?:[{actor,policy}]}. All indices refer to the complete decoded principal_packet, "
+        "never a peer's roster or future checkpoint. principal_policy must not contain an alternative "
+        "action or private-selection rule. Supply separately chosen peer policies only for issued peer_tips "
+        "actors; this is not their consent or shared knowledge. The computer converts the selected current "
+        "row to the existing uniquely matching ConditionalPolicy and verifies the exact native selection. "
+        "If a choice cannot be expressed uniquely or needs richer purposes/ranking/conditional alternatives, "
+        "use the ordinary policies map instead. No automatic retry, no new capability or inferred outcome. "
+        "The existing formation/expression policy and actual native settlement remain authoritative."
+        +rosters)
+
+
+def _comparison_policy_match(row):
+    from modern_generation_port_r28 import COMPARISON_OBJECTS
+    if type(row.get("memory_ref")) is not str:raise ValueError("LIVE_COMPARISON_SOURCE")
+    m={"memory_ref":row["memory_ref"],"object_kind":"MEMORY"}
+    objects=[]
+    for kind,(key,subkey) in COMPARISON_OBJECTS.items():
+        raw=row.get(key)
+        ref=raw.get(subkey) if subkey is not None and type(raw) is dict else raw if subkey is None else None
+        if type(ref) is str and ref:objects.append((kind,ref))
+    if len(objects)>1:raise ValueError("LIVE_COMPARISON_OBJECT_AMBIGUOUS")
+    if objects:m.update(object_kind=objects[0][0],object_ref=objects[0][1])
+    return m
+
+
+def expand_live_principal_selection(request,response):
+    """Exact lowering to R38's existing actor-local policy map, no owner edit.
+
+    The already-issued current selection is distinct from future conditional
+    plans. Use the original principal packet, not a lossy projection or peers.
+    Preflight existing ConditionalPolicy against that exact same native packet;
+    reject if its complete response cannot represent the chosen option.
+    """
+    from modern_generation_port_r28 import (ConditionalPolicy,policy_check,
+        ACTION_OPTION_MATCH_FIELDS,ATTENTION_POLICY_POOLS)
+    if (type(response) is not dict or not {"principal_selection","principal_policy"}<=set(response)
+            or set(response)-{"principal_selection","principal_policy","other_policies"}):
+        raise ValueError("LIVE_PRINCIPAL_RESPONSE_FIELDS")
+    principal=request.get("principal");p=request.get("principal_packet")
+    peers=request.get("peer_tips")
+    if (type(principal) is not str or not principal or type(p) is not dict
+            or p.get("actor",{}).get("id")!=principal or type(peers) is not dict
+            or principal in peers or p.get("requesting_actor") is not None):
+        raise ValueError("LIVE_PRINCIPAL_PACKET")
+    semantic=response["principal_selection"];policy=copy(response["principal_policy"])
+    if (type(semantic) is not dict or "selection" not in semantic
+            or set(semantic)-{"selection","speech_intent","private_rehearsal_content"}
+            or type(policy) is not dict or set(policy)-{"formation","expression"}):
+        raise ValueError("LIVE_PRINCIPAL_SELECTION_FIELDS")
+    native=expand_actor_attempt_selection(p,{"task":"actor_attempt",**semantic})
+    select=semantic["selection"];pool=select["roster"];row=p[pool][select["index"]]
+    if pool=="private_comparison_options":
+        if set(semantic)!={"selection","private_rehearsal_content"}:
+            raise ValueError("LIVE_PRINCIPAL_COMPARISON_CONTENT")
+        companion=p[pool][select["companion_index"]]
+        policy["private_comparison"]={"primary":_comparison_policy_match(row),
+            "companion":_comparison_policy_match(companion),"meaning":semantic["private_rehearsal_content"]}
+    elif pool=="private_rehearsal_options":
+        if set(semantic)!={"selection","private_rehearsal_content"}:
+            raise ValueError("LIVE_PRINCIPAL_REHEARSAL_CONTENT")
+        rule={"affect":"NONE" if row.get("affect_ref") is None else "REQUIRED",
+              "meaning":semantic["private_rehearsal_content"],
+              "memory_ref":row["memory_ref"],"memory_event_ref":row["memory_event_ref"]}
+        if row.get("affect_ref") is not None:rule["affect_ref"]=row["affect_ref"]
+        policy["private_rehearsal"]=rule
+    elif pool in ATTENTION_POLICY_POOLS:
+        if set(semantic)!={"selection"}:raise ValueError("LIVE_PRINCIPAL_ATTENTION_CONTENT")
+        _,fields=ATTENTION_POLICY_POOLS[pool]
+        m={k:row[k] for k in sorted(fields&set(row)) if type(row[k]) is str and row[k]}
+        policy["actions"]=[{"action":"ORIENT","pool":pool,"option_match":m}]
+    else:
+        if set(semantic)-{"selection","speech_intent"}:raise ValueError("LIVE_PRINCIPAL_PRACTICAL_CONTENT")
+        m={k:copy(row[k]) for k in sorted(ACTION_OPTION_MATCH_FIELDS&set(row))}
+        rule={"action":row["operation"],"pool":pool,"option_match":m}
+        if "speech_intent" in semantic:rule["speech_intent"]=semantic["speech_intent"]
+        policy["actions"]=[rule]
+    policy_check(policy)
+    policies={principal:policy}
+    other=response.get("other_policies",[])
+    if type(other) is not list or len(other)>len(peers):
+        raise ValueError("LIVE_PRINCIPAL_PEER_POLICIES")
+    for q in other:
+        if (type(q) is not dict or set(q)!={"actor","policy"} or type(q["actor"]) is not str
+                or q["actor"] not in peers or q["actor"] in policies):
+            raise ValueError("LIVE_PRINCIPAL_FOREIGN_OR_DUPLICATE_PEER")
+        policy_check(q["policy"]);policies[q["actor"]]=copy(q["policy"])
+    # Exact original native proposal, not merely the same operation.
+    compiled=ConditionalPolicy(policies).propose("actor_attempt",p)
+    if canonical(compiled)!=canonical(native):
+        raise ValueError("LIVE_PRINCIPAL_SELECTION_NOT_REPRESENTABLE")
+    return {"policies":policies}
+
+
 def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
     if task=="actor_attempt" and profile.actor_attempt_scaffold:
         instructions+=actor_attempt_index_instructions(packet)
+    if task=="live_conditional_turn" and profile.live_principal_scaffold:
+        instructions+=live_principal_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.
     if task=="developmental_checkpoint":
         if "checkpoint_context_references" in body and _CHECKPOINT_CONTEXT_REUSE_RULES not in instructions:
