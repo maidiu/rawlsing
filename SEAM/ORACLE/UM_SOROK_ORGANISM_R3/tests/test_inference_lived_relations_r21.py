@@ -22,7 +22,7 @@ class LivedRelationCourt(unittest.TestCase):
             "mediated_action":"CARE","not_conscious_reason_or_permission":True}}
         r={"kind":"REORGANIZE_RELATIONAL_MOTIF","basis_ref":"rev","basis":{**common,
             "event_ref":"event","experience_ref":"ex","motif_ref":"motif","comparison_ref":"comparison",
-            "previous_effect":{"relation":"SUPPORTS","polarity":"APPROACH"},"not_conscious_reason_or_permission":True}}
+            "previous_effect":{"relation":"SUPPORTS","polarity":"APPROACH"},"not_self_known_motive_or_permission":True}}
         p={"actor":{"id":"a"},"experience":{**common,"ref":"ex","perceived_cues":[{"id":"sign","kind":"visitor_speech"}]},
            "evidence_path":{"event":"event"},a:[b],m:[q,r]}
         items=[{"offer":a,"index":0,"construct":"LIVED_FORM_AFFECT","augment":{"affect_name":"welcome","personal_sense":"ordinary company","course_orientation":"NO_DIRECT_TENDENCY"}},

@@ -95,3 +95,6 @@ Extend the exact H39 owner court through existing R38 LiveTurnSession custody on
 
 ## R24 — revision of previously reconstituted relation
 Existing H40 M1 historical_formation owner issues exact situated or actual private relation-comparison revision basis. New semantic-only RECONSTITUTIVE_RELATION_REVISION lowers the allowed new relation, preserving exact prior source, scope and native prefix qualification. Distinct from motif revision and affective valuation. Hostile fixture and actual H39 two-life relation comparison with ACTIVATES revision, prior RECRUITS retained, both codec mocks. No new owner, call or paid inference. Execution pending.
+
+### R24a correction
+R21 exact run47751239780 inherited/C16a/H40 material tests pass, new H39 court failed during forged-affect rollback because compiler refused valid neighboring motif revision first. Actual H40 revision basis uses not_self_known_motive_or_permission, not acquisition flag; bind its exact own flag. R24 validator uses existing RELATIONS plus issued allowed_relations, avoiding a new-ancestor-only import on old specialist baseline. Preserve original adverse and rerun.

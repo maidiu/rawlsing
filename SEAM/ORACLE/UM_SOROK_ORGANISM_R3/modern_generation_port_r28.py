@@ -621,9 +621,10 @@ def lived_relational_meaning_check(kind,v):
                 and v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),
                 "GEN_LIVED_AFFECT_MEANING")
     elif kind=="RECONSTITUTIVE_RELATION_REVISION":
-        from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+        # Current owner offers constrain the relation subset; older
+        # specialist ancestors do not yet have that owner constant.
         require(exact_keys(v,("new_relation",)) and type(v["new_relation"]) is str
-                and v["new_relation"] in RECONSTITUTIVE_RELATIONS,"GEN_RECONSTITUTIVE_RELATION_MEANING")
+                and v["new_relation"] in RELATIONS,"GEN_RECONSTITUTIVE_RELATION_MEANING")
     else:
         keys=("relation","polarity") if kind=="AFFECTIVE_MOTIF" else ("new_relation","new_polarity")
         require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
@@ -683,7 +684,8 @@ def lived_relational_candidate(kind,q,v,packet):
     expected="ACQUIRE_RELATIONAL_MOTIF" if kind=="AFFECTIVE_MOTIF" else "REORGANIZE_RELATIONAL_MOTIF"
     if (q.get("kind")!=expected or not text(q.get("basis_ref"),512)
             or b.get("event_ref")!=event or b.get("experience_ref")!=e["ref"]
-            or b.get("not_conscious_reason_or_permission") is not True):return None
+            or b.get("not_self_known_motive_or_permission" if kind=="AFFECTIVE_MOTIF_REVISION"
+                     else "not_conscious_reason_or_permission") is not True):return None
     if kind=="AFFECTIVE_MOTIF_REVISION":
         if not text(b.get("motif_ref"),512) or not text(b.get("comparison_ref"),512):return None
         old=b.get("previous_effect",{})
