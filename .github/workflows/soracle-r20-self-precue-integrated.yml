@@ -98,7 +98,7 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
       - uses: actions/checkout@v4
         with:
-          ref: a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e
+          ref: a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e0
           path: r19-h40
           persist-credentials: false
       - name: Fixed H40 independent material owner interval evidence
@@ -106,7 +106,7 @@ jobs:
         env:
           R19_REQUIRE_H40: '1'
         run: |
-          test "$(git rev-parse HEAD)" = "a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e"
+          test "$(git rev-parse HEAD)" = "a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e0"
           root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
           cp "$root/um_sorok_organism/inference_lab.py" um_sorok_organism/inference_lab.py
           cp "$root/tests/test_inference_native_window_r19.py" tests/test_inference_native_window_r19.py
