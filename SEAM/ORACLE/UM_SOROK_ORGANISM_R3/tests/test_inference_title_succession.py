@@ -78,7 +78,11 @@ class TitleHandoffCourt(unittest.TestCase):
                 def packet(actor):
                     w=r.ledger.world()[1];a=r.ledger.actor(actor)[1];access=actor_access(a,w)
                     offers=projected_title_opportunities(a,w,access)
-                    access=replace(access,cues=access.cues+offers)
+                    # C24 consumes this exact owner projection natively. Preserve
+                    # the detached C23 court without duplicating issued options.
+                    native=[c for c in access.cues if c.get('kind')=='actor_object_title_opportunity']
+                    if native:self.assertEqual(native,offers)
+                    else:access=replace(access,cues=access.cues+offers)
                     const=materialize(a,w)
                     rows=[q for op in ("OFFER_OBJECT_TITLE","ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE","WITHDRAW_OBJECT_TITLE")
                           for q in title_alternatives(const,access,op)]
