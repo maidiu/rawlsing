@@ -441,6 +441,7 @@ class ExplicitJSONLLMProvider:
             "from this actor's received signs, prior_episode_refs from the supplied "
             "lived genesis witnesses, and source_form_refs from prior actor_forms. "
             "All three reference collections are lists, prior lists may be empty. "
+            "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "
             "Optional source_links list of source_form_ref and relation explicitly "
             "reorganizes native links; use only named prior forms. Construct the new "
             "personal significance yourself; it need not be an offered content. "

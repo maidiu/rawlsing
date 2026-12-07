@@ -218,7 +218,7 @@ def possible_exercised_formation_sources(actor,experience,event_ref):
     return result[:8]
 
 
-def _explicit_prior_witnesses(owner, prior):
+def _explicit_prior_witnesses(owner, prior, *, retain_participation=False):
     """Retain the actual named earlier episodes, including unfulfilled activity.
 
     The exercised-source reader only requalifies the selected performed
@@ -239,7 +239,19 @@ def _explicit_prior_witnesses(owner, prior):
         if (not ep or not path or ref!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
                 or not set(ep.get('received_sign_refs',[]))<=set(path.get('received_cue_refs',[]))
                 or (ep.get('actor_felt_attempt') and ep['actor_felt_attempt']!=path.get('own_action'))):return None
-        rows.append({'episode_ref':ref,'episode_digest':digest(ep),'path_digest':digest(path)})
+        row={'episode_ref':ref,'episode_digest':digest(ep),'path_digest':digest(path)}
+        if retain_participation and ep.get('actor_felt_attempt'):
+            # A named own attempt is not its objective performance. Bind the
+            # independently retained settlement too, including actual blocks.
+            participation=_unique([p for p in _get(owner,'participation_history',[])
+                if p.get('actor')==aid and p.get('event_ref')==event and p.get('experience_ref')==ex
+                and p.get('own_attempted_operation')==ep['actor_felt_attempt']])
+            if (not participation or participation.get('own_status') not in ('PERFORMED','PARTIAL','BLOCKED')):return None
+            view={'id':aid,'evidence_paths':_get(owner,'evidence_paths',[]),
+                  'participation_history':_get(owner,'participation_history',[])}
+            if participation['own_status']=='PERFORMED' and not performed_episode(view,ep):return None
+            row.update(participation_digest=digest(participation),own_status=participation['own_status'])
+        rows.append(row)
     return rows
 
 
@@ -251,10 +263,15 @@ def exercised_formation_uses_standing(owner,formation):
             or not set(claims)<=set(formation.get('source_form_refs',[]))):return False
     forms=_get(owner,'forms',{});prior={e['ref'] for e in formation.get('prior_episodes',[])}
     cross=formation.get('cross_setting_exercised_formation_receipt')
-    if 'explicit_prior_episode_witnesses' in formation:
-        retained=formation['explicit_prior_episode_witnesses']
-        fresh=_explicit_prior_witnesses(owner,formation.get('prior_episodes'))
-        if cross is None or not fresh or fresh!=retained:return False
+    # New explicitly indispensable retained-history dependency is opt-in;
+    # legacy named episodes may have been integrated into other forms of
+    # durable historical organization. Do not impose a global raw-history gate.
+    required=formation.get('retained_prior_episode_dependency')
+    if 'retained_prior_episode_dependency' in formation and required is not True:return False
+    if required is True or 'explicit_prior_episode_witnesses' in formation:
+        retained=formation.get('explicit_prior_episode_witnesses')
+        fresh=_explicit_prior_witnesses(owner,formation.get('prior_episodes'),retain_participation=required is True)
+        if (cross is None and required is not True) or not fresh or fresh!=retained:return False
     if uses or cross is not None:
         ep=_unique([e for e in _get(owner,'lived_genesis_episodes',[]) if e.get('event_ref')==formation.get('event')
                     and e.get('experience_ref')==formation.get('experience_ref') and e.get('actor')==_get(owner,'id',_get(owner,'actor'))])
@@ -484,12 +501,15 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','retain_named_prior_episode_witnesses'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
     cue_refs = refs(basis['cue_refs'])
     prior_refs = refs(basis['prior_episode_refs'])
+    retain_prior='retain_named_prior_episode_witnesses' in basis
+    require(not retain_prior or (basis['retain_named_prior_episode_witnesses'] is True and bool(prior_refs)),
+            'EXPLICIT_PRIOR_DEPENDENCY_REQUIRES_NAMED_EPISODES')
     source_refs = refs(basis['source_form_refs'])
     exercised_refs=refs(basis.get('exercised_form_source_refs',[]))
     require(set(exercised_refs)<=set(source_refs),'UNNAMED_EXERCISED_FORM_SOURCE')
@@ -691,6 +711,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         witnesses=_explicit_prior_witnesses(actor,receipt['prior_episodes'])
         require(bool(witnesses),'CROSS_SETTING_PRIOR_EPISODE_WITNESSES')
         receipt['explicit_prior_episode_witnesses']=witnesses
+    if retain_prior:
+        witnesses=_explicit_prior_witnesses(actor,receipt['prior_episodes'],retain_participation=True)
+        require(bool(witnesses),'EXPLICIT_PRIOR_DEPENDENCY_WITNESSES')
+        receipt['retained_prior_episode_dependency']=True
+        receipt['explicit_prior_episode_witnesses']=witnesses
     return receipt, links
 
 
@@ -811,6 +836,9 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
             'historical_undertaking_basis':{'actor':actor['id'],'event':event_ref,
                 'experience_ref':experience['ref'],'form_ref':form['id'],
                 'exercised_operations':sorted(set(means)&exercised),
+                **({'retained_prior_episode_dependency':True,
+                    'explicit_prior_episode_witnesses':copy(receipt['explicit_prior_episode_witnesses'])}
+                   if receipt.get('retained_prior_episode_dependency') is True else {}),
                 **({'particular_repair_basis':copy(repair_basis)} if repair_basis else {}),
                 **({'newly_composed_means':copy(symbolic)} if symbolic else {}),
                 'received_sign_refs':
