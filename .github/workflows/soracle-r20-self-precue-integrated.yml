@@ -176,6 +176,24 @@ jobs:
           R21_REQUIRE_H39=1 python -O -m unittest discover -s tests -p 'test_inference_lived_relations_r21.py' -v
           python -m unittest discover -s tests -p 'test_inference_attention_continuity.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_attention_continuity.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: c3629005947ee86e13a4311f4235469bd78b4efc
+          path: ie-material-owner
+          persist-credentials: false
+      - name: Material exercise to later cultural recruitment
+        working-directory: ie-material-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_MATERIAL: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "c3629005947ee86e13a4311f4235469bd78b4efc"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_material_exercise.py" tests/test_inference_material_exercise.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-material-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-material-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-material-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_material_exercise.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_material_exercise.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

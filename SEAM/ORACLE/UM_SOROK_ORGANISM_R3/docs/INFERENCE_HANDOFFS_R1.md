@@ -160,3 +160,8 @@ For lived affect from private comparison and mutable motif revision, bind the ac
 ## R26 concurrent receiving
 
 Exact second parent 1cfa440924aed69be02de5ee110d5241f9da7bce. Preserve independent situated roster projection and current principal ABI while receiving R26 comparison-variant codec and R26a common actual-comparison witness helper. Combined projection preserves both reconstruction grammars when composed; full canonical inverse and complete wire size gate remain. Prior e0d432ce and 5402a5bf full regression jobs now GREEN (47749022837 and 47750916059); cdd40ea2 focused GREEN, full running. Exact joined execution pending.
+
+
+## Ordinary material exercise and cultural recruitment (candidate)
+
+MATERIAL_EXERCISE_FORM uses the existing ADD_FORM qualification path for actual own INSPECT/TURN_OBJECT/MARK_OBJECT. Semantic content and personally received material-surface cues remain chosen; bind exact current received performed sign, native operation and no project. Narrowly bounded to the existing owner cross-object surface-history courses, not an alternate material owner. Fixed H44 M1 c3629005947ee86e13a4311f4235469bd78b4efc overlay conserves native H36/H41/H43 formation, abstention, different surface, production, childcare, later recruitment and privacy. No extra inference; execution pending.

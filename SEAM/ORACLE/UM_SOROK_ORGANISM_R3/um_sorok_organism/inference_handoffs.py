@@ -646,6 +646,19 @@ def prompt(profile, task, packet, incumbent):
             "These are independently optional memories, never compulsory effects of attention. "
             "For indexed isolated decisions the receipt_construct item is another allowed item in decisions; "
             "future conditional policies put the same rule in formation.rules, without pre-issuing a future receipt.")
+    material_future=task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"
+    material_experience=packet.get("experience",{})
+    if material_future or (development_scaffold and material_experience.get("own_action") in ("INSPECT","TURN_OBJECT","MARK_OBJECT")
+            and material_experience.get("status")=="PERFORMED"):
+        incumbent+=("\nORDINARY MATERIAL EXERCISE FORMATION. Optional {receipt_construct:MATERIAL_EXERCISE_FORM,"
+            "match:{operation:INSPECT|TURN_OBJECT|MARK_OBJECT,material_object_ref?},"
+            "augment:{form:{id,kind,content,cues,access?,strength?}}}. "
+            "Choose a new particular meaning and material_surface tags actually received through the performed own action, "
+            "not the objective object's unperceived properties. The native source binds one actual actor-local received "
+            "performed sign and the exercised operation, empty prior/source refs and unrestricted scope. "
+            "No project or new practical power, no shared cultural meaning, no obligation to form. "
+            "Use in formation.rules for prospective policies, or as a current indexed development decision. "
+            "More complex or differently scoped formations use the full native candidate.")
     if development_scaffold and (packet.get("actual_private_rehearsal_analyst_only")
             or any(q.get("genesis_family")=="ACTUAL_PRIVATE_REHEARSAL"
                    for q in packet.get("actor_possible_ends",[]) if type(q) is dict)):

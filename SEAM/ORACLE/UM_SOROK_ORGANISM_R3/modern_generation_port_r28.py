@@ -260,13 +260,58 @@ ATTENTION_MEMORY_CONSTRUCTS = {
                              "actual_correspondence_attention_analyst_only",
                              frozenset(("message_ref","route_ref","sender_label"))),
 }
-RECEIPT_CONSTRUCTS = tuple(ATTENTION_MEMORY_CONSTRUCTS)
+# Existing native ADD_FORM supports formation from a personally received
+# sign during actual exercise. This is a narrow semantic carrier for
+# ordinary material/cultural exercise, not a new source or form owner.
+MATERIAL_EXERCISE_OPERATIONS = frozenset(("INSPECT","TURN_OBJECT","MARK_OBJECT"))
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM")
+
+def material_exercise_meaning_check(v,m):
+    require(exact_keys(v,("form",)) and exact_keys(m,("operation",),("material_object_ref",))
+            and m["operation"] in MATERIAL_EXERCISE_OPERATIONS
+            and ("material_object_ref" not in m or text(m["material_object_ref"],512)),
+            "GEN_MATERIAL_EXERCISE_MATCH")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
+            and text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and 1<=len(f["cues"])<=16
+            and len(set(f["cues"]))==len(f["cues"])
+            and all(text(t,120) and t.startswith("material_surface:") for t in f["cues"])
+            and f.get("access","tacit") in ("tacit","articulated","controlled")
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_MATERIAL_EXERCISE_FORM")
+
+def material_exercise_candidate(packet,v,m):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    path=packet.get("evidence_path",{});sel=e.get("own_practical_selection") or {}
+    op=m["operation"];f=v["form"]
+    if (not text(a) or e.get("actor")!=a or not text(e.get("ref"),512)
+            or e.get("own_action")!=op or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or (e.get("felt_enactment") or {}).get("attempted_operation")!=op
+            or sel.get("actor")!=a or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or not text(path.get("event"),512) or path.get("experience_ref")!=e["ref"]
+            or f["id"] in packet.get("actor_forms",{})):return None
+    terms=set(f["cues"]);cues=e.get("perceived_cues",[])
+    if type(cues) is not list or type(path.get("received_cue_refs")) is not list:return None
+    rows=[q for q in cues if type(q) is dict and q.get("kind")=="performed_"+op.lower()
+          and q.get("source_actor")==a and text(q.get("id"),512)
+          and text(q.get("material_object_ref"),512)
+          and ("material_object_ref" not in m or q["material_object_ref"]==m["material_object_ref"])
+          and type(q.get("tags")) is list and terms<=set(t for t in q["tags"] if type(t) is str)
+          and q["id"] in path["received_cue_refs"]]
+    if len(rows)!=1:return None
+    return {"kind":"ADD_FORM","form":{**detached(f),"enables":[op],"scope":{}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[rows[0]["id"]],
+                               "prior_episode_refs":[],"source_form_refs":[]}}
+
 
 def receipt_construct_check(rule):
     require(exact_keys(rule,("receipt_construct","augment"),("match",)),
             "GEN_RECEIPT_RULE_SHAPE")
     kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
     require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
+    if kind=="MATERIAL_EXERCISE_FORM":
+        material_exercise_meaning_check(v,m);return
     _,_,_,fields=ATTENTION_MEMORY_CONSTRUCTS[kind]
     require(set(m)<=fields and all(text(x,512) for x in m.values())
             and exact_keys(v,("content","cue_terms")) and text(v["content"])
@@ -278,6 +323,7 @@ def receipt_construct_candidate(rule,packet):
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
     if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
+    if kind=="MATERIAL_EXERCISE_FORM":return material_exercise_candidate(packet,v,m)
     if kind in ATTENTION_MEMORY_CONSTRUCTS:
         selected_key,native_key,analyst_key,_=ATTENTION_MEMORY_CONSTRUCTS[kind]
         selection=e.get("own_practical_selection") or {}
