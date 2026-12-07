@@ -553,6 +553,9 @@ class ConstitutiveRuntime:
             flat_trials=[copy(t) for o in options for t in o.get('possible_end_trials',[])]
             private_options=(offer_private_rehearsals(actor,world['clock'],e.location,
                 [o['action'] for o in options]) if requesting_actor is None else [])
+            from .reflective_regulation import offer_nondeclarative_representations,offer_mature_nondeclarative_companions
+            mature_companions=(offer_mature_nondeclarative_companions(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
+            nondeclarative_options=(offer_nondeclarative_representations(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             comparison_options=(offer_private_comparisons(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
@@ -576,6 +579,8 @@ class ConstitutiveRuntime:
                 **({'addressed_lexical_options':copy(addressed_options)} if addressed_options else {}),
                 'possible_end_trials':flat_trials,
                 'private_rehearsal_options':copy(private_options),
+                **({'nondeclarative_representation_options':copy(nondeclarative_options)} if nondeclarative_options else {}),
+                **({'mature_nondeclarative_companion_options':copy(mature_companions)} if mature_companions else {}),
                 **({'private_comparison_options':copy(comparison_options)} if comparison_options else {}),
                 'undertaking_attention_options':copy(undertaking_options),
                 **({'correspondence_attention_options':correspondence_options} if correspondence_options else {}),
@@ -600,6 +605,17 @@ class ConstitutiveRuntime:
                             or companions[0]['memory_event_ref']==rows[0]['memory_event_ref']):
                         raise ValueError('PRIVATE_COMPARISON_UNISSUED_OR_SAME_SOURCE')
                     private_choice['companion']=copy(companions[0])
+            if any(k in proposed for k in ('nondeclarative_rehearsal_id','nondeclarative_companion_id','mature_nondeclarative_companion_id')):
+                refs=[proposed.get('nondeclarative_rehearsal_id')]+([proposed['nondeclarative_companion_id']] if 'nondeclarative_companion_id' in proposed else [])
+                rows=[q for ref in refs for q in nondeclarative_options if q['rehearsal_id']==ref]
+                if (len(rows)!=len(refs) or len({q['source']['event_ref'] for q in rows})!=len(rows) or private_choice is not None or proposed.get('action')!='WAIT'
+                        or any(proposed.get(k) is not None for k in ('project_id','project_ids','practical_option_id','possible_end_trial_id','private_rehearsal_content','focal_encounter_id','undertaking_attention_id','correspondence_attention_id','notice_expectation_ref','defer_course_option_id'))):
+                    raise ValueError('NONDECLARATIVE_UNISSUED_OR_CONFLICTING_SELECTION')
+                private_choice={'nondeclarative_options':copy(rows)}
+                if 'mature_nondeclarative_companion_id' in proposed:
+                    cs=[q for q in mature_companions if q['companion_id']==proposed['mature_nondeclarative_companion_id']]
+                    if len(rows)!=1 or len(cs)!=1:raise ValueError('MATURE_NONDECLARATIVE_UNISSUED_OR_CONFLICTING_COMPANION')
+                    private_choice['mature_memory_companion']=copy(cs[0])
             undertaking_choice=None
             if 'undertaking_attention_id' in proposed:
                 rows=[o for o in undertaking_options
@@ -1058,6 +1074,8 @@ class ConstitutiveRuntime:
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and attempt.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
+            raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
@@ -1459,6 +1477,10 @@ class ConstitutiveRuntime:
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
+                   if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
+                **({'mature_nondeclarative_companion_analytic_only':actor_attempt.practical_selection['private_rehearsal']['mature_memory_companion']['companion_id']}
+                   if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('mature_memory_companion') else {}),
                 **({'private_comparison_analytic_only':[q['rehearsal_id'] for q in
                         (actor_attempt.practical_selection['private_rehearsal']['option'],actor_attempt.practical_selection['private_rehearsal']['companion'])]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('companion') else {}),

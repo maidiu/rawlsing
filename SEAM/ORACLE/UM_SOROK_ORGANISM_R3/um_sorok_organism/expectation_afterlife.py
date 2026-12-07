@@ -844,6 +844,13 @@ def _comparison_record(owner,ref):
     return r if r and private_comparison_standing(a,a['id'],r) else None
 
 
+def _nondeclarative_record(owner,ref):
+    a=_lived_owner(owner)
+    from .reflective_regulation import nondeclarative_representation_standing
+    r=_one([q for t in a.get('traces',[]) for q in t.get('private_representations',[]) if q.get('id')==ref])
+    return r if r and nondeclarative_representation_standing(a,r) else None
+
+
 def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None):
     a=_lived_owner(owner);p,e=receipt
     b={'formation_source':'LIVED_FORM_AFFECT','actor':a['id'],'current_event_ref':e['event_ref'],
@@ -883,6 +890,12 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         if not old:return None
         b['cue_terms']=sorted({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})[:16]
         if not b['cue_terms']:return None
+    elif kind=='NONDECLARATIVE_REPRESENTATION':
+        r=_nondeclarative_record(a,comparison)
+        if not r or r['event_ref']!=e['event_ref'] or r['experience_ref']!=e['experience_ref'] or r['clock']!=e['clock']:return None
+        objs=[q['source'] for q in r['representation_sources'] if q['source']['source_kind']=='TYPED_AFFECT']
+        if len(objs)!=1 or parent!=objs[0]['form_ref']:return None
+        b['representation_digest']=digest(r);b['cue_terms']=copy(objs[0]['analyst_source_terms_not_actor_words']);b['no_new_world_sign_or_proposition']=True
     else:return None
     if parent is not None:
         f=a.get('forms',{}).get(parent)
@@ -933,6 +946,9 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
         opts=[q['option'] for q in private_comparison['comparison_sources']]
         objs=[q['lived_affect_object']['form_ref'] for q in opts if 'lived_affect_object' in q]
         append(_lived_affect_basis(actor,receipt,'PRIVATE_COMPARISON',comparison=private_comparison['id'],parent=objs[0] if len(objs)==1 else None))
+    if private_comparison and private_comparison.get('representation_sources'):
+        objs=[q['source']['form_ref'] for q in private_comparison['representation_sources'] if q['source']['source_kind']=='TYPED_AFFECT']
+        if len(objs)==1:append(_lived_affect_basis(actor,receipt,'NONDECLARATIVE_REPRESENTATION',comparison=private_comparison['id'],parent=objs[0]))
     # One offer per particular sign and one per situated historical affect;
     # finite bounded roster, never a fabricated project or universal feeling.
     cues=[c for c in experience.get('perceived_cues',[]) if c.get('id') in p.get('received_cue_refs',[])]

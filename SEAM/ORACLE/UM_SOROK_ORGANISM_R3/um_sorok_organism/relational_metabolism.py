@@ -813,6 +813,28 @@ def _affective_motif_basis(owner,event,experience,source_refs,action,sign):
             'not_conscious_reason_or_permission':True}
 
 
+def _nondeclarative_motif_basis(owner,rec,action):
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    from .types import digest
+    a=_lived_owner(owner)
+    if not rec or _nondeclarative_record(a,rec.get('id'))!=rec:return None
+    rows=[q['source'] for q in rec.get('representation_sources',[])]
+    companion=rec.get('mature_memory_companion')
+    if companion:
+        if len(rows)!=1 or rows[0]['source_kind']!='TYPED_AFFECT':return None
+        refs=[rows[0]['form_ref'],companion['form_ref']]
+    else:
+        if len(rows)!=2 or {q['source_kind'] for q in rows}!={'TYPED_AFFECT','ACQUIRED_FORM'}:return None
+        s=next(q for q in rows if q['source_kind']=='TYPED_AFFECT');t=next(q for q in rows if q['source_kind']=='ACQUIRED_FORM');refs=[s['form_ref'],t['form_ref']]
+    forms=a['forms']
+    if action not in forms[refs[1]].get('enables',[]):return None
+    witnesses=[_motif_source(a,forms[f]) for f in refs]
+    if not all(witnesses):return None
+    return {'actor':a['id'],'event_ref':rec['event_ref'],'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
+            'source_kind':'NONDECLARATIVE_REPRESENTATION','representation_ref':rec['id'],'representation_digest':digest(rec),
+            'source_forms':refs,'source_witnesses':witnesses,'mediated_action':action,'not_conscious_reason_or_permission':True}
+
+
 def affective_motif_origin_standing(owner,motif):
     from .expectation_afterlife import _lived_owner
     from .types import digest
@@ -824,7 +846,10 @@ def affective_motif_origin_standing(owner,motif):
             or orig.get('id')!=stable_id('affective_motif_origin',{'basis':b,'base':base})
             or orig.get('motif_ref')!=motif.get('id')
             or b.get('actor')!=a['id']):return False
-    if _affective_motif_basis(a,b.get('event_ref'),b.get('experience_ref'),b.get('source_forms',[]),b.get('mediated_action'),b.get('received_sign_ref'))!=b:return False
+    if b.get('source_kind')=='NONDECLARATIVE_REPRESENTATION':
+        from .expectation_afterlife import _nondeclarative_record
+        if _nondeclarative_motif_basis(a,_nondeclarative_record(a,b.get('representation_ref')),b.get('mediated_action'))!=b:return False
+    elif _affective_motif_basis(a,b.get('event_ref'),b.get('experience_ref'),b.get('source_forms',[]),b.get('mediated_action'),b.get('received_sign_ref'))!=b:return False
     if (base.get('locations')!=[b['location']] or base.get('cue_terms')!=[] or base.get('status')!='ACTIVE'
             or base.get('witnessed_source_actor_ref') is not None):return False
     effects=base.get('effects',[])
@@ -899,6 +924,14 @@ def possible_affective_motifs(actor,experience,event,selected,private_comparison
                 prev=(m.get('motif_history') or [{}])[-1].get('affective_motif_revision',{}).get('id')
                 b=_affective_motif_revision_basis(actor,m,private_comparison,prev,proj['effects'][0])
                 if b:offers.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_revision_basis',b)})
+    if private_comparison and private_comparison.get('representation_sources'):
+        refs=[q['source']['form_ref'] for q in private_comparison['representation_sources']]
+        if private_comparison.get('mature_memory_companion'):refs.append(private_comparison['mature_memory_companion']['form_ref'])
+        for ref in refs:
+            f=forms.get(ref,{})
+            for op in f.get('enables',[]):
+                b=_nondeclarative_motif_basis(actor,private_comparison,op)
+                if b:offers.append({'kind':'ACQUIRE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_basis',b)})
     # Existing actual forms, including zero-means affect, must be situated;
     # only target's already acquired action is available for transduction.
     for sid,s in active.items():

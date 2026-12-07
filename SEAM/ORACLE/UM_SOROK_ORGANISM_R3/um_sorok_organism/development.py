@@ -1152,6 +1152,9 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     raise InvalidDevelopment('FOCAL_MEMORY_UNQUALIFIED_ATTENTION')
                 entry['focal_encounter']=copy(receipt)
                 entry['remembered_meaning_not_other_mind']=True
+            if 'nondeclarative_form_ref' in c or 'nondeclarative_cue_ref' in c:
+                from .reflective_regulation import qualify_nondeclarative_trace
+                qualify_nondeclarative_trace(actor,entry,c)
             actor['traces' if op=='TRACE' else 'memories'].append(entry)
             report.append({'kind':op,'ref':ref,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
         elif op=='CHANGE_OTHER_MODEL':
