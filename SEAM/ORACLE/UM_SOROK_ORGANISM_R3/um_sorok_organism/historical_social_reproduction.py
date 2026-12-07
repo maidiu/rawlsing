@@ -97,6 +97,10 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     household_cut=next_household_boundary(world,days)
     if household_cut is not None and household_cut['at']<start_clock+days:
         raise ValueError('HISTORICAL_TIME_SPLIT_AT_HOUSEHOLD_CONTRIBUTION')
+    from .dependent_care import next_care_boundary,managed_care_permission
+    care_cut=next_care_boundary(world,days)
+    if care_cut is not None and care_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_DEPENDENT_CARE_WINDOW')
     supply_cut=next_institutional_supply_boundary(world,days)
     if supply_cut is not None and supply_cut['at']<start_clock+days:
         raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_SUPPLY')
@@ -158,6 +162,14 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             hours,fraction=_typecheck(raw)
         if not _actor_at_site(world,actors,a,site):
             raise ValueError('HISTORICAL_TIME_ACTOR_NOT_AT_RECORDED_SITE')
+        if raw['kind'] in ('QUALIFIED_REPRODUCTIVE_CARE',PROVISION_KIND) and raw.get('recipient') is not None:
+            permission,grant=managed_care_permission(world,a,raw['recipient'],site,start_clock)
+            if not permission:
+                withheld.append({'input_index':i,'source_ref':raw['source_ref'],'actor':a,'location':site,'operation':'CARE' if raw['kind']=='QUALIFIED_REPRODUCTIVE_CARE' else 'FEED',
+                    'start_clock':start_clock,'end_clock':start_clock+days,'reason':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED',
+                    'proposed_routine':copy(raw),'not_a_performed_or_experienced_event':True})
+                continue
+            if grant:raw['managed_dependent_care_grant_ref']=grant
         if raw['kind'] in (PROVISION_KIND,SELF_MEAL_KIND):
             # Feeding is an additional, materially specified routine, never
             # silently included in generic CARE or awarded by affection.
@@ -442,6 +454,7 @@ def _care(world,actors,proc,start,days,*,reserve=None):
         'id':ref,'start_clock':start,'end_clock':start+days,
         'site':site,'giver':a,'recipient':r,
         'source_ref':proc['source_ref'],
+        **({'managed_dependent_care_grant_ref':proc['managed_dependent_care_grant_ref']} if proc.get('managed_dependent_care_grant_ref') else {}),
         'modeled_labor_hours':round(hours*coverage,3),
         'proposed_labor_hours':round(hours,3),
         'uncovered_modeled_labor_hours':round(hours*(1-coverage),3),

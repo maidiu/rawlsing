@@ -40,6 +40,10 @@ def _network(world):
         if r.get('dependent') is not None:
             c=world.get('dependent_mobility_authorities',{}).get(r['dependent'])
             if c is None or r.get('authority_digest')!=digest(c):raise ValueError('DEPENDENT_MOBILITY_AUTHORITY_CHANGED')
+            if r.get('participant') not in c['caregivers']:
+                from .dependent_care import delegated_crossing_valid
+                if not delegated_crossing_valid(world,r['participant'],r['dependent'],r['clock']-1,r['destination'],r.get('delegation_ref')):
+                    raise ValueError('DEPENDENT_MOBILITY_DELEGATION_CHANGED')
     return n
 
 def route_available(world,origin,destination,mode,clock=None):
@@ -68,7 +72,7 @@ def _authority(world,child):
         if r.get('dependent')==child and r.get('authority_digest')!=digest(c):raise ValueError('DEPENDENT_MOBILITY_AUTHORITY_CHANGED')
     return c
 
-def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=None,authority=None):
+def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=None,authority=None,delegation_ref=None):
     """Called only after actual world settlement; no historical interpolation."""
     n=_network(world)
     if n is None and dependent is None:return None
@@ -76,6 +80,7 @@ def record_crossing(world,participant,origin,destination,mode,edge,*,dependent=N
     row={'clock':world['clock']+1,'participant':participant,'origin':origin,'destination':destination,
          'mode':mode,'route_ref':edge['id'],'network_digest':digest(n),'dependent':dependent,
          'authority_digest':digest(authority) if authority is not None else None,
+         **({'delegation_ref':delegation_ref} if delegation_ref else {}),
          'not_recipient_consent_or_private_meaning':True,'not_unobserved_microhistory':True}
     row['id']=stable_id('ordinary_mobility',row)
     hist=world.setdefault('ordinary_mobility_history',[])
@@ -86,8 +91,13 @@ def settle_dependent_mobility(world,actors,carrier,child,destination):
     if type(child) is not str or type(destination) is not str:return None,'DEPENDENT_MOBILITY_UNAVAILABLE'
     loc=world['positions'][carrier]; c=_authority(world,child)
     a=actors.get(child); g=actors[carrier];clock=world['clock']
+    delegation=None
+    if c is not None and carrier not in c['caregivers']:
+        from .dependent_care import active_grant,programs
+        delegation=active_grant(world,carrier,child,clock)
+        if delegation and destination not in programs(world)[delegation['program']]['permitted_destinations']:delegation=None
     if (c is None or a is None or a.get('role')!='child' or g.get('role')!='adult'
-        or carrier not in c['caregivers'] or not c['first_clock']<=clock<=c['last_clock']
+        or (carrier not in c['caregivers'] and delegation is None) or not c['first_clock']<=clock<=c['last_clock']
         or a['age_days']>c['max_age_days'] or a['body']['motor']>=ACTIONS['MOVE']['motor']
         or world['positions'].get(child)!=loc or destination==loc
         or destination not in world['sites'] or _network(world) is None):return None,'DEPENDENT_MOBILITY_UNAVAILABLE'
@@ -99,7 +109,7 @@ def settle_dependent_mobility(world,actors,carrier,child,destination):
            for who in (carrier,child)):return None,'DEPENDENT_MOVEMENT_STRUCTURALLY_RESTRICTED'
     allowed,edge=route_available(world,loc,destination,'DEPENDENT')
     if not allowed:return None,'OBJECTIVE_ROUTE_UNAVAILABLE'
-    ref=record_crossing(world,carrier,loc,destination,'DEPENDENT',edge,dependent=child,authority=c)
+    ref=record_crossing(world,carrier,loc,destination,'DEPENDENT',edge,dependent=child,authority=c,delegation_ref=delegation['id'] if delegation else None)
     for who in (carrier,child):world['positions'][who]=destination;actors[who]['location']=destination
     return ref,'DEPENDENT_BODILY_RELOCATION_NOT_CHILD_AUTHORED_ACTION'
 
@@ -120,11 +130,15 @@ def dependent_carry_alternatives(world,actors,actor,access,destinations,care):
         if (child not in present or a is None or a.get('role')!='child' or base.get('project_id') is None
             or a['body']['motor']>=ACTIONS['MOVE']['motor']):continue
         authority=_authority(world,child)
-        if (authority is None or actor['id'] not in authority['caregivers'] or a['age_days']>authority['max_age_days']
+        if (authority is None or a['age_days']>authority['max_age_days']
             or not authority['first_clock']<=world['clock']<=authority['last_clock']):continue
         for d in destinations:
             site=d['site']
             if not route_available(world,access.location,site,'DEPENDENT')[0]:continue
+            if actor['id'] not in authority['caregivers']:
+                from .dependent_care import active_grant,delegated_crossing_valid
+                grant=active_grant(world,actor['id'],child)
+                if grant is None or not delegated_crossing_valid(world,actor['id'],child,world['clock'],site,grant['id']):continue
             row=copy(base);row.update(operation='CARRY_CHILD',
                 grounds_status='PERSONALLY_SITUATED_DEPENDENT_CARE_TRAVEL',
                 binding_status='PRESENT_CHILD_PAST_SITE_NOT_CHILD_ASSENT',

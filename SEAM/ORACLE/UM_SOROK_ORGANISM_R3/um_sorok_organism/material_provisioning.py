@@ -105,7 +105,11 @@ def qualify_feeding(world,actors,process,start,days):
         "source":process["source_ref"],"location":loc,
         "origin":origin,"start":start,"days":days})
     policy=(process.get('source_registry_confirmation') or {}).get('feeding_policy')
+    from .dependent_care import managed_care_permission
+    permitted,grant=(True,None) if self_meal else managed_care_permission(world,giver,recipient,loc,start)
+    if not permitted:raise ValueError('MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED')
     return {
+        **({'managed_dependent_care_grant_ref':grant} if grant else {}),
         **({'feeding_policy':policy} if policy else {}),
         "id":key,"giver":giver,"recipient":recipient,"location":loc,
         "origin":origin,"source_ref":process["source_ref"],
@@ -286,6 +290,7 @@ def settle_provisioning(world, actors, allocation, *, supplemental=None):
                     "start":start,"days":days}),
                 "claim_ref":claim["id"],
                 "source_ref":claim["source_ref"],
+                **({'managed_dependent_care_grant_ref':claim['managed_dependent_care_grant_ref']} if claim.get('managed_dependent_care_grant_ref') else {}),
                 "giver":claim["giver"],"recipient":claim["recipient"],
                 "location":claim["location"],"origin":origin,
                 "start_clock":start,"end_clock":start+days,
@@ -648,6 +653,10 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
             or actors[recipient].get("location")!=location):
         return {"status":"BLOCKED","outcome":"RECIPIENT_NOT_PRESENT",
                 "material_feeding_ref":None}
+    from .dependent_care import managed_care_permission
+    permission,grant=(True,None) if human_offer else managed_care_permission(world,giver,recipient,location)
+    if not permission:
+        return {'status':'BLOCKED','outcome':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED','material_feeding_ref':None}
     from .material_conjunction import evaluate_material_conjunction
     gate=evaluate_material_conjunction(world,giver,location,'FEED',recipient_ref=recipient)
     if gate['decision'] in ('BLOCKED','UNRESOLVED'):
@@ -730,6 +739,7 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
         "caregiver_intent_or_love":"NOT_INFERRED",
         "not_compressed_fiction":True,
         "grade":GRADE}
+    if grant:receipt["managed_dependent_care_grant_ref"]=grant
     if any(r.get("target_recipient_ref")==recipient for r in gate.get("evaluations",[])):
         receipt["objective_particular_recipient_gate_readset"]=copy(gate["readset"])
     if origin=="MUTUAL_AID_FOOD":
