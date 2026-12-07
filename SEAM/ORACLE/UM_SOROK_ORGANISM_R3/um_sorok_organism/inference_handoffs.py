@@ -425,11 +425,17 @@ def exercised_power_instructions(task,packet,*,indexed=False):
                  'Compiler binds the current experience, offered prior episode and source; no copied source handles in augment. ')
     else:
         carrier="Complete native ADD_FORM candidate."
-        grammar=(" For each source copy its exact id into the corresponding formation_basis field "
-                 +"; ".join(field+" -> "+basis for _,field,basis in rows)
+        grammar=(" For id-bearing sources copy exact id into the corresponding formation_basis field "
+                 +"; ".join(field+" -> "+basis for kind,field,basis in rows if kind!="EXERCISED_FORM_CONTINUATION")
                  +", episode_ref into prior_episode_refs, and bind current actual experience and received signs. ")
+    if any(kind=="EXERCISED_FORM_CONTINUATION" for kind,_,_ in rows):
+        grammar+=("EXERCISED_FORM_CONTINUATION uses the offered source_form_ref and prior_episode_ref; "
+                  "native source_form_refs and exercised_form_source_refs name that same prior form. "
+                  "Optional source_relation DERIVED_FROM (native source_links). For a cross-setting offer, "
+                  "new enabled means and cues must be independently exercised and received in the current setting; "
+                  "current local scope only. Never transplant former counterpart, operations or permissions. ")
     return ("\nEXERCISED POWERS IN NEW ACTIVITY — "+listing+". "+carrier+grammar+
-            "An earlier actually exercised affective, co-regulatory or cultural-inquiry organization can contribute "
+            "An earlier actually exercised affective, co-regulatory, cultural-inquiry or formed activity organization can contribute "
             "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
             "No imputed conscious causal explanation, transferred skill, social permission or Other's consent. "
             "Current signs and all enabled operations need independent native grounds. A new_undertaking is optional; "

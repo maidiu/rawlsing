@@ -16,6 +16,7 @@ from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider
 class ExercisedPowerCourt(unittest.TestCase):
     def test_shared_source_binding(self):
         for kind,(field,basis) in EXERCISED_POWER_SOURCE_FIELDS.items():
+            if kind=="EXERCISED_FORM_CONTINUATION":continue
             q={"id":"power","actor":"a","episode_ref":"episode","event_ref":"prior",
                "location":"home","as_of_clock":9}
             p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
@@ -178,3 +179,91 @@ class ExercisedPowerCourt(unittest.TestCase):
                         self.assertEqual(len(counts),3)
                         result={"courses":3,"qualified_indexed":len(counts),"later":[x["later"] for x in rows]}
                 print("R17_RECIPROCAL_UNDERTAKING "+canonical({"kind":kind,**result}),flush=True)
+
+    def test_formed_course_continuation_source_binding(self):
+        kind="EXERCISED_FORM_CONTINUATION";field="historically_exercised_formation_sources"
+        q={"source_form_ref":"home-care","prior_episode_ref":"earlier","exercised_operation":"CARE",
+           "optional_historical_ingredient_not_current_permission_or_self_account":True,
+           "source_location":"home","receiving_location":"workshop","requires_independently_exercised_receiving_means":True}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"new","status":"PERFORMED",
+           "participated":True,"clock":9,"location":"workshop",
+           "own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT"},
+           "perceived_cues":[{"id":"sign","kind":"performed_make_object","source_actor":"a"}]},
+           "evidence_path":{"event":"current"},field:[q]}
+        f={"id":"next","kind":"MEDIATOR","content":"a different purpose","cues":["make_object"],
+           "enables":["MAKE_OBJECT"],"scope":{"locations":["workshop"]}}
+        u={"id":"purpose","object":"make usable things","motive":"particular meaning","means":["MAKE_OBJECT"]}
+        item={"offer":field,"index":0,"construct":kind,"augment":{"form":f,"new_undertaking":u,
+              "receiving_signs":[{"kind":"performed_make_object"}],"source_relation":"DERIVED_FROM"}}
+        def lower(x,i=item):return expand_development_decisions(x,{"task":"development","decisions":[i]})
+        c=lower(p)["candidates"][0]
+        self.assertEqual(c,{"kind":"ADD_FORM","form":f,"new_undertaking":u,
+            "formation_basis":{"experience_ref":"new","cue_refs":["sign"],"prior_episode_refs":["earlier"],
+                "source_form_refs":["home-care"],"exercised_form_source_refs":["home-care"]},
+            "source_links":[{"source_form_ref":"home-care","relation":"DERIVED_FROM"}]})
+        for bad in (dict(q,actor="other"),dict(q,receiving_location="elsewhere"),dict(q,source_location="workshop"),
+                    dict(q,requires_independently_exercised_receiving_means=False),dict(q,prior_episode_ref="")):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower({**p,field:[bad]})
+        with self.assertRaises((ValueError,RecursionRefusal)):
+            lower(p,{**item,"augment":{**item["augment"],"source_relation":"INHIBITS"}})
+
+    def test_actual_formed_course_cross_setting_and_institutional_continuation(self):
+        try:
+            from test_h28_m1_cross_setting_formation import CrossSettingFormation
+            from test_convergence_c10_cultural_institutional import CulturalInstitutionalAfterlife
+        except ModuleNotFoundError as e:
+            if e.name not in ("test_h28_m1_cross_setting_formation","test_convergence_c10_cultural_institutional") or os.getenv("R16_REQUIRE_JOINED"):raise
+            self.skipTest("Current formed-course owner required")
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        original=CallbackLLMProvider.propose
+        field="historically_exercised_formation_sources";kind="EXERCISED_FORM_CONTINUATION"
+        with tempfile.TemporaryDirectory() as d:
+            for label,profile in (("cross-setting",SONNET),("institution",DEEP)):
+                active=replace(profile,development_scaffold=True);pending={};counts=[]
+                def transport(w):
+                    self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
+                    self.assertIn(kind,system(w))
+                    return reply(active,pending["response"])
+                provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
+                def bridge(self_provider,task,p):
+                    native=original(self_provider,task,p)
+                    if task!="development":return native
+                    items=[];local=[]
+                    for c in native["candidates"]:
+                        b=c.get("formation_basis",{})
+                        refs=b.get("exercised_form_source_refs",[])
+                        if (c.get("kind")!="ADD_FORM" or len(refs)!=1 or
+                                b.get("source_form_refs")!=refs or len(b.get("prior_episode_refs",[]))!=1):
+                            items.append({"candidate":c});continue
+                        rows=[q for q in p.get(field,[]) if q["source_form_ref"]==refs[0]
+                              and q["prior_episode_ref"]==b["prior_episode_refs"][0]]
+                        if len(rows)!=1:
+                            items.append({"candidate":c});continue
+                        links=c.get("source_links",[])
+                        if links and links!=[{"source_form_ref":refs[0],"relation":"DERIVED_FROM"}]:
+                            items.append({"candidate":c});continue
+                        aug={"form":c["form"],"receiving_signs":[{"id":x} for x in b["cue_refs"]]}
+                        if links:aug["source_relation"]="DERIVED_FROM"
+                        if "new_undertaking" in c:aug["new_undertaking"]=c["new_undertaking"]
+                        row=rows[0]
+                        item={"offer":field,"index":p[field].index(row),"construct":kind,"augment":aug}
+                        rule={"offer":field,"construct":kind,"match":row,"augment":aug}
+                        pol={"formation":{"base":"NONE","rules":[rule]}}
+                        policy_check(pol);self.assertEqual(ConditionalPolicy({p["actor"]["id"]:pol}).propose(task,p)["candidates"],[c])
+                        items.append(item);local.append("cross" if "source_location" in row else "local")
+                    if not local:return native
+                    pending.update(packet=p,response={"task":task,"decisions":items})
+                    out=provider.propose(task,p);self.assertEqual(out,native)
+                    counts.extend(local)
+                    return out
+                with patch.object(CallbackLLMProvider,"propose",bridge):
+                    if label=="cross-setting":
+                        CrossSettingFormation().test_actual_cross_setting_new_purpose()
+                        self.assertIn("cross",counts)
+                    else:
+                        c=CulturalInstitutionalAfterlife()
+                        rows=[c.arm(Path(d)/f"r18-{places}-{admit}.db",places,admit)
+                              for places,admit in ((2,True),(2,False),(1,False))]
+                        self.assertEqual([x["later"] for x in rows],["PRACTICE","WAIT","WAIT"])
+                        self.assertEqual(counts,["local"])
+                print("R18_FORMED_COURSE "+canonical({"domain":label,"bound_sources":counts}),flush=True)

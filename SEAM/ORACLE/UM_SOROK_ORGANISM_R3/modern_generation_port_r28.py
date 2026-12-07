@@ -258,6 +258,7 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_AFFECT_FORMATION":("historically_exercised_affect_sources","exercised_affect_source_ref"),
     "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
     "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
+    "EXERCISED_FORM_CONTINUATION":("historically_exercised_formation_sources","exercised_form_source_refs"),
 }
 
 TYPED_FORMATION_OFFERS = {
@@ -463,10 +464,13 @@ def historical_concern_candidate(kind,q,v,packet):
     return detached(c)
 
 
-def exercised_power_meaning_check(v):
+def exercised_power_meaning_check(kind,v):
     # Optional native ADD_FORM and distinct undertaking. The owner, not
     # this carrier, qualifies actual exercised means and enduring standing.
-    require(exact_keys(v,("form","receiving_signs"),("new_undertaking",)),"GEN_EXERCISED_POWER_AUGMENT")
+    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else ("new_undertaking",)
+    require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
+    if "source_relation" in v:
+        require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     f=v["form"]
     require(exact_keys(f,("id","kind","content","cues","enables","scope"),
                        ("access","strength","tendencies")) and text(f["id"],120)
@@ -496,15 +500,30 @@ def exercised_power_candidate(kind,q,v,packet):
     if type(packet) is not dict or type(q) is not dict:return None
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     current=packet.get("evidence_path",{}).get("event")
-    if (not text(a) or e.get("actor")!=a or q.get("actor")!=a
-            or e.get("status")!="PERFORMED" or not e.get("participated")
+    if (not text(a) or e.get("actor")!=a
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
             or not text(e.get("ref"),512) or not text(current,512)
-            or type(e.get("clock")) is not int or q.get("as_of_clock")!=e["clock"]
-            or q.get("location")!=e.get("location")
-            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
-            or not text(q.get("event_ref"),512) or q["event_ref"]==current
+            or type(e.get("clock")) is not int
             or (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
             or (e.get("own_practical_selection") or {}).get("possible_end_trial")):
+        return None
+    if kind=="EXERCISED_FORM_CONTINUATION":
+        # This owner issues a smaller actor-local offer, not an id-bearing
+        # exercise receipt. Never manufacture a receipt id or transfer means.
+        if (not text(q.get("source_form_ref"),512) or not text(q.get("prior_episode_ref"),512)
+                or not text(q.get("exercised_operation"),120)
+                or q.get("optional_historical_ingredient_not_current_permission_or_self_account") is not True
+                or ("actor" in q and q["actor"]!=a)):
+            return None
+        if any(k in q for k in ("source_location","receiving_location","requires_independently_exercised_receiving_means")):
+            if (not text(q.get("source_location"),512) or q["source_location"]==e.get("location")
+                    or q.get("receiving_location")!=e.get("location")
+                    or q.get("requires_independently_exercised_receiving_means") is not True):
+                return None
+    elif (q.get("actor")!=a or q.get("as_of_clock")!=e["clock"]
+            or q.get("location")!=e.get("location")
+            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
+            or not text(q.get("event_ref"),512) or q["event_ref"]==current):
         return None
     refs=[]
     for selector in v["receiving_signs"]:
@@ -518,13 +537,21 @@ def exercised_power_candidate(kind,q,v,packet):
                for c in e.get("perceived_cues",[]) if type(c) is dict):
         return None
     field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
-    return {"kind":"ADD_FORM","form":detached(v["form"]),
-            "formation_basis":{"experience_ref":e["ref"],"cue_refs":refs,
-               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]},
-            **({"new_undertaking":detached(v["new_undertaking"])} if "new_undertaking" in v else {})}
+    basis={"experience_ref":e["ref"],"cue_refs":refs,"source_form_refs":[]}
+    c={"kind":"ADD_FORM","form":detached(v["form"]),"formation_basis":basis,
+       **({"new_undertaking":detached(v["new_undertaking"])} if "new_undertaking" in v else {})}
+    if kind=="EXERCISED_FORM_CONTINUATION":
+        fid=q["source_form_ref"]
+        basis.update(prior_episode_refs=[q["prior_episode_ref"]],source_form_refs=[fid],
+                     exercised_form_source_refs=[fid])
+        if "source_relation" in v:
+            c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
+    else:
+        basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
+    return c
 
 def rich_meaning_check(kind,v):
-    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(v)
+    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
