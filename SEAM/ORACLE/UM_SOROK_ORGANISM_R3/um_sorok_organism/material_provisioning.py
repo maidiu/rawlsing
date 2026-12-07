@@ -929,7 +929,7 @@ def institutional_supply_contracts(world, *, through=None):
         if (type(c) is not dict or set(c)!=fields or c.get('policy')!=SUPPLY_POLICY
                 or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref','supplier_site','buyer_site','supplier','buyer'))
                 or c['id'] in by_id or c['supplier_site']==c['buyer_site'] or c['supplier']==c['buyer']
-                or c['commodity'] not in ('stock','food')
+                or c['commodity'] not in ('stock','food','protective_stock','recovery_stock')
                 or any(type(c.get(k)) is not int for k in ('first_due','last_due','interval'))
                 or not 1<=c['first_due']<=c['last_due'] or c['last_due']-c['first_due']>3650
                 or not 1<=c['interval']<=3650):
@@ -1061,7 +1061,7 @@ def settle_institutional_supply(world):
             'stock_shortfall_units':float(cl['affordable']-n),
             'buyer_opening_cash':float(cash[c['buyer']]),'supplier_opening_stock':float(stock[sk]),
             'not_same_boundary_resale_or_financing':True,'not_observed_transport_or_personal_consent':True,'grade':GRADE})
-    if sum(deltas_cash.values(),Decimal(0))!=0 or any(sum(v for (loc,k),v in deltas_stock.items() if k==commodity)!=0 for commodity in ('stock','food')):
+    if sum(deltas_cash.values(),Decimal(0))!=0 or any(sum(v for (loc,k),v in deltas_stock.items() if k==commodity)!=0 for commodity in ('stock','food','protective_stock','recovery_stock')):
         raise ValueError('SUPPLY_NONCONSERVATION')
     final_cash={k:_exact_material_delta(float(cash[k]),float(v),'SUPPLY_CASH_DELTA') for k,v in deltas_cash.items()}
     final_stock={k:_exact_material_delta(float(stock[k]),float(v),'SUPPLY_INVENTORY_DELTA') for k,v in deltas_stock.items()}

@@ -93,6 +93,10 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .bodily_vulnerability import next_exposure_boundary
+    hazard_cut=next_exposure_boundary(world,days)
+    if hazard_cut is not None and hazard_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_OCCUPATIONAL_EXPOSURE')
     from .residential_tenure import next_residential_boundary
     residence_cut=next_residential_boundary(world,days)
     if residence_cut is not None and residence_cut['at']<start_clock+days:
@@ -253,7 +257,13 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'not_a_performed_or_experienced_event':True})
                 continue
             raw={**raw,'aggregate_objective_gate':copy(gate)}
-        if lived_source and operation is not None:
+        from .bodily_vulnerability import contracts as bodily_contracts,exposure_active
+        occupational=raw['kind']=='QUALIFIED_WAGE_LABOR' and exposure_active(bodily_contracts(world)[0].get(site),start_clock)
+        # A prior actual bodily exposure can constrain subsequent care or
+        # labor even after moving away from the exposure. Existing legacy
+        # background without qualified bodily history retains its old scope.
+        vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
+        if (lived_source or occupational or vulnerable) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
@@ -684,6 +694,8 @@ def apply_period_allocation(world,actors,allocation):
     production_refs=settle_period_food_production(world,wages,allocation)
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
+    from .bodily_vulnerability import settle_work_period
+    bodily_rows=settle_work_period(world,actors,wages,start,days)
     receipt={
         'id':ref,'start_clock':start,'end_clock':start+days,
         'actor_hour_claims_per_day':copy(
@@ -699,6 +711,7 @@ def apply_period_allocation(world,actors,allocation):
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
         'wage_period_refs':[x['id'] for x in wages],
+        **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
         **({'food_production_period_refs':production_refs} if production_refs else {}),
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
         'material_feeding_shortfall_refs':[

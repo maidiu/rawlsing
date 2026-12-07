@@ -816,6 +816,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     mobility_ref=None
     household_support=None
     residential_receipt=None
+    bodily_support_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
@@ -851,6 +852,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action=='USE_BODILY_SUPPORT':
+        from .bodily_vulnerability import settle_own_support
+        bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
+        status=bodily_support_receipt['status'];output=bodily_support_receipt['outcome']
     elif attempt.action in RESIDENCE_OPERATIONS:
         residential_receipt=settle_residential_action(world,actors,attempt,loc)
         status=residential_receipt['status'];output=residential_receipt['outcome']
@@ -1436,6 +1441,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='WAIT':output='INACTION_OR_WAIT'
     else:output='ACT_COMPLETED'
     performed[0]['status']=status
+    # Validate the opening material history before the objective clock advances.
+    # Actual own support already validates before its independent settlement.
+    if bodily_support_receipt is None:
+        from .bodily_vulnerability import history as bodily_material_history
+        bodily_material_history(world)
     world['clock']+=1
     opportunity_ref=record_actor_opportunity(world,pending_opportunity,aid,attempt.action,status)
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
@@ -1526,7 +1536,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    from .bodily_vulnerability import settle_work_beat,history as bodily_material_history
+    bodily_rows=settle_work_beat(world,actors,event_summary,loc)
+    if bodily_rows:event_summary['bodily_material_effect_refs']=[x['id'] for x in bodily_rows]
+    if bodily_support_receipt is not None and status=='PERFORMED':event_summary['bodily_material_effect_refs']=[bodily_support_receipt['receipt_ref']]
     settle_finite_hall_window(world)
+    bodily_material_history(world)
     # New cues are actual public world consequences, not actor introspection.
     # World effects persist even when no participant currently perceives them.
     # Public, witness-accessible sign is not a world-audit report. A refused
