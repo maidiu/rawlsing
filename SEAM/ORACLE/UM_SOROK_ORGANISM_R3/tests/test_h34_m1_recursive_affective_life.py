@@ -10,12 +10,19 @@ from um_sorok_organism.types import adult, newborn, blank_world, canonical
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import CallbackLLMProvider, ValidatingSemanticService
 from um_sorok_organism.development import InvalidDevelopment
+from um_sorok_organism.model_provider import SEMANTIC_TASK_INSTRUCTIONS
 from um_sorok_organism.expectation_afterlife import _affect_history, exercised_affect_source_rows
 from um_sorok_organism.constitution import compose, materialize, actor_access
 from um_sorok_organism.historical_formation import historical_form_standing
 
 
 class RecursiveAffectiveLife(unittest.TestCase):
+    def test_constructive_prompt_surface_imports(self):
+        instructions=SEMANTIC_TASK_INSTRUCTIONS['development']
+        self.assertIn('earlier higher-order affect',instructions)
+        self.assertIn("Other's actual sign",instructions)
+        self.assertIn('private_comparison_options',SEMANTIC_TASK_INSTRUCTIONS['actor_attempt'])
+
     def arm(self, db, domain, mode):
         ctl={'phase':'origin','target':None,'depth':1,'offers':[],'selected':[]}
         op='CARE' if domain=='care' else 'SPEAK'
