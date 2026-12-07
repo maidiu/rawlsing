@@ -89,6 +89,10 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
                     ids=[i for i,q in enumerate(rows) if q.get("basis_ref")==ref
                          and q.get("basis",{}).get("source_kind")=="NONDECLARATIVE_REPRESENTATION"] if ref else []
                     if len(ids)!=1:
+                        # H44 actual hostile arm forges a private motif MEMORY basis,
+                        # not a selection ID. Keep it native for the owner rollback.
+                        if c.get("kind")=="MEMORY" and c.get("private_motif_memory_basis_ref") and not ids:
+                            counts["native_memory_forgery"]+=1
                         items.append({"candidate":c});continue
                     if c.get("kind")=="ACQUIRE_RELATIONAL_MOTIF":
                         kind="AFFECTIVE_MOTIF";v={k:c["motif"]["effects"][0][k] for k in ("relation","polarity")}
@@ -140,7 +144,7 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
                 with self.subTest(mode=mode):owner.WholeLife().arm(Path(d)/mode,mode)
         self.assertGreater(counts["paired"],0);self.assertGreater(counts["mixed"],0)
         self.assertEqual(counts["indexed"],counts["paired"]+counts["mixed"]+counts["single"])
-        self.assertGreater(counts["native_forgery"],0)
+        self.assertGreater(counts["native_memory_forgery"],0)
         self.assertGreater(counts["AFFECTIVE_MOTIF"],0);self.assertGreater(counts["PRIVATE_MOTIF_MEMORY"],0)
         print("NONDECLARATIVE_WHOLE_LIFE",dict(counts),flush=True)
 

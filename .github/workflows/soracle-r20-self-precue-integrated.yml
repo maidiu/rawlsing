@@ -234,9 +234,12 @@ jobs:
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
           cp "$root/tests/test_inference_nondeclarative_graph.py" tests/test_inference_nondeclarative_graph.py
+          cp "$root/tests/test_inference_private_products.py" tests/test_inference_private_products.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h48-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
+          python -m unittest discover -s tests -p 'test_inference_private_products.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_private_products.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

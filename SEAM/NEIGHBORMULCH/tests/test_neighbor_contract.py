@@ -29,6 +29,8 @@ fake_types = types.ModuleType('um_sorok_organism.types')
 fake_types.digest, fake_types.stable_id = digest, stable_id
 fake_types.GRADE = 'SOURCEFREE_RESEARCH_PROVISIONAL'
 fake_world = types.ModuleType('um_sorok_organism.world')
+fake_mobility = types.ModuleType('um_sorok_organism.ordinary_mobility')
+fake_institution = types.ModuleType('um_sorok_organism.institutional_reproduction')
 fake_objects = types.ModuleType('um_sorok_organism.material_objects')
 fake_inquiry = types.ModuleType('um_sorok_organism.practical_inquiry')
 # No notices in this original spy. R10 uses the actual CO reader.
@@ -75,18 +77,53 @@ def ordinary_object_state(world, obj):
 def settle_ordinary_object(*args, **kwargs):
     raise AssertionError('ordinary settlement requires the real H36 owner')
 
+# The original spy has no route, arrangement, directed-channel or
+# standing institutional charters. New imports must not imply those owners
+# were exercised. Any attempt to extend this fixture beyond its original
+# geometry-only scope requires a real owner court.
+def participant_encounter_channels(world, observer, source, location, *, audible, visible):
+    if world.get('recursive_encounter_paths'):
+        raise AssertionError('directed channels require the real H44 owner')
+    return bool(audible), bool(visible)
+
+def route_available(world, origin, destination, mode, clock=None):
+    if world.get('ordinary_route_network') or world.get('institutional_lifecycle_charters'):
+        raise AssertionError('qualified routes require the real owner')
+    return True, None
+
+def ordinary_arrangement(world, obj, *, close=False):
+    if 'ordinary_handling' in obj:
+        raise AssertionError('material arrangement requires the real owner')
+    return {}
+
+def settle_finite_hall_window(world):
+    if any(v for k,v in world.items() if any(s in k for s in
+           ('charter','contract','tenure','supply','household','hall_window'))):
+        raise AssertionError('institutional settlement requires the real owner')
+
+fake_world.participant_encounter_channels = participant_encounter_channels
+fake_mobility.route_available = route_available
+fake_mobility.record_crossing = settle_ordinary_object
+fake_institution.settle_finite_hall_window = settle_finite_hall_window
+fake_objects.ordinary_glance_features = lambda features: {k:v for k,v in features.items()
+    if k!='pattern' and not k.startswith('mark_')}
+fake_objects.ordinary_arrangement = ordinary_arrangement
+fake_objects.ordinary_arrangement_text = lambda arrangement: '' if not arrangement else (_ for _ in ()).throw(
+    AssertionError('material arrangement requires the real owner'))
 fake_world.effective_site_sensory_conditions = effective_site_sensory_conditions
 fake_objects.ordinary_surface = ordinary_surface
 fake_objects.ordinary_surface_text = lambda features: ', '.join(k+' '+v for k,v in features.items())
 fake_objects.ordinary_object_state = ordinary_object_state
-fake_objects.ORDINARY_OBJECT_ACTIONS = frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
+fake_objects.ORDINARY_OBJECT_ACTIONS = frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK'))
 fake_objects.settle_ordinary_object = settle_ordinary_object
 
 fake_world.add_cue = add_cue
 _modules = {'um_sorok_organism': fake_pkg,
     'um_sorok_organism.types': fake_types, 'um_sorok_organism.world': fake_world,
     'um_sorok_organism.material_objects': fake_objects,
-    'um_sorok_organism.practical_inquiry': fake_inquiry}
+    'um_sorok_organism.practical_inquiry': fake_inquiry,
+    'um_sorok_organism.ordinary_mobility': fake_mobility,
+    'um_sorok_organism.institutional_reproduction': fake_institution}
 _old_modules = {name: sys.modules.get(name) for name in _modules}
 try:
     sys.modules.update(_modules)

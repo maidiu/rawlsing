@@ -206,3 +206,7 @@ C18 09c1a61a46d180493880031d5f1f3a16c8b7be00 + specialist 9866a776b2173709ea181c
 ## H45–H48 owner receipt, job 18: general nondeclarative graph and renewed relation revision
 
 Exact M1 source 37657fae8fef09c5c80bf657d355e903960e634e. H45/H46 already implement the native graph formation and revaluation owners. Extend existing conditional/private indexed compiler only: RECONSTITUTE_NONDECLARATIVE binds exact current represented forms and empty episode refs to existing ADD_FORM/DIFFERENTIATE; tacit zero-means local construction. Renewed formative sources are recognized by the same RECONSTITUTIVE_RELATION_REVISION compiler, independently of a conscious relation-object comparison. Actual H45/H46 tests preserved, hostile cases remain native. New isolated H48 exact overlay (not native merge). Execution pending.
+
+## Job 19 — recursive private products and differentiated access
+
+H47/H48 exact owner 37657fae8. PRIVATE_PRODUCT_MEMORY copies the actual comparison's already produced meaning exactly, with semantic cue terms only; no duplicate imagination or invented source. Expose existing complete ACCESS_DECREASE/RESTORE offers in indexed and conditional compilation. No augmentation; private product/motif cases bind actual current comparison or representation receipts and exact selected source witness for decrease. The native owner still qualifies ancestry, chronology and access transitions. Existing H47/H48 recursive and accessibility causal courses preserved with hostile native paths. Execution pending.

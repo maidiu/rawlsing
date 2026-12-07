@@ -2,11 +2,25 @@
 import os,unittest
 from collections import Counter
 from unittest.mock import patch
-from um_sorok_organism.inference_handoffs import expand_development_decisions
+from um_sorok_organism.inference_handoffs import InferenceProfile, expand_development_decisions, prompt
 from um_sorok_organism.types import copy
 from modern_generation_port_r28 import current_nondeclarative_sources
 
 class NondeclarativeGraphCourt(unittest.TestCase):
+    def test_native_and_indexed_graph_prompt_routes(self):
+        packet={"actor":{"id":"a"},"actual_private_rehearsal_analyst_only":{
+            "representation_sources":[{"actor":"a","source":{"form_ref":"f"}}]}}
+        kwargs={"family":"DEEPSEEK","model":"deepseek-chat",
+            "endpoint":"https://api.deepseek.com/chat/completions","protocol":"DEEPSEEK_CHAT"}
+        native,native_briefs=prompt(InferenceProfile(**kwargs),"development",packet,"")
+        indexed,indexed_briefs=prompt(InferenceProfile(**kwargs,development_scaffold=True),"development",packet,"")
+        self.assertEqual(native_briefs,indexed_briefs)
+        self.assertIn("Optional native ADD_FORM or DIFFERENTIATE candidate",native)
+        self.assertIn("use native REVALUE_RELATION with exact reconstitution_basis_ref",native)
+        self.assertNotIn("private_construct:RECONSTITUTE_NONDECLARATIVE",native)
+        self.assertIn("private_construct:RECONSTITUTE_NONDECLARATIVE",indexed)
+        self.assertNotIn("Optional native ADD_FORM or DIFFERENTIATE candidate",indexed)
+
     def test_actual_source_not_invented_episode(self):
         a="a";rec={"id":"r","actor":a,"event_ref":"now","experience_ref":"x","clock":10,"location":"home",
             "private_activity_not_new_world_event":True,"no_inner_speech_or_verified_memory":True,

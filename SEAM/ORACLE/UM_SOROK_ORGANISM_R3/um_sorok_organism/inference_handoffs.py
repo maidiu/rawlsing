@@ -651,16 +651,37 @@ def prompt(profile, task, packet, incumbent):
             +"The mature companion concerns an actually acquired later form and its later memory, not recovered words from infancy. "
             "The native bodily and historical capacity gates remain authoritative. No obligatory formation; absence falls through.")
     incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
+    if nondecl_future or task=="development" and (packet.get("historically_possible_private_product_memory")
+            or packet.get("historically_possible_memory_access_decreases") or packet.get("historically_possible_memory_reaccess")):
+        incumbent+=("\nRECURSIVE PRIVATE PRODUCTS AND ACCESSIBILITY. After actual two-source comparison, "
+            "historically_possible_private_product_memory offers the already produced exact private meaning. "
+            +("Optional {receipt_construct:PRIVATE_PRODUCT_MEMORY,augment:{cue_terms:[...]}} retains it; "
+              "do not supply new content or invent a prior private act. " if nondecl_future or development_scaffold else
+              "Optional native MEMORY copies the exact offered private_product_ref and content and supplies cue_terms. ")
+            +"For historically_possible_memory_access_decreases or historically_possible_memory_reaccess, "
+            "choose an exact offered ACCESS_DECREASE or ACCESS_RESTORE only; conditional match can identify basis.memory_ref, "
+            "and indexed development uses EXACT with empty augment. Access loss is not destruction of the historical "
+            "organization or its already standing effects. Restoration of a private product requires a fresh qualified "
+            "comparison of its original sources, not using its own inaccessible content; private motif memory uses actual "
+            "renewed nondeclarative sources. No inferred truth, recovered content, obligation or new right.")
     if nondecl_future or task=="development" and (packet.get("actual_private_rehearsal_analyst_only") or {}).get("representation_sources"):
         incumbent+=("\nNONDECLARATIVE GRAPH RECONSTITUTION. Only after actual owner-performed representation, "
-            "optional {private_construct:RECONSTITUTE_NONDECLARATIVE,augment:{operation?:ADD_FORM|DIFFERENTIATE,"
-            "form:{id,kind,content,cues,access?:tacit,strength?},source_form_refs:[actual represented forms],"
-            "source_relations:[{source_form_ref,relation}]}} uses the same conditional formation or indexed decision route. "
-            "Choose particular meaning, historically supported cues and relation directions. Empty direct means, local scope, "
+            +("optional {private_construct:RECONSTITUTE_NONDECLARATIVE,augment:{operation?:ADD_FORM|DIFFERENTIATE,"
+              "form:{id,kind,content,cues,access?:tacit,strength?},source_form_refs:[actual represented forms],"
+              "source_relations:[{source_form_ref,relation}]}} uses the same conditional formation or indexed decision route. "
+              if nondecl_future or development_scaffold else
+              "Optional native ADD_FORM or DIFFERENTIATE candidate uses formation_basis with exact experience_ref, "
+              "nondeclarative_representation_ref, actual represented source_form_refs, empty cue_refs and prior_episode_refs, "
+              "and source_links with source_form_ref, relation and direction FROM_NEW_FORM. Form enables must be empty "
+              "and scope local to the actual experience. ")
+            +"Choose particular meaning, historically supported cues and relation directions. Empty direct means, local scope, "
             "no fabricated episodes, no infant speech. Native owner adjudicates. "
             "On a fresh historically_possible_reconstitutive_relation_revisions offer with witness "
-            "RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES, use existing RECONSTITUTIVE_RELATION_REVISION with new_relation; "
-            "actual renewed representation of the same sources is not a conscious relation-object comparison. "
+            "RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES, "
+            +("use existing RECONSTITUTIVE_RELATION_REVISION with new_relation; "
+              if nondecl_future or development_scaffold else
+              "use native REVALUE_RELATION with exact reconstitution_basis_ref and new_relation; ")
+            +"actual renewed representation of the same sources is not a conscious relation-object comparison. "
             "Both construction and revision are optional. Use full native candidate for wider grammar.")
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")
@@ -1759,6 +1780,8 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_relief_reconstitution",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",
+    "historically_possible_memory_access_decreases",
+    "historically_possible_memory_reaccess",
 )
 
 def development_offer_contract(packet):
