@@ -251,6 +251,12 @@ def project_recursive_actor_sign(world, actor, cue, location):
             result['utterance_grade']=cue['utterance_grade']
             result['utterance_text_hash']=cue['utterance_text_hash']
         return result
+    if cue.get('human_quiet_event_ref') is not None:
+        # The MII source join uses the objective cue; ordinary observers receive
+        # the resting body, not the other participant's authored-event link.
+        cue=copy(cue)
+        cue.pop('human_quiet_event_ref',None)
+        cue.pop('quiet_company_not_shared_affect',None)
     if source==actor['id']:
         return copy(cue)
     channels=recursive_encounter_channels(world,actor['id'],source,location)
@@ -324,7 +330,8 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
     if attempt.action in ('ACCEPT_MEETING','COUNTER_MEETING','MEET_VISITOR'):
         from .continuity_clock import qualified_meeting_receipt
         return qualified_meeting_receipt(world,actor,attempt,ledger_event)
-    human_operation = {'SING':'SING', 'SIGNAL':'OFFER_FEED', 'REFUSE':'OFFER_FEED'}.get(attempt.action)
+    human_operation = {'SING':'SING', 'SIGNAL':'OFFER_FEED', 'REFUSE':'OFFER_FEED',
+                       'REST':'WAIT'}.get(attempt.action)
     if (human_operation is None or attempt.intention !=
             'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
             or attempt.target not in visible_vocal_visitors(
@@ -352,6 +359,9 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
                 or evaluate_material_conjunction(world, attempt.target, loc, 'FEED',recipient_ref=attempt.actor)['decision']
                     in ('BLOCKED','UNRESOLVED')):
             return None
+    if human_operation=='WAIT' and (attempt.practical_selection.get('selected_human_quiet_ref')
+            != event.get('event_ref') or attempt.object_ref is not None):
+        return None
     authored = {'user': attempt.target, 'operation': human_operation,
                 'text': None, 'destination': None,
                 'target_actor_ref': actor['id']}
@@ -369,9 +379,11 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         'actor_conditions', {}).get(actor['id'], {})
     if human_operation == 'SING' and (senses.get('hearing') is not True or senses.get('sound_path') != 'audible'):
         return None
-    sign_kind = 'visitor_vocal_practice' if human_operation == 'SING' else 'visitor_food_offer'
-    address_key = ('visitor_vocal_addressed_to_recipient' if human_operation == 'SING'
-                   else 'visitor_food_addressed_to_recipient')
+    sign_kind = {'SING':'visitor_vocal_practice','OFFER_FEED':'visitor_food_offer',
+                 'WAIT':'visitor_quiet_offer'}[human_operation]
+    address_key = {'SING':'visitor_vocal_addressed_to_recipient',
+                   'OFFER_FEED':'visitor_food_addressed_to_recipient',
+                   'WAIT':'visitor_quiet_addressed_to_recipient'}[human_operation]
     modality = 'auditory' if human_operation == 'SING' else 'visual'
     signs = [c for c in world['cues'] if c.get('kind') == sign_kind
              and c.get('visitor_ref') == attempt.target
@@ -383,7 +395,8 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
              and c.get('clock') == world['clock']
              and c.get('last_access_clock', -1) >= world['clock']
              and actor['body']['sensor'] >= c.get('threshold', .05)]
-    if len(signs) != 1:
+    if len(signs) != 1 or (human_operation=='WAIT' and
+            attempt.practical_selection.get('selected_human_quiet_cue_ref')!=signs[0]['id']):
         return None
     return {'visitor_ref': attempt.target, 'actor': actor['id'],
             'user_event_ref': event['event_ref'], 'ledger_ref': ledger_event['id'],
@@ -961,6 +974,24 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         'kind':'SOURCE_QUALIFIED_ACTUAL_FEEDING',
                         'material_feeding_ref':material_feeding_ref}],
                     'no_future_consent_or_shared_motive':True})
+    elif attempt.action=='REST' and target in world.get('neighbor_users', {}) and target not in actors:
+        # REST remains the actor's own noninstrumental bodily activity.
+        # Only an actual, addressed, independently selected human interval
+        # can qualify it as shared quiet; no human reserve or affect is made.
+        if (human_vocal is not None and human_vocal.get('operation')=='WAIT'
+                and human_vocal.get('actor')==aid and human_vocal.get('visitor_ref')==target
+                and human_vocal.get('clock')==world['clock']):
+            _field(world,aid,target)['history'].append({
+                'clock':world['clock'],'activity':'REST',
+                'contributions':[{'actor':aid,'act':'REST'},
+                    {'human_participant':target,'act':'WAIT',
+                     'committed_user_event_ref':human_vocal['user_event_ref']}],
+                'material_effects':[],'adjacent_turn_quiet_company':True,
+                'no_future_consent_or_shared_motive':True})
+            output='JOINT_ACTIVITY_PERFORMED'
+        else:
+            # The own rest can occur but the unsupported joint attribution cannot.
+            output='BODY_RESTED'
     elif attempt.action == 'SING' and target in world.get('neighbor_users', {}) and target not in actors:
         # Actual prior human contribution is not a prospective synthetic
         # coactor plan. No human body or psyche is updated by this settlement.
@@ -1193,8 +1224,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             from .continuity_clock import meeting_record
             event_summary['counter_meeting_ref']=meeting_record(world,actual_meeting_ref)['counter_meeting_ref']
     if human_vocal is not None and output == 'JOINT_ACTIVITY_PERFORMED':
-        event_summary['human_food_offer_event_ref' if human_vocal.get('operation')=='OFFER_FEED'
-                      else 'human_vocal_event_ref'] = human_vocal['user_event_ref']
+        event_summary[{'OFFER_FEED':'human_food_offer_event_ref','WAIT':'human_quiet_event_ref'}.get(
+                      human_vocal.get('operation'),'human_vocal_event_ref')] = human_vocal['user_event_ref']
     if human_signal_prefix:
         event_summary['human_directed_signal_prefix_performed']=True
     if human_vocal is not None and output=='PARTICULAR_HUMAN_FOOD_OFFER_REFUSED':
@@ -1203,6 +1234,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # must not publish the actor's private financial/material explanation.
     # A blocked act is observable as an unfinished attempt, not an accounting diagnosis.
     perceptible_outcome=(output if status=='PERFORMED' else 'ATTEMPT_NOT_COMPLETED')
+    if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
+        # A visible resting body does not reveal a shared occasion.
+        perceptible_outcome='BODY_RESTED'
     if ensemble_occurrence:
         # Perceiving the principal alone does not reveal which others
         # responded. Each additional contribution has a separate sign.
@@ -1377,6 +1411,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['vocal_cadence']=cadence
             sign['description']=CADENCES[cadence]
             sign['tags'].append('vocal_cadence:'+cadence.lower())
+    if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED' and human_vocal is not None:
+        sign['human_quiet_event_ref']=human_vocal['user_event_ref']
+        sign['quiet_company_not_shared_affect']=True
     # R26: world-owned, actually performed person-directed conduct has an
     # objective two-person history even when neither party interprets it alike.
     # Give *eligible* witnesses the target identity, not the target's mind,

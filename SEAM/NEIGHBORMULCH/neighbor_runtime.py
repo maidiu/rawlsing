@@ -205,7 +205,7 @@ def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
     return result
 
 
-def _own_vocal_coordination(world, history, event, public, cue, user_id, location):
+def _own_vocal_coordination(world, history, event, public, cue, user_id, location, *, quiet=False):
     """This visitor's authored contribution and another's actual response.
 
     This is a read of the existing qualified adjacent-turn settlement. It is
@@ -215,21 +215,27 @@ def _own_vocal_coordination(world, history, event, public, cue, user_id, locatio
     """
     payload = event.get('envelope', {}).get('payload', {})
     actual = payload.get('actual', {})
-    actor, ref = actual.get('actor'), actual.get('human_vocal_event_ref')
+    actor_action, human_action, source_key, modality, relation_flag = (
+        ('REST','WAIT','human_quiet_event_ref','visual','adjacent_turn_quiet_company') if quiet else
+        ('SING','SING','human_vocal_event_ref','auditory','adjacent_turn_vocal_coordination'))
+    actor, ref = actual.get('actor'), actual.get(source_key)
     clock = world['clock']
     if (type(actor) is not str or type(ref) is not str or actor == user_id
             or world.get('positions', {}).get(actor) != location
-            or actual.get('target') != user_id or actual.get('action') != 'SING'
+            or actual.get('target') != user_id or actual.get('action') != actor_action
             or actual.get('status') != 'PERFORMED' or actual.get('clock') != clock
             or actual.get('outcome') != 'JOINT_ACTIVITY_PERFORMED'
             or payload.get('actor_selection_grade') != 'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
             or any(public.get(k) != actual.get(k) for k in
-                   ('actor','action','target','status','clock','human_vocal_event_ref','outcome'))
+                   ('actor','action','target','status','clock',source_key))
+            or public.get('outcome')!=('BODY_RESTED' if quiet else actual.get('outcome'))
             or cue.get('id') != actual.get('primary_occurrence_cue_ref')
-            or cue.get('source_actor') != actor or cue.get('kind') != 'performed_sing'
-            or cue.get('modality') != 'auditory' or cue.get('location') != location
+            or cue.get('source_actor') != actor or cue.get('kind') != 'performed_'+actor_action.lower()
+            or cue.get('modality') != modality or cue.get('location') != location
             or cue.get('clock') != clock or cue.get('last_access_clock', -1) < clock
             or cue.get('private_to') is not None):
+        return {}
+    if quiet and cue.get('human_quiet_event_ref')!=ref:
         return {}
     previous = _exact_committed_user_source(history, world['id'], clock-1, ref)
     receipt = previous.get('envelope', {}).get('payload', {})
@@ -237,10 +243,10 @@ def _own_vocal_coordination(world, history, event, public, cue, user_id, locatio
     if len(offers) != 1:
         return {}
     own = offers[0]
-    authored = {'user':user_id,'operation':'SING','text':None,'destination':None,
+    authored = {'user':user_id,'operation':human_action,'text':None,'destination':None,
                 'target_actor_ref':actor}
     if (receipt.get('performed') is not True or receipt.get('user') != user_id
-            or own.get('user') != user_id or own.get('operation') != 'SING'
+            or own.get('user') != user_id or own.get('operation') != human_action
             or own.get('target_actor_ref') != actor or own.get('clock') != clock-1
             or own.get('destination') != location or own.get('status') != 'PERFORMED'
             or own.get('payload_hash') != digest(authored)
@@ -254,16 +260,16 @@ def _own_vocal_coordination(world, history, event, public, cue, user_id, locatio
                  if r.get('participants') == participants]
     if len(relations) != 1:
         return {}
-    actual_pair = [{'actor':actor,'act':'SING'},
-                   {'human_participant':user_id,'act':'SING','committed_user_event_ref':ref}]
+    actual_pair = [{'actor':actor,'act':actor_action},
+                   {'human_participant':user_id,'act':human_action,'committed_user_event_ref':ref}]
     rows = [r for r in relations[0].get('history', [])
-            if r.get('clock') == clock-1 and r.get('activity') == 'SING'
+            if r.get('clock') == clock-1 and r.get('activity') == actor_action
             and r.get('contributions') == actual_pair
-            and r.get('adjacent_turn_vocal_coordination') is True
+            and r.get(relation_flag) is True
             and r.get('no_future_consent_or_shared_motive') is True]
     if len(rows) != 1:
         return {}
-    return {'coordination_route':'ACTUAL_ADJACENT_VOCAL_CONTRIBUTIONS',
+    return {'coordination_route':('ACTUAL_ADJACENT_QUIET_CONTRIBUTIONS' if quiet else 'ACTUAL_ADJACENT_VOCAL_CONTRIBUTIONS'),
             'own_contribution_ref':ref,
             'coordination_not_shared_meaning_or_future_assent':True}
 
@@ -449,6 +455,12 @@ def sensory_evidence(world: dict, actor: dict, visitor: dict, operation: str,
                        'description':('A visitor proposes a particular future meeting.'
                            if operation=='PROPOSE_MEETING' else
                            'A visitor checks in for the accepted meeting now.'),
+                       'grade':grade,'visual_identity_eligible':True})
+    if operation == 'WAIT' and visible and visitor.get('quiet_offer') is True:
+        result.append({'event_ref':event_ref,'actor':actor['id'],
+                       'modality':'visual','kind':'visitor_quiet_offer',
+                       'tags':['visitor','quiet_company'],
+                       'description':'A visitor makes an invitation to remain quietly together.',
                        'grade':grade,'visual_identity_eligible':True})
     if operation == 'OFFER_FEED' and visible:
         result.append({'event_ref': event_ref, 'actor': actor['id'],
@@ -715,6 +727,10 @@ class NeighborEncounter:
                    target_commitment_ref: str | None = None):
         """One user-authored world event with derived actor-eligible signs.
 
+        WAIT with an explicit addressee authors one outward invitation to
+        spend a quiet turn together. Plain WAIT authors no invitation. Neither
+        operation establishes acceptance, understanding, or human feeling.
+
         Retries are idempotent *against the durable world request index*;
         different payload under one request ID is refused. No second writer,
         no narrative coactor consent and no user-psyche interpretation.
@@ -743,7 +759,7 @@ class NeighborEncounter:
         elif target_object_ref is not None or cover_text is not None:
             raise EncounterRefusal('UNAUTHORED_LOOK_OR_COVER')
         if target_actor_ref is not None:
-            if operation not in ('SAY', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER', 'PROPOSE_MEETING'):
+            if operation not in ('SAY', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER', 'PROPOSE_MEETING','WAIT'):
                 raise EncounterRefusal('UNAUTHORED_VOCAL_ADDRESSEE')
             target_actor_ref = _text(target_actor_ref, 'VOCAL_ADDRESSEE', 100)
         if operation in ('OFFER_FEED','PLEDGE_OFFER','PROPOSE_MEETING') and target_actor_ref is None:
@@ -768,7 +784,7 @@ class NeighborEncounter:
                                    cover_text=cover_text)
         elif operation == 'REPAIR':
             request_payload['target_object_ref'] = target_object_ref
-        elif operation == 'SAY' and target_actor_ref is not None:
+        elif operation in ('SAY','WAIT') and target_actor_ref is not None:
             request_payload['target_actor_ref'] = target_actor_ref
         elif operation in ('SING', 'OFFER_FEED', 'PLEDGE_OFFER','PROPOSE_MEETING'):
             request_payload['target_actor_ref'] = target_actor_ref
@@ -854,7 +870,8 @@ class NeighborEncounter:
         # the same authored operation. Unresolved authorization is not an
         # affirmative denial, even when neither permits a material effect.
         material_gate = None
-        if operation in ('REPAIR', 'MAKE_OBJECT', 'SING', 'SIGN_HALL_PETITION', 'OFFER_FEED'):
+        if (operation in ('REPAIR', 'MAKE_OBJECT', 'SING', 'SIGN_HALL_PETITION', 'OFFER_FEED')
+                or (operation=='WAIT' and target_actor_ref is not None)):
             from um_sorok_organism.material_conjunction import evaluate_material_conjunction
             material_gate = evaluate_material_conjunction(
                 world, self.user_id, loc, 'FEED' if operation == 'OFFER_FEED' else operation)
@@ -898,7 +915,7 @@ class NeighborEncounter:
                 candidate.get('location') != loc or
                 type(candidate.get('public_glance')) is not str):
                 status = 'BLOCKED'
-        elif operation in ('SAY', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER','PROPOSE_MEETING') and target_actor_ref is not None:
+        elif operation in ('SAY', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER','PROPOSE_MEETING','WAIT') and target_actor_ref is not None:
             # Unaddressed singing is ordinary activity; only an explicitly
             # authored, presently accessible addressee can qualify a joint
             # occasion. The visitor cannot bind the addressee's response.
@@ -1011,11 +1028,13 @@ class NeighborEncounter:
             meeting=withdraw_meeting(world,self.user_id,target_commitment_ref,ref)
             meeting_ref=meeting['id']
         evidence = []
-        if status == 'PERFORMED' and operation in ('MOVE', 'SAY', 'LOOK', 'REPAIR', 'MAKE_OBJECT', 'SIGN_HALL_PETITION', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER','PROPOSE_MEETING','CHECK_IN_MEETING'):
+        if status == 'PERFORMED' and (operation in ('MOVE', 'SAY', 'LOOK', 'REPAIR', 'MAKE_OBJECT', 'SIGN_HALL_PETITION', 'SING', 'OFFER_FEED', 'PLEDGE_OFFER','PROPOSE_MEETING','CHECK_IN_MEETING')
+                or (operation=='WAIT' and target_actor_ref is not None)):
             _bound_source(world)
             for actor_id, actor in self.runtime.ledger.actors().items():
                 eligible = sensory_evidence(world, actor,
-                    {'spoken_text': cover_text if operation == 'LOOK' else text},
+                    {'spoken_text': cover_text if operation == 'LOOK' else text,
+                     'quiet_offer':operation=='WAIT' and actor_id==target_actor_ref},
                     operation, origin, loc, ref)
                 for sign in eligible:
                     if operation in ('OFFER_FEED','PLEDGE_OFFER','PROPOSE_MEETING','CHECK_IN_MEETING') and actor_id != target_actor_ref:
@@ -1061,6 +1080,10 @@ class NeighborEncounter:
                                    meeting_ref=meeting_ref,checkin_clock=meeting['checkin_clock'],
                                    meeting_clock=meeting['meeting_clock'],
                                    no_future_presence_or_actor_consent_inferred=True)
+                    if operation=='WAIT':
+                        cue.update(visitor_event_ref=ref,visitor_ref=self.user_id,
+                                   visitor_quiet_addressed_to_recipient=True,
+                                   no_assent_or_affect_inferred=True)
                     if operation in ('SING', 'OFFER_FEED'):
                         # Actual human authorship is not a synthetic actor.
                         # Only a simultaneously eligible visual channel can
@@ -1112,7 +1135,7 @@ class NeighborEncounter:
                          material_outcome=material_outcome,
                          actor_meaning_not_established=True)
         if (operation in ('SING', 'OFFER_FEED', 'PLEDGE_OFFER')
-                or (operation=='SAY' and target_actor_ref is not None)):
+                or (operation in ('SAY','WAIT') and target_actor_ref is not None)):
             event['target_actor_ref'] = target_actor_ref
         if operation=='PLEDGE_OFFER':
             event['due_clock']=due_clock
@@ -2110,6 +2133,8 @@ class NeighborEncounter:
                         and action in movements):
                     mandatory.append({'kind': 'CO_PUBLIC_OCCURRENCE',
                         'text': movements[action], 'modality': 'visual',
+                        **(_own_vocal_coordination(world,history,last_event,historical_public,cue,
+                            self.user_id,loc,quiet=True) if action=='REST' else {}),
                         'source_event_ref': last_event['id'],
                         'source_cue_ref': cue['id'],
                         'source': 'EXISTING_CO_PUBLIC_WORLD_SIGN',
