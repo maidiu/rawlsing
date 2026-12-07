@@ -10,7 +10,7 @@ from pathlib import Path
 from .types import newborn, blank_world, Attempt, copy, GRADE, digest, stable_id
 from .storage import ResearchLedger
 from .constitution import materialize, actor_access, compose
-from .material_objects import ARTIFACT_LOAN_ACTIONS
+from .material_objects import ARTIFACT_LOAN_ACTIONS, ORDINARY_OBJECT_ACTIONS
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
@@ -419,6 +419,41 @@ class ConstitutiveRuntime:
         else:
             e,situated=_principal_projection
         options=copy(situated['candidate_actions'])
+        if requested_action is None and requesting_actor is None:
+            from .household_reproduction import OPERATIONS,household_practical_alternatives
+            for o in options:
+                if o['action'] in OPERATIONS:
+                    o['practical_alternatives']=household_practical_alternatives(world,actor,e,o)
+            options=[o for o in options if o['action'] not in OPERATIONS or o['practical_alternatives']]
+        if requested_action is None and requesting_actor is None:
+            from .ordinary_mobility import dependent_carry_alternatives
+            from .practical_difference import familiar_destination_rows
+            # Only a personally experienced destination and a presently
+            # accessible child can enter the actor's prospective care course.
+            # The M2 world separately settles route, authority and bodily cost.
+            options=[o for o in options if o['action']!='CARRY_CHILD']
+            care=next((o for o in options if o['action']=='CARE'),None)
+            if care is not None:
+                alternatives=dependent_carry_alternatives(world,actors,actor,e,
+                    familiar_destination_rows(materialize(actor,world),e),care)
+                if alternatives and eligible(actor['body'],'CARRY_CHILD')[0]:
+                    options.append({'action':'CARRY_CHILD','score':care['score'],
+                        'basis':['PRESENT_DEPENDENT_AND_PERSONALLY_LIVED_DESTINATION'],
+                        'project_courses':copy(care.get('project_courses',[])),
+                        'practical_alternatives':alternatives})
+        if requested_action is None and requesting_actor is None:
+            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives
+            for o in options:
+                if o['action'] in CARE_OPERATIONS:
+                    o['practical_alternatives']=care_arrangement_alternatives(world,actor,e,o)
+            options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
+        if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
+            from .material_objects import ordinary_product_alternatives
+            for o in options:
+                if o['action']=='MAKE_OBJECT':
+                    # Preserve unrelated and project-free existing alternatives.
+                    old=o['practical_alternatives'];o['practical_alternatives']=[q for q in old if q.get('project_id') is None]+ordinary_product_alternatives(world,actor,e,o)
+            options=[o for o in options if o['action']!='MAKE_OBJECT' or o.get('practical_alternatives')]
         if requesting_actor is not None:
             valid=COOPERATIVE.get(requesting_action,set())
             opts=[o for o in options if o['action'] in valid]
@@ -687,6 +722,25 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+            if action in HOUSEHOLD_OPERATIONS and (option_id is None or selected_alternative is None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_HOUSEHOLD_COURSE'):
+                raise ValueError('HOUSEHOLD_EXACT_ACTOR_OPTION_REQUIRED')
+            if action=='CARRY_CHILD' and (option_id is None or selected_alternative is None
+                    or selected_alternative.get('grounds_status')!='PERSONALLY_SITUATED_DEPENDENT_CARE_TRAVEL'):
+                raise ValueError('DEPENDENT_CARRY_EXACT_ACTOR_OPTION_REQUIRED')
+            from .dependent_care import OPERATIONS as CARE_OPERATIONS
+            if action in CARE_OPERATIONS and (option_id is None or selected_alternative is None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_DEPENDENT_CARE_COURSE'):
+                raise ValueError('CARE_ARRANGEMENT_EXACT_ACTOR_OPTION_REQUIRED')
+            if action in ORDINARY_OBJECT_ACTIONS and (option_id is None or selected_alternative is None
+                    or selected_refs or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'):
+                raise ValueError('ORDINARY_OBJECT_EXACT_ACTOR_OPTION_REQUIRED')
+            if action=='MAKE_OBJECT' and any(p.get('material_product_form_ref') is not None
+                    for p in actor.get('projects',[]) if p['id'] in selected_refs):
+                if (option_id is None or selected_alternative is None
+                        or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_PRODUCTIVE_FORM'):
+                    raise ValueError('EXACT_NAMED_PRODUCT_FORM_REQUIRED')
             if action in ARTIFACT_LOAN_ACTIONS and (option_id is None
                     or selected_alternative is None or selected_refs
                     or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_ARTIFACT_CUSTODY_COURSE'):
@@ -1002,7 +1056,9 @@ class ConstitutiveRuntime:
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
         if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
-        if requested_action is None and attempt.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
+        if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
+            raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and attempt.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
@@ -1099,7 +1155,17 @@ class ConstitutiveRuntime:
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
-        if requested_action is None and principal.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
+        from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS
+        if requested_action is None and principal.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and principal.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
+            raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
+        from .dependent_care import OPERATIONS as CARE_OPERATIONS
+        if requested_action is None and principal.action in CARE_OPERATIONS and (target is not None or object_ref is not None):
+            raise ValueError('CARE_ARRANGEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and principal.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=principal.object_ref:
+            raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and principal.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')

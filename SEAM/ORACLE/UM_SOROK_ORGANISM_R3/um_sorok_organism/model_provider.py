@@ -31,6 +31,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'bodily abilities, object-directed activity and explicitly supplied eligible '+
   'options, choose one ACTION that is literally present in options. '+
   'It can be ordinary continuation or refusal, not a maximally dramatic event. '+
+  'For an issued ordinary-object course TURN_OBJECT, PLACE_OBJECT, CARRY_OBJECT, MARK_OBJECT or ERASE_OBJECT_MARK, select its exact practical_option_id. A surface or destination in addressed_party_ref is a material binding, not a person. The present face is not the hidden face; ownership, successful effect, purpose and enjoyment are not inferred. Curiosity and nonparticipation may be project-free. '+
   'When responding to an invitation, offered WAIT is neutral nonparticipation: no project, target, performed response or refusal. '+
   'For a private comparison, select two distinct fresh private_comparison_options with action WAIT, private_rehearsal_id, private_rehearsal_companion_id and private_rehearsal_content. Compare their particular significance, not proven world causes, new skill or consent. A relation_object option explicitly represents one acquired relation at the remembered origin; it is not proof of current activation. Choose it only if that relation is the particular object of comparison, rather than generic memory. A single rehearsal, ordinary action or abstention remains lawful. '
   'No omniscient world facts; no invented other-person participation.'),

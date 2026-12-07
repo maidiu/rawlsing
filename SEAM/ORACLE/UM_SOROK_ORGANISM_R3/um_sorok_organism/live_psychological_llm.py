@@ -636,6 +636,11 @@ class ExplicitJSONLLMProvider:
                     "you may nominate speech_intent as a nonblank string of at most "
                     "500 characters. This is prospective intent, not actual words. "
                     "Do not nominate speech_intent with another action.")
+        if task=="actor_attempt" and any(type(o) is dict and o.get("operation") in
+                ("TURN_OBJECT","PLACE_OBJECT","CARRY_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK") for o in packet.get("practical_options",[])):
+            instructions+=(" An ordinary-object action requires the exact currently offered practical_option_id. "
+                "Its surface or destination binding is not a person. Do not invent hidden faces, material permission, "
+                "another participant's assent, successful effects, or pleasure. Exploration or no participation may be project-free.")
         if task=="actor_attempt" and packet.get("ensemble_options"):
             instructions+=(" To invite the specifically perceived ensemble, choose an exact "
                 "practical_option_id from ensemble_options. Each other actor decides "
