@@ -606,13 +606,13 @@ def private_reconstitution_instructions(task,packet,*,indexed=False):
     rec=packet.get("actual_private_rehearsal_analyst_only") or {}
     if not future and (task!="development" or len(rec.get("comparison_sources",[]))!=2):return ""
     if future or indexed:
-        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{form:{id,kind,content,cues,access?,strength?},'
-                'source_relations:[{source_form_ref,relation},...]}}')
+        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{operation?:ADD_FORM|DIFFERENTIATE,form:{id,kind,content,cues,access?,strength?},'
+                'source_relations:[{source_form_ref,relation},...],source_form_refs?:[existing form refs],source_order?:[0,1]|[1,0]}}')
         if future:syntax+=" in formation.rules, optional match:{primary?:comparison_selector,companion?:comparison_selector}"
         else:syntax+=" as an ordered development decision"
-        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison."
+        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison. The optional source_order is only the order of citing the two actual episodes; it does not change the performed comparison. Source_form_refs defaults to the link targets; additional cited forms require native historical qualification."
     else:
-        syntax=("Use complete native ADD_FORM with enables=[], current local scope, formation_basis carrying current experience_ref, "
+        syntax=("Use complete native ADD_FORM or DIFFERENTIATE with enables=[], current local scope, formation_basis carrying current experience_ref, "
                 "cue_refs=[], actual comparison source episode refs, existing source_form_refs and private_comparison_ref; "
                 "source_links direction FROM_NEW_FORM. No new undertaking or activity_refs.")
     return ("\nPRIVATE PSYCHIC RECONSTITUTION. "+syntax+
@@ -749,6 +749,16 @@ def prompt(profile, task, packet, incumbent):
             "This is only the provider's independently selected response; separate actual guardian offer, expiry, refusal, "
             "grant, transfer and material settlement remain native. A household contribution does not establish a shared psyche. "
             "Fall through when absent or ambiguous; no compulsory contribution or assent.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nMATERIAL TITLE SUCCESSION. For an actual issued OFFER_OBJECT_TITLE, ACCEPT_OBJECT_TITLE, "
+            "DECLINE_OBJECT_TITLE or WITHDRAW_OBJECT_TITLE use the existing exact practical option with "
+            "grounds_status ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE, particular object and counterpart. "
+            "An independently authored future response rule may match the actual offered_price or specify "
+            "title_price_ceiling, conditional on an actually received owner-qualified terms option. "
+            "This ceiling is a chosen condition, not knowledge of hidden balances or a utility law. "
+            "No offered title, current price, receipt or assent is inferred when the native owner has issued no such option. "
+            "The offer, decline, withdrawal, actual payment and accepted title are separate occurrences; "
+            "prior production, material condition and common use are not erased. No automatic purchase or shared motive.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts

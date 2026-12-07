@@ -143,7 +143,10 @@ class OneTurnPolicy:
                                  "allocation_basis","allocation_owner_head","allocation_qualification_digest",
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
-                                     "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256")}
+                                     "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
+                                     "request_sha256","wire_attribution","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                     "live_response_abi","live_semantic_response_sha256","live_native_response_sha256",
+                                     "live_semantic_response_bytes","live_native_response_bytes")}
                 self.custody.update(self.source,**row)
         return self.policy.propose(task,packet)
 

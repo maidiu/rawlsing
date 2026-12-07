@@ -1004,7 +1004,8 @@ def reconcile_budget_owner_receipts(budget,*,historical_receipts=(),live_receipt
                 if (a["owner_disposition"]!="UNLINKED" or m.get("attempts")!=1
                         or m.get("budget_identity")!=budget.identity
                         or m.get("budget_profile")!=a["budget_profile"]
-                        or m.get("budget_request_sha256")!=a["wire_sha256"]):
+                        or m.get("budget_request_sha256")!=a["wire_sha256"]
+                        or (m.get("request_sha256") is not None and m["request_sha256"]!=a["wire_sha256"])):
                     raise ValueError("LAB_ACCOUNTING_OWNER_LINK")
                 d=row.get("cycle_disposition") if mode=="HISTORICAL" else row.get("outcome")
                 status=("OWNER_OPERATION_RETURNED" if d==("CYCLE_RETURNED" if mode=="HISTORICAL"
@@ -1124,6 +1125,7 @@ _CONSTITUTIVE_LOCAL_ROUTES=frozenset((
     "receipt_focal_memory","receipt_undertaking_memory","receipt_correspondence_memory","receipt_construct_unmet",
     "checkpoint_current_guard_unmet","checkpoint_recruited_form_guard_met","checkpoint_recruited_form_guard_unmet",
     "receipt_material_exercise_form","checkpoint_received_care_offer_matched","checkpoint_received_care_offer_unmet",
+    "checkpoint_title_option_matched","checkpoint_title_option_unmet",
     "receipt_private_product_memory","memory_access_offer_unmet","memory_access_decrease_nominated","memory_access_restore_nominated",
     "checkpoint_current_project_rank","checkpoint_project_rank_tie_or_absent",
     "option_not_unique_or_absent","project_not_currently_offered",
@@ -1361,6 +1363,8 @@ def continuing_life_economic_report(life,budget,*,include_constitutive=False):
             history.extend(read(p/"ops.sqlite","checkpoint_attempts","id"))
         live=read(life.directory/"live.sqlite","turns","rowid")
         report=reconcile_budget_owner_receipts(budget,historical_receipts=history,live_receipts=live)
+        from .wire_economy import summarize_owner_wire_receipts
+        report["owner_wire_attribution"]=summarize_owner_wire_receipts(history,live)
         actual=life.native()
         report.update(operator={"mode":state["mode"],"epoch":state["epoch"],
             "pending":state["pending"],"held":state["pending"] is not None or actual!=state["expected"],

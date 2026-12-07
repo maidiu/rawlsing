@@ -240,6 +240,24 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
           python -m unittest discover -s tests -p 'test_inference_private_products.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_private_products.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: f3736f8c0155443484e5476f14790fea17c49063
+          path: ie-h49-owner
+          persist-credentials: false
+      - name: H49 actual title-offer projection and detached selection
+        working-directory: ie-h49-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_H49: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "f3736f8c0155443484e5476f14790fea17c49063"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_title_succession.py" tests/test_inference_title_succession.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h49-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

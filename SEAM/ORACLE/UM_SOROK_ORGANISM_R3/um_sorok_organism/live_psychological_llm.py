@@ -439,7 +439,9 @@ class ExplicitJSONLLMProvider:
         # transport without falsely counting a physical invocation.
         if receipt is not None:
             from .wire_economy import wire_attribution
+            from .types import digest
             receipt["wire_attribution"]=wire_attribution(payload)
+            receipt["request_sha256"]=digest(payload)
             receipt["attempts"]=1
         result=self._transport(copy(payload)) if self._transport is not None else self._request(payload)
         if receipt is not None:receipt["usage"]=self._reported_usage(result)
@@ -1476,10 +1478,12 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                 from .inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions
                 from .types import digest
                 receipt["checkpoint_semantic_response_sha256"]=digest(data)
+                receipt["checkpoint_semantic_response_bytes"]=len(canonical(data).encode("utf-8"))
                 principal_abi=self.inference_profile.checkpoint_principal_policy
                 receipt["checkpoint_response_abi"]="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
                 data=(expand_checkpoint_principal_decisions if principal_abi else expand_checkpoint_decisions)(request,data)
                 receipt["checkpoint_native_response_sha256"]=digest(data)
+                receipt["checkpoint_native_response_bytes"]=len(canonical(data).encode("utf-8"))
             receipt["outcome"]="PROPOSAL_RETURNED"
             return copy(data)
         finally:
@@ -1693,9 +1697,11 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
                 from .inference_handoffs import expand_live_principal_selection
                 from .types import digest
                 receipt["live_semantic_response_sha256"]=digest(data)
+                receipt["live_semantic_response_bytes"]=len(canonical(data).encode("utf-8"))
+                receipt["live_response_abi"]="CURRENT_PRINCIPAL_SELECTION_V1"
                 data=expand_live_principal_selection(request,data)
                 receipt["live_native_response_sha256"]=digest(data)
-                receipt["live_response_abi"]="CURRENT_PRINCIPAL_SELECTION_V1"
+                receipt["live_native_response_bytes"]=len(canonical(data).encode("utf-8"))
             if (not {"policies"}<=set(data)<={"policies","private_rehearsal"}
                     or type(data["policies"]) is not dict):
                 raise ValueError("LIVE_TURN_RESPONSE_SHAPE")
