@@ -1511,7 +1511,10 @@ class ConstitutiveRuntime:
                     [own_selection.get('project_id')])]
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
+            from .reflective_regulation import received_event_source
+            reception=received_event_source(experience,objective_ref)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
                 **({'mature_nondeclarative_companion_analytic_only':actor_attempt.practical_selection['private_rehearsal']['mature_memory_companion']['companion_id']}
@@ -1738,7 +1741,7 @@ class ConstitutiveRuntime:
             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             from .relational_metabolism import possible_affective_motifs
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
-            from .reflective_regulation import possible_lived_attempt_memory
+            from .reflective_regulation import possible_lived_attempt_memory,possible_received_event_memories
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -1748,6 +1751,8 @@ class ConstitutiveRuntime:
                 'historically_possible_lived_affects':copy(lived_affects),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                **({'historically_possible_received_event_memories':received_memories}
+                   if (received_memories:=possible_received_event_memories(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_lived_attempt_memory':attempt_memory}
                    if (attempt_memory:=possible_lived_attempt_memory(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}

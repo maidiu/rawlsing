@@ -283,6 +283,79 @@ def qualify_lived_attempt_memory(actor,experience,event_ref,entry,candidate):
     if not lived_attempt_memory_standing(actor,actor['id'],entry):raise ValueError('LIVED_ATTEMPT_MEMORY_UNQUALIFIED')
 
 
+def received_event_source(experience,event_ref):
+    """Retain actually received outward signs, not an own act or another mind.
+
+    Runtime supplies only the current event's sensory-filtered cues. Mere
+    co-presence is not an occurrence. No analytic world state is retained.
+    """
+    aid=experience.get('actor');clock=experience.get('clock');loc=experience.get('location')
+    if (experience.get('own_action') is not None or experience.get('status')!='OBSERVED'
+            or experience.get('felt_enactment') is not None or experience.get('felt_effect') is not None
+            or not all(isinstance(x,str) and x for x in (aid,event_ref,experience.get('ref'),loc))
+            or type(clock) is not int):return None
+    signs=[{'ref':c['id'],'kind':c['kind'],'source_actor':c['source_actor'],'tags':copy(c.get('tags',[]))}
+           for c in experience.get('perceived_cues',[]) if isinstance(c.get('id'),str)
+           and isinstance(c.get('source_actor'),str) and c['source_actor']!=aid
+           and c.get('kind') not in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')
+           and isinstance(c.get('kind'),str)]
+    if not signs or len({x['ref'] for x in signs})!=len(signs):return None
+    return {'actor':aid,'event_ref':event_ref,'experience_ref':experience['ref'],'clock':clock,
+            'location':loc,'signs':signs,'no_own_attempt_or_other_mind_inferred':True}
+
+
+def _received_event_memory_witness(history,aid,memory,sign_ref):
+    orig=memory.get('origin');ex=memory.get('experience')
+    if not isinstance(orig,list) or len(orig)!=1 or not isinstance(orig[0],str) or not isinstance(ex,str):return None
+    event=orig[0];path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{event}).get(event)
+    if (not path or path.get('experience_ref')!=ex or path.get('own_action') is not None
+            or path.get('purpose_status')!='NO_ACTOR_AUTHORED_ATTEMPT' or path.get('practical_option_ref') is not None):return None
+    r=path.get('received_event_source_analytic_only')
+    if (not isinstance(r,dict) or r.get('actor')!=aid or r.get('event_ref')!=event or r.get('experience_ref')!=ex
+            or type(r.get('clock')) is not int or not isinstance(r.get('location'),str)
+            or r.get('no_own_attempt_or_other_mind_inferred') is not True):return None
+    signs=[q for q in r.get('signs',[]) if q.get('ref')==sign_ref]
+    native=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q.get('ref')==sign_ref]
+    if (len(signs)!=1 or native!=signs or sign_ref not in path.get('received_cue_refs',[])
+            or signs[0].get('source_actor') in (None,aid)
+            or signs[0].get('kind') in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')):return None
+    return {'actor':aid,'event_ref':event,'experience_ref':ex,'clock':r['clock'],'location':r['location'],
+            'sign_ref':sign_ref,'source_actor':signs[0]['source_actor'],'sign_kind':signs[0]['kind'],
+            'path_digest':digest(path),'received_source_digest':digest(r),
+            **({'memory_ref':memory['id'],'content_digest':digest(memory['content'])}
+               if isinstance(memory.get('id'),str) and isinstance(memory.get('content'),str) else {}),
+            'remembered_meaning_not_other_intention_or_world_truth':True}
+
+
+def received_event_memory_standing(history,aid,memory):
+    w=memory.get('received_event_memory')
+    return isinstance(w,dict) and _received_event_memory_witness(history,aid,memory,w.get('sign_ref'))==w
+
+
+def possible_received_event_memories(actor,experience,event_ref):
+    if not _capacity(actor['body']):return []
+    r=received_event_source(experience,event_ref)
+    if not r or r['actor']!=actor['id']:return []
+    out=[]
+    for sign in r['signs']:
+        w=_received_event_memory_witness(actor,actor['id'],{'origin':[event_ref],'experience':experience['ref']},sign['ref'])
+        if not w or w['received_source_digest']!=digest(r):continue
+        if any(m.get('received_event_memory',{}).get('event_ref')==event_ref and m.get('received_event_memory',{}).get('sign_ref')==sign['ref'] for m in actor.get('memories',[])):continue
+        out.append({'kind':'MEMORY','received_event_memory_ref':sign['ref'],'content_requires_actor_local_semantic_proposal':True})
+        if len(out)>=8:break
+    return out
+
+
+def qualify_received_event_memory(actor,experience,event_ref,entry,candidate):
+    ref=candidate.get('received_event_memory_ref')
+    if (candidate.get('kind')!='MEMORY' or set(candidate)-{'kind','received_event_memory_ref','content','cue_terms','manifestation'}
+            or not any(q['received_event_memory_ref']==ref for q in possible_received_event_memories(actor,experience,event_ref))
+            or not isinstance(entry.get('content'),str) or not entry['content'].strip() or len(entry['content'])>512):
+        raise ValueError('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
+    entry['received_event_memory']=_received_event_memory_witness(actor,actor['id'],entry,ref)
+    if not received_event_memory_standing(actor,actor['id'],entry):raise ValueError('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
+
+
 def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
@@ -312,20 +385,25 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
         if (m.get('status')!='ACTOR_ACCESSIBLE' or len(origins)!=1
                 or type(m.get('content')) is not str or not m['content'].strip()
                 or type(m.get('id')) is not str):continue
-        path=paths.get(origins[0]);episode=episodes.get(origins[0])
-        if (not path or not episode or path.get('experience_ref')!=m.get('experience')
-                or episode.get('experience_ref')!=m.get('experience')
-                or episode.get('actor')!=aid
-                or type(episode.get('clock')) is not int or episode['clock']>clock
-                or (not comparison and episode.get('location')!=location)):continue
-        cues=sorted(set(path.get('received_cue_refs',[]))&set(episode.get('received_sign_refs',[])))
+        path=paths.get(origins[0]);episode=episodes.get(origins[0]);received=m.get('received_event_memory')
+        if received is not None:
+            if not comparison or not received_event_memory_standing(actor,aid,m) or received['clock']>clock:continue
+            cues=[received['sign_ref']];source_location=received['location']
+        else:
+            if (not path or not episode or path.get('experience_ref')!=m.get('experience')
+                    or episode.get('experience_ref')!=m.get('experience')
+                    or episode.get('actor')!=aid
+                    or type(episode.get('clock')) is not int or episode['clock']>clock
+                    or (not comparison and episode.get('location')!=location)):continue
+            cues=sorted(set(path.get('received_cue_refs',[]))&set(episode.get('received_sign_refs',[])))
+            source_location=episode['location']
         pm=m.get('private_motif_memory')
         if pm:
             from .relational_metabolism import private_motif_memory_witness
             if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
         elif not cues and 'lived_attempt_memory' not in m:continue
         if 'lived_attempt_memory' in m and (not comparison or not lived_attempt_memory_standing(actor,aid,m)):continue
-        if pm:
+        if pm or received is not None:
             linked=[]
         elif m.get('ordinary_affect_memory'):
             linked=[a for a in affects.get(origins[0],[])
@@ -346,7 +424,8 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                    'memory_experience_ref':m['experience'],'historical_received_cue_refs':cues,
                    'affect_ref':ar,'possible_means':means}
             if comparison:
-                basis['comparison_source_location']=episode['location']
+                basis['comparison_source_location']=source_location
+            if received is not None:basis['received_event_memory']=copy(received)
             if pm:
                 from .relational_metabolism import affective_motif_object
                 obj=affective_motif_object(actor,m,pm['motif_ref'])
@@ -426,9 +505,13 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     memories=[m for m in _history_rows(history,'memories') if m.get('id')==option.get('memory_ref')]
     path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{ref}).get(ref)
     ep=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{ref}).get(ref)
-    if len(memories)!=1 or not path or not ep:return None
-    m=memories[0]
-    if type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
+    if len(memories)!=1 or not path:return None
+    m=memories[0];received=m.get('received_event_memory')
+    if received is not None or 'received_event_memory' in option:
+        if (not received or received!=option.get('received_event_memory') or not received_event_memory_standing(history,aid,m)
+                or type(option.get('as_of_clock')) is not int or received['clock']>option['as_of_clock']
+                or option.get('affect_ref') is not None or any(k in option for k in ('relation_object','lived_affect_object','affective_motif_object'))):return None
+    elif not ep or type(ep.get('clock')) is not int or type(option.get('as_of_clock')) is not int or ep['clock']>option['as_of_clock']:return None
     if m.get('ordinary_affect_memory') and not _ordinary_memory_origin_qualified(history,aid,m,option['as_of_clock']):return None
     # A later loss cannot erase a previously qualified comparison. A broken
     # restoration cannot retroactively qualify a subsequent selection either.
@@ -444,8 +527,11 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
                 or not (product_validator or private_product_memory_standing)(history,aid,m)):return None
     if 'remembered_content_hypothesis' in option and option['remembered_content_hypothesis']!=m['content'][:400]:return None
     if (m.get('origin')!=[ref] or m.get('experience')!=option.get('memory_experience_ref')
-            or ep.get('actor')!=aid or ep.get('location')!=option.get('comparison_source_location')
-            or path.get('experience_ref')!=m['experience'] or ep.get('experience_ref')!=m['experience']
+            or path.get('experience_ref')!=m['experience']):return None
+    if received is not None:
+        if received['location']!=option.get('comparison_source_location') or [received['sign_ref']]!=option.get('historical_received_cue_refs'):return None
+    elif (ep.get('actor')!=aid or ep.get('location')!=option.get('comparison_source_location')
+            or ep.get('experience_ref')!=m['experience']
             or sorted(set(path.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[])))!=option.get('historical_received_cue_refs')):return None
     for k in ('focal_encounter','undertaking_attention','correspondence_attention'):
         if m.get(k)!=option.get(k) or (m.get(k) and path.get(k)!=m[k]):return None
@@ -474,9 +560,10 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         if m.get('ordinary_affect_memory') and not _qualified_ordinary_memory_link(m,aff,path,ep):return None
         if 'affective_object' in option and aff!=option['affective_object']:return None
     immutable={k:copy(m.get(k)) for k in ('id','origin','experience','content','cue_terms','ordinary_affect_memory','focal_encounter','undertaking_attention','correspondence_attention')}
+    if received is not None:immutable['received_event_memory']=copy(received)
     if 'lived_attempt_memory' in m:immutable['lived_attempt_memory']=copy(m['lived_attempt_memory'])
     if 'private_product_memory' in m:immutable['private_product_memory']=copy(m['private_product_memory'])
-    return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':digest(ep),'affect_digest':digest(aff)}
+    return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':None if received is not None else digest(ep),'affect_digest':digest(aff)}
 
 
 def offer_private_comparisons(actor,clock,location,available_operations,*,body=None):
@@ -591,7 +678,12 @@ def _product_local_source(history,aid,m,ref):
     for opt in options:
         rows=[p for p in _history_rows(history,'memories') if p.get('id')==opt.get('memory_ref')]
         prior=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{opt.get('memory_event_ref')}).get(opt.get('memory_event_ref'))
-        if len(rows)!=1 or not prior or type(prior.get('clock')) is not int or prior['clock']>=rec['clock']:return None
+        if len(rows)!=1:return None
+        received=rows[0].get('received_event_memory')
+        if received is not None:
+            if (not received_event_memory_standing(history,aid,rows[0]) or received!=opt.get('received_event_memory')
+                    or received['clock']>=rec['clock']):return None
+        elif not prior or type(prior.get('clock')) is not int or prior['clock']>=rec['clock']:return None
         if 'private_product_memory' in rows[0]:parents.append(rows[0])
     receipt={'actor':aid,'memory_ref':m['id'],'comparison_ref':ref,'event_ref':event,
              'experience_ref':ex,'clock':rec['clock'],'comparison_digest':digest(rec),
