@@ -261,7 +261,11 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 or type(episode.get('clock')) is not int or episode['clock']>clock
                 or (not comparison and episode.get('location')!=location)):continue
         cues=sorted(set(path.get('received_cue_refs',[]))&set(episode.get('received_sign_refs',[])))
-        if not cues:continue
+        pm=m.get('private_motif_memory')
+        if pm:
+            from .relational_metabolism import private_motif_memory_witness
+            if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
+        elif not cues:continue
         if m.get('ordinary_affect_memory'):
             linked=[a for a in affects.get(origins[0],[])
                     if _qualified_ordinary_memory_link(m,a,path,episode)]
@@ -282,6 +286,7 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                    'affect_ref':ar,'possible_means':means}
             if comparison:
                 basis['comparison_source_location']=episode['location']
+            if pm:basis['private_motif_memory']=copy(pm)
             if aff is not None and m.get('ordinary_affect_memory'):
                 basis['ordinary_affect_memory']=copy(m['ordinary_affect_memory'])
             if m.get('undertaking_attention'):
@@ -360,6 +365,11 @@ def _comparison_source_witness(history, aid, option):
             or sorted(set(path.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[])))!=option.get('historical_received_cue_refs')):return None
     for k in ('focal_encounter','undertaking_attention','correspondence_attention'):
         if m.get(k)!=option.get(k) or (m.get(k) and path.get(k)!=m[k]):return None
+    pm=m.get('private_motif_memory')
+    if pm or option.get('private_motif_memory'):
+        from .relational_metabolism import private_motif_memory_witness
+        if not pm or pm!=option.get('private_motif_memory') or private_motif_memory_witness(history,m,pm.get('motif_ref'))!=pm:return None
+        if option.get('affective_motif_object',{}).get('motif_ref')!=pm['motif_ref']:return None
     if 'relation_object' in option:
         obj=option['relation_object']
         if not isinstance(obj,dict) or _historical_relation_object(history,m,obj.get('relation_ref'))!=obj:return None
@@ -437,6 +447,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if len(motifs)>=8:break
         if len(motifs)>=8:break
     rows+=motifs
+    rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 
 

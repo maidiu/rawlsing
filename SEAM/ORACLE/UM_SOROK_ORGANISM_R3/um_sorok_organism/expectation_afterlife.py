@@ -875,20 +875,39 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         objects=[q['relation_object'] for q in opts if 'relation_object' in q]
         affect_objects=[q['lived_affect_object'] for q in opts if 'lived_affect_object' in q]
         motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
-        if len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
+        pair=(len(motif_objects)==2 and not objects and not affect_objects
+              and len({x['motif_ref'] for x in motif_objects})==2)
+        if not pair and len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
         if affect_objects and parent!=affect_objects[0]['form_ref']:return None
         if (objects or motif_objects) and parent is not None:return None
         b['comparison_digest']=digest(r);b['relation_object']=objects[0] if objects else None
         b['private_affect_object']=affect_objects[0] if affect_objects else None
         # A historically acquired configuration may itself be valued, not
         # only revised. Keep existing relation/affect basis identities intact.
-        if motif_objects:b['affective_motif_object']=copy(motif_objects[0])
-        # Re-presentation may use the historically received discriminant of
-        # the named object, not invented present perception.
-        obj=next(q for q in opts if any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object')))
-        old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
-        if not old:return None
-        b['cue_terms']=sorted({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})[:16]
+        if pair:
+            # The pair is the object of this new affect, not two independent
+            # valuations or a scalar resolution of the underlying contradiction.
+            # Only genuinely shared historical cue terms are carried forward;
+            # a different-context generalization needs a separate lived basis.
+            b['affective_motif_objects']=copy(motif_objects)
+            terms=[]
+            for obj in opts:
+                old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
+                if not old:return None
+                if obj.get('private_motif_memory'):
+                    from .relational_metabolism import private_motif_memory_terms
+                    terms.append(private_motif_memory_terms(a,obj['private_motif_memory']))
+                else:terms.append({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})
+            b['cue_terms']=sorted(terms[0]&terms[1])[:16]
+        else:
+            if motif_objects:b['affective_motif_object']=copy(motif_objects[0])
+            obj=next(q for q in opts if any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object')))
+            old=_lived_receipt(a,obj['memory_event_ref'],obj['memory_experience_ref'])
+            if not old:return None
+            if obj.get('private_motif_memory'):
+                from .relational_metabolism import private_motif_memory_terms
+                b['cue_terms']=sorted(private_motif_memory_terms(a,obj['private_motif_memory']))[:16]
+            else:b['cue_terms']=sorted({str(t).lower() for t in old[1].get('received_sign_tags',[]) if t})[:16]
         if not b['cue_terms']:return None
     elif kind=='NONDECLARATIVE_REPRESENTATION':
         r=_nondeclarative_record(a,comparison)

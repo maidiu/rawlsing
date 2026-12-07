@@ -1260,6 +1260,37 @@ def _affective_effect_matches(effect,b):
             and effect['polarity'] in POLARITIES)
 
 
+def private_motif_memory_witness(owner,memory,motif_ref):
+    """Historical memory of an actual selected private formation, not perception.
+
+    The exact private representation and both earlier origins stand through
+    the incumbent motif reader. No invented sensory cue or new autobiography.
+    """
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    from .types import digest
+    a=_lived_owner(owner);ms=[m for m in a.get('relational_motifs',[]) if m.get('id')==motif_ref]
+    if len(ms)!=1:return None
+    m=ms[0];o=m.get('affective_motif_origin',{});b=o.get('basis',{})
+    if (b.get('source_kind')!='NONDECLARATIVE_REPRESENTATION' or memory.get('origin')!=m.get('origin')
+            or memory.get('experience')!=m.get('experience_ref') or not affective_motif_origin_standing(a,m)):return None
+    rec=_nondeclarative_record(a,b['representation_ref'])
+    if not rec or rec['clock']!=b['clock']:return None
+    return {'actor':a['id'],'motif_ref':m['id'],'origin_digest':digest(o),'event_ref':b['event_ref'],
+            'experience_ref':b['experience_ref'],'clock':b['clock'],'representation_ref':rec['id'],
+            'representation_digest':digest(rec),'not_world_perception_or_infant_autobiography':True}
+
+
+def private_motif_memory_terms(owner,witness):
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    a=_lived_owner(owner);r=_nondeclarative_record(a,witness.get('representation_ref'))
+    if not r:return set()
+    out=set()
+    for q in r['representation_sources']:out.update(str(t).lower() for t in q['source']['analyst_source_terms_not_actor_words'] if t)
+    c=r.get('mature_memory_companion')
+    if c:out.update(str(t).lower() for t in a['forms'].get(c['form_ref'],{}).get('cues',[]) if t)
+    return out
+
+
 def affective_motif_object(owner,memory,motif_ref):
     from .expectation_afterlife import _lived_owner
     from .types import digest
@@ -1277,7 +1308,10 @@ def _affective_motif_revision_basis(owner,motif,rec,previous_ref,previous):
     if not rec or _comparison_record(a,rec.get('id'))!=rec:return None
     opts=[x['option'] for x in rec['comparison_sources']]
     objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
-    if len(objects)!=1 or objects[0].get('motif_ref')!=motif['id']:return None
+    refs=[o.get('motif_ref') for o in objects]
+    # A performed comparison may concern two separately constituted motifs.
+    # Each revision retains its own source, identity and previous-effect chain.
+    if not 1<=len(refs)<=2 or len(set(refs))!=len(refs) or motif['id'] not in refs:return None
     o=motif['affective_motif_origin'];b=o['basis']
     if rec['clock']<=b['clock'] or rec['location']!=b['location']:return None
     return {'actor':a['id'],'motif_ref':motif['id'],'origin_digest':digest(o),
@@ -1327,8 +1361,8 @@ def possible_affective_motifs(actor,experience,event,selected,private_comparison
     forms=actor['forms']
     if private_comparison and private_comparison.get('comparison_sources'):
         objs=[x['option']['affective_motif_object'] for x in private_comparison['comparison_sources'] if 'affective_motif_object' in x['option']]
-        if len(objs)==1:
-            m=next((x for x in actor.get('relational_motifs',[]) if x['id']==objs[0]['motif_ref']),None)
+        for obj in objs if 1<=len(objs)<=2 and len({x['motif_ref'] for x in objs})==len(objs) else ():
+            m=next((x for x in actor.get('relational_motifs',[]) if x['id']==obj['motif_ref']),None)
             proj=project_affective_motif(actor,m) if m and m.get('affective_motif_origin') and 'care_authority_mediation_basis' not in m else None
             if proj and len(proj.get('motif_history',[]))==len(m.get('motif_history',[])):
                 prev=(m.get('motif_history') or [{}])[-1].get('affective_motif_revision',{}).get('id')

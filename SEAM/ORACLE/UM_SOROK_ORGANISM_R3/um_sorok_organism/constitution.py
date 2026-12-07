@@ -469,6 +469,8 @@ def compose(constitution,access,limit=50):
                 'relation_object':copy(aff['basis'].get('relation_object')),
                 **({'affective_motif_object':copy(aff['basis']['affective_motif_object'])}
                    if 'affective_motif_object' in aff['basis'] else {}),
+                **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
+                   if 'affective_motif_objects' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
     for fid,f in active.items():
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):

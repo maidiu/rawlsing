@@ -1158,6 +1158,16 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     raise InvalidDevelopment('FOCAL_MEMORY_UNQUALIFIED_ATTENTION')
                 entry['focal_encounter']=copy(receipt)
                 entry['remembered_meaning_not_other_mind']=True
+            if 'private_motif_memory_basis_ref' in c:
+                from .relational_metabolism import private_motif_memory_witness
+                opts=[q for q in issued_affective_motifs if q['kind']=='ACQUIRE_RELATIONAL_MOTIF'
+                      and q['basis_ref']==c['private_motif_memory_basis_ref'] and q['basis'].get('source_kind')=='NONDECLARATIVE_REPRESENTATION']
+                if len(opts)!=1 or op!='MEMORY' or type(entry['content']) is not str or not entry['content'].strip() or len(entry['content'])>512 or entry['cue_terms']:
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                ms=[m for m in actor.get('relational_motifs',[]) if m.get('affective_motif_origin',{}).get('basis')==opts[0]['basis'] and m.get('origin')==[event_ref]]
+                if len(ms)!=1 or not (w:=private_motif_memory_witness(actor,entry,ms[0]['id'])) or any(m.get('private_motif_memory',{}).get('motif_ref')==ms[0]['id'] for m in actor['memories']):
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                entry['private_motif_memory']=w
             if 'nondeclarative_form_ref' in c or 'nondeclarative_cue_ref' in c:
                 from .reflective_regulation import qualify_nondeclarative_trace
                 qualify_nondeclarative_trace(actor,entry,c)
