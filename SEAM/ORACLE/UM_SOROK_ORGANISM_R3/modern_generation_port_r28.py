@@ -164,6 +164,72 @@ def private_comparison_selection(policy,packet):
             "private_rehearsal_companion_id":b["rehearsal_id"],
             "private_rehearsal_content":policy["meaning"]}
 
+def private_reconstitution_meaning_check(v,match):
+    # Semantic material only: the old form is selected, not supplied;
+    # neither its historical receipts nor the new form's means are invented.
+    require(exact_keys(v,("form","source_relations")) and exact_keys(match,(),("primary","companion")),
+            "GEN_PRIVATE_RECONSTITUTION_SHAPE")
+    for s in match.values():private_comparison_selector_check(s)
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
+            and text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and len(f["cues"])<=16
+            and all(text(c,120) for c in f["cues"])
+            and ("access" not in f or f["access"] in ("tacit","articulated","controlled"))
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_PRIVATE_RECONSTITUTION_FORM")
+    rows=v["source_relations"]
+    require(type(rows) is list and 1<=len(rows)<=4 and
+            all(exact_keys(q,("source_form_ref","relation")) and text(q["source_form_ref"],512)
+                and type(q["relation"]) is str and q["relation"] in
+                   ("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES","INHIBITS","SUPPRESSES","COMPETES") for q in rows)
+            and len({q["source_form_ref"] for q in rows})==len(rows),
+            "GEN_PRIVATE_RECONSTITUTION_RELATIONS")
+
+def private_reconstitution_candidate(packet,v,match):
+    from um_sorok_organism.types import stable_id
+    e=packet.get("experience",{});rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    aid=packet.get("actor",{}).get("id");event=packet.get("evidence_path",{}).get("event")
+    site=e.get("location");clock=e.get("clock")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(aid) or not text(event,512) or not text(site,512) or type(clock) is not int
+            or e.get("actor")!=aid or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or not text(e.get("ref"),512)
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial") is not None
+            or rec.get("actor")!=aid or rec.get("event_ref")!=event or rec.get("experience_ref")!=e["ref"]
+            or rec.get("clock")!=clock or rec.get("location")!=site or not text(rec.get("id"),512)
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_new_perception_skill_or_permission") is not True):return None
+    sources=rec.get("comparison_sources")
+    if type(sources) is not list or len(sources)!=2:return None
+    opts=[]
+    for source in sources:
+        if type(source) is not dict or not all(text(source.get(k),512) for k in ("memory_digest","path_digest","episode_digest")):return None
+        q=source.get("option")
+        if (type(q) is not dict or q.get("actor")!=aid or q.get("location")!=site
+                or q.get("as_of_clock")!=clock-1 or
+                not all(text(q.get(k),512) for k in ("memory_ref","memory_event_ref","memory_experience_ref","rehearsal_id"))
+                or q["memory_event_ref"]==event):return None
+        opts.append(q)
+    if any(opts[0][k]==opts[1][k] for k in ("memory_ref","memory_event_ref","rehearsal_id")):return None
+    for k,i in (("primary",0),("companion",1)):
+        if k in match and not private_comparison_matches(opts[i],match[k]):return None
+    forms=packet.get("actor_forms")
+    if type(forms) is not dict:return None
+    refs=[q["source_form_ref"] for q in v["source_relations"]]
+    if (v["form"]["id"] in forms or v["form"]["id"] in refs
+            or any(type(forms.get(r)) is not dict or forms[r].get("actor")!=aid for r in refs)):return None
+    # The comparison owner already retains exact personally lived episode
+    # witnesses. Derive their existing native identities from the same
+    # actor/event/experience triple, not a reconstructed autobiography.
+    prior=[stable_id("personally_lived_genesis_episode",{"actor":aid,"event":q["memory_event_ref"],
+                  "experience":q["memory_experience_ref"]}) for q in opts]
+    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":prior,
+                 "source_form_refs":refs,"private_comparison_ref":rec["id"]},
+            "source_links":[{**detached(q),"direction":"FROM_NEW_FORM"} for q in v["source_relations"]]}
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
     if "private_comparison" in policy:
@@ -239,6 +305,9 @@ def policy_check(policy):
     for rule in formation["rules"]:
         if exact_keys(rule,("private_construct","augment"),("match",)):
             kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
+            if kind=="RECONSTITUTE_RELATION":
+                private_reconstitution_meaning_check(v,m)
+                continue
             require(isinstance(m,dict) and set(m)<={"private_affect_ref","possible_end_ref","possible_object"} and
                     all(text(x) for x in m.values()),"GEN_PRIVATE_CONSTRUCT_MATCH")
             require(kind in ("NOTICE_END","TAKE_UP_END"),"GEN_PRIVATE_CONSTRUCT_KIND")
@@ -1021,6 +1090,12 @@ class ConditionalPolicy:
             for rule in form["rules"]:
                 if "private_construct" in rule:
                     kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
+                    if kind=="RECONSTITUTE_RELATION":
+                        c=private_reconstitution_candidate(packet,v,m)
+                        if c is not None:
+                            candidates.append(c);self.routes["private_reconstitution_nominated"]+=1
+                        else:self.routes["private_reconstitution_unmet"]+=1
+                        continue
                     experience=packet.get("experience",{});sel=experience.get("own_practical_selection") or {}
                     rec=packet.get("actual_private_rehearsal_analyst_only")
                     if kind=="NOTICE_END":

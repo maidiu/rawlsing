@@ -323,3 +323,85 @@ class LivedRelationCourt(unittest.TestCase):
                 RelationMotifAsAffect().arm(Path(d)/"revision",child,"abstain")
             self.assertEqual(len(actual),1)
             print("R24_RELATION_REVISION "+canonical({"child":child,"native_revisions":len(actual)}),flush=True)
+
+    def test_private_reconstitution_semantic_only_source_binding(self):
+        from um_sorok_organism.types import stable_id
+        from modern_generation_port_r28 import private_reconstitution_candidate
+        def opt(k):return {"actor":"a","location":"home","as_of_clock":7,"memory_ref":"memory"+k,
+                            "memory_event_ref":"event"+k,"memory_experience_ref":"ex"+k,"rehearsal_id":"reh"+k}
+        rec={"id":"actual","actor":"a","event_ref":"current","experience_ref":"ex","clock":8,"location":"home",
+             "private_activity_not_new_world_event":True,"no_new_perception_skill_or_permission":True,
+             "comparison_sources":[{"option":opt(k),"memory_digest":"m","path_digest":"p","episode_digest":"e"} for k in ("1","2")]}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"ex","clock":8,"location":"home","own_action":"WAIT",
+                "status":"PERFORMED","participated":True,"own_practical_selection":{"status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[]}},
+           "evidence_path":{"event":"current"},"actual_private_rehearsal_analyst_only":rec,
+           "actor_forms":{"old":{"id":"old","actor":"a"}}}
+        v={"form":{"id":"new","kind":"MEDIATOR","content":"meaning changes","cues":["speech"],"access":"tacit"},
+           "source_relations":[{"source_form_ref":"old","relation":"INHIBITS"}]}
+        i={"private_construct":"RECONSTITUTE_RELATION","augment":v}
+        def lower(x,i=i):return expand_development_decisions(x,{"task":"development","decisions":[i]})["candidates"]
+        c,=lower(p)
+        self.assertEqual(c["formation_basis"]["prior_episode_refs"],[
+            stable_id("personally_lived_genesis_episode",{"actor":"a","event":"event"+k,"experience":"ex"+k}) for k in ("1","2")])
+        self.assertEqual(c["form"]["enables"],[])
+        self.assertEqual(c["form"]["scope"],{"locations":["home"]})
+        self.assertEqual(c["source_links"],[{"source_form_ref":"old","relation":"INHIBITS","direction":"FROM_NEW_FORM"}])
+        for packet in ({**p,"actor_forms":{"old":{"id":"old","actor":"other"}}},
+                       {**p,"actual_private_rehearsal_analyst_only":{**rec,"event_ref":"previous"}},
+                       {**p,"actual_private_rehearsal_analyst_only":{**rec,"comparison_sources":[rec["comparison_sources"][0]]*2}}):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(packet)
+        with self.assertRaises((ValueError,RecursionRefusal)):
+            lower(p,{**i,"augment":{**v,"form":{**v["form"],"enables":["SPEAK"]}}})
+        rule={**i,"match":{"primary":{"object_kind":"ORDINARY_MEMORY","memory_ref":"memory1"},
+                           "companion":{"object_kind":"ORDINARY_MEMORY","memory_ref":"memory2"}}}
+        policy={"formation":{"base":"NONE","rules":[rule]}}
+        policy_check(policy);self.assertEqual(ConditionalPolicy({"a":policy}).propose("development",p)["candidates"],[c])
+        self.assertIsNone(private_reconstitution_candidate(p,v,{"primary":{"object_kind":"LIVED_AFFECT"}}))
+
+    def test_actual_private_reconstitution_both_historical_entrances(self):
+        try:
+            from test_h36_m1_private_psychic_reconstitution import PrivatePsychicReconstitution
+            from test_h37_m1_adult_private_reconstitution import AdultPrivateReconstitution
+        except ModuleNotFoundError as e:
+            if e.name not in ("test_h36_m1_private_psychic_reconstitution","test_h37_m1_adult_private_reconstitution") or os.getenv("R21_REQUIRE_H39"):raise
+            self.skipTest("Fixed H40 owner overlay required")
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        original=CallbackLLMProvider.propose
+        with tempfile.TemporaryDirectory() as d:
+            for label,profile,owner,modes in (
+                ("lived",SONNET,PrivatePsychicReconstitution(),("approach","withhold","abstain","no_private","forge","forged_wait")),
+                ("adult",DEEP,AdultPrivateReconstitution(),("approach","withhold","abstain","unselected","unrelated"))):
+                active=replace(profile,development_scaffold=True);pending={};counts=[]
+                def transport(w):
+                    self.assertIn("PRIVATE PSYCHIC RECONSTITUTION",system(w))
+                    self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
+                    return reply(active,pending["response"])
+                provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
+                def bridge(self_provider,task,p):
+                    native=original(self_provider,task,p)
+                    if task!="development":return native
+                    rec=p.get("actual_private_rehearsal_analyst_only") or {}
+                    items=[];local=0
+                    for c in native["candidates"]:
+                        b=c.get("formation_basis",{})
+                        if (c.get("kind")!="ADD_FORM" or not b.get("private_comparison_ref")
+                                or b["private_comparison_ref"]!=rec.get("id")):
+                            items.append({"candidate":c});continue
+                        f={k:v for k,v in c["form"].items() if k not in ("scope","enables")}
+                        v={"form":f,"source_relations":[{k:q[k] for k in ("source_form_ref","relation")} for q in c["source_links"]]}
+                        item={"private_construct":"RECONSTITUTE_RELATION","augment":v}
+                        # Unrelated comparison intentionally chooses a prior
+                        # occurrence outside the actual pair. Preserve this
+                        # explicit native hostile candidate and its refusal.
+                        from modern_generation_port_r28 import private_reconstitution_candidate
+                        compiled=private_reconstitution_candidate(p,v,{})
+                        if compiled is None or compiled!=c:
+                            items.append({"candidate":c});continue
+                        items.append(item);local+=1
+                    if not local:return native
+                    pending.update(packet=p,response={"task":"development","decisions":items})
+                    out=provider.propose(task,p);self.assertEqual(out,native);counts.append(local);return out
+                with patch.object(CallbackLLMProvider,"propose",bridge):
+                    for mode in modes:owner.course(Path(d)/f"{label}-{mode}.db",mode)
+                self.assertGreaterEqual(sum(counts),2)
+                print("R25_PRIVATE_RECONSTITUTION "+canonical({"entrance":label,"courses":len(modes),"bound_candidates":sum(counts)}),flush=True)

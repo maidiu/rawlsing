@@ -577,6 +577,28 @@ def private_comparison_instructions(task,packet):
             "New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
             "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
 
+def private_reconstitution_instructions(task,packet,*,indexed=False):
+    future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    if not future and (task!="development" or len(rec.get("comparison_sources",[]))!=2):return ""
+    if future or indexed:
+        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{form:{id,kind,content,cues,access?,strength?},'
+                'source_relations:[{source_form_ref,relation},...]}}')
+        if future:syntax+=" in formation.rules, optional match:{primary?:comparison_selector,companion?:comparison_selector}"
+        else:syntax+=" as an ordered development decision"
+        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison."
+    else:
+        syntax=("Use complete native ADD_FORM with enables=[], current local scope, formation_basis carrying current experience_ref, "
+                "cue_refs=[], actual comparison source episode refs, existing source_form_refs and private_comparison_ref; "
+                "source_links direction FROM_NEW_FORM. No new undertaking or activity_refs.")
+    return ("\nPRIVATE PSYCHIC RECONSTITUTION. "+syntax+
+            " Construct a new particular meaning which can alter recruitment or inhibition of prior organization. "
+            "Relation RECRUITS/SUPPORTS/ACTIVATES/REINFORCES/INHIBITS/SUPPRESSES/COMPETES. "
+            "Only the existing actor's form actually historically involved in one of the compared personal occurrences; "
+            "the native owner qualifies the lived origin or a bounded adult antecedent's actual later exercise. "
+            "A fictional initialization is never itself a remembered individual event. "
+            "No invented recollection, direct new means, public disclosure, compulsory formation, or extra inference call.")
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -591,6 +613,7 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
     incumbent+=private_comparison_instructions(task,packet)
+    incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
@@ -1334,6 +1357,12 @@ def expand_development_decisions(packet,response):
                 raise ValueError("DEVELOPMENT_NATIVE_CANDIDATE")
             candidates.append(c)
             continue
+        if set(item)=={"private_construct","augment"} and item["private_construct"]=="RECONSTITUTE_RELATION":
+            policy={"formation":{"base":"NONE","rules":[item]}}
+            policy_check(policy)
+            compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+            if len(compiled)!=1:raise ValueError("DEVELOPMENT_PRIVATE_RECONSTITUTION_UNMET")
+            candidates.append(compiled[0]);continue
         if set(item)!={"offer","index","construct","augment"}:
             raise ValueError("DEVELOPMENT_INDEXED_DECISION_SHAPE")
         field,index,kind,augment=(item[k] for k in ("offer","index","construct","augment"))
