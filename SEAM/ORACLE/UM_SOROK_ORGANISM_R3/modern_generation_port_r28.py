@@ -536,6 +536,9 @@ def policy_check(policy):
             if kind=="RECONSTITUTE_RELATION":
                 private_reconstitution_meaning_check(v,m)
                 continue
+            if kind=="RECONSTITUTE_NONDECLARATIVE":
+                nondeclarative_reconstitution_meaning_check(v,m)
+                continue
             require(isinstance(m,dict) and set(m)<={"private_affect_ref","possible_end_ref","possible_object"} and
                     all(text(x) for x in m.values()),"GEN_PRIVATE_CONSTRUCT_MATCH")
             require(kind in ("NOTICE_END","TAKE_UP_END"),"GEN_PRIVATE_CONSTRUCT_KIND")
@@ -940,6 +943,71 @@ def _current_actual_comparison(packet,ref):
             and rec.get("clock")==e.get("clock") and rec.get("location")==e.get("location")
             and type(rec.get("comparison_sources")) is list and len(rec["comparison_sources"])==2)
 
+def current_nondeclarative_sources(packet):
+    """Exact current receipt and represented form/origin pairs, not a new
+    historical standing implementation. Owner requalifies each witness.
+    """
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    if (not text(a) or not text(event,512) or e.get("actor")!=a
+            or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or not text(e.get("ref"),512) or not text(e.get("location"),512) or type(e.get("clock")) is not int
+            or not text(rec.get("id"),512) or rec.get("actor")!=a or rec.get("event_ref")!=event
+            or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e["clock"] or rec.get("location")!=e["location"]
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_inner_speech_or_verified_memory") is not True):return None
+    rows=rec.get("representation_sources");comp=rec.get("mature_memory_companion")
+    if (type(rows) is not list or len(rows) not in (1,2)
+            or any(type(q) is not dict or q.get("actor")!=a or type(q.get("source")) is not dict for q in rows)):return None
+    sources=[q["source"] for q in rows]
+    if any(s.get("actor")!=a or not text(s.get("event_ref"),512) or not text(s.get("form_ref"),512)
+           or s["event_ref"]==event for s in sources):return None
+    pairs=[(s["form_ref"],s["event_ref"]) for s in sources]
+    if comp is not None:
+        if (type(comp) is not dict or comp.get("actor")!=a or len(rows)!=1
+                or comp.get("later_memory_not_early_trace_recollection") is not True
+                or type(comp.get("memory_option")) is not dict or comp["memory_option"].get("actor")!=a
+                or not text(comp.get("form_ref"),512)
+                or not text(comp["memory_option"].get("memory_event_ref"),512)):return None
+        pairs.append((comp["form_ref"],comp["memory_option"]["memory_event_ref"]))
+    if len({f for f,_ in pairs})!=len(pairs) or len({ev for _,ev in pairs})!=len(pairs):return None
+    return rec,pairs
+
+
+def nondeclarative_reconstitution_meaning_check(v,m):
+    require(exact_keys(v,("form","source_relations","source_form_refs"),("operation",))
+            and v.get("operation","ADD_FORM") in ("ADD_FORM","DIFFERENTIATE")
+            and type(v["source_form_refs"]) is list and 1<=len(v["source_form_refs"])<=2
+            and all(text(q,512) for q in v["source_form_refs"])
+            and len(set(v["source_form_refs"]))==len(v["source_form_refs"])
+            and exact_keys(m,(),("representation_ref",))
+            and ("representation_ref" not in m or text(m["representation_ref"],512)),
+            "GEN_NONDECLARATIVE_RECONSTITUTION_SHAPE")
+    private_reconstitution_meaning_check({"form":v["form"],"source_relations":v["source_relations"]},{})
+    require(v["form"].get("access","tacit")=="tacit"
+            and {q["source_form_ref"] for q in v["source_relations"]}<=set(v["source_form_refs"]),
+            "GEN_NONDECLARATIVE_RECONSTITUTION_SCOPE")
+
+
+def nondeclarative_reconstitution_candidate(packet,v,m):
+    current=current_nondeclarative_sources(packet)
+    if current is None:return None
+    rec,pairs=current;e=packet["experience"];a=packet["actor"]["id"];sel=e.get("own_practical_selection") or {}
+    forms=packet.get("actor_forms",{});refs=v["source_form_refs"]
+    if ("representation_ref" in m and rec["id"]!=m["representation_ref"]
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial") is not None
+            or not set(refs)<={f for f,_ in pairs} or v["form"]["id"] in forms
+            or v["form"]["id"] in refs
+            or any(type(forms.get(r)) is not dict or forms[r].get("actor",a)!=a for r in refs)):return None
+    return {"kind":v.get("operation","ADD_FORM"),
+            "form":{**detached(v["form"]),"enables":[],"scope":{"locations":[e["location"]]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":[],
+                               "source_form_refs":detached(refs),"nondeclarative_representation_ref":rec["id"]},
+            "source_links":[{**detached(q),"direction":"FROM_NEW_FORM"} for q in v["source_relations"]]}
+
+
 def current_nondeclarative_motif_basis(packet,b):
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     event=packet.get("evidence_path",{}).get("event")
@@ -995,6 +1063,21 @@ def lived_relational_candidate(kind,q,v,packet):
             if (not text(witness.get("comparison_ref"),512) or rec.get("id")!=witness["comparison_ref"]
                     or receipt.get("private_comparison_ref")!=rec["id"] or rec.get("event_ref")!=event
                     or rec.get("actor")!=a or rec.get("experience_ref")!=e["ref"]):return None
+        elif witness.get("kind")=="RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES":
+            current=current_nondeclarative_sources(packet)
+            if current is None:return None
+            rec,pairs=current;w=b.get("current_witness",{})
+            if (len(pairs)!=2 or receipt.get("nondeclarative_representation_ref")!=rec["id"]
+                    or witness.get("representation_ref")!=rec["id"] or w.get("representation_ref")!=rec["id"]
+                    or witness.get("origin_representation_ref")==rec["id"]
+                    or w.get("kind")!="NONDECLARATIVE_REPRESENTATION" or w.get("representation_digest")!=digest(rec)
+                    or witness.get("not_conscious_relation_object") is not True
+                    or witness.get("source_form_ref")!=b.get("source_form_ref")
+                    or witness.get("target_form_ref")!=b.get("target_form_ref")
+                    or witness.get("source_forms")!=[f for f,_ in pairs]
+                    or witness.get("source_events")!=[ev for _,ev in pairs]
+                    or w.get("source_forms")!=witness["source_forms"] or w.get("source_events")!=witness["source_events"]):
+                return None
         elif (witness.get("kind") not in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION")
                 or witness.get("source_directly_recruited") is not True
                 or type(receipt.get("received_signs")) is not list or not receipt["received_signs"]
@@ -1411,8 +1494,9 @@ class ConditionalPolicy:
                     else:self.routes["receipt_construct_unmet"]+=1
                 elif "private_construct" in rule:
                     kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
-                    if kind=="RECONSTITUTE_RELATION":
-                        c=private_reconstitution_candidate(packet,v,m)
+                    if kind in ("RECONSTITUTE_RELATION","RECONSTITUTE_NONDECLARATIVE"):
+                        c=(private_reconstitution_candidate(packet,v,m) if kind=="RECONSTITUTE_RELATION"
+                           else nondeclarative_reconstitution_candidate(packet,v,m))
                         if c is not None:
                             candidates.append(c);self.routes["private_reconstitution_nominated"]+=1
                         else:self.routes["private_reconstitution_unmet"]+=1

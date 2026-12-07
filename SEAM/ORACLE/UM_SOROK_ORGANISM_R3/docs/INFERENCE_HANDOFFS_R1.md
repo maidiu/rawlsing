@@ -195,3 +195,8 @@ The isolated actor attempt and combined live principal ABI now use one indexed l
 ## H40 attention continuity adverse and exact test-only correction
 
 b989d1c7 run 47751909470 job 146406459389: earlier fixed H40 private reconstitution and R21 tests passed; R26 undertaking afterlife failed inside original owner callback because absent independent continuation asks it to select while stage remains attend, requiring exactly one present undertaking option after visitor leaves. The assertion occurs before specialist lowering. Attributed specialist copy of that one R26 method from exact 388e075e with explicit stage=absent before independent continuation, retaining all original assertions and outcomes. No original owner fixture or native source edit; original adverse conserved, corrected execution pending. R26 correspondence court remains unmodified.
+
+
+## H45–H48 owner receipt, job 18: general nondeclarative graph and renewed relation revision
+
+Exact M1 source 37657fae8fef09c5c80bf657d355e903960e634e. H45/H46 already implement the native graph formation and revaluation owners. Extend existing conditional/private indexed compiler only: RECONSTITUTE_NONDECLARATIVE binds exact current represented forms and empty episode refs to existing ADD_FORM/DIFFERENTIATE; tacit zero-means local construction. Renewed formative sources are recognized by the same RECONSTITUTIVE_RELATION_REVISION compiler, independently of a conscious relation-object comparison. Actual H45/H46 tests preserved, hostile cases remain native. New isolated H48 exact overlay (not native merge). Execution pending.

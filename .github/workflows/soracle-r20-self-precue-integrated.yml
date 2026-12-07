@@ -200,6 +200,24 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_reproductive_courses.py' -v
           python -m unittest discover -s tests -p 'test_inference_nondeclarative.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_nondeclarative.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 37657fae8fef09c5c80bf657d355e903960e634e
+          path: ie-h48-owner
+          persist-credentials: false
+      - name: H48 actual nondeclarative graph and renewal
+        working-directory: ie-h48-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_H48: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "37657fae8fef09c5c80bf657d355e903960e634e"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_nondeclarative_graph.py" tests/test_inference_nondeclarative_graph.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h48-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
