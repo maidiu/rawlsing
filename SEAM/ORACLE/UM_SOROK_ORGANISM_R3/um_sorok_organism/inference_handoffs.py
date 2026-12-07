@@ -311,8 +311,11 @@ class InferenceProfile:
     checkpoint_principal_policy: bool = False
     checkpoint_context_reuse: bool = False
     checkpoint_situated_reuse: bool = False
+    development_offer_scoped_contracts: bool = False
 
     def __post_init__(self):
+        if type(self.development_offer_scoped_contracts) is not bool or (self.development_offer_scoped_contracts and not self.development_scaffold):
+            raise ValueError("HANDOFF_SCOPED_CONTRACTS_REQUIRE_DEVELOPMENT_SCAFFOLD")
         if type(self.checkpoint_situated_reuse) is not bool:
             raise ValueError("HANDOFF_CHECKPOINT_SITUATED_REUSE_FLAG")
         if type(self.checkpoint_context_reuse) is not bool:
@@ -444,6 +447,79 @@ def exercised_power_instructions(task,packet,*,indexed=False):
             "no new formation is warranted. For DIFFERENTIATE, multiple source dependencies, addressed or material-specific "
             "undertakings use the full native candidate; no added call.")
 
+
+# Optional isolated-development specialization. The full native incumbent
+# and exact packet remain intact; only supplementary typed-construct briefs
+# follow the actual issued vocabulary. A prospective policy must still see
+# the full future grammar because its opportunities have not occurred yet.
+_CONCERN_AUGMENT_GRAMMAR={
+    "WORK_CARE_CONCERN":
+        "WORK and CARE; at least one tendency, no undertaking.",
+    "CROSS_SETTING_CONCERN":
+        "SING; no undertaking, no shared group motive.",
+    "RECOVERY_CONCERN":
+        "REST and required new unaddressed undertaking.",
+    "AUTONOMY_CONCERN":
+        "Required undertaking and means chosen only from prior actually exercised CARE/FEED.",
+    "COLLECTIVE_CONCERN":
+        "SIGN_HALL_PETITION and required undertaking.",
+}
+_DEPENDENCY_AUGMENT_GRAMMAR={
+    "SYMBOLIC_UNDERTAKING":
+        'augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. '
+        "Actual fresh selected performed inspection of the particular object and native symbolic source may qualify a distinct SPEAK end. "
+        "Optional method_match requires one actually exercised local regulatory method source; unavailable means the dependent nomination is unmet, not silently independent. "
+        "Independent formation omits method_match.",
+    "EXERCISED_FORM_INQUIRY":
+        'augment {form:{id,kind,content,strength?,tendencies?},relation:"DERIVED_FROM"}. '
+        "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form.",
+    "CHANGED_FORMED_ENCOUNTER":
+        "Same form augment with relation REVALUES or CONTRADICTS. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.",
+}
+def scoped_development_contracts(packet):
+    """Render already-supported supplemental grammar for actual opportunities.
+
+    Not lossless psychological equivalence. Does not filter packet fields,
+    constrain the native candidate escape, grant relevance/adequacy, or
+    authorize skipping a development invocation. Exact source admission and
+    all original incumbent constraints still apply.
+    """
+    vocabulary=development_offer_contract(packet)
+    def issued(grammar):
+        return [(kind,field,grammar[kind]) for kind in grammar
+                for field,choices in vocabulary.items() if kind in choices]
+    result=[]
+    concerns=issued(_CONCERN_AUGMENT_GRAMMAR)
+    if concerns:
+        result.append(
+            "\nHISTORICAL CONCERN CONSTRUCTORS (current actual offers only). "
+            "Use indexed {offer,index,construct,augment:{form:{id,kind,content,strength?,tendencies?},"
+            "undertaking?:{id,object,motive,priority?},means?:[operation...]}}. "
+            "IDs label novel organization only; no invented historical handles. "
+            "Form kind RELATIONAL_INVESTMENT or TENSION; content novel personal meaning; strength optional 0..1. "
+            "Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. "
+            +" ".join(kind+" on "+field+": "+rule for kind,field,rule in concerns)
+            +" Existing compiler copies exact source handles, scope, cues, activities and recipient from the actual fresh offer. "
+            "No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. "
+            "Do not force compulsory conflict, recovery or shared interest.")
+    dependencies=issued(_DEPENDENCY_AUGMENT_GRAMMAR)
+    if dependencies:
+        result.append(
+            "\nEXERCISED HISTORICAL DEPENDENCY (actual owner offers). Same indexed decision syntax. "
+            +" ".join(kind+" on "+field+": "+rule for kind,field,rule in dependencies)
+            +" Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies matching new SPEAK/INSPECT, "
+            'polarity APPROACH/WITHHOLD and optional cue_terms ["material_object"]. Opposed tendencies may coexist. '
+            "Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; "
+            "no new rights or guaranteed outcome. Earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation.")
+    if any("RETROSPECTIVE_REVALUATION" in choices for choices in vocabulary.values()):
+        result.append(
+            "\nOLDER HISTORY / PRESENT RECONSTITUTION. A prior analyst read is not a newly accessible memory or causal explanation. "
+            "An optional indexed RETROSPECTIVE_REVALUATION on historically_possible_retrospective_orientation_revisions "
+            "with augment {interpretive_hypothesis:<particular fallible meaning>} binds the fresh actual private rehearsal "
+            "and native exercised-means offer. Mere retrieval, old words, WAIT alone or a different actor's history do not qualify. "
+            "Do not fabricate previous-event IDs, rewrite earlier awareness or force revision.")
+    return "".join(result)
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -458,11 +534,13 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
-    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
+    scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
+    if scoped_contracts:incumbent+=scoped_development_contracts(packet)
+    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nHISTORICAL CONCERN CONSTRUCTORS (conditional, existing owner only). In formation.rules use {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{form:{id,kind,content,strength?,tendencies?},undertaking?:{id,object,motive,priority?},means?:[operation...]}}. IDs label novel organization only; no invented historical handles. Form kind RELATIONAL_INVESTMENT or TENSION, content novel personal meaning, strength optional 0..1. Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. WORK_CARE_CONCERN from historically_possible_work_care_concerns: WORK and CARE, at least one tendency, no undertaking. CROSS_SETTING_CONCERN from historically_possible_cross_setting_concerns: SING, no undertaking, no shared group motive. RECOVERY_CONCERN from historically_possible_recovery_formations: REST and required new unaddressed undertaking. AUTONOMY_CONCERN from historically_possible_autonomy_formations: required undertaking and means chosen only from prior actually exercised CARE/FEED. COLLECTIVE_CONCERN from historically_possible_collective_formations: SIGN_HALL_PETITION and required undertaking. Existing compiler copies exact source handles, scope, cues, activities and recipient from actual fresh offer. No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. Do not force compulsory conflict, recovery or shared interest. Example shape, not an instruction to form: {\"offer\":\"historically_possible_work_care_concerns\",\"construct\":\"WORK_CARE_CONCERN\",\"augment\":{\"form\":{\"id\":\"particular-new-concern\",\"kind\":\"TENSION\",\"content\":\"<particular meaning>\",\"tendencies\":[{\"action\":\"WORK\",\"polarity\":\"WITHHOLD\"},{\"action\":\"CARE\",\"polarity\":\"APPROACH\"}]}}}. For indexed isolated decisions use same construct/augment with current list index instead of match."
-    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
+    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet."
-    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):
+    if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nOLDER HISTORY / PRESENT RECONSTITUTION. A prior analyst read is not a newly accessible memory or a causal explanation. For a selected present recollective act use actor_policy.private_rehearsal={affect:\"NONE\",meaning:<particular imagined meaning>,memory_ref:<exact actor memory id>,memory_event_ref:<its actual origin>} only if warranted; actual current rehearsal options must match. An optional RETROSPECTIVE_REVALUATION rule on historically_possible_retrospective_orientation_revisions with augment {interpretive_hypothesis:<particular fallible meaning>} binds the fresh actual private rehearsal and native exercised-means offer; optional match on retrospective_repair_revaluation_basis.earlier_event_ref narrows it. Mere retrieval, old words, WAIT alone or a different actor's history do not qualify. Prior-batch REHEARSE carrier still supported; older actual memories may be approached by private_rehearsal instead, not fabricated previous-event IDs. Neither route rewrites earlier awareness. Choose no revision when not warranted."
     if task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
         incumbent+="\nSELECTIVE ANALYST READS: On the final prospective circumstances, ACTOR_DOMAIN_SELECT {kind:\"ACTOR_DOMAIN_SELECT\",actor,domain,equals:{...},contains:{...},offset:0,limit:1..8} returns exact full native rows matching 1–4 conjunctive, case-sensitive string attributes. equals is exact scalar, contains is exact list member, not semantic similarity. Both dictionaries required, one may be empty. Domains and fields: memories/traces equals id,status,experience; contains origin,cue_terms. lived_genesis_episodes equals id,actor,event_ref,experience_ref,location,actor_felt_attempt,selection_source; contains received_sign_refs,received_sign_tags,selected_project_refs. evidence_paths equals event,experience_ref,own_action,purpose_status; contains received_cue_refs,selected_project_refs. historical_orientations equals id,actor,location,origin_event,origin_experience_ref,operation,orientation_mode; contains coexperienced_other_refs. power_exercises equals id,actor,operation,event_ref,experience_ref,encounter_location,attempt_status_analyst_receipt. projects equals id,status,addressed_party_ref; contains means. forms equals id,kind,lifecycle; contains origin,cues,enables. Result shows matched_count, next_offset, row_ref, digest and actual value. Zero matches is evidence of exact query absence only, not absence of a psychological significance. No arbitrary search, no ranking, no new actor access. Use this when a discriminating attribute is known but exact row id is not; retrieve broader native pages or domain only when necessary. Existing 12-read/256KiB ceiling applies."

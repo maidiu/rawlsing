@@ -219,12 +219,21 @@ class ExercisedPowerCourt(unittest.TestCase):
         field="historically_exercised_formation_sources";kind="EXERCISED_FORM_CONTINUATION"
         with tempfile.TemporaryDirectory() as d:
             for label,profile in (("cross-setting",SONNET),("institution",DEEP)):
-                active=replace(profile,development_scaffold=True);pending={};counts=[]
+                active=replace(profile,development_scaffold=True,development_offer_scoped_contracts=True)
+                reference=replace(profile,development_scaffold=True);pending={};counts=[];matched=[]
                 def transport(w):
                     self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
                     self.assertIn(kind,system(w))
                     return reply(active,pending["response"])
-                provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
+                def reference_transport(w):
+                    self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
+                    pending["reference_bytes"]=len(canonical(w).encode("utf-8"))
+                    return reply(reference,pending["response"])
+                def measured_transport(w):
+                    pending["scoped_bytes"]=len(canonical(w).encode("utf-8"))
+                    return transport(w)
+                provider=ExplicitJSONLLMProvider(**opts(active),transport=measured_transport)
+                reference_provider=ExplicitJSONLLMProvider(**opts(reference),transport=reference_transport)
                 def bridge(self_provider,task,p):
                     native=original(self_provider,task,p)
                     if task!="development":return native
@@ -253,7 +262,10 @@ class ExercisedPowerCourt(unittest.TestCase):
                         items.append(item);local.append("cross" if "source_location" in row else "local")
                     if not local:return native
                     pending.update(packet=p,response={"task":task,"decisions":items})
+                    old=reference_provider.propose(task,p);self.assertEqual(old,native)
                     out=provider.propose(task,p);self.assertEqual(out,native)
+                    self.assertLess(pending["scoped_bytes"],pending["reference_bytes"])
+                    matched.append([pending["reference_bytes"],pending["scoped_bytes"]])
                     counts.extend(local)
                     return out
                 with patch.object(CallbackLLMProvider,"propose",bridge):
@@ -267,3 +279,32 @@ class ExercisedPowerCourt(unittest.TestCase):
                         self.assertEqual([x["later"] for x in rows],["PRACTICE","WAIT","WAIT"])
                         self.assertEqual(counts,["local"])
                 print("R18_FORMED_COURSE "+canonical({"domain":label,"bound_sources":counts}),flush=True)
+                print("R20_SCOPED_CONTRACTS "+canonical({"domain":label,"matched_calls":len(matched),
+                    "reference_wire_bytes":sum(x[0] for x in matched),"scoped_wire_bytes":sum(x[1] for x in matched),
+                    "saved_wire_bytes":sum(x[0]-x[1] for x in matched)}),flush=True)
+
+    def test_scoped_supplemental_grammar_exact_issued_vocabulary(self):
+        from um_sorok_organism.inference_handoffs import scoped_development_contracts,prompt
+        from modern_generation_port_r28 import HISTORICAL_CONCERN_MEANS,DEPENDENT_FORMATION_OFFERS,TYPED_FORMATION_OFFERS
+        with self.assertRaises(ValueError):replace(SONNET,development_offer_scoped_contracts=True)
+        p=replace(SONNET,development_scaffold=True,development_offer_scoped_contracts=True)
+        base=replace(SONNET,development_scaffold=True)
+        self.assertEqual(scoped_development_contracts({}),"")
+        for kind in (*HISTORICAL_CONCERN_MEANS,*DEPENDENT_FORMATION_OFFERS,"RETROSPECTIVE_REVALUATION"):
+            field=TYPED_FORMATION_OFFERS[kind][0];packet={field:[{"source":"present"}]}
+            brief=scoped_development_contracts(packet)
+            self.assertIn(kind,brief)
+            self.assertIn(field,brief)
+            for other in (*HISTORICAL_CONCERN_MEANS,*DEPENDENT_FORMATION_OFFERS,"RETROSPECTIVE_REVALUATION"):
+                if other!=kind:self.assertNotIn(other,brief)
+            instructions,ids=prompt(p,"development",packet,"INHERITED FULL NATIVE GRAMMAR")
+            full,ids0=prompt(base,"development",packet,"INHERITED FULL NATIVE GRAMMAR")
+            self.assertIn("INHERITED FULL NATIVE GRAMMAR",instructions)
+            self.assertIn("complete native candidate",instructions)
+            self.assertEqual(ids,ids0)
+            self.assertLess(len(instructions.encode()),len(full.encode()))
+        # Future policies must still receive all future typed constructions,
+        # regardless of the currently available offers.
+        future={"mode":"BOOTSTRAP","context":{"actor_contexts":{}}}
+        for task,packet in (("developmental_checkpoint",future),("live_conditional_turn",{})):
+            self.assertEqual(prompt(p,task,packet,"INCUMBENT"),prompt(base,task,packet,"INCUMBENT"))
