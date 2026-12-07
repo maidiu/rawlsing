@@ -26,24 +26,27 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
             bad=copy(r);bad["selection"]["companion_index"]=value
             with self.assertRaises(ValueError):expand_actor_attempt_selection(p,bad)
         field="historically_possible_affective_motifs"
-        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"ex","location":"home",
-            "perceived_cues":[{"id":"sign"}]},"actual_private_rehearsal_analyst_only":
-            {"id":"comp","actor":"a","experience_ref":"ex","comparison_sources":[{},{}]}}
-        b={"actor":"a","experience_ref":"ex","event_ref":"ev","location":"home"}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"ex","location":"home","clock":8,
+            "perceived_cues":[{"id":"sign"}]},"evidence_path":{"event":"ev"},"actual_private_rehearsal_analyst_only":
+            {"id":"comp","actor":"a","experience_ref":"ex","event_ref":"ev","clock":8,"location":"home","comparison_sources":[{},{}]}}
+        b={"actor":"a","experience_ref":"ex","event_ref":"ev","location":"home","clock":8}
         p[field]=[{"kind":"ACQUIRE_RELATIONAL_MOTIF","basis_ref":"origin",
-                   "basis":{**b,"source_forms":["feeling","skill"],"mediated_action":"ORIENT","received_sign_ref":"sign"}},
+                   "basis":{**b,"source_forms":["feeling","skill"],"mediated_action":"ORIENT","received_sign_ref":"sign",
+                            "not_conscious_reason_or_permission":True}},
                   {"kind":"REORGANIZE_RELATIONAL_MOTIF","basis_ref":"revision",
-                   "basis":{**b,"motif_ref":"motif","comparison_ref":"comp"}}]
+                   "basis":{**b,"motif_ref":"motif","comparison_ref":"comp","not_self_known_motive_or_permission":True,
+                            "previous_effect":{"relation":"INHIBITS","polarity":"WITHHOLD"}}}]
         aug={"new_relation":"SUPPORTS","new_polarity":"APPROACH"}
-        c0=indexed(field,0,"AFFECTIVE_MOTIF_ACQUISITION",aug)
+        initial={"relation":"SUPPORTS","polarity":"APPROACH"}
+        c0=indexed(field,0,"AFFECTIVE_MOTIF",initial)
         c1=indexed(field,1,"AFFECTIVE_MOTIF_REVISION",aug)
         out=expand_development_decisions(p,{"task":"development","decisions":[c0,c1]})["candidates"]
         self.assertEqual(out[0]["motif"]["source_forms"],["feeling","skill"])
         self.assertEqual(out[1],{"kind":"REORGANIZE_RELATIONAL_MOTIF","motif_id":"motif",
             "affective_motif_revision_basis_ref":"revision",**aug})
         for bad in (indexed(field,0,"AFFECTIVE_MOTIF_REVISION",aug),
-                    indexed(field,1,"AFFECTIVE_MOTIF_ACQUISITION",aug),
-                    indexed(field,0,"AFFECTIVE_MOTIF_ACQUISITION",{**aug,"basis_ref":"foreign"})):
+                    indexed(field,1,"AFFECTIVE_MOTIF",aug),
+                    indexed(field,0,"AFFECTIVE_MOTIF",{**initial,"basis_ref":"foreign"})):
             with self.assertRaises(ValueError):
                 expand_development_decisions(p,{"task":"development","decisions":[bad]})
         bad=copy(p);bad[field][0]["basis"]["actor"]="other"
@@ -137,15 +140,15 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
                 for c in native["candidates"]:
                     if c["kind"]=="ACQUIRE_ACTIVITY_AFFECT" and c["basis"] in p.get("historically_possible_lived_affects",[]):
                         f="historically_possible_lived_affects";i=p[f].index(c["basis"])
-                        decisions.append(indexed(f,i,"ACTIVITY_AFFECT",
+                        decisions.append(indexed(f,i,"LIVED_FORM_AFFECT",
                             {k:c[k] for k in ("affect_name","personal_sense","course_orientation")}))
                         seen["affect"]+=1
                     elif "affective_motif_basis_ref" in c:
                         f="historically_possible_affective_motifs"
                         i=next(i for i,q in enumerate(p[f]) if q["basis_ref"]==c["affective_motif_basis_ref"])
                         effect=c["motif"]["effects"][0]
-                        decisions.append(indexed(f,i,"AFFECTIVE_MOTIF_ACQUISITION",
-                            {"new_relation":effect["relation"],"new_polarity":effect["polarity"]}))
+                        decisions.append(indexed(f,i,"AFFECTIVE_MOTIF",
+                            {"relation":effect["relation"],"polarity":effect["polarity"]}))
                         seen["acquisition"]+=1
                     elif "affective_motif_revision_basis_ref" in c:
                         f="historically_possible_affective_motifs"

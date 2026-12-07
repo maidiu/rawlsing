@@ -532,6 +532,41 @@ def scoped_development_contracts(packet):
             "Do not fabricate previous-event IDs, rewrite earlier awareness or force revision.")
     return "".join(result)
 
+def lived_relational_instructions(task,packet,*,indexed=False):
+    future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not future and task!="development":return ""
+    a="historically_possible_lived_affects";b="historically_possible_affective_motifs"
+    briefs=[]
+    if future or packet.get(a):
+        briefs.append(a+': LIVED_FORM_AFFECT augment {affect_name,personal_sense,course_orientation:APPROACH|WITHHOLD|NO_DIRECT_TENDENCY}. '
+            "A new valuation may arise through an actually received sign or a qualified private comparison of earlier affect, relation, or motif. "
+            "Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
+    if future or packet.get(b):
+        rows=packet.get(b,[])
+        if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
+            briefs.append(b+': AFFECTIVE_MOTIF augment {relation,polarity}. Bind an actually issued ACQUIRE_RELATIONAL_MOTIF offer, '
+                "which fixes two distinct situated historical forms, current received sign, scope and mediated action. "
+                "The earlier zero-means affect can mediate the target’s already acquired action without itself granting means.")
+        if future or any(q.get("kind")=="REORGANIZE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
+            briefs.append(b+': AFFECTIVE_MOTIF_REVISION augment {new_relation,new_polarity}. Bind an actually issued REORGANIZE_RELATIONAL_MOTIF offer. '
+                "Actual private comparison of that motif, not merely generic remembered words, may qualify a new relation and polarity. "
+                "Preserve historical origin and earlier revisions. Valuing the motif and revising it are independently optional.")
+    if not briefs:return ""
+    if not (future or indexed):
+        # Complete native carrier: no indexed ABI implicitly introduced.
+        return ("\nLIVED AFFECT AND RELATIONAL AFTERLIVES. On actual historically_possible_lived_affects, native "
+                "ACQUIRE_ACTIVITY_AFFECT copies the entire issued basis and supplies affect_name, personal_sense, course_orientation. "
+                "For issued ACQUIRE_RELATIONAL_MOTIF use affective_motif_basis_ref=basis_ref and motif with exact source_forms, "
+                "locations=[basis.location], cue_terms=[], effects=[{kind:RELATION_MEDIATION,source:first form,target:second form,"
+                "mediated_action:basis.mediated_action,relation,polarity}]. For issued REORGANIZE_RELATIONAL_MOTIF use "
+                "motif_id=basis.motif_ref, affective_motif_revision_basis_ref=basis_ref,new_relation,new_polarity. "
+                "Independent optional valuation and revision; no new permission, fabricated source or conscious causal account.")
+    return ("\nLIVED AFFECT AND RELATIONAL AFTERLIVES. "+
+            ("Future conditional formation.rules {offer,construct,match?,augment}. " if future
+             else "Actual indexed decisions {offer,index,construct,augment}. ")+
+            " ".join(briefs)+" Use native relation and polarity vocabulary. No copied evidence handles in augment. "
+            "Abstain freely, preserve contradiction and private opacity; no added call.")
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -544,24 +579,7 @@ def prompt(profile, task, packet, incumbent):
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
-    # H38 offers are first-person actual experience, not automatically a need
-    # for a call. Future conditional grammar is separately opt-in.
-    if ((development_scaffold and any(packet.get(k) for k in
-             ("historically_possible_lived_affects","historically_possible_affective_motifs")))
-            or (profile.affective_history_scaffold and
-                (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"))):
-        incumbent+=("\nACTUAL AFFECTIVE HISTORY — existing owner only. ACTIVITY_AFFECT also selects "
-            "historically_possible_lived_affects with augment {affect_name,personal_sense,course_orientation}. "
-            "A prior affect may be the object of a new feeling. A privately compared historical object "
-            "need not be currently recruited. On historically_possible_affective_motifs, "
-            "AFFECTIVE_MOTIF_ACQUISITION selects only kind ACQUIRE_RELATIONAL_MOTIF; "
-            "AFFECTIVE_MOTIF_REVISION selects only kind REORGANIZE_RELATIONAL_MOTIF. "
-            "Both use augment {new_relation,new_polarity}; choose from native relational "
-            "relations and APPROACH/WITHHOLD. Include kind in conditional match. The computer copies "
-            "the exact offered source pair, local scope, mediated operation or existing motif/revision basis. "
-            "Do not supply new source IDs, replace unrelated formations, assume conscious motive, "
-            "or treat an earlier affect as a world fact. A comparison, new feeling and motif revision "
-            "are distinct events; no change is valid, and the full native candidate remains available.")
+    incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")
         or (packet.get("actual_private_rehearsal_analyst_only") or {}).get("comparison_sources")
