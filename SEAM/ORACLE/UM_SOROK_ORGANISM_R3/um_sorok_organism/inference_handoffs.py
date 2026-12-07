@@ -408,6 +408,34 @@ def ordinary_object_affordance_instructions(task,packet,*,indexed=False):
             "Keep the distinct richer reciprocal, cross-object and independent-direction routes. "
             "No fabricated source, reinterpreted world fact or extra call.")
 
+def exercised_power_instructions(task,packet,*,indexed=False):
+    from modern_generation_port_r28 import EXERCISED_POWER_SOURCE_FIELDS
+    prospective=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not prospective and task!="development":return ""
+    rows=[(kind,field,basis) for kind,(field,basis) in EXERCISED_POWER_SOURCE_FIELDS.items()
+          if prospective or (type(packet.get(field)) is list and packet[field])]
+    if not rows:return ""
+    listing="; ".join(kind+" on "+field for kind,field,basis in rows)
+    if prospective or indexed:
+        carrier=("Future conditional formation.rules {offer,construct,match?,augment}." if prospective
+                 else "Actual indexed decisions {offer,index,construct,augment}.")
+        grammar=(' Shared optional augment {form:{id,kind,content,cues,enables,scope,access,strength?,tendencies?},'
+                 'receiving_signs:[{kind?,source_actor?,material_object_ref?,id?},...]}. Each sign selector must match '
+                 'one actually received current sign; specify particular sign(s), not mere presence. '
+                 'Compiler binds the current experience, offered prior episode and source; no copied source handles in augment. ')
+    else:
+        carrier="Complete native ADD_FORM candidate."
+        grammar=(" For each source copy its exact id into the corresponding formation_basis field "
+                 +"; ".join(field+" -> "+basis for _,field,basis in rows)
+                 +", episode_ref into prior_episode_refs, and bind current actual experience and received signs. ")
+    return ("\nEXERCISED POWERS IN NEW ACTIVITY — "+listing+". "+carrier+grammar+
+            "An earlier actually exercised affective, co-regulatory or cultural-inquiry organization can contribute "
+            "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
+            "No imputed conscious causal explanation, transferred skill, social permission or Other's consent. "
+            "Current signs and all enabled operations need independent native grounds. Keep earlier and contradictory "
+            "organization; decline whenever no new formation is warranted. For DIFFERENTIATE, multiple source dependencies "
+            "or new undertaking use the full native candidate; no added call.")
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -419,6 +447,7 @@ def prompt(profile, task, packet, incumbent):
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
+    incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):

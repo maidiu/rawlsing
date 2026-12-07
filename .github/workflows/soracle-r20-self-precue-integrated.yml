@@ -70,6 +70,29 @@ jobs:
           git rev-parse HEAD
           python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 53467ee463067c1bc8f88cd524e658f623c96eae
+          path: r16-c16a
+          persist-credentials: false
+      - name: Fixed C16a owner integration overlay (R15 and R16 compiler only)
+        working-directory: r16-c16a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          R16_REQUIRE_JOINED: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "53467ee463067c1bc8f88cd524e658f623c96eae"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          test "$(git hash-object modern_generation_port_r28.py)" = "36c9926e0840ee0644cfc3b890014dda37f5342e"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "4384097fa687d78bbc70c2267c13f06e5773b717"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_handoffs_r1.py" tests/test_inference_handoffs_r1.py
+          cp "$root/tests/test_inference_exercised_power_r16.py" tests/test_inference_exercised_power_r16.py
+          git diff --stat
+          python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

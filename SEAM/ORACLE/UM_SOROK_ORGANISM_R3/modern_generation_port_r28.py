@@ -249,7 +249,17 @@ def policy_check(policy):
 # R44: typed wrappers for existing native offer grammars. The offered basis
 # is copied at dispatch, never supplied by the remote policy. Semantic choices
 # remain conditional and may be withheld; the native development owner admits.
+# H33/H34 owners issue these sources only after actual prior exercise and
+# a separately qualified receiving activity. Shared binding is transport
+# machinery, not a general law of psychological formation.
+EXERCISED_POWER_SOURCE_FIELDS={
+    "EXERCISED_AFFECT_FORMATION":("historically_exercised_affect_sources","exercised_affect_source_ref"),
+    "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
+    "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
+}
+
 TYPED_FORMATION_OFFERS = {
+    **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
@@ -451,8 +461,58 @@ def historical_concern_candidate(kind,q,v,packet):
     return detached(c)
 
 
+def exercised_power_meaning_check(v):
+    # Narrow optional ADD_FORM carrier. Complete native candidate remains
+    # available for differentiation, undertakings and additional dependencies.
+    require(exact_keys(v,("form","receiving_signs")),"GEN_EXERCISED_POWER_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues","enables","scope","access"),
+                       ("strength","tendencies")) and text(f["id"],120)
+            and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024)
+            and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
+            and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
+            and type(f["scope"]) is dict and type(f["access"]) is str,
+            "GEN_EXERCISED_POWER_FORM")
+    signs=v["receiving_signs"]
+    require(type(signs) is list and 1<=len(signs)<=8 and
+            all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
+                and all(text(x,512) for x in s.values()) for s in signs),
+            "GEN_EXERCISED_POWER_SIGNS")
+
+def exercised_power_candidate(kind,q,v,packet):
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    current=packet.get("evidence_path",{}).get("event")
+    if (not text(a) or e.get("actor")!=a or q.get("actor")!=a
+            or e.get("status")!="PERFORMED" or not e.get("participated")
+            or not text(e.get("ref"),512) or not text(current,512)
+            or type(e.get("clock")) is not int or q.get("as_of_clock")!=e["clock"]
+            or q.get("location")!=e.get("location")
+            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
+            or not text(q.get("event_ref"),512) or q["event_ref"]==current
+            or (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or (e.get("own_practical_selection") or {}).get("possible_end_trial")):
+        return None
+    refs=[]
+    for selector in v["receiving_signs"]:
+        rows=[c for c in e.get("perceived_cues",[]) if type(c) is dict
+              and all(c.get(k)==x for k,x in selector.items())]
+        if len(rows)!=1 or not text(rows[0].get("id"),512):return None
+        refs.append(rows[0]["id"])
+    if len(set(refs))!=len(refs):return None
+    if not any(c.get("id") in refs and c.get("kind") not in
+               ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
+               for c in e.get("perceived_cues",[]) if type(c) is dict):
+        return None
+    field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
+    return {"kind":"ADD_FORM","form":detached(v["form"]),
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":refs,
+               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]}}
+
 def rich_meaning_check(kind,v):
-    if kind=="RETROSPECTIVE_REVALUATION":
+    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(v)
+    elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
     elif kind in DEPENDENT_FORMATION_OFFERS:
@@ -526,6 +586,7 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
         # Native R61 owner must have issued the fresh candidate AFTER actual
