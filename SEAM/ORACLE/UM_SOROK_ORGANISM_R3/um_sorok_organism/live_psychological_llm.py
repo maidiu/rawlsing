@@ -846,6 +846,16 @@ class ExplicitJSONLLMProvider:
                 receipt["development_response_abi"]="INDEXED_DEVELOPMENT_DECISIONS_V1"
         if task=="development" and type(data.get("candidates")) is not list:
             raise ValueError("REMOTE_MODEL_BAD_DEVELOPMENT_CANDIDATES")
+        if task=="actor_attempt" and "selection" in data:
+            if self.inference_profile is None or not self.inference_profile.actor_attempt_scaffold:
+                raise ValueError("ACTOR_INDEX_ABI_NOT_ENABLED")
+            from .inference_handoffs import expand_actor_attempt_selection
+            from .types import digest
+            if receipt is not None:receipt["actor_semantic_response_sha256"]=digest(data)
+            data=expand_actor_attempt_selection(packet,data)
+            if receipt is not None:
+                receipt["actor_native_response_sha256"]=digest(data)
+                receipt["actor_response_abi"]="INDEXED_ACTOR_SELECTION_V1"
         if task=="actor_attempt":
             # The existing runtime owns exact issued-option matching, action
             # agreement, conflict rejection and actual eligibility. It accepts

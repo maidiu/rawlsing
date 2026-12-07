@@ -312,8 +312,11 @@ class InferenceProfile:
     checkpoint_context_reuse: bool = False
     checkpoint_situated_reuse: bool = False
     live_situated_reuse: bool = False
+    actor_attempt_scaffold: bool = False
 
     def __post_init__(self):
+        if type(self.actor_attempt_scaffold) is not bool:
+            raise ValueError("HANDOFF_ACTOR_ATTEMPT_SCAFFOLD_FLAG")
         if type(self.live_situated_reuse) is not bool:
             raise ValueError("HANDOFF_LIVE_SITUATED_REUSE_FLAG")
         if type(self.checkpoint_situated_reuse) is not bool:
@@ -934,8 +937,95 @@ def compile_checkpoint_context_references(request):
     return projected
 
 
+# An indexed response is an exact reference to a presently issued row,
+# not a new ability, motive, decision policy, or world interpretation.
+_ACTOR_SELECTION_ROSTERS = {
+    "practical_options": ("option_id", "practical_option_id", None),
+    "addressed_lexical_options": ("option_id", "practical_option_id", None),
+    "ensemble_options": ("option_id", "practical_option_id", None),
+    "possible_end_trials": ("trial_id", "possible_end_trial_id", None),
+    "private_rehearsal_options": ("rehearsal_id", "private_rehearsal_id", "WAIT"),
+    "undertaking_attention_options": ("attention_id", "undertaking_attention_id", "ORIENT"),
+    "correspondence_attention_options": ("attention_id", "correspondence_attention_id", "ORIENT"),
+    "focal_encounter_options": ("attention_id", "focal_encounter_id", "ORIENT"),
+}
+_ACTOR_SELECTION_NATIVE_FIELDS = frozenset(v[1] for v in _ACTOR_SELECTION_ROSTERS.values())
+
+
+def actor_attempt_index_instructions(packet):
+    rows = [k for k in _ACTOR_SELECTION_ROSTERS
+            if type(packet.get(k)) is list and packet[k]]
+    if not rows:
+        return ""
+    return (
+        "\nINDEXED ACTOR ATTEMPT: instead of transcribing the selected native ID, "
+        "you may include selection={roster:<exact roster name>,index:<zero-based integer>} "
+        "for ONE row in the complete decoded ordered roster. Current nonempty "
+        "rosters: " + ", ".join(rows) + ". Do not sort, filter or use the wider "
+        "situated candidate_actions as issued options. This replaces only its "
+        "native selection ID; do not also return any native option/trial/"
+        "attention/rehearsal ID. A rehearsal implies WAIT and still requires "
+        "your own private_rehearsal_content. Attention implies ORIENT. Practical "
+        "and possible-end trial operations must agree with any action you return. "
+        "The native runtime still adjudicates eligibility, purpose and outcome. "
+        "An index does not acquire a motive, imply another actor's participation, "
+        "or perform an action. Action-only and original exact-ID responses remain "
+        "valid. Explicitly choose any additional purpose or semantic content as "
+        "required by the existing instructions."
+    )
+
+
+def expand_actor_attempt_selection(packet, response):
+    """Lower one issued index to the exact old response; do not repair."""
+    if "selection" not in response:
+        return copy(response)
+    if response.get("task") != "actor_attempt":
+        raise ValueError("ACTOR_INDEX_TASK")
+    selection = response["selection"]
+    if (type(selection) is not dict or set(selection) != {"roster", "index"}
+            or type(selection["roster"]) is not str
+            or selection["roster"] not in _ACTOR_SELECTION_ROSTERS
+            or type(selection["index"]) is not int):
+        raise ValueError("ACTOR_INDEX_SHAPE")
+    if set(response) & _ACTOR_SELECTION_NATIVE_FIELDS:
+        raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
+    name, index = selection["roster"], selection["index"]
+    rows = packet.get(name)
+    if type(rows) is not list or not 0 <= index < len(rows) or type(rows[index]) is not dict:
+        raise ValueError("ACTOR_INDEX_UNISSUED")
+    id_key, native_key, fixed_action = _ACTOR_SELECTION_ROSTERS[name]
+    row = rows[index]
+    ident = row.get(id_key)
+    if type(ident) is not str or not ident.strip():
+        raise ValueError("ACTOR_INDEX_SOURCE_ID")
+    # Reproduce the runtime's ambiguity domain for practical alternatives.
+    domain = []
+    for roster, (source_key, output_key, _) in _ACTOR_SELECTION_ROSTERS.items():
+        if output_key != native_key:
+            continue
+        candidates = packet.get(roster, [])
+        if type(candidates) is not list or any(type(x) is not dict for x in candidates):
+            raise ValueError("ACTOR_INDEX_ROSTER_SHAPE")
+        domain.extend(x.get(source_key) for x in candidates)
+    if domain.count(ident) != 1:
+        raise ValueError("ACTOR_INDEX_AMBIGUOUS_ID")
+    operation = fixed_action if fixed_action is not None else row.get("operation")
+    if type(operation) is not str or not operation.strip():
+        raise ValueError("ACTOR_INDEX_OPERATION")
+    if "action" in response and response["action"] != operation:
+        raise ValueError("ACTOR_INDEX_ACTION_CONFLICT")
+    lowered = copy(response)
+    lowered.pop("selection")
+    lowered[native_key] = ident
+    if fixed_action is not None:
+        lowered["action"] = fixed_action
+    return lowered
+
+
 def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
+    if task=="actor_attempt" and profile.actor_attempt_scaffold:
+        instructions+=actor_attempt_index_instructions(packet)
     # Transport grammar must survive terminal-only semantic prompt specialization.
     if task=="developmental_checkpoint":
         if "checkpoint_context_references" in body and _CHECKPOINT_CONTEXT_REUSE_RULES not in instructions:
