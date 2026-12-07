@@ -313,9 +313,12 @@ class InferenceProfile:
     checkpoint_situated_reuse: bool = False
     live_situated_reuse: bool = False
     actor_attempt_scaffold: bool = False
+    affective_history_scaffold: bool = False
     development_offer_scoped_contracts: bool = False
 
     def __post_init__(self):
+        if type(self.affective_history_scaffold) is not bool:
+            raise ValueError("HANDOFF_AFFECTIVE_HISTORY_SCAFFOLD_FLAG")
         if type(self.development_offer_scoped_contracts) is not bool or (self.development_offer_scoped_contracts and not self.development_scaffold):
             raise ValueError("HANDOFF_SCOPED_CONTRACTS_REQUIRE_DEVELOPMENT_SCAFFOLD")
         if type(self.actor_attempt_scaffold) is not bool:
@@ -538,6 +541,24 @@ def prompt(profile, task, packet, incumbent):
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
+    # H38 offers are first-person actual experience, not automatically a need
+    # for a call. Future conditional grammar is separately opt-in.
+    if ((development_scaffold and any(packet.get(k) for k in
+             ("historically_possible_lived_affects","historically_possible_affective_motifs")))
+            or (profile.affective_history_scaffold and
+                (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"))):
+        incumbent+=("\nACTUAL AFFECTIVE HISTORY — existing owner only. ACTIVITY_AFFECT also selects "
+            "historically_possible_lived_affects with augment {affect_name,personal_sense,course_orientation}. "
+            "A prior affect may be the object of a new feeling. A privately compared historical object "
+            "need not be currently recruited. On historically_possible_affective_motifs, "
+            "AFFECTIVE_MOTIF_ACQUISITION selects only kind ACQUIRE_RELATIONAL_MOTIF; "
+            "AFFECTIVE_MOTIF_REVISION selects only kind REORGANIZE_RELATIONAL_MOTIF. "
+            "Both use augment {new_relation,new_polarity}; choose from native relational "
+            "relations and APPROACH/WITHHOLD. Include kind in conditional match. The computer copies "
+            "the exact offered source pair, local scope, mediated operation or existing motif/revision basis. "
+            "Do not supply new source IDs, replace unrelated formations, assume conscious motive, "
+            "or treat an earlier affect as a world fact. A comparison, new feeling and motif revision "
+            "are distinct events; no change is valid, and the full native candidate remains available.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
@@ -1027,14 +1048,21 @@ _ACTOR_SELECTION_ROSTERS = {
     "correspondence_attention_options": ("attention_id", "correspondence_attention_id", "ORIENT"),
     "focal_encounter_options": ("attention_id", "focal_encounter_id", "ORIENT"),
 }
-_ACTOR_SELECTION_NATIVE_FIELDS = frozenset(v[1] for v in _ACTOR_SELECTION_ROSTERS.values())
+_ACTOR_SELECTION_NATIVE_FIELDS = frozenset(v[1] for v in _ACTOR_SELECTION_ROSTERS.values()) | {"private_rehearsal_companion_id"}
 
 
 def actor_attempt_index_instructions(packet):
     rows = [k for k in _ACTOR_SELECTION_ROSTERS
             if type(packet.get(k)) is list and packet[k]]
-    if not rows:
+    comparisons=packet.get("private_comparison_options",[])
+    if not rows and not comparisons:
         return ""
+    pair_rule=(
+        " For actual private_comparison_options only, a distinct ordered pair "
+        "selection={roster:private_comparison_options,index:<primary>,companion_index:<other>} "
+        "selects two exact issued memories; supply private_rehearsal_content. "
+        "Do not infer awareness, a changed affect or a revision from comparison alone."
+        if type(comparisons) is list and len(comparisons)>=2 else "")
     return (
         "\nINDEXED ACTOR ATTEMPT: instead of transcribing the selected native ID, "
         "you may include selection={roster:<exact roster name>,index:<zero-based integer>} "
@@ -1049,7 +1077,7 @@ def actor_attempt_index_instructions(packet):
         "An index does not acquire a motive, imply another actor's participation, "
         "or perform an action. Action-only and original exact-ID responses remain "
         "valid. Explicitly choose any additional purpose or semantic content as "
-        "required by the existing instructions."
+        "required by the existing instructions."+pair_rule
     )
 
 
@@ -1060,6 +1088,26 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
+    if type(selection) is dict and selection.get("roster")=="private_comparison_options":
+        if (set(selection)!={"roster","index","companion_index"}
+                or type(selection["index"]) is not int
+                or type(selection["companion_index"]) is not int
+                or set(response)&_ACTOR_SELECTION_NATIVE_FIELDS
+                or response.get("action","WAIT")!="WAIT"):
+            raise ValueError("ACTOR_COMPARISON_INDEX_SHAPE")
+        rows=packet.get("private_comparison_options")
+        ix=(selection["index"],selection["companion_index"])
+        if (type(rows) is not list or ix[0]==ix[1]
+                or any(not 0<=i<len(rows) or type(rows[i]) is not dict for i in ix)
+                or any(type(r) is not dict for r in rows)):
+            raise ValueError("ACTOR_COMPARISON_INDEX_UNISSUED")
+        ids=[rows[i].get("rehearsal_id") for i in ix]
+        if (any(type(x) is not str or not x.strip() for x in ids)
+                or ids[0]==ids[1] or any(sum(r.get("rehearsal_id")==x for r in rows)!=1 for x in ids)):
+            raise ValueError("ACTOR_COMPARISON_INDEX_AMBIGUOUS")
+        lowered=copy(response);lowered.pop("selection")
+        lowered.update(action="WAIT",private_rehearsal_id=ids[0],private_rehearsal_companion_id=ids[1])
+        return lowered
     if (type(selection) is not dict or set(selection) != {"roster", "index"}
             or type(selection["roster"]) is not str
             or selection["roster"] not in _ACTOR_SELECTION_ROSTERS

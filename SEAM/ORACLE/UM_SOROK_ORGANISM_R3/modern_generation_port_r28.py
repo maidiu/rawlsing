@@ -265,7 +265,9 @@ TYPED_FORMATION_OFFERS = {
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
-                        "historically_possible_self_expression_affects"),
+                        "historically_possible_self_expression_affects","historically_possible_lived_affects"),
+    "AFFECTIVE_MOTIF_ACQUISITION": ("historically_possible_affective_motifs",),
+    "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
     "ORDINARY_AFFECT_MEMORY": ("historically_possible_activity_affects",),
     "EXPRESSIVE_PRACTICE": ("historically_possible_expressive_practices",),
     "RECURRENT_WORK_ORIENTATION": ("historically_possible_recurrent_livelihood_orientation",),
@@ -565,6 +567,11 @@ def rich_meaning_check(kind,v):
         require(exact_keys(v,("affect_name","personal_sense","course_orientation")) and
                 text(v["affect_name"],120) and text(v["personal_sense"]) and
                 v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),"GEN_ACTIVITY_AFFECT")
+    elif kind in ("AFFECTIVE_MOTIF_ACQUISITION","AFFECTIVE_MOTIF_REVISION"):
+        require(exact_keys(v,("new_relation","new_polarity")) and
+                type(v["new_relation"]) is str and v["new_relation"] in RELATIONS and
+                type(v["new_polarity"]) is str and v["new_polarity"] in POLARITIES,
+                "GEN_AFFECTIVE_MOTIF_MEANING")
     elif kind=="ORDINARY_AFFECT_MEMORY":
         require(exact_keys(v,("content","cue_terms")) and text(v["content"])
                 and isinstance(v["cue_terms"],list) and 1<=len(v["cue_terms"])<=12
@@ -655,6 +662,39 @@ def rich_candidate(kind,q,v,packet=None):
                 "perceived_cue_ref":q["source_perceived_cue_ref"],**v}
     if kind=="ACTIVITY_AFFECT":
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":q,**v}
+    if kind in ("AFFECTIVE_MOTIF_ACQUISITION","AFFECTIVE_MOTIF_REVISION"):
+        # Only source binding; the H38 owner revalidates actual recruitment,
+        # causal history, chronology, private comparison and standing.
+        if type(packet) is not dict or type(q) is not dict:return None
+        e=packet.get("experience",{});actor=packet.get("actor",{}).get("id")
+        b=q.get("basis");ref=q.get("basis_ref")
+        if (type(b) is not dict or not text(actor) or e.get("actor")!=actor
+                or b.get("actor")!=actor or b.get("experience_ref")!=e.get("ref")
+                or not text(e.get("ref"),512) or not text(ref,512)
+                or not text(b.get("event_ref"),512) or b.get("location")!=e.get("location")):
+            return None
+        if kind=="AFFECTIVE_MOTIF_ACQUISITION":
+            if q.get("kind")!="ACQUIRE_RELATIONAL_MOTIF":return None
+            forms=b.get("source_forms");operation=b.get("mediated_action")
+            if (type(forms) is not list or len(forms)!=2 or
+                    any(not text(f,512) for f in forms) or forms[0]==forms[1]
+                    or not text(operation,80) or not text(b.get("location"))
+                    or not any(c.get("id")==b.get("received_sign_ref")
+                               for c in e.get("perceived_cues",[]) if type(c) is dict)):
+                return None
+            return {"kind":"ACQUIRE_RELATIONAL_MOTIF","affective_motif_basis_ref":ref,
+                    "motif":{"source_forms":detached(forms),"locations":[b["location"]],
+                             "cue_terms":[],"effects":[{"kind":"RELATION_MEDIATION",
+                                 "source":forms[0],"target":forms[1],"relation":v["new_relation"],
+                                 "mediated_action":operation,"polarity":v["new_polarity"]}]}}
+        rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+        if (q.get("kind")!="REORGANIZE_RELATIONAL_MOTIF" or not text(b.get("motif_ref"),512)
+                or not text(b.get("comparison_ref"),512) or rec.get("id")!=b["comparison_ref"]
+                or rec.get("actor")!=actor or rec.get("experience_ref")!=e["ref"]
+                or not rec.get("comparison_sources")):
+            return None
+        return {"kind":"REORGANIZE_RELATIONAL_MOTIF","motif_id":b["motif_ref"],
+                "affective_motif_revision_basis_ref":ref,**v}
     if kind=="EXPRESSIVE_PRACTICE":
         return {"kind":"ACQUIRE_EXPRESSIVE_PRACTICE","basis":q["basis"],**v}
     if kind=="RECURRENT_WORK_ORIENTATION":
