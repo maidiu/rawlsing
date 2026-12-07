@@ -733,12 +733,13 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
                                            experience.get('location'),experience.get('clock',-1),history=actor)
                 ordinary=bool(ground and ground.get('ordinary_affect_memory'))
+                comparison=bool(ground and ground.get('comparison_sources'))
                 trials=[t for t in end.get('trial_history',[])
                         if t.get('private_rehearsal_ref')==end.get('private_rehearsal_ref')
                         and t.get('actor_experienced_status')=='PERFORMED'
                         and t.get('event_ref')!=event_ref
                         and t.get('operation')==experience.get('own_action')
-                        and (not ordinary or private_trial_path_matches(actor,t))]
+                        and (not (ordinary or comparison) or private_trial_path_matches(actor,t))]
                 sel=experience.get('own_practical_selection') or {}
                 if (not ground or not trials
                         or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
@@ -750,10 +751,11 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     raise InvalidDevelopment('PRIVATE_END_TAKEUP_REQUIRES_LATER_LIVED_COURSE')
                 private_takeup={'rehearsal_ref':ground['id'],'prior_trial_ref':trials[-1]['id'],
                                 'later_event_ref':event_ref}
-                if ordinary:
+                if ordinary or comparison:
                     if c.get('means',end['possible_means'])!=[experience.get('own_action')]:
                         raise InvalidDevelopment('ORDINARY_PRIVATE_TAKEUP_REQUIRES_REINFORCED_MEANS')
-                    private_takeup['ordinary_affect_memory']=copy(ground['ordinary_affect_memory'])
+                    if ordinary:private_takeup['ordinary_affect_memory']=copy(ground['ordinary_affect_memory'])
+                    if comparison:private_takeup.update(comparison_sources=copy(ground['comparison_sources']),location=ground['location'])
             dependency_takeup=None
             if end.get('genesis_family')=='INTERRUPTED_ACQUIRED_SUPPORT_THEN_INDEPENDENT_RELIEF':
                 matches=[p for p in possible_dependency_project_takeups(actor,experience,event_ref)
