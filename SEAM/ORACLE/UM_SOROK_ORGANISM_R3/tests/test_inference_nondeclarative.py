@@ -3,7 +3,8 @@ import os,unittest,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from collections import Counter
-from um_sorok_organism.types import copy
+from um_sorok_organism.types import copy,digest
+from um_sorok_organism.inference_handoffs import expand_development_decisions
 from modern_generation_port_r28 import ConditionalPolicy,policy_check
 
 
@@ -38,6 +39,39 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
         with self.assertRaises(ValueError):run(p,{**mixed,"companion":{"form_ref":"form"}})
         with self.assertRaises(ValueError):run(p,{**r,"meaning":"invented words"})
 
+    def test_private_representation_motif_and_memory(self):
+        a="a";event="now";site="home";ex="e";clock=9
+        rec={"actor":a,"event_ref":event,"experience_ref":ex,"location":site,"clock":clock,"id":"actual",
+             "private_activity_not_new_world_event":True,"no_inner_speech_or_verified_memory":True,
+             "representation_sources":[{"actor":a,"source":{"actor":a,"event_ref":"one","form_ref":"affect","source_kind":"TYPED_AFFECT"}},
+                                       {"actor":a,"source":{"actor":a,"event_ref":"two","form_ref":"form","source_kind":"ACQUIRED_FORM"}}]}
+        field="historically_possible_affective_motifs"
+        basis={"actor":a,"event_ref":event,"experience_ref":ex,"location":site,"clock":clock,
+               "source_kind":"NONDECLARATIVE_REPRESENTATION","representation_ref":"actual","representation_digest":digest(rec),
+               "source_forms":["affect","form"],"mediated_action":"INSPECT","not_conscious_reason_or_permission":True}
+        p={"actor":{"id":a},"experience":{"actor":a,"ref":ex,"location":site,"clock":clock,
+            "own_action":"WAIT","status":"PERFORMED","participated":True,"perceived_cues":[]},
+            "evidence_path":{"event":event},"actual_private_rehearsal_analyst_only":rec,
+            field:[{"kind":"ACQUIRE_RELATIONAL_MOTIF","basis_ref":"issued","basis":basis}]}
+        items=[{"offer":field,"index":0,"construct":"AFFECTIVE_MOTIF","augment":{"relation":"SUPPORTS","polarity":"APPROACH"}},
+               {"offer":field,"index":0,"construct":"PRIVATE_MOTIF_MEMORY","augment":{"content":"The earlier private activity."}}]
+        def lower(p):return expand_development_decisions(p,{"task":"development","decisions":items})["candidates"]
+        c,m=lower(p)
+        self.assertEqual(c["motif"]["source_forms"],["affect","form"])
+        self.assertEqual(m,{"kind":"MEMORY","content":"The earlier private activity.","cue_terms":[],"private_motif_memory_basis_ref":"issued"})
+        for change in ("no_rec","forged_digest","wrong_refs","not_performed","same_origin"):
+            bad=copy(p)
+            if change=="no_rec":bad.pop("actual_private_rehearsal_analyst_only")
+            if change=="forged_digest":bad[field][0]["basis"]["representation_digest"]="wrong"
+            if change=="wrong_refs":bad[field][0]["basis"]["source_forms"].reverse()
+            if change=="not_performed":bad["experience"]["status"]="BLOCKED"
+            if change=="same_origin":
+                r=bad["actual_private_rehearsal_analyst_only"];r["representation_sources"][1]["source"]["event_ref"]="one"
+                bad[field][0]["basis"]["representation_digest"]=digest(r)
+            with self.assertRaises(ValueError):lower(bad)
+        pol={"formation":{"base":"NONE","rules":[{"offer":field,"construct":i["construct"],"augment":i["augment"]} for i in items]}}
+        policy_check(pol);self.assertEqual(ConditionalPolicy({a:pol}).propose("development",p)["candidates"],[c,m])
+
     def test_actual_h44_whole_life(self):
         try:
             import h44_ag24_life_probe as owner
@@ -48,6 +82,22 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
         original=CallbackLLMProvider.propose;counts=Counter()
         def bridge(self_provider,task,p):
             native=original(self_provider,task,p)
+            if task=="development":
+                field="historically_possible_affective_motifs";rows=p.get(field,[]);items=[]
+                for c in native["candidates"]:
+                    ref=c.get("affective_motif_basis_ref") or c.get("private_motif_memory_basis_ref")
+                    ids=[i for i,q in enumerate(rows) if q.get("basis_ref")==ref
+                         and q.get("basis",{}).get("source_kind")=="NONDECLARATIVE_REPRESENTATION"] if ref else []
+                    if len(ids)!=1:
+                        items.append({"candidate":c});continue
+                    if c.get("kind")=="ACQUIRE_RELATIONAL_MOTIF":
+                        kind="AFFECTIVE_MOTIF";v={k:c["motif"]["effects"][0][k] for k in ("relation","polarity")}
+                    elif c.get("kind")=="MEMORY":
+                        kind="PRIVATE_MOTIF_MEMORY";v={"content":c["content"]}
+                    else:items.append({"candidate":c});continue
+                    items.append({"offer":field,"index":ids[0],"construct":kind,"augment":v});counts[kind]+=1
+                out=expand_development_decisions(p,{"task":task,"decisions":items})
+                self.assertEqual(out,native);return out
             if task!="actor_attempt" or "nondeclarative_rehearsal_id" not in native:return native
             rows=p["nondeclarative_representation_options"]
             def selector(ident):
@@ -77,6 +127,7 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
                 with self.subTest(mode=mode):owner.WholeLife().arm(Path(d)/mode,mode)
         self.assertGreater(counts["paired"],0);self.assertGreater(counts["mixed"],0)
         self.assertGreater(counts["native_forgery"],0)
+        self.assertGreater(counts["AFFECTIVE_MOTIF"],0);self.assertGreater(counts["PRIVATE_MOTIF_MEMORY"],0)
         print("NONDECLARATIVE_WHOLE_LIFE",dict(counts),flush=True)
 
 if __name__=="__main__":unittest.main()

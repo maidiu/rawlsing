@@ -180,3 +180,8 @@ Existing care-arrangement owner issues actor-local options from named projects a
 ## Nondeclarative private activity across development (candidate)
 
 Use existing H44 nonlinguistic trace and later mature memory-companion owner. Conditional nondeclarative_representation selects one actual historical trace, two distinct trace origins, or one trace plus a separately qualified later memory/form companion; no spoken meaning or infant autobiography. Fresh actor-local issued source rows, actual WAIT, uniqueness, distinct origins and owner capacity gates retained. H44 whole-life compound material reproduction and maturation tests preserve actual native forged refusal, future cultural recruitment and private afterlife. No new owner, extra inference or promotion. Execution pending.
+
+
+## Nonlinguistic representation to operative motif and later remembered private activity (candidate)
+
+Extend the existing AFFECTIVE_MOTIF compiler to H44 actual NONDECLARATIVE_REPRESENTATION basis, requiring current performed WAIT, exact owner receipt digest and two distinct typed origins or qualified later memory/form companion. PRIVATE_MOTIF_MEMORY uses the SAME actual acquisition basis and semantic content only; empty sensory cue terms, native owner must actually admit the preceding motif in ordered development. No autobiographical reconstruction, new means, new model call or owner. Actual H44 compound course bridges both acquisition and later private-memory carriers; negative forged native proposals remain unmodified. Execution pending.

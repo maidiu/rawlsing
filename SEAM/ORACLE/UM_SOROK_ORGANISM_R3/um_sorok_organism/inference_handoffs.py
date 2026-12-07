@@ -548,8 +548,14 @@ def lived_relational_instructions(task,packet,*,indexed=False):
         rows=packet.get(b,[])
         if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
             briefs.append(b+': AFFECTIVE_MOTIF augment {relation,polarity}. Bind an actually issued ACQUIRE_RELATIONAL_MOTIF offer, '
-                "which fixes two distinct situated historical forms, current received sign, scope and mediated action. "
+                "which fixes two distinct historical forms, a current received sign OR a qualified actual nondeclarative representation, scope and mediated action. "
                 "The earlier zero-means affect can mediate the target’s already acquired action without itself granting means.")
+        if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" and q.get("basis",{}).get("source_kind")=="NONDECLARATIVE_REPRESENTATION"
+                         for q in rows if type(q) is dict):
+            briefs.append(b+': PRIVATE_MOTIF_MEMORY augment {content}. Only after a separately chosen AFFECTIVE_MOTIF '
+                "nomination on the SAME actual nondeclarative representation offer in the same ordered development dispatch. "
+                "Native admission must actually establish that motif first. Empty cue terms, no sensory reconstruction or infant autobiography; "
+                "optional later memory of the private organization itself. Never substitute a verbal account for nonlinguistic experience.")
         if future or any(q.get("kind")=="REORGANIZE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
             briefs.append(b+': AFFECTIVE_MOTIF_REVISION augment {new_relation,new_polarity}. Bind an actually issued REORGANIZE_RELATIONAL_MOTIF offer. '
                 "Actual private comparison of that motif, not merely generic remembered words, may qualify a new relation and polarity. "
@@ -565,7 +571,10 @@ def lived_relational_instructions(task,packet,*,indexed=False):
                 "ACQUIRE_ACTIVITY_AFFECT copies the entire issued basis and supplies affect_name, personal_sense, course_orientation. "
                 "For issued ACQUIRE_RELATIONAL_MOTIF use affective_motif_basis_ref=basis_ref and motif with exact source_forms, "
                 "locations=[basis.location], cue_terms=[], effects=[{kind:RELATION_MEDIATION,source:first form,target:second form,"
-                "mediated_action:basis.mediated_action,relation,polarity}]. For issued REORGANIZE_RELATIONAL_MOTIF use "
+                "mediated_action:basis.mediated_action,relation,polarity}]. For an actual nondeclarative representation acquisition, "
+                "a later item in the SAME development response may optionally use MEMORY with content, cue_terms=[], "
+                "private_motif_memory_basis_ref=basis_ref, but only if the preceding motif is actually admitted. "
+                "For issued REORGANIZE_RELATIONAL_MOTIF use "
                 "motif_id=basis.motif_ref, affective_motif_revision_basis_ref=basis_ref,new_relation,new_polarity. "
                 "For an actual issued reconstitutive relation revision use REVALUE_RELATION, relation_id=basis.relation_ref, "
                 "reconstitution_basis_ref=basis_ref and one allowed new_relation; preserve scope. "

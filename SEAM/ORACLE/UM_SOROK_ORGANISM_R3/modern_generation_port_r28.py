@@ -623,6 +623,7 @@ TYPED_FORMATION_OFFERS = {
                         "historically_possible_self_expression_affects"),
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
     "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
+    "PRIVATE_MOTIF_MEMORY": ("historically_possible_affective_motifs",),
     "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
     "RECONSTITUTIVE_RELATION_REVISION": ("historically_possible_reconstitutive_relation_revisions",),
     "ORDINARY_AFFECT_MEMORY": ("historically_possible_activity_affects",),
@@ -909,7 +910,7 @@ def exercised_power_candidate(kind,q,v,packet):
         basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
     return c
 
-_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION"))
+_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))
 
 def lived_relational_meaning_check(kind,v):
     if kind=="LIVED_FORM_AFFECT":
@@ -917,6 +918,8 @@ def lived_relational_meaning_check(kind,v):
                 and text(v["affect_name"],80) and text(v["personal_sense"],400)
                 and v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),
                 "GEN_LIVED_AFFECT_MEANING")
+    elif kind=="PRIVATE_MOTIF_MEMORY":
+        require(exact_keys(v,("content",)) and text(v["content"],512),"GEN_PRIVATE_MOTIF_MEMORY_MEANING")
     elif kind=="RECONSTITUTIVE_RELATION_REVISION":
         # Current owner offers constrain the relation subset; older
         # specialist ancestors do not yet have that owner constant.
@@ -936,6 +939,36 @@ def _current_actual_comparison(packet,ref):
             and rec.get("event_ref")==event and rec.get("experience_ref")==e.get("ref")
             and rec.get("clock")==e.get("clock") and rec.get("location")==e.get("location")
             and type(rec.get("comparison_sources")) is list and len(rec["comparison_sources"])==2)
+
+def current_nondeclarative_motif_basis(packet,b):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    if (not text(a) or not text(event,512) or b.get("actor")!=a or e.get("actor")!=a
+            or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or b.get("source_kind")!="NONDECLARATIVE_REPRESENTATION"
+            or not text(rec.get("id"),512) or b.get("representation_ref")!=rec["id"]
+            or rec.get("actor")!=a or rec.get("event_ref")!=event or rec.get("experience_ref")!=e.get("ref")
+            or rec.get("clock")!=e.get("clock") or rec.get("location")!=e.get("location")
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_inner_speech_or_verified_memory") is not True
+            or b.get("representation_digest")!=digest(rec)):return False
+    rows=rec.get("representation_sources");comp=rec.get("mature_memory_companion")
+    if (type(rows) is not list or len(rows) not in (1,2)
+            or any(type(q) is not dict or q.get("actor")!=a or type(q.get("source")) is not dict for q in rows)):return False
+    sources=[q["source"] for q in rows]
+    if any(s.get("actor")!=a or not text(s.get("event_ref"),512) or not text(s.get("form_ref"),512) for s in sources):return False
+    if len({s["event_ref"] for s in sources})!=len(sources):return False
+    if comp is not None:
+        if (type(comp) is not dict or comp.get("actor")!=a or len(sources)!=1
+                or sources[0].get("source_kind")!="TYPED_AFFECT"
+                or comp.get("later_memory_not_early_trace_recollection") is not True):return False
+        refs=[sources[0]["form_ref"],comp.get("form_ref")]
+    else:
+        if len(sources)!=2 or {s.get("source_kind") for s in sources}!={"TYPED_AFFECT","ACQUIRED_FORM"}:return False
+        refs=[next(s["form_ref"] for s in sources if s["source_kind"]==k) for k in ("TYPED_AFFECT","ACQUIRED_FORM")]
+    return refs==b.get("source_forms") and all(text(f,512) for f in refs) and refs[0]!=refs[1]
+
 
 def lived_relational_candidate(kind,q,v,packet):
     # Only binding of an actually issued owner offer. No reconstruction of
@@ -989,7 +1022,7 @@ def lived_relational_candidate(kind,q,v,packet):
             if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
         else:return None
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
-    expected="ACQUIRE_RELATIONAL_MOTIF" if kind=="AFFECTIVE_MOTIF" else "REORGANIZE_RELATIONAL_MOTIF"
+    expected="ACQUIRE_RELATIONAL_MOTIF" if kind in ("AFFECTIVE_MOTIF","PRIVATE_MOTIF_MEMORY") else "REORGANIZE_RELATIONAL_MOTIF"
     if (q.get("kind")!=expected or not text(q.get("basis_ref"),512)
             or b.get("event_ref")!=event or b.get("experience_ref")!=e["ref"]
             or b.get("not_self_known_motive_or_permission" if kind=="AFFECTIVE_MOTIF_REVISION"
@@ -1002,9 +1035,18 @@ def lived_relational_candidate(kind,q,v,packet):
                 "affective_motif_revision_basis_ref":q["basis_ref"],**detached(v)}
     refs=b.get("source_forms")
     if (type(refs) is not list or len(refs)!=2 or not all(text(x,512) for x in refs)
-            or refs[0]==refs[1] or not text(b.get("mediated_action"),120)
-            or not any(type(c) is dict and c.get("id")==b.get("received_sign_ref")
-                       for c in e.get("perceived_cues",[]))):return None
+            or refs[0]==refs[1] or not text(b.get("mediated_action"),120)):return None
+    if b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
+        if not current_nondeclarative_motif_basis(packet,b):return None
+        if kind=="PRIVATE_MOTIF_MEMORY":
+            # The native owner checks that this exact motif has actually
+            # been admitted EARLIER in the ordered development dispatch.
+            return {"kind":"MEMORY","content":v["content"],"cue_terms":[],
+                    "private_motif_memory_basis_ref":q["basis_ref"]}
+    else:
+        if kind=="PRIVATE_MOTIF_MEMORY" or not any(
+                type(c) is dict and c.get("id")==b.get("received_sign_ref")
+                for c in e.get("perceived_cues",[])):return None
     return {"kind":expected,"affective_motif_basis_ref":q["basis_ref"],
             "motif":{"source_forms":detached(refs),"locations":[b["location"]],"cue_terms":[],
                      "effects":[{"kind":"RELATION_MEDIATION","source":refs[0],"target":refs[1],
