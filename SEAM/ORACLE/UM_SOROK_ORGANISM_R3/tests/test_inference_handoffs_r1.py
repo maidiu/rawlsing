@@ -483,6 +483,31 @@ class HandoffCourt(unittest.TestCase):
         restored=expand_live_wire_request(combined)
         self.assertEqual(restored["principal_packet"],packet)
         self.assertEqual(restored["peer_tips"],combined["peer_tips"])
+        # Exercise both isolated provider codecs, including the preexisting
+        # ordered flat projection. Require an actual smaller full wire.
+        from dataclasses import replace
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for compact in (False,True):
+                profile=replace(original,live_situated_reuse=compact)
+                seen=[]
+                proposal={"task":"actor_attempt","action":"WAIT"}
+                def transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":packet})
+                    seen.append(w)
+                    return reply(profile,proposal)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.propose("actor_attempt",packet),proposal)
+                self.assertEqual(len(seen),1)
+                receipt=provider.usage_snapshot()["receipts"][-1]
+                sizes.append(receipt["request_bytes"])
+                self.assertEqual(receipt["request_bytes"],len(canonical(seen[0]).encode("utf-8")))
+                if compact:
+                    self.assertGreater(receipt["situated_reference_count"],0)
+                    self.assertIn("EXACT SAME-CALL SITUATED ROSTERS",system(seen[0]))
+            self.assertLess(sizes[1],sizes[0])
 
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace
@@ -556,6 +581,16 @@ class HandoffCourt(unittest.TestCase):
             for arm in ("native","sonnet","deep","abstain"):
                 profile=replace(SONNET if arm=="sonnet" else DEEP,development_scaffold=True)
                 state={"phase":"make","target":None};pending={};seen=[];fallback=HeuristicSemanticProvider()
+                attempt_wires=[];attempt_pending={}
+                from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+                attempt_profile=replace(profile,live_situated_reuse=True)
+                def attempt_transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":attempt_pending["packet"]})
+                    attempt_wires.append(len(canonical(w).encode("utf-8")))
+                    return reply(attempt_profile,attempt_pending["proposal"])
+                attempt_provider=ExplicitJSONLLMProvider(**opts(attempt_profile),transport=attempt_transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
                 def transport(w):
                     self.assertIn("ORDINARY OBJECT AFTERLIVES",system(w))
                     self.assertIn("ORDINARY_OBJECT_INVESTMENT",system(w))
@@ -571,8 +606,12 @@ class HandoffCourt(unittest.TestCase):
                             trials=[x for x in p.get("possible_end_trials",[])
                                     if x.get("source_material_object_ref")==state["target"]
                                     and x.get("operation")=="INSPECT"]
-                            if trials:return {"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
-                            return {"task":task,"action":"WAIT"}
+                            proposal=({"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
+                                      if trials else {"task":task,"action":"WAIT"})
+                            if arm in ("sonnet","deep"):
+                                attempt_pending.update(packet=p,proposal=proposal)
+                                return attempt_provider.propose(task,p)
+                            return proposal
                         return fallback.propose(task,p)
                     if task=="expression":return {"task":task,"surface":"Ordinary activity continues."}
                     self.assertEqual(task,"development")
@@ -631,12 +670,13 @@ class HandoffCourt(unittest.TestCase):
                     self.assertTrue(rt.verify()["valid"])
                     results.append({"arm":arm,"attempt":out["attempt"],"actor":rt.snapshot("father"),
                         "world":rt.ledger.world(),"actors":rt.ledger.actors(),"events":rt.ledger.events(),
-                        "wire_bytes":sum(seen)})
+                        "wire_bytes":sum(seen),"attempt_wire_bytes":sum(attempt_wires)})
                 finally:rt.close()
             for result in results[1:3]:
                 for k in ("attempt","actor","world","actors","events"):
                     self.assertEqual(result[k],results[0][k],k)
                 self.assertGreater(result["wire_bytes"],0)
+                self.assertGreater(result["attempt_wire_bytes"],0)
             print("HANDOFF_R15_OBJECT_AFTERLIVES "+canonical([{"arm":x["arm"],"attempt":x["attempt"],
                 "wire_bytes":x["wire_bytes"],"actor_sha256":digest(x["actor"])} for x in results]))
 
