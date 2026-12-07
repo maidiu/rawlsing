@@ -37,8 +37,6 @@ R4a follow-up: first R4 exact ae1c369ace96f44e8da70a2e070c586038353020 focused r
 ## R5 — symbolic means and explicit exercised-form dependency
 Three additional typed constructors using existing native offers and admission: SYMBOLIC_UNDERTAKING (H02 independent, H19 optional explicit exercised-method source), EXERCISED_FORM_INQUIRY (H20), CHANGED_FORMED_ENCOUNTER (H21). R28/R38 and indexed isolated scaffold share grammar. Fresh selected performed inspection, exact object sign and scope; bind exercised source/prior episode and current selected project only from native offers. Dependency is not automatic: explicit method_match must resolve uniquely, and absence does not turn into an independent formation. Relation/meaning/end/tendencies remain semantic. Native standing rechecks at actual recruitment. Only the three registered constructors may use the two non-possible historical offer prefixes. H16 frozen specialist supports independent symbolic course; later owner-specific source and standing qualification requires a separate exact cut, not green transfer. Tests pending.
 
-Fixed contemporary intake projection parent d8b60b4469b21fa9bc01bc7eb91fa1ace01a430f; exact specialist R5 91c923cac4cea9c788f699708ca961d223c11313. Native owner files unchanged. Existing owner transport's three source-qualified instruction hunks retained; focused H18→H19→H20→H21 causal court only. No full contemporary regression/receiving or R23 claim.
-
 ## R6 — bounded exact analytical selection and older-history reconstitution
 Extends existing ModernDevelopmentOwner.resolve_analytic_reads, not a new archive or semantic similarity index. ACTOR_DOMAIN_SELECT exact conjunction of 1–4 allowlisted scalar/list metadata matches, bounded 8-row page, unique handles, returned full exact values and digests, explicit counts/next offset, existing whole-read byte/call/state checks. The model selects discriminating attributes; no automatic relevance, authority, memory accessibility or semantic conclusion. Retrospective revaluation constructor requires fresh actual selected private rehearsal plus exact R61 offer. Existing private_rehearsal can use an older actor-local memory beyond previous batch; existing prior-batch carrier remains unchanged. Both codecs use same semantic contract. New actual four-checkpoint repair→intervening ordinary memories→cold retrieval and actual rehearsal→optional revision/meal court and negative controls. No invented historical IDs, no extra call, no native psychology edits. Tests pending at commit.
 
@@ -73,3 +71,134 @@ Bind each recorded R28 interval to existing native COMPRESSED_ORDINARY_LIFE even
 
 ## R16 — shared exercised-power formation carrier
 Fixed C16a #1482 53467ee463067c1bc8f88cd524e658f623c96eae, ten required jobs green; R15 wider green. Existing C16a owner-issued affect/co-regulation/cultural-inquiry sources share one optional indexed/conditional ADD_FORM carrier, not a new formation owner. New meaning and actual receiving sign selection remain semantic; compiler binds exact actor, current experience, prior episode and issued source. Distinct native means, eligibility, chronology, admission and historical standing remain authoritative. Complete candidate escape for DIFFERENTIATE/multiple dependencies/undertakings; no compulsory new call. Synthetic binding tests plus fixed C16a overlay actual H34 care/expression recursive affect and cold continuation in existing focused workflow; no convergence branch mutation, no private export/spend. C16a owner files not replaced. R16 tests pending at commit. Independent receiving required.
+
+## R17 — shared exercised power into distinct new undertaking
+R16a full 932 each mode, fixed C16a actual recursive affect court six matched outcomes green. Extend the same optional carrier to native unaddressed new_undertaking, not a new project/psychology owner. Form access remains optional as in the native co-regulation/cultural source courses; new undertaking id/object/motive/means/priority, means bounded by proposed form enables, native actual exercise, source, bodily/world authority and admission unchanged. Complete candidate retained for richer addressed/material/symbolic sources. Tests: existing H26 seven adult-child-adult reciprocal purpose courses and C10 three cultural/institutional courses through exact compiler, including blocked/injected/abstention/independent/forged controls; no copied owner code. Fixed C16a overlay remains exact. LIVE-GEN F04 #1442/7470772211 reports three real requests, admitted R15 ordinary SUSTAIN and provisional end only on performed material fork; no claim of general live adequacy or automatic skip from absent offers. C17 current integration #1483 includes R16a and H36 candidate; R17 receiving pending. No paid inference. Execution pending at commit.
+
+## R18 — formed activity as a further historical ingredient
+R17 exact dea01b6145171a543e110b4bf94a208bb73092ee full 933/mode and fixed C16a actual H26/C10 ten life courses green. Reuse shared exercised-power ADD_FORM carrier with EXERCISED_FORM_CONTINUATION on existing historically_exercised_formation_sources (smaller actor-local offer, no minted source receipt). Bind exact offered form and prior episode in existing native exercised/source fields; optional DERIVED_FROM link; optional new undertaking retained. Current selected performed nontrial activity and received signs required. Distinct cross-setting native qualification remains authoritative, no old means/scope/permission transfer. Existing specialized INSPECT route retained for compatibility. Actual H28 cross-setting care→workshop and C10 institutional second-generation form courts through both existing compiler and mocked codecs, including native adverse controls; no new owner or paid call. Exact execution pending. C17a all ten required jobs green; newer H35/H40 owner heads not yet joined; existing receiving required.
+
+## R19 — independent NEIGHBOR material interval economics
+R18 focused normal/optimized green against fixed C16a. New sourcefree read-only native interval evidence on existing ResearchLedger exact start-exclusive/end-inclusive hash anchors. Verified native chain and tail, content-free aggregate receipt counts, independent actor transitions, human contribution counts, unknown versus zero for unrepresented fields, no inferred remote calls. No new time/initiative/NEIGHBOR writer, provider or private export. Existing H40 household owner actual absence→supply/wage/standing cash→cold reentry→child provision court instrumented using existing WorkloadCapture/CaptureProvider, native background calls observed to make no local semantic invocation if test passes. Fixed exact H40 owner checkout, lab/test only copied, no owner modifications. Sourcefree callback evidence not provider billing or actual model adequacy. Execution pending at commit.
+
+## R20 — offer-scoped supplementary grammar, distinct qualification
+Opt-in development_offer_scoped_contracts requires existing indexed development ABI. Exact native input, full incumbent and complete candidate escape unchanged; only supplemental historical concern, exercised dependency and retrospective instructions follow actual issued typed vocabulary. All future conditional grammar unchanged for historical/live plans. Missing offers do not imply no possible formation or warrant skipping a call. Existing R18 actual cross-setting and institutional curves compare reference vs candidate complete serialized wire and identical native lowering under controlled callbacks; no live quality/token/financial claim. Separate candidate profile, no default promotion, no added compulsory production invocation. Execution pending at commit.
+
+
+## Live situated roster extension (isolated R19 successor)
+
+Opt-in live_situated_reuse extends R13's existing codec into isolated actor attempts and combined live turns. Issued options and wider candidate actions are independently encoded, with no cross-actor or prior-call substitution. Existing exact aliases and flat projections restore after local rosters. Require canonical native round-trip and strictly smaller complete request including decoding instructions. Preserve peer tips, semantic decisions and world authority. Distinct banks counted separately; no claim about model token cost or live adequacy. Tests extend actual 170-day history/live/history court to both codecs with and without opt-in, plus strict inverse and hostile cases. Candidate pending execution and independent receiving. Isolated from concurrently advancing #1465; do not replace its R19 native-window evidence.
+
+The follow-on court exercises actual isolated provider dispatch through both codecs, including existing ordered flat projection and strict whole-wire reduction on a repeated roster witness. The existing native MAKE → material orientation/end → cold actor trial course now passes its actor choice through the opt-in transport for both profiled arms; callback choice remains controlled rather than empirical model evidence.
+
+
+## Indexed actor attempt response (isolated successor)
+
+Optional `actor_attempt_scaffold` uses a zero-based index in one of eight already-issued native rosters, including practical, addressed lexical, ensemble, provisional trials, rehearsal and three attention routes. The compiler lowers exactly one index to the original native ID, checks the native practical ambiguity domain, rejects mixed or invalid selectors, and preserves direct responses. No new psychological possibility, motivation or world outcome is inferred. Rehearsal/attention fixed actions reflect their existing native operation, with content and all other validation still owned by runtime. No extra call. Both mock codecs and the actual cold material afterlife court exercise the response ABI; execution pending.
+
+
+## H38 private comparison and affective motif handoffs (isolated candidate)
+
+Receive the exact H38 owner proposal at `3436af087278621f3fb6a9bfae226ca2f42b7e6d` (#1459), without importing or rewriting its psychology. The indexed actor ABI now lowers an ordered pair from actual `private_comparison_options`, not generic rehearsal or memory injection. Existing typed ACTIVITY_AFFECT takes the exact new lived-affect offer. Two new semantic-only constructs lower acquisition/revision of the existing native affective motif, binding the issued form pair, location, operation and actual private comparison while retaining the model's relation/polarity choice. Full native candidate escape and native historical standing remain. Supplementary future grammar explicit opt-in; actual isolated grammar only when relevant offers are present. Fixed H38 owner overlay runs existing adult/child compound lives with repeated revision, abstention, generic comparison and no-comparison controls, preserving native forgery rejection. No model invocation or claim of execution at commit.
+
+
+## Continuing selection across historical/combined life (candidate)
+
+The existing R28 ConditionalPolicy now handles actual two-source private comparison and three already-issued attentional rosters. It matches explicit retained source discriminants, not future indices, refuses foreign/same-origin/ambiguous sources, and lets the ordinary action rules continue when absent. No unread text, external outcome or compulsory development. Opt-in `continuing_selection_scaffold` exposes the same policy grammar for historical and combined live inference. H38 exact owner overlay compares indexed, conditional and original native choices in adult and child histories; targeted negative courts cover refusal and independent requested interaction. No new inference call or native owner mutation. Execution pending.
+
+
+## Receipt-bound continuing reconstitution (candidate)
+
+Extend the existing R28 conditional compiler and indexed isolated response with two current-receipt constructions: FOCAL_MEMORY binds a performed focal reception, and PRIVATE_COMPARISON_FORM binds actual distinct compared prior episodes already present in the analyst roster to a model-selected new meaning and directed relation(s) toward existing forms. No new means or undertaking authority. Older omitted episodes retain the native escape; no invented identifiers, implicit archive fetch, or forced formation. RECONSTITUTIVE_EDGE_REVISION uses the existing H33+ offered edge revision and its allowed relations, including a real private comparison when required. H36/H37 actual native course overlay at exact H40 M1 388e075eeada5101bba28a0c0ab165087565ff5a retains native adverse and abstention controls; explicit scope of coverage, not live adequacy. Execution pending.
+
+
+## R21 — lived affect, mutable motif and independently optional revision
+R20b full 938 per mode and H40 M2 actual 15 ticks/9 material intervals/zero semantic invocations GREEN. Three semantic-only constructors use current owner-issued lived affect and motif rows. The model supplies affect meaning or relational polarity, not history/identity/mediated means. Native owner handles standing, comparison, revision, rollback and opaque recruitment; no new owner, store, call, or spend. Fixed H40 M1 overlay H39 14 adult/child courses including revaluation alone, affect alone, both, reversal, abstention and generic/no comparison. Exact lowered candidate equality and original owner adverse controls; execution pending.
+
+
+### Concurrent R21 receiving and one shared carrier
+
+#1484 earlier H38 actual focused execution `e0d432ce71b5180191ff033910b2cf73fa230f87` job 146397338910 passed both Python modes: 18 comparisons, 24 affect nominations, eight acquisitions, four revisions, two native forgery controls each. Receive incumbent R21 exact `e99f7b86a6192f421e8933d822e4aafc572342a5` with canonical LIVED_FORM_AFFECT / AFFECTIVE_MOTIF / AFFECTIVE_MOTIF_REVISION names and single compiler. Distinguish actual native revision marker `not_self_known_motive_or_permission` from acquisition `not_conscious_reason_or_permission`, and bind actual two-source comparison receipt and event/clock, not just a string handle. R21 synthetic fixture corrected to match H40 owner; actual H39 14-course court conserved alongside existing H38 and H36/H37 courses. Earlier candidate commits and adverse results preserved. Neither independent receiving nor new exact-head execution claimed.
+
+
+## Attention, memory, private end and independent trial (candidate)
+
+Consolidate focal, undertaking and correspondence MEMORY into one receipt-bound compiler with distinct owner keys and matching conditions. Actual selected ORIENT, actor-local experienced receipt and exact analyst offer must agree; unread/unattended/stale/foreign content remains unavailable. Existing NOTICE_END/TAKE_UP_END conditional private-possible-end rules also become available as isolated decision items through the same compiler, no second implementation. Fixed H40 overlay reuses actual R26/R29 owner tests (human pledge, independent time, absence, later private recollection/optional REST trial; correspondence delivery/open/decline/revoke/forgery), preserving native owner decisions and outcomes. No model calls added, no independent authority, execution pending.
+
+
+## Current principal selection inside combined one-response live turns (candidate)
+
+Opt-in live_principal_scaffold lowers one exact present principal roster selection (including private comparison/rehearsal and attentional routes) plus explicit formation/expression and separate peer policies into the existing ConditionalPolicy map. Reuses native option match allowlist, preflights full native actor_attempt response equality on the exact original packet, refuses unrepresentable/foreign/ambiguous choices, and preserves full policy escape. No current index in future historical policies, no new live owner, no new call or world authority. Actual R38 lexical revaluation and independently reciprocal care/refusal courts use both mock provider codecs and preserve owner native custody, cold continuation and call count. Execution pending.
+
+## R22–R25 concurrent receiving
+
+Exact second parent `421970ea962846f37cfb94a9155fcf50bf24610b`. Adopt incumbent comparison selector, reconstitution and relation-revision vocabulary and source qualification; remove overlapping branch-specific private comparison form/edge constructions, preserve native escape. Retain stricter actual-receipt binding for lived affect/motif and explicit foreign or duplicate comparison sources, independent attention selection/memory, private possible-end decisions, and current-principal lowering. Receive full incumbent R21–R25 courts and constitutive lab accounting; earlier tests/commits retained in ancestry. Reconstitution no longer needs a bounded recent analyst episode list: incumbent derives existing stable episode identity from actual witnessed comparison. Native qualification remains authoritative. Exact joined execution pending.
+
+## R22 — paired private comparison in existing conditional policy
+Actual H39 owner has flat bounded private_comparison_options; select two distinct, uniquely matched occurrences using actor policy.private_comparison. Separate typed object selectors preserve relation/lived-affect/motif versus ordinary memory; meaning remains semantic; compiler only supplies issued ids to existing WAIT/private comparison admission. No Cartesian product, extra call, owner change, public disclosure or compulsory revision. Absent/ambiguous/identical historical origin falls through. Tests extend existing 14 H39 courses through conditional selection and hostile fixture controls. Terminal grammar unchanged; isolated actor attempt advertises native carrier only on actual offered comparison. No paid inference; execution pending.
+
+## R23 — combined private comparison and subsequent native formation
+Extend the exact H39 owner court through existing R38 LiveTurnSession custody on actual comparison occasions, with a single mock response assembled from present issued comparison options plus prospective semantic nominations (never later development packet). Relation and affect comparison, motif valuation, motif revision, both, reversal, generic memory and abstention; retain original forged native refusal/rollback path. Verify one attempt, local conditional selection and development, native actual committed receipt. Record current private comparison offer count and selected/held routes in existing inference lab. No second scheduler, additional paid call or actual model adequacy claim. Exact execution pending.
+
+## R24 — revision of previously reconstituted relation
+Existing H40 M1 historical_formation owner issues exact situated or actual private relation-comparison revision basis. New semantic-only RECONSTITUTIVE_RELATION_REVISION lowers the allowed new relation, preserving exact prior source, scope and native prefix qualification. Distinct from motif revision and affective valuation. Hostile fixture and actual H39 two-life relation comparison with ACTIVATES revision, prior RECRUITS retained, both codec mocks. No new owner, call or paid inference. Execution pending.
+
+### R24a correction
+R21 exact run47751239780 inherited/C16a/H40 material tests pass, new H39 court failed during forged-affect rollback because compiler refused valid neighboring motif revision first. Actual H40 revision basis uses not_self_known_motive_or_permission, not acquisition flag; bind its exact own flag. R24 validator uses existing RELATIONS plus issued allowed_relations, avoiding a new-ancestor-only import on old specialist baseline. Preserve original adverse and rerun.
+
+## R25 — private comparison as source of new operative relation
+Existing H36/H37 actual comparison record is the source, not a fabricated future offer. Optional RECONSTITUTE_RELATION private_construct in existing ConditionalPolicy and indexed development response; semantic new form meaning/cues/links only. Compiler derives current scope, empty direct means, actual comparison ref and prior episode identities from exact two retained source witnesses. Native standing, target historic involvement and bounded adult actual exercise qualification unchanged. Optional conditional primary/companion selectors; no new undertaking, private content disclosure, extra model call or new owner. Actual 11 existing lived/adult entrance courses through indexed lowering, hostile native paths preserved, plus independent binding controls. Execution pending.
+
+
+## R26 — exact current comparison-roster transport economy
+Existing native comparison owner duplicates the same ordinary memory row for typed relation/lived-affect/motif objects. Extend the existing structured-field codec to encode only exact same-actor, earlier literal base plus distinct option id and single typed object. Full canonical inverse, actual complete body size gate, no history pruning or merged options; grammar only when used. Exact hostile reference/actor/duplicate tests and actual R23 joined live court compares full compiled reference body with projected body, no additional inference invocation. Content-free attribution counts current comparison fields. No claim of model adequacy or paid token/cost savings. Execution pending.
+
+### R26a exact comparison binding hardening
+For lived affect from private comparison and mutable motif revision, bind the actual current performed comparison receipt (actor,event,experience,clock,location and two-source roster), not just its issued basis ref. Strict received sign list for direct reconstitutive revision. No native admission change or widened access. Hostile absent receipt test. R22 earlier exact execution retains same corrected R21 acquisition/revision-flag adverse. Final run pending.
+
+
+## R26 concurrent receiving
+
+Exact second parent 1cfa440924aed69be02de5ee110d5241f9da7bce. Preserve independent situated roster projection and current principal ABI while receiving R26 comparison-variant codec and R26a common actual-comparison witness helper. Combined projection preserves both reconstruction grammars when composed; full canonical inverse and complete wire size gate remain. Prior e0d432ce and 5402a5bf full regression jobs now GREEN (47749022837 and 47750916059); cdd40ea2 focused GREEN, full running. Exact joined execution pending.
+
+
+## Ordinary material exercise and cultural recruitment (candidate)
+
+MATERIAL_EXERCISE_FORM uses the existing ADD_FORM qualification path for actual own INSPECT/TURN_OBJECT/MARK_OBJECT. Semantic content and personally received material-surface cues remain chosen; bind exact current received performed sign, native operation and no project. Narrowly bounded to the existing owner cross-object surface-history courses, not an alternate material owner. Fixed H44 M1 c3629005947ee86e13a4311f4235469bd78b4efc overlay conserves native H36/H41/H43 formation, abstention, different surface, production, childcare, later recruitment and privacy. No extra inference; execution pending.
+
+
+## Continuing recruitment from personally acquired material meaning (candidate)
+
+An optional recruited_form_ref guard in the existing conditional practical action rule tests actual fresh situated recruitment, not inventory membership or inferred motive. Unique already issued options remain necessary; foreign/duplicate/absent forms and requested interaction cannot satisfy this independent guard. The H36 surface-history course reuses one later conditional rule through formed/abstention/different-surface histories; exact same native selected attempt or WAIT. H41/H43 and whole ordinary material life remain unchanged. Accounting labels guard met/unmet separately from actual selection. No owner modification, no extra inference. Execution pending.
+
+
+## Independent social reproduction through current offer binding (candidate)
+
+Existing care-arrangement owner issues actor-local options from named projects and actual private received signs. A prospective conditional rule received_care_offer binds source actor, child and program to exactly one presently received offer and its uniquely issued response; no predicted future offer handle, inferred assent or shared household psyche. Separate material settlement/expiry remain authoritative. Existing H39 dependent travel, H40 household cash and H42 accept/decline/WAIT courses exercise exact current principal lowering and fresh conditional binding, no additional invocation. Execution pending.
+
+
+## Nondeclarative private activity across development (candidate)
+
+Use existing H44 nonlinguistic trace and later mature memory-companion owner. Conditional nondeclarative_representation selects one actual historical trace, two distinct trace origins, or one trace plus a separately qualified later memory/form companion; no spoken meaning or infant autobiography. Fresh actor-local issued source rows, actual WAIT, uniqueness, distinct origins and owner capacity gates retained. H44 whole-life compound material reproduction and maturation tests preserve actual native forged refusal, future cultural recruitment and private afterlife. No new owner, extra inference or promotion. Execution pending.
+
+
+## Nonlinguistic representation to operative motif and later remembered private activity (candidate)
+
+Extend the existing AFFECTIVE_MOTIF compiler to H44 actual NONDECLARATIVE_REPRESENTATION basis, requiring current performed WAIT, exact owner receipt digest and two distinct typed origins or qualified later memory/form companion. PRIVATE_MOTIF_MEMORY uses the SAME actual acquisition basis and semantic content only; empty sensory cue terms, native owner must actually admit the preceding motif in ordered development. No autobiographical reconstruction, new means, new model call or owner. Actual H44 compound course bridges both acquisition and later private-memory carriers; negative forged native proposals remain unmodified. Execution pending.
+
+
+## Current indexed nondeclarative selection (candidate)
+
+The isolated actor attempt and combined live principal ABI now use one indexed lowering for existing nondeclarative trace options and optional distinct trace or separate mature memory companion. Reuses the historical conditional source selector and requires exact native ID equality. No language field, future stale index, mixed private activity, or new capacity. Existing H44 actual paired and mixed courses assert indexed/native/conditional equality, native hostile attempts remain hostile. Execution pending.
+
+
+## H40 attention continuity adverse and exact test-only correction
+
+b989d1c7 run 47751909470 job 146406459389: earlier fixed H40 private reconstitution and R21 tests passed; R26 undertaking afterlife failed inside original owner callback because absent independent continuation asks it to select while stage remains attend, requiring exactly one present undertaking option after visitor leaves. The assertion occurs before specialist lowering. Attributed specialist copy of that one R26 method from exact 388e075e with explicit stage=absent before independent continuation, retaining all original assertions and outcomes. No original owner fixture or native source edit; original adverse conserved, corrected execution pending. R26 correspondence court remains unmodified.
+
+
+## C19 fixed owner convergence (candidate)
+
+Fixed contemporary intake projection parent d8b60b4469b21fa9bc01bc7eb91fa1ace01a430f; exact specialist R5 91c923cac4cea9c788f699708ca961d223c11313. Native owner files unchanged. Existing owner transport's three source-qualified instruction hunks retained; focused H18→H19→H20→H21 causal court only. No full contemporary regression/receiving or R23 claim.
+
+C18 09c1a61a46d180493880031d5f1f3a16c8b7be00 + specialist 9866a776b2173709ea181cae5d68c887db0068d2. Exact H46/H47 owner state retained; H46 renewed nondeclarative formative-source revision lowers through existing semantic compiler. Native unprofiled grammar conserved; profiled full-candidate escape retains H46 clauses. No model spend, native owner bypass, independent or protected acceptance. Sourcefree joined tests required.

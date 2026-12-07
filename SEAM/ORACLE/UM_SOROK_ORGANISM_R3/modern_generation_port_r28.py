@@ -111,8 +111,338 @@ def exact_keys(value, required, optional=()):
 def subset(row, match):
     return isinstance(row,dict) and all(k in row and (subset(row[k],v) if isinstance(v,dict) else row[k]==v) for k,v in match.items())
 
+# These are existing actor-local opportunity rosters, not new perception or
+# psychological authority. Match only stable, explicitly issued attributes.
+ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"})
+ATTENTION_POLICY_POOLS = {
+    "undertaking_attention_options": ("undertaking_attention_id",
+        frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
+    "correspondence_attention_options": ("correspondence_attention_id",
+        frozenset(("message_ref","route_ref","sender_label","location"))),
+    "focal_encounter_options": ("focal_encounter_id",
+        frozenset(("counterpart_ref","encounter_kind","source_user_event_ref","location"))),
+}
+_COMPARISON_OBJECT_FIELDS={
+    "ORDINARY_MEMORY":None,"ACTIVITY_AFFECT":"affect_ref",
+    "RELATION":"relation_object","LIVED_AFFECT":"lived_affect_object","AFFECTIVE_MOTIF":"affective_motif_object",
+}
+_COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_form_ref"),
+                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",)}
+
+def private_comparison_selector_check(s):
+    require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
+            and type(s["object_kind"]) is str and s["object_kind"] in _COMPARISON_OBJECT_FIELDS
+            and all(text(s[k],512) for k in ("memory_ref","memory_event_ref") if k in s),
+            "GEN_PRIVATE_COMPARISON_SELECTOR")
+    kind=s["object_kind"];m=s.get("object_match")
+    if "object_match" in s:
+        if kind=="ACTIVITY_AFFECT":
+            require(text(m,512),"GEN_PRIVATE_COMPARISON_OBJECT")
+        else:
+            require(kind in _COMPARISON_OBJECT_KEYS and type(m) is dict and bool(m)
+                    and set(m)<=set(_COMPARISON_OBJECT_KEYS[kind])
+                    and all(text(v,512) for v in m.values()),"GEN_PRIVATE_COMPARISON_OBJECT")
+    # A broad kind-only nomination can be selected only if one current
+    # source actually matches. Ambiguity never authorizes tie-breaking.
+
+def private_comparison_matches(q,s):
+    if type(q) is not dict:return False
+    fields=[(kind,field) for kind,field in _COMPARISON_OBJECT_FIELDS.items()
+            if field is not None and q.get(field) is not None]
+    kind=s["object_kind"]
+    if kind=="ORDINARY_MEMORY":
+        if fields:return False
+    elif len(fields)!=1 or fields[0][0]!=kind:return False
+    if any(q.get(k)!=s[k] for k in ("memory_ref","memory_event_ref") if k in s):return False
+    if "object_match" in s:
+        v=q[fields[0][1]];m=s["object_match"]
+        if not (subset(v,m) if type(m) is dict else v==m):return False
+    return all(text(q.get(k),512) for k in ("rehearsal_id","memory_ref","memory_event_ref"))
+
+def private_comparison_selection(policy,packet):
+    if packet.get("requesting_actor") is not None:return None
+    if not any(q.get("action")=="WAIT" for q in packet.get("options",[])):return None
+    rows=packet.get("private_comparison_options",[])
+    if type(rows) is not list:return None
+    aid=packet.get("actor",{}).get("id")
+    # Owner-local packets may omit a redundant row actor; explicit foreign
+    # identity is never a valid match. Duplicated ids cannot become choices.
+    if any(type(q) is not dict or q.get("actor",aid)!=aid for q in rows):return None
+    choices=[[q for q in rows if private_comparison_matches(q,policy[k])]
+             for k in ("primary","companion")]
+    if any(len(q)!=1 for q in choices):return None
+    a,b=choices[0][0],choices[1][0]
+    if any(a[k]==b[k] for k in ("rehearsal_id","memory_ref","memory_event_ref")):return None
+    if any(sum(q.get("rehearsal_id")==s["rehearsal_id"] for q in rows)!=1 for s in (a,b)):return None
+    return {"task":"actor_attempt","action":"WAIT","private_rehearsal_id":a["rehearsal_id"],
+            "private_rehearsal_companion_id":b["rehearsal_id"],
+            "private_rehearsal_content":policy["meaning"]}
+
+def private_reconstitution_meaning_check(v,match):
+    # Semantic material only: the old form is selected, not supplied;
+    # neither its historical receipts nor the new form's means are invented.
+    require(exact_keys(v,("form","source_relations")) and exact_keys(match,(),("primary","companion")),
+            "GEN_PRIVATE_RECONSTITUTION_SHAPE")
+    for s in match.values():private_comparison_selector_check(s)
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
+            and text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and len(f["cues"])<=16
+            and all(text(c,120) for c in f["cues"])
+            and ("access" not in f or f["access"] in ("tacit","articulated","controlled"))
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_PRIVATE_RECONSTITUTION_FORM")
+    rows=v["source_relations"]
+    require(type(rows) is list and 1<=len(rows)<=4 and
+            all(exact_keys(q,("source_form_ref","relation")) and text(q["source_form_ref"],512)
+                and type(q["relation"]) is str and q["relation"] in
+                   ("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES","INHIBITS","SUPPRESSES","COMPETES") for q in rows)
+            and len({q["source_form_ref"] for q in rows})==len(rows),
+            "GEN_PRIVATE_RECONSTITUTION_RELATIONS")
+
+def private_reconstitution_candidate(packet,v,match):
+    from um_sorok_organism.types import stable_id
+    e=packet.get("experience",{});rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    aid=packet.get("actor",{}).get("id");event=packet.get("evidence_path",{}).get("event")
+    site=e.get("location");clock=e.get("clock")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(aid) or not text(event,512) or not text(site,512) or type(clock) is not int
+            or e.get("actor")!=aid or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or not text(e.get("ref"),512)
+            or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial") is not None
+            or rec.get("actor")!=aid or rec.get("event_ref")!=event or rec.get("experience_ref")!=e["ref"]
+            or rec.get("clock")!=clock or rec.get("location")!=site or not text(rec.get("id"),512)
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_new_perception_skill_or_permission") is not True):return None
+    sources=rec.get("comparison_sources")
+    if type(sources) is not list or len(sources)!=2:return None
+    opts=[]
+    for source in sources:
+        if type(source) is not dict or not all(text(source.get(k),512) for k in ("memory_digest","path_digest","episode_digest")):return None
+        q=source.get("option")
+        if (type(q) is not dict or q.get("actor")!=aid or q.get("location")!=site
+                or q.get("as_of_clock")!=clock-1 or
+                not all(text(q.get(k),512) for k in ("memory_ref","memory_event_ref","memory_experience_ref","rehearsal_id"))
+                or q["memory_event_ref"]==event):return None
+        opts.append(q)
+    if any(opts[0][k]==opts[1][k] for k in ("memory_ref","memory_event_ref","rehearsal_id")):return None
+    for k,i in (("primary",0),("companion",1)):
+        if k in match and not private_comparison_matches(opts[i],match[k]):return None
+    forms=packet.get("actor_forms")
+    if type(forms) is not dict:return None
+    refs=[q["source_form_ref"] for q in v["source_relations"]]
+    if (v["form"]["id"] in forms or v["form"]["id"] in refs
+            or any(type(forms.get(r)) is not dict or forms[r].get("actor")!=aid for r in refs)):return None
+    # The comparison owner already retains exact personally lived episode
+    # witnesses. Derive their existing native identities from the same
+    # actor/event/experience triple, not a reconstructed autobiography.
+    prior=[stable_id("personally_lived_genesis_episode",{"actor":aid,"event":q["memory_event_ref"],
+                  "experience":q["memory_experience_ref"]}) for q in opts]
+    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":prior,
+                 "source_form_refs":refs,"private_comparison_ref":rec["id"]},
+            "source_links":[{**detached(q),"direction":"FROM_NEW_FORM"} for q in v["source_relations"]]}
+
+# Current receipt constructors are distinct from a list of prospective
+# possibilities. They never produce an occurrence, perception or comparison.
+# All three are the same MEMORY construction with noninterchangeable
+# existing owner receipts. No message, promise, or remembered meaning is
+# made true by a successful attention operation.
+ATTENTION_MEMORY_CONSTRUCTS = {
+    "FOCAL_MEMORY": ("focal_encounter","focal_encounter_ref",None,
+                     frozenset(("counterpart_ref","encounter_kind"))),
+    "UNDERTAKING_MEMORY": ("undertaking_attention","undertaking_attention_ref",
+                          "actual_undertaking_attention_analyst_only",
+                          frozenset(("counterpart_ref","source_kind","commitment_ref","source_event_ref"))),
+    "CORRESPONDENCE_MEMORY": ("correspondence_attention","correspondence_attention_ref",
+                             "actual_correspondence_attention_analyst_only",
+                             frozenset(("message_ref","route_ref","sender_label"))),
+}
+# Existing native ADD_FORM supports formation from a personally received
+# sign during actual exercise. This is a narrow semantic carrier for
+# ordinary material/cultural exercise, not a new source or form owner.
+MATERIAL_EXERCISE_OPERATIONS = frozenset(("INSPECT","TURN_OBJECT","MARK_OBJECT"))
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM")
+
+def material_exercise_meaning_check(v,m):
+    require(exact_keys(v,("form",)) and exact_keys(m,("operation",),("material_object_ref",))
+            and m["operation"] in MATERIAL_EXERCISE_OPERATIONS
+            and ("material_object_ref" not in m or text(m["material_object_ref"],512)),
+            "GEN_MATERIAL_EXERCISE_MATCH")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
+            and text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and 1<=len(f["cues"])<=16
+            and len(set(f["cues"]))==len(f["cues"])
+            and all(text(t,120) and t.startswith("material_surface:") for t in f["cues"])
+            and f.get("access","tacit") in ("tacit","articulated","controlled")
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),"GEN_MATERIAL_EXERCISE_FORM")
+
+def material_exercise_candidate(packet,v,m):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    path=packet.get("evidence_path",{});sel=e.get("own_practical_selection") or {}
+    op=m["operation"];f=v["form"]
+    if (not text(a) or e.get("actor")!=a or not text(e.get("ref"),512)
+            or e.get("own_action")!=op or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or (e.get("felt_enactment") or {}).get("attempted_operation")!=op
+            or sel.get("actor")!=a or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or not text(path.get("event"),512) or path.get("experience_ref")!=e["ref"]
+            or f["id"] in packet.get("actor_forms",{})):return None
+    terms=set(f["cues"]);cues=e.get("perceived_cues",[])
+    if type(cues) is not list or type(path.get("received_cue_refs")) is not list:return None
+    rows=[q for q in cues if type(q) is dict and q.get("kind")=="performed_"+op.lower()
+          and q.get("source_actor")==a and text(q.get("id"),512)
+          and text(q.get("material_object_ref"),512)
+          and ("material_object_ref" not in m or q["material_object_ref"]==m["material_object_ref"])
+          and type(q.get("tags")) is list and terms<=set(t for t in q["tags"] if type(t) is str)
+          and q["id"] in path["received_cue_refs"]]
+    if len(rows)!=1:return None
+    return {"kind":"ADD_FORM","form":{**detached(f),"enables":[op],"scope":{}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[rows[0]["id"]],
+                               "prior_episode_refs":[],"source_form_refs":[]}}
+
+
+def receipt_construct_check(rule):
+    require(exact_keys(rule,("receipt_construct","augment"),("match",)),
+            "GEN_RECEIPT_RULE_SHAPE")
+    kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
+    require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
+    if kind=="MATERIAL_EXERCISE_FORM":
+        material_exercise_meaning_check(v,m);return
+    _,_,_,fields=ATTENTION_MEMORY_CONSTRUCTS[kind]
+    require(set(m)<=fields and all(text(x,512) for x in m.values())
+            and exact_keys(v,("content","cue_terms")) and text(v["content"])
+            and type(v["cue_terms"]) is list and 1<=len(v["cue_terms"])<=12
+            and all(text(t,80) for t in v["cue_terms"]),"GEN_ATTENTION_MEMORY_MEANING")
+
+def receipt_construct_candidate(rule,packet):
+    kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
+    actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
+    if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
+    if kind=="MATERIAL_EXERCISE_FORM":return material_exercise_candidate(packet,v,m)
+    if kind in ATTENTION_MEMORY_CONSTRUCTS:
+        selected_key,native_key,analyst_key,_=ATTENTION_MEMORY_CONSTRUCTS[kind]
+        selection=e.get("own_practical_selection") or {}
+        chosen=selection.get(selected_key) or {}
+        receipt=e.get(selected_key+"_receipt")
+        if (e.get("own_action")!="ORIENT" or type(receipt) is not dict
+                or chosen.get("actor")!=actor or receipt.get("actor")!=actor
+                or not text(receipt.get("attention_id"),512)
+                or chosen.get("attention_id")!=receipt["attention_id"]
+                or not subset(chosen,m)):
+            return None
+        if analyst_key is None:
+            q=packet.get("historically_possible_focal_encounter_memory")
+            if (type(q) is not dict or q.get("kind")!="MEMORY"
+                    or q.get("content_requires_actor_local_semantic_proposal") is not True
+                    or q.get("focal_encounter_ref")!=receipt["attention_id"]):return None
+        elif packet.get(analyst_key)!=receipt:return None
+        # Native owner verifies the selected receipt, perception and unique
+        # memory admission; compiler does not interpret the sign for actor.
+        return {"kind":"MEMORY",native_key:receipt["attention_id"],**detached(v)}
+    return None
+
+# Reuse the current owner-issued nonlinguistic trace and mature memory
+# companions. The conditional policy nominates historical source selectors,
+# not verbal content, autobiographical recall or new action authority.
+NONDECLARATIVE_SOURCE_FIELDS=frozenset(("trace_ref","form_ref","event_ref","source_kind"))
+MATURE_COMPANION_FIELDS=frozenset(("form_ref","memory_ref","memory_event_ref"))
+
+def nondeclarative_policy_check(rule):
+    require(exact_keys(rule,("primary",),("companion","mature_companion"))
+            and not ("companion" in rule and "mature_companion" in rule),
+            "GEN_NONDECLARATIVE_POLICY")
+    for key in ("primary","companion"):
+        if key not in rule:continue
+        m=rule[key]
+        require(type(m) is dict and bool(m) and set(m)<=NONDECLARATIVE_SOURCE_FIELDS
+                and bool(set(m)&{"trace_ref","form_ref","event_ref"})
+                and all(text(v,512) for v in m.values())
+                and ("source_kind" not in m or m["source_kind"] in ("TYPED_AFFECT","ACQUIRED_FORM")),
+                "GEN_NONDECLARATIVE_SOURCE")
+    if "mature_companion" in rule:
+        m=rule["mature_companion"]
+        require(type(m) is dict and bool(m) and set(m)<=MATURE_COMPANION_FIELDS
+                and all(text(v,512) for v in m.values()),"GEN_MATURE_COMPANION_SOURCE")
+
+def select_nondeclarative_representation(rule,packet):
+    a=packet.get("actor",{}).get("id")
+    if not text(a) or packet.get("requesting_actor") is not None or not any(
+            q.get("action")=="WAIT" for q in packet.get("options",[]) if type(q) is dict):return None
+    rows=packet.get("nondeclarative_representation_options",[])
+    if type(rows) is not list or any(type(q) is not dict or q.get("actor")!=a for q in rows):return None
+    def select(m):
+        chosen=[q for q in rows if type(q.get("source")) is dict
+                and q["source"].get("actor")==a and subset(q["source"],m)
+                and q.get("carrier_operation")=="WAIT" and q.get("not_current_perception_or_inner_speech") is True
+                and text(q.get("rehearsal_id"),512) and text(q["source"].get("event_ref"),512)
+                and type(q.get("as_of_clock")) is int and type(q["source"].get("clock")) is int
+                and q["source"]["clock"]<q["as_of_clock"]]
+        if len(chosen)!=1 or sum(q.get("rehearsal_id")==chosen[0]["rehearsal_id"] for q in rows)!=1:return None
+        return chosen[0]
+    primary=select(rule["primary"])
+    if primary is None:return None
+    out={"task":"actor_attempt","action":"WAIT","nondeclarative_rehearsal_id":primary["rehearsal_id"]}
+    if "companion" in rule:
+        other=select(rule["companion"])
+        if (other is None or primary["source"]["event_ref"]==other["source"]["event_ref"]
+                or primary["rehearsal_id"]==other["rehearsal_id"]
+                or primary.get("as_of_clock")!=other.get("as_of_clock")
+                or primary.get("location")!=other.get("location")):return None
+        out["nondeclarative_companion_id"]=other["rehearsal_id"]
+    if "mature_companion" in rule:
+        roster=packet.get("mature_nondeclarative_companion_options",[])
+        if type(roster) is not list or any(type(q) is not dict or q.get("actor")!=a for q in roster):return None
+        m=rule["mature_companion"]
+        selected=[]
+        for q in roster:
+            memory=q.get("memory_option",{})
+            if (type(memory) is dict and memory.get("actor")==a
+                    and q.get("later_memory_not_early_trace_recollection") is True
+                    and q.get("as_of_clock")==primary["as_of_clock"] and q.get("location")==primary.get("location")
+                    and memory.get("memory_event_ref")!=primary["source"]["event_ref"]
+                    and text(memory.get("memory_event_ref"),512) and text(q.get("companion_id"),512)
+                    and subset({**memory,"form_ref":q.get("form_ref")},m)):
+                selected.append(q)
+        if len(selected)!=1 or sum(q.get("companion_id")==selected[0]["companion_id"] for q in roster)!=1:return None
+        out["mature_nondeclarative_companion_id"]=selected[0]["companion_id"]
+    return out
+
+
+def current_received_care_offer(packet,rule,actor,rows):
+    """Match a fresh native care alternative to its personally received offer.
+    No future offer ID, private world history, or presumed provider assent.
+    """
+    if packet.get("requesting_actor") is not None:return []
+    cues=packet.get("accessible",{}).get("cues",[])
+    if type(cues) is not list:return []
+    match=rule["received_care_offer"]
+    received=[q for q in cues if type(q) is dict and q.get("kind")=="dependent_care_offer"
+              and q.get("private_to")==actor and subset(q,match)
+              and text(q.get("dependent_care_offer_ref"),512)]
+    # The same offer can never be inferred from membership alone. Leave
+    # duplicate/competing personally received offers unresolved.
+    if len(received)!=1:return []
+    cue=received[0]
+    return [o for o in rows if o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+            and o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS"
+            and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
+            and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
+    if "nondeclarative_representation" in policy:
+        require(not ({"private_rehearsal","private_comparison"}&set(policy)),"GEN_PRIVATE_SELECTION_CONFLICT")
+        nondeclarative_policy_check(policy["nondeclarative_representation"])
+    if "private_comparison" in policy:
+        r=policy["private_comparison"]
+        require("private_rehearsal" not in policy and exact_keys(r,("primary","companion","meaning"))
+                and text(r["meaning"]) and r["primary"]!=r["companion"],"GEN_PRIVATE_COMPARISON_POLICY")
+        private_comparison_selector_check(r["primary"]);private_comparison_selector_check(r["companion"])
     if "private_rehearsal" in policy:
         r=policy["private_rehearsal"]
         require(exact_keys(r,("affect","meaning"),("memory_event_ref","memory_ref","affect_ref")) and
@@ -122,12 +452,32 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "received_care_offer" in rule:
+            m=rule["received_care_offer"];o=rule.get("option_match",{})
+            require(rule["action"] in ("ACCEPT_DEPENDENT_CARE","DECLINE_DEPENDENT_CARE")
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and exact_keys(m,("source_actor","care_child_ref","care_program_ref"))
+                    and all(text(v,512) for v in m.values())
+                    and type(o) is dict and o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+                    and type(o.get("world_request",{})) is dict
+                    and "material_object_ref" not in o.get("world_request",{}),
+                    "GEN_RECEIVED_CARE_OFFER_MATCH")
+        if "recruited_form_ref" in rule:
+            require(text(rule["recruited_form_ref"],512) and "option_match" in rule
+                    and rule.get("pool","practical_options")=="practical_options",
+                    "GEN_RECRUITED_FORM_GUARD")
+        if rule.get("pool") in ATTENTION_POLICY_POOLS:
+            _,fields=ATTENTION_POLICY_POOLS[rule["pool"]]
+            m=rule.get("option_match")
+            require(set(rule)=={"action","pool","option_match"} and rule["action"]=="ORIENT"
+                    and type(m) is dict and bool(m) and set(m)<=fields
+                    and all(text(v,512) for v in m.values()),"GEN_ATTENTION_POLICY")
+            continue
         if "option_match" in rule:
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
-                    set(rule["option_match"])<= {"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock"},
+                    set(rule["option_match"])<= ACTION_OPTION_MATCH_FIELDS,
                     "GEN_ACTION_MATCH")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
@@ -179,8 +529,13 @@ def policy_check(policy):
             isinstance(formation["rules"],list) and len(formation["rules"])<=MAX_POLICY_ITEMS,
             "GEN_FORMATION_POLICY")
     for rule in formation["rules"]:
-        if exact_keys(rule,("private_construct","augment"),("match",)):
+        if "receipt_construct" in rule:
+            receipt_construct_check(rule)
+        elif exact_keys(rule,("private_construct","augment"),("match",)):
             kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
+            if kind=="RECONSTITUTE_RELATION":
+                private_reconstitution_meaning_check(v,m)
+                continue
             require(isinstance(m,dict) and set(m)<={"private_affect_ref","possible_end_ref","possible_object"} and
                     all(text(x) for x in m.values()),"GEN_PRIVATE_CONSTRUCT_MATCH")
             require(kind in ("NOTICE_END","TAKE_UP_END"),"GEN_PRIVATE_CONSTRUCT_KIND")
@@ -258,6 +613,7 @@ EXERCISED_POWER_SOURCE_FIELDS={
     "EXERCISED_AFFECT_FORMATION":("historically_exercised_affect_sources","exercised_affect_source_ref"),
     "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
     "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
+    "EXERCISED_FORM_CONTINUATION":("historically_exercised_formation_sources","exercised_form_source_refs"),
 }
 
 TYPED_FORMATION_OFFERS = {
@@ -265,6 +621,11 @@ TYPED_FORMATION_OFFERS = {
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
+    "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
+    "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
+    "PRIVATE_MOTIF_MEMORY": ("historically_possible_affective_motifs",),
+    "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
+    "RECONSTITUTIVE_RELATION_REVISION": ("historically_possible_reconstitutive_relation_revisions",),
     "ORDINARY_AFFECT_MEMORY": ("historically_possible_activity_affects",),
     "EXPRESSIVE_PRACTICE": ("historically_possible_expressive_practices",),
     "RECURRENT_WORK_ORIENTATION": ("historically_possible_recurrent_livelihood_orientation",),
@@ -463,19 +824,32 @@ def historical_concern_candidate(kind,q,v,packet):
     return detached(c)
 
 
-def exercised_power_meaning_check(v):
-    # Narrow optional ADD_FORM carrier. Complete native candidate remains
-    # available for differentiation, undertakings and additional dependencies.
-    require(exact_keys(v,("form","receiving_signs")),"GEN_EXERCISED_POWER_AUGMENT")
+def exercised_power_meaning_check(kind,v):
+    # Optional native ADD_FORM and distinct undertaking. The owner, not
+    # this carrier, qualifies actual exercised means and enduring standing.
+    optional=("new_undertaking","source_relation") if kind=="EXERCISED_FORM_CONTINUATION" else ("new_undertaking",)
+    require(exact_keys(v,("form","receiving_signs"),optional),"GEN_EXERCISED_POWER_AUGMENT")
+    if "source_relation" in v:
+        require(v["source_relation"]=="DERIVED_FROM","GEN_EXERCISED_FORM_RELATION")
     f=v["form"]
-    require(exact_keys(f,("id","kind","content","cues","enables","scope","access"),
-                       ("strength","tendencies")) and text(f["id"],120)
+    require(exact_keys(f,("id","kind","content","cues","enables","scope"),
+                       ("access","strength","tendencies")) and text(f["id"],120)
             and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
             and text(f["content"],1024)
             and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
             and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
-            and type(f["scope"]) is dict and type(f["access"]) is str,
+            and type(f["scope"]) is dict and ("access" not in f or type(f["access"]) is str),
             "GEN_EXERCISED_POWER_FORM")
+    if "new_undertaking" in v:
+        p=v["new_undertaking"]
+        require(exact_keys(p,("id","object","motive","means"),("priority",))
+                and all(text(p[k],512) for k in ("id","object","motive"))
+                and type(p["means"]) is list and 1<=len(p["means"])<=8
+                and all(type(x) is str and x in f["enables"] for x in p["means"])
+                and len(set(p["means"]))==len(p["means"])
+                and ("priority" not in p or type(p["priority"]) in (int,float)
+                     and isfinite(p["priority"]) and 0<=p["priority"]<=1),
+                "GEN_EXERCISED_POWER_UNDERTAKING")
     signs=v["receiving_signs"]
     require(type(signs) is list and 1<=len(signs)<=8 and
             all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
@@ -486,15 +860,30 @@ def exercised_power_candidate(kind,q,v,packet):
     if type(packet) is not dict or type(q) is not dict:return None
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     current=packet.get("evidence_path",{}).get("event")
-    if (not text(a) or e.get("actor")!=a or q.get("actor")!=a
-            or e.get("status")!="PERFORMED" or not e.get("participated")
+    if (not text(a) or e.get("actor")!=a
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
             or not text(e.get("ref"),512) or not text(current,512)
-            or type(e.get("clock")) is not int or q.get("as_of_clock")!=e["clock"]
-            or q.get("location")!=e.get("location")
-            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
-            or not text(q.get("event_ref"),512) or q["event_ref"]==current
+            or type(e.get("clock")) is not int
             or (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
             or (e.get("own_practical_selection") or {}).get("possible_end_trial")):
+        return None
+    if kind=="EXERCISED_FORM_CONTINUATION":
+        # This owner issues a smaller actor-local offer, not an id-bearing
+        # exercise receipt. Never manufacture a receipt id or transfer means.
+        if (not text(q.get("source_form_ref"),512) or not text(q.get("prior_episode_ref"),512)
+                or not text(q.get("exercised_operation"),120)
+                or q.get("optional_historical_ingredient_not_current_permission_or_self_account") is not True
+                or ("actor" in q and q["actor"]!=a)):
+            return None
+        if any(k in q for k in ("source_location","receiving_location","requires_independently_exercised_receiving_means")):
+            if (not text(q.get("source_location"),512) or q["source_location"]==e.get("location")
+                    or q.get("receiving_location")!=e.get("location")
+                    or q.get("requires_independently_exercised_receiving_means") is not True):
+                return None
+    elif (q.get("actor")!=a or q.get("as_of_clock")!=e["clock"]
+            or q.get("location")!=e.get("location")
+            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
+            or not text(q.get("event_ref"),512) or q["event_ref"]==current):
         return None
     refs=[]
     for selector in v["receiving_signs"]:
@@ -508,12 +897,231 @@ def exercised_power_candidate(kind,q,v,packet):
                for c in e.get("perceived_cues",[]) if type(c) is dict):
         return None
     field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
-    return {"kind":"ADD_FORM","form":detached(v["form"]),
-            "formation_basis":{"experience_ref":e["ref"],"cue_refs":refs,
-               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]}}
+    basis={"experience_ref":e["ref"],"cue_refs":refs,"source_form_refs":[]}
+    c={"kind":"ADD_FORM","form":detached(v["form"]),"formation_basis":basis,
+       **({"new_undertaking":detached(v["new_undertaking"])} if "new_undertaking" in v else {})}
+    if kind=="EXERCISED_FORM_CONTINUATION":
+        fid=q["source_form_ref"]
+        basis.update(prior_episode_refs=[q["prior_episode_ref"]],source_form_refs=[fid],
+                     exercised_form_source_refs=[fid])
+        if "source_relation" in v:
+            c["source_links"]=[{"source_form_ref":fid,"relation":v["source_relation"]}]
+    else:
+        basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
+    return c
+
+_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION","PRIVATE_MOTIF_MEMORY"))
+
+def lived_relational_meaning_check(kind,v):
+    if kind=="LIVED_FORM_AFFECT":
+        require(exact_keys(v,("affect_name","personal_sense","course_orientation"))
+                and text(v["affect_name"],80) and text(v["personal_sense"],400)
+                and v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),
+                "GEN_LIVED_AFFECT_MEANING")
+    elif kind=="PRIVATE_MOTIF_MEMORY":
+        require(exact_keys(v,("content",)) and text(v["content"],512),"GEN_PRIVATE_MOTIF_MEMORY_MEANING")
+    elif kind=="RECONSTITUTIVE_RELATION_REVISION":
+        # Current owner offers constrain the relation subset; older
+        # specialist ancestors do not yet have that owner constant.
+        require(exact_keys(v,("new_relation",)) and type(v["new_relation"]) is str
+                and v["new_relation"] in RELATIONS,"GEN_RECONSTITUTIVE_RELATION_MEANING")
+    else:
+        keys=("relation","polarity") if kind=="AFFECTIVE_MOTIF" else ("new_relation","new_polarity")
+        require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
+                "GEN_AFFECTIVE_MOTIF_MEANING")
+
+def _current_actual_comparison(packet,ref):
+    """Bind only the already performed owner record, never a remembered
+    hypothesis or the earlier selection packet."""
+    e=packet.get("experience",{});rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    a=packet.get("actor",{}).get("id");event=packet.get("evidence_path",{}).get("event")
+    return (text(ref,512) and rec.get("id")==ref and rec.get("actor")==a==e.get("actor")
+            and rec.get("event_ref")==event and rec.get("experience_ref")==e.get("ref")
+            and rec.get("clock")==e.get("clock") and rec.get("location")==e.get("location")
+            and type(rec.get("comparison_sources")) is list and len(rec["comparison_sources"])==2)
+
+def current_nondeclarative_motif_basis(packet,b):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    if (not text(a) or not text(event,512) or b.get("actor")!=a or e.get("actor")!=a
+            or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or b.get("source_kind")!="NONDECLARATIVE_REPRESENTATION"
+            or not text(rec.get("id"),512) or b.get("representation_ref")!=rec["id"]
+            or rec.get("actor")!=a or rec.get("event_ref")!=event or rec.get("experience_ref")!=e.get("ref")
+            or rec.get("clock")!=e.get("clock") or rec.get("location")!=e.get("location")
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_inner_speech_or_verified_memory") is not True
+            or b.get("representation_digest")!=digest(rec)):return False
+    rows=rec.get("representation_sources");comp=rec.get("mature_memory_companion")
+    if (type(rows) is not list or len(rows) not in (1,2)
+            or any(type(q) is not dict or q.get("actor")!=a or type(q.get("source")) is not dict for q in rows)):return False
+    sources=[q["source"] for q in rows]
+    if any(s.get("actor")!=a or not text(s.get("event_ref"),512) or not text(s.get("form_ref"),512) for s in sources):return False
+    if len({s["event_ref"] for s in sources})!=len(sources):return False
+    if comp is not None:
+        if (type(comp) is not dict or comp.get("actor")!=a or len(sources)!=1
+                or sources[0].get("source_kind")!="TYPED_AFFECT"
+                or comp.get("later_memory_not_early_trace_recollection") is not True):return False
+        refs=[sources[0]["form_ref"],comp.get("form_ref")]
+    else:
+        if len(sources)!=2 or {s.get("source_kind") for s in sources}!={"TYPED_AFFECT","ACQUIRED_FORM"}:return False
+        refs=[next(s["form_ref"] for s in sources if s["source_kind"]==k) for k in ("TYPED_AFFECT","ACQUIRED_FORM")]
+    return refs==b.get("source_forms") and all(text(f,512) for f in refs) and refs[0]!=refs[1]
+
+
+def lived_relational_candidate(kind,q,v,packet):
+    # Only binding of an actually issued owner offer. No reconstruction of
+    # comparison, affect, historical standing, or current recruitment.
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    b=q if kind=="LIVED_FORM_AFFECT" else q.get("basis",{})
+    if kind=="RECONSTITUTIVE_RELATION_REVISION":
+        receipt=b.get("current_receipt",{}) if type(b) is dict else {}
+        event=packet.get("evidence_path",{}).get("event")
+        if (type(b) is not dict or not text(a) or b.get("actor")!=a or e.get("actor")!=a
+                or b.get("contexts")!=[e.get("location")] or not text(e.get("location"),512)
+                or not text(event,512) or receipt.get("event")!=event
+                or not text(e.get("ref"),512) or receipt.get("experience_ref")!=e["ref"]
+                or b.get("not_conscious_reason_or_objective_world_fact") is not True
+                or not text(q.get("basis_ref"),512) or not text(b.get("relation_ref"),512)
+                or v["new_relation"]==b.get("previous_relation")
+                or v["new_relation"] not in q.get("allowed_relations",[])):
+            return None
+        witness=b.get("situated_relation_witness",{})
+        if witness.get("relation_ref")!=b["relation_ref"] or witness.get("relation")!=b.get("previous_relation"):return None
+        if witness.get("kind")=="PRIVATE_RELATION_OBJECT":
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            if (not text(witness.get("comparison_ref"),512) or rec.get("id")!=witness["comparison_ref"]
+                    or receipt.get("private_comparison_ref")!=rec["id"] or rec.get("event_ref")!=event
+                    or rec.get("actor")!=a or rec.get("experience_ref")!=e["ref"]):return None
+        elif witness.get("kind")=="RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES":
+            # Bind the fresh owner receipt; leave historical standing and
+            # the original two-source comparison to native admission.
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            fresh=b.get("current_witness",{})
+            ref=witness.get("representation_ref")
+            origin=witness.get("origin_representation_ref")
+            if (not text(ref,512) or not text(origin,512) or origin==ref
+                    or rec.get("id")!=ref or receipt.get("nondeclarative_representation_ref")!=ref
+                    or rec.get("actor")!=a or rec.get("event_ref")!=event
+                    or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e.get("clock")
+                    or rec.get("location")!=e["location"] or e.get("own_action")!="WAIT"
+                    or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                    or rec.get("private_activity_not_new_world_event") is not True
+                    or rec.get("no_inner_speech_or_verified_memory") is not True
+                    or witness.get("not_conscious_relation_object") is not True
+                    or receipt.get("received_signs")!=[] or "private_comparison_ref" in receipt
+                    or fresh.get("kind")!="NONDECLARATIVE_REPRESENTATION"
+                    or fresh.get("representation_ref")!=ref or fresh.get("representation_digest")!=digest(rec)
+                    or fresh.get("location")!=e["location"]
+                    or fresh.get("not_declarative_memory_or_new_world_sign") is not True
+                    or witness.get("source_form_ref")!=b.get("source_form_ref")
+                    or witness.get("target_form_ref")!=b.get("target_form_ref")):return None
+            rows=rec.get("representation_sources")
+            companion=rec.get("mature_memory_companion")
+            if (type(rows) is not list or len(rows) not in (1,2)
+                    or any(type(row) is not dict or row.get("actor")!=a
+                           or type(row.get("source")) is not dict
+                           or row["source"].get("actor")!=a for row in rows)):return None
+            forms=[row["source"].get("form_ref") for row in rows]
+            events=[row["source"].get("event_ref") for row in rows]
+            if companion is not None:
+                if (type(companion) is not dict or companion.get("actor")!=a or len(rows)!=1
+                        or companion.get("later_memory_not_early_trace_recollection") is not True
+                        or type(companion.get("memory_option")) is not dict):return None
+                forms.append(companion.get("form_ref"))
+                events.append(companion["memory_option"].get("memory_event_ref"))
+            if (len(forms)!=2 or not all(text(x,512) for x in forms+events)
+                    or len(set(forms))!=2 or len(set(events))!=2
+                    or b.get("target_form_ref") not in forms
+                    or forms!=witness.get("source_forms") or forms!=fresh.get("source_forms")
+                    or events!=witness.get("source_events") or events!=fresh.get("source_events")):return None
+        elif (witness.get("kind") not in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION")
+                or witness.get("source_directly_recruited") is not True
+                or type(receipt.get("received_signs")) is not list or not receipt["received_signs"]
+                or not all(type(q) is dict and text(q.get("ref"),512) and
+                           any(c.get("id")==q["ref"] for c in e.get("perceived_cues",[]) if type(c) is dict)
+                           for q in receipt["received_signs"])):return None
+        return {"kind":"REVALUE_RELATION","relation_id":b["relation_ref"],
+                "reconstitution_basis_ref":q["basis_ref"],"new_relation":v["new_relation"]}
+    if (type(b) is not dict or not text(a) or e.get("actor")!=a or b.get("actor")!=a
+            or type(e.get("clock")) is not int or b.get("clock")!=e["clock"]
+            or b.get("location")!=e.get("location") or not text(e.get("ref"),512)):
+        return None
+    event=packet.get("evidence_path",{}).get("event")
+    if not text(event,512):return None
+    if kind=="LIVED_FORM_AFFECT":
+        if (b.get("formation_source")!="LIVED_FORM_AFFECT"
+                or b.get("current_event_ref")!=event or b.get("current_experience_ref")!=e["ref"]
+                or b.get("not_conscious_reason_or_world_fact") is not True):
+            return None
+        if b.get("source_kind")=="RECEIVED_SIGN":
+            if not any(type(c) is dict and c.get("id")==b.get("current_cue_ref")
+                       and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
+                       for c in e.get("perceived_cues",[])):return None
+        elif b.get("source_kind")=="PRIVATE_COMPARISON":
+            if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+        elif b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
+            # A separately optional valuation of an actual represented
+            # earlier affect. No new sign, recalled proposition or project.
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            if (not text(rec.get("id"),512) or b.get("private_comparison_ref")!=rec["id"]
+                    or rec.get("actor")!=a or rec.get("event_ref")!=event
+                    or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e["clock"]
+                    or rec.get("location")!=e["location"]
+                    or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED"
+                    or e.get("participated") is not True
+                    or rec.get("private_activity_not_new_world_event") is not True
+                    or rec.get("no_inner_speech_or_verified_memory") is not True
+                    or b.get("representation_digest")!=digest(rec)
+                    or b.get("no_new_world_sign_or_proposition") is not True
+                    or b.get("current_cue_ref") is not None):return None
+            rows=rec.get("representation_sources")
+            if (type(rows) is not list or len(rows) not in (1,2)
+                    or any(type(row) is not dict or row.get("actor")!=a
+                           or type(row.get("source")) is not dict
+                           or row["source"].get("actor")!=a for row in rows)):return None
+            objects=[row["source"] for row in rows if row["source"].get("source_kind")=="TYPED_AFFECT"]
+            if (len(objects)!=1 or not text(objects[0].get("form_ref"),512)
+                    or b.get("object_affect_ref")!=objects[0]["form_ref"]
+                    or not b.get("cue_terms")
+                    or b["cue_terms"]!=objects[0].get("analyst_source_terms_not_actor_words")):return None
+        else:return None
+        return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
+    expected="ACQUIRE_RELATIONAL_MOTIF" if kind in ("AFFECTIVE_MOTIF","PRIVATE_MOTIF_MEMORY") else "REORGANIZE_RELATIONAL_MOTIF"
+    if (q.get("kind")!=expected or not text(q.get("basis_ref"),512)
+            or b.get("event_ref")!=event or b.get("experience_ref")!=e["ref"]
+            or b.get("not_self_known_motive_or_permission" if kind=="AFFECTIVE_MOTIF_REVISION"
+                     else "not_conscious_reason_or_permission") is not True):return None
+    if kind=="AFFECTIVE_MOTIF_REVISION":
+        if not text(b.get("motif_ref"),512) or not _current_actual_comparison(packet,b.get("comparison_ref")):return None
+        old=b.get("previous_effect",{})
+        if old.get("relation")==v["new_relation"] and old.get("polarity")==v["new_polarity"]:return None
+        return {"kind":expected,"motif_id":b["motif_ref"],
+                "affective_motif_revision_basis_ref":q["basis_ref"],**detached(v)}
+    refs=b.get("source_forms")
+    if (type(refs) is not list or len(refs)!=2 or not all(text(x,512) for x in refs)
+            or refs[0]==refs[1] or not text(b.get("mediated_action"),120)):return None
+    if b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
+        if not current_nondeclarative_motif_basis(packet,b):return None
+        if kind=="PRIVATE_MOTIF_MEMORY":
+            # The native owner checks that this exact motif has actually
+            # been admitted EARLIER in the ordered development dispatch.
+            return {"kind":"MEMORY","content":v["content"],"cue_terms":[],
+                    "private_motif_memory_basis_ref":q["basis_ref"]}
+    else:
+        if kind=="PRIVATE_MOTIF_MEMORY" or not any(
+                type(c) is dict and c.get("id")==b.get("received_sign_ref")
+                for c in e.get("perceived_cues",[])):return None
+    return {"kind":expected,"affective_motif_basis_ref":q["basis_ref"],
+            "motif":{"source_forms":detached(refs),"locations":[b["location"]],"cue_terms":[],
+                     "effects":[{"kind":"RELATION_MEDIATION","source":refs[0],"target":refs[1],
+                                 "mediated_action":b["mediated_action"],**detached(v)}]}}
 
 def rich_meaning_check(kind,v):
-    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(v)
+    if kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
+    elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
@@ -588,6 +1196,7 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
@@ -740,6 +1349,20 @@ class ConditionalPolicy:
                     return {"task":task,"action":"WAIT","private_rehearsal_id":rows[0]["rehearsal_id"],
                             "private_rehearsal_content":retro["meaning"]}
                 self.routes["retrospective_rehearsal_not_currently_eligible"]+=1
+            nondeclarative=policy.get("nondeclarative_representation")
+            if nondeclarative is not None and retro is None:
+                chosen=select_nondeclarative_representation(nondeclarative,packet)
+                if chosen is not None:
+                    self.routes["nondeclarative_representation_selected"]+=1
+                    return chosen
+                self.routes["nondeclarative_representation_absent_or_ambiguous"]+=1
+            comparison=policy.get("private_comparison")
+            if comparison is not None and retro is None:
+                chosen=private_comparison_selection(comparison,packet)
+                if chosen is not None:
+                    self.routes["private_comparison_selected"]+=1
+                    return chosen
+                self.routes["private_comparison_absent_or_ambiguous"]+=1
             r=policy.get("private_rehearsal")
             if r and packet.get("requesting_actor") is None:
                 rows=[q for q in packet.get("private_rehearsal_options",[])
@@ -752,6 +1375,18 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "recruited_form_ref" in rule:
+                    forms=packet.get("situated",{}).get("recruited",[])
+                    matches=[f for f in forms if type(f) is dict
+                             and f.get("id")==rule["recruited_form_ref"]
+                             and f.get("actor",actor)==actor] if type(forms) is list else []
+                    # Qualification belongs to the actual current situated
+                    # owner. Inventory membership, old receipt or an analyst
+                    # read alone cannot satisfy the recruitment condition.
+                    if packet.get("requesting_actor") is not None or len(matches)!=1:
+                        self.routes["checkpoint_recruited_form_guard_unmet"]+=1
+                        continue
+                    self.routes["checkpoint_recruited_form_guard_met"]+=1
                 if "current_match" in rule and not any(subset(c,rule["current_match"]) for c in packet.get("situated",{}).get("currents",[])):
                     self.routes["checkpoint_current_guard_unmet"]+=1
                     continue
@@ -770,8 +1405,23 @@ class ConditionalPolicy:
                     continue
                 if "option_match" in rule:
                     pool=rule.get("pool","practical_options")
+                    if pool in ATTENTION_POLICY_POOLS:
+                        if packet.get("requesting_actor") is not None:continue
+                        native,_=ATTENTION_POLICY_POOLS[pool]
+                        issued=packet.get(pool,[])
+                        rows=[o for o in issued if type(o) is dict and o.get("actor")==actor
+                              and o.get("operation")=="ORIENT" and subset(o,rule["option_match"])]
+                        if len(rows)!=1 or not text(rows[0].get("attention_id"),512) or sum(
+                                type(o) is dict and o.get("attention_id")==rows[0]["attention_id"] for o in issued)!=1:
+                            self.routes["attention_not_unique_or_absent"]+=1
+                            continue
+                        self.routes["checkpoint_attention_selected"]+=1
+                        return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if "received_care_offer" in rule:
+                        rows=current_received_care_offer(packet,rule,actor,rows)
+                        self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "exclude_affect" in rule:
                         rows=[o for o in rows if not any(subset(a,rule["exclude_affect"])
                             for a in o.get("course_affective_organizations",[]))]
@@ -820,8 +1470,20 @@ class ConditionalPolicy:
                 elif packet.get("actual_private_rehearsal_analyst_only"):
                     self.routes["retrospective_no_qualified_revision"]+=1
             for rule in form["rules"]:
-                if "private_construct" in rule:
+                if "receipt_construct" in rule:
+                    candidate=receipt_construct_candidate(rule,packet)
+                    if candidate is not None:
+                        candidates.append(candidate)
+                        self.routes["receipt_"+rule["receipt_construct"].lower()]+=1
+                    else:self.routes["receipt_construct_unmet"]+=1
+                elif "private_construct" in rule:
                     kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
+                    if kind=="RECONSTITUTE_RELATION":
+                        c=private_reconstitution_candidate(packet,v,m)
+                        if c is not None:
+                            candidates.append(c);self.routes["private_reconstitution_nominated"]+=1
+                        else:self.routes["private_reconstitution_unmet"]+=1
+                        continue
                     experience=packet.get("experience",{});sel=experience.get("own_practical_selection") or {}
                     rec=packet.get("actual_private_rehearsal_analyst_only")
                     if kind=="NOTICE_END":
