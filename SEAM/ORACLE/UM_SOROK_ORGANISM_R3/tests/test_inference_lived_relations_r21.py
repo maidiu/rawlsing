@@ -245,18 +245,33 @@ class LivedRelationCourt(unittest.TestCase):
                         provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport,
                             compact_structured_packet=True)
                         session=LiveTurnSession(rt,provider,folder/f"{child}-{mode}-{len(calls)}-live.sqlite",sourcefree_attested=True)
+                        # The contemporary native owner may dispatch independent
+                        # development to a co-present observer. Do not count that
+                        # observer as a second inference call or as principal
+                        # development. Reconcile each actual actor dispatch to
+                        # the unchanged aggregate custody receipt.
+                        development_by_actor=Counter()
+                        original_propose=ConditionalPolicy.propose
+                        def counted(policy,task,packet):
+                            if task=="development":
+                                development_by_actor[packet["actor"]["id"]]+=1
+                            return original_propose(policy,task,packet)
                         try:
-                            out=session._run(lambda:native_step(rt,aid,*args,**kw))
+                            with patch.object(ConditionalPolicy,"propose",counted):
+                                out=session._run(lambda:native_step(rt,aid,*args,**kw))
                             self.assertEqual(len(reservations),1)
                             row,=session.custody.receipts()
                             self.assertEqual(row["outcome"],"ACTUAL_TURN_COMMITTED")
                             self.assertTrue(row["provider_called"])
                             self.assertEqual(row["transport_receipt"]["attempts"],1)
                             self.assertEqual(row["conditional_routes"]["private_comparison_selected"],1)
-                            self.assertEqual(row["local_semantic_tasks"]["development"],1)
+                            self.assertEqual(development_by_actor[aid],1)
+                            self.assertEqual(row["local_semantic_tasks"]["development"],sum(development_by_actor.values()))
+                            self.assertEqual(development_by_actor,Counter({who:1 for who in out["developmental_effect_count"]}))
                             self.assertEqual(sum(v for k,v in row["conditional_routes"].items() if k.startswith("typed_")),reservations[0][0])
                             calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1],
-                                "saved_bytes":reservations[0][2],"comparison_shared":reservations[0][3]})
+                                "saved_bytes":reservations[0][2],"comparison_shared":reservations[0][3],
+                                "other_local_development":sum(development_by_actor.values())-1})
                             return out
                         finally:session.close()
                     with patch.object(ConstitutiveRuntime,"step",wrapped):
@@ -266,7 +281,8 @@ class LivedRelationCourt(unittest.TestCase):
                                          "local_nominations":sum(x["nominations"] for x in calls),
                                          "wire_bytes":sum(x["wire_bytes"] for x in calls),
                                          "saved_bytes":sum(x["saved_bytes"] for x in calls),
-                                         "comparison_shared_calls":sum(x["comparison_shared"] for x in calls)})
+                                         "comparison_shared_calls":sum(x["comparison_shared"] for x in calls),
+                                         "other_local_development":sum(x["other_local_development"] for x in calls)})
         print("R23_ACTUAL_COMBINED_PRIVATE "+canonical(observations),flush=True)
 
     def test_reconstitutive_relation_revision_exact_binding(self):
@@ -328,10 +344,24 @@ class LivedRelationCourt(unittest.TestCase):
                 before=len(nominations);out=step(rt,aid,*a,**kw)
                 if len(nominations)>before:
                     who,ident=nominations[-1]
-                    owner=rt.snapshot(who);links=[l for l in owner["links"] if l.get("id")==ident]
+                    # snapshot() is an already materialized Constitution with
+                    # 'actor' rather than raw owner 'id'. Requalifying that
+                    # projected view as if it were raw history is invalid.
+                    _,owner=rt.ledger.actor(who);links=[l for l in owner["links"] if l.get("id")==ident]
                     self.assertEqual(len(links),1)
-                    self.assertEqual(project_reconstitutive_relation_revisions(owner,links[0])["relation"],"ACTIVATES")
-                    self.assertEqual(links[0]["relational_history"][-1]["relation"],"RECRUITS")
+                    raw=links[0];projected=project_reconstitutive_relation_revisions(owner,raw)
+                    self.assertEqual(raw["relation"],"ACTIVATES")
+                    self.assertEqual(projected["relation"],"ACTIVATES")
+                    self.assertEqual(raw["relational_history"][-1]["relation"],"RECRUITS")
+                    self.assertEqual(projected["relational_history"],raw["relational_history"])
+                    view_links=[l for l in rt.snapshot(who)["links"] if l.get("id")==ident]
+                    self.assertEqual(view_links,[projected])
+                    # Removing the actual current comparison path must return
+                    # the qualified historical prefix, not preserve the change.
+                    ev=raw["relational_history"][-1]["event"]
+                    severed=copy(owner)
+                    severed["evidence_paths"]=[p for p in severed["evidence_paths"] if p["event"]!=ev]
+                    self.assertEqual(project_reconstitutive_relation_revisions(severed,raw)["relation"],"RECRUITS")
                     actual.append(ident)
                 return out
             with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge),patch.object(ConstitutiveRuntime,"step",observe):
