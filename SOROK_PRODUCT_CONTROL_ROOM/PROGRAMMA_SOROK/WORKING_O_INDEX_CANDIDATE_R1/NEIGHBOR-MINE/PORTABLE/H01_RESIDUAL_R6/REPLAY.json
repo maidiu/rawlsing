@@ -1,0 +1,37 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R6",
+  "base_carrier_commit": "ea0230ca96d69764dc66471bdeba3f8cdd9d8304",
+  "base_replay_index": "H01_RESIDUAL_R5/REPLAY.json",
+  "base_package_sha256": "acf20da15eacf5cb840ae46682c4880381237008cf6fb0c280b13437ecb0dab2",
+  "base_manifest_sha256": "cca0846c30cd4d6468790e0a0dd01a5437a3200683253f17abe350e78479685b",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R6_replay_inputs.zip",
+    "bytes": 1367351,
+    "sha256": "002e9887072050d15679599f36002c2febd591b6d85c7c4b493e1a9fb621862a",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "5ca647e734c25ef49d7bdf71a1c838888aefe338"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "eb8f2ce9406855b823376bc87f57dceb9a258188"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 191351,
+        "git_blob": "a9a116489da4c0e4753e96de5462a216488fcb28"
+      }
+    ]
+  },
+  "successor_package_sha256": "664708a4adc2ed25c352584f95166bfc35e5035e2fb544a8af4bd8fac66d2588",
+  "successor_manifest_sha256": "74aea146592cdf44ee41241f5db01c723b6e05eda6d2c1d8eb3acc65fccdad09",
+  "successor_db_sha256": "a0210c8df3fe7fd8ca54acc4b98a56e2bd5f4a918663752d7dfde6be01bd2c74",
+  "bytes": 44053954,
+  "payloads": 972,
+  "invocation": "Reconstruct R5 per its REPLAY.json; extract authenticated R5 into clean directory. Concatenate inputs-000.bin through inputs-002.bin in numerical order, verify input archive SHA256, extract inputs into work directory; from directory run python -B apply_h01_residual_r6.py . successor.zip; verify successor hashes and every payload. Observed Python 3.13.5, SQLite 3.46.1, zlib 1.3.1; hosted/other-account operation not yet verified.",
+  "verification": "Two local replays byte-identical, 972 payloads authenticated, full Drive readback exact, targeted BUILD and inspect-version passed. Fresh retrospective 45 tests each mode at detached authenticated H31 projection; replay authenticates archived logs, not fresh test execution."
+}
