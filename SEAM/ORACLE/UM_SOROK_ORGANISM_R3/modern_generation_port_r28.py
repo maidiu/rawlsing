@@ -1062,6 +1062,31 @@ def lived_relational_candidate(kind,q,v,packet):
                        for c in e.get("perceived_cues",[])):return None
         elif b.get("source_kind")=="PRIVATE_COMPARISON":
             if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+        elif b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
+            # A separately optional valuation of an actual represented
+            # earlier affect. No new sign, recalled proposition or project.
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            if (not text(rec.get("id"),512) or b.get("private_comparison_ref")!=rec["id"]
+                    or rec.get("actor")!=a or rec.get("event_ref")!=event
+                    or rec.get("experience_ref")!=e["ref"] or rec.get("clock")!=e["clock"]
+                    or rec.get("location")!=e["location"]
+                    or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED"
+                    or e.get("participated") is not True
+                    or rec.get("private_activity_not_new_world_event") is not True
+                    or rec.get("no_inner_speech_or_verified_memory") is not True
+                    or b.get("representation_digest")!=digest(rec)
+                    or b.get("no_new_world_sign_or_proposition") is not True
+                    or b.get("current_cue_ref") is not None):return None
+            rows=rec.get("representation_sources")
+            if (type(rows) is not list or len(rows) not in (1,2)
+                    or any(type(row) is not dict or row.get("actor")!=a
+                           or type(row.get("source")) is not dict
+                           or row["source"].get("actor")!=a for row in rows)):return None
+            objects=[row["source"] for row in rows if row["source"].get("source_kind")=="TYPED_AFFECT"]
+            if (len(objects)!=1 or not text(objects[0].get("form_ref"),512)
+                    or b.get("object_affect_ref")!=objects[0]["form_ref"]
+                    or not b.get("cue_terms")
+                    or b["cue_terms"]!=objects[0].get("analyst_source_terms_not_actor_words")):return None
         else:return None
         return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
     expected="ACQUIRE_RELATIONAL_MOTIF" if kind in ("AFFECTIVE_MOTIF","PRIVATE_MOTIF_MEMORY") else "REORGANIZE_RELATIONAL_MOTIF"

@@ -14,12 +14,26 @@ KIND="RECONSTITUTIVE_RELATION_REVISION"
 class JoinedRenewedSources(unittest.TestCase):
     def test_actual_owner_course_and_foreign_receipt_refusals(self):
         original=owner.CallbackLLMProvider
-        seen=[]
+        seen=[];affect_seen=[]
         def factory(callback):
             def wrapped(task,p):
                 native=callback(task,p)
                 if task!="development":return native
                 decisions=[]
+                field="historically_possible_lived_affects"
+                for index,basis in enumerate(p.get(field,[])):
+                    if basis.get("source_kind")!="NONDECLARATIVE_REPRESENTATION":continue
+                    v={"affect_name":"ambivalence","personal_sense":"A particular private valuation",
+                       "course_orientation":"NO_DIRECT_TENDENCY"}
+                    item={"offer":field,"index":index,"construct":"LIVED_FORM_AFFECT","augment":v}
+                    expected={"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":basis,**v}
+                    self.assertEqual(expand_development_decisions(p,{"task":task,"decisions":[item]})["candidates"],[expected])
+                    for key in ("representation_digest","object_affect_ref","private_comparison_ref"):
+                        bad=deepcopy(p);bad[field][index][key]="foreign"
+                        self.assertIsNone(lived_relational_candidate("LIVED_FORM_AFFECT",bad[field][index],v,bad),key)
+                    affect_seen.append(basis["private_comparison_ref"])
+                    # Native owner course controls actual formation; do not
+                    # force the optional extra valuation in the revision arm.
                 for candidate in native["candidates"]:
                     if candidate.get("kind")!="REVALUE_RELATION":
                         decisions.append({"candidate":candidate});continue
@@ -51,6 +65,7 @@ class JoinedRenewedSources(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d,patch.object(owner,"CallbackLLMProvider",side_effect=factory):
             owner.GeneralNondeclarativeReconstitution().arm(Path(d)/"twice","approach","twice")
         self.assertEqual(seen,["INHIBITS","RECRUITS"])
+        self.assertGreater(len(affect_seen),0)
         print("C19_ACTUAL_RENEWED_SOURCE_REVISION",seen,flush=True)
 
 if __name__=="__main__":unittest.main()
