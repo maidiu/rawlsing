@@ -55,7 +55,7 @@ class NativeIntervalCourt(unittest.TestCase):
         def observe(n,*a,**kw):
             rt=n.runtime;start=rt.ledger.latest_event()["chain_hash"]
             owner=rt.semantic.provider
-            cap=WorkloadCapture(source_head="a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e",
+            cap=WorkloadCapture(source_head="a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e0",
                 fixture="H40-household-absence",sourcefree_fixture_attested=True)
             rt.semantic.provider=CaptureProvider(owner,cap)
             prior_background=rt.background;periods=[]
