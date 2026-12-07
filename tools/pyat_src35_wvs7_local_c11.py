@@ -800,22 +800,24 @@ class LocalDecisionResolver:
                  "LOCAL_CODEBOOK_CHANGED_DURING_RUN")
 
     def _issued(self, decision: Mapping[str, Any], digest: str) -> IssuedSourceReadDecision:
+        _require(self.request.source_id == self.policy.source_id, "LOCAL_SOURCE_REQUEST_POLICY_ID_MISMATCH")
+        namespace = self.policy.source_id.lower()
         permission_refs = [
             ExactRef(
                 "LOCAL_SOURCE_CONSTRUCTION_DECISION",
-                "urn:rawlsing:local:src35:construction-decision",
+                f"urn:rawlsing:local:{namespace}:construction-decision",
                 digest,
             ),
             ExactRef(
                 "LOCAL_SOURCE_CONFIGURATION",
-                "urn:rawlsing:local:src35:source-configuration",
+                f"urn:rawlsing:local:{namespace}:source-configuration",
                 self.policy.config_file_sha256,
             ),
         ]
         if self.policy.config_successor_path is not None:
             permission_refs.append(ExactRef(
                 "LOCAL_SOURCE_CONFIGURATION_MAPPING_SUCCESSOR",
-                "urn:rawlsing:local:src35:source-configuration-mapping-successor",
+                f"urn:rawlsing:local:{namespace}:source-configuration-mapping-successor",
                 self.policy.config_successor_file_sha256,
             ))
         return IssuedSourceReadDecision(
