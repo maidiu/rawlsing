@@ -12,8 +12,9 @@ class NondeclarativeGraphCourt(unittest.TestCase):
             "representation_sources":[{"actor":"a","source":{"form_ref":"f"}}]}}
         kwargs={"family":"DEEPSEEK","model":"deepseek-chat",
             "endpoint":"https://api.deepseek.com/chat/completions","protocol":"DEEPSEEK_CHAT"}
-        native=prompt(InferenceProfile(**kwargs),"development",packet,"")
-        indexed=prompt(InferenceProfile(**kwargs,development_scaffold=True),"development",packet,"")
+        native,native_briefs=prompt(InferenceProfile(**kwargs),"development",packet,"")
+        indexed,indexed_briefs=prompt(InferenceProfile(**kwargs,development_scaffold=True),"development",packet,"")
+        self.assertEqual(native_briefs,indexed_briefs)
         self.assertIn("Optional native ADD_FORM or DIFFERENTIATE candidate",native)
         self.assertIn("use native REVALUE_RELATION with exact reconstitution_basis_ref",native)
         self.assertNotIn("private_construct:RECONSTITUTE_NONDECLARATIVE",native)
