@@ -365,6 +365,17 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
     authored = {'user': attempt.target, 'operation': human_operation,
                 'text': None, 'destination': None,
                 'target_actor_ref': actor['id']}
+    reply_basis=None
+    if human_operation=='WAIT' and 'reply_to_cue_ref' in event:
+        authored['reply_to_cue_ref']=event['reply_to_cue_ref']
+        basis=qualified_addressed_utterance_basis(world,actor['id'],attempt.target,
+            event['reply_to_cue_ref'],world['clock']-1,loc)
+        witness=event.get('reply_to_actor_utterance')
+        if (basis is None or type(witness) is not dict or
+                type(witness.get('ledger_ref')) is not str or not witness['ledger_ref'] or
+                witness!={**basis,'ledger_ref':witness['ledger_ref']} or
+                payload.get('reply_to_actor_utterance')!=witness):return None
+        reply_basis=copy(witness)
     if (event.get('user') != attempt.target or event.get('operation') != human_operation
             or event.get('status') != 'PERFORMED'
             or event.get('target_actor_ref') != actor['id']
@@ -400,7 +411,40 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         return None
     return {'visitor_ref': attempt.target, 'actor': actor['id'],
             'user_event_ref': event['event_ref'], 'ledger_ref': ledger_event['id'],
-            'cue': copy(signs[0]), 'clock': world['clock'], 'operation': human_operation, 'grade': GRADE}
+            'cue': copy(signs[0]), 'clock': world['clock'], 'operation': human_operation, 'grade': GRADE,
+            **({'reply_to_actor_utterance':reply_basis} if reply_basis is not None else {})}
+
+
+def qualified_addressed_utterance_basis(world, actor_id, user_id, cue_ref, clock, location):
+    """Historical source of an actual addressed lexical act, not its interpreted intent.
+
+    A caller separately qualifies current sensory availability and the committed
+    actor transition at ingress. A later response uses this retained occurrence,
+    not a fresh claim that the earlier sound remains audible.
+    """
+    if type(cue_ref) is not str or not cue_ref or type(clock) is not int:
+        return None
+    cues=[c for c in world.get('cues',[]) if c.get('id')==cue_ref]
+    rows=[r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==cue_ref]
+    if len(cues)!=1 or len(rows)!=1:return None
+    c,r=cues[0],rows[0]
+    address=stable_id('voluntary_lexical_address',{'cue':cue_ref,'actor':actor_id,'recipient':user_id})
+    text=c.get('spoken_text')
+    if (actor_id==user_id or c.get('kind')!='performed_speak' or c.get('source_actor')!=actor_id
+            or c.get('clock')!=clock or c.get('location')!=location
+            or type(c.get('last_access_clock')) is not int or c['last_access_clock']<clock
+            or c.get('modality')!='auditory' or c.get('private_to') is not None
+            or c.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+            or c.get('utterance_cue_ref')!=cue_ref or c.get('voluntary_addressed_party_ref')!=user_id
+            or c.get('voluntary_address_ref')!=address or type(text) is not str or not text.strip()
+            or len(text)>500 or c.get('utterance_text_hash')!=digest(text)
+            or any(r.get(k)!=v for k,v in {'actor':actor_id,'target':user_id,'action':'SPEAK',
+                'status':'PERFORMED','clock':clock,'utterance_cue_ref':cue_ref,
+                'utterance_text_hash':digest(text),'utterance_grade':c['utterance_grade'],
+                'voluntary_address_ref':address}.items())):
+        return None
+    return {'cue_ref':cue_ref,'actor':actor_id,'recipient':user_id,'clock':clock,
+            'location':location,'utterance_text_hash':digest(text),'voluntary_address_ref':address}
 
 
 def select_committed_human_event(world, actor, attempt, history):
@@ -987,6 +1031,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     {'human_participant':target,'act':'WAIT',
                      'committed_user_event_ref':human_vocal['user_event_ref']}],
                 'material_effects':[],'adjacent_turn_quiet_company':True,
+                **({'initiating_actor_utterance':copy(human_vocal['reply_to_actor_utterance'])}
+                   if 'reply_to_actor_utterance' in human_vocal else {}),
                 'no_future_consent_or_shared_motive':True})
             output='JOINT_ACTIVITY_PERFORMED'
         else:

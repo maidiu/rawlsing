@@ -205,6 +205,28 @@ def _secondary_ordinary_occurrences(world, event, public, primary, *, location,
     return result
 
 
+def _current_addressed_reply_basis(world, history, user_id, actor_id, cue_ref, location):
+    """Current finite addressed words may be answered, never presumed understood."""
+    from um_sorok_organism.world import qualified_addressed_utterance_basis
+    sight=_bound_source(world).get('user_conditions',{}).get(location,{})
+    if (sight.get('light')!='lit' or sight.get('sightline')!='unobstructed'
+            or sight.get('hearing') is not True or sight.get('sound_path')!='audible'
+            or world.get('positions',{}).get(actor_id)!=location):return None
+    event,public,cue=_exact_current_actor_occurrence(world,history,world['id'])
+    actual=event.get('envelope',{}).get('payload',{}).get('actual',{})
+    payload=event.get('envelope',{}).get('payload',{})
+    selection=payload.get('attempt',{}).get('practical_selection',{})
+    basis=qualified_addressed_utterance_basis(world,actor_id,user_id,cue_ref,world['clock'],location)
+    if (basis is None or cue.get('id')!=cue_ref or cue.get('last_access_clock',-1)<world['clock']
+            or payload.get('actor_selection_grade')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or type(selection.get('selected_speech_address')) is not dict
+            or selection['selected_speech_address'].get('recipient')!=user_id
+            or type(selection.get('prospective_speech_intent')) is not str
+            or any(actual.get(k)!=public.get(k) for k in ('actor','action','target','status','clock',
+                'utterance_cue_ref','utterance_text_hash','utterance_grade','voluntary_address_ref'))):return None
+    return {**basis,'ledger_ref':event['id']}
+
+
 def _own_vocal_coordination(world, history, event, public, cue, user_id, location, *, quiet=False):
     """This visitor's authored contribution and another's actual response.
 
@@ -245,6 +267,29 @@ def _own_vocal_coordination(world, history, event, public, cue, user_id, locatio
     own = offers[0]
     authored = {'user':user_id,'operation':human_action,'text':None,'destination':None,
                 'target_actor_ref':actor}
+    initiation=None
+    if quiet and 'reply_to_cue_ref' in own:
+        from um_sorok_organism.world import qualified_addressed_utterance_basis
+        authored['reply_to_cue_ref']=own['reply_to_cue_ref']
+        basis=qualified_addressed_utterance_basis(world,actor,user_id,own['reply_to_cue_ref'],clock-2,location)
+        witness=own.get('reply_to_actor_utterance')
+        prior_actor=_unique_current_event(history,world['id'],clock-2,'ACTOR_LIFE_TRANSITION')
+        pp=prior_actor.get('envelope',{}).get('payload',{})
+        pa=pp.get('actual',{})
+        sel=pp.get('attempt',{}).get('practical_selection',{})
+        if (basis is None or type(witness) is not dict or not prior_actor
+                or witness!={**basis,'ledger_ref':prior_actor['id']}
+                or receipt.get('reply_to_actor_utterance')!=witness
+                or pa.get('primary_occurrence_cue_ref')!=basis['cue_ref']
+                or pa.get('utterance_text_hash')!=basis['utterance_text_hash']
+                or pa.get('actor')!=actor or pa.get('target')!=user_id
+                or pa.get('action')!='SPEAK' or pa.get('status')!='PERFORMED'
+                or pa.get('clock')!=clock-2
+                or pa.get('voluntary_address_ref')!=basis['voluntary_address_ref']
+                or pp.get('actor_selection_grade')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or not isinstance(sel.get('selected_speech_address'),dict)
+                or sel['selected_speech_address'].get('recipient')!=user_id):return {}
+        initiation=witness
     if (receipt.get('performed') is not True or receipt.get('user') != user_id
             or own.get('user') != user_id or own.get('operation') != human_action
             or own.get('target_actor_ref') != actor or own.get('clock') != clock-1
@@ -267,10 +312,11 @@ def _own_vocal_coordination(world, history, event, public, cue, user_id, locatio
             and r.get('contributions') == actual_pair
             and r.get(relation_flag) is True
             and r.get('no_future_consent_or_shared_motive') is True]
-    if len(rows) != 1:
+    if len(rows) != 1 or rows[0].get('initiating_actor_utterance')!=initiation:
         return {}
     return {'coordination_route':('ACTUAL_ADJACENT_QUIET_CONTRIBUTIONS' if quiet else 'ACTUAL_ADJACENT_VOCAL_CONTRIBUTIONS'),
             'own_contribution_ref':ref,
+            **({'answered_actor_utterance_cue_ref':initiation['cue_ref']} if initiation is not None else {}),
             'coordination_not_shared_meaning_or_future_assent':True}
 
 
@@ -724,7 +770,8 @@ class NeighborEncounter:
                    cover_text: str | None = None,
                    target_actor_ref: str | None = None,
                    due_clock: int | None = None,
-                   target_commitment_ref: str | None = None):
+                   target_commitment_ref: str | None = None,
+                   reply_to_cue_ref: str | None = None):
         """One user-authored world event with derived actor-eligible signs.
 
         WAIT with an explicit addressee authors one outward invitation to
@@ -774,6 +821,10 @@ class NeighborEncounter:
             target_commitment_ref=_text(target_commitment_ref,'COMMITMENT_REF',100)
         elif target_commitment_ref is not None:
             raise EncounterRefusal('UNAUTHORED_COMMITMENT_TARGET')
+        if reply_to_cue_ref is not None:
+            if operation!='WAIT' or target_actor_ref is None:
+                raise EncounterRefusal('REPLY_REQUIRES_ADDRESSED_QUIET_ACTION')
+            reply_to_cue_ref=_text(reply_to_cue_ref,'REPLY_CUE_REF',150)
         version, world = self._world()
         req_key = self.user_id + ':' + request_id
         request_payload = {'user': self.user_id, 'operation': operation,
@@ -792,6 +843,7 @@ class NeighborEncounter:
                 request_payload['due_clock']=due_clock
         if target_commitment_ref is not None:
             request_payload['target_commitment_ref']=target_commitment_ref
+        if reply_to_cue_ref is not None:request_payload['reply_to_cue_ref']=reply_to_cue_ref
         payload_hash = digest(request_payload)
         prior = world.get('neighbor_user_requests', {}).get(req_key)
         if prior:
@@ -815,6 +867,11 @@ class NeighborEncounter:
         was_present = person['present'] is True
         if operation not in ('MOVE','LEAVE','WITHDRAW_PLEDGE','WITHDRAW_MEETING') and not person['present']:
             raise EncounterRefusal('USER_NOT_PRESENT')
+        reply_basis=None
+        if reply_to_cue_ref is not None:
+            reply_basis=_current_addressed_reply_basis(world,self.runtime.ledger.events(),
+                self.user_id,target_actor_ref,reply_to_cue_ref,origin)
+            if reply_basis is None:raise EncounterRefusal('NO_CURRENT_QUALIFIED_ADDRESSED_WORDS')
         status = 'PERFORMED'
         material_outcome = None
         made_object_ref = None
@@ -1161,6 +1218,8 @@ class NeighborEncounter:
             # Analyst/world receipt only, not a visitor or actor concept.
             event['objective_material_gate_decision'] = material_gate['decision']
             event['objective_material_gate_source_refs'] = deepcopy(material_gate['readset'])
+        if reply_basis is not None:
+            event.update(reply_to_cue_ref=reply_to_cue_ref,reply_to_actor_utterance=reply_basis)
         world.setdefault('neighbor_user_events', []).append(event)
         settle_finite_hall_window(world)
         world.setdefault('neighbor_user_requests', {})[req_key] = {
@@ -1181,6 +1240,7 @@ class NeighborEncounter:
                 if operation in ('WITHDRAW_PLEDGE','WITHDRAW_MEETING','ACCEPT_COUNTER_MEETING') or
                     (operation=='PROPOSE_MEETING' and target_commitment_ref is not None) else {}),
              **({'made_object_ref':made_object_ref} if made_object_ref is not None else {}),
+             **({'reply_to_actor_utterance':reply_basis} if reply_basis is not None else {}),
              'no_actor_motive_or_consent_issued': True,
              'look_cannot_issue_actor_belief_or_visitor_reading': operation == 'LOOK'})
         # The world record already contains durable request idempotency. Its
