@@ -28,6 +28,7 @@ on:
       - agent/soracle-co-mulchineer-counterhistory-release-20261126-r1
       - agent/soracle-co-mulchineer-released-attention-20261126-r1
       - agent/inference-economy-semantic-port-r1-20261126
+      - agent/inference-economy-comprehensive-handoffs-r1-20261205
       - agent/inference-economy-h16-r23-convergence-20261205-r1
       - agent/soracle-co-mulchineer-cross-object-generability-20261126-r1
       - agent/soracle-co-mulchineer-acquired-apprehension-20261127-r1
@@ -52,6 +53,86 @@ permissions:
   contents: read
 
 jobs:
+  comprehensive-handoffs:
+    if: github.ref_name == 'agent/inference-economy-comprehensive-handoffs-r1-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact source identity and focused handoff execution
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          git rev-parse HEAD
+          python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
+          python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 53467ee463067c1bc8f88cd524e658f623c96eae
+          path: r16-c16a
+          persist-credentials: false
+      - name: Fixed C16a owner integration overlay (R15 and R16 compiler only)
+        working-directory: r16-c16a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          R16_REQUIRE_JOINED: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "53467ee463067c1bc8f88cd524e658f623c96eae"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          test "$(git hash-object modern_generation_port_r28.py)" = "36c9926e0840ee0644cfc3b890014dda37f5342e"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "4384097fa687d78bbc70c2267c13f06e5773b717"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_handoffs_r1.py" tests/test_inference_handoffs_r1.py
+          cp "$root/tests/test_inference_exercised_power_r16.py" tests/test_inference_exercised_power_r16.py
+          git diff --stat
+          python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e0
+          path: r19-h40
+          persist-credentials: false
+      - name: Fixed H40 independent material owner interval evidence
+        working-directory: r19-h40/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          R19_REQUIRE_H40: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e0"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/um_sorok_organism/inference_lab.py" um_sorok_organism/inference_lab.py
+          cp "$root/tests/test_inference_native_window_r19.py" tests/test_inference_native_window_r19.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH/tests"
+          python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 388e075eeada5101bba28a0c0ab165087565ff5a
+          path: r21-h40
+          persist-credentials: false
+      - name: Fixed H40 M1 lived relation and mutable motif owner court
+        working-directory: r21-h40/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          R21_REQUIRE_H39: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "388e075eeada5101bba28a0c0ab165087565ff5a"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
+          cp "$root/um_sorok_organism/wire_economy.py" um_sorok_organism/wire_economy.py
+          cp "$root/tests/test_inference_handoffs_r1.py" tests/test_inference_handoffs_r1.py
+          cp "$root/tests/test_inference_lived_relations_r21.py" tests/test_inference_lived_relations_r21.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/r21-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/r21-h40/SEAM/NEIGHBORMULCH/tests"
+          python -m unittest discover -s tests -p 'test_inference_lived_relations_r21.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_lived_relations_r21.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

@@ -125,7 +125,74 @@ _STRUCTURED_RULES=(
 )
 
 
+# The existing comparison owner offers typed variants of the same
+# previously offered ordinary memory row. Share only that exact common
+# representation, within this one actor and one current option roster.
+_COMPARISON_VARIANT_FIELDS=frozenset(("relation_object","lived_affect_object","affective_motif_object"))
+_COMPARISON_STRUCTURED_RULES=(
+    " For reconstructed private_comparison_options, read ordered_comparison_rows in order. "
+    "Each literal is one complete original option. Each row with base_index copies the earlier "
+    "literal ordinary-memory row at that zero-based index, replaces rehearsal_id, and adds the "
+    "single named typed object field with its exact object value. No other field changes. "
+    "Variants of the same memory do not constitute distinct historical occurrences. "
+    "These are still distinct offered options, not added actor knowledge or permission."
+)
+
+def _comparison_roster_descriptor(packet):
+    rows=packet.get("private_comparison_options")
+    aid=packet.get("actor",{}).get("id")
+    if (type(rows) is not list or not rows or type(aid) is not str or not aid
+            or any(type(r) is not dict or r.get("actor")!=aid or type(r.get("rehearsal_id")) is not str
+                   or not r["rehearsal_id"] for r in rows)
+            or len({r["rehearsal_id"] for r in rows})!=len(rows)):return None
+    out=[];bases={};count=0
+    for i,r in enumerate(rows):
+        fields=_COMPARISON_VARIANT_FIELDS&set(r)
+        if not fields and r.get("affect_ref") is None:
+            key=canonical({k:v for k,v in r.items() if k!="rehearsal_id"})
+            bases.setdefault(key,[]).append(i)
+        elif len(fields)==1:
+            field=next(iter(fields))
+            key=canonical({k:v for k,v in r.items() if k not in ("rehearsal_id",field)})
+            candidates=bases.get(key,[])
+            if len(candidates)==1 and type(r[field]) is dict and r[field]:
+                desc={"base_index":candidates[0],"rehearsal_id":r["rehearsal_id"],
+                      "object_field":field,"object":copy(r[field])}
+                if len(canonical(desc).encode("utf-8"))<len(canonical({"literal":r}).encode("utf-8")):
+                    out.append(desc);count+=1;continue
+        out.append({"literal":copy(r)})
+    return {"ordered_comparison_rows":out} if count else None
+
+def _expand_comparison_roster(packet,descriptor):
+    if type(descriptor) is not dict or set(descriptor)!={"ordered_comparison_rows"}:
+        raise ValueError("INVALID_COMPARISON_DESCRIPTOR")
+    items=descriptor["ordered_comparison_rows"];aid=packet.get("actor",{}).get("id")
+    if type(items) is not list or not items or type(aid) is not str or not aid:
+        raise ValueError("INVALID_COMPARISON_ROSTER")
+    rows=[];bases=set();ids=set()
+    for i,item in enumerate(items):
+        if type(item) is not dict:raise ValueError("INVALID_COMPARISON_ROW")
+        if set(item)=={"literal"}:
+            r=copy(item["literal"])
+            if type(r) is not dict:raise ValueError("INVALID_COMPARISON_LITERAL")
+            if not (_COMPARISON_VARIANT_FIELDS&set(r)) and r.get("affect_ref") is None:bases.add(i)
+        elif set(item)=={"base_index","rehearsal_id","object_field","object"}:
+            base=item["base_index"];field=item["object_field"]
+            if (type(base) is not int or base not in bases or type(field) is not str
+                    or field not in _COMPARISON_VARIANT_FIELDS or type(item["object"]) is not dict
+                    or not item["object"]):
+                raise ValueError("INVALID_COMPARISON_VARIANT")
+            r={**copy(rows[base]),"rehearsal_id":item["rehearsal_id"],field:copy(item["object"])}
+        else:raise ValueError("INVALID_COMPARISON_ROW_FIELDS")
+        rid=r.get("rehearsal_id")
+        if r.get("actor")!=aid or type(rid) is not str or not rid or rid in ids:
+            raise ValueError("INVALID_COMPARISON_ACTOR_OR_ID")
+        rows.append(r);ids.add(rid)
+    return rows
+
 def _structured_value(task,packet,field,descriptor):
+    if task=="actor_attempt" and field=="private_comparison_options":
+        return _expand_comparison_roster(packet,descriptor)
     if task=="actor_attempt" and field in ("practical_options","possible_end_trials"):
         if descriptor!="FROM_ORDERED_OPTIONS":
             raise ValueError("INVALID_STRUCTURED_OPTION_DESCRIPTOR")
@@ -161,6 +228,8 @@ def _compile_structured_fields(task,packet):
     fields={}
     if task=="actor_attempt":
         fields={k:"FROM_ORDERED_OPTIONS" for k in ("practical_options","possible_end_trials")}
+        comparison=_comparison_roster_descriptor(packet)
+        if comparison is not None:fields["private_comparison_options"]=comparison
     elif task=="development":
         try:
             forms=_packet_field(packet,("selected_constitution","recruited"))
@@ -222,7 +291,7 @@ def _semantic_packet_profile(task,packet):
             elif key=="situated":
                 group="operative_projection"
             elif key in ("options","practical_options","possible_end_trials",
-                         "private_rehearsal_options","undertaking_attention_options",
+                         "private_rehearsal_options","private_comparison_options","undertaking_attention_options",
                          "correspondence_attention_options","focal_encounter_options"):
                 group="practical_offer_fields"
         elif task=="development":
@@ -270,11 +339,19 @@ class ExplicitJSONLLMProvider:
                  timeout_seconds=45,transport=None,compact_task_prompt=False,
                  metrics_capacity=0,compact_exact_packet=False,compact_structured_packet=False,
                  profile_semantic_demand=False,completion_token_limit=None,
-                 completion_limit_field="max_completion_tokens"):
+                 completion_limit_field="max_completion_tokens",inference_profile=None):
         u=urlparse(endpoint)
+        from .inference_handoffs import InferenceProfile
+        if inference_profile is not None:
+            if (type(inference_profile) is not InferenceProfile or inference_profile.model!=model
+                    or inference_profile.endpoint!=endpoint or completion_token_limit is None
+                    or completion_limit_field!="max_tokens"):
+                raise ValueError("HANDOFF_EXPLICIT_PROFILE_BINDING")
+        self.inference_profile=inference_profile
+        native_sonnet=(inference_profile is not None and inference_profile.protocol=="ANTHROPIC_MESSAGES")
         if (u.scheme!="https" or not u.hostname or u.username or
                 u.password or u.fragment or u.query or
-                not u.path.endswith("/chat/completions")):
+                not (u.path.endswith("/chat/completions") or (native_sonnet and u.path=="/v1/messages"))):
             raise ValueError("EXPLICIT_MODEL_ENDPOINT_MUST_BE_HTTPS_CHAT_COMPLETIONS")
         if not allow_private_actor_data:
             raise ValueError("REMOTE_ACTOR_PSYCHOLOGICAL_DISCLOSURE_NEEDS_EXPLICIT_OPT_IN")
@@ -321,10 +398,11 @@ class ExplicitJSONLLMProvider:
 
     def _request(self,payload):
         encoded=canonical(payload).encode("utf-8")
-        req=Request(self.endpoint,data=encoded,headers={
-            "Content-Type":"application/json",
-            "Authorization":"Bearer "+self._api_key},
-            method="POST")
+        headers={"Content-Type":"application/json"}
+        if self.inference_profile is not None and self.inference_profile.protocol=="ANTHROPIC_MESSAGES":
+            headers.update({"x-api-key":self._api_key,"anthropic-version":"2023-06-01"})
+        else:headers["Authorization"]="Bearer "+self._api_key
+        req=Request(self.endpoint,data=encoded,headers=headers,method="POST")
         opener=build_opener(_NoRedirect())
         try:
             with opener.open(req,timeout=self.timeout_seconds) as response:
@@ -342,9 +420,15 @@ class ExplicitJSONLLMProvider:
     def _dispatch_wire(self,payload,receipt):
         # Shared final wire boundary; reservation adapters can refuse before
         # transport without falsely counting a physical invocation.
-        if receipt is not None:receipt["attempts"]=1
+        if receipt is not None:
+            from .wire_economy import wire_attribution
+            receipt["wire_attribution"]=wire_attribution(payload)
+            receipt["attempts"]=1
         result=self._transport(copy(payload)) if self._transport is not None else self._request(payload)
         if receipt is not None:receipt["usage"]=self._reported_usage(result)
+        if self.inference_profile is not None:
+            from .inference_handoffs import normalize_reply
+            return normalize_reply(self.inference_profile,result)
         return result
 
     def usage_snapshot(self):
@@ -362,12 +446,49 @@ class ExplicitJSONLLMProvider:
         def count(obj,key):
             v=obj.get(key) if type(obj) is dict else None
             return v if type(v) is int and v>=0 else None
+        if "input_tokens" in usage or "output_tokens" in usage:
+            # Anthropic reports uncached input separately; budget must see
+            # all input, including cache reads/writes at conservative rates.
+            uncached=count(usage,"input_tokens")
+            read=count(usage,"cache_read_input_tokens")
+            write=count(usage,"cache_creation_input_tokens")
+            a=(uncached+(read or 0)+(write or 0) if uncached is not None
+                and all(k not in usage or usage[k] is None or count(usage,k) is not None
+                    for k in ("cache_read_input_tokens","cache_creation_input_tokens")) else None)
+            b=count(usage,"output_tokens")
+            return {"input_tokens":a,"output_tokens":b,
+                    "total_tokens":a+b if a is not None and b is not None else None,
+                    "cached_input_tokens":read,"cache_write_tokens":write,"reasoning_tokens":None}
         return {"input_tokens":count(usage,"prompt_tokens"),
                 "output_tokens":count(usage,"completion_tokens"),
                 "total_tokens":count(usage,"total_tokens"),
                 "cached_input_tokens":count(usage.get("prompt_tokens_details"),"cached_tokens"),
                 "cache_write_tokens":count(usage.get("prompt_tokens_details"),"cache_write_tokens"),
                 "reasoning_tokens":count(usage.get("completion_tokens_details"),"reasoning_tokens")}
+
+    def _compile_profile_wire(self,task,packet,instructions,body,legacy):
+        if self.inference_profile is None:return legacy
+        from .inference_handoffs import compile_wire
+        wire,_=compile_wire(self.inference_profile,task,packet,instructions,body,
+                            self.completion_token_limit,self.completion_limit_field)
+        return wire
+
+    def _record_profile_wire(self,task,packet,wire,receipt):
+        if receipt is None or self.inference_profile is None:return
+        from .inference_handoffs import active_handoffs
+        from .types import digest
+        system=wire["system"] if "system" in wire else wire["messages"][0]["content"]
+        receipt.update(prompt_variant="PROFILED_HANDOFF_R1",instruction_bytes=len(system.encode("utf-8")),
+            request_bytes=len(canonical(wire).encode("utf-8")),
+            handoff_ids=list(active_handoffs(task,packet)),
+            inference_profile_sha256=self.inference_profile.identity,
+            prompt_sha256=digest(system))
+
+    def configured_wire_contract_identity(self):
+        from .types import digest
+        base=self.wire_contract_identity()
+        return base if self.inference_profile is None else digest({"base":base,
+            "inference_profile":self.inference_profile.identity})
 
     @staticmethod
     def _task_prompt(task,instructions):
@@ -686,12 +807,13 @@ class ExplicitJSONLLMProvider:
                 "Do not rewrite earlier activity, extend the window, infer the Other's "
                 "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
         def request(prompt,body):
-            return {"model":self.model,
+            legacy={"model":self.model,
                  "messages":[{"role":"system","content":prompt},
                              {"role":"user","content":canonical(body)}],
                  "response_format":{"type":"json_object"},
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
+            return self._compile_profile_wire(task,packet,prompt,body,legacy)
         body={"task":task,"actor_source_packet":packet}
         req=request(instructions,body)
         if self.compact_exact_packet:
@@ -719,11 +841,12 @@ class ExplicitJSONLLMProvider:
                     path=tuple(field.split("."))
                     del _packet_field(trial_body["actor_source_packet"],path[:-1])[path[-1]]
                 trial_body["reconstructed_fields"]=descriptions
-                trial=request(instructions+_STRUCTURED_RULES,trial_body)
+                rules=_STRUCTURED_RULES+(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in descriptions else "")
+                trial=request(instructions+rules,trial_body)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     body=trial_body
-                    instructions+=_STRUCTURED_RULES
+                    instructions+=rules
                     if receipt is not None:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
@@ -734,10 +857,30 @@ class ExplicitJSONLLMProvider:
         if receipt is not None:
             receipt["instruction_bytes"]=len(instructions.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+        self._record_profile_wire(task,packet,req,receipt)
         result=self._dispatch_wire(req,receipt)
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
+        if self.inference_profile is not None and task in ("adult_constructor","blind_adult_interview"):
+            from .inference_handoffs import parent_response_abi,expand_parent_decisions
+            from .types import digest
+            abi=parent_response_abi(self.inference_profile,task,packet)
+            if abi:
+                if receipt is not None:receipt["parent_semantic_response_sha256"]=digest(data)
+                data=expand_parent_decisions(abi,packet,data)
+                if receipt is not None:
+                    receipt["parent_native_response_sha256"]=digest(data)
+                    receipt["parent_response_abi"]=abi
+        if task=="development" and self.inference_profile is not None and self.inference_profile.development_scaffold:
+            from .inference_handoffs import expand_development_decisions
+            from .types import digest
+            if receipt is not None:
+                receipt["development_semantic_response_sha256"]=digest(data)
+            data=expand_development_decisions(packet,data)
+            if receipt is not None:
+                receipt["development_native_response_sha256"]=digest(data)
+                receipt["development_response_abi"]="INDEXED_DEVELOPMENT_DECISIONS_V1"
         if task=="development" and type(data.get("candidates")) is not list:
             raise ValueError("REMOTE_MODEL_BAD_DEVELOPMENT_CANDIDATES")
         if task=="actor_attempt":
@@ -797,7 +940,7 @@ RECIPROCAL_MATERIAL_MEANING from historically_possible_reciprocal_material_meani
 REGULATORY_METHOD from historically_possible_regulatory_methods, augment {future_operation,recruitment_polarity,method_meaning}; copy fresh basis and source. An optional predecessor denotes revising the acquired method, never automatic allocation. Exact historically_possible_source_product_takeups may be nominated without augmentation. RECURRENT_ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?,use_available_method?}; true use_available_method requires one uniquely available qualified method, not an invented source. Choose only currently offered PAUSE/RESUME/RETIRE/RESIZE; RESIZE alone supplies exact dose fields within the offered original ceiling. Match particular own course, not another person's; absence of a qualified offer is not a revision.
 Exact complete candidate offers historically_possible_care_practice_revisions, historically_possible_relief_reconstitution and historically_possible_provisioning_reorganizations may be nominated or withheld; no fabricated source.
 Exact historically_possible_ordinary_context_transfers may be nominated without augmentation: only the actual actor-local exploration and offered basis, never automatic transfer of motive or another's consent.
-RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only when FEED. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
+RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only for FEED, EAT and BUY_FOOD. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
 Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
 You are the analyst-level sourcefree developmental construction machinery
 for a continuing fictional material-social organism. You are not any actor's
@@ -893,7 +1036,7 @@ Augment only missing interpretive_hypothesis, personal_significance,
 personal_sense, affect_name, course_orientation, priority, anticipated_availability,
 revision, new_relation or new_polarity; never overwrite source basis, operation
 or identity. Priority must be a finite nonnegative numeric value, not boolean.
-For current joined owner only, action.pool may be addressed_lexical_options (SPEAK with speech_intent and exact option_match), or possible_end_trials (exact operation and trial predicate); no preissued trial ID. Typed offer construction: construct LEXICAL_PROJECT_REVALUATION on historically_possible_lexical_project_revaluations, augment {priority,personal_significance}; CROSS_OBJECT_POSSIBLE_END on historically_possible_cross_object_significance, augment {possible_object,possible_means:["INSPECT"],cue_terms}; INCIDENTAL_END_TAKEUP on historically_possible_incidental_takeup, augment {means:["INSPECT"]}; INDEPENDENT_DIRECTION_POSSIBLE_END on historically_possible_independent_directions, augment {possible_object,possible_means:["INSPECT","REPAIR"],cue_terms}; INDEPENDENT_DIRECTION_TAKEUP on historically_possible_incidental_takeup with augment {means:["REPAIR"]} for a historical_direction_basis_ref offer. The adapter copies the exact offered source basis; do not invent identifiers. An optional action rule {action:"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",project_course_actions:[...]} selects a unique highest currently offered course among the named operation families; ties remain unresolved. An explicit prior_generation_and_live_ancestry on BOOTSTRAP describes actual previous epochs, not a blank psyche; bootstrap retrospective remains null for the new batch. Qualified routine windows may split elapsed intervals; do not cross a conditional birth or a due actor occasion without an actual explicit surface. To inspect dormant organization or actual earlier experience at the next checkpoint without an extra call, put next_analytic_reads on the final prospective surface only: [{kind:"ACTOR_DOMAIN",actor:existing actor,domain:exact native key from exact_analytic_domain_index}, {kind:"ACTUAL_EXPERIENCE",actor:person who actually received it,objective_ref:actual source from recent_lived_source_refs or prior receipts}]. Max 12 exact requests. Current actor domains are read from then-current state, actual historical experience is immutable. This is analyst-only retrieval, not new self-knowledge. For continuing history, an exact selected read can be ACTOR_DOMAIN_PAGE with {kind,actor,domain,offset,limit} (limit 1..32) to return current exact row handles, sizes and digests, then ACTOR_ROW with {kind,actor,domain,row_ref} to retrieve one uniquely identified native row on the following checkpoint. A row may change; its actual current digest is returned, never fabricate an absent or ambiguous handle. ACTOR_DOMAIN full expansion remains available. Optional accessible_memory_projection marks a deliberately selective working set; older accessible memories remain in the same psyche and can be requested. The compact profile is not a claim of optimal model adequacy. Empty/no-change is lawful. The owner may reject invalid candidates; don't
+For current joined owner only, action.pool may be addressed_lexical_options (SPEAK with speech_intent and exact option_match), or possible_end_trials (exact operation and trial predicate); no preissued trial ID. Typed offer construction: construct LEXICAL_PROJECT_REVALUATION on historically_possible_lexical_project_revaluations, augment {priority,personal_significance}; CROSS_OBJECT_POSSIBLE_END on historically_possible_cross_object_significance, augment {possible_object,possible_means:["INSPECT"],cue_terms}; INCIDENTAL_END_TAKEUP on historically_possible_incidental_takeup, augment {means:["INSPECT"]}; INDEPENDENT_DIRECTION_POSSIBLE_END on historically_possible_independent_directions, augment {possible_object,possible_means:["INSPECT","REPAIR"],cue_terms}; INDEPENDENT_DIRECTION_TAKEUP on historically_possible_incidental_takeup with augment {means:["REPAIR"]} for a historical_direction_basis_ref offer. The adapter copies the exact offered source basis; do not invent identifiers. An optional action rule {action:"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",project_course_actions:[...]} selects a unique highest currently offered course among the named operation families; ties remain unresolved. An explicit prior_generation_and_live_ancestry on BOOTSTRAP describes actual previous epochs, not a blank psyche; bootstrap retrospective remains null for the new batch. Qualified routine windows may split elapsed intervals; do not cross a conditional birth or a due actor occasion without an actual explicit surface. To inspect dormant organization or actual earlier experience at the next checkpoint without an extra call, put next_analytic_reads INSIDE the circumstances object of the final prospective surface only (never a top-level event key): [{kind:"ACTOR_DOMAIN",actor:existing actor,domain:exact native key from exact_analytic_domain_index}, {kind:"ACTUAL_EXPERIENCE",actor:person who actually received it,objective_ref:actual source from recent_lived_source_refs or prior receipts}]. Max 12 exact requests. Current actor domains are read from then-current state, actual historical experience is immutable. This is analyst-only retrieval, not new self-knowledge. For continuing history, an exact selected read can be ACTOR_DOMAIN_PAGE with {kind,actor,domain,offset,limit} (limit 1..32) to return current exact row handles, sizes and digests, then ACTOR_ROW with {kind,actor,domain,row_ref} to retrieve one uniquely identified native row on the following checkpoint. A row may change; its actual current digest is returned, never fabricate an absent or ambiguous handle. ACTOR_DOMAIN full expansion remains available. Optional accessible_memory_projection marks a deliberately selective working set; older accessible memories remain in the same psyche and can be requested. The compact profile is not a claim of optimal model adequacy. Empty/no-change is lawful. The owner may reject invalid candidates; don't
 fabricate current source identifiers or precompute actual event-specific refs.
 The context is actor-separated analyst-only evidence; never conflate actor
 experience with objective history, public expression or another person's
@@ -936,6 +1079,7 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                     "PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
                     or (request["previous"] is None)!=(request["mode"]=="BOOTSTRAP")):
                 raise ValueError("CHECKPOINT_UNQUALIFIED_REQUEST")
+            receipt["checkpoint_mode"]=request["mode"]
             body=canonical(request)
             n=len(body.encode("utf-8"))
             receipt["packet_bytes"]=n;receipt["wire_packet_bytes"]=n
@@ -946,12 +1090,46 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                  "response_format":{"type":"json_object"},
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
+            req=self._compile_profile_wire("developmental_checkpoint",request,_CHECKPOINT_INSTRUCTIONS,request,req)
+            selected=request
+            if self.inference_profile is not None and self.inference_profile.checkpoint_context_reuse:
+                from .inference_handoffs import compile_checkpoint_context_references
+                projection=compile_checkpoint_context_references(request)
+                if "checkpoint_context_references" in projection:
+                    trial=self._compile_profile_wire("developmental_checkpoint",request,
+                        _CHECKPOINT_INSTRUCTIONS,projection,req)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial;selected=projection
+                        receipt["packet_variant"]="CHECKPOINT_EXACT_CONTEXT_REFERENCES"
+                        receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
+                        receipt["alias_count"]=len(projection["checkpoint_context_references"])
+            if self.inference_profile is not None and self.inference_profile.checkpoint_situated_reuse:
+                from .inference_handoffs import compile_checkpoint_situated_references
+                projection,count=compile_checkpoint_situated_references(selected)
+                if count:
+                    trial=self._compile_profile_wire("developmental_checkpoint",request,
+                        _CHECKPOINT_INSTRUCTIONS,projection,req)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]=("CHECKPOINT_EXACT_CONTEXT_AND_SITUATED_REFERENCES"
+                            if selected is not request else "CHECKPOINT_EXACT_SITUATED_REFERENCES")
+                        receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
+                        receipt["situated_reference_count"]=count
             receipt["instruction_bytes"]=len(_CHECKPOINT_INSTRUCTIONS.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+            self._record_profile_wire("developmental_checkpoint",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
             if set(data)!={"retrospective","prospective"}:
                 raise ValueError("CHECKPOINT_RESPONSE_SHAPE")
+            if self.inference_profile is not None and self.inference_profile.checkpoint_scaffold:
+                from .inference_handoffs import expand_checkpoint_decisions,expand_checkpoint_principal_decisions
+                from .types import digest
+                receipt["checkpoint_semantic_response_sha256"]=digest(data)
+                principal_abi=self.inference_profile.checkpoint_principal_policy
+                receipt["checkpoint_response_abi"]="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
+                data=(expand_checkpoint_principal_decisions if principal_abi else expand_checkpoint_decisions)(request,data)
+                receipt["checkpoint_native_response_sha256"]=digest(data)
             receipt["outcome"]="PROPOSAL_RETURNED"
             return copy(data)
         finally:
@@ -981,7 +1159,7 @@ RECIPROCAL_MATERIAL_MEANING from historically_possible_reciprocal_material_meani
 REGULATORY_METHOD from historically_possible_regulatory_methods, augment {future_operation,recruitment_polarity,method_meaning}; copy fresh basis and source. An optional predecessor denotes revising the acquired method, never automatic allocation. Exact historically_possible_source_product_takeups may be nominated without augmentation. RECURRENT_ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?,use_available_method?}; true use_available_method requires one uniquely available qualified method, not an invented source. Choose only currently offered PAUSE/RESUME/RETIRE/RESIZE; RESIZE alone supplies exact dose fields within the offered original ceiling. Match particular own course, not another person's; absence of a qualified offer is not a revision.
 Exact complete candidate offers historically_possible_care_practice_revisions, historically_possible_relief_reconstitution and historically_possible_provisioning_reorganizations may be nominated or withheld; no fabricated source.
 Exact historically_possible_ordinary_context_transfers may be nominated without augmentation: only the actual actor-local exploration and offered basis, never automatic transfer of motive or another's consent.
-RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only when FEED. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
+RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only for FEED, EAT and BUY_FOOD. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
 Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
 You are constructing ONE situated response of a
 continuing fictional organism. The current principal's actual actor_attempt
@@ -1078,7 +1256,7 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
         from .types import digest
         return digest({"abi":"COMBINED_LIVE_V1","instructions":_LIVE_TURN_INSTRUCTIONS,
                        "exact_rules":_LIVE_EXACT_RULES,"alias_rules":_ALIAS_RULES,
-                       "structured_rules":_STRUCTURED_RULES})
+                       "structured_rules":_STRUCTURED_RULES,"comparison_rules":_COMPARISON_STRUCTURED_RULES})
 
     def call(self,request):
         receipt={"task":"live_conditional_turn","transport":"MOCK" if self._transport is not None else "HTTPS",
@@ -1099,10 +1277,11 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             receipt["packet_bytes"]=n;receipt["wire_packet_bytes"]=n
             if n>512*1024:raise ValueError("LIVE_TURN_PACKET_LIMIT")
             def wire_req(value,instructions):
-                return {"model":self.model,"messages":[{"role":"system","content":instructions},
+                legacy={"model":self.model,"messages":[{"role":"system","content":instructions},
                     {"role":"user","content":canonical(value)}],"response_format":{"type":"json_object"},
                     **({self.completion_limit_field:self.completion_token_limit}
                        if self.completion_token_limit is not None else {})}
+                return self._compile_profile_wire("live_conditional_turn",request,instructions,value,legacy)
             req=wire_req(request,_LIVE_TURN_INSTRUCTIONS)
             projection=copy(request)
             source=request["principal_packet"]
@@ -1121,15 +1300,17 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             if projection!=request:
                 if canonical(expand_live_wire_request(projection))!=body:
                     raise ValueError("LIVE_EXACT_PROJECTION_NOT_REVERSIBLE")
-                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES)
+                comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in projection.get("principal_reconstructed_fields",{}) else "")
+                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES+comparison_rules)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     receipt["packet_variant"]="ACTOR_TIPS_EXACT_PRINCIPAL"
                     receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
                     receipt["alias_count"]=len(projection.get("principal_exact_aliases",{}))
                     receipt["structured_field_count"]=len(projection.get("principal_reconstructed_fields",{}))
-            receipt["instruction_bytes"]=len(req["messages"][0]["content"].encode("utf-8"))
+            receipt["instruction_bytes"]=len((req["system"] if "system" in req else req["messages"][0]["content"]).encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
+            self._record_profile_wire("live_conditional_turn",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
             if (not {"policies"}<=set(data)<={"policies","private_rehearsal"}
