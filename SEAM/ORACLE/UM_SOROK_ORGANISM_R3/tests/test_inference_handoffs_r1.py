@@ -127,7 +127,8 @@ class HandoffCourt(unittest.TestCase):
         from um_sorok_organism.runtime import ConstitutiveRuntime
         import mii
         results=[]
-        for profile in (SONNET,DEEP):
+        from dataclasses import replace
+        for profile in (SONNET,DEEP,replace(SONNET,live_situated_reuse=True),replace(DEEP,live_situated_reuse=True)):
             with tempfile.TemporaryDirectory() as d:
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,constructors=joined.JoinedGenerationCourt.setup(self,db)
@@ -174,7 +175,8 @@ class HandoffCourt(unittest.TestCase):
                         "reported_fixture_input":sum(r["usage"]["input_tokens"] for r in receipts),
                         "age_days":170})
                 finally:life.close();rt.close()
-        self.assertEqual(results[0]["native"],results[1]["native"])
+        self.assertEqual(len({r["native"] for r in results}),1)
+        for i in (0,1):self.assertLessEqual(results[i+2]["wire_bytes"],results[i]["wire_bytes"])
         print("HANDOFF_ACTUAL_LIFE "+canonical(results))
 
 
@@ -442,6 +444,122 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(e["peers"][0]["situated"]["antagonisms"],1)
         self.assertIsNone(e["principal"]["durable_domain_row_counts"])
 
+    def test_actor_attempt_indexed_selection_exact_native_lowering(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            expand_actor_attempt_selection, _ACTOR_SELECTION_ROSTERS)
+        packet={"options":[{"action":"WAIT"}],
+                "situated":{"candidate_actions":[{"action":"INSPECT"}]}}
+        for roster,(source,native,fixed) in _ACTOR_SELECTION_ROSTERS.items():
+            packet[roster]=[{source:"issued:"+roster,"operation":fixed or "INSPECT"}]
+        for original in (SONNET,DEEP):
+            profile=replace(original,actor_attempt_scaffold=True,live_situated_reuse=True)
+            for roster,(source,native,fixed) in _ACTOR_SELECTION_ROSTERS.items():
+                proposal={"task":"actor_attempt","selection":{"roster":roster,"index":0}}
+                if roster=="private_rehearsal_options":
+                    proposal["private_rehearsal_content"]="A remembered scene."
+                expected={k:v for k,v in proposal.items() if k!="selection"}
+                expected[native]="issued:"+roster
+                if fixed:expected["action"]=fixed
+                self.assertEqual(expand_actor_attempt_selection(packet,proposal),expected)
+                seen=[]
+                def transport(w):
+                    seen.append(w)
+                    self.assertIn("INDEXED ACTOR ATTEMPT",system(w))
+                    return reply(profile,proposal)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport)
+                self.assertEqual(provider.propose("actor_attempt",packet),expected)
+                self.assertEqual(len(seen),1)
+                self.assertEqual(provider.usage_snapshot()["receipts"][-1]["actor_response_abi"],
+                                 "INDEXED_ACTOR_SELECTION_V1")
+        valid={"task":"actor_attempt","selection":{"roster":"possible_end_trials","index":0}}
+        for bad in (
+                {"roster":"situated.candidate_actions","index":0},
+                {"roster":"possible_end_trials","index":True},
+                {"roster":"possible_end_trials","index":-1},
+                {"roster":"possible_end_trials","index":1},
+                {"roster":"possible_end_trials","index":0,"actor":"other"}):
+            with self.assertRaises(ValueError):
+                expand_actor_attempt_selection(packet,{**valid,"selection":bad})
+        for bad in ({**valid,"action":"WAIT"},{**valid,"practical_option_id":"anything"}):
+            with self.assertRaises(ValueError):expand_actor_attempt_selection(packet,bad)
+        duplicated=copy(packet)
+        duplicated["ensemble_options"][0]["option_id"]=packet["practical_options"][0]["option_id"]
+        with self.assertRaises(ValueError):
+            expand_actor_attempt_selection(duplicated,{"task":"actor_attempt",
+                "selection":{"roster":"practical_options","index":0}})
+        def disabled_transport(w):return reply(SONNET,valid)
+        disabled=ExplicitJSONLLMProvider(**opts(SONNET),transport=disabled_transport)
+        with self.assertRaises(ValueError):disabled.propose("actor_attempt",packet)
+        direct={"task":"actor_attempt","action":"WAIT"}
+        self.assertEqual(expand_actor_attempt_selection(packet,direct),direct)
+
+    def test_live_situated_rosters_compound(self):
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            compile_live_situated_rosters, expand_live_situated_rosters, _situated_pressures)
+        from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+        def action(name, letter):
+            row={"action":name,"basis":[letter*700],
+                 "support_currents":[{"detail":letter*1200}],
+                 "opposed_currents":[],"psychodynamic_status":"QUALIFIED"}
+            row["practical_alternatives"]=[
+                {"option_id":str(i),"recruitment_pressures":_situated_pressures(row)}
+                for i in range(6)]
+            return row
+        issued=[action("WAIT","a")]
+        wider=[action("WAIT","b"),action("INSPECT","b")]
+        packet={"actor":{"id":"a"},"options":issued,
+                "situated":{"candidate_actions":wider},
+                "practical_options":copy(issued[0]["practical_alternatives"])}
+        projected,banks,count=compile_live_situated_rosters(packet)
+        self.assertGreater(count,0)
+        self.assertEqual(set(banks),{"options","situated.candidate_actions"})
+        self.assertEqual(expand_live_situated_rosters(projected,banks),packet)
+        self.assertNotEqual(packet["options"],packet["situated"]["candidate_actions"])
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(projected,{"peer_tips":banks["options"]})
+        tampered=copy(projected)
+        tampered["options"][0]["practical_alternatives"][0]["recruitment_pressures"]={"$situated_value":999}
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(tampered,banks)
+        collision=copy(packet);collision["user_text"]={"$situated_value":0}
+        self.assertEqual(compile_live_situated_rosters(collision),(collision,{},0))
+        actor_body={"task":"actor_attempt","actor_source_packet":projected,
+                    "same_call_situated_rosters":banks}
+        self.assertEqual(expand_actor_wire_request(actor_body)["actor_source_packet"],packet)
+        combined={"grade":"test","source":"test","principal":"a","principal_packet":projected,
+                  "peer_tips":{"b":{"body":"unchanged"}},"principal_situated_rosters":banks}
+        restored=expand_live_wire_request(combined)
+        self.assertEqual(restored["principal_packet"],packet)
+        self.assertEqual(restored["peer_tips"],combined["peer_tips"])
+        # Exercise both isolated provider codecs, including the preexisting
+        # ordered flat projection. Require an actual smaller full wire.
+        from dataclasses import replace
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for compact in (False,True):
+                profile=replace(original,live_situated_reuse=compact)
+                seen=[]
+                proposal={"task":"actor_attempt","action":"WAIT"}
+                def transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":packet})
+                    seen.append(w)
+                    return reply(profile,proposal)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
+                self.assertEqual(provider.propose("actor_attempt",packet),proposal)
+                self.assertEqual(len(seen),1)
+                receipt=provider.usage_snapshot()["receipts"][-1]
+                sizes.append(receipt["request_bytes"])
+                self.assertEqual(receipt["request_bytes"],len(canonical(seen[0]).encode("utf-8")))
+                if compact:
+                    self.assertGreater(receipt["situated_reference_count"],0)
+                    self.assertIn("EXACT SAME-CALL SITUATED ROSTERS",system(seen[0]))
+            self.assertLess(sizes[1],sizes[0])
+
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace
         from um_sorok_organism.inference_handoffs import (compile_checkpoint_situated_references,
@@ -514,6 +632,16 @@ class HandoffCourt(unittest.TestCase):
             for arm in ("native","sonnet","deep","abstain"):
                 profile=replace(SONNET if arm=="sonnet" else DEEP,development_scaffold=True)
                 state={"phase":"make","target":None};pending={};seen=[];fallback=HeuristicSemanticProvider()
+                attempt_wires=[];attempt_pending={}
+                from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+                attempt_profile=replace(profile,live_situated_reuse=True,actor_attempt_scaffold=True)
+                def attempt_transport(w):
+                    self.assertEqual(expand_actor_wire_request(body(w)),
+                                     {"task":"actor_attempt","actor_source_packet":attempt_pending["packet"]})
+                    attempt_wires.append(len(canonical(w).encode("utf-8")))
+                    return reply(attempt_profile,attempt_pending["proposal"])
+                attempt_provider=ExplicitJSONLLMProvider(**opts(attempt_profile),transport=attempt_transport,
+                    compact_exact_packet=True,compact_structured_packet=True)
                 def transport(w):
                     self.assertIn("ORDINARY OBJECT AFTERLIVES",system(w))
                     self.assertIn("ORDINARY_OBJECT_INVESTMENT",system(w))
@@ -529,8 +657,17 @@ class HandoffCourt(unittest.TestCase):
                             trials=[x for x in p.get("possible_end_trials",[])
                                     if x.get("source_material_object_ref")==state["target"]
                                     and x.get("operation")=="INSPECT"]
-                            if trials:return {"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
-                            return {"task":task,"action":"WAIT"}
+                            proposal=({"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
+                                      if trials else {"task":task,"action":"WAIT"})
+                            if arm in ("sonnet","deep"):
+                                model_proposal=({"task":task,"selection":{"roster":"possible_end_trials",
+                                    "index":p["possible_end_trials"].index(trials[0])}}
+                                    if trials else proposal)
+                                attempt_pending.update(packet=p,proposal=model_proposal)
+                                lowered=attempt_provider.propose(task,p)
+                                self.assertEqual(lowered,proposal)
+                                return lowered
+                            return proposal
                         return fallback.propose(task,p)
                     if task=="expression":return {"task":task,"surface":"Ordinary activity continues."}
                     self.assertEqual(task,"development")
@@ -589,12 +726,13 @@ class HandoffCourt(unittest.TestCase):
                     self.assertTrue(rt.verify()["valid"])
                     results.append({"arm":arm,"attempt":out["attempt"],"actor":rt.snapshot("father"),
                         "world":rt.ledger.world(),"actors":rt.ledger.actors(),"events":rt.ledger.events(),
-                        "wire_bytes":sum(seen)})
+                        "wire_bytes":sum(seen),"attempt_wire_bytes":sum(attempt_wires)})
                 finally:rt.close()
             for result in results[1:3]:
                 for k in ("attempt","actor","world","actors","events"):
                     self.assertEqual(result[k],results[0][k],k)
                 self.assertGreater(result["wire_bytes"],0)
+                self.assertGreater(result["attempt_wire_bytes"],0)
             print("HANDOFF_R15_OBJECT_AFTERLIVES "+canonical([{"arm":x["arm"],"attempt":x["attempt"],
                 "wire_bytes":x["wire_bytes"],"actor_sha256":digest(x["actor"])} for x in results]))
 

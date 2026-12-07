@@ -591,7 +591,8 @@ _CONSTITUTIVE_SITUATED_COUNTS=("recruited","dormant","inhibited","currents",
     "antagonisms","disagreements","suspended_actions","candidate_actions",
     "accessible_cues","learned_compositions","readset","unknowns")
 _CONSTITUTIVE_LIVE_OFFERS=("practical_options","possible_end_trials",
-    "private_rehearsal_options","undertaking_attention_options",
+    "private_rehearsal_options","private_comparison_options","nondeclarative_representation_options",
+    "mature_nondeclarative_companion_options","undertaking_attention_options",
     "correspondence_attention_options","focal_encounter_options",
     "addressed_lexical_options","ensemble_options")
 
@@ -1117,7 +1118,12 @@ def open_budgeted_continuing_life(runtime,directory,actor,*,owner_head,budget,mo
 _CONSTITUTIVE_LOCAL_ROUTES=frozenset((
     "checkpoint_family_selection","retrospective_rehearsal_selected",
     "retrospective_rehearsal_not_currently_eligible","private_rehearsal_selected",
-    "private_rehearsal_absent_or_ambiguous","checkpoint_current_guard_unmet",
+    "private_rehearsal_absent_or_ambiguous","private_comparison_selected",
+    "private_comparison_absent_or_ambiguous","private_reconstitution_nominated","private_reconstitution_unmet",
+    "nondeclarative_representation_selected","nondeclarative_representation_absent_or_ambiguous",
+    "receipt_focal_memory","receipt_undertaking_memory","receipt_correspondence_memory","receipt_construct_unmet",
+    "checkpoint_current_guard_unmet","checkpoint_recruited_form_guard_met","checkpoint_recruited_form_guard_unmet",
+    "receipt_material_exercise_form","checkpoint_received_care_offer_matched","checkpoint_received_care_offer_unmet",
     "checkpoint_current_project_rank","checkpoint_project_rank_tie_or_absent",
     "option_not_unique_or_absent","project_not_currently_offered",
     "checkpoint_actor_selection","retrospective_revision_nominated",
@@ -1361,6 +1367,116 @@ def continuing_life_economic_report(life,budget,*,include_constitutive=False):
             "owner_head":binding["owner_head"]})
         if include_constitutive:report["constitutive_continuation"]=_constitutive_continuation_locked(life,state)
         return report
+
+
+# NEIGHBOR has an independently continuing native time/initiative owner.
+# Read actual committed windows, not visitor-facing narrative or an invented
+# second scheduler. Counts describe represented native records, not inferred
+# psychology, hours of work, or remote model requests.
+_NATIVE_WINDOW_PERIOD_FIELDS=(
+    "care_period_refs","wage_period_refs","material_feeding_period_refs",
+    "material_feeding_shortfall_refs","material_self_meal_period_refs",
+    "material_self_meal_shortfall_refs","material_purchase_period_refs",
+    "food_production_period_refs","household_support_settlement_refs",
+    "institutional_supply_boundary_refs","elapsed_human_offer_commitment_refs",
+    "elapsed_meeting_refs","material_wear_refs",
+)
+
+def native_interval_evidence(runtime,start_hash,end_hash,*,sourcefree_attested=False):
+    """Read an exact start-exclusive/end-inclusive native owner interval.
+
+    Sourcefree local laboratory only. No actor names, signs, motives, source
+    handles, private history or event payloads returned. Never infer a model
+    call count from committed events. Native chain verification is a
+    separate integrity cost, not part of production scheduling.
+    """
+    if sourcefree_attested is not True:raise ValueError("LAB_NATIVE_WINDOW_ATTESTATION")
+    if any(type(x) is not str or not re.fullmatch("[0-9a-f]{64}",x)
+           for x in (start_hash,end_hash)):raise ValueError("LAB_NATIVE_WINDOW_HASH")
+    verified=runtime.verify()
+    if verified.get("valid") is not True:raise ValueError("LAB_NATIVE_WINDOW_INVALID")
+    tail=verified["last_hash"];db=runtime.ledger.conn;wid=runtime.world_id
+    def anchor(h):
+        rows=db.execute("SELECT seq,clock,world_id FROM events WHERE chain_hash=?",(h,)).fetchall()
+        if len(rows)!=1 or rows[0][2]!=wid:raise ValueError("LAB_NATIVE_WINDOW_ANCHOR")
+        return rows[0]
+    start,end=anchor(start_hash),anchor(end_hash)
+    if end[0]<start[0] or end[1]<start[1]:raise ValueError("LAB_NATIVE_WINDOW_ORDER")
+    n=0;prior=start_hash;clock=start[1];actors=set()
+    kinds=Counter();status=Counter();selection=Counter()
+    result={"schema":"RAWLSING_NATIVE_INTERVAL_EVIDENCE_V1",
+        "scope":"SOURCEFREE_NATIVE_OWNER_WINDOW_NOT_VISITOR_REPORT_OR_MODEL_ADEQUACY",
+        "start_chain_hash":start_hash,"end_chain_hash":end_hash,
+        "elapsed_modeled_clock_ticks":end[1]-start[1],
+        "aggregate_interval_count":0,"aggregate_interval_ticks":0,
+        "aggregate_active_ticks":0,"aggregate_no_active_process_ticks":0,
+        "aggregate_withheld_process_rows":0,"aggregate_active_process_rows":0,
+        "aggregate_developmental_effect_rows":0,"actor_life_transitions":0,
+        "actor_transition_developmental_effect_rows":0,"distinct_primary_actors":0,
+        "human_contribution_rows":0,"human_performed_contribution_rows":0,
+        "committed_event_count":0,"remote_model_calls":None,
+        "note":"Counts reflect represented native receipts, not absence of unrepresented life or causal equivalence."}
+    refs={k:None for k in _NATIVE_WINDOW_PERIOD_FIELDS}
+    known={"ACTOR_LIFE_TRANSITION","COMPRESSED_ORDINARY_LIFE","NEIGHBOR_USER_CONTRIBUTION",
+           "SOURCE_SEAL","FAMILY_CONCEPTION","FAMILY_BIRTH"}
+    for eid,c,aid,k,raw,prev,h,w in db.execute(
+            "SELECT eid,clock,actor_id,kind,payload,previous_hash,chain_hash,world_id "
+            "FROM events WHERE seq>? AND seq<=? ORDER BY seq",(start[0],end[0])):
+        if w!=wid or prev!=prior or type(c) is not int or c<clock:
+            raise ValueError("LAB_NATIVE_WINDOW_CHAIN")
+        envelope=json.loads(raw);p=envelope["payload"]
+        if type(p) is not dict:raise ValueError("LAB_NATIVE_WINDOW_PAYLOAD")
+        n+=1;kinds[k if k in known else "OTHER_NATIVE_EVENT"]+=1
+        if k=="COMPRESSED_ORDINARY_LIFE":
+            period=p["period"];changes=p["changes"]
+            if (period.get("resolution")!="AGGREGATE_MODELED" or
+                    p.get("no_unwritten_microevents") is not True or
+                    period.get("cannot_warrant")!="UNRECORDED_SPECIFIC_OCCURRENCE" or
+                    period.get("start")!=clock or period.get("end")!=c or c<=clock):
+                raise ValueError("LAB_NATIVE_WINDOW_AGGREGATE")
+            active=_evidence_count(period,"processes")
+            if active is None:raise ValueError("LAB_NATIVE_WINDOW_PROCESSES")
+            withheld=sum(_evidence_count(period,x) or 0 for x in
+                ("structurally_withheld_processes","bodily_withheld_processes","situationally_withheld_processes"))
+            if type(changes) is not dict or any(type(v) is not list for v in changes.values()):
+                raise ValueError("LAB_NATIVE_WINDOW_AGGREGATE_CHANGES")
+            result["aggregate_interval_count"]+=1
+            result["aggregate_interval_ticks"]+=c-clock
+            result["aggregate_active_ticks"]+=c-clock if active else 0
+            result["aggregate_no_active_process_ticks"]+=0 if active else c-clock
+            result["aggregate_active_process_rows"]+=active
+            result["aggregate_withheld_process_rows"]+=withheld
+            result["aggregate_developmental_effect_rows"]+=sum(len(v) for v in changes.values())
+            for field in refs:
+                if field not in period:continue
+                rows=period[field]
+                if type(rows) is not list or any(type(r) is not str or not r for r in rows):
+                    raise ValueError("LAB_NATIVE_WINDOW_PERIOD_REFS")
+                if refs[field] is None:refs[field]=set()
+                refs[field].update(rows)
+        elif k=="ACTOR_LIFE_TRANSITION":
+            if type(aid) is not str or not aid:raise ValueError("LAB_NATIVE_WINDOW_ACTOR")
+            actual=p.get("actual",{});effects=p.get("developmental_effects")
+            if type(actual) is not dict or type(effects) is not dict or any(type(v) is not list for v in effects.values()):
+                raise ValueError("LAB_NATIVE_WINDOW_TRANSITION")
+            result["actor_life_transitions"]+=1;actors.add(aid)
+            outcome=actual.get("status")
+            status[outcome if outcome in ("PERFORMED","PARTIAL","BLOCKED","REFUSED") else "OTHER_OR_UNREPRESENTED"]+=1
+            grade=p.get("actor_selection_grade")
+            selection["INJECTED" if grade=="INJECTED_NOT_NATIVE_ACTOR_CHOICE" else
+                      "OTHER_RECORDED_SELECTION" if type(grade) is str else "UNREPRESENTED"]+=1
+            result["actor_transition_developmental_effect_rows"]+=sum(len(v) for v in effects.values())
+        elif k=="NEIGHBOR_USER_CONTRIBUTION":
+            result["human_contribution_rows"]+=1
+            result["human_performed_contribution_rows"]+=int(p.get("performed") is True)
+        prior=h;clock=c
+    if prior!=end_hash or clock!=end[1] or runtime.ledger.latest_event()["chain_hash"]!=tail:
+        raise ValueError("LAB_NATIVE_WINDOW_CHANGED_OR_INCOMPLETE")
+    result.update(committed_event_count=n,distinct_primary_actors=len(actors),
+                  event_kind_counts=dict(kinds),actor_outcomes=dict(status),
+                  actor_selection_grades=dict(selection),
+                  unique_represented_aggregate_refs={k:None if v is None else len(v) for k,v in refs.items()})
+    return result
 
 
 def save_report(path,report):

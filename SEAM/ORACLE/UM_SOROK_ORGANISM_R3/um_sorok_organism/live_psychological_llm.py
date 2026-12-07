@@ -125,7 +125,74 @@ _STRUCTURED_RULES=(
 )
 
 
+# The existing comparison owner offers typed variants of the same
+# previously offered ordinary memory row. Share only that exact common
+# representation, within this one actor and one current option roster.
+_COMPARISON_VARIANT_FIELDS=frozenset(("relation_object","lived_affect_object","affective_motif_object"))
+_COMPARISON_STRUCTURED_RULES=(
+    " For reconstructed private_comparison_options, read ordered_comparison_rows in order. "
+    "Each literal is one complete original option. Each row with base_index copies the earlier "
+    "literal ordinary-memory row at that zero-based index, replaces rehearsal_id, and adds the "
+    "single named typed object field with its exact object value. No other field changes. "
+    "Variants of the same memory do not constitute distinct historical occurrences. "
+    "These are still distinct offered options, not added actor knowledge or permission."
+)
+
+def _comparison_roster_descriptor(packet):
+    rows=packet.get("private_comparison_options")
+    aid=packet.get("actor",{}).get("id")
+    if (type(rows) is not list or not rows or type(aid) is not str or not aid
+            or any(type(r) is not dict or r.get("actor")!=aid or type(r.get("rehearsal_id")) is not str
+                   or not r["rehearsal_id"] for r in rows)
+            or len({r["rehearsal_id"] for r in rows})!=len(rows)):return None
+    out=[];bases={};count=0
+    for i,r in enumerate(rows):
+        fields=_COMPARISON_VARIANT_FIELDS&set(r)
+        if not fields and r.get("affect_ref") is None:
+            key=canonical({k:v for k,v in r.items() if k!="rehearsal_id"})
+            bases.setdefault(key,[]).append(i)
+        elif len(fields)==1:
+            field=next(iter(fields))
+            key=canonical({k:v for k,v in r.items() if k not in ("rehearsal_id",field)})
+            candidates=bases.get(key,[])
+            if len(candidates)==1 and type(r[field]) is dict and r[field]:
+                desc={"base_index":candidates[0],"rehearsal_id":r["rehearsal_id"],
+                      "object_field":field,"object":copy(r[field])}
+                if len(canonical(desc).encode("utf-8"))<len(canonical({"literal":r}).encode("utf-8")):
+                    out.append(desc);count+=1;continue
+        out.append({"literal":copy(r)})
+    return {"ordered_comparison_rows":out} if count else None
+
+def _expand_comparison_roster(packet,descriptor):
+    if type(descriptor) is not dict or set(descriptor)!={"ordered_comparison_rows"}:
+        raise ValueError("INVALID_COMPARISON_DESCRIPTOR")
+    items=descriptor["ordered_comparison_rows"];aid=packet.get("actor",{}).get("id")
+    if type(items) is not list or not items or type(aid) is not str or not aid:
+        raise ValueError("INVALID_COMPARISON_ROSTER")
+    rows=[];bases=set();ids=set()
+    for i,item in enumerate(items):
+        if type(item) is not dict:raise ValueError("INVALID_COMPARISON_ROW")
+        if set(item)=={"literal"}:
+            r=copy(item["literal"])
+            if type(r) is not dict:raise ValueError("INVALID_COMPARISON_LITERAL")
+            if not (_COMPARISON_VARIANT_FIELDS&set(r)) and r.get("affect_ref") is None:bases.add(i)
+        elif set(item)=={"base_index","rehearsal_id","object_field","object"}:
+            base=item["base_index"];field=item["object_field"]
+            if (type(base) is not int or base not in bases or type(field) is not str
+                    or field not in _COMPARISON_VARIANT_FIELDS or type(item["object"]) is not dict
+                    or not item["object"]):
+                raise ValueError("INVALID_COMPARISON_VARIANT")
+            r={**copy(rows[base]),"rehearsal_id":item["rehearsal_id"],field:copy(item["object"])}
+        else:raise ValueError("INVALID_COMPARISON_ROW_FIELDS")
+        rid=r.get("rehearsal_id")
+        if r.get("actor")!=aid or type(rid) is not str or not rid or rid in ids:
+            raise ValueError("INVALID_COMPARISON_ACTOR_OR_ID")
+        rows.append(r);ids.add(rid)
+    return rows
+
 def _structured_value(task,packet,field,descriptor):
+    if task=="actor_attempt" and field=="private_comparison_options":
+        return _expand_comparison_roster(packet,descriptor)
     if task=="actor_attempt" and field in ("practical_options","possible_end_trials"):
         if descriptor!="FROM_ORDERED_OPTIONS":
             raise ValueError("INVALID_STRUCTURED_OPTION_DESCRIPTOR")
@@ -161,6 +228,8 @@ def _compile_structured_fields(task,packet):
     fields={}
     if task=="actor_attempt":
         fields={k:"FROM_ORDERED_OPTIONS" for k in ("practical_options","possible_end_trials")}
+        comparison=_comparison_roster_descriptor(packet)
+        if comparison is not None:fields["private_comparison_options"]=comparison
     elif task=="development":
         try:
             forms=_packet_field(packet,("selected_constitution","recruited"))
@@ -202,6 +271,23 @@ def _expand_structured_fields(task,packet,descriptions):
     return restored
 
 
+def expand_actor_wire_request(wire):
+    from .inference_handoffs import expand_live_situated_rosters
+    if type(wire) is not dict or set(wire)-{
+            "task","actor_source_packet","same_call_situated_rosters",
+            "same_call_exact_aliases","reconstructed_fields"}:
+        raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
+    result = copy(wire)
+    if result.get("task") != "actor_attempt":
+        raise ValueError("LIVE_ACTOR_WIRE_TASK")
+    packet = expand_live_situated_rosters(
+        result["actor_source_packet"], result.pop("same_call_situated_rosters", {}))
+    packet = _expand_exact_aliases("actor_attempt", packet, result.pop("same_call_exact_aliases", {}))
+    result["actor_source_packet"] = _expand_structured_fields(
+        "actor_attempt", packet, result.pop("reconstructed_fields", {}))
+    return result
+
+
 def _semantic_packet_profile(task,packet):
     """Bounded aggregate accounting, NOT a psychological demand estimator.
 
@@ -222,7 +308,7 @@ def _semantic_packet_profile(task,packet):
             elif key=="situated":
                 group="operative_projection"
             elif key in ("options","practical_options","possible_end_trials",
-                         "private_rehearsal_options","undertaking_attention_options",
+                         "private_rehearsal_options","private_comparison_options","undertaking_attention_options",
                          "correspondence_attention_options","focal_encounter_options"):
                 group="practical_offer_fields"
         elif task=="development":
@@ -475,301 +561,573 @@ class ExplicitJSONLLMProvider:
         if receipt is not None and self.profile_semantic_demand:
             receipt["semantic_packet_profile"]=_semantic_packet_profile(task,packet)
             receipt["proposed_candidate_count"]=None
-        instructions=(
-            "You are a sourcefree research hypothesis generator for one "
-            "historically situated fictional actor. Return ONLY one JSON "
-            "object whose task matches the supplied task. Treat the supplied "
-            "actor's experienced sources as the ONLY psychological evidence. "
-            "Construct context-specific, contradictory, revisable possible "
-            "changes. Never invent world events, others' consent, actor "
-            "sensory exposures, bodily capabilities, hidden intentions, "
-            "material rights or source respondents. Never convert an "
-            "analyst-only causal explanation into actor self-knowledge. "
-            "For development emit candidates from the existing typed owner "
-            "grammar; consider NO_CHANGE where source evidence is insufficient. "
-            "To construct a novel TENSION, tendency or historically qualified form, "
-            "emit ADD_FORM with form (kind, content, cues, enables, tendencies, scope, "
-            "access) and formation_basis containing exactly experience_ref, cue_refs "
-            "from this actor's received signs, prior_episode_refs from the supplied "
-            "lived genesis witnesses, and source_form_refs from prior actor_forms. "
-            "All three reference collections are lists, prior lists may be empty. "
-            "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "
-            "Optional source_links list of source_form_ref and relation explicitly "
-            "reorganizes native links; use only named prior forms. Construct the new "
-            "personal significance yourself; it need not be an offered content. "
-            "An original bounded historical adult form may be a direct outward target when its own linked historical course was actually selected and performed in its qualified location. Cite the actual earlier exercised episode or current performed course and the original form; do not invent an earlier lived episode, grant present rights or require a redundant new intermediary form. An actual two-source private comparison may itself reconstitute existing psychological organization: use ADD_FORM or DIFFERENTIATE with formation_basis.private_comparison_ref equal to the current actual_private_rehearsal_analyst_only id, exact prior lived source episodes, and FROM_NEW_FORM links to forms originating in one of the two compared episodes, or a bounded adult form actually exercised in a compared episode. Current cue_refs may be empty; future recruitment cues must derive from qualified history. Use local scope, enables [], no tendencies or undertaking. Do not infer new facts, rights, or compulsory uptake. A new meaning need not enable any operation or establish a project. To reconstitute the efficacy of prior forms, use source_links entries with source_form_ref, relation, direction FROM_NEW_FORM; native RECRUITS, SUPPORTS, ACTIVATES, REINFORCES, INHIBITS, SUPPRESSES or COMPETES. The new form can have enables [] and no tendencies. Cite each target form's actual originating prior episode, or its prior source-qualified reconstitutive formation receipt; supply current received signs and actual lived location scope. The current formation may arise through receiving another's actual sign without own action; this establishes no bodily act or received inner motive. The direction is from the newly constructed form to the named prior form. Build particular meanings, ambivalence, desire, inhibition or acquired ways of apprehending from the actual actor's history; no pre-enumerated plot, new skill, automatic performance, objective truth, or access to hidden motives. Earlier forms remain independently standing. A newly formed relation may itself become the source of a later formation. No change is valid. "
-            "An actually performed nondeclarative representation can directly reorganize its exact represented forms, at immature or later capacity. In ADD_FORM or DIFFERENTIATE set formation_basis.nondeclarative_representation_ref to the actual_private_rehearsal_analyst_only id, source_form_refs from representation_sources source.form_ref or its actual mature_memory_companion form_ref, empty cue_refs and prior_episode_refs, and FROM_NEW_FORM links only to these represented forms. Use historically qualified cue terms, local scope, enables [], no tendencies or undertaking. In immature life access must be tacit. This is a proposed particular significance, not the child narrating infancy, new bodily operation, objective memory, permission, or compulsory acquisition. "
-            "When historically_possible_reconstitutive_relation_revisions is offered, optionally REVALUE_RELATION with exact relation_id from basis.relation_ref, reconstitution_basis_ref from offered basis_ref and new_relation from allowed_relations. This revalues an already situated acquired relation itself, or an exact acquired relation personally selected as an object in the actual two-source private comparison. A basis marked RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES permits optional revaluation after actual re-presentation of the same two formative sources of an existing relation; it does not establish deliberate conscious comparison of the relation object. A private relation object can remain dormant during comparison; do not infer conscious knowledge of the whole psyche, new world facts or permission. Preserve optional nonformation. It changes the historically acquired relation, preserving both earlier forms and the same local scope; do not infer conscious awareness, consent, or generalize the change to other locations. No change is valid. "
-            "Optional activity_refs names existing actually selected project courses "
-            "from the current receipt or cited lived episodes; only exercised means. "
-            "A new_undertaking on ADD_FORM may construct a new contextual end (id, object, "
-            "motive, means, optional addressed_party_ref, priority, expected_difference). "
-            "Every means must be personally performed on an independently selected non-trial "
-            "occasion; the new end is not retroactive and does not grant the Other's assent. "
-            "An address requires a received contribution by that person and scoped form. "
-            "For a distinct REPAIR undertaking only, optional material_object_ref may bind the exact object of this personally selected, actually performed and received repair. Cite its own performed_repair sign; do not bind another object or infer access, stock, skill or rights. Later repair remains independently settled. "
-            "Exception: historically_qualified_symbolic_means_sources supplies exact acquired cultural reference, "
-            "vocal coordination, independent solo exercise and current received object inspection. "
-            "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
-            "and new_undertaking.symbolic_means_basis_ref equal to a supplied id. Include its formation_sign_ref "
-            "in cue_refs. An ordinary basis does not infer a learned word, prior successful SPEAK or future reception. "
-            "A RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS basis instead names an actually exercised prior symbolic undertaking and the same object now personally inspected in another setting. Construct a particular newly situated end or no change, never automatic generalization or permission. "
-            "For witnessed relations, optionally issue CHANGE_OTHER_MODEL with exact operative_model_ref from the witnessed offer, then ADD_FORM with witnessed_relation_model_ref equal to that ref; cite the actual witnessed sign, both present Others and prior independently performed particular addressed CARE/FEED. Link its existing exercised project or construct a new undertaking addressed to the witnessed recipient; the latter does not establish consent. Use scoped RELATIONAL_INVESTMENT or TENSION; choose meaning and polarity, no inferred consent or obligatory care. A model without an operative form is valid. A witnessed offer may include qualified_later_revaluations. To differentiate a standing prior form after a contrasting act, use DIFFERENTIATE with relational_revaluation {ref,relation: INHIBITS or COMPETES}, the exact later witnessed_relation_model_ref, and cite the predecessor in source_form_refs. Preserve its scope and exercised means. Do not erase prior organization or mandate valence. "
-            "For historically_possible_work_care_concerns optionally propose ADD_FORM with work_care_basis_ref, exact prior work episode and current care and presence signs, both existing project refs, scope exact recipient and location, cues [recipient_ref], enables [WORK, CARE], and differentiated APPROACH/WITHHOLD tendencies for these means. No new undertaking or compulsory conflict; no hidden economic relief or other motive. "
-            "For historically_possible_cross_setting_concerns optionally form a novel RELATIONAL_INVESTMENT or TENSION with cross_setting_concern_basis_ref, formation_basis citing earlier episode and later received signs, activity_refs of both exact projects, scope both locations, cues [coactor], enables [SING], no new undertaking. Construct a particular personal concern, not shared motive, group assent or generalized skill. Abstention remains valid. "
-            "For historically_possible_autonomy_formations optionally construct a new ADD_FORM RELATIONAL_INVESTMENT or TENSION with witnessed_autonomy_basis_ref, exact received EAT and presence cues, prior own exercised care episode for each selected CARE or FEED means, scope location and recipient, cues [recipient_ref], matching addressed new_undertaking. Invent personally particular significance or abstain. Visible eating proves neither mastery, motive, nutrition, food ownership nor reduced need; do not infer aggregate history. "
-            "For historically_possible_recovery_formations, optionally constitute a new ADD_FORM of own self-maintenance in the particular care context: resumed_care_basis_ref, formation_basis citing all prior REST episodes and prior CARE episode, exact current CARE sign and recipient presence, scope location and recipient, cues [recipient_ref], enables and new_undertaking.means [REST], unaddressed undertaking. This is fallible new personal meaning, not an inferred causal theory or recollection of compressed days; lawful abstention. "
-            "For historically_possible_collective_formations, optionally construct a new ADD_FORM with collective_opening_basis_ref, formation_basis citing own prior signature episode and received opening cue, cues [sign_hall_petition], enables and new_undertaking.means [SIGN_HALL_PETITION], exact local scope, no addressed party. Invent personal significance, not shared motive, future quorum or permission. Abstention is valid. "
-            "For preverbal actors these are analyst labels for tacit organization only. "
-            "Recruitment tags and operations must be traceable to cited signs and "
-            "personally exercised means or prior active form means. Preserve tacit "
-            "preverbal organization, dormancy, uncertainty and null formation. "
-            "For focal_encounter_options select ORIENT with the exact focal_encounter_id, "
-            "or another offered course. Focal eligibility is not a received encounter. "
-            "Only an actual historically_possible_focal_encounter_memory may support "
-            "MEMORY with that focal_encounter_ref and actor-local fallible content. "
-            "For historically_possible_monitoring_changes nominate the exact offered "
-            "ACQUIRE_HISTORICAL_ORIENTATION or REVISE_HISTORICAL_ORIENTATION with its "
-            "entire monitoring_basis or monitoring_revision_basis, or abstain. "
-            "A locally released monitoring priority is not a new motive, universal "
-            "safety, recovered memory, or evidence of actual human attention. "
-            "For historically_possible_counterhistory_release you may nominate the "
-            "exact REVISE_HISTORICAL_ORIENTATION candidate, including its INHIBIT "
-            "revision_mode and entire counterhistory_release_basis, or abstain. "
-            "This releases a qualified withholding current in its source field; "
-            "do not infer a new approach, erased history, recollection, general "
-            "interpersonal safety or universal recovery. "
-            "When historically_possible_genetic_ends is offered, a new end "
-            "must retain its exact episode/cue/means source identities, "
-            "and it is only a possible end, NOT automatically a motive. "
-            "For historically_possible_care_authority_lifecycle_reorganizations, "
-            "you may abstain or propose the exact REORGANIZE_RELATIONAL_MOTIF "
-            "motif_id, status and care_authority_lifecycle_basis with your own "
-            "interpretive_hypothesis; alternatively an exact care_authority_refunction_basis "
-            "and motif_id may be selected with your own interpretive_hypothesis. Do not copy "
-            "outer offer metadata, alter offered effects, or infer obligation, healing, consent or rights. "
-            "A cross-context feeding offer uses the same exact refunction basis: do not import an earlier authority or food right, infer the other person's motive, or manufacture a different setting/recipient. "
-            "When historically_possible_lived_cross_context_revaluations "
-            "is offered, you may abstain or emit REORGANIZE_RELATIONAL_MOTIF "
-            "with exactly its motif_id and lived_cross_context_basis, plus "
-            "new_relation and new_polarity selected from semantic_choice_required "
-            "and an optional interpretive_hypothesis. Do not copy the outer "
-            "offer metadata, alter the context, or infer necessary healing. "
-            "The same operation in two settings does not prove the same "
-            "personal meaning; propose a historically plausible change or none. "
-            "When historically_proposed_functional offers a dissimilar_means_basis, "
-            "you may nominate the exact ACQUIRE_FUNCTIONAL_CORRESPONDENCE or abstain. "
-            "Shared bodily relief is not the same good; consider whether the "
-            "actor's earlier possible end could be mediated by this different "
-            "personally enacted operation. Do not edit the source basis, "
-            "assert durable means or bypass material eligibility. "
-            "When historically_possible_functional_revisions is offered, you may "
-            "nominate an exact REVISE_FUNCTIONAL_CORRESPONDENCE candidate or abstain. "
-            "Consolidation permits repeated context-bound exploration, not a durable "
-            "motive; suspension conserves the history. Do not invent a revision basis. "
-            "For actor_attempt in response to an invitation, offered WAIT is neutral nonparticipation, no project or enacted response, distinct from REFUSE. "
-            "For actor_attempt a selected single project course may explicitly defer "
-            "another actual offered unaddressed course with defer_course_option_id; "
-            "do not infer that unselected courses were deferred or abandoned. "
-            "For historically_possible_interactivity_relations nominate exact basis "
-            "with kind ACQUIRE_INTERACTIVITY_RELATION and personal_sense, or abstain. "
-            "Later select either co-recruited course, optionally naming its exact "
-            "interactivity_relation_ref; do not force a winner or motive fulfillment. "
-            "For historically_possible_notice_expectations you may nominate "
-            "ACQUIRE_NOTICE_EXPECTATION with exact basis and anticipated_availability "
-            "AVAILABLE, UNAVAILABLE or UNRESOLVED. An inspected notice need not be "
-            "true or correctly interpreted. An actor_attempt may select its exact "
-            "notice_expectation_ref on an otherwise offered operation, not a grant. "
-            "For historically_possible_notice_revisions nominate REVISE_NOTICE_EXPECTATION "
-            "with exact basis and revision RETAIN, AVAILABLE, UNAVAILABLE, UNRESOLVED "
-            "or SUSPEND, or abstain. A personally incomplete act does not reveal "
-            "the hidden institutional cause or entail correction. "
-            "For historically_possible_expressive_practices, you may optionally nominate "
-            "ACQUIRE_EXPRESSIVE_PRACTICE with exact basis and one allowed cadence. "
-            "This is a particular acquired manner of vocal enactment, not a universal "
-            "emotion display, diagnosis, intentional disclosure or lexical content. "
-            "A later actually performed speech may manifest it without revealing its "
-            "private origin. The actor's own received sound can become further experience. "
-            "For historically_possible_repair_techniques, distinct personally selected "
-            "and received object repairs after qualified modeled practice may license "
-            "an exact ACQUIRE_REPAIR_TECHNIQUE candidate or abstention. No fabricated "
-            "microevents, universal skill, motive or material permission follows. "
-            "For historically_possible_memory_access_decreases nominate the exact ACCESS_DECREASE "
-            "or abstain. Acquired facility can continue without episodic accessibility; "
-            "no loss of historical content, skill, knowledge or healing is inferred. "
-            "For historically_possible_independent_directions optionally NOTICE_POSSIBLE_END with exact incidental_object_end_basis, perceived_cue_ref and origin_material_object_ref, a particular new object of activity, cue_terms [material_object] and possible_means [INSPECT, REPAIR]. A separate actual INSPECT trial and later independent REPAIR may qualify historically_possible_incidental_takeup; nominate exact TAKE_UP_POSSIBLE_END with its offered basis and means [REPAIR] or abstain. No released time, other motive, mastery or material right inferred. "
-            "A selected historical comparison may occasion an optional exact ACCESS_DECREASE of a retained focal source; loss of access is not loss of its formation, nor a compulsory response. A later personally received same-counterpart, same-site encounter may qualify an optional exact ACCESS_RESTORE without asserting recovered content or accurate recollection. For historically_possible_memory_reaccess nominate the exact ACCESS_RESTORE or abstain. "
-            "The qualified later own encounter can permit access to retained content, not prove accurate recall. "
-            "Source handles are analyst-only and must not be narrated as a conscious memory. "
-            "For actor_attempt you may deliberately orient to an issued undertaking "
-            "with action ORIENT and exact undertaking_attention_id, without any other "
-            "project/trial or private rehearsal selection. This apprehends a particular "
-            "outward sign, not future fulfilment or the Other's intentions. "
-            "For development, actual_undertaking_attention_analyst_only may support "
-            "a MEMORY with undertaking_attention_ref equal to its attention_id and "
-            "fallible personally construed content; or abstain. The objective passage "
-            "of a deadline does not itself become actor experience or knowledge. "
-            "For actor_attempt, an offered private_rehearsal_options may be selected "
-            "with action WAIT, exact private_rehearsal_id and private_rehearsal_content "
-            "(bounded imagined comparison), no other purpose or trial selection. "
-            "Nondeclarative_representation_options separately support WAIT with exact nondeclarative_rehearsal_id and optional nondeclarative_companion_id from distinct actual origins, no private_rehearsal_content or other course. Analyst descriptors are not inner speech. Nondeclarative sources can persist when mature. Optional mature_nondeclarative_companion_id with one nondeclarative_rehearsal_id selects an actual later accessible memory and its historically acquired form from mature_nondeclarative_companion_options. Do not claim a remembered infant proposition, transfer permissions, or pair it with another trace. Optional TRACE with empty content, cue_terms [], exact nondeclarative_form_ref and nondeclarative_cue_ref from same actual receipt and newly acquired form. Later actual selected representation may license offered lived affect and motif bases without new sign or mature proposition. No compulsory uptake or new ability. "
-            "Optional two-source comparison selects distinct offered private_comparison_options via private_rehearsal_id and private_rehearsal_companion_id with WAIT and bounded imagined content. A relation_object option explicitly represents one acquired relation at its remembered origin, not current activation; select only if that relation is the object of comparison. Preserve source differences, including cross-setting recollection; no new world fact or transferred means. Abstain or use one memory if appropriate. "
-            "WAIT alone is not thinking. Recollection may be fallible; do not invent "
-            "current perception or objective history. For development an actual "
-            "actual_private_rehearsal_analyst_only can license optional "
-            "NOTICE_PRIVATE_POSSIBLE_END with rehearsal_ref, possible_object, "
-            "and possible_means from that receipt, or abstain. The imagined object "
-            "is not a motive, newly acquired ability, or promised outcome. "
-            "After optionally acquiring a motif from an issued nondeclarative representation basis, MEMORY may cite private_motif_memory_basis_ref equal to that exact acquisition basis_ref, with empty cue_terms and provisional content about the private activity. It is not a remembered sensory episode or infant autobiography. A selected private comparison of two distinct acquired motifs may offer their paired affective object and separate exact revision bases for either motif. Neither valuation nor comparison requires revision. Preserve actual opposed tendencies and independently settled material action; do not merge or rank the person globally. For historically_possible_lived_affects, optionally ACQUIRE_ACTIVITY_AFFECT with exact basis, affect_name, personal_sense, course_orientation APPROACH, WITHHOLD or NO_DIRECT_TENDENCY. This is an ordinary lived or private affective meaning without a project or expectation, not a direct ability or conscious reason. Use exact personally received sign or actual selected comparison basis, including the exact earlier affect, relation or relational motif as the object of a newly acquired affect when offered. Revaluation of the object and acquisition of an affect concerning it are distinct optional proposals. Lived_affect_object and affective_motif_object options represent particular historical objects of private comparison, not current activation. "
-            "For historically_possible_affective_motifs optionally ACQUIRE_RELATIONAL_MOTIF with affective_motif_basis_ref and motif with exact ordered source_forms, locations [basis.location], cue_terms [], one RELATION_MEDIATION effect with source and target from source_forms, relation, mediated_action from basis and polarity APPROACH or WITHHOLD. For an issued revision optionally REORGANIZE_RELATIONAL_MOTIF with exact motif_id, affective_motif_revision_basis_ref, new_relation and new_polarity. Preserve earlier forms, ordinary independent activity, and no change. Never invent new permission or conscious knowledge. "
-            "For historically_possible_activity_affects, you may propose "
-            "ACQUIRE_ACTIVITY_AFFECT with exact offered basis, affect_name, personal_sense, "
-            "and course_orientation APPROACH, WITHHOLD or NO_DIRECT_TENDENCY, or abstain. "
-            "The feeling and its object are historically particular fictional constructions, "
-            "not dictated by technical outcome or the appraisal label. A nonnull "
-            "object_affect_ref makes an earlier acquired affect the object of this one, including a qualified prior higher-order affect; use the exact offered basis rather than inventing depth or ancestry. "
-            "do not equate this with a sum of emotions or disclosure. Preserve other "
-            "projects and competing orientations; these affect only situated courses, "
-            "not bodily capability or the Other's permissions. "
-            "For historically_possible_dependency_ambivalence, distinguish the "
-            "continuing availability of a particular project course from its "
-            "contradictory historical significance. Nominate the exact candidate "
-            "or abstain. Course currents can inform later selection but are not "
-            "conscious emotion labels, a global veto, or judgments of the Other. "
-            "For historically_possible_dependency_means_revisions, a project-specific "
-            "means may be suspended or reopened after distinct comparable actually "
-            "lived courses. Nominate the exact REORGANIZE_PROJECT candidate or abstain. "
-            "Do not infer changed affection or future consent. "
-            "For historically_possible_dependency_project_reorganizations, an "
-            "actually blocked undertaking and later independently reciprocated "
-            "material benefit may license a revised end and conditional means. "
-            "Nominate the exact offered REORGANIZE_PROJECT or abstain. "
-            "Preserve the prior project history and Other's independent consent. "
-            "For historically_possible_dependency_takeups, a previously explored end "
-            "may become an enduring practical undertaking only through the distinct "
-            "later independently chosen nontrial course. Select the exact offered "
-            "TAKE_UP_POSSIBLE_END basis or abstain; no fulfillment or independence "
-            "from material relations is inferred. "
-            "A historically_possible_genetic_ends candidate with dependency_loss_basis "
-            "is optional: an actual learned coordination, later failed addressed use, "
-            "then distinct independently enacted relief. Nominate the exact basis or "
-            "abstain. Do not infer abandonment, affection, or mastery. "
-            "For family_pathway_selection choose an exact eligible pathway_id or null "
-            "using the actually changed maternal state; this is analyst conditional "
-            "story selection, not proof of maternal reproductive consent, "
-            "empirical couple probability or a retroactive shared history. "
-            "For adult_constructor all history is explicitly fictional. "
-            "THIN_BIOGRAPHY or AUTHORED_WORLD_HISTORY may have no instrument. "
-            "Construct operative historically plausible forms and projects "
-            "from supplied context without inventing survey answers. "
-            "For BOUNDED_FICTIONAL_BACKFILL return historical_organization: periods (id, constraint_ref, start_age_day, end_age_day, participation_fraction, support_configuration), formations (period_refs, form, project or null), relations (source, target, relation). "
-            "Use exact issued practice constraints for operations, locations, cue terms and age/dose bounds. Form fields id, kind, content, object, cues, enables, scope, access; project fields id, object, motive, means. No parallel unqualified forms/projects or answer-keyed forms. Invent meanings and ends, not objective past events. "
-            "Preserve supplied alternatives and uncertainty; do not infer "
-            "objective institutional rules or other people's consent from attitudes. "
-            "For blind_adult_interview no cached source answers are present "
-            "or permitted. When evidence_roster is supplied, output each "
-            "response as {value, source_refs, status}, with status exactly "
-            "HYPOTHETICAL_ACTOR_FUNCTION_READOUT and nonempty source_refs "
-            "drawn from the provided actor-only evidence roster; abstain "
-            "rather than guess without operative evidence. Never claim the "
-            "source references prove that inference correct. "
-            "For an offered correspondence_attention_options select ORIENT and its exact "
-            "correspondence_attention_id, or another course. Unopened text is unavailable. "
-            "Actual correspondence reception may license MEMORY with exact correspondence_attention_ref; "
-            "no comprehension, truth, reply or public disclosure is inferred. "
-            "For expression disclose only actor-accessible "
-            "content. The engine will independently reject invalid effects. "
-            "Never describe these as proven real human-development laws. "
-            "Return valid JSON and no Markdown."
-        )
-        if self.compact_task_prompt:
-            compact=self._task_prompt(task,instructions)
-            if receipt is not None and compact!=instructions:
-                receipt["prompt_variant"]="TASK_ONLY_EXPERIMENT"
-            instructions=compact
-        # Qualified task-local clauses. They survive task-only projection and
-        # apply only to the matching issued operation. Owner admission remains
-        # authoritative; the adapter neither manufactures offers nor repairs replies.
-        if task=="actor_attempt":
-            options=packet.get("options",[])
-            if any(type(o) is dict and o.get("action")=="SPEAK" for o in options):
-                instructions+=(" For an independently selected eligible SPEAK, "
-                    "you may nominate speech_intent as a nonblank string of at most "
-                    "500 characters. This is prospective intent, not actual words. "
-                    "Do not nominate speech_intent with another action.")
-        if task=="actor_attempt" and any(type(o) is dict and o.get("operation") in
-                ("TURN_OBJECT","PLACE_OBJECT","CARRY_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK") for o in packet.get("practical_options",[])):
-            instructions+=(" An ordinary-object action requires the exact currently offered practical_option_id. "
-                "Its surface or destination binding is not a person. Do not invent hidden faces, material permission, "
-                "another participant's assent, successful effects, or pleasure. Exploration or no participation may be project-free.")
-        if task=="actor_attempt" and packet.get("ensemble_options"):
-            instructions+=(" To invite the specifically perceived ensemble, choose an exact "
-                "practical_option_id from ensemble_options. Each other actor decides "
-                "independently; ordinary SING is not an invitation.")
-        if task=="actor_attempt" and packet.get("addressed_lexical_options"):
-            instructions+=(" To voluntarily address a particular presently accessible person, "
-                "you may select the exact practical_option_id in addressed_lexical_options "
-                "AND supply speech_intent. Otherwise use the ordinary practical options. "
-                "Address is not privacy, assent, trust or a demand for reply.")
-        if task=="expression" and packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE":
-            instructions+=(" For LEXICAL_REALIZATION_BEFORE_EXPERIENCE return "
-                "task expression and speech, a nonblank string of at most 500 "
-                "characters: the words actually proposed for this already locally "
-                "settled SPEAK. Use only actor_accessible and prospective_speech_intent. "
-                "Do not narrate additional acts, private contents, truth, reception "
-                "or effects. The owner binds the occurrence before experience; "
-                "ordinary expression is not an occurrence.")
-        if task=="development" and packet.get("historically_possible_lexical_project_revaluations"):
-            instructions+=(" For historically_possible_lexical_project_revaluations "
-                "you may abstain or emit REORGANIZE_PROJECT with exactly kind, "
-                "project_id, lexical_revaluation_basis copied from this actor's "
-                "issued offer, priority (changed finite nonnegative numeric activity priority), and "
-                "personal_significance (nonblank string at most 512 characters). "
-                "Never use another actor's basis, change project means or claim "
-                "objective truth, necessary understanding or later action. "
-                "The owner independently qualifies this actor's receipt and history.")
-        if task=="development" and packet.get("historically_possible_recurrent_routines"):
-            instructions+=(" An actually repeated selected project course may acquire "
-                "a bounded ordinary-life premise. You may abstain or return "
-                "ACQUIRE_RECURRENT_ROUTINE with exactly kind, basis copied from the issued "
-                "offer, window_days (integer 1 to 90), hours_per_active_day (positive, at "
-                "most 4), and provisional_exposure_fraction (positive, at most 1). "
-                "For a FEED, EAT or BUY_FOOD basis also include food_units_per_active_day (positive at most 1, "
-                "five decimal places); its actual source is fixed by the received basis. "
-                "A coactivity_partner in the exact basis means only this actor may nominate their own "
-                "bounded contribution; coverage needs a separately admitted compatible counterpart course. "
-                "Do not nominate the other person or assume their assent. "
-                "These are provisional future modeled coverage, not a diary, guaranteed "
-                "compliance, consent, permission, skill or a claim of every day. "
-                "Choose a conservative window and dose; current owner requalifies actual "
-                "site, body, project, scarcity and other material constraints.")
-        if task=="development" and packet.get("historically_possible_source_product_takeups"):
-            instructions+=(" Optionally nominate the exact historically_possible_source_product_takeups candidate after the distinct selected actual product inspection, or abstain. Keep source/means/target/product separate; no inferred permission.")
-        if task=="development" and packet.get("historically_possible_reciprocal_material_meanings"):
-            instructions+=(" Optionally INVEST_MATERIAL_OBJECT with offered material_object_ref, reciprocal_material_basis_ref equal to basis_ref, orientation SUSTAIN, WITHHOLD or UNRESOLVED and novel personal_meaning. Do not infer another person’s motives, hidden cause or material rights. Abstention is legitimate.")
-        if task=="development" and packet.get("historically_possible_regulatory_methods"):
-            instructions+=(" For historically_possible_regulatory_methods optionally emit ACQUIRE_REFLECTIVE_REGULATION with routine_reorganization_basis_ref equal to basis_ref, exact historical_source_ref and perceived_cue_ref, future_operation from possible_operations, recruitment_polarity APPROACH or WITHHOLD and method_meaning. Prior_method_ref denotes optional revision of the earlier method. Do not infer remembered days or a schedule.")
-        if task=="development" and packet.get("historically_possible_changed_formed_encounters"):
-            instructions+=(" Optional ADD_FORM or DIFFERENTIATE from a changed formed encounter: cite formation_basis.changed_encounter_basis_ref, source_form_refs and exercised_form_source_refs, prior_episode_refs, current_sign_ref in cue_refs, exact activity_refs and a REVALUES or CONTRADICTS source link. Actual changed appearance is not proof of false belief, private motive or cause; preserve opposed currents or abstain.")
-        if task=="development" and packet.get("historically_exercised_coregulation_sources"):
-            instructions+=(" Optional ADD_FORM or DIFFERENTIATE: cite historically_exercised_coregulation_sources id as formation_basis.exercised_coregulation_source_ref and episode_ref in prior_episode_refs, with distinct independently performed receiving activity. Prior own call with received actual care is not proof of motive, future care or new means. Independent formation or abstention lawful.")
-        if task=="development" and packet.get("historically_exercised_cultural_inquiry_sources"):
-            instructions+=(" Optional formation from historically_exercised_cultural_inquiry_sources: cite exact id as formation_basis.exercised_cultural_inquiry_source_ref and episode_ref in prior_episode_refs. Prior particular exercised cultural inquiry can contribute to distinct actually performed activity; not speaker intent, conscious reason or permission. Qualify receiving means independently or abstain.")
-        if task=="development" and packet.get("historically_exercised_affect_sources"):
-            instructions+=(" Optional ADD_FORM or DIFFERENTIATE from historically_exercised_affect_sources: cite exact id as formation_basis.exercised_affect_source_ref and episode_ref in prior_episode_refs. Earlier actually exercised affective course can contribute to a distinct receiving activity; not proof of choice causality or a means grant. Qualify all receiving signs and new undertaking means independently, or abstain.")
-        if task=="development" and packet.get("historically_exercised_formation_sources"):
-            instructions+=(" For historically_exercised_formation_sources optionally cite source_form_ref in formation_basis.source_form_refs AND exercised_form_source_refs and its prior_episode_ref in prior_episode_refs. The earlier actual exercise is a possible historical ingredient, not the reason for choice, current permission or a new means grant. For an offer from another setting, use exactly the receiving location in scope, locally received cue terms, and independently exercised receiving means. Qualify the receiving formation independently or abstain.")
-        if task=="development" and packet.get("historically_exercised_regulatory_method_sources"):
-            instructions+=(" For historically_exercised_regulatory_method_sources, optionally use the exact method_ref in ADD_FORM formation_basis.source_form_refs and its prior_episode_ref in prior_episode_refs. This is an actual earlier actor-local use, not automatic current access, permission or a new operation. Independently qualify all receiving form and undertaking means; construct a new interpretation or abstain. Do not claim method ancestry from words or mere historical existence.")
-        if task=="development" and packet.get("historically_possible_routine_revisions"):
-            instructions+=(" For historically_possible_routine_revisions optionally "
-                "emit REVISE_RECURRENT_ROUTINE with exact issued basis, mode from allowed_modes, "
-                "and nonblank interpretive_hypothesis at most 512 characters. For RESIZE "
-                "also supply dose with exactly the numeric fields of original_ceiling "
-                "(omit state), strictly positive and within original ceilings. FEED "
-                "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
-                "Do not rewrite earlier activity, extend the window, infer the Other's "
-                "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+        if self.inference_profile is None:
+            instructions=(
+                "You are a sourcefree research hypothesis generator for one "
+                "historically situated fictional actor. Return ONLY one JSON "
+                "object whose task matches the supplied task. Treat the supplied "
+                "actor's experienced sources as the ONLY psychological evidence. "
+                "Construct context-specific, contradictory, revisable possible "
+                "changes. Never invent world events, others' consent, actor "
+                "sensory exposures, bodily capabilities, hidden intentions, "
+                "material rights or source respondents. Never convert an "
+                "analyst-only causal explanation into actor self-knowledge. "
+                "For development emit candidates from the existing typed owner "
+                "grammar; consider NO_CHANGE where source evidence is insufficient. "
+                "To construct a novel TENSION, tendency or historically qualified form, "
+                "emit ADD_FORM with form (kind, content, cues, enables, tendencies, scope, "
+                "access) and formation_basis containing exactly experience_ref, cue_refs "
+                "from this actor's received signs, prior_episode_refs from the supplied "
+                "lived genesis witnesses, and source_form_refs from prior actor_forms. "
+                "All three reference collections are lists, prior lists may be empty. "
+                "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "
+                "Optional source_links list of source_form_ref and relation explicitly "
+                "reorganizes native links; use only named prior forms. Construct the new "
+                "personal significance yourself; it need not be an offered content. "
+                "An original bounded historical adult form may be a direct outward target when its own linked historical course was actually selected and performed in its qualified location. Cite the actual earlier exercised episode or current performed course and the original form; do not invent an earlier lived episode, grant present rights or require a redundant new intermediary form. An actual two-source private comparison may itself reconstitute existing psychological organization: use ADD_FORM or DIFFERENTIATE with formation_basis.private_comparison_ref equal to the current actual_private_rehearsal_analyst_only id, exact prior lived source episodes, and FROM_NEW_FORM links to forms originating in one of the two compared episodes, or a bounded adult form actually exercised in a compared episode. Current cue_refs may be empty; future recruitment cues must derive from qualified history. Use local scope, enables [], no tendencies or undertaking. Do not infer new facts, rights, or compulsory uptake. A new meaning need not enable any operation or establish a project. To reconstitute the efficacy of prior forms, use source_links entries with source_form_ref, relation, direction FROM_NEW_FORM; native RECRUITS, SUPPORTS, ACTIVATES, REINFORCES, INHIBITS, SUPPRESSES or COMPETES. The new form can have enables [] and no tendencies. Cite each target form's actual originating prior episode, or its prior source-qualified reconstitutive formation receipt; supply current received signs and actual lived location scope. The current formation may arise through receiving another's actual sign without own action; this establishes no bodily act or received inner motive. The direction is from the newly constructed form to the named prior form. Build particular meanings, ambivalence, desire, inhibition or acquired ways of apprehending from the actual actor's history; no pre-enumerated plot, new skill, automatic performance, objective truth, or access to hidden motives. Earlier forms remain independently standing. A newly formed relation may itself become the source of a later formation. No change is valid. "
+                "An actually performed nondeclarative representation can directly reorganize its exact represented forms, at immature or later capacity. In ADD_FORM or DIFFERENTIATE set formation_basis.nondeclarative_representation_ref to the actual_private_rehearsal_analyst_only id, source_form_refs from representation_sources source.form_ref or its actual mature_memory_companion form_ref, empty cue_refs and prior_episode_refs, and FROM_NEW_FORM links only to these represented forms. Use historically qualified cue terms, local scope, enables [], no tendencies or undertaking. In immature life access must be tacit. This is a proposed particular significance, not the child narrating infancy, new bodily operation, objective memory, permission, or compulsory acquisition. "
+                "When historically_possible_reconstitutive_relation_revisions is offered, optionally REVALUE_RELATION with exact relation_id from basis.relation_ref, reconstitution_basis_ref from offered basis_ref and new_relation from allowed_relations. This revalues an already situated acquired relation itself, or an exact acquired relation personally selected as an object in the actual two-source private comparison. A basis marked RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES permits optional revaluation after actual re-presentation of the same two formative sources of an existing relation; it does not establish deliberate conscious comparison of the relation object. A private relation object can remain dormant during comparison; do not infer conscious knowledge of the whole psyche, new world facts or permission. Preserve optional nonformation. It changes the historically acquired relation, preserving both earlier forms and the same local scope; do not infer conscious awareness, consent, or generalize the change to other locations. No change is valid. "
+                "Optional activity_refs names existing actually selected project courses "
+                "from the current receipt or cited lived episodes; only exercised means. "
+                "A new_undertaking on ADD_FORM may construct a new contextual end (id, object, "
+                "motive, means, optional addressed_party_ref, priority, expected_difference). "
+                "Every means must be personally performed on an independently selected non-trial "
+                "occasion; the new end is not retroactive and does not grant the Other's assent. "
+                "An address requires a received contribution by that person and scoped form. "
+                "For a distinct REPAIR undertaking only, optional material_object_ref may bind the exact object of this personally selected, actually performed and received repair. Cite its own performed_repair sign; do not bind another object or infer access, stock, skill or rights. Later repair remains independently settled. "
+                "Exception: historically_qualified_symbolic_means_sources supplies exact acquired cultural reference, "
+                "vocal coordination, independent solo exercise and current received object inspection. "
+                "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
+                "and new_undertaking.symbolic_means_basis_ref equal to a supplied id. Include its formation_sign_ref "
+                "in cue_refs. An ordinary basis does not infer a learned word, prior successful SPEAK or future reception. "
+                "A RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS basis instead names an actually exercised prior symbolic undertaking and the same object now personally inspected in another setting. Construct a particular newly situated end or no change, never automatic generalization or permission. "
+                "For witnessed relations, optionally issue CHANGE_OTHER_MODEL with exact operative_model_ref from the witnessed offer, then ADD_FORM with witnessed_relation_model_ref equal to that ref; cite the actual witnessed sign, both present Others and prior independently performed particular addressed CARE/FEED. Link its existing exercised project or construct a new undertaking addressed to the witnessed recipient; the latter does not establish consent. Use scoped RELATIONAL_INVESTMENT or TENSION; choose meaning and polarity, no inferred consent or obligatory care. A model without an operative form is valid. A witnessed offer may include qualified_later_revaluations. To differentiate a standing prior form after a contrasting act, use DIFFERENTIATE with relational_revaluation {ref,relation: INHIBITS or COMPETES}, the exact later witnessed_relation_model_ref, and cite the predecessor in source_form_refs. Preserve its scope and exercised means. Do not erase prior organization or mandate valence. "
+                "For historically_possible_work_care_concerns optionally propose ADD_FORM with work_care_basis_ref, exact prior work episode and current care and presence signs, both existing project refs, scope exact recipient and location, cues [recipient_ref], enables [WORK, CARE], and differentiated APPROACH/WITHHOLD tendencies for these means. No new undertaking or compulsory conflict; no hidden economic relief or other motive. "
+                "For historically_possible_cross_setting_concerns optionally form a novel RELATIONAL_INVESTMENT or TENSION with cross_setting_concern_basis_ref, formation_basis citing earlier episode and later received signs, activity_refs of both exact projects, scope both locations, cues [coactor], enables [SING], no new undertaking. Construct a particular personal concern, not shared motive, group assent or generalized skill. Abstention remains valid. "
+                "For historically_possible_autonomy_formations optionally construct a new ADD_FORM RELATIONAL_INVESTMENT or TENSION with witnessed_autonomy_basis_ref, exact received EAT and presence cues, prior own exercised care episode for each selected CARE or FEED means, scope location and recipient, cues [recipient_ref], matching addressed new_undertaking. Invent personally particular significance or abstain. Visible eating proves neither mastery, motive, nutrition, food ownership nor reduced need; do not infer aggregate history. "
+                "For historically_possible_recovery_formations, optionally constitute a new ADD_FORM of own self-maintenance in the particular care context: resumed_care_basis_ref, formation_basis citing all prior REST episodes and prior CARE episode, exact current CARE sign and recipient presence, scope location and recipient, cues [recipient_ref], enables and new_undertaking.means [REST], unaddressed undertaking. This is fallible new personal meaning, not an inferred causal theory or recollection of compressed days; lawful abstention. "
+                "For historically_possible_collective_formations, optionally construct a new ADD_FORM with collective_opening_basis_ref, formation_basis citing own prior signature episode and received opening cue, cues [sign_hall_petition], enables and new_undertaking.means [SIGN_HALL_PETITION], exact local scope, no addressed party. Invent personal significance, not shared motive, future quorum or permission. Abstention is valid. "
+                "For preverbal actors these are analyst labels for tacit organization only. "
+                "Recruitment tags and operations must be traceable to cited signs and "
+                "personally exercised means or prior active form means. Preserve tacit "
+                "preverbal organization, dormancy, uncertainty and null formation. "
+                "For focal_encounter_options select ORIENT with the exact focal_encounter_id, "
+                "or another offered course. Focal eligibility is not a received encounter. "
+                "Only an actual historically_possible_focal_encounter_memory may support "
+                "MEMORY with that focal_encounter_ref and actor-local fallible content. "
+                "For historically_possible_monitoring_changes nominate the exact offered "
+                "ACQUIRE_HISTORICAL_ORIENTATION or REVISE_HISTORICAL_ORIENTATION with its "
+                "entire monitoring_basis or monitoring_revision_basis, or abstain. "
+                "A locally released monitoring priority is not a new motive, universal "
+                "safety, recovered memory, or evidence of actual human attention. "
+                "For historically_possible_counterhistory_release you may nominate the "
+                "exact REVISE_HISTORICAL_ORIENTATION candidate, including its INHIBIT "
+                "revision_mode and entire counterhistory_release_basis, or abstain. "
+                "This releases a qualified withholding current in its source field; "
+                "do not infer a new approach, erased history, recollection, general "
+                "interpersonal safety or universal recovery. "
+                "When historically_possible_genetic_ends is offered, a new end "
+                "must retain its exact episode/cue/means source identities, "
+                "and it is only a possible end, NOT automatically a motive. "
+                "For historically_possible_care_authority_lifecycle_reorganizations, "
+                "you may abstain or propose the exact REORGANIZE_RELATIONAL_MOTIF "
+                "motif_id, status and care_authority_lifecycle_basis with your own "
+                "interpretive_hypothesis; alternatively an exact care_authority_refunction_basis "
+                "and motif_id may be selected with your own interpretive_hypothesis. Do not copy "
+                "outer offer metadata, alter offered effects, or infer obligation, healing, consent or rights. "
+                "A cross-context feeding offer uses the same exact refunction basis: do not import an earlier authority or food right, infer the other person's motive, or manufacture a different setting/recipient. "
+                "When historically_possible_lived_cross_context_revaluations "
+                "is offered, you may abstain or emit REORGANIZE_RELATIONAL_MOTIF "
+                "with exactly its motif_id and lived_cross_context_basis, plus "
+                "new_relation and new_polarity selected from semantic_choice_required "
+                "and an optional interpretive_hypothesis. Do not copy the outer "
+                "offer metadata, alter the context, or infer necessary healing. "
+                "The same operation in two settings does not prove the same "
+                "personal meaning; propose a historically plausible change or none. "
+                "When historically_proposed_functional offers a dissimilar_means_basis, "
+                "you may nominate the exact ACQUIRE_FUNCTIONAL_CORRESPONDENCE or abstain. "
+                "Shared bodily relief is not the same good; consider whether the "
+                "actor's earlier possible end could be mediated by this different "
+                "personally enacted operation. Do not edit the source basis, "
+                "assert durable means or bypass material eligibility. "
+                "When historically_possible_functional_revisions is offered, you may "
+                "nominate an exact REVISE_FUNCTIONAL_CORRESPONDENCE candidate or abstain. "
+                "Consolidation permits repeated context-bound exploration, not a durable "
+                "motive; suspension conserves the history. Do not invent a revision basis. "
+                "For actor_attempt in response to an invitation, offered WAIT is neutral nonparticipation, no project or enacted response, distinct from REFUSE. "
+                "For actor_attempt a selected single project course may explicitly defer "
+                "another actual offered unaddressed course with defer_course_option_id; "
+                "do not infer that unselected courses were deferred or abandoned. "
+                "For historically_possible_interactivity_relations nominate exact basis "
+                "with kind ACQUIRE_INTERACTIVITY_RELATION and personal_sense, or abstain. "
+                "Later select either co-recruited course, optionally naming its exact "
+                "interactivity_relation_ref; do not force a winner or motive fulfillment. "
+                "For historically_possible_notice_expectations you may nominate "
+                "ACQUIRE_NOTICE_EXPECTATION with exact basis and anticipated_availability "
+                "AVAILABLE, UNAVAILABLE or UNRESOLVED. An inspected notice need not be "
+                "true or correctly interpreted. An actor_attempt may select its exact "
+                "notice_expectation_ref on an otherwise offered operation, not a grant. "
+                "For historically_possible_notice_revisions nominate REVISE_NOTICE_EXPECTATION "
+                "with exact basis and revision RETAIN, AVAILABLE, UNAVAILABLE, UNRESOLVED "
+                "or SUSPEND, or abstain. A personally incomplete act does not reveal "
+                "the hidden institutional cause or entail correction. "
+                "For historically_possible_expressive_practices, you may optionally nominate "
+                "ACQUIRE_EXPRESSIVE_PRACTICE with exact basis and one allowed cadence. "
+                "This is a particular acquired manner of vocal enactment, not a universal "
+                "emotion display, diagnosis, intentional disclosure or lexical content. "
+                "A later actually performed speech may manifest it without revealing its "
+                "private origin. The actor's own received sound can become further experience. "
+                "For historically_possible_repair_techniques, distinct personally selected "
+                "and received object repairs after qualified modeled practice may license "
+                "an exact ACQUIRE_REPAIR_TECHNIQUE candidate or abstention. No fabricated "
+                "microevents, universal skill, motive or material permission follows. "
+                "For historically_possible_memory_access_decreases nominate the exact ACCESS_DECREASE "
+                "or abstain. Acquired facility can continue without episodic accessibility; "
+                "no loss of historical content, skill, knowledge or healing is inferred. "
+                "For historically_possible_independent_directions optionally NOTICE_POSSIBLE_END with exact incidental_object_end_basis, perceived_cue_ref and origin_material_object_ref, a particular new object of activity, cue_terms [material_object] and possible_means [INSPECT, REPAIR]. A separate actual INSPECT trial and later independent REPAIR may qualify historically_possible_incidental_takeup; nominate exact TAKE_UP_POSSIBLE_END with its offered basis and means [REPAIR] or abstain. No released time, other motive, mastery or material right inferred. "
+                "A selected historical comparison may occasion an optional exact ACCESS_DECREASE of a retained focal source; loss of access is not loss of its formation, nor a compulsory response. A later personally received same-counterpart, same-site encounter may qualify an optional exact ACCESS_RESTORE without asserting recovered content or accurate recollection. For historically_possible_memory_reaccess nominate the exact ACCESS_RESTORE or abstain. "
+                "The qualified later own encounter can permit access to retained content, not prove accurate recall. "
+                "Source handles are analyst-only and must not be narrated as a conscious memory. "
+                "For actor_attempt you may deliberately orient to an issued undertaking "
+                "with action ORIENT and exact undertaking_attention_id, without any other "
+                "project/trial or private rehearsal selection. This apprehends a particular "
+                "outward sign, not future fulfilment or the Other's intentions. "
+                "For development, actual_undertaking_attention_analyst_only may support "
+                "a MEMORY with undertaking_attention_ref equal to its attention_id and "
+                "fallible personally construed content; or abstain. The objective passage "
+                "of a deadline does not itself become actor experience or knowledge. "
+                "For actor_attempt, an offered private_rehearsal_options may be selected "
+                "with action WAIT, exact private_rehearsal_id and private_rehearsal_content "
+                "(bounded imagined comparison), no other purpose or trial selection. "
+                "Nondeclarative_representation_options separately support WAIT with exact nondeclarative_rehearsal_id and optional nondeclarative_companion_id from distinct actual origins, no private_rehearsal_content or other course. Analyst descriptors are not inner speech. Nondeclarative sources can persist when mature. Optional mature_nondeclarative_companion_id with one nondeclarative_rehearsal_id selects an actual later accessible memory and its historically acquired form from mature_nondeclarative_companion_options. Do not claim a remembered infant proposition, transfer permissions, or pair it with another trace. Optional TRACE with empty content, cue_terms [], exact nondeclarative_form_ref and nondeclarative_cue_ref from same actual receipt and newly acquired form. Later actual selected representation may license offered lived affect and motif bases without new sign or mature proposition. No compulsory uptake or new ability. "
+                "Optional two-source comparison selects distinct offered private_comparison_options via private_rehearsal_id and private_rehearsal_companion_id with WAIT and bounded imagined content. A relation_object option explicitly represents one acquired relation at its remembered origin, not current activation; select only if that relation is the object of comparison. Preserve source differences, including cross-setting recollection; no new world fact or transferred means. Abstain or use one memory if appropriate. "
+                "WAIT alone is not thinking. Recollection may be fallible; do not invent "
+                "current perception or objective history. For development an actual "
+                "actual_private_rehearsal_analyst_only can license optional "
+                "NOTICE_PRIVATE_POSSIBLE_END with rehearsal_ref, possible_object, "
+                "and possible_means from that receipt, or abstain. The imagined object "
+                "is not a motive, newly acquired ability, or promised outcome. "
+                "After optionally acquiring a motif from an issued nondeclarative representation basis, MEMORY may cite private_motif_memory_basis_ref equal to that exact acquisition basis_ref, with empty cue_terms and provisional content about the private activity. It is not a remembered sensory episode or infant autobiography. A selected private comparison of two distinct acquired motifs may offer their paired affective object and separate exact revision bases for either motif. Neither valuation nor comparison requires revision. Preserve actual opposed tendencies and independently settled material action; do not merge or rank the person globally. For historically_possible_lived_affects, optionally ACQUIRE_ACTIVITY_AFFECT with exact basis, affect_name, personal_sense, course_orientation APPROACH, WITHHOLD or NO_DIRECT_TENDENCY. This is an ordinary lived or private affective meaning without a project or expectation, not a direct ability or conscious reason. Use exact personally received sign or actual selected comparison basis, including the exact earlier affect, relation or relational motif as the object of a newly acquired affect when offered. Revaluation of the object and acquisition of an affect concerning it are distinct optional proposals. Lived_affect_object and affective_motif_object options represent particular historical objects of private comparison, not current activation. "
+                "For historically_possible_affective_motifs optionally ACQUIRE_RELATIONAL_MOTIF with affective_motif_basis_ref and motif with exact ordered source_forms, locations [basis.location], cue_terms [], one RELATION_MEDIATION effect with source and target from source_forms, relation, mediated_action from basis and polarity APPROACH or WITHHOLD. For an issued revision optionally REORGANIZE_RELATIONAL_MOTIF with exact motif_id, affective_motif_revision_basis_ref, new_relation and new_polarity. Preserve earlier forms, ordinary independent activity, and no change. Never invent new permission or conscious knowledge. "
+                "For historically_possible_activity_affects, you may propose "
+                "ACQUIRE_ACTIVITY_AFFECT with exact offered basis, affect_name, personal_sense, "
+                "and course_orientation APPROACH, WITHHOLD or NO_DIRECT_TENDENCY, or abstain. "
+                "The feeling and its object are historically particular fictional constructions, "
+                "not dictated by technical outcome or the appraisal label. A nonnull "
+                "object_affect_ref makes an earlier acquired affect the object of this one, including a qualified prior higher-order affect; use the exact offered basis rather than inventing depth or ancestry. "
+                "do not equate this with a sum of emotions or disclosure. Preserve other "
+                "projects and competing orientations; these affect only situated courses, "
+                "not bodily capability or the Other's permissions. "
+                "For historically_possible_dependency_ambivalence, distinguish the "
+                "continuing availability of a particular project course from its "
+                "contradictory historical significance. Nominate the exact candidate "
+                "or abstain. Course currents can inform later selection but are not "
+                "conscious emotion labels, a global veto, or judgments of the Other. "
+                "For historically_possible_dependency_means_revisions, a project-specific "
+                "means may be suspended or reopened after distinct comparable actually "
+                "lived courses. Nominate the exact REORGANIZE_PROJECT candidate or abstain. "
+                "Do not infer changed affection or future consent. "
+                "For historically_possible_dependency_project_reorganizations, an "
+                "actually blocked undertaking and later independently reciprocated "
+                "material benefit may license a revised end and conditional means. "
+                "Nominate the exact offered REORGANIZE_PROJECT or abstain. "
+                "Preserve the prior project history and Other's independent consent. "
+                "For historically_possible_dependency_takeups, a previously explored end "
+                "may become an enduring practical undertaking only through the distinct "
+                "later independently chosen nontrial course. Select the exact offered "
+                "TAKE_UP_POSSIBLE_END basis or abstain; no fulfillment or independence "
+                "from material relations is inferred. "
+                "A historically_possible_genetic_ends candidate with dependency_loss_basis "
+                "is optional: an actual learned coordination, later failed addressed use, "
+                "then distinct independently enacted relief. Nominate the exact basis or "
+                "abstain. Do not infer abandonment, affection, or mastery. "
+                "For family_pathway_selection choose an exact eligible pathway_id or null "
+                "using the actually changed maternal state; this is analyst conditional "
+                "story selection, not proof of maternal reproductive consent, "
+                "empirical couple probability or a retroactive shared history. "
+                "For adult_constructor all history is explicitly fictional. "
+                "THIN_BIOGRAPHY or AUTHORED_WORLD_HISTORY may have no instrument. "
+                "Construct operative historically plausible forms and projects "
+                "from supplied context without inventing survey answers. "
+                "For BOUNDED_FICTIONAL_BACKFILL return historical_organization: periods (id, constraint_ref, start_age_day, end_age_day, participation_fraction, support_configuration), formations (period_refs, form, project or null), relations (source, target, relation). "
+                "Use exact issued practice constraints for operations, locations, cue terms and age/dose bounds. Form fields id, kind, content, object, cues, enables, scope, access; project fields id, object, motive, means. No parallel unqualified forms/projects or answer-keyed forms. Invent meanings and ends, not objective past events. "
+                "Preserve supplied alternatives and uncertainty; do not infer "
+                "objective institutional rules or other people's consent from attitudes. "
+                "For blind_adult_interview no cached source answers are present "
+                "or permitted. When evidence_roster is supplied, output each "
+                "response as {value, source_refs, status}, with status exactly "
+                "HYPOTHETICAL_ACTOR_FUNCTION_READOUT and nonempty source_refs "
+                "drawn from the provided actor-only evidence roster; abstain "
+                "rather than guess without operative evidence. Never claim the "
+                "source references prove that inference correct. "
+                "For an offered correspondence_attention_options select ORIENT and its exact "
+                "correspondence_attention_id, or another course. Unopened text is unavailable. "
+                "Actual correspondence reception may license MEMORY with exact correspondence_attention_ref; "
+                "no comprehension, truth, reply or public disclosure is inferred. "
+                "For expression disclose only actor-accessible "
+                "content. The engine will independently reject invalid effects. "
+                "Never describe these as proven real human-development laws. "
+                "Return valid JSON and no Markdown."
+            )
+            if self.compact_task_prompt:
+                compact=self._task_prompt(task,instructions)
+                if receipt is not None and compact!=instructions:
+                    receipt["prompt_variant"]="TASK_ONLY_EXPERIMENT"
+                instructions=compact
+            # Qualified task-local clauses. They survive task-only projection and
+            # apply only to the matching issued operation. Owner admission remains
+            # authoritative; the adapter neither manufactures offers nor repairs replies.
+            if task=="actor_attempt":
+                options=packet.get("options",[])
+                if any(type(o) is dict and o.get("action")=="SPEAK" for o in options):
+                    instructions+=(" For an independently selected eligible SPEAK, "
+                        "you may nominate speech_intent as a nonblank string of at most "
+                        "500 characters. This is prospective intent, not actual words. "
+                        "Do not nominate speech_intent with another action.")
+            if task=="actor_attempt" and any(type(o) is dict and o.get("operation") in
+                    ("TURN_OBJECT","PLACE_OBJECT","CARRY_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK") for o in packet.get("practical_options",[])):
+                instructions+=(" An ordinary-object action requires the exact currently offered practical_option_id. "
+                    "Its surface or destination binding is not a person. Do not invent hidden faces, material permission, "
+                    "another participant's assent, successful effects, or pleasure. Exploration or no participation may be project-free.")
+            if task=="actor_attempt" and packet.get("ensemble_options"):
+                instructions+=(" To invite the specifically perceived ensemble, choose an exact "
+                    "practical_option_id from ensemble_options. Each other actor decides "
+                    "independently; ordinary SING is not an invitation.")
+            if task=="actor_attempt" and packet.get("addressed_lexical_options"):
+                instructions+=(" To voluntarily address a particular presently accessible person, "
+                    "you may select the exact practical_option_id in addressed_lexical_options "
+                    "AND supply speech_intent. Otherwise use the ordinary practical options. "
+                    "Address is not privacy, assent, trust or a demand for reply.")
+            if task=="expression" and packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE":
+                instructions+=(" For LEXICAL_REALIZATION_BEFORE_EXPERIENCE return "
+                    "task expression and speech, a nonblank string of at most 500 "
+                    "characters: the words actually proposed for this already locally "
+                    "settled SPEAK. Use only actor_accessible and prospective_speech_intent. "
+                    "Do not narrate additional acts, private contents, truth, reception "
+                    "or effects. The owner binds the occurrence before experience; "
+                    "ordinary expression is not an occurrence.")
+            if task=="development" and packet.get("historically_possible_lexical_project_revaluations"):
+                instructions+=(" For historically_possible_lexical_project_revaluations "
+                    "you may abstain or emit REORGANIZE_PROJECT with exactly kind, "
+                    "project_id, lexical_revaluation_basis copied from this actor's "
+                    "issued offer, priority (changed finite nonnegative numeric activity priority), and "
+                    "personal_significance (nonblank string at most 512 characters). "
+                    "Never use another actor's basis, change project means or claim "
+                    "objective truth, necessary understanding or later action. "
+                    "The owner independently qualifies this actor's receipt and history.")
+            if task=="development" and packet.get("historically_possible_recurrent_routines"):
+                instructions+=(" An actually repeated selected project course may acquire "
+                    "a bounded ordinary-life premise. You may abstain or return "
+                    "ACQUIRE_RECURRENT_ROUTINE with exactly kind, basis copied from the issued "
+                    "offer, window_days (integer 1 to 90), hours_per_active_day (positive, at "
+                    "most 4), and provisional_exposure_fraction (positive, at most 1). "
+                    "For a FEED, EAT or BUY_FOOD basis also include food_units_per_active_day (positive at most 1, "
+                    "five decimal places); its actual source is fixed by the received basis. "
+                    "A coactivity_partner in the exact basis means only this actor may nominate their own "
+                    "bounded contribution; coverage needs a separately admitted compatible counterpart course. "
+                    "Do not nominate the other person or assume their assent. "
+                    "These are provisional future modeled coverage, not a diary, guaranteed "
+                    "compliance, consent, permission, skill or a claim of every day. "
+                    "Choose a conservative window and dose; current owner requalifies actual "
+                    "site, body, project, scarcity and other material constraints.")
+            if task=="development" and packet.get("historically_possible_source_product_takeups"):
+                instructions+=(" Optionally nominate the exact historically_possible_source_product_takeups candidate after the distinct selected actual product inspection, or abstain. Keep source/means/target/product separate; no inferred permission.")
+            if task=="development" and packet.get("historically_possible_reciprocal_material_meanings"):
+                instructions+=(" Optionally INVEST_MATERIAL_OBJECT with offered material_object_ref, reciprocal_material_basis_ref equal to basis_ref, orientation SUSTAIN, WITHHOLD or UNRESOLVED and novel personal_meaning. Do not infer another person’s motives, hidden cause or material rights. Abstention is legitimate.")
+            if task=="development" and packet.get("historically_possible_regulatory_methods"):
+                instructions+=(" For historically_possible_regulatory_methods optionally emit ACQUIRE_REFLECTIVE_REGULATION with routine_reorganization_basis_ref equal to basis_ref, exact historical_source_ref and perceived_cue_ref, future_operation from possible_operations, recruitment_polarity APPROACH or WITHHOLD and method_meaning. Prior_method_ref denotes optional revision of the earlier method. Do not infer remembered days or a schedule.")
+            if task=="development" and packet.get("historically_possible_changed_formed_encounters"):
+                instructions+=(" Optional ADD_FORM or DIFFERENTIATE from a changed formed encounter: cite formation_basis.changed_encounter_basis_ref, source_form_refs and exercised_form_source_refs, prior_episode_refs, current_sign_ref in cue_refs, exact activity_refs and a REVALUES or CONTRADICTS source link. Actual changed appearance is not proof of false belief, private motive or cause; preserve opposed currents or abstain.")
+            if task=="development" and packet.get("historically_exercised_coregulation_sources"):
+                instructions+=(" Optional ADD_FORM or DIFFERENTIATE: cite historically_exercised_coregulation_sources id as formation_basis.exercised_coregulation_source_ref and episode_ref in prior_episode_refs, with distinct independently performed receiving activity. Prior own call with received actual care is not proof of motive, future care or new means. Independent formation or abstention lawful.")
+            if task=="development" and packet.get("historically_exercised_cultural_inquiry_sources"):
+                instructions+=(" Optional formation from historically_exercised_cultural_inquiry_sources: cite exact id as formation_basis.exercised_cultural_inquiry_source_ref and episode_ref in prior_episode_refs. Prior particular exercised cultural inquiry can contribute to distinct actually performed activity; not speaker intent, conscious reason or permission. Qualify receiving means independently or abstain.")
+            if task=="development" and packet.get("historically_exercised_affect_sources"):
+                instructions+=(" Optional ADD_FORM or DIFFERENTIATE from historically_exercised_affect_sources: cite exact id as formation_basis.exercised_affect_source_ref and episode_ref in prior_episode_refs. Earlier actually exercised affective course can contribute to a distinct receiving activity; not proof of choice causality or a means grant. Qualify all receiving signs and new undertaking means independently, or abstain.")
+            if task=="development" and packet.get("historically_exercised_formation_sources"):
+                instructions+=(" For historically_exercised_formation_sources optionally cite source_form_ref in formation_basis.source_form_refs AND exercised_form_source_refs and its prior_episode_ref in prior_episode_refs. The earlier actual exercise is a possible historical ingredient, not the reason for choice, current permission or a new means grant. For an offer from another setting, use exactly the receiving location in scope, locally received cue terms, and independently exercised receiving means. Qualify the receiving formation independently or abstain.")
+            if task=="development" and packet.get("historically_exercised_regulatory_method_sources"):
+                instructions+=(" For historically_exercised_regulatory_method_sources, optionally use the exact method_ref in ADD_FORM formation_basis.source_form_refs and its prior_episode_ref in prior_episode_refs. This is an actual earlier actor-local use, not automatic current access, permission or a new operation. Independently qualify all receiving form and undertaking means; construct a new interpretation or abstain. Do not claim method ancestry from words or mere historical existence.")
+            if task=="development" and packet.get("historically_possible_routine_revisions"):
+                instructions+=(" For historically_possible_routine_revisions optionally "
+                    "emit REVISE_RECURRENT_ROUTINE with exact issued basis, mode from allowed_modes, "
+                    "and nonblank interpretive_hypothesis at most 512 characters. For RESIZE "
+                    "also supply dose with exactly the numeric fields of original_ceiling "
+                    "(omit state), strictly positive and within original ceilings. FEED "
+                    "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
+                    "Do not rewrite earlier activity, extend the window, infer the Other's "
+                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+        else:
+            instructions=(
+                "You are a sourcefree research hypothesis generator for one "
+                "historically situated fictional actor. Return ONLY one JSON "
+                "object whose task matches the supplied task. Treat the supplied "
+                "actor's experienced sources as the ONLY psychological evidence. "
+                "Construct context-specific, contradictory, revisable possible "
+                "changes. Never invent world events, others' consent, actor "
+                "sensory exposures, bodily capabilities, hidden intentions, "
+                "material rights or source respondents. Never convert an "
+                "analyst-only causal explanation into actor self-knowledge. "
+                "For development emit candidates from the existing typed owner "
+                "grammar; consider NO_CHANGE where source evidence is insufficient. "
+                "To construct a novel TENSION, tendency or historically qualified form, "
+                "emit ADD_FORM with form (kind, content, cues, enables, tendencies, scope, "
+                "access) and formation_basis containing exactly experience_ref, cue_refs "
+                "from this actor's received signs, prior_episode_refs from the supplied "
+                "lived genesis witnesses, and source_form_refs from prior actor_forms. "
+                "All three reference collections are lists, prior lists may be empty. "
+                "Optional source_links list of source_form_ref and relation explicitly "
+                "reorganizes native links; use only named prior forms. Construct the new "
+                "personal significance yourself; it need not be an offered content. "
+                "Optional activity_refs names existing actually selected project courses "
+                "from the current receipt or cited lived episodes; only exercised means. "
+                "A new_undertaking on ADD_FORM may construct a new contextual end (id, object, "
+                "motive, means, optional addressed_party_ref, priority, expected_difference). "
+                "Every means must be personally performed on an independently selected non-trial "
+                "occasion; the new end is not retroactive and does not grant the Other's assent. "
+                "An address requires a received contribution by that person and scoped form. "
+                "Exception: historically_qualified_symbolic_means_sources supplies exact acquired cultural reference, "
+                "vocal coordination, independent solo exercise and current received object inspection. "
+                "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
+                "and new_undertaking.symbolic_means_basis_ref equal to a supplied id. Include its formation_sign_ref "
+                "in cue_refs. An ordinary basis does not infer a learned word, prior successful SPEAK or future reception. "
+                "A RECONSTITUTED_CROSS_SETTING_SYMBOLIC_MEANS basis instead names an actually exercised prior symbolic undertaking and the same object now personally inspected in another setting. Construct a particular newly situated end or no change, never automatic generalization or permission. "
+                "For witnessed relations, optionally issue CHANGE_OTHER_MODEL with exact operative_model_ref from the witnessed offer, then ADD_FORM with witnessed_relation_model_ref equal to that ref; cite the actual witnessed sign, both present Others and prior independently performed particular addressed CARE/FEED. Link its existing exercised project or construct a new undertaking addressed to the witnessed recipient; the latter does not establish consent. Use scoped RELATIONAL_INVESTMENT or TENSION; choose meaning and polarity, no inferred consent or obligatory care. A model without an operative form is valid. A witnessed offer may include qualified_later_revaluations. To differentiate a standing prior form after a contrasting act, use DIFFERENTIATE with relational_revaluation {ref,relation: INHIBITS or COMPETES}, the exact later witnessed_relation_model_ref, and cite the predecessor in source_form_refs. Preserve its scope and exercised means. Do not erase prior organization or mandate valence. "
+                "For historically_possible_work_care_concerns optionally propose ADD_FORM with work_care_basis_ref, exact prior work episode and current care and presence signs, both existing project refs, scope exact recipient and location, cues [recipient_ref], enables [WORK, CARE], and differentiated APPROACH/WITHHOLD tendencies for these means. No new undertaking or compulsory conflict; no hidden economic relief or other motive. "
+                "For historically_possible_cross_setting_concerns optionally form a novel RELATIONAL_INVESTMENT or TENSION with cross_setting_concern_basis_ref, formation_basis citing earlier episode and later received signs, activity_refs of both exact projects, scope both locations, cues [coactor], enables [SING], no new undertaking. Construct a particular personal concern, not shared motive, group assent or generalized skill. Abstention remains valid. "
+                "For historically_possible_autonomy_formations optionally construct a new ADD_FORM RELATIONAL_INVESTMENT or TENSION with witnessed_autonomy_basis_ref, exact received EAT and presence cues, prior own exercised care episode for each selected CARE or FEED means, scope location and recipient, cues [recipient_ref], matching addressed new_undertaking. Invent personally particular significance or abstain. Visible eating proves neither mastery, motive, nutrition, food ownership nor reduced need; do not infer aggregate history. "
+                "For historically_possible_recovery_formations, optionally constitute a new ADD_FORM of own self-maintenance in the particular care context: resumed_care_basis_ref, formation_basis citing all prior REST episodes and prior CARE episode, exact current CARE sign and recipient presence, scope location and recipient, cues [recipient_ref], enables and new_undertaking.means [REST], unaddressed undertaking. This is fallible new personal meaning, not an inferred causal theory or recollection of compressed days; lawful abstention. "
+                "For historically_possible_collective_formations, optionally construct a new ADD_FORM with collective_opening_basis_ref, formation_basis citing own prior signature episode and received opening cue, cues [sign_hall_petition], enables and new_undertaking.means [SIGN_HALL_PETITION], exact local scope, no addressed party. Invent personal significance, not shared motive, future quorum or permission. Abstention is valid. "
+                "For preverbal actors these are analyst labels for tacit organization only. "
+                "Recruitment tags and operations must be traceable to cited signs and "
+                "personally exercised means or prior active form means. Preserve tacit "
+                "preverbal organization, dormancy, uncertainty and null formation. "
+                "For focal_encounter_options select ORIENT with the exact focal_encounter_id, "
+                "or another offered course. Focal eligibility is not a received encounter. "
+                "Only an actual historically_possible_focal_encounter_memory may support "
+                "MEMORY with that focal_encounter_ref and actor-local fallible content. "
+                "For historically_possible_monitoring_changes nominate the exact offered "
+                "ACQUIRE_HISTORICAL_ORIENTATION or REVISE_HISTORICAL_ORIENTATION with its "
+                "entire monitoring_basis or monitoring_revision_basis, or abstain. "
+                "A locally released monitoring priority is not a new motive, universal "
+                "safety, recovered memory, or evidence of actual human attention. "
+                "For historically_possible_counterhistory_release you may nominate the "
+                "exact REVISE_HISTORICAL_ORIENTATION candidate, including its INHIBIT "
+                "revision_mode and entire counterhistory_release_basis, or abstain. "
+                "This releases a qualified withholding current in its source field; "
+                "do not infer a new approach, erased history, recollection, general "
+                "interpersonal safety or universal recovery. "
+                "When historically_possible_genetic_ends is offered, a new end "
+                "must retain its exact episode/cue/means source identities, "
+                "and it is only a possible end, NOT automatically a motive. "
+                "When historically_possible_lived_cross_context_revaluations "
+                "is offered, you may abstain or emit REORGANIZE_RELATIONAL_MOTIF "
+                "with exactly its motif_id and lived_cross_context_basis, plus "
+                "new_relation and new_polarity selected from semantic_choice_required "
+                "and an optional interpretive_hypothesis. Do not copy the outer "
+                "offer metadata, alter the context, or infer necessary healing. "
+                "The same operation in two settings does not prove the same "
+                "personal meaning; propose a historically plausible change or none. "
+                "When historically_proposed_functional offers a dissimilar_means_basis, "
+                "you may nominate the exact ACQUIRE_FUNCTIONAL_CORRESPONDENCE or abstain. "
+                "Shared bodily relief is not the same good; consider whether the "
+                "actor's earlier possible end could be mediated by this different "
+                "personally enacted operation. Do not edit the source basis, "
+                "assert durable means or bypass material eligibility. "
+                "When historically_possible_functional_revisions is offered, you may "
+                "nominate an exact REVISE_FUNCTIONAL_CORRESPONDENCE candidate or abstain. "
+                "Consolidation permits repeated context-bound exploration, not a durable "
+                "motive; suspension conserves the history. Do not invent a revision basis. "
+                "For actor_attempt in response to an invitation, offered WAIT is neutral nonparticipation, no project or enacted response, distinct from REFUSE. "
+                "For actor_attempt a selected single project course may explicitly defer "
+                "another actual offered unaddressed course with defer_course_option_id; "
+                "do not infer that unselected courses were deferred or abandoned. "
+                "For historically_possible_interactivity_relations nominate exact basis "
+                "with kind ACQUIRE_INTERACTIVITY_RELATION and personal_sense, or abstain. "
+                "Later select either co-recruited course, optionally naming its exact "
+                "interactivity_relation_ref; do not force a winner or motive fulfillment. "
+                "For historically_possible_notice_expectations you may nominate "
+                "ACQUIRE_NOTICE_EXPECTATION with exact basis and anticipated_availability "
+                "AVAILABLE, UNAVAILABLE or UNRESOLVED. An inspected notice need not be "
+                "true or correctly interpreted. An actor_attempt may select its exact "
+                "notice_expectation_ref on an otherwise offered operation, not a grant. "
+                "For historically_possible_notice_revisions nominate REVISE_NOTICE_EXPECTATION "
+                "with exact basis and revision RETAIN, AVAILABLE, UNAVAILABLE, UNRESOLVED "
+                "or SUSPEND, or abstain. A personally incomplete act does not reveal "
+                "the hidden institutional cause or entail correction. "
+                "For historically_possible_expressive_practices, you may optionally nominate "
+                "ACQUIRE_EXPRESSIVE_PRACTICE with exact basis and one allowed cadence. "
+                "This is a particular acquired manner of vocal enactment, not a universal "
+                "emotion display, diagnosis, intentional disclosure or lexical content. "
+                "A later actually performed speech may manifest it without revealing its "
+                "private origin. The actor's own received sound can become further experience. "
+                "For historically_possible_repair_techniques, distinct personally selected "
+                "and received object repairs after qualified modeled practice may license "
+                "an exact ACQUIRE_REPAIR_TECHNIQUE candidate or abstention. No fabricated "
+                "microevents, universal skill, motive or material permission follows. "
+                "For historically_possible_memory_access_decreases nominate the exact ACCESS_DECREASE "
+                "or abstain. Acquired facility can continue without episodic accessibility; "
+                "no loss of historical content, skill, knowledge or healing is inferred. "
+                "For historically_possible_independent_directions optionally NOTICE_POSSIBLE_END with exact incidental_object_end_basis, perceived_cue_ref and origin_material_object_ref, a particular new object of activity, cue_terms [material_object] and possible_means [INSPECT, REPAIR]. A separate actual INSPECT trial and later independent REPAIR may qualify historically_possible_incidental_takeup; nominate exact TAKE_UP_POSSIBLE_END with its offered basis and means [REPAIR] or abstain. No released time, other motive, mastery or material right inferred. "
+                "For historically_possible_memory_reaccess nominate the exact ACCESS_RESTORE or abstain. "
+                "The qualified later own encounter can permit access to retained content, not prove accurate recall. "
+                "Source handles are analyst-only and must not be narrated as a conscious memory. "
+                "For actor_attempt you may deliberately orient to an issued undertaking "
+                "with action ORIENT and exact undertaking_attention_id, without any other "
+                "project/trial or private rehearsal selection. This apprehends a particular "
+                "outward sign, not future fulfilment or the Other's intentions. "
+                "For development, actual_undertaking_attention_analyst_only may support "
+                "a MEMORY with undertaking_attention_ref equal to its attention_id and "
+                "fallible personally construed content; or abstain. The objective passage "
+                "of a deadline does not itself become actor experience or knowledge. "
+                "For actor_attempt, an offered private_rehearsal_options may be selected "
+                "with action WAIT, exact private_rehearsal_id and private_rehearsal_content "
+                "(bounded imagined comparison), no other purpose or trial selection. "
+                "WAIT alone is not thinking. Recollection may be fallible; do not invent "
+                "current perception or objective history. For development an actual "
+                "actual_private_rehearsal_analyst_only can license optional "
+                "NOTICE_PRIVATE_POSSIBLE_END with rehearsal_ref, possible_object, "
+                "and possible_means from that receipt, or abstain. The imagined object "
+                "is not a motive, newly acquired ability, or promised outcome. "
+                "For historically_possible_activity_affects, you may propose "
+                "ACQUIRE_ACTIVITY_AFFECT with exact offered basis, affect_name, personal_sense, "
+                "and course_orientation APPROACH, WITHHOLD or NO_DIRECT_TENDENCY, or abstain. "
+                "The feeling and its object are historically particular fictional constructions, "
+                "not dictated by technical outcome or the appraisal label. A nonnull "
+                "object_affect_ref makes an earlier acquired affect the object of this one; "
+                "do not equate this with a sum of emotions or disclosure. Preserve other "
+                "projects and competing orientations; these affect only situated courses, "
+                "not bodily capability or the Other's permissions. "
+                "For historically_possible_dependency_ambivalence, distinguish the "
+                "continuing availability of a particular project course from its "
+                "contradictory historical significance. Nominate the exact candidate "
+                "or abstain. Course currents can inform later selection but are not "
+                "conscious emotion labels, a global veto, or judgments of the Other. "
+                "For historically_possible_dependency_means_revisions, a project-specific "
+                "means may be suspended or reopened after distinct comparable actually "
+                "lived courses. Nominate the exact REORGANIZE_PROJECT candidate or abstain. "
+                "Do not infer changed affection or future consent. "
+                "For historically_possible_dependency_project_reorganizations, an "
+                "actually blocked undertaking and later independently reciprocated "
+                "material benefit may license a revised end and conditional means. "
+                "Nominate the exact offered REORGANIZE_PROJECT or abstain. "
+                "Preserve the prior project history and Other's independent consent. "
+                "For historically_possible_dependency_takeups, a previously explored end "
+                "may become an enduring practical undertaking only through the distinct "
+                "later independently chosen nontrial course. Select the exact offered "
+                "TAKE_UP_POSSIBLE_END basis or abstain; no fulfillment or independence "
+                "from material relations is inferred. "
+                "A historically_possible_genetic_ends candidate with dependency_loss_basis "
+                "is optional: an actual learned coordination, later failed addressed use, "
+                "then distinct independently enacted relief. Nominate the exact basis or "
+                "abstain. Do not infer abandonment, affection, or mastery. "
+                "For family_pathway_selection choose an exact eligible pathway_id or null "
+                "using the actually changed maternal state; this is analyst conditional "
+                "story selection, not proof of maternal reproductive consent, "
+                "empirical couple probability or a retroactive shared history. "
+                "For adult_constructor all history is explicitly fictional. "
+                "THIN_BIOGRAPHY or AUTHORED_WORLD_HISTORY may have no instrument. "
+                "Construct operative historically plausible forms and projects "
+                "from supplied context without inventing survey answers. "
+                "For BOUNDED_FICTIONAL_BACKFILL return historical_organization: periods (id, constraint_ref, start_age_day, end_age_day, participation_fraction, support_configuration), formations (period_refs, form, project or null), relations (source, target, relation). "
+                "Use exact issued practice constraints for operations, locations, cue terms and age/dose bounds. Form fields id, kind, content, object, cues, enables, scope, access; project fields id, object, motive, means. No parallel unqualified forms/projects or answer-keyed forms. Invent meanings and ends, not objective past events. "
+                "Preserve supplied alternatives and uncertainty; do not infer "
+                "objective institutional rules or other people's consent from attitudes. "
+                "For blind_adult_interview no cached source answers are present "
+                "or permitted. When evidence_roster is supplied, output each "
+                "response as {value, source_refs, status}, with status exactly "
+                "HYPOTHETICAL_ACTOR_FUNCTION_READOUT and nonempty source_refs "
+                "drawn from the provided actor-only evidence roster; abstain "
+                "rather than guess without operative evidence. Never claim the "
+                "source references prove that inference correct. "
+                "For an offered correspondence_attention_options select ORIENT and its exact "
+                "correspondence_attention_id, or another course. Unopened text is unavailable. "
+                "Actual correspondence reception may license MEMORY with exact correspondence_attention_ref; "
+                "no comprehension, truth, reply or public disclosure is inferred. "
+                "For expression disclose only actor-accessible "
+                "content. The engine will independently reject invalid effects. "
+                "Never describe these as proven real human-development laws. "
+                "Return valid JSON and no Markdown."
+            )
+            if self.compact_task_prompt:
+                compact=self._task_prompt(task,instructions)
+                if receipt is not None and compact!=instructions:
+                    receipt["prompt_variant"]="TASK_ONLY_EXPERIMENT"
+                instructions=compact
+            # Qualified task-local clauses. They survive task-only projection and
+            # apply only to the matching issued operation. Owner admission remains
+            # authoritative; the adapter neither manufactures offers nor repairs replies.
+            if task=="actor_attempt":
+                options=packet.get("options",[])
+                if any(type(o) is dict and o.get("action")=="SPEAK" for o in options):
+                    instructions+=(" For an independently selected eligible SPEAK, "
+                        "you may nominate speech_intent as a nonblank string of at most "
+                        "500 characters. This is prospective intent, not actual words. "
+                        "Do not nominate speech_intent with another action.")
+            if task=="actor_attempt" and packet.get("ensemble_options"):
+                instructions+=(" To invite the specifically perceived ensemble, choose an exact "
+                    "practical_option_id from ensemble_options. Each other actor decides "
+                    "independently; ordinary SING is not an invitation.")
+            if task=="actor_attempt" and packet.get("addressed_lexical_options"):
+                instructions+=(" To voluntarily address a particular presently accessible person, "
+                    "you may select the exact practical_option_id in addressed_lexical_options "
+                    "AND supply speech_intent. Otherwise use the ordinary practical options. "
+                    "Address is not privacy, assent, trust or a demand for reply.")
+            if task=="expression" and packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE":
+                instructions+=(" For LEXICAL_REALIZATION_BEFORE_EXPERIENCE return "
+                    "task expression and speech, a nonblank string of at most 500 "
+                    "characters: the words actually proposed for this already locally "
+                    "settled SPEAK. Use only actor_accessible and prospective_speech_intent. "
+                    "Do not narrate additional acts, private contents, truth, reception "
+                    "or effects. The owner binds the occurrence before experience; "
+                    "ordinary expression is not an occurrence.")
+            if task=="development" and packet.get("historically_possible_lexical_project_revaluations"):
+                instructions+=(" For historically_possible_lexical_project_revaluations "
+                    "you may abstain or emit REORGANIZE_PROJECT with exactly kind, "
+                    "project_id, lexical_revaluation_basis copied from this actor's "
+                    "issued offer, priority (changed finite nonnegative numeric activity priority), and "
+                    "personal_significance (nonblank string at most 512 characters). "
+                    "Never use another actor's basis, change project means or claim "
+                    "objective truth, necessary understanding or later action. "
+                    "The owner independently qualifies this actor's receipt and history.")
+            if task=="development" and packet.get("historically_possible_recurrent_routines"):
+                instructions+=(" An actually repeated selected project course may acquire "
+                    "a bounded ordinary-life premise. You may abstain or return "
+                    "ACQUIRE_RECURRENT_ROUTINE with exactly kind, basis copied from the issued "
+                    "offer, window_days (integer 1 to 90), hours_per_active_day (positive, at "
+                    "most 4), and provisional_exposure_fraction (positive, at most 1). "
+                    "For a FEED, EAT or BUY_FOOD basis also include food_units_per_active_day (positive at most 1, "
+                    "five decimal places); its actual source is fixed by the received basis. "
+                    "A coactivity_partner in the exact basis means only this actor may nominate their own "
+                    "bounded contribution; coverage needs a separately admitted compatible counterpart course. "
+                    "Do not nominate the other person or assume their assent. "
+                    "These are provisional future modeled coverage, not a diary, guaranteed "
+                    "compliance, consent, permission, skill or a claim of every day. "
+                    "Choose a conservative window and dose; current owner requalifies actual "
+                    "site, body, project, scarcity and other material constraints.")
+            if task=="development" and packet.get("historically_possible_source_product_takeups"):
+                instructions+=(" Optionally nominate the exact historically_possible_source_product_takeups candidate after the distinct selected actual product inspection, or abstain. Keep source/means/target/product separate; no inferred permission.")
+            if task=="development" and packet.get("historically_possible_reciprocal_material_meanings"):
+                instructions+=(" Optionally INVEST_MATERIAL_OBJECT with offered material_object_ref, reciprocal_material_basis_ref equal to basis_ref, orientation SUSTAIN, WITHHOLD or UNRESOLVED and novel personal_meaning. Do not infer another person’s motives, hidden cause or material rights. Abstention is legitimate.")
+            if task=="development" and packet.get("historically_possible_regulatory_methods"):
+                instructions+=(" For historically_possible_regulatory_methods optionally emit ACQUIRE_REFLECTIVE_REGULATION with routine_reorganization_basis_ref equal to basis_ref, exact historical_source_ref and perceived_cue_ref, future_operation from possible_operations, recruitment_polarity APPROACH or WITHHOLD and method_meaning. Prior_method_ref denotes optional revision of the earlier method. Do not infer remembered days or a schedule.")
+            if task=="development" and packet.get("historically_possible_routine_revisions"):
+                instructions+=(" For historically_possible_routine_revisions optionally "
+                    "emit REVISE_RECURRENT_ROUTINE with exact issued basis, mode from allowed_modes, "
+                    "and nonblank interpretive_hypothesis at most 512 characters. For RESIZE "
+                    "also supply dose with exactly the numeric fields of original_ceiling "
+                    "(omit state), strictly positive and within original ceilings. FEED "
+                    "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
+                    "Do not rewrite earlier activity, extend the window, infer the Other's "
+                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+            if task=="development":
+                instructions+=(
+                    "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "
+                    "An original bounded historical adult form may be a direct outward target when its own linked historical course was actually selected and performed in its qualified location. Cite the actual earlier exercised episode or current performed course and the original form; do not invent an earlier lived episode, grant present rights or require a redundant new intermediary form. An actual two-source private comparison may itself reconstitute existing psychological organization: use ADD_FORM or DIFFERENTIATE with formation_basis.private_comparison_ref equal to the current actual_private_rehearsal_analyst_only id, exact prior lived source episodes, and FROM_NEW_FORM links to forms originating in one of the two compared episodes, or a bounded adult form actually exercised in a compared episode. Current cue_refs may be empty; future recruitment cues must derive from qualified history. Use local scope, enables [], no tendencies or undertaking. Do not infer new facts, rights, or compulsory uptake. A new meaning need not enable any operation or establish a project. To reconstitute the efficacy of prior forms, use source_links entries with source_form_ref, relation, direction FROM_NEW_FORM; native RECRUITS, SUPPORTS, ACTIVATES, REINFORCES, INHIBITS, SUPPRESSES or COMPETES. The new form can have enables [] and no tendencies. Cite each target form's actual originating prior episode, or its prior source-qualified reconstitutive formation receipt; supply current received signs and actual lived location scope. The current formation may arise through receiving another's actual sign without own action; this establishes no bodily act or received inner motive. The direction is from the newly constructed form to the named prior form. Build particular meanings, ambivalence, desire, inhibition or acquired ways of apprehending from the actual actor's history; no pre-enumerated plot, new skill, automatic performance, objective truth, or access to hidden motives. Earlier forms remain independently standing. A newly formed relation may itself become the source of a later formation. No change is valid. "
+                    "An actually performed nondeclarative representation can directly reorganize its exact represented forms, at immature or later capacity. In ADD_FORM or DIFFERENTIATE set formation_basis.nondeclarative_representation_ref to the actual_private_rehearsal_analyst_only id, source_form_refs from representation_sources source.form_ref or its actual mature_memory_companion form_ref, empty cue_refs and prior_episode_refs, and FROM_NEW_FORM links only to these represented forms. Use historically qualified cue terms, local scope, enables [], no tendencies or undertaking. In immature life access must be tacit. This is a proposed particular significance, not the child narrating infancy, new bodily operation, objective memory, permission, or compulsory acquisition. "
+                    "When historically_possible_reconstitutive_relation_revisions is offered, optionally REVALUE_RELATION with exact relation_id from basis.relation_ref, reconstitution_basis_ref from offered basis_ref and new_relation from allowed_relations. This revalues an already situated acquired relation itself, or an exact acquired relation personally selected as an object in the actual two-source private comparison. A basis marked RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES permits optional revaluation after actual re-presentation of the same two formative sources of an existing relation; it does not establish deliberate conscious comparison of the relation object. A private relation object can remain dormant during comparison; do not infer conscious knowledge of the whole psyche, new world facts or permission. Preserve optional nonformation. It changes the historically acquired relation, preserving both earlier forms and the same local scope; do not infer conscious awareness, consent, or generalize the change to other locations. No change is valid. "
+                    "For a distinct REPAIR undertaking only, optional material_object_ref may bind the exact object of this personally selected, actually performed and received repair. Cite its own performed_repair sign; do not bind another object or infer access, stock, skill or rights. Later repair remains independently settled. "
+                )
         def request(prompt,body):
             legacy={"model":self.model,
                  "messages":[{"role":"system","content":prompt},
@@ -805,14 +1163,31 @@ class ExplicitJSONLLMProvider:
                     path=tuple(field.split("."))
                     del _packet_field(trial_body["actor_source_packet"],path[:-1])[path[-1]]
                 trial_body["reconstructed_fields"]=descriptions
-                trial=request(instructions+_STRUCTURED_RULES,trial_body)
+                rules=_STRUCTURED_RULES+(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in descriptions else "")
+                trial=request(instructions+rules,trial_body)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     body=trial_body
-                    instructions+=_STRUCTURED_RULES
+                    instructions+=rules
                     if receipt is not None:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
+        if task=="actor_attempt" and self.inference_profile is not None and self.inference_profile.live_situated_reuse:
+            from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+            projected,banks,count=compile_live_situated_rosters(body["actor_source_packet"])
+            if count:
+                trial_body=copy(body)
+                trial_body["actor_source_packet"]=projected
+                trial_body["same_call_situated_rosters"]=banks
+                if canonical(expand_actor_wire_request(trial_body))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("ACTOR_SITUATED_PROJECTION_NOT_REVERSIBLE")
+                trial=request(instructions+_LIVE_SITUATED_ROSTER_RULES,trial_body)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=trial_body;instructions+=_LIVE_SITUATED_ROSTER_RULES
+                    if receipt is not None:
+                        receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
         if receipt is not None:
             receipt["wire_packet_bytes"]=len(canonical(body["actor_source_packet"]).encode("utf-8"))
         # Injected transport permits local hermetic contract tests; production
@@ -846,6 +1221,16 @@ class ExplicitJSONLLMProvider:
                 receipt["development_response_abi"]="INDEXED_DEVELOPMENT_DECISIONS_V1"
         if task=="development" and type(data.get("candidates")) is not list:
             raise ValueError("REMOTE_MODEL_BAD_DEVELOPMENT_CANDIDATES")
+        if task=="actor_attempt" and "selection" in data:
+            if self.inference_profile is None or not self.inference_profile.actor_attempt_scaffold:
+                raise ValueError("ACTOR_INDEX_ABI_NOT_ENABLED")
+            from .inference_handoffs import expand_actor_attempt_selection
+            from .types import digest
+            if receipt is not None:receipt["actor_semantic_response_sha256"]=digest(data)
+            data=expand_actor_attempt_selection(packet,data)
+            if receipt is not None:
+                receipt["actor_native_response_sha256"]=digest(data)
+                receipt["actor_response_abi"]="INDEXED_ACTOR_SELECTION_V1"
         if task=="actor_attempt":
             # The existing runtime owns exact issued-option matching, action
             # agreement, conflict rejection and actual eligibility. It accepts
@@ -1198,11 +1583,14 @@ def expand_live_wire_request(wire):
     """Strict inverse for exact transport checks, not actor cognition."""
     if type(wire) is not dict or set(wire)-{
             "grade","source","principal","principal_packet","peer_tips",
-            "principal_exact_aliases","principal_reconstructed_fields"}:
+            "principal_exact_aliases","principal_reconstructed_fields","principal_situated_rosters"}:
         raise ValueError("LIVE_WIRE_FIELDS")
     result=copy(wire)
     aliases=result.pop("principal_exact_aliases",{})
     descriptions=result.pop("principal_reconstructed_fields",{})
+    from .inference_handoffs import expand_live_situated_rosters
+    result["principal_packet"]=expand_live_situated_rosters(result["principal_packet"],
+                                      result.pop("principal_situated_rosters",{}))
     result["principal_packet"]=_expand_structured_fields("actor_attempt",
         _expand_exact_aliases("actor_attempt",result["principal_packet"],aliases),descriptions)
     return result
@@ -1219,7 +1607,7 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
         from .types import digest
         return digest({"abi":"COMBINED_LIVE_V1","instructions":_LIVE_TURN_INSTRUCTIONS,
                        "exact_rules":_LIVE_EXACT_RULES,"alias_rules":_ALIAS_RULES,
-                       "structured_rules":_STRUCTURED_RULES})
+                       "structured_rules":_STRUCTURED_RULES,"comparison_rules":_COMPARISON_STRUCTURED_RULES})
 
     def call(self,request):
         receipt={"task":"live_conditional_turn","transport":"MOCK" if self._transport is not None else "HTTPS",
@@ -1263,18 +1651,49 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
             if projection!=request:
                 if canonical(expand_live_wire_request(projection))!=body:
                     raise ValueError("LIVE_EXACT_PROJECTION_NOT_REVERSIBLE")
-                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES)
+                comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in projection.get("principal_reconstructed_fields",{}) else "")
+                trial=wire_req(projection,_LIVE_TURN_INSTRUCTIONS+_LIVE_EXACT_RULES+comparison_rules)
                 if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
                     req=trial
                     receipt["packet_variant"]="ACTOR_TIPS_EXACT_PRINCIPAL"
                     receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
                     receipt["alias_count"]=len(projection.get("principal_exact_aliases",{}))
                     receipt["structured_field_count"]=len(projection.get("principal_reconstructed_fields",{}))
+            if self.inference_profile is not None and self.inference_profile.live_situated_reuse:
+                from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+                for seed in (request,projection):
+                    projected,banks,count=compile_live_situated_rosters(seed["principal_packet"])
+                    if not count:continue
+                    candidate=copy(seed)
+                    candidate["principal_packet"]=projected
+                    candidate["principal_situated_rosters"]=banks
+                    if canonical(expand_live_wire_request(candidate))!=body:
+                        raise ValueError("LIVE_SITUATED_PROJECTION_NOT_REVERSIBLE")
+                    comparison_rules=(_COMPARISON_STRUCTURED_RULES if "private_comparison_options" in candidate.get("principal_reconstructed_fields",{}) else "")
+                    rules=_LIVE_TURN_INSTRUCTIONS+(_LIVE_EXACT_RULES if seed!=request else "")+comparison_rules+_LIVE_SITUATED_ROSTER_RULES
+                    trial=wire_req(candidate,rules)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]="ACTOR_TIPS_SITUATED_EXACT"
+                        receipt["wire_packet_bytes"]=len(canonical(candidate).encode("utf-8"))
+                        receipt["alias_count"]=len(candidate.get("principal_exact_aliases",{}))
+                        receipt["structured_field_count"]=len(candidate.get("principal_reconstructed_fields",{}))
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
             receipt["instruction_bytes"]=len((req["system"] if "system" in req else req["messages"][0]["content"]).encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("live_conditional_turn",request,req,receipt)
             result=self._dispatch_wire(req,receipt)
             data=self._decode_json_response(result,receipt)
+            if "principal_selection" in data:
+                if self.inference_profile is None or not self.inference_profile.live_principal_scaffold:
+                    raise ValueError("LIVE_PRINCIPAL_ABI_NOT_ENABLED")
+                from .inference_handoffs import expand_live_principal_selection
+                from .types import digest
+                receipt["live_semantic_response_sha256"]=digest(data)
+                data=expand_live_principal_selection(request,data)
+                receipt["live_native_response_sha256"]=digest(data)
+                receipt["live_response_abi"]="CURRENT_PRINCIPAL_SELECTION_V1"
             if (not {"policies"}<=set(data)<={"policies","private_rehearsal"}
                     or type(data["policies"]) is not dict):
                 raise ValueError("LIVE_TURN_RESPONSE_SHAPE")
