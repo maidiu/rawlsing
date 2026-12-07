@@ -11,7 +11,7 @@ ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_on
     "exact_analytic_domain_index","possible_ends","recent_lived_source_refs","accessible_memory_projection",
     "body","location","role","age_days","situated_wire_values"))
 PREVIOUS=frozenset(("events","batch_id","history_hash","event_ids"))
-TIP=frozenset(("situated","accessible","options","private_rehearsal_options","possible_end_trials",
+TIP=frozenset(("situated","accessible","options","private_rehearsal_options","private_comparison_options","possible_end_trials",
     "focal_encounter_options","undertaking_attention_options","correspondence_attention_options",
     "historical_psychodynamic_context","selected_constitution","actor","current_situated"))
 NESTED={"context":CONTEXT,"context.actor_contexts":ACTOR,"previous":PREVIOUS,
