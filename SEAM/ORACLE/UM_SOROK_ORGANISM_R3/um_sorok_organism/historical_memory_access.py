@@ -75,7 +75,7 @@ def _inspection(actor, event, experience, option, cue, obj):
     return ep, observed
 
 
-def possible_memory_reaccess(actor, experience, event_ref):
+def _existing_memory_reaccess(actor, experience, event_ref):
     """Offer only opaque qualified source handles, never inaccessible content."""
     if experience.get('own_action') in ('ORIENT','WAIT'):
         return possible_compared_memory_reaccess(actor,experience,event_ref)
@@ -113,6 +113,12 @@ def possible_memory_reaccess(actor, experience, event_ref):
             'current_encounter_ref':inspection[1]['id'],'location':inspection[0]['location']}})
         if len(out) >= 8:break
     return out
+
+
+def possible_memory_reaccess(actor, experience, event_ref):
+    """Retain older offers; renewed own attempts use the same transition owner."""
+    return (_existing_memory_reaccess(actor,experience,event_ref)+
+            _possible_attempt_memory_reaccess(actor,experience,event_ref))[:8]
 
 
 def admit_memory_reaccess(actor,experience,event_ref,candidate):
@@ -270,12 +276,84 @@ def _private_product_restore_basis(actor,memory,loss,event,experience):
             'no_recovered_content_or_world_fact_inferred':True}
 
 
+def _attempt_course(actor,event,experience):
+    """Exact selected single project course, not an inferred motive or object.
+
+    Repetition of operation and named project in the same site, with the same
+    addressed party where one was selected, is a bounded occasion for access.
+    It is not evidence of identical objects, successful performance, or recall.
+    """
+    from .reflective_regulation import _lived_attempt_memory_witness
+    w=_lived_attempt_memory_witness(actor,actor['id'],{'origin':[event],'experience':experience})
+    if not w:return None
+    e=_one(actor.get('lived_genesis_episodes',[]),id=w['episode_ref'],event_ref=event,experience_ref=experience)
+    p=_one(actor.get('evidence_paths',[]),event=event,experience_ref=experience)
+    part=_one(actor.get('participation_history',[]),actor=actor['id'],event_ref=event,experience_ref=experience)
+    if not e or not p or not part:return None
+    refs=e.get('selected_project_refs')
+    if (not isinstance(refs,list) or len(refs)!=1 or not isinstance(refs[0],str)
+            or p.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+            or p.get('selected_project_refs')!=refs or p.get('selected_project_ref')!=refs[0]
+            or e.get('selected_practical_option_ref')!=w['option_ref']
+            or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e.get('selected_possible_end_trial_ref') is not None
+            or type(e.get('clock')) is not int or not isinstance(e.get('location'),str)
+            or e.get('selected_addressed_party_ref')!=part.get('own_selected_addressed_party_ref')):return None
+    return {'witness':w,'clock':e['clock'],'location':e['location'],'project_ref':refs[0],
+            'operation':w['operation'],'addressed_party_ref':e.get('selected_addressed_party_ref')}
+
+
+def _attempt_origin(actor,memory):
+    from .reflective_regulation import lived_attempt_memory_standing
+    w=memory.get('lived_attempt_memory')
+    if not isinstance(w,dict) or not lived_attempt_memory_standing(actor,actor['id'],memory):return None
+    return _attempt_course(actor,w['event_ref'],w['experience_ref'])
+
+
+def _attempt_restore_basis(actor,memory,loss,event,experience):
+    old=_attempt_origin(actor,memory);new=_attempt_course(actor,event,experience)
+    if not old or not new:return None
+    c=loss.get('basis',{}).get('current_clock')
+    if (type(c) is not int or not old['clock']<c<new['clock']
+            or any(old[k]!=new[k] for k in ('location','project_ref','operation','addressed_party_ref'))):return None
+    return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+            'previous_transition_digest':digest(loss),'lived_attempt_origin_digest':digest(memory['lived_attempt_memory']),
+            'original_course':old,'renewed_course':new,'current_event_ref':event,
+            'current_experience_ref':experience,'current_clock':new['clock'],
+            'no_identical_object_outcome_or_accurate_recall_inferred':True}
+
+
+def _possible_attempt_memory_reaccess(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('participated') is not True
+            or experience.get('status') not in ('PERFORMED','PARTIAL','BLOCKED')):return []
+    out=[]
+    for m in actor.get('memories',[]):
+        ts=m.get('accessibility_transitions',[])
+        if (not m.get('lived_attempt_memory') or m.get('status')!='ACTOR_INACCESSIBLE'
+                or m.get('retention_state')!='RETAINED' or not _is_comparison_access(m)
+                or _comparison_access_chain(actor,m,experience['clock'])!='INACCESSIBLE'):continue
+        b=_attempt_restore_basis(actor,m,ts[-1],event_ref,experience['ref'])
+        if (b and b['current_clock']==experience['clock'] and b['renewed_course']['operation']==experience.get('own_action')
+                and b['renewed_course']['witness']['witness']['own_status']==experience['status']):out.append({'kind':'ACCESS_RESTORE','basis':b})
+    return out
+
+
 def _comparison_loss_basis(actor,memory,rec,previous):
     from .reflective_regulation import private_comparison_standing
     if not private_comparison_standing(actor,actor['id'],rec):return None
     sources=[s for s in rec['comparison_sources'] if s['option'].get('memory_ref')==memory['id']]
     if len(sources)!=1:return None
     opt=sources[0]['option']
+    if memory.get('lived_attempt_memory'):
+        origin=_attempt_origin(actor,memory);r=_settled(actor,rec.get('event_ref'),rec.get('experience_ref'),'WAIT')
+        if (not origin or not r or r[1]['clock']!=rec.get('clock') or origin['clock']>=rec['clock']
+                or rec.get('actor')!=actor['id'] or opt.get('lived_attempt_memory')!=memory['lived_attempt_memory']
+                or type(opt.get('as_of_clock')) is not int or opt['as_of_clock']+1!=rec['clock']):return None
+        return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+                'previous_transition_digest':digest(previous) if previous else None,
+                'comparison_ref':rec['id'],'comparison_digest':digest(rec),'comparison_source_digest':digest(sources[0]),
+                'lived_attempt_origin_digest':digest(memory['lived_attempt_memory']),
+                'current_event_ref':rec['event_ref'],'current_experience_ref':rec['experience_ref'],'current_clock':rec['clock']}
     product=memory.get('private_product_memory')
     if not product and not any(k in opt for k in ('affective_motif_object','lived_affect_object','relation_object')):return None
     private=(_private_product_origin(actor,memory) if product else
@@ -301,6 +379,8 @@ def _comparison_loss_basis(actor,memory,rec,previous):
 
 
 def _comparison_restore_basis(actor,memory,loss,event,experience):
+    if memory.get('lived_attempt_memory'):
+        return _attempt_restore_basis(actor,memory,loss,event,experience)
     if memory.get('private_product_memory'):
         return _private_product_restore_basis(actor,memory,loss,event,experience)
     if memory.get('private_motif_memory'):
@@ -372,6 +452,7 @@ def possible_compared_memory_reaccess(actor,experience,event_ref):
     out=[];clock=experience['clock']
     for m in actor.get('memories',[]):
         ts=m.get('accessibility_transitions',[])
+        if m.get('lived_attempt_memory'):continue
         if bool(m.get('private_motif_memory') or m.get('private_product_memory'))!=(experience.get('own_action')=='WAIT'):continue
         if (m.get('status')!='ACTOR_INACCESSIBLE' or m.get('retention_state')!='RETAINED'
                 or not _is_comparison_access(m) or _comparison_access_chain(actor,m,clock)!='INACCESSIBLE'):continue
