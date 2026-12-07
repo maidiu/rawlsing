@@ -1,0 +1,27 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R19",
+  "base_carrier_commit": "25ae7d0cc2425a1488312d9baf382b89cdb25081",
+  "base_replay_index": "H01_RESIDUAL_R18/REPLAY.json",
+  "base_package_sha256": "8f8babe4f864169279f4d4932b097f6a037d89b014bfc5e362c7d2e3cedb00cc",
+  "base_manifest_sha256": "d1991aa37269d1ab930427a7f7a55e2347b333263225943ea4caf8a5c77dbe35",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R19_replay_inputs.zip",
+    "bytes": 16715,
+    "sha256": "8234b19c3398727301a32e8bc7112477945dfaad811e24fd0fa2630447289f2c",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 16715,
+        "git_blob": "2033217aca5d068dc7205ab5b1f858c8c58f6a34"
+      }
+    ]
+  },
+  "successor_package_sha256": "15a36aa27ef4cd5f36c57e876a83b4be2fa11c54252608696a27ec7f912a6150",
+  "successor_manifest_sha256": "578032f415282aba0929830cece0cc4481c9810148f9dee279e792bb0d9c3502",
+  "successor_db_sha256": "38bf7c93df562114d93289bbc75e941d06cbb439d86670bf66feed527bb759e0",
+  "bytes": 78807183,
+  "payloads": 1075,
+  "invocation": "Reconstruct R18 per REPLAY.json; extract authenticated R18. Authenticate inputs-000.bin and extract into working directory. Run python -B apply_h01_residual_r19.py . successor.zip. Verify hashes.",
+  "verification": "Two byte-identical local reconstructions; historical evidence retrieved, no new full historical runtime execution. Hosted/other-account replay unverified."
+}
