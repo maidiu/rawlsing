@@ -111,7 +111,7 @@ jobs:
           python-version: '3.12'
       - name: Exact joined source and inherited courts
         env:
-          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH
+          PYTHONPATH: ${{ github.workspace }}/SEAM/ORACLE/UM_SOROK_ORGANISM_R3:${{ github.workspace }}/SEAM/NEIGHBORMULCH/tests:${{ github.workspace }}/SEAM/NEIGHBORMULCH:${{ github.workspace }}/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1:${{ github.workspace }}/WORKER_RETURNS/SOROK-P5-CONTINUOUS-EXPERIENCE-R1:${{ github.workspace }}/WORKER_RETURNS/SOROK-P4-CORE-LOOP-R1
           MODE: ${{ matrix.mode }}
           SUITE: ${{ matrix.suite }}
         run: |
