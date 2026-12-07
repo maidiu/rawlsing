@@ -264,7 +264,56 @@ ATTENTION_MEMORY_CONSTRUCTS = {
 # sign during actual exercise. This is a narrow semantic carrier for
 # ordinary material/cultural exercise, not a new source or form owner.
 MATERIAL_EXERCISE_OPERATIONS = frozenset(("INSPECT","TURN_OBJECT","MARK_OBJECT"))
-RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM")
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"MATERIAL_EXERCISE_FORM","PRIVATE_PRODUCT_MEMORY")
+
+def private_product_memory_candidate(packet,v,m):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+    offer=packet.get("historically_possible_private_product_memory")
+    if (e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or rec.get("private_activity_not_new_world_event") is not True
+            or rec.get("no_new_perception_skill_or_permission") is not True
+            or not _current_actual_comparison(packet,rec.get("id"))
+            or not text(rec.get("imagined_content"),512)
+            or type(offer) is not dict or offer!={"kind":"MEMORY","private_product_ref":rec["id"],
+                                                "content":rec["imagined_content"]}
+            or not subset(offer,m)):return None
+    # The product already exists as a private act; only optional retention
+    # is nominated. Its content is not another semantic opportunity.
+    return {**detached(offer),"cue_terms":detached(v["cue_terms"])}
+
+
+MEMORY_ACCESS_OFFERS={
+    "historically_possible_memory_access_decreases":"ACCESS_DECREASE",
+    "historically_possible_memory_reaccess":"ACCESS_RESTORE",
+}
+
+def exact_memory_access_candidate(field,q,packet):
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id");b=q.get("basis",{})
+    event=packet.get("evidence_path",{}).get("event")
+    if (not text(a) or e.get("actor")!=a or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or q.get("kind")!=MEMORY_ACCESS_OFFERS[field] or type(b) is not dict or b.get("actor")!=a
+            or not text(b.get("memory_ref"),512)):return None
+    if "private_product_origin_digest" in b or "private_origin_digest" in b:
+        if (e.get("own_action")!="WAIT" or b.get("current_event_ref")!=event
+                or b.get("current_experience_ref")!=e.get("ref") or b.get("current_clock")!=e.get("clock")):return None
+        rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+        if q["kind"]=="ACCESS_DECREASE":
+            if (not _current_actual_comparison(packet,b.get("comparison_ref"))
+                    or b.get("comparison_digest")!=digest(rec)):return None
+            matches=[s for s in rec["comparison_sources"] if type(s) is dict and
+                     s.get("option",{}).get("memory_ref")==b["memory_ref"]]
+            if len(matches)!=1 or b.get("comparison_source_digest")!=digest(matches[0]):return None
+        elif "private_product_origin_digest" in b:
+            if (not _current_actual_comparison(packet,b.get("current_comparison_ref"))
+                    or b.get("current_receipt_digest")!=digest(rec)
+                    or any(s.get("option",{}).get("memory_ref")==b["memory_ref"] for s in rec["comparison_sources"])):return None
+        else:
+            current=current_nondeclarative_sources(packet)
+            if (current is None or b.get("current_representation_ref")!=current[0]["id"]
+                    or b.get("current_receipt_digest")!=digest(current[0])):return None
+    return detached(q)
+
 
 def material_exercise_meaning_check(v,m):
     require(exact_keys(v,("form",)) and exact_keys(m,("operation",),("material_object_ref",))
@@ -312,6 +361,11 @@ def receipt_construct_check(rule):
     require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
     if kind=="MATERIAL_EXERCISE_FORM":
         material_exercise_meaning_check(v,m);return
+    if kind=="PRIVATE_PRODUCT_MEMORY":
+        require(exact_keys(v,("cue_terms",)) and type(v["cue_terms"]) is list and len(v["cue_terms"])<=12
+                and all(text(t,80) for t in v["cue_terms"]) and set(m)<={"private_product_ref"}
+                and all(text(t,512) for t in m.values()),"GEN_PRIVATE_PRODUCT_MEMORY")
+        return
     _,_,_,fields=ATTENTION_MEMORY_CONSTRUCTS[kind]
     require(set(m)<=fields and all(text(x,512) for x in m.values())
             and exact_keys(v,("content","cue_terms")) and text(v["content"])
@@ -324,6 +378,7 @@ def receipt_construct_candidate(rule,packet):
     if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
     if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
     if kind=="MATERIAL_EXERCISE_FORM":return material_exercise_candidate(packet,v,m)
+    if kind=="PRIVATE_PRODUCT_MEMORY":return private_product_memory_candidate(packet,v,m)
     if kind in ATTENTION_MEMORY_CONSTRUCTS:
         selected_key,native_key,analyst_key,_=ATTENTION_MEMORY_CONSTRUCTS[kind]
         selection=e.get("own_practical_selection") or {}
@@ -572,6 +627,9 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in MEMORY_ACCESS_OFFERS:
+                require("construct" not in rule and "resolver" not in rule and not rule.get("augment"),
+                        "GEN_MEMORY_ACCESS_EXACT_ONLY")
             if "resolver" in rule:
                 require(rule["offer"]=="historically_possible_plural_care" and
                         rule["resolver"]=="EXISTING_PLURAL_CARE_SOURCE_RESOLUTION" and
@@ -1579,6 +1637,12 @@ class ConditionalPolicy:
                         c={"kind":"TAKE_UP_POSSIBLE_END","possible_end_ref":q["possible_end_ref"],
                            "later_perceived_cue_ref":q["later_perceived_cue_ref"],
                            "incidental_takeup_basis":q,**detached(extra)}
+                    elif rule["offer"] in MEMORY_ACCESS_OFFERS:
+                        c=exact_memory_access_candidate(rule["offer"],q,packet)
+                        if c is None:
+                            self.routes["memory_access_offer_unmet"]+=1
+                            continue
+                        self.routes["memory_access_"+("decrease" if c["kind"]=="ACCESS_DECREASE" else "restore")+"_nominated"]+=1
                     else:c=q
                     if construct:
                         candidates.append(c);self.routes["typed_"+construct.lower()]+=1;continue

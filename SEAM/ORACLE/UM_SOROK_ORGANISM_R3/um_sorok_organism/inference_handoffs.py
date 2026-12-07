@@ -651,6 +651,19 @@ def prompt(profile, task, packet, incumbent):
             +"The mature companion concerns an actually acquired later form and its later memory, not recovered words from infancy. "
             "The native bodily and historical capacity gates remain authoritative. No obligatory formation; absence falls through.")
     incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
+    if nondecl_future or task=="development" and (packet.get("historically_possible_private_product_memory")
+            or packet.get("historically_possible_memory_access_decreases") or packet.get("historically_possible_memory_reaccess")):
+        incumbent+=("\nRECURSIVE PRIVATE PRODUCTS AND ACCESSIBILITY. After actual two-source comparison, "
+            "historically_possible_private_product_memory offers the already produced exact private meaning. "
+            +("Optional {receipt_construct:PRIVATE_PRODUCT_MEMORY,augment:{cue_terms:[...]}} retains it; "
+              "do not supply new content or invent a prior private act. " if nondecl_future or development_scaffold else
+              "Optional native MEMORY copies the exact offered private_product_ref and content and supplies cue_terms. ")
+            +"For historically_possible_memory_access_decreases or historically_possible_memory_reaccess, "
+            "choose an exact offered ACCESS_DECREASE or ACCESS_RESTORE only; conditional match can identify basis.memory_ref, "
+            "and indexed development uses EXACT with empty augment. Access loss is not destruction of the historical "
+            "organization or its already standing effects. Restoration of a private product requires a fresh qualified "
+            "comparison of its original sources, not using its own inaccessible content; private motif memory uses actual "
+            "renewed nondeclarative sources. No inferred truth, recovered content, obligation or new right.")
     if nondecl_future or task=="development" and (packet.get("actual_private_rehearsal_analyst_only") or {}).get("representation_sources"):
         incumbent+=("\nNONDECLARATIVE GRAPH RECONSTITUTION. Only after actual owner-performed representation, "
             "optional {private_construct:RECONSTITUTE_NONDECLARATIVE,augment:{operation?:ADD_FORM|DIFFERENTIATE,"
@@ -1759,6 +1772,8 @@ _EXACT_DEVELOPMENT_OFFERS=(
     "historically_possible_relief_reconstitution",
     "historically_possible_provisioning_reorganizations",
     "historically_possible_commons_provisioning_reorganizations",
+    "historically_possible_memory_access_decreases",
+    "historically_possible_memory_reaccess",
 )
 
 def development_offer_contract(packet):
