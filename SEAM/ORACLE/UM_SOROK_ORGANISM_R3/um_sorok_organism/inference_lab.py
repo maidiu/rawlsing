@@ -1147,6 +1147,11 @@ def _continuation_counts(raw,kind):
 def _constitutive_group():
     return {"committed_operations":0,"held_or_unresolved_operations":0,
         "elapsed_owner_clock_ticks":0,"interval_bearing_operations":0,
+        "material_interval_segments":0,"material_interval_clock_ticks":0,
+        "material_active_segments_clock_ticks":0,"material_no_active_process_clock_ticks":0,
+        "material_reported_withholding_segments_clock_ticks":0,
+        "material_active_process_rows":0,"material_withheld_process_rows":0,
+        "aggregate_practice_dose_rows":0,"aggregate_developmental_effect_rows":0,
         "actor_life_transitions":0,"distinct_primary_actors":0,
         "historical_event_remote_calls_recorded":0,
         "live_provider_reservations":0,"live_wire_attempts_known":0,
@@ -1190,6 +1195,47 @@ def _constitutive_continuation_locked(life,state):
             raise ValueError("LAB_CONSTITUTIVE_STEP_BINDING")
         seen.add(ref)
         return evt,json.loads(evt[6])["payload"]
+    def interval_tally(g,interval,before,after,readset):
+        if interval is None:return
+        if type(interval) is not dict:raise ValueError("LAB_CONSTITUTIVE_INTERVAL_SHAPE")
+        segments=interval["segments"] if set(interval)=={"segments"} else [interval]
+        if type(segments) is not list or not segments:
+            raise ValueError("LAB_CONSTITUTIVE_INTERVAL_SEGMENTS")
+        cursor=before
+        for seg in segments:
+            if type(seg) is not dict:raise ValueError("LAB_CONSTITUTIVE_INTERVAL_SEGMENT")
+            ref=seg["receipt"];evt=native_event(ref,payload=True)
+            if (ref in seen or evt[3]!="COMPRESSED_ORDINARY_LIFE" or evt[5] not in readset):
+                raise ValueError("LAB_CONSTITUTIVE_INTERVAL_RECEIPT")
+            seen.add(ref)
+            payload=json.loads(evt[6])["payload"];p=payload["period"]
+            if (canonical(p)!=canonical(seg["period"])
+                    or canonical(payload["changes"])!=canonical(seg["effects"])
+                    or payload.get("no_unwritten_microevents") is not True
+                    or p.get("resolution")!="AGGREGATE_MODELED"
+                    or p.get("cannot_warrant")!="UNRECORDED_SPECIFIC_OCCURRENCE"
+                    or type(p["start"]) is not int or type(p["end"]) is not int
+                    or p["start"]!=cursor or p["end"]!=evt[1] or p["end"]<=cursor
+                    or p["end"]>after):
+                raise ValueError("LAB_CONSTITUTIVE_INTERVAL_CHAIN")
+            duration=p["end"]-cursor;cursor=p["end"]
+            active=_evidence_count(p,"processes")
+            if active is None:raise ValueError("LAB_CONSTITUTIVE_INTERVAL_PROCESSES")
+            withheld=sum(_evidence_count(p,k) or 0 for k in
+                ("structurally_withheld_processes","bodily_withheld_processes",
+                 "situationally_withheld_processes"))
+            changes=payload["changes"]
+            if type(changes) is not dict or any(type(v) is not list for v in changes.values()):
+                raise ValueError("LAB_CONSTITUTIVE_AGGREGATE_EFFECTS")
+            g["material_interval_segments"]+=1
+            g["material_interval_clock_ticks"]+=duration
+            g["material_active_segments_clock_ticks"]+=duration if active else 0
+            g["material_no_active_process_clock_ticks"]+=0 if active else duration
+            g["material_reported_withholding_segments_clock_ticks"]+=duration if withheld else 0
+            g["material_active_process_rows"]+=active
+            g["material_withheld_process_rows"]+=withheld
+            g["aggregate_practice_dose_rows"]+=_evidence_count(p,"supported_practice_doses") or 0
+            g["aggregate_developmental_effect_rows"]+=sum(len(v) for v in changes.values())
     maximum=state["epoch"]+(1 if state["pending"] is not None else 0)
     import sqlite3
     history=groups["HISTORICAL"]
@@ -1225,6 +1271,7 @@ def _constitutive_continuation_locked(life,state):
                 history["committed_operations"]+=1
                 history["elapsed_owner_clock_ticks"]+=after["clock"]-before["clock"]
                 history["interval_bearing_operations"]+=int(o.get("interval") is not None)
+                interval_tally(history,o.get("interval"),before["clock"],after["clock"],row["readset"])
                 history["historical_event_remote_calls_recorded"]+=c["remote_calls_during_event"]
                 _constitutive_receipt_tally(history,c,effects)
     live=groups["LIVE"];path=life.directory/"live.sqlite"
@@ -1264,6 +1311,9 @@ def _constitutive_continuation_locked(life,state):
         "interpretation":{"historical_local_tasks":"LOCAL_POLICY_PROPOSALS_NOT_REMOTE_CALLS",
             "effects":"ACTUAL_OWNER_RECORDED_EFFECT_ROWS_NOT_NEW_FORM_COUNT_OR_QUALITY",
             "clock":"SUM_OF_RECEIPTED_OPERATION_SPANS_NOT_DAYS_OR_COMPLETE_WORLD_HISTORY",
+            "material_intervals":"ACTUAL_NATIVE_AGGREGATE_MODELED_PERIODS_NOT_MICROEVENTS",
+            "withholding":"REPORTED_WITHHOLDING_MAY_COEXIST_WITH_ACTIVE_PROCESS_IN_SAME_SEGMENT",
+            "aggregate_effects":"NATIVE_AGGREGATE_CHANGES_NOT_EPISODIC_MEMORY_OR_MODEL_QUALITY",
             "routes":"POLICY_NOMINATIONS_NOT_ADMISSION_OR_INDEPENDENT_OTHER_CONSENT",
             "unrecorded_activity":"NOT_INFERRED_ABSENT",
             "provider_tokens_cost":"USE_SEPARATE_BOUND_BUDGET_REPORT"}}

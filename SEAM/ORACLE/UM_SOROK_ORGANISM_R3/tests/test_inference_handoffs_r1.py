@@ -390,6 +390,19 @@ class HandoffCourt(unittest.TestCase):
         print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
 
 
+    def test_constitutive_economy_actual_distinct_life_courses(self):
+        # Existing owner courts, not parallel runtime or invented tapes.
+        import sys
+        root=Path(__file__).resolve().parents[1]
+        for p in (root,root.parents[1]/"NEIGHBORMULCH"/"tests"):
+            if str(p) not in sys.path:sys.path.insert(0,str(p))
+        from test_continuing_life_r52 import ContinuingLifeCourt
+        c=ContinuingLifeCourt()
+        c.test_matched_longer_history_selective_context_whole_wire_and_native_equality()
+        c.test_acquired_relational_contradiction_revaluation_consumed_in_live_turn()
+        c.test_R81_independent_reciprocal_routine_through_actual_checkpoint_interval_and_revision()
+        c.test_reviewed_demand_envelope_on_varying_actual_owner_courses()
+
     def test_constitutive_request_evidence_preserves_unknown_and_actor_scope(self):
         from um_sorok_organism.inference_lab import constitutive_request_evidence
         from um_sorok_organism.types import copy

@@ -249,7 +249,9 @@ class ContinuingLifeCourt(unittest.TestCase):
                     g.advance();g.finish()
                     self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()["valid"])
                     rows=wire.usage_snapshot()["receipts"]
-                    results.append({"events":rt.ledger.events(),"actors":rt.ledger.actors(),
+                    from um_sorok_organism.inference_lab import constitutive_request_evidence
+                    observed=constitutive_request_evidence("HISTORICAL",p.requests[5])
+                    results.append({"constitutive":observed,"events":rt.ledger.events(),"actors":rt.ledger.actors(),
                         "world":rt.ledger.world(),"records":rows,"retrieved":p.requests[5]["context"]["selected_exact_analytic_reads"],
                         "memories":len(rt.snapshot("worker")["memories"])})
                 finally:g.close();rt.close()
@@ -258,6 +260,14 @@ class ContinuingLifeCourt(unittest.TestCase):
             full=[r["request_bytes"] for r in a["records"]];small=[r["request_bytes"] for r in b["records"]]
             self.assertEqual(len(full),8);self.assertEqual(len(small),8)
             self.assertLess(sum(small),sum(full))
+            ea,eb=a["constitutive"]["actors"][0],b["constitutive"]["actors"][0]
+            self.assertEqual(ea["durable_domain_row_counts"],eb["durable_domain_row_counts"])
+            self.assertLess(eb["included_accessible_memories"],ea["included_accessible_memories"])
+            self.assertEqual(eb["standing_accessible_memory_count_when_explicit"],ea["included_accessible_memories"])
+            print("R14A_OLDER_HISTORY "+json.dumps({"full_included":ea["included_accessible_memories"],
+                "compact_included":eb["included_accessible_memories"],"standing_accessible":eb["standing_accessible_memory_count_when_explicit"],
+                "stored_memories":eb["durable_domain_row_counts"]["memories"],"exact_selected_reads":b["constitutive"]["selected_analyst_read_count"],
+                "full_bytes":sum(full),"compact_bytes":sum(small),"native_event_count":len(a["events"])},sort_keys=True))
             print("R54_HISTORY_CONTEXT",json.dumps({"full_bytes":sum(full),"compact_bytes":sum(small),
                 "full_by_checkpoint":full,"compact_by_checkpoint":small,"memories":a["memories"],
                 "native_events":len(a["events"]),"exact_native_history":True},sort_keys=True))
@@ -324,6 +334,15 @@ class ContinuingLifeCourt(unittest.TestCase):
                     out=session.owner_actor_beat(n,"mother")
                     self.assertEqual(out["attempt"],"REST" if nominate else "WAIT")
                     self.assertEqual(len(provider.requests),1)
+                    from um_sorok_organism.inference_lab import constitutive_request_evidence
+                    ev=constitutive_request_evidence("LIVE",provider.requests[0])
+                    current=provider.requests[0]["principal_packet"]["situated"]
+                    self.assertEqual(ev["principal"]["situated"]["inhibited"],len(current["inhibited"]))
+                    self.assertEqual(ev["principal"]["situated"]["antagonisms"],len(current["antagonisms"]))
+                    self.assertIsNone(ev["principal"]["durable_domain_row_counts"])
+                    print("R14A_REVALUATION "+json.dumps({"nominate":nominate,"actual_later_action":out["attempt"],
+                        "inhibited":ev["principal"]["situated"]["inhibited"],"antagonisms":ev["principal"]["situated"]["antagonisms"],
+                        "live_requests":len(provider.requests)},sort_keys=True))
                     self.assertEqual(rt.snapshot("mother")["relational_motifs"][0],row)
                     self.assertTrue(rt.verify()["valid"])
                     print("R56_RELATIONAL_REVALUE",json.dumps({"nominate":nominate,
@@ -912,8 +931,8 @@ class ContinuingLifeCourt(unittest.TestCase):
         """Same shared semantic compiler and owner; no injected future assent."""
         from copy import deepcopy
         from um_sorok_organism.mediated_efficacy import situated_component_efficacy
-        for both in (True,False):
-            with self.subTest(both=both),tempfile.TemporaryDirectory() as d:
+        for both,scale in ((True,1),(False,1),(True,3),(False,3)):
+            with self.subTest(both=both,scale=scale),tempfile.TemporaryDirectory() as d:
                 root=Path(d);db=root/"life.sqlite";rt=ConstitutiveRuntime(str(db))
                 aa=adult("a","A");bb=adult("b","B")
                 for actor,peer in ((aa,"b"),(bb,"a")):
@@ -956,9 +975,9 @@ class ContinuingLifeCourt(unittest.TestCase):
                             plan=[("a",shared(nominate=True),0),("a",own("a","REST"),0),
                                   ("b",own("b","REST"),0)]
                         elif n==4:
-                            plan=[("a",own("a","REST"),10),("b",own("b","REST",revise("PAUSE") if both else []),0),
-                                  ("a",own("a","REST"),5),("b",own("b","REST",revise("RESUME") if both else []),0),
-                                  ("a",own("a","REST"),5)]
+                            plan=[("a",own("a","REST"),10*scale),("b",own("b","REST",revise("PAUSE") if both else []),0),
+                                  ("a",own("a","REST"),5*scale),("b",own("b","REST",revise("RESUME") if both else []),0),
+                                  ("a",own("a","REST"),5*scale)]
                         else:raise AssertionError("unexpected checkpoint")
                         for i,(a,pol,span) in enumerate(plan):
                             t+=span+1
@@ -985,12 +1004,12 @@ class ContinuingLifeCourt(unittest.TestCase):
                     s.historical_checkpoint()
                     w=rt.ledger.world()[1];periods=[q for q in w["historical_periods"] if q["start"]>=clock]
                     active=[q for q in periods if q["processes"]]
-                    self.assertEqual(sum(q["end"]-q["start"] for q in active),15 if both else 0)
+                    self.assertEqual(sum(q["end"]-q["start"] for q in active),15*scale if both else 0)
                     self.assertTrue(all(len(q["processes"])==2 and q["actor_time_claims"]=={"a":1.,"b":1.}
                                         and len({p["reciprocal_routine_pair_ref"] for p in q["processes"]})==1
                                         for q in active))
                     held=[q for q in periods if not q["processes"]]
-                    self.assertEqual(sum(q["end"]-q["start"] for q in held),5 if both else 20)
+                    self.assertEqual(sum(q["end"]-q["start"] for q in held),(5 if both else 20)*scale)
                     if both:
                         self.assertTrue(any(p["reason"]=="ACTOR_ROUTINE_PAUSED"
                             for q in held for p in q.get("situationally_withheld_processes",[])))
@@ -1007,8 +1026,19 @@ class ContinuingLifeCourt(unittest.TestCase):
                     self.assertTrue(rt.verify()["valid"])
                     self.assertTrue(all(q["status"]=="RETURNED" for q in s.receipts()))
                     self.assertFalse(live.requests)
+                    from um_sorok_organism.inference_lab import constitutive_continuation_report
+                    report=constitutive_continuation_report(s,sourcefree_attested=True)
+                    g=report["groups"]["HISTORICAL"]
+                    self.assertEqual(g["material_interval_clock_ticks"],20*scale)
+                    self.assertEqual(g["material_active_segments_clock_ticks"],15*scale if both else 0)
+                    self.assertEqual(g["material_no_active_process_clock_ticks"],(5 if both else 20)*scale)
+                    self.assertEqual(g["historical_event_remote_calls_recorded"],0)
+                    self.assertEqual(g["distinct_primary_actors"],2)
+                    self.assertEqual(len(h.calls),5)
+                    print("R14A_RECIPROCAL_CONTINUATION "+json.dumps({"both":both,"scale":scale,
+                        "historical_calls":len(h.calls),"live_calls":len(live.requests),"groups":report["groups"]},sort_keys=True))
                     print("R81_RECIPROCAL_CHECKPOINT",json.dumps({"both":both,
-                        "active_days":15 if both else 0,"withheld_days":5 if both else 20,
+                        "active_days":15*scale if both else 0,"withheld_days":(5 if both else 20)*scale,
                         "actual_anchor_events":3,"historical_calls":len(h.calls)},sort_keys=True))
                 finally:s.close();rt.close()
 
