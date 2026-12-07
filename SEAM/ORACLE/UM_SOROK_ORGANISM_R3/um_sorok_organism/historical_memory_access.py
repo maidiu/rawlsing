@@ -118,7 +118,8 @@ def _existing_memory_reaccess(actor, experience, event_ref):
 def possible_memory_reaccess(actor, experience, event_ref):
     """Retain older offers; renewed own attempts use the same transition owner."""
     return (_existing_memory_reaccess(actor,experience,event_ref)+
-            _possible_attempt_memory_reaccess(actor,experience,event_ref))[:8]
+            _possible_attempt_memory_reaccess(actor,experience,event_ref)+
+            _possible_received_event_reaccess(actor,experience,event_ref))[:8]
 
 
 def admit_memory_reaccess(actor,experience,event_ref,candidate):
@@ -338,12 +339,68 @@ def _possible_attempt_memory_reaccess(actor,experience,event_ref):
     return out
 
 
+def _received_restore_basis(actor,memory,loss,event,experience):
+    """A fresh actual reception, not a successful own act or identical situation.
+
+    Source actor, outward kind and local setting are a bounded occasion for
+    recall; they do not certify the old interpretation or the Other's motive.
+    """
+    from .reflective_regulation import received_event_memory_standing,_received_event_memory_witness
+    old=memory.get('received_event_memory')
+    if not old or not received_event_memory_standing(actor,actor['id'],memory):return None
+    path=_one(actor.get('evidence_paths',[]),event=event,experience_ref=experience)
+    if not path:return None
+    r=path.get('received_event_source_analytic_only')
+    if not isinstance(r,dict):return None
+    clock=r.get('clock');last=loss.get('basis',{}).get('current_clock')
+    if (type(clock) is not int or type(last) is not int or not old['clock']<last<clock
+            or r.get('location')!=old['location'] or event==old['event_ref']):return None
+    matches=[q for q in r.get('signs',[]) if q.get('source_actor')==old['source_actor']
+             and q.get('kind')==old['sign_kind'] and q.get('ref')!=old['sign_ref']]
+    if len(matches)!=1:return None
+    current=_received_event_memory_witness(actor,actor['id'],{'origin':[event],'experience':experience},matches[0]['ref'])
+    if not current:return None
+    return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+            'previous_transition_digest':digest(loss),'received_event_origin_digest':digest(old),
+            'renewed_reception':current,'current_event_ref':event,'current_experience_ref':experience,
+            'current_clock':clock,'no_identical_event_motive_or_accurate_recall_inferred':True}
+
+
+def _possible_received_event_reaccess(actor,experience,event_ref):
+    from .reflective_regulation import received_event_source,_capacity
+    current=received_event_source(experience,event_ref)
+    if not current or current['actor']!=actor['id'] or not _capacity(actor['body']):return []
+    out=[]
+    for m in actor.get('memories',[]):
+        ts=m.get('accessibility_transitions',[])
+        if (not m.get('received_event_memory') or m.get('status')!='ACTOR_INACCESSIBLE'
+                or m.get('retention_state')!='RETAINED' or not _is_comparison_access(m)
+                or _comparison_access_chain(actor,m,experience['clock'])!='INACCESSIBLE'):continue
+        b=_received_restore_basis(actor,m,ts[-1],event_ref,experience['ref'])
+        if b and b['current_clock']==experience['clock'] and b['renewed_reception']['received_source_digest']==digest(current):
+            out.append({'kind':'ACCESS_RESTORE','basis':b})
+            if len(out)>=8:break
+    return out
+
+
 def _comparison_loss_basis(actor,memory,rec,previous):
     from .reflective_regulation import private_comparison_standing
     if not private_comparison_standing(actor,actor['id'],rec):return None
     sources=[s for s in rec['comparison_sources'] if s['option'].get('memory_ref')==memory['id']]
     if len(sources)!=1:return None
     opt=sources[0]['option']
+    if memory.get('received_event_memory'):
+        from .reflective_regulation import received_event_memory_standing
+        old=memory['received_event_memory'];r=_settled(actor,rec.get('event_ref'),rec.get('experience_ref'),'WAIT')
+        if (not received_event_memory_standing(actor,actor['id'],memory) or not r
+                or r[1]['clock']!=rec.get('clock') or old['clock']>=rec['clock']
+                or rec.get('actor')!=actor['id'] or opt.get('received_event_memory')!=old
+                or type(opt.get('as_of_clock')) is not int or opt['as_of_clock']+1!=rec['clock']):return None
+        return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+                'previous_transition_digest':digest(previous) if previous else None,
+                'comparison_ref':rec['id'],'comparison_digest':digest(rec),'comparison_source_digest':digest(sources[0]),
+                'received_event_origin_digest':digest(old),'current_event_ref':rec['event_ref'],
+                'current_experience_ref':rec['experience_ref'],'current_clock':rec['clock']}
     if memory.get('lived_attempt_memory'):
         origin=_attempt_origin(actor,memory);r=_settled(actor,rec.get('event_ref'),rec.get('experience_ref'),'WAIT')
         if (not origin or not r or r[1]['clock']!=rec.get('clock') or origin['clock']>=rec['clock']
@@ -379,6 +436,8 @@ def _comparison_loss_basis(actor,memory,rec,previous):
 
 
 def _comparison_restore_basis(actor,memory,loss,event,experience):
+    if memory.get('received_event_memory'):
+        return _received_restore_basis(actor,memory,loss,event,experience)
     if memory.get('lived_attempt_memory'):
         return _attempt_restore_basis(actor,memory,loss,event,experience)
     if memory.get('private_product_memory'):
@@ -452,7 +511,7 @@ def possible_compared_memory_reaccess(actor,experience,event_ref):
     out=[];clock=experience['clock']
     for m in actor.get('memories',[]):
         ts=m.get('accessibility_transitions',[])
-        if m.get('lived_attempt_memory'):continue
+        if m.get('lived_attempt_memory') or m.get('received_event_memory'):continue
         if bool(m.get('private_motif_memory') or m.get('private_product_memory'))!=(experience.get('own_action')=='WAIT'):continue
         if (m.get('status')!='ACTOR_INACCESSIBLE' or m.get('retention_state')!='RETAINED'
                 or not _is_comparison_access(m) or _comparison_access_chain(actor,m,clock)!='INACCESSIBLE'):continue
