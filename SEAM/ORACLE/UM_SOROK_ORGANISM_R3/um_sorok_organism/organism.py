@@ -34,6 +34,8 @@ ACTIONS = {
     'CARRY_CHILD':{'motor':0.55,'language':0.0,'cost':0.14},
     'MOVE':{'motor':0.32,'language':0.0,'cost':0.06},
     'INSPECT':{'motor':0.10,'language':0.0,'cost':0.02},
+    'MARK_OBJECT':{'motor':0.30,'language':0.0,'cost':0.04},
+    'ERASE_OBJECT_MARK':{'motor':0.30,'language':0.0,'cost':0.04},
     'TURN_OBJECT':{'motor':0.20,'language':0.0,'cost':0.04},
     'PLACE_OBJECT':{'motor':0.30,'language':0.0,'cost':0.06},
     'CARRY_OBJECT':{'motor':0.42,'language':0.0,'cost':0.12},

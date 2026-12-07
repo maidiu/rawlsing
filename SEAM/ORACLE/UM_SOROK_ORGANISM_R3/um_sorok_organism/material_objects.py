@@ -519,7 +519,43 @@ _SURFACE_DOMAINS={
     'pattern':frozenset(('plain','striped','spotted','mottled')),
 }
 
-ORDINARY_OBJECT_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
+MARK_ACTIONS=frozenset(('MARK_OBJECT','ERASE_OBJECT_MARK'))
+MARK_FORMS=frozenset(('circle','cross','line','wave','triangle','dot'))
+ORDINARY_OBJECT_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT')) | MARK_ACTIONS
+
+
+def _marking_contract(c):
+    m=c.get('marking')
+    if m is None:return None
+    if (type(m) is not dict or set(m)!={'markers','erasers','forms','capacity','budget'}
+            or type(m['capacity']) is not int or not 1<=m['capacity']<=8
+            or type(m['budget']) is not int or not 0<=m['budget']<=1000):
+        raise ValueError('INVALID_MATERIAL_MARKING_CONTRACT')
+    for k in ('markers','erasers','forms'):
+        v=m[k]
+        if (type(v) is not list or any(type(x) is not str for x in v)
+                or len(set(v))!=len(v) or not set(v)<=set(MARK_FORMS if k=='forms' else c['participants'])):
+            raise ValueError('INVALID_MATERIAL_MARKING_CONTRACT')
+    if not m['forms']:raise ValueError('INVALID_MATERIAL_MARKING_CONTRACT')
+    return m
+
+
+def _ordinary_initial(c):
+    state=copy(c['initial'])
+    if _marking_contract(c) is not None:
+        state['marks']=[[] for _ in c['faces']];state['mark_budget']=c['marking']['budget']
+    return state
+
+
+def _mark_authorized(c,participant,operation):
+    if operation not in MARK_ACTIONS:return True
+    m=_marking_contract(c)
+    return m is not None and participant in m['markers' if operation=='MARK_OBJECT' else 'erasers']
+
+
+def ordinary_glance_features(features):
+    return {k:v for k,v in features.items() if k!='pattern' and not k.startswith('mark_')}
+
 
 
 def _surface_features(features):
@@ -546,7 +582,7 @@ def _ordinary_contract(world,obj):
     """
     c=obj.get('ordinary_handling')
     if c is None:return None
-    if (type(c) is not dict or set(c)!={'source_ref','initial','faces','participants','destinations'}
+    if (type(c) is not dict or set(c) not in ({'source_ref','initial','faces','participants','destinations'}, {'source_ref','initial','faces','participants','destinations','marking'})
             or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' or obj.get('grade')!=GRADE
             or type(obj.get('owner')) is not str or 'custody_history' in obj
             or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
@@ -557,6 +593,7 @@ def _ordinary_contract(world,obj):
         vals=c[key]
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
+    _marking_contract(c)
     for face in c['faces']:_surface_features(face)
     if len({digest(face) for face in c['faces']})!=len(c['faces']):
         raise ValueError('DUPLICATE_ORDINARY_OBJECT_FACE')
@@ -579,6 +616,14 @@ def _ordinary_next(world,c,prior,operation,target):
         state['surface']=target
     elif operation=='CARRY_OBJECT' and target in c['destinations'] and target!=state['location']:
         state['location']=target;state['surface']=_ordinary_surfaces(world,target)[0]
+    elif operation in MARK_ACTIONS:
+        m=_marking_contract(c)
+        if m is None:return None
+        marks=state['marks'][state['face']]
+        if operation=='MARK_OBJECT' and target in m['forms'] and len(marks)<m['capacity'] and state['mark_budget']>0:
+            marks.append(target);state['mark_budget']-=1
+        elif operation=='ERASE_OBJECT_MARK' and target is None and marks:marks.pop()
+        else:return None
     else:return None
     return state
 
@@ -594,7 +639,7 @@ def ordinary_object_state(world,obj):
     if c is None:return None
     if world.get('material_objects',{}).get(obj.get('id'))!=obj:
         raise ValueError('ORDINARY_OBJECT_IDENTITY_MISMATCH')
-    prior=copy(c['initial']);clock=-1;seen=set()
+    prior=_ordinary_initial(c);clock=-1;seen=set()
     rows=obj.get('ordinary_handling_history',[])
     if type(rows) is not list:raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
     for row in rows:
@@ -606,6 +651,7 @@ def ordinary_object_state(world,obj):
                 or ident!=stable_id('ordinary_object_act',body) or row['object_ref']!=obj['id']
                 or row['contract_digest']!=digest(c) or row['participant'] not in c['participants']
                 or row['before']!=prior or row['operation'] not in ORDINARY_OBJECT_ACTIONS
+                or not _mark_authorized(c,row['participant'],row['operation'])
                 or _ordinary_next(world,c,prior,row['operation'],row['target'])!=row['after']):
             raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
         if row['participant_kind']=='ACTOR':
@@ -625,7 +671,7 @@ def ordinary_object_state(world,obj):
                 raise ValueError('ORDINARY_OBJECT_ACTUAL_SOURCE_MISSING')
         else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
         prior=copy(row['after']);clock=row['clock'];seen.add(ident)
-    if obj.get('ordinary_state',c['initial'])!=prior or obj.get('location')!=prior['location']:
+    if obj.get('ordinary_state',_ordinary_initial(c))!=prior or obj.get('location')!=prior['location']:
         raise ValueError('ORDINARY_OBJECT_STATE_CACHE_MISMATCH')
     return prior
 
@@ -637,9 +683,16 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     state=ordinary_object_state(world,obj)
     if (state['location']!=location or obj.get('visible') is not True
             or participant not in c['participants']):return []
-    return [('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
+    options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
             if x!=state['surface']]+[('CARRY_OBJECT',x) for x in c['destinations']
             if x!=location and x in known_sites]
+    m=_marking_contract(c)
+    if m is not None:
+        marks=state['marks'][state['face']]
+        if participant in m['markers'] and len(marks)<m['capacity'] and state['mark_budget']>0:
+            options.extend(('MARK_OBJECT',x) for x in m['forms'])
+        if participant in m['erasers'] and marks:options.append(('ERASE_OBJECT_MARK',None))
+    return options
 
 
 def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
@@ -665,6 +718,7 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
         if row.get('present') is not True or row.get('location')!=location or type(human_event_ref) is not str:
             raise ValueError('INVALID_ORDINARY_OBJECT_HUMAN')
     else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
+    if not _mark_authorized(c,participant,operation):return blocked('MATERIAL_MARKING_NOT_AUTHORIZED')
     after=_ordinary_next(world,c,prior,operation,target)
     if after is None:return blocked('NO_ORDINARY_OBJECT_CHANGE_AVAILABLE')
     row={'clock':world['clock']+1,'participant':participant,'participant_kind':kind,
@@ -674,7 +728,19 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
     obj.setdefault('ordinary_handling_history',[]).append(row)
     obj['ordinary_state']=copy(after);obj['location']=after['location']
     return {'status':'PERFORMED','outcome':'ORDINARY_OBJECT_CHANGED','receipt':copy(row),
-            'visible_features':copy(c['faces'][after['face']]),'visible_surface':after['surface']}
+            'visible_features':_visible_face(c,after,close=True),'visible_surface':after['surface']}
+
+
+def _visible_face(c,state,*,close):
+    features={k:c['faces'][state['face']][k] for k in ('hue','contour','pattern') if k in c['faces'][state['face']]}
+    if 'marks' in state:
+        marks=state['marks'][state['face']]
+        # The close appearance gives material shapes, never the author,
+        # purpose or presumed reading. Removed marks remain in act history.
+        features['marked']='yes' if marks else 'no'
+        if close:
+            for i,mark in enumerate(marks,1):features['mark_'+str(i)]=mark
+    return features if close else ordinary_glance_features(features)
 
 
 def ordinary_surface(world,obj,*,close=False):
@@ -698,6 +764,7 @@ def ordinary_surface(world,obj,*,close=False):
             or type(features) is not dict or not features or set(features)-set(_SURFACE_DOMAINS)
             or any(type(v) is not str or v not in _SURFACE_DOMAINS[k] for k,v in features.items())):
         raise ValueError('INVALID_ORDINARY_MATERIAL_SURFACE')
+    if 'ordinary_handling' in obj:return _visible_face(obj['ordinary_handling'],state,close=close)
     return {k:features[k] for k in ('hue','contour','pattern') if k in features and (close or k!='pattern')}
 
 def ordinary_surface_tags(features):

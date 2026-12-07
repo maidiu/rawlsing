@@ -20,7 +20,7 @@ from um_sorok_organism.types import digest, stable_id, GRADE
 from um_sorok_organism.world import add_cue, effective_site_sensory_conditions
 from um_sorok_organism.ordinary_mobility import route_available, record_crossing
 from um_sorok_organism.material_objects import (material_objects_present, ordinary_surface,
-    ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object)
+    ordinary_surface_text, ordinary_object_state, ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_glance_features)
 from um_sorok_organism.practical_inquiry import notices_present
 from um_sorok_organism.institutional_reproduction import settle_finite_hall_window
 
@@ -86,6 +86,8 @@ _ORDINARY_VISUAL_OCCURRENCES = {
     'DELIVER_HOUSEHOLD_FOOD': 'Someone brings food into the household.',
     'BUY_HOUSEHOLD_FOOD': 'Someone obtains food nearby.',
     'TURN_OBJECT': 'Someone turns an object nearby.',
+    'MARK_OBJECT': 'Someone makes a mark on an object nearby.',
+    'ERASE_OBJECT_MARK': 'Someone removes a mark from an object nearby.',
     'PLACE_OBJECT': 'Someone sets an object down nearby.',
     'CARRY_OBJECT': 'Someone carries an object nearby.',
     'ORIENT': 'Someone turns nearby.',
@@ -819,7 +821,7 @@ class NeighborEncounter:
             text = _text(text, 'USER_SPEECH')
         elif text is not None:
             raise EncounterRefusal('UNAUTHORED_EXTRA_SPEECH')
-        if operation in ('MOVE','CARRY_OBJECT','PLACE_OBJECT'):
+        if operation in ('MOVE','CARRY_OBJECT','PLACE_OBJECT','MARK_OBJECT'):
             destination = _text(destination, 'DESTINATION', 100)
         elif destination is not None:
             raise EncounterRefusal('UNAUTHORED_DESTINATION')
@@ -1209,7 +1211,7 @@ class NeighborEncounter:
             for aid,actor in self.runtime.ledger.actors().items():
                 from um_sorok_organism.material_objects import ordinary_actor_visual_access
                 if not ordinary_actor_visual_access(world,actor,loc):continue
-                features={k:v for k,v in ordinary_object_act['visible_features'].items() if k!='pattern'}
+                features=ordinary_glance_features(ordinary_object_act['visible_features'])
                 from um_sorok_organism.material_objects import ordinary_surface_tags
                 cue=add_cue(world,'visitor_ordinary_object_activity',
                     ['ordinary_object_activity',operation.lower()]+ordinary_surface_tags(features),

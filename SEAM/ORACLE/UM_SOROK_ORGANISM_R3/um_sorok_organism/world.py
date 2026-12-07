@@ -14,7 +14,7 @@ from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
     ARTIFACT_LOAN_ACTIONS, settle_artifact_custody, ordinary_surface,
     ordinary_surface_tags, ordinary_surface_text, ordinary_actor_visual_access,
-    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state)
+    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
@@ -1647,10 +1647,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if ordinary_object_act is not None and status=='PERFORMED':
         sign['material_object_ref']=attempt.object_ref
         sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
-        features={k:v for k,v in ordinary_object_act['visible_features'].items() if k!='pattern'}
+        features=ordinary_glance_features(ordinary_object_act['visible_features'])
         sign['material_surface_features']=features
         sign['tags']+=ordinary_surface_tags(features)
-        sign['description']='An object is moved or turned; '+ordinary_surface_text(features)+'.'
+        sign['description']='An object is changed; '+ordinary_surface_text(features)+'.'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED' and human_vocal is not None:
         sign['human_quiet_event_ref']=human_vocal['user_event_ref']
         sign['quiet_company_not_shared_affect']=True
