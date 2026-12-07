@@ -22,6 +22,7 @@ from .practical_inquiry import offer_actor_inquiry, notices_present
 from .institutional_procedure_learning import annotate_notice_expectations
 from .artifact_activity import projected_loan_opportunities, loan_alternatives
 from .material_succession import OPERATIONS as TITLE_OPERATIONS, projected_title_opportunities, title_alternatives
+from .material_afterlife import RECYCLE, projected_recovery_opportunities, recovery_alternatives
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
@@ -267,6 +268,10 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(title_rows)
     env.extend(c['operation'] for c in title_rows)
+    recovery_rows=projected_recovery_opportunities(actor,world,AccessibleEncounter(
+        actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(recovery_rows)
+    env.extend(c['operation'] for c in recovery_rows)
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -851,6 +856,12 @@ def compose(constitution,access,limit=50):
                 'opportunity':'QUALIFIED_TITLE_POSSIBILITY_NOT_ASSENT'})
         else:
             actions.pop(operation,None)
+    if RECYCLE in access.affordances and recovery_alternatives(constitution,access,RECYCLE):
+        actions.setdefault(RECYCLE,{'action':RECYCLE,'score':.035,
+            'basis':['PARTICULAR_ACTOR_ACCESSIBLE_RECOVERY_COURSE'],
+            'opportunity':'QUALIFIED_IRREVERSIBLE_RECOVERY_NOT_ASSENT'})
+    else:
+        actions.pop(RECYCLE,None)
     for a,q in actions.items():
         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
             q['score']*=.45
@@ -930,6 +941,9 @@ def compose(constitution,access,limit=50):
             option['project_courses']=[]
         if option['action'] in TITLE_OPERATIONS:
             option['practical_alternatives']=title_alternatives(constitution,access,option['action'])
+            option['project_courses']=[]
+        if option['action']==RECYCLE:
+            option['practical_alternatives']=recovery_alternatives(constitution,access,RECYCLE)
             option['project_courses']=[]
         annotate_material_alternatives(option,invested)
         if option['action']=='INSPECT':

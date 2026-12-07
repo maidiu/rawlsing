@@ -41,7 +41,9 @@ class HeuristicSemanticProvider:
     grade='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
     def propose(self,task,packet):
         if task=='actor_attempt':
-            possibilities=packet.get('options',[])
+            # The sourcefree fallback must not dispose of a historically
+            # particular object merely because disposal is permitted.
+            possibilities=[q for q in packet.get('options',[]) if q['action']!='RECYCLE_OBJECT']
             if not possibilities:return {'task':task,'action':'WAIT','basis':['NONE']}
             # The other person's independent learned practical repertoire can
             # propose FEED after a signal. This is not the signal author's

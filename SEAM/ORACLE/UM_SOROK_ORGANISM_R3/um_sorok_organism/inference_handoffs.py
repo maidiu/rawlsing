@@ -759,6 +759,11 @@ def prompt(profile, task, packet, incumbent):
             "No offered title, current price, receipt or assent is inferred when the native owner has issued no such option. "
             "The offer, decline, withdrawal, actual payment and accepted title are separate occurrences; "
             "prior production, material condition and common use are not erased. No automatic purchase or shared motive.")
+        incumbent+=("\nFINITE MATERIAL RECOVERY. Only when an exact RECYCLE_OBJECT practical option with "
+            "grounds_status ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE is issued, a policy may select its particular "
+            "material_object_ref. Recovery is irreversible if the world performs it. An option is not assent, "
+            "knowledge of hidden stock, a guarantee of recovery or a command to destroy. WAIT or another "
+            "activity remains lawful; independently expired things cannot be selected as current means.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts

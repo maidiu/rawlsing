@@ -482,6 +482,7 @@ def select_nondeclarative_representation(rule,packet):
 
 TITLE_OPERATIONS=frozenset(("OFFER_OBJECT_TITLE","ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE","WITHDRAW_OBJECT_TITLE"))
 TITLE_RESPONSES=frozenset(("ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE"))
+RECOVERY_OPERATION="RECYCLE_OBJECT"
 
 def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
@@ -523,6 +524,31 @@ def current_title_options(packet,rule,actor,rows):
                     or not title_price(signs[0].get("offered_price")) or signs[0]["offered_price"]!=price):continue
         elif binding!=("PRESENT_AUTHORIZED_TITLE_OFFER_NOT_ASSENT" if op=="OFFER_OBJECT_TITLE"
                         else "OWN_ACTUAL_OFFER_MAY_BE_WITHDRAWN"):continue
+        out.append(q)
+    return out
+
+
+def current_recovery_options(packet,actor,rows):
+    if packet.get("requesting_actor") is not None:return []
+    access=packet.get("accessible",{});clock=access.get("world_clock");loc=access.get("location")
+    if type(clock) is not int or not text(loc,512):return []
+    out=[]
+    for q in rows:
+        w=q.get("world_request",{});ref=w.get("material_object_ref")
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock
+                or q.get("operation")!=RECOVERY_OPERATION or w.get("operation")!=RECOVERY_OPERATION
+                or not text(ref,512) or w.get("addressed_party_ref") is not None
+                or q.get("project_id") is not None or q.get("not_world_outcome") is not True
+                or q.get("grounds_status")!="ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE"
+                or q.get("binding_status")!="PRESENT_QUALIFIED_RECOVERY_NOT_ASSENT"
+                or not text(q.get("option_id"),512) or not text(q.get("opportunity_ref"),512)):
+            continue
+        signs=[c for c in access.get("cues",[]) if type(c) is dict and c.get("id")==q["opportunity_ref"]]
+        if len(signs)!=1:continue
+        sign=signs[0]
+        if (sign.get("kind")!="actor_object_recovery_opportunity" or sign.get("clock")!=clock
+                or sign.get("location")!=loc or sign.get("operation")!=RECOVERY_OPERATION
+                or sign.get("material_object_ref")!=ref or sign.get("binding_status")!=q["binding_status"]):continue
         out.append(q)
     return out
 
@@ -574,6 +600,13 @@ def policy_check(policy):
                     and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
                     and "project_id" not in rule and "speech_intent" not in rule,
                     "GEN_TITLE_EXACT_OPTION_REQUIRED")
+        if rule["action"]==RECOVERY_OPERATION:
+            o=rule.get("option_match",{})
+            require(rule.get("pool","practical_options")=="practical_options"
+                    and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE"
+                    and type(o.get("world_request")) is dict and text(o["world_request"].get("material_object_ref"),512)
+                    and "project_id" not in rule and "speech_intent" not in rule,
+                    "GEN_RECOVERY_EXACT_OPTION_REQUIRED")
         if "title_price_ceiling" in rule:
             require(rule["action"] in TITLE_RESPONSES and title_price(rule["title_price_ceiling"]),
                     "GEN_TITLE_PRICE_CEILING")
@@ -1620,6 +1653,9 @@ class ConditionalPolicy:
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if action==RECOVERY_OPERATION:
+                        rows=current_recovery_options(packet,actor,rows)
+                        self.routes["checkpoint_recovery_option_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1

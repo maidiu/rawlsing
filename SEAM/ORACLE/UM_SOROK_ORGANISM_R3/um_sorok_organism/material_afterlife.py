@@ -134,24 +134,86 @@ def settle_boundary(world):
     return out
 
 
+def _recovery_authority(world,obj,aid,location):
+    """One incumbent objective qualification shared by offer and settlement.
+
+    This is not the actor's valuation, a disclosure of inventory or an
+    undertaking to recycle. Recheck it at actual world settlement.
+    """
+    from .material_objects import ordinary_object_state
+    from .world import _effective_material_controller
+    c=charter(world,obj)
+    if not c:return None,None,'PRODUCT_RECOVERY_NO_CHARTER'
+    ordinary_object_state(world,obj)
+    if terminal_state(world,obj) or not _authorized_recycler(world,obj,aid,world['clock']):
+        return None,None,'PRODUCT_RECOVERY_TITLE_OR_STATE_WITHHELD'
+    if location not in c['recovery_sites']:return None,None,'PRODUCT_RECOVERY_NO_SITE'
+    controller,error=_effective_material_controller(world,location,world['sites'][location])
+    grant=c['recovery_sites'][location]
+    if error or controller!=grant['controller'] or (aid!=controller and aid not in grant['participants']):
+        return None,None,'PRODUCT_RECOVERY_SITE_RIGHT_WITHHELD'
+    return c,controller,None
+
+
+def projected_recovery_opportunities(actor,world,access):
+    """Read only actually visible, presently authorized particular objects.
+
+    Keep the charter, title history, recovery quantity and hidden stock in
+    the objective owner. The actor sees a provisional practical possibility,
+    not an objective guarantee, a newly acquired motive or compulsory loss.
+    """
+    from .organism import eligible
+    from .material_objects import ordinary_actor_visual_access
+    aid=actor['id'];now=world['clock'];loc=access.location
+    if (actor['role']!='adult' or aid!=access.actor or now!=access.world_clock
+            or world['positions'].get(aid)!=loc or not eligible(actor['body'],RECYCLE)[0]
+            or not ordinary_actor_visual_access(world,actor,loc)):return []
+    visible={q.get('material_object_ref') for q in access.cues
+             if q.get('kind')=='material_object_present'}-{None}
+    out=[]
+    for ref in sorted(visible):
+        obj=world.get('material_objects',{}).get(ref)
+        if not isinstance(obj,dict) or obj.get('location')!=loc or obj.get('visible') is not True:continue
+        c,controller,error=_recovery_authority(world,obj,aid,loc)
+        if error:continue
+        identity={'actor':aid,'clock':now,'location':loc,'object_ref':ref}
+        out.append({'id':stable_id('actor_recovery_opportunity',identity),
+            'kind':'actor_object_recovery_opportunity','clock':now,'location':loc,
+            'modality':'practical','tags':['object_recovery_opportunity'],'operation':RECYCLE,
+            'material_object_ref':ref,'binding_status':'PRESENT_QUALIFIED_RECOVERY_NOT_ASSENT',
+            'not_actor_assent_or_knowledge':True,'grade':GRADE})
+        if len(out)>=32:break
+    return out
+
+
+def recovery_alternatives(constitution,access,operation):
+    if (operation!=RECYCLE or constitution.actor!=access.actor
+            or constitution.clock!=access.world_clock):return []
+    return [{'option_id':stable_id('recovery_practical_option',
+                {'actor':constitution.actor,'opportunity':q['id']}),
+        'actor':constitution.actor,'as_of_clock':constitution.clock,'operation':RECYCLE,
+        'project_id':None,'grounds_status':'ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE',
+        'world_request':{'operation':RECYCLE,'addressed_party_ref':None,
+                         'material_object_ref':q['material_object_ref']},
+        'opportunity_ref':q['id'],'binding_status':q['binding_status'],
+        'anticipated_difference':None,'not_actor_self_account':True,
+        'not_world_outcome':True,'source_grade':GRADE}
+        for q in access.cues if q.get('kind')=='actor_object_recovery_opportunity'
+        and q.get('operation')==RECYCLE and q.get('clock')==access.world_clock
+        and q.get('location')==access.location]
+
+
 def settle_recovery(world,actors,attempt,location):
-    from .material_objects import ordinary_object_state,ordinary_actor_visual_access,_stock
-    from .world import _exact_material_delta,_effective_material_controller
+    from .material_objects import ordinary_actor_visual_access,_stock
+    from .world import _exact_material_delta
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     obj=world.get('material_objects',{}).get(attempt.object_ref);aid=attempt.actor
     if (not isinstance(obj,dict) or attempt.target is not None or obj.get('location')!=location
             or actors[aid]['role']!='adult' or not ordinary_actor_visual_access(world,actors[aid],location)):
         return blocked('PRODUCT_RECOVERY_NOT_PRESENT')
-    c=charter(world,obj)
-    if not c:return blocked('PRODUCT_RECOVERY_NO_CHARTER')
-    ordinary_object_state(world,obj)
-    if terminal_state(world,obj) or not _authorized_recycler(world,obj,aid,world['clock']):return blocked('PRODUCT_RECOVERY_TITLE_OR_STATE_WITHHELD')
-    if location not in c['recovery_sites']:return blocked('PRODUCT_RECOVERY_NO_SITE')
-    site=world['sites'][location];controller,error=_effective_material_controller(world,location,site)
-    # Explicit institutional grant or actual controller; no disposal into
-    # another party's inventory merely by occupying their space.
-    grant=c['recovery_sites'][location]
-    if error or controller!=grant['controller'] or (aid!=controller and aid not in grant['participants']):return blocked('PRODUCT_RECOVERY_SITE_RIGHT_WITHHELD')
+    c,controller,error=_recovery_authority(world,obj,aid,location)
+    if error:return blocked(error)
+    site=world['sites'][location]
     prior=_stock(site);units=c['recovered_units'];after=_exact_material_delta(prior,units,'PRODUCT_RECOVERY_INVALID_STOCK')
     row=_row(world,obj,c,world['clock']+1,RECYCLE,aid,location,owner=_terminal_owner(world,obj,world['clock']),recovery_controller=controller,recovered_units=units,stock_before=prior,stock_after=after,not_actor_act=False)
     site['stock']=after;obj['ordinary_terminal_record']=row;obj['visible']=False
