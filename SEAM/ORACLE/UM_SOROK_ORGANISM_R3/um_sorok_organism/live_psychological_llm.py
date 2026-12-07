@@ -202,6 +202,23 @@ def _expand_structured_fields(task,packet,descriptions):
     return restored
 
 
+def expand_actor_wire_request(wire):
+    from .inference_handoffs import expand_live_situated_rosters
+    if type(wire) is not dict or set(wire)-{
+            "task","actor_source_packet","same_call_situated_rosters",
+            "same_call_exact_aliases","reconstructed_fields"}:
+        raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
+    result = copy(wire)
+    if result.get("task") != "actor_attempt":
+        raise ValueError("LIVE_ACTOR_WIRE_TASK")
+    packet = expand_live_situated_rosters(
+        result["actor_source_packet"], result.pop("same_call_situated_rosters", {}))
+    packet = _expand_exact_aliases("actor_attempt", packet, result.pop("same_call_exact_aliases", {}))
+    result["actor_source_packet"] = _expand_structured_fields(
+        "actor_attempt", packet, result.pop("reconstructed_fields", {}))
+    return result
+
+
 def _semantic_packet_profile(task,packet):
     """Bounded aggregate accounting, NOT a psychological demand estimator.
 
@@ -780,6 +797,22 @@ class ExplicitJSONLLMProvider:
                     if receipt is not None:
                         receipt["packet_variant"]="STRUCTURED_EXACT_EXPERIMENT"
                         receipt["structured_field_count"]=len(descriptions)
+        if task=="actor_attempt" and self.inference_profile is not None and self.inference_profile.live_situated_reuse:
+            from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+            projected,banks,count=compile_live_situated_rosters(body["actor_source_packet"])
+            if count:
+                trial_body=copy(body)
+                trial_body["actor_source_packet"]=projected
+                trial_body["same_call_situated_rosters"]=banks
+                if canonical(expand_actor_wire_request(trial_body))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("ACTOR_SITUATED_PROJECTION_NOT_REVERSIBLE")
+                trial=request(instructions+_LIVE_SITUATED_ROSTER_RULES,trial_body)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=trial_body;instructions+=_LIVE_SITUATED_ROSTER_RULES
+                    if receipt is not None:
+                        receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
         if receipt is not None:
             receipt["wire_packet_bytes"]=len(canonical(body["actor_source_packet"]).encode("utf-8"))
         # Injected transport permits local hermetic contract tests; production
@@ -1165,11 +1198,14 @@ def expand_live_wire_request(wire):
     """Strict inverse for exact transport checks, not actor cognition."""
     if type(wire) is not dict or set(wire)-{
             "grade","source","principal","principal_packet","peer_tips",
-            "principal_exact_aliases","principal_reconstructed_fields"}:
+            "principal_exact_aliases","principal_reconstructed_fields","principal_situated_rosters"}:
         raise ValueError("LIVE_WIRE_FIELDS")
     result=copy(wire)
     aliases=result.pop("principal_exact_aliases",{})
     descriptions=result.pop("principal_reconstructed_fields",{})
+    from .inference_handoffs import expand_live_situated_rosters
+    result["principal_packet"]=expand_live_situated_rosters(result["principal_packet"],
+                                      result.pop("principal_situated_rosters",{}))
     result["principal_packet"]=_expand_structured_fields("actor_attempt",
         _expand_exact_aliases("actor_attempt",result["principal_packet"],aliases),descriptions)
     return result
@@ -1237,6 +1273,26 @@ class ExplicitLiveTurnProvider(ExplicitJSONLLMProvider):
                     receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
                     receipt["alias_count"]=len(projection.get("principal_exact_aliases",{}))
                     receipt["structured_field_count"]=len(projection.get("principal_reconstructed_fields",{}))
+            if self.inference_profile is not None and self.inference_profile.live_situated_reuse:
+                from .inference_handoffs import compile_live_situated_rosters, _LIVE_SITUATED_ROSTER_RULES
+                for seed in (request,projection):
+                    projected,banks,count=compile_live_situated_rosters(seed["principal_packet"])
+                    if not count:continue
+                    candidate=copy(seed)
+                    candidate["principal_packet"]=projected
+                    candidate["principal_situated_rosters"]=banks
+                    if canonical(expand_live_wire_request(candidate))!=body:
+                        raise ValueError("LIVE_SITUATED_PROJECTION_NOT_REVERSIBLE")
+                    rules=_LIVE_TURN_INSTRUCTIONS+(_LIVE_EXACT_RULES if seed!=request else "")+_LIVE_SITUATED_ROSTER_RULES
+                    trial=wire_req(candidate,rules)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]="ACTOR_TIPS_SITUATED_EXACT"
+                        receipt["wire_packet_bytes"]=len(canonical(candidate).encode("utf-8"))
+                        receipt["alias_count"]=len(candidate.get("principal_exact_aliases",{}))
+                        receipt["structured_field_count"]=len(candidate.get("principal_reconstructed_fields",{}))
+                        receipt["situated_reference_count"]=count
+                        receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
             receipt["instruction_bytes"]=len((req["system"] if "system" in req else req["messages"][0]["content"]).encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("live_conditional_turn",request,req,receipt)

@@ -127,7 +127,8 @@ class HandoffCourt(unittest.TestCase):
         from um_sorok_organism.runtime import ConstitutiveRuntime
         import mii
         results=[]
-        for profile in (SONNET,DEEP):
+        from dataclasses import replace
+        for profile in (SONNET,DEEP,replace(SONNET,live_situated_reuse=True),replace(DEEP,live_situated_reuse=True)):
             with tempfile.TemporaryDirectory() as d:
                 folder=Path(d);db=folder/"life.sqlite"
                 rt,sid,catalog,constructors=joined.JoinedGenerationCourt.setup(self,db)
@@ -174,7 +175,8 @@ class HandoffCourt(unittest.TestCase):
                         "reported_fixture_input":sum(r["usage"]["input_tokens"] for r in receipts),
                         "age_days":170})
                 finally:life.close();rt.close()
-        self.assertEqual(results[0]["native"],results[1]["native"])
+        self.assertEqual(len({r["native"] for r in results}),1)
+        for i in (0,1):self.assertLessEqual(results[i+2]["wire_bytes"],results[i]["wire_bytes"])
         print("HANDOFF_ACTUAL_LIFE "+canonical(results))
 
 
@@ -441,6 +443,46 @@ class HandoffCourt(unittest.TestCase):
         self.assertIsNone(e["principal"]["current_offers"]["possible_end_trials"])
         self.assertEqual(e["peers"][0]["situated"]["antagonisms"],1)
         self.assertIsNone(e["principal"]["durable_domain_row_counts"])
+
+    def test_live_situated_rosters_compound(self):
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            compile_live_situated_rosters, expand_live_situated_rosters, _situated_pressures)
+        from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
+        def action(name, letter):
+            row={"action":name,"basis":[letter*700],
+                 "support_currents":[{"detail":letter*1200}],
+                 "opposed_currents":[],"psychodynamic_status":"QUALIFIED"}
+            row["practical_alternatives"]=[
+                {"option_id":str(i),"recruitment_pressures":_situated_pressures(row)}
+                for i in range(6)]
+            return row
+        issued=[action("WAIT","a")]
+        wider=[action("WAIT","b"),action("INSPECT","b")]
+        packet={"actor":{"id":"a"},"options":issued,
+                "situated":{"candidate_actions":wider},
+                "practical_options":copy(issued[0]["practical_alternatives"])}
+        projected,banks,count=compile_live_situated_rosters(packet)
+        self.assertGreater(count,0)
+        self.assertEqual(set(banks),{"options","situated.candidate_actions"})
+        self.assertEqual(expand_live_situated_rosters(projected,banks),packet)
+        self.assertNotEqual(packet["options"],packet["situated"]["candidate_actions"])
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(projected,{"peer_tips":banks["options"]})
+        tampered=copy(projected)
+        tampered["options"][0]["practical_alternatives"][0]["recruitment_pressures"]={"$situated_value":999}
+        with self.assertRaises(ValueError):
+            expand_live_situated_rosters(tampered,banks)
+        collision=copy(packet);collision["user_text"]={"$situated_value":0}
+        self.assertEqual(compile_live_situated_rosters(collision),(collision,{},0))
+        actor_body={"task":"actor_attempt","actor_source_packet":projected,
+                    "same_call_situated_rosters":banks}
+        self.assertEqual(expand_actor_wire_request(actor_body)["actor_source_packet"],packet)
+        combined={"grade":"test","source":"test","principal":"a","principal_packet":projected,
+                  "peer_tips":{"b":{"body":"unchanged"}},"principal_situated_rosters":banks}
+        restored=expand_live_wire_request(combined)
+        self.assertEqual(restored["principal_packet"],packet)
+        self.assertEqual(restored["peer_tips"],combined["peer_tips"])
 
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace

@@ -29,6 +29,7 @@ on:
       - agent/soracle-co-mulchineer-released-attention-20261126-r1
       - agent/inference-economy-semantic-port-r1-20261126
       - agent/inference-economy-comprehensive-handoffs-r1-20261205
+      - agent/inference-economy-live-rosters-20261206-r1
       - agent/inference-economy-h16-r23-convergence-20261205-r1
       - agent/soracle-co-mulchineer-cross-object-generability-20261126-r1
       - agent/soracle-co-mulchineer-acquired-apprehension-20261127-r1
@@ -54,7 +55,7 @@ permissions:
 
 jobs:
   comprehensive-handoffs:
-    if: github.ref_name == 'agent/inference-economy-comprehensive-handoffs-r1-20261205'
+    if: github.ref_name == 'agent/inference-economy-comprehensive-handoffs-r1-20261205' || github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -311,8 +311,11 @@ class InferenceProfile:
     checkpoint_principal_policy: bool = False
     checkpoint_context_reuse: bool = False
     checkpoint_situated_reuse: bool = False
+    live_situated_reuse: bool = False
 
     def __post_init__(self):
+        if type(self.live_situated_reuse) is not bool:
+            raise ValueError("HANDOFF_LIVE_SITUATED_REUSE_FLAG")
         if type(self.checkpoint_situated_reuse) is not bool:
             raise ValueError("HANDOFF_CHECKPOINT_SITUATED_REUSE_FLAG")
         if type(self.checkpoint_context_reuse) is not bool:
@@ -787,6 +790,76 @@ def _expand_checkpoint_situated_references(result):
                     alt["recruitment_pressures"]=_situated_pressures(action);total+=1
         if _situated_reserved(actor):raise ValueError("SITUATED_REFERENCE_OUTSIDE_SCOPE")
     if total==0:raise ValueError("SITUATED_REFERENCE_EMPTY")
+
+
+# Reuse the historical codec locally, without creating historical access.
+_LIVE_SITUATED_PATHS = ("options", "situated.candidate_actions")
+_LIVE_SITUATED_ROSTER_RULES = (
+    "\nEXACT SAME-CALL SITUATED ROSTERS: for each entry in "
+    "same_call_situated_rosters (or principal_situated_rosters), read only the "
+    "named roster in the corresponding actor packet. Each bank entry has its "
+    "literal field and value; replace a {'$situated_value': i} at that field "
+    "with entry i from THAT roster's bank. A practical alternative's "
+    "{'$option_pressures': true} means a recruitment_pressures record with "
+    "historic_form_or_project_basis copied from the enclosing action's basis "
+    "(default []), psychodynamic_status (default UNQUALIFIED), "
+    "opposed_currents (default {}), support_currents (default []), and "
+    "not_a_transparent_self_account=true. Resolve bank values first, then "
+    "pressure references, then exact aliases and ordered flat projections. "
+    "These are exact encodings, not additional possibilities. The issued "
+    "options and wider situated candidate_actions remain distinct; never "
+    "obtain data from another actor, peer tip or an earlier call."
+)
+
+
+def _live_roster_parent(packet, path):
+    parent = packet
+    keys = path.split(".")
+    for key in keys[:-1]:
+        parent = parent.get(key) if isinstance(parent, dict) else None
+    return parent, keys[-1]
+
+
+def compile_live_situated_rosters(packet):
+    """Exact field sharing within each present, independently scoped roster."""
+    if _situated_reserved(packet):
+        return packet, {}, 0
+    projected = copy(packet)
+    banks = {}
+    count = 0
+    for path in _LIVE_SITUATED_PATHS:
+        parent, key = _live_roster_parent(projected, path)
+        if not isinstance(parent, dict) or not isinstance(parent.get(key), list):
+            continue
+        wrapper = {"current_situated": {"candidate_actions": parent[key]}}
+        n = _compile_situated_actor(wrapper)
+        if n:
+            banks[path] = wrapper.get("situated_wire_values", [])
+            count += n
+    if count and canonical(expand_live_situated_rosters(projected, banks)) != canonical(packet):
+        raise ValueError("LIVE_SITUATED_ROSTER_NOT_REVERSIBLE")
+    return projected, banks, count
+
+
+def expand_live_situated_rosters(packet, banks):
+    if type(banks) is not dict or set(banks) - set(_LIVE_SITUATED_PATHS):
+        raise ValueError("LIVE_SITUATED_ROSTER_PATH")
+    restored = copy(packet)
+    for path, bank in banks.items():
+        parent, key = _live_roster_parent(restored, path)
+        if not isinstance(parent, dict) or not isinstance(parent.get(key), list):
+            raise ValueError("LIVE_SITUATED_ROSTER_MISSING")
+        if type(bank) is not list:
+            raise ValueError("LIVE_SITUATED_ROSTER_BANK")
+        wrapper = {"current_situated": {"candidate_actions": parent[key]},
+                   "situated_wire_values": copy(bank)}
+        _expand_checkpoint_situated_references({
+            "checkpoint_situated_references": True,
+            "context": {"actor_contexts": {"local": wrapper}},
+        })
+    if banks and _situated_reserved(restored):
+        raise ValueError("LIVE_SITUATED_REFERENCE_OUTSIDE_SCOPE")
+    return restored
 
 
 def expand_checkpoint_wire_request(wire):
