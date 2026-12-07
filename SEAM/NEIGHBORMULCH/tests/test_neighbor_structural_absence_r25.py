@@ -85,13 +85,26 @@ class StructuralAbsenceR25(unittest.TestCase):
                 # eligibility changes and the human window elapses.
                 departure_clock=rt.ledger.world(name)[1]['clock']
                 initial_age=rt.snapshot('nadia')['age_days']
+                before_absence=len(rt.ledger.events())
                 first=n.continue_absent_life_until(dep,6,max_segments=12,period_processes=rows)
                 self.assertEqual(first['actual_modeled_clock'],6)
                 w=rt.ledger.world(name)[1]
                 self.assertEqual(n.own_food_commitments()[0]['settled_at_clock'],6)
                 self.assertEqual(w['historical_periods'][-1]['elapsed_human_offer_commitment_refs'],[pledge])
                 child=rt.snapshot('nadia')
-                self.assertEqual(len(child['undergone_care_periods']),1)
+                # H33's actual departure sign expires at the intermediate
+                # clock. Explicit qualified period allocation remains aggregate;
+                # neither that boundary nor splitting its coverage is a new
+                # observed care act. Preserve exact source, duration and dose.
+                self.assertEqual(len(child['undergone_care_periods']),2)
+                labor=w['reproductive_labor_periods']
+                self.assertEqual([(q['start_clock'],q['end_clock']) for q in labor],
+                                 [(departure_clock,departure_clock+1),(departure_clock+1,6)])
+                self.assertEqual({q['source_ref'] for q in labor},{rows[0]['source_ref']})
+                self.assertAlmostEqual(sum(q['modeled_labor_hours'] for q in labor),
+                                       3*(6-departure_clock))
+                self.assertFalse(any(e['kind']=='ACTOR_LIFE_TRANSITION'
+                                     for e in rt.ledger.events()[before_absence:]))
                 self.assertEqual(child['age_days'],initial_age+6-departure_clock)
                 self.assertEqual(child['memories'],[])
                 saved=deepcopy(w['historical_periods'])
@@ -109,8 +122,14 @@ class StructuralAbsenceR25(unittest.TestCase):
                     self.assertEqual(held[0]['operation'],'CARE')
                     self.assertEqual(held[0]['objective_rule_evaluation']['decision'],'BLOCKED')
                 self.assertEqual(cold.snapshot('nadia')['age_days'],initial_age+9-departure_clock)
-                self.assertEqual(len(cold.snapshot('nadia')['undergone_care_periods']),1 if blocked else 2)
-                self.assertEqual(len(cold.snapshot('mother')['practice_exposures']),2)
+                self.assertEqual(len(cold.snapshot('nadia')['undergone_care_periods']),2 if blocked else 3)
+                self.assertEqual(len(cold.snapshot('mother')['practice_exposures']),3)
+                labor=w['reproductive_labor_periods']
+                self.assertEqual([(q['start_clock'],q['end_clock']) for q in labor],
+                    [(departure_clock,departure_clock+1),(departure_clock+1,6)]
+                    +([] if blocked else [(6,9)]))
+                self.assertAlmostEqual(sum(q['modeled_labor_hours'] for q in labor),
+                    3*(6-departure_clock)+(0 if blocked else 9))
                 # Stop at 12 using the same owner; no retrospective filling.
                 nn.continue_absent_life_until(dep,12,period_processes=rows)
                 w=cold.ledger.world(name)[1]

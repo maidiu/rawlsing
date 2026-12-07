@@ -87,7 +87,19 @@ class PrivateReceptionR26(unittest.TestCase):
                 cold=ConstitutiveRuntime(db,world_id=name,semantic=service)
                 self.addCleanup(cold.close)
                 nn=NeighborEncounter(cold,'visitor',mii_module=mii)
+                # H33 now preserves a genuinely independent opportunity
+                # before the departure sign expires. The prior pledge-attention
+                # policy is not a policy for that later encounter. Choose a
+                # lawful WAIT here, not another fictitious pledge-attention act.
+                stage='absence'
+                cut=cold.ledger.world(name)[1]['clock']
+                before_absence=len(cold.ledger.events())
                 nn.continue_absent_life_until(dep['event_ref'],due,max_segments=12)
+                first=cold.ledger.events()[before_absence]
+                self.assertEqual(first['kind'],'ACTOR_LIFE_TRANSITION')
+                self.assertEqual(first['clock'],cut+1)
+                self.assertEqual(first['envelope']['payload']['actual']['action'],'WAIT')
+                self.assertEqual(len(receipts),int(attend))
                 self.assertEqual(nn.own_food_commitments()[0]['status'],'WINDOW_ELAPSED_WITHOUT_AUTHORED_OFFER')
                 self.assertEqual(cold.ledger.actor('worker')[1]['memories'],actor['memories'])
                 stage='rehearse'
