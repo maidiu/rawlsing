@@ -1720,6 +1720,7 @@ class ConstitutiveRuntime:
             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             from .relational_metabolism import possible_affective_motifs
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+            from .reflective_regulation import possible_lived_attempt_memory
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -1729,6 +1730,8 @@ class ConstitutiveRuntime:
                 'historically_possible_lived_affects':copy(lived_affects),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                **({'historically_possible_lived_attempt_memory':attempt_memory}
+                   if (attempt_memory:=possible_lived_attempt_memory(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
                    if private_rehearsal and private_rehearsal.get('comparison_sources') else {}),
                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}

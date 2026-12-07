@@ -225,6 +225,64 @@ def private_trial_path_matches(history,trial):
                 and p.get('selected_project_refs')==[])
 
 
+def _lived_attempt_memory_witness(history,aid,memory):
+    """Bind a remembered meaning to the actor's actually selected own attempt.
+
+    The settlement is analyst provenance, not a proposition the actor knows.
+    A blocked attempt need not supply an outward performed sign. The same
+    existing episode/path/participation owners qualify success and failure.
+    """
+    from .historical_formation import _explicit_prior_witnesses
+    orig=memory.get('origin');ex=memory.get('experience')
+    if (not isinstance(orig,list) or len(orig)!=1 or not isinstance(orig[0],str)
+            or not isinstance(ex,str)):return None
+    event=orig[0];path=_unique_origins(_history_rows(history,'evidence_paths'),'event',{event}).get(event)
+    ep=_unique_origins(_history_rows(history,'lived_genesis_episodes'),'event_ref',{event}).get(event)
+    if (not ep or not path or not ep.get('actor_felt_attempt') or ep.get('actor')!=aid
+            or path.get('purpose_status') not in ('ACTOR_POLICY_SELECTED_PROJECT_COURSE',
+                 'ACTOR_POLICY_SELECTED_MULTIPLE_PROJECT_COURSES','ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE',
+                 'ACTOR_POLICY_PROVISIONAL_END_TRIAL_NOT_DURABLE_MOTIVE')
+            or not isinstance(path.get('practical_option_ref'),str) or not path['practical_option_ref']):return None
+    ref=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':ex})
+    witness=_explicit_prior_witnesses(history,[{'ref':ref,'event':event,'experience_ref':ex}],retain_participation=True)
+    if not witness or witness[0].get('own_status') not in ('PERFORMED','PARTIAL','BLOCKED'):return None
+    return {'actor':aid,'episode_ref':ref,'event_ref':event,'experience_ref':ex,
+            'option_ref':path['practical_option_ref'],'operation':ep['actor_felt_attempt'],
+            'witness':witness[0],
+            **({'memory_ref':memory['id'],'content_digest':digest(memory['content'])}
+               if isinstance(memory.get('id'),str) and isinstance(memory.get('content'),str) else {}),
+            'remembered_meaning_not_objective_cause_or_knowledge':True}
+
+
+def lived_attempt_memory_standing(history,aid,memory):
+    stored=memory.get('lived_attempt_memory')
+    return isinstance(stored,dict) and _lived_attempt_memory_witness(history,aid,memory)==stored
+
+
+def possible_lived_attempt_memory(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or not _capacity(actor['body'])
+            or experience.get('participated') is not True
+            or experience.get('status') not in ('PERFORMED','PARTIAL','BLOCKED')
+            or (experience.get('own_practical_selection') or {}).get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'):
+        return None
+    w=_lived_attempt_memory_witness(actor,actor['id'],{'origin':[event_ref],'experience':experience['ref']})
+    if not w or w['operation']!=experience.get('own_action') or w['witness']['own_status']!=experience['status']:return None
+    if any(m.get('lived_attempt_memory',{}).get('episode_ref')==w['episode_ref'] for m in actor.get('memories',[])):return None
+    return {'kind':'MEMORY','lived_attempt_memory_ref':w['episode_ref'],
+            'content_requires_actor_local_semantic_proposal':True}
+
+
+def qualify_lived_attempt_memory(actor,experience,event_ref,entry,candidate):
+    offer=possible_lived_attempt_memory(actor,experience,event_ref)
+    if (not offer or candidate.get('kind')!='MEMORY'
+            or set(candidate)-{'kind','lived_attempt_memory_ref','content','cue_terms','manifestation'}
+            or offer['lived_attempt_memory_ref']!=candidate.get('lived_attempt_memory_ref')
+            or not isinstance(entry.get('content'),str) or not entry['content'].strip()
+            or len(entry['content'])>512):raise ValueError('LIVED_ATTEMPT_MEMORY_UNQUALIFIED')
+    entry['lived_attempt_memory']=_lived_attempt_memory_witness(actor,actor['id'],entry)
+    if not lived_attempt_memory_standing(actor,actor['id'],entry):raise ValueError('LIVED_ATTEMPT_MEMORY_UNQUALIFIED')
+
+
 def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
@@ -265,7 +323,8 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
         if pm:
             from .relational_metabolism import private_motif_memory_witness
             if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
-        elif not cues:continue
+        elif not cues and 'lived_attempt_memory' not in m:continue
+        if 'lived_attempt_memory' in m and (not comparison or not lived_attempt_memory_standing(actor,aid,m)):continue
         if pm:
             linked=[]
         elif m.get('ordinary_affect_memory'):
@@ -294,6 +353,7 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                 if not obj:continue
                 basis['private_motif_memory']=copy(pm)
                 basis['affective_motif_object']=obj
+            if 'lived_attempt_memory' in m:basis['lived_attempt_memory']=copy(m['lived_attempt_memory'])
             if 'private_product_memory' in m:
                 # Product memory is a distinct optional comparison source. Do not
                 # silently degrade an invalid product to generic remembered content.
@@ -376,6 +436,9 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
     if _is_comparison_access(m):
         owner=history if isinstance(history,dict) else {**vars(history),'id':aid}
         if _comparison_access_chain(owner,m,option['as_of_clock'])!='ACCESSIBLE':return None
+    if 'lived_attempt_memory' in m or 'lived_attempt_memory' in option:
+        if ('lived_attempt_memory' not in m or m['lived_attempt_memory']!=option.get('lived_attempt_memory')
+                or not lived_attempt_memory_standing(history,aid,m)):return None
     if 'private_product_memory' in m or 'private_product_memory' in option:
         if ('private_product_memory' not in m or m['private_product_memory']!=option.get('private_product_memory')
                 or not (product_validator or private_product_memory_standing)(history,aid,m)):return None
@@ -411,6 +474,7 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         if m.get('ordinary_affect_memory') and not _qualified_ordinary_memory_link(m,aff,path,ep):return None
         if 'affective_object' in option and aff!=option['affective_object']:return None
     immutable={k:copy(m.get(k)) for k in ('id','origin','experience','content','cue_terms','ordinary_affect_memory','focal_encounter','undertaking_attention','correspondence_attention')}
+    if 'lived_attempt_memory' in m:immutable['lived_attempt_memory']=copy(m['lived_attempt_memory'])
     if 'private_product_memory' in m:immutable['private_product_memory']=copy(m['private_product_memory'])
     return {'option':{**basis,'rehearsal_id':option['rehearsal_id']},'memory_digest':digest(immutable),'path_digest':digest(path),'episode_digest':digest(ep),'affect_digest':digest(aff)}
 

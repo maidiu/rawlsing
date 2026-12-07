@@ -803,6 +803,8 @@ class NeighborEncounter:
         Existing routes still determine reachability; public access is not a
         route. An unknown/malformed admission roster cannot confer rights.
         """
+        from um_sorok_organism.institutional_lifecycle import entry_allowed
+        if not entry_allowed(world,destination):return False
         from um_sorok_organism.residential_tenure import residence_entry_allowed
         if not residence_entry_allowed(world,self.user_id,destination):return False
         site = world['sites'][destination]
