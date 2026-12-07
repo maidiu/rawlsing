@@ -101,6 +101,9 @@ def settle_dependent_mobility(world,actors,carrier,child,destination):
         or a['age_days']>c['max_age_days'] or a['body']['motor']>=ACTIONS['MOVE']['motor']
         or world['positions'].get(child)!=loc or destination==loc
         or destination not in world['sites'] or _network(world) is None):return None,'DEPENDENT_MOBILITY_UNAVAILABLE'
+    from .residential_tenure import residence_entry_allowed
+    if any(not residence_entry_allowed(world,who,destination) for who in (carrier,child)):
+        return None,'DEPENDENT_RESIDENTIAL_ENTRY_DENIED'
     site=world['sites'][destination];admitted=site.get('admitted',[])
     if site.get('access')!='public' and (type(admitted) is not list or any(type(v) is not str for v in admitted)
             or not {carrier,child}.issubset(admitted)):return None,'DEPENDENT_DESTINATION_ACCESS_DENIED'

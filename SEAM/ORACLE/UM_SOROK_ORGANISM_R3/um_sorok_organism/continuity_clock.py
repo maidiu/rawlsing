@@ -415,6 +415,9 @@ def next_discontinuity(world, actors, horizon):
     from .material_provisioning import food_production_boundaries,next_institutional_supply_boundary
     supply=next_institutional_supply_boundary(world,horizon)
     if supply:candidates.append(supply)
+    from .residential_tenure import next_residential_boundary
+    residence=next_residential_boundary(world,horizon)
+    if residence:candidates.append(residence)
     from .household_reproduction import next_household_boundary
     household=next_household_boundary(world,horizon)
     if household:candidates.append(household)
@@ -537,7 +540,7 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'grade':GRADE}
     if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
                            'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION',
-                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES'):
+                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES','RESIDENCE_SETTLEMENT_DUE','PARTICIPANT_SENSORY_PATH_TRANSITION'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,

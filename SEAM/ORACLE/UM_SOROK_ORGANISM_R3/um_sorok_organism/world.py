@@ -5,6 +5,7 @@ from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
+from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
 from .institutional_reproduction import (
     contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
@@ -814,6 +815,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     ordinary_object_act=None
     mobility_ref=None
     household_support=None
+    residential_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
@@ -849,6 +851,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action in RESIDENCE_OPERATIONS:
+        residential_receipt=settle_residential_action(world,actors,attempt,loc)
+        status=residential_receipt['status'];output=residential_receipt['outcome']
     elif attempt.action in HOUSEHOLD_OPERATIONS:
         household_support=settle_household_action(world,actors,attempt,loc)
         status=household_support['status'];output=household_support['outcome']
@@ -864,7 +869,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ORDINARY_OBJECT_ACTIONS:
         if not ordinary_actor_visual_access(world,actor,loc):
             status='BLOCKED';output='ORDINARY_OBJECT_NOT_VISUALLY_AVAILABLE'
-        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not (
+        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not residence_entry_allowed(world,aid,target) or not (
                 world['sites'][target].get('access')=='public' or aid in _qualified_members(
                     world['sites'][target],'admitted','INVALID_SITE_ADMISSION'))):
             status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
@@ -881,7 +886,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
-            if (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
+            if residence_entry_allowed(world,aid,attempt.object_ref) and (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
                 permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
                 if permitted:
                     if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge)
@@ -1464,6 +1469,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                    'co_present_not_verified_witnessing':True}
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
+    if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
@@ -1502,6 +1508,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     perceptible_outcome=(output if status=='PERFORMED' else 'ATTEMPT_NOT_COMPLETED')
     if attempt.action in DEPENDENT_CARE_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_CARE_ARRANGEMENT_ACTIVITY'
+    if attempt.action in RESIDENCE_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_RESIDENTIAL_ACTIVITY_PERFORMED'
     if attempt.action in HOUSEHOLD_OPERATIONS and status=='PERFORMED':
         perceptible_outcome='ORDINARY_HOUSEHOLD_ACTIVITY_PERFORMED'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':

@@ -5,6 +5,8 @@ import math
 ACTIONS = {
     'REST':{'motor':0.0,'language':0.0,'cost':0.0},
     'EAT':{'motor':0.10,'language':0.0,'cost':0.03},
+    'TAKE_RESIDENCE':{'motor':0.18,'language':0.28,'cost':0.04},
+    'RELEASE_RESIDENCE':{'motor':0.18,'language':0.28,'cost':0.03},
     'CONTRIBUTE_HOUSEHOLD_CASH':{'motor':0.18,'language':0.0,'cost':0.03},
     'CONTRIBUTE_HOUSEHOLD_FOOD':{'motor':0.42,'language':0.0,'cost':0.08},
     'BUY_HOUSEHOLD_FOOD':{'motor':0.18,'language':0.0,'cost':0.04},
