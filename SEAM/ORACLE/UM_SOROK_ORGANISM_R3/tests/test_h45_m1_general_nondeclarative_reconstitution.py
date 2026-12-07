@@ -6,7 +6,7 @@ from copy import deepcopy
 from um_sorok_organism.types import canonical,stable_id
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
-from um_sorok_organism.historical_formation import historical_form_standing
+from um_sorok_organism.historical_formation import historical_form_standing,project_reconstitutive_relation_revisions,reconstitutive_link_standing
 from um_sorok_organism.expectation_afterlife import lived_affect_standing
 from um_sorok_organism.reflective_regulation import nondeclarative_representation_standing,offer_private_comparisons,offer_nondeclarative_representations,offer_mature_nondeclarative_companions
 from um_sorok_organism.relational_metabolism import project_affective_motif,affective_motif_origin_standing
@@ -20,7 +20,7 @@ import mii
 TERM='material_surface:hue:blue';FORM='earlier-blue-exploration';LATER='later-blue-exploration';PRIVATE='A private nonlinguistic affective hypothesis, not the child speaking.'
 
 class GeneralNondeclarativeReconstitution(unittest.TestCase):
- def arm(self,db,mode):
+ def arm(self,db,mode,revision_mode=None):
   ctl={'phase':'prepare','selection':[]};aid='nadia'
   def pick(task,p,op,obj=None,target=None):
    rows=[q for q in p.get('practical_options',[]) if q['operation']==op and (obj is None or q['world_request'].get('material_object_ref')==obj) and (target is None or q['world_request'].get('addressed_party_ref')==target)]
@@ -46,12 +46,12 @@ class GeneralNondeclarativeReconstitution(unittest.TestCase):
      rows=[o for o in p['practical_options'] if o.get('grounds_status')=='PREPROJECT_ORDINARY_VOCAL_EXPLORATION' and o['world_request']['addressed_party_ref']==ctl['other']]
      self.assertEqual(len(rows),1,rows);return {'task':task,'practical_option_id':rows[0]['option_id']}
     if phase=='mature-play':return pick(task,p,'TURN_OBJECT','third')
-    if phase=='mixed':
+    if phase in ('mixed','revision'):
      rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==ctl['aff']];self.assertEqual(len(prim),1)
      cs=[q for q in p.get('mature_nondeclarative_companion_options',[]) if q['form_ref']==LATER]
      if mode=='no_language':self.assertEqual(cs,[]);return {'task':task,'action':'WAIT'}
      self.assertEqual(len(cs),1,(p['actor']['body'],cs));self.assertGreaterEqual(p['actor']['body']['language'],.35)
-     if mode=='no_mixed':return {'task':task,'action':'WAIT','nondeclarative_rehearsal_id':prim[0]['rehearsal_id']}
+     if mode=='no_mixed' or (phase=='revision' and revision_mode=='single'):return {'task':task,'action':'WAIT','nondeclarative_rehearsal_id':prim[0]['rehearsal_id']}
      return {'task':task,'action':'WAIT','nondeclarative_rehearsal_id':prim[0]['rehearsal_id'],'mature_nondeclarative_companion_id':'forged' if ctl.get('forge') else cs[0]['companion_id']}
     if phase=='final-play':
      active={q['id'] for q in p['situated']['recruited']};ctl['active']=sorted(active)
@@ -85,6 +85,15 @@ class GeneralNondeclarativeReconstitution(unittest.TestCase):
      target=FORM if ctl.get('bad_target') else LATER
      fid='mature-graph'
      cs=[{'kind':'DIFFERENTIATE','form':{'id':fid,'kind':'MEDIATOR','content':'A changing significance of exploration in relation to earlier experience.','cues':['material_surface:hue:red'],'enables':['TURN_OBJECT'] if ctl.get('bad_means') else [],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[],'prior_episode_refs':[],'source_form_refs':[ctl['aff'],target],'nondeclarative_representation_ref':'forged-representation' if ctl.get('bad_receipt') else receipt['id']},'source_links':[{'source_form_ref':target,'relation':'INHIBITS' if mode=='withhold' else 'RECRUITS','direction':'FROM_NEW_FORM'}]}]
+   if phase=='revision':
+    offers=[q for q in p.get('historically_possible_reconstitutive_relation_revisions',[]) if q['basis']['situated_relation_witness']['kind']=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES']
+    if revision_mode=='single':self.assertEqual(offers,[])
+    else:
+     self.assertEqual(len(offers),1,offers);q=offers[0];b=q['basis'];self.assertEqual(b['source_form_ref'],'mature-graph');self.assertEqual(b['target_form_ref'],LATER)
+     self.assertEqual(b['situated_relation_witness']['source_forms'],[ctl['aff'],LATER]);self.assertTrue(b['situated_relation_witness']['not_conscious_relation_object'])
+     if revision_mode!='abstain':
+      new='INHIBITS' if b['previous_relation']=='RECRUITS' else 'RECRUITS';self.assertIn(new,q['allowed_relations'])
+      cs=[{'kind':'REVALUE_RELATION','relation_id':b['relation_ref'],'reconstitution_basis_ref':'forged-basis' if revision_mode=='forged' else q['basis_ref'],'new_relation':new}]
    if phase=='first-play' and ex['own_action']=='TURN_OBJECT':
     q,=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_turn_object' and TERM in c.get('tags',[]) and c.get('source_actor')==aid]
     cs=[{'kind':'ADD_FORM','form':{'id':FORM,'kind':'MEDIATOR','content':'Acquired material exploration','cues':[TERM],'enables':['TURN_OBJECT'],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[q['id']],'prior_episode_refs':[],'source_form_refs':[]}},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':FORM,'nondeclarative_cue_ref':q['id']}]
@@ -185,7 +194,39 @@ class GeneralNondeclarativeReconstitution(unittest.TestCase):
      if cut!='trace':self.assertTrue(historical_form_standing(bad,bad['forms']['early-graph']),cut)
     self.assertEqual(a(),intact)
    else:self.assertNotIn('mature-graph',a()['forms'])
-   cold();self.assertEqual(n.contribute('return-again','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('fourth','CARRY_OBJECT',target_object_ref='fourth',destination='home')['status'],'PERFORMED');ctl['phase']='final-play';x=n.independent_actor_beat(aid);expected='WAIT' if mode in ('withhold','no_language') else 'TURN_OBJECT';self.assertEqual((x['attempt'],x['status']),(expected,'PERFORMED'),(x,ctl['active']))
+   final_relation='INHIBITS' if mode=='withhold' else 'RECRUITS'
+   if revision_mode:
+    def edge(actor):return next(q for q in actor['links'] if q.get('source')=='mature-graph' and q.get('target')==LATER)
+    original=deepcopy(edge(a()));self.assertEqual(original['relation'],final_relation);self.assertEqual(original.get('relational_history',[]),[])
+    before_form=deepcopy(a()['forms']['mature-graph']);before_ids=set(a()['forms']);ctl['phase']='revision';cold()
+    if revision_mode=='forged':
+     snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
+     with self.assertRaisesRegex(ValueError,'RECONSTITUTIVE_RELATION_REVISION_UNISSUED'):r.step(aid)
+     self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));print('H46 REFUSED forged revision basis',flush=True);return
+    events=[];prefix=[final_relation]
+    for _ in range(2 if revision_mode=='twice' else 1):
+     self.assertEqual(r.step(aid)['attempt'],'WAIT');cold();current=a();link=edge(current)
+     if revision_mode in ('reverse','twice'):
+      final_relation='INHIBITS' if final_relation=='RECRUITS' else 'RECRUITS';prefix.append(final_relation)
+      history=link['relational_history'];events.append(history[-1]['event']);self.assertEqual(len(history),len(events))
+      self.assertEqual(project_reconstitutive_relation_revisions(current,link)['relation'],final_relation)
+     else:self.assertEqual(link,original)
+     self.assertEqual(current['forms']['mature-graph'],before_form);self.assertEqual(set(current['forms']),before_ids);self.assertTrue(reconstitutive_link_standing(current,link));self.assertTrue(historical_form_standing(current,current['forms'][LATER]))
+    # A failed later source chain preserves the valid earlier relation prefix.
+    if events:
+     intact=a()
+     for i,ev in enumerate(events):
+      for cut in ('path','settlement','private-record'):
+       bad=deepcopy(intact)
+       if cut=='path':bad['evidence_paths']=[p for p in bad['evidence_paths'] if p['event']!=ev]
+       elif cut=='settlement':bad['participation_history']=[p for p in bad['participation_history'] if p['event_ref']!=ev]
+       else:
+        for t in bad['traces']:
+         if 'private_representations' in t:t['private_representations']=[q for q in t['private_representations'] if q['event_ref']!=ev]
+       self.assertTrue(reconstitutive_link_standing(bad,edge(bad)),(i,cut));projected=project_reconstitutive_relation_revisions(bad,edge(bad));self.assertEqual(projected['relation'],prefix[i],(i,cut));self.assertEqual(len(projected['relational_history']),i);self.assertTrue(historical_form_standing(bad,bad['forms'][LATER]))
+     self.assertEqual(a(),intact)
+    print('H46',mode,revision_mode,original['relation'],final_relation,len(events),flush=True)
+   cold();self.assertEqual(n.contribute('return-again','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('fourth','CARRY_OBJECT',target_object_ref='fourth',destination='home')['status'],'PERFORMED');ctl['phase']='final-play';x=n.independent_actor_beat(aid);expected='WAIT' if final_relation=='INHIBITS' or mode=='no_language' else 'TURN_OBJECT';self.assertEqual((x['attempt'],x['status']),(expected,'PERFORMED'),(x,ctl['active']))
    self.assertEqual(a()['projects'],[]);
    for phrase in (PRIVATE,'An analytic hypothesis of nondeclarative attraction','A changing significance of exploration'):
     for surface in (n.private_surface(n.new_private_profile()),a('father'),w()):self.assertNotIn(phrase,canonical(surface))
@@ -196,4 +237,8 @@ class GeneralNondeclarativeReconstitution(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    for mode in ('withhold','approach','abstain','no_mixed','no_language','wrong_target','forged_receipt','injected_means'):
     with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
+ def test_renewed_formative_sources_revalue_existing_relation(self):
+  with tempfile.TemporaryDirectory() as d:
+   for mode,revision in (('approach','reverse'),('withhold','reverse'),('approach','abstain'),('approach','single'),('approach','twice'),('approach','forged')):
+    with self.subTest(mode=mode,revision=revision):self.arm(Path(d)/(mode+'-'+revision),mode,revision)
 if __name__=='__main__':unittest.main()

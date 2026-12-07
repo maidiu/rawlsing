@@ -709,6 +709,32 @@ def _relation_revision_witness(actor, receipt):
     return {'kind':'ACTUAL_PRIVATE_RELATION_COMPARISON','comparison_digest':digest(rec),'relation_object':copy(objects[0])}
 
 
+def _nondeclarative_relation_revision_current(actor, link, receipt, relation):
+    """A renewed actual representation of both formative sources may revalue
+    their acquired effect. It is not conscious comparison of an edge object.
+    Reconstruct from the original formation, never from mere shared tags.
+    """
+    origin=link.get('evidence',{})
+    if not origin.get('nondeclarative_representation_ref'):return None
+    old=_reconstitutive_current_witness(actor,origin)
+    fresh=_reconstitutive_current_witness(actor,receipt)
+    if (not old or not fresh or old.get('kind')!='NONDECLARATIVE_REPRESENTATION'
+            or fresh.get('kind')!='NONDECLARATIVE_REPRESENTATION'
+            or old['representation_ref']==fresh['representation_ref']
+            or link.get('contexts')!=[old['location']] or fresh['location']!=old['location']
+            or len(old['source_forms'])!=2 or len(fresh['source_forms'])!=2
+            or dict(zip(old['source_forms'],old['source_events']))!=dict(zip(fresh['source_forms'],fresh['source_events']))
+            or link.get('target') not in fresh['source_forms']):return None
+    return {'kind':'RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES',
+            'relation_ref':link_ref(link),'relation':relation,
+            'source_form_ref':link['source'],'target_form_ref':link['target'],
+            'origin_representation_ref':old['representation_ref'],
+            'representation_ref':fresh['representation_ref'],
+            'source_forms':copy(fresh['source_forms']),
+            'source_events':copy(fresh['source_events']),
+            'not_conscious_relation_object':True}
+
+
 def _relation_revision_basis(actor, link, experience, event_ref, current, prior_ref):
     aid=actor['id'];site=experience.get('location')
     if (experience.get('actor')!=aid or type(site) is not str or link.get('contexts')!=[site]
@@ -721,6 +747,9 @@ def _relation_revision_basis(actor, link, experience, event_ref, current, prior_
     receipt={'event':event_ref,'experience_ref':experience.get('ref'),'received_signs':signs}
     if current.get('kind')=='PRIVATE_RELATION_OBJECT':
         receipt.update(private_comparison_ref=current.get('comparison_ref'),relation_ref=link_ref(link),received_signs=[])
+    elif current.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES':
+        receipt.update(nondeclarative_representation_ref=current.get('representation_ref'),received_signs=[])
+        if _nondeclarative_relation_revision_current(actor,link,receipt,link['relation'])!=current:return None
     elif not signs:return None
     witness=_relation_revision_witness(actor,receipt)
     if witness is None:return None
@@ -740,6 +769,16 @@ def _valid_relation_revision_current(current, basis):
                 and o.get('source_form_ref')==basis.get('source_form_ref') and o.get('target_form_ref')==basis.get('target_form_ref')
                 and o.get('original_receipt_digest')==basis.get('origin_receipt_digest')
                 and o.get('original_contexts')==basis.get('contexts') and current.get('relation')==basis.get('previous_relation'))
+    if isinstance(current,dict) and current.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES':
+        w=basis.get('current_witness',{})
+        return (w.get('kind')=='NONDECLARATIVE_REPRESENTATION'
+                and current.get('representation_ref')==w.get('representation_ref')==basis.get('current_receipt',{}).get('nondeclarative_representation_ref')
+                and current.get('relation_ref')==basis.get('relation_ref')
+                and current.get('relation')==basis.get('previous_relation')
+                and current.get('source_form_ref')==basis.get('source_form_ref')
+                and current.get('target_form_ref')==basis.get('target_form_ref')
+                and current.get('source_forms')==w.get('source_forms')
+                and current.get('source_events')==w.get('source_events'))
     return (isinstance(current,dict) and current.get('kind') in ('OPERATIVE_RELATION','INDIRECT_INHIBITED_RELATION')
         and current.get('relation_ref')==basis.get('relation_ref')
         and current.get('source_form_ref')==basis.get('source_form_ref')
@@ -780,6 +819,8 @@ def project_reconstitutive_relation_revisions(actor, link):
                 or rev.get('id')!=stable_id('reconstitutive_relation_revision',{'basis_ref':rev.get('basis_ref'),'new_relation':new})
                 or _relation_revision_witness(actor,current)!=b.get('current_witness')
                 or b.get('current_witness') is None):break
+        cw=b.get('situated_relation_witness',{})
+        if cw.get('kind')=='RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES' and _nondeclarative_relation_revision_current(actor,link,current,relation)!=cw:break
         accepted.append(copy(old));relation=new;prior=rev['id'];rank=new_rank
     row['relation']=relation;row['contexts']=copy(contexts);row['relational_history']=accepted
     return row
@@ -810,6 +851,10 @@ def possible_reconstitutive_relation_revisions(actor,experience,event_ref,select
             objs=[x['option']['relation_object'] for x in rec.get('comparison_sources',[]) if 'relation_object' in x.get('option',{})]
             if len(objs)==1 and objs[0].get('relation_ref')==link_ref(link):
                 currents=[{'kind':'PRIVATE_RELATION_OBJECT','relation_ref':link_ref(link),'relation':link['relation'],'comparison_ref':rec['id']}]
+            if rec.get('representation_sources'):
+                receipt={'event':event_ref,'experience_ref':experience['ref'],'nondeclarative_representation_ref':rec['id']}
+                renewed=_nondeclarative_relation_revision_current(actor,link,receipt,link['relation'])
+                if renewed is not None:currents=[renewed]
         if len(currents)!=1:continue
         prior=(link.get('relational_history') or [{}])[-1].get('reconstitutive_revision',{}).get('id')
         b=_relation_revision_basis(actor,link,experience,event_ref,currents[0],prior)
