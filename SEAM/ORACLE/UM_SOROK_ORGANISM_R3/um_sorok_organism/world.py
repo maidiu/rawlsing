@@ -1005,7 +1005,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
         status=artifact_custody['status'];output=artifact_custody['outcome']
     elif attempt.action=='MAKE_OBJECT':
-        worked_material_object=produce_artifact(world,aid,loc)
+        worked_material_object=produce_artifact(world,aid,loc,attempt.object_ref)
         status=worked_material_object['status']
         output=worked_material_object['outcome']
     elif attempt.action=='REPAIR':

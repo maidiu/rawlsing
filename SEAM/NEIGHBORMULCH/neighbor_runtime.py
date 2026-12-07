@@ -414,9 +414,11 @@ def _public_material_projection(world: dict, location: str) -> dict:
                       'It appears sound.')
         glance=ordinary_surface(world,row)
         close=ordinary_surface(world,row,close=True)
+        state=ordinary_object_state(world,row) if 'ordinary_handling' in row else None
+        placement=(' On '+state['surface']+'.') if state is not None else ''
         view[ref] = {'location': location,
-                     'public_glance': 'A worked material object is here.'+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
-                     'public_close': appearance+(' '+ordinary_surface_text(close)+'.' if close else ''),
+                     'public_glance': 'A worked material object is here.'+placement+(' '+ordinary_surface_text(glance)+'.' if glance else ''),
+                     'public_close': appearance+placement+(' '+ordinary_surface_text(close)+'.' if close else ''),
                      'grade': 'SOURCEFREE_TEST_ONLY',
                      **({'source_kind':'ORDINARY_MATERIAL_SURFACE'} if close else {})}
     return view

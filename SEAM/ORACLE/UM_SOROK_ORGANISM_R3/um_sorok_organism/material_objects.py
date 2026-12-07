@@ -142,7 +142,7 @@ def can_make(world,actor,location):
             and _stock(site)>=2)
 
 
-def produce_artifact(world,actor_id,location):
+def produce_artifact(world,actor_id,location,product_form_ref=None):
     """Actually consume available material and preserve unequal ownership."""
     site=world.get('sites',{}).get(location)
     allowed,controller=_material_right(world,location,actor_id,2)
@@ -162,6 +162,16 @@ def produce_artifact(world,actor_id,location):
     ref=stable_id('material_artifact',{
         'actor':actor_id,'world':world['id'],'clock':world['clock']+1,
         'count':len(world.get('material_objects',{}))})
+    form=None;origin=None;handling=None
+    if product_form_ref is not None and site.get('ordinary_product_forms') is not None:
+        forms=ordinary_product_forms(world,location)
+        form=forms.get(product_form_ref)
+        if form is None or form['controller']!=owner:
+            return {'status':'BLOCKED','outcome':'ORDINARY_PRODUCT_FORM_UNAVAILABLE'}
+        handling=_product_handling(form,location)
+        origin={'form_ref':form['id'],'form_digest':digest(form),'site':location,
+                'clock':world['clock']+1,'maker':actor_id,'owner':owner,'object_ref':ref}
+        origin['id']=stable_id('ordinary_product_origin',origin)
     # All current rights and material changes are qualified before mutation.
     applications=_plan_productive_means(world,actor_id,location,ref,uses)
     # Same pre-use material condition operator as repair, but production
@@ -200,6 +210,10 @@ def produce_artifact(world,actor_id,location):
         'actor_meanings':'EACH_ACTOR_OWNS_OWN_INTERPRETATION',
         'grade':GRADE,
     }
+    if origin is not None:
+        obj['ordinary_handling']=handling
+        obj['ordinary_product_origin']=copy(origin)
+        obj['objective_labor_history'][0]['ordinary_product_origin']=copy(origin)
     site['stock']=remaining
     world.setdefault('material_objects',{})[ref]=obj
     for row in applications:
@@ -210,6 +224,7 @@ def produce_artifact(world,actor_id,location):
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **({'ordinary_product_origin':copy(origin)} if origin is not None else {}),
         **copy(expenditure),
         **({'productive_means_application_refs':refs} if refs else {}),
         **({'production_effectiveness':copy(effect)} if effect else {}),
@@ -218,7 +233,7 @@ def produce_artifact(world,actor_id,location):
         'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_PRODUCED',
             'object_ref':ref,'real_maker':actor_id,'objective_owner':owner,
-            'material_consumed':2,**({'productive_means_application_refs':refs} if refs else {}),'grade':GRADE}
+            'material_consumed':2,**({'ordinary_product_origin_ref':origin['id']} if origin is not None else {}),**({'productive_means_application_refs':refs} if refs else {}),'grade':GRADE}
 
 
 def _productive_application_id(row):
@@ -573,6 +588,86 @@ def _ordinary_surfaces(world,site):
     return rows
 
 
+PRODUCT_FORM_POLICY='SOURCEFREE_ORDINARY_PRODUCT_FORM_R1'
+
+
+def _product_handling(form,site):
+    return {'source_ref':form['source_ref'],'initial':{'location':site,'surface':form['surface'],'face':0},
+            'faces':copy(form['faces']),'participants':copy(form['participants']),
+            'destinations':copy(form['destinations']),**({'marking':copy(form['marking'])} if 'marking' in form else {})}
+
+
+def ordinary_product_forms(world,site):
+    """Authored concrete productive possibilities, not automatically selected ends.
+
+    Existing material control and the two-unit productive expenditure remain
+    authoritative. No portable object is installed until actual MAKE_OBJECT.
+    """
+    rows=world['sites'][site].get('ordinary_product_forms',{})
+    if type(rows) is not dict or len(rows)>32:raise ValueError('ORDINARY_PRODUCT_INVALID_FORMS')
+    required={'id','source_ref','policy','controller','surface','faces','participants','destinations'}
+    for key,form in rows.items():
+        if (type(key) is not str or not key or type(form) is not dict or not required<=set(form)
+                or set(form)-required-{'marking'} or form['id']!=key or form['policy']!=PRODUCT_FORM_POLICY
+                or any(type(form[k]) is not str or not form[k] for k in ('source_ref','controller','surface'))):
+            raise ValueError('ORDINARY_PRODUCT_INVALID_FORM')
+        # The same ordinary material contract validates the physically possible form.
+        _ordinary_contract(world,{'kind':'WORKED_MATERIAL_ARTIFACT','grade':GRADE,'owner':form['controller'],
+            'ordinary_product_origin':{'form_ref':key},'ordinary_handling':_product_handling(form,site)})
+    return rows
+
+
+def validate_ordinary_product(world,obj):
+    """The actual produced material form cannot be replaced by an authored prop.
+
+    A moved cultural object remains the same worked artifact. Its original
+    title and labor are not inferred from its visible marks or current user.
+    """
+    origin=obj.get('ordinary_product_origin');ref=obj.get('id')
+    claims=[r for r in world.get('material_claims',[]) if r.get('kind')=='OBJECT_PRODUCED'
+            and r.get('object_ref')==ref and 'ordinary_product_origin' in r]
+    if origin is None and not claims:return
+    if (type(origin) is not dict or len(claims)!=1 or claims[0].get('ordinary_product_origin')!=origin
+            or origin.get('id')!=stable_id('ordinary_product_origin',{k:v for k,v in origin.items() if k!='id'})
+            or origin.get('object_ref')!=ref or origin.get('owner')!=obj.get('owner') or origin.get('maker')!=obj.get('maker')
+            or origin.get('clock')!=obj.get('created_clock') or origin.get('site')!=obj.get('material_source_location')
+            or obj.get('kind')!='WORKED_MATERIAL_ARTIFACT' or 'custody_history' in obj):
+        raise ValueError('ORDINARY_PRODUCT_ORIGIN_MISMATCH')
+    site=origin['site'];form=ordinary_product_forms(world,site).get(origin['form_ref'])
+    if (form is None or digest(form)!=origin['form_digest'] or form['controller']!=origin['owner']
+            or obj.get('ordinary_handling')!=_product_handling(form,site)):
+        raise ValueError('ORDINARY_PRODUCT_FORM_SOURCE_DRIFT')
+    claim=claims[0];labor=[r for r in obj.get('objective_labor_history',[]) if r.get('operation')=='MAKE_OBJECT'
+        and r.get('clock')==origin['clock'] and r.get('actor')==origin['maker'] and r.get('site')==site
+        and r.get('material_stock_units')==2 and r.get('status')=='PERFORMED' and r.get('recipient_of_output')==origin['owner']
+        and r.get('ordinary_product_origin')==origin]
+    events=[e for e in world.get('public_history',[]) if e.get('action')=='MAKE_OBJECT' and e.get('status')=='PERFORMED'
+        and e.get('clock')==origin['clock'] and e.get('actor')==origin['maker'] and e.get('worked_material_object_ref')==ref
+        and e.get('object_ref')==origin['form_ref']]
+    if (len(labor)!=1 or len(events)!=1 or claim.get('material_used')!=2 or claim.get('actual_owner')!=origin['owner']
+            or claim.get('worker')!=origin['maker'] or claim.get('clock')!=origin['clock']):
+        raise ValueError('ORDINARY_PRODUCT_ACTUAL_PRODUCTION_MISSING')
+
+
+def ordinary_product_alternatives(world,actor,access,option):
+    """Bind a personally named productive form to the actual selected course."""
+    if option.get('action')!='MAKE_OBJECT':return []
+    site=access.location;forms=ordinary_product_forms(world,site) if site in world['sites'] else {};out=[]
+    for base in option.get('practical_alternatives',[]):
+        p=next((p for p in actor.get('projects',[]) if p['id']==base.get('project_id')),None)
+        if p is None or 'MAKE_OBJECT' not in p.get('means',[]) or p.get('status','active')!='active':continue
+        name=p.get('material_product_form_ref')
+        if name is None:
+            out.append(copy(base));continue
+        if type(name) is not str or name not in forms:continue
+        row=copy(base);row.update(grounds_status='ACTOR_LOCAL_NAMED_PRODUCTIVE_FORM',
+            binding_status='OWN_NAMED_FORM_NOT_MATERIAL_SUCCESS_OR_OWNERSHIP',
+            option_id=stable_id('ordinary_product_option',{'base':base['option_id'],'form':name,'clock':world['clock']}),
+            world_request={'operation':'MAKE_OBJECT','addressed_party_ref':None,'material_object_ref':name})
+        out.append(row)
+    return out[:24]
+
+
 def _ordinary_contract(world,obj):
     """An optional physical object constitution, independent of the visitor.
 
@@ -583,7 +678,7 @@ def _ordinary_contract(world,obj):
     c=obj.get('ordinary_handling')
     if c is None:return None
     if (type(c) is not dict or set(c) not in ({'source_ref','initial','faces','participants','destinations'}, {'source_ref','initial','faces','participants','destinations','marking'})
-            or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' or obj.get('grade')!=GRADE
+            or (obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' and not (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj)) or obj.get('grade')!=GRADE
             or type(obj.get('owner')) is not str or 'custody_history' in obj
             or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
             or type(c['faces']) is not list or not 2<=len(c['faces'])<=8
@@ -637,9 +732,10 @@ def ordinary_object_state(world,obj):
     """
     c=_ordinary_contract(world,obj)
     if c is None:return None
+    validate_ordinary_product(world,obj)
     if world.get('material_objects',{}).get(obj.get('id'))!=obj:
         raise ValueError('ORDINARY_OBJECT_IDENTITY_MISMATCH')
-    prior=_ordinary_initial(c);clock=-1;seen=set()
+    prior=_ordinary_initial(c);clock=obj.get('created_clock',-1) if 'ordinary_product_origin' in obj else -1;seen=set()
     rows=obj.get('ordinary_handling_history',[])
     if type(rows) is not list:raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
     for row in rows:
@@ -861,6 +957,8 @@ def _loan_charter(world,obj,clock=None):
     successor has a distinct source and exact digest of its predecessor, and
     may withdraw future lending entirely. Old custody rows are never rewritten.
     """
+    if 'ordinary_product_origin' in obj:
+        validate_ordinary_product(world,obj);return None
     owner=obj.get('owner'); origin=obj.get('material_source_location')
     if type(owner) is not str or type(origin) is not str:return None
     institution=world.get('institutions',{}).get(owner,{})
@@ -898,7 +996,7 @@ def _loan_charter(world,obj,clock=None):
 
 
 def _has_loan_succession(world,obj):
-    return 'artifact_loan_charter_successions' in world.get('institutions',{}).get(obj.get('owner'),{})
+    return 'ordinary_product_origin' not in obj and 'artifact_loan_charter_successions' in world.get('institutions',{}).get(obj.get('owner'),{})
 
 
 def artifact_return_only(world,obj,active,clock=None):
@@ -1007,6 +1105,8 @@ def validate_artifact_custody(world,obj):
     # Existing stationary artifacts do not need a new loan protocol. Any
     # circulated artifact must keep the exact material history available to
     # first consumers of its presence, condition and repair.
+    validate_ordinary_product(world,obj)
+    if 'ordinary_product_origin' in obj:return
     if ('custody_history' in obj or (obj.get('material_source_location') is not None
             and world.get('institutions',{}).get(obj.get('owner'),{}).get('artifact_loan_charter') is not None
             and (obj.get('location')!=obj['material_source_location']
@@ -1024,6 +1124,7 @@ def qualified_borrowed_means(world, actor, location, object_ref):
     obj=world.get('material_objects',{}).get(object_ref)
     if type(obj) is not dict or obj.get('id')!=object_ref:
         return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
+    if 'ordinary_product_origin' in obj:return ('NOT_MET','ORDINARY_PRODUCT_NOT_BORROWED_MEANS')
     _,active,last=_loan_state(world,obj)
     if active is None:
         return ('NOT_MET','NO_ACCEPTED_ARTIFACT_MEANS')
@@ -1065,6 +1166,8 @@ def settle_artifact_custody(world,actors,attempt,location):
     obj=world.get('material_objects',{}).get(ref)
     if type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location or obj.get('visible') is not True:
         return denied('ARTIFACT_NOT_PRESENT')
+    if 'ordinary_product_origin' in obj:
+        validate_ordinary_product(world,obj);return denied('ORDINARY_PRODUCT_USES_ITS_OWN_CIRCULATION_CONTRACT')
     now=world['clock']+1;origin=obj['material_source_location'];dest=location
     c=_loan_charter(world,obj,now)
     succession=_has_loan_succession(world,obj)
