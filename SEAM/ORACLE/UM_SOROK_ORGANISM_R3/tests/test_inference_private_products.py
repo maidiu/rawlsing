@@ -2,7 +2,7 @@
 import os,unittest
 from unittest.mock import patch
 from collections import Counter
-from um_sorok_organism.types import copy,digest
+from um_sorok_organism.types import copy,digest,stable_id
 from um_sorok_organism.inference_handoffs import expand_development_decisions
 from modern_generation_port_r28 import ConditionalPolicy,policy_check
 
@@ -38,6 +38,37 @@ class PrivateProductCourt(unittest.TestCase):
         with self.assertRaises(ValueError):lower(bad,item)
         with self.assertRaises(ValueError):policy_check({"formation":{"base":"NONE","rules":[{"offer":field,"augment":{"revision":"new"}}]}})
 
+    def test_distinct_citation_order_and_differentiation(self):
+        a="a";ev="now";ex="x";clock=9
+        opts=[{"actor":a,"location":"home","as_of_clock":8,"memory_ref":"m"+str(i),
+               "memory_event_ref":"event"+str(i),"memory_experience_ref":"exp"+str(i),
+               "rehearsal_id":"option"+str(i)} for i in range(2)]
+        rec={"id":"r","actor":a,"event_ref":ev,"experience_ref":ex,"location":"home","clock":clock,
+             "private_activity_not_new_world_event":True,"no_new_perception_skill_or_permission":True,
+             "comparison_sources":[{"option":q,"memory_digest":"m","path_digest":"p","episode_digest":"e"} for q in opts]}
+        p={"actor":{"id":a},"actor_forms":{"old":{"actor":a},"other":{"actor":a}},
+           "experience":{"actor":a,"ref":ex,"clock":clock,"location":"home","own_action":"WAIT",
+              "status":"PERFORMED","participated":True,"own_practical_selection":{
+              "status":"ACTOR_POLICY_PRACTICAL_ATTEMPT","selected_project_refs":[]}},
+           "evidence_path":{"event":ev},"actual_private_rehearsal_analyst_only":rec}
+        rule={"private_construct":"RECONSTITUTE_RELATION","augment":{"operation":"DIFFERENTIATE",
+              "form":{"id":"new","kind":"TENSION","content":"Ambivalence","cues":["object"]},
+              "source_relations":[{"source_form_ref":"old","relation":"INHIBITS"}],
+              "source_form_refs":["old","other"],"source_order":[1,0]}}
+        def lower(r):return expand_development_decisions(p,{"task":"development","decisions":[r]})["candidates"]
+        c,=lower(rule)
+        self.assertEqual(c["kind"],"DIFFERENTIATE")
+        self.assertEqual(c["formation_basis"]["prior_episode_refs"],[stable_id(
+            "personally_lived_genesis_episode",{"actor":a,"event":opts[i]["memory_event_ref"],
+            "experience":opts[i]["memory_experience_ref"]}) for i in (1,0)])
+        self.assertEqual(c["formation_basis"]["source_form_refs"],["old","other"])
+        self.assertEqual(c["source_links"],[{"source_form_ref":"old","relation":"INHIBITS","direction":"FROM_NEW_FORM"}])
+        self.assertEqual(c["form"]["enables"],[])
+        for key,val in (("source_order",[False,1]),("source_order",[0,0]),
+                        ("source_form_refs",["other"]),("operation","ADD_PROJECT")):
+            bad=copy(rule);bad["augment"][key]=val
+            with self.assertRaises(ValueError):lower(bad)
+
     def test_actual_recursive_private_products_and_access(self):
         try:
             from h47_h35_private_products_probe import Court
@@ -56,6 +87,18 @@ class PrivateProductCourt(unittest.TestCase):
                 if c.get("private_product_ref") and offer and {k:v for k,v in c.items() if k!="cue_terms"}==offer:
                     items.append({"receipt_construct":"PRIVATE_PRODUCT_MEMORY","augment":{"cue_terms":c["cue_terms"]}})
                     counts["product"]+=1;continue
+                basis=c.get("formation_basis",{});rec=p.get("actual_private_rehearsal_analyst_only") or {}
+                if c["kind"] in ("ADD_FORM","DIFFERENTIATE") and basis.get("private_comparison_ref")==rec.get("id") and rec.get("comparison_sources"):
+                    a=p["actor"]["id"]
+                    ids=[stable_id("personally_lived_genesis_episode",{"actor":a,"event":q["option"]["memory_event_ref"],
+                          "experience":q["option"]["memory_experience_ref"]}) for q in rec["comparison_sources"]]
+                    prior=basis.get("prior_episode_refs",[])
+                    if len(ids)==len(prior)==2 and set(ids)==set(prior) and c["form"].get("enables")==[]:
+                        item={"private_construct":"RECONSTITUTE_RELATION","augment":{
+                            "operation":c["kind"],"form":{k:v for k,v in c["form"].items() if k not in ("enables","scope")},
+                            "source_form_refs":basis["source_form_refs"],"source_order":[ids.index(q) for q in prior],
+                            "source_relations":[{k:v for k,v in q.items() if k!="direction"} for q in c["source_links"]]}}
+                        items.append(item);counts["graph_"+c["kind"]]+=1;continue
                 field={"ACCESS_DECREASE":"historically_possible_memory_access_decreases","ACCESS_RESTORE":"historically_possible_memory_reaccess"}.get(c["kind"])
                 if field:
                     rows=[i for i,q in enumerate(p.get(field,[])) if q==c]
@@ -70,5 +113,5 @@ class PrivateProductCourt(unittest.TestCase):
         with patch.object(CallbackLLMProvider,"propose",bridge):
             result=unittest.TestResult();suite.run(result)
         self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
-        for k in ("product","ACCESS_DECREASE","ACCESS_RESTORE","hostile_native"):self.assertGreater(counts[k],0,k)
+        for k in ("product","ACCESS_DECREASE","ACCESS_RESTORE","hostile_native","graph_DIFFERENTIATE"):self.assertGreater(counts[k],0,k)
         print("PRIVATE_PRODUCT_ACCESS",dict(counts),flush=True)

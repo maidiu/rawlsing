@@ -182,7 +182,9 @@ def private_comparison_selection(policy,packet):
 def private_reconstitution_meaning_check(v,match):
     # Semantic material only: the old form is selected, not supplied;
     # neither its historical receipts nor the new form's means are invented.
-    require(exact_keys(v,("form","source_relations")) and exact_keys(match,(),("primary","companion")),
+    require(exact_keys(v,("form","source_relations"),("operation","source_form_refs","source_order"))
+            and v.get("operation","ADD_FORM") in ("ADD_FORM","DIFFERENTIATE")
+            and exact_keys(match,(),("primary","companion")),
             "GEN_PRIVATE_RECONSTITUTION_SHAPE")
     for s in match.values():private_comparison_selector_check(s)
     f=v["form"]
@@ -200,6 +202,15 @@ def private_reconstitution_meaning_check(v,match):
                    ("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES","INHIBITS","SUPPRESSES","COMPETES") for q in rows)
             and len({q["source_form_ref"] for q in rows})==len(rows),
             "GEN_PRIVATE_RECONSTITUTION_RELATIONS")
+    if "source_form_refs" in v:
+        refs=v["source_form_refs"]
+        require(type(refs) is list and 1<=len(refs)<=8 and all(text(q,512) for q in refs)
+                and len(set(refs))==len(refs) and {q["source_form_ref"] for q in rows}<=set(refs),
+                "GEN_PRIVATE_RECONSTITUTION_SOURCE_FORMS")
+    if "source_order" in v:
+        order=v["source_order"]
+        require(type(order) is list and len(order)==2 and all(type(i) is int for i in order)
+                and sorted(order)==[0,1],"GEN_PRIVATE_RECONSTITUTION_SOURCE_ORDER")
 
 def private_reconstitution_candidate(packet,v,match):
     from um_sorok_organism.types import stable_id
@@ -232,7 +243,7 @@ def private_reconstitution_candidate(packet,v,match):
         if k in match and not private_comparison_matches(opts[i],match[k]):return None
     forms=packet.get("actor_forms")
     if type(forms) is not dict:return None
-    refs=[q["source_form_ref"] for q in v["source_relations"]]
+    refs=v.get("source_form_refs",[q["source_form_ref"] for q in v["source_relations"]])
     if (v["form"]["id"] in forms or v["form"]["id"] in refs
             or any(type(forms.get(r)) is not dict or forms[r].get("actor")!=aid for r in refs)):return None
     # The comparison owner already retains exact personally lived episode
@@ -240,9 +251,10 @@ def private_reconstitution_candidate(packet,v,match):
     # actor/event/experience triple, not a reconstructed autobiography.
     prior=[stable_id("personally_lived_genesis_episode",{"actor":aid,"event":q["memory_event_ref"],
                   "experience":q["memory_experience_ref"]}) for q in opts]
-    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
-            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":prior,
-                 "source_form_refs":refs,"private_comparison_ref":rec["id"]},
+    order=v.get("source_order",[0,1])
+    return {"kind":v.get("operation","ADD_FORM"),"form":{**detached(v["form"]),"enables":[],"scope":{"locations":[site]}},
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":[prior[i] for i in order],
+                 "source_form_refs":detached(refs),"private_comparison_ref":rec["id"]},
             "source_links":[{**detached(q),"direction":"FROM_NEW_FORM"} for q in v["source_relations"]]}
 
 # Current receipt constructors are distinct from a list of prospective

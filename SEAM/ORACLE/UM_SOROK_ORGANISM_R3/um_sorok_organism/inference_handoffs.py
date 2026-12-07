@@ -606,13 +606,13 @@ def private_reconstitution_instructions(task,packet,*,indexed=False):
     rec=packet.get("actual_private_rehearsal_analyst_only") or {}
     if not future and (task!="development" or len(rec.get("comparison_sources",[]))!=2):return ""
     if future or indexed:
-        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{form:{id,kind,content,cues,access?,strength?},'
-                'source_relations:[{source_form_ref,relation},...]}}')
+        syntax=('{private_construct:"RECONSTITUTE_RELATION",augment:{operation?:ADD_FORM|DIFFERENTIATE,form:{id,kind,content,cues,access?,strength?},'
+                'source_relations:[{source_form_ref,relation},...],source_form_refs?:[existing form refs],source_order?:[0,1]|[1,0]}}')
         if future:syntax+=" in formation.rules, optional match:{primary?:comparison_selector,companion?:comparison_selector}"
         else:syntax+=" as an ordered development decision"
-        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison."
+        syntax+=". Compiler derives exact prior episode identities, actual comparison ref, local scope and empty means from the performed comparison. The optional source_order is only the order of citing the two actual episodes; it does not change the performed comparison. Source_form_refs defaults to the link targets; additional cited forms require native historical qualification."
     else:
-        syntax=("Use complete native ADD_FORM with enables=[], current local scope, formation_basis carrying current experience_ref, "
+        syntax=("Use complete native ADD_FORM or DIFFERENTIATE with enables=[], current local scope, formation_basis carrying current experience_ref, "
                 "cue_refs=[], actual comparison source episode refs, existing source_form_refs and private_comparison_ref; "
                 "source_links direction FROM_NEW_FORM. No new undertaking or activity_refs.")
     return ("\nPRIVATE PSYCHIC RECONSTITUTION. "+syntax+
