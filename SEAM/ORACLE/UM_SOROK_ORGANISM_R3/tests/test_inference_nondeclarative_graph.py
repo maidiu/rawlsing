@@ -4,7 +4,7 @@ from collections import Counter
 from unittest.mock import patch
 from um_sorok_organism.inference_handoffs import expand_development_decisions
 from um_sorok_organism.types import copy
-from modern_generation_port_r28 import ConditionalPolicy,policy_check
+from modern_generation_port_r28 import current_nondeclarative_sources
 
 class NondeclarativeGraphCourt(unittest.TestCase):
     def test_actual_source_not_invented_episode(self):
@@ -55,6 +55,18 @@ class NondeclarativeGraphCourt(unittest.TestCase):
                         "form":{k:v for k,v in c["form"].items() if k not in ("enables","scope")},
                         "source_form_refs":basis["source_form_refs"],
                         "source_relations":[{k:v for k,v in q.items() if k!="direction"} for q in c["source_links"]]}}
+                    # The owner court deliberately supplies an unrepresented
+                    # target and requires its original native refusal reason.
+                    # Test the compact refusal separately on the actual packet,
+                    # then preserve the native hostile proposal and rollback.
+                    current=current_nondeclarative_sources(p)
+                    self.assertIsNotNone(current)
+                    _,pairs=current
+                    if not set(basis["source_form_refs"])<={f for f,_ in pairs}:
+                        with self.assertRaises(ValueError):
+                            expand_development_decisions(p,{"task":task,"decisions":[item]})
+                        counts["unrepresented_compact_refusal"]+=1
+                        items.append({"candidate":c});counts["hostile_native"]+=1;continue
                     counts["graph"]+=1;items.append(item);continue
                 if c["kind"]=="REVALUE_RELATION":
                     field="historically_possible_reconstitutive_relation_revisions"
@@ -71,4 +83,6 @@ class NondeclarativeGraphCourt(unittest.TestCase):
             result=unittest.TestResult();suite.run(result)
         self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreater(counts["graph"],0);self.assertGreater(counts["revision"],0)
+        self.assertGreater(counts["unrepresented_compact_refusal"],0)
+        self.assertGreaterEqual(counts["hostile_native"],3)
         print("NONDECLARATIVE_GRAPH",dict(counts),flush=True)
