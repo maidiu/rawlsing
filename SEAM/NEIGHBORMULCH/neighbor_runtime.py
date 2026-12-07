@@ -478,6 +478,35 @@ def sensory_evidence(world: dict, actor: dict, visitor: dict, operation: str,
     return result
 
 
+def departure_evidence(world: dict, actor: dict, *, origin: str, event_ref: str):
+    """A real exit has a local phenomenal surface, not a claim of rejection.
+
+    Caller must qualify an actual transition from presence. Only people at
+    the origin can receive these transient opportunities; no remote absence
+    report, destination, return promise, or simulated human motive.
+    """
+    source = world.get('neighbor_sensory_source')
+    # A missing sensory source cannot trap a real human in the visit.
+    if not isinstance(source,dict) or source.get('grade') != 'SOURCEFREE_TEST_ONLY':
+        return []
+    row = source.get('actor_conditions', {}).get(actor['id'])
+    if not isinstance(row, dict) or world['positions'].get(actor['id']) != origin:
+        return []
+    result = []
+    if row.get('hearing') is True and row.get('sound_path') == 'audible':
+        result.append({'kind':'visitor_departure_sound','modality':'auditory',
+                       'tags':['footsteps','movement'], 'description':'Footsteps moving away.',
+                       'visual_identity_eligible':False})
+    if (row.get('visual') is True and row.get('light') == 'lit'
+            and row.get('sightline') == 'unobstructed' and row.get('facing') == 'entrance'):
+        result.append({'kind':'visitor_departure','modality':'visual',
+                       'tags':['visitor','movement','departure'],
+                       'description':'A visitor leaves this place.',
+                       'visual_identity_eligible':True})
+    return [{**sign,'actor':actor['id'],'event_ref':event_ref,'location':origin,
+             'grade':'SOURCEFREE_TEST_ONLY'} for sign in result]
+
+
 class NeighborEncounter:
     """Encounter-side writer request and MII viewer; no new psyche or world DB.
 
@@ -767,6 +796,7 @@ class NeighborEncounter:
         participants = world.setdefault('neighbor_users', {})
         person = deepcopy(participants.get(self.user_id, {'present': False, 'location': None}))
         origin = person['location']
+        was_present = person['present'] is True
         if operation not in ('MOVE','LEAVE','WITHDRAW_PLEDGE','WITHDRAW_MEETING') and not person['present']:
             raise EncounterRefusal('USER_NOT_PRESENT')
         status = 'PERFORMED'
@@ -1044,6 +1074,22 @@ class NeighborEncounter:
                     evidence.append({'actor': actor_id, 'event_ref': ref,
                                      'cue_ref': cue['id'], 'modality': sign['modality'],
                                      'basis': sign['kind'], 'grade': sign['grade']})
+        # The origin and destination are independently accessible settings.
+        # A repeated LEAVE or blocked movement is not another departure.
+        if (status == 'PERFORMED' and was_present and isinstance(origin,str)
+                and (operation == 'LEAVE' or (operation == 'MOVE' and loc != origin))):
+            for actor_id, actor in self.runtime.ledger.actors().items():
+                for sign in departure_evidence(world, actor, origin=origin, event_ref=ref):
+                    cue = add_cue(world, sign['kind'], sign['tags'], location=origin,
+                                  modality=sign['modality'], description=sign['description'],
+                                  source_actor=None, private_to=actor_id)
+                    cue.update(visitor_event_ref=ref, departure_from_site=origin,
+                               no_inferred_motive_or_return_promise=True)
+                    if sign['visual_identity_eligible']:
+                        cue['visitor_ref'] = self.user_id
+                    evidence.append({'actor':actor_id,'event_ref':ref,'cue_ref':cue['id'],
+                                     'modality':sign['modality'],'basis':sign['kind'],
+                                     'grade':sign['grade']})
         participants[self.user_id] = person
         event = {'event_ref': ref, 'request_id': request_id, 'user': self.user_id,
                  'operation': operation, 'payload_hash': payload_hash,
@@ -1626,7 +1672,35 @@ class NeighborEncounter:
             remaining = target_clock - previous
             actors = self.runtime.ledger.actors()
             discontinuity = next_discontinuity(world, actors, remaining)
-            if discontinuity is not None:
+            # An immediate departure opportunity must not disappear solely
+            # because this caller requested a longer ordinary interval. Use
+            # the existing independent scheduler ONCE, before expiry, only
+            # at the exact authored departure cut. Do not pick a witness or
+            # override a more consequential due/material/family boundary.
+            # Explicit period allocation and mixed cadence retain their own
+            # owners' ordering; no silent change to those interval contracts.
+            departure_opportunity = False
+            if (period_processes is None and actors and
+                    previous == departure['clock'] and discontinuity is not None
+                    and discontinuity['kind'] == 'PUBLIC_SIGN_EXPIRES'
+                    and discontinuity['at'] == previous+1):
+                source = _exact_committed_user_source(self.runtime.ledger.events(),
+                    self.runtime.world_id,previous,departure_ref)
+                refs = set(source.get('envelope',{}).get('payload',{}).get('candidate_cue_refs',[]))
+                candidates = {x['cue_ref'] for x in departure.get('perceptual_candidates',[])
+                    if x.get('event_ref')==departure_ref and x.get('basis') in
+                    ('visitor_departure','visitor_departure_sound')}
+                departure_opportunity = any(c.get('id') in refs & candidates
+                    and c.get('visitor_event_ref')==departure_ref
+                    and c.get('kind') in ('visitor_departure','visitor_departure_sound')
+                    and c.get('clock')==previous and c.get('last_access_clock')==previous
+                    for c in world.get('cues',[]))
+            if departure_opportunity:
+                continued = self.runtime.continue_without_user(beats=1)
+                # No eligible actor is a lawful null, not a frozen clock.
+                if continued['beats_committed'] == 0:
+                    self.runtime.advance_to_discontinuity(horizon=remaining,**period_kw)
+            elif discontinuity is not None:
                 # This owner may settle an actor event at the horizon itself,
                 # advancing one additional tick. Report actual clock, never
                 # backdate reentry to the requested cut.
