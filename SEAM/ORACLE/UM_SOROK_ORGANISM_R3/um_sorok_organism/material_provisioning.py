@@ -882,3 +882,183 @@ def settle_period_food_production(world, wages, allocation):
             by_ref[ref]['physical_goods_output']='QUALIFIED_END_BOUNDARY_FOOD_CONVERSION'
             refs.append(row['id'])
     return refs
+
+
+# Sourcefree external institutional commitments, not invented daily actors.
+# These contracts are objective premises admitted into the existing world.
+# Finite inventories, money, distinct legal controllers and actual clock
+# boundaries settle the deliveries. No new scheduler or separate writer.
+SUPPLY_POLICY='SOURCEFREE_FINITE_INSTITUTIONAL_SUPPLY_R1'
+
+
+def _supply_receipt_id(world,contract,clock):
+    from .types import digest
+    return stable_id('institutional_supply',{'world':world['id'],'contract':digest(contract),'clock':clock})
+
+
+def _supply_due(c,t):
+    return c['first_due']<=t<=c['last_due'] and (t-c['first_due'])%c['interval']==0
+
+
+def _supply_count(c,through):
+    return max(0,(min(through,c['last_due'])-c['first_due'])//c['interval']+1)
+
+
+def institutional_supply_contracts(world, *, through=None):
+    from .types import digest
+    from .world import _effective_material_controller
+    contracts=world.get('institutional_supply_contracts',[])
+    history=world.get('institutional_supply_history',[])
+    if not contracts and not history:return {},{}
+    if type(contracts) is not list or not 1<=len(contracts)<=64 or type(history) is not list:
+        raise ValueError('SUPPLY_INVALID_CONTRACT_ESTATE')
+    fields={'id','source_ref','policy','supplier_site','buyer_site','supplier','buyer','commodity',
+            'first_due','last_due','interval','units_per_delivery','unit_price'}
+    by_id={};counts={}
+    for c in contracts:
+        if (type(c) is not dict or set(c)!=fields or c.get('policy')!=SUPPLY_POLICY
+                or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref','supplier_site','buyer_site','supplier','buyer'))
+                or c['id'] in by_id or c['supplier_site']==c['buyer_site'] or c['supplier']==c['buyer']
+                or c['commodity'] not in ('stock','food')
+                or any(type(c.get(k)) is not int for k in ('first_due','last_due','interval'))
+                or not 1<=c['first_due']<=c['last_due'] or c['last_due']-c['first_due']>3650
+                or not 1<=c['interval']<=3650):
+            raise ValueError('SUPPLY_INVALID_CONTRACT')
+        for role in ('supplier','buyer'):
+            loc=c[role+'_site'];owner=c[role]
+            if loc not in world['sites'] or owner not in world['institutions']:
+                raise ValueError('SUPPLY_MISSING_INDEPENDENT_INSTITUTION')
+            controller,error=_effective_material_controller(world,loc,world['sites'][loc])
+            if error or controller!=owner:raise ValueError('SUPPLY_CONTROLLER_UNQUALIFIED')
+        amount=_quantity(c['units_per_delivery'],'SUPPLY_DELIVERY_UNITS',positive=True)
+        price=_quantity(c['unit_price'],'SUPPLY_UNIT_PRICE',positive=True)
+        _quantity(float((amount*price).quantize(UNIT,rounding=ROUND_UP)),'SUPPLY_REQUEST_COST')
+        by_id[c['id']]=c;counts[c['id']]=0
+    seen={};by_boundary={}
+    for row in history:
+        if type(row) is not dict:raise ValueError('SUPPLY_INVALID_HISTORY')
+        c=by_id.get(row.get('contract_ref'));t=row.get('clock')
+        if (c is None or type(t) is not int or t>world['clock'] or not _supply_due(c,t)
+                or row.get('contract_digest')!=digest(c) or row.get('id')!=_supply_receipt_id(world,c,t)
+                or (c['id'],t) in seen or any(row.get(k)!=c[k] for k in ('supplier','buyer','supplier_site','buyer_site','commodity'))):
+            raise ValueError('SUPPLY_HISTORY_SOURCE_DIVERGENCE')
+        request=_quantity(row.get('requested_units'),'SUPPLY_HISTORY_REQUEST')
+        budget=_quantity(row.get('cash_claim_budget'),'SUPPLY_HISTORY_CASH')
+        affordable=_quantity(row.get('affordable_units'),'SUPPLY_HISTORY_AFFORDABILITY')
+        delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
+        paid=_quantity(row.get('paid'),'SUPPLY_HISTORY_PAYMENT')
+        price=Decimal(str(c['unit_price']))
+        if (request!=Decimal(str(c['units_per_delivery'])) or not delivered<=affordable<=request
+                or budget>(request*price).quantize(UNIT,rounding=ROUND_UP)
+                or affordable!=min(request,(budget/price).quantize(UNIT,rounding=ROUND_DOWN))
+                or paid!=(delivered*price).quantize(UNIT,rounding=ROUND_UP) or paid>budget
+                or row.get('cash_shortfall_units')!=float(request-affordable)
+                or row.get('stock_shortfall_units')!=float(affordable-delivered)):
+            raise ValueError('SUPPLY_HISTORY_NONCONSERVATION')
+        counts[c['id']]+=int(through is None or t<=through);seen[(c['id'],t)]=row
+        by_boundary.setdefault(t,[]).append(row)
+    # Recheck the actual simultaneous resource allocation from the retained
+    # opening quantities, not a receipt's uncorroborated delivered scalar.
+    for t,rows in by_boundary.items():
+        if len(rows)!=sum(_supply_due(c,t) for c in contracts):
+            raise ValueError('SUPPLY_HISTORY_INCOMPLETE_BOUNDARY')
+        buyer_groups={};seller_groups={}
+        for row in rows:
+            buyer_groups.setdefault(row['buyer'],[]).append(row)
+            seller_groups.setdefault((row['supplier_site'],row['commodity']),[]).append(row)
+        for groups,opening,requested,actual in ((buyer_groups,'buyer_opening_cash',None,'cash_claim_budget'),
+                (seller_groups,'supplier_opening_stock','affordable_units','delivered_units')):
+            for group in groups.values():
+                pool=_quantity(group[0].get(opening),'SUPPLY_HISTORY_OPENING')
+                if any(x.get(opening)!=float(pool) for x in group):raise ValueError('SUPPLY_HISTORY_OPENING_DIVERGENCE')
+                demands=[]
+                for x in group:
+                    c=by_id[x['contract_ref']]
+                    units=(Decimal(str(c['units_per_delivery']))*Decimal(str(c['unit_price']))).quantize(UNIT,rounding=ROUND_UP) if requested is None else Decimal(str(x[requested]))
+                    demands.append({'id':c['id'],'requested_units':str(units)})
+                plan={q['id']:float(v) for q,v in _allocate(pool,demands)}
+                if any(x[actual]!=plan.get(x['contract_ref'],0.) for x in group):
+                    raise ValueError('SUPPLY_HISTORY_ALLOCATION_DIVERGENCE')
+    bound=world['clock'] if through is None else through
+    if any(counts[c['id']]!=_supply_count(c,bound) for c in contracts):
+        raise ValueError('SUPPLY_MISSED_OR_FABRICATED_BOUNDARY')
+    return by_id,seen
+
+
+def next_institutional_supply_boundary(world,horizon):
+    by_id,_=institutional_supply_contracts(world);clock=world['clock'];end=clock+horizon
+    dates=[]
+    for c in by_id.values():
+        n=max(0,(clock-c['first_due'])//c['interval']+1)
+        t=c['first_due']+n*c['interval']
+        if clock<t<=min(end,c['last_due']):dates.append((t,c['id']))
+    if not dates:return None
+    t=min(d[0] for d in dates)
+    return {'at':t,'kind':'INSTITUTIONAL_SUPPLY_BOUNDARY','actor':None,
+            'source_ref':sorted(ref for at,ref in dates if at==t)[0],
+            'contract_refs':sorted(ref for at,ref in dates if at==t),
+            'not_actor_consent_or_observed_transport':True,'grade':GRADE}
+
+
+def settle_institutional_supply(world):
+    """Simultaneous delivery at the actual current clock, using opening
+    balances and inventories. No recursive purchasing power or same-boundary
+    resale. This is a world-owned preauthorized institutional obligation,
+    not a claim of observed workers, transportation or personal assent.
+    Idempotent at the same boundary; a missing earlier boundary is refused.
+    """
+    from .types import digest
+    from .world import _cash_amount,_exact_material_delta
+    clock=world['clock'];by_id,seen=institutional_supply_contracts(world,through=clock-1)
+    due=[c for c in by_id.values() if _supply_due(c,clock)]
+    if not due:return []
+    prior=[seen[(c['id'],clock)] for c in due if (c['id'],clock) in seen]
+    if prior:
+        if len(prior)!=len(due):raise ValueError('SUPPLY_PARTIAL_BOUNDARY_REPLAY')
+        return prior
+    cash={};stock={};claims={};buyers={};suppliers={}
+    for c in due:
+        for role in ('buyer','supplier'):
+            owner=c[role];loc=c[role+'_site'];k=(loc,c['commodity'])
+            cash[owner]=Decimal(str(_cash_amount(world['accounts'].get(owner,0),'SUPPLY_ACCOUNT')))
+            stock[k]=_quantity(world['sites'][loc].get(c['commodity'],0),'SUPPLY_INVENTORY')
+        cid=c['id'];amount=Decimal(str(c['units_per_delivery']));price=Decimal(str(c['unit_price']))
+        cost=(amount*price).quantize(UNIT,rounding=ROUND_UP)
+        claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost}
+        buyers.setdefault(c['buyer'],[]).append({'id':cid,'requested_units':str(cost)})
+    for buyer,rows in sorted(buyers.items()):
+        budgets={q['id']:v for q,v in _allocate(cash[buyer],rows)}
+        for q in rows:
+            cid=q['id'];cl=claims[cid];c=cl['contract'];budget=budgets.get(cid,Decimal(0))
+            affordable=min(cl['request'],(budget/cl['price']).quantize(UNIT,rounding=ROUND_DOWN))
+            cl.update(budget=budget,affordable=affordable)
+            suppliers.setdefault((c['supplier_site'],c['commodity']),[]).append({'id':cid,'requested_units':str(affordable)})
+    for key,rows in sorted(suppliers.items()):
+        amounts={q['id']:v for q,v in _allocate(stock[key],rows)}
+        for q in rows:claims[q['id']]['delivered']=amounts.get(q['id'],Decimal(0))
+    deltas_cash={k:Decimal(0) for k in cash};deltas_stock={k:Decimal(0) for k in stock};receipts=[]
+    for cid,cl in sorted(claims.items()):
+        c=cl['contract'];n=cl['delivered'];paid=(n*cl['price']).quantize(UNIT,rounding=ROUND_UP)
+        if paid>cl['budget']:raise ValueError('SUPPLY_PAYMENT_EXCEEDS_OPENING_BUDGET')
+        sk=(c['supplier_site'],c['commodity']);bk=(c['buyer_site'],c['commodity'])
+        deltas_cash[c['buyer']]-=paid;deltas_cash[c['supplier']]+=paid
+        deltas_stock[sk]-=n;deltas_stock[bk]+=n
+        receipts.append({'id':_supply_receipt_id(world,c,clock),'clock':clock,'contract_ref':cid,
+            'contract_digest':digest(c),**{k:c[k] for k in ('supplier','buyer','supplier_site','buyer_site','commodity')},
+            'requested_units':float(cl['request']),'cash_claim_budget':float(cl['budget']),
+            'affordable_units':float(cl['affordable']),'delivered_units':float(n),'paid':float(paid),
+            'cash_shortfall_units':float(cl['request']-cl['affordable']),
+            'stock_shortfall_units':float(cl['affordable']-n),
+            'buyer_opening_cash':float(cash[c['buyer']]),'supplier_opening_stock':float(stock[sk]),
+            'not_same_boundary_resale_or_financing':True,'not_observed_transport_or_personal_consent':True,'grade':GRADE})
+    if sum(deltas_cash.values(),Decimal(0))!=0 or any(sum(v for (loc,k),v in deltas_stock.items() if k==commodity)!=0 for commodity in ('stock','food')):
+        raise ValueError('SUPPLY_NONCONSERVATION')
+    final_cash={k:_exact_material_delta(float(cash[k]),float(v),'SUPPLY_CASH_DELTA') for k,v in deltas_cash.items()}
+    final_stock={k:_exact_material_delta(float(stock[k]),float(v),'SUPPLY_INVENTORY_DELTA') for k,v in deltas_stock.items()}
+    for v in final_stock.values():_quantity(v,'SUPPLY_FINAL_INVENTORY')
+    for k,v in final_cash.items():world['accounts'][k]=v
+    for (loc,commodity),v in final_stock.items():world['sites'][loc][commodity]=v
+    world.setdefault('institutional_supply_history',[]).extend(receipts)
+    # The ledger transaction remains the only authoritative writer.
+    institutional_supply_contracts(world)
+    return receipts

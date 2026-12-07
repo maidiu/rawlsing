@@ -108,7 +108,14 @@ def settle_finite_hall_window(world):
 
     Expiration does not eject anyone, erase custody, or manufacture experience.
     The immutable opening interval itself warrants the later loss of access.
+
+    This legacy name is the existing common institutional clock-boundary
+    hook used by actor, human, external-sign and aggregate world writers.
+    Settle independently contracted supplies here as well, so none of those
+    writers can skip a due objective material settlement. No new clock.
     """
+    from .material_provisioning import settle_institutional_supply
+    settle_institutional_supply(world)
     state=finite_hall_state(world)
     if state is None:return None
     world['sites']['hall']['access']='public' if state['active'] else 'controlled'

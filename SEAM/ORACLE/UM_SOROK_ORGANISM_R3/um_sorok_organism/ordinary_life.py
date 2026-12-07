@@ -167,6 +167,7 @@ def passage(world,actors,days,processes=None):
     world['clock']+=days
     from .institutional_reproduction import settle_finite_hall_window
     settle_finite_hall_window(world)
+    supply_refs=[x['id'] for x in world.get('institutional_supply_history',[]) if x['clock']==world['clock']]
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
     elapsed_human_windows=settle_human_offer_deadlines(world)
     elapsed_meetings=settle_meeting_deadlines(world)
@@ -185,6 +186,7 @@ def passage(world,actors,days,processes=None):
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
        'wage_period_refs':allocation_receipt['wage_period_refs'],
+       **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
        **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}
           if allocation_receipt.get('food_production_period_refs') else {}),
        'material_feeding_period_refs':allocation_receipt[

@@ -23,7 +23,7 @@ from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
     qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding,
-    settle_period_food_production,food_production_boundaries)
+    settle_period_food_production,food_production_boundaries,next_institutional_supply_boundary)
 
 from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
@@ -93,6 +93,9 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    supply_cut=next_institutional_supply_boundary(world,days)
+    if supply_cut is not None and supply_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_SUPPLY')
     if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]

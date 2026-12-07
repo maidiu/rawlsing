@@ -412,7 +412,9 @@ def next_discontinuity(world, actors, horizon):
         raise ValueError('CONTINUITY_INVALID_WORLD_CLOCK')
     end=clock+horizon
     candidates=[]
-    from .material_provisioning import food_production_boundaries
+    from .material_provisioning import food_production_boundaries,next_institutional_supply_boundary
+    supply=next_institutional_supply_boundary(world,horizon)
+    if supply:candidates.append(supply)
     for at,ref in food_production_boundaries(world,clock,end):
         candidates.append({'at':at,'kind':'FOOD_PRODUCTION_CHARTER_ACTIVATES','actor':None,
                            'source_ref':ref,'grade':GRADE})
@@ -527,7 +529,7 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'grade':GRADE}
     if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
                            'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION',
-                           'FOOD_PRODUCTION_CHARTER_ACTIVATES'):
+                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
