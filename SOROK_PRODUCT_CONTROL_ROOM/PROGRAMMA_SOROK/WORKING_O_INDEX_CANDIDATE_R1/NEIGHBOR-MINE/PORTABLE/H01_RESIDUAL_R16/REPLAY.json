@@ -1,0 +1,47 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R16",
+  "base_carrier_commit": "4f5a0fbc68bb930da675ad441d21e925d8afb320",
+  "base_replay_index": "H01_RESIDUAL_R15/REPLAY.json",
+  "base_package_sha256": "a39a7f408abc7c87d7d51af0eccfefd7a8a86ca7ac2a28acbe1323cc49605b36",
+  "base_manifest_sha256": "2f1659bba2347386cbfb666724e24baf53f5d8dbe609c0d0edbd00d40008c0fd",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R16_replay_inputs.zip",
+    "bytes": 2675374,
+    "sha256": "e1e8610cfc0a61f20f22590ec8dc9ed5d9068bc3588d8be4ba91daef99582324",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "54b4890d71b3f8c70867332a8eff7e256f8d4079"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "eb009fb061eb63916280dd886a3fef929b8d136e"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "e97654718a7ae3e12f229bd6e44fa22c13330431"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "db819b51d5158ce16f972b14ce727c2a556f55df"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 323374,
+        "git_blob": "bce9018908a2ebb3b3fd11dfaa3d1876b95c6595"
+      }
+    ]
+  },
+  "successor_package_sha256": "ed31753fe1a0490741c251cad2838b15fa88918270b1cb30155937538268da39",
+  "successor_manifest_sha256": "85dac57c4519d5775c9e4888982ed627f333798f109010dbb3805165e13c54ee",
+  "successor_db_sha256": "fd7d44b9f8edbed9202299582859c51079bc8c3eed02bca095ba15b047e3d5d3",
+  "bytes": 78199722,
+  "payloads": 1063,
+  "invocation": "Reconstruct R15 per REPLAY.json; extract authenticated R15. Concatenate and authenticate inputs-000 through inputs-004, extract replay inputs into work directory. Run python -B apply_h01_residual_r16.py . successor.zip with detached source custody if required. Verify hashes.",
+  "verification": "Two byte-identical local reconstructions; 37 native revisions, six contexts, portable preparation repair, no protected promotion. Hosted/other-account replay unverified."
+}
