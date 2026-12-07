@@ -1,0 +1,82 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R11",
+  "base_carrier_commit": "1d9f2a790fda3f0304b12b0487ad437cfca89ba6",
+  "base_replay_index": "H01_RESIDUAL_R10/REPLAY.json",
+  "base_package_sha256": "79470fc149c493a06f3689e24f54036a25cb4ff5c18a6a16d127ae75257c5c9f",
+  "base_manifest_sha256": "c2c951ed246f2aa62115a2149335ae703ca5d012018b4b20942f48bd0340a7ef",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R11_replay_inputs.zip",
+    "bytes": 7043820,
+    "sha256": "31c3c33ba80c6ed47faad7bee886820e8b44ff088ee95f4bf107102fdbff3174",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "6dcbe2d7818ff7bbca15b927fda2080b2051fb1e"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "302d3277ab89aea40199d940170375a1cb88abdb"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "d4ac5c4f8b1e39f627a9dd3d119b3a955c35db90"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "d5ac9259d21dea916ec034fa8f2ab8f1bddca94d"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 588000,
+        "git_blob": "ceb3c897bdeca1db4acd1c10508c2b6cc742df4c"
+      },
+      {
+        "path": "inputs-005.bin",
+        "bytes": 588000,
+        "git_blob": "9185c4fb93525d4e9ff4b4334e72acfbf9939c0f"
+      },
+      {
+        "path": "inputs-006.bin",
+        "bytes": 588000,
+        "git_blob": "af8a221f07c68582347e5e7f342010773b7153be"
+      },
+      {
+        "path": "inputs-007.bin",
+        "bytes": 588000,
+        "git_blob": "78f76ff4b66533bcc23dd694cf99987f7bbff6e7"
+      },
+      {
+        "path": "inputs-008.bin",
+        "bytes": 588000,
+        "git_blob": "35b75842e6642e9c2cab666720a6ada2a3286c56"
+      },
+      {
+        "path": "inputs-009.bin",
+        "bytes": 588000,
+        "git_blob": "5531b2bd39717b312e467083598634990ea507c7"
+      },
+      {
+        "path": "inputs-010.bin",
+        "bytes": 588000,
+        "git_blob": "b3cc2c95e8d91fcb03ae29ef3a3a3cc9e441e7e3"
+      },
+      {
+        "path": "inputs-011.bin",
+        "bytes": 575820,
+        "git_blob": "06cf9cfb55e6f041e678cf518cc784b90a2db2f6"
+      }
+    ]
+  },
+  "successor_package_sha256": "f54f0b0ca9ce4b6fe9e2b4b75ffa21806457a0969a2cf6ff12420ac28185b0cf",
+  "successor_manifest_sha256": "de20b86b78f1245c9b865756a7152fad73e6bdb9cd0e34b232c3a36253cc489d",
+  "successor_db_sha256": "0dd628bf0213f87252a68f9ca1344226dac2591bf04edfce9c9e9d79e208df1d",
+  "bytes": 59773645,
+  "payloads": 1017,
+  "invocation": "Reconstruct R10 per its REPLAY.json; extract authenticated R10 into clean directory. Concatenate inputs-000.bin through inputs-011.bin in order, verify archive SHA256, extract inputs into work directory. Run python -B apply_h01_residual_r11.py . successor.zip; verify successor hashes and all payloads. Hosted/other-account execution not verified.",
+  "verification": "Two clean local transactions byte-identical; all 1017 payloads authenticated; 66 successor revisions and all original 659 HQ participant pins verified. Fresh unpatched H39/H43 212-path union three methods per mode, separately H37/H40 independent-selection compound eight arms per mode. No new owner integration or protected promotion."
+}
