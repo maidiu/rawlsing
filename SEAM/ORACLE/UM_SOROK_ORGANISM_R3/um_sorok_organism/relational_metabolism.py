@@ -635,7 +635,9 @@ def qualified_relation_links(actor):
     """
     result=[]
     event_order=None
+    from .historical_formation import reconstitutive_link_standing
     for link in actor.get('links',[]):
+        if not reconstitutive_link_standing(actor,link):continue
         if not link.get('contextual_revaluations'):
             result.append(copy(link));continue
         if event_order is None:
