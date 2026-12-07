@@ -37,6 +37,7 @@ from .social_vocal_development import admit_vocal_coordination
 from .prospective_horizon import record_possible_end_trial
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
+from .historical_new_direction import possible_independent_directions, KIND as DIRECTION_KIND
 from .functional_correspondence import (admit_functional_correspondence,
                                          admit_functional_revision)
 from .material_investments import admit_material_investment
@@ -49,6 +50,7 @@ from .institutional_procedure_learning import (
 )
 from .routine_sources import admit_recurrent_routine, admit_routine_revision
 import math
+from .historical_formation import qualify_formation, install_source_links, qualify_new_undertaking, InvalidHistoricalFormation
 
 class InvalidDevelopment(ValueError): pass
 
@@ -60,7 +62,7 @@ def _text_list(value,error):
 
 ALLOWED={'ADD_FORM','LINK_FORMS','DIFFERENTIATE','CHANGE_RECRUITMENT_SCOPE',
          'CHANGE_STRENGTH','SET_DORMANT','REACTIVATE','REORGANIZE_PROJECT',
-         'TRACE','MEMORY','ACCESS_DECREASE','ACTOR_SELF_MODEL','ADD_PROJECT','CHANGE_OTHER_MODEL','LINK_ACTIVITY',
+         'TRACE','MEMORY','ACCESS_DECREASE','ACCESS_RESTORE','ACTOR_SELF_MODEL','ADD_PROJECT','CHANGE_OTHER_MODEL','LINK_ACTIVITY',
          'ACQUIRE_COMPOSITION_METHOD','ACQUIRE_RELATIONAL_MOTIF',
          'REVALUE_RELATION','REORGANIZE_RELATIONAL_MOTIF',
          'NOTICE_POSSIBLE_END','NOTICE_PRIVATE_POSSIBLE_END','TAKE_UP_POSSIBLE_END',
@@ -87,6 +89,12 @@ KINDS={'MEDIATOR','TENSION','PRACTICE','EXPECTATION','DISCRIMINATION','RELATIONA
 # owner-adjacent sourcefree relational read, not redefined locally.
 
 
+def validate_project_status(value):
+    if type(value) is not str or value not in ('active','inactive','dormant','suspended','ended','completed','abandoned'):
+        raise InvalidDevelopment('INVALID_PROJECT_LIFECYCLE')
+    return value
+
+
 def validate_activity_priority(value):
     # Project importance is deliberately NOT capped at 1: existing acquired
     # purposes may have intense salience. It must, however, be a finite,
@@ -97,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -116,7 +124,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
             raise InvalidDevelopment('CURRENT_TRIAL_ISSUER_ACTOR_MISMATCH')
         # An issued exploratory operation cannot mature into a declared
         # enduring project through a synonymous generic ADD_PROJECT.
-        if any(c.get('kind')=='ADD_PROJECT' for c in candidates):
+        if any(c.get('kind')=='ADD_PROJECT' or 'new_undertaking' in c for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_ACQUIRE_DURABLE_PROJECT')
         if any(c.get('kind')=='REORGANIZE_PROJECT' for c in candidates):
             raise InvalidDevelopment('CURRENT_TRIAL_CANNOT_REORGANIZE_DURABLE_PROJECT')
@@ -168,7 +176,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -182,6 +190,9 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     retained memory and exact formation ancestry do not become the technique,
     and the technique does not depend on recalling them. No age-based decay.
     """
+    if experience.get('own_action')=='WAIT':
+        from .historical_memory_access import possible_compared_memory_access_decrease
+        return possible_compared_memory_access_decrease(actor,experience,event_ref)
     if (experience.get('actor')!=actor['id'] or not experience.get('participated')
             or experience.get('own_action')!='REPAIR' or experience.get('status')!='PERFORMED'):
         return []
@@ -218,7 +229,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -233,11 +244,13 @@ def _admit_in_place(actor,experience,event_ref,candidates):
     for idx,c in enumerate(candidates):
         op=c.get('kind')
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
+        if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
                   'grade':GRADE,'semantic_hypothesis':True}
         if op in ('ADD_FORM','DIFFERENTIATE'):
             form=copy(c.get('form',{}))
+            if 'lived_affect' in form:raise InvalidDevelopment('LIVED_AFFECT_REQUIRES_TYPED_ADMISSION')
             if form.get('kind') not in KINDS or not form.get('cues') or not isinstance(form.get('enables',[]),list):
                 raise InvalidDevelopment('FORM_UNQUALIFIED')
             ident=form.get('id') or stable_id('form',{'actor':actor['id'],'event':event_ref,'index':idx,'content':form})
@@ -245,6 +258,43 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             validate_tendencies(form)
             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+            formation=None
+            if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'witnessed_relation_model_ref' in c:
+                    from .historical_relational_formation import qualify_reconstitution
+                    try:formation['witnessed_relational_basis']=qualify_reconstitution(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'relational_revaluation' in c:
+                    from .historical_relational_formation import qualify_revaluation
+                    if 'witnessed_relational_basis' not in formation:
+                        raise InvalidDevelopment('RELATIONAL_REVALUATION_REQUIRES_WITNESSED_FORM')
+                    try:
+                        revision=qualify_revaluation(actor,experience,c,form,formation,formation['witnessed_relational_basis'])
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                    formation['witnessed_relational_basis']['later_relational_revaluation']=revision
+                if 'collective_opening_basis_ref' in c:
+                    from .historical_collective_formation import qualify_collective_formation
+                    try:formation['collective_opening_basis']=qualify_collective_formation(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'resumed_care_basis_ref' in c:
+                    from .historical_recovery_formation import qualify_recovery_formation
+                    try:formation['resumed_care_basis']=qualify_recovery_formation(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'witnessed_autonomy_basis_ref' in c:
+                    from .historical_witnessed_autonomy import qualify_autonomy_formation
+                    try:formation['witnessed_autonomy_basis']=qualify_autonomy_formation(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'cross_setting_concern_basis_ref' in c:
+                    from .historical_cross_setting import qualify_cross_setting_concern
+                    try:formation['cross_setting_concern_basis']=qualify_cross_setting_concern(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                if 'work_care_basis_ref' in c:
+                    from .historical_work_care import qualify_work_care
+                    try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation)
+                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                form['historical_formation']=formation
             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
                          'evidence':evidence})
@@ -252,8 +302,27 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             form.setdefault('access','tacit')
             form.setdefault('strength',.4)
             form.setdefault('body_min',0)
+            undertaking=None
+            if 'new_undertaking' in c:
+                try:undertaking=qualify_new_undertaking(actor,experience,event_ref,c,form,formation)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                # This link is admitted atomically with the new form and end;
+                # it is not a claimed prior project or an exercised future act.
+                formation['new_undertaking_ref']=undertaking['id']
+                actor['projects'].append(undertaking)
             actor['forms'][ident]=form
-            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
+            if formation is not None:install_source_links(actor,ident,source_links,formation)
+            if 'relational_revaluation' in c:
+                # The earlier form stands; a newly recruited differentiation
+                # can restrain it through the incumbent inhibition graph.
+                revision=formation['witnessed_relational_basis']['later_relational_revaluation']
+                link={'source':ident,'target':revision['predecessor_form_ref'],
+                      'relation':revision['relation'],'contexts':[experience['location']],
+                      'origin':[event_ref],'evidence':copy(revision),'grade':GRADE}
+                link['id']=link_ref(link)
+                actor['links'].append(link)
+            report.append({'kind':op,'form':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL',
+                           **({'historical_formation':copy(formation)} if formation is not None else {})})
         elif op=='LINK_FORMS':
             a,b=c.get('source'),c.get('target')
             if a not in actor['forms'] or b not in actor['forms'] or c.get('relation') not in RELATIONS:
@@ -269,6 +338,9 @@ def _admit_in_place(actor,experience,event_ref,candidates):
         elif op=='ACQUIRE_RELATIONAL_MOTIF':
             try:
                 motif=admit_motif(actor,c,event_ref,experience,idx)
+                if 'affective_motif_basis_ref' in c:
+                    from .relational_metabolism import admit_affective_motif
+                    admit_affective_motif(actor,motif,c,issued_affective_motifs)
             except InvalidRelationalMotif as exc:
                 raise InvalidDevelopment(str(exc)) from exc
             actor.setdefault('relational_motifs',[]).append(motif)
@@ -282,6 +354,8 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment(str(exc)) from exc
             link=next(x for x in actor['links'] if link_ref(x)==c['relation_id'])
             link.setdefault('id',c['relation_id'])
+            # Owner records order within this atomic development batch.
+            revision['admission_ordinal']=idx
             link.setdefault('contextual_revaluations',[]).append(revision)
             report.append({'kind':op,'relation':link['id'],'status':'ADMITTED_CONTEXTUAL_CARE_AUTHORITY_REVALUATION'})
         elif op=='REVALUE_RELATION':
@@ -298,7 +372,16 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     not all(type(x) is str for x in contexts)):
                 raise InvalidDevelopment('INVALID_RELATIONAL_REVALUATION_SCOPE')
             old={'relation':link['relation'],'contexts':copy(link.get('contexts',[])),
-                 'event':event_ref,'prior_origin':copy(link.get('origin',[]))}
+                 'event':event_ref,'prior_origin':copy(link.get('origin',[])),
+                 'admission_ordinal':idx}
+            if link.get('historically_reconstitutive_edge'):
+                from .historical_formation import qualify_reconstitutive_relation_revision
+                try:
+                    old['reconstitutive_revision']=qualify_reconstitutive_relation_revision(
+                        actor,link,experience,event_ref,c,issued_relation_revisions)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+            elif 'reconstitution_basis_ref' in c:
+                raise InvalidDevelopment('RECONSTITUTIVE_RELATION_REVISION_FOREIGN_EDGE')
             if 'lived_institutional_difference' in c:
                 # A contradiction in actually experienced public practices
                 # may occasion a different *personal* relation. The model
@@ -330,6 +413,19 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             found=next((x for x in motifs if x.get('id')==ident),None)
             if found is None:
                 raise InvalidDevelopment('UNKNOWN_RELATIONAL_MOTIF')
+            if 'care_authority_mediation_basis' in found or 'care_authority_lifecycle_basis' in c or 'care_authority_refunction_basis' in c:
+                from .relational_metabolism import admit_care_authority_lifecycle
+                try:admit_care_authority_lifecycle(actor,experience,event_ref,c,found)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'status':('ADMITTED_SOURCEFREE_CARE_AUTHORITY_REFUNCTION' if 'care_authority_refunction_basis' in c else 'ADMITTED_SOURCEFREE_CARE_AUTHORITY_LIFECYCLE')})
+                continue
+            if found.get('affective_motif_origin'):
+                from .relational_metabolism import revise_affective_motif
+                try:revision=revise_affective_motif(actor,found,c,issued_affective_motifs,event_ref,experience)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'revision':revision['id'],'status':'ADMITTED_SOURCEFREE_AFFECTIVE_MOTIF_REVISION'})
+                continue
+            if 'affective_motif_revision_basis_ref' in c:raise InvalidDevelopment('AFFECTIVE_MOTIF_REVISION_WRONG_OWNER')
             # Changes to an existing learned configuration are themselves
             # historically qualified, reversible in documentary history.
             cross_context_basis=None
@@ -550,12 +646,15 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 matches=[q['incidental_object_end_basis'] for q in
                     (possible_unintended_goods(actor,experience,
                         experience.get('own_practical_selection'),event_ref)
-                     + possible_cross_object_significance(actor,experience,event_ref))
+                     + possible_cross_object_significance(actor,experience,event_ref)
+                     + possible_independent_directions(actor,experience,event_ref))
                     if q.get('incidental_object_end_basis')==c['incidental_object_end_basis']
                     and q['source_cue_ref']==ref
                     and q['world_material_object_ref']==origin_object]
                 if len(matches)!=1 or any(x not in ('INSPECT','REPAIR') for x in possible):
                     raise InvalidDevelopment('INCIDENTAL_END_SOURCE_NOT_QUALIFIED')
+                if matches[0].get('relation_kind')==DIRECTION_KIND and possible!=['INSPECT','REPAIR']:
+                    raise InvalidDevelopment('NEW_DIRECTION_REQUIRES_QUALIFIED_EXPLORATORY_AND_PRACTICAL_MEANS')
                 end['incidental_object_end_basis']=copy(matches[0])
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
@@ -663,12 +762,13 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
                                            experience.get('location'),experience.get('clock',-1),history=actor)
                 ordinary=bool(ground and ground.get('ordinary_affect_memory'))
+                comparison=bool(ground and ground.get('comparison_sources'))
                 trials=[t for t in end.get('trial_history',[])
                         if t.get('private_rehearsal_ref')==end.get('private_rehearsal_ref')
                         and t.get('actor_experienced_status')=='PERFORMED'
                         and t.get('event_ref')!=event_ref
                         and t.get('operation')==experience.get('own_action')
-                        and (not ordinary or private_trial_path_matches(actor,t))]
+                        and (not (ordinary or comparison) or private_trial_path_matches(actor,t))]
                 sel=experience.get('own_practical_selection') or {}
                 if (not ground or not trials
                         or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
@@ -680,10 +780,11 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     raise InvalidDevelopment('PRIVATE_END_TAKEUP_REQUIRES_LATER_LIVED_COURSE')
                 private_takeup={'rehearsal_ref':ground['id'],'prior_trial_ref':trials[-1]['id'],
                                 'later_event_ref':event_ref}
-                if ordinary:
+                if ordinary or comparison:
                     if c.get('means',end['possible_means'])!=[experience.get('own_action')]:
                         raise InvalidDevelopment('ORDINARY_PRIVATE_TAKEUP_REQUIRES_REINFORCED_MEANS')
-                    private_takeup['ordinary_affect_memory']=copy(ground['ordinary_affect_memory'])
+                    if ordinary:private_takeup['ordinary_affect_memory']=copy(ground['ordinary_affect_memory'])
+                    if comparison:private_takeup.update(comparison_sources=copy(ground['comparison_sources']),location=ground['location'])
             dependency_takeup=None
             if end.get('genesis_family')=='INTERRUPTED_ACQUIRED_SUPPORT_THEN_INDEPENDENT_RELIEF':
                 matches=[p for p in possible_dependency_project_takeups(actor,experience,event_ref)
@@ -748,6 +849,17 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     any(type(x) is not str or x not in end['possible_means']
                         for x in requested) or len(set(requested))!=len(requested)):
                 raise InvalidDevelopment('UNLICENSED_TAKEUP_MEANS')
+            if incidental and 'historical_direction_basis_ref' in incidental and requested!=['REPAIR']:
+                raise InvalidDevelopment('NEW_DIRECTION_TAKEUP_REQUIRES_ACTUALLY_EXERCISED_REPAIR')
+            source_product=None
+            if 'MAKE_OBJECT' in requested and end.get('origin_material_object_ref') is not None:
+                from .historical_productive_source import qualify_product_takeup
+                source_product=qualify_product_takeup(actor,end,event_ref,experience['ref'],experience['clock'],experience['location'])
+                if (source_product is None or requested!=['MAKE_OBJECT']
+                        or c.get('source_product_takeup_basis_ref')!=source_product['id']
+                        or claimed_later_sign!=source_product['later_inspection']['sign_ref']):
+                    raise InvalidDevelopment('SOURCE_PRODUCT_TAKEUP_REQUIRES_DISTINCT_LIVED_PRODUCT_ENCOUNTER')
+                takeup_evidence['source_product_takeup_basis']=copy(source_product)
             priority=c.get('priority',.35)
             validate_activity_priority(priority)
             project_id=stable_id('emergent_project',{
@@ -790,6 +902,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 project['contextual_only']=True
                 takeup_evidence['incidental_takeup_basis']=copy(incidental)
                 project['takeup_evidence']=copy(takeup_evidence)
+            if source_product is not None:project['source_product_takeup_basis']=copy(source_product)
             actor['projects'].append(project)
             end.setdefault('subsequent_takeup',[]).append({
                 'event':event_ref,'experience_ref':experience['ref'],
@@ -824,7 +937,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_ACTIVITY_AFFECT':
             try:
-                report.append(admit_activity_affect(actor,experience,event_ref,c))
+                if c.get('basis',{}).get('formation_source')=='LIVED_FORM_AFFECT':
+                    from .expectation_afterlife import admit_lived_affect
+                    report.append(admit_lived_affect(actor,experience,event_ref,c,issued_lived_affects))
+                else:report.append(admit_activity_affect(actor,experience,event_ref,c))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='APPRAISE_EXPECTED_DIFFERENCE':
@@ -838,6 +954,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_NEW_PROJECT')
             if any(not isinstance(op,str) or op not in ACTIONS for op in project['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            validate_project_status(project.get('status','active'))
             validate_activity_priority(project.get('priority',.4))
             if 'contextual_only' in project and type(project['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')
@@ -952,6 +1069,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment('INVALID_PROJECT_MEANS')
             if 'means' in c and any(x not in ACTIONS for x in c['means']):
                 raise InvalidDevelopment('UNSUPPORTED_ACTIVITY_MEANS')
+            if 'status' in c:validate_project_status(c['status'])
             if 'priority' in c:validate_activity_priority(c['priority'])
             if 'contextual_only' in c and type(c['contextual_only']) is not bool:
                 raise InvalidDevelopment('INVALID_PROJECT_CONTEXTUAL_FLAG')
@@ -963,6 +1081,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 if field in c:project[field]=copy(c[field])
             project.setdefault('history',[]).append(evidence)
             report.append({'kind':op,'project':ident,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
+        elif op=='ACCESS_RESTORE':
+            from .historical_memory_access import admit_memory_reaccess
+            try:report.append(admit_memory_reaccess(actor,experience,event_ref,c))
+            except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
         elif op=='ACCESS_DECREASE':
             if c not in possible_practice_memory_access_decrease(actor,experience,event_ref):
                 raise InvalidDevelopment('MEMORY_ACCESS_DECREASE_UNQUALIFIED_HISTORY')
@@ -985,6 +1107,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                    'grade':GRADE,'status':'NONDECLARATIVE' if op=='TRACE' else 'ACTOR_ACCESSIBLE',
                    'cue_terms':c.get('cue_terms',[]),'content':c.get('content',''),
                    'manifestation':c.get('manifestation','uninterpreted')}
+            if 'private_product_ref' in c:
+                from .reflective_regulation import qualify_private_product_memory
+                try:qualify_private_product_memory(actor,experience,event_ref,entry,c)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
             if 'ordinary_affect_memory_basis' in c:
                 receipt=qualified_ordinary_affect_memory(actor,experience,event_ref,
                                                          c['ordinary_affect_memory_basis'])
@@ -1040,6 +1166,19 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     raise InvalidDevelopment('FOCAL_MEMORY_UNQUALIFIED_ATTENTION')
                 entry['focal_encounter']=copy(receipt)
                 entry['remembered_meaning_not_other_mind']=True
+            if 'private_motif_memory_basis_ref' in c:
+                from .relational_metabolism import private_motif_memory_witness
+                opts=[q for q in issued_affective_motifs if q['kind']=='ACQUIRE_RELATIONAL_MOTIF'
+                      and q['basis_ref']==c['private_motif_memory_basis_ref'] and q['basis'].get('source_kind')=='NONDECLARATIVE_REPRESENTATION']
+                if len(opts)!=1 or op!='MEMORY' or type(entry['content']) is not str or not entry['content'].strip() or len(entry['content'])>512 or entry['cue_terms']:
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                ms=[m for m in actor.get('relational_motifs',[]) if m.get('affective_motif_origin',{}).get('basis')==opts[0]['basis'] and m.get('origin')==[event_ref]]
+                if len(ms)!=1 or not (w:=private_motif_memory_witness(actor,entry,ms[0]['id'])) or any(m.get('private_motif_memory',{}).get('motif_ref')==ms[0]['id'] for m in actor['memories']):
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                entry['private_motif_memory']=w
+            if 'nondeclarative_form_ref' in c or 'nondeclarative_cue_ref' in c:
+                from .reflective_regulation import qualify_nondeclarative_trace
+                qualify_nondeclarative_trace(actor,entry,c)
             actor['traces' if op=='TRACE' else 'memories'].append(entry)
             report.append({'kind':op,'ref':ref,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
         elif op=='CHANGE_OTHER_MODEL':
@@ -1084,6 +1223,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     'witnessed_cue_ref':cited,
                     'only_actor_local_interpretation_of_witnessed_act':True,
                     'not_other_private_state_or_target_consent':True})
+            if 'operative_model_ref' in c:
+                from .historical_relational_formation import qualify_model
+                try:entry['operative_witness']=qualify_model(actor,experience,event_ref,c)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
             actor['other_models'].setdefault(other,[]).append(entry)
             report.append({'kind':op,'other_ref':other,
                            'about_relation_with_ref':about,

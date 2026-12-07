@@ -15,14 +15,17 @@ from decimal import Decimal
 from .types import GRADE, copy, stable_id
 from .routine_sources import (verify_qualified_period_envelope, live_routine_situational_reason,
                               LIVED_CLASS, lived_work_permission_boundaries,
-                              realized_lived_process, match_reciprocal_routine_claims)
+                              realized_lived_process, match_reciprocal_routine_claims, REST_RECOVERY_KIND)
 from .organism import eligible
 from .mediated_efficacy import COMPONENTS, preproject_exercise_basis, qualified_project_exercise_basis
 from .material_conjunction import qualify_aggregate_material_gate
 from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
-    qualify_period_purchase,settle_period_purchases,_allocate)
+    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding,
+    settle_period_food_production,food_production_boundaries,next_institutional_supply_boundary)
+
+from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
 DAY_HOURS=24.0
 PROVISIONAL_REST_RESERVE=8.0
@@ -31,7 +34,7 @@ KINDS=frozenset({'QUALIFIED_ROUTINE_PRACTICE',
                  'QUALIFIED_REPRODUCTIVE_CARE',
                  'QUALIFIED_WAGE_LABOR',
                  'QUALIFIED_MATERIAL_FEEDING',SELF_MEAL_KIND,PURCHASE_KIND,
-                 'QUALIFIED_OTHER_OBLIGATION'})
+                 'QUALIFIED_OTHER_OBLIGATION',REST_RECOVERY_KIND})
 
 
 def _number(value, name, *, zero=True):
@@ -90,16 +93,37 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .residential_tenure import next_residential_boundary
+    residence_cut=next_residential_boundary(world,days)
+    if residence_cut is not None and residence_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_RESIDENTIAL_SETTLEMENT')
+    from .household_reproduction import next_household_boundary
+    household_cut=next_household_boundary(world,days)
+    if household_cut is not None and household_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_HOUSEHOLD_CONTRIBUTION')
+    from .dependent_care import next_care_boundary,managed_care_permission
+    care_cut=next_care_boundary(world,days)
+    if care_cut is not None and care_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_DEPENDENT_CARE_WINDOW')
+    supply_cut=next_institutional_supply_boundary(world,days)
+    if supply_cut is not None and supply_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_SUPPLY')
+    if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
+        raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
     claims=[];seen_lived=set()
     preproject_slots=set()
     routine_slots=set()
-    scoped_project_slots=set()
+    scoped_project_slots=set();capacity_slots=set()
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
+        if "aggregate_work_capacity" in raw:
+            raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
+        if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+            raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
         conditional=raw.get('routine_window_application')
         if conditional not in (None,'SITUATED_CONDITIONAL_ROUTINE'):
@@ -142,6 +166,14 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             hours,fraction=_typecheck(raw)
         if not _actor_at_site(world,actors,a,site):
             raise ValueError('HISTORICAL_TIME_ACTOR_NOT_AT_RECORDED_SITE')
+        if raw['kind'] in ('QUALIFIED_REPRODUCTIVE_CARE',PROVISION_KIND) and raw.get('recipient') is not None:
+            permission,grant=managed_care_permission(world,a,raw['recipient'],site,start_clock)
+            if not permission:
+                withheld.append({'input_index':i,'source_ref':raw['source_ref'],'actor':a,'location':site,'operation':'CARE' if raw['kind']=='QUALIFIED_REPRODUCTIVE_CARE' else 'FEED',
+                    'start_clock':start_clock,'end_clock':start_clock+days,'reason':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED',
+                    'proposed_routine':copy(raw),'not_a_performed_or_experienced_event':True})
+                continue
+            if grant:raw['managed_dependent_care_grant_ref']=grant
         if raw['kind'] in (PROVISION_KIND,SELF_MEAL_KIND):
             # Feeding is an additional, materially specified routine, never
             # silently included in generic CARE or awarded by affection.
@@ -154,6 +186,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     not _actor_at_site(world,actors,recipient,site)):
                 raise ValueError('HISTORICAL_TIME_NO_CO_PRESENT_CARE_RECIPIENT')
             if not any('CARE' in p.get('means',[]) and
+                       p.get('addressed_party_ref') in (None,recipient) and
                        p.get('status','active')=='active'
                        for p in actors[a].get('projects',[])):
                 raise ValueError('HISTORICAL_TIME_NO_PRACTICED_CARE_COURSE')
@@ -181,7 +214,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 continue
         operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',
                     'QUALIFIED_WAGE_LABOR':'WORK',
-                    PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD'}.get(raw['kind']))
+                    PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD',
+                    REST_RECOVERY_KIND:'REST'}.get(raw['kind']))
         if raw['kind']=='QUALIFIED_ROUTINE_PRACTICE':
             operation=raw.get('operation')
         if raw.get('preproject_exercise_ref') is not None:
@@ -204,7 +238,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             elif slot in scoped_project_slots:
                 raise ValueError('PROJECT_ROUTINE_DUPLICATE_COMPONENT_WINDOW')
             routine_slots.add(slot)
-        gate=qualify_aggregate_material_gate(world,a,site,operation,start_clock,days)
+        gate=qualify_aggregate_material_gate(world,a,site,operation,start_clock,days,recipient_ref=raw.get('recipient'))
         if gate is not None and gate['readset']:
             if gate['decision'] in ('BLOCKED','UNRESOLVED'):
                 # The source qualifies a proposed modeled routine, not a
@@ -229,6 +263,35 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'coverage':'UNRESOLVED_FROM_ENTRY_BODY_NOT_ELIGIBLE',
                     'not_proof_of_later_inability_or_actor_experience':True})
                 continue
+        if raw['kind']=='QUALIFIED_WAGE_LABOR':
+            from .labor_dependency import recurring_work_capacity
+            cap=recurring_work_capacity(world,a,site,start_clock)
+            if cap is not None:
+                # Bounded first realization: no duplicate course may each
+                # spend the same worker's independent paid-hour capacity.
+                slot=(a,site)
+                if slot in capacity_slots:raise ValueError('WORK_CAPACITY_AMBIGUOUS_MULTIPLE_COURSES')
+                capacity_slots.add(slot)
+                requested=hours*fraction;available=cap['max_hours_per_active_day']
+                actual=min(requested,available)
+                cap={**cap,'requested_modeled_hours_per_day':requested,
+                     'capacity_bounded_modeled_hours_per_day':actual,
+                     'unavailable_recurring_hours_per_day':requested-actual,
+                     'not_actor_revision_or_inferred_choice':True}
+                if actual==0 and requested>0:
+                    situationally_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
+                        'actor':a,'location':site,'start_clock':start_clock,'end_clock':start_clock+days,
+                        'reason':'NO_RECURRING_PAID_WORK_CAPACITY','proposed_routine':copy(raw),
+                        'aggregate_work_capacity':cap,
+                        'unexecuted_premise_not_missed_duty_or_sensed_event':True})
+                    continue
+                # Source verification and actor revision were already read.
+                # Only the objective effective period is bounded. Keep the
+                # original registry and actor-local dose untouched.
+                raw={**raw,'aggregate_work_capacity':cap}
+                if actual<requested:
+                    hours=actual;fraction=1.
+                    raw.update(hours_per_active_day=hours,provisional_exposure_fraction=fraction)
         if raw['kind']=='QUALIFIED_ROUTINE_PRACTICE':
             # A future age or future relief cannot retroactively establish
             # a child's bodily participation throughout the preceding period.
@@ -358,19 +421,36 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     }
 
 
-def _care(world,actors,proc,start,days):
+def _care(world,actors,proc,start,days,*,reserve=None):
     a=proc['actor'];r=proc['recipient'];site=proc['location']
     hours=proc['hours_per_active_day']*proc[
         'provisional_exposure_fraction']*days
     # Routine work is not an explicit sequence of care actions; this is a
     # modeled resource/bodily consequence with distinct cost-bearers.
     giver=actors[a]['body'];recipient=actors[r]['body']
-    fatigue=round(min(.12,hours*.00012),5)
-    benefit=round(min(.10,hours*.00018),5)
-    giver['rest']=max(.02,round(giver['rest']-fatigue,5))
-    comfort_before=recipient['comfort']
-    recipient['comfort']=min(1.,round(comfort_before+benefit,5))
-    actual_bodily_effect=round(recipient['comfort']-comfort_before,5)
+    if reserve is not None:
+        key=claim_key(proc);claim=reserve['claims'][key];relief=reserve['care'][key]
+        nominal_fatigue=claim['nominal_rest_expenditure_model']
+        fatigue=claim['realized_rest_expenditure_model'];coverage=claim['reserve_coverage']
+        rest_before=claim['rest_before'];rest_after=claim['rest_after']
+        nominal_benefit=relief['nominal'];benefit=relief['supported']
+        actual_bodily_effect=relief['actual']
+    else:
+        nominal_fatigue=round(min(.12,hours*.00012),5)
+        nominal_benefit=round(min(.10,hours*.00018),5)
+        rest_before=giver['rest']
+        # A rest floor was minting bodily reserve in exhausted caregivers.
+        # Conserve the actual bounded available reserve. Where this approximation
+        # cannot support the proposed dose, retain the uncovered labor as unknown,
+        # not a free recipient benefit or a fabricated voluntary micro-scene.
+        giver['rest']=min(rest_before,round(max(0.,rest_before-nominal_fatigue),5))
+        fatigue=round(rest_before-giver['rest'],5)
+        coverage=min(1.,fatigue/nominal_fatigue) if nominal_fatigue else 0.
+        benefit=round(nominal_benefit*coverage,5)
+        comfort_before=recipient['comfort']
+        recipient['comfort']=min(1.,round(comfort_before+benefit,5))
+        actual_bodily_effect=round(recipient['comfort']-comfort_before,5)
+        rest_after=giver['rest']
     ref=stable_id('aggregate_reproductive_care',{
         'world':world['id'],'giver':a,'recipient':r,
         'source':proc['source_ref'],'start':start,'days':days})
@@ -378,10 +458,19 @@ def _care(world,actors,proc,start,days):
         'id':ref,'start_clock':start,'end_clock':start+days,
         'site':site,'giver':a,'recipient':r,
         'source_ref':proc['source_ref'],
-        'modeled_labor_hours':round(hours,3),
+        **({'managed_dependent_care_grant_ref':proc['managed_dependent_care_grant_ref']} if proc.get('managed_dependent_care_grant_ref') else {}),
+        'modeled_labor_hours':round(hours*coverage,3),
+        'proposed_labor_hours':round(hours,3),
+        'uncovered_modeled_labor_hours':round(hours*(1-coverage),3),
+        'giver_rest_before':rest_before,'giver_rest_after':rest_after,
+        **({'simultaneous_reserve_claim_ref':claim_key(proc),
+            'reserve_receipt_ref':reserve['actors'][a]['id']} if reserve is not None else {}),
+        'nominal_giver_rest_expenditure_model':nominal_fatigue,
         'giver_rest_expenditure_model':fatigue,
         'recipient_comfort_effect_model':actual_bodily_effect,
-        'modeled_proposed_relief_before_bodily_saturation':benefit,
+        'modeled_proposed_relief_before_bodily_saturation':nominal_benefit,
+        'modeled_supported_relief_before_bodily_saturation':benefit,
+        'coverage_not_inferred_as_refusal_or_unchosen_care':True,
         'wage_opportunity_cost':'NOT_INFERRED_FROM_CARE_ALONE',
         'unprovided_other_care':'UNKNOWN',
         'actor_gratitude_or_love':'NOT_INFERRED',
@@ -432,7 +521,7 @@ def _plan_wages(world, processes, start, days):
     return planned
 
 
-def _work(world,actors,proc,start,days,plan):
+def _work(world,actors,proc,start,days,plan,*,reserve=None):
     a=proc['actor'];site=proc['location']
     actual_site=world['sites'][site]
     controller=actual_site['controller']
@@ -462,7 +551,13 @@ def _work(world,actors,proc,start,days,plan):
     rest_before=body['rest']
     nominal_load=round(hours*.00012,5)
     rest_after=round(max(0.,rest_before-nominal_load),5)
-    body['rest']=rest_after
+    if reserve is None:
+        body['rest']=rest_after
+        realized=round(rest_before-rest_after,5)
+    else:
+        bodily_claim=reserve['claims'][claim_key(proc)]
+        rest_before=bodily_claim['rest_before'];rest_after=bodily_claim['rest_after']
+        realized=bodily_claim['realized_rest_expenditure_model']
     world['accounts'][controller]=employer_after
     world['accounts'][a]=worker_after
     row={
@@ -472,12 +567,17 @@ def _work(world,actors,proc,start,days,plan):
         'modeled_labor_hours':round(hours,3),
         'worker_rest_before_modeled_work':rest_before,
         'worker_rest_after_modeled_work':rest_after,
-        'worker_rest_expenditure_model':round(rest_before-rest_after,5),
+        'worker_rest_expenditure_model':realized,
+        **({'simultaneous_reserve_claim_ref':claim_key(proc),
+            'reserve_receipt_ref':reserve['actors'][a]['id'],
+            'reserve_shortfall_does_not_void_source_qualified_wage':True} if reserve is not None else {}),
         'nominal_bodily_load_model':nominal_load,
         'rest_recovery_in_unmodeled_hours':'NOT_INFERRED',
         'wage_due_sourcefree_model':owed,
         'actual_paid_model':paid,'wage_arrears':unpaid,
         'work_regime_ref':claim['regime_ref'],
+        **({'aggregate_work_capacity':copy(proc['aggregate_work_capacity'])}
+           if proc.get('aggregate_work_capacity') else {}),
         'allocation_policy':'PROPORTIONAL_UNORDERED_AGGREGATE_WAGE_CLAIMS_R1',
         'simultaneous_employer_claim_count':claim['simultaneous_claim_count'],
         'employer_opening_balance_model':claim['employer_opening_balance'],
@@ -487,9 +587,11 @@ def _work(world,actors,proc,start,days,plan):
         'grade':'SOURCEFREE_QUALIFIED_AGGREGATE_WAGE'}
     world.setdefault('wage_labor_periods',[]).append(row)
     if unpaid>0:
-        world.setdefault('wage_arrears',[]).append({
-            'aggregate_labor_ref':ref,'worker':a,'controller':controller,
-            'amount':unpaid,'period_end_clock':start+days})
+        from .labor_dependency import retain_wage_arrears,ARREARS_POLICY
+        regime=world.get('work_regimes',{}).get(site)
+        retain_wage_arrears(world,{'aggregate_labor_ref':ref,'worker':a,'controller':controller,
+            'amount':unpaid,'period_end_clock':start+days,
+            **({'site':site} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})},regime)
     return row
 
 
@@ -519,28 +621,29 @@ def apply_period_allocation(world,actors,allocation):
     care=[];wages=[];practice_loads=[];project_loads=[];lived_practice_by_actor={}
     opening_cash=copy(world['accounts'])
     wage_plan=_plan_wages(world,allocation['qualified'],start,days)
-    # All qualification and per-person time budgets are checked before writes.
-    for proc in allocation['qualified']:
+    supplemental=plan_supplemental_feeding(world,actors,allocation)
+    reserve=plan_reserve(world,actors,allocation,supplemental=supplemental)
+    # Stable processing is not a claim about historical chronological order.
+    for proc in sorted(allocation['qualified'],key=claim_key):
         if proc['kind']=='QUALIFIED_REPRODUCTIVE_CARE':
-            care.append(_care(world,actors,proc,start,days))
+            care.append(_care(world,actors,proc,start,days,reserve=reserve))
         elif proc['kind']=='QUALIFIED_WAGE_LABOR':
-            wages.append(_work(world,actors,proc,start,days,wage_plan))
+            wages.append(_work(world,actors,proc,start,days,wage_plan,reserve=reserve))
         elif proc.get('practice_project_ref') is not None:
             body=actors[proc['actor']]['body']
             hours=proc['hours_per_active_day']*proc['provisional_exposure_fraction']*days
-            before=body['rest']
-            body['rest']=round(max(0.,before-hours*.00012),5)
+            claim=reserve['claims'][claim_key(proc)];before=claim['rest_before']
             project_loads.append({'actor':proc['actor'],'operation':proc['operation'],
                 'source_ref':proc['source_ref'],'practice_project_ref':proc['practice_project_ref'],
                 'project_exercise_ref':proc['project_exercise_ref'],
-                'modeled_hours':round(hours,5),'rest_before':before,'rest_after':body['rest'],
+                'modeled_hours':round(hours,5),'rest_before':before,'rest_after':claim['rest_after'],
+                'simultaneous_reserve_claim_ref':claim['id'],
+                'realized_rest_expenditure_model':claim['realized_rest_expenditure_model'],
                 'not_observed_daily_events':True,'not_motive_fulfillment':True,'grade':GRADE})
         elif proc.get('preproject_exercise_ref') is not None:
             body=actors[proc['actor']]['body']
             hours=proc['hours_per_active_day']*proc['provisional_exposure_fraction']*days
-            before=body['rest']
-            # Reuse existing modeled hourly labor load; no inferred recovery.
-            body['rest']=round(max(0.,before-hours*.00012),5)
+            claim=reserve['claims'][claim_key(proc)];before=claim['rest_before']
             practice_loads.append({'actor':proc['actor'],'operation':proc['operation'],
                 'source_ref':proc['source_ref'],'preproject_exercise_ref':proc['preproject_exercise_ref'],
                 'modeled_hours':round(hours,5),'rest_before':before,
@@ -556,6 +659,8 @@ def apply_period_allocation(world,actors,allocation):
                 'source_ref':proc['source_ref'],'operation':proc['operation'],
                 'modeled_hours':round(hours,5),
                 'nominal_rest_expenditure_model':hours*.00012,
+                'simultaneous_reserve_claim_ref':claim_key(proc),
+                'realized_rest_expenditure_model':reserve['claims'][claim_key(proc)]['realized_rest_expenditure_model'],
                 **({'reciprocal_routine_pair_ref':proc['reciprocal_routine_pair_ref']}
                    if proc.get('reciprocal_routine_pair_ref') else {}),
                 **({'plural_routine_group_ref':proc['plural_routine_group_ref']}
@@ -563,20 +668,22 @@ def apply_period_allocation(world,actors,allocation):
     lived_practice_loads=[]
     for aid,claims in sorted(lived_practice_by_actor.items()):
         claims.sort(key=lambda c:c['source_ref'])
-        body=actors[aid]['body'];before=body['rest']
+        body=reserve['actors'][aid];before=body['rest_before']
         nominal=math.fsum(c['nominal_rest_expenditure_model'] for c in claims)
-        body['rest']=min(before,round(max(0.,before-nominal),5))
         lived_practice_loads.append({
             'id':stable_id('lived_practice_load',{'allocation':ref,'actor':aid}),
             'actor':aid,'claims':claims,
             'modeled_hours':round(math.fsum(c['modeled_hours'] for c in claims),5),
             'nominal_rest_expenditure_model':nominal,
-            'realized_rest_expenditure_model':round(before-body['rest'],5),
-            'rest_before':before,'rest_after':body['rest'],
+            'realized_rest_expenditure_model':round(math.fsum(c['realized_rest_expenditure_model'] for c in claims),5),
+            'rest_before':before,'rest_after':body['rest_after'],
             'not_observed_daily_events':True,'not_a_measured_physiological_law':True,
             'grade':GRADE})
-    provisioned=settle_provisioning(world,actors,allocation)
-    purchased=settle_period_purchases(world,actors,allocation,opening_cash)
+    provisioned=settle_provisioning(world,actors,allocation,supplemental=supplemental)
+    purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
+    production_refs=settle_period_food_production(world,wages,allocation)
+    commit_reserve(actors,reserve)
+    recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
     receipt={
         'id':ref,'start_clock':start,'end_clock':start+days,
         'actor_hour_claims_per_day':copy(
@@ -586,8 +693,13 @@ def apply_period_allocation(world,actors,allocation):
         **({'preproject_practice_loads':practice_loads} if practice_loads else {}),
         **({'project_practice_loads':project_loads} if project_loads else {}),
         **({'lived_practice_loads':lived_practice_loads} if lived_practice_loads else {}),
+        **({'rest_recovery_periods':recovery} if recovery else {}),
+        'simultaneous_body_reserves':list(reserve['actors'].values()),
+        'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
+        'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
         'wage_period_refs':[x['id'] for x in wages],
+        **({'food_production_period_refs':production_refs} if production_refs else {}),
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
         'material_feeding_shortfall_refs':[
             x['id'] for x in provisioned if not x.get('self_meal') and x['uncovered_food_units']>0],

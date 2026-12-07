@@ -108,12 +108,18 @@ def retain_personal_notice_exposure(actor,experience,event_ref):
             'received_cue':cue.get('id')})
         if any(x.get('id')==key for x in actor.get('notice_exposures',[])):
             continue
+        private='own_wage_statement' in cue.get('tags',[])
+        if private and (cue.get('private_to')!=actor['id'] or cue.get('source_actor')!=actor['id']
+                        or experience.get('own_action')!='INSPECT' or experience.get('status')!='PERFORMED'):
+            raise ValueError('INQUIRY_FOREIGN_PRIVATE_STATEMENT')
         row={
             'id':key,'public_notice_ref':ref,
             'inspected_at_clock':experience.get('clock'),
             'event_ref':event_ref,'experience_ref':experience.get('ref'),
             'received_cue_ref':cue.get('id'),
-            'public_words_available':copy(cue.get('tags',[])),
+            'public_words_available':(['inspect','public_notice','wage_inquiry'] if private else copy(cue.get('tags',[]))),
+            **({'own_statement_words_available':copy(cue['tags']),
+                'private_statement_not_public_content':True} if private else {}),
             'actor_comprehension':'NOT_ESTABLISHED',
             'actor_accepted_interpretation':'NOT_ESTABLISHED',
             'actual_hidden_rule_caused_prior_block':'NOT_ESTABLISHED',

@@ -8,7 +8,7 @@ must not acquire these private currents as self-knowledge.
 """
 from __future__ import annotations
 
-from .types import GRADE, copy, stable_id
+from .types import GRADE, copy, stable_id, digest
 from .organism import ACTIONS
 
 # PRE-A0's historically specified relation families, not a universal force scale.
@@ -272,7 +272,12 @@ def derive_relational_metabolism(constitution, access, active_forms, inhibited):
 def admit_motif(actor, candidate, event_ref, experience, index):
     """Prepare one bounded, actor-owned fictional motif for atomic admission."""
     motif = copy(candidate.get("motif", {}))
+    if "care_authority_relation_ref" in candidate and "affective_motif_basis_ref" in candidate:
+        raise InvalidRelationalMotif("MOTIF_COMPETING_HISTORICAL_OWNERS")
+    if 'affective_motif_origin' in motif or 'motif_history' in motif and any('affective_motif_revision' in h for h in motif['motif_history']):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REQUIRES_ISSUED_HISTORY')
     refuse_unissued_cross_context_history(motif)
+    if "care_authority_mediation_basis" in motif or ("care_authority_relation_ref" in candidate and "motif_history" in motif):
+        raise InvalidRelationalMotif("MOTIF_UNISSUED_CARE_AUTHORITY_BASIS")
     validate_motif(motif, actor["forms"])
     witness = motif.get("witnessed_source_actor_ref")
     # A semantic proposal cannot manufacture having recognized or actually
@@ -302,6 +307,11 @@ def admit_motif(actor, candidate, event_ref, experience, index):
     motif["not_a_validated_unconscious_explanation"] = True
     motif.setdefault("cue_terms", [])
     motif.setdefault("locations", [])
+    if "care_authority_relation_ref" in candidate:
+        basis = _care_authority_mediation_basis(actor, motif, candidate["care_authority_relation_ref"], event_ref)
+        if basis is None:
+            raise InvalidRelationalMotif("MOTIF_CARE_AUTHORITY_HISTORY_UNQUALIFIED")
+        motif["care_authority_mediation_basis"] = basis
     return motif
 
 
@@ -319,6 +329,9 @@ def possible_witnessed_third_party_relation(actor, experience):
     previous=actor.get('other_models',{})
     if type(previous) is not dict:
         return []
+    from .historical_relational_formation import witnessed_receipts,revaluation_offers
+    revisions=revaluation_offers(actor,experience)
+    issued={r['witnessed_cue_ref']:r['id'] for r in witnessed_receipts(actor,experience)}
     candidates=[]
     for cue in experience.get('perceived_cues',[]):
         if type(cue) is not dict:
@@ -339,10 +352,12 @@ def possible_witnessed_third_party_relation(actor, experience):
             'actor':actor['id'],'source_actor_ref':source,
             'target_actor_ref':target,'witnessed_act':kind.removeprefix('performed_').upper(),
             'witnessed_cue_ref':cue['id'],
+            **({'operative_model_ref':issued[cue['id']]} if cue['id'] in issued else {}),
             'prior_source_models_actor_hypotheses_only':copy(
                 old_source[-3:] if type(old_source) is list else []),
             'prior_target_models_actor_hypotheses_only':copy(
                 old_target[-3:] if type(old_target) is list else []),
+            'qualified_later_revaluations':[copy(r) for r in revisions if r['later_witness_ref']==issued.get(cue['id'])],
             'no_mandatory_revaluation':True,
             'no_private_other_psychology_or_consent_inferred':True,
             'grade':GRADE})
@@ -442,6 +457,9 @@ def possible_lived_cross_context_revaluations(actor, experience, event_ref):
            for v in c.get('tags',[])+[c.get('kind','')]}
     forms=actor.get('forms',{})
     for motif in actor.get('relational_motifs',[]):
+        # Explicitly bound motifs use their source-qualified lifecycle and
+        # refunction offers, not a generic unbound effect revision.
+        if 'care_authority_mediation_basis' in motif or 'affective_motif_origin' in motif:continue
         if (motif.get('status','ACTIVE')!='ACTIVE'
                 or not motif.get('origin') or event_ref in motif['origin']
                 or any(h.get('event')==event_ref for h in motif.get('motif_history',[]))
@@ -537,6 +555,138 @@ def qualify_lived_cross_context_revaluation(actor, experience, event_ref, candid
 
 
 
+def care_authority_revision_standing(actor, link, revision):
+    """Re-read the retained particular history, not the current Other's conduct.
+
+    The old relationship and the admitted interpretation remain stored even
+    when a required source is absent. Only the operative local projection is
+    withheld. No replay of old acts or inference of the Other's intention.
+    """
+    from .care_commitment_genesis import _qualified_care_sources
+    from .historical_formation import historical_form_standing
+    b=revision.get('basis',{}); encounter=b.get('care_authority_encounter',{})
+    aid=actor.get('id'); site=revision.get('location'); clock=encounter.get('clock')
+    event=revision.get('event_ref'); experience=revision.get('experience_ref')
+    paths=actor.get('evidence_paths',[]); forms=actor.get('forms',{})
+    endpoints=(b.get('caring_form_ref'),b.get('material_frustration_form_ref'))
+    if (not event or not experience or type(clock) is not int or not site
+            or b.get('relation_ref')!=link_ref(link)
+            or set(endpoints)!={link.get('source'),link.get('target')}
+            or endpoints[0]==endpoints[1] or any(x not in forms for x in endpoints)
+            or b.get('location')!=site or encounter.get('location')!=site
+            or encounter.get('actor')!=aid
+            or encounter.get('formation_source')!='WITNESSED_POWER_OF_CARE_RECIPIENT'
+            or encounter.get('power_event_ref')!=event
+            or encounter.get('power_experience_ref')!=experience
+            or b.get('previous_situated_relation')!=revision.get('previous_relation')
+            or revision.get('previous_relation') not in RELATIONS
+            or revision.get('new_relation') not in RELATIONS
+            or revision.get('new_relation')==revision.get('previous_relation')
+            or not any(p.get('event') in link.get('origin',[]) for p in paths)):
+        return False
+    caring,frustrated=(forms[x] for x in endpoints)
+    if any(f.get('actor')!=aid or not historical_form_standing(actor,f)
+           or not any(p.get('event') in f.get('origin',[])
+                      and p.get('experience_ref')==f.get('evidence',{}).get('experience_ref')
+                      for p in paths) for f in (caring,frustrated)):
+        return False
+    practice=[r for r in actor.get('care_practical_commitments',[])
+              if r.get('id')==encounter.get('practice_ref') and r.get('actor')==aid
+              and r.get('recipient_ref')==encounter.get('recipient_ref')
+              and r.get('status')=='HISTORICALLY_PRACTICED_CONTINGENT_CARE']
+    if len(practice)!=1:return False
+    sources=_qualified_care_sources(actor,practice[0],site)
+    if (not sources or sources[-1]['clock']>=clock
+            or [x['id'] for x in sources]!=encounter.get('earlier_contribution_refs')
+            or [x['event_ref'] for x in sources]!=encounter.get('earlier_care_event_refs')
+            or not set(caring.get('origin',[])).intersection(encounter['earlier_care_event_refs'])):
+        return False
+    blocked=[x for x in actor.get('material_dependency_encounters',[])
+             if x.get('id')==b.get('earlier_blocked_feeding_ref')
+             and x.get('event_ref')==b.get('earlier_blocked_event_ref')
+             and x.get('event_ref') in frustrated.get('origin',[])
+             and x.get('actor')==aid and x.get('location')==site
+             and x.get('own_operation_attempted')=='FEED'
+             and type(x.get('clock')) is int and x['clock']<clock
+             and any(p.get('event')==x.get('event_ref')
+                     and p.get('experience_ref')==x.get('experience_ref')
+                     and p.get('own_action')=='FEED'
+                     and x.get('received_nonperformance_sign_ref') in p.get('received_cue_refs',[])
+                     for p in paths)]
+    if len(blocked)!=1:return False
+    sign=encounter.get('received_power_sign',{}); source=encounter.get('recipient_ref')
+    cue=sign.get('received_cue_ref')
+    if not cue or not source or sign.get('source_actor_ref')!=source:return False
+    received=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience
+              and cue in p.get('received_cue_refs',[])]
+    if len(received)!=1:return False
+    path=received[0]
+    if sign.get('operation')=='SANCTION_PANTRY_ACCESS':
+        expected={'actor':aid,'source_actor_ref':source,'operation':'SANCTION_PANTRY_ACCESS',
+                  'location':site,'clock':clock,'event_ref':event,'experience_ref':experience,
+                  'received_cue_ref':cue}
+        rec=path.get('received_enacted_food_power',{})
+        return all(rec.get(k)==v for k,v in expected.items())
+    if sign.get('operation')=='IMPOSE':
+        target=sign.get('visible_target_ref')
+        expected={'actor':aid,'experience_ref':experience,'clock':clock,'location':site,
+                  'source_actor_ref':source,'target_actor_ref':target,
+                  'witnessed_cue_ref':cue,'witnessed_kind':'performed_impose'}
+        return (type(target) is str and target not in (aid,source)
+                and any(all(rec.get(k)==v for k,v in expected.items())
+                        for rec in path.get('witnessed_third_party_receipts',[])))
+    return False
+
+
+def qualified_relation_links(actor):
+    """Materialize only source-standing local revisions, conserving raw history.
+
+    A later revision that expressly rests on an earlier situated relation may
+    not revive an unqualified intermediate interpretation. Different local
+    histories remain independent. No current access or action is a condition
+    for historical standing.
+    """
+    result=[]
+    event_order=None
+    from .historical_formation import reconstitutive_link_standing, project_reconstitutive_relation_revisions
+    for link in actor.get('links',[]):
+        if not reconstitutive_link_standing(actor,link):continue
+        link=project_reconstitutive_relation_revisions(actor,link)
+        if not link.get('contextual_revaluations'):
+            result.append(copy(link));continue
+        if event_order is None:
+            event_order={p.get('event'):i for i,p in enumerate(actor.get('evidence_paths',[]))}
+        row=copy(link); accepted=[]; by_site={}; seen_events=set()
+        for rev in link['contextual_revaluations']:
+            site=rev.get('location'); ev=rev.get('event_ref'); rank=event_order.get(ev)
+            if rank is None or ev in seen_events:continue
+            seen_events.add(ev)
+            predecessor=by_site.get(site)
+            # A later general relation revision does not erase earlier local
+            # history. Read the general relation as it stood on that earlier
+            # event, insofar as the retained event ordering establishes it.
+            def later_general(r):
+                general_rank=event_order.get(r.get('event'),-1)
+                if general_rank!=rank:return general_rank>rank
+                # Exact within-event order only for owner-authored new rows.
+                # Legacy rows with no ordinal retain the prior event-only
+                # projection; do not invent missing historical chronology.
+                g=r.get('admission_ordinal'); l=rev.get('admission_ordinal')
+                return type(g) is int and type(l) is int and 0<=l<g
+            previous=next((r['relation'] for r in link.get('relational_history',[])
+                           if later_general(r)),link['relation'])
+            if predecessor is not None:previous=predecessor['new_relation']
+            claimed=rev.get('basis',{}).get('previous_contextual_revaluation_event_ref')
+            if claimed is not None and (not predecessor or claimed!=predecessor['event_ref']):continue
+            if (predecessor is not None and event_order[predecessor['event_ref']]>=rank):continue
+            if (rev.get('previous_relation')==previous
+                    and care_authority_revision_standing(actor,link,rev)):
+                accepted.append(copy(rev));by_site[site]=rev
+        row['contextual_revaluations']=accepted
+        result.append(row)
+    return result
+
+
 def situated_relation_links(links,location):
     """A later revaluation can be local; do not overwrite the old relation
     in every other activity field. The historical link retains its identity."""
@@ -571,7 +721,10 @@ def possible_care_authority_revaluations(actor,experience,event_ref):
     from .care_commitment_genesis import lived_care_authority_encounters
     aid=actor['id'];paths=actor.get('evidence_paths',[]);forms=actor.get('forms',{})
     out=[]
-    for b in lived_care_authority_encounters(actor,experience,event_ref):
+    encounters=lived_care_authority_encounters(actor,experience,event_ref)
+    if not encounters:return out
+    qualified={link_ref(q):q for q in qualified_relation_links(actor)}
+    for b in encounters:
         site=b['location'];clock=b['clock']
         blocked=[x for x in actor.get('material_dependency_encounters',[])
                  if x.get('actor')==aid and x.get('location')==site
@@ -601,13 +754,16 @@ def possible_care_authority_revaluations(actor,experience,event_ref):
                 if not set(caring['origin']).intersection(b['earlier_care_event_refs']):continue
                 matches=[x for x in blocked if x['event_ref'] in frustrated['origin']]
                 if len(matches)!=1:continue
-                current=situated_relation_links([link],site)[0]['relation']
+                projection=situated_relation_links([qualified[link_ref(link)]],site)[0]
+                current=projection['relation']
                 basis={'care_authority_encounter':copy(b),'relation_ref':link_ref(link),
                        'caring_form_ref':caring['id'],'material_frustration_form_ref':frustrated['id'],
                        'earlier_blocked_feeding_ref':matches[0]['id'],
                        'earlier_blocked_event_ref':matches[0]['event_ref'],
                        'previous_situated_relation':current,'location':site,
                        'not_a_proven_institutional_causal_explanation':True}
+                if projection.get('contextual_revaluation_event_ref'):
+                    basis['previous_contextual_revaluation_event_ref']=projection['contextual_revaluation_event_ref']
                 out.append({'kind':'REVALUE_RELATION','relation_id':link_ref(link),
                             'lived_care_authority_basis':basis,
                             'new_relation_choices':sorted(RELATIONS-{current}),
@@ -632,3 +788,628 @@ def qualify_care_authority_revaluation(actor,experience,event_ref,candidate):
             'location':b['location'],'previous_relation':b['previous_situated_relation'],
             'new_relation':candidate['new_relation'],'basis':b,
             'interpretive_hypothesis_not_causal_truth':h.strip(),'grade':GRADE}
+
+
+def _care_authority_mediation_basis(actor, motif, relation_ref, event_ref):
+    """Opt-in exact conjunction; no standing law for other generic motifs.
+
+    Reuse an admitted source-standing care-authority revision and a personally
+    inspected public procedure. An actor's interpretation remains hypothetical;
+    petition choice, quorum, food rights and Other activity remain independent.
+    This bounded candidate qualifies only the original one-effect acquisition.
+    """
+    from .historical_formation import historical_form_standing
+    links = [l for l in qualified_relation_links(actor) if link_ref(l)==relation_ref]
+    if len(links)!=1:return None
+    rows=[r for r in links[0].get('contextual_revaluations',[]) if r.get('event_ref')==event_ref
+          and r.get('experience_ref')==motif.get('experience_ref')]
+    if len(rows)!=1 or motif.get('origin')!=[event_ref]:return None
+    rev=rows[0]; b=rev['basis']; enc=b['care_authority_encounter']
+    effects=motif.get('effects',[])
+    if len(effects)!=1:return None
+    effect=effects[0]; source=b['caring_form_ref']; target=effect.get('target')
+    if (effect.get('kind')!='RELATION_MEDIATION' or effect.get('source')!=source
+            or effect.get('mediated_action')!='SIGN_FOOD_PETITION'
+            or effect.get('polarity')!='APPROACH'
+            or set(motif.get('source_forms',[]))!={source,target}
+            or motif.get('locations')!=[b['location']]
+            or motif.get('witnessed_source_actor_ref')!=enc['recipient_ref']):return None
+    form=actor.get('forms',{}).get(target,{})
+    if (form.get('actor')!=actor.get('id') or 'SIGN_FOOD_PETITION' not in form.get('enables',[])
+            or not historical_form_standing(actor,form)):return None
+    paths=actor.get('evidence_paths',[])
+    notices=[n for n in actor.get('notice_exposures',[])
+             if n.get('event_ref') in form.get('origin',[])
+             and n.get('experience_ref')==form.get('evidence',{}).get('experience_ref')
+             and type(n.get('inspected_at_clock')) is int and n['inspected_at_clock']<enc['clock']
+             and 'public_petition' in n.get('public_words_available',[])
+             and any(p.get('event')==n.get('event_ref') and p.get('experience_ref')==n.get('experience_ref')
+                     and p.get('own_action')=='INSPECT' and n.get('received_cue_ref') in p.get('received_cue_refs',[])
+                     for p in paths)]
+    if len(notices)!=1:return None
+    n=notices[0]
+    return {'relation_ref':relation_ref,'revision_event_ref':event_ref,
+            'revision_digest':digest(rev),'notice_exposure_ref':n['id'],
+            'notice_digest':digest(n),'effect_digest':digest(effect),
+            'not_a_proven_causal_or_moral_truth':True}
+
+
+def qualified_relational_motifs(actor):
+    """Withhold only an expressly source-bound motif's projection; retain raw history."""
+    result=[]
+    for motif in actor.get('relational_motifs',[]):
+        if 'care_authority_mediation_basis' not in motif:
+            result.append(copy(motif));continue
+        if 'affective_motif_origin' in motif:continue
+        basis=motif['care_authority_mediation_basis']
+        if (type(basis) is dict and _care_authority_mediation_basis(
+                actor,motif,basis.get('relation_ref'),basis.get('revision_event_ref'))==basis):
+            effective=_care_authority_lifecycle_projection(actor,motif)
+            if effective is not None:result.append(effective)
+    return result
+
+
+# Bounded optional lifecycle and refunction of a source-bound motif.
+# No new executive or world-right grant; exact receipts qualify the change.
+def _care_lifecycle_source(actor,motif,event,experience_ref,previous):
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event]
+    if len(paths)!=1 or paths[0].get('experience_ref')!=experience_ref:return None
+    path=paths[0]; site=motif['locations'][0]
+    if previous=='ACTIVE':
+        # Positive personal material uptake, not merely a petition signature,
+        # an analyst's causal attribution, or a requested/blocked feeding.
+        rows=[r for r in actor.get('performed_feeding_events',[])
+              if r.get('event_ref')==event and r.get('giver')==actor['id']
+              and r.get('site')==site and r.get('material_food_source')=='SHARED_SITE_FOOD'
+              and r.get('original_action_was_actor_selected') is True
+              and r.get('actual_action_selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+              and r.get('own_somatic_enactment_qualified') is True
+              and type(r.get('applied_nutrition_change')) in (int,float)
+              and r['applied_nutrition_change']>0
+              and path.get('own_action')=='FEED'
+              and path.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+              and r.get('received_action_sign_ref') in path.get('received_cue_refs',[])]
+        source_kind='OWN_SELECTED_SHARED_FEED'
+    elif previous=='DORMANT':
+        rows=[r for r in path.get('witnessed_third_party_receipts',[])
+              if r.get('actor')==actor['id'] and r.get('experience_ref')==experience_ref
+              and r.get('location')==site and r.get('witnessed_kind')=='performed_impose'
+              and r.get('source_actor_ref')==motif.get('witnessed_source_actor_ref')
+              and type(r.get('target_actor_ref')) is str
+              and r['target_actor_ref'] not in (actor['id'],r['source_actor_ref'])
+              and r.get('witnessed_cue_ref') in path.get('received_cue_refs',[])]
+        source_kind='RECEIVED_FRESH_DIRECTED_POWER'
+    else:return None
+    if len(rows)!=1 or type(rows[0].get('clock')) is not int:return None
+    return {'source_kind':source_kind,'source_ref':rows[0]['id'],
+            'source_digest':digest(rows[0]),'path_digest':digest(path),
+            'clock':rows[0]['clock']}
+
+
+def _relocated_care_lifecycle_source(actor,motif,event,experience_ref,previous):
+    """The transferred recipient's own local material course can occasion
+    optional dormancy or renewed significance. Never restore old authority.
+    A personally unfinished attempt is not causal knowledge of its failure.
+    """
+    if len(motif.get('locations',[]))!=1 or len(motif.get('effects',[]))!=1:return None
+    site=motif['locations'][0];effect=motif['effects'][0]
+    if effect.get('mediated_action')!='FEED' or motif.get('witnessed_source_actor_ref') is not None:return None
+    target=actor.get('forms',{}).get(effect.get('target'),{});scope=target.get('scope',{})
+    recipient=scope.get('counterpart')
+    if scope.get('locations')!=[site] or type(recipient) is not str:return None
+    if previous=='ACTIVE':
+        src=_held_feeding_source(actor,event,experience_ref)
+        if src is None or src['feeding'].get('recipient')!=recipient or src['feeding'].get('site')!=site:return None
+        return {'source_kind':'OWN_SELECTED_RELOCATED_HELD_FEED','clock':src['feeding']['clock'],
+                'recipient':recipient,'site':site,'receipt':src}
+    if previous!='DORMANT':return None
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==experience_ref]
+    eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==event and e.get('experience_ref')==experience_ref]
+    if len(paths)!=1 or len(eps)!=1:return None
+    path=paths[0];ep=eps[0];aid=actor['id'];ids=ep.get('selected_project_refs',[])
+    if (ep.get('actor')!=aid or ep.get('location')!=site or ep.get('selected_addressed_party_ref')!=recipient
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience_ref})
+            or type(ep.get('clock')) is not int or ep.get('actor_felt_attempt')!='FEED'
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or ep.get('unfinished_own_activity') is not True or len(ids)!=1
+            or path.get('own_action')!='FEED' or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+            or path.get('selected_project_refs')!=ids or not path.get('practical_option_ref')
+            or path['practical_option_ref']!=ep.get('selected_practical_option_ref')
+            or 'attempt_not_completed' not in path.get('received_cue_tags',[])
+            or any(r.get('event_ref')==event for r in actor.get('performed_feeding_events',[]))):return None
+    projects=[p for p in actor.get('projects',[]) if p.get('id')==ids[0]]
+    if len(projects)!=1:return None
+    p=projects[0]
+    lived=[a for a in p.get('lived_attempt_history',[]) if a.get('event')==event and a.get('project')==ids[0]
+           and a.get('attempted_operation')=='FEED' and a.get('felt')=='SOMATIC_ATTEMPT_ONLY']
+    settled=[a for a in p.get('operational_history',[]) if a.get('event')==event and a.get('project')==ids[0]
+             and a.get('operation')=='FEED' and a.get('performed_status')=='BLOCKED'
+             and a.get('selected_at_actor_attempt') is True and a.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+             and a.get('object_transformation',{}).get('participant_settlement',{}).get('recipient')==recipient]
+    if len(lived)!=1 or len(settled)!=1:return None
+    received=sorted(set(path.get('received_cue_refs',[])) & set(ep.get('received_sign_refs',[])) & set(lived[0].get('accessible_cue_refs',[])))
+    if not received:return None
+    return {'source_kind':'OWN_UNFINISHED_RELOCATED_FEED','clock':ep['clock'],'site':site,'recipient':recipient,
+            'episode_ref':ep['id'],'episode_digest':digest(ep),'path_digest':digest(path),
+            'lived_attempt_digest':digest(lived[0]),'settlement_digest':digest(settled[0]),
+            'received_sign_refs':received,'not_a_known_objective_cause':True}
+
+
+def _prior_feeding_form_basis(actor, motif, target, before_event):
+    """Earlier personal attempt and acquired form, not inferred need or ability.
+    A blocked attempt can occasion a concern; it does not demonstrate mastery.
+    """
+    from .historical_formation import historical_form_standing
+    if type(target) is not str:return None
+    f=actor.get('forms',{}).get(target,{})
+    if (target in motif['source_forms'] or f.get('actor')!=actor.get('id')
+            or f.get('kind') not in ('PRACTICE','RELATIONAL_INVESTMENT')
+            or 'FEED' not in f.get('enables',[]) or not historical_form_standing(actor,f)):
+        return None
+    paths=actor.get('evidence_paths',[])
+    later=[i for i,p in enumerate(paths) if p.get('event')==before_event]
+    prior=[(i,p) for i,p in enumerate(paths) if p.get('event') in f.get('origin',[])
+           and p.get('experience_ref')==f.get('evidence',{}).get('experience_ref')
+           and p.get('own_action')=='FEED' and p.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+           and 'attempt_not_completed' in p.get('received_cue_tags',[])]
+    if len(later)!=1 or len(prior)!=1 or prior[0][0]>=later[0]:return None
+    # Only bind constitution fields, not later legitimate changes of strength.
+    form_basis={k:copy(f.get(k)) for k in ('id','actor','kind','origin','evidence','enables','content','scope')}
+    return {'form_ref':target,'form_digest':digest(form_basis),'attempt_event':prior[0][1]['event'],
+            'attempt_path_digest':digest(prior[0][1])}
+
+
+def _held_feeding_source(actor,event,ex):
+    """Actor-local actual selection and material uptake, not transferable title."""
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==event]
+    if len(paths)!=1 or paths[0].get('experience_ref')!=ex:return None
+    path=paths[0]
+    rows=[r for r in actor.get('performed_feeding_events',[])
+          if r.get('event_ref')==event and r.get('giver')==actor['id']
+          and r.get('material_food_source')=='GIVER_HELD_FOOD'
+          and r.get('original_action_was_actor_selected') is True
+          and r.get('actual_action_selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+          and r.get('own_somatic_enactment_qualified') is True
+          and type(r.get('applied_nutrition_change')) in (int,float)
+          and r['applied_nutrition_change']>0
+          and path.get('own_action')=='FEED'
+          and path.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+          and r.get('received_action_sign_ref') in path.get('received_cue_refs',[])]
+    if len(rows)!=1 or type(rows[0].get('clock')) is not int:return None
+    return {'feeding':copy(rows[0]),'path_digest':digest(path)}
+
+
+def _cross_context_feed_basis(actor,raw,effective,event,ex,last,prior_digest,target):
+    """One bounded re-situation of the same motif: distinct recipient/site,
+    local acquired form and two actual held-food acts. No old authority or
+    entitlement is imported. Keep the original historical ancestor intact.
+    """
+    from .historical_formation import historical_form_standing
+    if (effective['status']!='ACTIVE' or effective['locations']!=raw['locations']
+            or effective['effects'][0].get('mediated_action')!='FEED'
+            or target in effective['source_forms']):return None
+    now=_held_feeding_source(actor,event,ex)
+    if now is None:return None
+    later=now['feeding'];site=later['site'];recipient=later['recipient']
+    if site in raw['locations'] or recipient in (actor['id'],raw.get('witnessed_source_actor_ref')):return None
+    paths=actor.get('evidence_paths',[])
+    old_paths=[p for p in paths if p.get('event')==last]
+    if len(old_paths)!=1:return None
+    old=_care_lifecycle_source(actor,raw,last,old_paths[0].get('experience_ref'),'ACTIVE')
+    if old is None:return None
+    earlier=[r for r in actor.get('performed_feeding_events',[]) if r.get('id')==old['source_ref']]
+    if len(earlier)!=1 or earlier[0].get('recipient')==recipient:return None
+    f=actor.get('forms',{}).get(target,{})
+    if (f.get('actor')!=actor['id'] or f.get('kind') not in ('PRACTICE','RELATIONAL_INVESTMENT')
+            or f.get('enables')!=['FEED'] or f.get('scope')!={'locations':[site],'counterpart':recipient}
+            or not historical_form_standing(actor,f) or len(f.get('origin',[]))!=1):return None
+    first=_held_feeding_source(actor,f['origin'][0],f.get('evidence',{}).get('experience_ref'))
+    if first is None:return None
+    a=first['feeding']
+    if (a['site']!=site or a['recipient']!=recipient
+            or not earlier[0]['clock']<a['clock']<later['clock']):return None
+    new_effect={**copy(effective['effects'][0]),'target':target}
+    new_forms=[new_effect['source'],target]
+    try:validate_motif({**effective,'source_forms':new_forms,'effects':[new_effect],
+                        'locations':[site],'witnessed_source_actor_ref':None},actor['forms'])
+    except InvalidRelationalMotif:return None
+    form_basis={k:copy(f.get(k)) for k in ('id','actor','kind','origin','evidence','enables','content','scope')}
+    return {'source':{'source_kind':'TWO_OWN_SELECTED_LOCAL_HELD_FEEDS','clock':later['clock'],
+                       'earlier_home_source':old,'first_local_source':first,'later_local_source':now},
+            'prior_event':last,'prior_digest':prior_digest,'previous_effect':copy(effective['effects'][0]),
+            'new_effect':new_effect,'new_source_forms':new_forms,'new_locations':[site],
+            'new_witnessed_source_actor_ref':None,'target_formation_basis':{'form_ref':target,'form_digest':digest(form_basis)},
+            'not_transfer_of_authority_rights_or_recipient_consent':True}
+
+
+def _refunction_offer_basis(actor, raw, effective, event, ex, last, prior_digest, target):
+    """Two historically distinct occasions; optional change of operative object.
+    Reuse the existing mediated-action consumer, never a permission or project grant.
+    """
+    original=raw['effects'][0]; current=effective['effects'][0]
+    if effective['status']!='ACTIVE' or effective['locations']!=raw['locations']:return None
+    if current!=original and target!=original['target']:
+        return _cross_context_feed_basis(actor,raw,effective,event,ex,last,prior_digest,target)
+    if current==original:
+        source=_care_lifecycle_source(actor,raw,event,ex,'ACTIVE')
+        form_basis=_prior_feeding_form_basis(actor,raw,target,event)
+        if source is None or form_basis is None:return None
+        nxt={**copy(original),'target':target,'mediated_action':'FEED'}
+    else:
+        if target!=original['target'] or current['mediated_action']!='FEED':return None
+        source=_care_lifecycle_source(actor,raw,event,ex,'DORMANT')
+        if source is None:return None
+        form_basis=None; nxt=copy(original)
+    new_forms=[nxt['source'],nxt['target']]
+    try:validate_motif({**effective,'source_forms':new_forms,'effects':[nxt]},actor['forms'])
+    except InvalidRelationalMotif:return None
+    return {'source':source,'prior_event':last,'prior_digest':prior_digest,
+            'previous_effect':copy(current),'new_effect':nxt,'new_source_forms':new_forms,
+            'target_formation_basis':form_basis}
+
+
+def _care_authority_lifecycle_projection(actor,motif):
+    """Replay one existing motif history. Source loss withholds the whole
+    dependent projection, never silently rewinds to an earlier meaning.
+    Raw initial constitution and revisions remain separately inspectable.
+    """
+    origin=motif.get('origin',[]); paths=actor.get('evidence_paths',[])
+    if len(origin)!=1:return None
+    ranks={}
+    for i,p in enumerate(paths):ranks.setdefault(p.get('event'),[]).append(i)
+    if len(ranks.get(origin[0],[]))!=1:return None
+    effective=copy(motif); effective['status']='ACTIVE'
+    last=origin[0]; prior_digest=digest(motif['care_authority_mediation_basis'])
+    history=motif.get('motif_history',[])
+    if type(history) is not list:return None
+    for r in history:
+        if type(r) is not dict:return None
+        ev=r.get('event'); ex=r.get('experience_ref')
+        if len(ranks.get(ev,[]))!=1 or ranks[ev][0]<=ranks[last][0]:return None
+        if 'care_authority_refunction_basis' in r:
+            b=r['care_authority_refunction_basis']
+            if type(b) is not dict:return None
+            n=b.get('new_effect')
+            if type(n) is not dict:return None
+            expected=_refunction_offer_basis(actor,motif,effective,ev,ex,last,prior_digest,n.get('target'))
+            if expected is None or b!=expected:return None
+            h=r.get('interpretive_hypothesis_not_causal_truth')
+            if type(h) is not str or not 1<=len(h.strip())<=512:return None
+            effective['effects']=[copy(n)];effective['source_forms']=copy(b['new_source_forms'])
+            effective['interpretive_hypothesis']=h
+            if 'new_locations' in b:
+                effective['locations']=copy(b['new_locations'])
+                effective['witnessed_source_actor_ref']=b['new_witnessed_source_actor_ref']
+        else:
+            b=r.get('care_authority_lifecycle_basis');previous=effective['status']
+            if type(b) is not dict:return None
+            source=(_care_lifecycle_source(actor,motif,ev,ex,previous) if effective['locations']==motif['locations']
+                    else _relocated_care_lifecycle_source(actor,effective,ev,ex,previous))
+            target='DORMANT' if previous=='ACTIVE' else 'ACTIVE'
+            expected={'source':source,'prior_event':last,'prior_digest':prior_digest,
+                      'previous_status':previous,'new_status':target}
+            if (source is None or b!=expected or r.get('previous')!={k:copy(effective.get(k))
+                        for k in ('cue_terms','locations','effects','status','witnessed_source_actor_ref')}
+                    or r.get('new_status')!=target):return None
+            effective['status']=target
+        last=ev;prior_digest=digest(r)
+    return effective if motif.get('status')==effective['status'] else None
+
+
+def _care_authority_lifecycle_standing(actor,motif):
+    return _care_authority_lifecycle_projection(actor,motif) is not None
+
+
+def possible_care_authority_lifecycle_reorganizations(actor,experience,event_ref):
+    """Source-issued optional semantic occasion, not a prescribed response."""
+    if experience.get('actor')!=actor.get('id'):return []
+    out=[]
+    for m in qualified_relational_motifs(actor):
+        if 'care_authority_mediation_basis' not in m:continue
+        history=m.get('motif_history',[]); previous=m['status']; last=history[-1]['event'] if history else m['origin'][0]
+        paths=actor.get('evidence_paths',[])
+        earlier=[i for i,p in enumerate(paths) if p.get('event')==last]
+        current=[i for i,p in enumerate(paths) if p.get('event')==event_ref]
+        if len(earlier)!=1 or len(current)!=1 or earlier[0]>=current[0]:continue
+        raw=next(r for r in actor['relational_motifs'] if r['id']==m['id'])
+        prior_digest=digest(history[-1] if history else raw['care_authority_mediation_basis'])
+        if m['locations']!=raw['locations']:
+            if experience.get('location') not in m['locations']:continue
+            source=_relocated_care_lifecycle_source(actor,m,event_ref,experience.get('ref'),previous)
+            if source is not None and source['clock']==experience.get('clock'):
+                target='DORMANT' if previous=='ACTIVE' else 'ACTIVE'
+                b={'source':source,'prior_event':last,'prior_digest':prior_digest,'previous_status':previous,'new_status':target}
+                out.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','motif_id':m['id'],'status':target,
+                            'care_authority_lifecycle_basis':b,'semantic_hypothesis_required_or_abstain':True})
+            continue
+        if experience.get('location') not in m['locations']:
+            for target in sorted(actor.get('forms',{})):
+                b=_cross_context_feed_basis(actor,raw,m,event_ref,experience.get('ref'),last,prior_digest,target)
+                if (b is not None and b['source']['clock']==experience.get('clock')
+                        and b['new_locations']==[experience.get('location')]):
+                    out.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','motif_id':m['id'],
+                                'care_authority_refunction_basis':b,'semantic_hypothesis_required_or_abstain':True})
+            continue
+        source=_care_lifecycle_source(actor,raw,event_ref,experience.get('ref'),previous)
+        if source is not None and source['clock']==experience.get('clock'):
+            target='DORMANT' if previous=='ACTIVE' else 'ACTIVE'
+            b={'source':source,'prior_event':last,'prior_digest':prior_digest,
+               'previous_status':previous,'new_status':target}
+            out.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','motif_id':m['id'],'status':target,
+                        'care_authority_lifecycle_basis':b,'semantic_hypothesis_required_or_abstain':True})
+        # Qualified existing target options, not a new model call or new action.
+        targets=sorted(actor.get('forms',{})) if m['effects']==raw['effects'] else [raw['effects'][0]['target']]
+        for target in targets:
+            b=_refunction_offer_basis(actor,raw,m,event_ref,experience.get('ref'),last,prior_digest,target)
+            if b is None or b['source']['clock']!=experience.get('clock'):continue
+            out.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','motif_id':m['id'],
+                        'care_authority_refunction_basis':b,'semantic_hypothesis_required_or_abstain':True})
+    return out[:12]
+
+
+def admit_care_authority_lifecycle(actor,experience,event_ref,candidate,found):
+    if 'care_authority_refunction_basis' in candidate:
+        keys={'kind','motif_id','care_authority_refunction_basis','interpretive_hypothesis'}
+        h=candidate.get('interpretive_hypothesis')
+        if set(candidate)!=keys or type(h) is not str or not 1<=len(h.strip())<=512:
+            raise InvalidRelationalMotif('CARE_AUTHORITY_REFUNCTION_UNQUALIFIED_FIELDS')
+        rows=[r for r in possible_care_authority_lifecycle_reorganizations(actor,experience,event_ref)
+              if all(r.get(k)==candidate[k] for k in keys-{'interpretive_hypothesis'})]
+        if len(rows)!=1:raise InvalidRelationalMotif('CARE_AUTHORITY_REFUNCTION_UNQUALIFIED_HISTORY')
+        found.setdefault('motif_history',[]).append({'event':event_ref,'experience_ref':experience['ref'],
+            'care_authority_refunction_basis':copy(rows[0]['care_authority_refunction_basis']),
+            'interpretive_hypothesis_not_causal_truth':h.strip(),'grade':GRADE})
+        return
+    if set(candidate)!={'kind','motif_id','status','care_authority_lifecycle_basis','interpretive_hypothesis'}:
+        raise InvalidRelationalMotif('CARE_AUTHORITY_LIFECYCLE_UNQUALIFIED_FIELDS')
+    h=candidate['interpretive_hypothesis']
+    if type(h) is not str or not 1<=len(h.strip())<=512:
+        raise InvalidRelationalMotif('CARE_AUTHORITY_LIFECYCLE_HYPOTHESIS_REQUIRED')
+    rows=[r for r in possible_care_authority_lifecycle_reorganizations(actor,experience,event_ref)
+          if all(r[k]==candidate[k] for k in ('kind','motif_id','status','care_authority_lifecycle_basis'))]
+    if len(rows)!=1:raise InvalidRelationalMotif('CARE_AUTHORITY_LIFECYCLE_UNQUALIFIED_HISTORY')
+    effective=_care_authority_lifecycle_projection(actor,found)
+    if effective is None:raise InvalidRelationalMotif('CARE_AUTHORITY_LIFECYCLE_UNQUALIFIED_PREDECESSOR')
+    found.setdefault('motif_history',[]).append({'event':event_ref,'experience_ref':experience['ref'],
+        'previous':{key:copy(effective.get(key)) for key in ('cue_terms','locations','effects','status','witnessed_source_actor_ref')},
+        'new_status':candidate['status'],'care_authority_lifecycle_basis':copy(rows[0]['care_authority_lifecycle_basis']),
+        'interpretive_hypothesis_not_causal_truth':h.strip(),'grade':GRADE})
+    found['status']=candidate['status']
+# A-G20: historically acquired affective configurations, using the existing
+# motif owner and the same relation-mediated current. Original and revised
+# operation stay distinguishable; private choice is not objective permission.
+def _motif_source(owner,f):
+    from .historical_formation import historical_form_standing
+    from .types import digest
+    if not f.get('origin') or not historical_form_standing(owner,f):return None
+    b=f.get('lived_affect') or f.get('historical_formation')
+    if not b:return None
+    return {'form_ref':f['id'],'origin':copy(f['origin']),'source_digest':digest(b)}
+
+
+def _affective_motif_basis(owner,event,experience,source_refs,action,sign):
+    from .expectation_afterlife import _lived_receipt,_lived_owner
+    from .types import digest
+    a=_lived_owner(owner);receipt=_lived_receipt(a,event,experience)
+    if not receipt or len(source_refs)!=2 or len(set(source_refs))!=2:return None
+    p,e=receipt
+    if not set(source_refs)<=set(p.get('pre_event_affective_recruitment_analytic_only',[])):return None
+    forms=a['forms'];s,t=[forms.get(x,{}) for x in source_refs]
+    if not s.get('lived_affect') or action not in t.get('enables',[]):return None
+    if s['lived_affect']['basis']['clock']>=e['clock'] or any(event in f.get('origin',[]) for f in (s,t)):return None
+    sources=[_motif_source(a,f) for f in (s,t)]
+    if not all(sources):return None
+    # Actual local receipt, not a bare co-presence or a model's remembered
+    # assertion. Origin from earlier distinct acquired configurations.
+    if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
+    rows=[q for q in p.get('lived_affect_signs_analytic_only',[]) if q['ref']==sign and q.get('kind') not in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner')]
+    if len(rows)!=1:return None
+    return {'actor':a['id'],'event_ref':event,'experience_ref':experience,'clock':e['clock'],'location':e['location'],
+            'path_digest':digest(p),'episode_digest':digest(e),'received_sign_ref':sign,
+            'source_forms':source_refs,'source_witnesses':sources,'mediated_action':action,
+            'not_conscious_reason_or_permission':True}
+
+
+def _nondeclarative_motif_basis(owner,rec,action):
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    from .types import digest
+    a=_lived_owner(owner)
+    if not rec or _nondeclarative_record(a,rec.get('id'))!=rec:return None
+    rows=[q['source'] for q in rec.get('representation_sources',[])]
+    companion=rec.get('mature_memory_companion')
+    if companion:
+        if len(rows)!=1 or rows[0]['source_kind']!='TYPED_AFFECT':return None
+        refs=[rows[0]['form_ref'],companion['form_ref']]
+    else:
+        if len(rows)!=2 or {q['source_kind'] for q in rows}!={'TYPED_AFFECT','ACQUIRED_FORM'}:return None
+        s=next(q for q in rows if q['source_kind']=='TYPED_AFFECT');t=next(q for q in rows if q['source_kind']=='ACQUIRED_FORM');refs=[s['form_ref'],t['form_ref']]
+    forms=a['forms']
+    if action not in forms[refs[1]].get('enables',[]):return None
+    witnesses=[_motif_source(a,forms[f]) for f in refs]
+    if not all(witnesses):return None
+    return {'actor':a['id'],'event_ref':rec['event_ref'],'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
+            'source_kind':'NONDECLARATIVE_REPRESENTATION','representation_ref':rec['id'],'representation_digest':digest(rec),
+            'source_forms':refs,'source_witnesses':witnesses,'mediated_action':action,'not_conscious_reason_or_permission':True}
+
+
+def affective_motif_origin_standing(owner,motif):
+    from .expectation_afterlife import _lived_owner
+    from .types import digest
+    a=_lived_owner(owner);orig=motif.get('affective_motif_origin')
+    if not isinstance(orig,dict):return False
+    b=orig.get('basis',{});base=orig.get('base',{})
+    if (not isinstance(base,dict) or motif.get('source_forms')!=b.get('source_forms')
+            or motif.get('origin')!=[b.get('event_ref')] or motif.get('experience_ref')!=b.get('experience_ref')
+            or orig.get('id')!=stable_id('affective_motif_origin',{'basis':b,'base':base})
+            or orig.get('motif_ref')!=motif.get('id')
+            or b.get('actor')!=a['id']):return False
+    if b.get('source_kind')=='NONDECLARATIVE_REPRESENTATION':
+        from .expectation_afterlife import _nondeclarative_record
+        if _nondeclarative_motif_basis(a,_nondeclarative_record(a,b.get('representation_ref')),b.get('mediated_action'))!=b:return False
+    elif _affective_motif_basis(a,b.get('event_ref'),b.get('experience_ref'),b.get('source_forms',[]),b.get('mediated_action'),b.get('received_sign_ref'))!=b:return False
+    if (base.get('locations')!=[b['location']] or base.get('cue_terms')!=[] or base.get('status')!='ACTIVE'
+            or base.get('witnessed_source_actor_ref') is not None):return False
+    effects=base.get('effects',[])
+    return len(effects)==1 and _affective_effect_matches(effects[0],b)
+
+
+def _affective_effect_matches(effect,b):
+    return (set(effect)=={'kind','source','target','relation','mediated_action','polarity'}
+            and effect['kind']=='RELATION_MEDIATION' and [effect['source'],effect['target']]==b['source_forms']
+            and effect['relation'] in RELATIONS and effect['mediated_action']==b['mediated_action']
+            and effect['polarity'] in POLARITIES)
+
+
+def private_motif_memory_witness(owner,memory,motif_ref):
+    """Historical memory of an actual selected private formation, not perception.
+
+    The exact private representation and both earlier origins stand through
+    the incumbent motif reader. No invented sensory cue or new autobiography.
+    """
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    from .types import digest
+    a=_lived_owner(owner);ms=[m for m in a.get('relational_motifs',[]) if m.get('id')==motif_ref]
+    if len(ms)!=1:return None
+    m=ms[0];o=m.get('affective_motif_origin',{});b=o.get('basis',{})
+    if (b.get('source_kind')!='NONDECLARATIVE_REPRESENTATION' or memory.get('origin')!=m.get('origin')
+            or memory.get('experience')!=m.get('experience_ref') or not affective_motif_origin_standing(a,m)):return None
+    rec=_nondeclarative_record(a,b['representation_ref'])
+    if not rec or rec['clock']!=b['clock']:return None
+    return {'actor':a['id'],'motif_ref':m['id'],'origin_digest':digest(o),'event_ref':b['event_ref'],
+            'experience_ref':b['experience_ref'],'clock':b['clock'],'representation_ref':rec['id'],
+            'representation_digest':digest(rec),'not_world_perception_or_infant_autobiography':True}
+
+
+def private_motif_memory_terms(owner,witness):
+    from .expectation_afterlife import _lived_owner,_nondeclarative_record
+    a=_lived_owner(owner);r=_nondeclarative_record(a,witness.get('representation_ref'))
+    if not r:return set()
+    out=set()
+    for q in r['representation_sources']:out.update(str(t).lower() for t in q['source']['analyst_source_terms_not_actor_words'] if t)
+    c=r.get('mature_memory_companion')
+    if c:out.update(str(t).lower() for t in a['forms'].get(c['form_ref'],{}).get('cues',[]) if t)
+    return out
+
+
+def affective_motif_object(owner,memory,motif_ref):
+    from .expectation_afterlife import _lived_owner
+    from .types import digest
+    a=_lived_owner(owner);rows=[m for m in a.get('relational_motifs',[]) if m.get('id')==motif_ref]
+    if len(rows)!=1:return None
+    m=rows[0];o=m.get('affective_motif_origin')
+    if not o or not affective_motif_origin_standing(a,m) or memory.get('origin')!=m['origin'] or memory.get('experience')!=m['experience_ref']:return None
+    return {'motif_ref':motif_ref,'source_forms':copy(m['source_forms']),'origin_digest':digest(o),'not_current_activation_or_world_fact':True}
+
+
+def _affective_motif_revision_basis(owner,motif,rec,previous_ref,previous):
+    from .expectation_afterlife import _lived_owner,_comparison_record
+    from .types import digest
+    a=_lived_owner(owner)
+    if not rec or _comparison_record(a,rec.get('id'))!=rec:return None
+    opts=[x['option'] for x in rec['comparison_sources']]
+    objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
+    refs=[o.get('motif_ref') for o in objects]
+    # A performed comparison may concern two separately constituted motifs.
+    # Each revision retains its own source, identity and previous-effect chain.
+    if not 1<=len(refs)<=2 or len(set(refs))!=len(refs) or motif['id'] not in refs:return None
+    o=motif['affective_motif_origin'];b=o['basis']
+    if rec['clock']<=b['clock'] or rec['location']!=b['location']:return None
+    return {'actor':a['id'],'motif_ref':motif['id'],'origin_digest':digest(o),
+            'comparison_ref':rec['id'],'comparison_digest':digest(rec),'event_ref':rec['event_ref'],
+            'experience_ref':rec['experience_ref'],'clock':rec['clock'],'location':rec['location'],
+            'previous_revision_ref':previous_ref,'previous_effect':copy(previous),
+            'not_self_known_motive_or_permission':True}
+
+
+def project_affective_motif(owner,motif):
+    """Read a valid historical prefix; preserve old motif and unrelated forms."""
+    if 'care_authority_mediation_basis' in motif:
+        if 'affective_motif_origin' in motif:return None
+        return next((m for m in qualified_relational_motifs(owner) if m['id']==motif['id']),None)
+    if 'affective_motif_origin' not in motif:return copy(motif)
+    from .expectation_afterlife import _comparison_record
+    if not affective_motif_origin_standing(owner,motif):return None
+    origin=motif['affective_motif_origin'];base=origin['base'];effect=copy(base['effects'][0]);prior=None;clock=origin['basis']['clock'];accepted=[]
+    for h in motif.get('motif_history',[]):
+        rev=h.get('affective_motif_revision',{});b=rev.get('basis',{});new=rev.get('new_effect',{})
+        rec=_comparison_record(owner,b.get('comparison_ref'))
+        if (not rec or rec['clock']<=clock or h.get('event')!=rec['event_ref'] or h.get('experience_ref')!=rec['experience_ref']
+            or b!=_affective_motif_revision_basis(owner,motif,rec,prior,effect)
+            or not _affective_effect_matches(new,origin['basis']) or new==effect
+            or rev.get('id')!=stable_id('affective_motif_revision',{'basis':b,'new_effect':new})):break
+        effect=copy(new);prior=rev['id'];clock=rec['clock'];accepted.append(copy(h))
+    row=copy(motif);row.update(copy(base));row['effects']=[effect];row['motif_history']=accepted
+    return row
+
+
+def qualified_motifs(actor):
+    # Preserve the two existing qualification contracts, never silently
+    # substitute generic standing or valid-prefix for a care-bound chain.
+    care={m['id']:m for m in qualified_relational_motifs(actor) if 'care_authority_mediation_basis' in m}
+    out=[]
+    for m in actor.get('relational_motifs',[]):
+        if 'care_authority_mediation_basis' in m:
+            if 'affective_motif_origin' in m:continue
+            q=care.get(m['id'])
+        else:q=project_affective_motif(actor,m)
+        if q is not None:out.append(q)
+    return out
+
+
+def possible_affective_motifs(actor,experience,event,selected,private_comparison):
+    offers=[];active={f['id']:f for f in selected.get('recruited',[])}
+    forms=actor['forms']
+    if private_comparison and private_comparison.get('comparison_sources'):
+        objs=[x['option']['affective_motif_object'] for x in private_comparison['comparison_sources'] if 'affective_motif_object' in x['option']]
+        for obj in objs if 1<=len(objs)<=2 and len({x['motif_ref'] for x in objs})==len(objs) else ():
+            m=next((x for x in actor.get('relational_motifs',[]) if x['id']==obj['motif_ref']),None)
+            proj=project_affective_motif(actor,m) if m and m.get('affective_motif_origin') and 'care_authority_mediation_basis' not in m else None
+            if proj and len(proj.get('motif_history',[]))==len(m.get('motif_history',[])):
+                prev=(m.get('motif_history') or [{}])[-1].get('affective_motif_revision',{}).get('id')
+                b=_affective_motif_revision_basis(actor,m,private_comparison,prev,proj['effects'][0])
+                if b:offers.append({'kind':'REORGANIZE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_revision_basis',b)})
+    if private_comparison and private_comparison.get('representation_sources'):
+        refs=[q['source']['form_ref'] for q in private_comparison['representation_sources']]
+        if private_comparison.get('mature_memory_companion'):refs.append(private_comparison['mature_memory_companion']['form_ref'])
+        for ref in refs:
+            f=forms.get(ref,{})
+            for op in f.get('enables',[]):
+                b=_nondeclarative_motif_basis(actor,private_comparison,op)
+                if b:offers.append({'kind':'ACQUIRE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_basis',b)})
+    # Existing actual forms, including zero-means affect, must be situated;
+    # only target's already acquired action is available for transduction.
+    for sid,s in active.items():
+        if not s.get('lived_affect'):continue
+        for tid,t in active.items():
+            if sid==tid:continue
+            for op in t.get('enables',[]):
+                for cue in experience.get('perceived_cues',[]):
+                    b=_affective_motif_basis(actor,event,experience['ref'],[sid,tid],op,cue['id'])
+                    if b:
+                        offers.append({'kind':'ACQUIRE_RELATIONAL_MOTIF','basis':b,'basis_ref':stable_id('affective_motif_basis',b)})
+                        break
+                if len(offers)>=12:return offers
+    return offers
+
+
+def admit_affective_motif(actor,motif,candidate,issued):
+    q=[x for x in issued if x.get('kind')=='ACQUIRE_RELATIONAL_MOTIF' and x.get('basis_ref')==candidate.get('affective_motif_basis_ref')]
+    if len(q)!=1:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_UNISSUED_HISTORY')
+    b=q[0]['basis'];base={k:copy(motif.get(k)) for k in ('effects','cue_terms','locations','status','witnessed_source_actor_ref')}
+    if motif['source_forms']!=b['source_forms'] or len(base['effects'])!=1 or not _affective_effect_matches(base['effects'][0],b):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_UNQUALIFIED_EFFECT')
+    motif['affective_motif_origin']={'id':stable_id('affective_motif_origin',{'basis':b,'base':base}),'motif_ref':motif['id'],'basis':copy(b),'base':base}
+    if not affective_motif_origin_standing(actor,motif):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_ORIGIN_UNQUALIFIED')
+
+
+def revise_affective_motif(actor,motif,candidate,issued,event,experience):
+    if set(candidate)!={'kind','motif_id','affective_motif_revision_basis_ref','new_relation','new_polarity'}:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_FIELDS')
+    rows=[q for q in issued if q.get('kind')=='REORGANIZE_RELATIONAL_MOTIF' and q.get('basis_ref')==candidate['affective_motif_revision_basis_ref'] and q['basis']['motif_ref']==motif['id']]
+    if len(rows)!=1:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_UNISSUED')
+    b=rows[0]['basis'];proj=project_affective_motif(actor,motif)
+    if not proj or len(proj['motif_history'])!=len(motif.get('motif_history',[])) or b['event_ref']!=event or b['experience_ref']!=experience['ref'] or proj['effects']!=[b['previous_effect']]:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_STALE')
+    new=copy(b['previous_effect']);new.update(relation=candidate['new_relation'],polarity=candidate['new_polarity'])
+    if not _affective_effect_matches(new,motif['affective_motif_origin']['basis']) or new==b['previous_effect']:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_NO_VALID_CHANGE')
+    rev={'id':stable_id('affective_motif_revision',{'basis':b,'new_effect':new}),'basis':copy(b),'new_effect':new}
+    motif.setdefault('motif_history',[]).append({'event':event,'experience_ref':experience['ref'],'affective_motif_revision':rev,'grade':GRADE});motif['effects']=[new]
+    if project_affective_motif(actor,motif)['effects']!=[new]:raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REVISION_STANDING')
+    return rev

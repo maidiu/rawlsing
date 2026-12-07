@@ -123,6 +123,15 @@ def practical_alternatives(constitution,access,option):
                 or not any(c.get('kind')=='material_object_present'
                            and c.get('material_object_ref')==object_ref for c in access.cues)):
             continue
+        if project.get('particular_repair_basis') is not None:
+            from .historical_formation import particular_repair_project_available
+            if act!='REPAIR' or not particular_repair_project_available(constitution,project,access):continue
+            object_ref=project['material_object_ref']
+        symbolic=project.get('symbolic_means_basis')
+        if symbolic is not None:
+            from .historical_symbolic_means import symbolic_basis_available
+            if act!='SPEAK' or not symbolic_basis_available(constitution,access,symbolic):continue
+            object_ref=symbolic['object_ref']
         target=project.get('addressed_party_ref')
         if project.get('provisioning_means_basis') and act in ('WORK','BUY_FOOD'):
             # Material acquisition serves a particular care undertaking but
@@ -178,6 +187,7 @@ def practical_alternatives(constitution,access,option):
                 'acquired_joint_practice_ref':conditional['practice_ref'],
                 'partner_consent':'MUST_BE_INDEPENDENTLY_AUTHORED'}
                if conditional is not None else {}),
+            **({'symbolic_means_basis_ref':symbolic['id']} if symbolic is not None else {}),
             'binding_status':('QUALIFIED_AS_PRESENT' if target and reachable else
                     'NO_ADDRESSED_PARTY' if target is None else 'UNBOUND_PARTY_NOT_PRESENT'),
             'recruitment_pressures':{
@@ -245,6 +255,31 @@ def practical_alternatives(constitution,access,option):
         'binding_status':'UNATTRIBUTED_OPERATION',
         'not_actor_self_account':True,'not_world_outcome':True,
         'source_grade':GRADE,'priority':None})
+    if act=='PRACTICE':
+        # Preserve the generic alternative. A particular currently attended
+        # independent contribution is a different, explicitly selectable
+        # exploratory course, never an already formed purpose or a grant.
+        for cue in access.cues:
+            if (cue.get('id') not in option.get('practice_opening_sign_refs',[]) or
+                    cue.get('kind')!='performed_make_space' or
+                    cue.get('actor_accessible_target_ref')!=actor or
+                    cue.get('source_actor') in (None,actor) or
+                    'institutional_practice_opening' not in cue.get('tags',[])):
+                continue
+            basis={'cue_ref':cue['id'],'support_actor':cue['source_actor'],
+                   'receiving_actor':actor,'location':access.location,
+                   'sign_clock':cue['clock']}
+            alts.append({'option_id':stable_id('situated_practice_opening',
+                    {'actor':actor,'clock':clock,'source':basis}),
+                'actor':actor,'as_of_clock':clock,'operation':act,'project_id':None,
+                'grounds_status':'PERSONALLY_ACCESSIBLE_PRACTICE_OPENING',
+                'binding_status':'PARTICULAR_SIGN_NOT_CURRENT_PERMISSION',
+                'practice_opening_basis':basis,
+                'world_request':{'operation':act,'addressed_party_ref':None,
+                                 'material_object_ref':None},
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,
+                'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
+                'source_grade':GRADE})
     if act=='MOVE':
         for destination in familiar_destination_rows(constitution,access):
             site=destination['site']
@@ -260,6 +295,108 @@ def practical_alternatives(constitution,access,option):
                 'priority':None,'not_actor_self_account':True,'not_world_outcome':True,
                 'source_grade':GRADE})
     return alts
+
+def offer_historically_situated_object_invitations(actor,access,option,material_options=()):
+    """Prospective dyadic course, not assent, access or a motive deduction.
+
+    Join an already recruited formed course to the actor's own actual selected
+    object inquiry and a currently present Other personally received in that
+    inquiry. Never enumerate the objective institution or another psyche.
+    Preserve generic and solo courses. Recent distinct actual inquiry receipts
+    bound the extension (two objects, four peers each, at most eight choices).
+    """
+    if option.get('action')!='SING' or actor['id']!=access.actor:return []
+    from .historical_formation import freeze_formation_courses, historical_form_standing
+    from .historical_symbolic_means import performed_episode
+    from .types import digest
+    aid=actor['id']; clock=access.world_clock
+    witnesses=freeze_formation_courses(actor,{'candidate_actions':[option],'clock':clock})
+    formed={}
+    for w in witnesses:
+        f=actor['forms'].get(w['source_form_ref'])
+        if f and historical_form_standing(actor,f):formed.setdefault(w['project_ref'],[]).append(w)
+    if not formed:return []
+    visible={c['material_object_ref']:c['id'] for c in access.cues
+             if c.get('kind')=='material_object_present' and type(c.get('material_object_ref')) is str}
+    peers={c['source_actor']:c['id'] for c in access.cues
+           if c.get('kind')=='coactor_present' and type(c.get('source_actor')) is str and c['source_actor']!=aid}
+    if not visible or not peers:return []
+    # Recruit the incumbent material-investment reader's exact current
+    # annotations, not another appraisal of the person's private history.
+    material_rows={}
+    for a in material_options:
+        if a.get('grounds_status')=='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE' and a.get('operation')=='INSPECT':
+            ref=a.get('world_request',{}).get('material_object_ref')
+            if ref in visible:material_rows.setdefault(ref,[]).append(a)
+    paths={}
+    for p in actor.get('evidence_paths',[]):paths.setdefault(p.get('event'),[]).append(p)
+    encounters={}
+    for q in actor.get('object_encounters',[]):encounters.setdefault(q.get('event_ref'),[]).append(q)
+    histories=[];seen=set()
+    for ep in reversed(actor.get('lived_genesis_episodes',[])):
+        ev=ep.get('event_ref'); ex=ep.get('experience_ref'); at=ep.get('clock')
+        if (ep.get('actor')!=aid or ep.get('location')!=access.location or type(at) is not int or at>clock
+                or ep.get('actor_felt_attempt')!='INSPECT' or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                or ep.get('selected_project_refs') or ep.get('selected_possible_end_trial_ref')
+                or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})):continue
+        pp=paths.get(ev,[])
+        if len(pp)!=1 or pp[0].get('experience_ref')!=ex:continue
+        p=pp[0];w=p.get('pre_world_operative_policy_witness_analytic_only') or {};t=w.get('as_of_clock');opt=ep.get('selected_practical_option_ref')
+        if (w.get('actor')!=aid or w.get('chosen_operation')!='INSPECT' or type(t) is not int or t>=at
+                or not opt or p.get('practical_option_ref')!=opt or not performed_episode(actor,ep)):continue
+        received=set(p.get('received_cue_refs',[]))&set(ep.get('received_sign_refs',[]))
+        signs=ep.get('personally_perceived_sign_sources',[])
+        source=[]
+        for q in encounters.get(ev,[]):
+            obj=q.get('material_object_ref');cue=q.get('perceived_cue_ref')
+            if (obj not in visible or obj in seen or q.get('actor')!=aid or q.get('experience_ref')!=ex
+                    or q.get('source_kind')!='performed_inspect' or q.get('personally_attempted_operation')!='INSPECT'
+                    or cue not in received or q.get('id')!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':cue,'object':obj})
+                    or opt!=stable_id('object_practical_option',{'actor':aid,'clock':t,'operation':'INSPECT','object':obj})
+                    or not any(s.get('cue_ref')==cue and s.get('kind')=='performed_inspect' and s.get('source_actor')==aid for s in signs)):continue
+            source.append(q)
+        if len(source)!=1:continue
+        q=source[0];obj=q['material_object_ref']
+        others={s['source_actor']:s['cue_ref'] for s in signs if s.get('kind')=='coactor_present'
+                and s.get('source_actor') in peers and s.get('cue_ref') in received}
+        if not others:continue
+        histories.append((ep,p,q,others));seen.add(obj)
+        if len(histories)==2:break
+    out=[]
+    for base in option.get('practical_alternatives',[]):
+        pid=base.get('project_id');request=base.get('world_request',{})
+        if (pid not in formed or base.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE'
+                or base.get('binding_status')!='NO_ADDRESSED_PARTY' or request.get('addressed_party_ref') is not None
+                or request.get('material_object_ref') is not None):continue
+        for ep,p,q,others in histories:
+            obj=q['material_object_ref']
+            for other,old_presence in sorted(others.items())[:4]:
+                basis={'actor':aid,'clock':clock,'location':access.location,'project_ref':pid,
+                    'formed_course_sources':copy(formed[pid]),'inspection_episode_ref':ep['id'],
+                    'inspection_event_ref':ep['event_ref'],'inspection_option_ref':ep['selected_practical_option_ref'],
+                    'inspection_episode_digest':digest(ep),'inspection_path_digest':digest(p),
+                    'object_encounter_ref':q['id'],'object_encounter_digest':digest(q),
+                    'object_ref':obj,'other_ref':other,'prior_presence_ref':old_presence,
+                    'current_presence_ref':peers[other],'current_object_ref':visible[obj],
+                    'not_conscious_reason_or_current_permission':True}
+                annotations=material_rows.get(obj,[])
+                currents={k:copy(annotations[0][k]) for k in ('acquired_object_orientations','source_investment_refs',
+                    'opposed_object_orientation_unresolved','acquired_reciprocal_material_meanings')
+                    if len(annotations)==1 and k in annotations[0]}
+                if currents:
+                    basis['current_actor_object_investment_annotations']=copy(currents)
+                row=copy(base);row.update(currents)
+                row.update(option_id=stable_id('historical_object_invitation',basis),
+                    grounds_status='HISTORICALLY_SITUATED_OBJECT_INVITATION',
+                    binding_status='EXACT_OBJECT_AND_OTHER_NOT_ASSENT_OR_RIGHTS',
+                    historical_object_invitation_basis=basis,
+                    partner_consent='MUST_BE_INDEPENDENTLY_AUTHORED')
+                row['world_request']['addressed_party_ref']=other
+                row['world_request']['material_object_ref']=obj
+                out.append(row)
+                if len(out)==8:return out
+    return out
+
 
 def offer_addressed_lexical_alternatives(access,option,focal_refs):
     """One person's voluntary speech can be addressed, without a right to reply.
@@ -368,12 +505,13 @@ def start_selected_expectations(actor, selection, experience, event_ref):
     selected=selection.get('selected_project_refs',[])
     courses=selection.get('selected_expectation_courses',[])
     if not courses:return []
+    shared_target=selection.get('world_request',{}).get('addressed_party_ref')
     if (experience.get('own_practical_selection')!=selection
             or selection.get('actor')!=actor.get('id')
             or selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
             or selection.get('possible_end_trial') is not None
             or len(selected)<2 or len(selected)!=len(set(selected))
-            or selection.get('world_request',{}).get('addressed_party_ref') is not None
+            or (shared_target is not None and experience.get('own_action') not in ('CARE','FEED'))
             or selection.get('world_request',{}).get('material_object_ref') is not None
             or len({c['project_id'] for c in courses})!=len(courses)):
         raise ValueError('PLURAL_EXPECTATION_SELECTION_UNQUALIFIED')
@@ -382,13 +520,13 @@ def start_selected_expectations(actor, selection, experience, event_ref):
         p=[p for p in actor.get('projects',[]) if p.get('id')==c['project_id']]
         if (c['project_id'] not in selected or len(p)!=1
                 or experience.get('own_action') not in p[0].get('means',[])
-                or p[0].get('addressed_party_ref') is not None
+                or p[0].get('addressed_party_ref')!=shared_target
                 or validate_expected_difference(p[0].get('expected_difference'))!=c['anticipated_difference']):
             raise ValueError('PLURAL_EXPECTATION_COURSE_CONTRADICTION')
         ident=stable_id('practical_option',{'actor':actor['id'],
             'clock':selection['as_of_clock'],'action':experience['own_action'],
             'project_ref':c['project_id'],'expected_difference':c['anticipated_difference'],
-            'addressed_party_ref':None})
+            'addressed_party_ref':shared_target})
         if ident!=c['option_id']:
             raise ValueError('PLURAL_EXPECTATION_OPTION_CONTRADICTION')
         if any(e.get('id')==stable_id('expectation',{'actor':actor['id'],

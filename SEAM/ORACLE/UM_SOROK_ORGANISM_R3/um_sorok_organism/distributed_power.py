@@ -140,6 +140,56 @@ def current_addressed_food_offers(access):
     return {other:rows[0] for other,rows in offers.items() if len(rows)==1}
 
 
+def _historical_joint_sources(constitution, operation, participants):
+    """Resolve admitted practice ancestry independently of the recent working tail.
+
+    An admitted relation is not itself evidence of the Other's present assent.
+    Rejoin its two exact actor-owned participation receipts; do not copy the
+    whole life into the situated packet or promote an ungrounded stored label.
+    """
+    practices = [p for p in getattr(constitution, 'joint_practices', [])
+                 if p.get('actor') == constitution.actor
+                 and p.get('operation') == operation
+                 and p.get('coactor_ref') in participants
+                 and p.get('status') == 'ACQUIRED_CONDITIONAL_COORDINATION_NOT_DYAD_MASTERY'
+                 and type(p.get('source_participation_refs')) is list
+                 and len(p['source_participation_refs']) == 2
+                 and all(type(ref) is str for ref in p['source_participation_refs'])]
+    wanted = {ref for p in practices for ref in p['source_participation_refs']}
+    if not wanted:
+        return {}
+    lookup = {}
+    for row in getattr(constitution, 'participation_history', []):
+        if row.get('id') in wanted:
+            lookup.setdefault(row['id'], []).append(row)
+    qualified = {}
+    for p in practices:
+        refs = p['source_participation_refs']
+        if len(set(refs)) != 2 or any(len(lookup.get(r, [])) != 1 for r in refs):
+            continue
+        older, later = (lookup[r][0] for r in refs)
+        partner = p['coactor_ref']
+        if (any(r.get('actor') != constitution.actor or r.get('own_attempted_operation') != operation
+                or type(r.get('event_ref')) is not str or type(r.get('experience_ref')) is not str
+                or type(r.get('experienced_clock')) is not int for r in (older, later))
+                or not older['experienced_clock'] < later['experienced_clock'] <= constitution.clock
+                or older['event_ref'] == later['event_ref']
+                or older.get('own_status') not in ('PARTIAL','BLOCKED')
+                or older.get('joint_participation_perceived')
+                or later.get('own_status') != 'PERFORMED'
+                or not later.get('joint_participation_perceived')
+                or later.get('reciprocated_partner_actor_visible') != partner
+                or not later.get('received_cue_refs')
+                or p.get('origin_event_refs') != [older['event_ref'],later['event_ref']]
+                or p.get('origin_experience_refs') != [older['experience_ref'],later['experience_ref']]
+                or p.get('id') != stable_id('historically_acquired_joint_practice', {
+                    'actor':constitution.actor,'failed':older['id'],'joint':later['id'],
+                    'partner':partner,'operation':operation})):
+            continue
+        qualified[partner] = (p, later)
+    return qualified
+
+
 def conditional_assistance_options(constitution, access, option):
     """Offer a real future invitation *only* through witnessed support history.
 
@@ -182,21 +232,15 @@ def conditional_assistance_options(constitution, access, option):
                 and row.get('event_ref')):
             key=row['reciprocated_partner_actor_visible']
             grounded.setdefault(key,[]).append(row)
+    historical = _historical_joint_sources(constitution, operation, participants)
+    for partner, (_, receipt) in historical.items():
+        rows = grounded.setdefault(partner, [])
+        if not any(r['event_ref'] == receipt['event_ref'] for r in rows):
+            rows.append(receipt)
     offered=[]
     for counterpart,rows in sorted(grounded.items()):
         source_refs=sorted(set(r['event_ref'] for r in rows))
-        # An earlier lone interruption and later genuinely reciprocated
-        # cooperation can produce an actor-specific acquired practice. It is
-        # stronger evidence of a *conditional way to try together* than mere
-        # repetition, but it cannot supply the other's future independent act.
-        practiced=[x for x in getattr(constitution,'joint_practices',[])
-            if x.get('actor')==constitution.actor
-            and x.get('coactor_ref')==counterpart
-            and x.get('operation')==operation
-            and x.get('status')==(
-                'ACQUIRED_CONDITIONAL_COORDINATION_NOT_DYAD_MASTERY')
-            and all(type(t) is str for t in x.get('source_participation_refs',[]))]
-        qualified=practiced[-1] if practiced else None
+        qualified=historical[counterpart][0] if counterpart in historical else None
         offered.append({
             'option_id':stable_id('conditional_assistance_option',{
                 'actor':constitution.actor,'clock':constitution.clock,

@@ -1,0 +1,239 @@
+"""Independent household material reproduction through actual contributions.
+
+A purse is not a merged psyche. A standing authorization is not daily consent,
+labor, or a witnessed event. Purchases create real cargo, not remote feeding.
+All writes occur in the existing world or its actual clock boundary transaction.
+"""
+from decimal import Decimal
+from .types import stable_id,digest,copy,GRADE
+from .material_provisioning import _quantity,_allocate
+
+POLICY='SOURCEFREE_FINITE_HOUSEHOLD_PURSE_R1'
+OPERATIONS=frozenset(('CONTRIBUTE_HOUSEHOLD_CASH','CONTRIBUTE_HOUSEHOLD_FOOD',
+    'BUY_HOUSEHOLD_FOOD','DELIVER_HOUSEHOLD_FOOD','PLEDGE_HOUSEHOLD_CASH','WITHDRAW_HOUSEHOLD_PLEDGE'))
+
+def _charters(world):
+    rows=world.get('household_reproduction_charters',{})
+    if type(rows) is not dict:raise ValueError('HOUSEHOLD_INVALID_CHARTERS')
+    purses=set();sites=set();ids=set()
+    for key,c in rows.items():
+        if (type(key) is not str or not key or type(c) is not dict or c.get('id')!=key
+            or c.get('policy')!=POLICY or type(c.get('source_ref')) is not str or not c['source_ref']
+            or c.get('site') not in world['sites'] or c['site'] in sites
+            or not world['sites'][c['site']].get('shared_household_food')
+            or type(c.get('purse')) is not str or not c['purse'] or c['purse'] in purses
+            or c['purse'] in world.get('positions',{}) or c['purse'] in world.get('institutions',{})
+            or c['purse'] in world.get('neighbor_users',{}) or c['purse'] not in world['accounts']):
+            raise ValueError('HOUSEHOLD_INVALID_CHARTER')
+        for k in ('members','contributors','shoppers','markets'):
+            v=c.get(k)
+            if type(v) is not list or not v or any(type(x) is not str or not x for x in v) or len(v)!=len(set(v)):
+                raise ValueError('HOUSEHOLD_INVALID_ROSTER:'+k)
+        if (not set(c['members']).issubset(world.get('positions',{}))
+                or not set(c['contributors']+c['shoppers']).issubset(c['members'])
+                or not set(c['markets']).issubset(world['sites']) or c['site'] in c['markets']):
+            raise ValueError('HOUSEHOLD_INVALID_MEMBER_OR_MARKET')
+        if (type(c.get('standing_interval')) is not int or not 1<=c['standing_interval']<=365
+                or type(c.get('standing_count')) is not int or not 1<=c['standing_count']<=120):
+            raise ValueError('HOUSEHOLD_INVALID_STANDING_WINDOW')
+        _quantity(c.get('cash_unit'),'HOUSEHOLD_CASH_UNIT',positive=True)
+        _quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
+        purses.add(c['purse']);sites.add(c['site']);ids.add(key)
+    return rows
+
+def _history(world):
+    cs=_charters(world);rows=world.get('household_support_history',[]);seen=set();pledges={};withdrawals={};due={};cargo={}
+    if type(rows) is not list:raise ValueError('HOUSEHOLD_INVALID_HISTORY')
+    prior_clock=-1
+    for r in rows:
+        if type(r) is not dict:raise ValueError('HOUSEHOLD_INVALID_RECEIPT')
+        c=cs.get(r.get('household'));base={k:v for k,v in r.items() if k!='id'}
+        if (c is None or r.get('charter_digest')!=digest(c) or r.get('id')!=stable_id('household_support',base)
+                or r['id'] in seen or type(r.get('clock')) is not int or r['clock']<prior_clock or r['clock']>world['clock']+1):
+            raise ValueError('HOUSEHOLD_INVALID_RECEIPT')
+        prior_clock=r['clock']
+        seen.add(r['id']);kind=r['kind'];actor=r['actor'];key=(r['household'],actor)
+        if kind=='PLEDGE_HOUSEHOLD_CASH':
+            if actor not in c['contributors'] or key in pledges and _active(pledges[key],withdrawals,r['clock']-1):raise ValueError('HOUSEHOLD_INVALID_PLEDGE')
+            if (r.get('first_due')!=r['clock']+c['standing_interval'] or r.get('last_due')!=r['clock']+c['standing_interval']*c['standing_count']):raise ValueError('HOUSEHOLD_INVALID_PLEDGE_WINDOW')
+            old=pledges.get(key)
+            if old is not None:
+                limit=min(old['last_due'],withdrawals.get(old['id'],old['last_due']+1)-1)
+                expected=list(range(old['first_due'],limit+1,c['standing_interval']))
+                if due[old['id']]!=expected:raise ValueError('HOUSEHOLD_SUPERSEDED_PLEDGE_MISSING_SETTLEMENT')
+            pledges[key]=r;due[r['id']]=[]
+        elif kind=='WITHDRAW_HOUSEHOLD_PLEDGE':
+            q=pledges.get(key)
+            if q is None or q['id']!=r.get('pledge_ref') or not _active(q,withdrawals,r['clock']-1):raise ValueError('HOUSEHOLD_INVALID_WITHDRAWAL')
+            withdrawals[q['id']]=r['clock']
+        elif kind=='STANDING_CASH_SETTLEMENT':
+            q=pledges.get(key)
+            if q is None or q['id']!=r.get('pledge_ref') or not _active(q,withdrawals,r['clock']) or r['clock']!=q['first_due']+len(due[q['id']])*c['standing_interval']:
+                raise ValueError('HOUSEHOLD_INVALID_DUE_RECEIPT')
+            paid=_quantity(r.get('cash_paid'),'HOUSEHOLD_DUE_PAID');req=_quantity(c['cash_unit'],'HOUSEHOLD_DUE_REQUEST')
+            if paid>req or r.get('cash_unfunded')!=float(req-paid):raise ValueError('HOUSEHOLD_INVALID_DUE_AMOUNT')
+            due[q['id']].append(r['clock'])
+        elif kind=='BUY_HOUSEHOLD_FOOD':
+            if actor not in c['shoppers'] or r['location'] not in c['markets'] or r.get('food_units')!=1:raise ValueError('HOUSEHOLD_INVALID_PURCHASE')
+            index=r.get('material_claim_index');claims=world.get('material_claims',[])
+            if type(index) is not int or not 1<=index<=len(claims):raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_MISSING')
+            q=claims[index-1]
+            if (q.get('kind')!='FOOD_PURCHASE' or q.get('clock')!=r['clock']-1 or q.get('buyer')!=c['purse']
+                or q.get('household')!=c['id'] or q.get('purchaser')!=actor or q.get('site')!=r['location']
+                or q.get('price_paid')!=r.get('price_paid') or q.get('goods_transferred')!=1):
+                raise ValueError('HOUSEHOLD_PURCHASE_SOURCE_DIVERGENCE')
+            i=r.get('material_claim_index');claims=world.get('material_claims',[])
+            if (type(i) is not int or not 1<=i<=len(claims) or claims[i-1].get('kind')!='FOOD_PURCHASE'
+                    or claims[i-1].get('household')!=r['household'] or claims[i-1].get('purchaser')!=actor
+                    or claims[i-1].get('buyer')!=c['purse'] or claims[i-1].get('clock')!=r['clock']-1
+                    or claims[i-1].get('site')!=r['location'] or claims[i-1].get('price_paid')!=r.get('price_paid')
+                    or claims[i-1].get('goods_transferred')!=1):raise ValueError('HOUSEHOLD_PURCHASE_CLAIM_MISSING')
+            cargo[key]=cargo.get(key,0)+1
+        elif kind=='DELIVER_HOUSEHOLD_FOOD':
+            if actor not in c['shoppers'] or r['location']!=c['site'] or r.get('food_units')!=1 or cargo.get(key,0)<1:raise ValueError('HOUSEHOLD_INVALID_DELIVERY')
+            cargo[key]-=1
+        elif kind in ('CONTRIBUTE_HOUSEHOLD_CASH','CONTRIBUTE_HOUSEHOLD_FOOD'):
+            if kind=='CONTRIBUTE_HOUSEHOLD_CASH' and r.get('cash_paid')!=c['cash_unit']:
+                raise ValueError('HOUSEHOLD_CONTRIBUTION_AMOUNT_DIVERGENCE')
+            if kind=='CONTRIBUTE_HOUSEHOLD_FOOD' and r.get('food_units')!=1:raise ValueError('HOUSEHOLD_CONTRIBUTION_AMOUNT_DIVERGENCE')
+            if actor not in c['contributors'] or r['location']!=c['site']:raise ValueError('HOUSEHOLD_INVALID_CONTRIBUTION')
+        else:raise ValueError('HOUSEHOLD_UNKNOWN_RECEIPT')
+    # The cargo is derived from actual receipts; it cannot become personal
+    # held food, be silently consumed, or appear at home ahead of delivery.
+    return cs,pledges,withdrawals,due,cargo
+
+def _active(p,withdrawals,clock):
+    return p['clock']<=clock<=p['last_due'] and (p['id'] not in withdrawals or clock<withdrawals[p['id']])
+
+def household_member_draw_allowed(world,actor,site):
+    rows=[c for c in _charters(world).values() if c['site']==site]
+    return not rows or actor in rows[0]['members']
+
+def _row(world,c,actor,kind,clock,**fields):
+    r={'household':c['id'],'charter_digest':digest(c),'actor':actor,'kind':kind,'clock':clock,
+       'not_inferred_shared_psyche_or_motive':True,'grade':GRADE,**fields}
+    r['id']=stable_id('household_support',r);return r
+
+def _next_due(world):
+    cs,ps,ws,ds,_=_history(world);rows=[]
+    for p in ps.values():
+        c=cs[p['household']];t=p['first_due']+len(ds[p['id']])*c['standing_interval']
+        if t<=p['last_due'] and (p['id'] not in ws or t<ws[p['id']]):rows.append((t,p,c))
+    return rows
+
+def next_household_boundary(world,horizon):
+    now=world['clock'];rows=_next_due(world)
+    if any(t<=now for t,_,_ in rows):raise ValueError('HOUSEHOLD_MISSED_CONTRIBUTION_BOUNDARY')
+    times=[(t,p['id']) for t,p,_ in rows if t<=now+horizon]
+    if not times:return None
+    t,ref=min(times);return {'at':t,'kind':'HOUSEHOLD_STANDING_CONTRIBUTION_DUE','source_ref':ref,'actor':None,'grade':GRADE}
+
+def settle_household_boundary(world):
+    """At most actually held opening cash; simultaneous standing claims.
+    The previous interval's completed wage can fund a new transfer, never
+    its earlier meals or purchases. No invented individual contribution act.
+    """
+    now=world['clock'];rows=_next_due(world)
+    if any(t<now for t,_,_ in rows):raise ValueError('HOUSEHOLD_MISSED_CONTRIBUTION_BOUNDARY')
+    claims={};pmap={}
+    for t,p,c in rows:
+        if t!=now:continue
+        q={'id':p['id'],'requested_units':str(_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT'))}
+        claims.setdefault(p['actor'],[]).append(q);pmap[p['id']]=(p,c)
+    if not claims:return []
+    from .world import _exact_material_delta,_cash_amount
+    delta={};result=[]
+    for a,qs in sorted(claims.items()):
+        cash=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_PAYER_CASH')
+        for q,paid in _allocate(cash,qs):
+            p,c=pmap[q['id']];requested=Decimal(q['requested_units'])
+            delta[a]=delta.get(a,Decimal(0))-paid;delta[c['purse']]=delta.get(c['purse'],Decimal(0))+paid
+            result.append(_row(world,c,a,'STANDING_CASH_SETTLEMENT',now,pledge_ref=p['id'],
+                cash_paid=float(paid),cash_unfunded=float(requested-paid),
+                no_daily_actor_act_or_recipient_assent_inferred=True))
+    after={a:_exact_material_delta(_cash_amount(world['accounts'].get(a,0),'HOUSEHOLD_ACCOUNT'),v,'HOUSEHOLD_TRANSFER') for a,v in delta.items()}
+    if sum(delta.values(),Decimal(0))!=0:raise ValueError('HOUSEHOLD_NONCONSERVATION')
+    world['accounts'].update(after);world.setdefault('household_support_history',[]).extend(result)
+    return result
+
+def settle_household_action(world,actors,attempt,location):
+    """All six operations require the acting party's actual authored attempt."""
+    cs,ps,ws,ds,cargo=_history(world);a=attempt.actor;kind=attempt.action;c=cs.get(attempt.object_ref) if type(attempt.object_ref) is str else None
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if c is None or actors[a]['role']!='adult' or kind not in OPERATIONS or attempt.target is not None:return blocked('NO_QUALIFIED_HOUSEHOLD_COURSE')
+    clock=world['clock']+1;key=(c['id'],a);p=ps.get(key);fields={'location':location,'actual_attempt_authority':attempt.intention}
+    from .world import _exact_material_delta,_cash_amount,_effective_material_controller
+    if kind=='WITHDRAW_HOUSEHOLD_PLEDGE':
+        if p is None or not _active(p,ws,clock-1):return blocked('NO_ACTIVE_OWN_HOUSEHOLD_PLEDGE')
+        fields['pledge_ref']=p['id']
+    elif kind=='PLEDGE_HOUSEHOLD_CASH':
+        if location!=c['site'] or a not in c['contributors'] or p is not None and _active(p,ws,clock-1):return blocked('HOUSEHOLD_PLEDGE_UNAVAILABLE')
+        fields.update(first_due=clock+c['standing_interval'],last_due=clock+c['standing_interval']*c['standing_count'],not_current_payment=True)
+    elif kind=='CONTRIBUTE_HOUSEHOLD_CASH':
+        if location!=c['site'] or a not in c['contributors']:return blocked('HOUSEHOLD_CONTRIBUTION_UNAVAILABLE')
+        amount=_quantity(c['cash_unit'],'HOUSEHOLD_CASH_UNIT');owned=_quantity(world['accounts'].get(a,0),'HOUSEHOLD_CONTRIBUTOR_CASH')
+        if owned<amount:return blocked('HOUSEHOLD_INSUFFICIENT_PERSONAL_CASH')
+        after={a:_exact_material_delta(float(owned),-amount,'HOUSEHOLD_CASH_DEBIT'),c['purse']:_exact_material_delta(world['accounts'][c['purse']],amount,'HOUSEHOLD_CASH_CREDIT')}
+        world['accounts'].update(after);fields['cash_paid']=float(amount)
+    elif kind=='CONTRIBUTE_HOUSEHOLD_FOOD':
+        if location!=c['site'] or a not in c['contributors']:return blocked('HOUSEHOLD_CONTRIBUTION_UNAVAILABLE')
+        held=_quantity(world.get('holdings',{}).get(a,{}).get('food',0),'HOUSEHOLD_PERSONAL_FOOD')
+        if held<1:return blocked('HOUSEHOLD_NO_PERSONAL_FOOD')
+        stock=_quantity(world['sites'][location].get('food',0),'HOUSEHOLD_STORE')
+        world['holdings'][a]['food']=float(held-1);world['sites'][location]['food']=float(stock+1);fields['food_units']=1
+    elif kind=='BUY_HOUSEHOLD_FOOD':
+        if a not in c['shoppers'] or location not in c['markets']:return blocked('HOUSEHOLD_MARKET_UNAVAILABLE')
+        from .material_conjunction import evaluate_material_conjunction
+        gate=evaluate_material_conjunction(world,a,location,'BUY_FOOD')
+        if gate['decision'] in ('BLOCKED','UNRESOLVED'):return blocked('HOUSEHOLD_MARKET_RIGHT_WITHHELD')
+        site=world['sites'][location];seller,error=_effective_material_controller(world,location,site)
+        if error or seller is None or seller==c['purse']:return blocked('HOUSEHOLD_NO_OBJECTIVE_SELLER')
+        stock=_quantity(site.get('food',0),'HOUSEHOLD_MARKET_STOCK');cost=_quantity(site.get('food_price',1.),'HOUSEHOLD_MARKET_PRICE')
+        purse=_quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
+        if stock<1 or purse<cost:return blocked('HOUSEHOLD_MARKET_MATERIAL_SHORTFALL')
+        accounts=copy(world['accounts']);accounts.update({c['purse']:_exact_material_delta(float(purse),-cost,'HOUSEHOLD_PURSE_DEBIT'),seller:_exact_material_delta(_cash_amount(accounts.get(seller,0),'HOUSEHOLD_SELLER_CASH'),cost,'HOUSEHOLD_SELLER_CREDIT')})
+        claim={'kind':'FOOD_PURCHASE','clock':world['clock'],'buyer':c['purse'],'household':c['id'],'purchaser':a,
+            'site':location,'seller':seller,'price_paid':float(cost),'goods_transferred':1,'not_actor_psychic_motive':True}
+        claims=[*world.get('material_claims',[]),claim];settlement=None
+        from .labor_dependency import ARREARS_POLICY,settle_arrears_from_sale
+        regime=world.get('work_regimes',{}).get(location,{})
+        if seller==regime.get('controller') and regime.get('arrears_repayment_policy')==ARREARS_POLICY:
+            staged={**world,'accounts':accounts,'material_claims':claims,'wage_arrears_settlements':list(world.get('wage_arrears_settlements',[]))}
+            settlement=settle_arrears_from_sale(staged,micro_claim_index=len(claims))
+        site['food']=float(stock-1);world['accounts'].update(accounts);world.setdefault('material_claims',[]).append(claim)
+        if settlement:world.setdefault('wage_arrears_settlements',[]).append(settlement)
+        fields.update(food_units=1,price_paid=float(cost),material_claim_index=len(claims),cargo_not_personal_food=True)
+    elif kind=='DELIVER_HOUSEHOLD_FOOD':
+        if a not in c['shoppers'] or location!=c['site'] or cargo.get(key,0)<1:return blocked('HOUSEHOLD_NO_PRESENT_CARGO')
+        stock=_quantity(world['sites'][location].get('food',0),'HOUSEHOLD_STORE')
+        world['sites'][location]['food']=float(stock+1);fields['food_units']=1
+    r=_row(world,c,a,kind,clock,**fields);world.setdefault('household_support_history',[]).append(r)
+    return {'status':'PERFORMED','outcome':kind+'_PERFORMED','receipt_ref':r['id']}
+
+
+def household_practical_alternatives(world,actor,access,option):
+    """Own named material undertaking, never generic membership as desire.
+
+    An explicit actor-local project identifies this association. Do not
+    project the purse balance, other contributors' money, or hidden pledges.
+    The action selection may lawfully fail at the independent world owner.
+    """
+    cs,ps,ws,_,cargo=_history(world);a=actor['id'];op=option['action'];out=[]
+    if op not in OPERATIONS or actor['role']!='adult':return out
+    for base in option.get('practical_alternatives',[]):
+        p=next((p for p in actor.get('projects',[]) if p['id']==base.get('project_id')),None)
+        if p is None or op not in p.get('means',[]) or p.get('status','active')!='active':continue
+        h=p.get('household_ref');c=cs.get(h) if type(h) is str else None
+        if c is None or a not in c['members']:continue
+        pledge=ps.get((h,a));active=pledge is not None and _active(pledge,ws,world['clock'])
+        if op=='WITHDRAW_HOUSEHOLD_PLEDGE':allowed=active
+        elif op=='BUY_HOUSEHOLD_FOOD':allowed=a in c['shoppers'] and access.location in c['markets']
+        elif op=='DELIVER_HOUSEHOLD_FOOD':allowed=a in c['shoppers'] and access.location==c['site'] and cargo.get((h,a),0)>0
+        else:allowed=a in c['contributors'] and access.location==c['site'] and (op!='PLEDGE_HOUSEHOLD_CASH' or not active)
+        if not allowed:continue
+        row=copy(base);row.update(grounds_status='ACTOR_LOCAL_NAMED_HOUSEHOLD_COURSE',
+            binding_status='OWN_ASSOCIATION_NOT_MATERIAL_SUCCESS_OR_OTHER_ASSENT',
+            option_id=stable_id('household_practical_course',{'base':base['option_id'],'household':h,'clock':world['clock']}),
+            world_request={'operation':op,'addressed_party_ref':None,'material_object_ref':h})
+        out.append(row)
+    return out[:24]

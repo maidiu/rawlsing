@@ -360,9 +360,53 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     """
     actual_tags={str(t).lower() for c in encounter.cues for t in c.get('tags',[])}
     sources=set(recruited_form_ids)
+    from .historical_cross_setting import cross_setting_link_available
+    from .historical_work_care import work_care_link_available
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        undertaking=p.get('historical_undertaking_basis') or {}
+        source_form=constitution.forms.get(undertaking.get('form_ref'),{})
+        formation=source_form.get('historical_formation') or {}
+        from .historical_formation import particular_repair_project_available
+        if not particular_repair_project_available(constitution,p,encounter):continue
+        if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
+            if undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses'):continue
+        if undertaking and any(undertaking.get(key)!=formation.get(key)
+                for key in ('exercised_form_source_refs','exercised_formation_uses','exercised_affect_source_ref','exercised_affect_use')):continue
+        # A source-bound undertaking may not bypass the historical form reader
+        # merely because its own contextual project has matching cues. Preserve
+        # the opt-in dependency and congruence; legacy projects are unchanged.
+        if (formation.get('retained_prior_episode_dependency') is True or
+                'retained_prior_episode_dependency' in undertaking):
+            if (not source_form or formation.get('retained_prior_episode_dependency') is not True
+                    or undertaking.get('retained_prior_episode_dependency') is not True
+                    or undertaking.get('explicit_prior_episode_witnesses')!=formation.get('explicit_prior_episode_witnesses')):continue
+            from .historical_formation import historical_form_standing
+            if not historical_form_standing(constitution,source_form):continue
+        if formation.get('source_form_refs') or undertaking.get('regulatory_method_uses') or undertaking.get('exercised_form_source_refs') or undertaking.get('exercised_affect_source_ref') or formation.get('exercised_affect_source_ref'):
+            from .historical_formation import historical_form_standing
+            if not historical_form_standing(constitution,source_form):continue
+        if p.get('source_product_takeup_basis') is not None:
+            from .historical_productive_source import product_project_available
+            if not product_project_available(constitution,p,encounter.location):continue
+        from .bounded_adult_history import adult_basis_available
+        if not adult_basis_available(constitution,p.get('adult_historical_basis')):continue
+        if p.get('witnessed_relational_basis') is not None:
+            from .historical_relational_formation import relational_basis_available
+            if not relational_basis_available(constitution,encounter,p['witnessed_relational_basis']):continue
+        if p.get('symbolic_means_basis') is not None:
+            from .historical_symbolic_means import symbolic_basis_available
+            if not symbolic_basis_available(constitution,encounter,p['symbolic_means_basis']):continue
+        if p.get('collective_opening_basis') is not None:
+            from .historical_collective_formation import collective_basis_available
+            if not collective_basis_available(constitution,encounter,p['collective_opening_basis']):continue
+        if p.get('resumed_care_basis') is not None:
+            from .historical_recovery_formation import recovery_basis_available
+            if not recovery_basis_available(constitution,encounter,p['resumed_care_basis']):continue
+        if p.get('witnessed_autonomy_basis') is not None:
+            from .historical_witnessed_autonomy import autonomy_basis_available
+            if not autonomy_basis_available(constitution,encounter,p['witnessed_autonomy_basis']):continue
         ordinary=p.get('ordinary_vocal_genesis_basis')
         if ordinary is not None and not ordinary_vocal_project_site(
                 ordinary_project_actor_view(constitution),p,
@@ -372,6 +416,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             continue
         from .reflective_regulation import ordinary_private_project_site
         if not ordinary_private_project_site(constitution,p,encounter):continue
+        if p.get('possible_end_ref') is not None or p.get('incidental_takeup_basis') is not None:
+            from .historical_new_direction import direction_project_available
+            if not direction_project_available(constitution,p,encounter.location):continue
         if p.get('incidental_takeup_basis') is not None:
             if not any(c.get('kind')=='material_object_present'
                        and c.get('material_object_ref')==p.get('material_object_ref')
@@ -381,7 +428,9 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         recruiting=[link for link in constitution.activity_links
             if link.get('relation')=='RECRUITS_ACTIVITY'
             and link.get('source') in sources and link.get('target')==p['id']
-            and (not link.get('contexts') or encounter.location in link['contexts'])]
+            and (not link.get('contexts') or encounter.location in link['contexts'])
+            and cross_setting_link_available(constitution,encounter,link)
+            and work_care_link_available(constitution,encounter,link)]
         if p.get('contextual_only') and not (cue_match or recruiting or p.get('incidental_takeup_basis') is not None): continue
         x=copy(p)
         # Retain the stored project and its means, but only project currently

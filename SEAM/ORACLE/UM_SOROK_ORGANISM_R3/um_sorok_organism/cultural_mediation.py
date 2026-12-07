@@ -278,8 +278,28 @@ def possible_reference_revision(actor,experience,event_ref):
     if choice.get("world_request",{}).get("operation")!="INSPECT":
         return []
     obj=choice.get("world_request",{}).get("material_object_ref")
-    refs=[r for r in actor.get("cultural_reference_practices",[])
-          if r.get("object_ref")==obj and r.get("status")==ACQUIRED]
+    chosen_ref=choice.get("cultural_reference_ref")
+    chosen_clock=choice.get("as_of_clock")
+    # The same thing can sustain several acquired practices, each through
+    # a different historical occasion. Do not infer which was exercised
+    # from object identity, list order, or the number of standing records.
+    if (type(chosen_ref) is not str or not chosen_ref
+            or type(obj) is not str or choice.get("actor")!=actor["id"]
+            or choice.get("project_id") is not None
+            or type(chosen_clock) is not int
+            or type(experience.get("clock")) is not int
+            or chosen_clock>=experience["clock"]
+            or choice.get("option_id")!=stable_id("culturally_acquired_object_inquiry",{
+                "actor":actor["id"],"clock":chosen_clock,"reference":chosen_ref})):
+        return []
+    # Allow a practice acquired at the preceding event boundary to be used
+    # immediately. Recheck its exact own demonstration and inspection, not
+    # an objective description of what the speaker intended.
+    refs=[r for r,_,_ in qualified_exercised_cultural_sources(
+            actor["id"],chosen_clock+1,actor.get("cultural_reference_practices",[]),
+            actor.get("cultural_demonstrations",[]),actor.get("object_encounters",[]))
+          if r["id"]==chosen_ref and r["object_ref"]==obj
+          and r.get("location")==experience.get("location")]
     if len(refs)!=1:return []
     return [{"kind":"REVISE_SITUATED_CULTURAL_REFERENCE",
              "practice_ref":refs[0]["id"],
@@ -402,3 +422,145 @@ def recruit_cross_object_attention(constitution,access):
     # qualified occasion, without a numeric strength or ranking of desires.
     return sorted(out,key=lambda x:(x['current_making_sign_ref'],
                                     x['source_practice_ref']))[:1]
+
+
+def _history(owner, key):
+    return owner.get(key, []) if isinstance(owner, dict) else getattr(owner, key, [])
+
+
+def _one(rows):
+    return rows[0] if len(rows) == 1 else None
+
+
+def _reference_ancestry(owner, aid, ref, clock):
+    """Historical identity, not present applicability of the practice.
+
+    A subsequent suspension does not retroactively erase an earlier exercise.
+    We still require the original personally heard and investigated sources.
+    """
+    from .types import digest
+    row = _one([r for r in _history(owner, 'cultural_reference_practices')
+                if r.get('id') == ref and r.get('status') in (ACQUIRED, SUSPENDED)])
+    if not row:return None
+    original = {k:v for k,v in row.items() if k not in ('status','revisions')}
+    found = _one(list(qualified_exercised_cultural_sources(aid, clock,
+        [{**row,'status':ACQUIRED}], _history(owner,'cultural_demonstrations'),
+        _history(owner,'object_encounters'))))
+    if not found:return None
+    _, demo, encounter = found
+    if ref != stable_id('situated_public_object_reference', {
+            'actor':aid,'demonstration':demo['id'],
+            'investigation':encounter['event_ref'],'object':row['object_ref']}):return None
+    if demo['id']!=stable_id('personally_heard_object_reference',{'actor':aid,'event':demo['event_ref'],
+            'cue':demo['received_public_sign_ref'],'object':row['object_ref']}):return None
+    if encounter['id']!=stable_id('object_experience',{'actor':aid,'event':encounter['event_ref'],
+            'cue':encounter['perceived_cue_ref'],'object':row['object_ref']}):return None
+    paths = _history(owner,'evidence_paths')
+    for source, sign, kind, speaker in ((demo,demo['received_public_sign_ref'],'performed_speak',row['particular_speaker_ref']),
+                         (encounter,encounter['perceived_cue_ref'],'performed_inspect',aid)):
+        p = _one([p for p in paths if p.get('event')==source['event_ref']
+                    and p.get('experience_ref')==source['experience_ref']
+                    and sign in p.get('received_cue_refs',[])])
+        ep=_one([e for e in _history(owner,'lived_genesis_episodes') if e.get('actor')==aid
+                 and e.get('event_ref')==source['event_ref'] and e.get('experience_ref')==source['experience_ref']])
+        if not p:return None
+        # Passive personally heard demonstrations need not create a genesis
+        # episode; their dedicated cultural receipt is the native owner.
+        if kind=='performed_speak':
+            if demo.get('public_sound_actually_heard') is not True or demo.get('object_materially_present') is not True or demo.get('heard_source_actor')!=speaker or speaker==aid:return None
+        elif not ep or not any(z.get('cue_ref')==sign and z.get('kind')==kind and z.get('source_actor')==speaker
+                                      for z in ep.get('personally_perceived_sign_sources',[])):return None
+    return {'reference_digest':digest(original),'demonstration_digest':digest(demo),
+            'investigation_digest':digest(encounter),'object_ref':row['object_ref'],
+            'speaker_ref':row['particular_speaker_ref'],'location':row['location']}
+
+
+def freeze_exercised_cultural_inquiry(actor, experience):
+    """Compact exact selected and settled reference; never a conscious reason."""
+    s=experience.get('own_practical_selection') or {}; ref=s.get('cultural_reference_ref')
+    clock=s.get('as_of_clock'); aid=actor['id']
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or s.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or not isinstance(ref,str) or s.get('actor')!=aid or type(clock) is not int
+            or clock>=experience['clock'] or s.get('selected_project_refs')!=[]
+            or s.get('possible_end_trial') or s.get('option_id')!=stable_id('culturally_acquired_object_inquiry',
+                    {'actor':aid,'clock':clock,'reference':ref})):return None
+    r=_one([r for r in actor.get('cultural_reference_practices',[]) if r['id']==ref and r['status']==ACQUIRED])
+    if not r:return None
+    a=_reference_ancestry(actor,aid,ref,clock+1)
+    if (not a or a['location']!=experience.get('location') or s.get('world_request',{}).get('operation')!='INSPECT'
+            or s['world_request'].get('material_object_ref')!=a['object_ref']):return None
+    sign=_one([q for q in experience.get('perceived_cues',[]) if q.get('kind')=='performed_inspect'
+               and q.get('source_actor')==aid and q.get('material_object_ref')==a['object_ref']])
+    if not sign:return None
+    return {'actor':aid,'reference_ref':ref,'as_of_clock':clock,'option_ref':s['option_id'],
+            'received_sign_ref':sign['id'],**a,'not_choice_reason_or_self_knowledge':True}
+
+
+def exercised_cultural_inquiry_sources(owner, location, before_clock, episode_refs=None):
+    """Exact prior acquired-reference inquiry, distinct from its first genesis."""
+    from .types import digest
+    from .historical_symbolic_means import performed_episode
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    paths=_history(owner,'evidence_paths'); encounters=_history(owner,'object_encounters')
+    view={'id':aid,'evidence_paths':paths,'participation_history':_history(owner,'participation_history')}
+    out=[]
+    # Only retained settled selection witnesses are eligible for this route.
+    for p in paths:
+        w=p.get('selected_cultural_inquiry_analytic_only')
+        if not isinstance(w,dict) or w.get('actor')!=aid or w.get('location')!=location:continue
+        ev=p.get('event'); ex=p.get('experience_ref'); ref=w.get('reference_ref'); clock=w.get('as_of_clock')
+        if type(clock) is not int or clock>=before_clock or w.get('not_choice_reason_or_self_knowledge') is not True:continue
+        a=_reference_ancestry(owner,aid,ref,clock+1)
+        if (not a or any(w.get(k)!=v for k,v in a.items()) or w.get('option_ref')!=stable_id(
+                'culturally_acquired_object_inquiry',{'actor':aid,'clock':clock,'reference':ref})
+                or p.get('practical_option_ref')!=w['option_ref']):continue
+        sign=w.get('received_sign_ref')
+        ep=_one([e for e in _history(owner,'lived_genesis_episodes') if e.get('event_ref')==ev and e.get('experience_ref')==ex
+                and e.get('actor')==aid and e.get('actor_felt_attempt')=='INSPECT' and e.get('location')==location
+                and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+                and e.get('selected_practical_option_ref')==w['option_ref'] and not e.get('selected_project_refs')
+                and not e.get('selected_possible_end_trial_ref') and type(e.get('clock')) is int
+                and clock<e['clock']<before_clock and (episode_refs is None or e.get('id') in episode_refs)])
+        if (not ep or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
+                or sign not in ep.get('received_sign_refs',[]) or sign not in p.get('received_cue_refs',[])
+                or not performed_episode(view,ep)):continue
+        enc=_one([q for q in encounters if q.get('actor')==aid and q.get('event_ref')==ev and q.get('experience_ref')==ex
+                  and q.get('material_object_ref')==w['object_ref'] and q.get('perceived_cue_ref')==sign
+                  and q.get('personally_attempted_operation')=='INSPECT' and q.get('source_kind')=='performed_inspect'
+                  and q.get('id')==stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':w['object_ref']})])
+        if (not enc or not any(z.get('cue_ref')==sign and z.get('kind')=='performed_inspect' and z.get('source_actor')==aid
+                              for z in ep.get('personally_perceived_sign_sources',[]))):continue
+        b={'actor':aid,'reference_ref':ref,'speaker_ref':w['speaker_ref'],'object_ref':w['object_ref'],
+           'location':location,'clock':ep['clock'],'as_of_clock':before_clock,'episode_ref':ep['id'],
+           'event_ref':ev,'experience_ref':ex,'encounter_ref':enc['id'],
+           'selection_digest':digest(w),'episode_digest':digest(ep),'encounter_digest':digest(enc),
+           'not_current_permission_or_speakers_intent':True}
+        out.append({'id':stable_id('exercised_cultural_inquiry_source',b),**b})
+    return sorted(out,key=lambda r:(r['clock'],r['id']),reverse=True)
+
+
+def possible_exercised_cultural_inquiry_sources(actor, experience, event_ref):
+    from .expectation_afterlife import _affect_receiving_episode
+    if (not actor.get('cultural_reference_practices') or experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED'
+            or experience.get('own_action') in (None,'INSPECT','WAIT')
+            or not (experience.get('own_practical_selection') or {}).get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or not _affect_receiving_episode(actor,event_ref,experience['ref'])):return []
+    out=[]; seen=set()
+    for r in exercised_cultural_inquiry_sources(actor,experience['location'],experience['clock']):
+        if r['reference_ref'] not in seen:
+            seen.add(r['reference_ref']);out.append(r)
+            if len(out)==8:break
+    return out
+
+
+def exercised_cultural_inquiry_uses_standing(owner, formation):
+    from .expectation_afterlife import _affect_receiving_episode
+    claim=formation.get('exercised_cultural_inquiry_source_ref');use=formation.get('exercised_cultural_inquiry_use')
+    if claim is None and use is None:return True
+    if not isinstance(use,dict) or claim!=use.get('id') or use.get('episode_ref') not in {e['ref'] for e in formation.get('prior_episodes',[])}:return False
+    ep=_affect_receiving_episode(owner,formation.get('event'),formation.get('experience_ref'))
+    if (not ep or ep.get('clock')!=use.get('as_of_clock') or ep.get('location')!=use.get('location')
+            or ep.get('actor_felt_attempt') in (None,'INSPECT','WAIT') or not formation.get('received_signs')
+            or not {x['ref'] for x in formation['received_signs']}<=set(ep.get('received_sign_refs',[]))):return False
+    return use in exercised_cultural_inquiry_sources(owner,use['location'],use['as_of_clock'],[use['episode_ref']])

@@ -1,11 +1,81 @@
 """Low-cost historical density with **no fictitious microevent receipts**."""
-from .types import stable_id, GRADE, copy
+import math
+from .types import stable_id, GRADE, copy, digest
 from .organism import mature
 from .material_objects import advance_material_wear
 from .mediated_efficacy import conserve_compressed_practice
 from .historical_social_reproduction import (
     qualify_period_allocation, apply_period_allocation)
+from .period_reserve import claim_key, supporter_claim_key
+from .material_conjunction import (NUTRITION_SUPPORT_GRADE, validate_practice_nutrition_model,
+    practice_nutrition_model, reproduction_settlement_limits)
+COARSE_NUTRITION_DECAY_PER_DAY=.0008
 
+
+def _practice_nutrition_model(world,site):
+    return practice_nutrition_model(world,site)
+
+
+def _period_nutrition_provision(world, allocation, aid, start, end):
+    """Bind bodily replenishment to the existing physical settlement owner."""
+    refs=allocation.get('material_feeding_period_refs',[])+allocation.get('material_self_meal_period_refs',[])
+    if len(refs)!=len(set(refs)):raise ValueError('PRACTICE_NUTRITION_DUPLICATE_PROVISION_REF')
+    rows=world.get('material_provisioning_periods',[])+world.get('material_self_meal_periods',[])
+    relevant=[]
+    for ref in refs:
+        hits=[r for r in rows if r['id']==ref]
+        if len(hits)!=1 or (hits[0]['start_clock'],hits[0]['end_clock'])!=(start,end):
+            raise ValueError('PRACTICE_NUTRITION_PROVISION_SOURCE_DIVERGENCE')
+        if hits[0]['recipient']==aid:relevant.append(hits[0])
+    gains=[r['actual_recipient_nutrition_gain'] for r in relevant]
+    if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in gains):
+        raise ValueError('PRACTICE_NUTRITION_INVALID_PROVISION_GAIN')
+    return sorted(r['id'] for r in relevant),math.fsum(gains)
+
+
+def _nutrition_support_rows(model, required, opening, after_decay, actors, world, allocation, start, days):
+    """A later feeding settlement cannot finance earlier unordered practice."""
+    if model is None:return []
+    rows=[]
+    for aid in sorted({c['actor'] for c in required}):
+        before=opening[aid];lower=after_decay[aid];after=actors[aid]['body']['nutrition']
+        if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in (before,lower,after)) or lower>before:
+            raise ValueError('PRACTICE_NUTRITION_INVALID_BODY_HISTORY')
+        refs,gain=_period_nutrition_provision(world,allocation,aid,start,start+days)
+        if not math.isclose(after-lower,gain,abs_tol=1e-8,rel_tol=0.):
+            raise ValueError('PRACTICE_NUTRITION_NONCONSERVATION')
+        # The inherited body decay floor is NOT evidence that a long
+        # unsupported interval maintained adequate nourishment.
+        bound=min(lower,max(0.,round(before-COARSE_NUTRITION_DECAY_PER_DAY*days,4)))
+        rows.append({'actor':aid,'model':copy(model),'opening_nutrition':before,
+            'nutrition_after_coarse_decay_before_provision':lower,
+            'nutrition_after_actual_period_provision':after,
+            'unclamped_no_provision_bound_model':bound,'actual_provision_refs':refs,
+            'actual_provision_gain_model':gain,'coverage':float(bound>=model['minimum_nutrition']),
+            'end_provision_not_retroactive':True,'not_daily_health_or_learning_proof':True})
+    return rows
+
+
+def _nutrition_coverage(rows, actor_ids, world, allocation, start, days):
+    if not rows:return 1.
+    if [r['actor'] for r in rows]!=sorted(set(actor_ids)):
+        raise ValueError('PRACTICE_NUTRITION_BEARER_DIVERGENCE')
+    for r in rows:
+        m=r['model'];before=r['opening_nutrition'];lower=r['nutrition_after_coarse_decay_before_provision'];after=r['nutrition_after_actual_period_provision']
+        # Historical qualification reads the frozen authored model, not a
+        # later site configuration. The enclosing dose owns the exact digest.
+        validate_practice_nutrition_model(m)
+        if not all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in (before,lower,after)):
+            raise ValueError('PRACTICE_NUTRITION_INVALID_BODY_HISTORY')
+        refs,gain=_period_nutrition_provision(world,allocation,r['actor'],start,start+days)
+        bound=min(lower,max(0.,round(before-COARSE_NUTRITION_DECAY_PER_DAY*days,4)))
+        if (lower>before or r['coverage']!=float(bound>=m['minimum_nutrition'])
+                or r.get('unclamped_no_provision_bound_model')!=bound
+                or r.get('actual_provision_refs')!=refs or r.get('actual_provision_gain_model')!=gain
+                or not math.isclose(after-lower,gain,abs_tol=1e-8,rel_tol=0.)
+                or r.get('end_provision_not_retroactive') is not True):
+            raise ValueError('PRACTICE_NUTRITION_HISTORY_DIVERGENCE')
+    return min(r['coverage'] for r in rows)
 
 def passage(world,actors,days,processes=None):
     if type(days) is not int or days<1 or days>3650:raise ValueError('UNSUPPORTED_TIME_PASSAGE')
@@ -19,6 +89,11 @@ def passage(world,actors,days,processes=None):
                p['kind'].startswith('QUALIFIED_')]
     allocation=qualify_period_allocation(
         world,actors,qualified,start,days)
+    # An explicit prospective material renewal rhythm bounds the unordered
+    # interval, not the actor's conduct. Refuse direct bypass before any write.
+    renewal=reproduction_settlement_limits(world,qualified,start)
+    if any(row['next_boundary']<start+days for row in renewal):
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_REPRODUCTION_SETTLEMENT')
     effective_iter=iter(allocation['qualified'])
     held={p['input_index'] for k in ('structurally_withheld_processes',
                                      'bodily_withheld_processes','situationally_withheld_processes')
@@ -29,34 +104,78 @@ def passage(world,actors,days,processes=None):
             if qindex not in held:effective_processes.append(next(effective_iter))
             qindex+=1
         else:effective_processes.append(p)
-    practice_evidence=[]
+    # Retain the sourced proposal and settle material expenditures before
+    # deriving the separate effective practice dose. Age alone cannot create
+    # practice and a reserve shortfall cannot cancel independently sourced pay.
+    practices=[p for p in effective_processes if type(p) is dict and p.get('kind')=='QUALIFIED_ROUTINE_PRACTICE']
+    nutrition_models={p['location']:_practice_nutrition_model(world,p['location']) for p in practices}
+    opening_nutrition={aid:a['body']['nutrition'] for aid,a in actors.items()}
     for a in actors.values():
-        # Only a source-qualified ongoing routine can contribute compressed
-        # training dose. Merely being alive, aging or having a project never
-        # fabricates exercise or silently generates an adult capability.
-        for process in effective_processes:
-            receipt=conserve_compressed_practice(a,process,start,days)
-            if receipt and not receipt.get('already_recorded'):
-                practice_evidence.append(receipt['id'])
         mature(a,days)
-        # Coarse physiology with explicit modeling grade; one period cannot assert meals.
         b=a['body']
-        b['nutrition']=round(max(.12,b['nutrition']-.0008*days),4)
-        b['rest']=round(max(.15,b['rest']-.00035*days),4)
-    # Time, care, lost rest and received wages are objective parts of
-    # historical reproduction. They are not actor self-accounts or thousands
-    # of individually witnessed household scenes.
+        b['nutrition']=min(b['nutrition'],round(max(.12,b['nutrition']-COARSE_NUTRITION_DECAY_PER_DAY*days),4))
+        b['rest']=min(b['rest'],round(max(.15,b['rest']-.00035*days),4))
+    nutrition_after_decay={aid:a['body']['nutrition'] for aid,a in actors.items()}
     allocation_receipt=apply_period_allocation(world,actors,allocation)
+    claims={r['id']:r for r in allocation_receipt['simultaneous_body_reserve_claims']}
+    practice_evidence=[];dose_receipts=[]
+    for process in practices:
+        own=claims[claim_key(process)]
+        required=[own]
+        if process.get('mode')=='ASSISTED_COMPONENT_PRACTICE':
+            required.append(claims[supporter_claim_key(process)])
+        # Matched joint routines consume both/all independently qualified
+        # bodies. One person's reserve cannot stand in for another's.
+        for group_field in ('reciprocal_routine_pair_ref','plural_routine_group_ref'):
+            group=process.get(group_field)
+            if group is not None:
+                required.extend(claims[claim_key(p)] for p in practices
+                                if p is not process and p.get(group_field)==group)
+        nutrition=_nutrition_support_rows(nutrition_models[process['location']], required, opening_nutrition,nutrition_after_decay,actors,world,allocation_receipt,start,days)
+        coverage=min(min(c['reserve_coverage'] for c in required),_nutrition_coverage(nutrition,[c['actor'] for c in required],world,allocation_receipt,start,days))
+        source_fraction=process['provisional_exposure_fraction']
+        effective_fraction=source_fraction*coverage
+        record={'actor':process['actor'],'operation':process['operation'],
+            'source_ref':process['source_ref'],'start_clock':start,'end_clock':start+days,
+            'source_qualified_exposure_fraction':source_fraction,
+            'supported_exposure_fraction':effective_fraction,
+            'source_qualified_hours':round(days*source_fraction*process['hours_per_active_day'],5),
+            'supported_hours':round(days*effective_fraction*process['hours_per_active_day'],5),
+            'own_reserve_claim_ref':own['id'],
+            'required_reserve_claim_refs':sorted({c['id'] for c in required}),
+            **({'required_nutrition_support':nutrition} if nutrition else {}),
+            'no_individual_practice_events_or_competence_inferred':True,'grade':GRADE}
+        record['id']=stable_id('supported_period_practice',record)
+        if effective_fraction>0:
+            effective={**process,'provisional_exposure_fraction':effective_fraction}
+            receipt=conserve_compressed_practice(actors[process['actor']],effective,start,days)
+            if receipt and not receipt.get('already_recorded'):
+                receipt['source_qualified_exposure_fraction']=source_fraction
+                receipt['supported_exposure_fraction']=effective_fraction
+                receipt['supported_period_practice_ref']=record['id']
+                practice_evidence.append(receipt['id'])
+                record['actual_practice_exposure_ref']=receipt['id']
+        dose_receipts.append(record)
+    # Recompute the existing age+exercise floor, not a second age advance.
+    for a in actors.values():mature(a,0)
+    allocation_receipt['supported_practice_doses']=dose_receipts
     # The world changes independently of narrated or actor-initiated
     # microevents. Do not manufacture a daily series of fictitious repairs.
     material_wear=advance_material_wear(world,days,start)
+    from .world import site_environment_interval
+    environmental_duration=site_environment_interval(world,start,start+days)
     world['clock']+=days
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
+    household_refs=[x['id'] for x in world.get('household_support_history',[]) if x['clock']==world['clock'] and x['kind']=='STANDING_CASH_SETTLEMENT']
+    supply_refs=[x['id'] for x in world.get('institutional_supply_history',[]) if x['clock']==world['clock']]
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
     elapsed_human_windows=settle_human_offer_deadlines(world)
     elapsed_meetings=settle_meeting_deadlines(world)
     period={'id':stable_id('period',{'world':world['id'],'start':start,'days':days,'processes':processes}),
        'start':start,'end':world['clock'],'resolution':'AGGREGATE_MODELED',
        'processes':effective_processes,
+       **({'household_support_settlement_refs':household_refs} if household_refs else {}),
        **({'structurally_withheld_processes':copy(allocation_receipt['structurally_withheld_processes'])}
           if allocation_receipt.get('structurally_withheld_processes') else {}),
        **({'bodily_withheld_processes':copy(allocation_receipt['bodily_withheld_processes'])}
@@ -69,6 +188,9 @@ def passage(world,actors,days,processes=None):
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
        'wage_period_refs':allocation_receipt['wage_period_refs'],
+       **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
+       **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}
+          if allocation_receipt.get('food_production_period_refs') else {}),
        'material_feeding_period_refs':allocation_receipt[
            'material_feeding_period_refs'],
        'material_feeding_shortfall_refs':allocation_receipt[
@@ -84,12 +206,100 @@ def passage(world,actors,days,processes=None):
           if allocation_receipt.get('material_self_meal_period_refs') else {}),
        **({'material_purchase_period_refs':allocation_receipt['material_purchase_period_refs']}
           if allocation_receipt.get('material_purchase_period_refs') else {}),
+       **({'rest_recovery_refs':[r['id'] for r in allocation_receipt['rest_recovery_periods']]}
+          if allocation_receipt.get('rest_recovery_periods') else {}),
+       **({'material_reproduction_settlement_limits':renewal} if renewal else {}),
        'actor_time_claims':allocation_receipt['actor_hour_claims_per_day'],
        'material_object_condition_process_refs':[r['id'] for r in material_wear],
+       **({'ordinary_environment_durations':environmental_duration} if environmental_duration else {}),
        'qualified_aggregate_practice_refs':practice_evidence,
+       'supported_practice_doses':copy(dose_receipts),
        'cannot_warrant':'UNRECORDED_SPECIFIC_OCCURRENCE',
        'grade':GRADE}
     from .routine_sources import conserve_routine_period
     conserve_routine_period(world,actors,period,allocation_receipt)
     world['historical_periods'].append(period)
     return period
+
+
+def resolve_plural_practice_application(world, period_ref, source_ref):
+    """Read one historically settled plural contribution, not a future offer.
+
+    Separate the enduring personal project from the particular roster and
+    common realized course. Reconstruct only from the existing registry,
+    settled period, matched sources and finite bodily reserve receipts.
+    This is an objective reader; no perception, assent or motive follows.
+    An absent/unsettled source returns None rather than borrowing another
+    participant's or another group's actual practice.
+    """
+    from .routine_sources import LIVED_CLASS
+    def exact(rows, predicate, label):
+        found=[r for r in rows if predicate(r)]
+        if len(found)!=1:raise ValueError('PLURAL_APPLICATION_'+label)
+        return found[0]
+    periods=[p for p in world.get('historical_periods',[]) if p['id']==period_ref]
+    if not periods:return None
+    if len(periods)!=1:raise ValueError('PLURAL_APPLICATION_PERIOD_NOT_UNIQUE')
+    period=periods[0];start,end=period['start'],period['end']
+    own=[p for p in period['processes'] if p.get('source_ref')==source_ref]
+    if not own:return None
+    if len(own)!=1:raise ValueError('PLURAL_APPLICATION_SOURCE_NOT_UNIQUE')
+    own=own[0];group=own.get('plural_routine_group_ref')
+    if group is None:return None
+    members=own['coactivity_group'];site=own['location']
+    rows=[p for p in period['processes'] if p.get('plural_routine_group_ref')==group]
+    refs=sorted(p['source_ref'] for p in rows)
+    if (members!=sorted(set(members)) or len(members)<3 or len(members)>5
+            or sorted(p['actor'] for p in rows)!=members or len(set(refs))!=len(refs)):
+        raise ValueError('PLURAL_APPLICATION_GROUP_DIVERGENCE')
+    registry=world['routine_source_registry'];basis=[]
+    allocation=exact(world.get('historical_time_allocations',[]),
+        lambda a:a['id']==period['qualified_material_time_allocation_ref'],'ALLOCATION_NOT_UNIQUE')
+    if ((allocation['start_clock'],allocation['end_clock'])!=(start,end)
+            or allocation['supported_practice_doses']!=period['supported_practice_doses']):
+        raise ValueError('PLURAL_APPLICATION_ALLOCATION_DIVERGENCE')
+    claims=[];doses=[]
+    for p in rows:
+        s=registry.get(p['source_ref'],{});q=s.get('process',{})
+        fields=('actor','location','operation','routine_project_ref','coactivity_group','source_ref','mode','kind')
+        if (s.get('evidence_class')!=LIVED_CLASS or s.get('id')!=p['source_ref']
+                or s.get('actor')!=p['actor'] or s.get('location')!=site or s.get('operation')!=p['operation']
+                or not s['from_clock']<=start<end<=s['through_clock']
+                or any(q.get(k)!=p.get(k) for k in fields)
+                or p['coactivity_group']!=members or p['location']!=site
+                or p['mode']!='PLURAL_COMPONENT_PRACTICE' or p['kind']!='QUALIFIED_ROUTINE_PRACTICE'
+                or p['matched_group_source_refs']!=[r for r in refs if r!=p['source_ref']]):
+            raise ValueError('PLURAL_APPLICATION_SOURCE_DIVERGENCE')
+        anchors=s['basis_event_refs']
+        if len(anchors)!=3 or len(set(anchors))!=3:raise ValueError('PLURAL_APPLICATION_ANCHOR_DIVERGENCE')
+        basis.append(set(anchors))
+        c=exact(allocation['simultaneous_body_reserve_claims'],lambda c:c['id']==claim_key(p),'CLAIM_NOT_UNIQUE')
+        if (c['actor'],c['source_ref'],c['kind'])!=(p['actor'],p['source_ref'],p['kind']):
+            raise ValueError('PLURAL_APPLICATION_CLAIM_DIVERGENCE')
+        claims.append(c)
+        d=exact(period['supported_practice_doses'],lambda d:d['source_ref']==p['source_ref'],'DOSE_NOT_UNIQUE')
+        if ((d['actor'],d['operation'],d['start_clock'],d['end_clock'],d['own_reserve_claim_ref'])!=
+                (p['actor'],p['operation'],start,end,c['id']) or d['id']!=stable_id('supported_period_practice',
+                    {k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})):
+            raise ValueError('PLURAL_APPLICATION_DOSE_DIVERGENCE')
+        doses.append((p,d))
+    common=sorted(set.intersection(*basis))
+    if len(common)!=3 or group!=stable_id('plural_routine_group',{'sources':refs,'shared_exercises':common}):
+        raise ValueError('PLURAL_APPLICATION_ANCHOR_DIVERGENCE')
+    required=sorted(c['id'] for c in claims);coverage=min(c['reserve_coverage'] for c in claims)
+    nutrition=doses[0][1].get('required_nutrition_support',[])
+    coverage=min(coverage,_nutrition_coverage(nutrition,[c['actor'] for c in claims],world,allocation,start,end-start))
+    for p,d in doses:
+        if d.get('required_nutrition_support',[])!=nutrition:raise ValueError('PLURAL_APPLICATION_NUTRITION_DIVERGENCE')
+        fraction=p['provisional_exposure_fraction'];effective=fraction*coverage
+        if (d['required_reserve_claim_refs']!=required or d['source_qualified_exposure_fraction']!=fraction
+                or d['supported_exposure_fraction']!=effective
+                or d['source_qualified_hours']!=round((end-start)*fraction*p['hours_per_active_day'],5)
+                or d['supported_hours']!=round((end-start)*effective*p['hours_per_active_day'],5)):
+            raise ValueError('PLURAL_APPLICATION_DOSE_DIVERGENCE')
+    dose=next(d for p,d in doses if p['source_ref']==source_ref)
+    return {'period_ref':period_ref,'allocation_ref':allocation['id'],'source_ref':source_ref,
+            'actor':own['actor'],'project_ref':own['routine_project_ref'],'operation':own['operation'],
+            'location':site,'roster':copy(members),'group_ref':group,'own_supported_practice_ref':dose['id'],
+            'own_supported_hours':dose['supported_hours'],'from_clock':start,'through_clock':end,
+            'not_personal_receipt_or_future_assent':True}

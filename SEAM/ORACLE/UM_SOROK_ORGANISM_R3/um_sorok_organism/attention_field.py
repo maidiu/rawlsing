@@ -38,7 +38,7 @@ def _feature(cue, language):
                   if type(t) is str and t.strip())))[:24]
 
 
-def situate_attention(constitution, access, *, ceiling=8, historical=None):
+def situate_attention(constitution, access, *, ceiling=8, historical=None, active_forms=None):
     if constitution.actor != access.actor:
         raise ValueError('ATTENTION_FOREIGN_ACTOR')
     if type(ceiling) is not int or ceiling < 2 or ceiling > 32:
@@ -76,9 +76,14 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None):
     for p in live_projects:
         project_terms.update(t.casefold() for t in p.get('cue_terms',[])
                              if type(t) is str)
-    active_forms = [f for f in constitution.forms.values()
-                    if f.get('lifecycle','ACTIVE')=='ACTIVE']
-    form_terms = set(t.casefold() for f in active_forms
+    # New qualified work-care forms influence only their exact recruited
+    # recipient nomination, not generic token ranking from a dormant form.
+    from .historical_formation import historical_form_standing
+    standing_forms = [f for f in constitution.forms.values()
+                    if f.get('lifecycle','ACTIVE')=='ACTIVE'
+                    and not (f.get('historical_formation') or {}).get('work_care_basis')
+                    and historical_form_standing(constitution,f)]
+    form_terms = set(t.casefold() for f in standing_forms
                      for t in f.get('cues',[]) if type(t) is str)
     historical_modalities={x.get('source_modality') for x in
         (historical or {}).get('currents',[]) if type(x.get('source_modality')) is str}
@@ -137,6 +142,15 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None):
                 any(x['cue']['id']==entry['cue']['id'] for x in chosen)):
             add(entry)
             cross_object.append(nomination)
+    from .historical_work_care import work_care_attention
+    work_care_nominations=[]
+    # One bounded position, after rarity and inherited specialized paths.
+    # No widening of access, capacity, or compulsory personal receipt.
+    if len(chosen)<capacity:
+        for row in work_care_attention(constitution,access,active_forms or {}):
+            entry=next((x for x in high if x['cue']['id']==row['cue_ref']),None)
+            if entry is not None:
+                add(entry);work_care_nominations.append(row);break
     for v in high:
         if len(chosen)>=capacity: break
         add(v)
@@ -158,6 +172,8 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None):
             'historical_sensory_bias_is_provisional':bool(historical_modalities),
             'requires_independent_actor_learning_for_durable_bias':True,
             'budget_policy_not_a_human_attention_law':True,
+            **({'work_care_attention_nominations':work_care_nominations}
+               if work_care_nominations else {}),
             **({'cross_object_attention':cross_object}
                if cross_object else {}),
             **({'monitoring_orientation_refs': monitoring_refs,
