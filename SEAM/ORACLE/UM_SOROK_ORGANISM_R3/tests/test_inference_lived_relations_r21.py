@@ -144,3 +144,112 @@ class LivedRelationCourt(unittest.TestCase):
         self.assertIn("private_rehearsal_companion_id",private_comparison_instructions("actor_attempt",p))
         self.assertEqual(private_comparison_instructions("actor_attempt",{}),"")
         self.assertEqual(private_comparison_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
+
+    def test_actual_one_call_comparison_and_formation(self):
+        """Existing R38 custody/owner transaction, fresh private offers.
+
+        The H39 fixture's controlled plan selects which comparison occasion to
+        exercise. The one response is constructed from CURRENT actor options
+        and a declared hypothesis, never by inspecting the future development
+        packet. Keep the H39 deliberately forged attempts on their original
+        native route to exercise the inherited exact refusal and rollback.
+        """
+        try:
+            from test_h39_m1_relation_motif_affect import RelationMotifAsAffect
+        except ModuleNotFoundError as e:
+            if e.name!="test_h39_m1_relation_motif_affect" or os.getenv("R21_REQUIRE_H39"):raise
+            self.skipTest("Fixed H40 owner overlay required")
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from um_sorok_organism.live_psychological_llm import ExplicitLiveTurnProvider
+        from live_turn_port_r38 import LiveTurnSession
+        from modern_generation_port_r28 import policy_check
+        native_step=ConstitutiveRuntime.step
+        observations=[]
+        with tempfile.TemporaryDirectory() as d:
+            folder=Path(d)
+            for child,profile in ((False,SONNET),(True,DEEP)):
+                for mode in ("change","twice","value_only","revision_only","abstain","generic","no_comparison"):
+                    calls=[]
+                    profile=replace(profile,development_scaffold=True,development_offer_scoped_contracts=True)
+                    def wrapped(rt,aid,*args,**kw):
+                        local=rt.semantic.provider
+                        if not isinstance(local,CallbackLLMProvider):
+                            return native_step(rt,aid,*args,**kw)
+                        fn=local.fn
+                        # Test instrumentation only: fixture phase is not
+                        # inserted into any inference packet or owner state.
+                        env=dict(zip(fn.__code__.co_freevars,(c.cell_contents for c in (fn.__closure__ or ()))))
+                        ctl=env.get("ctl",{})
+                        phase=ctl.get("phase")
+                        if (aid!=env.get("aid") or phase not in ("compare-affect","compare-relation","compare-motif","compare-again")
+                                or ctl.get("forge") or ctl.get("forge_affect")
+                                or phase in ("compare-motif","compare-again") and mode=="no_comparison"):
+                            return native_step(rt,aid,*args,**kw)
+                        reservations=[]
+                        def transport(w):
+                            self.assertIn("ACTUAL PRIVATE COMPARISON",system(w))
+                            self.assertIn("LIVED AFFECT AND RELATIONAL AFTERLIVES",system(w))
+                            req=body(w);p=req["principal_packet"];self.assertEqual(req["principal"],aid)
+                            # Fixture-controlled selection reads only the
+                            # present actor's native selection packet.
+                            current=local.propose("actor_attempt",p)
+                            self.assertIn("private_rehearsal_companion_id",current)
+                            def source(ident):
+                                q,=[q for q in p["private_comparison_options"] if q["rehearsal_id"]==ident]
+                                s={"object_kind":"ORDINARY_MEMORY","memory_ref":q["memory_ref"],"memory_event_ref":q["memory_event_ref"]}
+                                for kind,f,k in (("RELATION","relation_object","source_form_ref"),
+                                                  ("LIVED_AFFECT","lived_affect_object","form_ref"),
+                                                  ("AFFECTIVE_MOTIF","affective_motif_object","motif_ref")):
+                                    if q.get(f):s.update(object_kind=kind,object_match={k:q[f][k]})
+                                if q.get("affect_ref") is not None:s.update(object_kind="ACTIVITY_AFFECT",object_match=q["affect_ref"])
+                                return q,s
+                            primary,s=source(current["private_rehearsal_id"])
+                            _,comp=source(current["private_rehearsal_companion_id"])
+                            rules=[]
+                            def affect(match,name,meaning,orientation):
+                                rules.append({"offer":"historically_possible_lived_affects","construct":"LIVED_FORM_AFFECT",
+                                    "match":{"source_kind":"PRIVATE_COMPARISON",**match},
+                                    "augment":{"affect_name":name,"personal_sense":meaning,"course_orientation":orientation}})
+                            if s["object_kind"]=="LIVED_AFFECT":
+                                affect({"object_affect_ref":primary["lived_affect_object"]["form_ref"]},
+                                    "concern about welcome","Ambivalence about earlier welcome","NO_DIRECT_TENDENCY")
+                            elif s["object_kind"]=="RELATION":
+                                affect({"relation_object":{"source_form_ref":primary["relation_object"]["source_form_ref"]}},
+                                    "uneasy welcome","Unease about how company changes activity","NO_DIRECT_TENDENCY")
+                            elif s["object_kind"]=="AFFECTIVE_MOTIF":
+                                mid=primary["affective_motif_object"]["motif_ref"]
+                                if mode in ("change","twice","revision_only"):
+                                    rules.append({"offer":"historically_possible_affective_motifs","construct":"AFFECTIVE_MOTIF_REVISION",
+                                        "match":{"kind":"REORGANIZE_RELATIONAL_MOTIF","basis":{"motif_ref":mid}},
+                                        "augment":{"new_relation":"INHIBITS" if phase=="compare-motif" else "SUPPORTS",
+                                                   "new_polarity":"WITHHOLD" if phase=="compare-motif" else "APPROACH"}})
+                                if mode in ("change","twice","value_only"):
+                                    affect({"affective_motif_object":{"motif_ref":mid}},
+                                        "Concern about this relational pattern","I feel differently about my earlier relation to company","WITHHOLD")
+                            pol={"private_comparison":{"primary":s,"companion":comp,"meaning":current["private_rehearsal_content"]},
+                                 "formation":{"base":"NONE","rules":rules},"expression":{"surface":"An ordinary moment."}}
+                            policy_check(pol);reservations.append((len(rules),len(canonical(w).encode())))
+                            return reply(profile,{"policies":{aid:pol}})
+                        provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport)
+                        session=LiveTurnSession(rt,provider,folder/f"{child}-{mode}-{len(calls)}-live.sqlite",sourcefree_attested=True)
+                        try:
+                            out=session._run(lambda:native_step(rt,aid,*args,**kw))
+                            self.assertEqual(len(reservations),1)
+                            row,=session.custody.receipts()
+                            self.assertEqual(row["outcome"],"ACTUAL_TURN_COMMITTED")
+                            self.assertTrue(row["provider_called"])
+                            self.assertEqual(row["transport_receipt"]["attempts"],1)
+                            self.assertEqual(row["conditional_routes"]["private_comparison_selected"],1)
+                            self.assertEqual(row["local_semantic_tasks"]["development"],1)
+                            self.assertEqual(sum(v for k,v in row["conditional_routes"].items() if k.startswith("typed_")),reservations[0][0])
+                            calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1]})
+                            return out
+                        finally:session.close()
+                    with patch.object(ConstitutiveRuntime,"step",wrapped):
+                        RelationMotifAsAffect().arm(folder/f"live-{child}-{mode}.db",child,mode)
+                    self.assertEqual(len(calls),2 if mode=="no_comparison" else 4 if mode=="twice" else 3)
+                    observations.append({"child":child,"mode":mode,"combined_calls":len(calls),
+                                         "local_nominations":sum(x["nominations"] for x in calls),
+                                         "wire_bytes":sum(x["wire_bytes"] for x in calls)})
+        print("R23_ACTUAL_COMBINED_PRIVATE "+canonical(observations),flush=True)

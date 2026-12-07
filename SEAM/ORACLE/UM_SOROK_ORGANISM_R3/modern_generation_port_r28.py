@@ -122,7 +122,7 @@ _COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_fo
 
 def private_comparison_selector_check(s):
     require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
-            and s["object_kind"] in _COMPARISON_OBJECT_FIELDS
+            and type(s["object_kind"]) is str and s["object_kind"] in _COMPARISON_OBJECT_FIELDS
             and all(text(s[k],512) for k in ("memory_ref","memory_event_ref") if k in s),
             "GEN_PRIVATE_COMPARISON_SELECTOR")
     kind=s["object_kind"];m=s.get("object_match")
