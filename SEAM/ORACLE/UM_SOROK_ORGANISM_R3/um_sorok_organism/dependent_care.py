@@ -1,0 +1,208 @@
+"""Actual, finite inter-household care arrangements, not inferred kinship.
+
+A site can offer a bounded institution of dependent care. A guardian's
+particular offer and another adult's own acceptance confer a narrow power,
+not affection, actual supervision, permanent custody or a child's consent.
+The world and existing period owner settle conduct and expenditure separately.
+"""
+from .types import stable_id,digest,GRADE,copy
+
+POLICY='SOURCEFREE_FINITE_DEPENDENT_CARE_R1'
+OPERATIONS=frozenset(('OFFER_DEPENDENT_CARE','ACCEPT_DEPENDENT_CARE',
+    'DECLINE_DEPENDENT_CARE','END_DEPENDENT_CARE'))
+
+def programs(world):
+    rows=world.get('dependent_care_programs',{})
+    if type(rows) is not dict:raise ValueError('DEPENDENT_CARE_INVALID_PROGRAMS')
+    sites=set()
+    for k,p in rows.items():
+        if (type(k) is not str or not k or type(p) is not dict or p.get('id')!=k
+                or p.get('policy')!=POLICY or type(p.get('source_ref')) is not str or not p['source_ref']
+                or p.get('site') not in world['sites'] or p['site'] in sites):
+            raise ValueError('DEPENDENT_CARE_INVALID_PROGRAM')
+        for field,allowed in (('providers',world['positions']),('permitted_destinations',world['sites'])):
+            v=p.get(field)
+            if (type(v) is not list or not v or any(type(x) is not str or x not in allowed for x in v)
+                    or len(set(v))!=len(v)):raise ValueError('DEPENDENT_CARE_INVALID_'+field.upper())
+        for field,upper in (('places',64),('offer_window',30),('duration',365)):
+            if type(p.get(field)) is not int or not 1<=p[field]<=upper:
+                raise ValueError('DEPENDENT_CARE_INVALID_'+field.upper())
+        sites.add(p['site'])
+    return rows
+
+def _base(world,child):
+    from .ordinary_mobility import _authority
+    return _authority(world,child)
+
+def _active(grant,ended,clock):
+    return grant['clock']<=clock<grant['end_clock'] and clock<ended.get(grant['id'],grant['end_clock'])
+
+def history(world):
+    """Reconstruct historical grants and endings without rewriting earlier rights."""
+    ps=programs(world);offers={};grants={};closed={};ended={};seen=set();last=-1
+    rows=world.get('dependent_care_history',[])
+    if type(rows) is not list:raise ValueError('DEPENDENT_CARE_INVALID_HISTORY')
+    for r in rows:
+        if type(r) is not dict:raise ValueError('DEPENDENT_CARE_INVALID_RECEIPT')
+        p=ps.get(r.get('program'));t=r.get('clock');base=_base(world,r.get('child'))
+        if (p is None or base is None or r.get('program_digest')!=digest(p) or r.get('base_authority_digest')!=digest(base)
+            or r.get('id')!=stable_id('dependent_care',{k:v for k,v in r.items() if k!='id'})
+            or r['id'] in seen or type(t) is not int or not last<=t<=world['clock']+1
+            or r.get('guardian') not in base['caregivers'] or r.get('provider') not in p['providers']
+            or r['guardian']==r['provider'] or r['provider'] in base['caregivers']):
+            raise ValueError('DEPENDENT_CARE_INVALID_RECEIPT')
+        seen.add(r['id']);last=t;kind=r['kind']
+        # Actual world event is conserved independently of the authorization row.
+        if t<=world['clock']:
+            obj=r['child'] if kind=='OFFER_DEPENDENT_CARE' else r.get('grant_ref') if kind=='END_DEPENDENT_CARE' else r.get('offer_ref')
+            target=r['provider'] if kind=='OFFER_DEPENDENT_CARE' else None if kind=='END_DEPENDENT_CARE' else r['guardian']
+            actual=[e for e in world.get('public_history',[]) if e.get('clock')==t and e.get('actor')==r['actor'] and e.get('action')==kind and e.get('status')=='PERFORMED' and e.get('target')==target and e.get('object_ref')==obj]
+            if len(actual)!=1:raise ValueError('DEPENDENT_CARE_ACTUAL_OCCURRENCE_MISSING_OR_AMBIGUOUS')
+        if kind=='OFFER_DEPENDENT_CARE':
+            if (r.get('actor')!=r['guardian'] or r.get('location')!=p['site']
+                    or not base['first_clock']<=t-1<=base['last_clock']
+                    or r.get('offer_until')!=min(t+p['offer_window'],base['last_clock']+1)
+                    or r.get('offer_until')<=t):raise ValueError('DEPENDENT_CARE_INVALID_OFFER')
+            offers[r['id']]=r
+        elif kind in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+            o=offers.get(r.get('offer_ref'))
+            if (o is None or o['id'] in closed or not o['clock']<=t-1<o['offer_until']
+                    or any(r.get(k)!=o.get(k) for k in ('program','child','guardian','provider'))
+                    or r.get('actor')!=o['provider'] or r.get('location')!=p['site']):
+                raise ValueError('DEPENDENT_CARE_INVALID_RESPONSE')
+            closed[o['id']]=r['id']
+            if kind=='ACCEPT_DEPENDENT_CARE':
+                actives=[g for g in grants.values() if _active(g,ended,t)]
+                if (any(g['child']==r['child'] for g in actives)
+                    or sum(g['program']==p['id'] for g in actives)>=p['places']
+                    or sum(g['provider']==r['provider'] for g in actives)>=p['places']
+                    or r.get('end_clock')!=min(t+p['duration'],base['last_clock']+1)
+                    or r['end_clock']<=t):raise ValueError('DEPENDENT_CARE_INVALID_GRANT')
+                grants[r['id']]=r
+        elif kind=='END_DEPENDENT_CARE':
+            g=grants.get(r.get('grant_ref'))
+            if (g is None or not _active(g,ended,t-1) or g['id'] in ended
+                    or any(g[k]!=r[k] for k in ('program','child','guardian','provider'))
+                    or r.get('actor') not in (g['guardian'],g['provider'])):
+                raise ValueError('DEPENDENT_CARE_INVALID_ENDING')
+            ended[g['id']]=t
+        else:raise ValueError('DEPENDENT_CARE_UNKNOWN_RECEIPT')
+    return ps,offers,grants,closed,ended
+
+def active_grant(world,provider,child,clock=None):
+    _,_,gs,_,ends=history(world);t=world['clock'] if clock is None else clock
+    found=[g for g in gs.values() if g['provider']==provider and g['child']==child and _active(g,ends,t)]
+    if len(found)>1:raise ValueError('DEPENDENT_CARE_AMBIGUOUS_GRANT')
+    return found[0] if found else None
+
+def delegated_crossing_valid(world,provider,child,clock,destination,ref):
+    g=active_grant(world,provider,child,clock)
+    return bool(g and g['id']==ref and destination in programs(world)[g['program']]['permitted_destinations'])
+
+def managed_care_permission(world,giver,child,site,clock=None):
+    """Only the expressly enrolled institutional caregiver role is gated.
+    Parent rights and ordinary informal/emergency help outside this role
+    are not replaced by the institutional arrangement.
+    """
+    ps=programs(world);base=_base(world,child)
+    if base is None or giver in base['caregivers']:return True,None
+    applicable=[p for p in ps.values() if giver in p['providers'] and site in
+        [p['site'],*p['permitted_destinations']]]
+    if not applicable:return True,None
+    g=active_grant(world,giver,child,clock)
+    if g is None or g['program'] not in {p['id'] for p in applicable}:return False,None
+    return True,g['id']
+
+def next_care_boundary(world,horizon):
+    ps,os,gs,closed,ends=history(world);now=world['clock'];candidates=[]
+    for g in gs.values():
+        if _active(g,ends,now) and now<g['end_clock']<=now+horizon:
+            candidates.append((g['end_clock'],g['id']))
+    for o in os.values():
+        if o['id'] not in closed and now<o['offer_until']<=now+horizon:
+            candidates.append((o['offer_until'],o['id']))
+    if not candidates:return None
+    at,ref=min(candidates);return {'at':at,'kind':'DEPENDENT_CARE_WINDOW_ELAPSES','source_ref':ref,
+       'actor':None,'not_child_movement_or_actor_assent':True,'grade':GRADE}
+
+def settle_care_arrangement(world,actors,attempt,location):
+    ps,os,gs,closed,ends=history(world);now=world['clock'];t=now+1;a=attempt.actor;op=attempt.action
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if actors[a]['role']!='adult' or op not in OPERATIONS:return blocked('DEPENDENT_CARE_ADULT_ROLE_REQUIRED')
+    if op=='OFFER_DEPENDENT_CARE':
+        child=attempt.object_ref;provider=attempt.target;base=_base(world,child)
+        candidates=[p for p in ps.values() if p['site']==location and provider in p['providers']]
+        if (len(candidates)!=1 or child not in actors or actors[child]['role']!='child'
+            or provider not in actors or actors[provider]['role']!='adult' or base is None or a not in base['caregivers']
+            or provider in base['caregivers'] or not base['first_clock']<=now<=base['last_clock']
+            or t>=base['last_clock']+1 or actors[child]['age_days']>base['max_age_days']
+            or any(world['positions'].get(x)!=location for x in (child,provider))):
+            return blocked('DEPENDENT_CARE_OFFER_UNAVAILABLE')
+        p=candidates[0];guardian=a;fields={'offer_until':min(t+p['offer_window'],base['last_clock']+1)}
+    elif op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+        o=os.get(attempt.object_ref)
+        if (o is None or o['id'] in closed or o['provider']!=a or attempt.target!=o['guardian']
+                or not o['clock']<=now<o['offer_until']):return blocked('DEPENDENT_CARE_RESPONSE_UNAVAILABLE')
+        p=ps[o['program']];child=o['child'];provider=a;guardian=o['guardian'];base=_base(world,child)
+        if location!=p['site'] or any(world['positions'].get(x)!=location for x in (child,guardian)):
+            return blocked('DEPENDENT_CARE_RESPONSE_NOT_COLOCATED')
+        fields={'offer_ref':o['id']}
+        if op=='ACCEPT_DEPENDENT_CARE':
+            active=[g for g in gs.values() if _active(g,ends,t)]
+            if (any(g['child']==child for g in active) or sum(g['program']==p['id'] for g in active)>=p['places']
+                or sum(g['provider']==provider for g in active)>=p['places'] or t>=base['last_clock']+1
+                or actors[child]['age_days']>base['max_age_days']):return blocked('DEPENDENT_CARE_PLACE_UNAVAILABLE')
+            fields['end_clock']=min(t+p['duration'],base['last_clock']+1)
+    else:
+        g=gs.get(attempt.object_ref)
+        if (g is None or not _active(g,ends,now) or a not in (g['guardian'],g['provider'])
+                or attempt.target is not None):return blocked('DEPENDENT_CARE_END_UNAVAILABLE')
+        p=ps[g['program']];child=g['child'];guardian=g['guardian'];provider=g['provider'];base=_base(world,child)
+        fields={'grant_ref':g['id']}
+    r={'kind':op,'clock':t,'program':p['id'],'program_digest':digest(p),'base_authority_digest':digest(base),
+       'actor':a,'guardian':guardian,'provider':provider,'child':child,'location':location,
+       'actual_attempt_authority':attempt.intention,'not_actual_care_or_child_assent':True,'grade':GRADE,**fields}
+    r['id']=stable_id('dependent_care',r);world.setdefault('dependent_care_history',[]).append(r)
+    if op=='OFFER_DEPENDENT_CARE':
+        from .world import add_cue
+        sign=add_cue(world,'dependent_care_offer',['dependent_care_offer','proposed_care'],location,
+            'auditory','A particular care arrangement is offered.',a,provider,clock_offset=1,lasting_ticks=1)
+        sign.update(dependent_care_offer_ref=r['id'],care_child_ref=child,care_program_ref=p['id'])
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','receipt_ref':r['id']}
+
+
+def care_arrangement_alternatives(world,actor,access,option):
+    """An actor's named undertaking and presently accessible actual offer.
+    No invitation supplied by membership, hidden roster or global history alone.
+    """
+    ps,os,gs,closed,ends=history(world);a=actor['id'];now=world['clock'];op=option['action'];out=[]
+    if op not in OPERATIONS or actor['role']!='adult':return out
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    for base in option.get('practical_alternatives',[]):
+        project=next((p for p in actor.get('projects',[]) if p['id']==base.get('project_id')),None)
+        if project is None or op not in project.get('means',[]) or project.get('status','active')!='active':continue
+        p=ps.get(project.get('dependent_care_program_ref'));child=project.get('dependent_care_child_ref');partner=project.get('dependent_care_partner_ref')
+        auth=_base(world,child)
+        if p is None or auth is None or type(partner) is not str:continue
+        refs=[]
+        if op=='OFFER_DEPENDENT_CARE':
+            if a in auth['caregivers'] and partner in p['providers'] and child in present and partner in present and access.location==p['site']:
+                refs=[(child,partner)]
+        elif op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+            if child not in present or partner not in present or access.location!=p['site']:continue
+            for c in access.cues:
+                o=os.get(c.get('dependent_care_offer_ref'))
+                if (c.get('kind')=='dependent_care_offer' and c.get('private_to')==a and c.get('source_actor')==partner
+                    and c.get('care_child_ref')==child and c.get('care_program_ref')==p['id'] and o is not None
+                    and o['id'] not in closed and o['provider']==a and o['guardian']==partner and o['child']==child
+                    and o['program']==p['id'] and o['clock']<=now<o['offer_until']):refs.append((o['id'],partner))
+        else:
+            refs=[(g['id'],None) for g in gs.values() if _active(g,ends,now) and g['child']==child and g['program']==p['id']
+                and {g['guardian'],g['provider']}=={a,partner}]
+        for ref,target in sorted(set(refs)):
+            row=copy(base);row.update(grounds_status='ACTOR_LOCAL_DEPENDENT_CARE_COURSE',binding_status='OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS',
+                option_id=stable_id('care_arrangement_option',{'base':base['option_id'],'ref':ref,'clock':now}),
+                world_request={'operation':op,'addressed_party_ref':target,'material_object_ref':ref})
+            out.append(row)
+    return out[:24]
+

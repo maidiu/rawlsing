@@ -3,6 +3,10 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 """
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
+from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
+from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
+from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
+from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
 from .institutional_reproduction import (
     contribute_to_hall_petition, settle_actual_care, recognize_actual_practice_opening,
     finite_hall_procedure, finite_hall_state, settle_finite_hall_window)
@@ -12,11 +16,13 @@ from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
     ARTIFACT_LOAN_ACTIONS, settle_artifact_custody, ordinary_surface,
     ordinary_surface_tags, ordinary_surface_text, ordinary_actor_visual_access,
-    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state)
+    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state, ordinary_glance_features,
+    ordinary_arrangement, ordinary_arrangement_tags, ordinary_arrangement_text)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
-                                   settle_selected_self_meal)
+                                   settle_selected_self_meal, plan_detailed_food_production, commit_food_production,
+                                   food_production_contract)
 from .food_access_struggle import (
     contribute_food_petition,can_draw_shared_food)
 from .food_power_reproduction import (
@@ -189,13 +195,15 @@ def register_recursive_encounter_paths(world, actors, spec):
     if type(history) is not list:
         raise ValueError('ENCOUNTER_PATH_HISTORY_INVALID')
     prepared=[]
+    participants=set(actors)|set(world.get('neighbor_users',{}))
     for row in spec['paths']:
         if type(row) is not dict or set(row)!=fields:
             raise ValueError('ENCOUNTER_PATH_INVALID_FIELDS')
         observer=row['observer']; source=row['source_actor']
         start=row['from_clock']; end=row['through_clock']
         if (type(observer) is not str or type(source) is not str
-                or observer==source or observer not in actors or source not in actors
+                or observer==source or observer not in participants or source not in participants
+                or (observer not in actors and source not in actors)
                 or type(row['location']) is not str
                 or row['location'] not in world['sites']
                 or type(start) is not int or type(end) is not int
@@ -243,6 +251,39 @@ def recursive_encounter_channels(world, observer, source, location):
             'audible':p['hearing'] is True and p['sound_path']=='audible',
             'visible':p['visual'] is True and p['light']=='lit'
                 and p['sightline']=='unobstructed' and p['facing']=='source'}
+
+
+def participant_encounter_channels(world, observer, source, location, *, audible, visible):
+    """Narrow existing local eligibility by a finite directed human/actor path.
+
+    No registered path preserves the inherited geometry. Once a pair/site has
+    an explicit path, gaps and expiry do not silently reopen it. Actor-actor
+    readers keep their existing contract. No attention or knowledge inferred.
+    """
+    rows=[p for p in world.get('recursive_encounter_paths',[]) if
+          p.get('observer')==observer and p.get('source_actor')==source and p.get('location')==location]
+    if not rows:return bool(audible),bool(visible)
+    fields=('observer','source_actor','location','from_clock','through_clock','hearing',
+            'sound_path','visual','light','sightline','facing')
+    for row in rows:
+        raw={k:row[k] for k in fields}
+        if row.get('grade')!='SOURCEFREE_TEST_ONLY' or row.get('id')!=stable_id('recursive_sensory_path',{
+                'world':world['id'],'source_ref':row.get('source_ref'),'path':raw}):
+            raise ValueError('ENCOUNTER_PATH_SOURCE_SEVERED')
+    path=recursive_encounter_channels(world,observer,source,location)
+    if path is None:return False,False
+    return bool(audible and path['audible']),bool(visible and path['visible'])
+
+
+def next_participant_path_boundary(world,horizon):
+    """Temporal opportunity boundaries, not synthesized encounters."""
+    clock=world['clock']; humans=world.get('neighbor_users',{}); out=[]
+    for p in world.get('recursive_encounter_paths',[]):
+        if p.get('observer') not in humans and p.get('source_actor') not in humans:continue
+        for at in (p['from_clock'],p['through_clock']+1):
+            if clock<at<=clock+horizon:out.append({'at':at,'kind':'PARTICIPANT_SENSORY_PATH_TRANSITION',
+                'actor':None,'source_ref':p['id'],'not_actor_attention_or_experience':True,'grade':GRADE})
+    return min(out,key=lambda r:(r['at'],r['source_ref']),default=None)
 
 
 def attach_actual_utterance(world,attempt,summary,text):
@@ -444,7 +485,9 @@ def visible_vocal_visitors(world, actor, location):
     return sorted(ref for ref, person in world.get('neighbor_users', {}).items()
                   if type(ref) is str and ref not in world['positions']
                   and type(person) is dict and person.get('present') is True
-                  and person.get('location') == location)
+                  and person.get('location') == location
+                  and participant_encounter_channels(world,actor['id'],ref,location,
+                      audible=True,visible=True)[1])
 
 
 def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
@@ -513,7 +556,8 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         return None
     senses = world.get('neighbor_sensory_source', {}).get(
         'actor_conditions', {}).get(actor['id'], {})
-    if human_operation == 'SING' and (senses.get('hearing') is not True or senses.get('sound_path') != 'audible'):
+    if human_operation == 'SING' and not participant_encounter_channels(world,actor['id'],attempt.target,loc,
+            audible=senses.get('hearing') is True and senses.get('sound_path')=='audible',visible=True)[0]:
         return None
     sign_kind = {'SING':'visitor_vocal_practice','OFFER_FEED':'visitor_food_offer',
                  'WAIT':'visitor_quiet_offer'}[human_operation]
@@ -769,6 +813,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     practice_opening=None
     artifact_custody=None
     ordinary_object_act=None
+    mobility_ref=None
+    household_support=None
+    residential_receipt=None
+    bodily_support_receipt=None
+    dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action,object_ref=partner_attempt.object_ref,recipient_ref=partner_attempt.target)
@@ -803,24 +852,52 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action=='USE_BODILY_SUPPORT':
+        from .bodily_vulnerability import settle_own_support
+        bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
+        status=bodily_support_receipt['status'];output=bodily_support_receipt['outcome']
+    elif attempt.action in RESIDENCE_OPERATIONS:
+        residential_receipt=settle_residential_action(world,actors,attempt,loc)
+        status=residential_receipt['status'];output=residential_receipt['outcome']
+    elif attempt.action in HOUSEHOLD_OPERATIONS:
+        household_support=settle_household_action(world,actors,attempt,loc)
+        status=household_support['status'];output=household_support['outcome']
+    elif attempt.action in DEPENDENT_CARE_OPERATIONS:
+        dependent_care_receipt=settle_care_arrangement(world,actors,attempt,loc)
+        status=dependent_care_receipt['status'];output=dependent_care_receipt['outcome']
+    elif attempt.action=='CARRY_CHILD':
+        mobility_ref,output=settle_dependent_mobility(world,actors,aid,target,attempt.object_ref)
+        if mobility_ref is None:status='BLOCKED'
+        else:
+            loc=attempt.object_ref
+            effects[target]={'action':'RECEIVED_DEPENDENT_TRANSPORT','bodily':True}
     elif attempt.action in ORDINARY_OBJECT_ACTIONS:
         if not ordinary_actor_visual_access(world,actor,loc):
             status='BLOCKED';output='ORDINARY_OBJECT_NOT_VISUALLY_AVAILABLE'
-        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not (
+        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not residence_entry_allowed(world,aid,target) or not (
                 world['sites'][target].get('access')=='public' or aid in _qualified_members(
                     world['sites'][target],'admitted','INVALID_SITE_ADMISSION'))):
             status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
+        elif attempt.action=='CARRY_OBJECT' and (not route_available(world,loc,target,'OBJECT')[0]
+                or evaluate_material_conjunction(world,aid,loc,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED')):
+            status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
         else:
             ordinary_object_act=settle_ordinary_object(world,aid,'ACTOR',loc,attempt.action,attempt.object_ref,target)
             status=ordinary_object_act['status'];output=ordinary_object_act['outcome']
             if status=='PERFORMED' and attempt.action=='CARRY_OBJECT':
+                edge=route_available(world,loc,target,'OBJECT')[1]
+                if edge is not None:mobility_ref=record_crossing(world,aid,loc,target,'OBJECT',edge)
                 world['positions'][aid]=target;actor['location']=target;loc=target
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
-            if (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
-                world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref
-                output='MOVED'
+            if residence_entry_allowed(world,aid,attempt.object_ref) and (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
+                permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
+                if permitted:
+                    if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge)
+                    world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref
+                    output='MOVED'
+                else:status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
             else:status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
         else:status='BLOCKED';output='UNKNOWN_DESTINATION'
     elif attempt.action=='EAT' and attempt.practical_selection.get('selected_self_meal_source') is not None:
@@ -913,11 +990,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='WORK':
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
+        production_model=food_production_contract(world,loc)
         if unqualified:
             # Neither a missing issuer nor a mismatched owner converts an
             # institutionally controlled worksite into unowned production.
             status='BLOCKED';output='MATERIAL_CONTROLLER_UNQUALIFIED'
         elif controller==aid:
+            if production_model is not None and world['clock']>=production_model['effective_from']:
+                raise ValueError('FOOD_PRODUCTION_REQUIRES_INDEPENDENT_EMPLOYER')
             # Self-controlled production is not a transfer of wages between
             # independent parties. Preserve the real performed activity and
             # stock change without minting a bogus employer-to-self salary.
@@ -943,14 +1023,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             # Qualify material and monetary deltas BEFORE any persisted write.
             # Rounding separately validated operands does not guarantee a real
             # debit, credit or added stock at large magnitudes.
-            stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
+            production=plan_detailed_food_production(world,loc,aid)
+            stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA') if production is None else None
             employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
             worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
-            site['stock']=stock_next
+            if production is None:site['stock']=stock_next
+            else:production_row=next(iter(commit_food_production(world,production).values()))
             world['accounts'][controller]=employer_next
             world['accounts'][aid]=worker_next
             regime=world.get('work_regimes',{}).get(loc)
-            claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2,
+            claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2 if production is None else 0,
+                   **({'food_production':production_row} if production is not None else {}),
                    'controller':controller,'wage':paid,'wage_due':due,
                    'wage_unpaid':unpaid,'worker_control_of_output':False,
                    **({'work_regime_ref':regime['id']} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})}
@@ -961,7 +1044,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 retain_wage_arrears(world,{'clock':world['clock'],
                     'worker':aid,'controller':controller,'site':loc,
                     'amount':unpaid,'material_claim_index':len(world['material_claims'])},regime)
-            output='PRODUCED_GOODS_CONTROLLED_BY_OTHER'
+            output=('PRODUCED_GOODS_CONTROLLED_BY_OTHER' if production is None or production_row['food_output_units']>0
+                    else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
             site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
@@ -970,7 +1054,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
         status=artifact_custody['status'];output=artifact_custody['outcome']
     elif attempt.action=='MAKE_OBJECT':
-        worked_material_object=produce_artifact(world,aid,loc)
+        worked_material_object=produce_artifact(world,aid,loc,attempt.object_ref)
         status=worked_material_object['status']
         output=worked_material_object['outcome']
     elif attempt.action=='REPAIR':
@@ -1357,6 +1441,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='WAIT':output='INACTION_OR_WAIT'
     else:output='ACT_COMPLETED'
     performed[0]['status']=status
+    # Validate the opening material history before the objective clock advances.
+    # Actual own support already validates before its independent settlement.
+    if bodily_support_receipt is None:
+        from .bodily_vulnerability import history as bodily_material_history
+        bodily_material_history(world)
     world['clock']+=1
     opportunity_ref=record_actor_opportunity(world,pending_opportunity,aid,attempt.action,status)
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
@@ -1366,7 +1455,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # produced one; a blocked WORK attempt or a non-employer site does not.
     last_claim=world.get('material_claims',[])[-1] if world.get('material_claims') else None
     claim_ref=(len(world['material_claims']) if attempt.action=='WORK' and
-               output=='PRODUCED_GOODS_CONTROLLED_BY_OTHER' and last_claim and
+               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT') and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,
@@ -1388,6 +1477,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
+    if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
+    if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
+    if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
@@ -1423,6 +1516,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # must not publish the actor's private financial/material explanation.
     # A blocked act is observable as an unfinished attempt, not an accounting diagnosis.
     perceptible_outcome=(output if status=='PERFORMED' else 'ATTEMPT_NOT_COMPLETED')
+    if attempt.action in DEPENDENT_CARE_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_CARE_ARRANGEMENT_ACTIVITY'
+    if attempt.action in RESIDENCE_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_RESIDENTIAL_ACTIVITY_PERFORMED'
+    if attempt.action in HOUSEHOLD_OPERATIONS and status=='PERFORMED':
+        perceptible_outcome='ORDINARY_HOUSEHOLD_ACTIVITY_PERFORMED'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
         # A visible resting body does not reveal a shared occasion.
         perceptible_outcome='BODY_RESTED'
@@ -1434,10 +1533,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The objective debit is not another person's view of the meal.
         event_summary['selected_self_meal_receipt']=selected_self_meal_receipt
         perceptible_outcome='ATE_FOOD'
-    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref')}
+    public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    from .bodily_vulnerability import settle_work_beat,history as bodily_material_history
+    bodily_rows=settle_work_beat(world,actors,event_summary,loc)
+    if bodily_rows:event_summary['bodily_material_effect_refs']=[x['id'] for x in bodily_rows]
+    if bodily_support_receipt is not None and status=='PERFORMED':event_summary['bodily_material_effect_refs']=[bodily_support_receipt['receipt_ref']]
     settle_finite_hall_window(world)
+    bodily_material_history(world)
     # New cues are actual public world consequences, not actor introspection.
     # World effects persist even when no participant currently perceives them.
     # Public, witness-accessible sign is not a world-audit report. A refused
@@ -1535,6 +1639,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['material_surface_features']=features
             sign['tags']+=ordinary_surface_tags(features)
             sign['description']+='; '+ordinary_surface_text(features)
+        arrangement=ordinary_arrangement(world,inspected_material_object,close=True)
+        if arrangement:
+            sign['ordinary_material_arrangement']=arrangement
+            sign['tags']+=ordinary_arrangement_tags(arrangement)
+            sign['description']+=ordinary_arrangement_text(arrangement)
     else:
         sign=add_cue(world,'performed_'+attempt.action.lower(),
                 [attempt.action.lower(),perceptible_outcome.lower()],
@@ -1599,6 +1708,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['actual_independent_speech_response']=True
             sign['spoken_content']='NOT_CAPTURED_OR_RECONSTRUCTED'
             sign['vocal_interchange_not_lexical_comprehension']=True
+    if status=='PERFORMED' and attempt.action=='CARRY_CHILD':
+        sign['actor_accessible_target_ref']=target
+        sign['public_person_directed_act_not_private_intention']=True
+        sign['description']='An adult carries a child into this place.'
+        sign['tags']=['dependent_transport','bodily_relocation']
     if status=='PERFORMED' and attempt.action=='SPEAK':
         cadence=realized_vocal_cadence(actors[aid],attempt,loc)
         if cadence is not None:
@@ -1608,10 +1722,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if ordinary_object_act is not None and status=='PERFORMED':
         sign['material_object_ref']=attempt.object_ref
         sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
-        features={k:v for k,v in ordinary_object_act['visible_features'].items() if k!='pattern'}
+        features=ordinary_glance_features(ordinary_object_act['visible_features'])
         sign['material_surface_features']=features
         sign['tags']+=ordinary_surface_tags(features)
-        sign['description']='An object is moved or turned; '+ordinary_surface_text(features)+'.'
+        sign['description']='An object is changed; '+ordinary_surface_text(features)+'.'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED' and human_vocal is not None:
         sign['human_quiet_event_ref']=human_vocal['user_event_ref']
         sign['quiet_company_not_shared_affect']=True

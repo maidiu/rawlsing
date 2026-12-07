@@ -6,7 +6,7 @@ from .types import Constitution, Situated, AccessibleEncounter, copy, GRADE
 from .organism import eligible, ACTIONS
 from .activity import eligible_activities, annotate_interactivity_relations
 from .psychodynamics import enact_currents
-from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links
+from .relational_metabolism import derive_relational_metabolism, situated_relation_links, quarantine_pairs, qualified_relation_links, qualified_motifs
 from .plans import qualified_learned_compositions
 from .practical_difference import practical_alternatives, familiar_destination_rows
 from .historical_symbolic_means import symbolic_basis_available
@@ -24,14 +24,16 @@ from .artifact_activity import projected_loan_opportunities, loan_alternatives
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
-    material_opportunity_from_history)
+    material_opportunity_from_history, ordinary_surface, ordinary_surface_tags,
+    ordinary_actor_visual_access, ordinary_object_options, ordinary_object_state, ORDINARY_OBJECT_ACTIONS,
+    ordinary_arrangement, ordinary_arrangement_tags)
 from .material_investments import (
     invested_material_action_options, annotate_material_alternatives)
 from .mediated_efficacy import situated_component_efficacy
 from .functional_correspondence import project_functional_correspondences
 from .world import (_qualified_members, _nonnegative_transfer_amount,
                     recursive_encounter_channels, project_recursive_actor_sign,
-                    visible_vocal_visitors)
+                    visible_vocal_visitors, site_environment_at)
 from .institutional_reproduction import current_institutional_opportunities
 from .expectation_afterlife import annotate_practical_expectations, annotate_activity_affects
 from .co_regulation_history import (
@@ -56,7 +58,7 @@ def materialize(actor,world):
         forms=copy(actor['forms']),links=qualified_relation_links(actor),projects=copy(actor['projects']),
         activity_links=copy(actor.get('activity_links',[])),
         composition_methods=copy(actor.get('composition_methods',[])),
-        relational_motifs=copy(actor.get('relational_motifs',[])),
+        relational_motifs=qualified_motifs(actor),
         possible_ends=copy(actor.get('possible_ends',[])),
         evidence_paths=copy(actor.get('evidence_paths',[])),
         expectations=copy(actor.get('expectations',[])),
@@ -130,7 +132,8 @@ def actor_access(actor,world):
         cues.append(projection);receipts.append(x['id'])
     # Co-presence is an objective present opportunity, not an assertion about
     # the other's intentions, consent, feelings, or accessible psychology.
-    if actor['body']['sensor'] >= .05:
+    environment=site_environment_at(world,location)
+    if actor['body']['sensor'] >= .05 and (environment is None or environment['light']=='lit'):
         for other,where in sorted(world['positions'].items()):
             if other!=actor['id'] and where==location:
                 channels=recursive_encounter_channels(
@@ -156,7 +159,7 @@ def actor_access(actor,world):
     # An objectively posted notice is an opportunity to inspect public
     # information, not automatic possession of its words or an explanation
     # of an earlier obstruction. Reading requires an actual later operation.
-    if actor['body']['sensor'] >= .05:
+    if actor['body']['sensor'] >= .05 and (environment is None or environment['light']=='lit'):
         for notice in notices_present(world,location,world['clock']):
             cues.append({
                 'id':'public_notice_visible:'+notice['id']+':'+str(world['clock']),
@@ -167,17 +170,40 @@ def actor_access(actor,world):
                 'modality':'visual',
                 'location':location,'description':'a visible posted public notice',
                 'public_content_not_yet_experienced':True})
-    if actor['body']['sensor'] >= .05:
+    if actor['body']['sensor'] >= .05 and (environment is None or environment['light']=='lit'):
         for obj in material_objects_present(world,location):
+            if ('surface_features' in obj or 'ordinary_handling' in obj) and not ordinary_actor_visual_access(world,actor,location):continue
+            features=ordinary_surface(world,obj)
+            arrangement=ordinary_arrangement(world,obj)
+            if arrangement and not ordinary_actor_visual_access(world,actor,location):continue
             cues.append({
                 'id':'material_object_visible:'+obj['id']+':'+str(world['clock']),
                 'clock':world['clock'],'kind':'material_object_present',
                 'material_object_ref':obj['id'],
-                'tags':['material_object','object_present'],
+                'tags':['material_object','object_present']+ordinary_surface_tags(features)+ordinary_arrangement_tags(arrangement),
+                **({'ordinary_material_arrangement':arrangement} if arrangement else {}),
+                **({'material_surface_features':features} if features else {}),
                 'modality':'visual','location':location,
-                'description':'a visible worked material object',
+                'description':'a visible material object',
                 'ownership_and_private_history_not_perceived':True})
-    env=[]
+    # Familiar places are actor-local historical possibilities, not an exposed map.
+    from types import SimpleNamespace
+    known=None
+    for cue in list(cues):
+        if cue.get('kind')!='material_object_present':continue
+        obj=world['material_objects'][cue['material_object_ref']]
+        if 'ordinary_handling' not in obj:continue
+        if known is None:
+            known={r['site'] for r in familiar_destination_rows(SimpleNamespace(actor=actor['id'],
+                evidence_paths=actor.get('evidence_paths',[]),lived_genesis_episodes=actor.get('lived_genesis_episodes',[])),
+                AccessibleEncounter(actor['id'],world['clock'],location,cues,[],receipts,counted))}
+        for op,target in ordinary_object_options(world,obj,actor['id'],location,known_sites=known):
+            if eligible(actor['body'],op)[0]:
+                cues.append({'id':'ordinary_option:'+cue['id']+':'+op+':'+str(target),
+                    'clock':world['clock'],'kind':'ordinary_object_opportunity','location':location,
+                    'modality':'practical','tags':['ordinary_object_opportunity',op.lower()],
+                    'operation':op,'material_object_ref':obj['id'],'practical_target_ref':target})
+    env=[c['operation'] for c in cues if c.get('kind')=='ordinary_object_opportunity']
     site=world['sites'].get(location,{})
     if (site.get('access')=='public' or actor['id'] in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):env.append('SITE_ACCESS')
     # A publicly posted objective practice can make participation feasible
@@ -438,6 +464,18 @@ def compose(constitution,access,limit=50):
     actual,motif_routes=joint_recruitment(seed,vetoed)
     active={fid:copy(forms[fid]) for fid in sorted(actual)}
     relational=derive_relational_metabolism(constitution,access,active,vetoed & potentially_active)
+    for fid in sorted(set(active)|(vetoed & potentially_active)):
+        f=forms[fid]
+        if (aff:=f.get('lived_affect')) is not None:
+            currents.append({'kind':'LIVED_AFFECT_CURRENT','ref':fid,'depth':aff['depth'],
+                'orientation':aff['course_orientation'],'directly_recruited':fid in active,
+                'object_affect_ref':aff['basis'].get('object_affect_ref'),
+                'relation_object':copy(aff['basis'].get('relation_object')),
+                **({'affective_motif_object':copy(aff['basis']['affective_motif_object'])}
+                   if 'affective_motif_object' in aff['basis'] else {}),
+                **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
+                   if 'affective_motif_objects' in aff['basis'] else {}),
+                'not_public_self_knowledge':True,'grade':GRADE})
     for fid,f in active.items():
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
             currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
@@ -784,6 +822,12 @@ def compose(constitution,access,limit=50):
             actions.setdefault(action,{'action':action,'score':.045,
                 'basis':['ACTUAL_ADDRESSED_MEETING_SIGN'],
                 'opportunity':'PARTICULAR_TIME_BOUND_MEETING_NOT_ASSUMED_DUTY'})
+    for operation in sorted(ORDINARY_OBJECT_ACTIONS):
+        if operation in access.affordances:
+            actions.setdefault(operation,{'action':operation,'score':.07,
+                'basis':['CURRENT_ORDINARY_OBJECT_OPPORTUNITY'],
+                'opportunity':'ACTUAL_ORDINARY_MATERIAL_ACTIVITY_NOT_ASSUMED_MOTIVE'})
+        else:actions.pop(operation,None)
     for operation in sorted(ARTIFACT_LOAN_ACTIONS):
         if operation in access.affordances and loan_alternatives(constitution,access,operation):
             actions.setdefault(operation,{'action':operation,'score':.075,
@@ -853,6 +897,18 @@ def compose(constitution,access,limit=50):
         if option['action'] in MEETING_ACTIONS:
             option['practical_alternatives']=meeting_options(
                 constitution,attention['focus_access'],option['action'])
+        if option['action'] in ORDINARY_OBJECT_ACTIONS:
+            from .types import stable_id
+            option['practical_alternatives']=[{'option_id':stable_id('ordinary_practical_option',
+                {'actor':constitution.actor,'cue':c['id']}),'actor':constitution.actor,
+                'as_of_clock':constitution.clock,'operation':c['operation'],'project_id':None,
+                'grounds_status':'ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE',
+                'world_request':{'operation':c['operation'],'addressed_party_ref':c['practical_target_ref'],
+                    'material_object_ref':c['material_object_ref']},'anticipated_difference':None,
+                'binding_status':'CURRENT_ORDINARY_OBJECT_NOT_ASSUMED_MOTIVE','grade':GRADE}
+                for c in access.cues if c.get('kind')=='ordinary_object_opportunity'
+                and c['operation']==option['action']]
+            option['project_courses']=[]
         if option['action'] in ARTIFACT_LOAN_ACTIONS:
             # Specific custody operations require explicit issued object/party.
             # This route is a situated possibility, not an inferred project.

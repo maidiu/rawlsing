@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -176,7 +176,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -190,6 +190,9 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     retained memory and exact formation ancestry do not become the technique,
     and the technique does not depend on recalling them. No age-based decay.
     """
+    if experience.get('own_action')=='WAIT':
+        from .historical_memory_access import possible_compared_memory_access_decrease
+        return possible_compared_memory_access_decrease(actor,experience,event_ref)
     if (experience.get('actor')!=actor['id'] or not experience.get('participated')
             or experience.get('own_action')!='REPAIR' or experience.get('status')!='PERFORMED'):
         return []
@@ -226,7 +229,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -246,6 +249,7 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                   'grade':GRADE,'semantic_hypothesis':True}
         if op in ('ADD_FORM','DIFFERENTIATE'):
             form=copy(c.get('form',{}))
+            if 'lived_affect' in form:raise InvalidDevelopment('LIVED_AFFECT_REQUIRES_TYPED_ADMISSION')
             if form.get('kind') not in KINDS or not form.get('cues') or not isinstance(form.get('enables',[]),list):
                 raise InvalidDevelopment('FORM_UNQUALIFIED')
             ident=form.get('id') or stable_id('form',{'actor':actor['id'],'event':event_ref,'index':idx,'content':form})
@@ -333,6 +337,9 @@ def _admit_in_place(actor,experience,event_ref,candidates):
         elif op=='ACQUIRE_RELATIONAL_MOTIF':
             try:
                 motif=admit_motif(actor,c,event_ref,experience,idx)
+                if 'affective_motif_basis_ref' in c:
+                    from .relational_metabolism import admit_affective_motif
+                    admit_affective_motif(actor,motif,c,issued_affective_motifs)
             except InvalidRelationalMotif as exc:
                 raise InvalidDevelopment(str(exc)) from exc
             actor.setdefault('relational_motifs',[]).append(motif)
@@ -366,6 +373,14 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             old={'relation':link['relation'],'contexts':copy(link.get('contexts',[])),
                  'event':event_ref,'prior_origin':copy(link.get('origin',[])),
                  'admission_ordinal':idx}
+            if link.get('historically_reconstitutive_edge'):
+                from .historical_formation import qualify_reconstitutive_relation_revision
+                try:
+                    old['reconstitutive_revision']=qualify_reconstitutive_relation_revision(
+                        actor,link,experience,event_ref,c,issued_relation_revisions)
+                except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+            elif 'reconstitution_basis_ref' in c:
+                raise InvalidDevelopment('RECONSTITUTIVE_RELATION_REVISION_FOREIGN_EDGE')
             if 'lived_institutional_difference' in c:
                 # A contradiction in actually experienced public practices
                 # may occasion a different *personal* relation. The model
@@ -397,6 +412,19 @@ def _admit_in_place(actor,experience,event_ref,candidates):
             found=next((x for x in motifs if x.get('id')==ident),None)
             if found is None:
                 raise InvalidDevelopment('UNKNOWN_RELATIONAL_MOTIF')
+            if 'care_authority_mediation_basis' in found or 'care_authority_lifecycle_basis' in c or 'care_authority_refunction_basis' in c:
+                from .relational_metabolism import admit_care_authority_lifecycle
+                try:admit_care_authority_lifecycle(actor,experience,event_ref,c,found)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'status':('ADMITTED_SOURCEFREE_CARE_AUTHORITY_REFUNCTION' if 'care_authority_refunction_basis' in c else 'ADMITTED_SOURCEFREE_CARE_AUTHORITY_LIFECYCLE')})
+                continue
+            if found.get('affective_motif_origin'):
+                from .relational_metabolism import revise_affective_motif
+                try:revision=revise_affective_motif(actor,found,c,issued_affective_motifs,event_ref,experience)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'revision':revision['id'],'status':'ADMITTED_SOURCEFREE_AFFECTIVE_MOTIF_REVISION'})
+                continue
+            if 'affective_motif_revision_basis_ref' in c:raise InvalidDevelopment('AFFECTIVE_MOTIF_REVISION_WRONG_OWNER')
             # Changes to an existing learned configuration are themselves
             # historically qualified, reversible in documentary history.
             cross_context_basis=None
@@ -908,7 +936,10 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ACQUIRE_ACTIVITY_AFFECT':
             try:
-                report.append(admit_activity_affect(actor,experience,event_ref,c))
+                if c.get('basis',{}).get('formation_source')=='LIVED_FORM_AFFECT':
+                    from .expectation_afterlife import admit_lived_affect
+                    report.append(admit_lived_affect(actor,experience,event_ref,c,issued_lived_affects))
+                else:report.append(admit_activity_affect(actor,experience,event_ref,c))
             except ValueError as error:
                 raise InvalidDevelopment(str(error)) from error
         elif op=='APPRAISE_EXPECTED_DIFFERENCE':
@@ -1130,6 +1161,19 @@ def _admit_in_place(actor,experience,event_ref,candidates):
                     raise InvalidDevelopment('FOCAL_MEMORY_UNQUALIFIED_ATTENTION')
                 entry['focal_encounter']=copy(receipt)
                 entry['remembered_meaning_not_other_mind']=True
+            if 'private_motif_memory_basis_ref' in c:
+                from .relational_metabolism import private_motif_memory_witness
+                opts=[q for q in issued_affective_motifs if q['kind']=='ACQUIRE_RELATIONAL_MOTIF'
+                      and q['basis_ref']==c['private_motif_memory_basis_ref'] and q['basis'].get('source_kind')=='NONDECLARATIVE_REPRESENTATION']
+                if len(opts)!=1 or op!='MEMORY' or type(entry['content']) is not str or not entry['content'].strip() or len(entry['content'])>512 or entry['cue_terms']:
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                ms=[m for m in actor.get('relational_motifs',[]) if m.get('affective_motif_origin',{}).get('basis')==opts[0]['basis'] and m.get('origin')==[event_ref]]
+                if len(ms)!=1 or not (w:=private_motif_memory_witness(actor,entry,ms[0]['id'])) or any(m.get('private_motif_memory',{}).get('motif_ref')==ms[0]['id'] for m in actor['memories']):
+                    raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
+                entry['private_motif_memory']=w
+            if 'nondeclarative_form_ref' in c or 'nondeclarative_cue_ref' in c:
+                from .reflective_regulation import qualify_nondeclarative_trace
+                qualify_nondeclarative_trace(actor,entry,c)
             actor['traces' if op=='TRACE' else 'memories'].append(entry)
             report.append({'kind':op,'ref':ref,'status':'ADMITTED_SOURCEFREE_FICTIONAL'})
         elif op=='CHANGE_OTHER_MODEL':
