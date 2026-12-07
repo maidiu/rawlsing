@@ -562,6 +562,28 @@ def prompt(profile, task, packet, incumbent):
             "Do not supply new source IDs, replace unrelated formations, assume conscious motive, "
             "or treat an earlier affect as a world fact. A comparison, new feeling and motif revision "
             "are distinct events; no change is valid, and the full native candidate remains available.")
+    actual_receipts=development_scaffold and (
+        packet.get("historically_possible_focal_encounter_memory")
+        or (packet.get("actual_private_rehearsal_analyst_only") or {}).get("comparison_sources")
+        or packet.get("historically_possible_reconstitutive_relation_revisions"))
+    if actual_receipts or (profile.affective_history_scaffold and (task=="live_conditional_turn"
+            or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")):
+        incumbent+=("\nCURRENT RECEIPT CONSTRUCTIONS. For an actual focal reception use "
+            "{receipt_construct:FOCAL_MEMORY,augment:{content,cue_terms},match?:{counterpart_ref?,encounter_kind?}}. "
+            "For an actual performed two-source private comparison use "
+            "{receipt_construct:PRIVATE_COMPARISON_FORM,augment:{form:{id,kind,content,cues,access?,strength?,object?},"
+            "targets:[{form_ref,relation}]},match?:{primary:<comparison selector>,companion:<comparison selector>}}. "
+            "The form's local scope, zero new means, both cited prior episode refs, actual comparison and "
+            "directed source links bind from the existing receipt and supplied actor-only roster. "
+            "Choose which existing forms are meaningful targets and the novel content, cues and relations; "
+            "RECRUITS/SUPPORTS/ACTIVATES/REINFORCES/INHIBITS/SUPPRESSES/COMPETES. "
+            "An older omitted episode needs the existing full native route, not a fabricated handle. "
+            "No new undertaking or action authority follows. For an existing offered edge revision use "
+            "RECONSTITUTIVE_EDGE_REVISION on historically_possible_reconstitutive_relation_revisions "
+            "with augment {new_relation} in its exact offered allowed_relations. "
+            "These are optional independent developments, never compulsory effects of attention or comparison. "
+            "For indexed isolated decisions the receipt_construct item is another allowed item in decisions; "
+            "future conditional policies put the same rule in formation.rules, without pre-issuing a future receipt.")
     if profile.continuing_selection_scaffold and (task=="live_conditional_turn" or
             task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"):
         incumbent+=("\nCONDITIONAL PRIVATE COMPARISON AND ATTENTION: on an actor's own policy, "
@@ -1506,6 +1528,13 @@ def expand_development_decisions(packet,response):
             if type(c) is not dict or type(c.get("kind")) is not str:
                 raise ValueError("DEVELOPMENT_NATIVE_CANDIDATE")
             candidates.append(c)
+            continue
+        if "receipt_construct" in item:
+            policy={"formation":{"base":"NONE","rules":[item]}}
+            policy_check(policy)
+            compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
+            if len(compiled)!=1:raise ValueError("DEVELOPMENT_RECEIPT_CONSTRUCT_UNMET")
+            candidates.append(compiled[0])
             continue
         if set(item)!={"offer","index","construct","augment"}:
             raise ValueError("DEVELOPMENT_INDEXED_DECISION_SHAPE")

@@ -136,6 +136,29 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/r21-h38/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/r21-h38/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/r21-h38/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_affective_history_h38.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_affective_history_h38.py' -v
+      - name: Receipt-bound private reconstitution compiler
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          python -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: 388e075eeada5101bba28a0c0ab165087565ff5a
+          path: ie-h40
+          persist-credentials: false
+      - name: Fixed H40 actual bounded adult and private reconstitution
+        working-directory: ie-h40/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_H40: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "388e075eeada5101bba28a0c0ab165087565ff5a"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/tests/test_inference_private_reconstitution_h40.py" tests/test_inference_private_reconstitution_h40.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h40/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h40/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

@@ -165,6 +165,94 @@ def select_private_comparison(policy,packet,actor):
             "private_rehearsal_companion_id":b["rehearsal_id"],
             "private_rehearsal_content":policy["meaning"]}
 
+# Current receipt constructors are distinct from a list of prospective
+# possibilities. They never produce an occurrence, perception or comparison.
+PRIVATE_RELATION_KINDS = frozenset(("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES",
+                                  "INHIBITS","SUPPRESSES","COMPETES"))
+RECEIPT_CONSTRUCTS = ("FOCAL_MEMORY","PRIVATE_COMPARISON_FORM")
+
+def receipt_construct_check(rule):
+    require(exact_keys(rule,("receipt_construct","augment"),("match",)),
+            "GEN_RECEIPT_RULE_SHAPE")
+    kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
+    require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
+    if kind=="FOCAL_MEMORY":
+        require(set(m)<={"counterpart_ref","encounter_kind"} and all(text(x,512) for x in m.values())
+                and exact_keys(v,("content","cue_terms")) and text(v["content"])
+                and type(v["cue_terms"]) is list and 1<=len(v["cue_terms"])<=12
+                and all(text(t,80) for t in v["cue_terms"]),"GEN_FOCAL_MEMORY_MEANING")
+        return
+    require(not m or set(m)=={"primary","companion"},"GEN_COMPARISON_FORM_MATCH")
+    if m:
+        comparison_match_check(m["primary"]);comparison_match_check(m["companion"])
+    require(exact_keys(v,("form","targets")),"GEN_COMPARISON_FORM_AUGMENT")
+    f=v["form"];targets=v["targets"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength","object"))
+            and text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and 1<=len(f["cues"])<=16
+            and all(text(t,80) for t in f["cues"])
+            and f.get("access","tacit") in ("tacit","articulated","controlled")
+            and ("object" not in f or text(f["object"]))
+            and ("strength" not in f or type(f["strength"]) in (int,float)
+                 and isfinite(f["strength"]) and 0<=f["strength"]<=1),
+            "GEN_COMPARISON_FORM_MEANING")
+    require(type(targets) is list and 1<=len(targets)<=8 and
+            all(exact_keys(t,("form_ref","relation")) and text(t["form_ref"],512)
+                and t["relation"] in PRIVATE_RELATION_KINDS for t in targets)
+            and len({(t["form_ref"],t["relation"]) for t in targets})==len(targets),
+            "GEN_COMPARISON_FORM_TARGETS")
+
+def receipt_construct_candidate(rule,packet):
+    kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
+    actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
+    if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
+    if kind=="FOCAL_MEMORY":
+        q=packet.get("historically_possible_focal_encounter_memory")
+        selection=e.get("own_practical_selection") or {}
+        chosen=selection.get("focal_encounter") or {}
+        if (type(q) is not dict or q.get("kind")!="MEMORY"
+                or q.get("content_requires_actor_local_semantic_proposal") is not True
+                or not text(q.get("focal_encounter_ref"),512)
+                or e.get("own_action")!="ORIENT" or chosen.get("actor")!=actor
+                or chosen.get("attention_id")!=q["focal_encounter_ref"] or not subset(chosen,m)):
+            return None
+        return {"kind":"MEMORY","focal_encounter_ref":q["focal_encounter_ref"],**detached(v)}
+    rec=packet.get("actual_private_rehearsal_analyst_only")
+    if (type(rec) is not dict or rec.get("actor")!=actor or rec.get("experience_ref")!=e["ref"]
+            or not text(rec.get("id"),512) or rec.get("location")!=e.get("location")
+            or not text(e.get("location")) or e.get("own_action")!="WAIT"):
+        return None
+    sources=rec.get("comparison_sources")
+    if type(sources) is not list or len(sources)!=2:return None
+    options=[x.get("option") for x in sources if type(x) is dict]
+    if len(options)!=2 or any(type(q) is not dict or q.get("actor")!=actor for q in options):return None
+    if m and not all(comparison_matches(q,m[key],actor) for q,key in zip(options,("primary","companion"))):
+        return None
+    if any(not text(q.get(k),512) for q in options for k in ("memory_ref","memory_event_ref","memory_experience_ref")):
+        return None
+    if any(options[0][k]==options[1][k] for k in ("memory_ref","memory_event_ref")):return None
+    # Use the exact already supplied analyst roster; no manufactured historical
+    # IDs and no archive reads. Older omitted episodes use the native escape.
+    episodes=packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[])
+    prior=[]
+    for q in options:
+        rows=[x for x in episodes if type(x) is dict and x.get("actor")==actor
+              and x.get("event_ref")==q["memory_event_ref"]
+              and x.get("experience_ref")==q["memory_experience_ref"]]
+        if len(rows)!=1 or not text(rows[0].get("id"),512):return None
+        prior.append(rows[0]["id"])
+    forms=packet.get("actor_forms",{})
+    refs=list(dict.fromkeys(t["form_ref"] for t in v["targets"]))
+    if type(forms) is not dict or any(r not in forms or type(forms[r]) is not dict
+            or forms[r].get("actor",actor)!=actor for r in refs):return None
+    form={**detached(v["form"]),"enables":[],"scope":{"locations":[e["location"]]}}
+    return {"kind":"ADD_FORM","form":form,
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":[],"prior_episode_refs":prior,
+                               "source_form_refs":refs,"private_comparison_ref":rec["id"]},
+            "source_links":[{"source_form_ref":t["form_ref"],"relation":t["relation"],
+                             "direction":"FROM_NEW_FORM"} for t in v["targets"]]}
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
     if "private_comparison" in policy:
@@ -245,7 +333,9 @@ def policy_check(policy):
             isinstance(formation["rules"],list) and len(formation["rules"])<=MAX_POLICY_ITEMS,
             "GEN_FORMATION_POLICY")
     for rule in formation["rules"]:
-        if exact_keys(rule,("private_construct","augment"),("match",)):
+        if "receipt_construct" in rule:
+            receipt_construct_check(rule)
+        elif exact_keys(rule,("private_construct","augment"),("match",)):
             kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
             require(isinstance(m,dict) and set(m)<={"private_affect_ref","possible_end_ref","possible_object"} and
                     all(text(x) for x in m.values()),"GEN_PRIVATE_CONSTRUCT_MATCH")
@@ -334,6 +424,7 @@ TYPED_FORMATION_OFFERS = {
                         "historically_possible_self_expression_affects","historically_possible_lived_affects"),
     "AFFECTIVE_MOTIF_ACQUISITION": ("historically_possible_affective_motifs",),
     "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
+    "RECONSTITUTIVE_EDGE_REVISION": ("historically_possible_reconstitutive_relation_revisions",),
     "ORDINARY_AFFECT_MEMORY": ("historically_possible_activity_affects",),
     "EXPRESSIVE_PRACTICE": ("historically_possible_expressive_practices",),
     "RECURRENT_WORK_ORIENTATION": ("historically_possible_recurrent_livelihood_orientation",),
@@ -638,6 +729,9 @@ def rich_meaning_check(kind,v):
                 type(v["new_relation"]) is str and v["new_relation"] in RELATIONS and
                 type(v["new_polarity"]) is str and v["new_polarity"] in POLARITIES,
                 "GEN_AFFECTIVE_MOTIF_MEANING")
+    elif kind=="RECONSTITUTIVE_EDGE_REVISION":
+        require(exact_keys(v,("new_relation",)) and v["new_relation"] in PRIVATE_RELATION_KINDS,
+                "GEN_RECONSTITUTIVE_EDGE_MEANING")
     elif kind=="ORDINARY_AFFECT_MEMORY":
         require(exact_keys(v,("content","cue_terms")) and text(v["content"])
                 and isinstance(v["cue_terms"],list) and 1<=len(v["cue_terms"])<=12
@@ -761,6 +855,20 @@ def rich_candidate(kind,q,v,packet=None):
             return None
         return {"kind":"REORGANIZE_RELATIONAL_MOTIF","motif_id":b["motif_ref"],
                 "affective_motif_revision_basis_ref":ref,**v}
+    if kind=="RECONSTITUTIVE_EDGE_REVISION":
+        e=packet.get("experience",{});actor=packet.get("actor",{}).get("id")
+        b=q.get("basis",{});receipt=b.get("current_receipt",{})
+        if (not text(actor) or e.get("actor")!=actor or b.get("actor")!=actor
+                or not text(e.get("ref"),512) or receipt.get("experience_ref")!=e["ref"]
+                or b.get("contexts")!=[e.get("location")] or not text(q.get("basis_ref"),512)
+                or not text(b.get("relation_ref"),512) or v["new_relation"] not in q.get("allowed_relations",[])
+                or v["new_relation"]==b.get("previous_relation")):return None
+        if "private_comparison_ref" in receipt:
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            if (rec.get("id")!=receipt["private_comparison_ref"] or rec.get("actor")!=actor
+                    or rec.get("experience_ref")!=e["ref"] or not rec.get("comparison_sources")):return None
+        return {"kind":"REVALUE_RELATION","relation_id":b["relation_ref"],
+                "reconstitution_basis_ref":q["basis_ref"],**v}
     if kind=="EXPRESSIVE_PRACTICE":
         return {"kind":"ACQUIRE_EXPRESSIVE_PRACTICE","basis":q["basis"],**v}
     if kind=="RECURRENT_WORK_ORIENTATION":
@@ -983,7 +1091,13 @@ class ConditionalPolicy:
                 elif packet.get("actual_private_rehearsal_analyst_only"):
                     self.routes["retrospective_no_qualified_revision"]+=1
             for rule in form["rules"]:
-                if "private_construct" in rule:
+                if "receipt_construct" in rule:
+                    candidate=receipt_construct_candidate(rule,packet)
+                    if candidate is not None:
+                        candidates.append(candidate)
+                        self.routes["receipt_"+rule["receipt_construct"].lower()]+=1
+                    else:self.routes["receipt_construct_unmet"]+=1
+                elif "private_construct" in rule:
                     kind=rule["private_construct"];v=rule["augment"];m=rule.get("match",{})
                     experience=packet.get("experience",{});sel=experience.get("own_practical_selection") or {}
                     rec=packet.get("actual_private_rehearsal_analyst_only")
