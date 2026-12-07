@@ -170,6 +170,7 @@ def passage(world,actors,days,processes=None):
     from .bodily_vulnerability import history as bodily_material_history
     bodily_material_history(world)
     product_terminal_refs=[x['ordinary_terminal_record']['id'] for x in world.get('material_objects',{}).values() if x.get('ordinary_terminal_record',{}).get('clock')==world['clock']]
+    occasion_refs=[x['id'] for x in world.get('ordinary_occasion_history',[]) if x['clock']==world['clock'] and x['operation']=='WINDOW_ELAPSED']
     lifecycle_refs=[x['id'] for x in world.get('institutional_lifecycle_history',[]) if x['clock']==world['clock']]
     household_refs=[x['id'] for x in world.get('household_support_history',[]) if x['clock']==world['clock'] and x['kind']=='STANDING_CASH_SETTLEMENT']
     supply_refs=[x['id'] for x in world.get('institutional_supply_history',[]) if x['clock']==world['clock']]
@@ -180,6 +181,7 @@ def passage(world,actors,days,processes=None):
        'start':start,'end':world['clock'],'resolution':'AGGREGATE_MODELED',
        'processes':effective_processes,
        **({'household_support_settlement_refs':household_refs} if household_refs else {}),
+       **({'ordinary_occasion_elapsed_refs':occasion_refs} if occasion_refs else {}),
        **({'ordinary_product_terminal_refs':product_terminal_refs} if product_terminal_refs else {}),
        **({'institutional_lifecycle_transition_refs':lifecycle_refs} if lifecycle_refs else {}),
        **({'structurally_withheld_processes':copy(allocation_receipt['structurally_withheld_processes'])}
