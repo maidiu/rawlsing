@@ -1,0 +1,32 @@
+name: SRC01 exact source-static entrance recovery
+on:
+  push:
+    branches: ['golddust/src01-a-r157-exact-entrance-r3']
+permissions:
+  contents: read
+jobs:
+  exact-entrance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f12c84d3ecff502a35aeb8dcba1692527fef9b8b
+          fetch-depth: 1
+      - name: Recover exact historical configuration and runtime code
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/src01-entrance"
+          git fetch --depth=1 origin 1924499ef52403a0f331b8aff9b7c7eff99bf1e2
+          git show 1924499ef52403a0f331b8aff9b7c7eff99bf1e2:rawlsing_next/source_configuration/data/SRC01/SRC01.config.json > "$RUNNER_TEMP/src01-entrance/SRC01.parent.json"
+          echo "e3f9d1c4393357361dc8f601e3e89fc7d60f6da88156d58866dff628131ae584  $RUNNER_TEMP/src01-entrance/SRC01.parent.json" | sha256sum -c -
+          echo "41de859f223a33561d0968ec54f473cba6f942220f42344975123f0298e6fa4a  rawlsing_next/pre553_source_mapping_metadata.py" | sha256sum -c -
+          git rev-parse HEAD > "$RUNNER_TEMP/src01-entrance/HEAD.txt"
+          git ls-files -z rawlsing_next tools | python -c 'import sys; b=sys.stdin.buffer.read().split(b"\0"); sys.stdout.buffer.write(b"\0".join(x for x in b if x.endswith(b".py") and b"/data/" not in x)+b"\0")' | tar --null -T - -czf "$RUNNER_TEMP/src01-entrance/runtime-python.tar.gz"
+          sha256sum "$RUNNER_TEMP/src01-entrance/"* 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src01-exact-parent-and-runtime
+          path: ${{ runner.temp }}/src01-entrance
+          retention-days: 3
