@@ -356,7 +356,9 @@ def material_objects_present(world,location):
     objects=[x for x in world.get('material_objects',{}).values()
         if type(x) is dict and x.get('location')==location
         and x.get('visible') is True and type(x.get('id')) is str]
-    for obj in objects:validate_artifact_custody(world,obj)
+    for obj in objects:
+        validate_artifact_custody(world,obj)
+        if 'ordinary_handling' in obj:ordinary_object_state(world,obj)
     return sorted(objects,key=lambda x:x['id'])
 
 
@@ -507,6 +509,214 @@ def projected_material_condition(condition,days):
             or not 0<=condition<=1 or type(days) is not int or days<0):
         raise ValueError('MATERIAL_AGING_INVALID_CONDITION')
     return round(max(0,condition-.0005*days),5)
+
+
+# Bounded objective visual qualities of ordinary objects. These are not
+# semantic labels, personal valuations, or automatically recognized kinds.
+_SURFACE_DOMAINS={
+    'hue':frozenset(('red','yellow','blue','green','brown','grey','white','black')),
+    'contour':frozenset(('round','angular','elongated','irregular')),
+    'pattern':frozenset(('plain','striped','spotted','mottled')),
+}
+
+ORDINARY_OBJECT_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
+
+
+def _surface_features(features):
+    if (type(features) is not dict or not features or set(features)-set(_SURFACE_DOMAINS)
+            or any(type(v) is not str or v not in _SURFACE_DOMAINS[k] for k,v in features.items())):
+        raise ValueError('INVALID_ORDINARY_MATERIAL_SURFACE')
+    return features
+
+
+def _ordinary_surfaces(world,site):
+    rows=world.get('sites',{}).get(site,{}).get('ordinary_surfaces',[])
+    if (type(rows) is not list or any(type(x) is not str or not x or len(x)>80 for x in rows)
+            or len(set(rows))!=len(rows)):
+        raise ValueError('INVALID_ORDINARY_SITE_SURFACES')
+    return rows
+
+
+def _ordinary_contract(world,obj):
+    """An optional physical object constitution, independent of the visitor.
+
+    Fixed faces and initial arrangement are authored material premises. A
+    visible face is not the whole object. This is not a grant of title or
+    mastery, and an ordinary object is never substituted for a loan artifact.
+    """
+    c=obj.get('ordinary_handling')
+    if c is None:return None
+    if (type(c) is not dict or set(c)!={'source_ref','initial','faces','participants','destinations'}
+            or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' or obj.get('grade')!=GRADE
+            or type(obj.get('owner')) is not str or 'custody_history' in obj
+            or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
+            or type(c['faces']) is not list or not 2<=len(c['faces'])<=8
+            or type(c['participants']) is not list or type(c['destinations']) is not list):
+        raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
+    for key in ('participants','destinations'):
+        vals=c[key]
+        if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
+            raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
+    for face in c['faces']:_surface_features(face)
+    if len({digest(face) for face in c['faces']})!=len(c['faces']):
+        raise ValueError('DUPLICATE_ORDINARY_OBJECT_FACE')
+    for dest in c['destinations']:
+        if not _ordinary_surfaces(world,dest):raise ValueError('INVALID_ORDINARY_OBJECT_DESTINATION')
+    start=c['initial']
+    if (type(start) is not dict or set(start)!={'location','surface','face'}
+            or start['location'] not in c['destinations']
+            or start['surface'] not in _ordinary_surfaces(world,start['location'])
+            or type(start['face']) is not int or not 0<=start['face']<len(c['faces'])):
+        raise ValueError('INVALID_ORDINARY_OBJECT_INITIAL_STATE')
+    return c
+
+
+def _ordinary_next(world,c,prior,operation,target):
+    state=copy(prior)
+    if operation=='TURN_OBJECT' and target is None:
+        state['face']=(state['face']+1)%len(c['faces'])
+    elif operation=='PLACE_OBJECT' and target in _ordinary_surfaces(world,state['location']) and target!=state['surface']:
+        state['surface']=target
+    elif operation=='CARRY_OBJECT' and target in c['destinations'] and target!=state['location']:
+        state['location']=target;state['surface']=_ordinary_surfaces(world,target)[0]
+    else:return None
+    return state
+
+
+def ordinary_object_state(world,obj):
+    """Replay the existing object-local material history and exact occurrences.
+
+    No new ledger/store. Current state is a cache, not an authority. Previously
+    recorded acts are distinct from current access, and passive weathering is
+    left with the incumbent material wear owner.
+    """
+    c=_ordinary_contract(world,obj)
+    if c is None:return None
+    if world.get('material_objects',{}).get(obj.get('id'))!=obj:
+        raise ValueError('ORDINARY_OBJECT_IDENTITY_MISMATCH')
+    prior=copy(c['initial']);clock=-1;seen=set()
+    rows=obj.get('ordinary_handling_history',[])
+    if type(rows) is not list:raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
+    for row in rows:
+        if (type(row) is not dict or set(row)!={'id','clock','participant','participant_kind','object_ref',
+                'operation','target','contract_digest','before','after','human_event_ref'}):
+            raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
+        ident=row['id'];body={k:v for k,v in row.items() if k!='id'}
+        if (type(row['clock']) is not int or not clock<row['clock']<=world['clock'] or ident in seen
+                or ident!=stable_id('ordinary_object_act',body) or row['object_ref']!=obj['id']
+                or row['contract_digest']!=digest(c) or row['participant'] not in c['participants']
+                or row['before']!=prior or row['operation'] not in ORDINARY_OBJECT_ACTIONS
+                or _ordinary_next(world,c,prior,row['operation'],row['target'])!=row['after']):
+            raise ValueError('INVALID_ORDINARY_OBJECT_HISTORY')
+        if row['participant_kind']=='ACTOR':
+            actual=[e for e in world.get('public_history',[]) if e.get('ordinary_object_act_ref')==ident
+                and e.get('actor')==row['participant'] and e.get('action')==row['operation']
+                and e.get('target')==row['target'] and e.get('object_ref')==obj['id']
+                and e.get('clock')==row['clock'] and e.get('status')=='PERFORMED']
+            if row['human_event_ref'] is not None or len(actual)!=1:
+                raise ValueError('ORDINARY_OBJECT_ACTUAL_SOURCE_MISSING')
+        elif row['participant_kind']=='HUMAN':
+            actual=[e for e in world.get('neighbor_user_events',[]) if e.get('ordinary_object_act_ref')==ident
+                and e.get('user')==row['participant'] and e.get('operation')==row['operation']
+                and e.get('target_object_ref')==obj['id'] and e.get('event_ref')==row['human_event_ref']
+                and e.get('clock')==row['clock'] and e.get('status')=='PERFORMED'
+                and e.get('ordinary_object_target')==row['target']]
+            if type(row['human_event_ref']) is not str or len(actual)!=1:
+                raise ValueError('ORDINARY_OBJECT_ACTUAL_SOURCE_MISSING')
+        else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
+        prior=copy(row['after']);clock=row['clock'];seen.add(ident)
+    if obj.get('ordinary_state',c['initial'])!=prior or obj.get('location')!=prior['location']:
+        raise ValueError('ORDINARY_OBJECT_STATE_CACHE_MISMATCH')
+    return prior
+
+
+def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
+    """Current bounded opportunities, not an automatic motive or permission elsewhere."""
+    c=_ordinary_contract(world,obj)
+    if c is None:return []
+    state=ordinary_object_state(world,obj)
+    if (state['location']!=location or obj.get('visible') is not True
+            or participant not in c['participants']):return []
+    return [('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
+            if x!=state['surface']]+[('CARRY_OBJECT',x) for x in c['destinations']
+            if x!=location and x in known_sites]
+
+
+def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
+    """Actual finite physical change; all effects in the incumbent transaction.
+
+    The caller separately owns bodily eligibility, human authorship, sensory
+    access, site ingress and structural material restrictions. This owner
+    qualifies the object, current location, granted use and real state change.
+    """
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason,'receipt':None}
+    obj=world.get('material_objects',{}).get(object_ref)
+    if type(obj) is not dict or operation not in ORDINARY_OBJECT_ACTIONS:return blocked('NO_ORDINARY_OBJECT')
+    c=_ordinary_contract(world,obj)
+    if c is None:return blocked('NO_ORDINARY_OBJECT_CONTRACT')
+    prior=ordinary_object_state(world,obj)
+    if (prior['location']!=location or obj.get('visible') is not True
+            or participant not in c['participants']):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
+    if kind=='ACTOR':
+        if world.get('positions',{}).get(participant)!=location or human_event_ref is not None:
+            raise ValueError('INVALID_ORDINARY_OBJECT_ACTOR')
+    elif kind=='HUMAN':
+        row=world.get('neighbor_users',{}).get(participant,{})
+        if row.get('present') is not True or row.get('location')!=location or type(human_event_ref) is not str:
+            raise ValueError('INVALID_ORDINARY_OBJECT_HUMAN')
+    else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
+    after=_ordinary_next(world,c,prior,operation,target)
+    if after is None:return blocked('NO_ORDINARY_OBJECT_CHANGE_AVAILABLE')
+    row={'clock':world['clock']+1,'participant':participant,'participant_kind':kind,
+         'object_ref':object_ref,'operation':operation,'target':target,'contract_digest':digest(c),
+         'before':prior,'after':after,'human_event_ref':human_event_ref}
+    row['id']=stable_id('ordinary_object_act',row)
+    obj.setdefault('ordinary_handling_history',[]).append(row)
+    obj['ordinary_state']=copy(after);obj['location']=after['location']
+    return {'status':'PERFORMED','outcome':'ORDINARY_OBJECT_CHANGED','receipt':copy(row),
+            'visible_features':copy(c['faces'][after['face']]),'visible_surface':after['surface']}
+
+
+def ordinary_surface(world,obj,*,close=False):
+    """One material surface read by both participants; no invented object.
+
+    The optional authored physical tuple belongs to the existing material
+    object, not a scenario-specific stimulus or actor memory. A glance
+    distinguishes hue/contour; close inspection also distinguishes pattern.
+    Unspecified qualities stay unknown. No automatic recognition/pleasure.
+    """
+    if 'ordinary_handling' in obj:
+        state=ordinary_object_state(world,obj)
+        features=obj['ordinary_handling']['faces'][state['face']]
+    elif 'surface_features' in obj:features=obj['surface_features']
+    else:return {}
+    ref=obj.get('id')
+    if (type(ref) is not str or world.get('material_objects',{}).get(ref)!=obj
+            or obj.get('visible') is not True or obj.get('grade')!=GRADE
+            or type(obj.get('condition')) not in (int,float) or not 0<=obj['condition']<=1
+            or obj.get('kind') not in ('WORKED_MATERIAL_ARTIFACT','ORDINARY_MATERIAL_OBJECT')
+            or type(features) is not dict or not features or set(features)-set(_SURFACE_DOMAINS)
+            or any(type(v) is not str or v not in _SURFACE_DOMAINS[k] for k,v in features.items())):
+        raise ValueError('INVALID_ORDINARY_MATERIAL_SURFACE')
+    return {k:features[k] for k in ('hue','contour','pattern') if k in features and (close or k!='pattern')}
+
+def ordinary_surface_tags(features):
+    return ['material_surface:'+k+':'+v for k,v in features.items()]
+
+def ordinary_surface_text(features):
+    return ', '.join(k+' '+v for k,v in features.items())
+
+def ordinary_actor_visual_access(world,actor,location):
+    """Use existing sourcefree geometry if present; retain legacy local access otherwise."""
+    if actor['body']['sensor']<.05 or world.get('positions',{}).get(actor['id'])!=location:return False
+    from .world import site_environment_at,effective_site_sensory_conditions
+    environment=site_environment_at(world,location)
+    if environment is not None and environment['light']!='lit':return False
+    source=world.get('neighbor_sensory_source')
+    if source is None:return True
+    row=effective_site_sensory_conditions(world,location,source.get('actor_conditions',{}).get(actor['id'],{}))
+    return (source.get('grade')=='SOURCEFREE_TEST_ONLY' and row.get('visual') is True
+            and row.get('light')=='lit' and row.get('sightline')=='unobstructed')
 
 
 def apparent_material_condition(condition):
@@ -811,6 +1021,8 @@ def settle_artifact_custody(world,actors,attempt,location):
         elif op=='CARRY_ARTIFACT':
             if target==location or target not in contractual['destinations'] or ((now>deadline or return_only) and target!=origin):
                 return denied('ARTIFACT_DESTINATION_NOT_AUTHORIZED')
+            from .ordinary_mobility import route_available
+            if not route_available(world,location,target,'OBJECT')[0]:return denied('OBJECTIVE_ROUTE_UNAVAILABLE')
             if evaluate_material_conjunction(world,aid,location,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED'):
                 return denied('ARTIFACT_CARRIER_CANNOT_MOVE')
             site=world['sites'][target]
@@ -828,6 +1040,9 @@ def settle_artifact_custody(world,actors,attempt,location):
     obj.setdefault('custody_history',[]).append(row)
     if op=='ACCEPT_ARTIFACT_LOAN':obj['possessor']=borrower
     elif op=='CARRY_ARTIFACT':
+        from .ordinary_mobility import route_available,record_crossing
+        edge=route_available(world,location,dest,'OBJECT')[1]
+        if edge is not None:record_crossing(world,aid,location,dest,'OBJECT',edge)
         obj['location']=dest;world['positions'][aid]=dest;actors[aid]['location']=dest
     elif op=='RETURN_ARTIFACT_LOAN':obj['possessor']=obj['owner']
     world.setdefault('material_claims',[]).append({'kind':'ARTIFACT_CUSTODY','clock':now,

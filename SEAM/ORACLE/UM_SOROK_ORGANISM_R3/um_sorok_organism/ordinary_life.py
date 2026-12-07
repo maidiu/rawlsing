@@ -162,9 +162,12 @@ def passage(world,actors,days,processes=None):
     # The world changes independently of narrated or actor-initiated
     # microevents. Do not manufacture a daily series of fictitious repairs.
     material_wear=advance_material_wear(world,days,start)
+    from .world import site_environment_interval
+    environmental_duration=site_environment_interval(world,start,start+days)
     world['clock']+=days
     from .institutional_reproduction import settle_finite_hall_window
     settle_finite_hall_window(world)
+    supply_refs=[x['id'] for x in world.get('institutional_supply_history',[]) if x['clock']==world['clock']]
     from .continuity_clock import settle_human_offer_deadlines, settle_meeting_deadlines
     elapsed_human_windows=settle_human_offer_deadlines(world)
     elapsed_meetings=settle_meeting_deadlines(world)
@@ -183,6 +186,9 @@ def passage(world,actors,days,processes=None):
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
        'wage_period_refs':allocation_receipt['wage_period_refs'],
+       **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
+       **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}
+          if allocation_receipt.get('food_production_period_refs') else {}),
        'material_feeding_period_refs':allocation_receipt[
            'material_feeding_period_refs'],
        'material_feeding_shortfall_refs':allocation_receipt[
@@ -203,6 +209,7 @@ def passage(world,actors,days,processes=None):
        **({'material_reproduction_settlement_limits':renewal} if renewal else {}),
        'actor_time_claims':allocation_receipt['actor_hour_claims_per_day'],
        'material_object_condition_process_refs':[r['id'] for r in material_wear],
+       **({'ordinary_environment_durations':environmental_duration} if environmental_duration else {}),
        'qualified_aggregate_practice_refs':practice_evidence,
        'supported_practice_doses':copy(dose_receipts),
        'cannot_warrant':'UNRECORDED_SPECIFIC_OCCURRENCE',
