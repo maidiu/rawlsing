@@ -293,7 +293,7 @@ def _practice_charter(world):
         raise ValueError('PRACTICE_OPENING_CAPACITY_CHARTER_MISMATCH')
     if c is None:return None
     required={'id','source_ref','duration_ticks'}
-    optional={'material_minimum_condition','concurrent_places','reassign_station_within_place'}
+    optional={'material_minimum_condition','concurrent_places','reassign_station_within_place','collective_capacity','exclusive_material_stations'}
     if (type(c) is not dict or not required<=set(c) or set(c)-required-optional
             or ('concurrent_places' in c and
                 (type(c['concurrent_places']) is not int or not 1<=c['concurrent_places']<=64))
@@ -308,6 +308,18 @@ def _practice_charter(world):
             or type(c['duration_ticks']) is not int or not 1<=c['duration_ticks']<=3650
             or board.get('controls')!='hall'):
         raise ValueError('PRACTICE_OPENING_UNQUALIFIED_CHARTER')
+    if 'collective_capacity' in c:
+        expansion=c['collective_capacity']
+        petition=finite_hall_procedure(world)
+        if (type(expansion) is not dict or set(expansion)!={'procedure_ref','extra_places'}
+                or 'concurrent_places' not in c or petition is None
+                or expansion['procedure_ref']!=petition['id']
+                or type(expansion['extra_places']) is not int
+                or not 1<=expansion['extra_places']<=64-c['concurrent_places']):
+            raise ValueError('PRACTICE_OPENING_UNQUALIFIED_COLLECTIVE_CAPACITY')
+    if 'exclusive_material_stations' in c and (c['exclusive_material_stations'] is not True or
+            not {'material_minimum_condition','concurrent_places','collective_capacity'}<=set(c)):
+        raise ValueError('PRACTICE_OPENING_UNQUALIFIED_EXCLUSIVE_STATIONS')
     members=board.get('members')
     if type(members) is not list or any(type(x) is not str or not x for x in members):
         raise ValueError('PRACTICE_OPENING_INVALID_MEMBER_ROSTER')
@@ -355,11 +367,12 @@ def _station_basis(world,learner,ref,before_clock,inspection_clock=None):
             'station_inspection_clock':at,'station_inspection_cue_ref':signs[0]['id']}
 
 
-def _opening_identity(world,c,actor,support,start,station,*,replaces=None,end=None):
+def _opening_identity(world,c,actor,support,start,station,*,replaces=None,end=None,collective=None):
     basis={'world':world['id'],'procedure':c['id'],'source':c['source_ref'],
         'learner':actor,'supporter':support,'clock':start,**station}
     if 'concurrent_places' in c:basis['capacity_policy']=c
     if replaces is not None:basis.update(replaces_opening_ref=replaces,effective_until=end)
+    if collective is not None:basis.update(collective_policy_ref=collective,effective_until=end)
     return stable_id('actual_hall_practice_opening',basis)
 
 
@@ -391,6 +404,7 @@ def _practice_opening_operative_ends(rows,c):
                 or old['actor']!=row['actor']
                 or not old['effective_from']<row['effective_from']<=old['effective_until']
                 or old['effective_until']!=row['effective_until']
+                or old.get('collective_policy_ref')!=row.get('collective_policy_ref')
                 or old['station_object_ref']==row['station_object_ref']):
             raise ValueError('PRACTICE_OPENING_INVALID_STATION_SUCCESSION')
         replaced.add(ref)
@@ -412,6 +426,10 @@ def _qualified_practice_opening_rows(world,c,actor=None):
           and (limited or r.get('actor')==actor)
           and (limited or (r.get('field')==PRACTICE_OPENING_FIELD
                and r.get('value')==c['id'] and r.get('procedure_source_ref')==c['source_ref']))]
+    # Reuse the existing independently settled finite petition history. A
+    # public opening is not itself a personal practice grant. Only an explicit
+    # charter may make a bounded surplus of places available during that round.
+    policies={p['id']:p for p in finite_hall_state(world)['openings']} if 'collective_capacity' in c else {}
     for r in rows:
         learner=r.get('actor')
         if limited and (type(learner) is not str or not learner
@@ -431,11 +449,18 @@ def _qualified_practice_opening_rows(world,c,actor=None):
         if ('replaces_opening_ref' in r and (not c.get('reassign_station_within_place') or
                 type(replaces) is not str or not replaces)):
             raise ValueError('PRACTICE_OPENING_INVALID_STATION_SUCCESSION')
+        collective=r.get('collective_policy_ref')
+        policy=policies.get(collective) if type(collective) is str else None
+        if 'collective_policy_ref' in r and (policy is None or type(start) is not int
+                or type(end) is not int or not policy['effective_from']<=start<=end<=policy['effective_until']):
+            raise ValueError('PRACTICE_OPENING_INVALID_COLLECTIVE_BASIS')
+        expected_end=(min(start+c['duration_ticks']-1,policy['effective_until']) if policy
+                      else start+c['duration_ticks']-1) if type(start) is int else None
         if (type(start) is not int or type(end) is not int or start<1 or end<start
-                or (replaces is None and end!=start+c['duration_ticks']-1)
+                or (replaces is None and end!=expected_end)
                 or type(support) is not str or support==learner
                 or r.get('source_ref')!=r.get('id')
-                or r.get('id')!=_opening_identity(world,c,learner,support,start,station,replaces=replaces,end=end)):
+                or r.get('id')!=_opening_identity(world,c,learner,support,start,station,replaces=replaces,end=end,collective=collective)):
             raise ValueError('PRACTICE_OPENING_INVALID_ACTUAL_RECORD')
         # The position record must retain the actual relation and event that
         # produced it. An ordinary authored RECORDED_POSITION is not this
@@ -468,18 +493,36 @@ def _qualified_practice_opening_rows(world,c,actor=None):
         ends=_practice_opening_operative_ends(rows,c)
         changes=[]
         for r in rows:
-            changes.extend(((r['effective_from'],1,r['actor']),
-                            (ends[r['id']]+1,-1,r['actor'])))
-        occupied=set()
-        for _,delta,learner in sorted(changes):
+            changes.extend(((r['effective_from'],1,r['actor'],r.get('collective_policy_ref','')),
+                            (ends[r['id']]+1,-1,r['actor'],r.get('collective_policy_ref',''))))
+        occupied={}
+        for _,delta,learner,collective in sorted(changes):
             if delta<0:
                 if learner not in occupied:raise ValueError('PRACTICE_OPENING_CAPACITY_INVALID_INTERVAL')
-                occupied.remove(learner)
+                if occupied.pop(learner)!=collective:raise ValueError('PRACTICE_OPENING_CAPACITY_INVALID_INTERVAL')
             else:
                 if learner in occupied:raise ValueError('PRACTICE_OPENING_CAPACITY_OVERLAPPING_LEARNER')
-                occupied.add(learner)
-                if len(occupied)>c['concurrent_places']:
+                occupied[learner]=collective
+                limit=c['collective_capacity']['extra_places'] if collective else c['concurrent_places']
+                if sum(ref==collective for ref in occupied.values())>limit:
                     raise ValueError('PRACTICE_OPENING_CAPACITY_OVERALLOCATED')
+        if c.get('exclusive_material_stations'):
+            # A station is a finite material means across ALL legal pools.
+            # Retained but inactive predecessors do not reserve it forever.
+            # A worn or unused station still belongs to its current tenure.
+            station_changes=[]
+            for r in rows:
+                station_changes.extend(((r['effective_from'],1,r['station_object_ref'],r['id']),
+                    (ends[r['id']]+1,-1,r['station_object_ref'],r['id'])))
+            stations={}
+            for _,delta,ref,opening in sorted(station_changes):
+                if delta<0:
+                    if stations.pop(ref,None)!=opening:
+                        raise ValueError('PRACTICE_OPENING_STATION_HISTORY_MISMATCH')
+                else:
+                    if ref in stations:
+                        raise ValueError('PRACTICE_OPENING_MATERIAL_STATION_OVERALLOCATED')
+                    stations[ref]=opening
     return rows
 
 
@@ -534,7 +577,7 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
     active=_active_practice_rows(rows,c,start)
     own=[r for r in active if r['actor']==aid]
     if len(own)>1:raise ValueError('PRACTICE_OPENING_AMBIGUOUS_ACTIVE_RECORD')
-    replaces=None
+    replaces=None;collective=None
     if own:
         # Reassignment is itself another actual independently settled
         # cultural act under an explicit charter. It cannot renew tenure,
@@ -542,8 +585,13 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
         if (not c.get('reassign_station_within_place') or
                 principal.object_ref==own[0].get('station_object_ref')):return None
         replaces=own[0]['id'];end=own[0]['effective_until']
-    elif 'concurrent_places' in c and len(active)>=c['concurrent_places']:
-        return None
+        collective=own[0].get('collective_policy_ref')
+    elif 'concurrent_places' in c and sum('collective_policy_ref' not in r for r in active)>=c['concurrent_places']:
+        if 'collective_capacity' not in c:return None
+        policy=finite_hall_state(world)['active']
+        if (not policy or start>policy['effective_until'] or
+                sum(r.get('collective_policy_ref')==policy['id'] for r in active)>=c['collective_capacity']['extra_places']):return None
+        collective=policy['id'];end=min(end,policy['effective_until'])
     # Legacy unbounded and ordinary fixed charters retain their old policy
     # against renewal while the existing grant is still current.
     if not c.get('reassign_station_within_place') and any(
@@ -563,7 +611,15 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
         condition=_material_condition(world,location,{'kind':'MATERIAL_OBJECT_CONDITION',
             'object_ref':station['station_object_ref'],'minimum_condition':c['material_minimum_condition']})
         if condition[0]!='MET':return None
-    ref=_opening_identity(world,c,aid,support,start,station,replaces=replaces,end=end)
+    if c.get('exclusive_material_stations') and any(
+            r['station_object_ref']==station['station_object_ref'] and r['actor']!=aid
+            for r in active):
+        # Agreement and actual cooperation cannot duplicate a material means.
+        # No debt, stock, ownership or permission is fabricated here. A new
+        # station must be produced by the existing material owner or become
+        # available through actual tenure expiry/reassignment.
+        return None
+    ref=_opening_identity(world,c,aid,support,start,station,replaces=replaces,end=end,collective=collective)
     row={'id':ref,'kind':PRACTICE_OPENING_KIND,'actor':aid,'field':PRACTICE_OPENING_FIELD,
          'value':c['id'],'source_ref':ref,'procedure_source_ref':c['source_ref'],
          'support_actor':support,'effective_from':start,'effective_until':end,
@@ -572,6 +628,7 @@ def recognize_actual_practice_opening(world,actors,principal,partner,location):
     if 'concurrent_places' in c:
         row['capacity_policy']=dict(c)
     if replaces is not None:row['replaces_opening_ref']=replaces
+    if collective is not None:row['collective_policy_ref']=collective
     if any(r.get('id')==ref for r in world.get('positioned_material_records',[])):
         raise ValueError('PRACTICE_OPENING_DUPLICATE_SOURCE')
     world.setdefault('positioned_material_records',[]).append(row)

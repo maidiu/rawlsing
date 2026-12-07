@@ -310,8 +310,11 @@ class InferenceProfile:
     blind_scaffold: bool = False
     checkpoint_principal_policy: bool = False
     checkpoint_context_reuse: bool = False
+    checkpoint_situated_reuse: bool = False
 
     def __post_init__(self):
+        if type(self.checkpoint_situated_reuse) is not bool:
+            raise ValueError("HANDOFF_CHECKPOINT_SITUATED_REUSE_FLAG")
         if type(self.checkpoint_context_reuse) is not bool:
             raise ValueError("HANDOFF_CHECKPOINT_CONTEXT_REUSE_FLAG")
         if type(self.checkpoint_principal_policy) is not bool or (self.checkpoint_principal_policy and not self.checkpoint_scaffold):
@@ -520,11 +523,193 @@ def _checkpoint_reference_value(request, ref):
     return target,value
 
 
+
+# R13: named, same-actor, same-current-situation transport sharing. These
+# are the exact native producer relations in constitution.compose and
+# practical_difference.practical_alternatives, not new psychological rules.
+_SITUATED_WIRE_RULES = (
+    "\nSAME-CALL SITUATED REFERENCES (historical analyst packet only): within "
+    "each actor_contexts entry, current_situated.candidate_actions retain their "
+    "order and all alternatives. A project_courses row containing "
+    '{"project_id":ID,"$project_course":true} means the full AVAILABLE_PURPOSE_NOT_SELECTED_INTENT '
+    "course for the unique matching projects row: project_id=id, object, "
+    "motive_hypothesis=motive (default UNKNOWN), priority (default 0.5), "
+    "recruitment_basis (default []), course_grade=AVAILABLE_PURPOSE_NOT_SELECTED_INTENT. "
+    'A practical alternative recruitment_pressures={"$option_pressures":true} '
+    "copies the enclosing action's basis as historic_form_or_project_basis, "
+    "psychodynamic_status (default UNQUALIFIED), opposed_currents (default {}), "
+    "support_currents (default []), not_a_transparent_self_account=true. "
+    'For any {"$situated_value":N} in a candidate action or its practical alternative, '
+    "read the exact value at index N in this SAME actor's situated_wire_values; "
+    "the entry names the original field. Do not confuse actors, phases, "
+    "projects, distinct practical alternatives, rights, or selected purpose. "
+    "All values are present in this packet; these references confer no new "
+    "access, inference, admission, action, world change or memory."
+)
+_SITUATED_MARKERS=frozenset(("$project_course","$option_pressures","$situated_value","situated_wire_values"))
+_SITUATED_SHARED_FIELDS=frozenset((
+    "anticipated_difference","course_historical_currents","course_affective_organizations",
+    "acquired_object_orientations","situated_component_facility","practical_exercise_sources",
+    "historical_support_statuses","practical_aggregate_sources","basis","support_currents",
+    "opposed_currents","practical_objects","motive_hypotheses","recruitment_pressures",
+))
+
+def _situated_reserved(value):
+    if type(value) is dict:
+        return bool(set(value)&_SITUATED_MARKERS) or any(_situated_reserved(v) for v in value.values())
+    if type(value) is list:return any(_situated_reserved(v) for v in value)
+    return False
+
+def _situated_options(actor):
+    situated=actor.get("current_situated")
+    if type(situated) is not dict:return []
+    actions=situated.get("candidate_actions",[])
+    if type(actions) is not list or any(type(a) is not dict for a in actions):
+        raise ValueError("SITUATED_REFERENCE_ACTIONS")
+    for action in actions:
+        for field in ("project_courses","practical_alternatives"):
+            rows=action.get(field,[])
+            if type(rows) is not list or any(type(r) is not dict for r in rows):
+                raise ValueError("SITUATED_REFERENCE_ROWS")
+    return actions
+
+def _situated_project_course(actor,ident):
+    projects=actor.get("projects",[])
+    if type(ident) is not str or type(projects) is not list:
+        raise ValueError("SITUATED_REFERENCE_PROJECT")
+    matches=[p for p in projects if type(p) is dict and p.get("id")==ident]
+    if len(matches)!=1 or "object" not in matches[0]:
+        raise ValueError("SITUATED_REFERENCE_PROJECT")
+    p=matches[0]
+    return {"project_id":ident,"object":p["object"],
+            "motive_hypothesis":p.get("motive","UNKNOWN"),"priority":p.get("priority",.5),
+            "recruitment_basis":copy(p.get("recruitment_basis",[])),
+            "course_grade":"AVAILABLE_PURPOSE_NOT_SELECTED_INTENT"}
+
+def _situated_pressures(action):
+    return {"historic_form_or_project_basis":copy(action.get("basis",[])),
+            "psychodynamic_status":action.get("psychodynamic_status","UNQUALIFIED"),
+            "opposed_currents":copy(action.get("opposed_currents",{})),
+            "support_currents":copy(action.get("support_currents",[])),
+            "not_a_transparent_self_account":True}
+
+def _situated_slots(actions):
+    # Only direct, named fields on same-phase action/alternative records.
+    # No arbitrary subtree interning, no cross-actor or previous-event reuse.
+    for action in actions:
+        for row in [action,*action.get("practical_alternatives",[])]:
+            for field in sorted(_SITUATED_SHARED_FIELDS&set(row)):
+                yield row,field
+
+def _situated_n(value):return len(canonical(value).encode("utf-8"))
+
+def _compile_situated_actor(actor):
+    actions=_situated_options(actor)
+    if not actions:return 0
+    count=0
+    for action in actions:
+        for i,row in enumerate(action.get("project_courses",[])):
+            ident=row.get("project_id")
+            try:expected=_situated_project_course(actor,ident)
+            except ValueError:continue
+            ref={"project_id":ident,"$project_course":True}
+            if canonical(row)==canonical(expected) and _situated_n(row)>_situated_n(ref):
+                action["project_courses"][i]=ref;count+=1
+        for alt in action.get("practical_alternatives",[]):
+            expected=_situated_pressures(action)
+            ref={"$option_pressures":True}
+            if ("recruitment_pressures" in alt
+                    and canonical(alt["recruitment_pressures"])==canonical(expected)
+                    and _situated_n(expected)>_situated_n(ref)):
+                alt["recruitment_pressures"]=ref;count+=1
+    # Store a repeated *whole named value* once, if the local representation
+    # is strictly smaller. Shared values are literal and never refer to others.
+    groups={}
+    for row,field in _situated_slots(actions):
+        value=row[field]
+        if type(value) not in (dict,list,str) or _situated_reserved(value):continue
+        encoded=canonical(value)
+        if len(encoded.encode("utf-8"))<96:continue
+        groups.setdefault((field,encoded),[]).append((row,field))
+    bank=[]
+    for (field,encoded),slots in groups.items():
+        if len(slots)<2:continue
+        value=slots[0][0][field]
+        entry={"field":field,"value":copy(value)}
+        ref={"$situated_value":len(bank)}
+        if len(slots)*(_situated_n(value)-_situated_n(ref))<=_situated_n(entry)+1:continue
+        bank.append(entry)
+        for row,key in slots:row[key]=copy(ref);count+=1
+    if bank:actor["situated_wire_values"]=bank
+    return count
+
+def compile_checkpoint_situated_references(request):
+    """Optional same-call lossless representation, never new native context."""
+    if "checkpoint_situated_references" in request:
+        raise ValueError("SITUATED_REFERENCE_ALREADY_PROJECTED")
+    actors=request["context"].get("actor_contexts",{})
+    if type(actors) is not dict or any(type(a) is not dict for a in actors.values()):
+        raise ValueError("SITUATED_REFERENCE_ROSTER")
+    # User/actor text is evidence, not an escape into the compiler grammar.
+    if any(_situated_reserved(a) for a in actors.values()):return request,0
+    projected=copy(request);count=0
+    for actor in projected["context"].get("actor_contexts",{}).values():
+        count+=_compile_situated_actor(actor)
+    if not count:return request,0
+    projected["checkpoint_situated_references"]=True
+    if canonical(expand_checkpoint_wire_request(projected))!=canonical(expand_checkpoint_wire_request(request)):
+        raise ValueError("SITUATED_CONTEXT_PROJECTION_NOT_REVERSIBLE")
+    return projected,count
+
+def _expand_checkpoint_situated_references(result):
+    flag=result.pop("checkpoint_situated_references",None)
+    if flag is not True:raise ValueError("SITUATED_REFERENCE_FLAG")
+    actors=result["context"].get("actor_contexts")
+    if type(actors) is not dict or not actors:raise ValueError("SITUATED_REFERENCE_ROSTER")
+    total=0
+    for actor in actors.values():
+        if type(actor) is not dict:raise ValueError("SITUATED_REFERENCE_ACTOR")
+        bank=actor.pop("situated_wire_values",[])
+        if type(bank) is not list:raise ValueError("SITUATED_REFERENCE_BANK")
+        for e in bank:
+            if (type(e) is not dict or set(e)!={"field","value"}
+                    or type(e["field"]) is not str or e["field"] not in _SITUATED_SHARED_FIELDS
+                    or _situated_reserved(e["value"])):
+                raise ValueError("SITUATED_REFERENCE_BANK_ENTRY")
+        counts=[0]*len(bank)
+        actions=_situated_options(actor)
+        for row,field in _situated_slots(actions):
+            v=row[field]
+            if type(v) is dict and "$situated_value" in v:
+                i=v["$situated_value"]
+                if (set(v)!={"$situated_value"} or type(i) is not int or not 0<=i<len(bank)
+                        or bank[i]["field"]!=field):
+                    raise ValueError("SITUATED_REFERENCE_SLOT")
+                row[field]=copy(bank[i]["value"]);counts[i]+=1;total+=1
+        if any(n<2 for n in counts):raise ValueError("SITUATED_REFERENCE_BANK_UNUSED")
+        # Restore pressures after the enclosing action's shared basis/currents.
+        for action in actions:
+            for i,row in enumerate(action.get("project_courses",[])):
+                if "$project_course" in row:
+                    if set(row)!={"project_id","$project_course"} or row["$project_course"] is not True:
+                        raise ValueError("SITUATED_REFERENCE_COURSE_SHAPE")
+                    action["project_courses"][i]=_situated_project_course(actor,row["project_id"]);total+=1
+            for alt in action.get("practical_alternatives",[]):
+                v=alt.get("recruitment_pressures")
+                if type(v) is dict and "$option_pressures" in v:
+                    if set(v)!={"$option_pressures"} or v["$option_pressures"] is not True:
+                        raise ValueError("SITUATED_REFERENCE_PRESSURE_SHAPE")
+                    alt["recruitment_pressures"]=_situated_pressures(action);total+=1
+        if _situated_reserved(actor):raise ValueError("SITUATED_REFERENCE_OUTSIDE_SCOPE")
+    if total==0:raise ValueError("SITUATED_REFERENCE_EMPTY")
+
+
 def expand_checkpoint_wire_request(wire):
     """Exact inverse for transport qualification; never alters native access."""
-    if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references"}:
+    if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references","checkpoint_situated_references"}:
         raise ValueError("CHECKPOINT_CONTEXT_WIRE_FIELDS")
     result=copy(wire)
+    if "checkpoint_situated_references" in result:_expand_checkpoint_situated_references(result)
     refs=result.pop("checkpoint_context_references",[])
     if type(refs) is not list or not {"mode","context","previous"}<=set(result):
         raise ValueError("CHECKPOINT_CONTEXT_REFERENCE_LIST")
@@ -593,6 +778,11 @@ def compile_checkpoint_context_references(request):
 
 def compile_wire(profile,task,packet,incumbent,body,cap,cap_field):
     instructions,ids=prompt(profile,task,packet,incumbent)
+    # Transport grammar must survive terminal-only semantic prompt specialization.
+    if task=="developmental_checkpoint":
+        if "checkpoint_context_references" in body and _CHECKPOINT_CONTEXT_REUSE_RULES not in instructions:
+            instructions+=_CHECKPOINT_CONTEXT_REUSE_RULES
+        if "checkpoint_situated_references" in body:instructions+=_SITUATED_WIRE_RULES
     if type(cap) is not int or cap<=0 or cap_field!="max_tokens":
         raise ValueError("HANDOFF_EXPLICIT_MAX_TOKENS_REQUIRED")
     encoded=canonical(body)

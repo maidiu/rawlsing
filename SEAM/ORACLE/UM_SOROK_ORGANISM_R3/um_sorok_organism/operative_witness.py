@@ -75,6 +75,24 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
             recorded['familiar_destination_choice']={
                 'option_ref':m['option_id'],'source':copy(source),
                 'not_current_permission_or_conscious_reason':True}
+    if chosen_action=='PRACTICE' and proposal.get('practical_option_id') is not None:
+        matches=[p for p in chosen[0].get('practical_alternatives',[])
+                 if p['option_id']==proposal['practical_option_id']
+                 and p.get('grounds_status')=='PERSONALLY_ACCESSIBLE_PRACTICE_OPENING']
+        if matches:
+            from .types import copy, stable_id
+            if len(matches)!=1:raise ValueError('OPERATIVE_AMBIGUOUS_PRACTICE_OPENING')
+            m=matches[0];b=m.get('practice_opening_basis') or {}
+            if (m['actor']!=actor_id or m['as_of_clock']!=clock or selected_projects or
+                    b.get('receiving_actor')!=actor_id or b.get('support_actor') in (None,actor_id) or
+                    b.get('cue_ref') not in chosen[0].get('practice_opening_sign_refs',[]) or
+                    type(b.get('sign_clock')) is not int or b['sign_clock']>clock or
+                    m['option_id']!=stable_id('situated_practice_opening',
+                        {'actor':actor_id,'clock':clock,'source':b})):
+                raise ValueError('OPERATIVE_UNQUALIFIED_PRACTICE_OPENING')
+            recorded['situated_practice_opening_choice']={
+                'option_ref':m['option_id'],'source':copy(b),
+                'not_current_permission_or_conscious_reason':True}
     # Never grant an external model the internal offline-policy witness simply
     # because it submitted an identically worded selection_grade string.
     if provider_grade!='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM':

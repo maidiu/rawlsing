@@ -649,8 +649,16 @@ def qualified_relation_links(actor):
             # A later general relation revision does not erase earlier local
             # history. Read the general relation as it stood on that earlier
             # event, insofar as the retained event ordering establishes it.
+            def later_general(r):
+                general_rank=event_order.get(r.get('event'),-1)
+                if general_rank!=rank:return general_rank>rank
+                # Exact within-event order only for owner-authored new rows.
+                # Legacy rows with no ordinal retain the prior event-only
+                # projection; do not invent missing historical chronology.
+                g=r.get('admission_ordinal'); l=rev.get('admission_ordinal')
+                return type(g) is int and type(l) is int and 0<=l<g
             previous=next((r['relation'] for r in link.get('relational_history',[])
-                           if event_order.get(r.get('event'),-1)>rank),link['relation'])
+                           if later_general(r)),link['relation'])
             if predecessor is not None:previous=predecessor['new_relation']
             claimed=rev.get('basis',{}).get('previous_contextual_revaluation_event_ref')
             if claimed is not None and (not predecessor or claimed!=predecessor['event_ref']):continue

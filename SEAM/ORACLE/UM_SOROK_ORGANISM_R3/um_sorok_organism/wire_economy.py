@@ -3,13 +3,13 @@ import json
 from .types import canonical
 
 TOP=frozenset(("context","previous","principal_packet","peer_tips","actor_source_packet",
-    "checkpoint_context_references","principal_exact_aliases","principal_reconstructed_fields",
+    "checkpoint_context_references","checkpoint_situated_references","principal_exact_aliases","principal_reconstructed_fields",
     "same_call_exact_aliases","reconstructed_fields"))
 CONTEXT=frozenset(("actor_contexts","selected_exact_analytic_reads","conditional_family_sources_analyst_only",
     "qualified_routine_windows","prior_generation_and_live_ancestry","period_refs"))
 ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_only_historical_orientations",
     "exact_analytic_domain_index","possible_ends","recent_lived_source_refs","accessible_memory_projection",
-    "body","location","role","age_days"))
+    "body","location","role","age_days","situated_wire_values"))
 PREVIOUS=frozenset(("events","batch_id","history_hash","event_ids"))
 TIP=frozenset(("situated","accessible","options","private_rehearsal_options","possible_end_trials",
     "focal_encounter_options","undertaking_attention_options","correspondence_attention_options",
