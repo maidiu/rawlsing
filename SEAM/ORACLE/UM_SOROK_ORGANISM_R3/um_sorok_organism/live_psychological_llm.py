@@ -493,6 +493,7 @@ class ExplicitJSONLLMProvider:
             "from this actor's received signs, prior_episode_refs from the supplied "
             "lived genesis witnesses, and source_form_refs from prior actor_forms. "
             "All three reference collections are lists, prior lists may be empty. "
+            "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "
             "Optional source_links list of source_form_ref and relation explicitly "
             "reorganizes native links; use only named prior forms. Construct the new "
             "personal significance yourself; it need not be an offered content. "
@@ -503,6 +504,7 @@ class ExplicitJSONLLMProvider:
             "Every means must be personally performed on an independently selected non-trial "
             "occasion; the new end is not retroactive and does not grant the Other's assent. "
             "An address requires a received contribution by that person and scoped form. "
+            "For a distinct REPAIR undertaking only, optional material_object_ref may bind the exact object of this personally selected, actually performed and received repair. Cite its own performed_repair sign; do not bind another object or infer access, stock, skill or rights. Later repair remains independently settled. "
             "Exception: historically_qualified_symbolic_means_sources supplies exact acquired cultural reference, "
             "vocal coordination, independent solo exercise and current received object inspection. "
             "Construct your own new object-bound public expressive use with means [SPEAK], no addressee, "
@@ -1033,17 +1035,30 @@ class ExplicitDevelopmentalCheckpointProvider(ExplicitJSONLLMProvider):
                  **({self.completion_limit_field:self.completion_token_limit}
                     if self.completion_token_limit is not None else {})}
             req=self._compile_profile_wire("developmental_checkpoint",request,_CHECKPOINT_INSTRUCTIONS,request,req)
+            selected=request
             if self.inference_profile is not None and self.inference_profile.checkpoint_context_reuse:
-                from .inference_handoffs import compile_checkpoint_context_references, _CHECKPOINT_CONTEXT_REUSE_RULES
+                from .inference_handoffs import compile_checkpoint_context_references
                 projection=compile_checkpoint_context_references(request)
                 if "checkpoint_context_references" in projection:
                     trial=self._compile_profile_wire("developmental_checkpoint",request,
-                        _CHECKPOINT_INSTRUCTIONS+_CHECKPOINT_CONTEXT_REUSE_RULES,projection,req)
+                        _CHECKPOINT_INSTRUCTIONS,projection,req)
                     if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
-                        req=trial
+                        req=trial;selected=projection
                         receipt["packet_variant"]="CHECKPOINT_EXACT_CONTEXT_REFERENCES"
                         receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
                         receipt["alias_count"]=len(projection["checkpoint_context_references"])
+            if self.inference_profile is not None and self.inference_profile.checkpoint_situated_reuse:
+                from .inference_handoffs import compile_checkpoint_situated_references
+                projection,count=compile_checkpoint_situated_references(selected)
+                if count:
+                    trial=self._compile_profile_wire("developmental_checkpoint",request,
+                        _CHECKPOINT_INSTRUCTIONS,projection,req)
+                    if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                        req=trial
+                        receipt["packet_variant"]=("CHECKPOINT_EXACT_CONTEXT_AND_SITUATED_REFERENCES"
+                            if selected is not request else "CHECKPOINT_EXACT_SITUATED_REFERENCES")
+                        receipt["wire_packet_bytes"]=len(canonical(projection).encode("utf-8"))
+                        receipt["situated_reference_count"]=count
             receipt["instruction_bytes"]=len(_CHECKPOINT_INSTRUCTIONS.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
             self._record_profile_wire("developmental_checkpoint",request,req,receipt)

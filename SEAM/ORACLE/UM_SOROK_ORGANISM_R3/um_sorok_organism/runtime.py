@@ -39,7 +39,8 @@ from .activity import (record_activity_afterlife, register_lived_activity_attemp
                        possible_dependency_means_revisions, qualify_interactivity_deferral,
                        possible_lexical_project_revaluations,
                        possible_interactivity_relations)
-from .practical_difference import start_selected_expectations, offer_addressed_lexical_alternatives
+from .practical_difference import (start_selected_expectations, offer_addressed_lexical_alternatives,
+    offer_historically_situated_object_invitations)
 from .lived_genesis import proposals_from_bodily_history
 from .historical_self_organization import (possible_lived_directional_orientation,
                                            possible_dependency_ambivalence,
@@ -482,6 +483,10 @@ class ConstitutiveRuntime:
                                 binding_status='EXACT_PRESENT_OTHERS_NOT_ASSENT',
                                 invited_actor_refs=present)
                             ensemble_options.append(row)
+                    o.setdefault('practical_alternatives',[]).extend(
+                        offer_historically_situated_object_invitations(actor,e,o,
+                            [a for opt in options if opt.get('action')=='INSPECT'
+                             for a in opt.get('practical_alternatives',[])]))
                 elif o.get('action')=='EAT' and requesting_actor is None:
                     o.setdefault('practical_alternatives',[]).extend(
                         offer_self_meal_source_alternatives(world,e,o))
@@ -880,6 +885,12 @@ class ConstitutiveRuntime:
                 practical['selected_speech_address']={'recipient':bound_target,
                     'presence_cue_ref':selected_alternative['speech_address_presence_ref'],
                     'option_ref':selected_alternative['option_id']}
+            if selected_alternative and selected_alternative.get('grounds_status')=='HISTORICALLY_SITUATED_OBJECT_INVITATION':
+                if (action!='SING' or requesting_actor is not None or trial_choice is not None
+                        or proposed.get('practical_option_id')!=selected_alternative['option_id']
+                        or len(selected_refs)!=1 or bound_target is None or bound_object is None):
+                    raise ValueError('OBJECT_INVITATION_REQUIRES_EXACT_ACTOR_SELECTION')
+                practical['selected_historical_object_invitation']=copy(selected_alternative['historical_object_invitation_basis'])
             if selected_alternative and selected_alternative.get('grounds_status')=='CURRENT_PLURAL_VOCAL_INVITATION':
                 if (action!='SING' or requesting_actor is not None or trial_choice is not None
                         or proposed.get('practical_option_id')!=selected_alternative['option_id']
@@ -980,6 +991,8 @@ class ConstitutiveRuntime:
         actors=self.ledger.actors()
         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
+        if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
+            raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
@@ -1075,6 +1088,8 @@ class ConstitutiveRuntime:
             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
+        if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
+            raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in ARTIFACT_LOAN_ACTIONS and (target is not None or object_ref is not None):
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
@@ -1370,6 +1385,9 @@ class ConstitutiveRuntime:
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
             actors[aid].setdefault('evidence_paths',[]).append({
                 **({'selected_cultural_inquiry_analytic_only':cultural_use} if cultural_use else {}),
+                **({'selected_historical_object_invitation_analytic_only':copy(
+                    experience['own_practical_selection']['selected_historical_object_invitation'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_historical_object_invitation') else {}),
                 **({'selected_exercised_affect_candidates_analytic_only':affect_sources} if affect_sources else {}),
                 **({'pre_event_formed_course_sources_analytic_only':formed_courses} if formed_courses else {}),
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),

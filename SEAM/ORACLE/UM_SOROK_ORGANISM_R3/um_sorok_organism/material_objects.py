@@ -13,19 +13,120 @@ from .organism import eligible
 from .practical_powers import active_repair_technique
 
 
-def _material_right(world, location, actor):
-    """Use the incumbent objective controller, not a denormalized site label.
+def earned_material_use_balance(world, location, actor):
+    """Opt-in, nontransferable use allowance earned by actual local WORK.
 
-    Import lazily: world imports this owner for its actual operation dispatch.
-    Entry, visibility and possession of a skill do not convey material rights.
+    The institution continues to own stock and products. Wages, physical
+    availability and permission to spend material are independent. Replay
+    existing work claims and artifact labor, not a second mutable account.
+    Only micro work participates in this provisional charter.
     """
+    from .world import _effective_material_controller
+    site=world.get('sites',{}).get(location,{})
+    c=site.get('earned_material_use')
+    past=[(ref,lab) for ref,obj in world.get('material_objects',{}).items()
+          for lab in obj.get('objective_labor_history',[])
+          if lab.get('actor')==actor and (lab.get('earned_material_use') or {}).get('site')==location]
+    claims=world.get('material_claims',[])
+    spent=[row for row in claims if row.get('worker')==actor
+           and (row.get('earned_material_use') or {}).get('site')==location]
+    if c is None:
+        if past or spent:raise ValueError('MATERIAL_USE_CHARTER_HISTORY_MISSING')
+        return None
+    controller,invalid=_effective_material_controller(world,location,site)
+    if (type(c) is not dict or set(c)!={'id','source_ref','controller','effective_from','workers'}
+            or invalid or controller is None or c.get('controller')!=controller
+            or any(type(c.get(k)) is not str or not c[k] for k in ('id','source_ref'))
+            or type(c.get('effective_from')) is not int or not 0<=c['effective_from']<=world['clock']
+            or type(c.get('workers')) is not list or any(type(x) is not str or not x for x in c['workers'])
+            or len(set(c['workers']))!=len(c['workers'])):
+        raise ValueError('MATERIAL_USE_UNQUALIFIED_EARNED_CHARTER')
+    if any(lab['earned_material_use'].get('charter')!=c for _,lab in past):
+        raise ValueError('MATERIAL_USE_CHARTER_HISTORY_MISMATCH')
+    if actor not in c['workers']:return None
+    if actor in site.get('material_use_grants',[]):
+        raise ValueError('MATERIAL_USE_OVERLAPPING_GRANT')
+    events=world.get('public_history',[])
+    # A claim's index is the incumbent WORK owner's actual occurrence pointer.
+    by_claim={}; by_clock={}
+    for e in events:
+        if e.get('action')=='WORK' and e.get('status')=='PERFORMED' and e.get('material_claim_ref') is not None:
+            by_claim.setdefault(e['material_claim_ref'],[]).append(e)
+        if e.get('action') in ('MAKE_OBJECT','REPAIR') and e.get('status')=='PERFORMED':
+            by_clock.setdefault((e.get('clock'),e.get('actor'),e.get('worked_material_object_ref'),e['action']),[]).append(e)
+    timeline=[]
+    for idx,row in enumerate(claims,1):
+        if (row.get('worker')!=actor or row.get('site')!=location or 'goods_produced' not in row):continue
+        clock=row.get('clock')
+        if type(clock) is not int:raise ValueError('MATERIAL_USE_INVALID_WORK_CLOCK')
+        if clock<c['effective_from']:continue
+        if (row.get('controller')!=controller or row.get('worker_control_of_output') is not False
+                or row.get('goods_produced')!=2 or clock>=world['clock']):
+            raise ValueError('MATERIAL_USE_UNQUALIFIED_WORK_CLAIM')
+        es=by_claim.get(idx,[])
+        if len(es)!=1 or (es[0].get('actor'),es[0].get('clock'),es[0].get('outcome'))!=(actor,clock+1,'PRODUCED_GOODS_CONTROLLED_BY_OTHER'):
+            raise ValueError('MATERIAL_USE_NO_EXACT_WORK_OCCURRENCE')
+        timeline.append((clock+1,2,idx))
+    spend_matches=[]
+    for ref,obj in world.get('material_objects',{}).items():
+        for labor in obj.get('objective_labor_history',[]):
+            use=labor.get('earned_material_use')
+            if labor.get('actor')!=actor or labor.get('site')!=location or labor.get('clock',-1)<=c['effective_from']:continue
+            if type(use) is not dict or use.get('site')!=location:
+                raise ValueError('MATERIAL_USE_MISSING_EXPENDITURE')
+            operation=labor.get('operation');units={'MAKE_OBJECT':2,'REPAIR':1}.get(operation)
+            clock=labor.get('clock')
+            if (units is None or type(clock) is not int or not c['effective_from']<clock<=world['clock']
+                    or use.get('charter')!=c or use.get('units')!=units
+                    or labor.get('material_stock_units')!=units
+                    or type(labor.get('stock_before')) not in (int,float)
+                    or type(labor.get('stock_after')) not in (int,float)
+                    or labor['stock_before']-labor['stock_after']!=units
+                    or len(by_clock.get((clock,actor,ref,operation),[]))!=1):
+                raise ValueError('MATERIAL_USE_UNQUALIFIED_EXPENDITURE')
+            matches=[i for i,row in enumerate(spent) if row.get('clock')==clock
+                     and row.get('object_ref')==ref and row.get('material_used')==units
+                     and row.get('earned_material_use')==use
+                     and row.get('kind') in (('OBJECT_PRODUCED',) if operation=='MAKE_OBJECT'
+                         else ('OBJECT_REPAIRED_WITH_BORROWED_MEANS','OBJECT_REPAIRED_WITH_EARNED_USE'))]
+            if len(matches)!=1 or matches[0] in spend_matches:
+                raise ValueError('MATERIAL_USE_NO_EXACT_EXPENDITURE_CLAIM')
+            spend_matches.extend(matches)
+            timeline.append((clock,-units,use))
+    if len(spend_matches)!=len(spent):raise ValueError('MATERIAL_USE_ORPHAN_EXPENDITURE_CLAIM')
+    balance=0;earned=[];seen=set()
+    for clock,delta,receipt in sorted(timeline,key=lambda x:x[0]):
+        if clock in seen:raise ValueError('MATERIAL_USE_DUPLICATE_OCCURRENCE')
+        seen.add(clock)
+        if delta>0:earned.append(receipt)
+        elif (receipt.get('prior_balance')!=balance or receipt.get('work_claim_refs')!=earned):
+            raise ValueError('MATERIAL_USE_EXPENDITURE_HISTORY_MISMATCH')
+        balance+=delta
+        if balance<0:raise ValueError('MATERIAL_USE_OVERDRAWN')
+    return {'site':location,'charter':copy(c),'balance':balance,'work_claim_refs':earned}
+
+
+def _material_right(world, location, actor, units=1):
+    """Independent controller or earned permission, never mere possession."""
     from .world import _effective_material_controller, _qualified_members
     site=world.get('sites',{}).get(location)
-    if type(site) is not dict:
-        return False,None
+    if type(site) is not dict:return False,None
     controller,unqualified=_effective_material_controller(world,location,site)
     grants=_qualified_members(site,'material_use_grants','OBJECT_INVALID_MATERIAL_RIGHTS')
-    return (not unqualified and (controller is None or actor in grants)),controller
+    if unqualified:return False,controller
+    earned=earned_material_use_balance(world,location,actor)
+    if controller is None or actor in grants:return True,controller
+    return earned is not None and earned['balance']>=units,controller
+
+
+def _earned_expenditure(world,location,actor,units):
+    """Capture the independently borne expenditure on the actual labor row."""
+    if actor in world['sites'][location].get('material_use_grants',[]):return {}
+    basis=earned_material_use_balance(world,location,actor)
+    if basis is None:return {}
+    if basis['balance']<units:raise ValueError('MATERIAL_USE_OVERDRAWN')
+    return {'earned_material_use':{'site':location,'charter':basis['charter'],
+        'units':units,'prior_balance':basis['balance'],'work_claim_refs':basis['work_claim_refs']}}
 
 
 def _stock(site):
@@ -37,14 +138,14 @@ def _stock(site):
 
 def can_make(world,actor,location):
     site=world.get('sites',{}).get(location)
-    return (type(site) is dict and _material_right(world,location,actor)[0]
+    return (type(site) is dict and _material_right(world,location,actor,2)[0]
             and _stock(site)>=2)
 
 
 def produce_artifact(world,actor_id,location):
     """Actually consume available material and preserve unequal ownership."""
     site=world.get('sites',{}).get(location)
-    allowed,controller=_material_right(world,location,actor_id)
+    allowed,controller=_material_right(world,location,actor_id,2)
     if not allowed:
         return {'status':'BLOCKED','outcome':'MATERIAL_USE_NOT_AUTHORIZED'}
     if _stock(site)<2:
@@ -54,6 +155,7 @@ def produce_artifact(world,actor_id,location):
     if gate['decision'] in ('BLOCKED','UNRESOLVED'):
         return {'status':'BLOCKED','outcome':'PRODUCTIVE_MEANS_NOT_AUTHORIZED'}
     before=_stock(site)
+    expenditure=_earned_expenditure(world,location,actor_id,2)
     from .world import _exact_material_delta
     remaining=_exact_material_delta(before,-2,'INVALID_ARTIFACT_STOCK_DELTA')
     owner=controller if type(controller) is str and controller else actor_id
@@ -89,6 +191,7 @@ def produce_artifact(world,actor_id,location):
             'recipient_of_output':owner,
             'effective_material_controller':controller,
             'stock_before':before,'stock_after':remaining,
+            **expenditure,
             **({'productive_means_application_refs':refs} if refs else {}),
             **({'production_effectiveness':copy(effect)} if effect else {}),
             'consent_or_affection':'NOT_INFERRED','grade':GRADE}],
@@ -107,6 +210,7 @@ def produce_artifact(world,actor_id,location):
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **copy(expenditure),
         **({'productive_means_application_refs':refs} if refs else {}),
         **({'production_effectiveness':copy(effect)} if effect else {}),
         'wage_entitlement':'NOT_INFERRED_FROM_PRODUCTION_ALONE',
@@ -304,6 +408,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         updated=round(min(1,prior+increment),5)
     refs=[r['id'] for r in applications]
     before=_stock(site)
+    expenditure=_earned_expenditure(world,location,actor_id,1)
     site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
@@ -313,6 +418,8 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         'owner_before':obj.get('owner'),
         'recipient_of_repaired_output':obj.get('owner'),
         'stock_after':remaining,
+        **({'site':location,'stock_before':before} if expenditure else {}),
+        **expenditure,
         **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
         **({'acquired_component_technique_ref':technique['id']} if technique else {}),
         **({'repair_effectiveness':copy(effect)} if effect else {}),
@@ -322,12 +429,13 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         tool=world['material_objects'][row['object_ref']]
         tool['condition']=row['condition_after']
         tool.setdefault('objective_condition_history',[]).append(row)
-    if refs:
+    if refs or expenditure:
         world.setdefault('material_claims',[]).append({'clock':world['clock']+1,
-            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS','object_ref':object_ref,
+            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS' if refs else 'OBJECT_REPAIRED_WITH_EARNED_USE','object_ref':object_ref,
             'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
             'condition_before':prior,'condition_after':updated,
-            'productive_means_application_refs':refs,
+            **({'productive_means_application_refs':refs} if refs else {}),
+            **copy(expenditure),
             **({'repair_effectiveness':copy(effect)} if effect else {}),'grade':GRADE})
     return {'status':'PERFORMED','outcome':'MATERIAL_ARTIFACT_REPAIRED',
             'object_ref':object_ref,'condition_prior':prior,

@@ -368,10 +368,22 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         undertaking=p.get('historical_undertaking_basis') or {}
         source_form=constitution.forms.get(undertaking.get('form_ref'),{})
         formation=source_form.get('historical_formation') or {}
+        from .historical_formation import particular_repair_project_available
+        if not particular_repair_project_available(constitution,p,encounter):continue
         if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
             if undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses'):continue
         if undertaking and any(undertaking.get(key)!=formation.get(key)
                 for key in ('exercised_form_source_refs','exercised_formation_uses','exercised_affect_source_ref','exercised_affect_use')):continue
+        # A source-bound undertaking may not bypass the historical form reader
+        # merely because its own contextual project has matching cues. Preserve
+        # the opt-in dependency and congruence; legacy projects are unchanged.
+        if (formation.get('retained_prior_episode_dependency') is True or
+                'retained_prior_episode_dependency' in undertaking):
+            if (not source_form or formation.get('retained_prior_episode_dependency') is not True
+                    or undertaking.get('retained_prior_episode_dependency') is not True
+                    or undertaking.get('explicit_prior_episode_witnesses')!=formation.get('explicit_prior_episode_witnesses')):continue
+            from .historical_formation import historical_form_standing
+            if not historical_form_standing(constitution,source_form):continue
         if formation.get('source_form_refs') or undertaking.get('regulatory_method_uses') or undertaking.get('exercised_form_source_refs') or undertaking.get('exercised_affect_source_ref') or formation.get('exercised_affect_source_ref'):
             from .historical_formation import historical_form_standing
             if not historical_form_standing(constitution,source_form):continue
