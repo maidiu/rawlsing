@@ -346,7 +346,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
         # not an institutional audit or automatic acceptance/comprehension.
         from .material_succession import title_state
         obj=world.get('material_objects',{}).get(cue.get('material_object_ref'))
-        if (type(obj) is not dict or cue.get('private_to')!=actor['id'] or cue.get('modality')!='visual'
+        if (type(obj) is not dict or obj.get('visible') is not True or cue.get('private_to')!=actor['id'] or cue.get('modality')!='visual'
                 or actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):
             return None
         state=title_state(world,obj);offer=state['offer'] if state else None
@@ -361,7 +361,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
         # even in legacy worlds without the separate recursive path matrix.
         # A concealed face or an actor in darkness cannot be supplied by prose.
         obj=world.get('material_objects',{}).get(cue.get('material_object_ref'))
-        if (type(obj) is not dict or not ordinary_actor_visual_access(world,actor,location)
+        if (type(obj) is not dict or obj.get('visible') is not True or not ordinary_actor_visual_access(world,actor,location)
                 or cue.get('modality')!='visual' or cue.get('location')!=location
                 or cue.get('private_to') not in (None,actor['id'])):return None
         state=ordinary_object_state(world,obj)
@@ -833,6 +833,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     household_support=None
     residential_receipt=None
     title_receipt=None
+    product_terminal_receipt=None
     bodily_support_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
@@ -873,6 +874,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
         status=bodily_support_receipt['status'];output=bodily_support_receipt['outcome']
+    elif attempt.action=='RECYCLE_OBJECT':
+        from .material_afterlife import settle_recovery
+        product_terminal_receipt=settle_recovery(world,actors,attempt,loc)
+        status=product_terminal_receipt['status'];output=product_terminal_receipt['outcome']
     elif attempt.action in TITLE_OPERATIONS:
         title_receipt=settle_title_action(world,actors,attempt,loc)
         status=title_receipt['status'];output=title_receipt['outcome']
@@ -1500,6 +1505,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
+    if product_terminal_receipt is not None and status=='PERFORMED':event_summary['ordinary_terminal_ref']=product_terminal_receipt['receipt_ref']
     if title_receipt is not None and status=='PERFORMED':event_summary['ordinary_title_act_ref']=title_receipt['receipt_ref']
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':

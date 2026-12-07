@@ -314,6 +314,10 @@ def _material_condition(world,location,p):
         return ('UNKNOWN','NO_QUALIFIED_PARTICULAR_ARTIFACT')
     from .material_objects import validate_artifact_custody
     validate_artifact_custody(world,obj)
+    from .material_afterlife import charter,terminal_state
+    lifecycle=charter(world,obj)
+    if lifecycle and (terminal_state(world,obj,allow_due=True) or world['clock']>=obj['created_clock']+lifecycle['service_ticks']):
+        return ('NOT_MET','REQUIRED_ARTIFACT_TERMINATED')
     if obj.get('location')!=location:
         return ('NOT_MET','REQUIRED_ARTIFACT_ELSEWHERE')
     condition=obj.get('condition')
@@ -516,6 +520,11 @@ def temporal_material_gate_boundaries(world,actor,location,operation,start,end,*
         if (type(obj) is not dict or obj.get('id')!=ref or obj.get('location')!=location
                 or type(obj.get('condition')) not in (int,float)
                 or not math.isfinite(obj['condition']) or not 0<=obj['condition']<=1):return
+        from .material_afterlife import charter,terminal_state
+        lifecycle=charter(world,obj)
+        if lifecycle:
+            if terminal_state(world,obj):return
+            add(obj['created_clock']+lifecycle['service_ticks'])
         object_refs.add(ref)
         def met(t):return projected_material_condition(obj['condition'],
                     max(0,t-world['clock']))>=p['minimum_condition']

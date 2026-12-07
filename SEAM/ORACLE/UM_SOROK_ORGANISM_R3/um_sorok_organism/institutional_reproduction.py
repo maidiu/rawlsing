@@ -114,6 +114,8 @@ def settle_finite_hall_window(world):
     Settle independently contracted supplies here as well, so none of those
     writers can skip a due objective material settlement. No new clock.
     """
+    from .material_afterlife import settle_boundary as settle_product_afterlife
+    settle_product_afterlife(world)
     from .institutional_lifecycle import settle_boundary
     settle_boundary(world)
     from .material_provisioning import settle_institutional_supply
