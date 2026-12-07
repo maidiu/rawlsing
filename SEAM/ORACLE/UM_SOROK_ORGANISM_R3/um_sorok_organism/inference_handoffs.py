@@ -474,7 +474,7 @@ _DEPENDENCY_AUGMENT_GRAMMAR={
         'augment {form:{id,kind,content,strength?,tendencies?},relation:"DERIVED_FROM"}. '
         "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form.",
     "CHANGED_FORMED_ENCOUNTER":
-        "Same form augment with relation REVALUES or CONTRADICTS. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.",
+        'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.',
 }
 def scoped_development_contracts(packet):
     """Render already-supported supplemental grammar for actual opportunities.

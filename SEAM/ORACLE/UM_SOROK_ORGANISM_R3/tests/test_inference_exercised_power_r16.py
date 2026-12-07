@@ -295,6 +295,7 @@ class ExercisedPowerCourt(unittest.TestCase):
             brief=scoped_development_contracts(packet)
             self.assertIn(kind,brief)
             self.assertIn(field,brief)
+            if kind=="CHANGED_FORMED_ENCOUNTER":self.assertIn("augment {form:",brief)
             for other in (*HISTORICAL_CONCERN_MEANS,*DEPENDENT_FORMATION_OFFERS,"RETROSPECTIVE_REVALUATION"):
                 if other!=kind:self.assertNotIn(other,brief)
             instructions,ids=prompt(p,"development",packet,"INHERITED FULL NATIVE GRAMMAR")
