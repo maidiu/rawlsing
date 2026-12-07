@@ -54,6 +54,34 @@ def add_cue(world, kind, tags, location='all', modality='visual',
     return item
 
 
+# This isolated spy contains no authored environmental cycles or ordinary
+# handling contracts. Preserve its original geometry-only scope; fail closed
+# if a future fixture tries to use the new production-owned material readers.
+def effective_site_sensory_conditions(world, location, row):
+    if any('environment' in k for k in world.get('sites',{}).get(location,{})):
+        raise AssertionError('environment requires the real H36 owner')
+    return copy.deepcopy(row)
+
+def ordinary_surface(world, obj, *, close=False):
+    if 'ordinary_handling' in obj or 'surface_features' in obj:
+        raise AssertionError('ordinary surface requires the real H36 owner')
+    return {}
+
+def ordinary_object_state(world, obj):
+    if 'ordinary_handling' in obj:
+        raise AssertionError('ordinary handling requires the real H36 owner')
+    return None
+
+def settle_ordinary_object(*args, **kwargs):
+    raise AssertionError('ordinary settlement requires the real H36 owner')
+
+fake_world.effective_site_sensory_conditions = effective_site_sensory_conditions
+fake_objects.ordinary_surface = ordinary_surface
+fake_objects.ordinary_surface_text = lambda features: ', '.join(k+' '+v for k,v in features.items())
+fake_objects.ordinary_object_state = ordinary_object_state
+fake_objects.ORDINARY_OBJECT_ACTIONS = frozenset(('TURN_OBJECT','PLACE_OBJECT','CARRY_OBJECT'))
+fake_objects.settle_ordinary_object = settle_ordinary_object
+
 fake_world.add_cue = add_cue
 _modules = {'um_sorok_organism': fake_pkg,
     'um_sorok_organism.types': fake_types, 'um_sorok_organism.world': fake_world,

@@ -209,7 +209,9 @@ def policy_check(policy):
                     isinstance(rule["offer"],str) and
                     (rule["offer"].startswith(("historically_possible_","historically_proposed_")) or
                      rule.get("construct") in DEPENDENT_FORMATION_OFFERS and
-                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]]) and
+                     rule["offer"] in DEPENDENT_FORMATION_OFFERS[rule["construct"]] or
+                     rule.get("construct") in EXERCISED_POWER_SOURCE_FIELDS and
+                     rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
             if "resolver" in rule:
@@ -249,7 +251,17 @@ def policy_check(policy):
 # R44: typed wrappers for existing native offer grammars. The offered basis
 # is copied at dispatch, never supplied by the remote policy. Semantic choices
 # remain conditional and may be withheld; the native development owner admits.
+# H33/H34 owners issue these sources only after actual prior exercise and
+# a separately qualified receiving activity. Shared binding is transport
+# machinery, not a general law of psychological formation.
+EXERCISED_POWER_SOURCE_FIELDS={
+    "EXERCISED_AFFECT_FORMATION":("historically_exercised_affect_sources","exercised_affect_source_ref"),
+    "EXERCISED_COREGULATION_FORMATION":("historically_exercised_coregulation_sources","exercised_coregulation_source_ref"),
+    "EXERCISED_CULTURAL_INQUIRY_FORMATION":("historically_exercised_cultural_inquiry_sources","exercised_cultural_inquiry_source_ref"),
+}
+
 TYPED_FORMATION_OFFERS = {
+    **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
@@ -260,6 +272,8 @@ TYPED_FORMATION_OFFERS = {
     "WITNESSED_OTHER_RELATION": ("historically_possible_witnessed_third_party_relations",),
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
+    "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
+    "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -449,8 +463,58 @@ def historical_concern_candidate(kind,q,v,packet):
     return detached(c)
 
 
+def exercised_power_meaning_check(v):
+    # Narrow optional ADD_FORM carrier. Complete native candidate remains
+    # available for differentiation, undertakings and additional dependencies.
+    require(exact_keys(v,("form","receiving_signs")),"GEN_EXERCISED_POWER_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues","enables","scope","access"),
+                       ("strength","tendencies")) and text(f["id"],120)
+            and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024)
+            and type(f["cues"]) is list and all(text(x,120) for x in f["cues"])
+            and type(f["enables"]) is list and all(text(x,80) for x in f["enables"])
+            and type(f["scope"]) is dict and type(f["access"]) is str,
+            "GEN_EXERCISED_POWER_FORM")
+    signs=v["receiving_signs"]
+    require(type(signs) is list and 1<=len(signs)<=8 and
+            all(type(s) is dict and bool(s) and set(s)<={"id","kind","source_actor","material_object_ref"}
+                and all(text(x,512) for x in s.values()) for s in signs),
+            "GEN_EXERCISED_POWER_SIGNS")
+
+def exercised_power_candidate(kind,q,v,packet):
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    current=packet.get("evidence_path",{}).get("event")
+    if (not text(a) or e.get("actor")!=a or q.get("actor")!=a
+            or e.get("status")!="PERFORMED" or not e.get("participated")
+            or not text(e.get("ref"),512) or not text(current,512)
+            or type(e.get("clock")) is not int or q.get("as_of_clock")!=e["clock"]
+            or q.get("location")!=e.get("location")
+            or not text(q.get("id"),512) or not text(q.get("episode_ref"),512)
+            or not text(q.get("event_ref"),512) or q["event_ref"]==current
+            or (e.get("own_practical_selection") or {}).get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or (e.get("own_practical_selection") or {}).get("possible_end_trial")):
+        return None
+    refs=[]
+    for selector in v["receiving_signs"]:
+        rows=[c for c in e.get("perceived_cues",[]) if type(c) is dict
+              and all(c.get(k)==x for k,x in selector.items())]
+        if len(rows)!=1 or not text(rows[0].get("id"),512):return None
+        refs.append(rows[0]["id"])
+    if len(set(refs))!=len(refs):return None
+    if not any(c.get("id") in refs and c.get("kind") not in
+               ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
+               for c in e.get("perceived_cues",[]) if type(c) is dict):
+        return None
+    field=EXERCISED_POWER_SOURCE_FIELDS[kind][1]
+    return {"kind":"ADD_FORM","form":detached(v["form"]),
+            "formation_basis":{"experience_ref":e["ref"],"cue_refs":refs,
+               "prior_episode_refs":[q["episode_ref"]],"source_form_refs":[],field:q["id"]}}
+
 def rich_meaning_check(kind,v):
-    if kind=="RETROSPECTIVE_REVALUATION":
+    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(v)
+    elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
     elif kind in DEPENDENT_FORMATION_OFFERS:
@@ -480,6 +544,17 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="ORDINARY_OBJECT_INVESTMENT":
+        require(exact_keys(v,("orientation",)) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED"),
+                "GEN_ORDINARY_OBJECT_ORIENTATION")
+    elif kind=="INCIDENTAL_OBJECT_END":
+        require(exact_keys(v,("possible_object","possible_means")) and
+                text(v["possible_object"]) and type(v["possible_means"]) is list and
+                1<=len(v["possible_means"])<=3 and
+                all(type(x) is str and x in ("INSPECT","REPAIR","ORIENT") for x in v["possible_means"]) and
+                len(set(v["possible_means"]))==len(v["possible_means"]),
+                "GEN_INCIDENTAL_OBJECT_MEANING")
     elif kind=="RECIPROCAL_MATERIAL_MEANING":
         require(exact_keys(v,("orientation","personal_meaning")) and
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
@@ -513,6 +588,7 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
         # Native R61 owner must have issued the fresh candidate AFTER actual
@@ -558,6 +634,40 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind in ("ORDINARY_OBJECT_INVESTMENT","INCIDENTAL_OBJECT_END"):
+        # These are the existing ordinary owner operations, not weaker
+        # substitutes for reciprocal material meaning or rich direction.
+        # Bind a fresh personally received material sign; never let the
+        # model supply a source, a foreign actor, or a stronger basis.
+        if type(packet) is not dict or type(q) is not dict:return None
+        e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+        if not text(a) or e.get("actor")!=a or not text(e.get("ref"),512):return None
+        if kind=="ORDINARY_OBJECT_INVESTMENT":
+            obj=q.get("material_object_ref")
+            if (not text(obj,512) or not q.get("first_person_source_refs")
+                    or v["orientation"] not in q.get("candidate_meanings",[])
+                    or not any(c.get("material_object_ref")==obj and text(c.get("id"),512)
+                               for c in e.get("perceived_cues",[]) if type(c) is dict)):
+                return None
+            return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                    "orientation":v["orientation"]}
+        obj=q.get("world_material_object_ref");cue=q.get("source_cue_ref")
+        if (not text(obj,512) or not text(cue,512) or not e.get("participated")
+                or not text(q.get("origin_event_ref"),512)
+                or q["origin_event_ref"]!=packet.get("evidence_path",{}).get("event")
+                or not any(c.get("material_object_ref")==obj and c.get("id")==cue
+                           for c in e.get("perceived_cues",[]) if type(c) is dict)
+                or not set(v["possible_means"])<=set(q.get("candidate_future_activities",[]))):
+            return None
+        basis=q.get("incidental_object_end_basis")
+        if basis is not None:
+            if (type(basis) is not dict or not basis or
+                    any(x not in ("INSPECT","REPAIR") for x in v["possible_means"])):
+                return None
+        return {"kind":"NOTICE_POSSIBLE_END","perceived_cue_ref":cue,
+                "origin_material_object_ref":obj,**detached(v),
+                "cue_terms":["material_object"],
+                **({"incidental_object_end_basis":detached(basis)} if basis is not None else {})}
     if kind=="RECIPROCAL_MATERIAL_MEANING":
         if v["orientation"] not in q["possible_orientations"]:return None
         return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":q["material_object_ref"],

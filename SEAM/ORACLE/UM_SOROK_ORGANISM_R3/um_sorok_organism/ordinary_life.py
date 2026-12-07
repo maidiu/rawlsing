@@ -162,6 +162,8 @@ def passage(world,actors,days,processes=None):
     # The world changes independently of narrated or actor-initiated
     # microevents. Do not manufacture a daily series of fictitious repairs.
     material_wear=advance_material_wear(world,days,start)
+    from .world import site_environment_interval
+    environmental_duration=site_environment_interval(world,start,start+days)
     world['clock']+=days
     from .institutional_reproduction import settle_finite_hall_window
     settle_finite_hall_window(world)
@@ -203,6 +205,7 @@ def passage(world,actors,days,processes=None):
        **({'material_reproduction_settlement_limits':renewal} if renewal else {}),
        'actor_time_claims':allocation_receipt['actor_hour_claims_per_day'],
        'material_object_condition_process_refs':[r['id'] for r in material_wear],
+       **({'ordinary_environment_durations':environmental_duration} if environmental_duration else {}),
        'qualified_aggregate_practice_refs':practice_evidence,
        'supported_practice_doses':copy(dose_receipts),
        'cannot_warrant':'UNRECORDED_SPECIFIC_OCCURRENCE',
