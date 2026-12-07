@@ -356,6 +356,19 @@ class HandoffCourt(unittest.TestCase):
                     abi="PRINCIPAL_POLICY_V2" if principal_abi else "SEMANTIC_DECISIONS_V1"
                     self.assertTrue(all(x["checkpoint_response_abi"]==abi for x in hp.usage_snapshot()["receipts"]))
                     if not principal_abi:self.assertLess(sum(compressed),sum(full))
+                    from um_sorok_organism.inference_lab import constitutive_continuation_report
+                    before_native=life.native()
+                    constitution=constitutive_continuation_report(life,sourcefree_attested=True)
+                    self.assertEqual(life.native(),before_native)
+                    history=constitution["groups"]["HISTORICAL"];live=constitution["groups"]["LIVE"]
+                    self.assertGreater(history["committed_operations"],0)
+                    self.assertGreater(history["elapsed_owner_clock_ticks"],0)
+                    self.assertGreater(sum(history["local_semantic_tasks"].values()),0)
+                    self.assertEqual(history["historical_event_remote_calls_recorded"],0)
+                    self.assertEqual(live["committed_operations"],1)
+                    self.assertEqual(live["live_provider_reservations"],1)
+                    self.assertFalse(constitution["held"])
+                    print("HANDOFF_R14_CONSTITUTION "+canonical(constitution))
                     from um_sorok_organism.wire_economy import summarize_wire_receipts
                     receipts=hp.usage_snapshot()["receipts"]+lp.usage_snapshot()["receipts"]
                     self.assertEqual(len(receipts),7)
@@ -376,6 +389,45 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(len({r["native_state"] for r in results}),1)
         print("HANDOFF_CHECKPOINT_SCAFFOLD "+canonical(results))
 
+
+    def test_constitutive_request_evidence_preserves_unknown_and_actor_scope(self):
+        from um_sorok_organism.inference_lab import constitutive_request_evidence
+        from um_sorok_organism.types import copy
+        a={"age_days":120,"projects":[],"accessible_memories":[{"private":"DO_NOT_EXPORT"}],
+            "accessible_memory_projection":{"full_accessible_count":7,"included_count":1},
+            "exact_analytic_domain_index":{"memories":{"count":11},"forms":{"count":20}},
+            "current_situated":{"recruited":[{"id":"PRIVATE_FORM"}],"dormant":["PRIVATE_DORMANT"],
+                "inhibited":["x"],"antagonisms":[{"approach":["a"],"withhold":["b"]}],
+                "currents":[{"kind":"RELATIONALLY_MEDIATED_ACTION_CURRENT","has_inhibited_source":True}],
+                "candidate_actions":[{"project_courses":[],"practical_alternatives":[{"id":"PRIVATE_OPTION"}]}]}}
+        b={"age_days":9000,"current_situated":{"recruited":[],"currents":[],"antagonisms":[]}}
+        r={"mode":"ORDINARY","context":{"actor_contexts":{"PRIVATE_ACTOR":a,"PRIVATE_OTHER":b},
+            "selected_exact_analytic_reads":[{}],"qualified_routine_windows":{}},"previous":{"events":[{},{}]}}
+        before=canonical(r);e=constitutive_request_evidence("HISTORICAL",r)
+        self.assertEqual(canonical(r),before)
+        self.assertNotIn("PRIVATE",canonical(e));self.assertNotIn("DO_NOT_EXPORT",canonical(e))
+        self.assertEqual(e["prior_actual_event_count"],2)
+        first=next(v for v in e["actors"] if v["age_days"]==120)
+        other=next(v for v in e["actors"] if v["age_days"]==9000)
+        self.assertEqual(first["durable_domain_row_counts"]["memories"],11)
+        self.assertEqual(first["standing_accessible_memory_count_when_explicit"],7)
+        self.assertEqual(first["included_accessible_memories"],1)
+        self.assertEqual(first["situated"]["mediated_currents_with_inhibited_source"],1)
+        self.assertEqual(first["situated"]["antagonisms"],1)
+        self.assertIsNone(other["durable_domain_row_counts"]["memories"])
+        self.assertIsNone(other["included_accessible_memories"])
+        self.assertEqual(other["situated"]["recruited"],0)
+        self.assertIsNone(other["situated"]["dormant"])
+        bad=copy(r);bad["context"]["actor_contexts"]["PRIVATE_ACTOR"]["accessible_memory_projection"]["full_accessible_count"]=False
+        with self.assertRaises(ValueError):constitutive_request_evidence("HISTORICAL",bad)
+        live={"grade":"FIXTURE","source":"PRIVATE_SOURCE","principal":"PRIVATE_ACTOR",
+            "principal_packet":{"situated":a["current_situated"],"accessible":{"cues":[]},"private_rehearsal_options":[{}]},
+            "peer_tips":{"PRIVATE_OTHER":{"recruited":[],"antagonisms":[{}],"currents":[]}}}
+        e=constitutive_request_evidence("LIVE",live)
+        self.assertNotIn("PRIVATE",canonical(e));self.assertEqual(e["principal"]["current_offers"]["private_rehearsal_options"],1)
+        self.assertIsNone(e["principal"]["current_offers"]["possible_end_trials"])
+        self.assertEqual(e["peers"][0]["situated"]["antagonisms"],1)
+        self.assertIsNone(e["principal"]["durable_domain_row_counts"])
 
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace

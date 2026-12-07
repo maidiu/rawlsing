@@ -579,6 +579,142 @@ def combined_demand(mode,request):
     return {"shape":digest([_DEMAND_SCHEMA,mode,stage,visit(request)]),"axes":axes,"stage":stage}
 
 
+# The following are read-only observations of the existing constitutive
+# owner packet, NOT a new psychological state, ontology, or measure of depth.
+# Unknown/unrepresented is None, never evidence of absence. Keep one row per
+# actor; a distribution is not an averaged personality or pooled knowledge.
+_CONSTITUTIVE_DOMAIN_COUNTS=("forms","links","projects","memories","traces",
+    "historical_orientations","lived_genesis_episodes","power_exercises",
+    "activity_links","composition_methods","relational_motifs","possible_ends",
+    "evidence_paths","joint_practices","functional_bindings","history_refs")
+_CONSTITUTIVE_SITUATED_COUNTS=("recruited","dormant","inhibited","currents",
+    "antagonisms","disagreements","suspended_actions","candidate_actions",
+    "accessible_cues","learned_compositions","readset","unknowns")
+_CONSTITUTIVE_LIVE_OFFERS=("practical_options","possible_end_trials",
+    "private_rehearsal_options","undertaking_attention_options",
+    "correspondence_attention_options","focal_encounter_options",
+    "addressed_lexical_options","ensemble_options")
+
+def _evidence_count(row,field):
+    if field not in row:return None
+    value=row[field]
+    if type(value) not in (list,dict):raise ValueError("LAB_CONSTITUTIVE_FIELD_SHAPE")
+    return len(value)
+
+def _situated_evidence(s):
+    if type(s) is not dict:raise ValueError("LAB_CONSTITUTIVE_SITUATED")
+    out={k:_evidence_count(s,k) for k in _CONSTITUTIVE_SITUATED_COUNTS}
+    currents=s.get("currents")
+    if currents is None:
+        out["mediated_currents_with_inhibited_source"]=None
+    else:
+        if type(currents) is not list or any(type(c) is not dict for c in currents):
+            raise ValueError("LAB_CONSTITUTIVE_CURRENTS")
+        # Positive, explicit native mediation evidence only. Neither no
+        # recognized current nor no packet field proves no indirect efficacy.
+        out["mediated_currents_with_inhibited_source"]=sum(
+            c.get("kind")=="RELATIONALLY_MEDIATED_ACTION_CURRENT" and
+            c.get("has_inhibited_source") is True for c in currents)
+    actions=s.get("candidate_actions")
+    if actions is None:
+        out["offered_project_courses"]=None
+        out["offered_practical_alternatives"]=None
+    else:
+        if type(actions) is not list or any(type(a) is not dict for a in actions):
+            raise ValueError("LAB_CONSTITUTIVE_ACTIONS")
+        out["offered_project_courses"]=sum(_evidence_count(a,"project_courses") or 0 for a in actions)
+        out["offered_practical_alternatives"]=sum(_evidence_count(a,"practical_alternatives") or 0 for a in actions)
+    return out
+
+def _historical_actor_evidence(row):
+    if type(row) is not dict:raise ValueError("LAB_CONSTITUTIVE_ACTOR")
+    index=row.get("exact_analytic_domain_index",{})
+    if type(index) is not dict:raise ValueError("LAB_CONSTITUTIVE_DOMAIN_INDEX")
+    domains={}
+    for k in _CONSTITUTIVE_DOMAIN_COUNTS:
+        entry=index.get(k)
+        n=entry.get("count") if type(entry) is dict else None
+        if n is not None and (type(n) is not int or n<0):
+            raise ValueError("LAB_CONSTITUTIVE_DOMAIN_COUNT")
+        domains[k]=n
+    projection=row.get("accessible_memory_projection")
+    standing=projection.get("full_accessible_count") if type(projection) is dict else None
+    if standing is not None and (type(standing) is not int or standing<0):
+        raise ValueError("LAB_CONSTITUTIVE_ACCESSIBLE_COUNT")
+    included=_evidence_count(row,"accessible_memories")
+    if standing is not None and (included is None or standing<included):
+        raise ValueError("LAB_CONSTITUTIVE_ACCESSIBLE_PROJECTION")
+    age=row.get("age_days")
+    if age is not None and (type(age) is not int or age<0):raise ValueError("LAB_CONSTITUTIVE_AGE")
+    return {"scope":"HISTORICAL_ANALYST_NOT_ACTOR_SELF_REPORT",
+            "age_days":age,"durable_domain_row_counts":domains,
+            "standing_accessible_memory_count_when_explicit":standing,
+            "included_accessible_memories":included,
+            "historical_orientations_in_working_set":_evidence_count(row,"analyst_only_historical_orientations"),
+            "situated":_situated_evidence(row.get("current_situated",{}))}
+
+def constitutive_request_evidence(mode,request):
+    """Observe native distinctions for evaluation; no packet mutation/selection.
+
+    This is evidence of what this qualified read represents, not a complete
+    census of a psyche, a relevance classifier, or authority to reduce context.
+    Counts of dormant forms, memories, recruited forms and actor awareness are
+    independent; they must never be subtracted to infer inaccessible causes.
+    No text, values, actor IDs, memory refs or source handles are returned.
+    """
+    combined_demand(mode,request)  # existing shape/size limits and mode checks
+    if mode=="HISTORICAL":
+        c=request["context"];roster=c.get("actor_contexts",{})
+        if type(roster) is not dict:raise ValueError("LAB_CONSTITUTIVE_ROSTER")
+        actors=sorted((_historical_actor_evidence(row) for row in roster.values()),key=canonical)
+        prev=request["previous"]
+        if prev is not None and type(prev) is not dict:raise ValueError("LAB_CONSTITUTIVE_PREVIOUS")
+        prior=_evidence_count(prev,"events") if prev is not None else None
+        return {"schema":"RAWLSING_CONSTITUTIVE_REQUEST_EVIDENCE_V1",
+            "scope":"OBSERVED_NATIVE_REPRESENTATION_NOT_PSYCHIC_EQUIVALENCE",
+            "mode":mode,"stage":request["mode"],"actors":actors,
+            "prior_actual_event_count":prior,
+            "selected_analyst_read_count":_evidence_count(c,"selected_exact_analytic_reads"),
+            "material_routine_windows":_evidence_count(c,"qualified_routine_windows")}
+    p=request["principal_packet"];peers=request["peer_tips"]
+    if type(p) is not dict or type(peers) is not dict:
+        raise ValueError("LAB_CONSTITUTIVE_LIVE_PACKET")
+    accessible=p.get("accessible",{})
+    if type(accessible) is not dict:raise ValueError("LAB_CONSTITUTIVE_ACCESSIBLE")
+    principal={"scope":"PRINCIPAL_CURRENT_SITUATED_NOT_TRANSPARENT_MOTIVE",
+        "situated":_situated_evidence(p.get("situated",{})),
+        "standing_accessible_memory_count_when_explicit":None,
+        "durable_domain_row_counts":None,
+        "received_cues":_evidence_count(accessible,"cues"),
+        "current_offers":{k:_evidence_count(p,k) for k in _CONSTITUTIVE_LIVE_OFFERS}}
+    others=[]
+    for peer in peers.values():
+        if type(peer) is not dict:raise ValueError("LAB_CONSTITUTIVE_PEER")
+        pa=peer.get("accessible",{})
+        if type(pa) is not dict:raise ValueError("LAB_CONSTITUTIVE_PEER_ACCESS")
+        others.append({"scope":"PEER_OWN_TIP_NOT_PRINCIPAL_ACCESS_OR_CONSENT",
+            "situated":_situated_evidence(peer),
+            "received_cues":_evidence_count(pa,"cues"),
+            "durable_domain_row_counts":None})
+    return {"schema":"RAWLSING_CONSTITUTIVE_REQUEST_EVIDENCE_V1",
+        "scope":"OBSERVED_NATIVE_REPRESENTATION_NOT_PSYCHIC_EQUIVALENCE",
+        "mode":mode,"principal":principal,"peers":sorted(others,key=canonical)}
+
+def constitutive_workload_evidence(document,*,source_head=None):
+    """Derive independent request evidence from existing, verified actual tape."""
+    p=verify_workload(document,source_head=source_head)
+    rows=[]
+    for row in p["rows"]:
+        mode={CHECKPOINT_TASK:"HISTORICAL",LIVE_TURN_TASK:"LIVE"}.get(row["task"])
+        if mode is None:continue
+        rows.append({"seq":row["seq"],"request_digest":row["packet_digest"],
+            "evidence":constitutive_request_evidence(mode,row["packet"])})
+    return {"schema":"RAWLSING_CONSTITUTIVE_WORKLOAD_EVIDENCE_V1",
+        "source_head":p["source_head"],"workload_sha256":document["sha256"],
+        "owner_state_sha256":p["owner_state_sha256"],"rows":rows,
+        "scope":"SOURCEFREE_NATIVE_PACKET_OBSERVATION_NOT_QUALITY_OR_ROUTING"}
+
+
 def _within(d,bounds):
     return all(bounds[k][0]<=d["axes"][k]<=bounds[k][1] for k in _DEMAND_AXES)
 
@@ -594,9 +730,12 @@ class CombinedDemandEnvelope:
     No labels, proposals, or private packet content in the compiled envelope.
     """
     def __init__(self,*,mode,owner_head,reference_profile,candidate_profile,
-                 reference_identity,candidate_identity,courses,sourcefree_review_attested=False):
+                 reference_identity,candidate_identity,courses,sourcefree_review_attested=False,
+                 constitutive_review=False):
         if sourcefree_review_attested is not True:raise ValueError("LAB_DEMAND_REVIEW_REQUIRED")
         self.mode=mode;self.owner_head=_head(owner_head)
+        if type(constitutive_review) is not bool:raise ValueError("LAB_CONSTITUTIVE_REVIEW_FLAG")
+        self.constitutive_review=constitutive_review
         self.reference=reference_profile;self.candidate=candidate_profile
         self.reference_identity=reference_identity;self.candidate_identity=candidate_identity
         if (mode not in ("HISTORICAL","LIVE") or type(reference_profile) is not str
@@ -650,7 +789,9 @@ class CombinedDemandEnvelope:
                 d=combined_demand(mode,row["packet"])
                 g=groups.setdefault(d["shape"],{"FIT":[],"HOLDOUT":[]})
                 g[c["partition"]].append((course_key,d,ok))
-                manifest.append({"workload":cid,"partition":c["partition"],"review":copy(review)})
+                manifest.append({"workload":cid,"partition":c["partition"],"review":copy(review),
+                    **({"constitutive_evidence_sha256":digest(constitutive_request_evidence(self.mode,row["packet"]))}
+                        if self.constitutive_review else {})})
             # No dropping adverse or unreviewed operations from a course.
             if seen!=set(want):raise ValueError("LAB_DEMAND_INCOMPLETE_REVIEW")
         self._rules={};self._summary={}
@@ -667,20 +808,27 @@ class CombinedDemandEnvelope:
         self.digest=digest({"schema":_DEMAND_SCHEMA,"mode":mode,"owner_head":owner_head,
             "reference_profile":reference_profile,"candidate_profile":candidate_profile,
             "reference_identity":reference_identity,"candidate_identity":candidate_identity,
-            "reviews":manifest,"rules":self._rules})
+            "reviews":manifest,"rules":self._rules,
+            **({"constitutive_review":"EXACT_REVIEW_ONLY_NO_PSYCHIC_EQUIVALENCE"} if self.constitutive_review else {})})
         self._request_ids=frozenset(request_ids)
 
     def summary(self):
         return {"schema":_DEMAND_SCHEMA,"qualification_digest":self.digest,
                 "scope":"SOURCEFREE_REVIEW_ASSERTIONS_NOT_MODEL_ADEQUACY",
-                "qualified_shapes":len(self._rules),"shapes":copy(self._summary)}
+                "qualified_shapes":len(self._rules),"shapes":copy(self._summary),
+                **({"constitutive_review":"EXACT_REVIEW_ONLY_NO_PSYCHIC_EQUIVALENCE"} if self.constitutive_review else {})}
 
     def assess(self,request):
         try:d=combined_demand(self.mode,request)
         except (TypeError,ValueError,RecursionError):return "UNSUPPORTED_REQUEST"
         if d["shape"] not in self._rules:return "NO_QUALIFIED_SHAPE"
         if not _within(d,self._rules[d["shape"]]):return "OUTSIDE_DEMAND_BOUNDS"
-        return "MATCHED_REVIEWED_ENVELOPE" if digest(request) in self._request_ids else "NOVEL_WITHIN_REVIEWED_ENVELOPE"
+        if digest(request) in self._request_ids:return "MATCHED_REVIEWED_ENVELOPE"
+        # Structural resemblance and observed constitutive counts cannot
+        # authorize novel transfer of a lower-capability model. Existing
+        # legacy sourcefree experiments remain separately reproducible.
+        if self.constitutive_review:return "NOVEL_CONSTITUTIVE_REVIEW_REQUIRED"
+        return "NOVEL_WITHIN_REVIEWED_ENVELOPE"
 
 
 class CombinedAllocationProvider:
@@ -962,7 +1110,171 @@ def open_budgeted_continuing_life(runtime,directory,actor,*,owner_head,budget,mo
             "budget_identity":budget.identity,"modes":binding})
 
 
-def continuing_life_economic_report(life,budget):
+# Existing native R28 operation receipts and R38 turn custody record the
+# local semantic operations and actual consequence after an LLM checkpoint.
+# Read them where they already live. No new scheduler, ledger, actor state or
+# provider invocation; this is an explicit sourcefree laboratory operation.
+_CONSTITUTIVE_LOCAL_ROUTES=frozenset((
+    "checkpoint_family_selection","retrospective_rehearsal_selected",
+    "retrospective_rehearsal_not_currently_eligible","private_rehearsal_selected",
+    "private_rehearsal_absent_or_ambiguous","checkpoint_current_guard_unmet",
+    "checkpoint_current_project_rank","checkpoint_project_rank_tie_or_absent",
+    "option_not_unique_or_absent","project_not_currently_offered",
+    "checkpoint_actor_selection","retrospective_revision_nominated",
+    "retrospective_no_qualified_revision","private_end_nominated",
+    "private_end_takeup_nominated","checkpoint_direct_candidate",
+    "existing_plural_care_resolution","nomination_not_unique_or_absent",
+    "ordinary_affect_memory_unqualified","typed_conditional_offer_unmet",
+    "nomination_augmentation_conflict","checkpoint_exact_offer_nomination",
+    "checkpoint_lexical","checkpoint_surface",
+))
+def _continuation_counts(raw,kind):
+    if type(raw) is not dict:raise ValueError("LAB_CONSTITUTIVE_RECEIPT_COUNTS")
+    out=Counter()
+    for k,v in raw.items():
+        if type(k) is not str or type(v) is not int or v<0:
+            raise ValueError("LAB_CONSTITUTIVE_RECEIPT_COUNT")
+        if kind=="task":
+            label=k if k in TASKS else "unclassified_local_task"
+        elif k in _CONSTITUTIVE_LOCAL_ROUTES:label=k
+        elif k.startswith("typed_"):label="typed_constructor_nominations"
+        elif k.startswith("development_"):label="local_development_base"
+        elif k.startswith("existing_local_"):label="existing_local_semantic_fallback"
+        else:label="unclassified_route"
+        out[label]+=v
+    return out
+
+def _constitutive_group():
+    return {"committed_operations":0,"held_or_unresolved_operations":0,
+        "elapsed_owner_clock_ticks":0,"interval_bearing_operations":0,
+        "actor_life_transitions":0,"distinct_primary_actors":0,
+        "historical_event_remote_calls_recorded":0,
+        "live_provider_reservations":0,"live_wire_attempts_known":0,
+        "live_wire_attempts_unknown":0,"local_packet_bytes":0,
+        "actual_developmental_effect_rows":0,"operations_with_developmental_effects":0,
+        "local_semantic_tasks":Counter(),"conditional_routes":Counter()}
+
+def _constitutive_receipt_tally(g,consequences,effects):
+    n=consequences.get("local_packet_bytes")
+    if type(n) is not int or n<0:raise ValueError("LAB_CONSTITUTIVE_LOCAL_BYTES")
+    g["local_packet_bytes"]+=n
+    g["local_semantic_tasks"].update(_continuation_counts(consequences.get("local_semantic_tasks"),"task"))
+    g["conditional_routes"].update(_continuation_counts(consequences.get("conditional_routes"),"route"))
+    if type(effects) is not dict or any(type(v) is not list for v in effects.values()):
+        raise ValueError("LAB_CONSTITUTIVE_EFFECT_ROWS")
+    count=sum(len(v) for v in effects.values())
+    g["actual_developmental_effect_rows"]+=count
+    g["operations_with_developmental_effects"]+=int(count>0)
+
+def _constitutive_continuation_locked(life,state):
+    # Caller already holds ContinuingLife's actual lock. No independent
+    # writer/scheduler is introduced. Verify native ancestry before reading
+    # operation receipts, and check its tail again before returning.
+    native=life.rt.verify()
+    if native.get("valid") is not True:raise ValueError("LAB_CONSTITUTIVE_NATIVE_INVALID")
+    tail=native["last_hash"];wid=life.rt.world_id
+    conn=life.rt.ledger.conn
+    groups={"HISTORICAL":_constitutive_group(),"LIVE":_constitutive_group()}
+    actors={"HISTORICAL":set(),"LIVE":set()}
+    seen=set()
+    def native_event(ref,*,payload=False):
+        if type(ref) is not str or not ref:raise ValueError("LAB_CONSTITUTIVE_NATIVE_REF")
+        cols="eid,clock,actor_id,kind,previous_hash,chain_hash"
+        if payload:cols+=",payload"
+        row=conn.execute("SELECT "+cols+" FROM events WHERE world_id=? AND eid=?",(wid,ref)).fetchone()
+        if row is None:raise ValueError("LAB_CONSTITUTIVE_NATIVE_EVENT_MISSING")
+        return row
+    def check_step(ref):
+        evt=native_event(ref,payload=True)
+        if evt[3]!="ACTOR_LIFE_TRANSITION" or ref in seen:
+            raise ValueError("LAB_CONSTITUTIVE_STEP_BINDING")
+        seen.add(ref)
+        return evt,json.loads(evt[6])["payload"]
+    maximum=state["epoch"]+(1 if state["pending"] is not None else 0)
+    import sqlite3
+    history=groups["HISTORICAL"]
+    for p in sorted(life.directory.glob("epoch-*")):
+        if not p.is_dir() or not re.fullmatch("epoch-[0-9]{6}",p.name) or int(p.name[6:])>maximum:
+            raise ValueError("LAB_CONSTITUTIVE_UNEXPECTED_EPOCH")
+        path=p/"ops.sqlite"
+        if not path.exists():continue
+        with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as db:
+            for op,raw in db.execute("SELECT id,result FROM operations ORDER BY rowid"):
+                if raw is None:history["held_or_unresolved_operations"]+=1;continue
+                row=json.loads(raw);c=row["consequences"];o=row["objective"]
+                before,after=row["before"],row["after"]
+                if (row["operation_id"]!=op or row["status"]!="REALIZED"
+                    or row["receipt_ref"]!=o["native_receipt"]
+                    or c["native_chain_hash"]!=after["state_hash"]
+                    or type(before["clock"]) is not int or type(after["clock"]) is not int
+                    or after["clock"]<before["clock"]
+                    or type(c["remote_calls_during_event"]) is not int or c["remote_calls_during_event"]!=0):
+                    raise ValueError("LAB_CONSTITUTIVE_HISTORICAL_RECEIPT")
+                terminal=native_event(row["receipt_ref"])
+                if terminal[5]!=after["state_hash"] or terminal[1]!=after["clock"]:
+                    raise ValueError("LAB_CONSTITUTIVE_HISTORICAL_CHAIN")
+                step=o.get("step_receipt")
+                effects=c["developmental_effects"]
+                if step is not None:
+                    evt,payload=check_step(step)
+                    if (evt[1]!=after["clock"] or evt[5] not in row["readset"]
+                        or canonical(effects)!=canonical(payload["developmental_effects"])):
+                        raise ValueError("LAB_CONSTITUTIVE_HISTORICAL_EFFECT_BINDING")
+                    actors["HISTORICAL"].add(evt[2]);history["actor_life_transitions"]+=1
+                elif effects:raise ValueError("LAB_CONSTITUTIVE_NO_STEP_EFFECTS")
+                history["committed_operations"]+=1
+                history["elapsed_owner_clock_ticks"]+=after["clock"]-before["clock"]
+                history["interval_bearing_operations"]+=int(o.get("interval") is not None)
+                history["historical_event_remote_calls_recorded"]+=c["remote_calls_during_event"]
+                _constitutive_receipt_tally(history,c,effects)
+    live=groups["LIVE"];path=life.directory/"live.sqlite"
+    if path.exists():
+        with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as db:
+            for raw, in db.execute("SELECT receipt FROM turns ORDER BY rowid"):
+                row=json.loads(raw)
+                # Reservations are not physical HTTP sends. Held receipts
+                # retain their call expenditure and are not committed life.
+                if row.get("provider_called") is True:
+                    live["live_provider_reservations"]+=1
+                    n=(row.get("transport_receipt") or {}).get("attempts")
+                    if type(n) is int and n in (0,1):live["live_wire_attempts_known"]+=n
+                    else:live["live_wire_attempts_unknown"]+=1
+                if row.get("outcome")!="ACTUAL_TURN_COMMITTED":
+                    live["held_or_unresolved_operations"]+=1;continue
+                evt,payload=check_step(row["native_receipt"])
+                if (evt[2]!=row["principal"] or evt[4]!=row["source"]
+                    or evt[5]!=row["after_hash"] or row.get("provider_called") is not True):
+                    raise ValueError("LAB_CONSTITUTIVE_LIVE_CHAIN")
+                prior=conn.execute("SELECT clock FROM events WHERE world_id=? AND chain_hash=?",
+                    (wid,row["source"])).fetchone()
+                if prior is None or prior[0]>evt[1]:raise ValueError("LAB_CONSTITUTIVE_LIVE_CLOCK")
+                live["committed_operations"]+=1;live["actor_life_transitions"]+=1
+                live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0];actors["LIVE"].add(evt[2])
+                _constitutive_receipt_tally(live,row,payload["developmental_effects"])
+    for mode,g in groups.items():
+        g["distinct_primary_actors"]=len(actors[mode])
+        for k in ("local_semantic_tasks","conditional_routes"):g[k]=dict(g[k])
+    if life.rt.ledger.latest_event()["chain_hash"]!=tail:
+        raise ValueError("LAB_CONSTITUTIVE_NATIVE_CHANGED_DURING_READ")
+    return {"schema":"RAWLSING_CONSTITUTIVE_CONTINUATION_EVIDENCE_V1",
+        "scope":"SOURCEFREE_OWNER_RECEIPTS_NOT_FULL_PSYCHIC_OR_MODEL_ADEQUACY",
+        "native_head":tail,"mode":state["mode"],"epoch":state["epoch"],
+        "held":state["pending"] is not None or life.native()!=state["expected"],
+        "groups":groups,
+        "interpretation":{"historical_local_tasks":"LOCAL_POLICY_PROPOSALS_NOT_REMOTE_CALLS",
+            "effects":"ACTUAL_OWNER_RECORDED_EFFECT_ROWS_NOT_NEW_FORM_COUNT_OR_QUALITY",
+            "clock":"SUM_OF_RECEIPTED_OPERATION_SPANS_NOT_DAYS_OR_COMPLETE_WORLD_HISTORY",
+            "routes":"POLICY_NOMINATIONS_NOT_ADMISSION_OR_INDEPENDENT_OTHER_CONSENT",
+            "unrecorded_activity":"NOT_INFERRED_ABSENT",
+            "provider_tokens_cost":"USE_SEPARATE_BOUND_BUDGET_REPORT"}}
+
+def constitutive_continuation_report(life,*,sourcefree_attested=False):
+    if sourcefree_attested is not True:raise ValueError("LAB_CONSTITUTIVE_SOURCEFREE_REQUIRED")
+    with life.lock():
+        return _constitutive_continuation_locked(life,life.load())
+
+
+def continuing_life_economic_report(life,budget,*,include_constitutive=False):
     """Read existing operator/epoch/turn custody; no parallel ledger or dispatch.
 
     The allowance is still process-bound. A different or restarted allowance
@@ -970,6 +1282,7 @@ def continuing_life_economic_report(life,budget):
     Missing owner links remain cost-bearing and visible.
     """
     if not isinstance(budget,LiveBudget):raise TypeError("LAB_BUDGET_REQUIRED")
+    if type(include_constitutive) is not bool:raise ValueError("LAB_CONSTITUTIVE_REPORT_FLAG")
     with life.lock():
         binding=life.config.get("inference_binding")
         if not binding or binding.get("budget_identity")!=budget.identity:
@@ -996,6 +1309,7 @@ def continuing_life_economic_report(life,budget):
             "pending":state["pending"],"held":state["pending"] is not None or actual!=state["expected"],
             "native_head":actual,"historical_receipts":len(history),"live_receipts":len(live),
             "owner_head":binding["owner_head"]})
+        if include_constitutive:report["constitutive_continuation"]=_constitutive_continuation_locked(life,state)
         return report
 
 

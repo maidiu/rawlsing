@@ -1358,10 +1358,20 @@ class ContinuingLifeCourt(unittest.TestCase):
                         reference_identity=ids["reference"],candidate_identity=ids["economy"],
                         courses=c,sourcefree_review_attested=True)
                 e=envelope(courses);print("R61_ENVELOPE",json.dumps(e.summary(),sort_keys=True))
+                guarded=lab.CombinedDemandEnvelope(mode="HISTORICAL",owner_head=head,
+                    reference_profile="reference",candidate_profile="economy",
+                    reference_identity=ids["reference"],candidate_identity=ids["economy"],courses=courses,
+                    sourcefree_review_attested=True,constitutive_review=True)
+                self.assertGreater(guarded.summary()["qualified_shapes"],0)
+                self.assertEqual(guarded.assess(courses[0]["workload"]["payload"]["rows"][0]["packet"]),"MATCHED_REVIEWED_ENVELOPE")
+                ev=lab.constitutive_workload_evidence(courses[0]["workload"],source_head=head)
+                self.assertEqual(ev["rows"][0]["request_digest"],courses[0]["workload"]["payload"]["rows"][0]["packet_digest"])
+                self.assertNotEqual(guarded.digest,e.digest)
                 self.assertGreater(e.summary()["qualified_shapes"],0)
                 unseen,baseline=capture_course("novel",55)
                 packet=unseen["payload"]["rows"][0]["packet"]
                 self.assertEqual(e.assess(packet),"NOVEL_WITHIN_REVIEWED_ENVELOPE")
+                self.assertEqual(guarded.assess(packet),"NOVEL_CONSTITUTIVE_REVIEW_REQUIRED")
                 novel=lab.copy(packet);novel["context"]["new_qualified_owner_field"]=[]
                 self.assertEqual(e.assess(novel),"NO_QUALIFIED_SHAPE")
                 adverse=lab.copy(courses);adverse[-1]["reviews"][0]["quality_verdict"]="INADEQUATE"
