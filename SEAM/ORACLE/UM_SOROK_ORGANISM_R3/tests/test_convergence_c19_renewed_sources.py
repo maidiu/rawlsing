@@ -4,6 +4,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
+from um_sorok_organism import runtime as native_runtime
+from um_sorok_organism.inference_lab_admission import AdmissionCapture, _recorded_issued
+from um_sorok_organism.types import digest
 from um_sorok_organism.inference_handoffs import expand_development_decisions
 from modern_generation_port_r28 import lived_relational_candidate
 import test_h45_m1_general_nondeclarative_reconstitution as owner
@@ -14,7 +18,36 @@ KIND="RECONSTITUTIVE_RELATION_REVISION"
 class JoinedRenewedSources(unittest.TestCase):
     def test_actual_owner_course_and_foreign_receipt_refusals(self):
         original=owner.CallbackLLMProvider
-        seen=[];affect_seen=[]
+        seen=[];affect_seen=[];admission_seen=[];last={}
+        native_admit=native_runtime.admit
+        def observe(actor,experience,event_ref,candidates,**kwargs):
+            if not any(c.get("kind")=="REVALUE_RELATION" for c in candidates):
+                return native_admit(actor,experience,event_ref,candidates,**kwargs)
+            row=last["row"];packet=row["packet"]
+            self.assertTrue(kwargs["issued_relation_revisions"])
+            tape=SimpleNamespace(rows=[row])
+            before=deepcopy(actor);bad=AdmissionCapture(tape)
+            forged=deepcopy(kwargs);forged["issued_relation_revisions"]=[]
+            with self.assertRaisesRegex(ValueError,"LAB_ADMISSION_ISSUER_MISMATCH"):
+                bad.invoke(native_admit,actor,experience,event_ref,candidates,**forged)
+            self.assertEqual(actor,before)
+            recorder=AdmissionCapture(tape)
+            effects=recorder.invoke(native_admit,actor,experience,event_ref,candidates,**kwargs)
+            witness=recorder.rows[0]
+            issued=_recorded_issued(witness,packet)
+            replay=deepcopy(before)
+            self.assertEqual(native_admit(replay,deepcopy(experience),event_ref,
+                deepcopy(candidates),issued_trial=kwargs.get("issued_trial"),**issued),effects)
+            self.assertEqual(digest(replay),witness["actor_after_digest"])
+            self.assertEqual(replay,actor)
+            for missing in (False,True):
+                altered=deepcopy(witness)
+                if missing:altered.pop("issued_psychological_evidence")
+                else:altered["issued_psychological_evidence"]["issued_relation_revisions"]=[]
+                with self.assertRaisesRegex(ValueError,"LAB_ADMISSION_ISSUER_(MISSING|MISMATCH)"):
+                    _recorded_issued(altered,packet)
+            admission_seen.append(witness["actor_after_digest"])
+            return effects
         def factory(callback):
             def wrapped(task,p):
                 native=callback(task,p)
@@ -60,12 +93,15 @@ class JoinedRenewedSources(unittest.TestCase):
                     decisions.append(item);seen.append(candidate["new_relation"])
                 lowered=expand_development_decisions(p,{"task":"development","decisions":decisions})
                 self.assertEqual(lowered,native)
+                last["row"]={"seq":0,"task":task,"packet":deepcopy(p),
+                             "proposal":deepcopy(lowered),"packet_digest":digest(p)}
                 return lowered
             return original(wrapped)
-        with tempfile.TemporaryDirectory() as d,patch.object(owner,"CallbackLLMProvider",side_effect=factory):
+        with tempfile.TemporaryDirectory() as d,patch.object(owner,"CallbackLLMProvider",side_effect=factory),patch.object(native_runtime,"admit",side_effect=observe):
             owner.GeneralNondeclarativeReconstitution().arm(Path(d)/"twice","approach","twice")
         self.assertEqual(seen,["INHIBITS","RECRUITS"])
         self.assertGreater(len(affect_seen),0)
+        self.assertEqual(len(admission_seen),2)
         print("C19_ACTUAL_RENEWED_SOURCE_REVISION",seen,flush=True)
 
 if __name__=="__main__":unittest.main()

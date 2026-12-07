@@ -916,6 +916,7 @@ def _supply_count(c,through):
 
 def institutional_supply_contracts(world, *, through=None):
     from .types import digest
+    from .institutional_lifecycle import supply_withheld
     from .world import _effective_material_controller
     contracts=world.get('institutional_supply_contracts',[])
     history=world.get('institutional_supply_history',[])
@@ -958,12 +959,19 @@ def institutional_supply_contracts(world, *, through=None):
         delivered=_quantity(row.get('delivered_units'),'SUPPLY_HISTORY_DELIVERED')
         paid=_quantity(row.get('paid'),'SUPPLY_HISTORY_PAYMENT')
         price=Decimal(str(c['unit_price']))
-        if (request!=Decimal(str(c['units_per_delivery'])) or not delivered<=affordable<=request
+        withheld=supply_withheld(world,c,t)
+        if withheld:
+            if (request!=Decimal(str(c['units_per_delivery'])) or any(v!=0 for v in (budget,affordable,delivered,paid))
+                    or row.get('cash_shortfall_units')!=0 or row.get('stock_shortfall_units')!=0
+                    or row.get('lifecycle_withheld_units')!=float(request)
+                    or row.get('lifecycle_transition_refs')!=withheld):raise ValueError('SUPPLY_LIFECYCLE_WITHHOLDING_DIVERGENCE')
+        elif (request!=Decimal(str(c['units_per_delivery'])) or not delivered<=affordable<=request
                 or budget>(request*price).quantize(UNIT,rounding=ROUND_UP)
                 or affordable!=min(request,(budget/price).quantize(UNIT,rounding=ROUND_DOWN))
                 or paid!=(delivered*price).quantize(UNIT,rounding=ROUND_UP) or paid>budget
                 or row.get('cash_shortfall_units')!=float(request-affordable)
-                or row.get('stock_shortfall_units')!=float(affordable-delivered)):
+                or row.get('stock_shortfall_units')!=float(affordable-delivered)
+                or 'lifecycle_transition_refs' in row or 'lifecycle_withheld_units' in row):
             raise ValueError('SUPPLY_HISTORY_NONCONSERVATION')
         counts[c['id']]+=int(through is None or t<=through);seen[(c['id'],t)]=row
         by_boundary.setdefault(t,[]).append(row)
@@ -974,6 +982,7 @@ def institutional_supply_contracts(world, *, through=None):
             raise ValueError('SUPPLY_HISTORY_INCOMPLETE_BOUNDARY')
         buyer_groups={};seller_groups={}
         for row in rows:
+            if row.get('lifecycle_transition_refs'):continue
             buyer_groups.setdefault(row['buyer'],[]).append(row)
             seller_groups.setdefault((row['supplier_site'],row['commodity']),[]).append(row)
         for groups,opening,requested,actual in ((buyer_groups,'buyer_opening_cash',None,'cash_claim_budget'),
@@ -1018,6 +1027,7 @@ def settle_institutional_supply(world):
     Idempotent at the same boundary; a missing earlier boundary is refused.
     """
     from .types import digest
+    from .institutional_lifecycle import supply_withheld
     from .world import _cash_amount,_exact_material_delta
     clock=world['clock'];by_id,seen=institutional_supply_contracts(world,through=clock-1)
     due=[c for c in by_id.values() if _supply_due(c,clock)]
@@ -1034,8 +1044,10 @@ def settle_institutional_supply(world):
             stock[k]=_quantity(world['sites'][loc].get(c['commodity'],0),'SUPPLY_INVENTORY')
         cid=c['id'];amount=Decimal(str(c['units_per_delivery']));price=Decimal(str(c['unit_price']))
         cost=(amount*price).quantize(UNIT,rounding=ROUND_UP)
-        claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost}
-        buyers.setdefault(c['buyer'],[]).append({'id':cid,'requested_units':str(cost)})
+        refs=supply_withheld(world,c,clock)
+        claims[cid]={'contract':c,'request':amount,'price':price,'cost':cost,'lifecycle_transition_refs':refs}
+        if refs:claims[cid].update(budget=Decimal(0),affordable=Decimal(0),delivered=Decimal(0))
+        else:buyers.setdefault(c['buyer'],[]).append({'id':cid,'requested_units':str(cost)})
     for buyer,rows in sorted(buyers.items()):
         budgets={q['id']:v for q,v in _allocate(cash[buyer],rows)}
         for q in rows:
@@ -1057,8 +1069,9 @@ def settle_institutional_supply(world):
             'contract_digest':digest(c),**{k:c[k] for k in ('supplier','buyer','supplier_site','buyer_site','commodity')},
             'requested_units':float(cl['request']),'cash_claim_budget':float(cl['budget']),
             'affordable_units':float(cl['affordable']),'delivered_units':float(n),'paid':float(paid),
-            'cash_shortfall_units':float(cl['request']-cl['affordable']),
+            'cash_shortfall_units':0. if cl['lifecycle_transition_refs'] else float(cl['request']-cl['affordable']),
             'stock_shortfall_units':float(cl['affordable']-n),
+            **({'lifecycle_withheld_units':float(cl['request']),'lifecycle_transition_refs':cl['lifecycle_transition_refs']} if cl['lifecycle_transition_refs'] else {}),
             'buyer_opening_cash':float(cash[c['buyer']]),'supplier_opening_stock':float(stock[sk]),
             'not_same_boundary_resale_or_financing':True,'not_observed_transport_or_personal_consent':True,'grade':GRADE})
     if sum(deltas_cash.values(),Decimal(0))!=0 or any(sum(v for (loc,k),v in deltas_stock.items() if k==commodity)!=0 for commodity in ('stock','food','protective_stock','recovery_stock')):

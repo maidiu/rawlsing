@@ -12,7 +12,36 @@ from .types import canonical, copy, digest
 from .development import admit, InvalidDevelopment
 from .inference_lab import verify_workload, size, MAX_TAPE_BYTES, _local_read, _local_write
 
-SCHEMA="RAWLSING_LOCAL_ADMISSION_WITNESSES_V1"
+SCHEMA_V1="RAWLSING_LOCAL_ADMISSION_WITNESSES_V1"
+SCHEMA="RAWLSING_LOCAL_ADMISSION_WITNESSES_V2"
+
+# The runtime constructs these authorizations before the model call. Capture
+# the actual owner-issued inputs, not a reconstruction from the model's output.
+ISSUED_FIELDS={
+    "issued_relation_revisions":"historically_possible_reconstitutive_relation_revisions",
+    "issued_lived_affects":"historically_possible_lived_affects",
+    "issued_affective_motifs":"historically_possible_affective_motifs",
+}
+
+def _issued_from_packet(packet):
+    result={}
+    for arg,key in ISSUED_FIELDS.items():
+        rows=packet.get(key,[])
+        if type(rows) is not list or any(type(row) is not dict for row in rows):
+            raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
+        result[arg]=copy(rows)
+    return result
+
+def _recorded_issued(w,packet):
+    expected=_issued_from_packet(packet)
+    if "issued_psychological_evidence" not in w:
+        # Historical V1 can be replayed only where there was no such evidence.
+        if any(expected.values()):
+            raise ValueError("LAB_ADMISSION_ISSUER_MISSING")
+        return expected
+    if w["issued_psychological_evidence"]!=expected:
+        raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
+    return copy(expected)
 
 
 def _candidates(proposal,issued_trial):
@@ -34,7 +63,8 @@ class AdmissionCapture:
         self.capture=capture;self.rows=[];self.seqs=set()
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
-    def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None):
+    def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
+               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -45,7 +75,20 @@ class AdmissionCapture:
                 or _candidates(r["proposal"],issued_trial)!=candidates):
             self.failed=True
             raise ValueError("LAB_ADMISSION_SOURCE_MISMATCH")
+        actual={"issued_relation_revisions":issued_relation_revisions,
+                "issued_lived_affects":issued_lived_affects,
+                "issued_affective_motifs":issued_affective_motifs}
+        try:
+            if any(type(rows) not in (list,tuple) for rows in actual.values()):
+                raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
+            actual={key:copy(list(rows)) for key,rows in actual.items()}
+            if actual!=_issued_from_packet(p):
+                raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
+        except Exception:
+            self.failed=True
+            raise
         rec={"seq":r["seq"],"actor_before":copy(actor),"event_ref":event_ref,
+             "issued_psychological_evidence":actual,
              "experience_digest":digest(experience),"issued_trial":copy(issued_trial),
              "packet_digest":r["packet_digest"]}
         if self.bytes+size(rec)>self.max_bytes:
@@ -53,7 +96,7 @@ class AdmissionCapture:
             raise ValueError("LAB_ADMISSION_WITNESS_CAP")
         start=perf_counter_ns()
         try:
-            effects=owner(actor,experience,event_ref,candidates,issued_trial=issued_trial)
+            effects=owner(actor,experience,event_ref,candidates,issued_trial=issued_trial,**copy(actual))
             rec["owner_elapsed_ns"]=perf_counter_ns()-start
             rec["actor_after_digest"]=digest(actor);rec["effects"]=copy(effects)
             n=size(rec)+1
@@ -98,17 +141,20 @@ def verify_admissions(workload,document):
     a=document["payload"]
     if (type(a) is not dict or set(a)!={"schema","workload_sha256","source_head",
                                       "owner_state_sha256","rows"}
-            or a["schema"]!=SCHEMA or a["workload_sha256"]!=workload["sha256"]
+            or a["schema"] not in (SCHEMA_V1,SCHEMA) or a["workload_sha256"]!=workload["sha256"]
             or a["source_head"]!=p["source_head"] or a["owner_state_sha256"]!=p["owner_state_sha256"]
             or digest(a)!=document["sha256"] or size(document)>MAX_TAPE_BYTES):
         raise ValueError("LAB_ADMISSION_INTEGRITY")
     expected={r["seq"] for r in p["rows"] if r["task"]=="development"}
     if type(a["rows"]) is not list:raise ValueError("LAB_ADMISSION_ROWS")
     found={}
+    fields={"seq","actor_before","event_ref","experience_digest",
+            "issued_trial","packet_digest","owner_elapsed_ns","actor_after_digest","effects",
+            "committed_event_id"}
+    if a["schema"]==SCHEMA:
+        fields.add("issued_psychological_evidence")
     for w in a["rows"]:
-        if (type(w) is not dict or set(w)!={"seq","actor_before","event_ref","experience_digest",
-                 "issued_trial","packet_digest","owner_elapsed_ns","actor_after_digest","effects",
-                 "committed_event_id"} or type(w["seq"]) is not int
+        if (type(w) is not dict or set(w)!=fields or type(w["seq"]) is not int
                 or w["seq"] not in expected or w["seq"] in found):
             raise ValueError("LAB_ADMISSION_WITNESS_COVERAGE")
         r=p["rows"][w["seq"]];packet=r["packet"]
@@ -122,7 +168,7 @@ def verify_admissions(workload,document):
         actor=copy(w["actor_before"])
         effects=admit(actor,copy(packet["experience"]),w["event_ref"],
                       _candidates(r["proposal"],w["issued_trial"]),
-                      issued_trial=copy(w["issued_trial"]))
+                      issued_trial=copy(w["issued_trial"]),**_recorded_issued(w,packet))
         if effects!=w["effects"] or digest(actor)!=w["actor_after_digest"]:
             raise ValueError("LAB_ADMISSION_BASELINE_MISMATCH")
         found[w["seq"]]=copy(w)
@@ -153,7 +199,7 @@ def evaluate_admissions(workload,document,comparison):
             try:
                 effects=admit(actor,copy(r["packet"]["experience"]),w["event_ref"],
                               _candidates(item["proposal"],w["issued_trial"]),
-                              issued_trial=copy(w["issued_trial"]))
+                              issued_trial=copy(w["issued_trial"]),**_recorded_issued(w,r["packet"]))
                 outcome="OWNER_ACCEPTED_SCRATCH"
             except InvalidDevelopment:
                 outcome="OWNER_REFUSED_SCRATCH"

@@ -81,6 +81,10 @@ def _exact_committed_user_source(history, world_id, clock, source_ref):
 # The CO owner already supplies visual/auditory occurrence modalities.
 _ORDINARY_VISUAL_OCCURRENCES = {
     'MOVE': 'Someone moves nearby.',
+    'OFFER_OBJECT_TITLE': 'Someone presents an object to another person.',
+    'ACCEPT_OBJECT_TITLE': 'Someone responds to an offered object.',
+    'DECLINE_OBJECT_TITLE': 'Someone responds to an offered object.',
+    'WITHDRAW_OBJECT_TITLE': 'Someone ends an offer of an object.',
     'CARRY_CHILD': 'An adult carries a child nearby.',
     'CONTRIBUTE_HOUSEHOLD_FOOD': 'Someone puts food into a shared store.',
     'DELIVER_HOUSEHOLD_FOOD': 'Someone brings food into the household.',
@@ -803,6 +807,8 @@ class NeighborEncounter:
         Existing routes still determine reachability; public access is not a
         route. An unknown/malformed admission roster cannot confer rights.
         """
+        from um_sorok_organism.institutional_lifecycle import entry_allowed
+        if not entry_allowed(world,destination):return False
         from um_sorok_organism.residential_tenure import residence_entry_allowed
         if not residence_entry_allowed(world,self.user_id,destination):return False
         site = world['sites'][destination]
