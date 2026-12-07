@@ -21,6 +21,7 @@ from .practical_powers import situated_exercised_repertoire
 from .practical_inquiry import offer_actor_inquiry, notices_present
 from .institutional_procedure_learning import annotate_notice_expectations
 from .artifact_activity import projected_loan_opportunities, loan_alternatives
+from .material_succession import OPERATIONS as TITLE_OPERATIONS, projected_title_opportunities, title_alternatives
 from .material_objects import ARTIFACT_LOAN_ACTIONS
 from .material_objects import (
     material_objects_present, can_make, object_bound_alternatives,
@@ -260,6 +261,12 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(loan_rows)
     env.extend(c['operation'] for c in loan_rows)
+    # H49 owns title eligibility and personally received terms. Its actor-local
+    # projection is a possibility, never consent or a settled transaction.
+    title_rows=projected_title_opportunities(actor,world,AccessibleEncounter(
+        actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(title_rows)
+    env.extend(c['operation'] for c in title_rows)
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -837,6 +844,13 @@ def compose(constitution,access,limit=50):
     for operation in ARTIFACT_LOAN_ACTIONS:
         if operation in actions and not loan_alternatives(constitution,access,operation):
             del actions[operation]
+    for operation in sorted(TITLE_OPERATIONS):
+        if operation in access.affordances and title_alternatives(constitution,access,operation):
+            actions.setdefault(operation,{'action':operation,'score':.045,
+                'basis':['PARTICULAR_ACTOR_ACCESSIBLE_TITLE_COURSE'],
+                'opportunity':'QUALIFIED_TITLE_POSSIBILITY_NOT_ASSENT'})
+        else:
+            actions.pop(operation,None)
     for a,q in actions.items():
         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
             q['score']*=.45
@@ -913,6 +927,9 @@ def compose(constitution,access,limit=50):
             # Specific custody operations require explicit issued object/party.
             # This route is a situated possibility, not an inferred project.
             option['practical_alternatives']=loan_alternatives(constitution,access,option['action'])
+            option['project_courses']=[]
+        if option['action'] in TITLE_OPERATIONS:
+            option['practical_alternatives']=title_alternatives(constitution,access,option['action'])
             option['project_courses']=[]
         annotate_material_alternatives(option,invested)
         if option['action']=='INSPECT':
