@@ -244,6 +244,17 @@ def _private_product_origin(actor,memory):
     return (w,local[1]) if local and local[0]==w else None
 
 
+def _private_affect_origin(actor,memory):
+    """A retained memory of an actually admitted private affect, not its
+    present accessibility or a recollected outward event."""
+    from .reflective_regulation import private_lived_affect_memory_witness
+    from .expectation_afterlife import _comparison_record
+    w=memory.get('private_lived_affect_memory')
+    if not isinstance(w,dict) or private_lived_affect_memory_witness(actor,memory,w.get('form_ref'))!=w:return None
+    rec=_comparison_record(actor,w.get('comparison_ref'))
+    return (w,rec) if rec else None
+
+
 def _comparison_source_key(rec):
     # Keep the exact selected source witnesses, including typed object and
     # prior private-product identities. Only the new selection clock and its
@@ -256,7 +267,8 @@ def _comparison_source_key(rec):
 
 def _private_product_restore_basis(actor,memory,loss,event,experience):
     from .reflective_regulation import private_comparison_standing
-    origin=_private_product_origin(actor,memory)
+    affect=bool(memory.get('private_lived_affect_memory'))
+    origin=_private_affect_origin(actor,memory) if affect else _private_product_origin(actor,memory)
     if not origin:return None
     w,old=origin
     rows=[q for m in actor.get('memories',[]) for q in m.get('private_rehearsals',[])
@@ -271,7 +283,8 @@ def _private_product_restore_basis(actor,memory,loss,event,experience):
             or any(x['option'].get('as_of_clock')!=rec['clock']-1 or x['option'].get('memory_ref')==memory['id'] for x in rec['comparison_sources'])
             or _comparison_source_key(rec)!=_comparison_source_key(old)):return None
     return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
-            'previous_transition_digest':digest(loss),'private_product_origin_digest':digest(w),
+            'previous_transition_digest':digest(loss),
+            ('private_affect_origin_digest' if affect else 'private_product_origin_digest'):digest(w),
             'current_comparison_ref':rec['id'],'current_receipt_digest':digest(rec),
             'current_event_ref':event,'current_experience_ref':experience,'current_clock':rec['clock'],
             'no_recovered_content_or_world_fact_inferred':True}
@@ -411,17 +424,20 @@ def _comparison_loss_basis(actor,memory,rec,previous):
                 'comparison_ref':rec['id'],'comparison_digest':digest(rec),'comparison_source_digest':digest(sources[0]),
                 'lived_attempt_origin_digest':digest(memory['lived_attempt_memory']),
                 'current_event_ref':rec['event_ref'],'current_experience_ref':rec['experience_ref'],'current_clock':rec['clock']}
-    product=memory.get('private_product_memory')
-    if not product and not any(k in opt for k in ('affective_motif_object','lived_affect_object','relation_object')):return None
-    private=(_private_product_origin(actor,memory) if product else
+    product=memory.get('private_product_memory');affect=memory.get('private_lived_affect_memory')
+    if not product and not affect and not any(k in opt for k in ('affective_motif_object','lived_affect_object','relation_object')):return None
+    private=(_private_affect_origin(actor,memory) if affect else
+             _private_product_origin(actor,memory) if product else
              _private_origin(actor,memory) if memory.get('private_motif_memory') else None)
-    origin=None if product or memory.get('private_motif_memory') else _origin(actor,memory)
+    origin=None if affect or product or memory.get('private_motif_memory') else _origin(actor,memory)
     if not private and not origin:return None
     r=_settled(actor,rec.get('event_ref'),rec.get('experience_ref'),'WAIT')
     if (not r or r[1]['clock']!=rec.get('clock')
             or (private[0]['clock'] if private else origin[1]['clock'])>=rec['clock'] or rec.get('actor')!=actor['id']
             or type(opt.get('as_of_clock')) is not int or opt['as_of_clock']+1!=rec['clock']):return None
-    if product:
+    if affect:
+        if opt.get('private_lived_affect_memory')!=private[0] or opt.get('lived_affect_object')!=private[0]['object']:return None
+    elif product:
         if opt.get('private_product_memory')!=private[0]:return None
     elif private and (opt.get('private_motif_memory')!=private[0]
                     or opt.get('affective_motif_object',{}).get('motif_ref')!=private[0]['motif_ref']):return None
@@ -429,7 +445,8 @@ def _comparison_loss_basis(actor,memory,rec,previous):
             'previous_transition_digest':digest(previous) if previous else None,
             'comparison_ref':rec['id'],'comparison_digest':digest(rec),
             'comparison_source_digest':digest(sources[0]),
-            **({'private_product_origin_digest':digest(private[0])} if product else
+            **({'private_affect_origin_digest':digest(private[0])} if affect else
+               {'private_product_origin_digest':digest(private[0])} if product else
                {'private_origin_digest':digest(private[0])} if private else {'origin_attention_id':origin[0]['attention_id']}),
             'current_event_ref':rec['event_ref'],'current_experience_ref':rec['experience_ref'],
             'current_clock':rec['clock']}
@@ -440,7 +457,7 @@ def _comparison_restore_basis(actor,memory,loss,event,experience):
         return _received_restore_basis(actor,memory,loss,event,experience)
     if memory.get('lived_attempt_memory'):
         return _attempt_restore_basis(actor,memory,loss,event,experience)
-    if memory.get('private_product_memory'):
+    if memory.get('private_product_memory') or memory.get('private_lived_affect_memory'):
         return _private_product_restore_basis(actor,memory,loss,event,experience)
     if memory.get('private_motif_memory'):
         return _private_origin_restore_basis(actor,memory,loss,event,experience)
@@ -512,7 +529,7 @@ def possible_compared_memory_reaccess(actor,experience,event_ref):
     for m in actor.get('memories',[]):
         ts=m.get('accessibility_transitions',[])
         if m.get('lived_attempt_memory') or m.get('received_event_memory'):continue
-        if bool(m.get('private_motif_memory') or m.get('private_product_memory'))!=(experience.get('own_action')=='WAIT'):continue
+        if bool(m.get('private_motif_memory') or m.get('private_product_memory') or m.get('private_lived_affect_memory'))!=(experience.get('own_action')=='WAIT'):continue
         if (m.get('status')!='ACTOR_INACCESSIBLE' or m.get('retention_state')!='RETAINED'
                 or not _is_comparison_access(m) or _comparison_access_chain(actor,m,clock)!='INACCESSIBLE'):continue
         b=_comparison_restore_basis(actor,m,ts[-1],event_ref,experience['ref'])
