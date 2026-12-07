@@ -2200,7 +2200,9 @@ class CheckpointProvider:
                                  "allocation_identity","budget_identity","budget_request_sha256","envelope_decision","envelope_qualification_digest",
                                  "wire_packet_bytes","packet_variant",
                                  "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
-                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi")}
+                                 "checkpoint_semantic_response_sha256","checkpoint_native_response_sha256","checkpoint_response_abi",
+                                 "request_sha256","wire_attribution","checkpoint_mode","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                 "checkpoint_semantic_response_bytes","checkpoint_native_response_bytes")}
             self.owner.record_checkpoint_update(aid,**rec)
     @staticmethod
     def bind(request,response):

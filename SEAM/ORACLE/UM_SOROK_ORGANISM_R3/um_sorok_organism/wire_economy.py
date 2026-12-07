@@ -4,7 +4,7 @@ from .types import canonical
 
 TOP=frozenset(("context","previous","principal_packet","peer_tips","actor_source_packet",
     "checkpoint_context_references","checkpoint_situated_references","principal_exact_aliases","principal_reconstructed_fields",
-    "same_call_exact_aliases","reconstructed_fields"))
+    "same_call_exact_aliases","reconstructed_fields","principal_situated_rosters","same_call_situated_rosters"))
 CONTEXT=frozenset(("actor_contexts","selected_exact_analytic_reads","conditional_family_sources_analyst_only",
     "qualified_routine_windows","prior_generation_and_live_ancestry","period_refs"))
 ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_only_historical_orientations",
@@ -13,6 +13,7 @@ ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_on
 PREVIOUS=frozenset(("events","batch_id","history_hash","event_ids"))
 TIP=frozenset(("situated","accessible","options","private_rehearsal_options","private_comparison_options","possible_end_trials",
     "focal_encounter_options","undertaking_attention_options","correspondence_attention_options",
+    "practical_options","addressed_lexical_options","ensemble_options","nondeclarative_representation_options","mature_nondeclarative_companion_options",
     "historical_psychodynamic_context","selected_constitution","actor","current_situated"))
 NESTED={"context":CONTEXT,"context.actor_contexts":ACTOR,"previous":PREVIOUS,
         "principal_packet":TIP,"actor_source_packet":TIP}
@@ -123,3 +124,37 @@ def summarize_wire_receipts(receipts):
                 raise ValueError("WIRE_RECEIPT_NESTED_SECTIONS")
             add(t["nested_value_sections"].setdefault(path,{}),values)
     return {"grade":"COMPILED_REQUEST_BODY_BYTES_NOT_TOKENS_OR_BILLING","groups":groups}
+
+
+def summarize_owner_wire_receipts(historical, live):
+    """Read durable owner custody; do not infer billing, quality or savings.
+    Canonical semantic/native response lengths describe lowering expansion,
+    not a second provider response or counterfactual token cost.
+    """
+    groups={}
+    for mode,rows in (("checkpoint",historical),("live",live)):
+        for row in rows:
+            if type(row) is not dict:raise ValueError("WIRE_OWNER_ROW")
+            completed=(row.get("cycle_disposition")=="CYCLE_RETURNED" if mode=="checkpoint"
+                       else row.get("outcome")=="ACTUAL_TURN_COMMITTED")
+            key=mode+("/OWNER_RETURNED" if completed else "/HELD_OR_OTHER")
+            g=groups.setdefault(key,{"owner_rows":0,"missing_transport":0,"receipts":[],"response_lowering":{}})
+            g["owner_rows"]+=1
+            receipt=row.get("transport_receipt")
+            if receipt is None:g["missing_transport"]+=1;continue
+            if type(receipt) is not dict:raise ValueError("WIRE_OWNER_TRANSPORT")
+            g["receipts"].append(receipt)
+            abi=receipt.get(mode+"_response_abi")
+            if abi is None:continue
+            if abi not in ("CURRENT_PRINCIPAL_SELECTION_V1","PRINCIPAL_POLICY_V2","SEMANTIC_DECISIONS_V1"):
+                abi="UNCLASSIFIED"
+            a=g["response_lowering"].setdefault(abi,{"receipts":0,"paired_lengths":0,"unpaired_lengths":0,
+                "semantic_canonical_bytes":0,"native_canonical_bytes":0})
+            a["receipts"]+=1
+            s=receipt.get(mode+"_semantic_response_bytes");n=receipt.get(mode+"_native_response_bytes")
+            if any(v is not None and (type(v) is not int or v<0) for v in (s,n)):
+                raise ValueError("WIRE_RESPONSE_LENGTH")
+            if s is None or n is None:a["unpaired_lengths"]+=1;continue
+            a["paired_lengths"]+=1;a["semantic_canonical_bytes"]+=s;a["native_canonical_bytes"]+=n
+    for g in groups.values():g["wire"]=summarize_wire_receipts(g.pop("receipts"))
+    return {"grade":"DURABLE_OWNER_WIRE_AND_LOWERING_NOT_TOKEN_COST_OR_ADEQUACY","groups":groups}

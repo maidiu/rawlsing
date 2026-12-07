@@ -35,6 +35,24 @@ class LivePrincipalCourt(unittest.TestCase):
         bad=copy(response);bad["principal_selection"]["selection"]["index"]=True
         with self.assertRaises(ValueError):expand_live_principal_selection(req,bad)
 
+    def test_owner_wire_accounting_distinguishes_missing_and_held(self):
+        from um_sorok_organism.wire_economy import wire_attribution,summarize_owner_wire_receipts
+        from um_sorok_organism.types import canonical
+        secret="PRIVATE-HISTORY-SENTINEL"
+        wire={"messages":[{"role":"system","content":"instruction"},{"role":"user","content":canonical({"principal_packet":{"private_rehearsal_options":[secret]}})}]}
+        a=wire_attribution(wire)
+        tr={"task":"live_conditional_turn","transport":"MOCK","attempts":1,"request_bytes":a["request_body_bytes"],
+            "wire_attribution":a,"live_response_abi":"CURRENT_PRINCIPAL_SELECTION_V1","live_semantic_response_bytes":20}
+        report=summarize_owner_wire_receipts([],[
+            {"outcome":"HELD_OWNER_OR_PROVIDER","transport_receipt":tr},
+            {"outcome":"ACTUAL_TURN_COMMITTED"}])
+        self.assertNotIn(secret,canonical(report))
+        groups=report["groups"]
+        self.assertEqual(groups["live/OWNER_RETURNED"]["missing_transport"],1)
+        g=groups["live/HELD_OR_OTHER"]
+        self.assertEqual(g["response_lowering"]["CURRENT_PRINCIPAL_SELECTION_V1"]["unpaired_lengths"],1)
+        self.assertEqual(next(iter(g["wire"]["groups"].values()))["attempted_body_bytes"],a["request_body_bytes"])
+
     def test_actual_r38_lexical_and_reciprocal_care(self):
         try:
             import test_live_turn_r38 as r38
@@ -78,8 +96,28 @@ class LivePrincipalCourt(unittest.TestCase):
             suite=unittest.TestSuite([
                 r38.OneResponseLiveCourt("test_actual_live_lexical_revaluation_cold_selection_and_no_user_replay"),
                 r38.OneResponseLiveCourt("test_actual_developmental_care_and_independent_refusal_in_one_response")])
-            with patch.object(r38,"transport",transport):
+            from um_sorok_organism.wire_economy import summarize_owner_wire_receipts
+            base_session=r38.LiveTurnSession
+            court=self
+            class AuditedSession(base_session):
+                def close(self):
+                    try:
+                        rows=self.custody.receipts()
+                        for row in rows:
+                            tr=row.get("transport_receipt")
+                            if tr is None:continue
+                            court.assertEqual(len(tr["request_sha256"]),64)
+                            court.assertEqual(tr["wire_attribution"]["request_body_bytes"],tr["request_bytes"])
+                            if tr.get("live_response_abi"):
+                                court.assertGreater(tr["live_semantic_response_bytes"],0)
+                                court.assertGreater(tr["live_native_response_bytes"],0)
+                                counts["durable_abi"]+=1
+                        report=summarize_owner_wire_receipts([],rows)
+                        court.assertEqual(sum(g["owner_rows"] for g in report["groups"].values()),len(rows))
+                    finally:super().close()
+            with patch.object(r38,"transport",transport),patch.object(r38,"LiveTurnSession",AuditedSession):
                 result=unittest.TestResult();suite.run(result)
+            self.assertGreater(counts["durable_abi"],0)
             self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
             self.assertGreaterEqual(counts["SPEAK"],2)
             self.assertGreaterEqual(counts["CARE"],2)
