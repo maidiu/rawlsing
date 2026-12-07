@@ -22,7 +22,8 @@ from .material_conjunction import qualify_aggregate_material_gate
 from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
-    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding)
+    qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding,
+    settle_period_food_production,food_production_boundaries,next_institutional_supply_boundary)
 
 from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
@@ -92,6 +93,27 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .bodily_vulnerability import next_exposure_boundary
+    hazard_cut=next_exposure_boundary(world,days)
+    if hazard_cut is not None and hazard_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_OCCUPATIONAL_EXPOSURE')
+    from .residential_tenure import next_residential_boundary
+    residence_cut=next_residential_boundary(world,days)
+    if residence_cut is not None and residence_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_RESIDENTIAL_SETTLEMENT')
+    from .household_reproduction import next_household_boundary
+    household_cut=next_household_boundary(world,days)
+    if household_cut is not None and household_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_HOUSEHOLD_CONTRIBUTION')
+    from .dependent_care import next_care_boundary,managed_care_permission
+    care_cut=next_care_boundary(world,days)
+    if care_cut is not None and care_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_DEPENDENT_CARE_WINDOW')
+    supply_cut=next_institutional_supply_boundary(world,days)
+    if supply_cut is not None and supply_cut['at']<start_clock+days:
+        raise ValueError('HISTORICAL_TIME_SPLIT_AT_INSTITUTIONAL_SUPPLY')
+    if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
+        raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
     claims=[];seen_lived=set()
     preproject_slots=set()
@@ -148,6 +170,14 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             hours,fraction=_typecheck(raw)
         if not _actor_at_site(world,actors,a,site):
             raise ValueError('HISTORICAL_TIME_ACTOR_NOT_AT_RECORDED_SITE')
+        if raw['kind'] in ('QUALIFIED_REPRODUCTIVE_CARE',PROVISION_KIND) and raw.get('recipient') is not None:
+            permission,grant=managed_care_permission(world,a,raw['recipient'],site,start_clock)
+            if not permission:
+                withheld.append({'input_index':i,'source_ref':raw['source_ref'],'actor':a,'location':site,'operation':'CARE' if raw['kind']=='QUALIFIED_REPRODUCTIVE_CARE' else 'FEED',
+                    'start_clock':start_clock,'end_clock':start_clock+days,'reason':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED',
+                    'proposed_routine':copy(raw),'not_a_performed_or_experienced_event':True})
+                continue
+            if grant:raw['managed_dependent_care_grant_ref']=grant
         if raw['kind'] in (PROVISION_KIND,SELF_MEAL_KIND):
             # Feeding is an additional, materially specified routine, never
             # silently included in generic CARE or awarded by affection.
@@ -227,7 +257,13 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'not_a_performed_or_experienced_event':True})
                 continue
             raw={**raw,'aggregate_objective_gate':copy(gate)}
-        if lived_source and operation is not None:
+        from .bodily_vulnerability import contracts as bodily_contracts,exposure_active
+        occupational=raw['kind']=='QUALIFIED_WAGE_LABOR' and exposure_active(bodily_contracts(world)[0].get(site),start_clock)
+        # A prior actual bodily exposure can constrain subsequent care or
+        # labor even after moving away from the exposure. Existing legacy
+        # background without qualified bodily history retains its old scope.
+        vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
+        if (lived_source or occupational or vulnerable) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
@@ -432,6 +468,7 @@ def _care(world,actors,proc,start,days,*,reserve=None):
         'id':ref,'start_clock':start,'end_clock':start+days,
         'site':site,'giver':a,'recipient':r,
         'source_ref':proc['source_ref'],
+        **({'managed_dependent_care_grant_ref':proc['managed_dependent_care_grant_ref']} if proc.get('managed_dependent_care_grant_ref') else {}),
         'modeled_labor_hours':round(hours*coverage,3),
         'proposed_labor_hours':round(hours,3),
         'uncovered_modeled_labor_hours':round(hours*(1-coverage),3),
@@ -654,8 +691,11 @@ def apply_period_allocation(world,actors,allocation):
             'grade':GRADE})
     provisioned=settle_provisioning(world,actors,allocation,supplemental=supplemental)
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
+    production_refs=settle_period_food_production(world,wages,allocation)
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
+    from .bodily_vulnerability import settle_work_period
+    bodily_rows=settle_work_period(world,actors,wages,start,days)
     receipt={
         'id':ref,'start_clock':start,'end_clock':start+days,
         'actor_hour_claims_per_day':copy(
@@ -671,6 +711,8 @@ def apply_period_allocation(world,actors,allocation):
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
         'wage_period_refs':[x['id'] for x in wages],
+        **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
+        **({'food_production_period_refs':production_refs} if production_refs else {}),
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
         'material_feeding_shortfall_refs':[
             x['id'] for x in provisioned if not x.get('self_meal') and x['uncovered_food_units']>0],

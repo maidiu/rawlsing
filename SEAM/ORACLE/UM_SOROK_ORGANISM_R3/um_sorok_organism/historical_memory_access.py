@@ -5,7 +5,7 @@ following a later independently selected and received inspection of the
 particular formative object. The original memory and prior loss of access
 remain in the existing memory owner. This is not a general memory law.
 """
-from .types import copy, digest, GRADE
+from .types import copy, digest, GRADE, stable_id
 from .practical_powers import active_repair_technique
 
 
@@ -77,6 +77,8 @@ def _inspection(actor, event, experience, option, cue, obj):
 
 def possible_memory_reaccess(actor, experience, event_ref):
     """Offer only opaque qualified source handles, never inaccessible content."""
+    if experience.get('own_action')=='ORIENT':
+        return possible_compared_memory_reaccess(actor,experience,event_ref)
     if (experience.get('actor') != actor['id'] or experience.get('own_action') != 'INSPECT'
             or experience.get('status') != 'PERFORMED' or experience.get('participated') is not True):return []
     sel = experience.get('own_practical_selection') or {}
@@ -129,6 +131,8 @@ def restored_access_qualified(actor,memory,clock):
     its extra historical warrant; severance cannot leave a usable recall.
     """
     changes=memory.get('accessibility_transitions',[])
+    if _is_comparison_access(memory):
+        return _comparison_access_chain(actor,memory,clock)=='ACCESSIBLE'
     if not changes or changes[-1].get('kind')!='ACCESS_RESTORE':return True
     if len(changes)<2:return False
     r=changes[-1];loss=changes[-2];b=r.get('basis') or {}
@@ -142,3 +146,143 @@ def restored_access_qualified(actor,memory,clock):
                   b.get('current_option_ref'),b.get('current_cue_ref'),b.get('object_ref'))
     return bool(i and i[1]['id']==b.get('current_encounter_ref') and i[0]['location']==b.get('location')
                 and w[1]['event_clock']<i[0]['clock']<=clock)
+
+
+# Historically qualified changes of access to relational and affective memory.
+# Neither accessibility nor its absence constitutes or destroys the underlying
+# formation. Historical use at an earlier clock remains a distinct receipt.
+_COMPARISON_ACCESS = 'COMPARED_FOCAL_HISTORICAL_MEMORY'
+
+
+def _settled(actor, event, experience, op):
+    from .historical_symbolic_means import performed_episode
+    p = _one(actor.get('evidence_paths', []), event=event, experience_ref=experience, own_action=op)
+    e = _one(actor.get('lived_genesis_episodes', []), actor=actor['id'], event_ref=event,
+             experience_ref=experience, actor_felt_attempt=op)
+    if (not p or not e or type(e.get('clock')) is not int
+            or p.get('purpose_status') != 'ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+            or p.get('selected_project_refs') != [] or not performed_episode(actor,e)):
+        return None
+    return p,e
+
+
+def _focal_source(actor,event,experience):
+    r=_settled(actor,event,experience,'ORIENT')
+    if not r:return None
+    p,e=r;f=p.get('focal_encounter') or {}
+    if (f.get('actor')!=actor['id'] or f.get('location')!=e.get('location')
+            or f.get('received_at_clock')!=e['clock'] or f.get('as_of_clock')!=e['clock']-1
+            or f.get('cue_ref') not in p.get('received_cue_refs',[])
+            or f.get('cue_ref') not in e.get('received_sign_refs',[])
+            or f.get('encounter_kind')!='DIRECTED_VISITOR_SPEECH'
+            or type(f.get('counterpart_ref')) is not str
+            or type(f.get('source_user_event_ref')) is not str
+            or type(f.get('source_ledger_ref')) is not str):return None
+    fields=('actor','as_of_clock','location','cue_ref','counterpart_ref','encounter_kind','source_user_event_ref','source_ledger_ref')
+    if f.get('attention_id')!=stable_id('focal_encounter',{k:f[k] for k in fields}):return None
+    return f,e
+
+
+def _origin(actor,memory):
+    origins=memory.get('origin')
+    if (type(origins) is not list or len(origins)!=1 or type(memory.get('content')) is not str
+            or not memory['content'].strip()):return None
+    r=_focal_source(actor,origins[0],memory.get('experience'))
+    if not r or r[0]!=memory.get('focal_encounter'):return None
+    return r
+
+
+def _comparison_loss_basis(actor,memory,rec,previous):
+    from .reflective_regulation import private_comparison_standing
+    if not private_comparison_standing(actor,actor['id'],rec):return None
+    sources=[s for s in rec['comparison_sources'] if s['option'].get('memory_ref')==memory['id']]
+    if len(sources)!=1:return None
+    opt=sources[0]['option']
+    if not any(k in opt for k in ('affective_motif_object','lived_affect_object','relation_object')):return None
+    origin=_origin(actor,memory)
+    r=_settled(actor,rec.get('event_ref'),rec.get('experience_ref'),'WAIT')
+    if (not origin or not r or r[1]['clock']!=rec.get('clock')
+            or origin[1]['clock']>=rec['clock'] or rec.get('actor')!=actor['id']
+            or type(opt.get('as_of_clock')) is not int or opt['as_of_clock']+1!=rec['clock']):return None
+    return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+            'previous_transition_digest':digest(previous) if previous else None,
+            'comparison_ref':rec['id'],'comparison_digest':digest(rec),
+            'comparison_source_digest':digest(sources[0]),'origin_attention_id':origin[0]['attention_id'],
+            'current_event_ref':rec['event_ref'],'current_experience_ref':rec['experience_ref'],
+            'current_clock':rec['clock']}
+
+
+def _comparison_restore_basis(actor,memory,loss,event,experience):
+    origin=_origin(actor,memory);current=_focal_source(actor,event,experience)
+    if not origin or not current:return None
+    old,old_ep=origin;new,new_ep=current
+    if (new['location']!=old['location'] or new['counterpart_ref']!=old['counterpart_ref']
+            or new['attention_id']==old['attention_id'] or new['source_user_event_ref']==old['source_user_event_ref']
+            or new_ep['clock']<=loss.get('basis',{}).get('current_clock',new_ep['clock'])):return None
+    return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],
+            'previous_transition_digest':digest(loss),'origin_attention_id':old['attention_id'],
+            'current_attention_id':new['attention_id'],'current_event_ref':event,
+            'current_experience_ref':experience,'current_clock':new_ep['clock'],
+            'current_receipt_digest':digest(new)}
+
+
+def _comparison_access_chain(actor,memory,clock):
+    """Reconstruct access at a clock from exact ordered receipts, never a guess
+    from elapsed time. Inaccessible content is retained but is not offered.
+    Fail closed on broken ancestry, including a previously lost receipt.
+    Existing repair-specific transitions are a separate established course.
+    """
+    previous=None;last=-1;state='ACCESSIBLE'
+    for t in memory.get('accessibility_transitions',[]):
+        b=t.get('basis') or {};c=b.get('current_clock')
+        if type(c) is not int:return None
+        if c>clock:break
+        if (b.get('access_source_kind')!=_COMPARISON_ACCESS or c<=last
+                or b.get('actor')!=actor['id'] or b.get('memory_ref')!=memory['id']
+                or t.get('event_ref')!=b.get('current_event_ref') or t.get('experience_ref')!=b.get('current_experience_ref')
+                or t.get('from')!=state or b.get('previous_transition_digest')!=(digest(previous) if previous else None)):
+            return None
+        if state=='ACCESSIBLE' and t.get('kind')=='ACCESS_DECREASE' and t.get('to')=='INACCESSIBLE':
+            rows=[r for m in actor.get('memories',[]) for r in m.get('private_rehearsals',[])
+                  if r.get('id')==b.get('comparison_ref')]
+            if len(rows)!=1 or _comparison_loss_basis(actor,memory,rows[0],previous)!=b:return None
+        elif state=='INACCESSIBLE' and t.get('kind')=='ACCESS_RESTORE' and t.get('to')=='ACCESSIBLE':
+            if _comparison_restore_basis(actor,memory,previous,t['event_ref'],t['experience_ref'])!=b:return None
+        else:return None
+        state=t['to'];previous=t;last=c
+    return state
+
+
+def _is_comparison_access(memory):
+    return any(t.get('basis',{}).get('access_source_kind')==_COMPARISON_ACCESS
+               for t in memory.get('accessibility_transitions',[]))
+
+
+def possible_compared_memory_access_decrease(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='WAIT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    out=[];clock=experience['clock']
+    rows=[r for m in actor.get('memories',[]) for r in m.get('private_rehearsals',[])
+          if r.get('event_ref')==event_ref and r.get('experience_ref')==experience['ref'] and r.get('comparison_sources')]
+    if len(rows)!=1:return []
+    for m in actor.get('memories',[]):
+        ts=m.get('accessibility_transitions',[])
+        if (m.get('status')!='ACTOR_ACCESSIBLE' or (ts and not _is_comparison_access(m))
+                or _comparison_access_chain(actor,m,clock)!='ACCESSIBLE'):continue
+        b=_comparison_loss_basis(actor,m,rows[0],ts[-1] if ts else None)
+        if b:out.append({'kind':'ACCESS_DECREASE','basis':b})
+    return out
+
+
+def possible_compared_memory_reaccess(actor,experience,event_ref):
+    if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='ORIENT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True):return []
+    out=[];clock=experience['clock']
+    for m in actor.get('memories',[]):
+        ts=m.get('accessibility_transitions',[])
+        if (m.get('status')!='ACTOR_INACCESSIBLE' or m.get('retention_state')!='RETAINED'
+                or not _is_comparison_access(m) or _comparison_access_chain(actor,m,clock)!='INACCESSIBLE'):continue
+        b=_comparison_restore_basis(actor,m,ts[-1],event_ref,experience['ref'])
+        if b:out.append({'kind':'ACCESS_RESTORE','basis':b})
+        if len(out)>=8:break
+    return out

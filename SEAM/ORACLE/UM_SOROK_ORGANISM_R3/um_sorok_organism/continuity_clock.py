@@ -412,6 +412,24 @@ def next_discontinuity(world, actors, horizon):
         raise ValueError('CONTINUITY_INVALID_WORLD_CLOCK')
     end=clock+horizon
     candidates=[]
+    from .material_provisioning import food_production_boundaries,next_institutional_supply_boundary
+    supply=next_institutional_supply_boundary(world,horizon)
+    if supply:candidates.append(supply)
+    from .bodily_vulnerability import next_exposure_boundary
+    exposure=next_exposure_boundary(world,horizon)
+    if exposure:candidates.append(exposure)
+    from .residential_tenure import next_residential_boundary
+    residence=next_residential_boundary(world,horizon)
+    if residence:candidates.append(residence)
+    from .household_reproduction import next_household_boundary
+    household=next_household_boundary(world,horizon)
+    if household:candidates.append(household)
+    from .dependent_care import next_care_boundary
+    care_cut=next_care_boundary(world,horizon)
+    if care_cut:candidates.append(care_cut)
+    for at,ref in food_production_boundaries(world,clock,end):
+        candidates.append({'at':at,'kind':'FOOD_PRODUCTION_CHARTER_ACTIVATES','actor':None,
+                           'source_ref':ref,'grade':GRADE})
     family=world.get('family_genesis',{})
     if family.get('stage')=='CONCEPTION_ADMITTED':
         birth=family['selected_pathway']['birth_clock']
@@ -464,7 +482,9 @@ def next_discontinuity(world, actors, horizon):
             'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
-    from .world import present_environment_boundary
+    from .world import present_environment_boundary,next_participant_path_boundary
+    participant_path=next_participant_path_boundary(world,horizon)
+    if participant_path:candidates.append(participant_path)
     environment=present_environment_boundary(world,horizon)
     if environment:candidates.append(environment)
     candidates.sort(key=lambda d:(d['at'],
@@ -522,7 +542,8 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
     if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
-                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION'):
+                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION',
+                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES','RESIDENCE_SETTLEMENT_DUE','PARTICIPANT_SENSORY_PATH_TRANSITION','OCCUPATIONAL_EXPOSURE_SETTLEMENT_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,

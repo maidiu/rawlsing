@@ -108,7 +108,18 @@ def settle_finite_hall_window(world):
 
     Expiration does not eject anyone, erase custody, or manufacture experience.
     The immutable opening interval itself warrants the later loss of access.
+
+    This legacy name is the existing common institutional clock-boundary
+    hook used by actor, human, external-sign and aggregate world writers.
+    Settle independently contracted supplies here as well, so none of those
+    writers can skip a due objective material settlement. No new clock.
     """
+    from .material_provisioning import settle_institutional_supply
+    settle_institutional_supply(world)
+    from .household_reproduction import settle_household_boundary
+    settle_household_boundary(world)
+    from .residential_tenure import settle_residential_boundary
+    settle_residential_boundary(world)
     state=finite_hall_state(world)
     if state is None:return None
     world['sites']['hall']['access']='public' if state['active'] else 'controlled'
@@ -230,6 +241,9 @@ def settle_actual_care(world, actors, giver, recipient, location, *, contingent=
             or location not in world.get('sites',{})
             or any(world['positions'].get(a)!=location for a in (giver,recipient))):
         return {'status':'PARTIAL','outcome':'CARE_TARGET_ABSENT','care_ref':None}
+    from .dependent_care import managed_care_permission
+    permitted,grant=managed_care_permission(world,giver,recipient,location)
+    if not permitted:return {'status':'BLOCKED','outcome':'MANAGED_DEPENDENT_CARE_NOT_AUTHORIZED','care_ref':None}
     ok,reason=eligible(actors[giver]['body'],'CARE')
     if not ok:
         return {'status':'BLOCKED','outcome':'CARE_BODY_'+reason,'care_ref':None}
@@ -250,6 +264,7 @@ def settle_actual_care(world, actors, giver, recipient, location, *, contingent=
                giver_rest_before_body_settlement=actors[giver]['body']['rest'],
                body_cost_settlement='EXISTING_RUNTIME_PERFORMED_ROW',
                objective_rule_readset=gate['readset'])
+    if grant:row['managed_dependent_care_grant_ref']=grant
     # Exact giver/recipient pair, one actual settlement, not an inferred debt
     # borne by the family as a whole. Late care remains care.
     for due in world.get('scheduled_obligations',[]):
