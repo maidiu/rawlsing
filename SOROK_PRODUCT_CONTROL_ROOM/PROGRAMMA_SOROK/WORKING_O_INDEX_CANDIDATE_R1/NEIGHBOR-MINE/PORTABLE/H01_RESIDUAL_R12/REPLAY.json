@@ -1,0 +1,82 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R12",
+  "base_carrier_commit": "8cebf43848e18750a069336193d0ee698b6c7e10",
+  "base_replay_index": "H01_RESIDUAL_R11/REPLAY.json",
+  "base_package_sha256": "f54f0b0ca9ce4b6fe9e2b4b75ffa21806457a0969a2cf6ff12420ac28185b0cf",
+  "base_manifest_sha256": "de20b86b78f1245c9b865756a7152fad73e6bdb9cd0e34b232c3a36253cc489d",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R12_replay_inputs.zip",
+    "bytes": 6660641,
+    "sha256": "45d494641ea20f6e1149a68e17dcfa594559d0df0529ef8617a56366d34234b5",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "4447c114281d25e6eb9ff7702bd259d9f5f0d53a"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "c43a2fc80b97b2d95df8f83377973d401c05c2b0"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "b44b530e1765235b27c5e043e85653eb4aca3303"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "bc24c557b9b5962361b6a973184faaba2e27b79a"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 588000,
+        "git_blob": "7ec864a2aba9a0edad9da6e71fdcb240d886f51a"
+      },
+      {
+        "path": "inputs-005.bin",
+        "bytes": 588000,
+        "git_blob": "66d24e91df6371fbbdf6ec899d6f3c5dc9dadd66"
+      },
+      {
+        "path": "inputs-006.bin",
+        "bytes": 588000,
+        "git_blob": "862c3eb44febb537cc8fd5496102b21f63f7e3b8"
+      },
+      {
+        "path": "inputs-007.bin",
+        "bytes": 588000,
+        "git_blob": "417aa7ed5839680ab25cef1956139fd49342c29e"
+      },
+      {
+        "path": "inputs-008.bin",
+        "bytes": 588000,
+        "git_blob": "f2da4da5d5386cb9039a89e603a77740c7ae9009"
+      },
+      {
+        "path": "inputs-009.bin",
+        "bytes": 588000,
+        "git_blob": "4310c7d5d4935fcb0cfdaec95709ed961ee91783"
+      },
+      {
+        "path": "inputs-010.bin",
+        "bytes": 588000,
+        "git_blob": "819dd81981477eaa67ff01c1b013ee3789f4b418"
+      },
+      {
+        "path": "inputs-011.bin",
+        "bytes": 192641,
+        "git_blob": "601d26073d214de54b6328c8de7b86f191ff847c"
+      }
+    ]
+  },
+  "successor_package_sha256": "11408049afb4d40b14bf712d90204e43d1fe0a3167d94c804efe87e152d2b1b1",
+  "successor_manifest_sha256": "d4d2db07f9c8194053be6d7af536ac55d00b6e4c550082f15c596d67f21f226c",
+  "successor_db_sha256": "85fd8ae57b4c272827a4b7aa533ad6bc0a8cc54512e8beb5ad62c38353cc84bf",
+  "bytes": 66790924,
+  "payloads": 1028,
+  "invocation": "Reconstruct R11 per REPLAY.json, extract authenticated R11. Concatenate inputs-000.bin through inputs-011.bin, verify input SHA256, extract into work directory. Run python -B apply_h01_residual_r12.py . successor.zip; verify all hashes. Hosted/other-account replay unverified.",
+  "verification": "Two byte-identical clean local reconstructions; 1028 payloads verified, 62 successor revisions, 20 original historical version differences retained. Fresh exact H46 selected projection six methods/mode and detached housing selector one/mode; broad developmental rerun interrupted. No owner or protected promotion."
+}
