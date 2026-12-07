@@ -1,0 +1,62 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R13",
+  "base_carrier_commit": "3085f2a4b2ca91c1b6bfcfa7f6318816f9f9d564",
+  "base_replay_index": "H01_RESIDUAL_R12/REPLAY.json",
+  "base_package_sha256": "11408049afb4d40b14bf712d90204e43d1fe0a3167d94c804efe87e152d2b1b1",
+  "base_manifest_sha256": "d4d2db07f9c8194053be6d7af536ac55d00b6e4c550082f15c596d67f21f226c",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R13_replay_inputs.zip",
+    "bytes": 4458970,
+    "sha256": "f33eac4a859495d90843354bf60e2f0ce7eee3b4124c8e0037947a1a6cd9addc",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "d8c61beb1d1e409c5a939ec4125c70183f606706"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "598470bf222b9be5dccaf53bf43fc8661bd71d38"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "7a5af357aaffc1a85e6d0a83a583c9786dfd4daf"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 588000,
+        "git_blob": "812f0998e968693b72f245651d27cc42a8d4a711"
+      },
+      {
+        "path": "inputs-004.bin",
+        "bytes": 588000,
+        "git_blob": "5ae7b76c412e817b0ba234ab720a5afe50aa3225"
+      },
+      {
+        "path": "inputs-005.bin",
+        "bytes": 588000,
+        "git_blob": "46ec46abf2f734677271ee384542a8acec293107"
+      },
+      {
+        "path": "inputs-006.bin",
+        "bytes": 588000,
+        "git_blob": "536203646988bccab4e6a9a089ed04fd32c8984f"
+      },
+      {
+        "path": "inputs-007.bin",
+        "bytes": 342970,
+        "git_blob": "2e5a296b6f8f8d3a370b44f8f335b948b14e6e16"
+      }
+    ]
+  },
+  "successor_package_sha256": "2ad61353f241e2418bc80a5ce58afc1e601d0eb2c57a2dac3c9f8a876ba8c7e6",
+  "successor_manifest_sha256": "a006545c9e6a1c628453414235d760092af8aeb4b2d60f0430dfe6e7d5be9e3c",
+  "successor_db_sha256": "d6dbbfc89c758d54e17f551c2fabad56035fa2b7b53005f2539f639dfd90544d",
+  "bytes": 71753882,
+  "payloads": 1038,
+  "invocation": "Reconstruct R12 per REPLAY.json; extract authenticated R12. Concatenate inputs-000.bin through inputs-007.bin, verify archive SHA256, extract into work directory. Run python -B apply_h01_residual_r13.py . successor.zip; verify all hashes. Hosted/other-account replay unverified.",
+  "verification": "Two byte-identical clean local reconstructions; all 1038 payloads and full remote Drive readback verified; 87 native revisions. Fresh H45 successor courts and H46 prior probe outcomes scoped in receipt. No protected promotion."
+}
