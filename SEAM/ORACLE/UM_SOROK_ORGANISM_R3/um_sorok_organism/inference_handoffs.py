@@ -267,7 +267,7 @@ def active_handoffs(task, packet):
         groups=(
             ("AFFECT_AND_SIGNIFICANCE",("affect","appraisal","regulatory","significance","material_meaning","revaluation")),
             ("MEMORY_AND_ACCESS",("memory","rehearsal","focal_encounter","correspondence_attention","retrospective")),
-            ("END_AND_MEANS",("possible_end","takeup","project","symbolic_means","technique","context_transfer","independent_direction")),
+            ("END_AND_MEANS",("possible_end","incidental_goods","takeup","project","symbolic_means","technique","context_transfer","independent_direction")),
             ("OTHER_MODEL_AND_RELATION",("witnessed","relational","other_model","care_practice","joint_practice","autonomy")),
             ("ROUTINE_HYPERCOMPRESSION",("routine","recurrent","ordinary_period")),
         )
@@ -361,6 +361,81 @@ class InferenceProfile:
                 for name in ("parents.py","bounded_adult_history.py","historical_parent_bridge.py","blind_parent_probes.py")}}
                 if self.adult_scaffold or self.blind_scaffold else {})})
 
+# Shared affordance grammar for two inherited native constructions. The
+# combined policies see only future conditional offers; isolated development
+# sees actual issued offers. No assumption that a possible end is a motive.
+_ORDINARY_OBJECT_AFFORDANCES={
+    "historically_possible_material_meanings":(
+        "ORDINARY_OBJECT_INVESTMENT",
+        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}. '
+        "An optional ordinary orientation to the actual received object; "
+        "incompatible orientations may coexist. No personal_meaning or reciprocal basis; "
+        "no ownership, consent or conscious causal explanation.",
+        'candidate {kind:"INVEST_MATERIAL_OBJECT",material_object_ref:<exact offered material_object_ref>,'
+        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}.'),
+    "historically_possible_incidental_goods":(
+        "INCIDENTAL_OBJECT_END",
+        'augment {possible_object:<particular new possible object of activity>,'
+        'possible_means:<nonempty selection from offered INSPECT/REPAIR/ORIENT>}. '
+        "An actual personally received consequence can open a new possible end; "
+        "not a preexisting motive, established capability, or achieved purpose. "
+        "The compiler copies the actual cue, object and any issued strict incidental basis "
+        "(strict basis permits INSPECT/REPAIR only). It adds cue_terms [\"material_object\"].",
+        'candidate {kind:"NOTICE_POSSIBLE_END",perceived_cue_ref:<offered source_cue_ref>,'
+        'origin_material_object_ref:<offered world_material_object_ref>,'
+        'possible_object:<particular new possible object>,possible_means:<offered INSPECT/REPAIR/ORIENT>,'
+        'cue_terms:["material_object"]}; copy incidental_object_end_basis only if actually issued '
+        "and then use INSPECT/REPAIR only."),
+}
+
+def ordinary_object_affordance_instructions(task,packet,*,indexed=False):
+    combined=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not combined and task!="development":return ""
+    rows=[(field,*spec) for field,spec in _ORDINARY_OBJECT_AFFORDANCES.items()
+          if combined or (type(packet.get(field)) is list and packet[field])]
+    if not rows:return ""
+    if combined:
+        intro="Future conditional formation.rules: {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{...}}. "
+    elif indexed:
+        intro="Actual development decisions: {offer:<field>,index:<current row index>,construct:<kind>,augment:{...}}. "
+    else:
+        intro="Actual development candidates (complete native carrier). "
+    details=[]
+    for field,kind,meaning,native in rows:
+        details.append(field+": "+(kind+"; "+meaning if combined or indexed else native+" "+meaning.split(". ",1)[-1]))
+    return ("\nORDINARY OBJECT AFTERLIVES — "+intro+" ".join(details)+
+            " Select none when unwarranted; an offered basis does not require formation. "
+            "Keep the distinct richer reciprocal, cross-object and independent-direction routes. "
+            "No fabricated source, reinterpreted world fact or extra call.")
+
+def exercised_power_instructions(task,packet,*,indexed=False):
+    from modern_generation_port_r28 import EXERCISED_POWER_SOURCE_FIELDS
+    prospective=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
+    if not prospective and task!="development":return ""
+    rows=[(kind,field,basis) for kind,(field,basis) in EXERCISED_POWER_SOURCE_FIELDS.items()
+          if prospective or (type(packet.get(field)) is list and packet[field])]
+    if not rows:return ""
+    listing="; ".join(kind+" on "+field for kind,field,basis in rows)
+    if prospective or indexed:
+        carrier=("Future conditional formation.rules {offer,construct,match?,augment}." if prospective
+                 else "Actual indexed decisions {offer,index,construct,augment}.")
+        grammar=(' Shared optional augment {form:{id,kind,content,cues,enables,scope,access,strength?,tendencies?},'
+                 'receiving_signs:[{kind?,source_actor?,material_object_ref?,id?},...]}. Each sign selector must match '
+                 'one actually received current sign; specify particular sign(s), not mere presence. '
+                 'Compiler binds the current experience, offered prior episode and source; no copied source handles in augment. ')
+    else:
+        carrier="Complete native ADD_FORM candidate."
+        grammar=(" For each source copy its exact id into the corresponding formation_basis field "
+                 +"; ".join(field+" -> "+basis for _,field,basis in rows)
+                 +", episode_ref into prior_episode_refs, and bind current actual experience and received signs. ")
+    return ("\nEXERCISED POWERS IN NEW ACTIVITY — "+listing+". "+carrier+grammar+
+            "An earlier actually exercised affective, co-regulatory or cultural-inquiry organization can contribute "
+            "to a distinct new formation. Construct a particular meaning, not a restatement of the earlier power. "
+            "No imputed conscious causal explanation, transferred skill, social permission or Other's consent. "
+            "Current signs and all enabled operations need independent native grounds. Keep earlier and contradictory "
+            "organization; decline whenever no new formation is warranted. For DIFFERENTIATE, multiple source dependencies "
+            "or new undertaking use the full native candidate; no added call.")
+
 def prompt(profile, task, packet, incumbent):
     ids=active_handoffs(task,packet)
     rows=[BY_ID[i] for i in ids]
@@ -371,6 +446,8 @@ def prompt(profile, task, packet, incumbent):
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
+    incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
+    incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold):

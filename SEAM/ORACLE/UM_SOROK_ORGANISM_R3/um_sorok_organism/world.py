@@ -10,7 +10,9 @@ from .material_conjunction import evaluate_material_conjunction, commons_reserve
 from .practical_inquiry import notices_present
 from .material_objects import (
     produce_artifact, repair_artifact, material_objects_present, apparent_material_condition,
-    ARTIFACT_LOAN_ACTIONS, settle_artifact_custody)
+    ARTIFACT_LOAN_ACTIONS, settle_artifact_custody, ordinary_surface,
+    ordinary_surface_tags, ordinary_surface_text, ordinary_actor_visual_access,
+    ORDINARY_OBJECT_ACTIONS, settle_ordinary_object, ordinary_object_state)
 from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
@@ -65,6 +67,106 @@ def add_cue(world,kind,tags,location='all',modality='visual',description='',sour
     world['cues'].append(cue)
     return cue
 
+
+
+# Independent site conditions, conserved by ordinary passage. These are
+# objective material premises, not observer attention or a human calendar.
+def _site_environment_contract(world,location):
+    spec=world.get('sites',{}).get(location,{}).get('ordinary_environment')
+    if spec is None:return None
+    if (type(spec) is not dict or set(spec)!={'source_ref','origin_clock','phases'}
+            or type(spec['source_ref']) is not str or not spec['source_ref']
+            or type(spec['origin_clock']) is not int or spec['origin_clock']<0
+            or type(spec['phases']) is not list or not 2<=len(spec['phases'])<=32):
+        raise ValueError('INVALID_ORDINARY_ENVIRONMENT_CONTRACT')
+    for phase in spec['phases']:
+        if (type(phase) is not dict or set(phase)!={'ticks','light','sound_path'}
+                or type(phase['ticks']) is not int or not 1<=phase['ticks']<=3650
+                or phase['light'] not in ('lit','dark','unknown')
+                or phase['sound_path'] not in ('audible','blocked','unknown')):
+            raise ValueError('INVALID_ORDINARY_ENVIRONMENT_PHASE')
+    if len({(x['light'],x['sound_path']) for x in spec['phases']})<2:
+        raise ValueError('ORDINARY_ENVIRONMENT_NO_VARIATION')
+    return spec
+
+
+def site_environment_at(world,location,clock=None):
+    """Read current world-owned physical conditions; never advance time."""
+    spec=_site_environment_contract(world,location)
+    if spec is None:return None
+    clock=world['clock'] if clock is None else clock
+    if type(clock) is not int or clock<0:raise ValueError('INVALID_ORDINARY_ENVIRONMENT_CLOCK')
+    origin=spec['origin_clock']
+    if clock<origin:return None
+    cycle=sum(x['ticks'] for x in spec['phases']);offset=(clock-origin)%cycle
+    for i,phase in enumerate(spec['phases']):
+        if offset<phase['ticks']:
+            return {'source_ref':spec['source_ref'],'source_digest':digest(spec),'phase_index':i,
+                    'light':phase['light'],'sound_path':phase['sound_path'],
+                    'next_boundary':clock+phase['ticks']-offset}
+        offset-=phase['ticks']
+    raise ValueError('INVALID_ORDINARY_ENVIRONMENT_PHASE')
+
+
+def effective_site_sensory_conditions(world,location,row):
+    """Environmental obstruction can withhold, never manufacture access.
+
+    An open/lighted place is not proof of any particular observer's ability,
+    direction, recognition, semantic understanding or current attention.
+    """
+    out=copy(row);current=site_environment_at(world,location)
+    if current is None:return out
+    for key,open_value in (('light','lit'),('sound_path','audible')):
+        if current[key]!=open_value:out[key]=current[key]
+    return out
+
+
+def site_environment_interval(world,start,end):
+    """Exact phase durations in [start,end), without invented daily events.
+
+    Whole-cycle arithmetic is bounded by authored phase count, not duration.
+    A prior period records physical time, never who noticed a transition.
+    """
+    if type(start) is not int or type(end) is not int or not 0<=start<end:
+        raise ValueError('INVALID_ORDINARY_ENVIRONMENT_INTERVAL')
+    rows=[]
+    for site in sorted(world.get('sites',{})):
+        spec=_site_environment_contract(world,site)
+        if spec is None or end<=spec['origin_clock']:continue
+        origin=spec['origin_clock'];phases=spec['phases'];cycle=sum(x['ticks'] for x in phases)
+        def cumulative(clock):
+            length=max(0,clock-origin);full,extra=divmod(length,cycle);counts=[]
+            for phase in phases:
+                ticks=phase['ticks'];counts.append(full*ticks+min(extra,ticks));extra=max(0,extra-ticks)
+            return counts
+        before,after=cumulative(start),cumulative(end)
+        record={'site':site,'source_ref':spec['source_ref'],'source_digest':digest(spec),
+            'start_clock':start,'end_clock':end,'unmodeled_ticks':max(0,min(end,origin)-start),
+            'phase_durations':[{'phase_index':i,'ticks':after[i]-before[i],
+                'light':phase['light'],'sound_path':phase['sound_path']} for i,phase in enumerate(phases)],
+            'no_individual_experience_or_microevents':True,'grade':GRADE}
+        record['id']=stable_id('ordinary_environment_interval',record);rows.append(record)
+    return rows
+
+
+def present_environment_boundary(world,horizon):
+    """A visible-world transition can end a present encounter interval.
+
+    Absent life does not become a sequence of forced actor callbacks at every
+    periodic boundary: aggregate durations conserve the physical process.
+    No extra scheduler and no inferred human conduct.
+    """
+    now=world['clock'];locations={u.get('location') for u in world.get('neighbor_users',{}).values()
+        if u.get('present') is True};rows=[]
+    for site in sorted(x for x in locations if type(x) is str):
+        spec=_site_environment_contract(world,site)
+        if spec is None:continue
+        current=site_environment_at(world,site)
+        at=spec['origin_clock'] if current is None else current['next_boundary']
+        if now<at<=now+horizon:rows.append({'at':at,'kind':'ORDINARY_ENVIRONMENT_TRANSITION',
+            'actor':None,'source_ref':spec['source_ref'],'site':site,
+            'no_inferred_observer_experience':True,'grade':GRADE})
+    return min(rows,key=lambda r:(r['at'],r['site'],r['source_ref']),default=None)
 
 
 # Source adaptation: NEIGHBOR R6 neighbor_runtime.sensory_evidence,
@@ -136,7 +238,7 @@ def recursive_encounter_channels(world, observer, source, location):
     if not matches:return None
     if len(matches)!=1 or matches[0].get('grade')!='SOURCEFREE_TEST_ONLY':
         raise ValueError('ENCOUNTER_PATH_AMBIGUOUS_OR_UNQUALIFIED')
-    p=matches[0]
+    p=effective_site_sensory_conditions(world,location,matches[0])
     return {'path_ref':p['id'],
             'audible':p['hearing'] is True and p['sound_path']=='audible',
             'visible':p['visual'] is True and p['light']=='lit'
@@ -193,6 +295,29 @@ def project_recursive_actor_sign(world, actor, cue, location):
     referent. This is not proof of actor attention or speaker recognition.
     """
     source=cue.get('source_actor')
+    environment=site_environment_at(world,location)
+    if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
+            or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
+        return None
+    if cue.get('ordinary_object_act_ref') is not None:
+        # These new physical signs have a source-bound visual opportunity,
+        # even in legacy worlds without the separate recursive path matrix.
+        # A concealed face or an actor in darkness cannot be supplied by prose.
+        obj=world.get('material_objects',{}).get(cue.get('material_object_ref'))
+        if (type(obj) is not dict or not ordinary_actor_visual_access(world,actor,location)
+                or cue.get('modality')!='visual' or cue.get('location')!=location
+                or cue.get('private_to') not in (None,actor['id'])):return None
+        state=ordinary_object_state(world,obj)
+        rows=[r for r in obj.get('ordinary_handling_history',[]) if r['id']==cue['ordinary_object_act_ref']]
+        if (state is None or len(rows)!=1 or rows[0]['after']!=state or state['location']!=location
+                or rows[0]['clock']!=cue.get('clock')):return None
+        row=rows[0];features=ordinary_surface(world,obj)
+        if (cue.get('material_surface_features')!=features
+                or any(t not in cue.get('tags',[]) for t in ordinary_surface_tags(features))
+                or (row['participant_kind']=='ACTOR' and (source!=row['participant']
+                    or cue.get('kind')!='performed_'+row['operation'].lower()))
+                or (row['participant_kind']=='HUMAN' and (source is not None
+                    or cue.get('visitor_event_ref')!=row['human_event_ref']))):return None
     if cue.get('utterance_grade')=='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE':
         # Typed lexical realization uses the existing directional access
         # owner. A sound without a qualified language/path is not words;
@@ -309,7 +434,7 @@ def visible_vocal_visitors(world, actor, location):
     Preserve the existing NEIGHBOR geometry owner and distinct roster.
     """
     source = world.get('neighbor_sensory_source', {})
-    row = source.get('actor_conditions', {}).get(actor['id'], {})
+    row = effective_site_sensory_conditions(world,location,source.get('actor_conditions', {}).get(actor['id'], {}))
     if (source.get('grade') != 'SOURCEFREE_TEST_ONLY'
             or actor['body']['sensor'] < .05
             or not (row.get('visual') is True and row.get('light') == 'lit'
@@ -365,6 +490,17 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
     authored = {'user': attempt.target, 'operation': human_operation,
                 'text': None, 'destination': None,
                 'target_actor_ref': actor['id']}
+    reply_basis=None
+    if human_operation=='WAIT' and 'reply_to_cue_ref' in event:
+        authored['reply_to_cue_ref']=event['reply_to_cue_ref']
+        basis=qualified_addressed_utterance_basis(world,actor['id'],attempt.target,
+            event['reply_to_cue_ref'],world['clock']-1,loc)
+        witness=event.get('reply_to_actor_utterance')
+        if (basis is None or type(witness) is not dict or
+                type(witness.get('ledger_ref')) is not str or not witness['ledger_ref'] or
+                witness!={**basis,'ledger_ref':witness['ledger_ref']} or
+                payload.get('reply_to_actor_utterance')!=witness):return None
+        reply_basis=copy(witness)
     if (event.get('user') != attempt.target or event.get('operation') != human_operation
             or event.get('status') != 'PERFORMED'
             or event.get('target_actor_ref') != actor['id']
@@ -400,7 +536,40 @@ def qualified_human_vocal_receipt(world, actor, attempt, ledger_event):
         return None
     return {'visitor_ref': attempt.target, 'actor': actor['id'],
             'user_event_ref': event['event_ref'], 'ledger_ref': ledger_event['id'],
-            'cue': copy(signs[0]), 'clock': world['clock'], 'operation': human_operation, 'grade': GRADE}
+            'cue': copy(signs[0]), 'clock': world['clock'], 'operation': human_operation, 'grade': GRADE,
+            **({'reply_to_actor_utterance':reply_basis} if reply_basis is not None else {})}
+
+
+def qualified_addressed_utterance_basis(world, actor_id, user_id, cue_ref, clock, location):
+    """Historical source of an actual addressed lexical act, not its interpreted intent.
+
+    A caller separately qualifies current sensory availability and the committed
+    actor transition at ingress. A later response uses this retained occurrence,
+    not a fresh claim that the earlier sound remains audible.
+    """
+    if type(cue_ref) is not str or not cue_ref or type(clock) is not int:
+        return None
+    cues=[c for c in world.get('cues',[]) if c.get('id')==cue_ref]
+    rows=[r for r in world.get('public_history',[]) if r.get('primary_occurrence_cue_ref')==cue_ref]
+    if len(cues)!=1 or len(rows)!=1:return None
+    c,r=cues[0],rows[0]
+    address=stable_id('voluntary_lexical_address',{'cue':cue_ref,'actor':actor_id,'recipient':user_id})
+    text=c.get('spoken_text')
+    if (actor_id==user_id or c.get('kind')!='performed_speak' or c.get('source_actor')!=actor_id
+            or c.get('clock')!=clock or c.get('location')!=location
+            or type(c.get('last_access_clock')) is not int or c['last_access_clock']<clock
+            or c.get('modality')!='auditory' or c.get('private_to') is not None
+            or c.get('utterance_grade')!='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE'
+            or c.get('utterance_cue_ref')!=cue_ref or c.get('voluntary_addressed_party_ref')!=user_id
+            or c.get('voluntary_address_ref')!=address or type(text) is not str or not text.strip()
+            or len(text)>500 or c.get('utterance_text_hash')!=digest(text)
+            or any(r.get(k)!=v for k,v in {'actor':actor_id,'target':user_id,'action':'SPEAK',
+                'status':'PERFORMED','clock':clock,'utterance_cue_ref':cue_ref,
+                'utterance_text_hash':digest(text),'utterance_grade':c['utterance_grade'],
+                'voluntary_address_ref':address}.items())):
+        return None
+    return {'cue_ref':cue_ref,'actor':actor_id,'recipient':user_id,'clock':clock,
+            'location':location,'utterance_text_hash':digest(text),'voluntary_address_ref':address}
 
 
 def select_committed_human_event(world, actor, attempt, history):
@@ -599,6 +768,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     coactor_contribution_cue_refs=[]
     practice_opening=None
     artifact_custody=None
+    ordinary_object_act=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
         partner_gate=evaluate_material_conjunction(world,partner_attempt.actor,loc,partner_attempt.action,object_ref=partner_attempt.object_ref,recipient_ref=partner_attempt.target)
@@ -633,6 +803,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action in ORDINARY_OBJECT_ACTIONS:
+        if not ordinary_actor_visual_access(world,actor,loc):
+            status='BLOCKED';output='ORDINARY_OBJECT_NOT_VISUALLY_AVAILABLE'
+        elif attempt.action=='CARRY_OBJECT' and (target not in world['sites'] or not (
+                world['sites'][target].get('access')=='public' or aid in _qualified_members(
+                    world['sites'][target],'admitted','INVALID_SITE_ADMISSION'))):
+            status='BLOCKED';output='INSTITUTIONAL_ACCESS_DENIED'
+        else:
+            ordinary_object_act=settle_ordinary_object(world,aid,'ACTOR',loc,attempt.action,attempt.object_ref,target)
+            status=ordinary_object_act['status'];output=ordinary_object_act['outcome']
+            if status=='PERFORMED' and attempt.action=='CARRY_OBJECT':
+                world['positions'][aid]=target;actor['location']=target;loc=target
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
@@ -987,6 +1169,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     {'human_participant':target,'act':'WAIT',
                      'committed_user_event_ref':human_vocal['user_event_ref']}],
                 'material_effects':[],'adjacent_turn_quiet_company':True,
+                **({'initiating_actor_utterance':copy(human_vocal['reply_to_actor_utterance'])}
+                   if 'reply_to_actor_utterance' in human_vocal else {}),
                 'no_future_consent_or_shared_motive':True})
             output='JOINT_ACTIVITY_PERFORMED'
         else:
@@ -1164,6 +1348,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                      if obj['id']==attempt.object_ref]
             if len(objects)!=1:
                 status='PARTIAL';output='NO_ACTOR_SELECTED_PUBLIC_OBJECT'
+            elif (('surface_features' in objects[0] or 'ordinary_handling' in objects[0]) and
+                    not ordinary_actor_visual_access(world,actors[aid],loc)):
+                status='PARTIAL';output='MATERIAL_SURFACE_NOT_VISUALLY_AVAILABLE'
             else:
                 inspected_material_object=objects[0]
                 output='VISIBLE_MATERIAL_OBJECT_INSPECTED'
@@ -1201,6 +1388,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if ordinary_object_act is not None and status=='PERFORMED':
+        event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
@@ -1341,6 +1530,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             source_actor=aid)
         sign['material_object_ref']=inspected_material_object['id']
         sign['public_appearance_not_complete_object_history']=True
+        features=ordinary_surface(world,inspected_material_object,close=True)
+        if features:
+            sign['material_surface_features']=features
+            sign['tags']+=ordinary_surface_tags(features)
+            sign['description']+='; '+ordinary_surface_text(features)
     else:
         sign=add_cue(world,'performed_'+attempt.action.lower(),
                 [attempt.action.lower(),perceptible_outcome.lower()],
@@ -1411,6 +1605,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['vocal_cadence']=cadence
             sign['description']=CADENCES[cadence]
             sign['tags'].append('vocal_cadence:'+cadence.lower())
+    if ordinary_object_act is not None and status=='PERFORMED':
+        sign['material_object_ref']=attempt.object_ref
+        sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
+        features={k:v for k,v in ordinary_object_act['visible_features'].items() if k!='pattern'}
+        sign['material_surface_features']=features
+        sign['tags']+=ordinary_surface_tags(features)
+        sign['description']='An object is moved or turned; '+ordinary_surface_text(features)+'.'
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED' and human_vocal is not None:
         sign['human_quiet_event_ref']=human_vocal['user_event_ref']
         sign['quiet_company_not_shared_affect']=True
