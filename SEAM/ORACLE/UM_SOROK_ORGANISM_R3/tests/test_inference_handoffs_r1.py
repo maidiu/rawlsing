@@ -497,6 +497,147 @@ class HandoffCourt(unittest.TestCase):
         self.assertEqual(n,0);self.assertEqual(projected,colliding)
 
 
+    def test_ordinary_object_afterlives_actual_owner_course(self):
+        """Existing MAKE -> received object -> optional orientation/end -> cold trial.
+        The callback constructs meaning; no provider quality claim or injected state.
+        """
+        from dataclasses import replace
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService,HeuristicSemanticProvider
+        from um_sorok_organism.inference_handoffs import expand_development_decisions
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check
+        from test_cultural_mediation_r3 import SEED
+        from um_sorok_organism.types import copy
+        f="historically_possible_material_meanings";g="historically_possible_incidental_goods"
+        results=[]
+        with tempfile.TemporaryDirectory() as d:
+            for arm in ("native","sonnet","deep","abstain"):
+                profile=replace(SONNET if arm=="sonnet" else DEEP,development_scaffold=True)
+                state={"phase":"make","target":None};pending={};seen=[];fallback=HeuristicSemanticProvider()
+                def transport(w):
+                    self.assertIn("ORDINARY OBJECT AFTERLIVES",system(w))
+                    self.assertIn("ORDINARY_OBJECT_INVESTMENT",system(w))
+                    self.assertIn("INCIDENTAL_OBJECT_END",system(w))
+                    self.assertEqual(body(w)["actor_source_packet"],pending["packet"])
+                    seen.append(len(canonical(w).encode()))
+                    return reply(profile,pending["response"])
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=transport)
+                def cb(task,p):
+                    if task=="adult_constructor":return fallback.propose(task,p)
+                    if task=="actor_attempt":
+                        if state["phase"]=="trial" and p["actor"]["id"]=="father":
+                            trials=[x for x in p.get("possible_end_trials",[])
+                                    if x.get("source_material_object_ref")==state["target"]
+                                    and x.get("operation")=="INSPECT"]
+                            if trials:return {"task":task,"possible_end_trial_id":trials[0]["trial_id"]}
+                            return {"task":task,"action":"WAIT"}
+                        return fallback.propose(task,p)
+                    if task=="expression":return {"task":task,"surface":"Ordinary activity continues."}
+                    self.assertEqual(task,"development")
+                    if state["phase"]!="make" or p["actor"]["id"]!="father":
+                        return {"task":task,"candidates":[]}
+                    eligible=[q for q in p.get(g,[]) if any(c.get("id")==q["source_cue_ref"]
+                        and c.get("kind")=="performed_make_object" for c in p["experience"]["perceived_cues"])]
+                    self.assertEqual(len(eligible),1)
+                    q=eligible[0];obj=q["world_material_object_ref"];state["target"]=obj
+                    rows=[x for x in p[f] if x["material_object_ref"]==obj]
+                    self.assertEqual(len(rows),1)
+                    j=rows[0];self.assertNotIn("incidental_object_end_basis",q)
+                    a={"orientation":"SUSTAIN"}
+                    v={"possible_object":"discover whether this made thing can be maintained through use",
+                       "possible_means":["INSPECT","REPAIR"]}
+                    items=[{"offer":f,"index":p[f].index(j),"construct":"ORDINARY_OBJECT_INVESTMENT","augment":a},
+                           {"offer":g,"index":p[g].index(q),"construct":"INCIDENTAL_OBJECT_END","augment":v}]
+                    native={"task":task,"candidates":[{"kind":"INVEST_MATERIAL_OBJECT",
+                        "material_object_ref":obj,**a},{"kind":"NOTICE_POSSIBLE_END",
+                        "perceived_cue_ref":q["source_cue_ref"],"origin_material_object_ref":obj,
+                        **v,"cue_terms":["material_object"]}]}
+                    response={"task":task,"decisions":items}
+                    self.assertEqual(expand_development_decisions(p,response),native)
+                    # Same actual two offers through historical/live conditional compiler.
+                    rules=[{"offer":i["offer"],"construct":i["construct"],"augment":i["augment"],
+                            "match":p[i["offer"]][i["index"]]} for i in items]
+                    pol={"formation":{"base":"NONE","rules":rules}}
+                    policy_check(pol);self.assertEqual(ConditionalPolicy({"father":pol}).propose(task,p),native)
+                    if arm=="abstain":return {"task":task,"candidates":[]}
+                    if arm=="native":return native
+                    pending.update(packet=p,response=response)
+                    expanded=provider.propose(task,p);self.assertEqual(expanded,native)
+                    return expanded
+                service=ValidatingSemanticService(CallbackLLMProvider(cb))
+                db=Path(d)/(arm+".sqlite")
+                rt=ConstitutiveRuntime(str(db),semantic=service)
+                try:
+                    rt.initialize([("father","Father",SEED),("mother","Mother",SEED)])
+                    self.assertEqual(rt.step("father",requested_action="MAKE_OBJECT")["status"],"PERFORMED")
+                    a=rt.snapshot("father");formed=arm!="abstain"
+                    self.assertEqual(len(a["material_investments"]),int(formed))
+                    self.assertEqual(len(a["possible_ends"]),int(formed))
+                    if formed:
+                        self.assertNotIn("personal_meaning",a["material_investments"][0])
+                        self.assertEqual(a["possible_ends"][0]["status"],"POSSIBLE_NOT_ACQUIRED_MOTIVE")
+                    self.assertTrue(rt.verify()["valid"])
+                finally:rt.close()
+                rt=ConstitutiveRuntime(str(db),semantic=service)
+                try:
+                    currents=[c for c in rt.situated("father")["currents"]
+                              if c.get("kind")=="MATERIAL_OBJECT_HISTORICAL_INVESTMENT_RECRUITED"]
+                    self.assertEqual(bool(currents),formed)
+                    state["phase"]="trial"
+                    out=rt.step("father")
+                    self.assertEqual(out["attempt"],"INSPECT" if formed else "WAIT")
+                    self.assertTrue(rt.verify()["valid"])
+                    results.append({"arm":arm,"attempt":out["attempt"],"actor":rt.snapshot("father"),
+                        "world":rt.ledger.world(),"actors":rt.ledger.actors(),"events":rt.ledger.events(),
+                        "wire_bytes":sum(seen)})
+                finally:rt.close()
+            for result in results[1:3]:
+                for k in ("attempt","actor","world","actors","events"):
+                    self.assertEqual(result[k],results[0][k],k)
+                self.assertGreater(result["wire_bytes"],0)
+            print("HANDOFF_R15_OBJECT_AFTERLIVES "+canonical([{"arm":x["arm"],"attempt":x["attempt"],
+                "wire_bytes":x["wire_bytes"],"actor_sha256":digest(x["actor"])} for x in results]))
+
+    def test_ordinary_object_affordance_binding_and_nonformation(self):
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import (expand_development_decisions,
+            ordinary_object_affordance_instructions)
+        from modern_generation_port_r28 import RecursionRefusal
+        from um_sorok_organism.types import copy
+        f="historically_possible_material_meanings";g="historically_possible_incidental_goods"
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"exp","participated":True,
+                "perceived_cues":[{"id":"sign","material_object_ref":"object"}]},
+            "evidence_path":{"event":"event"},
+            f:[{"material_object_ref":"object","first_person_source_refs":["encounter"],
+                "candidate_meanings":["SUSTAIN","WITHHOLD","UNRESOLVED","NO_DURABLE_ACQUISITION"]}],
+            g:[{"world_material_object_ref":"object","source_cue_ref":"sign",
+                "origin_event_ref":"event","candidate_future_activities":["INSPECT","REPAIR","ORIENT"]}]}
+        i={"offer":f,"index":0,"construct":"ORDINARY_OBJECT_INVESTMENT","augment":{"orientation":"WITHHOLD"}}
+        j={"offer":g,"index":0,"construct":"INCIDENTAL_OBJECT_END",
+           "augment":{"possible_object":"a new way of using the thing","possible_means":["INSPECT"]}}
+        def lower(packet,*items):
+            return expand_development_decisions(packet,{"task":"development","decisions":list(items)})
+        self.assertEqual(lower(p)["candidates"],[])
+        self.assertEqual(lower(p,i,j)["candidates"][1]["origin_material_object_ref"],"object")
+        strict=copy(p);strict[g][0]["incidental_object_end_basis"]={"id":"actual-qualified-basis"}
+        self.assertEqual(lower(strict,j)["candidates"][0]["incidental_object_end_basis"],
+                         strict[g][0]["incidental_object_end_basis"])
+        for packet,item in (
+            ({**p,f:[]},i),({**p,g:[]},j),({**p,f:p[f]*2},i),
+            ({**p,"experience":{**p["experience"],"actor":"other"}},i),
+            ({**p,"experience":{**p["experience"],"perceived_cues":[]}},j),
+            ({**p,"evidence_path":{"event":"stale"}},j),
+            (p,{**i,"augment":{"orientation":"SUSTAIN","personal_meaning":"invented stronger route"}}),
+            (p,{**i,"augment":{"orientation":"NO_DURABLE_ACQUISITION"}}),
+            (p,{**j,"augment":{**j["augment"],"perceived_cue_ref":"invented"}}),
+            (strict,{**j,"augment":{**j["augment"],"possible_means":["ORIENT"]}})):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(packet,item)
+        self.assertEqual(ordinary_object_affordance_instructions("development",{},indexed=True),"")
+        self.assertEqual(ordinary_object_affordance_instructions("developmental_checkpoint",{"mode":"TERMINAL"}),"")
+        self.assertIn("Future conditional",ordinary_object_affordance_instructions("live_conditional_turn",{}))
+        self.assertIn("complete native carrier",ordinary_object_affordance_instructions("development",{f:p[f]}))
+        self.assertNotIn("INCIDENTAL_OBJECT_END",ordinary_object_affordance_instructions("development",{f:p[f]},indexed=True))
+
     def test_development_indexed_semantic_decisions_actual_owner_course(self):
         from dataclasses import replace
         from um_sorok_organism.semantics import CallbackLLMProvider

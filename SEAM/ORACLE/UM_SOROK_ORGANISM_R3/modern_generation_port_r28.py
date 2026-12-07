@@ -260,6 +260,8 @@ TYPED_FORMATION_OFFERS = {
     "WITNESSED_OTHER_RELATION": ("historically_possible_witnessed_third_party_relations",),
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
+    "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
+    "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -480,6 +482,17 @@ def rich_meaning_check(kind,v):
                 "GEN_CROSS_CONTEXT_MEANING")
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
+    elif kind=="ORDINARY_OBJECT_INVESTMENT":
+        require(exact_keys(v,("orientation",)) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED"),
+                "GEN_ORDINARY_OBJECT_ORIENTATION")
+    elif kind=="INCIDENTAL_OBJECT_END":
+        require(exact_keys(v,("possible_object","possible_means")) and
+                text(v["possible_object"]) and type(v["possible_means"]) is list and
+                1<=len(v["possible_means"])<=3 and
+                all(type(x) is str and x in ("INSPECT","REPAIR","ORIENT") for x in v["possible_means"]) and
+                len(set(v["possible_means"]))==len(v["possible_means"]),
+                "GEN_INCIDENTAL_OBJECT_MEANING")
     elif kind=="RECIPROCAL_MATERIAL_MEANING":
         require(exact_keys(v,("orientation","personal_meaning")) and
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
@@ -558,6 +571,40 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"CHANGE_OTHER_MODEL","other_ref":q["source_actor_ref"],
                 "about_relation_with_ref":q["target_actor_ref"],
                 "witnessed_cue_ref":q["witnessed_cue_ref"],**v}
+    if kind in ("ORDINARY_OBJECT_INVESTMENT","INCIDENTAL_OBJECT_END"):
+        # These are the existing ordinary owner operations, not weaker
+        # substitutes for reciprocal material meaning or rich direction.
+        # Bind a fresh personally received material sign; never let the
+        # model supply a source, a foreign actor, or a stronger basis.
+        if type(packet) is not dict or type(q) is not dict:return None
+        e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+        if not text(a) or e.get("actor")!=a or not text(e.get("ref"),512):return None
+        if kind=="ORDINARY_OBJECT_INVESTMENT":
+            obj=q.get("material_object_ref")
+            if (not text(obj,512) or not q.get("first_person_source_refs")
+                    or v["orientation"] not in q.get("candidate_meanings",[])
+                    or not any(c.get("material_object_ref")==obj and text(c.get("id"),512)
+                               for c in e.get("perceived_cues",[]) if type(c) is dict)):
+                return None
+            return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                    "orientation":v["orientation"]}
+        obj=q.get("world_material_object_ref");cue=q.get("source_cue_ref")
+        if (not text(obj,512) or not text(cue,512) or not e.get("participated")
+                or not text(q.get("origin_event_ref"),512)
+                or q["origin_event_ref"]!=packet.get("evidence_path",{}).get("event")
+                or not any(c.get("material_object_ref")==obj and c.get("id")==cue
+                           for c in e.get("perceived_cues",[]) if type(c) is dict)
+                or not set(v["possible_means"])<=set(q.get("candidate_future_activities",[]))):
+            return None
+        basis=q.get("incidental_object_end_basis")
+        if basis is not None:
+            if (type(basis) is not dict or not basis or
+                    any(x not in ("INSPECT","REPAIR") for x in v["possible_means"])):
+                return None
+        return {"kind":"NOTICE_POSSIBLE_END","perceived_cue_ref":cue,
+                "origin_material_object_ref":obj,**detached(v),
+                "cue_terms":["material_object"],
+                **({"incidental_object_end_basis":detached(basis)} if basis is not None else {})}
     if kind=="RECIPROCAL_MATERIAL_MEANING":
         if v["orientation"] not in q["possible_orientations"]:return None
         return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":q["material_object_ref"],
