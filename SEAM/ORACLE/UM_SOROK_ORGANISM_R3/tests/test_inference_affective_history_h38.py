@@ -53,6 +53,43 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
         with self.assertRaises(ValueError):
             expand_development_decisions(bad,{"task":"development","decisions":[c1]})
 
+    def test_conditional_comparison_and_attention_refusals(self):
+        from modern_generation_port_r28 import ConditionalPolicy,policy_check,ATTENTION_POLICY_POOLS
+        p={"actor":{"id":"a"},"options":[{"action":"WAIT"},{"action":"ORIENT"}],
+           "requesting_actor":None,
+           "private_comparison_options":[
+               {"actor":"a","rehearsal_id":"1","memory_ref":"m1","memory_event_ref":"e1",
+                "lived_affect_object":{"form_ref":"f1"}},
+               {"actor":"a","rehearsal_id":"2","memory_ref":"m2","memory_event_ref":"e2"}]}
+        comparison={"primary":{"object_kind":"LIVED_AFFECT","object_ref":"f1"},
+                    "companion":{"object_kind":"MEMORY","memory_ref":"m2"},
+                    "meaning":"An acquired feeling beside a distinct memory."}
+        policy={"private_comparison":comparison,"actions":[{"action":"WAIT"}]}
+        policy_check(policy)
+        def run(p,policy=policy):
+            return ConditionalPolicy({"a":policy}).propose("actor_attempt",p)
+        self.assertEqual(run(p),{"task":"actor_attempt","action":"WAIT","private_rehearsal_id":"1",
+                        "private_rehearsal_companion_id":"2","private_rehearsal_content":comparison["meaning"]})
+        for change in ("same_origin","foreign","ambiguous","requested","unavailable"):
+            bad=copy(p)
+            if change=="same_origin":bad["private_comparison_options"][1]["memory_event_ref"]="e1"
+            if change=="foreign":bad["private_comparison_options"][0]["actor"]="other"
+            if change=="ambiguous":bad["private_comparison_options"].append({**bad["private_comparison_options"][0],"rehearsal_id":"3"})
+            if change=="requested":bad["requesting_actor"]="other"
+            if change=="unavailable":bad["private_comparison_options"]=[]
+            self.assertEqual(run(bad),{"task":"actor_attempt","action":"WAIT"})
+        for pool,(native,fields) in ATTENTION_POLICY_POOLS.items():
+            field=sorted(fields)[0];rule={"action":"ORIENT","pool":pool,"option_match":{field:"match"}}
+            q={"actor":"a","operation":"ORIENT","attention_id":"id",field:"match"}
+            policy={"actions":[rule,{"action":"WAIT"}]};policy_check(policy)
+            local={**p,pool:[q]}
+            self.assertEqual(run(local,policy),{"task":"actor_attempt","action":"ORIENT",native:"id"})
+            for invalid in ([q,{**q,"attention_id":"id2"}],[{**q,"actor":"other"}],[]):
+                self.assertEqual(run({**local,pool:invalid},policy),{"task":"actor_attempt","action":"WAIT"})
+            self.assertEqual(run({**local,"requesting_actor":"other"},policy),{"task":"actor_attempt","action":"WAIT"})
+            with self.assertRaises(ValueError):policy_check({"actions":[{**rule,"project_id":"invented"}]})
+        with self.assertRaises(ValueError):policy_check({"private_comparison":comparison,"private_rehearsal":{}})
+
     def test_actual_h38_two_person_life_courses(self):
         try:
             import h38_ag20_probe as probe
@@ -60,7 +97,7 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
             if os.environ.get("R21_REQUIRE_H38")=="1":raise
             self.skipTest("Exact H38 owner checkout required")
         original=probe.CallbackLLMProvider
-        seen={"comparison":0,"affect":0,"acquisition":0,"revision":0,"forged":0}
+        seen={"comparison":0,"conditional_comparison":0,"conditional_attention":0,"affect":0,"acquisition":0,"revision":0,"forged":0}
         def factory(callback):
             def wrapped(task,p):
                 native=callback(task,p)
@@ -73,7 +110,28 @@ class AffectiveHistoryHandoffs(unittest.TestCase):
                                     "companion_index":companion}
                     lowered=expand_actor_attempt_selection(p,r)
                     self.assertEqual(lowered,native);seen["comparison"]+=1
-                    return lowered
+                    from modern_generation_port_r28 import ConditionalPolicy,policy_check,COMPARISON_OBJECTS
+                    def match(q):
+                        for kind,(field,key) in COMPARISON_OBJECTS.items():
+                            if q.get(field) is not None:
+                                obj=q[field] if key is None else q[field][key]
+                                return {"object_kind":kind,"object_ref":obj,"memory_ref":q["memory_ref"]}
+                        return {"object_kind":"MEMORY","memory_ref":q["memory_ref"]}
+                    policy={"private_comparison":{"primary":match(rows[primary]),"companion":match(rows[companion]),
+                        "meaning":native["private_rehearsal_content"]}}
+                    policy_check(policy)
+                    actual=ConditionalPolicy({p["actor"]["id"]:policy}).propose(task,p)
+                    self.assertEqual(actual,native);seen["conditional_comparison"]+=1
+                    return actual
+                if task=="actor_attempt" and "focal_encounter_id" in native:
+                    from modern_generation_port_r28 import ConditionalPolicy,policy_check
+                    q=next(q for q in p["focal_encounter_options"] if q["attention_id"]==native["focal_encounter_id"])
+                    policy={"actions":[{"action":"ORIENT","pool":"focal_encounter_options",
+                        "option_match":{"counterpart_ref":q["counterpart_ref"],"encounter_kind":q["encounter_kind"]}}]}
+                    policy_check(policy)
+                    actual=ConditionalPolicy({p["actor"]["id"]:policy}).propose(task,p)
+                    self.assertEqual(actual,native);seen["conditional_attention"]+=1
+                    return actual
                 if task!="development":return native
                 decisions=[]
                 for c in native["candidates"]:

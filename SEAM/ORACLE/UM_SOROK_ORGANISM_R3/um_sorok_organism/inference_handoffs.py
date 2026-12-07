@@ -314,9 +314,12 @@ class InferenceProfile:
     live_situated_reuse: bool = False
     actor_attempt_scaffold: bool = False
     affective_history_scaffold: bool = False
+    continuing_selection_scaffold: bool = False
     development_offer_scoped_contracts: bool = False
 
     def __post_init__(self):
+        if type(self.continuing_selection_scaffold) is not bool:
+            raise ValueError("HANDOFF_CONTINUING_SELECTION_SCAFFOLD_FLAG")
         if type(self.affective_history_scaffold) is not bool:
             raise ValueError("HANDOFF_AFFECTIVE_HISTORY_SCAFFOLD_FLAG")
         if type(self.development_offer_scoped_contracts) is not bool or (self.development_offer_scoped_contracts and not self.development_scaffold):
@@ -559,6 +562,24 @@ def prompt(profile, task, packet, incumbent):
             "Do not supply new source IDs, replace unrelated formations, assume conscious motive, "
             "or treat an earlier affect as a world fact. A comparison, new feeling and motif revision "
             "are distinct events; no change is valid, and the full native candidate remains available.")
+    if profile.continuing_selection_scaffold and (task=="live_conditional_turn" or
+            task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"):
+        incumbent+=("\nCONDITIONAL PRIVATE COMPARISON AND ATTENTION: on an actor's own policy, "
+            "optional private_comparison={primary:{object_kind,memory_ref?,memory_event_ref?,object_ref?},"
+            "companion:{object_kind,memory_ref?,memory_event_ref?,object_ref?},meaning}. "
+            "Each selector must name at least one exact retained source attribute; object_kind is MEMORY "
+            "(no affect or relation object), ORDINARY_AFFECT, RELATION, LIVED_AFFECT or AFFECTIVE_MOTIF. "
+            "Use only distinct actual remembered origins offered at execution; no invented future handle, "
+            "Cartesian pair search, pooled recollection or guaranteed recall. Cannot combine with private_rehearsal. "
+            "This proposes WAIT and a private comparison only if both exact actor-local sources are uniquely issued; "
+            "otherwise action rules continue. A retrospective directive takes precedence. "
+            "For a uniquely issued attentional act, actions may contain {action:ORIENT,pool,option_match}. "
+            "undertaking_attention_options match counterpart_ref/source_kind/source_event_ref/commitment_ref/location; "
+            "correspondence_attention_options match message_ref/route_ref/sender_label/location; "
+            "focal_encounter_options match counterpart_ref/encounter_kind/source_user_event_ref/location. "
+            "At least one exact string attribute, no project, rank, intent or other actor's choice. "
+            "Never assume future attention, unread content, another mind, a promise's fulfillment, or "
+            "admission of new meaning. Fall through on ambiguity/absence. Do not turn WAIT or ORIENT into compulsory development.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts

@@ -111,8 +111,67 @@ def exact_keys(value, required, optional=()):
 def subset(row, match):
     return isinstance(row,dict) and all(k in row and (subset(row[k],v) if isinstance(v,dict) else row[k]==v) for k,v in match.items())
 
+# These are existing actor-local opportunity rosters, not new perception or
+# psychological authority. Match only stable, explicitly issued attributes.
+ATTENTION_POLICY_POOLS = {
+    "undertaking_attention_options": ("undertaking_attention_id",
+        frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
+    "correspondence_attention_options": ("correspondence_attention_id",
+        frozenset(("message_ref","route_ref","sender_label","location"))),
+    "focal_encounter_options": ("focal_encounter_id",
+        frozenset(("counterpart_ref","encounter_kind","source_user_event_ref","location"))),
+}
+COMPARISON_OBJECTS = {
+    "RELATION": ("relation_object","relation_ref"),
+    "LIVED_AFFECT": ("lived_affect_object","form_ref"),
+    "AFFECTIVE_MOTIF": ("affective_motif_object","motif_ref"),
+    "ORDINARY_AFFECT": ("affect_ref",None),
+}
+def comparison_match_check(match):
+    require(exact_keys(match,("object_kind",),("memory_ref","memory_event_ref","object_ref"))
+            and match["object_kind"] in ("MEMORY",*COMPARISON_OBJECTS)
+            and all(text(match[k],512) for k in ("memory_ref","memory_event_ref","object_ref") if k in match)
+            and ("memory_ref" in match or "memory_event_ref" in match or "object_ref" in match)
+            and (match["object_kind"]!="MEMORY" or "object_ref" not in match),
+            "GEN_PRIVATE_COMPARISON_MATCH")
+
+def comparison_matches(row,match,actor):
+    if type(row) is not dict or row.get("actor")!=actor:return False
+    if not all(row.get(k)==match[k] for k in ("memory_ref","memory_event_ref") if k in match):return False
+    objects=[]
+    for kind,(field,key) in COMPARISON_OBJECTS.items():
+        raw=row.get(field)
+        ref=raw.get(key) if key is not None and type(raw) is dict else raw if key is None else None
+        if text(ref,512):objects.append((kind,ref))
+    kind=match["object_kind"]
+    if kind=="MEMORY":return not objects
+    return len(objects)==1 and objects[0][0]==kind and (
+        "object_ref" not in match or objects[0][1]==match["object_ref"])
+
+def select_private_comparison(policy,packet,actor):
+    if packet.get("requesting_actor") is not None or not any(
+            q.get("action")=="WAIT" for q in packet.get("options",[]) if type(q) is dict):return None
+    rows=packet.get("private_comparison_options",[])
+    if type(rows) is not list or any(type(q) is not dict for q in rows):return None
+    sources=[[q for q in rows if comparison_matches(q,policy[k],actor)]
+             for k in ("primary","companion")]
+    if any(len(q)!=1 for q in sources):return None
+    a,b=(q[0] for q in sources)
+    # Two variants of the same remembered occurrence are not two sources.
+    for k in ("rehearsal_id","memory_ref","memory_event_ref"):
+        if not text(a.get(k),512) or not text(b.get(k),512) or a[k]==b[k]:return None
+    if any(sum(q.get("rehearsal_id")==s["rehearsal_id"] for q in rows)!=1 for s in (a,b)):return None
+    return {"task":"actor_attempt","action":"WAIT","private_rehearsal_id":a["rehearsal_id"],
+            "private_rehearsal_companion_id":b["rehearsal_id"],
+            "private_rehearsal_content":policy["meaning"]}
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
+    if "private_comparison" in policy:
+        r=policy["private_comparison"]
+        require("private_rehearsal" not in policy and exact_keys(r,("primary","companion","meaning"))
+                and text(r["meaning"]) and r["primary"]!=r["companion"],"GEN_PRIVATE_COMPARISON_POLICY")
+        comparison_match_check(r["primary"]);comparison_match_check(r["companion"])
     if "private_rehearsal" in policy:
         r=policy["private_rehearsal"]
         require(exact_keys(r,("affect","meaning"),("memory_event_ref","memory_ref","affect_ref")) and
@@ -124,6 +183,13 @@ def policy_check(policy):
     for rule in actions:
         require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if rule.get("pool") in ATTENTION_POLICY_POOLS:
+            _,fields=ATTENTION_POLICY_POOLS[rule["pool"]]
+            m=rule.get("option_match")
+            require(set(rule)=={"action","pool","option_match"} and rule["action"]=="ORIENT"
+                    and type(m) is dict and bool(m) and set(m)<=fields
+                    and all(text(v,512) for v in m.values()),"GEN_ATTENTION_POLICY")
+            continue
         if "option_match" in rule:
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= {"project_id","world_request","binding_status",
@@ -818,6 +884,13 @@ class ConditionalPolicy:
                     return {"task":task,"action":"WAIT","private_rehearsal_id":rows[0]["rehearsal_id"],
                             "private_rehearsal_content":retro["meaning"]}
                 self.routes["retrospective_rehearsal_not_currently_eligible"]+=1
+            comparison=policy.get("private_comparison")
+            if comparison is not None and retro is None:
+                chosen=select_private_comparison(comparison,packet,actor)
+                if chosen is not None:
+                    self.routes["private_comparison_selected"]+=1
+                    return chosen
+                self.routes["private_comparison_absent_or_ambiguous"]+=1
             r=policy.get("private_rehearsal")
             if r and packet.get("requesting_actor") is None:
                 rows=[q for q in packet.get("private_rehearsal_options",[])
@@ -848,6 +921,18 @@ class ConditionalPolicy:
                     continue
                 if "option_match" in rule:
                     pool=rule.get("pool","practical_options")
+                    if pool in ATTENTION_POLICY_POOLS:
+                        if packet.get("requesting_actor") is not None:continue
+                        native,_=ATTENTION_POLICY_POOLS[pool]
+                        issued=packet.get(pool,[])
+                        rows=[o for o in issued if type(o) is dict and o.get("actor")==actor
+                              and o.get("operation")=="ORIENT" and subset(o,rule["option_match"])]
+                        if len(rows)!=1 or not text(rows[0].get("attention_id"),512) or sum(
+                                type(o) is dict and o.get("attention_id")==rows[0]["attention_id"] for o in issued)!=1:
+                            self.routes["attention_not_unique_or_absent"]+=1
+                            continue
+                        self.routes["checkpoint_attention_selected"]+=1
+                        return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
                     if "exclude_affect" in rule:
