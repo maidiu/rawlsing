@@ -169,15 +169,29 @@ def select_private_comparison(policy,packet,actor):
 # possibilities. They never produce an occurrence, perception or comparison.
 PRIVATE_RELATION_KINDS = frozenset(("RECRUITS","SUPPORTS","ACTIVATES","REINFORCES",
                                   "INHIBITS","SUPPRESSES","COMPETES"))
-RECEIPT_CONSTRUCTS = ("FOCAL_MEMORY","PRIVATE_COMPARISON_FORM")
+# All three are the same MEMORY construction with noninterchangeable
+# existing owner receipts. No message, promise, or remembered meaning is
+# made true by a successful attention operation.
+ATTENTION_MEMORY_CONSTRUCTS = {
+    "FOCAL_MEMORY": ("focal_encounter","focal_encounter_ref",None,
+                     frozenset(("counterpart_ref","encounter_kind"))),
+    "UNDERTAKING_MEMORY": ("undertaking_attention","undertaking_attention_ref",
+                          "actual_undertaking_attention_analyst_only",
+                          frozenset(("counterpart_ref","source_kind","commitment_ref","source_event_ref"))),
+    "CORRESPONDENCE_MEMORY": ("correspondence_attention","correspondence_attention_ref",
+                             "actual_correspondence_attention_analyst_only",
+                             frozenset(("message_ref","route_ref","sender_label"))),
+}
+RECEIPT_CONSTRUCTS = (*ATTENTION_MEMORY_CONSTRUCTS,"PRIVATE_COMPARISON_FORM")
 
 def receipt_construct_check(rule):
     require(exact_keys(rule,("receipt_construct","augment"),("match",)),
             "GEN_RECEIPT_RULE_SHAPE")
     kind=rule["receipt_construct"];v=rule["augment"];m=rule.get("match",{})
     require(kind in RECEIPT_CONSTRUCTS and type(m) is dict,"GEN_RECEIPT_RULE_KIND")
-    if kind=="FOCAL_MEMORY":
-        require(set(m)<={"counterpart_ref","encounter_kind"} and all(text(x,512) for x in m.values())
+    if kind in ATTENTION_MEMORY_CONSTRUCTS:
+        _,_,_,fields=ATTENTION_MEMORY_CONSTRUCTS[kind]
+        require(set(m)<=fields and all(text(x,512) for x in m.values())
                 and exact_keys(v,("content","cue_terms")) and text(v["content"])
                 and type(v["cue_terms"]) is list and 1<=len(v["cue_terms"])<=12
                 and all(text(t,80) for t in v["cue_terms"]),"GEN_FOCAL_MEMORY_MEANING")
@@ -207,17 +221,26 @@ def receipt_construct_candidate(rule,packet):
     actor=packet.get("actor",{}).get("id");e=packet.get("experience",{})
     if not text(actor) or e.get("actor")!=actor or not text(e.get("ref"),512):return None
     if e.get("status")!="PERFORMED" or e.get("participated") is not True:return None
-    if kind=="FOCAL_MEMORY":
-        q=packet.get("historically_possible_focal_encounter_memory")
+    if kind in ATTENTION_MEMORY_CONSTRUCTS:
+        selected_key,native_key,analyst_key,_=ATTENTION_MEMORY_CONSTRUCTS[kind]
         selection=e.get("own_practical_selection") or {}
-        chosen=selection.get("focal_encounter") or {}
-        if (type(q) is not dict or q.get("kind")!="MEMORY"
-                or q.get("content_requires_actor_local_semantic_proposal") is not True
-                or not text(q.get("focal_encounter_ref"),512)
-                or e.get("own_action")!="ORIENT" or chosen.get("actor")!=actor
-                or chosen.get("attention_id")!=q["focal_encounter_ref"] or not subset(chosen,m)):
+        chosen=selection.get(selected_key) or {}
+        receipt=e.get(selected_key+"_receipt")
+        if (e.get("own_action")!="ORIENT" or type(receipt) is not dict
+                or chosen.get("actor")!=actor or receipt.get("actor")!=actor
+                or not text(receipt.get("attention_id"),512)
+                or chosen.get("attention_id")!=receipt["attention_id"]
+                or not subset(chosen,m)):
             return None
-        return {"kind":"MEMORY","focal_encounter_ref":q["focal_encounter_ref"],**detached(v)}
+        if analyst_key is None:
+            q=packet.get("historically_possible_focal_encounter_memory")
+            if (type(q) is not dict or q.get("kind")!="MEMORY"
+                    or q.get("content_requires_actor_local_semantic_proposal") is not True
+                    or q.get("focal_encounter_ref")!=receipt["attention_id"]):return None
+        elif packet.get(analyst_key)!=receipt:return None
+        # Native owner verifies the selected receipt, perception and unique
+        # memory admission; compiler does not interpret the sign for actor.
+        return {"kind":"MEMORY",native_key:receipt["attention_id"],**detached(v)}
     rec=packet.get("actual_private_rehearsal_analyst_only")
     if (type(rec) is not dict or rec.get("actor")!=actor or rec.get("experience_ref")!=e["ref"]
             or not text(rec.get("id"),512) or rec.get("location")!=e.get("location")

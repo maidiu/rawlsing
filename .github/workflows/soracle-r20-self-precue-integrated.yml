@@ -156,6 +156,7 @@ jobs:
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
           cp "$root/tests/test_inference_private_reconstitution_h40.py" tests/test_inference_private_reconstitution_h40.py
+          cp "$root/tests/test_inference_attention_continuity.py" tests/test_inference_attention_continuity.py
           cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
           cp "$root/um_sorok_organism/wire_economy.py" um_sorok_organism/wire_economy.py
           cp "$root/tests/test_inference_handoffs_r1.py" tests/test_inference_handoffs_r1.py
@@ -165,6 +166,8 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
           R21_REQUIRE_H39=1 python -m unittest discover -s tests -p 'test_inference_lived_relations_r21.py' -v
           R21_REQUIRE_H39=1 python -O -m unittest discover -s tests -p 'test_inference_lived_relations_r21.py' -v
+          python -m unittest discover -s tests -p 'test_inference_attention_continuity.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_attention_continuity.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

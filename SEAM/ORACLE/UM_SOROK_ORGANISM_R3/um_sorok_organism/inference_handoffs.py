@@ -582,12 +582,18 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")
+        or packet.get("actual_undertaking_attention_analyst_only")
+        or packet.get("actual_correspondence_attention_analyst_only")
         or (packet.get("actual_private_rehearsal_analyst_only") or {}).get("comparison_sources")
         or packet.get("historically_possible_reconstitutive_relation_revisions"))
     if actual_receipts or (profile.affective_history_scaffold and (task=="live_conditional_turn"
             or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")):
         incumbent+=("\nCURRENT RECEIPT CONSTRUCTIONS. For an actual focal reception use "
             "{receipt_construct:FOCAL_MEMORY,augment:{content,cue_terms},match?:{counterpart_ref?,encounter_kind?}}. "
+            "UNDERTAKING_MEMORY uses the same augment and optional match on counterpart_ref/source_kind/commitment_ref/source_event_ref; "
+            "CORRESPONDENCE_MEMORY uses the same augment and optional match on message_ref/route_ref/sender_label. "
+            "Only the exact actual selected and performed attention's receipt can bind. Opening is not comprehension; "
+            "a promise is not fulfillment; a remembered interpretation is not new world truth. "
             "For an actual performed two-source private comparison use "
             "{receipt_construct:PRIVATE_COMPARISON_FORM,augment:{form:{id,kind,content,cues,access?,strength?,object?},"
             "targets:[{form_ref,relation}]},match?:{primary:<comparison selector>,companion:<comparison selector>}}. "
@@ -602,6 +608,16 @@ def prompt(profile, task, packet, incumbent):
             "These are optional independent developments, never compulsory effects of attention or comparison. "
             "For indexed isolated decisions the receipt_construct item is another allowed item in decisions; "
             "future conditional policies put the same rule in formation.rules, without pre-issuing a future receipt.")
+    if development_scaffold and (packet.get("actual_private_rehearsal_analyst_only")
+            or any(q.get("genesis_family")=="ACTUAL_PRIVATE_REHEARSAL"
+                   for q in packet.get("actor_possible_ends",[]) if type(q) is dict)):
+        incumbent+=("\nPRIVATE POSSIBLE END: you may use the existing conditional construct as an indexed "
+            "decision item {private_construct:NOTICE_END,augment:{possible_object,means},match?:{private_affect_ref?}} "
+            "only on actual private rehearsal. Or {private_construct:TAKE_UP_END,augment:{means},"
+            "match?:{possible_end_ref?,possible_object?}} only on a later qualified own exercise of an existing "
+            "provisional private end. Current means grammar REST/ORIENT/EAT; other legal native constructions "
+            "may use the full candidate escape. No compulsory development, guaranteed outcome or acquired motive "
+            "from imagining alone; the existing native owner adjudicates admission.")
     if profile.continuing_selection_scaffold and (task=="live_conditional_turn" or
             task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"):
         incumbent+=("\nCONDITIONAL PRIVATE COMPARISON AND ATTENTION: on an actor's own policy, "
@@ -1547,7 +1563,7 @@ def expand_development_decisions(packet,response):
                 raise ValueError("DEVELOPMENT_NATIVE_CANDIDATE")
             candidates.append(c)
             continue
-        if "receipt_construct" in item:
+        if "receipt_construct" in item or "private_construct" in item:
             policy={"formation":{"base":"NONE","rules":[item]}}
             policy_check(policy)
             compiled=ConditionalPolicy({actor:policy}).propose("development",packet)["candidates"]
