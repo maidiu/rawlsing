@@ -72,6 +72,8 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+          python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
       - uses: actions/checkout@v4
         with:
           ref: 53467ee463067c1bc8f88cd524e658f623c96eae
@@ -93,6 +95,23 @@ jobs:
           git diff --stat
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
+      - uses: actions/checkout@v4
+        with:
+          ref: a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e
+          path: r19-h40
+          persist-credentials: false
+      - name: Fixed H40 independent material owner interval evidence
+        working-directory: r19-h40/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          R19_REQUIRE_H40: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "a0e7cbe544ea9a923f09707fe8ab4fcbf75d06e"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/um_sorok_organism/inference_lab.py" um_sorok_organism/inference_lab.py
+          cp "$root/tests/test_inference_native_window_r19.py" tests/test_inference_native_window_r19.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/r19-h40/SEAM/NEIGHBORMULCH/tests"
+          python -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_native_window_r19.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
