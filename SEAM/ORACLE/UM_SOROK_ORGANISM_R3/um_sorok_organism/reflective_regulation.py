@@ -426,7 +426,7 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
         elif pm:
             from .relational_metabolism import private_motif_memory_witness
             if not comparison or private_motif_memory_witness(actor,m,pm.get('motif_ref'))!=pm:continue
-        elif not cues and 'lived_attempt_memory' not in m:continue
+        elif not cues and not any(k in m for k in ('lived_attempt_memory','private_product_memory')):continue
         if 'lived_attempt_memory' in m and (not comparison or not lived_attempt_memory_standing(actor,aid,m)):continue
         if pm or pa or received is not None:
             linked=[]
