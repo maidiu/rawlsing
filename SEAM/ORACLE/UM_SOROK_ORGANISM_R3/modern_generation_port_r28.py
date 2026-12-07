@@ -263,6 +263,9 @@ EXERCISED_POWER_SOURCE_FIELDS={
 
 TYPED_FORMATION_OFFERS = {
     **{kind:(fields[0],) for kind,fields in EXERCISED_POWER_SOURCE_FIELDS.items()},
+    "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
+    "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
+    "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
@@ -550,8 +553,67 @@ def exercised_power_candidate(kind,q,v,packet):
         basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
     return c
 
+_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION"))
+
+def lived_relational_meaning_check(kind,v):
+    if kind=="LIVED_FORM_AFFECT":
+        require(exact_keys(v,("affect_name","personal_sense","course_orientation"))
+                and text(v["affect_name"],80) and text(v["personal_sense"],400)
+                and v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),
+                "GEN_LIVED_AFFECT_MEANING")
+    else:
+        keys=("relation","polarity") if kind=="AFFECTIVE_MOTIF" else ("new_relation","new_polarity")
+        require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
+                "GEN_AFFECTIVE_MOTIF_MEANING")
+
+def lived_relational_candidate(kind,q,v,packet):
+    # Only binding of an actually issued owner offer. No reconstruction of
+    # comparison, affect, historical standing, or current recruitment.
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
+    b=q if kind=="LIVED_FORM_AFFECT" else q.get("basis",{})
+    if (type(b) is not dict or not text(a) or e.get("actor")!=a or b.get("actor")!=a
+            or type(e.get("clock")) is not int or b.get("clock")!=e["clock"]
+            or b.get("location")!=e.get("location") or not text(e.get("ref"),512)):
+        return None
+    event=packet.get("evidence_path",{}).get("event")
+    if not text(event,512):return None
+    if kind=="LIVED_FORM_AFFECT":
+        if (b.get("formation_source")!="LIVED_FORM_AFFECT"
+                or b.get("current_event_ref")!=event or b.get("current_experience_ref")!=e["ref"]
+                or b.get("not_conscious_reason_or_world_fact") is not True):
+            return None
+        if b.get("source_kind")=="RECEIVED_SIGN":
+            if not any(type(c) is dict and c.get("id")==b.get("current_cue_ref")
+                       and c.get("kind") not in ("coactor_present","material_object_present","public_notice_visible","visitor_vocal_partner")
+                       for c in e.get("perceived_cues",[])):return None
+        elif b.get("source_kind")=="PRIVATE_COMPARISON":
+            if not text(b.get("private_comparison_ref"),512):return None
+        else:return None
+        return {"kind":"ACQUIRE_ACTIVITY_AFFECT","basis":detached(b),**detached(v)}
+    expected="ACQUIRE_RELATIONAL_MOTIF" if kind=="AFFECTIVE_MOTIF" else "REORGANIZE_RELATIONAL_MOTIF"
+    if (q.get("kind")!=expected or not text(q.get("basis_ref"),512)
+            or b.get("event_ref")!=event or b.get("experience_ref")!=e["ref"]
+            or b.get("not_conscious_reason_or_permission") is not True):return None
+    if kind=="AFFECTIVE_MOTIF_REVISION":
+        if not text(b.get("motif_ref"),512) or not text(b.get("comparison_ref"),512):return None
+        old=b.get("previous_effect",{})
+        if old.get("relation")==v["new_relation"] and old.get("polarity")==v["new_polarity"]:return None
+        return {"kind":expected,"motif_id":b["motif_ref"],
+                "affective_motif_revision_basis_ref":q["basis_ref"],**detached(v)}
+    refs=b.get("source_forms")
+    if (type(refs) is not list or len(refs)!=2 or not all(text(x,512) for x in refs)
+            or refs[0]==refs[1] or not text(b.get("mediated_action"),120)
+            or not any(type(c) is dict and c.get("id")==b.get("received_sign_ref")
+                       for c in e.get("perceived_cues",[]))):return None
+    return {"kind":expected,"affective_motif_basis_ref":q["basis_ref"],
+            "motif":{"source_forms":detached(refs),"locations":[b["location"]],"cue_terms":[],
+                     "effects":[{"kind":"RELATION_MEDIATION","source":refs[0],"target":refs[1],
+                                 "mediated_action":b["mediated_action"],**detached(v)}]}}
+
 def rich_meaning_check(kind,v):
-    if kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
+    if kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
+    elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
                 "GEN_RETROSPECTIVE_MEANING")
@@ -626,6 +688,7 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":
         # An analyst read, past memory, or imagined rehearsal is insufficient.
