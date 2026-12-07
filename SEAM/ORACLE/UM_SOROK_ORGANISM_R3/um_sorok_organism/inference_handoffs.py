@@ -666,14 +666,22 @@ def prompt(profile, task, packet, incumbent):
             "renewed nondeclarative sources. No inferred truth, recovered content, obligation or new right.")
     if nondecl_future or task=="development" and (packet.get("actual_private_rehearsal_analyst_only") or {}).get("representation_sources"):
         incumbent+=("\nNONDECLARATIVE GRAPH RECONSTITUTION. Only after actual owner-performed representation, "
-            "optional {private_construct:RECONSTITUTE_NONDECLARATIVE,augment:{operation?:ADD_FORM|DIFFERENTIATE,"
-            "form:{id,kind,content,cues,access?:tacit,strength?},source_form_refs:[actual represented forms],"
-            "source_relations:[{source_form_ref,relation}]}} uses the same conditional formation or indexed decision route. "
-            "Choose particular meaning, historically supported cues and relation directions. Empty direct means, local scope, "
+            +("optional {private_construct:RECONSTITUTE_NONDECLARATIVE,augment:{operation?:ADD_FORM|DIFFERENTIATE,"
+              "form:{id,kind,content,cues,access?:tacit,strength?},source_form_refs:[actual represented forms],"
+              "source_relations:[{source_form_ref,relation}]}} uses the same conditional formation or indexed decision route. "
+              if nondecl_future or development_scaffold else
+              "Optional native ADD_FORM or DIFFERENTIATE candidate uses formation_basis with exact experience_ref, "
+              "nondeclarative_representation_ref, actual represented source_form_refs, empty cue_refs and prior_episode_refs, "
+              "and source_links with source_form_ref, relation and direction FROM_NEW_FORM. Form enables must be empty "
+              "and scope local to the actual experience. ")
+            +"Choose particular meaning, historically supported cues and relation directions. Empty direct means, local scope, "
             "no fabricated episodes, no infant speech. Native owner adjudicates. "
             "On a fresh historically_possible_reconstitutive_relation_revisions offer with witness "
-            "RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES, use existing RECONSTITUTIVE_RELATION_REVISION with new_relation; "
-            "actual renewed representation of the same sources is not a conscious relation-object comparison. "
+            "RENEWED_NONDECLARATIVE_FORMATIVE_SOURCES, "
+            +("use existing RECONSTITUTIVE_RELATION_REVISION with new_relation; "
+              if nondecl_future or development_scaffold else
+              "use native REVALUE_RELATION with exact reconstitution_basis_ref and new_relation; ")
+            +"actual renewed representation of the same sources is not a conscious relation-object comparison. "
             "Both construction and revision are optional. Use full native candidate for wider grammar.")
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")
