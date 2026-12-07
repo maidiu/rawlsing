@@ -324,6 +324,7 @@ TYPED_FORMATION_OFFERS = {
     "LIVED_FORM_AFFECT": ("historically_possible_lived_affects",),
     "AFFECTIVE_MOTIF": ("historically_possible_affective_motifs",),
     "AFFECTIVE_MOTIF_REVISION": ("historically_possible_affective_motifs",),
+    "RECONSTITUTIVE_RELATION_REVISION": ("historically_possible_reconstitutive_relation_revisions",),
     "DELAYED_APPRAISAL": ("historically_possible_delayed_appraisals",),
     "ACTIVITY_AFFECT": ("historically_possible_activity_affects",
                         "historically_possible_self_expression_affects"),
@@ -611,7 +612,7 @@ def exercised_power_candidate(kind,q,v,packet):
         basis.update(prior_episode_refs=[q["episode_ref"]],**{field:q["id"]})
     return c
 
-_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION"))
+_LIVED_RELATIONAL_CONSTRUCTS=frozenset(("LIVED_FORM_AFFECT","AFFECTIVE_MOTIF","AFFECTIVE_MOTIF_REVISION","RECONSTITUTIVE_RELATION_REVISION"))
 
 def lived_relational_meaning_check(kind,v):
     if kind=="LIVED_FORM_AFFECT":
@@ -619,6 +620,10 @@ def lived_relational_meaning_check(kind,v):
                 and text(v["affect_name"],80) and text(v["personal_sense"],400)
                 and v["course_orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY"),
                 "GEN_LIVED_AFFECT_MEANING")
+    elif kind=="RECONSTITUTIVE_RELATION_REVISION":
+        from um_sorok_organism.historical_formation import RECONSTITUTIVE_RELATIONS
+        require(exact_keys(v,("new_relation",)) and type(v["new_relation"]) is str
+                and v["new_relation"] in RECONSTITUTIVE_RELATIONS,"GEN_RECONSTITUTIVE_RELATION_MEANING")
     else:
         keys=("relation","polarity") if kind=="AFFECTIVE_MOTIF" else ("new_relation","new_polarity")
         require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
@@ -630,6 +635,32 @@ def lived_relational_candidate(kind,q,v,packet):
     if type(packet) is not dict or type(q) is not dict:return None
     e=packet.get("experience",{});a=packet.get("actor",{}).get("id")
     b=q if kind=="LIVED_FORM_AFFECT" else q.get("basis",{})
+    if kind=="RECONSTITUTIVE_RELATION_REVISION":
+        receipt=b.get("current_receipt",{}) if type(b) is dict else {}
+        event=packet.get("evidence_path",{}).get("event")
+        if (type(b) is not dict or not text(a) or b.get("actor")!=a or e.get("actor")!=a
+                or b.get("contexts")!=[e.get("location")] or not text(e.get("location"),512)
+                or not text(event,512) or receipt.get("event")!=event
+                or not text(e.get("ref"),512) or receipt.get("experience_ref")!=e["ref"]
+                or b.get("not_conscious_reason_or_objective_world_fact") is not True
+                or not text(q.get("basis_ref"),512) or not text(b.get("relation_ref"),512)
+                or v["new_relation"]==b.get("previous_relation")
+                or v["new_relation"] not in q.get("allowed_relations",[])):
+            return None
+        witness=b.get("situated_relation_witness",{})
+        if witness.get("relation_ref")!=b["relation_ref"] or witness.get("relation")!=b.get("previous_relation"):return None
+        if witness.get("kind")=="PRIVATE_RELATION_OBJECT":
+            rec=packet.get("actual_private_rehearsal_analyst_only") or {}
+            if (not text(witness.get("comparison_ref"),512) or rec.get("id")!=witness["comparison_ref"]
+                    or receipt.get("private_comparison_ref")!=rec["id"] or rec.get("event_ref")!=event
+                    or rec.get("actor")!=a or rec.get("experience_ref")!=e["ref"]):return None
+        elif (witness.get("kind") not in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION")
+                or witness.get("source_directly_recruited") is not True
+                or not receipt.get("received_signs")
+                or not all(any(c.get("id")==q.get("ref") for c in e.get("perceived_cues",[]) if type(c) is dict)
+                           for q in receipt["received_signs"] if type(q) is dict)):return None
+        return {"kind":"REVALUE_RELATION","relation_id":b["relation_ref"],
+                "reconstitution_basis_ref":q["basis_ref"],"new_relation":v["new_relation"]}
     if (type(b) is not dict or not text(a) or e.get("actor")!=a or b.get("actor")!=a
             or type(e.get("clock")) is not int or b.get("clock")!=e["clock"]
             or b.get("location")!=e.get("location") or not text(e.get("ref"),512)):

@@ -539,6 +539,10 @@ def lived_relational_instructions(task,packet,*,indexed=False):
             briefs.append(b+': AFFECTIVE_MOTIF_REVISION augment {new_relation,new_polarity}. Bind an actually issued REORGANIZE_RELATIONAL_MOTIF offer. '
                 "Actual private comparison of that motif, not merely generic remembered words, may qualify a new relation and polarity. "
                 "Preserve historical origin and earlier revisions. Valuing the motif and revising it are independently optional.")
+    if future or packet.get("historically_possible_reconstitutive_relation_revisions"):
+        briefs.append("historically_possible_reconstitutive_relation_revisions: RECONSTITUTIVE_RELATION_REVISION augment {new_relation}. "
+            "Only the actual issued already constituted relation and fresh situated or private relation-comparison witness; "
+            "select a different allowed relation, preserving old relation history and scope. Independent of affect and motif revision.")
     if not briefs:return ""
     if not (future or indexed):
         # Complete native carrier: no indexed ABI implicitly introduced.
@@ -548,6 +552,8 @@ def lived_relational_instructions(task,packet,*,indexed=False):
                 "locations=[basis.location], cue_terms=[], effects=[{kind:RELATION_MEDIATION,source:first form,target:second form,"
                 "mediated_action:basis.mediated_action,relation,polarity}]. For issued REORGANIZE_RELATIONAL_MOTIF use "
                 "motif_id=basis.motif_ref, affective_motif_revision_basis_ref=basis_ref,new_relation,new_polarity. "
+                "For an actual issued reconstitutive relation revision use REVALUE_RELATION, relation_id=basis.relation_ref, "
+                "reconstitution_basis_ref=basis_ref and one allowed new_relation; preserve scope. "
                 "Independent optional valuation and revision; no new permission, fabricated source or conscious causal account.")
     return ("\nLIVED AFFECT AND RELATIONAL AFTERLIVES. "+
             ("Future conditional formation.rules {offer,construct,match?,augment}. " if future

@@ -253,3 +253,73 @@ class LivedRelationCourt(unittest.TestCase):
                                          "local_nominations":sum(x["nominations"] for x in calls),
                                          "wire_bytes":sum(x["wire_bytes"] for x in calls)})
         print("R23_ACTUAL_COMBINED_PRIVATE "+canonical(observations),flush=True)
+
+    def test_reconstitutive_relation_revision_exact_binding(self):
+        f="historically_possible_reconstitutive_relation_revisions"
+        b={"actor":"a","relation_ref":"relation","previous_relation":"RECRUITS","contexts":["home"],
+           "current_receipt":{"event":"event","experience_ref":"ex","private_comparison_ref":"compare"},
+           "situated_relation_witness":{"kind":"PRIVATE_RELATION_OBJECT","comparison_ref":"compare",
+                 "relation_ref":"relation","relation":"RECRUITS"},
+           "not_conscious_reason_or_objective_world_fact":True}
+        q={"basis_ref":"offer","basis":b,"allowed_relations":["ACTIVATES","INHIBITS"]}
+        p={"actor":{"id":"a"},"experience":{"actor":"a","ref":"ex","location":"home"},
+           "evidence_path":{"event":"event"},"actual_private_rehearsal_analyst_only":{
+               "id":"compare","actor":"a","event_ref":"event","experience_ref":"ex"},f:[q]}
+        item={"offer":f,"index":0,"construct":"RECONSTITUTIVE_RELATION_REVISION","augment":{"new_relation":"ACTIVATES"}}
+        def lower(p,i=item):return expand_development_decisions(p,{"task":"development","decisions":[i]})["candidates"]
+        self.assertEqual(lower(p),[{"kind":"REVALUE_RELATION","relation_id":"relation",
+                                  "reconstitution_basis_ref":"offer","new_relation":"ACTIVATES"}])
+        for bad in ({**p,"actual_private_rehearsal_analyst_only":None},{**p,"evidence_path":{"event":"previous"}},
+                    {**p,f:[q,q]},{**p,"experience":{**p["experience"],"location":"elsewhere"}}):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(bad)
+        for bad in ({"new_relation":"RECRUITS"},{"new_relation":"SUPPORTS"},{"new_relation":"ACTIVATES","contexts":["elsewhere"]}):
+            with self.assertRaises((ValueError,RecursionRefusal)):lower(p,{**item,"augment":bad})
+
+    def test_actual_native_relation_revision_and_separate_affect(self):
+        try:
+            from test_h39_m1_relation_motif_affect import RelationMotifAsAffect
+        except ModuleNotFoundError as e:
+            if e.name!="test_h39_m1_relation_motif_affect" or os.getenv("R21_REQUIRE_H39"):raise
+            self.skipTest("Fixed H40 owner overlay required")
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.historical_formation import project_reconstitutive_relation_revisions
+        original=CallbackLLMProvider.propose;step=ConstitutiveRuntime.step
+        field="historically_possible_reconstitutive_relation_revisions"
+        for child,profile in ((False,SONNET),(True,DEEP)):
+            active=replace(profile,development_scaffold=True);pending={};nominations=[];actual=[]
+            def transport(w):
+                self.assertIn("RECONSTITUTIVE_RELATION_REVISION",system(w))
+                self.assertEqual(body(w)["actor_source_packet"],pending["p"])
+                return reply(active,pending["response"])
+            provider=ExplicitJSONLLMProvider(**opts(active),transport=transport)
+            def bridge(self_provider,task,p):
+                native=original(self_provider,task,p)
+                if task!="development":return native
+                # Only the actual relation-object comparison, not its
+                # ordinary affect or motif counterpart.
+                rows=[q for q in p.get(field,[]) if q["basis"]["situated_relation_witness"].get("kind")=="PRIVATE_RELATION_OBJECT"
+                      and q["basis"]["source_form_ref"]=="meaning"]
+                if not rows:return native
+                q,=rows
+                self.assertIn("ACTIVATES",q["allowed_relations"])
+                item={"offer":field,"index":p[field].index(q),"construct":"RECONSTITUTIVE_RELATION_REVISION","augment":{"new_relation":"ACTIVATES"}}
+                pending.update(p=p,response={"task":"development","decisions":[*({"candidate":c} for c in native["candidates"]),item]})
+                out=provider.propose(task,p)
+                self.assertEqual(out["candidates"][:-1],native["candidates"])
+                nominations.append((p["actor"]["id"],q["basis"]["relation_ref"]))
+                return out
+            def observe(rt,aid,*a,**kw):
+                before=len(nominations);out=step(rt,aid,*a,**kw)
+                if len(nominations)>before:
+                    who,ident=nominations[-1]
+                    owner=rt.snapshot(who);links=[l for l in owner["links"] if l.get("id")==ident]
+                    self.assertEqual(len(links),1)
+                    self.assertEqual(project_reconstitutive_relation_revisions(owner,links[0])["relation"],"ACTIVATES")
+                    self.assertEqual(links[0]["relational_history"][-1]["relation"],"RECRUITS")
+                    actual.append(ident)
+                return out
+            with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge),patch.object(ConstitutiveRuntime,"step",observe):
+                RelationMotifAsAffect().arm(Path(d)/"revision",child,"abstain")
+            self.assertEqual(len(actual),1)
+            print("R24_RELATION_REVISION "+canonical({"child":child,"native_revisions":len(actual)}),flush=True)
