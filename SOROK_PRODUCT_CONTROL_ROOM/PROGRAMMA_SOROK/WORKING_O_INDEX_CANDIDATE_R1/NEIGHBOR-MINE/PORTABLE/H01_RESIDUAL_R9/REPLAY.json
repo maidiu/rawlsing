@@ -1,0 +1,42 @@
+{
+  "schema": "NEIGHBOR_MINE_EXACT_SUCCESSOR_REPLAY_R9",
+  "base_carrier_commit": "6236a66eed1af5cd62e8d1664e41e01d492d0cf4",
+  "base_replay_index": "H01_RESIDUAL_R8/REPLAY.json",
+  "base_package_sha256": "bbeb6887879c3088438fb3787e421f82ae8605d5e4e25cdf807a260c2f2cec66",
+  "base_manifest_sha256": "b53029b0022197391c4530d104b3f201a0784930905dfd5e5f9fb7386e88a9f5",
+  "detached_source_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
+  "replay_inputs": {
+    "filename": "H01_R9_replay_inputs.zip",
+    "bytes": 2217448,
+    "sha256": "f4bde9e02f64acd469d79ef75d6ca461b19aa61354b5c18118a370d76b8c70d7",
+    "parts": [
+      {
+        "path": "inputs-000.bin",
+        "bytes": 588000,
+        "git_blob": "5c7f263eec76b1107117e05e863e9a6156c86b88"
+      },
+      {
+        "path": "inputs-001.bin",
+        "bytes": 588000,
+        "git_blob": "40ea615e46e41e5b2f8c8fb9d041c7fc13c380b6"
+      },
+      {
+        "path": "inputs-002.bin",
+        "bytes": 588000,
+        "git_blob": "bc189ae3fdabb4ddbfa1c9983a95519f7069d959"
+      },
+      {
+        "path": "inputs-003.bin",
+        "bytes": 453448,
+        "git_blob": "381dc6afaafecba33fb50c3972d773ba2dd48e56"
+      }
+    ]
+  },
+  "successor_package_sha256": "4c8de36b2a1862d9d76eb9de9f422187da150c4b60caf164074e1dc7237f083b",
+  "successor_manifest_sha256": "354fb072249da2d4f100aa30beda553c5a6fe08b86c1cb4a0bb5818afbf18a23",
+  "successor_db_sha256": "f6738201942c4806e5d0ba675f251149202bd066eaf660eeeb1a963036cfa7a7",
+  "bytes": 50514496,
+  "payloads": 992,
+  "invocation": "Reconstruct R8 per its REPLAY.json; extract authenticated R8 into clean directory. Concatenate inputs-000.bin through inputs-003.bin in numerical order, verify input archive SHA256, extract inputs into that work directory. From work directory run python -B apply_h01_residual_r9.py . successor.zip and verify successor SHA256, manifest, DB, every payload. Hosted and other-account operation unverified.",
+  "verification": "Two local replays byte-identical; all 992 payloads authenticated; full remote Drive readback byte-exact; targeted native BUILD passed. Fresh detached H34/H33 186-file source projection plus worker-authored consumer patch executed six focused methods per mode. Replay authenticates archived results, not re-execution of organism."
+}
