@@ -346,6 +346,73 @@ def receipt_construct_candidate(rule,packet):
         return {"kind":"MEMORY",native_key:receipt["attention_id"],**detached(v)}
     return None
 
+# Reuse the current owner-issued nonlinguistic trace and mature memory
+# companions. The conditional policy nominates historical source selectors,
+# not verbal content, autobiographical recall or new action authority.
+NONDECLARATIVE_SOURCE_FIELDS=frozenset(("trace_ref","form_ref","event_ref","source_kind"))
+MATURE_COMPANION_FIELDS=frozenset(("form_ref","memory_ref","memory_event_ref"))
+
+def nondeclarative_policy_check(rule):
+    require(exact_keys(rule,("primary",),("companion","mature_companion"))
+            and not ("companion" in rule and "mature_companion" in rule),
+            "GEN_NONDECLARATIVE_POLICY")
+    for key in ("primary","companion"):
+        if key not in rule:continue
+        m=rule[key]
+        require(type(m) is dict and bool(m) and set(m)<=NONDECLARATIVE_SOURCE_FIELDS
+                and bool(set(m)&{"trace_ref","form_ref","event_ref"})
+                and all(text(v,512) for v in m.values())
+                and ("source_kind" not in m or m["source_kind"] in ("TYPED_AFFECT","ACQUIRED_FORM")),
+                "GEN_NONDECLARATIVE_SOURCE")
+    if "mature_companion" in rule:
+        m=rule["mature_companion"]
+        require(type(m) is dict and bool(m) and set(m)<=MATURE_COMPANION_FIELDS
+                and all(text(v,512) for v in m.values()),"GEN_MATURE_COMPANION_SOURCE")
+
+def select_nondeclarative_representation(rule,packet):
+    a=packet.get("actor",{}).get("id")
+    if not text(a) or packet.get("requesting_actor") is not None or not any(
+            q.get("action")=="WAIT" for q in packet.get("options",[]) if type(q) is dict):return None
+    rows=packet.get("nondeclarative_representation_options",[])
+    if type(rows) is not list or any(type(q) is not dict or q.get("actor")!=a for q in rows):return None
+    def select(m):
+        chosen=[q for q in rows if type(q.get("source")) is dict
+                and q["source"].get("actor")==a and subset(q["source"],m)
+                and q.get("carrier_operation")=="WAIT" and q.get("not_current_perception_or_inner_speech") is True
+                and text(q.get("rehearsal_id"),512) and text(q["source"].get("event_ref"),512)
+                and type(q.get("as_of_clock")) is int and type(q["source"].get("clock")) is int
+                and q["source"]["clock"]<q["as_of_clock"]]
+        if len(chosen)!=1 or sum(q.get("rehearsal_id")==chosen[0]["rehearsal_id"] for q in rows)!=1:return None
+        return chosen[0]
+    primary=select(rule["primary"])
+    if primary is None:return None
+    out={"task":"actor_attempt","action":"WAIT","nondeclarative_rehearsal_id":primary["rehearsal_id"]}
+    if "companion" in rule:
+        other=select(rule["companion"])
+        if (other is None or primary["source"]["event_ref"]==other["source"]["event_ref"]
+                or primary["rehearsal_id"]==other["rehearsal_id"]
+                or primary.get("as_of_clock")!=other.get("as_of_clock")
+                or primary.get("location")!=other.get("location")):return None
+        out["nondeclarative_companion_id"]=other["rehearsal_id"]
+    if "mature_companion" in rule:
+        roster=packet.get("mature_nondeclarative_companion_options",[])
+        if type(roster) is not list or any(type(q) is not dict or q.get("actor")!=a for q in roster):return None
+        m=rule["mature_companion"]
+        selected=[]
+        for q in roster:
+            memory=q.get("memory_option",{})
+            if (type(memory) is dict and memory.get("actor")==a
+                    and q.get("later_memory_not_early_trace_recollection") is True
+                    and q.get("as_of_clock")==primary["as_of_clock"] and q.get("location")==primary.get("location")
+                    and memory.get("memory_event_ref")!=primary["source"]["event_ref"]
+                    and text(memory.get("memory_event_ref"),512) and text(q.get("companion_id"),512)
+                    and subset({**memory,"form_ref":q.get("form_ref")},m)):
+                selected.append(q)
+        if len(selected)!=1 or sum(q.get("companion_id")==selected[0]["companion_id"] for q in roster)!=1:return None
+        out["mature_nondeclarative_companion_id"]=selected[0]["companion_id"]
+    return out
+
+
 def current_received_care_offer(packet,rule,actor,rows):
     """Match a fresh native care alternative to its personally received offer.
     No future offer ID, private world history, or presumed provider assent.
@@ -367,7 +434,10 @@ def current_received_care_offer(packet,rule,actor,rows):
             and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
 
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
+    if "nondeclarative_representation" in policy:
+        require(not ({"private_rehearsal","private_comparison"}&set(policy)),"GEN_PRIVATE_SELECTION_CONFLICT")
+        nondeclarative_policy_check(policy["nondeclarative_representation"])
     if "private_comparison" in policy:
         r=policy["private_comparison"]
         require("private_rehearsal" not in policy and exact_keys(r,("primary","companion","meaning"))
@@ -1170,6 +1240,13 @@ class ConditionalPolicy:
                     return {"task":task,"action":"WAIT","private_rehearsal_id":rows[0]["rehearsal_id"],
                             "private_rehearsal_content":retro["meaning"]}
                 self.routes["retrospective_rehearsal_not_currently_eligible"]+=1
+            nondeclarative=policy.get("nondeclarative_representation")
+            if nondeclarative is not None and retro is None:
+                chosen=select_nondeclarative_representation(nondeclarative,packet)
+                if chosen is not None:
+                    self.routes["nondeclarative_representation_selected"]+=1
+                    return chosen
+                self.routes["nondeclarative_representation_absent_or_ambiguous"]+=1
             comparison=policy.get("private_comparison")
             if comparison is not None and retro is None:
                 chosen=private_comparison_selection(comparison,packet)

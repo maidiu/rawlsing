@@ -591,7 +591,8 @@ _CONSTITUTIVE_SITUATED_COUNTS=("recruited","dormant","inhibited","currents",
     "antagonisms","disagreements","suspended_actions","candidate_actions",
     "accessible_cues","learned_compositions","readset","unknowns")
 _CONSTITUTIVE_LIVE_OFFERS=("practical_options","possible_end_trials",
-    "private_rehearsal_options","private_comparison_options","undertaking_attention_options",
+    "private_rehearsal_options","private_comparison_options","nondeclarative_representation_options",
+    "mature_nondeclarative_companion_options","undertaking_attention_options",
     "correspondence_attention_options","focal_encounter_options",
     "addressed_lexical_options","ensemble_options")
 
@@ -1119,6 +1120,7 @@ _CONSTITUTIVE_LOCAL_ROUTES=frozenset((
     "retrospective_rehearsal_not_currently_eligible","private_rehearsal_selected",
     "private_rehearsal_absent_or_ambiguous","private_comparison_selected",
     "private_comparison_absent_or_ambiguous","private_reconstitution_nominated","private_reconstitution_unmet",
+    "nondeclarative_representation_selected","nondeclarative_representation_absent_or_ambiguous",
     "receipt_focal_memory","receipt_undertaking_memory","receipt_correspondence_memory","receipt_construct_unmet",
     "checkpoint_current_guard_unmet","checkpoint_recruited_form_guard_met","checkpoint_recruited_form_guard_unmet",
     "receipt_material_exercise_form","checkpoint_received_care_offer_matched","checkpoint_received_care_offer_unmet",

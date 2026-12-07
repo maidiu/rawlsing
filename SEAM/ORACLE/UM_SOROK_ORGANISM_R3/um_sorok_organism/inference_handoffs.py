@@ -628,6 +628,19 @@ def prompt(profile, task, packet, incumbent):
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
     incumbent+=private_comparison_instructions(task,packet)
+    nondecl_future=task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL"
+    if nondecl_future or task=="actor_attempt" and packet.get("nondeclarative_representation_options"):
+        incumbent+=("\nNONDECLARATIVE PRIVATE ACTIVITY. The actual native nondeclarative_representation_options "
+            "are historical nonlinguistic trace re-presentations, not autobiographical memory, inner speech or current perception. "
+            +("For future conditional policy use nondeclarative_representation={primary:{trace_ref?,form_ref?,event_ref?,source_kind?},"
+              "companion?:<distinct trace selector>,mature_companion?:{form_ref?,memory_ref?,memory_event_ref?}}. "
+              "Each trace selector needs at least one actual trace/form/event identity; use only one optional companion kind. "
+              "Actual matching fresh actor-local rows must be unique. No private_rehearsal/private_comparison or verbal meaning in this selection. "
+              if nondecl_future else
+              "Choose action WAIT, nondeclarative_rehearsal_id and optionally nondeclarative_companion_id for a different actual origin "
+              "or mature_nondeclarative_companion_id from the separate current mature roster. No private_rehearsal_content. ")
+            +"The mature companion concerns an actually acquired later form and its later memory, not recovered words from infancy. "
+            "The native bodily and historical capacity gates remain authoritative. No obligatory formation; absence falls through.")
     incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
     actual_receipts=development_scaffold and (
         packet.get("historically_possible_focal_encounter_memory")

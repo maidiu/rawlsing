@@ -175,3 +175,8 @@ An optional recruited_form_ref guard in the existing conditional practical actio
 ## Independent social reproduction through current offer binding (candidate)
 
 Existing care-arrangement owner issues actor-local options from named projects and actual private received signs. A prospective conditional rule received_care_offer binds source actor, child and program to exactly one presently received offer and its uniquely issued response; no predicted future offer handle, inferred assent or shared household psyche. Separate material settlement/expiry remain authoritative. Existing H39 dependent travel, H40 household cash and H42 accept/decline/WAIT courses exercise exact current principal lowering and fresh conditional binding, no additional invocation. Execution pending.
+
+
+## Nondeclarative private activity across development (candidate)
+
+Use existing H44 nonlinguistic trace and later mature memory-companion owner. Conditional nondeclarative_representation selects one actual historical trace, two distinct trace origins, or one trace plus a separately qualified later memory/form companion; no spoken meaning or infant autobiography. Fresh actor-local issued source rows, actual WAIT, uniqueness, distinct origins and owner capacity gates retained. H44 whole-life compound material reproduction and maturation tests preserve actual native forged refusal, future cultural recruitment and private afterlife. No new owner, extra inference or promotion. Execution pending.
