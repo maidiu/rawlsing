@@ -1347,8 +1347,9 @@ def _constitutive_continuation_locked(life,state):
     # They are continuing life nevertheless. Read the existing operator
     # custody and reuse interval_tally against the actual immutable period.
     # Do not count detailed live turns twice.
-    from continuing_life_r52 import acquired_period_evidence
-    registry=life.rt.ledger.world(wid)[1]["routine_source_registry"]
+    from continuing_life_r52 import acquired_period_evidence,recovery_period_realization
+    world=life.rt.ledger.world(wid)[1];registry=world["routine_source_registry"]
+    recovery_totals=Counter();recovery_refs=set();recovery_bound=recovery_legacy=recovery_unrepresented=0
     acquired=Counter();revisions=Counter()
     ordinary_receipts=ordinary_missing=zero_progress=operator_held=births=0
     for _,raw in life.db.execute("SELECT id,body FROM attempts ORDER BY id"):
@@ -1381,6 +1382,21 @@ def _constitutive_continuation_locked(life,state):
                        prior[0],evt[1],[after])
         live["committed_operations"]+=1;live["interval_bearing_operations"]+=1
         live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0]
+        recovery=recovery_period_realization(period,world)
+        if recovery is None:
+            if proof is not None and "recovery_production" in proof:
+                raise ValueError("LAB_CONSTITUTIVE_UNREPRESENTED_RECOVERY_PRODUCTION")
+            recovery_unrepresented+=1
+        elif proof is None or "recovery_production" not in proof:
+            recovery_legacy+=1
+        else:
+            if recovery!=proof["recovery_production"]:
+                raise ValueError("LAB_CONSTITUTIVE_RECOVERY_PRODUCTION_BINDING")
+            refs={q["receipt"] for q in recovery["product_receipts"]}
+            if refs&recovery_refs:raise ValueError("LAB_CONSTITUTIVE_DUPLICATE_RECOVERY_PRODUCTION")
+            recovery_refs.update(refs);recovery_bound+=1
+            recovery_totals.update({k:recovery[k] for k in ("modeled_labor_hours","requested_recovery_units",
+                        "stock_input_consumed","recovery_output_units","input_shortfall_units")})
         if proof is None:
             ordinary_missing+=1;continue
         if (proof.get("native_receipt")!=evt[0] or proof.get("native_chain_hash")!=after
@@ -1391,6 +1407,17 @@ def _constitutive_continuation_locked(life,state):
     live["local_task_role_evidence"]={"receipt_status_counts":dict(role_status),
         **{k:dict(v) for k,v in role_totals.items()},
         "scope":"COMMITTED_LIVE_LOCAL_TASKS_NOT_PROVIDER_CALLS_OR_ACTOR_ADEQUACY"}
+    if recovery_bound or recovery_legacy:
+        # Native owner performs the complete finite inventory/recovery
+        # conservation check once per report, not once per source/actor.
+        from .bodily_vulnerability import history as bodily_material_history
+        bodily_material_history(world)
+    live["finite_material_recovery_production"]={
+        "receipt_bound_periods":recovery_bound,"legacy_periods_without_recovery_proof":recovery_legacy,
+        "periods_without_native_recovery_production_field":recovery_unrepresented,
+        "distinct_product_receipts":len(recovery_refs),
+        "actual_receipted_quantities":{k:round(v,5) for k,v in recovery_totals.items()},
+        "scope":"FINITE_MATERIAL_PRODUCTION_NOT_ACCESS_OR_BODILY_REPLENISHMENT_OR_INFERENCE_SAVINGS"}
     live["acquired_ordinary_reproduction"]={
         "receipt_bound_periods":ordinary_receipts,"legacy_periods_without_acquired_receipt":ordinary_missing,
         "zero_event_operator_returns":zero_progress,"unresolved_operator_attempts":operator_held,
@@ -1476,7 +1503,7 @@ _NATIVE_WINDOW_PERIOD_FIELDS=(
     "material_feeding_shortfall_refs","material_self_meal_period_refs",
     "material_self_meal_shortfall_refs","material_purchase_period_refs",
     "food_production_period_refs","household_support_settlement_refs",
-    "institutional_supply_boundary_refs","elapsed_human_offer_commitment_refs",
+    "institutional_supply_boundary_refs","recovery_production_period_refs","elapsed_human_offer_commitment_refs",
     "elapsed_meeting_refs","material_wear_refs",
 )
 

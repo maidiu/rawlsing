@@ -18,6 +18,45 @@ from live_turn_port_r38 import LiveTurnSession
 
 GRADE="SOURCEFREE_CONTINUING_LIFE_OPERATOR_NOT_PRODUCTION_AUTHORITY"
 
+def recovery_period_realization(period,world):
+    """Bind finite material production to its native aggregate wage receipts.
+
+    This is an analyst custody read, not a new allocator, body effect, title,
+    knowledge, or permission. Older owners without this field remain distinct.
+    """
+    if "recovery_production_period_refs" not in period:return None
+    from math import isfinite
+    refs=period["recovery_production_period_refs"];wages=period.get("wage_period_refs")
+    require(type(refs) is list and bool(refs) and all(text(x,512) for x in refs) and
+            len(refs)==len(set(refs)) and type(wages) is list and len(wages)==len(set(wages)),
+            "LIFE_RECOVERY_PERIOD_ROSTER")
+    rows=[q for q in world.get("wage_labor_periods",[]) if q.get("id") in wages]
+    require(len(rows)==len(wages) and {q.get("id") for q in rows}==set(wages),"LIFE_RECOVERY_WAGE_RECEIPTS")
+    products=[];seen=set();totals={k:0. for k in ("modeled_labor_hours","requested_recovery_units",
+                            "stock_input_consumed","recovery_output_units","input_shortfall_units")}
+    for wage in rows:
+        q=wage.get("recovery_production")
+        if q is None:continue
+        require(type(q) is dict and q.get("id") in refs and q["id"] not in seen and
+                q.get("labor_ref")==wage["id"] and q.get("worker")==wage.get("worker") and
+                q.get("site")==wage.get("site") and q.get("controller")==wage.get("controller") and
+                (wage.get("start_clock"),wage.get("end_clock"))==(period["start"],period["end"]) and
+                q.get("output_not_worker_title_or_nutrition") is True and
+                q.get("aggregate_not_individual_work_events") is True,"LIFE_RECOVERY_PERIOD_BINDING")
+        seen.add(q["id"])
+        quantities={"modeled_labor_hours":wage.get("modeled_labor_hours"),
+                    **{k:q.get(k) for k in totals if k!="modeled_labor_hours"}}
+        require(all(type(x) in (float,int) and isfinite(x) and x>=0 for x in quantities.values()),
+                "LIFE_RECOVERY_PERIOD_QUANTITIES")
+        for k,v in quantities.items():totals[k]+=v
+        products.append({"receipt":q["id"],"labor_receipt":wage["id"],"receipt_digest":digest(q)})
+    require(seen==set(refs),"LIFE_RECOVERY_PERIOD_MISSING_PRODUCT")
+    return {"native_period_ref":period["id"],"native_period_digest":digest(period),
+            "product_receipts":sorted(products,key=lambda q:q["receipt"]),
+            **{k:round(v,5) for k,v in totals.items()},
+            "not_replenishment_or_worker_title_or_inference_savings":True}
+
+
 def ordinary_realization(runtime,segment):
     """Read actual settled acquired courses from the existing native receipt.
 
@@ -35,7 +74,9 @@ def ordinary_realization(runtime,segment):
     period=event["envelope"]["payload"]["period"]
     require(period["start"]==segment["from_clock"] and period["end"]==event["clock"],
             "LIFE_ORDINARY_PERIOD_BOUNDARY_MISMATCH")
-    registry=runtime.ledger.world(runtime.world_id)[1]["routine_source_registry"]
+    world=runtime.ledger.world(runtime.world_id)[1]
+    registry=world["routine_source_registry"]
+    recovery=recovery_period_realization(period,world)
     refs={r for r in segment["source_refs"] if registry.get(r,{}).get("evidence_class")==LIVED_CLASS}
     settled=[{"source_ref":p["source_ref"],"actor":p["actor"],"kind":p["kind"]}
              for p in period["processes"] if p.get("source_ref") in refs]
@@ -64,6 +105,7 @@ def ordinary_realization(runtime,segment):
             "from_clock":period["start"],"through_clock":period["end"],
             "offered_acquired_source_refs":sorted(refs),"settled":settled,"withheld":withheld,
             "native_course_receipts":receipts,"revision_material_applications":applications,
+            **({"recovery_production":recovery} if recovery is not None else {}),
             "analyst_only_not_actor_access_or_observed_daily_events":True}
 
 

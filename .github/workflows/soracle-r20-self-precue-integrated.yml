@@ -268,6 +268,27 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h49-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: 9afc500d6abca9e12d7244965bf683c50141fce4
+          path: ie-h62-owner
+          persist-credentials: false
+      - name: H62 actual material production through mixed-life operator
+        if: ${{ !cancelled() }}
+        working-directory: ie-h62-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "9afc500d6abca9e12d7244965bf683c50141fce4"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          test "$(git hash-object tests/test_h62_m2_reproduced_bodily_means.py)" = "24b1530c44fc43998370c04c3b6529aade415e76"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/live_turn_port_r38.py" live_turn_port_r38.py
+          cp "$root/continuing_life_r52.py" continuing_life_r52.py
+          cp "$root/tests/test_inference_reproduced_material_means.py" tests/test_inference_reproduced_material_means.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h62-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
