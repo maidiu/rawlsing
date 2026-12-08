@@ -776,6 +776,7 @@ def perform_one_actual_feeding(world,actors,giver,recipient,location,
 # supplies worker consent, title, an extra wage, a personally lived event or
 # a nutritional benefit merely because output exists.
 FOOD_PRODUCTION_POLICY = 'SOURCEFREE_FINITE_STOCK_TO_FOOD_R1'
+RECOVERY_PRODUCTION_POLICY = 'SOURCEFREE_FINITE_STOCK_TO_RECOVERY_R1'
 
 
 def food_production_contract(world, location):
@@ -806,10 +807,40 @@ def food_production_contract(world, location):
     return model
 
 
+def recovery_production_contract(world,location):
+    from .world import _effective_material_controller
+    from .types import digest
+    from .bodily_vulnerability import contracts
+    site=world['sites'][location];model=site.get('recovery_production')
+    histories=[r['recovery_production'] for table in ('material_claims','wage_labor_periods')
+               for r in world.get(table,[]) if r.get('site')==location and 'recovery_production' in r]
+    if model is None:
+        if histories:raise ValueError('RECOVERY_PRODUCTION_CHARTER_MISSING')
+        return None
+    controller,error=_effective_material_controller(world,location,site)
+    fields={'id','source_ref','controller','policy','effective_from','units_per_work_beat','units_per_work_hour'}
+    if (type(model) is not dict or set(model)!=fields or error or not controller
+            or controller!=model.get('controller') or model.get('policy')!=RECOVERY_PRODUCTION_POLICY
+            or any(type(model.get(k)) is not str or not model[k] for k in ('id','source_ref'))
+            or type(model.get('effective_from')) is not int or model['effective_from']<0
+            or site.get('earned_material_use') is not None or site.get('food_production') is not None
+            or location not in contracts(world)[1]):raise ValueError('RECOVERY_PRODUCTION_INVALID_CHARTER')
+    for key in ('units_per_work_beat','units_per_work_hour'):
+        if _quantity(model[key],key,positive=True)>Decimal(16):raise ValueError('RECOVERY_PRODUCTION_RATE_OUT_OF_BOUNDS')
+    if any(row.get('charter_digest')!=digest(model) for row in histories):raise ValueError('RECOVERY_PRODUCTION_CHARTER_DIVERGENCE')
+    return model
+
+
+def material_conversion_contract(world,location):
+    # One actual input pool and one product per work charter, no double credit.
+    food=food_production_contract(world,location);recovery=recovery_production_contract(world,location)
+    return food or recovery
+
+
 def food_production_boundaries(world,start,end):
     out=[]
     for loc in sorted(world['sites']):
-        model=food_production_contract(world,loc)
+        model=material_conversion_contract(world,loc)
         if model and start<model['effective_from']<=end:
             out.append((model['effective_from'],model['id']))
     return sorted(out)
@@ -820,7 +851,9 @@ def _food_production_rows(world, location, model, claims, *, aggregate):
     from .world import _exact_material_delta
     site=world['sites'][location]
     stock=_quantity(site.get('stock',0),'PRODUCTION_OPENING_INPUTS')
-    food=_quantity(site.get('food',0),'PRODUCTION_OPENING_FOOD')
+    recovery=model['policy']==RECOVERY_PRODUCTION_POLICY
+    kind='recovery' if recovery else 'food';commodity='recovery_stock' if recovery else 'food'
+    food=_quantity(site.get(commodity,0),'PRODUCTION_OPENING_OUTPUT')
     if len({r['id'] for r in claims})!=len(claims):raise ValueError('FOOD_PRODUCTION_DUPLICATE_LABOR')
     assigned={r['id']:v for r,v in _allocate(stock,claims)}
     total=sum(assigned.values(),Decimal(0))
@@ -830,33 +863,35 @@ def _food_production_rows(world, location, model, claims, *, aggregate):
     rows={}
     for claim in sorted(claims,key=lambda r:r['id']):
         requested=Decimal(claim['requested_units']);actual=assigned.get(claim['id'],Decimal(0))
-        rows[claim['id']]={'id':stable_id('food_production',{'labor':claim['id'],'charter':digest(model)}),
+        rows[claim['id']]={'id':stable_id(kind+'_production',{'labor':claim['id'],'charter':digest(model)}),
             'labor_ref':claim['id'],'charter_ref':model['id'],'charter_digest':digest(model),
             'controller':model['controller'],'site':location,'worker':claim['worker'],
-            'requested_food_units':float(requested),'stock_input_consumed':float(actual),
-            'food_output_units':float(actual),'input_shortfall_units':float(requested-actual),
+            'requested_'+kind+'_units':float(requested),'stock_input_consumed':float(actual),
+            kind+'_output_units':float(actual),'input_shortfall_units':float(requested-actual),
             'opening_site_stock':float(stock),'closing_site_stock':after_stock,
-            'opening_site_food':float(food),'closing_site_food':after_food,
+            'opening_site_'+commodity:float(food),'closing_site_'+commodity:after_food,
             'simultaneous_labor_claims':len(claims),'output_not_worker_title_or_nutrition':True,
             'aggregate_not_individual_work_events':aggregate,'grade':GRADE}
-    return {'site':location,'stock_before':float(stock),'food_before':float(food),
-            'stock_after':after_stock,'food_after':after_food,'rows':rows}
+    return {'site':location,'stock_before':float(stock),commodity+'_before':float(food),
+            'stock_after':after_stock,commodity+'_after':after_food,'rows':rows,
+            **({'output_commodity':commodity} if recovery else {})}
 
 
 def plan_detailed_food_production(world,location,worker):
-    model=food_production_contract(world,location)
+    model=material_conversion_contract(world,location)
     if model is None or world['clock']<model['effective_from']:return None
     if model['controller']==worker:raise ValueError('FOOD_PRODUCTION_REQUIRES_INDEPENDENT_EMPLOYER')
-    labor=stable_id('detailed_food_work',{'world':world['id'],'clock':world['clock']+1,'worker':worker,'site':location})
+    labor=stable_id('detailed_recovery_work' if model['policy']==RECOVERY_PRODUCTION_POLICY else 'detailed_food_work',{'world':world['id'],'clock':world['clock']+1,'worker':worker,'site':location})
     return _food_production_rows(world,location,model,[{'id':labor,'worker':worker,
         'requested_units':str(_quantity(model['units_per_work_beat'],'BEAT_RATE',positive=True))}],aggregate=False)
 
 
 def commit_food_production(world,plan):
     site=world['sites'][plan['site']]
-    if site.get('stock',0)!=plan['stock_before'] or site.get('food',0)!=plan['food_before']:
+    commodity=plan.get('output_commodity','food')
+    if commodity not in ('food','recovery_stock') or site.get('stock',0)!=plan['stock_before'] or site.get(commodity,0)!=plan[commodity+'_before']:
         raise ValueError('FOOD_PRODUCTION_INTERVENING_INVENTORY_WRITE')
-    site['stock']=plan['stock_after'];site['food']=plan['food_after']
+    site['stock']=plan['stock_after'];site[commodity]=plan[commodity+'_after']
     return plan['rows']
 
 
@@ -871,7 +906,7 @@ def settle_period_food_production(world, wages, allocation):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     pools={};by_ref={};models={}
     for w in wages:
-        loc=w['site'];model=food_production_contract(world,loc)
+        loc=w['site'];model=material_conversion_contract(world,loc)
         if model is None or start<model['effective_from']:continue
         if (w['start_clock'],w['end_clock'],w['controller'])!=(start,end,model['controller']):
             raise ValueError('FOOD_PRODUCTION_LABOR_SCOPE_MISMATCH')
@@ -880,6 +915,7 @@ def settle_period_food_production(world, wages, allocation):
         if len(matches)!=1 or w['id'] in by_ref:raise ValueError('FOOD_PRODUCTION_NO_UNIQUE_LABOR')
         p=matches[0]
         hours=Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*Decimal(allocation['days'])
+        if model['policy']==RECOVERY_PRODUCTION_POLICY:hours=Decimal(str(w['modeled_labor_hours']))
         quantity=(hours*Decimal(str(model['units_per_work_hour']))).quantize(UNIT,rounding=ROUND_DOWN)
         _quantity(float(quantity),'PERIOD_OUTPUT_CAPACITY')
         pools.setdefault(loc,[]).append({'id':w['id'],'worker':w['worker'],'requested_units':str(quantity)})
@@ -888,10 +924,53 @@ def settle_period_food_production(world, wages, allocation):
     refs=[]
     for plan in plans:
         for ref,row in commit_food_production(world,plan).items():
-            by_ref[ref]['food_production']=row
-            by_ref[ref]['physical_goods_output']='QUALIFIED_END_BOUNDARY_FOOD_CONVERSION'
-            refs.append(row['id'])
+            if plan.get('output_commodity')=='recovery_stock':
+                by_ref[ref]['recovery_production']=row
+                by_ref[ref]['physical_goods_output']='QUALIFIED_END_BOUNDARY_RECOVERY_CONVERSION'
+            else:
+                by_ref[ref]['food_production']=row
+                by_ref[ref]['physical_goods_output']='QUALIFIED_END_BOUNDARY_FOOD_CONVERSION'
+                refs.append(row['id'])
     return refs
+
+
+def recovery_production_history(world):
+    # Reconstruct actual conversion from work claims and simultaneous capacity.
+
+    # The bodily stock reader separately conserves opening output inventory
+    # across use, production and institutional supply. No new daily events.
+    models={loc:m for loc in world['sites'] if (m:=recovery_production_contract(world,loc)) is not None}
+    groups={};now=world['clock'];events=world.get('public_history',[])
+    for index,c in enumerate(world.get('material_claims',[]),1):
+        if 'worker' not in c:continue
+        loc=c.get('site');m=models.get(loc);start=c.get('clock');r=c.get('recovery_production')
+        if m is None or type(start) is not int or start<m['effective_from']:
+            if r is not None:raise ValueError('RECOVERY_PRODUCTION_UNQUALIFIED_WORK')
+            continue
+        actual=[e for e in events if e.get('material_claim_ref')==index and e.get('actor')==c['worker']
+                and e.get('action')=='WORK' and e.get('status')=='PERFORMED' and e.get('clock')==start+1]
+        if len(actual)!=1 or c.get('controller')!=m['controller'] or c['worker']==m['controller'] or start+1>now or type(r) is not dict:
+            raise ValueError('RECOVERY_PRODUCTION_ACTUAL_WORK_DIVERGENCE')
+        ref=stable_id('detailed_recovery_work',{'world':world['id'],'clock':start+1,'worker':c['worker'],'site':loc})
+        groups.setdefault((start+1,loc,False),[]).append(({'id':ref,'worker':c['worker'],'requested_units':str(_quantity(m['units_per_work_beat'],'BEAT_RATE',positive=True))},r))
+    for c in world.get('wage_labor_periods',[]):
+        loc=c.get('site');m=models.get(loc);start=c.get('start_clock');end=c.get('end_clock');r=c.get('recovery_production')
+        if m is None or type(start) is not int or start<m['effective_from']:
+            if r is not None:raise ValueError('RECOVERY_PRODUCTION_UNQUALIFIED_PERIOD')
+            continue
+        if (type(end) is not int or not start<end<=now or c.get('controller')!=m['controller']
+                or c['worker']==m['controller'] or type(r) is not dict):raise ValueError('RECOVERY_PRODUCTION_PERIOD_DIVERGENCE')
+        q=(_quantity(c['modeled_labor_hours'],'RECOVERY_PRODUCTION_HOURS')*Decimal(str(m['units_per_work_hour']))).quantize(UNIT,rounding=ROUND_DOWN)
+        groups.setdefault((end,loc,True),[]).append(({'id':c['id'],'worker':c['worker'],'requested_units':str(q)},r))
+    out={}
+    for (end,loc,aggregate),rows in sorted(groups.items()):
+        if (end,loc) in out:raise ValueError('RECOVERY_PRODUCTION_AMBIGUOUS_BOUNDARY')
+        first=rows[0][1];opening=first.get('opening_site_recovery_stock');inputs=first.get('opening_site_stock')
+        staged={**world,'sites':{**world['sites'],loc:{**world['sites'][loc],'stock':inputs,'recovery_stock':opening}}}
+        expected=_food_production_rows(staged,loc,models[loc],[c for c,_ in rows],aggregate=aggregate)
+        if any(expected['rows'].get(c['id'])!=r for c,r in rows):raise ValueError('RECOVERY_PRODUCTION_ALLOCATION_DIVERGENCE')
+        out[(end,loc)]={'opening':opening,'closing':expected['recovery_stock_after']}
+    return out
 
 
 # Sourcefree external institutional commitments, not invented daily actors.

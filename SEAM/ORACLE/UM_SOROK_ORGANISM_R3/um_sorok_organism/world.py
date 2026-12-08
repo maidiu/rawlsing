@@ -23,7 +23,7 @@ from .mediated_efficacy import objective_arrangement
 from .expectation_afterlife import realized_vocal_cadence, CADENCES
 from .material_provisioning import (perform_one_actual_feeding, visitor_held_food_available, commons_draw_available,
                                    settle_selected_self_meal, plan_detailed_food_production, commit_food_production,
-                                   food_production_contract)
+                                   material_conversion_contract)
 from .food_access_struggle import (
     contribute_food_petition,can_draw_shared_food)
 from .food_power_reproduction import (
@@ -873,6 +873,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     occasion_receipt=None
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,bound_activity,settle_action as settle_occasion
     bodily_support_receipt=None
+    recovery_production_settled=False
     dependent_care_receipt=None
     if partner_attempt:
         ok,why=eligible(actors[partner_attempt.actor]['body'],partner_attempt.action)
@@ -1061,7 +1062,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='WORK':
         site=_site(world,aid);controller,unqualified=_effective_material_controller(world,loc,site)
         stock=_nonnegative_transfer_amount(site.get('stock',0),'INVALID_SITE_STOCK')
-        production_model=food_production_contract(world,loc)
+        production_model=material_conversion_contract(world,loc)
         if unqualified:
             # Neither a missing issuer nor a mismatched owner converts an
             # institutionally controlled worksite into unowned production.
@@ -1099,12 +1100,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
             worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
             if production is None:site['stock']=stock_next
-            else:production_row=next(iter(commit_food_production(world,production).values()))
+            else:
+                if production.get('output_commodity')=='recovery_stock':
+                    from .bodily_vulnerability import history as bodily_material_history
+                    bodily_material_history(world)
+                    recovery_production_settled=True
+                production_row=next(iter(commit_food_production(world,production).values()))
             world['accounts'][controller]=employer_next
             world['accounts'][aid]=worker_next
             regime=world.get('work_regimes',{}).get(loc)
             claim={'clock':world['clock'],'worker':aid,'site':loc,'goods_produced':2 if production is None else 0,
-                   **({'food_production':production_row} if production is not None else {}),
+                   **({('recovery_production' if recovery_production_settled else 'food_production'):production_row} if production is not None else {}),
                    'controller':controller,'wage':paid,'wage_due':due,
                    'wage_unpaid':unpaid,'worker_control_of_output':False,
                    **({'work_regime_ref':regime['id']} if regime and regime.get('arrears_repayment_policy')==ARREARS_POLICY else {})}
@@ -1115,7 +1121,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 retain_wage_arrears(world,{'clock':world['clock'],
                     'worker':aid,'controller':controller,'site':loc,
                     'amount':unpaid,'material_claim_index':len(world['material_claims'])},regime)
-            output=('PRODUCED_GOODS_CONTROLLED_BY_OTHER' if production is None or production_row['food_output_units']>0
+            output=('PRODUCED_GOODS_CONTROLLED_BY_OTHER' if production is None or production_row['recovery_output_units' if recovery_production_settled else 'food_output_units']>0
                     else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
@@ -1524,7 +1530,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     performed[0]['status']=status
     # Validate the opening material history before the objective clock advances.
     # Actual own support already validates before its independent settlement.
-    if bodily_support_receipt is None:
+    if bodily_support_receipt is None and not recovery_production_settled:
         from .bodily_vulnerability import history as bodily_material_history
         bodily_material_history(world)
     world['clock']+=1

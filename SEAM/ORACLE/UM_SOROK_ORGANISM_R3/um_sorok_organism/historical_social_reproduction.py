@@ -701,6 +701,7 @@ def apply_period_allocation(world,actors,allocation):
     provisioned=settle_provisioning(world,actors,allocation,supplemental=supplemental)
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
     production_refs=settle_period_food_production(world,wages,allocation)
+    recovery_production_refs=[w['recovery_production']['id'] for w in wages if 'recovery_production' in w]
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
     from .bodily_vulnerability import settle_work_period
@@ -722,6 +723,7 @@ def apply_period_allocation(world,actors,allocation):
         'wage_period_refs':[x['id'] for x in wages],
         **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
         **({'food_production_period_refs':production_refs} if production_refs else {}),
+        **({'recovery_production_period_refs':recovery_production_refs} if recovery_production_refs else {}),
         'material_feeding_period_refs':[x['id'] for x in provisioned if not x.get('self_meal')],
         'material_feeding_shortfall_refs':[
             x['id'] for x in provisioned if not x.get('self_meal') and x['uncovered_food_units']>0],
