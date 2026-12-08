@@ -476,11 +476,9 @@ class ConstitutiveRuntime:
                 if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'}:continue
                 original=o.get('practical_alternatives',[])
                 qualified=(occasion_alternatives(world,actor,e,o)+preproject_occasion_alternatives(world,actor,e,op)) if requesting_actor is None else []
-                if op=='INSPECT':
-                    # The public cultural notice is an additional particular
-                    # inspection, not a replacement for existing inquiries.
-                    o['practical_alternatives']=original+qualified
-                    continue
+                # H57: INSPECT may be a particular agreed activity as well
+                # as a solitary inquiry. Filter only the named occasion
+                # project courses; retain all unrelated inspection options.
                 if op in OCCASION_OPERATIONS:
                     o['practical_alternatives']=qualified
                 else:
