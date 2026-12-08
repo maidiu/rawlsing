@@ -1,0 +1,33 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R31_REPLAY",
+  "predecessor": {
+    "commit": "066ed7d763cde1a9ddf566eb20957c3c8600d86c",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/REPLAY.json",
+    "archive_sha256": "3c4c28abe64cb2b8f9c80de6cf8faaaedb6ef70dbbda876b3e08f87a65e552e9"
+  },
+  "input": {
+    "bytes": 475150,
+    "sha256": "9b7ffa86ad09442897df7da5d2e00ce130c39d2090c080c24821737c650ddb33",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R31/REPLAY_INPUT.zip",
+        "bytes": 475150,
+        "sha256": "9b7ffa86ad09442897df7da5d2e00ce130c39d2090c080c24821737c650ddb33",
+        "git_blob": "b66d3e243484fa0cbba5c13ad96da0242da42042"
+      }
+    ]
+  },
+  "steps": [
+    "Reconstruct exact predecessor archive and extract into B; retrieve raw Git input, verify Git blob/bytes/SHA256, extract into E.",
+    "Copy E/apply_nahag_r2_r31.py into B; KEEP the script in E because this exact replay includes it in evidence.",
+    "python -B B/apply_nahag_r2_r31.py B E OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "1c35d8597555e93d4a9de604bf4490edeb7b77e68daf3dd429fcaa41667a96b4",
+    "manifest_sha256": "366d2c0cd2e4f856413cd59e569b8477902116ef13a3a6b8009d1237181e2f50",
+    "db_sha256": "6c39ac53454602993eb395012b57ce0dcd48c353f365b0d806db9434341b562d",
+    "bytes": 107473294,
+    "payloads": 1258
+  },
+  "qualification": "Two byte-identical local native replays; selected exact C07 receipt, full LGE02–07 original return and IE/convergence source receipt. Hosted and other-account execution unverified."
+}
