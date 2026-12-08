@@ -1,3 +1,20 @@
+# NAHAG R30 — current native candidate
+
+Successor of 4c630e740b7ec42b5be088582185282244075af1. 14 transformation refinements, five contexts, 42 edge reconciliations, 57 new organization objects, 531 exact participant pins, 113 new versions/negative refusals, five reciprocal queries. Zero divergent compositional pins. All 23,333 prior versions, 67,625 participants, CAS and 14 source tables conserved; integrity OK/FK0. 272 transformations, 104 joined/83 local/85 partial; 3255 direct/343 uncompared, grades unchanged.
+
+AG55–65, BG25 and HB H84–93 exact original archives authenticated. A independently reproduced AG64, H85, H92 and H93, eight full matched program outputs/34 histories. Material production, cash, actual selected bodily support, recipient-local sign, optional later acquired relation, actual independent Other response and later adult practice are distinct. Actual funded chosen restoration enables second costly care in bounded AG64 fixture; no grant-as-income or cash-as-stock. H93 formed child call retained over 120 modeled days but renewed authority required for actual complete reply. H94 direct support as adult practice source remains open. Original 29 AG/B revision requests requalified through exact conserving ancestry, plus HB scope. First R30 trial held two types; adjudicated R24 source-specific inspection and R28 AG48 reciprocal-care witness without altering original claims. No live/empirical or protected adoption.
+
+## Exact native package
+Whole archive 3c4c28abe64cb2b8f9c80de6cf8faaaedb6ef70dbbda876b3e08f87a65e552e9; manifest 6964148dd0a79ac0bd748d3700b91fd245e9a790d1d97924c68f819af4d74c9c; DB ddc76f2287ceedb1af48c6f9320d3a643a065b106c7cca12b06c54f35cdeee37; 106812562 bytes, 1250 payloads. Two byte-identical local replays. Drive upload limit requires two raw parts; both remote size/checksum verified. [Part 00](https://drive.google.com/file/d/1xNiXnXkm5IUuSLMEUl6eqpYEy7IcboF-/view) and [Part 01](https://drive.google.com/file/d/1D5RF9YTb8io-8p37x1pGoyiCin4USavW/view); concatenate in order, verify whole archive SHA256 before extraction. [GitHub-only replay](https://github.com/maidiu/rawlsing/blob/066ed7d763cde1a9ddf566eb20957c3c8600d86c/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/REPLAY.json) exact four parts, hosted/other-account not yet executed.
+
+[Compact receipt](NAHAG_R30_receipt.json); full plan, source archives and native transaction receipts inside package.
+
+Next: Receive C07 focal historical recruitment and LGE02–07 symbolic recursive acquisition, IE27–31 role-sensitive economy/current joined convergence; keep exact source-role distinctions. Continue H94+ caregiver-side practical genesis and current owner H65+; no assessment restart.
+
+HQ_CURRENTNESS_HOLD wider paired PROGRAMMA/task/lease/authority reconciliation; no protected merge, new owner, independent common acceptance or grade promotion.
+
+---
+
 # NAHAG R29 — current native candidate (2026-12-08)
 
 Successor of 79debcdccfb623b88dcb2db27cb2727db1c1f6e8. 18 transformation refinements, five contexts, 52 reconciled edges, 59 new organization objects, 677 participant pins, 129 new versions/negative refusals, five reciprocal queries. Zero held graph pins. All prior versions, participants, CAS and 14 source tables conserved; OK/FK0. 272 transformations, 104 joined/83 local/85 partial, 3255 direct/343 uncompared, unchanged grades.
