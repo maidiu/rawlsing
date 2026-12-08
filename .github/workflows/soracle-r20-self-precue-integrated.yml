@@ -90,6 +90,10 @@ jobs:
           git rev-parse HEAD
           python -m unittest discover -s tests -p 'test_inference_acquired_ordinary_life.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_acquired_ordinary_life.py' -v
+          python -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
+          python -m unittest discover -s tests -p 'test_inference_mixed_acquired_life.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_mixed_acquired_life.py' -v
           python -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_handoffs_r1.py' -v
           python -m unittest discover -s tests -p 'test_inference_exercised_power_r16.py' -v
@@ -237,7 +241,12 @@ jobs:
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
           cp "$root/tests/test_inference_nondeclarative_graph.py" tests/test_inference_nondeclarative_graph.py
           cp "$root/tests/test_inference_private_products.py" tests/test_inference_private_products.py
+          cp "$root/continuing_life_r52.py" continuing_life_r52.py
+          cp "$root/live_turn_port_r38.py" live_turn_port_r38.py
+          cp "$root/tests/test_inference_method_afterlife.py" tests/test_inference_method_afterlife.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h48-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
           python -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
           python -m unittest discover -s tests -p 'test_inference_private_products.py' -v

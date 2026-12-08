@@ -13,10 +13,59 @@ import sqlite3
 
 from modern_generation_port_r28 import (
     ModernDevelopmentOwner, ModernGeneration, link_actual_live_interval,
-    require, canonical, detached, digest, text)
+    require, canonical, detached, digest, text, RecursionRefusal)
 from live_turn_port_r38 import LiveTurnSession
 
 GRADE="SOURCEFREE_CONTINUING_LIFE_OPERATOR_NOT_PRODUCTION_AUTHORITY"
+
+def ordinary_realization(runtime,segment):
+    """Read actual settled acquired courses from the existing native receipt.
+
+    A segment roster is not exercise. Only the period owner establishes
+    material application, actual supported dose and withholding. No actor
+    projection, new state writer, historical reconstruction or cost estimate.
+    """
+    from um_sorok_organism.routine_sources import LIVED_CLASS
+    event=runtime.ledger.latest_event()
+    require(segment["kind"]=="QUALIFIED_ORDINARY_INTERVAL" and
+            event["kind"]=="COMPRESSED_ORDINARY_LIFE" and
+            segment["receipt"]==event["id"] and
+            segment["through_clock"]==event["clock"],
+            "LIFE_ORDINARY_NATIVE_RECEIPT_MISMATCH")
+    period=event["envelope"]["payload"]["period"]
+    require(period["start"]==segment["from_clock"] and period["end"]==event["clock"],
+            "LIFE_ORDINARY_PERIOD_BOUNDARY_MISMATCH")
+    registry=runtime.ledger.world(runtime.world_id)[1]["routine_source_registry"]
+    refs={r for r in segment["source_refs"] if registry.get(r,{}).get("evidence_class")==LIVED_CLASS}
+    settled=[{"source_ref":p["source_ref"],"actor":p["actor"],"kind":p["kind"]}
+             for p in period["processes"] if p.get("source_ref") in refs]
+    withheld=[{"source_ref":p["source_ref"],"reason":p["reason"]}
+              for k in ("structurally_withheld_processes","bodily_withheld_processes",
+                        "situationally_withheld_processes")
+              for p in period.get(k,[]) if p.get("source_ref") in refs]
+    receipts=[]
+    for aid,a in runtime.ledger.actors().items():
+        for project in a.get("projects",[]):
+            for routine in project.get("recurrent_routines",[]):
+                ref=routine.get("id")
+                if ref not in refs or registry[ref].get("actor")!=aid:continue
+                for q in routine.get("modeled_course_receipts",[]):
+                    if q.get("period_ref")==period["id"]:
+                        receipts.append({"actor":aid,"source_ref":ref,"receipt_digest":digest(q),
+                            **{k:q[k] for k in ("coverage","own_modeled_hours",
+                                "own_supported_practice_hours","own_supported_practice_ref",
+                                "routine_revision_ref") if k in q}})
+    applications=[{"routine_ref":q["routine_ref"],"revision_ref":q["revision_ref"],
+                   "disposition":q["disposition"],"application_digest":digest(q)}
+                  for q in period.get("routine_revision_material_applications",[])
+                  if q.get("routine_ref") in refs]
+    return {"native_receipt":event["id"],"native_chain_hash":event["chain_hash"],
+            "period_ref":period["id"],"period_digest":digest(period),
+            "from_clock":period["start"],"through_clock":period["end"],
+            "offered_acquired_source_refs":sorted(refs),"settled":settled,"withheld":withheld,
+            "native_course_receipts":receipts,"revision_material_applications":applications,
+            "analyst_only_not_actor_access_or_observed_daily_events":True}
+
 
 class ContinuingLife:
     def __init__(self,runtime,directory,actor,*,historical_provider,live_provider,
@@ -115,7 +164,7 @@ class ContinuingLife:
         s["expected"]=after;s["pending"]=None
         if next_mode is not None:s["mode"]=next_mode
         row.update(status="RETURNED",after=after,result_digest=digest(result))
-        if operation=="ABSENT_ACQUIRED_ORDINARY_INTERVAL":
+        if isinstance(result,dict) and "ordinary_realization" in result:
             row["ordinary_realization"]=detached(result["ordinary_realization"])
         self.db.execute("UPDATE attempts SET body=? WHERE id=?",(canonical(row),attempt))
         self.save(s);self.db.commit()
@@ -254,6 +303,17 @@ class ContinuingLife:
             require(not self.present(),"LIFE_USE_PRESENT_OWNER")
             require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
             w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
+            # Do not bypass an already conserved mixed resolution by restarting
+            # a cheap ordinary-only phase at the current clock.
+            prior=s.get("absent_mixed_resolution")
+            terminal=s["terminal"]["state"]
+            origin=terminal["clock"];departure=None
+            for e in w.get("neighbor_user_events",[]):
+                if (e.get("operation")=="LEAVE" and e.get("status")=="PERFORMED"
+                        and type(e.get("clock")) is int and origin<=e["clock"]<=clock):
+                    origin=e["clock"];departure=e["event_ref"]
+            require(not prior or (prior["terminal"],prior["departure"])!=
+                    (terminal["state_hash"],departure),"LIFE_USE_CONSERVED_MIXED_RESOLUTION")
             require(type(target_clock) is int and 0<target_clock-clock<=MAX_HORIZON,
                     "LIFE_ORDINARY_INTERVAL_HORIZON")
             catalog=self.config["period_catalog"]
@@ -297,39 +357,8 @@ class ContinuingLife:
                         event["id"]==segments[0]["receipt"] and
                         event["clock"]==actual["actual_modeled_clock"],
                         "LIFE_ORDINARY_NATIVE_RECEIPT_MISMATCH")
-                period=event["envelope"]["payload"]["period"]
-                require(period["start"]==clock and period["end"]==event["clock"],
-                        "LIFE_ORDINARY_PERIOD_BOUNDARY_MISMATCH")
-                # The native segment roster is an offer, NOT exercise.
-                # Preserve the independently settled period as the sole
-                # authority, including withholding and actual supported dose.
-                registry=self.rt.ledger.world(self.rt.world_id)[1]["routine_source_registry"]
-                settled=[{"source_ref":p["source_ref"],"actor":p["actor"],"kind":p["kind"]}
-                         for p in period["processes"] if p.get("source_ref") in refs]
-                withheld=[{"source_ref":p["source_ref"],"reason":p["reason"]}
-                          for k in ("structurally_withheld_processes","bodily_withheld_processes",
-                                    "situationally_withheld_processes")
-                          for p in period.get(k,[]) if p.get("source_ref") in refs]
-                # Read actual actor-owned modeled-course receipts from the
-                # native state, not inferred duration times nominal dose.
-                receipts=[]
-                for aid,a in self.rt.ledger.actors().items():
-                    for project in a.get("projects",[]):
-                        for routine in project.get("recurrent_routines",[]):
-                            ref=routine.get("id")
-                            if ref not in refs or registry.get(ref,{}).get("actor")!=aid:continue
-                            for q in routine.get("modeled_course_receipts",[]):
-                                if q.get("period_ref")==period["id"]:
-                                    receipts.append({"actor":aid,"source_ref":ref,"receipt_digest":digest(q),
-                                      **{k:q[k] for k in ("coverage","own_modeled_hours",
-                                                           "own_supported_practice_hours",
-                                                           "own_supported_practice_ref") if k in q}})
-                ordinary={"native_receipt":event["id"],"native_chain_hash":event["chain_hash"],
-                          "period_ref":period["id"],"period_digest":digest(period),
-                          "from_clock":clock,"through_clock":event["clock"],
-                          "offered_acquired_source_refs":sorted(set(refs)&set(segments[0]["source_refs"])),
-                          "settled":settled,"withheld":withheld,"native_course_receipts":receipts,
-                          "remote_calls":0,"analyst_only_not_actor_access_or_observed_daily_events":True}
+                ordinary=ordinary_realization(self.rt,segments[0])
+                ordinary["remote_calls"]=0
                 return {"status":"ORDINARY_SEGMENT_RETURNED","requested_clock":target_clock,
                         "ordinary_realization":ordinary,
                         "actual_clock":event["clock"],"native_receipt":event["id"],
@@ -341,6 +370,54 @@ class ContinuingLife:
                         "remote_calls":0,"not_individual_microevents_or_actor_self_report":True,
                         "not_matched_quality_or_lifetime_economics":True,"grade":GRADE}
             return self.execute(s,"ABSENT_ACQUIRED_ORDINARY_INTERVAL",work)
+
+    def absent_mixed_segment(self,target_clock,*,ordinary_span,detail_beats,period_ref=None):
+        """One native segment at an explicit, conserved absence resolution.
+
+        The native cadence uses the actual modeled departure/terminal cut,
+        so a cold reopen cannot reset the ordinary phase and erase detail.
+        The operator binds resolution/source choice, not an actor's conduct.
+        """
+        from um_sorok_organism.continuity_clock import MAX_HORIZON
+        with self.lock():
+            s=self.ready("LIVE")
+            require(not self.present(),"LIFE_USE_PRESENT_OWNER")
+            require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
+            w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
+            terminal=s["terminal"]["state"]
+            origin=terminal["clock"];departure=None
+            for e in w.get("neighbor_user_events",[]):
+                if (e.get("operation")=="LEAVE" and e.get("status")=="PERFORMED"
+                        and type(e.get("clock")) is int and origin<=e["clock"]<=clock):
+                    origin=e["clock"];departure=e["event_ref"]
+            require(type(target_clock) is int and clock<=target_clock<=clock+MAX_HORIZON,
+                    "LIFE_MIXED_TARGET")
+            require(type(ordinary_span) is int and 1<=ordinary_span<=MAX_HORIZON and
+                    type(detail_beats) is int and 1<=detail_beats<=24,"LIFE_MIXED_RESOLUTION")
+            catalog=self.config["period_catalog"]
+            require((period_ref is None and not catalog) or
+                    (type(period_ref) is str and period_ref in catalog),
+                    "LIFE_ORDINARY_EXPLICIT_PERIOD_SOURCE_REQUIRED")
+            resolution={"terminal":terminal["state_hash"],"departure":departure,
+                        "origin":origin,"ordinary_span":ordinary_span,
+                        "detail_beats":detail_beats,"period_ref":period_ref}
+            prior=s.get("absent_mixed_resolution")
+            if prior and (prior["terminal"],prior["departure"])==(resolution["terminal"],departure):
+                require(prior==resolution,"LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE")
+            def work(state):
+                with self.live() as session:
+                    out=session.continue_mixed_segment(target_clock,cadence_origin=origin,
+                        ordinary_span=ordinary_span,detail_beats=detail_beats,
+                        period_processes=detached(catalog[period_ref]) if period_ref is not None else [])
+                # A native HOLD remains visible; no loop consumes unresolved
+                # occasions. Resolution identity is recorded with this attempt.
+                state["absent_mixed_resolution"]=resolution
+                if out["segments"] and out["segments"][0]["kind"]=="QUALIFIED_ORDINARY_INTERVAL":
+                    require(not out["provider_attempted"],"LIFE_ORDINARY_UNEXPECTED_SEMANTIC_TASK")
+                    out["ordinary_realization"]=ordinary_realization(self.rt,out["segments"][0])
+                    out["ordinary_realization"]["remote_calls"]=0
+                return {**out,"resolution":detached(resolution)}
+            return self.execute(s,"ABSENT_MIXED_SEGMENT",work)
 
     def resume_history(self):
         with self.lock():
