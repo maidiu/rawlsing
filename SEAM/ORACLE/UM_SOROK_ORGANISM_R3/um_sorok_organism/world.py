@@ -831,7 +831,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if attempt.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' else None)
     # Structural conditions bite where the world attempts an operation, not
     # as identity scores preloaded into a psychological selector.
-    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=attempt.object_ref,recipient_ref=target)
+    from .ordinary_occasions import gate_object_ref as occasion_gate_object_ref
+    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=occasion_gate_object_ref(world,attempt),recipient_ref=target)
     if material_gate['readset']:
         world.setdefault('material_gate_audit',[]).append({
             'clock':world['clock']+1,'actor':aid,
