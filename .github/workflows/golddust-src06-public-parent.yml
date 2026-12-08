@@ -1,0 +1,24 @@
+name: SRC06 public parent transport
+on:
+  push:
+    branches: [agent/golddust-src06-public-parent-transport-20261207]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1924499ef52403a0f331b8aff9b7c7eff99bf1e2
+      - run: |
+          mkdir -p /tmp/parent
+          cp rawlsing_next/source_configuration/data/SRC06/source.config.json /tmp/parent/SRC06.parent.json
+          git rev-parse HEAD > /tmp/parent/HEAD.txt
+          sha256sum /tmp/parent/SRC06.parent.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src06-exact-public-parent
+          path: /tmp/parent/
+          retention-days: 1
