@@ -1414,10 +1414,21 @@ def rich_meaning_check(kind,v):
                  round(v["food_units_per_active_day"],5)==v["food_units_per_active_day"]),
                 "GEN_ROUTINE_DOSE")
     elif kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
-        require(exact_keys(v,("mode","interpretive_hypothesis"),("dose","use_available_method")) and
+        if "reuse_application_ref" in v:
+            require(exact_keys(v,("regulatory_method_ref","reuse_application_ref")) and
+                    all(text(v[k],512) for k in v),"GEN_ROUTINE_RETAINED_APPLICATION")
+            return
+        if "reuse_available_application" in v:
+            require(v=={"reuse_available_application":True} and
+                    v["reuse_available_application"] is True,"GEN_ROUTINE_RETAINED_APPLICATION")
+            return
+        require(exact_keys(v,("mode",),("dose","use_available_method","regulatory_method_ref","interpretive_hypothesis")) and
                 ("use_available_method" not in v or v["use_available_method"] is True) and
+                ("regulatory_method_ref" not in v or text(v["regulatory_method_ref"],512)) and
+                not ("regulatory_method_ref" in v and "use_available_method" in v) and
                 v["mode"] in ("PAUSE","RESUME","RETIRE","RESIZE") and
-                text(v["interpretive_hypothesis"],512) and
+                (text(v["interpretive_hypothesis"],512) if "interpretive_hypothesis" in v
+                    else "regulatory_method_ref" in v or v.get("use_available_method") is True) and
                 (("dose" in v)==(v["mode"]=="RESIZE")),"GEN_ROUTINE_REVISION_MODE")
         if v["mode"]=="RESIZE":
             dose=v["dose"]
@@ -1527,6 +1538,25 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"ACQUIRE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     if kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
         require(q.get("kind")=="REVISE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_REVISION_OFFER")
+        methods=q.get("historically_available_regulatory_methods",[])
+        if "reuse_application_ref" in v or v.get("reuse_available_application") is True:
+            # Only a current issued application can be lowered. A conditional
+            # singleton rule explicitly chooses that course, never a first row
+            # from competing methods or parameterizations. Native owner still
+            # qualifies ancestry, fresh basis, actual dose and settlement.
+            if v.get("reuse_available_application") is True:
+                if len(methods)!=1:return None
+                method=methods[0];apps=method.get("reusable_applications",[])
+                if len(apps)!=1:return None
+                v={"regulatory_method_ref":method["method_ref"],
+                   "reuse_application_ref":apps[0]["application_ref"]}
+            selected=[m for m in methods if m["method_ref"]==v["regulatory_method_ref"]]
+            if len(selected)!=1:return None
+            apps=[a for a in selected[0].get("reusable_applications",[])
+                  if a["application_ref"]==v["reuse_application_ref"]]
+            if len(apps)!=1 or apps[0].get("mode") not in q["allowed_modes"]:return None
+            return {"kind":"REVISE_RECURRENT_ROUTINE","basis":q["basis"],**detached(v)}
+        if "regulatory_method_ref" in v and sum(m["method_ref"]==v["regulatory_method_ref"] for m in methods)!=1:return None
         if v["mode"] not in q["allowed_modes"]:return None
         if v["mode"]=="RESIZE":
             ceiling={k:x for k,x in q["original_ceiling"].items() if k!="state"}
