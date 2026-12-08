@@ -4,7 +4,7 @@ World consequences can be unilateral, imposed, cooperative, or refused.
 from .types import Attempt, Resolution, copy, stable_id, digest, GRADE
 from .organism import eligible
 from .material_succession import OPERATIONS as TITLE_OPERATIONS,settle_title_action
-from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility
+from .ordinary_mobility import route_available, record_crossing, settle_dependent_mobility, departure_release
 from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS, settle_household_action
 from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS, settle_residential_action, residence_entry_allowed
 from .dependent_care import OPERATIONS as DEPENDENT_CARE_OPERATIONS, settle_care_arrangement
@@ -346,6 +346,15 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if 'own_care_time_statement' in cue:
+        from .dependent_care import qualified_care_time_sign
+        if not qualified_care_time_sign(world,actor,cue,location):return None
+    if 'own_care_compensation_statement' in cue:
+        from .care_compensation import qualified_statement_sign
+        if not qualified_statement_sign(world,actor,cue,location):return None
+    if cue.get('kind')=='dependent_care_offer':
+        from .dependent_care import qualified_offer_sign
+        if not qualified_offer_sign(world,actor,cue,location):return None
     if cue.get('kind')=='addressed_ordinary_occasion_offer':
         from .ordinary_occasions import history as occasion_history,occasion_terms
         ps,offers,accepted,closed,_=occasion_history(world)
@@ -857,6 +866,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     inspected_occasion_terms=None
     oriented_ambient=None
     own_wage_statement=None
+    own_care_statement=None
+    own_care_time_statement=None
     inspected_material_object=None
     worked_material_object=None
     human_signal_prefix=False
@@ -953,20 +964,25 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         elif attempt.action=='CARRY_OBJECT' and (not route_available(world,loc,target,'OBJECT')[0]
                 or evaluate_material_conjunction(world,aid,loc,'MOVE')['decision'] in ('BLOCKED','UNRESOLVED')):
             status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
+        elif attempt.action=='CARRY_OBJECT' and departure_release(world,actors,aid,target) is None:
+            status='BLOCKED';output='DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
         else:
+            release=departure_release(world,actors,aid,target) if attempt.action=='CARRY_OBJECT' else None
             ordinary_object_act=settle_ordinary_object(world,aid,'ACTOR',loc,attempt.action,attempt.object_ref,target)
             status=ordinary_object_act['status'];output=ordinary_object_act['outcome']
             if status=='PERFORMED' and attempt.action=='CARRY_OBJECT':
                 edge=route_available(world,loc,target,'OBJECT')[1]
-                if edge is not None:mobility_ref=record_crossing(world,aid,loc,target,'OBJECT',edge)
+                if edge is not None:mobility_ref=record_crossing(world,aid,loc,target,'OBJECT',edge,care_release=release)
                 world['positions'][aid]=target;actor['location']=target;loc=target
     elif attempt.action=='MOVE':
         if attempt.object_ref in world['sites']:
             site=world['sites'][attempt.object_ref]
             if residence_entry_allowed(world,aid,attempt.object_ref) and (site['access']=='public' or aid in _qualified_members(site,'admitted','INVALID_SITE_ADMISSION')):
                 permitted,edge=route_available(world,loc,attempt.object_ref,'ACTOR')
-                if permitted:
-                    if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge)
+                release=departure_release(world,actors,aid,attempt.object_ref) if permitted else None
+                if permitted and release is None:status='BLOCKED';output='DEPENDENT_ACTUAL_CARE_HANDOFF_UNAVAILABLE'
+                elif permitted:
+                    if edge is not None:mobility_ref=record_crossing(world,aid,loc,attempt.object_ref,'ACTOR',edge,care_release=release)
                     world['positions'][aid]=attempt.object_ref;actor['location']=attempt.object_ref
                     output='MOVED'
                 else:status='BLOCKED';output='OBJECTIVE_ROUTE_UNAVAILABLE'
@@ -1506,7 +1522,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if len(public)==1:
             inspected_public_notice=public[0]
             own_wage_statement=inspect_own_wage_statement(world,aid,loc,inspected_public_notice)
-            if own_wage_statement is not None:
+            from .care_compensation import inspect_own_statement
+            own_care_statement=inspect_own_statement(world,actor,loc,inspected_public_notice)
+            from .dependent_care import inspect_own_care_time
+            own_care_time_statement=inspect_own_care_time(world,actor,loc,inspected_public_notice)
+            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
+            if own_care_time_statement is not None:
+                status=own_care_time_statement['status'];output=own_care_time_statement['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            elif own_care_statement is not None:
+                status=own_care_statement['status'];output=own_care_statement['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            elif own_wage_statement is not None:
                 status=own_wage_statement['status'];output=own_wage_statement['outcome']
                 if status!='PERFORMED':inspected_public_notice=None
             else:
@@ -1565,7 +1592,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
     if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
-    if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
+    if dependent_care_receipt is not None and status=='PERFORMED':
+        event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
+        if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
+        if dependent_care_receipt.get('renewal_ref'):event_summary['dependent_care_renewal_ref']=dependent_care_receipt['renewal_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if occasion_receipt is not None and status=='PERFORMED':
@@ -1629,6 +1659,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    if care_labor_receipt is not None:
+        from .dependent_care import history as validate_dependent_care
+        validate_dependent_care(world)
     from .bodily_vulnerability import settle_work_beat,history as bodily_material_history
     bodily_rows=settle_work_beat(world,actors,event_summary,loc)
     if bodily_rows:event_summary['bodily_material_effect_refs']=[x['id'] for x in bodily_rows]
@@ -1709,7 +1742,21 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)
-    if own_wage_statement is not None and status=='PERFORMED':
+    if own_care_time_statement is not None and status=='PERFORMED':
+        from .dependent_care import care_time_description
+        event_summary['own_care_time_statement_analyst_only']=copy(own_care_time_statement)
+        sign=add_cue(world,'performed_inspect',['inspect','public_notice','care_time_inquiry'],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,description=care_time_description(own_care_time_statement))
+        sign.update(public_notice_ref=own_care_time_statement['notice_ref'],own_care_time_statement=copy(own_care_time_statement),world_rule_truth_not_inferred_from_public_text=True)
+    elif own_care_statement is not None and status=='PERFORMED':
+        from .care_compensation import statement_description
+        event_summary['own_care_compensation_statement_analyst_only']=copy(own_care_statement)
+        sign=add_cue(world,'performed_inspect',['inspect','public_notice','care_compensation_inquiry'],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,
+            description=statement_description(own_care_statement))
+        sign.update(public_notice_ref=own_care_statement['notice_ref'],own_care_compensation_statement=copy(own_care_statement),
+            world_rule_truth_not_inferred_from_public_text=True)
+    elif own_wage_statement is not None and status=='PERFORMED':
         # The source-bound inquiry is an actual own sensory receipt, not
         # the entire accounting archive or a public statement about income.
         event_summary['own_wage_statement_analyst_only']=copy(own_wage_statement)
