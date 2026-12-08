@@ -40,6 +40,22 @@ def experience(actor='mother',ref='actor:experienced:1',
             'actor_access_grade':'SOURCEFREE'}
 
 
+def admit_received_fixture(actor,first,event,candidates):
+    """Controlled sourcefree experience with both actual admission carriers.
+
+    This is test construction, not a legacy migration or evidence backfill.
+    The unit test supplies the received signs; the existing episode writer
+    derives its own identity and witness from that same experience.
+    """
+    from um_sorok_organism.psychic_genesis import conserve_lived_episode
+    first=copy(first);first.update(clock=1,location='home')
+    actor['evidence_paths'].append({'event':event,'experience_ref':first['ref'],
+        'received_cue_refs':[c['id'] for c in first['perceived_cues']]})
+    witness=conserve_lived_episode(actor,first,event,actor['body'],actor['body'])
+    if witness is None:raise RuntimeError('FIXTURE_LIVED_EPISODE_NOT_RETAINED')
+    return admit(actor,first,event,candidates)
+
+
 class PurposeAndGenesisR6(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
@@ -209,7 +225,7 @@ class PurposeAndGenesisR6(unittest.TestCase):
 
     def test_later_experience_can_take_up_possible_end_as_distinct_end(self):
         a=adult('mother','Mother')
-        admit(a,experience(),'objective:first_song',[
+        admit_received_fixture(a,experience(),'objective:first_song',[
             {'kind':'NOTICE_POSSIBLE_END',
              'perceived_cue_ref':'world:perceived_song',
              'possible_object':'continue rhythms with another',
@@ -236,7 +252,7 @@ class PurposeAndGenesisR6(unittest.TestCase):
 
     def test_later_takeup_cannot_cite_an_unreceived_cue(self):
         a=adult('mother','Mother')
-        admit(a,experience(),'objective:one',[
+        admit_received_fixture(a,experience(),'objective:one',[
             {'kind':'NOTICE_POSSIBLE_END',
              'perceived_cue_ref':'world:perceived_song',
              'possible_object':'pursue a shared rhythm',
@@ -255,7 +271,7 @@ class PurposeAndGenesisR6(unittest.TestCase):
 
     def test_takeup_persists_actual_later_sign_without_motive_certainty(self):
         a=adult('mother','Mother')
-        admit(a,experience(),'objective:one',[
+        admit_received_fixture(a,experience(),'objective:one',[
             {'kind':'NOTICE_POSSIBLE_END',
              'perceived_cue_ref':'world:perceived_song',
              'possible_object':'explore a new rhythm',
@@ -280,6 +296,21 @@ class PurposeAndGenesisR6(unittest.TestCase):
                          ['objective:one','objective:two'])
         self.assertTrue(a['projects'][0]['original_attempt_purpose_not_rewritten'])
         self.assertEqual(a['possible_ends'][0]['origin_event'],initial['origin_event'])
+
+    def test_takeup_requires_both_retained_origin_carriers(self):
+        for carrier in ('evidence_paths','lived_genesis_episodes'):
+            with self.subTest(carrier=carrier):
+                a=adult('mother','Mother')
+                admit_received_fixture(a,experience(),'objective:origin',[
+                    {'kind':'NOTICE_POSSIBLE_END','perceived_cue_ref':'world:perceived_song',
+                     'possible_object':'try a rhythm','possible_means':['SING']}])
+                a[carrier]=[]
+                before=copy(a)
+                with self.assertRaisesRegex(InvalidDevelopment,'POSSIBLE_END_TAKEUP_ORIGIN_SOURCE_NOT_STANDING'):
+                    admit(a,experience(ref='lived:later'),'objective:later',[
+                        {'kind':'TAKE_UP_POSSIBLE_END','possible_end_ref':a['possible_ends'][0]['id'],
+                         'means':['SING']}])
+                self.assertEqual(a,before)
 
     def test_same_event_cannot_retroactively_become_own_purpose(self):
         a=adult('mother','Mother')
@@ -313,7 +344,7 @@ class PurposeAndGenesisR6(unittest.TestCase):
 
     def test_new_undertaking_may_not_mint_an_unavailable_operation(self):
         a=adult('mother','Mother')
-        admit(a,experience(),'objective:first',[
+        admit_received_fixture(a,experience(),'objective:first',[
             {'kind':'NOTICE_POSSIBLE_END',
              'perceived_cue_ref':'world:perceived_song',
              'possible_object':'try a melody',
