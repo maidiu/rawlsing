@@ -95,7 +95,26 @@ def _course_for_exercise(a, exercise, clock):
 
 
 
-def _settled_method_uses(a, form, site, before_clock):
+def retained_method_meaning(form):
+    """Identity of the acquired means, not a claim of current self-explanation."""
+    return {'method_ref':form['id'], 'meaning_digest':digest(form['content']),
+            'formation_digest':digest(form['routine_reorganization_basis']),
+            'not_new_interpretation_or_conscious_report':True}
+
+
+def _retained_application_standing(a, form, revision):
+    meaning=revision.get('retained_regulatory_meaning')
+    if meaning is not None and (meaning!=retained_method_meaning(form)
+            or revision.get('interpretive_hypothesis')!=form['content']):return False
+    reuse=revision.get('reused_regulatory_application')
+    if reuse is None:return True
+    if meaning is None:return False
+    return any(row==reuse for row in reusable_method_applications(a,form,revision['basis'])) and (
+        revision.get('mode')==reuse['mode'] and
+        revision.get('effective_dose')=={'state':'ACTIVE',**reuse['dose']})
+
+
+def _settled_method_uses(a, form, site, before_clock, *, original_applications_only=False):
     """Prior actor-selected applications and their exact independently realized courses.
 
     Preserve distinct source and current access. Do not require the method to
@@ -108,6 +127,7 @@ def _settled_method_uses(a, form, site, before_clock):
     for p,r in _routines(a):
         if r.get('location')!=site:continue
         for rev in r.get('revisions',[]):
+            if original_applications_only and 'reused_regulatory_application' in rev:continue
             if (rev.get('regulatory_method_ref')!=form['id'] or not b['current_clock']<rev.get('clock',-1)<before_clock):continue
             rb=rev.get('basis') or {};ro=rb.get('own_attempt') or {}
             ep=_episode(a,rev.get('event_ref'),rb.get('experience_ref'),ro.get('operation'),ro.get('option_ref'))
@@ -117,6 +137,7 @@ def _settled_method_uses(a, form, site, before_clock):
                     or rb.get('event_ref')!=rev.get('event_ref') or ro.get('status')!='PERFORMED'
                     or ep[1].get('selected_project_refs')!=ro.get('selected_project_refs')
                     or ro.get('operation') not in b['possible_operations']):continue
+            if not _retained_application_standing(a,form,rev):continue
             if b['location']!=site:
                 transfer=cross_setting_method_basis(a,form,rb)
                 if transfer is None or rev.get('regulatory_method_transfer_basis')!=transfer:continue
@@ -125,6 +146,45 @@ def _settled_method_uses(a, form, site, before_clock):
                         and rev['clock']<=q.get('from_clock',-1)<q.get('through_clock',-1)<before_clock
                         and _realized_course(a,r,q)):
                     yield r,rev,q,ep[0]
+
+
+def reusable_method_applications(a,form,basis):
+    """An already exercised parameterization can be selected again.
+
+    Restrict to the same own routine and site, an actually realized earlier
+    explicit resize, and a different presently legal dose. Re-issue against
+    the current offer. The history is a possible means, never a command or
+    a promise that the independently allocated period will be realized.
+    No replay of a former semantic request and no automatic revision.
+    """
+    from .routine_sources import effective_routine_dose
+    own=basis.get('own_attempt') or {};clock=basis.get('clock');site=basis.get('location')
+    if (type(clock) is not int or not site or basis.get('actor')!=_aid(a)
+            or own.get('status')!='PERFORMED' or not own.get('selected_project_refs')
+            or own.get('operation') not in form.get('routine_reorganization_basis',{}).get('possible_operations',[])):
+        return []
+    target=_one([r for _,r in _routines(a) if r['id']==basis.get('routine_ref') and r['location']==site])
+    if not target:return []
+    ceiling=effective_routine_dose({k:v for k,v in target.items() if k!='revisions'})
+    ceiling={k:v for k,v in ceiling.items() if k!='state'}
+    prior={k:v for k,v in basis.get('prior_effective_dose',{}).items() if k!='state'}
+    rows=[];seen=set()
+    for r,rev,q,_ in _settled_method_uses(a,form,site,clock,original_applications_only=True):
+        if r['id']!=target['id'] or rev.get('mode')!='RESIZE':continue
+        dose={k:v for k,v in rev.get('effective_dose',{}).items() if k!='state'}
+        if (set(dose)!=set(ceiling) or dose==prior or any(type(v) not in (int,float)
+                or not isfinite(v) or not 0<v<=ceiling[k] for k,v in dose.items())):continue
+        key=digest(dose)
+        if key in seen:continue
+        seen.add(key)
+        receipt={'actor':_aid(a),'method_ref':form['id'],'routine_ref':r['id'],
+                 'prior_revision_ref':rev['id'],'prior_revision_digest':digest(rev),
+                 'prior_period_ref':q['period_ref'],'prior_period_digest':digest(q),
+                 'current_basis_digest':digest(basis),'mode':'RESIZE','dose':dose,
+                 'not_current_settlement_or_required_choice':True}
+        rows.append({'application_ref':stable_id('reusable_regulatory_application',receipt),**receipt})
+        if len(rows)>=8:break
+    return rows
 
 
 def exercised_method_source_rows(a, form, site, clock, episode_refs=None):
@@ -270,6 +330,7 @@ def _source_rows(a, event, experience, clock, location):
             if parent and (prior.get('routine_reorganization_basis') or {}).get('location')!=location:
                 transfer=cross_setting_method_basis(a,prior,b)
                 if transfer is None or rev.get('regulatory_method_transfer_basis')!=transfer:continue
+            if parent and (not prior or not _retained_application_standing(a,prior,rev)):continue
             inherited=(prior.get('routine_reorganization_basis') or {}).get('possible_operations',[])
             row={'actor':_aid(a),'location':location,'revision_ref':rev['id'],
                  'revision_digest':digest(rev),'revised_routine_ref':r['id'],
@@ -347,7 +408,9 @@ def available_methods(actor,basis):
                 or not method_standing(actor,f)):continue
         cross=b['location']!=basis.get('location')
         if cross and cross_setting_method_basis(actor,f,basis) is None:continue
+        applications=reusable_method_applications(actor,f,basis)
         out.append({'method_ref':f['id'],'meaning_hypothesis':f['content'],
+                    **({'reusable_applications':[{'application_ref':x['application_ref'],'mode':x['mode'],'dose':copy(x['dose'])} for x in applications]} if applications else {}),
                     **({'requalified_at_new_site':True} if cross else {}),
                     'not_required_or_a_new_dose':True})
     return out[:8]

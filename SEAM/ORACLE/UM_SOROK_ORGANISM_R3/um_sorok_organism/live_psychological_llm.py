@@ -720,7 +720,7 @@ class ExplicitJSONLLMProvider:
                 "(omit state), strictly positive and within original ceilings. FEED "
                 "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
                 "Do not rewrite earlier activity, extend the window, infer the Other's "
-                "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+                "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. With that exact method selected you may omit interpretive_hypothesis to use retained meaning, or supply a fresh one. Alternatively select an exact reusable_applications application_ref from that method with only kind, basis, regulatory_method_ref and reuse_application_ref; omit mode, dose and interpretation. Its prior actual settlement does not guarantee current realization. Abstention retains the earlier premise.")
         def request(prompt,body):
             return {"model":self.model,
                  "messages":[{"role":"system","content":prompt},
