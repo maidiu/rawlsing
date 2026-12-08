@@ -486,6 +486,51 @@ TITLE_RESPONSES=frozenset(("ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE"))
 def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
 
+def current_course_affects(packet,actor,rows,matches):
+    """Match actual co-recruited affective organizations on ONE own course.
+
+    This is conditional nomination, not a law of affective determination.
+    Neither inventory membership nor a current on another option suffices.
+    Require the owner's fresh flat, nested and situated projections to agree.
+    """
+    if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
+    access=packet.get("accessible",{});situated=packet.get("situated",{})
+    clock=access.get("world_clock");location=access.get("location")
+    if (type(clock) is not int or access.get("actor")!=actor or situated.get("actor")!=actor
+            or situated.get("clock")!=clock or not text(location,512)):return []
+    flat=packet.get("practical_options",[]);currents=situated.get("currents",[])
+    if not isinstance(flat,list) or not isinstance(currents,list):return []
+    def exact_row(roster,q):
+        found=[a for o in roster if isinstance(o,dict) for a in o.get("practical_alternatives",[])
+               if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        return len(found)==1 and found[0]==q
+    out=[]
+    for q in rows:
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(q.get("project_id"),512)
+                or not text(q.get("option_id"),512) or not text(q.get("operation"),80)):continue
+        same=[a for a in flat if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
+        if (len(same)!=1 or same[0]!=q or not exact_row(packet.get("options",[]),q)
+                or not exact_row(situated.get("candidate_actions",[]),q)):continue
+        affects=q.get("course_affective_organizations",[])
+        if not isinstance(affects,list):continue
+        for m in matches:
+            owned=[a for a in affects if isinstance(a,dict) and a.get("id")==m["ref"]]
+            if len(owned)!=1:break
+            a=owned[0];b=a.get("basis",{})
+            if (a.get("actor")!=actor or a.get("project_ref")!=q["project_id"]
+                    or a.get("course_orientation")!=m["orientation"] or not isinstance(b,dict)
+                    or b.get("project_ref")!=q["project_id"] or b.get("location")!=location
+                    or b.get("expectation_ref")!=a.get("expectation_ref")
+                    or not text(a.get("expectation_ref"),512)):break
+            source=[c for c in currents if isinstance(c,dict) and c.get("kind")=="ACTIVITY_AFFECT_CURRENT"
+                    and c.get("ref")==m["ref"] and c.get("option_ref")==q["option_id"]]
+            if len(source)!=1 or not subset(source[0],{"project_ref":q["project_id"],
+                    "operation":q["operation"],"orientation":m["orientation"],
+                    "object_affect_ref":b.get("object_affect_ref"),"not_public_self_knowledge":True}):break
+        else:out.append(q)
+    return out
+
+
 def current_title_options(packet,rule,actor,rows):
     """Consume the existing H49 owner-issued alternative, not title history.
 
@@ -599,7 +644,7 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","recruited_form_ref","received_care_offer","title_price_ceiling")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
@@ -662,6 +707,13 @@ def policy_check(policy):
             m=rule["current_match"]
             require(isinstance(m,dict) and bool(m) and set(m)<={"action","kind","ref"} and
                     all(text(v,120) for v in m.values()),"GEN_CURRENT_MATCH")
+        if "course_affect_matches" in rule:
+            matches=rule["course_affect_matches"]
+            require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
+                    and isinstance(matches,list) and 1<=len(matches)<=4
+                    and all(exact_keys(m,("ref","orientation")) and text(m["ref"],512)
+                        and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
+                    and len({m["ref"] for m in matches})==len(matches),"GEN_COURSE_AFFECT_MATCH")
         if "exclude_affect" in rule:
             m=rule["exclude_affect"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options" and
@@ -1665,6 +1717,9 @@ class ConditionalPolicy:
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if "course_affect_matches" in rule:
+                        rows=current_course_affects(packet,actor,rows,rule["course_affect_matches"])
+                        self.routes["checkpoint_course_affects_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "exclude_affect" in rule:
                         rows=[o for o in rows if not any(subset(a,rule["exclude_affect"])
                             for a in o.get("course_affective_organizations",[]))]
