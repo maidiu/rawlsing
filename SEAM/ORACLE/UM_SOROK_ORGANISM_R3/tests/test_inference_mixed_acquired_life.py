@@ -1,0 +1,104 @@
+"""Controlled native mixed-history continuation, actual provider boundary."""
+import tempfile,unittest
+from pathlib import Path
+from copy import deepcopy
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.types import adult,blank_world
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.mediated_efficacy import situated_component_efficacy
+from continuing_life_r52 import ContinuingLife
+from modern_generation_port_r28 import RecursionRefusal
+
+def action(op):return {'action':op}
+def policy(actions):return {'actions':actions,'formation':{'base':'NONE','rules':[]}}
+def retro(r):
+    prev=r['previous']
+    if prev is None:return None
+    return {'batch_id':prev['batch_id'],'history_hash':prev['history_hash'],'event_ids':[e['event_id'] for e in prev['events']],
+            'impressions':[{'event_id':e['event_id'],'interpretations':[]} for e in prev['events']]}
+class Checkpoint:
+    def __init__(self):self.requests=[]
+    def call(self,r):
+        self.requests.append(deepcopy(r));c=r['context'];t=c['clock'];n=len(self.requests)
+        return {'retrospective':retro(r),'prospective':None if r['mode']=='TERMINAL' else [
+            {'event_id':f'rest-{n}-{i}','event_time':t+i+1,'operation':'CONTINUE_ACTOR_LIFE',
+             'source_refs':[c['source_ref']],'participants':[a],
+             'circumstances':{'policies':{a:policy([action('REST'),action('WAIT')])}}}
+            for i,a in enumerate(('a','b','a'))]}
+class Live:
+    def __init__(self):self.requests=[]
+    def call(self,r):
+        self.requests.append(deepcopy(r))
+        return {'policies':{r['principal']:policy([action('REST'),action('WAIT')])}}
+class AcquiredMixedLife(unittest.TestCase):
+    def arm(self,folder,both):
+        folder.mkdir();db=folder/'native.sqlite';phase={'op':'REST'}
+        def semantic(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            aid=p['actor']['id']
+            if task=='actor_attempt':
+                op='SING' if p.get('requesting_actor') else phase['op']
+                rows=[q for q in p.get('practical_options',[]) if q.get('operation')==op and q.get('project_id')==aid+'-song']
+                return {'task':task,'practical_option_id':rows[0]['option_id']} if rows and op=='SING' else {'task':task,'action':op}
+            if task=='development':
+                for q in p.get('historically_possible_recurrent_routines',[]):
+                    if q['basis'].get('coactivity_partner') and (aid=='a' or both):
+                        return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],
+                            'window_days':80,'hours_per_active_day':3. if aid=='a' else 2.,
+                            'provisional_exposure_fraction':1. if aid=='a' else .5}]}
+                return {'task':task,'candidates':[]}
+            raise AssertionError(task)
+        service=ValidatingSemanticService(CallbackLLMProvider(semantic))
+        def open_rt():return ConstitutiveRuntime(str(db),semantic=service)
+        historical=Checkpoint();live=Live()
+        def operator(rt):return ContinuingLife(rt,folder/'operator','a',historical_provider=historical,
+                                             live_provider=live,sourcefree_attested=True)
+        rt=open_rt()
+        try:
+            aa=adult('a','A');bb=adult('b','B')
+            for a,b in ((aa,'b'),(bb,'a')):a['projects']=[{'id':a['id']+'-song','object':'a particular shared practice','means':['SING'],
+                                                           'addressed_party_ref':b,'status':'active','priority':.7}]
+            rt.ledger.initialize(blank_world(),[aa,bb])
+            for _ in range(3):
+                for a,op in (('a','REST'),('b','REST'),('a','SING')):
+                    phase['op']=op;self.assertEqual(rt.step(a)['status'],'PERFORMED')
+            self.assertEqual(len(rt.ledger.world()[1]['routine_source_registry']),2 if both else 1)
+            s=operator(rt)
+            try:s.historical_checkpoint();s.finish_history()
+            finally:s.close()
+        finally:rt.close()
+        rt=open_rt();s=operator(rt)
+        try:
+            start=rt.ledger.world()[1]['clock'];prior=deepcopy(rt.ledger.actors())
+            f0={a:situated_component_efficacy(q,'SING','home')['technical_component_facility_estimate'] for a,q in prior.items()}
+            target=start+22;segments=[]
+            def step():
+                row=s.absent_mixed_segment(target,ordinary_span=10,detail_beats=1)
+                self.assertEqual(len(row['segments']),1);seg=row['segments'][0];segments.append(seg)
+                self.assertEqual(row['provider_attempted'],seg['kind'] in ('INDEPENDENT_DETAIL','DUE_ACTOR_OCCASION'))
+                self.assertEqual(seg['receipt'],rt.ledger.latest_event()['id'])
+                return row
+            step();self.assertEqual(len(live.requests),0)
+            with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE'):
+                s.absent_mixed_segment(target,ordinary_span=20,detail_beats=1)
+            self.assertFalse(s.status()['held'])
+        finally:s.close();rt.close()
+        rt=open_rt();s=operator(rt)
+        try:
+            while rt.ledger.world()[1]['clock']<target:step()
+            self.assertEqual(len(live.requests),2)
+            self.assertEqual([x['from_clock'] for x in segments if x['kind']=='INDEPENDENT_DETAIL'],[start+10,start+21])
+            self.assertEqual(sum(x['through_clock']-x['from_clock'] for x in segments if x['kind']=='QUALIFIED_ORDINARY_INTERVAL'),20)
+            after=deepcopy(rt.ledger.actors());f1={a:situated_component_efficacy(q,'SING','home')['technical_component_facility_estimate'] for a,q in after.items()}
+            self.assertTrue(all((f1[a]>f0[a])==both for a in prior))
+            self.assertEqual(len(historical.requests),2)
+            self.assertTrue(rt.verify()['valid']);self.assertFalse(s.status()['held'])
+            ancestry=deepcopy(rt.ledger.events());s.resume_history();self.assertEqual(rt.ledger.events()[:len(ancestry)],ancestry)
+            self.assertTrue(rt.verify()['valid']);self.assertFalse(s.status()['held'])
+            print('MIXED_ACQUIRED',both,{'start':start,'target':target,'detail':len(live.requests),'ordinary_days':20,'segments':len(segments),'facility_before':f0,'facility_after':f1})
+        finally:s.close();rt.close()
+    def test_reciprocal_and_unilateral(self):
+        with tempfile.TemporaryDirectory() as d:
+            for b in (True,False):
+                with self.subTest(both=b):self.arm(Path(d)/str(b),b)
+if __name__=='__main__':unittest.main(verbosity=2)

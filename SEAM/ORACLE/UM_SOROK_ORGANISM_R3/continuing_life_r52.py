@@ -342,6 +342,50 @@ class ContinuingLife:
                         "not_matched_quality_or_lifetime_economics":True,"grade":GRADE}
             return self.execute(s,"ABSENT_ACQUIRED_ORDINARY_INTERVAL",work)
 
+    def absent_mixed_segment(self,target_clock,*,ordinary_span,detail_beats,period_ref=None):
+        """One native segment at an explicit, conserved absence resolution.
+
+        The native cadence uses the actual modeled departure/terminal cut,
+        so a cold reopen cannot reset the ordinary phase and erase detail.
+        The operator binds resolution/source choice, not an actor's conduct.
+        """
+        from um_sorok_organism.continuity_clock import MAX_HORIZON
+        with self.lock():
+            s=self.ready("LIVE")
+            require(not self.present(),"LIFE_USE_PRESENT_OWNER")
+            require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
+            w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
+            terminal=s["terminal"]["state"]
+            origin=terminal["clock"];departure=None
+            for e in w.get("neighbor_user_events",[]):
+                if (e.get("operation")=="LEAVE" and e.get("status")=="PERFORMED"
+                        and type(e.get("clock")) is int and origin<=e["clock"]<=clock):
+                    origin=e["clock"];departure=e["event_ref"]
+            require(type(target_clock) is int and clock<=target_clock<=clock+MAX_HORIZON,
+                    "LIFE_MIXED_TARGET")
+            require(type(ordinary_span) is int and 1<=ordinary_span<=MAX_HORIZON and
+                    type(detail_beats) is int and 1<=detail_beats<=24,"LIFE_MIXED_RESOLUTION")
+            catalog=self.config["period_catalog"]
+            require((period_ref is None and not catalog) or
+                    (type(period_ref) is str and period_ref in catalog),
+                    "LIFE_ORDINARY_EXPLICIT_PERIOD_SOURCE_REQUIRED")
+            resolution={"terminal":terminal["state_hash"],"departure":departure,
+                        "origin":origin,"ordinary_span":ordinary_span,
+                        "detail_beats":detail_beats,"period_ref":period_ref}
+            prior=s.get("absent_mixed_resolution")
+            if prior and (prior["terminal"],prior["departure"])==(resolution["terminal"],departure):
+                require(prior==resolution,"LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE")
+            def work(state):
+                with self.live() as session:
+                    out=session.continue_mixed_segment(target_clock,cadence_origin=origin,
+                        ordinary_span=ordinary_span,detail_beats=detail_beats,
+                        period_processes=detached(catalog[period_ref]) if period_ref is not None else [])
+                # A native HOLD remains visible; no loop consumes unresolved
+                # occasions. Resolution identity is recorded with this attempt.
+                state["absent_mixed_resolution"]=resolution
+                return {**out,"resolution":detached(resolution)}
+            return self.execute(s,"ABSENT_MIXED_SEGMENT",work)
+
     def resume_history(self):
         with self.lock():
             s=self.ready("LIVE")
