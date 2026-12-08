@@ -145,7 +145,7 @@ def qualified_course_sign(world,actor,cue,site):
         and cue.get('tags')==['inspect','public_notice','own_course_inquiry'])
 
 
-def received_course_history(world,actor,site,source_ref):
+def received_course_history(world,actor,site,source_ref,*,at=None):
     """Historical own inspection available for a particular acquired course.
 
     Exact personal reception, not a world query masquerading as experience.
@@ -154,8 +154,9 @@ def received_course_history(world,actor,site,source_ref):
     """
     from .artifact_activity import _received_path
     from .practical_inquiry import notices_present
-    a=actor['id'];now=world['clock'];rows=[]
-    if world['positions'].get(a)!=site:return []
+    a=actor['id'];now=world['clock'] if at is None else at;rows=[]
+    if at is None and world['positions'].get(a)!=site:return []
+    if type(now) is not int or not 0<=now<=world['clock']:return []
     for c in world.get('cues',[]):
         t=c.get('clock');ref=c.get('public_notice_ref')
         if (type(t) is not int or not 0<=now-t<=30 or c.get('location')!=site
@@ -210,3 +211,48 @@ def statement_desk_alternatives(constitution,access):
 
 def is_statement_desk(world,ref):
     return type(ref) is str and any(_desk(world,s)==ref for s in world['sites'])
+
+
+def statement_revision_basis(actor,experience,event_ref,routine_ref):
+    """An own selected inspection can concern only courses actually reported.
+
+    Admission and future standing additionally requalify the world occurrence.
+    No generic analyst history is substituted for this personally lived basis.
+    """
+    from .artifact_activity import _received_path
+    a=actor['id'];t=experience.get('clock');site=experience.get('location');sel=experience.get('own_practical_selection') or {}
+    if (experience.get('actor')!=a or experience.get('own_action')!='INSPECT'
+        or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+        or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('actor')!=a or type(t) is not int):return None
+    cues=[c for c in experience.get('perceived_cues',[]) if 'own_course_statement' in c]
+    if len(cues)!=1:return None
+    c=cues[0];q=c['own_course_statement'];presence='public_notice_visible:'+notice_ref(site)+':'+str(t-1)
+    option=stable_id('own_course_statement_inspection',{'actor':a,'clock':t-1,'presence':presence})
+    if (sel.get('selected_course_statement_presence_ref')!=presence or sel.get('option_id')!=option
+        or c.get('private_to')!=a or c.get('source_actor')!=a or c.get('location')!=site or c.get('clock')!=t
+        or q.get('actor')!=a or q.get('as_of_clock')!=t-1 or q.get('notice_ref')!=notice_ref(site)
+        or not _received_path(actor,c['id'],'INSPECT')):return None
+    paths=[p for p in actor['evidence_paths'] if p.get('event')==event_ref and p.get('experience_ref')==experience['ref']
+        and p.get('practical_option_ref')==option and c['id'] in p.get('received_cue_refs',[])]
+    if len(paths)!=1:return None
+    items=[x for x in q['courses'] if x['source_ref']==routine_ref]
+    if not items:return None
+    item=max(items,key=lambda x:(x['end_clock'],x['elected_course_ref']))
+    return {'statement_cue_ref':c['id'],'statement_event_ref':event_ref,'statement_experience_ref':experience['ref'],
+        'statement_participation_ref':stable_id('participation',{'actor':a,'event':event_ref,'experience':experience['ref'],'operation':'INSPECT'}),
+        'inspected_at_clock':t,'course':copy(item),'not_current_perception_or_motive':True}
+
+
+def statement_revision_standing(world,actor,revision):
+    basis=revision.get('basis',{});q=basis.get('own_course_statement_basis')
+    if q is None:return True
+    a=actor['id'];site=basis.get('location');t=revision.get('clock');routine=basis.get('routine_ref')
+    if (type(q) is not dict or type(t) is not int or q.get('inspected_at_clock')!=t or q.get('statement_event_ref')!=revision.get('event_ref')
+        or basis.get('actor')!=a or q.get('course',{}).get('source_ref')!=routine):return False
+    # Reconstruct at the original selected inquiry, not today's available cues.
+    if q not in received_course_history(world,actor,site,routine,at=t):return False
+    presence='public_notice_visible:'+notice_ref(site)+':'+str(t-1)
+    option=stable_id('own_course_statement_inspection',{'actor':a,'clock':t-1,'presence':presence})
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==q['statement_event_ref'] and p.get('experience_ref')==q['statement_experience_ref']
+        and p.get('own_action')=='INSPECT' and p.get('practical_option_ref')==option and q['statement_cue_ref'] in p.get('received_cue_refs',[])]
+    return len(paths)==1 and (basis.get('own_attempt') or {}).get('option_ref')==option
