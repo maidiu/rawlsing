@@ -9,6 +9,7 @@ from .types import stable_id, digest, copy
 
 POLICY='SOURCEFREE_DIRECT_CARE_CONTACT_R1'
 FEED_POLICY='SOURCEFREE_MATERIAL_FEEDING_CONTACT_R1'
+FEED_ORIGIN_POLICY='SOURCEFREE_MATERIAL_FEEDING_CONTACT_BY_ORIGIN_R2'
 CARE_KIND='care_bodily_contact'
 FEED_KIND='feeding_bodily_contact'
 CONTACT_KINDS=(CARE_KIND,FEED_KIND)
@@ -17,9 +18,25 @@ def quality_term(kind,quality):
     return ('feeding_contact_quality:' if kind==FEED_KIND else 'contact_quality:')+quality
 
 
-def contact_policy(world,site,kind=CARE_KIND):
+def contact_policy(world,site,kind=CARE_KIND,*,origin=None):
     q=world['sites'].get(site,{}).get('direct_feeding_contact' if kind==FEED_KIND else 'direct_care_contact')
     if q is None:return None
+    if kind==FEED_KIND and type(q) is dict and q.get('policy')==FEED_ORIGIN_POLICY:
+        from .material_provisioning import ORIGINS
+        table=q.get('qualities_by_origin')
+        if (set(q)!={'policy','source_ref','qualities_by_origin'} or type(q['source_ref']) is not str or not q['source_ref']
+            or type(table) is not dict or not table or not set(table)<=ORIGINS):
+            raise ValueError('FEED_CONTACT_INVALID_ORIGIN_POLICY')
+        for row in table.values():
+            if (type(row) is not dict or set(row)!={'quality','threshold'} or type(row['quality']) is not str
+                or not row['quality'] or len(row['quality'])>64 or type(row['threshold']) not in (int,float)
+                or not isfinite(row['threshold']) or not 0<=row['threshold']<=1):
+                raise ValueError('FEED_CONTACT_INVALID_ORIGIN_QUALITY')
+        if origin not in table:return None
+        # Digest the entire independently authored source and the selected
+        # actual origin; this analyst basis never enters the tactile packet.
+        return {'policy':FEED_ORIGIN_POLICY,'source_ref':q['source_ref'],'origin':origin,
+                'source_digest':digest(q),**copy(table[origin])}
     if (type(q) is not dict or set(q)!={'policy','source_ref','quality','threshold'} or q['policy']!=(FEED_POLICY if kind==FEED_KIND else POLICY)
         or type(q['source_ref']) is not str or not q['source_ref'] or type(q['quality']) is not str or not q['quality'] or len(q['quality'])>64
         or type(q['threshold']) not in (int,float) or not isfinite(q['threshold']) or not 0<=q['threshold']<=1):
@@ -69,7 +86,7 @@ def _actual_feeding(world,event,site):
     if len(rows)!=1:raise ValueError('FEED_CONTACT_MISSING_ACTUAL_MATERIAL')
     row=rows[0];origin=row.get('food_source')
     from .material_provisioning import ORIGINS
-    if (origin not in ORIGINS or row.get('food_consumed')!=1 or row.get('human_authored_offer_ref')
+    if (origin not in ORIGINS or type(row.get('food_consumed')) not in (int,float) or row['food_consumed']!=1 or row.get('human_authored_offer_ref')
         or (row['giver'],row['recipient'],row['clock'],row['site'])!=(giver,recipient,t,site)
         or row['id']!=stable_id('independently_performed_feeding',{'world':world['id'],'clock':t,'giver':giver,'recipient':recipient,'origin':origin})):
         raise ValueError('FEED_CONTACT_DIVERGENT_MATERIAL')
@@ -81,10 +98,10 @@ def _actual_feeding(world,event,site):
 
 
 def retain_feeding_contact(world,event,site):
-    q=contact_policy(world,site,FEED_KIND)
-    if q is None:return None
     row=_actual_feeding(world,event,site)
     if row is None:return None
+    q=contact_policy(world,site,FEED_KIND,origin=row['food_source'])
+    if q is None:return None
     from .world import add_cue
     if any(c.get('feeding_contact_material_ref')==row['id'] for c in world['cues']):raise ValueError('FEED_CONTACT_DUPLICATE')
     if event['clock']!=world['clock'] or any(world['positions'].get(a)!=site for a in (row['giver'],row['recipient'])):
@@ -99,19 +116,21 @@ def project_direct_contact(world,actor,cue,site,*,at=None):
     """Only the particular recipient has this touch sign; no source attribution."""
     a=actor['id'];t=world['clock'] if at is None else at;kind=cue.get('kind')
     if kind not in CONTACT_KINDS:return None
-    feeding=kind==FEED_KIND;q=contact_policy(world,site,kind)
+    feeding=kind==FEED_KIND
     ref_key='feeding_contact_material_ref' if feeding else 'care_contact_labor_ref'
     event_key='material_feeding_ref' if feeding else 'social_reproductive_labor_ref'
-    if (q is None or cue.get('clock')!=t or cue.get('last_access_clock')!=t or cue.get('location')!=site or cue.get('private_to')!=a
-        or world['positions'].get(a)!=site or cue.get('modality')!='tactile' or actor['body']['sensor']<q['threshold']
-        or cue.get('threshold')!=q['threshold'] or cue.get('care_contact_policy_digest')!=digest(q)
-        or cue.get('contact_quality')!=q['quality'] or cue.get('tags')!=['bodily_feeding_contact' if feeding else 'bodily_contact',quality_term(kind,q['quality'])]
-        or cue.get('description')!=('Feeding contact: ' if feeding else 'Bodily contact: ')+q['quality']+'.'):return None
+    if (type(cue.get(ref_key)) is not str or cue.get('clock')!=t or cue.get('last_access_clock')!=t or cue.get('location')!=site or cue.get('private_to')!=a
+        or world['positions'].get(a)!=site or cue.get('modality')!='tactile'):return None
     actual=[e for e in world['public_history'] if e.get('clock')==t and e.get('status')=='PERFORMED'
             and e.get(event_key)==cue.get(ref_key)]
     if len(actual)!=1:return None
     row=(_actual_feeding if feeding else _actual_care)(world,actual[0],site)
     if row is None or (row['giver'],row['recipient'])!=(cue.get('source_actor'),a):return None
+    q=contact_policy(world,site,kind,origin=row.get('food_source') if feeding else None)
+    if (q is None or actor['body']['sensor']<q['threshold'] or cue.get('threshold')!=q['threshold']
+        or cue.get('care_contact_policy_digest')!=digest(q) or cue.get('contact_quality')!=q['quality']
+        or cue.get('tags')!=['bodily_feeding_contact' if feeding else 'bodily_contact',quality_term(kind,q['quality'])]
+        or cue.get('description')!=('Feeding contact: ' if feeding else 'Bodily contact: ')+q['quality']+'.'):return None
     matches=[(i,c) for i,c in enumerate(world['cues']) if c.get(ref_key)==cue[ref_key]]
     if len(matches)!=1 or matches[0][1]!=cue:return None
     i=matches[0][0]
