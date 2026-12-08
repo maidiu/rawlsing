@@ -272,19 +272,23 @@ def _expand_structured_fields(task,packet,descriptions):
 
 
 def expand_actor_wire_request(wire):
-    from .inference_handoffs import expand_live_situated_rosters
+    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters
     if type(wire) is not dict or set(wire)-{
             "task","actor_source_packet","same_call_situated_rosters",
-            "same_call_exact_aliases","reconstructed_fields"}:
+            "same_call_exact_aliases","reconstructed_fields","development_current_rosters"}:
         raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
-    result = copy(wire)
-    if result.get("task") != "actor_attempt":
+    result=copy(wire);task=result.get("task")
+    if task not in ("actor_attempt","development"):
         raise ValueError("LIVE_ACTOR_WIRE_TASK")
-    packet = expand_live_situated_rosters(
-        result["actor_source_packet"], result.pop("same_call_situated_rosters", {}))
-    packet = _expand_exact_aliases("actor_attempt", packet, result.pop("same_call_exact_aliases", {}))
-    result["actor_source_packet"] = _expand_structured_fields(
-        "actor_attempt", packet, result.pop("reconstructed_fields", {}))
+    if task=="development":
+        if "same_call_situated_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        packet=expand_development_current_rosters(result["actor_source_packet"],
+                    result.pop("development_current_rosters",{}))
+    else:
+        if "development_current_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        packet=expand_live_situated_rosters(result["actor_source_packet"],result.pop("same_call_situated_rosters",{}))
+    packet=_expand_exact_aliases(task,packet,result.pop("same_call_exact_aliases",{}))
+    result["actor_source_packet"]=_expand_structured_fields(task,packet,result.pop("reconstructed_fields",{}))
     return result
 
 
@@ -890,6 +894,20 @@ class ExplicitJSONLLMProvider:
                         receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
                         receipt["situated_reference_count"]=count
                         receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
+        if task=="development" and self.compact_structured_packet:
+            from .inference_handoffs import compile_development_current_rosters,_DEVELOPMENT_CURRENT_RULES
+            projected,bindings,count=compile_development_current_rosters(body["actor_source_packet"])
+            if count:
+                trial_body=copy(body);trial_body["actor_source_packet"]=projected
+                trial_body["development_current_rosters"]=bindings
+                if canonical(expand_actor_wire_request(trial_body))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("DEVELOPMENT_CURRENT_PROJECTION_NOT_REVERSIBLE")
+                trial=request(instructions+_DEVELOPMENT_CURRENT_RULES,trial_body)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=trial_body;instructions+=_DEVELOPMENT_CURRENT_RULES
+                    if receipt is not None:
+                        receipt["packet_variant"]="DEVELOPMENT_CURRENT_EXACT"
+                        receipt["development_current_reference_count"]=count
         if receipt is not None:
             receipt["wire_packet_bytes"]=len(canonical(body["actor_source_packet"]).encode("utf-8"))
         # Injected transport permits local hermetic contract tests; production
@@ -917,7 +935,7 @@ class ExplicitJSONLLMProvider:
             raise ValueError("ACTOR_WIRE_DIAGNOSTIC_SOURCE_LIMIT")
         req=self._compile_actor_wire(task,packet,None)
         body=json.loads(req["messages"][-1]["content"])
-        if task=="actor_attempt":
+        if task in ("actor_attempt","development"):
             restored=expand_actor_wire_request(body)
         else:
             restored={"task":task,"actor_source_packet":_expand_structured_fields(task,
