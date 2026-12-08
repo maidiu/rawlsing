@@ -1,5 +1,9 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+## NAHAG interconstitutive programme — proposed correspondence
+
+[Machine programme](CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json) includes exact full previous 21,139-character synthesis, 41 existing criteria, 12 partitions, 156 rounds. No runtime execution, native MINE write, new spec identities or grade change. Next: competent HOME/HOMESPEC owner amendment; MINE-A exact current native version bindings and actual residual incorporation; paired PROGRAMMA receiving; preserve prior R25–30 work below. No assessment restart or engineering commission.
+
 ## NAHAG R25–R30 — scoped constructional receiving (2026-12-08)
 
 [Machine round](CIC_PARTITIONS/refinement_rounds/CIC-CONSTRUCTION-RECEIVING-NAHAG-R25-R30-20261208.json) · [exact R30 native frontier](https://github.com/maidiu/rawlsing/blob/aa43486923807108c5401b7cb9102024b511d566/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/CURRENT_FRONTIER_A.md). 13 existing criteria in four partitions annotated; 155 rounds. All prior 58 obligations/191 criteria, 211 observations/786 links/58 events and primary grades conserved. Exact six published receipts read; native 272/104 joined/83 local/85 partial and 3255 direct/343 uncompared unchanged. No full DB or runtime reexecution; exhaustive R13–24 version receiving remains open.
