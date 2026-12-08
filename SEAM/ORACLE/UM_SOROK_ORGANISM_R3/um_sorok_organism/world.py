@@ -376,6 +376,13 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='ordinary_material_sound':
+        # Raw objective source only. Existing ambient access projects the
+        # physical sound once, without participant/object/policy identities.
+        return None
+    if 'material_sound_cue_ref' in cue:
+        from .ambient_sensory import qualified_material_sound_orientation_sign
+        if not qualified_material_sound_orientation_sign(world,actor,cue,location):return None
     if 'ordinary_surface_object_ref' in cue or 'ordinary_surface_features' in cue:
         from .ambient_sensory import qualified_surface_orientation_sign
         if not qualified_surface_orientation_sign(world,actor,cue,location):return None
@@ -1677,6 +1684,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
         if 'ordinary_surface_object_ref' in oriented_ambient:
             event_summary['ordinary_surface_object_ref']=oriented_ambient['ordinary_surface_object_ref']
+        if 'material_sound_cue_ref' in oriented_ambient:
+            event_summary['oriented_material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     if dependent_care_receipt is not None and status=='PERFORMED':
         event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
@@ -1839,6 +1848,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_care_contact import retain_feeding_contact
         contact_ref=retain_feeding_contact(world,event_summary,loc)
         if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
+    if ordinary_object_act is not None and status=='PERFORMED':
+        from .material_objects import ordinary_sound_for_act
+        obj=world['material_objects'][attempt.object_ref]
+        sound=ordinary_sound_for_act(world,obj,ordinary_object_act['receipt']['id'])
+        if sound is not None:
+            acoustic=add_cue(world,'ordinary_material_sound',['ordinary_material_sound'],
+                location=sound['location'],modality='auditory',description=sound['quality'],
+                source_actor=sound['source_actor'],threshold=sound['threshold'],lasting_ticks=sound['lasting_ticks'])
+            acoustic.update(material_sound_object_ref=sound['object_ref'],material_sound_act_ref=sound['act_ref'],
+                material_sound_policy_digest=sound['policy_digest'],material_sound_quality=sound['quality'])
+            event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
@@ -1908,6 +1928,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if 'ordinary_surface_object_ref' in oriented_ambient:
             sign.update(ordinary_surface_object_ref=oriented_ambient['ordinary_surface_object_ref'],
                 ordinary_surface_features=copy(oriented_ambient['ordinary_surface_features']))
+        if 'material_sound_cue_ref' in oriented_ambient:
+            sign['material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.

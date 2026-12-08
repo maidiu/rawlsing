@@ -64,6 +64,18 @@ def ambient_rows(world,location,clock=None):
         ref=stable_id('ambient_feature',{'world':world['id'],'site':location,'source':current['source_digest'],
             'phase':current['phase_index'],'feature':row['id']})
         out.append({'ambient_feature_ref':ref,'modality':mode,'ambient_quality':row['quality'],'threshold':row['threshold']})
+    # Actual emitted material sounds, not a periodically authored feature.
+    # Retain one native acoustic opportunity per exact source occurrence.
+    if clock>=world['clock'] and clock<=world['clock']+1 and (current is None or current['sound_path']=='audible'):
+        from .material_objects import qualified_ordinary_sound
+        for cue in world.get('cues',[]):
+            if cue.get('kind')!='ordinary_material_sound':continue
+            q=qualified_ordinary_sound(world,cue,location,clock)
+            if q is None:continue
+            ref=stable_id('ambient_feature',{'world':world['id'],'site':location,'material_sound_cue':cue['id'],
+                'policy':q['policy_digest'],'quality':q['quality']})
+            out.append({'ambient_feature_ref':ref,'modality':'auditory','ambient_quality':q['quality'],
+                'threshold':q['threshold'],'material_sound_cue_ref':cue['id']})
     # Retain existing ambient feature order and all separately present sources.
     # The incumbent option/attention ceiling still applies; no extra capacity.
     # Only current state, or the immediately prospective beat conditional on
@@ -116,6 +128,26 @@ def qualified_surface_orientation_sign(world,actor,cue,location):
         and e.get('ambient_feature_ref')==row['ambient_feature_ref']
         and e.get('object_ref')==row['ambient_feature_ref']
         and e.get('ordinary_surface_object_ref')==row['ordinary_surface_object_ref']]
+    return len(events)==1
+
+
+def qualified_material_sound_orientation_sign(world,actor,cue,location):
+    """Private orientation of a still-present actual emitted sound."""
+    aid=actor['id']
+    if (cue.get('kind')!='performed_orient' or cue.get('clock')!=world['clock']
+            or cue.get('location')!=location or cue.get('source_actor')!=aid
+            or cue.get('private_to')!=aid or cue.get('modality')!='auditory'):
+        return False
+    rows=[r for r in actor_ambient_access(world,actor,location) if r.get('ambient_feature_ref')==cue.get('ambient_feature_ref')
+        and r.get('material_sound_cue_ref')==cue.get('material_sound_cue_ref')]
+    if len(rows)!=1:return False
+    row=rows[0]
+    if (row.get('material_sound_cue_ref') is None or cue.get('ambient_quality')!=row['ambient_quality']
+            or cue.get('threshold')!=row['threshold'] or cue.get('tags')!=['orient','ambient_condition','ambient_auditory']):return False
+    events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==cue.get('id')
+        and e.get('clock')==world['clock'] and e.get('actor')==aid and e.get('action')=='ORIENT'
+        and e.get('status')=='PERFORMED' and e.get('ambient_feature_ref')==row['ambient_feature_ref']
+        and e.get('object_ref')==row['ambient_feature_ref'] and e.get('oriented_material_sound_cue_ref')==row['material_sound_cue_ref']]
     return len(events)==1
 
 

@@ -919,6 +919,68 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     return options
 
 
+ORDINARY_SOUND_POLICY='SOURCEFREE_ACTOR_ORDINARY_MATERIAL_SOUND_R1'
+SOUND_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK'))
+
+
+def ordinary_sound_contract(obj):
+    """Optional physical response of an ordinary object, not an affect label."""
+    policy=obj.get('ordinary_sound')
+    if policy is None:return None
+    if (type(policy) is not dict or set(policy)!={'policy','source_ref','operations'}
+            or policy['policy']!=ORDINARY_SOUND_POLICY or type(policy['source_ref']) is not str
+            or not policy['source_ref'].strip() or type(policy['operations']) is not dict
+            or not policy['operations'] or not set(policy['operations'])<=SOUND_ACTIONS):
+        raise ValueError('INVALID_ORDINARY_SOUND_CONTRACT')
+    for q in policy['operations'].values():
+        if (type(q) is not dict or set(q)!={'quality','threshold','lasting_ticks'}
+                or type(q['quality']) is not str or not q['quality'].strip() or len(q['quality'])>120
+                or type(q['threshold']) not in (int,float) or not math.isfinite(q['threshold']) or not .05<=q['threshold']<=1
+                or type(q['lasting_ticks']) is not int or not 0<=q['lasting_ticks']<=2):
+            raise ValueError('INVALID_ORDINARY_SOUND_QUALITY')
+    return policy
+
+
+def ordinary_sound_for_act(world,obj,act_ref):
+    """Exact existing material-act history, independently of observation."""
+    policy=ordinary_sound_contract(obj)
+    if policy is None:return None
+    if ordinary_object_state(world,obj) is None:return None
+    rows=[q for q in obj.get('ordinary_handling_history',[]) if q['id']==act_ref]
+    if len(rows)!=1:return None
+    row=rows[0]
+    if row['participant_kind']!='ACTOR' or row['operation'] not in policy['operations']:return None
+    q=policy['operations'][row['operation']]
+    return {'object_ref':obj['id'],'act_ref':row['id'],'source_actor':row['participant'],
+        'location':row['after']['location'],'clock':row['clock'],'policy_digest':digest(policy),
+        'quality':q['quality'],'threshold':q['threshold'],'lasting_ticks':q['lasting_ticks']}
+
+
+def qualified_ordinary_sound(world,cue,location,clock):
+    """World-only sound emission, linked to actual mutation and event.
+
+    A past emitted sound may still be present for its bounded authored
+    lifetime; the current face is not back-projected as an old sound.
+    """
+    if (cue.get('kind')!='ordinary_material_sound' or cue.get('modality')!='auditory'
+            or cue.get('location')!=location or cue.get('private_to') is not None
+            or not (type(cue.get('clock')) is int and type(cue.get('last_access_clock')) is int
+                    and cue['clock']<=clock<=cue['last_access_clock'])):return None
+    obj=world.get('material_objects',{}).get(cue.get('material_sound_object_ref'))
+    if not isinstance(obj,dict):return None
+    q=ordinary_sound_for_act(world,obj,cue.get('material_sound_act_ref'))
+    if q is None:return None
+    if (q['location']!=location or q['clock']!=cue['clock'] or q['source_actor']!=cue.get('source_actor')
+            or q['policy_digest']!=cue.get('material_sound_policy_digest')
+            or q['quality']!=cue.get('material_sound_quality') or q['threshold']!=cue.get('threshold')
+            or q['clock']+q['lasting_ticks']!=cue['last_access_clock']):return None
+    events=[e for e in world.get('public_history',[]) if e.get('ordinary_object_act_ref')==q['act_ref']
+        and e.get('material_sound_cue_ref')==cue.get('id') and e.get('status')=='PERFORMED'
+        and e.get('clock')==q['clock'] and e.get('actor')==q['source_actor']]
+    if len(events)!=1:return None
+    return q
+
+
 def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
     """Actual finite physical change; all effects in the incumbent transaction.
 
@@ -943,6 +1005,10 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
         if row.get('present') is not True or row.get('location')!=location or type(human_event_ref) is not str:
             raise ValueError('INVALID_ORDINARY_OBJECT_HUMAN')
     else:raise ValueError('INVALID_ORDINARY_OBJECT_PARTICIPANT_KIND')
+    # Validate every declared acoustic response before any actual actor
+    # mutation. Human object acts retain their existing separately authored
+    # route; this optional actor model is not an authored human sound.
+    if kind=='ACTOR':ordinary_sound_contract(obj)
     if not _mark_authorized(c,participant,operation):return blocked('MATERIAL_MARKING_NOT_AUTHORIZED')
     after=_ordinary_next(world,c,prior,operation,target)
     if after is None:return blocked('NO_ORDINARY_OBJECT_CHANGE_AVAILABLE')

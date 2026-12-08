@@ -44,12 +44,11 @@ class ActorCourse(unittest.TestCase):
 
     def test_actual_plural_provision_and_absence_of_personal_receipt(self):
         from tests.test_material_provisioning_r16 import family,process
-        for mode in ('stock','no_stock','low_sensor'):
+        for mode in ('stock','no_stock','severed_receipt'):
             with self.subTest(mode=mode):
                 w,a=family(include_sibling=True)
                 w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
                 if mode=='no_stock':w['sites']['home']['food']=0
-                if mode=='low_sensor':a['nadia']['body']['sensor']=.01
                 ps=[process(w,a,'mother','nadia',days=5,units=.5,desc='own'),
                     process(w,a,'father','sibling',days=5,units=.5,desc='other')]
                 p=passage(w,a,5,ps);period=p['id']
@@ -59,7 +58,9 @@ class ActorCourse(unittest.TestCase):
                 self.assertEqual([q['role'] for q in m['material_effects']],['PROVISION_GIVEN'])
                 self.assertEqual(n['material_effects'][0]['ref'],m['material_effects'][0]['ref'])
                 self.assertNotEqual(n['material_effects'][0]['ref'],s['material_effects'][0]['ref'])
-                basis=actor_local_period_basis(w,a['nadia'],period)
+                reader=deepcopy(a['nadia'])
+                if mode=='severed_receipt':reader['undergone_care_periods']=[]
+                basis=actor_local_period_basis(w,reader,period)
                 self.assertEqual(bool(basis['qualified_personal_aggregate_receipt_refs']),mode=='stock')
                 if mode=='stock':
                     own=a['nadia']['undergone_care_periods'][0]
