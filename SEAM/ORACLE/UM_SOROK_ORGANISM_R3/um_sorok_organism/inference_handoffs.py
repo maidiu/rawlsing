@@ -902,7 +902,10 @@ def _checkpoint_reference_value(request, ref):
                 raise ValueError("CHECKPOINT_CONTEXT_ROW_ID")
         else:
             raise ValueError("CHECKPOINT_CONTEXT_READ_KIND")
-    if digest(value)!=expected:
+    # The analytical read was issued by the P2 checkpoint owner. Its
+    # canonical digest escapes Unicode; the native organism digest does not.
+    from modern_generation_port_r28 import digest as checkpoint_digest
+    if checkpoint_digest(value)!=expected:
         raise ValueError("CHECKPOINT_CONTEXT_VALUE_DIGEST")
     return target,value
 
@@ -1335,7 +1338,8 @@ def expand_checkpoint_wire_request(wire):
     # Selected-domain result includes retained selection metadata and row values.
     # Verify its complete native digest after restoring all referenced rows.
     for read in result["context"].get("selected_exact_analytic_reads",[]):
-        if "value" not in read or digest(read["value"])!=read["value_digest"]:
+        from modern_generation_port_r28 import digest as checkpoint_digest
+        if "value" not in read or checkpoint_digest(read["value"])!=read["value_digest"]:
             raise ValueError("CHECKPOINT_CONTEXT_READ_DIGEST")
     return result
 
