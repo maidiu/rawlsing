@@ -7,6 +7,7 @@ import math
 from .types import GRADE,stable_id
 
 MODALITIES=frozenset(('visual','auditory','tactile','olfactory'))
+SURFACE_ORIENTATION_POLICY='SOURCEFREE_VISIBLE_SURFACE_ORIENTATION_R1'
 
 
 def validate_features(rows):
@@ -25,18 +26,47 @@ def validate_features(rows):
 def is_ambient_ref(ref):return isinstance(ref,str) and ref.startswith('ambient_feature_')
 
 
+def ordinary_surface_rows(world,location,environment):
+    """Read the current material owner's glance, not an authored stimulus.
+
+    Opt-in preserves legacy projections and does not change rights to use an
+    object. A visible surface can be a nonlexical orienting opportunity even
+    when handling, speech or close inspection is not available. No maker,
+    concealed face, close pattern, material title, liking or recognition is
+    inferred. Identity includes the actual object and its current public
+    qualities, not the viewer, a supposed developmental end or a tick.
+    """
+    policy=world.get('sites',{}).get(location,{}).get('ordinary_surface_orientation')
+    if policy is None:return []
+    if policy!=SURFACE_ORIENTATION_POLICY:raise ValueError('INVALID_SURFACE_ORIENTATION_POLICY')
+    if environment is not None and environment['light']!='lit':return []
+    from .material_objects import material_objects_present,ordinary_surface,ordinary_surface_text
+    out=[]
+    for obj in material_objects_present(world,location):
+        features=ordinary_surface(world,obj,close=False)
+        if not features:continue
+        ref=stable_id('ambient_feature',{'world':world['id'],'site':location,
+            'policy':policy,'object':obj['id'],'visible_features':features})
+        out.append({'ambient_feature_ref':ref,'modality':'visual',
+            'ambient_quality':ordinary_surface_text(features),'threshold':.05,
+            'ordinary_surface_object_ref':obj['id'],'ordinary_surface_features':features})
+    return out
+
+
 def ambient_rows(world,location,clock=None):
     from .world import site_environment_at
     clock=world['clock'] if clock is None else clock
     current=site_environment_at(world,location,clock)
-    if current is None:return []
     out=[]
-    for row in current.get('ambient_features',[]):
+    for row in (current or {}).get('ambient_features',[]):
         mode=row['modality']
         if ((mode=='visual' and current['light']!='lit') or (mode=='auditory' and current['sound_path']!='audible')):continue
         ref=stable_id('ambient_feature',{'world':world['id'],'site':location,'source':current['source_digest'],
             'phase':current['phase_index'],'feature':row['id']})
         out.append({'ambient_feature_ref':ref,'modality':mode,'ambient_quality':row['quality'],'threshold':row['threshold']})
+    # Retain existing ambient feature order and all separately present sources.
+    # The incumbent option/attention ceiling still applies; no extra capacity.
+    out.extend(ordinary_surface_rows(world,location,current))
     return out
 
 

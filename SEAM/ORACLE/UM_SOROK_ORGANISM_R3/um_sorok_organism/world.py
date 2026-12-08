@@ -1670,7 +1670,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
-    if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+    if oriented_ambient is not None and status=='PERFORMED':
+        event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            event_summary['ordinary_surface_object_ref']=oriented_ambient['ordinary_surface_object_ref']
     if dependent_care_receipt is not None and status=='PERFORMED':
         event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
@@ -1899,6 +1902,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             threshold=oriented_ambient['threshold'],description=oriented_ambient['ambient_quality'])
         sign.update(ambient_feature_ref=oriented_ambient['ambient_feature_ref'],ambient_quality=oriented_ambient['ambient_quality'],
                     not_lexical_comprehension_or_subjective_value=True)
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            sign.update(ordinary_surface_object_ref=oriented_ambient['ordinary_surface_object_ref'],
+                ordinary_surface_features=copy(oriented_ambient['ordinary_surface_features']))
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.
