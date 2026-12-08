@@ -21,6 +21,7 @@ from .food_access_struggle import choose_food_petition
 from .institutional_procedure_learning import one_bounded_proposal
 from .material_dependency_history import choose_lived_material_counterpath
 from .livelihood_history import sourcefree_relief_recruitment
+from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
 
 class SemanticProvider(Protocol):
     def propose(self,task:str,packet:dict)->dict: ...
@@ -43,7 +44,21 @@ class HeuristicSemanticProvider:
         if task=='actor_attempt':
             # The sourcefree fallback must not dispose of a historically
             # particular object merely because disposal is permitted.
-            possibilities=[q for q in packet.get('options',[]) if q['action']!='RECYCLE_OBJECT']
+            possibilities=[q for q in packet.get('options',[])
+                if q['action']!='RECYCLE_OBJECT' and q['action'] not in OCCASION_OPERATIONS]
+            # The generic fallback may sing or rest, but must not consent to
+            # or enact a particular finite arrangement merely because it exists.
+            for i,q in enumerate(possibilities):
+                if q['action'] not in OCCASION_ACTIVITIES:continue
+                old=q.get('practical_alternatives',[])
+                if not any(v.get('grounds_status')=='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE' for v in old):continue
+                row=copy(q)
+                row['practical_alternatives']=[v for v in old
+                    if v.get('grounds_status')!='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE']
+                ids={v.get('project_id') for v in row['practical_alternatives']}
+                row['project_courses']=[v for v in row.get('project_courses',[])
+                    if v['project_id'] in ids]
+                possibilities[i]=row
             if not possibilities:return {'task':task,'action':'WAIT','basis':['NONE']}
             # The other person's independent learned practical repertoire can
             # propose FEED after a signal. This is not the signal author's
