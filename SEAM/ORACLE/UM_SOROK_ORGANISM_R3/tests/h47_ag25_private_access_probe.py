@@ -20,7 +20,7 @@ import mii
 TERM='material_surface:hue:blue';FORM='earlier-blue-exploration';LATER='later-shared-surface-making';LATER2='later-second-shared-making';PRIVATE='A private nonlinguistic affective hypothesis, not the child speaking.'
 
 class WholeLife(unittest.TestCase):
- def arm(self,db,mode,saturate=False):
+ def arm(self,db,mode,saturate=False,plural_early=False):
   ctl={'phase':'prepare','selection':[]};aid='nadia'
   def pick(task,p,op,obj=None,target=None):
    rows=[q for q in p.get('practical_options',[]) if q['operation']==op and (obj is None or q['world_request'].get('material_object_ref')==obj) and (target is None or q['world_request'].get('addressed_party_ref')==target)]
@@ -71,7 +71,7 @@ class WholeLife(unittest.TestCase):
     if phase in ('second-play','trace-extra'):return pick(task,p,'INSPECT','other')
     if phase=='private':
      self.assertLess(p['actor']['body']['language'],.35);self.assertFalse(p.get('private_comparison_options'));self.assertFalse(p.get('private_rehearsal_options'))
-     rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==ctl['aff']];other=[q for q in rows if q['source']['form_ref']==FORM];self.assertEqual(len(prim),1,rows);self.assertEqual(len(other),1,rows)
+     rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==ctl['aff']];other=[q for q in rows if q['source']['form_ref']==(ctl['first_aff'] if plural_early else FORM)];self.assertEqual(len(prim),1,rows);self.assertEqual(len(other),1,rows)
      self.assertFalse(any(c.get('material_object_ref') in ('tile','other') for c in p['accessible']['cues']))
      if False:return {'task':task,'action':'WAIT'}
      return {'task':task,'action':'WAIT','nondeclarative_rehearsal_id':'forged' if ctl.get('forge') else prim[0]['rehearsal_id'],**({'nondeclarative_companion_id':other[0]['rehearsal_id']} if mode!='single' else {})}
@@ -113,6 +113,10 @@ class WholeLife(unittest.TestCase):
    if phase=='first-play' and ex['own_action']=='TURN_OBJECT':
     q,=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_turn_object' and TERM in c.get('tags',[]) and c.get('source_actor')==aid]
     cs=[{'kind':'ADD_FORM','form':{'id':FORM,'kind':'MEDIATOR','content':'Acquired material exploration','cues':[TERM],'enables':['TURN_OBJECT'],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[q['id']],'prior_episode_refs':[],'source_form_refs':[]}},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':FORM,'nondeclarative_cue_ref':q['id']}]
+    if plural_early:
+     b,=[b for b in p['historically_possible_lived_affects'] if b['current_cue_ref']==q['id'] and b['object_affect_ref'] is None]
+     ctl['first_aff']=stable_id('lived_form_affect',{'actor':aid,'basis':b})
+     cs.extend([{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'Significance of own turning','personal_sense':PRIVATE,'course_orientation':'WITHHOLD'},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ctl['first_aff'],'nondeclarative_cue_ref':q['id']}])
    if phase=='second-play' and ex['own_action']=='INSPECT':
     signs=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_inspect' and TERM in c.get('tags',[]) and c.get('source_actor')==aid];self.assertTrue(signs)
     rows=[b for b in p['historically_possible_lived_affects'] if b['current_cue_ref'] in {q['id'] for q in signs} and b['object_affect_ref'] is None];self.assertEqual(len(rows),1,(signs,p['historically_possible_lived_affects']));b=rows[0];ctl['aff']=stable_id('lived_form_affect',{'actor':aid,'basis':b});cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'sensible attraction','personal_sense':PRIVATE,'course_orientation':'APPROACH'},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ctl['aff'],'nondeclarative_cue_ref':b['current_cue_ref']}]
@@ -122,6 +126,13 @@ class WholeLife(unittest.TestCase):
     cs=[{'kind':'ADD_FORM','form':{'id':ident,'kind':'MEDIATOR','content':'A particular further encounter with this surface','cues':[TERM],'enables':['INSPECT'],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[q['id']],'prior_episode_refs':[],'source_form_refs':[]}},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ident,'nondeclarative_cue_ref':q['id']}]
    if phase=='private':
     self.assertTrue(p.get('actual_private_rehearsal_analyst_only'))
+    if plural_early:
+     b,=[b for b in p['historically_possible_lived_affects'] if b['source_kind']=='NONDECLARATIVE_REPRESENTATION' and b.get('plural_affective_objects')]
+     self.assertEqual({q['form_ref'] for q in b['plural_affective_objects']},{ctl['first_aff'],ctl['aff']})
+     self.assertTrue(b['no_new_world_sign_or_proposition']);self.assertIsNone(b['current_cue_ref'])
+     ctl['plural']=stable_id('lived_form_affect',{'actor':aid,'basis':b})
+     if not ctl.get('abstain_early'):
+      cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'Changed sensible relationship','personal_sense':PRIVATE,'course_orientation':'NO_DIRECT_TENDENCY','recruitment_terms':['forged'] if ctl.get('forge_early') else b['cue_terms'][:1]}]
    return {'task':task,'candidates':cs}
   svc=ValidatingSemanticService(CallbackLLMProvider(cb));r=ConstitutiveRuntime(str(db),semantic=svc)
   def w():return r.ledger.world()[1]
@@ -174,17 +185,36 @@ class WholeLife(unittest.TestCase):
      span=min(20,days);r.background(span,processes=[*period_rows,*extra]);days-=span
    provisioned(80);self.assertGreaterEqual(a()['body']['motor'],.2);self.assertLess(a()['body']['language'],.35);self.assertEqual(a()['projects'],[])
    n=NeighborEncounter(r,'visitor',mii_module=mii);n.install_sourcefree_conditions({'grade':'SOURCEFREE_TEST_ONLY','user_conditions':{loc:{'light':'lit','sightline':'unobstructed','hearing':True,'sound_path':'audible','legibility':'readable'} for loc in ('home','workshop','hall')},'actor_conditions':{who:{'facing':'entrance','visual':True,'light':'lit','sightline':'unobstructed','hearing':True,'sound_path':'audible'} for who in r.ledger.actors()}},request_id='geometry')
-   self.assertEqual(n.contribute('enter','MOVE',destination='home')['status'],'PERFORMED');n.contribute('place','PLACE_OBJECT',target_object_ref='tile',destination='shelf');ctl['phase']='first-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'TURN_OBJECT');self.assertTrue(historical_form_standing(a(),a()['forms'][FORM]));self.assertEqual(len(a()['traces']),1)
+   self.assertEqual(n.contribute('enter','MOVE',destination='home')['status'],'PERFORMED');n.contribute('place','PLACE_OBJECT',target_object_ref='tile',destination='shelf');ctl['phase']='first-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'TURN_OBJECT');self.assertTrue(historical_form_standing(a(),a()['forms'][FORM]));self.assertEqual(len(a()['traces']),2 if plural_early else 1)
    ctl['phase']='quiet';self.assertEqual(n.contribute('carry-first','CARRY_OBJECT',target_object_ref='tile',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('turn-other','TURN_OBJECT',target_object_ref='other')['status'],'PERFORMED');self.assertEqual(n.contribute('bring-other','CARRY_OBJECT',target_object_ref='other',destination='home')['status'],'PERFORMED')
-   ctl['phase']='second-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'INSPECT');self.assertTrue(lived_affect_standing(a(),a()['forms'][ctl['aff']]));self.assertEqual(len(a()['traces']),2)
+   ctl['phase']='second-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'INSPECT');self.assertTrue(lived_affect_standing(a(),a()['forms'][ctl['aff']]));self.assertEqual(len(a()['traces']),3 if plural_early else 2)
    if saturate:
     for i in range(13):
      ctl.update(phase='trace-extra',trace_index=i);self.assertEqual(n.independent_actor_beat(aid)['attempt'],'INSPECT')
      ctl['phase']='quiet';req(aid,'REST')
     self.assertEqual(len(a()['traces']),15)
    ctl['phase']='quiet';self.assertEqual(n.contribute('carry-other','CARRY_OBJECT',target_object_ref='other',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('depart','LEAVE')['status'],'PERFORMED');r.step('father');r.step('father');cold()
-   self.assertFalse(w()['neighbor_users']['visitor']['present']);self.assertFalse(offer_private_comparisons(a(),w()['clock'],'home',['WAIT','REST','ORIENT']));self.assertEqual(len(offer_nondeclarative_representations(a(),w()['clock'],'home',['WAIT'])),12 if saturate else 2)
-   wait_for_traces(FORM,ctl['aff']);ctl['phase']='private';self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else 2);self.assertEqual(a()['body']['language'],0);cold()
+   self.assertFalse(w()['neighbor_users']['visitor']['present']);self.assertFalse(offer_private_comparisons(a(),w()['clock'],'home',['WAIT','REST','ORIENT']));self.assertEqual(len(offer_nondeclarative_representations(a(),w()['clock'],'home',['WAIT'])),12 if saturate else (3 if plural_early else 2))
+   wait_for_traces(FORM,ctl['aff']);ctl['phase']='private'
+   if plural_early:
+    parents={f:deepcopy(a()['forms'][f]) for f in (ctl['first_aff'],ctl['aff'])}
+    ctl['forge_early']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
+    with self.assertRaisesRegex(ValueError,'LIVED_AFFECT_UNQUALIFIED_RECRUITMENT_TERMS'):r.step(aid)
+    self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_early']=False
+    ctl['abstain_early']=mode=='early_abstain'
+   self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else (3 if plural_early else 2));self.assertEqual(a()['body']['language'],0);cold()
+   if plural_early:
+    self.assertEqual(a()['memories'],[]);self.assertEqual(a()['projects'],[])
+    for f,parent in parents.items():self.assertEqual(a()['forms'][f],parent)
+    if mode=='early_abstain':self.assertNotIn(ctl['plural'],a()['forms']);return
+    f=a()['forms'][ctl['plural']];self.assertEqual(f['lived_affect']['depth'],2);self.assertTrue(lived_affect_standing(a(),f))
+    for removed in parents:
+     bad=deepcopy(a());bad['traces']=[t for t in bad['traces'] if t.get('nondeclarative_source',{}).get('form_ref')!=removed]
+     self.assertEqual(len(bad['traces']),len(a()['traces'])-1);self.assertFalse(lived_affect_standing(bad,f))
+     for parent in parents:self.assertTrue(lived_affect_standing(bad,bad['forms'][parent]))
+     bad=deepcopy(a());bad['forms'].pop(removed);self.assertFalse(lived_affect_standing(bad,f))
+     for remaining in set(parents)-{removed}:self.assertTrue(lived_affect_standing(bad,bad['forms'][remaining]))
+    print('PREVERBAL_PLURAL',json.dumps({'parents':len(parents),'depth':2,'language':a()['body']['language'],'memories':len(a()['memories']),'projects':len(a()['projects'])}),flush=True)
    # Real independently responsive vocal episodes and embodied elapsed time,
    # using the existing R66 routine and admission rather than assigning language.
    ctl.update(phase='vocal',other=None);self.assertEqual(r.step(aid)['attempt'],'SIGNAL')
@@ -243,4 +273,8 @@ class WholeLife(unittest.TestCase):
     with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
  def test_continuing_child_saturated_trace_history(self):
   with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'saturated','restore',saturate=True)
+ def test_preverbal_plural_affective_formation(self):
+  with tempfile.TemporaryDirectory() as d:
+   for mode in ('restore','early_abstain'):
+    with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,plural_early=True)
 if __name__=='__main__':unittest.main()
