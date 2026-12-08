@@ -1883,6 +1883,43 @@ def _legacy_auxiliary_dependencies(pool, od, fields, response):
     return byfield,groups
 
 
+def _legacy_zero_declaration_answer_transport(row, answer, labels, field):
+    """Conservative view of the authenticated legacy native-literal answer wire.
+
+    The caller has already authenticated exact receipt, row and D-body hashes.
+    No persisted row/body is changed. Only an explicit zero native declaration
+    and exact literal state-role entries are eligible; unknown shapes refuse.
+    """
+    if row.get('uniform_contract') or 'effective_answer_states' not in answer:
+        return row, answer
+    old = _json_value(row.get('native_missing_declarations_json'),field,None)
+    if not (isinstance(old, Mapping) and old.get('kind') == 'none'
+            and type(old.get('record_count')) is int and old['record_count']==0
+            and old.get('numeric_declarations')==[] and old.get('raw_hex')==[]
+            and answer.get('native_missing_declarations')==old
+            and answer.get('literal_native')==labels
+            and isinstance(answer.get('effective_answer_states'),Mapping)
+            and not any(k in answer for k in ('effective_alternatives','special_states','unresolved_alternatives','uniform_answer_projection'))):
+        _fail('RECEIVED_OD_LEGACY_EXACT_ZERO_DECLARATION_OR_ANSWER_HELD',field)
+    row=dict(row);row['native_missing_declarations_json']=json.dumps({'kind':'none','raw_type':0,'values':[]},sort_keys=True,separators=(',',':'))
+    # Existing legacy documentary state roles. The incumbent literal compiler
+    # still controls positive typed rules; unfamiliar roles remain unresolved.
+    positive={'substantive_answer','substantive_mention_indicator','country_local_income_band','country_local_threshold_classification','top_coded_count','substantive_social_media_nonuse','list_total_count'}
+    special={'epistemic_nonresponse','refusal_response_state','inapplicability_recorded_state'}
+    states=answer['effective_answer_states']; av={};sv={};uv={}
+    for key,label in labels.items():
+        entry=states.get(key)
+        if not (isinstance(entry,Mapping) and entry.get('native_literal')==label and isinstance(entry.get('state_role'),str)):
+            _fail('RECEIVED_OD_LEGACY_LITERAL_STATE_MISMATCH',field+':'+key)
+        role=entry['state_role']
+        if role in positive: av[key]={'literal_native_label':label,'legacy_state_role':role}
+        elif role in special: sv[key]={'native':True,'native_declared_missing':False,'effective_label':label,'legacy_state_role':role}
+        else: uv[key]={'literal_native_label':label,'hold':'LEGACY_SOURCE_LOCAL_ROLE_NOT_PROMOTED','legacy_state_role':role}
+    # The original complete answer remains in the authenticated object; this
+    # view supplies only the exact literal partitions consumed below.
+    answer=dict(answer,effective_alternatives=av,special_states=sv,unresolved_alternatives=uv)
+    return row,answer
+
 def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                                     expected_receipt_artifact_sha256,
                                     expected_documentary_codebook_sha256,
@@ -1957,6 +1994,8 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
         need(dbody['native_label_sha256']==canonical_sha256(labels0) and dbody['native_missing_sha256']==canonical_sha256(native_missing)
              and set(dbody['literal_codes'])==set(labels0),'NATIVE_DICTIONARY '+f)
         answer=dbody['answer_space'];need(isinstance(answer,Mapping),'ANSWER_SPACE '+f)
+        # Original row/D identities above are checked before this ephemeral view.
+        row,answer=_legacy_zero_declaration_answer_transport(row,answer,labels0,f)
         # Only exact dictionary dispositions and the existing structured
         # alternative/special-state dictionaries can cause a typed rule change.
         special={}; conflicts=[]; held_labels=[]; qref=None
