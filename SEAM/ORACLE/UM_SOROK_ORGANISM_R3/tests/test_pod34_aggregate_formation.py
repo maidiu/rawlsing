@@ -14,7 +14,7 @@ from um_sorok_organism.types import newborn, blank_world
 
 
 class AggregateFormation(unittest.TestCase):
-    def arm(self, db, *, supported, admit, forged=False, expire=False, contextual=False):
+    def arm(self, db, *, supported, admit, forged=False, expire=False, contextual=False, course_policy=False):
         stage={'action':'SIGNAL','form':False};offers=[]
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary play.'}
@@ -39,7 +39,11 @@ class AggregateFormation(unittest.TestCase):
         service=ValidatingSemanticService(CallbackLLMProvider(policy))
         rt=ConstitutiveRuntime(str(db),semantic=service)
         try:
-            rt.ledger.initialize(blank_world(),[newborn('nadia','Nadia')])
+            world=blank_world()
+            if course_policy:
+                from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY
+                world['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
+            rt.ledger.initialize(world,[newborn('nadia','Nadia')])
             def child():return rt.ledger.actor('nadia')[1]
             def period(op,days,use=True):
                 ref=next(e['id'] for e in child()['power_exercises'] if e['operation']==op and e.get('actor_selected_preproject_exercise'))
@@ -54,6 +58,18 @@ class AggregateFormation(unittest.TestCase):
             stage['action']='PRACTICE';self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
             covered=period('PRACTICE',125-child()['age_days'],supported)
             self.assertEqual(bool(covered['qualified_aggregate_practice_refs']),supported)
+            if course_policy:
+                from um_sorok_organism.ordinary_life import actor_local_period_basis, resolve_actor_period_course
+                world=rt.ledger.world()[1]
+                course=resolve_actor_period_course(world,covered['id'],'nadia')
+                own=actor_local_period_basis(world,child(),covered['id'])
+                self.assertEqual(own['course_ref'],course['id'])
+                self.assertEqual(own['qualified_personal_aggregate_receipt_refs'],covered['qualified_aggregate_practice_refs'])
+                self.assertEqual(course['individual_occurrences'],'UNKNOWN_NOT_RENDERED')
+                severed=copy.deepcopy(child());severed['practice_exposures']=[]
+                self.assertEqual(actor_local_period_basis(world,severed,covered['id'])['qualified_personal_aggregate_receipt_refs'],[])
+                self.assertNotIn('objective_environment_opportunity_refs',own)
+                self.assertNotIn('material_effects',own)
             rt.background(160-child()['age_days'])
             self.assertEqual(child()['forms'],{});self.assertEqual(child()['memories'],[])
             stage.update(action='SING',form=True)
@@ -70,6 +86,8 @@ class AggregateFormation(unittest.TestCase):
             if formed:
                 f=a['forms']['ordinary_play'];basis=f['historical_formation']['aggregate_practice_basis']
                 self.assertEqual(basis['practice_ref'],covered['qualified_aggregate_practice_refs'][0])
+                if course_policy:
+                    self.assertIn(basis['practice_ref'],own['qualified_personal_aggregate_receipt_refs'])
                 self.assertTrue(historical_form_standing(a,f))
                 for field,key in (('practice_exposures','practice_ref'),('power_exercises','anchor_ref'),
                                   ('lived_genesis_episodes','receiving_episode_ref'),('lived_genesis_episodes','prior_episode_ref')):
@@ -114,3 +132,12 @@ class AggregateFormation(unittest.TestCase):
             for contextual,admit in ((True,True),(False,True),(True,False)):
                 with self.subTest(contextual=contextual,admit=admit):
                     self.arm(Path(d)/f'{contextual}-{admit}.db',supported=True,admit=admit,expire=True,contextual=contextual)
+
+    def test_same_material_course_and_personal_formation_after_sign_expiry(self):
+        # Both owner routes refer to the very same actual supported practice,
+        # not two independently scripted histories or a new psyche.
+        with tempfile.TemporaryDirectory() as d:
+            for supported,admit in ((True,True),(True,False),(False,True)):
+                with self.subTest(supported=supported,admit=admit):
+                    self.arm(Path(d)/f'joined-{supported}-{admit}.db',supported=supported,admit=admit,
+                             expire=True,contextual=True,course_policy=True)
