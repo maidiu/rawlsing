@@ -563,6 +563,11 @@ class ExplicitJSONLLMProvider:
         if receipt is not None and self.profile_semantic_demand:
             receipt["semantic_packet_profile"]=_semantic_packet_profile(task,packet)
             receipt["proposed_candidate_count"]=None
+        req=self._compile_actor_wire(task,packet,receipt)
+        return self._interpret_actor_wire(task,packet,req,receipt)
+
+    def _compile_actor_wire(self,task,packet,receipt):
+        """Pure compiler; does not authorize transport or lower a response."""
         instructions=(
             "You are a sourcefree research hypothesis generator for one "
             "historically situated fictional actor. Return ONLY one JSON "
@@ -893,6 +898,48 @@ class ExplicitJSONLLMProvider:
             receipt["instruction_bytes"]=len(instructions.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
         self._record_profile_wire(task,packet,req,receipt)
+        return req
+
+    def inspect_actor_wire(self,task,packet,*,diagnostic_max_source_bytes):
+        """Local read-only exact representation accounting, not preflight approval.
+
+        The existing 128000-byte raw operational guard remains authoritative.
+        This method never dispatches, lowers, reserves a budget, records usage,
+        returns prompt text, changes actor state, or issues an eligible packet.
+        The separate explicit diagnostic bound limits local compilation work.
+        """
+        if task not in _ALLOWED or type(packet) is not dict:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_INPUT")
+        if type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_BOUND")
+        raw=canonical(packet);size=len(raw.encode("utf-8"))
+        if size>diagnostic_max_source_bytes:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_SOURCE_LIMIT")
+        req=self._compile_actor_wire(task,packet,None)
+        body=json.loads(req["messages"][-1]["content"])
+        if task=="actor_attempt":
+            restored=expand_actor_wire_request(body)
+        else:
+            restored={"task":task,"actor_source_packet":_expand_structured_fields(task,
+                _expand_exact_aliases(task,body["actor_source_packet"],body.get("same_call_exact_aliases",{})),
+                body.get("reconstructed_fields",{}))}
+            if set(body)-{"task","actor_source_packet","same_call_exact_aliases","reconstructed_fields"} or body.get("task")!=task:
+                raise ValueError("ACTOR_WIRE_DIAGNOSTIC_SHAPE")
+        if canonical(restored)!=canonical({"task":task,"actor_source_packet":packet}):
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_NOT_REVERSIBLE")
+        from .wire_economy import wire_attribution
+        from .types import digest
+        return {"grade":"LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION",
+                "task":task,"source_packet_bytes":size,"source_packet_sha256":digest(packet),
+                "raw_operational_limit_bytes":128000,
+                "raw_operational_guard":"REFUSED" if size>128000 else "WITHIN_RAW_BOUND_ONLY",
+                "diagnostic_source_limit_bytes":diagnostic_max_source_bytes,
+                "exact_user_body_bytes":len(canonical(body).encode("utf-8")),
+                "exact_wire_sha256":digest(req),"wire_attribution":wire_attribution(req),
+                "semantic_packet_profile":_semantic_packet_profile(task,packet),
+                "transport_attempts":0,"provider_token_or_budget_qualification":"NOT_EVALUATED"}
+
+    def _interpret_actor_wire(self,task,packet,req,receipt):
         result=self._dispatch_wire(req,receipt)
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
