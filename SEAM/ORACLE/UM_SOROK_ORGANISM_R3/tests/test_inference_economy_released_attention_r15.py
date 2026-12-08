@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.live_psychological_llm import expand_actor_wire_request
 from um_sorok_organism.live_psychological_llm import (
     ExplicitJSONLLMProvider, _expand_exact_aliases, _expand_structured_fields)
 from um_sorok_organism.types import canonical, digest
@@ -30,10 +31,11 @@ class ReleasedAttentionEconomyR15(unittest.TestCase):
         def factory(cb):
             def transport(req):
                 body=json.loads(req["messages"][1]["content"]); task=body["task"]
-                packet=_expand_exact_aliases(task,body["actor_source_packet"],
-                                             body.get("same_call_exact_aliases",{}))
-                packet=_expand_structured_fields(task,packet,
-                                                body.get("reconstructed_fields",{}))
+                if task in ("actor_attempt","development"):
+                    packet=expand_actor_wire_request(body)["actor_source_packet"]
+                else:
+                    packet=_expand_exact_aliases(task,body["actor_source_packet"],body.get("same_call_exact_aliases",{}))
+                    packet=_expand_structured_fields(task,packet,body.get("reconstructed_fields",{}))
                 if task=="development":
                     selected=packet["selected_constitution"]
                     history=packet["historical_psychodynamic_context"]
