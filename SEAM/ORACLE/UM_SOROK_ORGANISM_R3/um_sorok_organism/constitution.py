@@ -413,7 +413,8 @@ def compose(constitution,access,limit=50):
         # particular social field, before lexical cue matching. The source
         # check above already requires independently accessible co-presence.
         work_care=(f.get('historical_formation') or {}).get('work_care_basis')
-        if work_care or match & (cues|project_tags) or f.get('always_recruitable'):
+        from .historical_formation import inhabited_aggregate_context
+        if work_care or match & (cues|project_tags) or f.get('always_recruitable') or inhabited_aggregate_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -518,7 +519,12 @@ def compose(constitution,access,limit=50):
                 **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
                    if 'affective_motif_objects' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
+    from .historical_formation import inhabited_aggregate_context
     for fid,f in active.items():
+        if inhabited_aggregate_context(f,access):
+            currents.append({'kind':'HISTORICALLY_INHABITED_ORDINARY_CONTEXT','ref':fid,
+                'aggregate_practice_basis_ref':f['historical_formation']['aggregate_practice_basis']['id'],
+                'no_present_repetition_of_origin_sign_required':True,'not_actor_conscious_reason':True,'grade':GRADE})
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
             currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
                 'ref':fid,'basis_ref':basis['id'],'not_actor_conscious_intent':True,

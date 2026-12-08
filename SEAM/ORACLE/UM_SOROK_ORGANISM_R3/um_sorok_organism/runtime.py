@@ -25,7 +25,7 @@ from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
-from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters
+from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters, possible_aggregate_practice_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
@@ -1962,6 +1962,8 @@ class ConstitutiveRuntime:
                     if (coregulation_sources:=possible_exercised_coregulation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_affect_sources':affect_sources}
                     if (affect_sources:=possible_exercised_affect_sources(actors[aid],experience,objective_ref)) else {}),
+                **({'historically_possible_aggregate_practice_formations':aggregate_sources}
+                    if (aggregate_sources:=possible_aggregate_practice_formations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}

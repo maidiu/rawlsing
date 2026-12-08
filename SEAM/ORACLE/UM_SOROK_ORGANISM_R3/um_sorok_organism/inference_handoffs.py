@@ -634,6 +634,8 @@ def prompt(profile, task, packet, incumbent):
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
+    if task=="development" and packet.get("historically_possible_aggregate_practice_formations"):
+        incumbent+=("\nAGGREGATE LIVED PRACTICE: optional full native ADD_FORM (candidate wrapper when indexed) using formation_basis.aggregate_practice_basis_ref from the actual current offer, its prior_episode_ref in prior_episode_refs and current_sign_ref in cue_refs. Use exact local scope and actually exercised receiving operation. Optional aggregate_recruitment_mode INHABITED_LOCAL_CONTEXT allows later local recruitment without repetition of the original sign; default SITUATED_SIGN is sign-bound. No automatic motive, recalled microepisode, skill, access or compulsory formation. No indexed construct is introduced for this source; use the complete native candidate, or abstain.")
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
     incumbent+=exercised_power_instructions(task,packet,indexed=development_scaffold)
     incumbent+=lived_relational_instructions(task,packet,indexed=development_scaffold)
