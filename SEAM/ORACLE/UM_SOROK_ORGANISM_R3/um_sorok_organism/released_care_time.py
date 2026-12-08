@@ -47,16 +47,31 @@ def qualify_contingent_courses(world,actors,baseline,contingent,hours,start,days
     # The candidate cannot also be a delegated provider: no circular funding
     # of its own time by altering the reserve that makes the release possible.
     providers={p['actor'] for p in baseline if p.get('managed_dependent_care_grant_ref') and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE'}
-    admitted=[];denied=[];rows=[];groups={}
-    for i,p,lived,dose in contingent:groups.setdefault(p['actor'],[]).append(p)
+    # Ordinary counterparts spend their own available hours. If any member
+    # cannot stand, withhold the complete particular group, not a solo proxy.
+    rejected=set();groups={};ordinary={};by_group={}
     for i,p,lived,dose in contingent:
-        a=p['actor'];row=_row(p,releases,start,days,groups[a])
-        if row is None or a in providers:
+        if p.get('contingent_on_guardian_release'):groups.setdefault(p['actor'],[]).append(p)
+        else:ordinary[p['actor']]=ordinary.get(p['actor'],0.)+dose
+        if p.get('plural_routine_group_ref'):by_group.setdefault(p['plural_routine_group_ref'],[]).append(i)
+    for i,p,lived,dose in contingent:
+        a=p['actor']
+        if a in providers or (p.get('contingent_on_guardian_release') and _row(p,releases,start,days,groups[a]) is None) or hours.get(a,0)+ordinary.get(a,0)>ceiling+1e-9:
+            rejected.add(i)
+    for members in by_group.values():
+        if rejected.intersection(members):rejected.update(members)
+    surviving={}
+    for i,p,_,_ in contingent:
+        if i not in rejected and p.get('contingent_on_guardian_release'):surviving.setdefault(p['actor'],[]).append(p)
+    admitted=[];denied=[];rows=[]
+    for i,p,lived,dose in contingent:
+        if i in rejected:
             denied.append((i,p,'ACTUAL_GUARDIAN_RELEASE_INSUFFICIENT'));continue
-        # Every independently proposed course must fit the same finite pool.
-        # If the whole set does not fit, withhold it rather than prioritize.
-        if hours.get(a,0)>ceiling+1e-9:raise ValueError('GUARDIAN_RELEASE_BASELINE_OVERBOOKED')
-        admitted.append((i,p,lived,dose));rows.append(row)
+        if p.get('contingent_on_guardian_release'):
+            row=_row(p,releases,start,days,surviving[p['actor']])
+            if row is None:raise ValueError('GUARDIAN_RELEASE_ACTUAL_TIME_UNAVAILABLE')
+            rows.append(row)
+        admitted.append((i,p,lived,dose))
     return admitted,rows,denied
 
 
@@ -102,6 +117,12 @@ def release_time_use_history(world):
                     or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
                     or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
             if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                if p.get('mode')=='PLURAL_COMPONENT_PRACTICE':
+                    from .ordinary_life import resolve_plural_practice_application
+                    actual=resolve_plural_practice_application(world,period['id'],ref)
+                    if actual is None or source.get('evidence_class')!=LIVED_CLASS or p.get('operation')!='SING':raise ValueError('GUARDIAN_TIME_USE_ACTUAL_PLURAL_COURSE')
+                    if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
+                    out[q['id']]=q;continue
                 if p.get('mode')!='SOLO_COMPONENT_PRACTICE' or p.get('operation') not in ('SING','PRACTICE'):raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
                 claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==q['course_claim_ref']]
                 doses=[d for d in period['supported_practice_doses'] if d['own_reserve_claim_ref']==q['course_claim_ref']]
