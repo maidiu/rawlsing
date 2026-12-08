@@ -66,36 +66,50 @@ def elect_prospective_courses(world,actor,days,semantic):
     return rows,receipt
 
 
+def lived_election_roster(world,actors):
+    """World-derived entry roster, not a choice or proof of current eligibility.
+
+    Include active historical windows even when the course will be inhibited,
+    paused, misplaced, or too short for this period. Those are reasons not to
+    issue an option, not authority to replace it with an authored envelope.
+    """
+    from .routine_sources import LIVED_CLASS
+    now=world['clock'];roster=set()
+    for q in world.get('routine_source_registry',{}).values():
+        if q.get('evidence_class')!=LIVED_CLASS or not q['from_clock']<=now<q['through_clock']:continue
+        aid=q['actor']
+        if aid not in actors:raise ValueError('PROSPECTIVE_LIVED_ACTOR_MISSING')
+        roster.add(aid)
+    return sorted(roster)
+
+
 def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
     """One immutable entry cut; other actors' choices never enter a packet."""
+    from .routine_sources import LIVED_CLASS
+    if actor_ids=='ALL_LIVED':actor_ids=lived_election_roster(world,actors)
     if type(actor_ids) is not list or len(actor_ids)>16 or any(type(a) is not str or a not in actors for a in actor_ids) or len(set(actor_ids))!=len(actor_ids):raise ValueError('PROSPECTIVE_INVALID_ACTORS')
     rows=copy(baseline or []);receipts=[];sources={p['source_ref'] for p in rows}
-    # Receive AG89/AG90: the semantic entry cannot accept a caller's already
-    # elected or raw release-contingent course, even with an empty roster.
-    # The separate explicitly authored historical entry remains available.
+    # The semantic entry cannot receive caller-supplied election authority.
     election_fields={'contingent_on_guardian_release','release_course_option_ref',
         'company_course_option_ref','ordinary_own_course_option_ref',
         'release_course_election_basis','company_course_election_basis',
         'ordinary_own_course_election_basis'}
     if any(election_fields.intersection(p) for p in rows):
         raise ValueError('PROSPECTIVE_BASELINE_EXTERNAL_ELECTION_AUTHORITY')
+    # Preflight every electing actor before *any* provider request. Inhibited
+    # or otherwise unissued active acquired sources remain in their domain.
+    now=world['clock'];registry=world.get('routine_source_registry',{})
     for aid in sorted(actor_ids):
-        chosen,receipt=elect_prospective_courses(world,actors[aid],days,semantic)
-        # Externally authored baseline may still model care and obligations.
-        # It cannot supply a policy-issued course for the electing actor.
-        issued_sources={q['option']['source_ref'] for q in receipt['issued_options']}
-        # Also reject externally supplied eligible but inhibited course sources.
-        issued_sources.update(q['source_ref'] for q in release_course_options(world,actors[aid],days)+company_course_options(world,actors[aid],days)+ordinary_own_course_options(world,actors[aid],days))
-        if any(p['actor']==aid and p['source_ref'] in issued_sources for p in rows):raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_POLICY_DOMAIN')
-        # In the new independently elected care domain, a separately authored
-        # envelope must not replace the same particular acquired caregiver
-        # course merely because its source ID differs or it was inhibited.
-        from .routine_sources import LIVED_CLASS
-        care_slots={(q['location'],q['process'].get('recipient')) for q in world.get('routine_source_registry',{}).values()
-            if q.get('evidence_class')==LIVED_CLASS and q.get('actor')==aid and q.get('kind')=='QUALIFIED_REPRODUCTIVE_CARE'
-            and q['from_clock']<=world['clock']<q['through_clock'] and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
+        own=[q for q in registry.values() if q.get('evidence_class')==LIVED_CLASS and q.get('actor')==aid
+             and q['from_clock']<=now<q['through_clock']]
+        own_refs={q['id'] for q in own}
+        if any(p['actor']==aid and p['source_ref'] in own_refs for p in rows):raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_POLICY_DOMAIN')
+        care_slots={(q['location'],q['process'].get('recipient')) for q in own if q.get('kind')=='QUALIFIED_REPRODUCTIVE_CARE'
+                    and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
         if any(p['actor']==aid and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE' and (p['location'],p.get('recipient')) in care_slots for p in rows):
             raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT')
+    for aid in sorted(actor_ids):
+        chosen,receipt=elect_prospective_courses(world,actors[aid],days,semantic)
         for p in chosen:
             if p['source_ref'] in sources:raise ValueError('PROSPECTIVE_DUPLICATE_SOURCE')
             sources.add(p['source_ref']);rows.append(p)
