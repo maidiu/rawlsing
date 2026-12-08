@@ -1,0 +1,27 @@
+name: SRC34 indexed parent transfer
+on:
+  push:
+    branches: ['agent/golddust-src34-indexed-parent-transfer-20261208']
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1924499ef52403a0f331b8aff9b7c7eff99bf1e2
+          sparse-checkout: rawlsing_next/source_configuration/data/SRC34/SRC34.source.config.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Verify exact existing indexed parent
+        run: |
+          mkdir export
+          cp rawlsing_next/source_configuration/data/SRC34/SRC34.source.config.json export/SRC34.parent.json
+          echo 'cf919f86a22e6dc576fa3700ccb68ac9239f5e74dfd2ab38fd2a2c4fd23c2597  export/SRC34.parent.json' | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SRC34-exact-indexed-R157-parent
+          path: export/SRC34.parent.json
+          retention-days: 3
