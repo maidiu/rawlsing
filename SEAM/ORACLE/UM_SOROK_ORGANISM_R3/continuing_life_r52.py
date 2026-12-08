@@ -236,6 +236,76 @@ class ContinuingLife:
                     return session.continue_independent(interval_origin=origin)
             return self.execute(s,"ABSENT_INDEPENDENT_BEAT",work)
 
+    def ordinary_absent_interval(self,target_clock,*,period_ref=None):
+        """One native aggregate segment of a continuing acquired life.
+
+        Explicit research resolution choice, not a visitor command, inferred
+        actor choice, replacement for detailed life, or automatic cheapness
+        criterion. Reuse the native dynamic routine registry, joint allocator,
+        temporal boundaries and mixed-history owner. No semantic provider may
+        be invoked in this operation; a due detailed occasion remains due.
+        """
+        from um_sorok_organism.continuity_clock import MAX_HORIZON,next_discontinuity
+        from um_sorok_organism.routine_sources import acquired_routine_processes
+        with self.lock():
+            s=self.ready("LIVE")
+            require(not self.present(),"LIFE_USE_PRESENT_OWNER")
+            require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
+            w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
+            require(type(target_clock) is int and 0<target_clock-clock<=MAX_HORIZON,
+                    "LIFE_ORDINARY_INTERVAL_HORIZON")
+            catalog=self.config["period_catalog"]
+            require((period_ref is None and not catalog) or
+                    (type(period_ref) is str and period_ref in catalog),
+                    "LIFE_ORDINARY_EXPLICIT_PERIOD_SOURCE_REQUIRED")
+            processes=detached(catalog[period_ref]) if period_ref is not None else []
+            # A due birth/actor occasion belongs to the native detailed owner,
+            # not to this model-free lane. Do not call a provider to decide.
+            due=next_discontinuity(w,self.rt.ledger.actors(),target_clock-clock)
+            if due and due["at"]==clock:
+                return {"status":"AT_NATIVE_DISCONTINUITY","clock":clock,
+                        "discontinuity":detached(due),"remote_calls":0,
+                        "native_state_unchanged":True,"grade":GRADE}
+            refs=[p["source_ref"] for p in acquired_routine_processes(w)
+                  if w["routine_source_registry"][p["source_ref"]]["from_clock"]<=clock]
+            require(bool(refs),"LIFE_NO_CURRENT_ACQUIRED_ROUTINE_SOURCE")
+            # Source presence does NOT guarantee exercise. The actual allocator
+            # can withhold for standing, revision, material, body, reciprocal
+            # or time constraints. Do not replace those distinctions with a
+            # script or preclassify a person as requiring no novelty.
+            def work(_):
+                class NoInference:
+                    def proposal(self,*args,**kwargs):
+                        raise RecursionRefusal("LIFE_ORDINARY_UNEXPECTED_SEMANTIC_TASK")
+                old=self.rt.semantic;self.rt.semantic=NoInference()
+                try:
+                    actual=self.rt.continue_mixed_history(target_clock,
+                        cadence_origin=clock,ordinary_span=target_clock-clock,
+                        detail_beats=1,max_segments=1,period_processes=processes)
+                finally:self.rt.semantic=old
+                segments=actual["segments"]
+                require(len(segments)==1 and
+                        segments[0]["kind"]=="QUALIFIED_ORDINARY_INTERVAL" and
+                        actual["ordinary_intervals"]==1 and
+                        actual["independent_actor_beats"]==0 and
+                        actual["conditional_births"]==0,
+                        "LIFE_ORDINARY_UNEXPECTED_NATIVE_TRANSITION")
+                event=self.rt.ledger.latest_event()
+                require(event["kind"]=="COMPRESSED_ORDINARY_LIFE" and
+                        event["id"]==segments[0]["receipt"] and
+                        event["clock"]==actual["actual_modeled_clock"],
+                        "LIFE_ORDINARY_NATIVE_RECEIPT_MISMATCH")
+                return {"status":"ORDINARY_SEGMENT_RETURNED","requested_clock":target_clock,
+                        "actual_clock":event["clock"],"native_receipt":event["id"],
+                        "native_chain_hash":event["chain_hash"],
+                        "source_refs":segments[0]["source_refs"],
+                        "acquired_sources_at_start":refs,
+                        "discontinuity":segments[0]["discontinuity"],
+                        "native_continuation":actual,
+                        "remote_calls":0,"not_individual_microevents_or_actor_self_report":True,
+                        "not_matched_quality_or_lifetime_economics":True,"grade":GRADE}
+            return self.execute(s,"ABSENT_ACQUIRED_ORDINARY_INTERVAL",work)
+
     def resume_history(self):
         with self.lock():
             s=self.ready("LIVE")
