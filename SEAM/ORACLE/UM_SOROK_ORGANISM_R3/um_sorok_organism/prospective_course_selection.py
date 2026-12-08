@@ -78,6 +78,15 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
         # Also reject externally supplied eligible but inhibited course sources.
         issued_sources.update(q['source_ref'] for q in release_course_options(world,actors[aid],days)+company_course_options(world,actors[aid],days)+ordinary_own_course_options(world,actors[aid],days))
         if any(p['actor']==aid and p['source_ref'] in issued_sources for p in rows):raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_POLICY_DOMAIN')
+        # In the new independently elected care domain, a separately authored
+        # envelope must not replace the same particular acquired caregiver
+        # course merely because its source ID differs or it was inhibited.
+        from .routine_sources import LIVED_CLASS
+        care_slots={(q['location'],q['process'].get('recipient')) for q in world.get('routine_source_registry',{}).values()
+            if q.get('evidence_class')==LIVED_CLASS and q.get('actor')==aid and q.get('kind')=='QUALIFIED_REPRODUCTIVE_CARE'
+            and q['from_clock']<=world['clock']<q['through_clock'] and not q['process'].get('coactivity_partner') and not q['process'].get('coactivity_group')}
+        if any(p['actor']==aid and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE' and (p['location'],p.get('recipient')) in care_slots for p in rows):
+            raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_ACQUIRED_CARE_SLOT')
         for p in chosen:
             if p['source_ref'] in sources:raise ValueError('PROSPECTIVE_DUPLICATE_SOURCE')
             sources.add(p['source_ref']);rows.append(p)

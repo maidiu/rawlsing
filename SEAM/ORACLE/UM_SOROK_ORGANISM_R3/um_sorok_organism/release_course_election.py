@@ -82,7 +82,9 @@ def _course_options(world,actor,days,*,received=None,ordinary_own=False):
         company=_known_company(p)
         if received is None and not ordinary_own and not company:continue
         if ordinary_own and company:continue
-        if kind not in (REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR','QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE','QUALIFIED_MATERIAL_FEEDING'):continue
+        supported_kinds=(REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR','QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE','QUALIFIED_MATERIAL_FEEDING')
+        if ordinary_own:supported_kinds+=('QUALIFIED_REPRODUCTIVE_CARE',)
+        if kind not in supported_kinds:continue
         if company:
             if kind!='QUALIFIED_ROUTINE_PRACTICE' or p.get('mode') not in ('RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE') or op!='SING':continue
         elif kind=='QUALIFIED_ROUTINE_PRACTICE' and (p.get('mode')!='SOLO_COMPONENT_PRACTICE' or op not in ('SING','PRACTICE')):continue
