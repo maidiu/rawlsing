@@ -21,11 +21,15 @@ def contact_policy(world,site):
 
 
 def _actual_care(world,event,site):
-    if (event.get('action')!='CARE' or event.get('status')!='PERFORMED' or event.get('outcome')!='CARE_GIVEN'):return None
+    if event.get('status')!='PERFORMED':return None
+    direct=event.get('action')=='CARE' and event.get('outcome')=='CARE_GIVEN'
+    responsive=(event.get('action')=='SIGNAL' and event.get('outcome')=='JOINT_ACTIVITY_PERFORMED'
+                and event.get('coactor_action')=='CARE' and event.get('coactor')==event.get('target'))
+    if not (direct or responsive):return None
     rows=[r for r in world.get('social_reproductive_labor',[]) if r['id']==event.get('social_reproductive_labor_ref')]
     if len(rows)!=1:raise ValueError('CARE_CONTACT_MISSING_ACTUAL_LABOR')
-    row=rows[0];giver=event['actor'];recipient=event['target'];t=event['clock']
-    if (row['settlement_kind']!='DIRECT_CARE' or (row['giver'],row['recipient'],row['clock'],row['site'])!=(giver,recipient,t,site)
+    row=rows[0];giver=event['actor'] if direct else event['coactor'];recipient=event['target'] if direct else event['actor'];t=event['clock']
+    if (row['settlement_kind']!=('DIRECT_CARE' if direct else 'CONTINGENT_RESPONSE') or (row['giver'],row['recipient'],row['clock'],row['site'])!=(giver,recipient,t,site)
         or row['id']!=stable_id('care_work',{'giver':giver,'recipient':recipient,'clock':t,'location':site})):
         raise ValueError('CARE_CONTACT_DIVERGENT_ACTUAL_LABOR')
     return row
@@ -54,9 +58,11 @@ def project_direct_contact(world,actor,cue,site,*,at=None):
         or cue.get('threshold')!=q['threshold'] or cue.get('care_contact_policy_digest')!=digest(q)
         or cue.get('contact_quality')!=q['quality'] or cue.get('tags')!=['bodily_contact','contact_quality:'+q['quality']]
         or cue.get('description')!='Bodily contact: '+q['quality']+'.'):return None
-    actual=[e for e in world['public_history'] if e.get('action')=='CARE' and e.get('clock')==t and e.get('status')=='PERFORMED'
-            and e.get('actor')==cue.get('source_actor') and e.get('target')==a and e.get('social_reproductive_labor_ref')==cue.get('care_contact_labor_ref')]
-    if len(actual)!=1 or _actual_care(world,actual[0],site) is None:return None
+    actual=[e for e in world['public_history'] if e.get('clock')==t and e.get('status')=='PERFORMED'
+            and e.get('social_reproductive_labor_ref')==cue.get('care_contact_labor_ref')]
+    if len(actual)!=1:return None
+    row=_actual_care(world,actual[0],site)
+    if row is None or (row['giver'],row['recipient'])!=(cue.get('source_actor'),a):return None
     matches=[(i,c) for i,c in enumerate(world['cues']) if c.get('care_contact_labor_ref')==cue['care_contact_labor_ref']]
     if len(matches)!=1 or matches[0][1]!=cue:return None
     i=matches[0][0]
@@ -71,12 +77,13 @@ def _own_contact_receipt(owner,cue):
     """Exact received event and bodily participation, not merely access."""
     a=owner['id'] if isinstance(owner,dict) else owner.actor
     def get(name):return owner.get(name,[]) if isinstance(owner,dict) else getattr(owner,name,[])
-    paths=[p for p in get('evidence_paths') if cue['id'] in p.get('received_cue_refs',[]) and p.get('own_action')=='RECEIVED_CARE']
+    paths=[p for p in get('evidence_paths') if cue['id'] in p.get('received_cue_refs',[]) and p.get('own_action') in ('RECEIVED_CARE','SIGNAL')]
     if len(paths)!=1:return False
-    p=paths[0];parts=[r for r in get('participation_history') if r.get('actor')==a and r.get('event_ref')==p['event'] and r.get('experience_ref')==p['experience_ref']
-        and r.get('experienced_clock')==cue['clock'] and r.get('own_attempted_operation') is None and r.get('felt_effect_grade')=='SOMATIC_CARE_CANDIDATE'
+    p=paths[0];operation='SIGNAL' if p['own_action']=='SIGNAL' else None
+    parts=[r for r in get('participation_history') if r.get('actor')==a and r.get('event_ref')==p['event'] and r.get('experience_ref')==p['experience_ref']
+        and r.get('experienced_clock')==cue['clock'] and r.get('own_attempted_operation')==operation and r.get('own_status')==('PERFORMED' if operation else 'OBSERVED') and r.get('felt_effect_grade')=='SOMATIC_CARE_CANDIDATE'
         and cue['id'] in r.get('received_cue_refs',[])]
-    return len(parts)==1 and parts[0]['id']==stable_id('participation',{'actor':a,'event':p['event'],'experience':p['experience_ref'],'operation':None})
+    return len(parts)==1 and parts[0]['id']==stable_id('participation',{'actor':a,'event':p['event'],'experience':p['experience_ref'],'operation':operation})
 
 
 def response_ref(actor,cue):return stable_id('care_contact_response',{'actor':actor,'contact':cue['id'],'clock':cue['clock']})
