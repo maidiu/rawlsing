@@ -70,6 +70,15 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
     """One immutable entry cut; other actors' choices never enter a packet."""
     if type(actor_ids) is not list or len(actor_ids)>16 or any(type(a) is not str or a not in actors for a in actor_ids) or len(set(actor_ids))!=len(actor_ids):raise ValueError('PROSPECTIVE_INVALID_ACTORS')
     rows=copy(baseline or []);receipts=[];sources={p['source_ref'] for p in rows}
+    # Receive AG89/AG90: the semantic entry cannot accept a caller's already
+    # elected or raw release-contingent course, even with an empty roster.
+    # The separate explicitly authored historical entry remains available.
+    election_fields={'contingent_on_guardian_release','release_course_option_ref',
+        'company_course_option_ref','ordinary_own_course_option_ref',
+        'release_course_election_basis','company_course_election_basis',
+        'ordinary_own_course_election_basis'}
+    if any(election_fields.intersection(p) for p in rows):
+        raise ValueError('PROSPECTIVE_BASELINE_EXTERNAL_ELECTION_AUTHORITY')
     for aid in sorted(actor_ids):
         chosen,receipt=elect_prospective_courses(world,actors[aid],days,semantic)
         # Externally authored baseline may still model care and obligations.
