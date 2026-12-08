@@ -1013,17 +1013,37 @@ def _nondeclarative_capacity(body):
                and body[k]>=v for k,v in (('sensor',.12),('motor',.08),('regulation',.05),('rest',.12)))
 
 
-def nondeclarative_trace_source(owner,trace,form_ref,cue_ref):
+def nondeclarative_trace_source(owner,trace,form_ref,cue_ref,representation_ref=None):
     from .expectation_afterlife import _lived_receipt,_lived_owner
     from .historical_formation import historical_form_standing
     a=_lived_owner(owner);orig=trace.get('origin',[])
     if (trace.get('status')!='NONDECLARATIVE' or trace.get('content')!='' or trace.get('cue_terms')!=[]
-            or len(orig)!=1 or type(cue_ref) is not str or type(form_ref) is not str):return None
+            or len(orig)!=1 or type(form_ref) is not str
+            or (type(cue_ref) is not str if representation_ref is None else (cue_ref is not None or type(representation_ref) is not str))):return None
     f=a['forms'].get(form_ref)
     if not f or f.get('origin')!=orig or not historical_form_standing(a,f):return None
     receipt=_lived_receipt(a,orig[0],trace.get('experience'))
     if not receipt:return None
     path,ep=receipt
+    if representation_ref is not None:
+        # A further actual private formation may itself leave a trace. Its
+        # material is the qualified selected historical interval, not a new
+        # outward cue or an infant autobiographical statement.
+        from .expectation_afterlife import _nondeclarative_record
+        affect=f.get('lived_affect') or {};b=affect.get('basis',{})
+        r=_nondeclarative_record(a,representation_ref)
+        if (not r or b.get('source_kind')!='NONDECLARATIVE_REPRESENTATION'
+                or b.get('private_comparison_ref')!=representation_ref or b.get('representation_digest')!=digest(r)
+                or b.get('current_event_ref')!=orig[0] or b.get('current_experience_ref')!=trace.get('experience')
+                or b.get('current_cue_ref') is not None or not b.get('no_new_world_sign_or_proposition')
+                or r.get('event_ref')!=orig[0] or r.get('experience_ref')!=trace.get('experience')
+                or r.get('clock')!=ep['clock'] or not f.get('cues')):return None
+        return {'actor':a['id'],'trace_ref':trace['id'],'form_ref':form_ref,'event_ref':orig[0],
+            'experience_ref':trace['experience'],'clock':ep['clock'],'location':ep['location'],
+            'cue_ref':None,'private_representation_ref':representation_ref,'representation_digest':digest(r),
+            'path_digest':digest(path),'episode_digest':digest(ep),'form_source_digest':digest(affect),
+            'analyst_source_terms_not_actor_words':copy(f['cues']),'source_kind':'TYPED_AFFECT',
+            'not_verified_memory_or_proposition':True}
     if cue_ref not in path.get('received_cue_refs',[]) or cue_ref not in ep.get('received_sign_refs',[]):return None
     rows=[q for q in path.get('lived_affect_signs_analytic_only',[]) if q['ref']==cue_ref]
     if len(rows)!=1 or rows[0].get('kind') in ('coactor_present','material_object_present','visitor_vocal_partner','public_notice_visible'):return None
@@ -1044,10 +1064,10 @@ def nondeclarative_trace_source(owner,trace,form_ref,cue_ref):
 
 
 def qualify_nondeclarative_trace(actor,entry,candidate):
-    if (set(candidate)-{'kind','cue_terms','content','nondeclarative_form_ref','nondeclarative_cue_ref'}
+    if (set(candidate)-{'kind','cue_terms','content','nondeclarative_form_ref','nondeclarative_cue_ref','nondeclarative_representation_ref'}
             or candidate.get('kind')!='TRACE' or not _nondeclarative_capacity(actor['body'])):
         raise ValueError('NONDECLARATIVE_TRACE_FIELDS_OR_BODY')
-    source=nondeclarative_trace_source(actor,entry,candidate.get('nondeclarative_form_ref'),candidate.get('nondeclarative_cue_ref'))
+    source=nondeclarative_trace_source(actor,entry,candidate.get('nondeclarative_form_ref'),candidate.get('nondeclarative_cue_ref'),candidate.get('nondeclarative_representation_ref'))
     if not source:raise ValueError('NONDECLARATIVE_TRACE_UNQUALIFIED_RECEIPT')
     if any(all(t.get('nondeclarative_source',{}).get(k)==source[k] for k in ('event_ref','form_ref','cue_ref')) for t in actor.get('traces',[])):
         raise ValueError('NONDECLARATIVE_TRACE_DUPLICATE')
@@ -1057,7 +1077,7 @@ def qualify_nondeclarative_trace(actor,entry,candidate):
 def _nondeclarative_source_standing(owner,source):
     from .expectation_afterlife import _lived_owner
     a=_lived_owner(owner);rows=[t for t in a.get('traces',[]) if t.get('id')==source.get('trace_ref')]
-    return len(rows)==1 and rows[0].get('nondeclarative_source')==source and nondeclarative_trace_source(a,rows[0],source.get('form_ref'),source.get('cue_ref'))==source
+    return len(rows)==1 and rows[0].get('nondeclarative_source')==source and nondeclarative_trace_source(a,rows[0],source.get('form_ref'),source.get('cue_ref'),source.get('private_representation_ref'))==source
 
 
 def offer_nondeclarative_representations(actor,clock,location,operations,*,body=None):

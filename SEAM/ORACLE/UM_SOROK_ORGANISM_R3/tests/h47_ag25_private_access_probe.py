@@ -69,9 +69,9 @@ class WholeLife(unittest.TestCase):
      return pick(task,p,'MARK_OBJECT','fifth','circle') if LATER in active and mode!='voluntary_wait' else {'task':task,'action':'WAIT'}
     if phase=='first-play':return pick(task,p,'TURN_OBJECT','tile')
     if phase in ('second-play','trace-extra'):return pick(task,p,'INSPECT','other')
-    if phase=='private':
+    if phase in ('private','private-next'):
      self.assertLess(p['actor']['body']['language'],.35);self.assertFalse(p.get('private_comparison_options'));self.assertFalse(p.get('private_rehearsal_options'))
-     rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==ctl['aff']];other=[q for q in rows if q['source']['form_ref']==(ctl['first_aff'] if plural_early else FORM)];self.assertEqual(len(prim),1,rows);self.assertEqual(len(other),1,rows)
+     rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==(ctl['plural'] if phase=='private-next' else ctl['aff'])];other=[q for q in rows if q['source']['form_ref']==(ctl['first_aff'] if plural_early else FORM)];self.assertEqual(len(prim),1,rows);self.assertEqual(len(other),1,rows)
      self.assertFalse(any(c.get('material_object_ref') in ('tile','other') for c in p['accessible']['cues']))
      if False:return {'task':task,'action':'WAIT'}
      return {'task':task,'action':'WAIT','nondeclarative_rehearsal_id':'forged' if ctl.get('forge') else prim[0]['rehearsal_id'],**({'nondeclarative_companion_id':other[0]['rehearsal_id']} if mode!='single' else {})}
@@ -124,15 +124,16 @@ class WholeLife(unittest.TestCase):
     q,=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_inspect' and c.get('source_actor')==aid]
     ident='additional-sensible-occasion-'+str(ctl['trace_index'])
     cs=[{'kind':'ADD_FORM','form':{'id':ident,'kind':'MEDIATOR','content':'A particular further encounter with this surface','cues':[TERM],'enables':['INSPECT'],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[q['id']],'prior_episode_refs':[],'source_form_refs':[]}},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ident,'nondeclarative_cue_ref':q['id']}]
-   if phase=='private':
+   if phase in ('private','private-next'):
     self.assertTrue(p.get('actual_private_rehearsal_analyst_only'))
     if plural_early:
      b,=[b for b in p['historically_possible_lived_affects'] if b['source_kind']=='NONDECLARATIVE_REPRESENTATION' and b.get('plural_affective_objects')]
-     self.assertEqual({q['form_ref'] for q in b['plural_affective_objects']},{ctl['first_aff'],ctl['aff']})
+     self.assertEqual({q['form_ref'] for q in b['plural_affective_objects']},{ctl['first_aff'],ctl['plural'] if phase=='private-next' else ctl['aff']})
      self.assertTrue(b['no_new_world_sign_or_proposition']);self.assertIsNone(b['current_cue_ref'])
-     ctl['plural']=stable_id('lived_form_affect',{'actor':aid,'basis':b})
+     ref=stable_id('lived_form_affect',{'actor':aid,'basis':b});ctl['third_aff' if phase=='private-next' else 'plural']=ref
      if not ctl.get('abstain_early'):
       cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'Changed sensible relationship','personal_sense':PRIVATE,'course_orientation':'NO_DIRECT_TENDENCY','recruitment_terms':['forged'] if ctl.get('forge_early') else b['cue_terms'][:1]}]
+      if mode=='early_recursive':cs.append({'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ref,'nondeclarative_representation_ref':'forged' if ctl.get('forge_trace') else b['private_comparison_ref']})
    return {'task':task,'candidates':cs}
   svc=ValidatingSemanticService(CallbackLLMProvider(cb));r=ConstitutiveRuntime(str(db),semantic=svc)
   def w():return r.ledger.world()[1]
@@ -202,7 +203,11 @@ class WholeLife(unittest.TestCase):
     with self.assertRaisesRegex(ValueError,'LIVED_AFFECT_UNQUALIFIED_RECRUITMENT_TERMS'):r.step(aid)
     self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_early']=False
     ctl['abstain_early']=mode=='early_abstain'
-   self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else (3 if plural_early else 2));self.assertEqual(a()['body']['language'],0);cold()
+    if mode=='early_recursive':
+     ctl['forge_trace']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
+     with self.assertRaisesRegex(ValueError,'NONDECLARATIVE_TRACE_UNQUALIFIED_RECEIPT'):r.step(aid)
+     self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_trace']=False
+   self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else (4 if mode=='early_recursive' else (3 if plural_early else 2)));self.assertEqual(a()['body']['language'],0);cold()
    if plural_early:
     self.assertEqual(a()['memories'],[]);self.assertEqual(a()['projects'],[])
     for f,parent in parents.items():self.assertEqual(a()['forms'][f],parent)
@@ -215,6 +220,17 @@ class WholeLife(unittest.TestCase):
      bad=deepcopy(a());bad['forms'].pop(removed);self.assertFalse(lived_affect_standing(bad,f))
      for remaining in set(parents)-{removed}:self.assertTrue(lived_affect_standing(bad,bad['forms'][remaining]))
     print('PREVERBAL_PLURAL',json.dumps({'parents':len(parents),'depth':2,'language':a()['body']['language'],'memories':len(a()['memories']),'projects':len(a()['projects'])}),flush=True)
+    if mode=='early_recursive':
+     t,=[t for t in a()['traces'] if t.get('nondeclarative_source',{}).get('form_ref')==ctl['plural']]
+     self.assertIsNone(t['nondeclarative_source']['cue_ref']);self.assertEqual(t['content'],'')
+     ctl['phase']='quiet';self.assertEqual(r.step(aid)['attempt'],'WAIT');cold()
+     ctl['phase']='private-next';self.assertEqual(r.step(aid)['attempt'],'WAIT');cold()
+     further=a()['forms'][ctl['third_aff']];self.assertEqual(further['lived_affect']['depth'],3);self.assertTrue(lived_affect_standing(a(),further))
+     self.assertEqual(a()['memories'],[]);self.assertEqual(a()['projects'],[]);self.assertEqual(a()['body']['language'],0)
+     bad=deepcopy(a());bad['traces']=[x for x in bad['traces'] if x['id']!=t['id']];self.assertTrue(lived_affect_standing(bad,f));self.assertFalse(lived_affect_standing(bad,further))
+     self.assertTrue(r.verify()['valid']);self.assertNotIn(PRIVATE,canonical(w()));self.assertNotIn(PRIVATE,canonical(a('father')))
+     print('PREVERBAL_RECURSION',json.dumps({'depth':3,'traces':len(a()['traces']),'language':0,'memories':0,'projects':0}),flush=True)
+     return
    # Real independently responsive vocal episodes and embodied elapsed time,
    # using the existing R66 routine and admission rather than assigning language.
    ctl.update(phase='vocal',other=None);self.assertEqual(r.step(aid)['attempt'],'SIGNAL')
@@ -277,4 +293,6 @@ class WholeLife(unittest.TestCase):
   with tempfile.TemporaryDirectory() as d:
    for mode in ('restore','early_abstain'):
     with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,plural_early=True)
+ def test_preverbal_private_product_trace_recursion(self):
+  with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'recursive','early_recursive',plural_early=True)
 if __name__=='__main__':unittest.main()

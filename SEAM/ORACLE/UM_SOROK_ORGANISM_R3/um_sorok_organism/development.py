@@ -1199,7 +1199,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 if len(ms)!=1 or not (w:=private_motif_memory_witness(actor,entry,ms[0]['id'])) or any(m.get('private_motif_memory',{}).get('motif_ref')==ms[0]['id'] for m in actor['memories']):
                     raise InvalidDevelopment('PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE')
                 entry['private_motif_memory']=w
-            if 'nondeclarative_form_ref' in c or 'nondeclarative_cue_ref' in c:
+            if {'nondeclarative_form_ref','nondeclarative_cue_ref','nondeclarative_representation_ref'} & c.keys():
                 from .reflective_regulation import qualify_nondeclarative_trace
                 qualify_nondeclarative_trace(actor,entry,c)
             actor['traces' if op=='TRACE' else 'memories'].append(entry)
