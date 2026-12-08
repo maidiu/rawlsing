@@ -520,6 +520,29 @@ def project_recursive_actor_sign(world, actor, cue, location):
         cue=copy(cue)
         cue.pop('human_quiet_event_ref',None)
         cue.pop('quiet_company_not_shared_affect',None)
+    # At opt-in contact sites, a signal's sound is not a visual witness of
+    # the respondent. Keep the independent care sign as the source owner.
+    responder=cue.get('actor_accessible_care_responder_ref')
+    if responder is not None and world['sites'].get(location,{}).get('direct_care_contact') is not None:
+        events=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==cue['id']
+                and e.get('clock')==cue['clock'] and e.get('action')=='SIGNAL' and e.get('coactor')==responder
+                and e.get('coactor_action') in ('CARE','FEED') and e.get('status')=='PERFORMED']
+        if len(events)==1 and events[0]['coactor_action']=='CARE':
+            visual=ordinary_actor_visual_access(world,actor,location) and participant_encounter_channels(
+                world,actor['id'],responder,location,audible=True,visible=True)[1]
+            signs=[q for q in world['cues'] if q.get('id') in events[0].get('coactor_contribution_cue_refs',[])
+                and q.get('kind')=='performed_care' and q.get('source_actor')==responder
+                and q.get('actor_accessible_target_ref')==source and q.get('clock')==world['clock']
+                and q.get('location')==location and q.get('modality')=='visual' and q.get('private_to') in (None,actor['id'])
+                and actor['body']['sensor']>=q.get('threshold',.05)]
+            if not visual or len(signs)!=1:
+                cue=copy(cue);cue.pop('actor_accessible_care_responder_ref',None)
+                cue.pop('actual_independent_care_response_not_a_motive',None)
+                cue.pop('not_automatic_actor_conscious_identification',None)
+        elif len(events)!=1:
+            cue=copy(cue);cue.pop('actor_accessible_care_responder_ref',None)
+            cue.pop('actual_independent_care_response_not_a_motive',None)
+            cue.pop('not_automatic_actor_conscious_identification',None)
     if source==actor['id']:
         return copy(cue)
     channels=recursive_encounter_channels(world,actor['id'],source,location)

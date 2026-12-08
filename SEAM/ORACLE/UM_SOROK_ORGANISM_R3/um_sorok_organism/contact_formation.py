@@ -63,22 +63,30 @@ def _particular_care(owner,event,experience,contact,site,clock):
         (e.get('actor'),e.get('event_ref'),e.get('experience_ref'),e.get('location'),e.get('clock'))==
         (aid,event,experience,site,clock) and contact in e.get('received_sign_refs',[])])
     path=_one([p for p in _get(owner,'evidence_paths',[]) if
-        p.get('event')==event and p.get('experience_ref')==experience and p.get('own_action')=='RECEIVED_CARE'
+        p.get('event')==event and p.get('experience_ref')==experience and p.get('own_action') in ('RECEIVED_CARE','SIGNAL')
         and contact in p.get('received_cue_refs',[])])
     if not ep or not path:return None
+    responsive=path['own_action']=='SIGNAL'
     care=_one([c for c in _get(owner,'experienced_care_events',[]) if
         (c.get('actor'),c.get('event_ref'),c.get('experience_ref'),c.get('location'),c.get('clock'))==
-        (aid,event,experience,site,clock) and c.get('source_care_event_type')=='RECEIVED_UNSOLICITED_CARE'
+        (aid,event,experience,site,clock) and c.get('source_care_event_type')==('INDEPENDENT_CARE_RESPONSE_TO_SIGNAL' if responsive else 'RECEIVED_UNSOLICITED_CARE')
         and c.get('received_cue_ref') in path.get('received_cue_refs',[])])
     if not care:return None
     ref=care['received_cue_ref'];giver=care.get('giver_ref')
     if (not isinstance(giver,str) or giver==aid or ref==contact or care['id']!=stable_id('personally_experienced_care',
         {'actor':aid,'event':event,'care_cue':ref}) or ref not in ep.get('received_sign_refs',[])
-        or {'cue_ref':ref,'kind':'performed_care','source_actor':giver} not in ep.get('personally_perceived_sign_sources',[])
+        or {'cue_ref':ref,'kind':'performed_signal' if responsive else 'performed_care','source_actor':aid if responsive else giver} not in ep.get('personally_perceived_sign_sources',[])
         or care.get('lived_bodily_regulation')!='SOURCEFREE_EVENT_QUALIFIED'
         or care.get('actual_felt_body_change_model',{}).get('comfort',0)<=0):return None
-    return {'counterpart_ref':giver,'received_care_sign_ref':ref,'experienced_care_ref':care['id'],
-            'experienced_care_digest':digest(care),'co_received_not_identity_recognition':True}
+    visual_ref=ref
+    if responsive:
+        visual=_one([q for q in ep.get('personally_perceived_sign_sources',[]) if q.get('kind')=='performed_care'
+            and q.get('source_actor')==giver and q.get('cue_ref') in path.get('received_cue_refs',[]) and q.get('cue_ref') in ep.get('received_sign_refs',[])])
+        if not visual:return None
+        visual_ref=visual['cue_ref']
+    return {'counterpart_ref':giver,'received_care_sign_ref':visual_ref,'experienced_care_ref':care['id'],
+            'experienced_care_digest':digest(care),'co_received_not_identity_recognition':True,
+            **({'received_response_signal_ref':ref} if responsive else {})}
 
 
 def _particular_basis(owner,basis):
@@ -103,7 +111,7 @@ def particular_contact_available(owner,access,basis):
     for c in access.cues:
         if (c.get('kind')!='care_bodily_contact' or c.get('private_to')!=a or c.get('clock')!=t
             or c.get('contact_quality')!=basis['contact_quality']):continue
-        path=_one([p for p in _get(owner,'evidence_paths',[]) if p.get('own_action')=='RECEIVED_CARE'
+        path=_one([p for p in _get(owner,'evidence_paths',[]) if p.get('own_action') in ('RECEIVED_CARE','SIGNAL')
             and c['id'] in p.get('received_cue_refs',[])])
         if path is None:continue
         current=_particular_care(owner,path['event'],path['experience_ref'],c['id'],access.location,t)
