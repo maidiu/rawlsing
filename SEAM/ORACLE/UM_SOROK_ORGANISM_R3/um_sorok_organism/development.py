@@ -160,6 +160,18 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
                 'functional_bridge':issued_trial.get('functional_bridge_ref')})
             valid_ids={stable_id('end_trial_actual_offer',{
                 'trial':base,'option':option,'offer':offer})}
+        if issued_trial.get('selected_occasion_option_ref') is not None:
+            selected=experience.get('own_practical_selection') or {}
+            course=selected.get('selected_ordinary_occasion_course') or {}
+            option=issued_trial['selected_occasion_option_ref'];request=issued_trial.get('selected_occasion_world_request');terms=issued_trial.get('selected_occasion_terms')
+            if (issued_trial.get('operation')!='OFFER_ORDINARY_OCCASION' or issued_trial.get('selected_offer_option_ref') is not None
+                    or type(option) is not str or type(request) is not dict or type(terms) is not dict
+                    or selected.get('option_id')!=option or selected.get('world_request')!=request
+                    or course.get('occasion_terms')!=terms):
+                raise InvalidDevelopment('UNISSUED_POSSIBLE_END_ORDINARY_OFFER_TRIAL')
+            base=stable_id('end_trial',{**identity,'possible_end':issued_trial.get('possible_end_ref'),
+                    'functional_bridge':issued_trial.get('functional_bridge_ref')})
+            valid_ids={stable_id('end_trial_ordinary_offer',{'trial':base,'option':option,'request':request,'terms':terms})}
         if (type(issued_trial.get('trial_id')) is not str
                 or issued_trial['trial_id'] not in valid_ids):
             raise InvalidDevelopment('UNISSUED_POSSIBLE_END_TRIAL')

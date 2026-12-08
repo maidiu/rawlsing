@@ -492,6 +492,8 @@ class ConstitutiveRuntime:
                 # pressure in the pre-event audit, not an executable purpose.
             options=[o for o in options if o['action'] not in OCCASION_OPERATIONS
                      or o.get('practical_alternatives')]
+            from .prospective_horizon import bind_ordinary_offer_trials
+            for o in options:bind_ordinary_offer_trials(o)
         if requesting_actor is not None:
             valid=COOPERATIVE.get(requesting_action,set())
             opts=[o for o in options if o['action'] in valid]
@@ -813,6 +815,18 @@ class ConstitutiveRuntime:
                 raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
                 for p in actor.get('projects',[]) if p['id'] in selected_refs)
+            bound_occasion_trial=False
+            if trial_choice is not None and trial_choice.get('selected_occasion_option_ref') is not None:
+                matches=[q for q in alternatives if q.get('option_id')==trial_choice['selected_occasion_option_ref']
+                    and q.get('project_id') is None and q.get('grounds_status') in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')
+                    and q.get('world_request')==trial_choice.get('selected_occasion_world_request')
+                    and q.get('occasion_terms')==trial_choice.get('selected_occasion_terms')]
+                if (len(matches)!=1 or action!='OFFER_ORDINARY_OCCASION'
+                        or option_id is not None or selected_refs or requesting_actor is not None
+                        or trial_choice.get('selected_offer_option_ref') is not None
+                        or trial_choice.get('source_material_object_ref') is not None):
+                    raise ValueError('POSSIBLE_END_TRIAL_ORDINARY_OFFER_NO_LONGER_QUALIFIED')
+                selected_alternative=matches[0];bound_occasion_trial=True
             exact_occasion=bool(selected_alternative and selected_alternative.get('grounds_status')
                 in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'))
             if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
@@ -820,9 +834,9 @@ class ConstitutiveRuntime:
                 raise ValueError('AMBIENT_ORIENTATION_EXACT_ACTOR_OPTION_REQUIRED')
             if action in OCCASION_OPERATIONS or exact_occasion or (action in OCCASION_ACTIVITIES and named_occasion):
                 pid=selected_alternative.get('project_id') if selected_alternative else None
-                if (option_id is None or not exact_occasion
+                if ((option_id is None and not bound_occasion_trial) or not exact_occasion
                         or selected_refs!=([pid] if pid is not None else [])
-                        or requesting_actor is not None or trial_choice is not None):
+                        or requesting_actor is not None or (trial_choice is not None and not bound_occasion_trial)):
                     raise ValueError('OCCASION_EXACT_ACTOR_OPTION_REQUIRED')
             plural_courses=[]
             if len(selected_refs)>1 and action in ('CARE','FEED'):
@@ -939,7 +953,7 @@ class ConstitutiveRuntime:
                           if selected_alternative else
                           plural_courses[0]['world_request']['addressed_party_ref'] if plural_courses else None)
             if trial_choice is not None and trial_choice.get(
-                    'source_qualified_addressee_ref') is not None:
+                    'source_qualified_addressee_ref') is not None and not bound_occasion_trial:
                 end_target=trial_choice['source_qualified_addressee_ref']
                 if (bound_target not in (None,end_target)
                         or action not in COOPERATIVE):
