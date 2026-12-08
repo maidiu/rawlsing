@@ -151,6 +151,9 @@ jobs:
                                   python $opt -m unittest -v h57_detached_m1_consumer
                                   if [ "$GITHUB_REF_NAME" = 'agent/convergence-c41-particular-occasion-trial-20261207-r1' ] || [ "$GITHUB_REF_NAME" = 'agent/convergence-c42-particular-sensory-afterlife-20261207-r1' ]; then
                                     python $opt -m unittest -v test_convergence_c41_occasion_trial
+                                    if [ "$GITHUB_REF_NAME" = 'agent/convergence-c42-particular-sensory-afterlife-20261207-r1' ]; then
+                                      python $opt -m unittest -v test_convergence_c42_sensory_afterlife
+                                    fi
                                   fi
                                 fi
                               fi
