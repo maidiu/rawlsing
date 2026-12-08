@@ -93,6 +93,9 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         raise ValueError('HISTORICAL_TIME_INVALID_CLOCK')
     if type(processes) is not list or len(processes)>512:
         raise ValueError('HISTORICAL_TIME_INVALID_PROCESS_BUDGET')
+    from .ordinary_occasions import next_boundary as next_occasion_boundary
+    occasion_cut=next_occasion_boundary(world,days)
+    if occasion_cut and occasion_cut['at']<start_clock+days:raise ValueError('HISTORICAL_TIME_SPLIT_AT_ORDINARY_OCCASION')
     from .material_afterlife import next_boundary as next_product_boundary
     product_cut=next_product_boundary(world,days)
     if product_cut and product_cut['at']<start_clock+days:raise ValueError('HISTORICAL_TIME_SPLIT_AT_PRODUCT_LIFE_BOUNDARY')

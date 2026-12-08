@@ -116,6 +116,8 @@ def settle_finite_hall_window(world):
     """
     from .material_afterlife import settle_boundary as settle_product_afterlife
     settle_product_afterlife(world)
+    from .ordinary_occasions import settle_boundary as settle_occasion_boundary
+    settle_occasion_boundary(world)
     from .institutional_lifecycle import settle_boundary
     settle_boundary(world)
     from .material_provisioning import settle_institutional_supply
