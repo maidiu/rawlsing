@@ -8,6 +8,7 @@ historical developmental checkpoint cadence, native scientific authorization,
 or an assertion of actual model adequacy.
 """
 from collections import Counter
+from dataclasses import asdict
 import fcntl
 import json
 from pathlib import Path
@@ -16,6 +17,7 @@ from time import perf_counter_ns
 
 from modern_generation_port_r28 import ConditionalPolicy, policy_check, require, canonical, digest, detached, exact_keys, text
 from um_sorok_organism.semantics import ValidatingSemanticService
+from um_sorok_organism.constitution import actor_access, materialize, compose
 
 GRADE="SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY"
 MAX_PEERS=8
@@ -64,6 +66,8 @@ class OneTurnPolicy:
         self.policy=None;self.started=False;self.principal=None
         self.grade=GRADE
     def peer_tips(self,principal,packet):
+        # Reuse only this occasion's native bodies, not any prior actor state.
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
         people=self.rt.ledger.actors()
         w=self.rt.ledger.world(self.rt.world_id)[1]
         loc=w["positions"].get(principal)
@@ -75,13 +79,17 @@ class OneTurnPolicy:
         require(len(relevant)<=MAX_PEERS,"LIVE_PEER_SCOPE_REQUIRES_EXPLICIT_QUALIFICATION")
         out={}
         for a in sorted(relevant):
-            tip=self.rt.situated(a);own=self.rt.see(a)
+            const=materialize(people[a],w)
+            access=actor_access(people[a],w)
+            own=asdict(access)
+            tip=asdict(compose(const,access))
             out[a]={"actor":{"id":a,"role":people[a]["role"],"body":people[a]["body"]},
                     "accessible":{k:v for k,v in own.items() if k!="inaccessible_count"},
                     "candidate_actions":tip["candidate_actions"],"recruited":tip["recruited"],
                     "currents":tip["currents"],"inhibited":tip["inhibited"],
                     "antagonisms":tip["antagonisms"],
                     "not_principal_access_or_coactor_consent":True}
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
         return detached(out)
     def propose(self,task,packet):
         if self.policy is None:
