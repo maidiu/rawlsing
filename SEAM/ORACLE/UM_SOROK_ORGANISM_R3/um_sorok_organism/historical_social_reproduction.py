@@ -124,7 +124,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
-    contingent=[];contingent_actors=set()
+    contingent=[];contingent_slots=set()
     claims=[];seen_lived=set()
     preproject_slots=set()
     routine_slots=set()
@@ -134,10 +134,12 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         release_choice=raw.get('contingent_on_guardian_release',False)
         if 'contingent_on_guardian_release' in raw:
             if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND)
-                    or raw['actor'] in contingent_actors or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
+                    or (raw['actor'],raw['kind'],raw.get('operation')) in contingent_slots
+                    or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
+                    or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
                         (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' or raw.get('operation') not in ('SING','PRACTICE')))):
                 raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
-            contingent_actors.add(raw['actor']);raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
+            contingent_slots.add((raw['actor'],raw['kind'],raw.get('operation')));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
             raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(

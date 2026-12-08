@@ -10,18 +10,22 @@ from .types import copy,stable_id,GRADE
 from .period_reserve import claim_key,plan_reserve
 
 
-def _row(proc,releases,start,days):
+def _row(proc,releases,start,days,group=None):
     own=sorted((q for q in releases.values() if q['guardian']==proc['actor'] and q['site']==proc['location']),key=lambda q:q['id'])
     # A private statement has one program authority; do not silently assign
     # one course to several independent institutions.
     if len({q['program_digest'] for q in own})>1:return None
     available=sum((Decimal(str(q['released_guardian_hours_not_reallocated'])) for q in own),Decimal(0))
-    amount=Decimal(str(proc['hours_per_active_day']))*Decimal(str(proc['provisional_exposure_fraction']))*days
-    if amount<=0 or amount>available:return None
+    group=[proc] if group is None else group
+    def dose(p):return Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*days
+    amount=dose(proc);total=sum((dose(p) for p in group),Decimal(0))
+    if (amount<=0 or total>available or any(dose(p)<=0 for p in group)
+            or any(p['actor']!=proc['actor'] or p['location']!=proc['location'] for p in group)):return None
     row={'actor':proc['actor'],'site':proc['location'],'source_ref':proc['source_ref'],'course_claim_ref':claim_key(proc),
          'start_clock':start,'end_clock':start+days,'release_refs':[q['id'] for q in own],
          'gross_released_hours':float(available),'explicit_course_hours':float(amount),
-         'unused_released_hours':float(available-amount),'not_individual_daily_acts_or_automatic_reallocation':True,'grade':GRADE}
+         'unused_released_hours':float(available-total),'not_individual_daily_acts_or_automatic_reallocation':True,'grade':GRADE}
+    if len(group)>1:row.update(coallocated_course_claim_refs=sorted(claim_key(p) for p in group),total_explicit_course_hours=float(total))
     row['id']=stable_id('guardian_release_time_use',row);return row
 
 
@@ -39,13 +43,14 @@ def qualify_contingent_courses(world,actors,baseline,contingent,hours,start,days
     # The candidate cannot also be a delegated provider: no circular funding
     # of its own time by altering the reserve that makes the release possible.
     providers={p['actor'] for p in baseline if p.get('managed_dependent_care_grant_ref') and p['kind']=='QUALIFIED_REPRODUCTIVE_CARE'}
-    admitted=[];denied=[];rows=[]
+    admitted=[];denied=[];rows=[];groups={}
+    for i,p,lived,dose in contingent:groups.setdefault(p['actor'],[]).append(p)
     for i,p,lived,dose in contingent:
-        row=_row(p,releases,start,days);a=p['actor']
+        a=p['actor'];row=_row(p,releases,start,days,groups[a])
         if row is None or a in providers:
             denied.append((i,p,'ACTUAL_GUARDIAN_RELEASE_INSUFFICIENT'));continue
-        # Count the separately admitted course against a portion of the gross
-        # release. Preserve the original reservation for any unused portion.
+        # Every independently proposed course must fit the same finite pool.
+        # If the whole set does not fit, withhold it rather than prioritize.
         if hours.get(a,0)>ceiling+1e-9:raise ValueError('GUARDIAN_RELEASE_BASELINE_OVERBOOKED')
         admitted.append((i,p,lived,dose));rows.append(row)
     return admitted,rows,denied
@@ -53,15 +58,17 @@ def qualify_contingent_courses(world,actors,baseline,contingent,hours,start,days
 
 def validate_time_uses(allocation,releases):
     """Rebind the earlier admission to actual final reserve settlement."""
-    rows=[];seen=set();start=allocation['start_clock'];days=allocation['days']
-    for p in allocation['qualified']:
-        if not p.get('contingent_on_guardian_release'):continue
-        if p['actor'] in seen:raise ValueError('GUARDIAN_RELEASE_DUPLICATE_COURSE')
-        seen.add(p['actor']);row=_row(p,releases,start,days)
+    rows=[];seen=set();sources=set();groups={};start=allocation['start_clock'];days=allocation['days']
+    selected=[p for p in allocation['qualified'] if p.get('contingent_on_guardian_release')]
+    for p in selected:
+        key=(p['actor'],p['kind'],p.get('operation'))
+        if key in seen or p['source_ref'] in sources:raise ValueError('GUARDIAN_RELEASE_DUPLICATE_COURSE')
+        seen.add(key);sources.add(p['source_ref']);groups.setdefault(p['actor'],[]).append(p)
+    for p in selected:
+        row=_row(p,releases,start,days,groups[p['actor']])
         if row is None:raise ValueError('GUARDIAN_RELEASE_ACTUAL_TIME_UNAVAILABLE')
         rows.append(row)
     if rows!=allocation.get('guardian_release_time_uses',[]):raise ValueError('GUARDIAN_RELEASE_TIME_USE_DIVERGENCE')
-
 
 
 def release_time_use_history(world):
