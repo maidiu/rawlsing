@@ -172,6 +172,17 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             base=stable_id('end_trial',{**identity,'possible_end':issued_trial.get('possible_end_ref'),
                     'functional_bridge':issued_trial.get('functional_bridge_ref')})
             valid_ids={stable_id('end_trial_ordinary_offer',{'trial':base,'option':option,'request':request,'terms':terms})}
+        if issued_trial.get('selected_ambient_option_ref') is not None:
+            from .ambient_sensory import is_ambient_ref
+            selected=experience.get('own_practical_selection') or {}
+            option=issued_trial['selected_ambient_option_ref'];feature=issued_trial.get('selected_ambient_feature_ref')
+            if (issued_trial.get('operation')!='ORIENT' or type(option) is not str or not is_ambient_ref(feature)
+                    or issued_trial.get('selected_occasion_option_ref') is not None or issued_trial.get('selected_offer_option_ref') is not None
+                    or selected.get('option_id')!=option or selected.get('world_request')!={'operation':'ORIENT','addressed_party_ref':None,'material_object_ref':feature}):
+                raise InvalidDevelopment('UNISSUED_POSSIBLE_END_AMBIENT_TRIAL')
+            base=stable_id('end_trial',{**identity,'possible_end':issued_trial.get('possible_end_ref'),
+                'functional_bridge':issued_trial.get('functional_bridge_ref')})
+            valid_ids={stable_id('end_trial_ambient_orientation',{'trial':base,'option':option,'feature':feature})}
         if (type(issued_trial.get('trial_id')) is not str
                 or issued_trial['trial_id'] not in valid_ids):
             raise InvalidDevelopment('UNISSUED_POSSIBLE_END_TRIAL')
@@ -654,6 +665,20 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                  'actual_consequence_not_identified_by_actor_perception':True,
                  'meaning_hypothesis_not_empirical_learning_law':True,
                  'grade':GRADE}
+            # BG23: explicit particular sensory genesis, not generic modality.
+            ambient=c.get('origin_ambient_feature_ref')
+            if ambient is not None:
+                from .ambient_sensory import is_ambient_ref
+                if (not is_ambient_ref(ambient) or origin_object is not None
+                        or c.get('incidental_object_end_basis') is not None or possible!=['ORIENT']
+                        or actor['body']['language']<.25 or experience.get('own_action')!='ORIENT'
+                        or experience.get('status')!='PERFORMED' or not experience.get('participated')
+                        or (experience.get('own_practical_selection') or {}).get('world_request',{}).get('material_object_ref')!=ambient
+                        or len([q for q in experience.get('perceived_cues',[]) if q.get('id')==ref
+                            and q.get('kind')=='performed_orient' and q.get('source_actor')==actor['id']
+                            and q.get('ambient_feature_ref')==ambient])!=1):
+                    raise InvalidDevelopment('POSSIBLE_END_AMBIENT_ORIGIN_NOT_QUALIFIED')
+                end['origin_ambient_feature_ref']=ambient
             if c.get('incidental_object_end_basis') is not None:
                 matches=[q['incidental_object_end_basis'] for q in
                     (possible_unintended_goods(actor,experience,
