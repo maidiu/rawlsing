@@ -62,7 +62,7 @@ def _authorized_recycler(world,obj,actor,clock):
     return state['offer'] is None and _seller_authorized(state['charter'],state['owner'],actor)
 
 
-def terminal_state(world,obj,*,through=None,allow_due=False):
+def terminal_state(world,obj,*,through=None,allow_due=False,object_ref=None):
     """Return an exact terminal occurrence, independently of later recollection.
 
     Historic reads before the occurrence remain possible. Nothing in this
@@ -70,12 +70,19 @@ def terminal_state(world,obj,*,through=None,allow_due=False):
     object or a person's recognition of loss.
     """
     from .world import _exact_material_delta
-    c=charter(world,obj);row=obj.get('ordinary_terminal_record');ref=obj['id']
+    c=charter(world,obj);row=obj.get('ordinary_terminal_record')
+    # The material namespace also contains legacy/opaque fixtures and public
+    # notice collisions. They need not have embedded lifecycle identities.
+    # At world traversal use the authoritative dictionary key, so an orphan
+    # recovery claim or event cannot disappear merely by stripping obj['id'].
+    ref=object_ref if object_ref is not None else obj.get('id')
     claims=[x for x in world.get('material_claims',[]) if x.get('kind')=='ORDINARY_PRODUCT_RECOVERY' and x.get('object_ref')==ref]
     events=[x for x in world.get('public_history',[]) if x.get('action')==RECYCLE and x.get('object_ref')==ref and x.get('status')=='PERFORMED']
     if c is None:
         if row or claims or events or obj.get('ordinary_lifecycle_digest'):raise ValueError('PRODUCT_LIFECYCLE_SOURCE_MISSING')
         return None
+    if type(ref) is not str or not ref or obj.get('id')!=ref:
+        raise ValueError('PRODUCT_LIFECYCLE_OBJECT_ID_DIVERGENCE')
     if obj.get('ordinary_lifecycle_digest')!=digest(c):raise ValueError('PRODUCT_LIFECYCLE_SOURCE_DIVERGENCE')
     due=obj['created_clock']+c['service_ticks'];now=world['clock']
     if row is None:
@@ -107,8 +114,8 @@ def terminal_state(world,obj,*,through=None,allow_due=False):
 
 def next_boundary(world,horizon):
     now=world['clock'];out=[]
-    for obj in world.get('material_objects',{}).values():
-        c=charter(world,obj);row=terminal_state(world,obj)
+    for ref,obj in world.get('material_objects',{}).items():
+        c=charter(world,obj);row=terminal_state(world,obj,object_ref=ref)
         if c and row is None:
             t=obj['created_clock']+c['service_ticks']
             if now<t<=now+horizon:out.append((t,obj['id']))
@@ -119,8 +126,8 @@ def next_boundary(world,horizon):
 
 def settle_boundary(world):
     now=world['clock'];out=[]
-    for obj in world.get('material_objects',{}).values():
-        c=charter(world,obj);row=terminal_state(world,obj,allow_due=True)
+    for ref,obj in world.get('material_objects',{}).items():
+        c=charter(world,obj);row=terminal_state(world,obj,allow_due=True,object_ref=ref)
         if c is None or row is not None:continue
         due=obj['created_clock']+c['service_ticks']
         if now>due:raise ValueError('PRODUCT_LIFECYCLE_SKIPPED_BOUNDARY')

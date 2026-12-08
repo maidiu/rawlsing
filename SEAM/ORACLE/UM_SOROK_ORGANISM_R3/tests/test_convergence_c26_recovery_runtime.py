@@ -1,5 +1,6 @@
 """C26: source-qualified disposal as an independent actor's particular choice."""
 import tempfile,unittest
+from copy import deepcopy
 from pathlib import Path
 from test_h50_m2_material_afterlife import lifecycle_fixture
 from test_h43_m2_produced_cultural_life import produced,FORM
@@ -7,7 +8,7 @@ from test_h37_m2_food_production_household import semantic
 from test_h42_m2_dependent_care import do
 from modern_generation_port_r28 import ConditionalPolicy,policy_check
 from um_sorok_organism.runtime import ConstitutiveRuntime
-from um_sorok_organism.material_afterlife import RECYCLE,terminal_state
+from um_sorok_organism.material_afterlife import RECYCLE,terminal_state,next_boundary,settle_boundary
 from um_sorok_organism.material_succession import OFFER,ACCEPT
 from um_sorok_organism.semantics import ValidatingSemanticService,HeuristicSemanticProvider
 from um_sorok_organism.inference_handoffs import expand_live_principal_selection
@@ -41,7 +42,7 @@ class RecoveryChoiceCourt(unittest.TestCase):
                 self.assertEqual(do(r,'neighbor',ACCEPT,'father',ref)['status'],'PERFORMED')
                 self.assertEqual(select('father').action,'WAIT')
                 self.assertEqual(select('neighbor').action,RECYCLE)
-                before=(copy(r.ledger.world()),copy(r.ledger.actors()),r.verify()['events'])
+                before=(deepcopy(r.ledger.world()),deepcopy(r.ledger.actors()),r.verify()['events'])
                 with self.assertRaisesRegex(ValueError,'RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND'):
                     r.step('neighbor',object_ref=ref)
                 self.assertEqual(before,(r.ledger.world(),r.ledger.actors(),r.verify()['events']))
@@ -77,6 +78,33 @@ class RecoveryChoiceCourt(unittest.TestCase):
                 self.assertNotEqual(produced(r),ref)
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+    def test_legacy_object_namespace_and_lifecycle_claims_remain_distinct(self):
+        # NAHAG cross-region: finite product settlement must not break an
+        # independently valid NEIGHBOR public-notice collision refusal.
+        # Preserve the inherited actual visitor court unchanged.
+        w,_=lifecycle_fixture()
+        w['material_objects']['collides']={'location':'workshop',
+                                         'public_glance':'Object fixture'}
+        before=deepcopy(w)
+        self.assertIsNone(next_boundary(w,100))
+        self.assertEqual(settle_boundary(w),[])
+        self.assertEqual(w,before)
+        for defect in ('terminal','digest','claim','event'):
+            q=deepcopy(w);o=q['material_objects']['collides']
+            if defect=='terminal':o['ordinary_terminal_record']={'id':'forged'}
+            elif defect=='digest':o['ordinary_lifecycle_digest']='forged'
+            elif defect=='claim':q.setdefault('material_claims',[]).append(
+                {'kind':'ORDINARY_PRODUCT_RECOVERY','object_ref':'collides'})
+            else:q.setdefault('public_history',[]).append(
+                {'action':RECYCLE,'object_ref':'collides','status':'PERFORMED'})
+            with self.subTest(defect=defect),self.assertRaisesRegex(
+                    ValueError,'PRODUCT_LIFECYCLE_SOURCE_MISSING'):
+                next_boundary(q,100)
+        # A produced lifecycle participant cannot exploit the legacy allowance.
+        q=deepcopy(w);q['material_objects']['collides']['ordinary_product_origin']={'form_ref':FORM}
+        with self.assertRaisesRegex(ValueError,'PRODUCT_LIFECYCLE_OBJECT_ID_DIVERGENCE'):
+            next_boundary(q,100)
 
     def test_current_option_qualification_and_no_default_disposal(self):
         cue={'id':'opportunity','kind':'actor_object_recovery_opportunity','clock':7,
