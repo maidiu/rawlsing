@@ -1471,12 +1471,17 @@ class ConditionalPolicy:
         self.family_choice=detached(family_choice)
         self.local=HeuristicSemanticProvider()
         self.counts=Counter()
+        self.actor_task_counts={}
+        self.unattributed_task_counts=Counter()
         self.routes=Counter()
         self.packet_bytes=0
     def propose(self,task,packet):
         self.counts[task]+=1
         self.packet_bytes+=len(canonical(packet).encode("utf-8"))
         actor=packet.get("actor",{}).get("id") or packet.get("actor_id")
+        if type(actor) is str and actor:
+            self.actor_task_counts.setdefault(actor,Counter())[task]+=1
+        else:self.unattributed_task_counts[task]+=1
         policy=self.policies.get(actor,{})
         retro=self.rehearsal if self.rehearsal and self.rehearsal["actor"]==actor else None
         if task=="family_pathway_selection":

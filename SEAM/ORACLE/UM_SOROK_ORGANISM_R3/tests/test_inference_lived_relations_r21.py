@@ -253,7 +253,18 @@ class LivedRelationCourt(unittest.TestCase):
                             self.assertTrue(row["provider_called"])
                             self.assertEqual(row["transport_receipt"]["attempts"],1)
                             self.assertEqual(row["conditional_routes"]["private_comparison_selected"],1)
-                            self.assertEqual(row["local_semantic_tasks"]["development"],1)
+                            # Native owner develops separately for each affected
+                            # person. The principal's one development task is
+                            # not the total across all actual receiving Others.
+                            from collections import Counter
+                            self.assertEqual(row["principal_local_semantic_tasks"]["development"],1)
+                            other=row["other_local_semantic_tasks"]
+                            self.assertNotIn(aid,other)
+                            self.assertTrue(set(other)<=set(rt.ledger.actors())-{aid})
+                            tasks=Counter(row["principal_local_semantic_tasks"])
+                            tasks.update(row["unattributed_local_semantic_tasks"])
+                            for counts in other.values():tasks.update(counts)
+                            self.assertEqual(dict(tasks),row["local_semantic_tasks"])
                             self.assertEqual(sum(v for k,v in row["conditional_routes"].items() if k.startswith("typed_")),reservations[0][0])
                             calls.append({"phase":phase,"nominations":reservations[0][0],"wire_bytes":reservations[0][1],
                                 "saved_bytes":reservations[0][2],"comparison_shared":reservations[0][3]})
@@ -328,10 +339,17 @@ class LivedRelationCourt(unittest.TestCase):
                 before=len(nominations);out=step(rt,aid,*a,**kw)
                 if len(nominations)>before:
                     who,ident=nominations[-1]
-                    owner=rt.snapshot(who);links=[l for l in owner["links"] if l.get("id")==ident]
+                    # project_reconstitutive_relation_revisions takes the
+                    # raw actor ledger (id, evidence paths, memories), not an
+                    # already materialized Constitution with actor key.
+                    owner=rt.ledger.actor(who)[1]
+                    links=[l for l in owner["links"] if l.get("id")==ident]
                     self.assertEqual(len(links),1)
                     self.assertEqual(project_reconstitutive_relation_revisions(owner,links[0])["relation"],"ACTIVATES")
                     self.assertEqual(links[0]["relational_history"][-1]["relation"],"RECRUITS")
+                    materialized=[l for l in rt.snapshot(who)["links"] if l.get("id")==ident]
+                    self.assertEqual(len(materialized),1)
+                    self.assertEqual(materialized[0]["relation"],"ACTIVATES")
                     actual.append(ident)
                 return out
             with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge),patch.object(ConstitutiveRuntime,"step",observe):

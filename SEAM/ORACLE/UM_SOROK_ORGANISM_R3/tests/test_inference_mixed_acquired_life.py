@@ -122,6 +122,19 @@ class AcquiredMixedLife(unittest.TestCase):
             self.assertEqual(sum(q['acquired_supported_practice_actor_hours_model'] for q in tallies),40 if both else 0)
             stop=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=20)
             self.assertEqual(stop['segments'],[]);self.assertEqual(stop['provider_attempts'],0)
+            from collections import Counter
+            with s.live() as session:turns=session.custody.receipts()
+            self.assertEqual(len(turns),2)
+            observer_development=0
+            for row in turns:
+                principal=row['principal_local_semantic_tasks'];others=row['other_local_semantic_tasks']
+                tasks=Counter(principal);tasks.update(row['unattributed_local_semantic_tasks'])
+                self.assertNotIn(row['principal'],others)
+                for other in others.values():tasks.update(other);observer_development+=other.get('development',0)
+                self.assertEqual(dict(tasks),row['local_semantic_tasks'])
+                self.assertEqual(principal.get('development'),1)
+            self.assertGreater(observer_development,0)
+            print('ACTOR_TASK_CUSTODY',both,'other_development',observer_development,flush=True)
             self.assertEqual(len(live.requests),2)
             self.assertEqual([x['from_clock'] for x in segments if x['kind']=='INDEPENDENT_DETAIL'],[start+10,start+21])
             self.assertEqual(sum(x['through_clock']-x['from_clock'] for x in segments if x['kind']=='QUALIFIED_ORDINARY_INTERVAL'),20)
