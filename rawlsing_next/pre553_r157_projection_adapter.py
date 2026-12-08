@@ -200,6 +200,21 @@ from rawlsing_next.pre553_source_backed_c11_facade import (
 
 
 _SOURCE_ID = re.compile(r"^SRC(0[1-9]|[12][0-9]|3[0-5])$")
+# User-directed supplementary identity candidate, outside the frozen original35
+# index. Identity validation is not source-read, science, replay or retention
+# authorization. Keep SOURCE_IDS and all35 index/count semantics unchanged.
+_SUPPLEMENTARY_SOURCE_IDENTITIES = {
+    "SRC36": {
+        "family": "Arab Barometer", "wave": "IX",
+        "source_family_id": "Arab Barometer", "study_product_id": "Arab Barometer:IX",
+        "source_artifact_id": "ArabBarometer_WaveIX_English_Dataset_NOV_2026.sav",
+        "expected_source_sha256": "c36c80babbd299858010911231ee6fd3486902ff9446eb65c4ee10ee01cfbb59",
+        "source_format": "SAV", "source_row_count": 11264,
+        "source_column_count": 844, "source_bytes": 15520977,
+        "codebook_rows": 844, "original_item_count": 844,
+    }
+}
+
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _ALLOWED_FORMATS = frozenset({"SAV", "DTA"})
 _FORBIDDEN_SELECTOR_TOKENS = ("latest", "default", "fuzzy", "nearest")
@@ -735,7 +750,12 @@ def validate_source_config(document: Any) -> None:
     )
     source_id = _text(identity["source_id"], "$.identity.source_id")
     if not _SOURCE_ID.match(source_id):
-        _fail("$.identity.source_id", "must be SRC01..SRC35")
+        supplemental = _SUPPLEMENTARY_SOURCE_IDENTITIES.get(source_id)
+        if supplemental is None:
+            _fail("$.identity.source_id", "must be SRC01..SRC35 or exact supplementary source identity")
+        for field, expected in supplemental.items():
+            if identity[field] != expected:
+                _fail(f"$.identity.{field}", "supplementary source identity mismatch")
     for name in ("family", "wave", "source_family_id", "study_product_id", "release_id",
                  "instrument_release_id", "source_artifact_id"):
         text = _text(identity[name], f"$.identity.{name}")
