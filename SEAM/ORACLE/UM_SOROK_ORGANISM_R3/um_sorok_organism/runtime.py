@@ -1707,6 +1707,8 @@ class ConstitutiveRuntime:
                 'not_a_counterfactual_comparison':True,
                 'unencountered_alternatives':'UNKNOWN_NOT_OBSERVED',
                 'grade':GRADE})
+            from .modality_history import conserve_received_modalities
+            conserve_received_modalities(actors[aid],experience,objective_ref,actors[aid]['evidence_paths'][-1])
             # Actor-owned practical afterlife is separate from world objective
             # outcome. It can later be recruited, but is not motive fulfillment.
             register_lived_activity_attempt(actors[aid],experience,activity_effects.get(aid,[]))

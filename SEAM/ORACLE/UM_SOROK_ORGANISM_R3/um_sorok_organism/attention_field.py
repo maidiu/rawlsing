@@ -10,7 +10,8 @@ attention must not turn an unprocessed sign into absent psychology. Preserve
 weak and contradictory cues without counting repeated descriptions as votes.
 SOURCEFREE; no native CAN/ADP authority, no scientific learning law.
 """
-from collections import Counter, deque
+from collections import deque
+from .modality_history import exposure_counter
 from itertools import groupby
 from dataclasses import replace
 from .types import copy, GRADE
@@ -87,11 +88,7 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None, activ
     # Distinguish historical *exercise* from source frequency of presentation.
     # A cue frequently encountered may be routinized, but absence in a sample
     # of received cues is not evidence it never mattered.
-    exposure = Counter()
-    for ep in constitution.evidence_paths[-256:]:
-        for t in set(ep.get('received_cue_tags',[])):
-            if type(t) is str:
-                exposure[t.casefold()] += 1
+    exposure = exposure_counter(constitution,language)
     project_terms = set()
     for p in live_projects:
         project_terms.update(t.casefold() for t in p.get('cue_terms',[])
