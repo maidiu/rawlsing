@@ -15,7 +15,7 @@ RECEIVED='An independent occurrence can be meaningful without involving my own a
 PRIVATE='A private meaning of company need not become further speech.'
 
 class GeneralComparisonAffect(unittest.TestCase):
- def arm(self,db,domain,mode):
+ def arm(self,db,domain,mode,product_depth=0):
   ctl={'phase':'origin'}; aid='person';other='other';other_op='REST' if domain=='social' else 'MAKE_OBJECT'
   def callback(task,p):
    who=p.get('actor',{}).get('id');phase=ctl['phase']
@@ -29,11 +29,13 @@ class GeneralComparisonAffect(unittest.TestCase):
       ctl['active']={q['id'] for q in p['situated']['recruited']};
       if ctl.get('affect') in ctl['active'] and ctl.get('orientation')=='WITHHOLD':return {'task':task,'action':'WAIT'}
      options=[q for q in p['practical_options'] if q['operation']=='SPEAK' and q.get('project_id')=='ordinary'];self.assertEqual(len(options),1,options);return {'task':task,'practical_option_id':options[0]['option_id']}
-    if phase=='compare':
+    if phase in ('compare','make-product'):
      rows=p.get('private_comparison_options',[]);a=[q for q in rows if q.get('lived_attempt_memory') and q.get('remembered_content_hypothesis')==PAST and q.get('affect_ref') is None and not q.get('lived_affect_object')];b=[q for q in rows if q.get('received_event_memory') and q.get('remembered_content_hypothesis')==RECEIVED and not q.get('lived_affect_object')]
+     if product_depth and ctl.get('product_stage',0)>0:
+      b=[q for q in rows if q.get('private_product_memory') and q.get('remembered_content_hypothesis')==PRIVATE+' product '+str(ctl['product_stage']-1) and not q.get('lived_affect_object')]
      if mode in ('absent','no_memory'):
       self.assertFalse(b);return {'task':task,'action':'WAIT'}
-     self.assertEqual((len(a),len(b)),(1,1),(a,b));return {'task':task,'action':'WAIT','private_rehearsal_id':a[0]['rehearsal_id'],'private_rehearsal_companion_id':b[0]['rehearsal_id'],'private_rehearsal_content':PRIVATE}
+     self.assertEqual((len(a),len(b)),(1,1),(a,b));return {'task':task,'action':'WAIT','private_rehearsal_id':a[0]['rehearsal_id'],'private_rehearsal_companion_id':b[0]['rehearsal_id'],'private_rehearsal_content':PRIVATE+' product '+str(ctl['product_stage']) if phase=='make-product' else PRIVATE}
     if phase=='recursive':
      rows=p.get('private_comparison_options',[]);typed=[q for q in rows if q.get('private_lived_affect_memory')];ordinary=[q for q in rows if q.get('lived_attempt_memory') and q.get('remembered_content_hypothesis')==PAST and q.get('affect_ref') is None and not q.get('lived_affect_object')]
      self.assertEqual((len(typed),len(ordinary)),(1,1),(typed,ordinary));return {'task':task,'action':'WAIT','private_rehearsal_id':typed[0]['rehearsal_id'],'private_rehearsal_companion_id':ordinary[0]['rehearsal_id'],'private_rehearsal_content':'A further privately constructed significance.'}
@@ -47,9 +49,13 @@ class GeneralComparisonAffect(unittest.TestCase):
     self.assertIsNone(ex['own_action']);self.assertEqual(ex['status'],'OBSERVED');self.assertIsNone(ex['felt_enactment']);self.assertFalse(any(q['experience_ref']==ex['ref'] for q in p['recent_personally_lived_genesis_witnesses_analyst_only']))
     offers=p.get('historically_possible_received_event_memories',[]);self.assertTrue(offers,(ex,offers));ctl['observed']=ex['ref'];ctl['sign']=offers[0]['received_event_memory_ref']
     if mode!='no_memory':cs=[{'kind':'MEMORY','received_event_memory_ref':ctl['sign'],'content':RECEIVED,'cue_terms':[]}]
+   if phase=='make-product':
+    cs=[{**p['historically_possible_private_product_memory'],'cue_terms':[]}]
    if phase=='compare' and mode not in ('absent','no_memory'):
     rec=p['actual_private_rehearsal_analyst_only'];self.assertTrue(rec)
     offers=[b for b in p['historically_possible_lived_affects'] if b.get('ordinary_history_comparison')];self.assertEqual(len(offers),1,offers);b=offers[0];self.assertIsNone(b['object_affect_ref']);self.assertEqual(len(b['ordinary_history_comparison']),2)
+    if product_depth:
+     self.assertNotIn('wait',b['cue_terms']);self.assertNotIn('performed_wait',b['cue_terms']);self.assertTrue(any(q['memory_ref']==ctl['product_ref'] for q in b['ordinary_history_comparison']))
     anchor='performed_speak' if mode=='alternate_anchor' else 'performed_'+other_op.lower();self.assertIn(anchor,b['cue_terms'])
     if mode!='abstain':
      ctl['affect']=stable_id('lived_form_affect',{'actor':aid,'basis':b});ctl['orientation']='APPROACH' if mode=='approach' else 'WITHHOLD'
@@ -79,6 +85,10 @@ class GeneralComparisonAffect(unittest.TestCase):
    else:self.assertIn('observed',ctl)
    formed=mode not in ('absent','no_memory','abstain','forge');retained=mode not in ('absent','no_memory');ms=[m for m in a()['memories'] if m.get('received_event_memory')];self.assertEqual(len(ms),int(retained))
    self.assertFalse(any(f.get('lived_affect') for f in a()['forms'].values()),'no pre-existing typed affect')
+   for i in range(product_depth):
+    ctl.update(phase='make-product',product_stage=i);self.assertEqual(r.step(aid)['attempt'],'WAIT')
+    product=next(m for m in a()['memories'] if m['content']==PRIVATE+' product '+str(i));self.assertTrue(private_product_memory_standing(a(),aid,product));ctl['product_ref']=product['id'];ctl['product_stage']=i+1
+    self.assertFalse(any(f.get('lived_affect') for f in a()['forms'].values()))
    ctl['phase']='compare';before=snap()
    if mode=='forge':
     with self.assertRaisesRegex(ValueError,'LIVED_AFFECT_UNQUALIFIED_RECRUITMENT_TERMS'):r.step(aid)
@@ -94,11 +104,16 @@ class GeneralComparisonAffect(unittest.TestCase):
    ctl['phase']='idle';r.step(other,requested_action='WAIT');r.step(other,requested_action='WAIT');before=snap();r.close();r=ConstitutiveRuntime(str(db),semantic=service);self.assertEqual(snap(),before)
    self.assertEqual(r.step(other,requested_action=other_op)['status'],'PERFORMED');ctl['phase']='later';out=r.step(aid);wanted='WAIT' if mode in ('withhold','recursive') else 'SPEAK';self.assertEqual((out['attempt'],out['status']),(wanted,'PERFORMED'))
    if formed:self.assertEqual(ctl['affect'] in ctl['active'],mode!='alternate_anchor')
-   self.assertEqual(len(a()['projects']),1);self.assertNotIn(PRIVATE,canonical(r.ledger.world()[1]));self.assertNotIn(PRIVATE,canonical(r.ledger.actor(other)[1]));self.assertTrue(r.verify()['valid']);print('GENERAL_AFFECT',domain,mode,'formed',formed,'later',out['attempt'],flush=True)
+   self.assertEqual(len(a()['projects']),1);self.assertNotIn(PRIVATE,canonical(r.ledger.world()[1]));self.assertNotIn(PRIVATE,canonical(r.ledger.actor(other)[1]));self.assertTrue(r.verify()['valid']);print('GENERAL_AFFECT',domain,mode,'product_depth',product_depth,'formed',formed,'later',out['attempt'],flush=True)
   finally:r.close()
  def test_same_constructor_received_social_and_material_occurrences(self):
   with tempfile.TemporaryDirectory() as d:
    for domain in ('social','material'):
     for mode in ('withhold','approach','alternate_anchor','recursive','abstain','no_memory','absent','forge'):
      with self.subTest(domain=domain,mode=mode):self.arm(Path(d)/f'{domain}-{mode}',domain,mode)
+ def test_generic_recursive_private_product_can_acquire_affect(self):
+  with tempfile.TemporaryDirectory() as d:
+   for domain in ('social','material'):
+    for mode in ('withhold','abstain','forge'):
+     with self.subTest(domain=domain,mode=mode):self.arm(Path(d)/f'product-{domain}-{mode}',domain,mode,product_depth=2)
 if __name__=='__main__':unittest.main()

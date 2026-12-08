@@ -887,20 +887,22 @@ def _rebuild_lived_affect_basis(owner,b):
                                b.get('private_comparison_ref'),b.get('object_affect_ref')) if receipt else None
 
 
-def _ordinary_comparison_history_object(owner,row):
-    """Exact ordinary comparison source, with bounded historically received
-    recruitment terms. No prior typed affect, relation or shared object is
-    required. The model supplies the sense and selects the future cue terms.
+def _comparison_anchor_terms(a,o):
+    """Historically received anchors of a selected comparison source.
+
+    A selected affect or preverbal motif retains its own previously acquired
+    terms. Generic sources retain exact sign/attempt terms, not generated words.
+    The caller has already qualified the complete historical witness.
     """
-    from .reflective_regulation import _comparison_source_witness
-    a=_lived_owner(owner);o=row.get('option',{})
-    if (o.get('affect_ref') is not None or any(k in o for k in
-            ('relation_object','lived_affect_object','affective_motif_object','material_investment_object',
-             'private_motif_memory','private_lived_affect_memory','private_product_memory'))
-            or _comparison_source_witness(a,a['id'],o)!=row):return None
+    if o.get('lived_affect_object'):
+        f=a['forms'].get(o['lived_affect_object']['form_ref'])
+        return set(f['cues']) if f else set()
+    if o.get('private_motif_memory'):
+        from .relational_metabolism import private_motif_memory_terms
+        return private_motif_memory_terms(a,o['private_motif_memory'])
     path=_one([p for p in a.get('evidence_paths',[]) if p.get('event')==o.get('memory_event_ref')
                and p.get('experience_ref')==o.get('memory_experience_ref')])
-    if not path:return None
+    if not path:return set()
     terms=set()
     for c in path.get('lived_affect_signs_analytic_only',[]):
         if (c.get('ref') not in o.get('historical_received_cue_refs',[]) or c.get('kind') in
@@ -910,6 +912,36 @@ def _ordinary_comparison_history_object(owner,row):
     # materially blocked and no outward performed sign exists.
     w=o.get('lived_attempt_memory')
     if w and isinstance(w.get('operation'),str):terms.add(w['operation'].lower())
+    return terms
+
+
+def _ordinary_comparison_history_object(owner,row):
+    """Exact ordinary or privately produced comparison source.
+
+    A generic imagined product may become material of another affect without
+    a pre-existing typed affect. Walk its already-qualified earlier sources;
+    do not borrow an outward sign from the carrier WAIT or infer perception
+    from the imagined words. Existing typed direct comparisons stay distinct.
+    """
+    from .reflective_regulation import _comparison_source_witness,_product_local_source
+    a=_lived_owner(owner);o=row.get('option',{})
+    if (o.get('affect_ref') is not None or any(k in o for k in
+            ('relation_object','lived_affect_object','affective_motif_object','material_investment_object',
+             'private_motif_memory','private_lived_affect_memory'))
+            or _comparison_source_witness(a,a['id'],o)!=row):return None
+    terms=set();pending=[o];expanded=set()
+    while pending:
+        opt=pending.pop();product=opt.get('private_product_memory')
+        if product and not opt.get('lived_affect_object'):
+            ref=opt['memory_ref']
+            if ref in expanded:continue
+            expanded.add(ref)
+            m=_one([m for m in a.get('memories',[]) if m.get('id')==ref])
+            local=_product_local_source(a,a['id'],m,product['comparison_ref']) if m else None
+            if not local or local[0]!=product:return None
+            pending.extend(q['option'] for q in local[1]['comparison_sources'])
+        else:
+            terms.update(_comparison_anchor_terms(a,opt))
     if not terms:return None
     return {'memory_ref':o['memory_ref'],'event_ref':o['memory_event_ref'],
             'source_witness_digest':digest(row),'historical_terms':sorted(terms)[:32],
