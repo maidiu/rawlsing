@@ -1,0 +1,28 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R2_BG20_REPLAY",
+  "predecessor": {
+    "commit": "fa6f45638de48b80c8f1dc813531df5b88afa69e",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/H01_RESIDUAL_R20/REPLAY.json",
+    "archive_sha256": "6c88e9a4c56cc3a5f3c19b79f87b61e78d92dcf16d77ee32d89da4b73227e1ed"
+  },
+  "input": {
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R2/REPLAY_INPUT.zip",
+    "git_blob": "586cfcd342fc134b5bde5b717078f5f2040588d4",
+    "bytes": 1708687,
+    "sha256": "679b27ecbbae86f5496e4977fc525cc2f89fb7ae1fb7f3dc49b616caa5e47c5a"
+  },
+  "steps": [
+    "Reconstruct exact R20 via predecessor carrier. Extract into B.",
+    "Extract replay input into E; copy apply_nahag_r2.py, finalize_nahag_r2.py and neighbor_mine_composition.py into B.",
+    "python -B B/apply_nahag_r2.py B E/NAHAG_R2_20261207.zip B/H01_R14_EVIDENCE/H48_M1_return.zip",
+    "python -B B/finalize_nahag_r2.py B E/NEIGHBOR_MINE_BG20_RECEIVING_20261207.zip E/NAHAG_R2_20261207.zip OUTPUT.zip"
+  ],
+  "output": {
+    "sha256": "3960024e72da4d2035e2c425cc5eeaa1863c46b0f78a0955510686f820acb4bf",
+    "manifest_sha256": "348c36371845a2edd1697254d62c89d5497f5aaa8ba2a1ab97fda10d800c65a1",
+    "db_sha256": "42bc07e31db273201f96ab5460ea1b120526f5be81d06b8a9a1064158d192f61",
+    "bytes": 86483381,
+    "payloads": 1095
+  },
+  "qualification": "Two byte-identical local constructions from exact R20. Exact Git input blob hash matched. Hosted or other-account reconstruction not executed. No protected authority."
+}
