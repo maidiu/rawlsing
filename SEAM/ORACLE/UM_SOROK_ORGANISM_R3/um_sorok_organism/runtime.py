@@ -13,6 +13,7 @@ from .constitution import materialize, actor_access, compose
 from .material_objects import ARTIFACT_LOAN_ACTIONS, ORDINARY_OBJECT_ACTIONS
 from .material_succession import OPERATIONS as TITLE_OPERATIONS
 from .material_afterlife import RECYCLE
+from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES, occasion_alternatives
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
@@ -463,6 +464,30 @@ class ConstitutiveRuntime:
                     # Preserve unrelated and project-free existing alternatives.
                     old=o['practical_alternatives'];o['practical_alternatives']=[q for q in old if q.get('project_id') is None]+ordinary_product_alternatives(world,actor,e,o)
             options=[o for o in options if o['action']!='MAKE_OBJECT' or o.get('practical_alternatives')]
+        if requested_action is None:
+            # H51 owns finite arrangements, actual receipt and independent
+            # settlement. Only refine already recruited, actor-owned projects.
+            # Preserve unrelated SING/REST, including ordinary solo activity.
+            named={p['id'] for p in actor.get('projects',[])
+                   if p.get('ordinary_occasion_program_ref') is not None}
+            for o in options:
+                op=o['action']
+                if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES:continue
+                original=o.get('practical_alternatives',[])
+                qualified=occasion_alternatives(world,actor,e,o) if (
+                    requesting_actor is None and named) else []
+                if op in OCCASION_OPERATIONS:
+                    o['practical_alternatives']=qualified
+                else:
+                    o['practical_alternatives']=[q for q in original
+                        if q.get('project_id') not in named]+qualified
+                retained={q.get('project_id') for q in o['practical_alternatives']}
+                o['project_courses']=[q for q in o.get('project_courses',[])
+                    if q['project_id'] in retained]
+                # An unavailable named course remains a possible psychic
+                # pressure in the pre-event audit, not an executable purpose.
+            options=[o for o in options if o['action'] not in OCCASION_OPERATIONS
+                     or o.get('practical_alternatives')]
         if requesting_actor is not None:
             valid=COOPERATIVE.get(requesting_action,set())
             opts=[o for o in options if o['action'] in valid]
@@ -782,6 +807,13 @@ class ConstitutiveRuntime:
                     or selected_refs or requesting_actor is not None or trial_choice is not None
                     or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE'):
                 raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
+            named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
+                for p in actor.get('projects',[]) if p['id'] in selected_refs)
+            if action in OCCASION_OPERATIONS or (action in OCCASION_ACTIVITIES and named_occasion):
+                if (option_id is None or selected_alternative is None
+                        or len(selected_refs)!=1 or requesting_actor is not None or trial_choice is not None
+                        or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE'):
+                    raise ValueError('OCCASION_EXACT_ACTOR_OPTION_REQUIRED')
             plural_courses=[]
             if len(selected_refs)>1 and action in ('CARE','FEED'):
                 for pid in selected_refs:
@@ -969,6 +1001,13 @@ class ConstitutiveRuntime:
             if action==RECYCLE:
                 practical['selected_recovery_course']={k:copy(selected_alternative[k])
                     for k in ('option_id','binding_status','opportunity_ref')}
+            if (selected_alternative and selected_alternative.get('grounds_status')
+                    =='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE'):
+                practical['selected_ordinary_occasion_course']={
+                    'option_id':selected_alternative['option_id'],
+                    'project_id':selected_alternative['project_id'],
+                    'binding_status':selected_alternative['binding_status'],
+                    'occasion_ref':bound_object}
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
@@ -1113,6 +1152,11 @@ class ConstitutiveRuntime:
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action==RECYCLE and (target is not None or object_ref is not None):
             raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and ( attempt.action in OCCASION_OPERATIONS
+                or attempt.practical_selection.get('selected_ordinary_occasion_course')
+                or (attempt.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
+                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
+            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and attempt.action in ('CARE','FEED') and target is not None
@@ -1227,6 +1271,11 @@ class ConstitutiveRuntime:
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action==RECYCLE and (target is not None or object_ref is not None):
             raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and ( principal.action in OCCASION_OPERATIONS
+                or principal.practical_selection.get('selected_ordinary_occasion_course')
+                or (principal.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
+                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
+            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and principal.action in ('CARE','FEED') and target is not None
@@ -1985,6 +2034,7 @@ class ConstitutiveRuntime:
             expression_access['own_practical_selection'].pop('selected_meeting',None)
             expression_access['own_practical_selection'].pop('selected_title_course',None)
             expression_access['own_practical_selection'].pop('selected_recovery_course',None)
+            expression_access['own_practical_selection'].pop('selected_ordinary_occasion_course',None)
             expression_access['own_practical_selection'].pop('private_rehearsal',None)
             if (expression_access['own_practical_selection'].get('possible_end_trial') or {}).get('private_rehearsal_ref'):
                 expression_access['own_practical_selection'].pop('possible_end_trial',None)
