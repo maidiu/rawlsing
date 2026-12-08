@@ -68,6 +68,17 @@ class AggregateFormation(unittest.TestCase):
                 self.assertEqual(course['individual_occurrences'],'UNKNOWN_NOT_RENDERED')
                 severed=copy.deepcopy(child());severed['practice_exposures']=[]
                 self.assertEqual(actor_local_period_basis(world,severed,covered['id'])['qualified_personal_aggregate_receipt_refs'],[])
+                if supported:
+                    for field,value in (('modeled_practice_hours',9999),
+                                        ('supported_exposure_fraction',-1),
+                                        ('source_qualified_exposure_fraction',-1),
+                                        ('location','not-the-actual-setting')):
+                        with self.subTest(forged_course_field=field):
+                            altered=copy.deepcopy(child())
+                            receipt=next(x for x in altered['practice_exposures']
+                                         if x['id']==covered['qualified_aggregate_practice_refs'][0])
+                            receipt[field]=value
+                            self.assertEqual(actor_local_period_basis(world,altered,covered['id'])['qualified_personal_aggregate_receipt_refs'],[])
                 self.assertNotIn('objective_environment_opportunity_refs',own)
                 self.assertNotIn('material_effects',own)
             rt.background(160-child()['age_days'])

@@ -283,6 +283,11 @@ def actor_local_period_basis(world,actor,period_ref):
                 q.get('source_ref'),q.get('operation'),q.get('supported_period_practice_ref'))==(
                 d['source_ref'],d['operation'],d['id']) and (
                 q.get('modeled_participation_days')==round((end-start)*d['supported_exposure_fraction'],3)
+                and q.get('location')==row['location']
+                and q.get('supported_exposure_fraction')==d['supported_exposure_fraction']
+                and q.get('source_qualified_exposure_fraction')==d['source_qualified_exposure_fraction']
+                and ('modeled_practice_hours' not in q or q['modeled_practice_hours']==d['supported_hours'])
+                and (not (q.get('preproject_exercise_ref') or q.get('practice_project_ref')) or 'modeled_practice_hours' in q)
                 and q.get('grade')=='SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'):
             acquired.append(q['id'])
     return {'actor':actor['id'],'period_ref':period_ref,'course_ref':row['id'],
