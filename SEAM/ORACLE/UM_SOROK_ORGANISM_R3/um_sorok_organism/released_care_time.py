@@ -120,9 +120,10 @@ def release_time_use_history(world,actors=None):
         matches=[p for p in periods if p.get('qualified_material_time_allocation_ref')==alloc['id'] and (p['start'],p['end'])==(start,end)]
         if len(matches)!=1:raise ValueError('GUARDIAN_TIME_USE_PERIOD_SOURCE')
         period=matches[0];procs=[p for p in period['processes'] if p.get('contingent_on_guardian_release')]
-        from .release_course_election import validate_company_election,validate_ordinary_own_election
         for p in period['processes']:
-            validate_company_election(world,p,start,days);validate_ordinary_own_election(world,p,start,days)
+            if any(p.get(k) is not None for k in ('company_course_election_basis','company_course_option_ref','ordinary_own_course_election_basis','ordinary_own_course_option_ref')):
+                from .release_course_election import validate_company_election,validate_ordinary_own_election
+                validate_company_election(world,p,start,days);validate_ordinary_own_election(world,p,start,days)
         local={k:q for k,q in releases.items() if (q['start_clock'],q['end_clock'])==(start,end)}
         rows=alloc.get('guardian_release_time_uses',[])
         validate_time_uses({'qualified':procs,'start_clock':start,'days':days,'guardian_release_time_uses':rows},local)
@@ -132,8 +133,9 @@ def release_time_use_history(world,actors=None):
             if (source.get('id')!=ref or source.get('actor')!=a or source.get('location')!=p['location'] or source.get('kind')!=p['kind']
                     or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
                     or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
-            from .release_course_election import validate_historical_election
-            validate_historical_election(world,p,q,source,releases,out,actors)
+            if p.get('release_course_election_basis') is not None or q.get('release_course_election_basis_digest') is not None:
+                from .release_course_election import validate_historical_election
+                validate_historical_election(world,p,q,source,releases,out,actors)
             if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
                 if p.get('mode')=='RECIPROCAL_COMPONENT_PRACTICE':
                     _validate_reciprocal_song(world,alloc,period,p,q)

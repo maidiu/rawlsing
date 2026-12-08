@@ -1562,8 +1562,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             own_care_statement=inspect_own_statement(world,actor,loc,inspected_public_notice)
             from .dependent_care import inspect_own_care_time
             own_care_time_statement=inspect_own_care_time(world,actor,loc,inspected_public_notice)
-            from .prospective_course_statement import inspect_own_courses
-            own_course_statement=inspect_own_courses(world,actor,loc,inspected_public_notice)
+            # Only a configured course desk recruits the detached prospective consumer.
+            # Ordinary notices remain usable on the incumbent owner runtime.
+            if world['sites'][loc].get('prospective_course_statement_notice_ref') is not None:
+                from .prospective_course_statement import inspect_own_courses
+                own_course_statement=inspect_own_courses(world,actor,loc,inspected_public_notice)
             if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement,own_course_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
             if own_course_statement is not None:
                 status=own_course_statement['status'];output=own_course_statement['outcome']
