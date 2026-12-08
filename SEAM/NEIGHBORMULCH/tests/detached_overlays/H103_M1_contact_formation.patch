@@ -1,0 +1,53 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1755,6 +1755,8 @@
+             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+             from .relational_metabolism import possible_affective_motifs
+             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
++            from .contact_formation import possible_contact_formations
++            contact_formations=possible_contact_formations(actors[aid],experience,objective_ref)
+             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+@@ -1804,6 +1806,7 @@
+                 # automatically functioning motives or public self-knowledge.
+                 'actor_possible_ends':copy(actors[aid].get('possible_ends',[])),
+                 'historically_possible_genetic_ends':copy(possible_genetic_end),
++                **({'historically_possible_contact_formations':contact_formations} if contact_formations else {}),
+                 'historically_possible_productive_vocal_takeups':copy(
+                     possible_productive_vocal_takeups(actors[aid],experience,objective_ref)),
+                 'historically_possible_dependency_takeups':copy(
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -259,7 +259,7 @@
+             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
+                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+             formation=None
+-            if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
++            if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or 'contact_orientation_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
+                 try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
+                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
+                 if 'witnessed_relation_model_ref' in c:
+@@ -294,6 +294,10 @@
+                     from .historical_work_care import qualify_work_care
+                     try:formation['work_care_basis']=qualify_work_care(actor,experience,event_ref,c,form,formation)
+                     except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
++                if 'contact_orientation_basis_ref' in c:
++                    from .contact_formation import qualify_contact_formation
++                    try:formation['contact_orientation_basis']=qualify_contact_formation(actor,experience,event_ref,c,form,formation)
++                    except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
+                 form['historical_formation']=formation
+             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
+                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py
+@@ -932,6 +932,9 @@
+     if (b:=formation.get('witnessed_relational_basis')) is not None:
+         from .historical_relational_formation import _basis_intact
+         if not _basis_intact(owner,b):return False
++    if (b:=formation.get('contact_orientation_basis')) is not None:
++        from .contact_formation import contact_formation_standing
++        if not contact_formation_standing(owner,b):return False
+     if (b:=formation.get('work_care_basis')) is not None:
+         from .historical_work_care import work_care_standing
+         if not work_care_standing(owner,b):return False
