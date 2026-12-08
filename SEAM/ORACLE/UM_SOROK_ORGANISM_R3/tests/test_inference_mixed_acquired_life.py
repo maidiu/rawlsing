@@ -87,7 +87,13 @@ class AcquiredMixedLife(unittest.TestCase):
                     else:self.assertTrue(proof['withheld'])
                 else:self.assertNotIn('ordinary_realization',row)
                 return row
-            step();self.assertEqual(len(live.requests),0)
+            with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_COMPOUND_SEGMENT_LIMIT'):
+                s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=0)
+            first=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=1)
+            self.assertEqual(first['hold_reason'],'FINITE_SEGMENT_BUDGET')
+            self.assertEqual(first['provider_attempts'],0);self.assertEqual(len(live.requests),0)
+            segments.extend(first['segments'])
+            self.assertEqual(first['ordinary_realizations'],[s.receipts()[-1]['ordinary_realization']])
             with self.assertRaisesRegex(RecursionRefusal,'LIFE_USE_CONSERVED_MIXED_RESOLUTION'):
                 s.ordinary_absent_interval(target)
             with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE'):
@@ -96,7 +102,16 @@ class AcquiredMixedLife(unittest.TestCase):
         finally:s.close();rt.close()
         rt=open_rt();s=operator(rt)
         try:
-            while rt.ledger.world()[1]['clock']<target:step()
+            second=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=20)
+            self.assertEqual(second['status'],'MODELED_HISTORY_CUT_REACHED')
+            self.assertEqual(second['provider_attempts'],2);segments.extend(second['segments'])
+            self.assertTrue(all(q['remote_calls']==0 for q in second['ordinary_realizations']))
+            allrows=first['ordinary_realizations']+second['ordinary_realizations']
+            self.assertEqual(sum(q['through_clock']-q['from_clock'] for q in allrows),20)
+            self.assertEqual(sum(q.get('own_supported_practice_hours',0) for r in allrows for q in r['native_course_receipts']),40 if both else 0)
+            self.assertEqual(len({r['native_receipt'] for r in allrows}),len(allrows))
+            stop=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=20)
+            self.assertEqual(stop['segments'],[]);self.assertEqual(stop['provider_attempts'],0)
             self.assertEqual(len(live.requests),2)
             self.assertEqual([x['from_clock'] for x in segments if x['kind']=='INDEPENDENT_DETAIL'],[start+10,start+21])
             self.assertEqual(sum(x['through_clock']-x['from_clock'] for x in segments if x['kind']=='QUALIFIED_ORDINARY_INTERVAL'),20)
