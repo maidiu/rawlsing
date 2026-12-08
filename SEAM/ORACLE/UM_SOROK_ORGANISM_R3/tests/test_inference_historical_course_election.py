@@ -4,7 +4,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from modern_generation_port_r28 import (ConditionalPolicy, ModernDevelopmentOwner,
-    bind_course_election, policy_check, supports_course_election, RecursionRefusal)
+    bind_course_election, policy_check, supports_course_election, RecursionRefusal,
+    CheckpointProvider, ModernGeneration)
 from developmental_recursion.contracts import EventProposal
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import CallbackLLMProvider, ValidatingSemanticService
@@ -34,6 +35,23 @@ class HistoricalElectionCourt(unittest.TestCase):
         self.assertEqual(ConditionalPolicy({"mother":{"course_election":[SELECTOR]}}).propose("prospective_course_election",packet),
                          {"task":"prospective_course_election","selected_option_ids":["fresh"]})
 
+    def test_whole_response_preflight_refuses_later_unsupported_election(self):
+        def surface(i,when,pol,interval=None):
+            return {"event_id":str(i),"event_time":when,"operation":"CONTINUE_ACTOR_LIFE",
+                    "source_refs":["native"],"participants":["mother"],
+                    "circumstances":{"policies":{"mother":pol}},"interval":interval}
+        request={"mode":"BOOTSTRAP","previous":None,"context":{"clock":0}}
+        response={"retrospective":None,"prospective":[surface(1,1,{}),
+            surface(2,4,{"course_election":[SELECTOR]},{"mode":"ACTUAL","span":2}),
+            surface(3,5,{})]}
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_NATIVE_COURSE_ELECTION_UNAVAILABLE"):
+            CheckpointProvider.bind(request,deepcopy(response))
+        request["context"]["native_course_election_max_span"]=30
+        self.assertEqual(CheckpointProvider.bind(request,deepcopy(response)),response)
+        bad=deepcopy(response);bad["prospective"][1]["circumstances"]["policies"]["mother"]["course_election"]=[dict(SELECTOR,option_id="invented")]
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_ELECTION_SELECTOR"):
+            CheckpointProvider.bind(request,bad)
+
     def test_actual_checkpoint_policy_period(self):
         if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
             self.skipTest("exact native C56 owner required; no simulated settlement")
@@ -54,10 +72,10 @@ class HistoricalElectionCourt(unittest.TestCase):
                 return {"task":task,"candidates":[]}
             if task=="expression":return {"task":task,"surface":"Ordinary life."}
             raise AssertionError(task)
-        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2)]:
+        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2),("batch",2)]:
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 root=Path(d);rt=ConstitutiveRuntime(str(root/"native.sqlite"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
-                owner=None
+                owner=None;generation=None
                 try:
                     w,actors=fixture();w["holdings"]["mother"]["food"]=stock+3
                     next(a for a in actors if a["id"]=="mother")["projects"].append(
@@ -81,22 +99,49 @@ class HistoricalElectionCourt(unittest.TestCase):
                          "formation":{"base":"NONE","rules":[]}}
                     proposal=EventProposal("ordinary",before.clock+3,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
                                           {"policies":{"mother":pol},"period_ref":"baseline"},{"mode":"ACTUAL","span":2})
-                    out=owner.realize("ordinary-operation",proposal,before)
-                    actual=out.objective["interval"];settled,=actual["prospective_course_material_settlements"]
+                    if mode=="batch":
+                        calls=[]
+                        class MockCheckpoint:
+                            def call(self,req):
+                                calls.append(req["mode"])
+                                if req["mode"]=="BOOTSTRAP":
+                                    self_outer.assertEqual(req["context"]["native_course_election_max_span"],30)
+                                    return {"retrospective":None,"prospective":[proposal.document(),
+                                        EventProposal("later-1",before.clock+4,"CONTINUE_ACTOR_LIFE",
+                                            (owner.source_ref,),("mother",),{"policies":{"mother":{"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}}}).document(),
+                                        EventProposal("later-2",before.clock+5,"CONTINUE_ACTOR_LIFE",
+                                            (owner.source_ref,),("mother",),{"policies":{"mother":{"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}}}).document()]}
+                                prev=req["previous"]
+                                ids=[e["event_id"] for e in prev["events"]]
+                                return {"retrospective":{"batch_id":prev["batch_id"],"history_hash":prev["history_hash"],
+                                         "event_ids":ids,"impressions":[{"event_id":i,"interpretations":[]} for i in ids]},
+                                        "prospective":None}
+                        self_outer=self
+                        generation=ModernGeneration(owner,MockCheckpoint(),root/"batch.sqlite",root/"cycle.json")
+                        batch=generation.bootstrap()
+                        row=batch["records"][0];objective=row["objective"];consequences=row["consequences"]
+                        self.assertEqual(len(batch["records"]),3)
+                        generation.finish();generation.terminal_handoff()
+                        self.assertTrue(generation.engine.verify());self.assertEqual(calls,["BOOTSTRAP","TERMINAL"])
+                    else:
+                        out=owner.realize("ordinary-operation",proposal,before)
+                        objective=out.objective;consequences=out.consequences
+                    actual=objective["interval"];settled,=actual["prospective_course_material_settlements"]
                     status,=settled["outcomes"]
                     self.assertEqual(status["status"],"NOT_ELECTED" if mode=="abstain" else
                                      "ELECTED_BUT_WITHHELD" if mode=="overbooked" else "ELECTED_AND_ALLOCATED")
-                    self.assertEqual(out.consequences["local_semantic_tasks"]["prospective_course_election"],1)
-                    self.assertEqual(out.consequences["remote_calls_during_event"],0)
+                    self.assertEqual(consequences["local_semantic_tasks"]["prospective_course_election"],1)
+                    self.assertEqual(consequences["remote_calls_during_event"],0)
                     after=rt.ledger.world()[1]
-                    if mode in ("full","empty"):
+                    if mode in ("full","empty","batch"):
                         meal,=after["material_self_meal_periods"];self.assertEqual(meal["consumed_food_units"],stock)
                         self.assertEqual(actual["period"]["processes"][0]["ordinary_own_course_option_ref"],option["option"]["option_id"])
                     else:
                         self.assertFalse(after.get("material_self_meal_periods"))
                         self.assertEqual(after["holdings"]["mother"]["food"],stock)
-                    self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
+                    if mode!="batch":self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
                     self.assertTrue(rt.verify()["valid"])
                 finally:
-                    if owner:owner.close()
+                    if generation:generation.close()
+                    elif owner:owner.close()
                     rt.close()

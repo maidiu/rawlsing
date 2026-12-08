@@ -2742,6 +2742,21 @@ class CheckpointProvider:
                     isinstance(p.get("participants"),list) and len(p["participants"])==1,
                     "GEN_PROSPECTIVE_SURFACE")
             c=p["circumstances"]
+            policies=c.get("policies",{})
+            if type(policies) is dict:
+                electors=[pol for pol in policies.values() if type(pol) is dict and "course_election" in pol]
+                if electors:
+                    # Refuse the complete prospective response before the
+                    # first event, not after an earlier interval has mutated
+                    # the organism. The actual owner rechecks at realization.
+                    span=p.get("interval")
+                    require(request["context"].get("native_course_election_max_span")==30,
+                            "GEN_NATIVE_COURSE_ELECTION_UNAVAILABLE")
+                    require(p.get("operation")=="CONTINUE_ACTOR_LIFE"
+                            and exact_keys(span,("mode","span")) and span["mode"]=="ACTUAL"
+                            and type(span["span"]) is int and 1<=span["span"]<=30,
+                            "GEN_COURSE_ELECTION_INTERVAL")
+                    for pol in electors:course_election_check(pol["course_election"])
             if "next_analytic_reads" in c:
                 require(ordinal==len(pros)-1,"GEN_ANALYTIC_READS_ON_FINAL_SURFACE_ONLY")
             if prior_clock is not None:
