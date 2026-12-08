@@ -346,6 +346,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if 'own_care_time_statement' in cue:
+        from .dependent_care import qualified_care_time_sign
+        if not qualified_care_time_sign(world,actor,cue,location):return None
     if 'own_care_compensation_statement' in cue:
         from .care_compensation import qualified_statement_sign
         if not qualified_statement_sign(world,actor,cue,location):return None
@@ -864,6 +867,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     oriented_ambient=None
     own_wage_statement=None
     own_care_statement=None
+    own_care_time_statement=None
     inspected_material_object=None
     worked_material_object=None
     human_signal_prefix=False
@@ -1520,8 +1524,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             own_wage_statement=inspect_own_wage_statement(world,aid,loc,inspected_public_notice)
             from .care_compensation import inspect_own_statement
             own_care_statement=inspect_own_statement(world,actor,loc,inspected_public_notice)
-            if own_care_statement is not None and own_wage_statement is not None:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
-            if own_care_statement is not None:
+            from .dependent_care import inspect_own_care_time
+            own_care_time_statement=inspect_own_care_time(world,actor,loc,inspected_public_notice)
+            if sum(x is not None for x in (own_care_statement,own_wage_statement,own_care_time_statement))>1:raise ValueError('AMBIGUOUS_PRIVATE_STATEMENT_DESK')
+            if own_care_time_statement is not None:
+                status=own_care_time_statement['status'];output=own_care_time_statement['outcome']
+                if status!='PERFORMED':inspected_public_notice=None
+            elif own_care_statement is not None:
                 status=own_care_statement['status'];output=own_care_statement['outcome']
                 if status!='PERFORMED':inspected_public_notice=None
             elif own_wage_statement is not None:
@@ -1733,7 +1742,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)
-    if own_care_statement is not None and status=='PERFORMED':
+    if own_care_time_statement is not None and status=='PERFORMED':
+        from .dependent_care import care_time_description
+        event_summary['own_care_time_statement_analyst_only']=copy(own_care_time_statement)
+        sign=add_cue(world,'performed_inspect',['inspect','public_notice','care_time_inquiry'],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,description=care_time_description(own_care_time_statement))
+        sign.update(public_notice_ref=own_care_time_statement['notice_ref'],own_care_time_statement=copy(own_care_time_statement),world_rule_truth_not_inferred_from_public_text=True)
+    elif own_care_statement is not None and status=='PERFORMED':
         from .care_compensation import statement_description
         event_summary['own_care_compensation_statement_analyst_only']=copy(own_care_statement)
         sign=add_cue(world,'performed_inspect',['inspect','public_notice','care_compensation_inquiry'],

@@ -235,6 +235,9 @@ def passage(world,actors,days,processes=None):
     if period.get('care_compensation_period_refs'):
         from .dependent_care import history as validate_dependent_care
         validate_dependent_care(world)
+    if period.get('supplemental_guardian_care_release_refs'):
+        from .dependent_care import guardian_care_release_history
+        guardian_care_release_history(world)
     return period
 
 

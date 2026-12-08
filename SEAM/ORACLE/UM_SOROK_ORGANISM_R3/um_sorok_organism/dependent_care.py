@@ -32,8 +32,9 @@ def programs(world):
             raise ValueError('DEPENDENT_CARE_INVALID_RENEWAL_WINDOW')
         if 'supplemental_guardian_care' in p:
             m=p['supplemental_guardian_care']
-            if (type(m) is not dict or set(m)!={'policy','pairs'} or m['policy']!=SUPPLEMENTAL_POLICY
+            if (type(m) is not dict or set(m)-{'statement_notice_ref'}!={'policy','pairs'} or m['policy']!=SUPPLEMENTAL_POLICY
                     or type(m['pairs']) is not list or not 1<=len(m['pairs'])<=64):raise ValueError('DEPENDENT_CARE_INVALID_SUPPLEMENTAL_POLICY')
+            if 'statement_notice_ref' in m and m['statement_notice_ref']!=care_time_notice_ref(p):raise ValueError('SUPPLEMENTAL_CARE_INVALID_STATEMENT_DESK')
             seen=set()
             for pair in m['pairs']:
                 if (type(pair) is not dict or set(pair)!={'guardian','child'} or any(type(v) is not str or v not in world['positions'] for v in pair.values())):
@@ -323,11 +324,16 @@ def plan_guardian_care_release(world,allocation,reserve):
     sequence, no release from authority alone, no reallocation of free time.
     Cyclic provider/guardian roles are left unchanged by this approximation.
     """
+    if not any(isinstance(p,dict) and p.get('supplemental_guardian_care') for p in world.get('dependent_care_programs',{}).values()):return {}
+    ps,_,grants,_,ended=history(world)
+    return _plan_guardian_care_release(world,allocation,reserve,ps,grants,ended)
+
+
+def _plan_guardian_care_release(world,allocation,reserve,ps,grants,ended):
     from decimal import Decimal,ROUND_DOWN
     from .period_reserve import claim_key
     from .material_provisioning import _allocate,UNIT
-    if not any(isinstance(p,dict) and p.get('supplemental_guardian_care') for p in world.get('dependent_care_programs',{}).values()):return {}
-    ps,_,grants,_,ended=history(world);start=allocation['start_clock'];days=allocation['days'];end=start+days
+    start=allocation['start_clock'];days=allocation['days'];end=start+days
     care=[p for p in allocation['qualified'] if p['kind']=='QUALIFIED_REPRODUCTIVE_CARE']
     providers={p['actor'] for p in care if p.get('managed_dependent_care_grant_ref')}
     groups={};out={}
@@ -363,3 +369,82 @@ def plan_guardian_care_release(world,allocation,reserve):
                'remaining_guardian_hours':float(reserved-value),'not_actual_daily_acts_or_lost_relationship':True,'grade':GRADE}
             q['id']=stable_id('supplemental_guardian_care_release',q);out[key]=q
     return out
+
+
+
+def guardian_care_release_history(world):
+    """Reconstruct the release from existing period processes and supported labor.
+
+    Called on completed history, not while a period's boundary is being written.
+    A recorded release cannot substitute for actual labor or create extra hours.
+    """
+    from .period_reserve import claim_key
+    ps,_,grants,_,ended=history(world);out={};periods=world.get('historical_periods',[])
+    if not any(p.get('supplemental_guardian_care') for p in ps.values()) and not any(a.get('supplemental_guardian_care_releases') for a in world.get('historical_time_allocations',[])):return out
+    for alloc in world.get('historical_time_allocations',[]):
+        start=alloc['start_clock'];end=alloc['end_clock'];days=end-start
+        if end>world['clock']:continue
+        matches=[p for p in periods if p.get('qualified_material_time_allocation_ref')==alloc['id'] and (p['start'],p['end'])==(start,end)]
+        if len(matches)!=1:raise ValueError('SUPPLEMENTAL_CARE_PERIOD_SOURCE_MISSING_OR_AMBIGUOUS')
+        period=matches[0];procs=[p for p in period['processes'] if p.get('kind')=='QUALIFIED_REPRODUCTIVE_CARE']
+        claims={c['id']:c for c in alloc['simultaneous_body_reserve_claims']}
+        if len(claims)!=len(alloc['simultaneous_body_reserve_claims']):raise ValueError('SUPPLEMENTAL_CARE_DUPLICATE_RESERVE')
+        expected=_plan_guardian_care_release(world,{'start_clock':start,'days':days,'qualified':procs},{'claims':claims},ps,grants,ended)
+        rows=sorted(expected.values(),key=lambda q:q['id'])
+        if alloc.get('supplemental_guardian_care_releases',[])!=rows or period.get('supplemental_guardian_care_release_refs',[])!=[q['id'] for q in rows]:raise ValueError('SUPPLEMENTAL_CARE_RELEASE_HISTORY_DIVERGENCE')
+        if not rows:continue
+        for q in rows:
+            for key in [q['guardian_claim_ref'],*q['provider_claim_refs']]:
+                proc=[p for p in procs if claim_key(p)==key];c=claims.get(key)
+                if len(proc)!=1 or c is None:raise ValueError('SUPPLEMENTAL_CARE_MISSING_ACTUAL_PROCESS')
+                proc=proc[0];ref=stable_id('aggregate_reproductive_care',{'world':world['id'],'giver':proc['actor'],'recipient':proc['recipient'],'source':proc['source_ref'],'start':start,'days':days})
+                actual=[r for r in world.get('reproductive_labor_periods',[]) if r.get('id')==ref]
+                own=key==q['guardian_claim_ref'];hours=q['remaining_guardian_hours'] if own else round(proc['hours_per_active_day']*proc['provisional_exposure_fraction']*days,5)
+                if (len(actual)!=1 or ref not in alloc['care_period_refs'] or ref not in period['care_period_refs']
+                        or (c.get('actor'),c.get('source_ref'),c.get('kind'),c.get('modeled_hours'))!=(proc['actor'],proc['source_ref'],'QUALIFIED_REPRODUCTIVE_CARE',hours)
+                        or actual[0].get('simultaneous_reserve_claim_ref')!=key or actual[0].get('managed_dependent_care_grant_ref')!=proc.get('managed_dependent_care_grant_ref')
+                        or actual[0].get('supplemental_guardian_care_release_ref')!=(q['id'] if own else None)
+                        or c.get('supplemental_guardian_care_release_ref')!=(q['id'] if own else None)
+                        or abs(actual[0]['modeled_labor_hours']-hours*c['reserve_coverage'])>.000506):raise ValueError('SUPPLEMENTAL_CARE_ACTUAL_LABOR_DIVERGENCE')
+            if q['id'] in out:raise ValueError('SUPPLEMENTAL_CARE_DUPLICATE_RELEASE')
+            out[q['id']]=q
+    actual_refs=[r['supplemental_guardian_care_release_ref'] for r in world.get('reproductive_labor_periods',[]) if r.get('end_clock',0)<=world['clock'] and r.get('supplemental_guardian_care_release_ref')]
+    if len(actual_refs)!=len(out) or set(actual_refs)!=set(out):raise ValueError('SUPPLEMENTAL_CARE_ORPHANED_RELEASE')
+    return out
+
+
+def care_time_notice_ref(program):
+    return stable_id('posted_private_guardian_care_time_inquiry',{'program':program['id']})
+
+
+def inspect_own_care_time(world,actor,location,notice,*,at=None):
+    from decimal import Decimal
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    if not any(isinstance(p,dict) and isinstance(p.get('supplemental_guardian_care'),dict) and p['supplemental_guardian_care'].get('statement_notice_ref')==notice.get('id') for p in world.get('dependent_care_programs',{}).values()):return None
+    ps=programs(world);clock=world['clock'] if at is None else at;a=actor['id']
+    matches=[p for p in ps.values() if p['site']==location and p.get('supplemental_guardian_care',{}).get('statement_notice_ref')==notice.get('id')]
+    if len(matches)!=1:return None
+    p=matches[0];ref=care_time_notice_ref(p);posted=[n for n in notices_present(world,location,clock) if n['id']==ref]
+    if len(posted)!=1 or posted[0]!=notice or notice.get('origin_rule_ref')!=p['id']:raise ValueError('SUPPLEMENTAL_CARE_UNQUALIFIED_STATEMENT_DESK')
+    if at is None and (actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):return {'status':'BLOCKED','outcome':'CARE_TIME_STATEMENT_NOT_ACCESSIBLE'}
+    rows=[q for q in guardian_care_release_history(world).values() if q['guardian']==a and q['program_digest']==digest(p) and q['end_clock']<=clock]
+    if not rows:return {'status':'BLOCKED','outcome':'NO_OWN_RELEASED_CARE_TIME_RECORD'}
+    totals={k:format(sum((Decimal(str(q[k])) for q in rows),Decimal(0)),'.5f') for k in ('reserved_guardian_hours','released_guardian_hours_not_reallocated','remaining_guardian_hours')}
+    return {'status':'PERFORMED','outcome':'OWN_CARE_TIME_STATEMENT_INSPECTED','notice_ref':ref,'as_of_clock':clock,'guardian':a,**totals,'not_actual_daily_schedule_or_reallocated_activity':True}
+
+
+def care_time_description(q):
+    return 'Own care time: reserved '+q['reserved_guardian_hours']+' hours; released '+q['released_guardian_hours_not_reallocated']+'; remaining '+q['remaining_guardian_hours']+'.'
+
+
+def qualified_care_time_sign(world,actor,cue,location):
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    a=actor['id'];t=cue.get('clock');ref=cue.get('public_notice_ref')
+    if (type(t) is not int or t!=world['clock'] or cue.get('source_actor')!=a or cue.get('private_to')!=a or cue.get('kind')!='performed_inspect' or cue.get('location')!=location or actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):return False
+    notices=[n for n in notices_present(world,location,t-1) if n['id']==ref]
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==a and e.get('clock')==t and e.get('action')=='INSPECT' and e.get('status')=='PERFORMED' and e.get('inspected_public_notice_ref')==ref and e.get('primary_occurrence_cue_ref')==cue.get('id')]
+    if len(notices)!=1 or len(events)!=1:return False
+    q=inspect_own_care_time(world,actor,location,notices[0],at=t-1)
+    return (q is not None and q['status']=='PERFORMED' and cue.get('own_care_time_statement')==q and cue.get('description')==care_time_description(q) and cue.get('modality')=='visual' and cue.get('tags')==['inspect','public_notice','care_time_inquiry'])
