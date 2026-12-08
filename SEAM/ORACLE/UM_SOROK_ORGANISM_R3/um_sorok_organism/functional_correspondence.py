@@ -145,9 +145,11 @@ def propose_actor_lived_correspondences(actor, experience, event_ref):
            if type(c) is dict and type(c.get('id')) is str]
     if not signs:return []
     candidates=[]
+    from .prospective_horizon import received_end_source_standing
     for end in actor.get('possible_ends',[])[-64:]:
         if end.get('status')!='POSSIBLE_NOT_ACQUIRED_MOTIVE':
             continue
+        if not received_end_source_standing(actor,end):continue
         trials=[t for t in end.get('trial_history',[])
                 if type(t) is dict and t.get('event_ref')!=event_ref
                 and t.get('experience_ref')]
@@ -406,7 +408,8 @@ def project_functional_correspondences(constitution, access):
         end=next((x for x in constitution.possible_ends
                   if x.get('id')==bridge.get('possible_end_ref')
                   and x.get('status')=='POSSIBLE_NOT_ACQUIRED_MOTIVE'),None)
-        if not end:
+        from .prospective_horizon import received_end_source_standing
+        if not end or not received_end_source_standing(constitution,end):
             continue
         matches=[cue for cue in access.cues
                  if set(signature(body,cue))&set(bridge.get('signature',[]))]
