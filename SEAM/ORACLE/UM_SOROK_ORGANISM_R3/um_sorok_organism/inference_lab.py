@@ -1180,6 +1180,38 @@ def _constitutive_receipt_tally(g,consequences,effects):
     g["actual_developmental_effect_rows"]+=count
     g["operations_with_developmental_effects"]+=int(count>0)
 
+def local_task_role_evidence(row):
+    """Partition recorded local work, not economic value or causal adequacy.
+
+    Historical receipts lacking the new partition remain explicitly unknown.
+    Actor identifiers are checked but not exposed by this evidence read.
+    """
+    def counts(value):
+        if type(value) is not dict or any(type(k) is not str or not k or type(v) is not int or v<0
+                                          for k,v in value.items()):
+            raise ValueError("LAB_LOCAL_TASK_ROLE_COUNTS")
+        return Counter(value)
+    def classify(value):
+        out=Counter()
+        for k,v in value.items():out[k if k in TASKS else "unclassified_local_task"]+=v
+        return dict(out)
+    total=counts(row.get("local_semantic_tasks"))
+    fields=("principal_local_semantic_tasks","other_local_semantic_tasks","unattributed_local_semantic_tasks")
+    present=[k in row for k in fields]
+    if not any(present):
+        return {"status":"LEGACY_UNPARTITIONED","unpartitioned":classify(total)}
+    if not all(present):raise ValueError("LAB_LOCAL_TASK_ROLE_PARTIAL")
+    principal=row.get("principal");others=row[fields[1]]
+    if (type(principal) is not str or not principal or type(others) is not dict
+            or any(type(k) is not str or not k or k==principal for k in others)):
+        raise ValueError("LAB_LOCAL_TASK_ROLE_ACTOR")
+    p=counts(row[fields[0]]);u=counts(row[fields[2]]);o=Counter()
+    for value in others.values():o.update(counts(value))
+    combined=p.copy();combined.update(o);combined.update(u)
+    if dict(combined)!=dict(total):raise ValueError("LAB_LOCAL_TASK_ROLE_TOTAL")
+    return {"status":"ROLE_PARTITIONED","principal":classify(p),"other":classify(o),"unattributed":classify(u)}
+
+
 def _constitutive_continuation_locked(life,state):
     # Caller already holds ContinuingLife's actual lock. No independent
     # writer/scheduler is introduced. Verify native ancestry before reading
@@ -1284,6 +1316,8 @@ def _constitutive_continuation_locked(life,state):
                 history["historical_event_remote_calls_recorded"]+=c["remote_calls_during_event"]
                 _constitutive_receipt_tally(history,c,effects)
     live=groups["LIVE"];path=life.directory/"live.sqlite"
+    role_totals={k:Counter() for k in ("principal","other","unattributed","unpartitioned")}
+    role_status=Counter()
     if path.exists():
         with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as db:
             for raw, in db.execute("SELECT receipt FROM turns ORDER BY rowid"):
@@ -1307,6 +1341,8 @@ def _constitutive_continuation_locked(life,state):
                 live["committed_operations"]+=1;live["actor_life_transitions"]+=1
                 live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0];actors["LIVE"].add(evt[2])
                 _constitutive_receipt_tally(live,row,payload["developmental_effects"])
+                roles=local_task_role_evidence(row);role_status[roles["status"]]+=1
+                for k in role_totals:role_totals[k].update(roles.get(k,{}))
     # R52 native ordinary segments never open a semantic turn reservation.
     # They are continuing life nevertheless. Read the existing operator
     # custody and reuse interval_tally against the actual immutable period.
@@ -1352,6 +1388,9 @@ def _constitutive_continuation_locked(life,state):
             raise ValueError("LAB_CONSTITUTIVE_ACQUIRED_ORDINARY_BINDING")
         tally=acquired_period_evidence(period,proof,registry);ordinary_receipts+=1
         revisions.update(tally.pop("acquired_revision_dispositions"));acquired.update(tally)
+    live["local_task_role_evidence"]={"receipt_status_counts":dict(role_status),
+        **{k:dict(v) for k,v in role_totals.items()},
+        "scope":"COMMITTED_LIVE_LOCAL_TASKS_NOT_PROVIDER_CALLS_OR_ACTOR_ADEQUACY"}
     live["acquired_ordinary_reproduction"]={
         "receipt_bound_periods":ordinary_receipts,"legacy_periods_without_acquired_receipt":ordinary_missing,
         "zero_event_operator_returns":zero_progress,"unresolved_operator_attempts":operator_held,

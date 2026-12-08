@@ -134,6 +134,32 @@ class AcquiredMixedLife(unittest.TestCase):
                 self.assertEqual(dict(tasks),row['local_semantic_tasks'])
                 self.assertEqual(principal.get('development'),1)
             self.assertGreater(observer_development,0)
+            from um_sorok_organism.inference_lab import local_task_role_evidence,constitutive_continuation_report
+            roles=[local_task_role_evidence(row) for row in turns]
+            self.assertEqual(sum(r['principal']['development'] for r in roles),2)
+            self.assertEqual(sum(r['other']['development'] for r in roles),2)
+            for row,role in zip(turns,roles):
+                self.assertEqual(role['status'],'ROLE_PARTITIONED')
+                legacy={k:v for k,v in row.items() if k not in ('principal_local_semantic_tasks','other_local_semantic_tasks','unattributed_local_semantic_tasks')}
+                self.assertEqual(local_task_role_evidence(legacy),{'status':'LEGACY_UNPARTITIONED','unpartitioned':row['local_semantic_tasks']})
+                bad=deepcopy(row);bad['principal_local_semantic_tasks']['development']+=1
+                with self.assertRaisesRegex(ValueError,'LAB_LOCAL_TASK_ROLE_TOTAL'):local_task_role_evidence(bad)
+                bad=deepcopy(row);bad['other_local_semantic_tasks'][row['principal']]={}
+                with self.assertRaisesRegex(ValueError,'LAB_LOCAL_TASK_ROLE_ACTOR'):local_task_role_evidence(bad)
+                bad=deepcopy(row);del bad['unattributed_local_semantic_tasks']
+                with self.assertRaisesRegex(ValueError,'LAB_LOCAL_TASK_ROLE_PARTIAL'):local_task_role_evidence(bad)
+            report=constitutive_continuation_report(s,sourcefree_attested=True)['groups']['LIVE']
+            self.assertEqual(report['material_interval_clock_ticks'],20)
+            self.assertEqual(report['actor_life_transitions'],2)
+            self.assertEqual(report['elapsed_owner_clock_ticks'],22)
+            self.assertEqual(report['acquired_ordinary_reproduction']['acquired_supported_practice_actor_hours_model'],40 if both else 0)
+            self.assertEqual(report['acquired_ordinary_reproduction']['zero_event_operator_returns'],1)
+            role_report=report['local_task_role_evidence']
+            self.assertEqual(role_report['receipt_status_counts'],{'ROLE_PARTITIONED':2})
+            self.assertEqual(role_report['principal']['development'],2)
+            self.assertEqual(role_report['other']['development'],2)
+            self.assertEqual(role_report['unpartitioned'],{})
+            print('ROLE_REPORT',both,roles,flush=True)
             print('ACTOR_TASK_CUSTODY',both,'other_development',observer_development,flush=True)
             self.assertEqual(len(live.requests),2)
             self.assertEqual([x['from_clock'] for x in segments if x['kind']=='INDEPENDENT_DETAIL'],[start+10,start+21])
