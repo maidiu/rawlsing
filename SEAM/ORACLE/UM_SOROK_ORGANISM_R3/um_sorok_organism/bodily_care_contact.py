@@ -8,12 +8,19 @@ from math import isfinite
 from .types import stable_id, digest, copy
 
 POLICY='SOURCEFREE_DIRECT_CARE_CONTACT_R1'
+FEED_POLICY='SOURCEFREE_MATERIAL_FEEDING_CONTACT_R1'
+CARE_KIND='care_bodily_contact'
+FEED_KIND='feeding_bodily_contact'
+CONTACT_KINDS=(CARE_KIND,FEED_KIND)
+
+def quality_term(kind,quality):
+    return ('feeding_contact_quality:' if kind==FEED_KIND else 'contact_quality:')+quality
 
 
-def contact_policy(world,site):
-    q=world['sites'].get(site,{}).get('direct_care_contact')
+def contact_policy(world,site,kind=CARE_KIND):
+    q=world['sites'].get(site,{}).get('direct_feeding_contact' if kind==FEED_KIND else 'direct_care_contact')
     if q is None:return None
-    if (type(q) is not dict or set(q)!={'policy','source_ref','quality','threshold'} or q['policy']!=POLICY
+    if (type(q) is not dict or set(q)!={'policy','source_ref','quality','threshold'} or q['policy']!=(FEED_POLICY if kind==FEED_KIND else POLICY)
         or type(q['source_ref']) is not str or not q['source_ref'] or type(q['quality']) is not str or not q['quality'] or len(q['quality'])>64
         or type(q['threshold']) not in (int,float) or not isfinite(q['threshold']) or not 0<=q['threshold']<=1):
         raise ValueError('CARE_CONTACT_INVALID_POLICY')
@@ -50,20 +57,62 @@ def retain_direct_contact(world,event,site):
     return c['id']
 
 
+def _actual_feeding(world,event,site):
+    """Actual full food-unit transaction, distinct from the care labor model."""
+    if event.get('status')!='PERFORMED':return None
+    direct=event.get('action')=='FEED' and event.get('outcome')=='MATERIAL_FOOD_GIVEN'
+    responsive=(event.get('action')=='SIGNAL' and event.get('outcome')=='JOINT_ACTIVITY_PERFORMED'
+                and event.get('coactor_action')=='FEED' and event.get('coactor')==event.get('target'))
+    if not (direct or responsive):return None
+    giver=event['actor'] if direct else event['coactor'];recipient=event['target'] if direct else event['actor'];t=event['clock']
+    rows=[r for r in world.get('material_feeding_events',[]) if r['id']==event.get('material_feeding_ref')]
+    if len(rows)!=1:raise ValueError('FEED_CONTACT_MISSING_ACTUAL_MATERIAL')
+    row=rows[0];origin=row.get('food_source')
+    from .material_provisioning import ORIGINS
+    if (origin not in ORIGINS or row.get('food_consumed')!=1 or row.get('human_authored_offer_ref')
+        or (row['giver'],row['recipient'],row['clock'],row['site'])!=(giver,recipient,t,site)
+        or row['id']!=stable_id('independently_performed_feeding',{'world':world['id'],'clock':t,'giver':giver,'recipient':recipient,'origin':origin})):
+        raise ValueError('FEED_CONTACT_DIVERGENT_MATERIAL')
+    labor=[r for r in world.get('social_reproductive_labor',[]) if r.get('material_feed_ref')==row['id']]
+    if (len(labor)!=1 or labor[0].get('id')!=row['id']+':labor' or labor[0].get('work_kind')!='DIRECT_MATERIAL_FEEDING'
+        or (labor[0]['giver'],labor[0]['recipient'],labor[0]['clock'],labor[0]['site'])!=(giver,recipient,t,site)):
+        raise ValueError('FEED_CONTACT_DIVERGENT_LABOR')
+    return row
+
+
+def retain_feeding_contact(world,event,site):
+    q=contact_policy(world,site,FEED_KIND)
+    if q is None:return None
+    row=_actual_feeding(world,event,site)
+    if row is None:return None
+    from .world import add_cue
+    if any(c.get('feeding_contact_material_ref')==row['id'] for c in world['cues']):raise ValueError('FEED_CONTACT_DUPLICATE')
+    if event['clock']!=world['clock'] or any(world['positions'].get(a)!=site for a in (row['giver'],row['recipient'])):
+        raise ValueError('FEED_CONTACT_NOT_CURRENT_SETTLEMENT')
+    c=add_cue(world,FEED_KIND,['bodily_feeding_contact',quality_term(FEED_KIND,q['quality'])],site,'tactile',
+        'Feeding contact: '+q['quality']+'.',row['giver'],row['recipient'],threshold=q['threshold'])
+    c.update(feeding_contact_material_ref=row['id'],care_contact_policy_digest=digest(q),contact_quality=q['quality'])
+    return c['id']
+
+
 def project_direct_contact(world,actor,cue,site,*,at=None):
     """Only the particular recipient has this touch sign; no source attribution."""
-    a=actor['id'];t=world['clock'] if at is None else at;q=contact_policy(world,site)
+    a=actor['id'];t=world['clock'] if at is None else at;kind=cue.get('kind')
+    if kind not in CONTACT_KINDS:return None
+    feeding=kind==FEED_KIND;q=contact_policy(world,site,kind)
+    ref_key='feeding_contact_material_ref' if feeding else 'care_contact_labor_ref'
+    event_key='material_feeding_ref' if feeding else 'social_reproductive_labor_ref'
     if (q is None or cue.get('clock')!=t or cue.get('last_access_clock')!=t or cue.get('location')!=site or cue.get('private_to')!=a
         or world['positions'].get(a)!=site or cue.get('modality')!='tactile' or actor['body']['sensor']<q['threshold']
         or cue.get('threshold')!=q['threshold'] or cue.get('care_contact_policy_digest')!=digest(q)
-        or cue.get('contact_quality')!=q['quality'] or cue.get('tags')!=['bodily_contact','contact_quality:'+q['quality']]
-        or cue.get('description')!='Bodily contact: '+q['quality']+'.'):return None
+        or cue.get('contact_quality')!=q['quality'] or cue.get('tags')!=['bodily_feeding_contact' if feeding else 'bodily_contact',quality_term(kind,q['quality'])]
+        or cue.get('description')!=('Feeding contact: ' if feeding else 'Bodily contact: ')+q['quality']+'.'):return None
     actual=[e for e in world['public_history'] if e.get('clock')==t and e.get('status')=='PERFORMED'
-            and e.get('social_reproductive_labor_ref')==cue.get('care_contact_labor_ref')]
+            and e.get(event_key)==cue.get(ref_key)]
     if len(actual)!=1:return None
-    row=_actual_care(world,actual[0],site)
+    row=(_actual_feeding if feeding else _actual_care)(world,actual[0],site)
     if row is None or (row['giver'],row['recipient'])!=(cue.get('source_actor'),a):return None
-    matches=[(i,c) for i,c in enumerate(world['cues']) if c.get('care_contact_labor_ref')==cue['care_contact_labor_ref']]
+    matches=[(i,c) for i,c in enumerate(world['cues']) if c.get(ref_key)==cue[ref_key]]
     if len(matches)!=1 or matches[0][1]!=cue:return None
     i=matches[0][0]
     if cue['id']!=stable_id('cue',{'n':t,'tags':cue['tags'],'s':cue['source_actor'],'d':cue['description'],'index':i}):return None
@@ -77,7 +126,7 @@ def _own_contact_receipt(owner,cue):
     """Exact received event and bodily participation, not merely access."""
     a=owner['id'] if isinstance(owner,dict) else owner.actor
     def get(name):return owner.get(name,[]) if isinstance(owner,dict) else getattr(owner,name,[])
-    paths=[p for p in get('evidence_paths') if cue['id'] in p.get('received_cue_refs',[]) and p.get('own_action') in ('RECEIVED_CARE','SIGNAL')]
+    paths=[p for p in get('evidence_paths') if cue['id'] in p.get('received_cue_refs',[]) and p.get('own_action') in ('RECEIVED_CARE','RECEIVED_FEEDING','SIGNAL')]
     if len(paths)!=1:return False
     p=paths[0];operation='SIGNAL' if p['own_action']=='SIGNAL' else None
     parts=[r for r in get('participation_history') if r.get('actor')==a and r.get('event_ref')==p['event'] and r.get('experience_ref')==p['experience_ref']
@@ -96,13 +145,14 @@ def contact_orientation_alternatives(constitution,access):
     if a!=access.actor or constitution.clock!=t or not eligible(constitution.body,'ORIENT')[0]:return []
     out=[]
     for c in access.cues:
-        if (c.get('kind')!='care_bodily_contact' or c.get('private_to')!=a or c.get('clock')!=t or c.get('source_actor') is not None
+        if (c.get('kind') not in CONTACT_KINDS or c.get('private_to')!=a or c.get('clock')!=t or c.get('source_actor') is not None
             or not _own_contact_receipt(constitution,c)):continue
         ref=response_ref(a,c)
         out.append({'option_id':stable_id('care_contact_orientation_option',{'actor':a,'clock':t,'contact':c['id']}),
             'actor':a,'as_of_clock':t,'operation':'ORIENT','project_id':None,
             'grounds_status':'OWN_RECEIVED_NONLEXICAL_CONTACT_ORIENTATION','binding_status':'RESPONSE_TO_OWN_CONTACT_NOT_REPEATED_TOUCH',
             'received_contact_cue_ref':c['id'],'contact_quality':c['contact_quality'],
+            **({'contact_kind':FEED_KIND} if c['kind']==FEED_KIND else {}),
             'world_request':{'operation':'ORIENT','addressed_party_ref':None,'material_object_ref':ref},
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
             'not_actor_self_account':True,'not_world_outcome':True})
@@ -113,7 +163,7 @@ def qualify_contact_response(world,actor,attempt,site):
     if attempt.actor!=actor['id'] or attempt.action!='ORIENT' or attempt.target is not None:return None
     found=[]
     for c in world['cues']:
-        if c.get('kind')!='care_bodily_contact' or response_ref(actor['id'],c)!=attempt.object_ref:continue
+        if c.get('kind') not in CONTACT_KINDS or response_ref(actor['id'],c)!=attempt.object_ref:continue
         projected=project_direct_contact(world,actor,c,site)
         if projected is not None and _own_contact_receipt(actor,projected):found.append(projected)
     return found[0] if len(found)==1 else None
@@ -123,13 +173,15 @@ def project_contact_response(world,actor,cue,site):
     a=actor['id'];t=world['clock'];ref=cue.get('prior_contact_cue_ref')
     if (cue.get('kind')!='performed_orient' or cue.get('clock')!=t or cue.get('last_access_clock')!=t or cue.get('location')!=site
         or cue.get('source_actor')!=a or cue.get('private_to')!=a or cue.get('modality')!='tactile'):return None
-    raw=[c for c in world['cues'] if c.get('id')==ref and c.get('kind')=='care_bodily_contact']
+    raw=[c for c in world['cues'] if c.get('id')==ref and c.get('kind') in CONTACT_KINDS]
     if len(raw)!=1:return None
     prior=project_direct_contact(world,actor,raw[0],site,at=t-1)
     if prior is None or not _own_contact_receipt(actor,prior):return None
-    quality=prior['contact_quality'];expected='Bodily orientation following contact: '+quality+'.'
-    if (cue.get('tags')!=['orient','contact_orientation','contact_quality:'+quality] or cue.get('description')!=expected
+    quality=prior['contact_quality'];feeding=prior['kind']==FEED_KIND
+    expected=('Bodily orientation following feeding contact: ' if feeding else 'Bodily orientation following contact: ')+quality+'.'
+    if (cue.get('tags')!=['orient','contact_orientation',quality_term(prior['kind'],quality)] or cue.get('description')!=expected
         or cue.get('threshold')!=prior['threshold'] or cue.get('contact_quality')!=quality
+        or cue.get('prior_contact_kind')!=(FEED_KIND if feeding else None)
         or cue.get('no_second_contact_inferred') is not True):return None
     events=[e for e in world['public_history'] if e.get('actor')==a and e.get('clock')==t and e.get('action')=='ORIENT'
         and e.get('status')=='PERFORMED' and e.get('outcome')=='CONTACT_ORIENTATION_PERFORMED'

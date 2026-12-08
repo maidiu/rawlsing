@@ -379,7 +379,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if 'prior_contact_cue_ref' in cue:
         from .bodily_care_contact import project_contact_response
         return project_contact_response(world,actor,cue,location)
-    if cue.get('kind')=='care_bodily_contact':
+    if cue.get('kind') in ('care_bodily_contact','feeding_bodily_contact'):
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
     if 'own_course_statement' in cue:
@@ -523,15 +523,15 @@ def project_recursive_actor_sign(world, actor, cue, location):
     # At opt-in contact sites, a signal's sound is not a visual witness of
     # the respondent. Keep the independent care sign as the source owner.
     responder=cue.get('actor_accessible_care_responder_ref')
-    if responder is not None and world['sites'].get(location,{}).get('direct_care_contact') is not None:
+    if responder is not None and any(world['sites'].get(location,{}).get(key) is not None for key in ('direct_care_contact','direct_feeding_contact')):
         events=[e for e in world['public_history'] if e.get('primary_occurrence_cue_ref')==cue['id']
                 and e.get('clock')==cue['clock'] and e.get('action')=='SIGNAL' and e.get('coactor')==responder
                 and e.get('coactor_action') in ('CARE','FEED') and e.get('status')=='PERFORMED']
-        if len(events)==1 and events[0]['coactor_action']=='CARE':
+        if len(events)==1 and world['sites'].get(location,{}).get('direct_care_contact' if events[0]['coactor_action']=='CARE' else 'direct_feeding_contact') is not None:
             visual=ordinary_actor_visual_access(world,actor,location) and participant_encounter_channels(
                 world,actor['id'],responder,location,audible=True,visible=True)[1]
             signs=[q for q in world['cues'] if q.get('id') in events[0].get('coactor_contribution_cue_refs',[])
-                and q.get('kind')=='performed_care' and q.get('source_actor')==responder
+                and q.get('kind')=='performed_'+events[0]['coactor_action'].lower() and q.get('source_actor')==responder
                 and q.get('actor_accessible_target_ref')==source and q.get('clock')==world['clock']
                 and q.get('location')==location and q.get('modality')=='visual' and q.get('private_to') in (None,actor['id'])
                 and actor['body']['sensor']>=q.get('threshold',.05)]
@@ -1827,6 +1827,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_care_contact import retain_direct_contact
         contact_ref=retain_direct_contact(world,event_summary,loc)
         if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
+    if (status=='PERFORMED' and material_feeding_ref is not None
+            and (attempt.action=='FEED' or attempt.action=='SIGNAL' and partner_valid and partner_attempt.action=='FEED')
+            and world['sites'][loc].get('direct_feeding_contact') is not None):
+        from .bodily_care_contact import retain_feeding_contact
+        contact_ref=retain_feeding_contact(world,event_summary,loc)
+        if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
@@ -1878,11 +1884,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if inspected_occasion_terms is not None:sign['public_occasion_terms']=inspected_occasion_terms
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif oriented_contact is not None:
-        quality=oriented_contact['contact_quality']
-        sign=add_cue(world,'performed_orient',['orient','contact_orientation','contact_quality:'+quality],
+        from .bodily_care_contact import FEED_KIND,quality_term
+        quality=oriented_contact['contact_quality'];kind=oriented_contact['kind'];feeding=kind==FEED_KIND
+        sign=add_cue(world,'performed_orient',['orient','contact_orientation',quality_term(kind,quality)],
             location=loc,modality='tactile',private_to=aid,source_actor=aid,threshold=oriented_contact['threshold'],
-            description='Bodily orientation following contact: '+quality+'.')
+            description=('Bodily orientation following feeding contact: ' if feeding else 'Bodily orientation following contact: ')+quality+'.')
         sign.update(prior_contact_cue_ref=oriented_contact['id'],contact_quality=quality,no_second_contact_inferred=True)
+        if feeding:sign['prior_contact_kind']=FEED_KIND
     elif oriented_ambient is not None:
         # The performed orienting act receives one present physical quality;
         # no felt meaning, recognition, lexical concept or acquired skill.
