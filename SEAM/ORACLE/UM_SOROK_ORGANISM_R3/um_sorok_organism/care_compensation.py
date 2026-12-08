@@ -15,12 +15,13 @@ def contract(world,program):
     if c is None:
         if 'care_compensation' in program:raise ValueError('CARE_COMPENSATION_INVALID_CONTRACT')
         return None
-    if (type(c) is not dict or set(c)-{'per_supported_hour'}!={'policy','payer','per_act'} or c['policy']!=POLICY
+    if (type(c) is not dict or set(c)-{'per_supported_hour','statement_notice_ref'}!={'policy','payer','per_act'} or c['policy']!=POLICY
             or type(c['payer']) is not str or c['payer'] in world['positions']
             or c['payer'] not in world['accounts'] or world.get('institutions',{}).get(c['payer'],{}).get('controls')!=program['site']):
         raise ValueError('CARE_COMPENSATION_INVALID_CONTRACT')
     _quantity(c['per_act'],'CARE_COMPENSATION_RATE',positive=True)
     if 'per_supported_hour' in c:_quantity(c['per_supported_hour'],'CARE_COMPENSATION_HOUR_RATE',positive=True)
+    if 'statement_notice_ref' in c and c['statement_notice_ref']!=statement_notice_ref(program):raise ValueError('CARE_COMPENSATION_INVALID_STATEMENT_DESK')
     return c
 
 
@@ -168,3 +169,64 @@ def validate_periods(world,ps,gs,ends):
         paid={x['id']:v for x,v in _allocate(_quantity(cash,'CARE_COMPENSATION_POOL'),claims)}
         if any(Decimal(str(x['paid']))!=paid.get(x['id'],Decimal(0)) for x in claims):raise ValueError('CARE_COMPENSATION_SHARED_ALLOCATION_DIVERGENCE')
     return seen
+
+
+
+def statement_notice_ref(program):
+    return stable_id('posted_private_care_compensation_inquiry',{'program':program['id']})
+
+
+def inspect_own_statement(world,actor,location,notice,*,at=None):
+    """Only actual own accrued settlement, not an institutional balance or debt.
+
+    A current posted desk and actor-local visual access qualify the inspection.
+    Historical reads for cue requalification use the same recorded cutoff.
+    """
+    from .dependent_care import history
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    if not any(isinstance(p,dict) and isinstance(p.get('care_compensation'),dict) and
+               p['care_compensation'].get('statement_notice_ref')==notice.get('id')
+               for p in world.get('dependent_care_programs',{}).values()):return None
+    ps,_,_,_,_=history(world);clock=world['clock'] if at is None else at
+    matches=[(p,contract(world,p)) for p in ps.values() if p['site']==location and
+             p.get('care_compensation',{}).get('statement_notice_ref')==notice.get('id')]
+    if not matches:return None
+    if len(matches)!=1:raise ValueError('CARE_COMPENSATION_AMBIGUOUS_STATEMENT_DESK')
+    p,c=matches[0];ref=statement_notice_ref(p);a=actor['id']
+    posted=[n for n in notices_present(world,location,clock) if n['id']==ref]
+    if len(posted)!=1 or posted[0]!=notice or notice.get('origin_rule_ref')!=p['id']:
+        raise ValueError('CARE_COMPENSATION_UNQUALIFIED_STATEMENT_DESK')
+    if at is None and (actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):
+        return {'status':'BLOCKED','outcome':'CARE_COMPENSATION_STATEMENT_NOT_ACCESSIBLE'}
+    rows=[]
+    for table,field in (('social_reproductive_labor','clock'),('reproductive_labor_periods','end_clock')):
+        for care in world.get(table,[]):
+            q=care.get('care_compensation')
+            if (q is not None and care[field]<=clock and q['provider']==a and q['program_digest']==digest(p)):
+                rows.append(q)
+    if not rows:return {'status':'BLOCKED','outcome':'NO_OWN_CARE_COMPENSATION_RECORD_AVAILABLE'}
+    totals={key:format(sum((Decimal(str(q[key])) for q in rows),Decimal(0)),'.5f') for key in ('due','paid','unfunded')}
+    return {'status':'PERFORMED','outcome':'OWN_CARE_COMPENSATION_STATEMENT_INSPECTED','notice_ref':ref,
+            'as_of_clock':clock,'provider':a,**totals,'not_current_balance_future_debt_or_comprehension':True}
+
+
+def statement_description(q):
+    return 'Own care compensation statement: due '+q['due']+'; paid '+q['paid']+'; unfunded '+q['unfunded']+'.'
+
+
+def qualified_statement_sign(world,actor,cue,location):
+    a=actor['id'];t=cue.get('clock');ref=cue.get('public_notice_ref')
+    if (type(t) is not int or t!=world['clock'] or cue.get('source_actor')!=a or cue.get('private_to')!=a
+            or cue.get('kind')!='performed_inspect' or cue.get('location')!=location):return False
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    if actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location):return False
+    posted=[n for n in notices_present(world,location,t-1) if n['id']==ref]
+    events=[e for e in world.get('public_history',[]) if e.get('actor')==a and e.get('clock')==t and e.get('action')=='INSPECT' and
+            e.get('status')=='PERFORMED' and e.get('inspected_public_notice_ref')==ref and e.get('primary_occurrence_cue_ref')==cue.get('id')]
+    if len(posted)!=1 or len(events)!=1:return False
+    q=inspect_own_statement(world,actor,location,posted[0],at=t-1)
+    return (q is not None and q['status']=='PERFORMED' and cue.get('own_care_compensation_statement')==q
+            and cue.get('description')==statement_description(q) and cue.get('modality')=='visual'
+            and cue.get('tags')==['inspect','public_notice','care_compensation_inquiry'])
