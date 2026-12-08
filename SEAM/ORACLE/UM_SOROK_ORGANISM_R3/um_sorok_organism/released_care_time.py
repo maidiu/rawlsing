@@ -6,7 +6,7 @@ no time from mere consent or unsupported care is credited. This is an unordered
 sourcefree model, not a claim of daily scheduling or psychological desire.
 """
 from decimal import Decimal
-from .types import copy,stable_id,GRADE
+from .types import copy,stable_id,digest,GRADE
 from .period_reserve import claim_key,plan_reserve
 
 
@@ -35,6 +35,7 @@ def _row(proc,releases,start,days,group=None):
          'unused_released_hours':float(available-total),'not_individual_daily_acts_or_automatic_reallocation':True,'grade':GRADE}
     if len(group)>1:row.update(coallocated_course_claim_refs=sorted(claim_key(p) for p in group),total_explicit_course_hours=float(total))
     if proc.get('release_course_option_ref'):row['release_course_option_ref']=proc['release_course_option_ref']
+    if proc.get('release_course_election_basis'):row['release_course_election_basis_digest']=digest(proc['release_course_election_basis'])
     row['id']=stable_id('guardian_release_time_use',row);return row
 
 
@@ -102,7 +103,7 @@ def validate_time_uses(allocation,releases):
     if rows!=allocation.get('guardian_release_time_uses',[]):raise ValueError('GUARDIAN_RELEASE_TIME_USE_DIVERGENCE')
 
 
-def release_time_use_history(world):
+def release_time_use_history(world,actors=None):
     """Recover exact uses from completed periods and their actual settlement.
 
     The original gross release is conserved; using it is a separate relation.
@@ -119,6 +120,10 @@ def release_time_use_history(world):
         matches=[p for p in periods if p.get('qualified_material_time_allocation_ref')==alloc['id'] and (p['start'],p['end'])==(start,end)]
         if len(matches)!=1:raise ValueError('GUARDIAN_TIME_USE_PERIOD_SOURCE')
         period=matches[0];procs=[p for p in period['processes'] if p.get('contingent_on_guardian_release')]
+        for p in period['processes']:
+            if any(p.get(k) is not None for k in ('company_course_election_basis','company_course_option_ref','ordinary_own_course_election_basis','ordinary_own_course_option_ref')):
+                from .release_course_election import validate_company_election,validate_ordinary_own_election
+                validate_company_election(world,p,start,days);validate_ordinary_own_election(world,p,start,days)
         local={k:q for k,q in releases.items() if (q['start_clock'],q['end_clock'])==(start,end)}
         rows=alloc.get('guardian_release_time_uses',[])
         validate_time_uses({'qualified':procs,'start_clock':start,'days':days,'guardian_release_time_uses':rows},local)
@@ -128,6 +133,9 @@ def release_time_use_history(world):
             if (source.get('id')!=ref or source.get('actor')!=a or source.get('location')!=p['location'] or source.get('kind')!=p['kind']
                     or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
                     or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
+            if p.get('release_course_election_basis') is not None or q.get('release_course_election_basis_digest') is not None:
+                from .release_course_election import validate_historical_election
+                validate_historical_election(world,p,q,source,releases,out,actors)
             if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
                 if p.get('mode')=='RECIPROCAL_COMPONENT_PRACTICE':
                     _validate_reciprocal_song(world,alloc,period,p,q)
@@ -157,11 +165,11 @@ def release_time_use_history(world):
                         or (actual[0]['actor'],actual[0]['location'],actual[0]['start_clock'],actual[0]['end_clock'],actual[0]['modeled_hours'])!=(a,p['location'],start,end,q['explicit_course_hours'])):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
                 _validate_recovery_pool(alloc,period,a)
             elif p['kind']=='QUALIFIED_WAGE_LABOR':
-                _validate_wage_course(world,alloc,period,p,q)
+                _validate_wage_course(world,alloc,period,p,q['course_claim_ref'],q['explicit_course_hours'])
             elif p['kind'] in ('QUALIFIED_SELF_MEAL','QUALIFIED_MATERIAL_FEEDING'):
-                _validate_provision_course(world,alloc,period,p,q)
+                _validate_provision_course(world,alloc,period,p,q['course_claim_ref'],q['explicit_course_hours'])
             elif p['kind']=='QUALIFIED_FOOD_PURCHASE':
-                _validate_purchase_course(world,alloc,period,p,q)
+                _validate_purchase_course(world,alloc,period,p,q['course_claim_ref'],q['explicit_course_hours'])
             else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
             if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
             out[q['id']]=q
@@ -201,14 +209,14 @@ def _validate_recovery_pool(alloc,period,actor):
 
 
 
-def _validate_wage_course(world,alloc,period,proc,use):
+def _validate_wage_course(world,alloc,period,proc,claim_ref,hours):
     """Time release qualifies a particular wage course, never guaranteed payment."""
     a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end']
     rows=[r for r in world.get('wage_labor_periods',[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
-    claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
+    claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_ref]
     reserves=[r for r in alloc['simultaneous_body_reserves'] if r['actor']==a]
     if len(rows)!=1 or len(claims)!=1 or len(reserves)!=1:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_WAGE')
-    w=rows[0];c=claims[0];r=reserves[0];hours=use['explicit_course_hours']
+    w=rows[0];c=claims[0];r=reserves[0]
     expected=stable_id('aggregate_wage_work',{'world':world['id'],'worker':a,'controller':w['controller'],'source':ref,'start':start,'days':end-start})
     from .world import _cash_amount
     due=_cash_amount(w['wage_due_sourcefree_model'],'RELEASED_TIME_WAGE_DUE');paid=_cash_amount(w['actual_paid_model'],'RELEASED_TIME_WAGE_PAID');pool=_cash_amount(w['employer_opening_balance_model'],'RELEASED_TIME_WAGE_POOL')
@@ -273,7 +281,7 @@ def _validate_reciprocal_song(world,alloc,period,own,use):
     if own_dose['source_qualified_hours']!=round(use['explicit_course_hours'],5):fail()
 
 
-def _validate_provision_course(world,alloc,period,proc,use):
+def _validate_provision_course(world,alloc,period,proc,claim_ref,hours):
     """Self and particular dependent provision remain distinct actual food claims."""
     from .routine_sources import LIVED_CLASS
     from .material_provisioning import _quantity,UNIT
@@ -284,12 +292,12 @@ def _validate_provision_course(world,alloc,period,proc,use):
     period_field='material_self_meal_period_refs' if own else 'material_feeding_period_refs'
     shortage_field='material_self_meal_shortfall_refs' if own else 'material_feeding_shortfall_refs'
     rows=[r for r in world.get(table,[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
-    claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
+    claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_ref]
     def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_MEAL' if own else 'GUARDIAN_TIME_USE_ACTUAL_FEEDING')
     if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS
             or source.get('operation')!=('EAT' if own else 'FEED') or source.get('process',{}).get('supply_origin')!=proc.get('supply_origin')
             or source.get('process',{}).get('recipient')!=(None if own else recipient) or (a==recipient)!=own):fail()
-    row,c=rows[0],claims[0];hours=round(use['explicit_course_hours'],5);origin=proc['supply_origin']
+    row,c=rows[0],claims[0];hours=round(hours,5);origin=proc['supply_origin']
     requested=(_quantity(proc['food_units_per_active_day'],'RELEASED_MEAL_REQUEST',positive=True)*Decimal(str(proc['provisional_exposure_fraction']))*days).quantize(UNIT)
     consumed=_quantity(row['consumed_food_units'],'RELEASED_MEAL_DELIVERY')
     nominal=min(Decimal('.50'),consumed*Decimal('.02')).quantize(UNIT)
@@ -305,7 +313,7 @@ def _validate_provision_course(world,alloc,period,proc,use):
             or not 0<=Decimal(str(row['actual_recipient_nutrition_gain']))<=nominal):fail()
     if (receipt in alloc.get(shortage_field,[]))!=(consumed<requested) or (receipt in period.get(shortage_field,[]))!=(consumed<requested):fail()
 
-def _validate_purchase_course(world,alloc,period,proc,use):
+def _validate_purchase_course(world,alloc,period,proc,claim_ref,hours,*,basis_field='released_time_purchase_basis'):
     """A released-time market visit cannot spend future cash or create stock."""
     from .routine_sources import LIVED_CLASS
     from .material_provisioning import _quantity,_allocate,UNIT
@@ -314,11 +322,11 @@ def _validate_purchase_course(world,alloc,period,proc,use):
     a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end'];days=end-start
     source=world.get('routine_source_registry',{}).get(ref,{})
     pool=[r for r in world.get('material_purchase_periods',[]) if r['location']==site and (r['start_clock'],r['end_clock'])==(start,end)]
-    rows=[r for r in pool if r['source_ref']==ref];claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
+    rows=[r for r in pool if r['source_ref']==ref];claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_ref]
     def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_PURCHASE')
     if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS or source.get('operation')!='BUY_FOOD'
             or source.get('process',{}).get('market_seller')!=proc.get('market_seller') or proc.get('supply_origin')!='SITE_MARKET_PURCHASE'):fail()
-    row,c=rows[0],claims[0];hours=round(use['explicit_course_hours'],5);basis=row.get('released_time_purchase_basis')
+    row,c=rows[0],claims[0];hours=round(hours,5);basis=row.get(basis_field)
     if type(basis) is not dict or set(basis)!={'opening_cash','cash_before_purchase_settlement','eligible_cash','remaining_stock_before_pool'}:fail()
     requested=(_quantity(proc['food_units_per_active_day'],'RELEASED_PURCHASE_REQUEST',positive=True)*Decimal(str(proc['provisional_exposure_fraction']))*days).quantize(UNIT)
     price=Decimal(str(_cash_amount(row['unit_price_model'],'RELEASED_PURCHASE_PRICE')))
@@ -339,6 +347,6 @@ def _validate_purchase_course(world,alloc,period,proc,use):
     stock=_quantity(basis['remaining_stock_before_pool'],'RELEASED_PURCHASE_STOCK')
     if len({r['id'] for r in pool})!=len(pool) or len({r['buyer'] for r in pool})!=len(pool):fail()
     if any(r['id'] not in alloc.get('material_purchase_period_refs',[]) or r['id'] not in period.get('material_purchase_period_refs',[])
-            or ('released_time_purchase_basis' in r and r['released_time_purchase_basis']['remaining_stock_before_pool']!=float(stock)) for r in pool):fail()
+            or any(r[k]['remaining_stock_before_pool']!=float(stock) for k in ('released_time_purchase_basis','ordinary_own_purchase_basis') if k in r) for r in pool):fail()
     amounts={r['id']:v for r,v in _allocate(stock,[{'id':r['id'],'requested_units':str(_quantity(r['affordable_food_units'],'RELEASED_PURCHASE_POOL_CLAIM'))} for r in pool])}
     if any(Decimal(str(r['purchased_food_units']))!=amounts.get(r['id'],Decimal(0)) for r in pool):fail()

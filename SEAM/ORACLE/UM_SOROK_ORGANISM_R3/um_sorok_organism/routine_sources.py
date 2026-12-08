@@ -512,6 +512,11 @@ def live_routine_situational_reason(world,actors,process):
     if receipts[0].get('revisions',[])!=row.get('revisions',[]):
         raise ValueError('LIVED_ROUTINE_REVISION_ACTOR_WORLD_DIVERGENCE')
     if row.get('revisions'):
+        statement_revisions=[rev for rev in row['revisions'] if rev.get('basis',{}).get('own_course_statement_basis') is not None]
+        if statement_revisions:
+            from .prospective_course_statement import statement_revision_standing
+            if any(not statement_revision_standing(world,a,rev) for rev in statement_revisions):
+                return 'ACTOR_ROUTINE_OWN_STATEMENT_BASIS_UNAVAILABLE'
         state=row['revisions'][-1]['effective_dose']['state']
         if state!='ACTIVE':return 'ACTOR_ROUTINE_'+state
     if row['process'].get('coactivity_group'):
@@ -605,6 +610,7 @@ def possible_routine_revisions(actor,experience,event_ref):
     directed=personally_received_directed_act(experience)
     if directed and directed!=path.get('directed_encounter'):directed=None
     if not own_witness and not directed:return []
+    statement_inquiry=any('own_course_statement' in c for c in experience.get('perceived_cues',[]))
     out=[]
     for project in actor.get('projects',[]):
         for row in project.get('recurrent_routines',[]):
@@ -620,6 +626,11 @@ def possible_routine_revisions(actor,experience,event_ref):
             # actual counterpart; an own attempt is a present lived choice.
             if not own_witness and (not directed or directed['counterpart_ref']!=row.get('recipient')):
                 continue
+            statement_basis=None
+            if statement_inquiry:
+                from .prospective_course_statement import statement_revision_basis
+                statement_basis=statement_revision_basis(actor,experience,event_ref,row['id'])
+                if statement_basis is None:continue
             basis={'actor':aid,'routine_ref':row['id'],'project_ref':project['id'],
                    'operation':row['operation'],'location':site,'event_ref':event_ref,
                    'experience_ref':experience['ref'],'clock':clock,
@@ -630,6 +641,9 @@ def possible_routine_revisions(actor,experience,event_ref):
                                     'selected_project_refs':copy(selected.get('selected_project_refs',[])),
                                     'option_ref':selected.get('option_id')} if own_witness else None),
                    'received_directed_act':copy(directed) if directed else None}
+            if statement_basis is not None:
+                basis.pop('recent_modeled_own_course_analytic_only',None)
+                basis['own_course_statement_basis']=statement_basis
             # Re-establish a paused commitment at a new bounded dose
             # without a fictional intermediate full-dose commitment.
             modes=['RETIRE','RESUME','RESIZE'] if dose['state']=='PAUSED' else ['PAUSE','RETIRE','RESIZE']
@@ -734,6 +748,9 @@ def register_routine_revision(world,actor,report,event_ref):
             or rev['clock']!=world['clock']
             or src.get('revisions',[])!=row['revisions'][:-1]):
         raise ValueError('LIVED_ROUTINE_REVISION_HISTORY_MISMATCH')
+    if rev.get('basis',{}).get('own_course_statement_basis') is not None:
+        from .prospective_course_statement import statement_revision_standing
+        if not statement_revision_standing(world,actor,rev):raise ValueError('LIVED_ROUTINE_OWN_STATEMENT_BASIS_DIVERGENCE')
     # This is internal analyst provenance, not a new visible actor cue.
     src.setdefault('revisions',[]).append(copy(rev))
     return src['id']

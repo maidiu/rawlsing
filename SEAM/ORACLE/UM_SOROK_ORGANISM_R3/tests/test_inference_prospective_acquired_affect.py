@@ -5,12 +5,15 @@ from tempfile import TemporaryDirectory
 import unittest
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import digest
-from modern_generation_port_r28 import ConditionalPolicy,policy_check,ModernDevelopmentOwner,ModernGeneration
+from modern_generation_port_r28 import ConditionalPolicy,policy_check,ModernDevelopmentOwner,ModernGeneration,RecursionRefusal,bind_checkpoint_expectation_sources
 from um_sorok_organism.live_psychological_llm import ExplicitDevelopmentalCheckpointProvider,ExplicitLiveTurnProvider,expand_live_wire_request
 from live_turn_port_r38 import LiveTurnSession
 from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
-from test_modern_generation_port_r28 import event,retro,action,policy
 from test_inference_course_affect_dependencies import CourseAffectDependencies,policy as course_policy
+
+
+from test_modern_generation_port_r28 import event,retro,action,policy
+from developmental_recursion.contracts import digest as checkpoint_digest
 
 
 class ProspectiveAcquiredAffect(unittest.TestCase):
@@ -49,6 +52,7 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                         self.assertEqual([r['objective']['attempt'] for r in batch['records']],['REST','REST',expected])
                         self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in batch['records']))
                         self.assertEqual(batch['records'][-1]['consequences']['conditional_routes']['checkpoint_course_affects_'+('matched' if admit else 'unmet')],1)
+                        self.assertEqual(owner.checkpoint_receipts()[0]['prospective_expectation_source_count'],1)
                         g.finish();g.terminal_handoff();self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
                         self.assertEqual(len(calls),2)
                     finally:g.close();rt.close()
@@ -79,3 +83,102 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                         self.assertTrue(rt.verify()['valid']);results.append(digest({'actors':rt.ledger.actors(),'world':rt.ledger.world(),'events':rt.ledger.events()}))
                     finally:session.close();rt.close()
         self.assertEqual(results[:2],results[2:]);self.assertNotEqual(*results[:2])
+
+    def test_checkpoint_issue_source_is_native_and_actor_local(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);db=root/'life.sqlite'
+            old=CourseAffectDependencies().arm(db,False,through=3)[0]
+            eid=old['expectation_ref']
+            rt=ConstitutiveRuntime(str(db))
+            owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+            try:
+                ctx=owner.context();clock=ctx['clock'];before=owner.snapshot()
+                actual=course_policy([{'expectation_ref':eid,'orientation':'WITHHOLD'}])
+                req={'mode':'BOOTSTRAP','context':ctx,'previous':None}
+                def response(p):
+                    return {'retrospective':None,'prospective':[
+                        event(ctx,'issue-'+str(i),clock+i+1,'a',{'a':p}) for i in range(3)]}
+                self.assertEqual(bind_checkpoint_expectation_sources(req,response(actual),owner),1)
+                bad=course_policy([{'expectation_ref':'unissued-future-expectation','orientation':'WITHHOLD'}])
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED'):
+                    bind_checkpoint_expectation_sources(req,response(bad),owner)
+                moved=deepcopy(req)
+                moved['context']['actor_contexts']['a']['exact_analytic_domain_index']['expectations']['digest']='forged'
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_DOMAIN_MOVED'):
+                    bind_checkpoint_expectation_sources(moved,response(actual),owner)
+                foreign=response(actual)
+                foreign['prospective'][0]['circumstances']['policies']={'not-a':actual}
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_ACTOR'):
+                    bind_checkpoint_expectation_sources(req,foreign,owner)
+                self.assertEqual(owner.snapshot(),before)
+                class Provider:
+                    def call(self,request):return response(bad)
+                g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+                try:
+                    with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED'):
+                        g.provider.call(req)
+                    self.assertEqual(owner.checkpoint_receipts()[-1]['outcome'],'RESPONSE_REJECTED')
+                    self.assertEqual(owner.snapshot(),before)
+                    self.assertTrue(rt.verify()['valid'])
+                finally:g.close()
+            finally:rt.close()
+
+    def test_selective_read_recruits_existing_expectation_in_next_checkpoint(self):
+        # This is a genuinely continued sourcefree native history, not an
+        # assertion that the mock model's proposal is sufficient psychology.
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);db=root/'life.sqlite'
+            old=CourseAffectDependencies().arm(db,False,through=3)[0]
+            eid=old['expectation_ref']
+            rt=ConstitutiveRuntime(str(db))
+            reads=[{'kind':'ACTOR_DOMAIN_SELECT','actor':'a','domain':'expectations',
+                    'equals':{'id':eid},'contains':{},'offset':0,'limit':1}]
+            calls=[]
+            def model(req):
+                calls.append(req['mode']);ctx=req['context'];clock=ctx['clock']
+                if req['mode']=='TERMINAL':
+                    return {'retrospective':retro(req),'prospective':None}
+                if req['mode']=='BOOTSTRAP':
+                    plan=[event(ctx,'read-first-'+str(i),clock+i+1,'a',
+                            {'a':policy([action('REST')],[])}) for i in range(3)]
+                    plan[-1]['circumstances']['next_analytic_reads']=reads
+                    return {'retrospective':None,'prospective':plan}
+                self.assertEqual(req['mode'],'ORDINARY')
+                self.assertEqual(len(ctx['selected_exact_analytic_reads']),1)
+                source=ctx['selected_exact_analytic_reads'][0]
+                self.assertEqual(source['request'],reads[0])
+                self.assertTrue(source['analyst_only_not_actor_self_knowledge'])
+                selected=source['value']
+                self.assertEqual(selected['matched_count'],1)
+                self.assertIsNone(selected['next_offset'])
+                native=next(e for e in rt.ledger.actor('a')[1]['expectations'] if e['id']==eid)
+                self.assertEqual(selected['rows'][0]['value'],native)
+                self.assertEqual(selected['rows'][0]['row_digest'],checkpoint_digest(native))
+                self.assertTrue(selected['exact_predicate_not_relevance_or_actor_access'])
+                # The actual acquired orientation must still be recruited
+                # against each new current option; the selected row is no action.
+                conditional=course_policy([{'expectation_ref':native['id'],'orientation':'APPROACH'}])
+                return {'retrospective':retro(req),'prospective':[
+                    event(ctx,'read-next-'+str(i),clock+i+1,'a',{'a':conditional})
+                    for i in range(3)]}
+            class Provider:
+                def call(self,request):return model(request)
+            owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+            g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+            try:
+                g.bootstrap()
+                first=owner.snapshot()
+                second=g.advance()
+                self.assertEqual(len(second['records']),3)
+                self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in second['records']))
+                self.assertEqual([r['objective']['attempt'] for r in second['records']],['REST']*3)
+                self.assertTrue(all(r['consequences']['conditional_routes']['checkpoint_course_affects_matched']==1 for r in second['records']))
+                self.assertEqual(owner.checkpoint_receipts()[1]['prospective_expectation_source_count'],1)
+                self.assertNotEqual(owner.snapshot().state_hash,first.state_hash)
+                g.finish();g.terminal_handoff()
+                self.assertEqual(calls,['BOOTSTRAP','ORDINARY','TERMINAL'])
+                self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
+            finally:g.close();rt.close()
+            rt=ConstitutiveRuntime(str(db))
+            try:self.assertTrue(rt.verify()['valid'])
+            finally:rt.close()

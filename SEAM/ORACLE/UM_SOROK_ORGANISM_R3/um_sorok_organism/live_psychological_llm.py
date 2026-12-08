@@ -27,7 +27,8 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 _ALLOWED=("actor_attempt","development","adult_constructor",
-          "blind_adult_interview","expression","family_pathway_selection")
+          "blind_adult_interview","expression","family_pathway_selection",
+          "prospective_course_election")
 
 
 # PFF §11 / PRE-A0 §§16–18: same-call context compilation, not a new
@@ -572,6 +573,22 @@ class ExplicitJSONLLMProvider:
 
     def _compile_actor_wire(self,task,packet,receipt):
         """Pure compiler; does not authorize transport or lower a response."""
+        if task=="prospective_course_election":
+            instructions=("Consider this fictional person's own historically available courses, bodily circumstances and possibly opposed psychic currents. "
+                "Return only JSON with task equal to prospective_course_election and selected_option_ids, zero to eight distinct exact "
+                "option.option_id strings from supplied options. Empty selection is lawful. Choose only this actor's contributions; "
+                "do not assume another participant's willingness, future caregiving, income, material settlement, or actual future experience. "
+                "Do not restore absent options, invent a source, change dose or emit additional fields. Selection is provisional, not performance or self-attested purpose. "
+                "The existing period owner independently determines material feasibility.")
+            body={"task":task,"actor_source_packet":packet}
+            legacy={"model":self.model,"messages":[{"role":"system","content":instructions},{"role":"user","content":canonical(body)}],
+                    "response_format":{"type":"json_object"},**({self.completion_limit_field:self.completion_token_limit} if self.completion_token_limit is not None else {})}
+            req=self._compile_profile_wire(task,packet,instructions,body,legacy)
+            if receipt is not None:
+                receipt.update(prompt_variant="PROSPECTIVE_COURSE_TASK",wire_packet_bytes=len(canonical(packet).encode("utf-8")),
+                    instruction_bytes=len(instructions.encode("utf-8")),request_bytes=len(canonical(req).encode("utf-8")))
+            self._record_profile_wire(task,packet,req,receipt)
+            return req
         if self.inference_profile is None:
             instructions=(
                 "You are a sourcefree research hypothesis generator for one "
@@ -1273,6 +1290,11 @@ class ExplicitJSONLLMProvider:
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
+        if task=="prospective_course_election":
+            refs=data.get("selected_option_ids")
+            if (set(data)!={"task","selected_option_ids"} or type(refs) is not list
+                    or len(refs)>8 or any(type(x) is not str for x in refs) or len(set(refs))!=len(refs)):
+                raise ValueError("REMOTE_MODEL_BAD_PROSPECTIVE_COURSE_ELECTION")
         if self.inference_profile is not None and task in ("adult_constructor","blind_adult_interview"):
             from .inference_handoffs import parent_response_abi,expand_parent_decisions
             from .types import digest
@@ -1457,7 +1479,7 @@ Augment only missing interpretive_hypothesis, personal_significance,
 personal_sense, affect_name, course_orientation, priority, anticipated_availability,
 revision, new_relation or new_polarity; never overwrite source basis, operation
 or identity. Priority must be a finite nonnegative numeric value, not boolean.
-For current joined owner only, action.pool may be addressed_lexical_options (SPEAK with speech_intent and exact option_match), or possible_end_trials (exact operation and trial predicate); no preissued trial ID. Typed offer construction: construct LEXICAL_PROJECT_REVALUATION on historically_possible_lexical_project_revaluations, augment {priority,personal_significance}; CROSS_OBJECT_POSSIBLE_END on historically_possible_cross_object_significance, augment {possible_object,possible_means:["INSPECT"],cue_terms}; INCIDENTAL_END_TAKEUP on historically_possible_incidental_takeup, augment {means:["INSPECT"]}; INDEPENDENT_DIRECTION_POSSIBLE_END on historically_possible_independent_directions, augment {possible_object,possible_means:["INSPECT","REPAIR"],cue_terms}; INDEPENDENT_DIRECTION_TAKEUP on historically_possible_incidental_takeup with augment {means:["REPAIR"]} for a historical_direction_basis_ref offer. The adapter copies the exact offered source basis; do not invent identifiers. An optional action rule {action:"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",project_course_actions:[...]} selects a unique highest currently offered course among the named operation families; ties remain unresolved. An explicit prior_generation_and_live_ancestry on BOOTSTRAP describes actual previous epochs, not a blank psyche; bootstrap retrospective remains null for the new batch. Qualified routine windows may split elapsed intervals; do not cross a conditional birth or a due actor occasion without an actual explicit surface. To inspect dormant organization or actual earlier experience at the next checkpoint without an extra call, put next_analytic_reads INSIDE the circumstances object of the final prospective surface only (never a top-level event key): [{kind:"ACTOR_DOMAIN",actor:existing actor,domain:exact native key from exact_analytic_domain_index}, {kind:"ACTUAL_EXPERIENCE",actor:person who actually received it,objective_ref:actual source from recent_lived_source_refs or prior receipts}]. Max 12 exact requests. Current actor domains are read from then-current state, actual historical experience is immutable. This is analyst-only retrieval, not new self-knowledge. For continuing history, an exact selected read can be ACTOR_DOMAIN_PAGE with {kind,actor,domain,offset,limit} (limit 1..32) to return current exact row handles, sizes and digests, then ACTOR_ROW with {kind,actor,domain,row_ref} to retrieve one uniquely identified native row on the following checkpoint. A row may change; its actual current digest is returned, never fabricate an absent or ambiguous handle. ACTOR_DOMAIN full expansion remains available. Optional accessible_memory_projection marks a deliberately selective working set; older accessible memories remain in the same psyche and can be requested. The compact profile is not a claim of optimal model adequacy. Empty/no-change is lawful. The owner may reject invalid candidates; don't
+For current joined owner only, action.pool may be addressed_lexical_options (SPEAK with speech_intent and exact option_match), or possible_end_trials (exact operation and trial predicate); no preissued trial ID. Typed offer construction: construct LEXICAL_PROJECT_REVALUATION on historically_possible_lexical_project_revaluations, augment {priority,personal_significance}; CROSS_OBJECT_POSSIBLE_END on historically_possible_cross_object_significance, augment {possible_object,possible_means:["INSPECT"],cue_terms}; INCIDENTAL_END_TAKEUP on historically_possible_incidental_takeup, augment {means:["INSPECT"]}; INDEPENDENT_DIRECTION_POSSIBLE_END on historically_possible_independent_directions, augment {possible_object,possible_means:["INSPECT","REPAIR"],cue_terms}; INDEPENDENT_DIRECTION_TAKEUP on historically_possible_incidental_takeup with augment {means:["REPAIR"]} for a historical_direction_basis_ref offer. The adapter copies the exact offered source basis; do not invent identifiers. An optional action rule {action:"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",project_course_actions:[...]} selects a unique highest currently offered course among the named operation families; ties remain unresolved. An explicit prior_generation_and_live_ancestry on BOOTSTRAP describes actual previous epochs, not a blank psyche; bootstrap retrospective remains null for the new batch. Qualified routine windows may split elapsed intervals; do not cross a conditional birth or a due actor occasion without an actual explicit surface. To inspect dormant organization or actual earlier experience at the next checkpoint without an extra call, put next_analytic_reads INSIDE the circumstances object of the final prospective surface only (never a top-level event key): [{kind:"ACTOR_DOMAIN",actor:existing actor,domain:exact native key from exact_analytic_domain_index}, {kind:"ACTUAL_EXPERIENCE",actor:person who actually received it,objective_ref:actual source from recent_lived_source_refs or prior receipts}]. Max 12 exact requests. Current actor domains are read from then-current state, actual historical experience is immutable. This is analyst-only retrieval, not new self-knowledge. For continuing history, an exact selected read can be ACTOR_DOMAIN_PAGE with {kind,actor,domain,offset,limit} (limit 1..32) to return current exact row handles, sizes and digests, then ACTOR_ROW with {kind,actor,domain,row_ref} to retrieve one uniquely identified native row on the following checkpoint. A row may change; its actual current digest is returned, never fabricate an absent or ambiguous handle. ACTOR_DOMAIN full expansion remains available. To retrieve particular historically constituted expectations without paging unrelated rows, use {kind:"ACTOR_DOMAIN_SELECT",actor,domain:"expectations",equals:{project_id:exact own project id},contains:{},offset:0,limit:8}; permitted exact string equality fields are id, project_id, state, origin_event, origin_experience_ref, at most four combined predicates. Results contain exact current rows and counts; next_offset is the next page if nonnull. This is a bounded analyst read of actual historical anticipations, NOT selective actor awareness, expectation standing, or authority to presume a new affect. Optional accessible_memory_projection marks a deliberately selective working set; older accessible memories remain in the same psyche and can be requested. The compact profile is not a claim of optimal model adequacy. Empty/no-change is lawful. The owner may reject invalid candidates; don't
 fabricate current source identifiers or precompute actual event-specific refs.
 The context is actor-separated analyst-only evidence; never conflate actor
 experience with objective history, public expression or another person's

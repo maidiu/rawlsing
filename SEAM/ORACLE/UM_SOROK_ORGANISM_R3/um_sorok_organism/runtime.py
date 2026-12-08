@@ -453,27 +453,18 @@ class ConstitutiveRuntime:
                         'project_courses':copy(care.get('project_courses',[])),
                         'practical_alternatives':alternatives})
         if requested_action is None and requesting_actor is None:
-            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives,received_care_offer_alternatives
+            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives
             for o in options:
                 if o['action'] in CARE_OPERATIONS:
-                    o['practical_alternatives']=care_arrangement_alternatives(world,actor,e,o)
-            # H66: actually received terms can become a particular optional
-            # course before a matching enduring project exists.
-            for op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
-                rows=received_care_offer_alternatives(world,actor,e,op)
-                if not rows:continue
-                option=next((o for o in options if o['action']==op),None)
-                if option is None:
-                    option={'action':op,'score':.045,'basis':['PERSONALLY_RECEIVED_CARE_TERMS'],'project_courses':[],'practical_alternatives':[]}
-                    options.append(option)
-                options_already={q['option_id'] for q in option.get('practical_alternatives',[])}
-                # H66 fills a missing entrance, not a second identity for an
-                # already available named response to the same actual offer.
-                # Distinct named courses remain distinct and may be ambiguous.
-                named_requests=[q['world_request'] for q in option.get('practical_alternatives',[])
-                    if q.get('binding_status')=='OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS' and q.get('project_id') is not None]
-                option.setdefault('practical_alternatives',[]).extend(q for q in rows
-                    if q['option_id'] not in options_already and q['world_request'] not in named_requests)
+                    # H100 receives H66 before current inhibition. Only surviving
+                    # exact options may enter, with named courses taking precedence
+                    # over duplicate project-free requests, never over distinct ones.
+                    entrance=[q for q in o.get('practical_alternatives',[]) if q.get('binding_status') in
+                        ('OWN_INSPECTED_PUBLIC_CARE_TERMS_NOT_ASSENT','RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING')]
+                    named=care_arrangement_alternatives(world,actor,e,o)
+                    named_requests=[q['world_request'] for q in named if q.get('project_id') is not None]
+                    ids={q['option_id'] for q in named}
+                    o['practical_alternatives']=named+[q for q in entrance if q['option_id'] not in ids and q['world_request'] not in named_requests]
             options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
         if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
             from .material_objects import ordinary_product_alternatives
@@ -513,7 +504,9 @@ class ConstitutiveRuntime:
             for o in options:bind_ordinary_offer_trials(o)
         if requested_action is None and requesting_actor is None:
             from .world import visible_notice_alternatives
-            rows=visible_notice_alternatives(world,actor,e)
+            specialized={n['id'] for n in world.get('public_notices',[]) if isinstance(n,dict)
+                and ('public_dependent_care' in n.get('public_terms',[]) or any(site.get('prospective_course_statement_notice_ref')==n.get('id') for site in world['sites'].values()))}
+            rows=[q for q in visible_notice_alternatives(world,actor,e) if q['world_request']['material_object_ref'] not in specialized]
             if rows:
                 option=next((o for o in options if o['action']=='INSPECT'),None)
                 if option is None:
@@ -804,7 +797,7 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
-            if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE'
+            if (selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE')
                     and option_id is None):selected_alternative=None
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
             if action=='USE_BODILY_SUPPORT' and (option_id is None or selected_alternative is None
@@ -1084,6 +1077,11 @@ class ConstitutiveRuntime:
                 if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None):
                     raise ValueError('PUBLIC_NOTICE_EXACT_ACTOR_OPTION_REQUIRED')
                 practical['selected_public_notice_presence_ref']=selected_alternative['notice_presence_ref']
+            if selected_alternative and selected_alternative.get('grounds_status') in ('ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','ACTOR_LOCAL_CARE_NOTICE_ENTRANCE'):
+                desk=selected_alternative['grounds_status']=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'
+                if action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None:
+                    raise ValueError('COURSE_STATEMENT_EXACT_OPTION_REQUIRED' if desk else 'CARE_NOTICE_EXACT_OPTION_REQUIRED')
+                practical['selected_course_statement_presence_ref' if desk else 'selected_care_notice_presence_ref']=selected_alternative['notice_presence_ref']
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
@@ -1213,6 +1211,11 @@ class ConstitutiveRuntime:
         actors=self.ledger.actors()
         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
+        if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None):
+            if attempt.practical_selection.get('selected_course_statement_presence_ref') or (type(object_ref) is str and any(site.get('prospective_course_statement_notice_ref')==object_ref for site in world['sites'].values())):
+                raise ValueError('COURSE_STATEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
+            if attempt.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[])):
+                raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .world import is_posted_notice_ref
         if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
                 attempt.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
@@ -1357,6 +1360,11 @@ class ConstitutiveRuntime:
             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
+        if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None):
+            if principal.practical_selection.get('selected_course_statement_presence_ref') or (type(object_ref) is str and any(site.get('prospective_course_statement_notice_ref')==object_ref for site in world['sites'].values())):
+                raise ValueError('COURSE_STATEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
+            if principal.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[])):
+                raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .world import is_posted_notice_ref
         if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
                 principal.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
@@ -1500,6 +1508,7 @@ class ConstitutiveRuntime:
             # M2's independent world settlement produces source-specific
             # contribution signs. No analyst material receipt is copied.
             contribution_refs=set(summary.get('coactor_contribution_cue_refs',[]))
+            if summary.get('care_contact_cue_ref'):contribution_refs.add(summary['care_contact_cue_ref'])
             # Ordinary invitation/response has its own addressed secondary
             # sign, distinct from the primary performed-act cue. Only the
             # actual recipient's independently filtered access may retain it.
@@ -2351,14 +2360,26 @@ class ConstitutiveRuntime:
         return {'receipt':receipt['id'],'source_ref':source['id'],
                 'grade':'EXPLICIT_SOURCEFREE_HISTORICAL_FIXTURE'}
 
-    def background(self,days,processes=None):
+    def background(self,days,processes=None,*,electing_actor_ids=None):
         v,w=self.ledger.world(self.world_id)
         actor_versions,actors=self.ledger.actors_with_versions()
+        elections=None
+        if electing_actor_ids is not None:
+            from .prospective_course_selection import elect_period_courses
+            processes,elections=elect_period_courses(w,actors,days,processes,electing_actor_ids,self.semantic)
         period=passage(w,actors,days,processes)
+        settlements=None
+        if elections is not None:
+            from .prospective_course_selection import settle_policy_elections
+            settlements=settle_policy_elections(w,period,elections)
+            from .prospective_course_statement import retain_settled_courses
+            retain_settled_courses(w,period,elections,settlements)
         deltas={aid:recurring_provisional_growth(a,period['id'],period['processes']) for aid,a in actors.items()}
         commit=self.ledger.commit(self.world_id,v,w,actors,actor_versions,'COMPRESSED_ORDINARY_LIFE',None,
-                                  {'period':period,'changes':deltas,'no_unwritten_microevents':True})
-        return {'receipt':commit['id'],'period':period,'effects':deltas,'grade':GRADE}
+                                  {'period':period,'changes':deltas,'no_unwritten_microevents':True,
+                                   **({'prospective_course_policy_elections':elections,'prospective_course_material_settlements':settlements} if elections is not None else {})})
+        return {'receipt':commit['id'],'period':period,'effects':deltas,'grade':GRADE,
+                **({'prospective_course_policy_elections':elections,'prospective_course_material_settlements':settlements} if elections is not None else {})}
 
     def possible_composed_activities(self,actor_id):
         from .plans import propose_compositions

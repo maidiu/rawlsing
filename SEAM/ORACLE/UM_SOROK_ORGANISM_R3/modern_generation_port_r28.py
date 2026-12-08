@@ -56,6 +56,8 @@ SELECT_FIELDS={
     "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
     "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
     "projects":({"id","status","addressed_party_ref"},{"means"}),
+    # Actual anticipations, not a derived inventory of actor self-knowledge.
+    "expectations":({"id","project_id","state","origin_event","origin_experience_ref"},set()),
     "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
 }
 RECENT_ACCESSIBLE_MEMORY=16
@@ -2458,6 +2460,42 @@ class ModernDevelopmentOwner:
             return result
     def close(self):self.db.close()
 
+def bind_checkpoint_expectation_sources(request,response,owner):
+    """Bind future-affect selectors to expectations already constituted at issuance.
+
+    Reuse the native expectation domain and the exact index in the existing
+    checkpoint context. No extra actor-facing contents, prediction of affect
+    identity, or standing/availability decision. The actual event still
+    qualifies each recruited affect independently. Read each used actor once.
+    """
+    refs={}
+    for event in response.get("prospective") or []:
+        policies=event["circumstances"].get("policies",{})
+        if not isinstance(policies,dict):continue
+        for aid,policy in policies.items():
+            if not isinstance(policy,dict) or not isinstance(policy.get("actions",[]),list):continue
+            for rule in policy.get("actions",[]):
+                if not isinstance(rule,dict) or "course_affect_matches" not in rule:continue
+                policy_check(policy)
+                for match in rule["course_affect_matches"]:
+                    if "expectation_ref" in match:
+                        refs.setdefault(aid,set()).add(match["expectation_ref"])
+    if not refs:return 0
+    contexts=request["context"].get("actor_contexts",{})
+    for aid,needed in refs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_EXPECTATION_ACTOR")
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("expectations",{})
+        actor=owner.rt.ledger.actor(aid)[1]
+        rows=actor.get("expectations",[])
+        require(type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_EXPECTATION_DOMAIN_MOVED")
+        counts=Counter(row.get("id") for row in rows if isinstance(row,dict))
+        own={row.get("id") for row in rows if isinstance(row,dict) and row.get("actor")==aid}
+        require(all(counts[ref]==1 and ref in own for ref in needed),
+                "GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED")
+    return sum(len(needed) for needed in refs.values())
+
+
 class CheckpointProvider:
     """One provider call per inherited checkpoint; bind impressions to actuality.
 
@@ -2489,6 +2527,7 @@ class CheckpointProvider:
             rec["response_bytes"]=len(canonical(raw).encode("utf-8"))
             rec["outcome"]="RESPONSE_REJECTED"
             response=self.bind(request,raw)
+            rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner)
             rec["outcome"]="RETURNED"
             return response
         except BaseException as exc:

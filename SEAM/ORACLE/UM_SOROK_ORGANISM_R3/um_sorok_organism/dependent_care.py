@@ -418,7 +418,6 @@ def care_time_notice_ref(program):
 
 
 def inspect_own_care_time(world,actor,location,notice,*,at=None):
-    from decimal import Decimal
     from .practical_inquiry import notices_present
     from .material_objects import ordinary_actor_visual_access
     if not any(isinstance(p,dict) and isinstance(p.get('supplemental_guardian_care'),dict) and p['supplemental_guardian_care'].get('statement_notice_ref')==notice.get('id') for p in world.get('dependent_care_programs',{}).values()):return None
@@ -428,12 +427,19 @@ def inspect_own_care_time(world,actor,location,notice,*,at=None):
     p=matches[0];ref=care_time_notice_ref(p);posted=[n for n in notices_present(world,location,clock) if n['id']==ref]
     if len(posted)!=1 or posted[0]!=notice or notice.get('origin_rule_ref')!=p['id']:raise ValueError('SUPPLEMENTAL_CARE_UNQUALIFIED_STATEMENT_DESK')
     if at is None and (actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,location)):return {'status':'BLOCKED','outcome':'CARE_TIME_STATEMENT_NOT_ACCESSIBLE'}
-    rows=[q for q in guardian_care_release_history(world).values() if q['guardian']==a and q['program_digest']==digest(p) and q['end_clock']<=clock]
+    from .released_care_time import release_time_use_history
+    return care_time_statement_from_histories(p,a,clock,guardian_care_release_history(world),release_time_use_history(world))
+
+
+def care_time_statement_from_histories(p,a,clock,releases,uses):
+    """Historical statement at its own cutoff; caller supplies qualified rows."""
+    from decimal import Decimal
+    ref=care_time_notice_ref(p)
+    rows=[q for q in releases.values() if q['guardian']==a and q['program_digest']==digest(p) and q['end_clock']<=clock]
     if not rows:return {'status':'BLOCKED','outcome':'NO_OWN_RELEASED_CARE_TIME_RECORD'}
     totals={k:format(sum((Decimal(str(q[k])) for q in rows),Decimal(0)),'.5f') for k in ('reserved_guardian_hours','released_guardian_hours_not_reallocated','remaining_guardian_hours')}
-    from .released_care_time import release_time_use_history
     own={q['id'] for q in rows}
-    uses=[q for q in release_time_use_history(world).values() if q['actor']==a and q['end_clock']<=clock and set(q['release_refs'])<=own]
+    uses=[q for q in uses.values() if q['actor']==a and q['end_clock']<=clock and set(q['release_refs'])<=own]
     if uses:
         gross=sum((Decimal(str(q['released_guardian_hours_not_reallocated'])) for q in rows),Decimal(0))
         used=sum((Decimal(str(q['explicit_course_hours'])) for q in uses),Decimal(0))

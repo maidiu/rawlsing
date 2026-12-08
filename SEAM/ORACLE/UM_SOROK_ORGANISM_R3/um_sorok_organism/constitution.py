@@ -175,7 +175,8 @@ def actor_access(actor,world):
                 'tags':['posted','public_notice'],
                 'modality':'visual',
                 'location':location,'description':'a visible posted public notice',
-                'public_content_not_yet_experienced':True})
+                'public_content_not_yet_experienced':True,
+                **({'prospective_course_statement_desk':True} if world['sites'][location].get('prospective_course_statement_notice_ref')==notice['id'] else {})})
     if actor['body']['sensor'] >= .05 and (environment is None or environment['light']=='lit'):
         for obj in material_objects_present(world,location):
             if ('surface_features' in obj or 'ordinary_handling' in obj) and not ordinary_actor_visual_access(world,actor,location):continue
@@ -278,6 +279,9 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(loan_rows)
     env.extend(c['operation'] for c in loan_rows)
+    from .care_institution_entrance import opportunity_rows
+    care_entrance=opportunity_rows(world,actor,AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
+    cues.extend(care_entrance);env.extend(op for c in care_entrance for op in c['operations'])
     # H49 owns title eligibility and personally received terms. Its actor-local
     # projection is a possibility, never consent or a settled transaction.
     title_rows=projected_title_opportunities(actor,world,AccessibleEncounter(
@@ -751,6 +755,16 @@ def compose(constitution,access,limit=50):
                     'kind':'HISTORICAL_WAGE_OBSTRUCTION_AND_FUNDED_RELIEF',
                     'experienced_work_ref':interrupted[-1]['id'],
                     'employer_motive_unknown':True,'grade':GRADE})
+    def statement_desk_alternatives(constitution,access):
+        if not any(c.get("kind")=="public_notice_visible" and
+                   c.get("prospective_course_statement_desk") is True for c in access.cues):
+            return []
+        from .prospective_course_statement import statement_desk_alternatives as alternatives
+        return alternatives(constitution,access)
+    if statement_desk_alternatives(constitution,access):
+        entry=actions.setdefault('INSPECT',{'action':'INSPECT','score':.045,'basis':[],
+            'opportunity':'PRESENT_COURSE_STATEMENT_DESK_NOT_PRIVATE_CONTENT'})
+        entry['basis'].append('PRESENT_COURSE_STATEMENT_DESK')
     inquiry=offer_actor_inquiry(constitution,access)
     for candidate in inquiry['offered']:
         action=candidate['action']
@@ -893,6 +907,10 @@ def compose(constitution,access,limit=50):
     for operation in ARTIFACT_LOAN_ACTIONS:
         if operation in actions and not loan_alternatives(constitution,access,operation):
             del actions[operation]
+    from .care_institution_entrance import projected_alternatives as care_entrance_alternatives
+    for op in ('INSPECT','OFFER_DEPENDENT_CARE','ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+        if care_entrance_alternatives(constitution,access,op):
+            actions.setdefault(op,{'action':op,'score':.045,'basis':['PERSONALLY_SITUATED_CARE_ENTRANCE']})
     for operation in sorted(TITLE_OPERATIONS):
         if operation in access.affordances and title_alternatives(constitution,access,operation):
             actions.setdefault(operation,{'action':operation,'score':.045,
@@ -958,6 +976,7 @@ def compose(constitution,access,limit=50):
             option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
         # A learned relation of distributed practical power can add a real
         # future *invitation* alternative. The Other's policy remains their own.
+        option['practical_alternatives']+=care_entrance_alternatives(constitution,attention['focus_access'],option['action'])
         option['practical_alternatives']+=conditional_assistance_options(
             constitution,attention['focus_access'],option)
         option['practical_alternatives']+=object_bound_alternatives(
@@ -1009,6 +1028,8 @@ def compose(constitution,access,limit=50):
                             and alt['world_request'].get('material_object_ref')==
                             row['new_material_object_ref']):
                         alt['cross_object_attention_analytic_only']=copy(row)
+        if option['action']=='INSPECT':
+            option['practical_alternatives']+=statement_desk_alternatives(constitution,attention['focus_access'])
         if option['action']=='INSPECT' and option.get('candidate_notice_refs'):
             option['practical_alternatives'] += [
                 {'option_id':'inquiry:'+constitution.actor+':'+

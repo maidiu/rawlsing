@@ -131,7 +131,9 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C54_CONSOLIDATED_PINS,runtime:"0"*40},
                     {**surface.C54_CONSOLIDATED_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
                     {**surface.C54_CARE_RESPONSE_PINS,runtime:"0"*40},
-                    {**surface.C54_CARE_RESPONSE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]})
+                    {**surface.C54_CARE_RESPONSE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C56_PROSPECTIVE_CARE_PINS,runtime:"0"*40},
+                    {**surface.C56_PROSPECTIVE_CARE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]})
         # C28 and C32 share all pins except runtime. Substituting C28's
         # runtime therefore recreates an explicitly authorized historical
         # tuple, not a hybrid. Preserve that positive identity separately.

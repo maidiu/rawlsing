@@ -239,9 +239,9 @@ def passage(world,actors,days,processes=None):
     if period.get('supplemental_guardian_care_release_refs'):
         from .dependent_care import guardian_care_release_history
         guardian_care_release_history(world)
-    if period.get('guardian_release_time_use_refs'):
+    if period.get('guardian_release_time_use_refs') or any(p.get('company_course_option_ref') or p.get('ordinary_own_course_option_ref') for p in period['processes']):
         from .released_care_time import release_time_use_history
-        release_time_use_history(world)
+        release_time_use_history(world,actors)
     return period
 
 

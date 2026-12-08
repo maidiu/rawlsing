@@ -251,6 +251,7 @@ def active_handoffs(task, packet):
     if task=="blind_adult_interview":
         return ("BLIND_GROUNDED",) if "evidence_roster" in packet else ("BLIND_READOUT",)
     if task=="family_pathway_selection": return ("FAMILY_INTERSECTION",)
+    if task=="prospective_course_election":return ("ROUTINE_HYPERCOMPRESSION","CONTRADICTORY_CONCERN")
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")

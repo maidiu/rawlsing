@@ -24,7 +24,7 @@ NESTED={"peer_tips":PEER,"peer_situated_rosters":PEER_BANK,"context":CONTEXT,"co
 FIELDS=("instruction_utf8_bytes","user_utf8_bytes","instruction_json_escape_bytes",
         "user_json_escape_bytes","protocol_envelope_bytes")
 TASKS=frozenset(("actor_attempt","development","adult_constructor","blind_adult_interview",
-    "expression","family_pathway_selection","developmental_checkpoint","live_conditional_turn"))
+    "expression","family_pathway_selection","developmental_checkpoint","live_conditional_turn","prospective_course_election"))
 def n(x):return len(canonical(x).encode("utf-8"))
 def add(target,source):
     for k,v in source.items():target[k]=target.get(k,0)+v
