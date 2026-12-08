@@ -1,0 +1,27 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R21_REPLAY",
+  "predecessor": {
+    "commit": "d72490f4b996a46082badb2f92b4f684e8929365",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R2/REPLAY.json",
+    "archive_sha256": "3960024e72da4d2035e2c425cc5eeaa1863c46b0f78a0955510686f820acb4bf"
+  },
+  "input": {
+    "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R21/REPLAY_INPUT.zip",
+    "git_blob": "b7f8189bd9c3960fcffb82458e3a287a364c5e04",
+    "bytes": 103868,
+    "sha256": "8c65dce556d2e66053f59687cfb5704a95b9bc271351f2c4ef0d0a250348940d"
+  },
+  "steps": [
+    "Reconstruct exact predecessor archive and extract into B; extract REPLAY_INPUT.zip into E.",
+    "Copy E/apply_nahag_r2_r21.py into B.",
+    "python -B B/apply_nahag_r2_r21.py B E/inputs OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "dbdefb760cff183e8713ea1e127822c7ae8b80fd479c323873a42dac8eee0a9b",
+    "manifest_sha256": "7806148e121f7eb43bafef4bee01158dbb63db65f085d9673462ef1c5a7003aa",
+    "db_sha256": "7cdcecc09a3a0c74714aa06dbea981b451b8bfede07f308a2fea47e767dfa01b",
+    "bytes": 86793080,
+    "payloads": 1110
+  },
+  "qualification": "Two byte-identical corrected local reconstructions; initial order nondeterminism and edge ancestry refusal preserved; hosted/other-account not yet executed."
+}
