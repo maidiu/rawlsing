@@ -289,6 +289,14 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h62-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
+          owner="$GITHUB_WORKSPACE/ie-h62-owner"
+          for patch in H60_M1_bodily_support H61_M1_dependent_support; do
+            git -C "$owner" apply --check "$owner/SEAM/NEIGHBORMULCH/tests/detached_overlays/$patch.patch"
+            git -C "$owner" apply "$owner/SEAM/NEIGHBORMULCH/tests/detached_overlays/$patch.patch"
+          done
+          cp "$root/tests/test_inference_situated_material_means.py" tests/test_inference_situated_material_means.py
+          python -m unittest discover -s tests -p 'test_inference_situated_material_means.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_situated_material_means.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

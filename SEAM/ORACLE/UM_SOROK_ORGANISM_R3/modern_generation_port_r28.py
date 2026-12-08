@@ -547,6 +547,39 @@ def current_received_care_offer(packet,rule,actor,rows):
             and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
             and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
 
+def current_bodily_support_options(packet,actor,rows):
+    """Bind the actual local material alternative, not a predicted bodily effect."""
+    from um_sorok_organism.types import stable_id
+    if packet.get('requesting_actor') is not None or packet.get('actor',{}).get('id')!=actor:return []
+    access=packet.get('accessible',{});clock=access.get('world_clock');location=access.get('location');cues=access.get('cues')
+    if type(clock) is not int or access.get('actor')!=actor or not isinstance(location,str) or not isinstance(cues,list):return []
+    out=[]
+    for q in rows:
+        if type(q) is not dict:continue
+        w=q.get('world_request',{});ref=q.get('support_resource_ref');kinds=q.get('support_kinds')
+        if type(w) is not dict:continue
+        recipient=w.get('addressed_party_ref')
+        if (q.get('actor')!=actor or q.get('as_of_clock')!=clock or q.get('operation')!='USE_BODILY_SUPPORT'
+                or q.get('grounds_status')!='ACTOR_LOCAL_PRESENT_BODILY_SUPPORT' or q.get('binding_status')!='PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT'
+                or q.get('project_id') is not None or q.get('not_world_outcome') is not True or q.get('not_actor_self_account') is not True
+                or not isinstance(ref,str) or not ref or not isinstance(kinds,list) or not kinds
+                or any(k not in ('rest','comfort','illness') for k in kinds) or len(kinds)!=len(set(kinds))
+                or w!={'operation':'USE_BODILY_SUPPORT','addressed_party_ref':recipient,'material_object_ref':ref}):continue
+        def matches(c):
+            if (type(c) is not dict or c.get('clock')!=clock or c.get('location')!=location or c.get('support_resource_ref')!=ref
+                    or c.get('support_kinds')!=kinds or not isinstance(c.get('id'),str)):return False
+            if stable_id('situated_bodily_support',{'actor':actor,'clock':clock,'cue':c['id']})!=q.get('option_id'):return False
+            if recipient is None:return (c.get('kind')=='bodily_support_present' and c.get('source_actor') is None
+                     and c.get('not_body_effect_or_future_availability') is True and 'own_care_source_ref' not in q)
+            return (isinstance(recipient,str) and recipient and recipient!=actor and c.get('kind')=='bodily_dependent_support_present'
+                    and c.get('source_actor')==recipient and c.get('support_recipient_ref')==recipient
+                    and isinstance(q.get('own_care_source_ref'),str) and bool(q['own_care_source_ref'])
+                    and c.get('own_care_source_ref')==q['own_care_source_ref'] and c.get('not_recipient_need_or_assent_or_future_success') is True
+                    and q.get('not_recipient_need_or_assent_inferred') is True)
+        if sum(matches(c) for c in cues)==1 and sum(type(x) is dict and x.get('option_id')==q.get('option_id') for x in packet.get('practical_options',[]))==1:out.append(q)
+    return out
+
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -574,6 +607,15 @@ def policy_check(policy):
                     and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
                     and "project_id" not in rule and "speech_intent" not in rule,
                     "GEN_TITLE_EXACT_OPTION_REQUIRED")
+        if rule["action"]=="USE_BODILY_SUPPORT":
+            o=rule.get("option_match",{});w=o.get("world_request",{}) if type(o) is dict else {}
+            require(type(o) is dict and o.get("grounds_status")=="ACTOR_LOCAL_PRESENT_BODILY_SUPPORT"
+                    and o.get("binding_status")=="PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT"
+                    and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                    and w["operation"]=="USE_BODILY_SUPPORT" and text(w["material_object_ref"],512)
+                    and (w["addressed_party_ref"] is None or text(w["addressed_party_ref"],512))
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and not ({"project_id","speech_intent","rank_by"}&set(rule)),"GEN_BODILY_SUPPORT_EXACT_OPTION_REQUIRED")
         if "title_price_ceiling" in rule:
             require(rule["action"] in TITLE_RESPONSES and title_price(rule["title_price_ceiling"]),
                     "GEN_TITLE_PRICE_CEILING")
@@ -1612,6 +1654,9 @@ class ConditionalPolicy:
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if action=="USE_BODILY_SUPPORT":
+                        rows=current_bodily_support_options(packet,actor,rows)
+                        self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1

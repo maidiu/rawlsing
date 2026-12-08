@@ -751,6 +751,8 @@ def prompt(profile, task, packet, incumbent):
             "No offered title, current price, receipt or assent is inferred when the native owner has issued no such option. "
             "The offer, decline, withdrawal, actual payment and accepted title are separate occurrences; "
             "prior production, material condition and common use are not erased. No automatic purchase or shared motive.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nMATERIAL BODILY SUPPORT: USE_BODILY_SUPPORT requires actual unique practical option with grounds_status ACTOR_LOCAL_PRESENT_BODILY_SUPPORT, binding_status PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT and exact world_request resource and recipient (null for self). A present means is not affordability, another's need or assent, or future effect. No automatic support use; absence or ambiguity does not bind.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
@@ -1392,6 +1394,10 @@ def expand_actor_attempt_selection(packet, response):
     operation = fixed_action if fixed_action is not None else row.get("operation")
     if type(operation) is not str or not operation.strip():
         raise ValueError("ACTOR_INDEX_OPERATION")
+    if operation=="USE_BODILY_SUPPORT":
+        from modern_generation_port_r28 import current_bodily_support_options
+        if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_BODILY_SUPPORT_UNBOUND")
     if "action" in response and response["action"] != operation:
         raise ValueError("ACTOR_INDEX_ACTION_CONFLICT")
     lowered = copy(response)
