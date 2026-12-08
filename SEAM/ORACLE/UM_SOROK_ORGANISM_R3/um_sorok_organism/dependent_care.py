@@ -27,6 +27,8 @@ def programs(world):
         for field,upper in (('places',64),('offer_window',30),('duration',365)):
             if type(p.get(field)) is not int or not 1<=p[field]<=upper:
                 raise ValueError('DEPENDENT_CARE_INVALID_'+field.upper())
+        if 'renewal_window' in p and (type(p['renewal_window']) is not int or not 1<=p['renewal_window']<=p['duration']):
+            raise ValueError('DEPENDENT_CARE_INVALID_RENEWAL_WINDOW')
         from .care_compensation import contract as care_compensation_contract
         care_compensation_contract(world,p)
         sites.add(p['site'])
@@ -38,6 +40,24 @@ def _base(world,child):
 
 def _active(grant,ended,clock):
     return grant['clock']<=clock<grant['end_clock'] and clock<ended.get(grant['id'],grant['end_clock'])
+
+def _renewal_basis(p,base,grants,ended,*,child,guardian,provider,at):
+    """Optional new offer of a continuing, not yet expired, particular relation."""
+    if 'renewal_window' not in p:return None
+    candidates=[g for g in grants.values() if _active(g,ended,at) and g['child']==child
+                and g['guardian']==guardian and g['provider']==provider and g['program']==p['id']]
+    if len(candidates)>1:raise ValueError('DEPENDENT_CARE_AMBIGUOUS_RENEWAL')
+    if not candidates:return None
+    g=candidates[0]
+    if not 0<g['end_clock']-at<=p['renewal_window'] or min(at+2+p['duration'],base['last_clock']+1)<=g['end_clock']:
+        return None
+    return {'renews_grant_ref':g['id'],'renewal_previous_end':g['end_clock']}
+
+
+def _renewal_fields(row):
+    keys=('renews_grant_ref','renewal_previous_end')
+    return {k:row[k] for k in keys if k in row}
+
 
 def history(world):
     """Reconstruct historical grants and endings without rewriting earlier rights."""
@@ -60,11 +80,14 @@ def history(world):
             target=r['provider'] if kind=='OFFER_DEPENDENT_CARE' else None if kind=='END_DEPENDENT_CARE' else r['guardian']
             actual=[e for e in world.get('public_history',[]) if e.get('clock')==t and e.get('actor')==r['actor'] and e.get('action')==kind and e.get('status')=='PERFORMED' and e.get('target')==target and e.get('object_ref')==obj]
             if len(actual)!=1:raise ValueError('DEPENDENT_CARE_ACTUAL_OCCURRENCE_MISSING_OR_AMBIGUOUS')
+            if actual[0].get('dependent_care_renewal_ref')!=r.get('renews_grant_ref'):raise ValueError('DEPENDENT_CARE_RENEWAL_OCCURRENCE_DIVERGENCE')
         if kind=='OFFER_DEPENDENT_CARE':
             if (r.get('actor')!=r['guardian'] or r.get('location')!=p['site']
                     or not base['first_clock']<=t-1<=base['last_clock']
                     or r.get('offer_until')!=min(t+p['offer_window'],base['last_clock']+1)
                     or r.get('offer_until')<=t):raise ValueError('DEPENDENT_CARE_INVALID_OFFER')
+            expected=_renewal_basis(p,base,grants,ended,child=r['child'],guardian=r['guardian'],provider=r['provider'],at=t-1) or {}
+            if _renewal_fields(r)!=expected:raise ValueError('DEPENDENT_CARE_INVALID_RENEWAL_OFFER')
             offers[r['id']]=r
         elif kind in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
             o=offers.get(r.get('offer_ref'))
@@ -72,14 +95,21 @@ def history(world):
                     or any(r.get(k)!=o.get(k) for k in ('program','child','guardian','provider'))
                     or r.get('actor')!=o['provider'] or r.get('location')!=p['site']):
                 raise ValueError('DEPENDENT_CARE_INVALID_RESPONSE')
+            if _renewal_fields(r)!=_renewal_fields(o):raise ValueError('DEPENDENT_CARE_RENEWAL_RESPONSE_DIVERGENCE')
             closed[o['id']]=r['id']
             if kind=='ACCEPT_DEPENDENT_CARE':
-                actives=[g for g in grants.values() if _active(g,ended,t)]
+                prior=grants.get(o.get('renews_grant_ref'))
+                if o.get('renews_grant_ref') is not None:
+                    if (prior is None or not _active(prior,ended,t-1) or prior['end_clock']!=o['renewal_previous_end']
+                            or min(t+p['duration'],base['last_clock']+1)<=prior['end_clock']):
+                        raise ValueError('DEPENDENT_CARE_RENEWAL_PREDECESSOR_UNAVAILABLE')
+                actives=[g for g in grants.values() if _active(g,ended,t) and g is not prior]
                 if (any(g['child']==r['child'] for g in actives)
                     or sum(g['program']==p['id'] for g in actives)>=p['places']
                     or sum(g['provider']==r['provider'] for g in actives)>=p['places']
                     or r.get('end_clock')!=min(t+p['duration'],base['last_clock']+1)
                     or r['end_clock']<=t):raise ValueError('DEPENDENT_CARE_INVALID_GRANT')
+                if prior is not None:ended[prior['id']]=t
                 grants[r['id']]=r
         elif kind=='END_DEPENDENT_CARE':
             g=grants.get(r.get('grant_ref'))
@@ -143,6 +173,7 @@ def settle_care_arrangement(world,actors,attempt,location):
             or any(world['positions'].get(x)!=location for x in (child,provider))):
             return blocked('DEPENDENT_CARE_OFFER_UNAVAILABLE')
         p=candidates[0];guardian=a;fields={'offer_until':min(t+p['offer_window'],base['last_clock']+1)}
+        fields.update(_renewal_basis(p,base,gs,ends,child=child,guardian=a,provider=provider,at=now) or {})
     elif op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
         o=os.get(attempt.object_ref)
         if (o is None or o['id'] in closed or o['provider']!=a or attempt.target!=o['guardian']
@@ -150,9 +181,13 @@ def settle_care_arrangement(world,actors,attempt,location):
         p=ps[o['program']];child=o['child'];provider=a;guardian=o['guardian'];base=_base(world,child)
         if location!=p['site'] or any(world['positions'].get(x)!=location for x in (child,guardian)):
             return blocked('DEPENDENT_CARE_RESPONSE_NOT_COLOCATED')
-        fields={'offer_ref':o['id']}
+        fields={'offer_ref':o['id'],**_renewal_fields(o)}
         if op=='ACCEPT_DEPENDENT_CARE':
-            active=[g for g in gs.values() if _active(g,ends,t)]
+            prior=gs.get(o.get('renews_grant_ref'))
+            if o.get('renews_grant_ref') is not None and (prior is None or not _active(prior,ends,now)
+                    or prior['end_clock']!=o['renewal_previous_end'] or min(t+p['duration'],base['last_clock']+1)<=prior['end_clock']):
+                return blocked('DEPENDENT_CARE_RENEWAL_PREDECESSOR_UNAVAILABLE')
+            active=[g for g in gs.values() if _active(g,ends,t) and g is not prior]
             if (any(g['child']==child for g in active) or sum(g['program']==p['id'] for g in active)>=p['places']
                 or sum(g['provider']==provider for g in active)>=p['places'] or t>=base['last_clock']+1
                 or actors[child]['age_days']>base['max_age_days']):return blocked('DEPENDENT_CARE_PLACE_UNAVAILABLE')
@@ -174,7 +209,7 @@ def settle_care_arrangement(world,actors,attempt,location):
             'auditory','A particular care arrangement is offered.',a,provider,clock_offset=1,lasting_ticks=1)
         sign.update(dependent_care_offer_ref=r['id'],care_child_ref=child,care_program_ref=p['id'],care_offer_terms=offer_terms(world,p,r))
         cue_ref=sign['id']
-    return {'status':'PERFORMED','outcome':op+'_PERFORMED','receipt_ref':r['id'],**({'offer_cue_ref':cue_ref} if cue_ref else {})}
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','receipt_ref':r['id'],**({'offer_cue_ref':cue_ref} if cue_ref else {}),**({'renewal_ref':r['renews_grant_ref']} if 'renews_grant_ref' in r else {})}
 
 
 def care_arrangement_alternatives(world,actor,access,option):
@@ -219,7 +254,7 @@ def offer_terms(world,program,offer):
     c=contract(world,program)
     return {'offer_until':offer['offer_until'],'maximum_grant_duration':program['duration'],
         'care_site':program['site'],'permitted_destinations':copy(program['permitted_destinations']),
-        'compensation':copy(c) if c is not None else None,'funding_or_future_care_not_guaranteed':True}
+        'compensation':copy(c) if c is not None else None,'funding_or_future_care_not_guaranteed':True,**_renewal_fields(offer)}
 
 
 def qualified_offer_sign(world,actor,cue,location):

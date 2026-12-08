@@ -1586,6 +1586,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if dependent_care_receipt is not None and status=='PERFORMED':
         event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
+        if dependent_care_receipt.get('renewal_ref'):event_summary['dependent_care_renewal_ref']=dependent_care_receipt['renewal_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if occasion_receipt is not None and status=='PERFORMED':
