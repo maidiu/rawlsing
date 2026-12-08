@@ -7,6 +7,8 @@ other people's assent, or a causal explanation for an unmet course.
 from .types import copy, stable_id
 from .prospective_course_selection import settle_policy_elections
 
+MATERIAL_PROJECTION='OWN_FINITE_DELIVERY_R1'
+
 
 def notice_ref(site):
     return stable_id('posted_own_course_statement',{'site':site})
@@ -31,7 +33,8 @@ def retain_settled_courses(world,period,receipts,settlements):
     records=world.setdefault('prospective_policy_period_records',[])
     if any(r['period_ref']==period['id'] for r in records):
         raise ValueError('COURSE_STATEMENT_DUPLICATE_PERIOD')
-    row={'period_ref':period['id'],'elections':copy(receipts),'settlements':copy(settlements)}
+    row={'period_ref':period['id'],'elections':copy(receipts),'settlements':copy(settlements),
+         'material_projection_policy':MATERIAL_PROJECTION}
     row['id']=stable_id('prospective_policy_period_record',row);records.append(row)
 
 
@@ -42,6 +45,7 @@ def own_course_rows(world,actor,site,clock):
         ps=[p for p in world['historical_periods'] if p['id']==r['period_ref']]
         if (len(ps)!=1 or r['period_ref'] in seen or r['id']!=stable_id('prospective_policy_period_record',{k:v for k,v in r.items() if k!='id'})):
             raise ValueError('COURSE_STATEMENT_RECORD_DIVERGENCE')
+        if r.get('material_projection_policy') not in (None,MATERIAL_PROJECTION):raise ValueError('COURSE_STATEMENT_PROJECTION_POLICY')
         p=ps[0];seen.add(p['id'])
         if p['start']<last or p['end']>world['clock']:raise ValueError('COURSE_STATEMENT_PERIOD_ORDER')
         last=p['end']
@@ -61,6 +65,9 @@ def own_course_rows(world,actor,site,clock):
             if s['status']=='ELECTED_AND_ALLOCATED':
                 item['allocated_modeled_hours']=s['effective_modeled_hours']
                 if 'supported_practice_hours' in s:item['supported_practice_hours']=s['supported_practice_hours']
+                if r.get('material_projection_policy')==MATERIAL_PROJECTION:
+                    delivery=own_material_delivery(world,p,actor,s,q)
+                    if delivery is not None:item['own_material_delivery']=delivery
             out.append(item)
     return out[-24:]
 
@@ -82,12 +89,42 @@ def inspect_own_courses(world,actor,site,notice,*,at=None):
             'not_daily_events_or_causal_explanation':True}
 
 
+def own_material_delivery(world,period,actor,outcome,option):
+    """Use existing owner-validated release uses, not raw accounting forecasts.
+
+    The desk reports own transactional quantities, not bodily gain parameters,
+    counterpart balances, priority decisions, or a diagnosis of non-delivery.
+    """
+    scope={
+      'BUY_FOOD':('material_purchase_periods','material_purchase_period_refs','buyer',('requested_food_units','purchased_food_units','actual_paid_model')),
+      'EAT':('material_self_meal_periods','material_self_meal_period_refs','giver',('requested_food_units','consumed_food_units')),
+      'FEED':('material_provisioning_periods','material_feeding_period_refs','giver',('requested_food_units','consumed_food_units')),
+      'WORK':('wage_labor_periods','wage_period_refs','worker',('wage_due_sourcefree_model','actual_paid_model','wage_arrears'))}
+    op=option['operation']
+    if op not in scope or outcome['scope']!='RELEASE':return None
+    from .released_care_time import release_time_use_history
+    use=release_time_use_history(world).get(outcome.get('release_time_use_ref'))
+    if (not use or (use['actor'],use['source_ref'],use['start_clock'],use['end_clock'])!=(actor,option['source_ref'],period['start'],period['end'])):
+        raise ValueError('COURSE_STATEMENT_DELIVERY_USE_DIVERGENCE')
+    table,refs,who,fields=scope[op]
+    matches=[x for x in world.get(table,[]) if x['id'] in period.get(refs,[]) and x.get(who)==actor
+             and x['source_ref']==option['source_ref'] and (x['start_clock'],x['end_clock'])==(period['start'],period['end'])]
+    if len(matches)!=1:raise ValueError('COURSE_STATEMENT_DELIVERY_DIVERGENCE')
+    q=matches[0]
+    return {k:q[k] for k in fields}
+
+
 def description(q):
-    return 'Own aggregate course statement: '+ '; '.join(
-        r['operation']+' '+('not allocated' if r['status']=='ELECTED_BUT_WITHHELD' else
+    def text(r):
+        s=r['operation']+' '+('not allocated' if r['status']=='ELECTED_BUT_WITHHELD' else
           str(r['allocated_modeled_hours'])+' modeled hours allocated'+
           (', '+str(r['supported_practice_hours'])+' supported practice hours' if 'supported_practice_hours' in r else ''))
-        +' ('+str(r['start_clock'])+'–'+str(r['end_clock'])+')' for r in q['courses'])+'.'
+        d=r.get('own_material_delivery',{})
+        if 'purchased_food_units' in d:s+=f", purchased {d['purchased_food_units']} of {d['requested_food_units']} food units; paid {d['actual_paid_model']} modeled money units"
+        elif 'consumed_food_units' in d:s+=f", delivered {d['consumed_food_units']} of {d['requested_food_units']} food units"
+        elif 'wage_due_sourcefree_model' in d:s+=f", paid {d['actual_paid_model']} of {d['wage_due_sourcefree_model']} modeled wage units; arrears {d['wage_arrears']}"
+        return s+' ('+str(r['start_clock'])+'–'+str(r['end_clock'])+')'
+    return 'Own aggregate course statement: '+ '; '.join(text(r) for r in q['courses'])+'.'
 
 
 def qualified_course_sign(world,actor,cue,site):
