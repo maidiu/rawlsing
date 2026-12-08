@@ -412,8 +412,8 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
         from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
         from um_sorok_organism.relational_metabolism import link_ref
         from test_relational_metabolism_r4_integrated import form,motif
-        for present in (True,False):
-            with self.subTest(present=present),TemporaryDirectory() as tmp:
+        for present,active in ((True,True),(True,False),(False,True)):
+            with self.subTest(present=present,active=active),TemporaryDirectory() as tmp:
                 db=Path(tmp)/'life.sqlite'
                 actor=adult('mother','Mother')
                 actor['forms']={'care':form('care','CARE',['rebuke']),
@@ -421,10 +421,13 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                 actor['links']=[{'source':'care','target':'authority','relation':'SUPPORTS',
                                  'origin':['fictional-init']}]
                 actor['relational_motifs']=[motif()]
+                if not active:actor['relational_motifs'][0]['status']='DORMANT'
                 actor['projects']=[{'id':'rest','object':'rest','means':['REST'],'priority':0.7,'status':'active'}]
                 m={'kind':'OPERATIVE_RELATION','relation_ref':link_ref(actor['links'][0]),
                    'relation':'SUPPORTS','source_form_ref':'care','target_form_ref':'authority'}
-                pol={'actions':[{'action':'REST','option_match':{'project_id':'rest'},'current_match':m},
+                cm={'kind':'ACQUIRED_RELATIONAL_CONFIGURATION','motif_ref':'moralized-care'}
+                pol={'actions':[{'action':'REST','option_match':{'project_id':'rest'},
+                                 'relational_current_matches':[m,cm]},
                                 {'action':'WAIT'}],'formation':{'base':'NONE','rules':[]}}
                 policy_check(pol);cp=ConditionalPolicy({'mother':pol})
                 checked=[]
@@ -432,10 +435,17 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                     if task=='actor_attempt' and p.get('actor',{}).get('id')=='mother':
                         hits=[c for c in p['situated']['currents'] if all(c.get(k)==v for k,v in m.items())]
                         self.assertEqual(len(hits),int(present))
-                        if present:
-                            for bad in (deepcopy(p),deepcopy(p)):
-                                if not checked:bad['situated']['currents'].append(deepcopy(hits[0]))
-                                else:bad['requesting_actor']='another'
+                        if present and active:
+                            for mutation in ('duplicate','other','stale','missing_second','duplicate_course'):
+                                bad=deepcopy(p)
+                                if mutation=='duplicate':bad['situated']['currents'].append(deepcopy(hits[0]))
+                                elif mutation=='other':bad['requesting_actor']='another'
+                                elif mutation=='stale':bad['accessible']['world_clock']+=1
+                                elif mutation=='missing_second':
+                                    bad['situated']['currents']=[c for c in bad['situated']['currents'] if c.get('kind')!=cm['kind']]
+                                else:
+                                    row=next(q for q in bad['practical_options'] if q.get('project_id')=='rest' and q.get('operation')=='REST')
+                                    bad['practical_options'].append(deepcopy(row))
                                 self.assertEqual(ConditionalPolicy({'mother':pol}).propose(task,bad)['action'],'WAIT')
                                 checked.append(True)
                         return cp.propose(task,p)
@@ -446,6 +456,6 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                     if present:rt.cue(kind='ordinary_contact',tags=['rebuke'],lasting_ticks=4)
                     rt.step('mother')
                     self.assertEqual(rt.ledger.latest_event()['envelope']['payload']['attempt']['action'],
-                                     'REST' if present else 'WAIT')
+                                     'REST' if present and active else 'WAIT')
                     self.assertTrue(rt.verify()['valid'])
                 finally:rt.close()

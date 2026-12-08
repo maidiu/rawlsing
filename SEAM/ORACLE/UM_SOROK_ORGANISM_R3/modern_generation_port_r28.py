@@ -515,13 +515,8 @@ TITLE_RESPONSES=frozenset(("ACCEPT_OBJECT_TITLE","DECLINE_OBJECT_TITLE"))
 def title_price(v):
     return type(v) in (int,float) and isfinite(v) and v>=0
 
-def current_course_affects(packet,actor,rows,matches):
-    """Match actual co-recruited affective organizations on ONE own course.
-
-    This is conditional nomination, not a law of affective determination.
-    Neither inventory membership nor a current on another option suffices.
-    Require the owner's fresh flat, nested and situated projections to agree.
-    """
+def fresh_own_courses(packet,actor,rows,*,project_required=False):
+    """Existing native flat/nested/situated agreement, shared by typed guards."""
     if packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=actor:return []
     access=packet.get("accessible",{});situated=packet.get("situated",{})
     clock=access.get("world_clock");location=access.get("location")
@@ -535,11 +530,24 @@ def current_course_affects(packet,actor,rows,matches):
         return len(found)==1 and found[0]==q
     out=[]
     for q in rows:
-        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(q.get("project_id"),512)
+        if (q.get("actor")!=actor or q.get("as_of_clock")!=clock or (project_required and not text(q.get("project_id"),512))
                 or not text(q.get("option_id"),512) or not text(q.get("operation"),80)):continue
         same=[a for a in flat if isinstance(a,dict) and a.get("option_id")==q["option_id"]]
         if (len(same)!=1 or same[0]!=q or not exact_row(packet.get("options",[]),q)
                 or not exact_row(situated.get("candidate_actions",[]),q)):continue
+        out.append(q)
+    return out
+
+
+def current_course_affects(packet,actor,rows,matches):
+    """Match actual co-recruited affective organizations on ONE own course.
+
+    Conditional nomination, not a law of affective determination.
+    """
+    location=packet.get("accessible",{}).get("location")
+    currents=packet.get("situated",{}).get("currents",[])
+    out=[]
+    for q in fresh_own_courses(packet,actor,rows,project_required=True):
         affects=q.get("course_affective_organizations",[])
         if not isinstance(affects,list):continue
         used=set()
@@ -664,9 +672,6 @@ def current_bodily_support_options(packet,actor,rows):
     return out
 
 
-RELATIONAL_CURRENT_KINDS=frozenset({"OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION",
-    "ACQUIRED_RELATIONAL_CONFIGURATION","RELATIONALLY_MEDIATED_ACTION_CURRENT"})
-
 def relational_current_selector(m):
     return isinstance(m,dict) and ("relation_ref" in m or "motif_ref" in m)
 
@@ -689,6 +694,24 @@ def check_relational_current(rule,m):
                 and m["polarity"] in POLARITIES,"GEN_RELATIONAL_CURRENT_MATCH")
     else:raise RecursionRefusal("GEN_RELATIONAL_CURRENT_MATCH")
 
+def relational_current_selectors(rule):
+    m=rule.get("current_match")
+    if relational_current_selector(m):return [m]
+    return rule.get("relational_current_matches",[])
+
+def current_relational_courses(packet,actor,rows,matches):
+    """Every typed current must be distinct, simultaneously operative, and
+    co-owned with the exact present course. No ranking or force law is added.
+    """
+    qualified=fresh_own_courses(packet,actor,rows)
+    if not qualified:return []
+    currents=packet["situated"]["currents"];used=set()
+    for m in matches:
+        hits=[i for i,c in enumerate(currents) if subset(c,m)]
+        if len(hits)!=1 or hits[0] in used:return []
+        used.add(hits[0])
+    return qualified
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -708,7 +731,7 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
@@ -774,6 +797,13 @@ def policy_check(policy):
             else:
                 require(isinstance(m,dict) and bool(m) and set(m)<={"action","kind","ref"} and
                         all(text(v,120) for v in m.values()),"GEN_CURRENT_MATCH")
+        if "relational_current_matches" in rule:
+            matches=rule["relational_current_matches"]
+            require("current_match" not in rule and type(matches) is list and 2<=len(matches)<=4
+                    and all(relational_current_selector(m) for m in matches)
+                    and len({canonical(m) for m in matches})==len(matches),
+                    "GEN_RELATIONAL_CURRENT_CONJUNCTION")
+            for m in matches:check_relational_current(rule,m)
         if "course_affect_matches" in rule:
             matches=rule["course_affect_matches"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
@@ -1749,16 +1779,8 @@ class ConditionalPolicy:
                         self.routes["checkpoint_recruited_form_guard_unmet"]+=1
                         continue
                     self.routes["checkpoint_recruited_form_guard_met"]+=1
-                if "current_match" in rule:
-                    m=rule["current_match"]
-                    hits=[c for c in packet.get("situated",{}).get("currents",[]) if subset(c,m)]
-                    if relational_current_selector(m):
-                        check_relational_current(rule,m)
-                        if packet.get("requesting_actor") is not None or len(hits)!=1:
-                            self.routes["checkpoint_relational_current_unmet"]+=1
-                            continue
-                        self.routes["checkpoint_relational_current_matched"]+=1
-                    elif not hits:
+                if "current_match" in rule and not relational_current_selector(rule["current_match"]):
+                    if not any(subset(c,rule["current_match"]) for c in packet.get("situated",{}).get("currents",[])):
                         self.routes["checkpoint_current_guard_unmet"]+=1
                         continue
                 if action=="SELECT_HIGHEST_CURRENT_PROJECT_COURSE":
@@ -1790,6 +1812,11 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    matches=relational_current_selectors(rule)
+                    if matches:
+                        for m in matches:check_relational_current(rule,m)
+                        rows=current_relational_courses(packet,actor,rows,matches)
+                        self.routes["checkpoint_relational_current_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -2444,8 +2471,7 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     for event in response.get("prospective") or []:
         for aid,policy in event["circumstances"].get("policies",{}).items():
             for rule in policy.get("actions",[]):
-                m=rule.get("current_match")
-                if relational_current_selector(m):
+                for m in relational_current_selectors(rule):
                     check_relational_current(rule,m)
                     needs.setdefault(aid,[]).append(m)
     if not needs:return 0
