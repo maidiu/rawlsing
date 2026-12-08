@@ -1,3 +1,16 @@
+# NAHAG R31 — current native candidate
+
+Successor of aa43486923807108c5401b7cb9102024b511d566. 19 transformation refinements, five contexts, 55 reconciled edges, 63 new organization objects, 621 exact participant pins, 137 new versions/negative refusals, five reciprocal queries; zero divergent pins. Prior estate conserved; 272 transformations, 104 joined/83 local/85 partial, 3255 direct/343 uncompared; grades unchanged.
+
+C07 actual actor-local cue recruits older still-accessible omitted source; voluntary private product selection and nonformation distinguished. A reproduced 27 complete histories, six exact summaries, 44 original reader scenarios (excluding timing), 22 paired equalities; 456→30 counted ancestry checks is reader work, not provider savings. Combined optimized history rerun timed out, uncounted. LGE02–07 archive and six changed Git blobs authenticated, original owner execution attributed; recursive actual exercise, fresh inspection, optional retained tacit meaning, own new undertaking, independent Other reception and later use. IE27–31 source authenticated and reported owner execution attributed, raw archive unavailable; principal/Other/unpartitioned and supported practice distinct. C30/C31 ten required jobs each passed; C49 focused failure and exact invalid environmental fixture localized and reported to convergence owner (comment 7507302250), not repaired here. Original household finite-occasion edge independently adjudicated without enlarging claim.
+
+## Native package
+Archive 1c35d8597555e93d4a9de604bf4490edeb7b77e68daf3dd429fcaa41667a96b4; manifest 366d2c0cd2e4f856413cd59e569b8477902116ef13a3a6b8009d1237181e2f50; DB 6c39ac53454602993eb395012b57ce0dcd48c353f365b0d806db9434341b562d; 107473294 bytes, 1258 payloads. Two byte-identical local replays. [Part 00](https://drive.google.com/file/d/1CM6TS1JWbtf5L_KvheEagun3C-pTupXB/view) and [Part 01](https://drive.google.com/file/d/1mMbbFSE1PZifj-uGEbW8Pfx8SzaM-SZ3/view); concatenate in order, verify SHA256. [GitHub-only replay](https://github.com/maidiu/rawlsing/blob/2c8c50154a1113e53722ee6bec19214d84a400ab/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R31/REPLAY.json). Hosted/other-account execution unverified. [Compact receipt](NAHAG_R31_receipt.json); complete native receipt inside package.
+
+Next: C08 plural contextual recruitment and continuing prelinguistic reconstitution; LGE08–13 differentiated public speech and later independently settled inquiry; H94+ caregiver practical genesis and current owner H65+. No assessment restart. HQ_CURRENTNESS_HOLD wider protected pair/task/lease/authority reconciliation. No protected merge or grade promotion.
+
+---
+
 # NAHAG R30 — current native candidate
 
 Successor of 4c630e740b7ec42b5be088582185282244075af1. 14 transformation refinements, five contexts, 42 edge reconciliations, 57 new organization objects, 531 exact participant pins, 113 new versions/negative refusals, five reciprocal queries. Zero divergent compositional pins. All 23,333 prior versions, 67,625 participants, CAS and 14 source tables conserved; integrity OK/FK0. 272 transformations, 104 joined/83 local/85 partial; 3255 direct/343 uncompared, grades unchanged.
