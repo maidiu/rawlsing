@@ -175,6 +175,7 @@ jobs:
           cp "$root/um_sorok_organism/wire_economy.py" um_sorok_organism/wire_economy.py
           cp "$root/tests/test_inference_handoffs_r1.py" tests/test_inference_handoffs_r1.py
           cp "$root/tests/test_inference_lived_relations_r21.py" tests/test_inference_lived_relations_r21.py
+          cp "$root/live_turn_port_r38.py" live_turn_port_r38.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h40/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h40/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h40/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_private_reconstitution_h40.py' -v
@@ -291,11 +292,7 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h62-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h62-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_reproduced_material_means.py' -v
-          owner="$GITHUB_WORKSPACE/ie-h62-owner"
-          for patch in H60_M1_bodily_support H61_M1_dependent_support; do
-            git -C "$owner" apply --check "$owner/SEAM/NEIGHBORMULCH/tests/detached_overlays/$patch.patch"
-            git -C "$owner" apply "$owner/SEAM/NEIGHBORMULCH/tests/detached_overlays/$patch.patch"
-          done
+          python "$root/tests/receive_h62_bodily_support.py" "$PWD"
           cp "$root/tests/test_inference_situated_material_means.py" tests/test_inference_situated_material_means.py
           python -m unittest discover -s tests -p 'test_inference_situated_material_means.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_situated_material_means.py' -v
