@@ -66,6 +66,7 @@ class Constitution:
     participation_history: list[dict] = field(default_factory=list)
     functional_bindings: list[dict] = field(default_factory=list)
     power_exercises: list[dict] = field(default_factory=list)
+    power_exercise_locators_analytic_only: dict | None = None
     notice_exposures: list[dict] = field(default_factory=list)
     object_encounters: list[dict] = field(default_factory=list)
     material_investments: list[dict] = field(default_factory=list)
