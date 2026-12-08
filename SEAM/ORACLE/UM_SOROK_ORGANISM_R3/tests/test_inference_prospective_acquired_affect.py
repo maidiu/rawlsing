@@ -381,6 +381,35 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                 from modern_generation_port_r28 import bind_checkpoint_relational_sources
                 response={'prospective':[event(ctx,'probe',clock+1,'a',{'a':conditional})]}
                 self.assertEqual(bind_checkpoint_relational_sources(req,response,owner),1)
+                # One standing row serves comparison, revision and renewed
+                # recruitment without claiming any future comparison occurred.
+                combined=deepcopy(conditional)
+                combined['private_comparison']={
+                    'primary':{'object_kind':'RELATION','object_match':{
+                        k:guard[k] for k in ('relation_ref','source_form_ref','target_form_ref')}},
+                    'companion':{'object_kind':'ORDINARY_MEMORY'},
+                    'meaning':'The earlier relation may have a different significance.'}
+                combined['formation']['rules']=[
+                    {'offer':'historically_possible_reconstitutive_relation_revisions',
+                     'construct':'RECONSTITUTIVE_RELATION_REVISION',
+                     'match':{'basis':{'relation_ref':guard['relation_ref'],
+                              'source_form_ref':guard['source_form_ref'],'target_form_ref':guard['target_form_ref'],
+                              'previous_relation':rel['relation']}},
+                     'augment':{'new_relation':'INHIBITS'}},
+                    {'offer':'historically_possible_affective_motifs',
+                     'construct':'AFFECTIVE_MOTIF_REVISION','match':{'basis':{'motif_ref':mid}},
+                     'augment':{'new_relation':'INHIBITS','new_polarity':'WITHHOLD'}}]
+                policy_check(combined)
+                proposal={'prospective':[event(ctx,'all-historical-objects',clock+1,'a',{'a':combined})]}
+                self.assertEqual(bind_checkpoint_relational_sources(req,proposal,owner),2)
+                for target in ('private','revision','motif','endpoint'):
+                    bad=deepcopy(combined)
+                    if target=='private':bad['private_comparison']['primary']['object_match']['relation_ref']='forged'
+                    elif target=='motif':bad['formation']['rules'][1]['match']['basis']['motif_ref']='forged'
+                    else:bad['formation']['rules'][0]['match']['basis']['relation_ref' if target=='revision' else 'target_form_ref']='forged'
+                    policy_check(bad)
+                    with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED'):
+                        bind_checkpoint_relational_sources(req,{'prospective':[event(ctx,'bad-object',clock+1,'a',{'a':bad})]},owner)
                 forged=deepcopy(response);forged['prospective'][0]['circumstances']['policies']['a']['actions'][0]['current_match']['relation_ref']='forged'
                 with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED'):
                     bind_checkpoint_relational_sources(req,forged,owner)

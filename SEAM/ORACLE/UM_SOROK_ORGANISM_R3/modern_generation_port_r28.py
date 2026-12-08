@@ -699,6 +699,51 @@ def relational_current_selectors(rule):
     if relational_current_selector(m):return [m]
     return rule.get("relational_current_matches",[])
 
+def historical_relation_selector(match,field):
+    """An explicitly named standing object, not a predicted new native ID."""
+    if type(match) is not dict or field not in match:return None
+    require(text(match[field],512),"GEN_HISTORICAL_RELATIONAL_SELECTOR")
+    out={field:match[field]}
+    if field=="relation_ref":
+        for key in ("source_form_ref","target_form_ref"):
+            if key in match:
+                require(text(match[key],512),"GEN_HISTORICAL_RELATIONAL_SELECTOR")
+                out[key]=match[key]
+        require(not ("source_form_ref" in out and out["source_form_ref"]==out.get("target_form_ref")),
+                "GEN_HISTORICAL_RELATIONAL_SELECTOR")
+    return out
+
+def historical_relational_selectors(policy):
+    """Reuse existing private-comparison and formation match grammars.
+    At issuance verify named standing, at dispatch still require actual
+    owner-issued comparison/revision basis. Broad future offers may remain
+    conditional without pretending to know their future native identity.
+    """
+    out=[]
+    def add(match,field):
+        m=historical_relation_selector(match,field)
+        if m is not None:out.append(m)
+    def comparison(value):
+        if type(value) is not dict:return
+        for key in ("primary","companion"):
+            s=value.get(key,{})
+            if type(s) is not dict:continue
+            kind=s.get("object_kind")
+            if kind in ("RELATION","AFFECTIVE_MOTIF"):
+                add(s.get("object_match"),"relation_ref" if kind=="RELATION" else "motif_ref")
+    comparison(policy.get("private_comparison"))
+    for rule in policy.get("formation",{}).get("rules",[]):
+        m=rule.get("match",{});kind=rule.get("construct")
+        if rule.get("private_construct")=="RECONSTITUTE_RELATION":comparison(m)
+        if kind=="RECONSTITUTIVE_RELATION_REVISION":
+            add(m.get("basis"),"relation_ref")
+        elif kind=="AFFECTIVE_MOTIF_REVISION":
+            add(m.get("basis"),"motif_ref")
+        elif kind=="LIVED_FORM_AFFECT":
+            add(m.get("relation_object"),"relation_ref")
+            add(m.get("affective_motif_object"),"motif_ref")
+    return out
+
 def current_relational_courses(packet,actor,rows,matches):
     """Every typed current must be distinct, simultaneously operative, and
     co-owned with the exact present course. No ranking or force law is added.
@@ -936,6 +981,7 @@ def policy_check(policy):
             elif rule.get("construct")=="INDEPENDENT_DIRECTION_TAKEUP":
                 require(rule.get("augment")=={"means":["REPAIR"]},"GEN_DIRECTION_TAKEUP_MEANS")
             else:require(set(rule.get("augment",{}))<=allowed,"GEN_NOMINATION_AUGMENT")
+    historical_relational_selectors(policy)
 
 # R44: typed wrappers for existing native offer grammars. The offered basis
 # is copied at dispatch, never supplied by the remote policy. Semantic choices
@@ -2466,6 +2512,7 @@ def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None)
 def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     """Qualify already constituted native relation identities at issuance.
     Standing is not recruitment: future matching uses the fresh situated owner.
+    Named objects of comparison, affect and revision share this same read.
     """
     needs={}
     for event in response.get("prospective") or []:
@@ -2474,6 +2521,8 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
                 for m in relational_current_selectors(rule):
                     check_relational_current(rule,m)
                     needs.setdefault(aid,[]).append(m)
+            for m in historical_relational_selectors(policy):
+                needs.setdefault(aid,[]).append(m)
     if not needs:return 0
     actor_cache={} if actor_cache is None else actor_cache
     contexts=request["context"].get("actor_contexts",{})
@@ -2500,7 +2549,8 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
             require(len(hits)==1,"GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED")
             row=hits[0]
             if domain=="links":
-                require(row["source"]==m["source_form_ref"] and row["target"]==m["target_form_ref"]
+                require(("source_form_ref" not in m or row["source"]==m["source_form_ref"])
+                        and ("target_form_ref" not in m or row["target"]==m["target_form_ref"])
                         and row["source"] in forms and row["target"] in forms,
                         "GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED")
             else:
