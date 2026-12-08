@@ -171,6 +171,8 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                 second=g.advance()
                 self.assertEqual(len(second['records']),3)
                 self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in second['records']))
+                self.assertEqual([r['objective']['attempt'] for r in second['records']],['REST']*3)
+                self.assertTrue(all(r['consequences']['conditional_routes']['checkpoint_course_affects_matched']==1 for r in second['records']))
                 self.assertEqual(owner.checkpoint_receipts()[1]['prospective_expectation_source_count'],1)
                 self.assertNotEqual(owner.snapshot().state_hash,first.state_hash)
                 g.finish();g.terminal_handoff()
