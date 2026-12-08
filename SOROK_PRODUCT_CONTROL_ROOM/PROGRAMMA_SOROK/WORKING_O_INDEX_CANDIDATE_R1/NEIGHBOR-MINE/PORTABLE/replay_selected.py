@@ -120,6 +120,11 @@ def replay_step(root,name,j,prev,previous_tuple,dst,selection):
                 for f in ("apply_nahag_r2.py","finalize_nahag_r2.py","neighbor_mine_composition.py"):shutil.copyfile(e/f,b/f)
                 run([b/"apply_nahag_r2.py",b,e/"NAHAG_R2_20261207.zip",b/"H01_R14_EVIDENCE/H48_M1_return.zip"],b)
                 run([b/"finalize_nahag_r2.py",b,e/"NEIGHBOR_MINE_BG20_RECEIVING_20261207.zip",e/"NAHAG_R2_20261207.zip",dst],b)
+            elif n==36:
+                # This input contains a tested exact receiving delta, not regenerated proposals.
+                script="apply_nahag_r2_r36_prepared.py"
+                need(set(p.name for p in e.iterdir())=={script,"R36_COMBINED_PREVIEW.zip"},"R36_INPUT_MEMBER_SET")
+                run([e/script,b,e/"R36_COMBINED_PREVIEW.zip",dst],b)
             else:
                 script=f"apply_nahag_r2_r{n}.py";shutil.copyfile(e/script,b/script)
                 if 25<=n<=29:(e/script).unlink()
