@@ -69,6 +69,8 @@ jobs:
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         run: |
           git rev-parse HEAD
+          python -m unittest discover -s tests -p 'test_inference_prospective_acquired_affect.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_prospective_acquired_affect.py' -v
           python -m unittest discover -s tests -p 'test_inference_mixed_acquired_life.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_mixed_acquired_life.py' -v
           python -m unittest discover -s tests -p 'test_inference_acquired_ordinary_life.py' -v

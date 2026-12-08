@@ -25,7 +25,7 @@ from um_sorok_organism.semantics import HeuristicSemanticProvider, ValidatingSem
 from um_sorok_organism.historical_parent_bridge import (
     FAMILY_SOURCE, situated_family_pathways, family_encounter_evidence)
 from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
-from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES
+from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES, link_ref
 
 GRADE = "PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
 MAX_TEXT = 512
@@ -103,9 +103,13 @@ def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     # An ambiguous identity is never silently selected by position.
     require(all(counts[k]==1 for k,_ in found),"GEN_SELECT_AMBIGUOUS_ROW")
     page=found[offset:offset+limit]
+    native_counts=Counter(link_ref(v) for _,v in rows) if domain=="links" else Counter()
+    if domain=="links":
+        require(all(native_counts[link_ref(v)]==1 for _,v in found),"GEN_SELECT_AMBIGUOUS_RELATION")
     return {"domain_count":len(rows),"matched_count":len(found),"offset":offset,"limit":limit,
             "next_offset":offset+limit if offset+limit<len(found) else None,
-            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v)} for k,v in page],
+            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v),
+                     **({"native_relation_ref":link_ref(v)} if domain=="links" else {})} for k,v in page],
             "exact_predicate_not_relevance_or_actor_access":True}
 
 
@@ -660,6 +664,31 @@ def current_bodily_support_options(packet,actor,rows):
     return out
 
 
+RELATIONAL_CURRENT_KINDS=frozenset({"OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION",
+    "ACQUIRED_RELATIONAL_CONFIGURATION","RELATIONALLY_MEDIATED_ACTION_CURRENT"})
+
+def relational_current_selector(m):
+    return isinstance(m,dict) and ("relation_ref" in m or "motif_ref" in m)
+
+def check_relational_current(rule,m):
+    k=m.get("kind")
+    require("option_match" in rule and rule.get("pool","practical_options")=="practical_options",
+            "GEN_RELATIONAL_CURRENT_OPTION")
+    if k in ("OPERATIVE_RELATION","INDIRECT_INHIBITED_RELATION"):
+        require(exact_keys(m,("kind","relation_ref","relation","source_form_ref","target_form_ref"))
+                and isinstance(m["relation"],str) and m["relation"] in RELATIONS
+                and m["source_form_ref"]!=m["target_form_ref"]
+                and all(text(m[f],512) for f in ("relation_ref","source_form_ref","target_form_ref")),
+                "GEN_RELATIONAL_CURRENT_MATCH")
+    elif k=="ACQUIRED_RELATIONAL_CONFIGURATION":
+        require(exact_keys(m,("kind","motif_ref")) and text(m["motif_ref"],512),
+                "GEN_RELATIONAL_CURRENT_MATCH")
+    elif k=="RELATIONALLY_MEDIATED_ACTION_CURRENT":
+        require(exact_keys(m,("kind","motif_ref","action","polarity")) and text(m["motif_ref"],512)
+                and m["action"]==rule["action"] and isinstance(m["polarity"],str)
+                and m["polarity"] in POLARITIES,"GEN_RELATIONAL_CURRENT_MATCH")
+    else:raise RecursionRefusal("GEN_RELATIONAL_CURRENT_MATCH")
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -740,8 +769,11 @@ def policy_check(policy):
                         "GEN_COUNTER_MEETING_MATCH")
         if "current_match" in rule:
             m=rule["current_match"]
-            require(isinstance(m,dict) and bool(m) and set(m)<={"action","kind","ref"} and
-                    all(text(v,120) for v in m.values()),"GEN_CURRENT_MATCH")
+            if relational_current_selector(m):
+                check_relational_current(rule,m)
+            else:
+                require(isinstance(m,dict) and bool(m) and set(m)<={"action","kind","ref"} and
+                        all(text(v,120) for v in m.values()),"GEN_CURRENT_MATCH")
         if "course_affect_matches" in rule:
             matches=rule["course_affect_matches"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
@@ -1717,9 +1749,18 @@ class ConditionalPolicy:
                         self.routes["checkpoint_recruited_form_guard_unmet"]+=1
                         continue
                     self.routes["checkpoint_recruited_form_guard_met"]+=1
-                if "current_match" in rule and not any(subset(c,rule["current_match"]) for c in packet.get("situated",{}).get("currents",[])):
-                    self.routes["checkpoint_current_guard_unmet"]+=1
-                    continue
+                if "current_match" in rule:
+                    m=rule["current_match"]
+                    hits=[c for c in packet.get("situated",{}).get("currents",[]) if subset(c,m)]
+                    if relational_current_selector(m):
+                        check_relational_current(rule,m)
+                        if packet.get("requesting_actor") is not None or len(hits)!=1:
+                            self.routes["checkpoint_relational_current_unmet"]+=1
+                            continue
+                        self.routes["checkpoint_relational_current_matched"]+=1
+                    elif not hits:
+                        self.routes["checkpoint_current_guard_unmet"]+=1
+                        continue
                 if action=="SELECT_HIGHEST_CURRENT_PROJECT_COURSE":
                     courses=[(c["priority"],o["action"],c["project_id"])
                              for o in packet.get("options",[]) if o["action"] in rule["project_course_actions"]
@@ -2341,7 +2382,7 @@ class ModernDevelopmentOwner:
             return result
     def close(self):self.db.close()
 
-def bind_checkpoint_expectation_sources(request,response,owner):
+def bind_checkpoint_expectation_sources(request,response,owner,actor_cache=None):
     """Bind future-affect selectors to expectations already constituted at issuance.
 
     Reuse the native expectation domain and the exact index in the existing
@@ -2364,11 +2405,13 @@ def bind_checkpoint_expectation_sources(request,response,owner):
                         if match.get("object_affect_ref") is not None:
                             objects.setdefault(aid,set()).add((match["expectation_ref"],match["object_affect_ref"]))
     if not refs:return 0
+    actor_cache={} if actor_cache is None else actor_cache
     contexts=request["context"].get("actor_contexts",{})
     for aid,needed in refs.items():
         require(aid in contexts,"GEN_CHECKPOINT_EXPECTATION_ACTOR")
         index=contexts[aid].get("exact_analytic_domain_index",{}).get("expectations",{})
-        actor=owner.rt.ledger.actor(aid)[1]
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid]
         rows=actor.get("expectations",[])
         require(type(rows) is list and index.get("digest")==digest(rows)
                 and index.get("count")==len(rows),"GEN_CHECKPOINT_EXPECTATION_DOMAIN_MOVED")
@@ -2391,6 +2434,53 @@ def bind_checkpoint_expectation_sources(request,response,owner):
                     aff.get("project_ref")==row.get("project_id") and
                     (row.get("id")==expectation_ref or shared),"GEN_CHECKPOINT_AFFECT_OBJECT_NOT_ISSUED")
     return sum(len(needed) for needed in refs.values())
+
+
+def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
+    """Qualify already constituted native relation identities at issuance.
+    Standing is not recruitment: future matching uses the fresh situated owner.
+    """
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            for rule in policy.get("actions",[]):
+                m=rule.get("current_match")
+                if relational_current_selector(m):
+                    check_relational_current(rule,m)
+                    needs.setdefault(aid,[]).append(m)
+    if not needs:return 0
+    actor_cache={} if actor_cache is None else actor_cache
+    contexts=request["context"].get("actor_contexts",{})
+    qualified=set()
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_RELATIONAL_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];forms=actor.get("forms",{})
+        indexes=contexts[aid].get("exact_analytic_domain_index",{})
+        domains={}
+        for m in selectors:
+            domain="links" if "relation_ref" in m else "relational_motifs"
+            if domain not in domains:
+                rows=actor.get(domain,[]);index=indexes.get(domain,{})
+                require(type(rows) is list and index.get("digest")==digest(rows)
+                        and index.get("count")==len(rows),"GEN_CHECKPOINT_RELATIONAL_DOMAIN_MOVED")
+                grouped={}
+                for row in rows:
+                    ref=link_ref(row) if domain=="links" else row["id"]
+                    grouped.setdefault(ref,[]).append(row)
+                domains[domain]=grouped
+            ref=m.get("relation_ref",m.get("motif_ref"))
+            hits=domains[domain].get(ref,[])
+            require(len(hits)==1,"GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED")
+            row=hits[0]
+            if domain=="links":
+                require(row["source"]==m["source_form_ref"] and row["target"]==m["target_form_ref"]
+                        and row["source"] in forms and row["target"] in forms,
+                        "GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED")
+            else:
+                require(all(x in forms for x in row["source_forms"]),"GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED")
+            qualified.add((aid,domain,ref))
+    return len(qualified)
 
 
 class CheckpointProvider:
@@ -2424,7 +2514,10 @@ class CheckpointProvider:
             rec["response_bytes"]=len(canonical(raw).encode("utf-8"))
             rec["outcome"]="RESPONSE_REJECTED"
             response=self.bind(request,raw)
-            rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner)
+            actor_cache={}
+            rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
+            count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
+            if count:rec["prospective_relational_source_count"]=count
             rec["outcome"]="RETURNED"
             return response
         except BaseException as exc:

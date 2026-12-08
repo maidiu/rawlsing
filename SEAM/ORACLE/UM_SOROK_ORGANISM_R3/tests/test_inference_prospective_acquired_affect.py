@@ -368,16 +368,33 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                     row,=read['value']['rows']
                     self.assertEqual(row['value'],current[domain][0])
                     self.assertEqual(row['row_digest'],checkpoint_digest(row['value']))
-                # No automatic psychological or action effect of reading.
+                # A retrieved native relation is a conditional possibility,
+                # not a declaration that the relation currently operates.
+                linkrow=found[0]['value']['rows'][0]
+                rel=linkrow['value']
+                guard={'kind':'OPERATIVE_RELATION','relation_ref':linkrow['native_relation_ref'],
+                       'relation':rel['relation'],'source_form_ref':rel['source'],'target_form_ref':rel['target']}
+                conditional={'actions':[{'action':'REST','option_match':{'project_id':'project:ordinary_life'},
+                             'current_match':guard},{'action':'WAIT'}],
+                             'formation':{'base':'NONE','rules':[]}}
+                policy_check(conditional)
+                from modern_generation_port_r28 import bind_checkpoint_relational_sources
+                response={'prospective':[event(ctx,'probe',clock+1,'a',{'a':conditional})]}
+                self.assertEqual(bind_checkpoint_relational_sources(req,response,owner),1)
+                forged=deepcopy(response);forged['prospective'][0]['circumstances']['policies']['a']['actions'][0]['current_match']['relation_ref']='forged'
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_RELATIONAL_NOT_ISSUED'):
+                    bind_checkpoint_relational_sources(req,forged,owner)
                 return {'retrospective':retro(req),'prospective':[
                     event(ctx,'relation-next-'+str(i),clock+i+1,'a',
-                          {'a':policy([action('REST'),action('WAIT')])}) for i in range(3)]}
+                          {'a':conditional}) for i in range(3)]}
             class Provider:
                 def call(self,request):return model(request)
             g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
             try:
                 g.bootstrap()
-                self.assertEqual(len(g.advance()['records']),3)
+                continued=g.advance()['records'];self.assertEqual(len(continued),3)
+                self.assertEqual([r['objective']['attempt'] for r in continued],['WAIT']*3)
+                self.assertTrue(all(r['consequences']['conditional_routes']['checkpoint_relational_current_unmet']==1 for r in continued))
                 g.finish();g.terminal_handoff()
                 self.assertEqual(calls,['BOOTSTRAP','ORDINARY','TERMINAL'])
                 self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
@@ -389,3 +406,46 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
             try:self.assertTrue(rt.verify()['valid'])
             finally:rt.close()
 
+
+    def test_relational_current_guard_real_native_packet(self):
+        from um_sorok_organism.types import adult,blank_world
+        from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+        from um_sorok_organism.relational_metabolism import link_ref
+        from test_relational_metabolism_r4_integrated import form,motif
+        for present in (True,False):
+            with self.subTest(present=present),TemporaryDirectory() as tmp:
+                db=Path(tmp)/'life.sqlite'
+                actor=adult('mother','Mother')
+                actor['forms']={'care':form('care','CARE',['rebuke']),
+                                'authority':form('authority','IMPOSE',['rebuke'])}
+                actor['links']=[{'source':'care','target':'authority','relation':'SUPPORTS',
+                                 'origin':['fictional-init']}]
+                actor['relational_motifs']=[motif()]
+                actor['projects']=[{'id':'rest','object':'rest','means':['REST'],'priority':0.7,'status':'active'}]
+                m={'kind':'OPERATIVE_RELATION','relation_ref':link_ref(actor['links'][0]),
+                   'relation':'SUPPORTS','source_form_ref':'care','target_form_ref':'authority'}
+                pol={'actions':[{'action':'REST','option_match':{'project_id':'rest'},'current_match':m},
+                                {'action':'WAIT'}],'formation':{'base':'NONE','rules':[]}}
+                policy_check(pol);cp=ConditionalPolicy({'mother':pol})
+                checked=[]
+                def provider(task,p):
+                    if task=='actor_attempt' and p.get('actor',{}).get('id')=='mother':
+                        hits=[c for c in p['situated']['currents'] if all(c.get(k)==v for k,v in m.items())]
+                        self.assertEqual(len(hits),int(present))
+                        if present:
+                            for bad in (deepcopy(p),deepcopy(p)):
+                                if not checked:bad['situated']['currents'].append(deepcopy(hits[0]))
+                                else:bad['requesting_actor']='another'
+                                self.assertEqual(ConditionalPolicy({'mother':pol}).propose(task,bad)['action'],'WAIT')
+                                checked.append(True)
+                        return cp.propose(task,p)
+                    return cp.propose(task,p)
+                rt=ConstitutiveRuntime(str(db),semantic=ValidatingSemanticService(CallbackLLMProvider(provider)))
+                try:
+                    rt.ledger.initialize(blank_world(),[actor])
+                    if present:rt.cue(kind='ordinary_contact',tags=['rebuke'],lasting_ticks=4)
+                    rt.step('mother')
+                    self.assertEqual(rt.ledger.latest_event()['envelope']['payload']['attempt']['action'],
+                                     'REST' if present else 'WAIT')
+                    self.assertTrue(rt.verify()['valid'])
+                finally:rt.close()
