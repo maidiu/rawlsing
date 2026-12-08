@@ -74,6 +74,44 @@ class HandoffCourt(unittest.TestCase):
         self.assertNotEqual(active_handoffs("expression",{}),
             active_handoffs("expression",{"expression_phase":"LEXICAL_REALIZATION_BEFORE_EXPERIENCE"}))
 
+    def test_prospective_course_profiled_native_settlement(self):
+        # Reuse actual acquired ordinary meal and finite world settlement court.
+        # Route only the new election task through the profiled transport;
+        # antecedent historical construction keeps the original callback.
+        import h95_detached_m1_ordinary_own_course as owner
+        from um_sorok_organism.semantics import CallbackLLMProvider
+        task="prospective_course_election"
+        for profile in (SONNET,DEEP):
+            seen=[]
+            class ProfiledElection(CallbackLLMProvider):
+                def __init__(self,callback):
+                    super().__init__(callback)
+                    self.profiled=ExplicitJSONLLMProvider(**opts(profile),transport=self.mock)
+                    self.expected=None
+                def mock(self,wire):
+                    packet=self.expected
+                    self_test.assertEqual(body(wire),{"task":task,"actor_source_packet":packet})
+                    self_test.assertIn("selected_option_ids",system(wire))
+                    self_test.assertIn("zero to eight distinct exact",system(wire))
+                    seen.append((profile.family,packet["actor"]["id"]))
+                    return reply(profile,self.fn(task,packet))
+                def propose(self,kind,packet):
+                    if kind!=task:return super().propose(kind,packet)
+                    self.expected=packet
+                    result=self.profiled.propose(kind,packet)
+                    receipt=self.profiled.usage_snapshot()["receipts"][-1]
+                    self_test.assertEqual(receipt["handoff_ids"],list(active_handoffs(kind,packet)))
+                    self_test.assertEqual(receipt["transport"],"MOCK")
+                    self_test.assertEqual(receipt["attempts"],1)
+                    return result
+            self_test=self
+            with patch.object(owner,"CallbackLLMProvider",ProfiledElection):
+                result=unittest.TestResult()
+                owner.IndependentOrdinaryOwnCourse("test_own_acquired_meal_election_spends_ordinary_time_and_food").run(result)
+                self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+            self.assertGreaterEqual(len(seen),4)
+            self.assertTrue(all(a=="mother" for _,a in seen))
+
     def test_excluded_model_binding_and_incomplete_responses(self):
         with self.assertRaisesRegex(ValueError,"MODEL_FAMILY_EXCLUDED"):
             InferenceProfile("ASTRA","astra","https://example.invalid/chat/completions","CHAT_COMPATIBLE")

@@ -816,6 +816,7 @@ def prompt(profile, task, packet, incumbent):
         "development":'{"task":"development","candidates":[]}',
         "blind_adult_interview":'{"task":"blind_adult_interview","responses":{}}',
         "family_pathway_selection":'{"task":"family_pathway_selection","pathway_id":null}',
+        "prospective_course_election":'{"task":"prospective_course_election","selected_option_ids":[]}',
         "actor_attempt":'{"task":"actor_attempt","practical_option_id":"<EXACT_ISSUED_ID>"}',
         "expression":('{"task":"expression","speech":"<ACTOR_WORDS>"}' if ids==("LEXICAL_REALIZATION",)
             else '{"task":"expression","surface":"<OUTWARD_SURFACE>"}'),
