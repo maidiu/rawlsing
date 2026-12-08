@@ -66,7 +66,10 @@ def ambient_rows(world,location,clock=None):
         out.append({'ambient_feature_ref':ref,'modality':mode,'ambient_quality':row['quality'],'threshold':row['threshold']})
     # Retain existing ambient feature order and all separately present sources.
     # The incumbent option/attention ceiling still applies; no extra capacity.
-    out.extend(ordinary_surface_rows(world,location,current))
+    # Only current state, or the immediately prospective beat conditional on
+    # no intervening material change. Never reconstruct old surfaces from now.
+    if clock in (world['clock'],world['clock']+1):
+        out.extend(ordinary_surface_rows(world,location,current))
     return out
 
 
@@ -87,6 +90,33 @@ def actor_ambient_access(world,actor,location,clock=None):
             'tags':['ambient_condition','ambient_'+mode],'description':row['ambient_quality'],
             'not_lexical_comprehension_or_subjective_value':True,'not_a_performed_experience':True,'grade':GRADE})
     return out
+
+
+def qualified_surface_orientation_sign(world,actor,cue,location):
+    """Current personally addressed receipt of the exact actual ORIENT."""
+    aid=actor['id']
+    if (cue.get('kind')!='performed_orient' or cue.get('clock')!=world['clock']
+            or cue.get('location')!=location or cue.get('source_actor')!=aid
+            or cue.get('private_to')!=aid or cue.get('modality')!='visual'
+            or world['positions'].get(aid)!=location):
+        return False
+    rows=[q for q in actor_ambient_access(world,actor,location)
+        if q.get('ambient_feature_ref')==cue.get('ambient_feature_ref') and 'ordinary_surface_object_ref' in q]
+    if len(rows)!=1:return False
+    row=rows[0]
+    if (cue.get('ordinary_surface_object_ref')!=row['ordinary_surface_object_ref']
+            or cue.get('ordinary_surface_features')!=row['ordinary_surface_features']
+            or cue.get('ambient_quality')!=row['ambient_quality']
+            or cue.get('threshold')!=row['threshold']
+            or cue.get('tags')!=['orient','ambient_condition','ambient_visual']):
+        return False
+    events=[e for e in world.get('public_history',[])
+        if e.get('primary_occurrence_cue_ref')==cue.get('id') and e.get('clock')==world['clock']
+        and e.get('actor')==aid and e.get('status')=='PERFORMED' and e.get('action')=='ORIENT'
+        and e.get('ambient_feature_ref')==row['ambient_feature_ref']
+        and e.get('object_ref')==row['ambient_feature_ref']
+        and e.get('ordinary_surface_object_ref')==row['ordinary_surface_object_ref']]
+    return len(events)==1
 
 
 def orientation_alternatives(constitution,access):

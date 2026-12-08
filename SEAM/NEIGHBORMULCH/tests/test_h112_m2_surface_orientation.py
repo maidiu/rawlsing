@@ -45,6 +45,17 @@ class SurfaceOrientation(unittest.TestCase):
                 self.assertEqual(sign['private_to'],'child')
                 self.assertEqual(sign['ordinary_surface_object_ref'],'tile')
                 self.assertEqual(sign['ordinary_surface_features'],red['ordinary_surface_features'])
+                from um_sorok_organism.world import project_recursive_actor_sign
+                a=r.ledger.actor('child')[1]
+                self.assertIsNotNone(project_recursive_actor_sign(w,a,sign,'home'))
+                for mode in ('event','face','foreign','ref'):
+                    bad=deepcopy(w);forged=deepcopy(sign)
+                    if mode=='event':bad['public_history']=[e for e in bad['public_history'] if e.get('primary_occurrence_cue_ref')!=sign['id']]
+                    if mode=='face':forged['ordinary_surface_features']['hue']='blue'
+                    if mode=='foreign':forged['private_to']='a'
+                    if mode=='ref':forged['id']='forged'
+                    self.assertIsNone(project_recursive_actor_sign(bad,a,forged,'home'),mode)
+                self.assertFalse(any('ordinary_surface_object_ref' in q for q in ambient_rows(w,'home',w['clock']-1)))
                 self.assertEqual(r.step('a',requested_action='TURN_OBJECT',object_ref='tile')['status'],'PERFORMED')
                 w=r.ledger.world()[1];a=r.ledger.actor('child')[1]
                 blue,=surfaces(w,a)

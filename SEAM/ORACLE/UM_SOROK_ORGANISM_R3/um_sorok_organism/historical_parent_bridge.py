@@ -250,7 +250,7 @@ def _existing_counterpart(world,row,actors):
     return person
 
 
-def qualify_family_pathways(world,mother,rows,existing_actors=None):
+def qualify_family_pathways(world,mother,rows,existing_actors=None,*,allow_birth_body_model=False):
     if (mother.get('role')!='adult' or world['positions'].get(mother['id'])!=mother['location']
             or type(rows) is not list or not 1<=len(rows)<=16):
         raise ValueError('FAMILY_PATHWAY_UNQUALIFIED_MATERNAL_SOURCE')
@@ -258,7 +258,9 @@ def qualify_family_pathways(world,mother,rows,existing_actors=None):
     for x in rows:
         if type(x) is not dict or set(x) not in (FAMILY_FIELDS,FAMILY_FIELDS|{'gestational_birth_model'}):
             raise ValueError('FAMILY_PATHWAY_INVALID_FIELDS')
-        if 'gestational_birth_model' in x:qualify_birth_body_model(x['gestational_birth_model'])
+        if 'gestational_birth_model' in x:
+            if not allow_birth_body_model:raise ValueError('FAMILY_BIRTH_BODY_CONSUMER_NOT_ADOPTED')
+            qualify_birth_body_model(x['gestational_birth_model'])
         if any(type(x[k]) is not str or not x[k].strip() for k in
                ('id','source_ref','intersection_site','counterpart_id','counterpart_name',
                 'child_id','child_name','prior_shared_effects')):

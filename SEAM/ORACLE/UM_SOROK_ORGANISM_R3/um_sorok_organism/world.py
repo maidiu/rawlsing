@@ -376,6 +376,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if 'ordinary_surface_object_ref' in cue or 'ordinary_surface_features' in cue:
+        from .ambient_sensory import qualified_surface_orientation_sign
+        if not qualified_surface_orientation_sign(world,actor,cue,location):return None
     if 'prior_contact_cue_ref' in cue:
         from .bodily_care_contact import project_contact_response
         return project_contact_response(world,actor,cue,location)
