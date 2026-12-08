@@ -10,6 +10,10 @@ from .types import copy,stable_id,GRADE
 from .period_reserve import claim_key,plan_reserve
 
 
+def joint_ref(proc):
+    return proc.get('plural_routine_group_ref') or proc.get('reciprocal_routine_pair_ref')
+
+
 def course_slot(proc):
     return (proc['actor'],proc['kind'],proc.get('operation') if proc['kind']=='QUALIFIED_ROUTINE_PRACTICE' else None)
 
@@ -53,12 +57,19 @@ def qualify_contingent_courses(world,actors,baseline,contingent,hours,start,days
     for i,p,lived,dose in contingent:
         if p.get('contingent_on_guardian_release'):groups.setdefault(p['actor'],[]).append(p)
         else:ordinary[p['actor']]=ordinary.get(p['actor'],0.)+dose
-        if p.get('plural_routine_group_ref'):by_group.setdefault(p['plural_routine_group_ref'],[]).append(i)
+        if joint_ref(p):by_group.setdefault(joint_ref(p),[]).append(i)
     for i,p,lived,dose in contingent:
         a=p['actor']
         if a in providers or (p.get('contingent_on_guardian_release') and _row(p,releases,start,days,groups[a]) is None) or hours.get(a,0)+ordinary.get(a,0)>ceiling+1e-9:
             rejected.add(i)
+    by_index={i:p for i,p,_,_ in contingent}
     for members in by_group.values():
+        # The first reciprocal realization is deliberately bounded to two
+        # independently selected singing courses. No reciprocal care or
+        # institutional opening is silently turned into cultural time.
+        pair=by_index[members[0]].get('reciprocal_routine_pair_ref')
+        if pair and (len(members)!=2 or any(by_index[i].get('operation')!='SING' for i in members)):
+            rejected.update(members)
         if rejected.intersection(members):rejected.update(members)
     surviving={}
     for i,p,_,_ in contingent:
@@ -117,6 +128,10 @@ def release_time_use_history(world):
                     or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
                     or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
             if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                if p.get('mode')=='RECIPROCAL_COMPONENT_PRACTICE':
+                    _validate_reciprocal_song(world,alloc,period,p,q)
+                    if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
+                    out[q['id']]=q;continue
                 if p.get('mode')=='PLURAL_COMPONENT_PRACTICE':
                     from .ordinary_life import resolve_plural_practice_application
                     actual=resolve_plural_practice_application(world,period['id'],ref)
@@ -201,3 +216,53 @@ def _validate_wage_course(world,alloc,period,proc,use):
     if (w.get('aggregate_work_capacity')!=proc.get('aggregate_work_capacity') or paid>min(due,pool)
             or w['wage_arrears']!=round(due-paid,5)):
         raise ValueError('GUARDIAN_TIME_USE_ACTUAL_WAGE')
+
+
+def _validate_reciprocal_song(world,alloc,period,own,use):
+    """Two exact independently admitted songs; common actual world occurrence.
+
+    The public objective hash suffices only for the bounded unembellished
+    SING/SING occurrence supported here. No third person's choice is inferred.
+    """
+    from .routine_sources import LIVED_CLASS
+    from .ordinary_life import _nutrition_coverage
+    pair=own.get('reciprocal_routine_pair_ref');start=period['start'];end=period['end']
+    members=[p for p in period['processes'] if pair and p.get('reciprocal_routine_pair_ref')==pair]
+    def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECIPROCAL_COURSE')
+    if len(members)!=2 or len({p['actor'] for p in members})!=2:fail()
+    refs=sorted(p['source_ref'] for p in members);basis=[];claims=[];doses=[]
+    for p in members:
+        other=next(q for q in members if q['actor']!=p['actor']);ref=p['source_ref'];src=world.get('routine_source_registry',{}).get(ref,{})
+        if (src.get('evidence_class')!=LIVED_CLASS or src.get('id')!=ref or not src['from_clock']<=start<end<=src['through_clock']
+                or p['kind']!='QUALIFIED_ROUTINE_PRACTICE' or p['operation']!='SING' or p['mode']!='RECIPROCAL_COMPONENT_PRACTICE'
+                or p['location']!=own['location'] or p.get('coactivity_partner')!=other['actor'] or p.get('matched_counterpart_source_ref')!=other['source_ref']
+                or any(src.get('process',{}).get(k)!=p.get(k) for k in ('actor','location','kind','operation','mode','coactivity_partner','routine_project_ref','source_ref'))):fail()
+        anchors=src['basis_event_refs']
+        if len(anchors)!=3 or len(set(anchors))!=3:fail()
+        basis.append(set(anchors))
+        cs=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==claim_key(p)]
+        ds=[d for d in period['supported_practice_doses'] if d['source_ref']==ref]
+        if len(cs)!=1 or len(ds)!=1:fail()
+        c,d=cs[0],ds[0];hours=round((end-start)*p['hours_per_active_day']*p['provisional_exposure_fraction'],5)
+        if ((c['actor'],c['source_ref'],c['kind'],c['modeled_hours'])!=(p['actor'],ref,p['kind'],hours)
+                or (d['actor'],d['operation'],d['start_clock'],d['end_clock'],d['own_reserve_claim_ref'])!=(p['actor'],'SING',start,end,c['id'])
+                or d['id']!=stable_id('supported_period_practice',{k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})):fail()
+        claims.append(c);doses.append((p,d))
+    common=sorted(set.intersection(*basis))
+    if len(common)!=3 or pair!=stable_id('reciprocal_routine_pair',{'sources':refs,'shared_exercises':common}):fail()
+    names={p['actor'] for p in members}
+    for anchor in common:
+        events=[e for e in world.get('public_history',[]) if e['clock']<=start and e.get('status')=='PERFORMED' and e.get('outcome')=='JOINT_ACTIVITY_PERFORMED'
+                and e.get('action')==e.get('coactor_action')=='SING' and {e.get('actor'),e.get('coactor')}==names
+                and stable_id('objective',{'world':world['id'],'summary':e})==anchor]
+        if len(events)!=1:fail()
+    if period['supported_practice_doses']!=alloc['supported_practice_doses']:fail()
+    required=sorted(c['id'] for c in claims);coverage=min(c['reserve_coverage'] for c in claims)
+    nutrition=doses[0][1].get('required_nutrition_support',[]);coverage=min(coverage,_nutrition_coverage(nutrition,[c['actor'] for c in claims],world,alloc,start,end-start))
+    for p,d in doses:
+        f=p['provisional_exposure_fraction'];hours=round((end-start)*f*p['hours_per_active_day'],5)
+        if (d.get('required_nutrition_support',[])!=nutrition or d['required_reserve_claim_refs']!=required
+                or d['source_qualified_exposure_fraction']!=f or d['supported_exposure_fraction']!=f*coverage
+                or d['source_qualified_hours']!=hours or d['supported_hours']!=round((end-start)*f*coverage*p['hours_per_active_day'],5)):fail()
+    own_dose=next(d for p,d in doses if p['source_ref']==own['source_ref'])
+    if own_dose['source_qualified_hours']!=round(use['explicit_course_hours'],5):fail()

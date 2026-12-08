@@ -139,8 +139,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
                     or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
                     or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
-                        (raw.get('mode') not in ('SOLO_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE') or raw.get('operation') not in ('SING','PRACTICE')
-                         or (raw.get('mode')=='PLURAL_COMPONENT_PRACTICE' and raw.get('operation')!='SING')))):
+                        (raw.get('mode') not in ('SOLO_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE') or raw.get('operation') not in ('SING','PRACTICE')
+                         or (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' and raw.get('operation')!='SING')))):
                 raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
             contingent_slots.add(course_slot(raw));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
@@ -388,12 +388,12 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             'unexecuted_premise_not_missed_duty_or_sensed_event':True})
     # Defer the entire independently matched plural course, including partners
     # paying ordinary time, until actual guardian release is qualified.
-    deferred_groups={matched[i]['plural_routine_group_ref'] for i,_,_,_ in contingent
-                     if i in matched and matched[i].get('plural_routine_group_ref')}
+    from .released_care_time import joint_ref
+    deferred_groups={joint_ref(matched[i]) for i,_,_,_ in contingent if i in matched and joint_ref(matched[i])}
     deferred=[]
     for i,raw,lived,amount in contingent:
-        if raw.get('mode')=='PLURAL_COMPONENT_PRACTICE':
-            if i not in matched:hold_joint(i,raw,'NO_COMPLETE_INDEPENDENT_PLURAL_ROUTINE');continue
+        if raw.get('mode') in ('PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE'):
+            if i not in matched:hold_joint(i,raw,'NO_COMPLETE_INDEPENDENT_JOINT_ROUTINE');continue
             actual=matched[i];deferred.append((i,actual,lived,actual['hours_per_active_day']*actual['provisional_exposure_fraction']))
         else:deferred.append((i,raw,lived,amount))
     if matched or unmatched:
@@ -404,7 +404,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 hold_joint(i,raw,unmatched[i]);continue
             if i in matched:
                 actual=matched[i];dose=actual['hours_per_active_day']*actual['provisional_exposure_fraction']
-                if actual.get('plural_routine_group_ref') in deferred_groups:
+                if joint_ref(actual) in deferred_groups:
                     fraction_by_actor[raw['actor']]-=amount;deferred.append((i,actual,lived,dose));continue
                 fraction_by_actor[raw['actor']]+=dose-amount
                 revised.append((i,actual,lived,dose))
