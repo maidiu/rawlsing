@@ -476,11 +476,16 @@ class ConstitutiveRuntime:
                 if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'}:continue
                 original=o.get('practical_alternatives',[])
                 qualified=(occasion_alternatives(world,actor,e,o)+preproject_occasion_alternatives(world,actor,e,op)) if requesting_actor is None else []
+                if op=='INSPECT':
+                    # The public cultural notice is an additional particular
+                    # inspection, not a replacement for existing inquiries.
+                    o['practical_alternatives']=original+qualified
+                    continue
                 if op in OCCASION_OPERATIONS:
                     o['practical_alternatives']=qualified
                 else:
                     o['practical_alternatives']=[q for q in original
-                        if op=='INSPECT' or q.get('project_id') not in named]+qualified
+                        if q.get('project_id') not in named]+qualified
                 retained={q.get('project_id') for q in o['practical_alternatives']}
                 o['project_courses']=[q for q in o.get('project_courses',[])
                     if q['project_id'] in retained or (op in OCCASION_ACTIVITIES
