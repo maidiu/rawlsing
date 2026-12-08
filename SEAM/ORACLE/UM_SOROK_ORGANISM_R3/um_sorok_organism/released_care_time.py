@@ -157,8 +157,8 @@ def release_time_use_history(world):
                 _validate_recovery_pool(alloc,period,a)
             elif p['kind']=='QUALIFIED_WAGE_LABOR':
                 _validate_wage_course(world,alloc,period,p,q)
-            elif p['kind']=='QUALIFIED_SELF_MEAL':
-                _validate_meal_course(world,alloc,period,p,q)
+            elif p['kind'] in ('QUALIFIED_SELF_MEAL','QUALIFIED_MATERIAL_FEEDING'):
+                _validate_provision_course(world,alloc,period,p,q)
             elif p['kind']=='QUALIFIED_FOOD_PURCHASE':
                 _validate_purchase_course(world,alloc,period,p,q)
             else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
@@ -272,31 +272,37 @@ def _validate_reciprocal_song(world,alloc,period,own,use):
     if own_dose['source_qualified_hours']!=round(use['explicit_course_hours'],5):fail()
 
 
-def _validate_meal_course(world,alloc,period,proc,use):
-    """A qualified own meal draws finite actual food; allocated time is not intake."""
+def _validate_provision_course(world,alloc,period,proc,use):
+    """Self and particular dependent provision remain distinct actual food claims."""
     from .routine_sources import LIVED_CLASS
     from .material_provisioning import _quantity,UNIT
     a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end'];days=end-start
     source=world.get('routine_source_registry',{}).get(ref,{})
-    rows=[r for r in world.get('material_self_meal_periods',[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
+    own=proc['kind']=='QUALIFIED_SELF_MEAL';recipient=a if own else proc['recipient']
+    table='material_self_meal_periods' if own else 'material_provisioning_periods'
+    period_field='material_self_meal_period_refs' if own else 'material_feeding_period_refs'
+    shortage_field='material_self_meal_shortfall_refs' if own else 'material_feeding_shortfall_refs'
+    rows=[r for r in world.get(table,[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
     claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
-    def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_MEAL')
+    def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_MEAL' if own else 'GUARDIAN_TIME_USE_ACTUAL_FEEDING')
     if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS
-            or source.get('operation')!='EAT' or source.get('process',{}).get('supply_origin')!=proc.get('supply_origin')):fail()
+            or source.get('operation')!=('EAT' if own else 'FEED') or source.get('process',{}).get('supply_origin')!=proc.get('supply_origin')
+            or source.get('process',{}).get('recipient')!=(None if own else recipient) or (a==recipient)!=own):fail()
     row,c=rows[0],claims[0];hours=round(use['explicit_course_hours'],5);origin=proc['supply_origin']
     requested=(_quantity(proc['food_units_per_active_day'],'RELEASED_MEAL_REQUEST',positive=True)*Decimal(str(proc['provisional_exposure_fraction']))*days).quantize(UNIT)
     consumed=_quantity(row['consumed_food_units'],'RELEASED_MEAL_DELIVERY')
     nominal=min(Decimal('.50'),consumed*Decimal('.02')).quantize(UNIT)
-    claim=stable_id('provisioning_claim',{'giver':a,'recipient':a,'source':ref,'location':site,'origin':origin,'start':start,'days':days})
+    claim=stable_id('provisioning_claim',{'giver':a,'recipient':recipient,'source':ref,'location':site,'origin':origin,'start':start,'days':days})
     receipt=stable_id('material_feeding_period',{'claim':claim,'delivery':format(consumed.quantize(UNIT),'f'),'start':start,'days':days})
-    if (row['id']!=receipt or row['claim_ref']!=claim or receipt not in alloc.get('material_self_meal_period_refs',[]) or receipt not in period.get('material_self_meal_period_refs',[])
-            or row.get('self_meal') is not True or (row['giver'],row['recipient'],row['location'],row['origin'],row['modeled_labor_hours'])!=(a,a,site,origin,hours)
+    if (row['id']!=receipt or row['claim_ref']!=claim or receipt not in alloc.get(period_field,[]) or receipt not in period.get(period_field,[])
+            or bool(row.get('self_meal'))!=own or (row['giver'],row['recipient'],row['location'],row['origin'],row['modeled_labor_hours'])!=(a,recipient,site,origin,hours)
+            or row.get('supplemental_feeding_basis') is not None or row.get('managed_dependent_care_grant_ref')!=proc.get('managed_dependent_care_grant_ref')
             or (c['actor'],c['source_ref'],c['kind'],c['modeled_hours'])!=(a,ref,proc['kind'],hours)
             or Decimal(str(row['requested_food_units']))!=requested or not 0<=consumed<=requested
             or Decimal(str(row['uncovered_food_units']))!=requested-consumed
             or Decimal(str(row['nominal_recipient_nutrition_gain_model']))!=nominal
             or not 0<=Decimal(str(row['actual_recipient_nutrition_gain']))<=nominal):fail()
-    if (receipt in alloc.get('material_self_meal_shortfall_refs',[]))!=(consumed<requested) or (receipt in period.get('material_self_meal_shortfall_refs',[]))!=(consumed<requested):fail()
+    if (receipt in alloc.get(shortage_field,[]))!=(consumed<requested) or (receipt in period.get(shortage_field,[]))!=(consumed<requested):fail()
 
 def _validate_purchase_course(world,alloc,period,proc,use):
     """A released-time market visit cannot spend future cash or create stock."""

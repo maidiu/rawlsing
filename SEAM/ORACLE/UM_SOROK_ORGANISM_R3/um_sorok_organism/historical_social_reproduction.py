@@ -134,7 +134,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         release_choice=raw.get('contingent_on_guardian_release',False)
         if 'contingent_on_guardian_release' in raw:
             from .released_care_time import course_slot
-            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND)
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND,PROVISION_KIND)
                     or course_slot(raw) in contingent_slots
                     or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
                     or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
@@ -148,6 +148,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
+        if release_choice and raw['kind']==PROVISION_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+            raise ValueError('RELEASED_FEEDING_REQUIRES_OWN_LIVED_SOURCE')
         if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
             raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
