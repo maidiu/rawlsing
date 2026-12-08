@@ -77,8 +77,19 @@ class AcquiredMixedLife(unittest.TestCase):
                 self.assertEqual(len(row['segments']),1);seg=row['segments'][0];segments.append(seg)
                 self.assertEqual(row['provider_attempted'],seg['kind'] in ('INDEPENDENT_DETAIL','DUE_ACTOR_OCCASION'))
                 self.assertEqual(seg['receipt'],rt.ledger.latest_event()['id'])
+                if seg['kind']=='QUALIFIED_ORDINARY_INTERVAL':
+                    proof=row['ordinary_realization']
+                    self.assertEqual(proof,s.receipts()[-1]['ordinary_realization'])
+                    self.assertEqual(len(proof['settled']),2 if both else 0)
+                    self.assertEqual(len(proof['native_course_receipts']),2 if both else 1)
+                    self.assertEqual(proof['remote_calls'],0)
+                    if both:self.assertTrue(all(q['own_supported_practice_hours']>0 for q in proof['native_course_receipts']))
+                    else:self.assertTrue(proof['withheld'])
+                else:self.assertNotIn('ordinary_realization',row)
                 return row
             step();self.assertEqual(len(live.requests),0)
+            with self.assertRaisesRegex(RecursionRefusal,'LIFE_USE_CONSERVED_MIXED_RESOLUTION'):
+                s.ordinary_absent_interval(target)
             with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE'):
                 s.absent_mixed_segment(target,ordinary_span=20,detail_beats=1)
             self.assertFalse(s.status()['held'])
