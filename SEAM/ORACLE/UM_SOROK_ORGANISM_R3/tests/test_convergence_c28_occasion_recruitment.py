@@ -105,3 +105,55 @@ class OccasionRecruitment(unittest.TestCase):
         self.assertEqual(result['action'],'SING')
         self.assertEqual(result['practical_option_id'],'solo')
         self.assertIsNone(result['project_id'])
+
+    def test_particular_windows_independently_recruited(self):
+        from um_sorok_organism.ordinary_occasions import FLEX_POLICY,window_request
+        with tempfile.TemporaryDirectory() as d:
+            r=ConstitutiveRuntime(str(Path(d)/'world'),semantic=semantic({}))
+            try:
+                w,people=fixture()
+                w['ordinary_occasion_charters']['song'].update(policy=FLEX_POLICY,start=10,end=28)
+                for a in people:
+                    if a['id'] in ('father','neighbor'):
+                        other='neighbor' if a['id']=='father' else 'father'
+                        p=project(a['id'],other,[OFFER,ACCEPT,DECLINE,CANCEL,'SING'])
+                        p['ordinary_occasion_window_preferences']=[[12,16]] if a['id']=='father' else [[18,22]]
+                        a['projects']=[p]
+                r.ledger.initialize(w,people)
+                def choose(a,op,ref,expected):
+                    q=policy(a,op,ref);policy_check(q)
+                    r.semantic=ValidatingSemanticService(ConditionalPolicy({a:q}))
+                    plan=r.plan(a)
+                    self.assertEqual(plan.action,expected)
+                    if expected!='WAIT':
+                        self.assertEqual(plan.object_ref,ref)
+                        self.assertEqual(plan.purpose_selection['project_id'],a+'-song')
+                    return plan
+                first=window_request('song',12,16)
+                counter=window_request('song',18,22)
+                choose('father',OFFER,counter,'WAIT')
+                choose('father',OFFER,first,OFFER)
+                self.assertEqual(r.step('father')['status'],'PERFORMED')
+                o=r.ledger.world()[1]['ordinary_occasion_history'][-1]['id']
+                choose('neighbor',DECLINE,o,DECLINE)
+                self.assertEqual(r.step('neighbor')['status'],'PERFORMED')
+                choose('neighbor',OFFER,first,'WAIT')
+                choose('neighbor',OFFER,counter,OFFER)
+                self.assertEqual(r.step('neighbor')['status'],'PERFORMED')
+                w=r.ledger.world()[1];q=w['ordinary_occasion_history'][-1]['id']
+                self.assertEqual(history(w)[1][q]['start'],18)
+                self.assertNotIn(q,history(w)[2])
+                choose('father',ACCEPT,q,ACCEPT)
+                self.assertEqual(r.step('father')['status'],'PERFORMED')
+                w=r.ledger.world()[1]
+                self.assertEqual(history(w)[3][o]['operation'],DECLINE)
+                self.assertIn(q,history(w)[2])
+                r.background(18-w['clock'],[])
+                choose('father','SING',q,'SING')
+                self.assertEqual(r.step('father')['status'],'PERFORMED')
+                choose('neighbor','SING',q,'SING')
+                self.assertEqual(r.step('neighbor')['status'],'PERFORMED')
+                w=r.ledger.world()[1]
+                self.assertEqual(set(history(w)[4][q]),{'father','neighbor'})
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()

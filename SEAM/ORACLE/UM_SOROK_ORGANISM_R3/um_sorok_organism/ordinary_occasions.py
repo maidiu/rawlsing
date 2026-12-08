@@ -7,6 +7,8 @@ body operations, structural gates and actor policy remain authoritative.
 from .types import GRADE,stable_id,digest,copy
 
 POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R1'
+FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
+WINDOW_PREFIX='ordinary-window:'
 OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
 DECLINE='DECLINE_ORDINARY_OCCASION'; CANCEL='CANCEL_ORDINARY_OCCASION'
 OPERATIONS=frozenset((OFFER,ACCEPT,DECLINE,CANCEL))
@@ -18,7 +20,7 @@ def charters(world):
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
         if (type(p) is not dict or set(p)!={'id','policy','source_ref','site','activity','participants','places','start','end'}
-            or type(k) is not str or not k or p['id']!=k or p['policy']!=POLICY
+            or type(k) is not str or not k or p['id']!=k or p['policy'] not in (POLICY,FLEX_POLICY)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in ACTIVITIES or type(p['participants']) is not list
             or any(type(a) is not str or a not in world['positions'] for a in p['participants'])
@@ -26,6 +28,41 @@ def charters(world):
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
             or not 1<=p['start']<p['end']<=1000000):raise ValueError('OCCASION_INVALID_CHARTER')
     return rows
+
+
+def window_request(program,start,end):
+    """An independently selected proposal, not a reservation or new charter."""
+    if type(program) is not str or not program or type(start) is not int or type(end) is not int:
+        raise ValueError('OCCASION_WINDOW_REQUEST_INVALID')
+    return f'{WINDOW_PREFIX}{program}:{start}:{end}'
+
+
+def offer_terms(ps,ref):
+    """Resolve old exact-charter requests and opted-in particular proposals."""
+    if type(ref) is not str:return None
+    if ref in ps:
+        p=ps[ref];return p,p['start'],p['end']
+    if not ref.startswith(WINDOW_PREFIX):return None
+    parts=ref[len(WINDOW_PREFIX):].rsplit(':',2)
+    if len(parts)!=3:return None
+    program,start,end=parts;p=ps.get(program)
+    if p is None or p['policy']!=FLEX_POLICY:return None
+    if any(not q.isascii() or not q.isdecimal() or len(q)>7 for q in (start,end)):return None
+    start,end=int(start),int(end)
+    if ref!=window_request(program,start,end) or not p['start']<=start<end<=p['end']:return None
+    return p,start,end
+
+
+def gate_object_ref(world,attempt):
+    """A chosen interval cannot evade the institution's charter-specific gate."""
+    if attempt.action!=OFFER:return attempt.object_ref
+    terms=offer_terms(charters(world),attempt.object_ref)
+    return terms[0]['id'] if terms else attempt.object_ref
+
+
+def _offer_receipt(world,p,t,a,other,request,start,end):
+    extra={} if request==p['id'] else {'window_request_ref':request}
+    return _receipt(world,p,t,a,OFFER,None,other,start=start,end=end,activity=p['activity'],**extra)
 
 
 def _receipt(world,p,t,actor,op,offer,other,**extra):
@@ -36,7 +73,7 @@ def _receipt(world,p,t,actor,op,offer,other,**extra):
 
 def _reserved(p,o,offers,accepted,closed,t):
     active=[q for ref,q in offers.items() if ref in accepted and ref not in closed
-        and t<=q['end'] and max(q['start'],p['start'])<min(q['end'],p['end'])]
+        and t<=q['end'] and max(q['start'],o['start'])<min(q['end'],o['end'])]
     return (sum(q['program']==p['id'] for q in active)>=p['places']
         or any({o['actor'],o['other']}&{q['actor'],q['other']} for q in active))
 
@@ -54,10 +91,13 @@ def history(world,*,allow_due=False):
         if (p is None or type(t) is not int or not last<=t<=now or r.get('id') in seen):raise ValueError('OCCASION_INVALID_RECEIPT')
         seen.add(r['id']);last=t
         if op==OFFER:
-            if a not in p['participants'] or other not in p['participants'] or a==other or ref is not None or t>=p['start']:
+
+            obj=r.get('window_request_ref',p['id']);terms=offer_terms(ps,obj)
+            if (terms is None or terms[0]!=p or a not in p['participants'] or other not in p['participants']
+                or a==other or ref is not None or t>=terms[1]):
                 raise ValueError('OCCASION_INVALID_OFFER')
-            expected=_receipt(world,p,t,a,op,None,other,start=p['start'],end=p['end'],activity=p['activity'])
-            obj=p['id'];target=other
+            expected=_offer_receipt(world,p,t,a,other,obj,terms[1],terms[2])
+            target=other
             offers[r['id']]=r
         else:
             o=offers.get(ref)
@@ -65,7 +105,7 @@ def history(world,*,allow_due=False):
             parties={o['actor'],o['other']}
             obj=ref;target=None
             if op in (ACCEPT,DECLINE):
-                if a!=o['other'] or other!=o['actor'] or ref in accepted or not o['clock']<t<=p['start']:
+                if a!=o['other'] or other!=o['actor'] or ref in accepted or not o['clock']<t<=o['start']:
                     raise ValueError('OCCASION_INVALID_RESPONSE')
                 target=other
                 if op==ACCEPT:
@@ -74,16 +114,16 @@ def history(world,*,allow_due=False):
                 else:closed[ref]=r
                 expected=_receipt(world,p,t,a,op,ref,other)
             elif op==CANCEL:
-                if a not in parties or other is not None or t>p['end'] or (ref not in accepted and a!=o['actor']):raise ValueError('OCCASION_INVALID_CANCEL')
+                if a not in parties or other is not None or t>o['end'] or (ref not in accepted and a!=o['actor']):raise ValueError('OCCASION_INVALID_CANCEL')
                 actual_site=r.get('actual_site')
                 if actual_site not in world['sites']:raise ValueError('OCCASION_INVALID_CANCELLATION_SITE')
                 expected=_receipt(world,p,t,a,op,ref,None,actual_site=actual_site);closed[ref]=r
             elif op==p['activity']:
-                if a not in parties or other is not None or ref not in accepted or not p['start']<t<=p['end'] or a in acts.get(ref,{}):
+                if a not in parties or other is not None or ref not in accepted or not o['start']<t<=o['end'] or a in acts.get(ref,{}):
                     raise ValueError('OCCASION_INVALID_ACTIVITY')
                 expected=_receipt(world,p,t,a,op,ref,None);acts.setdefault(ref,{})[a]=r
             elif op=='WINDOW_ELAPSED':
-                due=p['end'] if ref in accepted else p['start']
+                due=o['end'] if ref in accepted else o['start']
                 if a is not None or other is not None or t!=due:raise ValueError('OCCASION_INVALID_ELAPSE')
                 performed=acts.get(ref,{})
                 expected=_receipt(world,p,t,None,op,ref,None,performed_refs=sorted(q['id'] for q in performed.values()),
@@ -137,23 +177,25 @@ def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     if op==OFFER:
-        p=ps.get(ref)
-        if (p is None or loc!=p['site'] or a not in p['participants'] or other not in p['participants'] or other==a
-            or world['positions'].get(other)!=loc or t>=p['start']):return blocked('OCCASION_OFFER_UNAVAILABLE')
+        terms=offer_terms(ps,ref)
+        if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
+        p,start,end=terms
+        if (loc!=p['site'] or a not in p['participants'] or other not in p['participants'] or other==a
+            or world['positions'].get(other)!=loc or t>=start):return blocked('OCCASION_OFFER_UNAVAILABLE')
         # Offer itself can occur without uptake; recipient access is separate.
-        r=_receipt(world,p,t,a,op,None,other,start=p['start'],end=p['end'],activity=p['activity'])
+        r=_offer_receipt(world,p,t,a,other,ref,start,end)
     else:
         o=offers.get(ref)
         if o is None or ref in closed:return blocked('OCCASION_REFERENCE_UNAVAILABLE')
         p=ps[o['program']];parties={o['actor'],o['other']}
         if op in (ACCEPT,DECLINE):
             if (a!=o['other'] or other!=o['actor'] or loc!=p['site'] or world['positions'].get(other)!=loc
-                or ref in accepted or not o['clock']<=now<p['start']):return blocked('OCCASION_RESPONSE_UNAVAILABLE')
+                or ref in accepted or not o['clock']<=now<o['start']):return blocked('OCCASION_RESPONSE_UNAVAILABLE')
             if op==ACCEPT and _reserved(p,o,offers,accepted,closed,t):return blocked('OCCASION_RESERVATION_CONFLICT')
         elif op==CANCEL:
-            if a not in parties or other is not None or now>=p['end'] or (ref not in accepted and a!=o['actor']):return blocked('OCCASION_CANCELLATION_UNAVAILABLE')
+            if a not in parties or other is not None or now>=o['end'] or (ref not in accepted and a!=o['actor']):return blocked('OCCASION_CANCELLATION_UNAVAILABLE')
         elif op==p['activity']:
-            if (a not in parties or other is not None or ref not in accepted or loc!=p['site'] or not p['start']<=now<p['end']
+            if (a not in parties or other is not None or ref not in accepted or loc!=p['site'] or not o['start']<=now<o['end']
                 or a in acts.get(ref,{})):return blocked('OCCASION_ACTIVITY_UNAVAILABLE')
         else:return blocked('OCCASION_ACTIVITY_UNAVAILABLE')
         r=_receipt(world,p,t,a,op,ref,other,**({'actual_site':loc} if op==CANCEL else {}))
@@ -196,19 +238,27 @@ def occasion_alternatives(world,actor,access,option):
         p=ps.get(project.get('ordinary_occasion_program_ref'));other=project.get('ordinary_occasion_partner_ref')
         if p is None or a not in p['participants'] or other not in p['participants'] or other==a:continue
         choices=[]
-        if op==OFFER and other in present and access.location==p['site'] and now+1<p['start']:
-            choices.append((p['id'],other))
+        if op==OFFER and other in present and access.location==p['site']:
+            if now+1<p['start']:choices.append((p['id'],other))
+            if p['policy']==FLEX_POLICY:
+                # Actor-local project preferences are candidate terms, not assent.
+                preferences=project.get('ordinary_occasion_window_preferences',[])
+                if type(preferences) is list:
+                    for pair in preferences[:24]:
+                        if (type(pair) is list and len(pair)==2 and all(type(x) is int for x in pair)
+                            and now+1<pair[0] and p['start']<=pair[0]<pair[1]<=p['end']):
+                            choices.append((window_request(p['id'],*pair),other))
         for ref,o in offers.items():
             if ref in closed or o['program']!=p['id'] or {a,other}!={o['actor'],o['other']}:continue
             own_invite=o['actor']==a;agreement=accepted.get(ref)
             known_offer=own_invite or _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')
             if not known_offer:continue
-            if op in (ACCEPT,DECLINE) and not own_invite and agreement is None and other in present and access.location==p['site'] and now<p['start']:
+            if op in (ACCEPT,DECLINE) and not own_invite and agreement is None and other in present and access.location==p['site'] and now<o['start']:
                 choices.append((ref,other))
             known_agreement=agreement and (not own_invite or _received(world,actor,access,agreement,'occasion_response_cue_ref','addressed_ordinary_occasion_response'))
-            if op==CANCEL and (own_invite or known_agreement) and now<p['end']:
+            if op==CANCEL and (own_invite or known_agreement) and now<o['end']:
                 choices.append((ref,None))
-            if op==p['activity'] and known_agreement and access.location==p['site'] and p['start']<=now<p['end'] and a not in acts.get(ref,{}):
+            if op==p['activity'] and known_agreement and access.location==p['site'] and o['start']<=now<o['end'] and a not in acts.get(ref,{}):
                 choices.append((ref,None))
         for ref,target in sorted(set(choices)):
             row=copy(base);row.update(grounds_status='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE',binding_status='OWN_SITUATED_COURSE_NOT_ASSENT_OR_SUCCESS',
