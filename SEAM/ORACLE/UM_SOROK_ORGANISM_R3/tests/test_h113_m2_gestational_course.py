@@ -8,7 +8,7 @@ from um_sorok_organism.ordinary_life import gestational_course
 from um_sorok_organism.types import newborn
 from um_sorok_organism.semantics import (
     CallbackLLMProvider,ValidatingSemanticService,HeuristicSemanticProvider)
-from test_existing_family_continuity_r62 import packet,pathway
+from tests.test_existing_family_continuity_r62 import packet,pathway
 
 class GestationalCourse(unittest.TestCase):
     def test_actual_family_periods_gaps_and_cold_birth(self):

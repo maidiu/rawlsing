@@ -115,6 +115,156 @@ def gestational_course(world):
     return out
 
 
+LIVED_COURSE_POLICY='SOURCEFREE_ACTOR_ADDRESSED_PERIOD_R1'
+# These are links to the existing material owners, not extra world events.
+COURSE_EFFECT_OWNERS=(
+    ('care_period_refs','reproductive_labor_periods',(('giver','CARE_GIVEN'),('recipient','CARE_RECEIVED'))),
+    ('wage_period_refs','wage_labor_periods',(('worker','WAGE_WORK'),)),
+    ('material_feeding_period_refs','material_provisioning_periods',(('giver','PROVISION_GIVEN'),('recipient','PROVISION_RECEIVED'))),
+    ('material_self_meal_period_refs','material_self_meal_periods',(('recipient','OWN_MEAL'),)),
+    ('material_purchase_period_refs','material_purchase_periods',(('buyer','OWN_PURCHASE'),)),
+    ('bodily_material_effect_refs','bodily_material_history',(('actor','BODILY_MATERIAL_EFFECT'),)),
+)
+
+
+def lived_course_opening(world,actors,gestation):
+    """Explicitly modeled ordinary body/setting, not inferred awareness."""
+    for site in world['sites'].values():
+        if site.get('ordinary_lived_course') not in (None,LIVED_COURSE_POLICY):
+            raise ValueError('INVALID_ORDINARY_LIVED_COURSE_POLICY')
+    out={}
+    for aid,a in actors.items():
+        loc=world['positions'].get(aid)
+        if world['sites'].get(loc,{}).get('ordinary_lived_course')!=LIVED_COURSE_POLICY and (
+                gestation is None or gestation['mother']!=aid):continue
+        if a['id']!=aid or a['location']!=loc:raise ValueError('LIVED_COURSE_OPENING_LOCATION_MISMATCH')
+        out[aid]={'actor':aid,'location':loc,'body_before':_body_boundary(a)}
+    return out
+
+
+def _period_effect_rows(world,period,allocation,aid):
+    """Source-bound effect references for this participant, analyst grade.
+
+    The identity of a carer in these rows is objective, not the child's
+    recognition of that person. Unfulfilled material claims are not care.
+    """
+    out=[]
+    def add(row,roles):
+        if row.get('start_clock')!=period['start'] or row.get('end_clock')!=period['end']:
+            raise ValueError('LIVED_COURSE_EFFECT_INTERVAL_MISMATCH')
+        for field,role in roles:
+            if row.get(field)==aid:
+                out.append({'role':role,'ref':row['id'],'digest':digest(row)})
+    for field,owner,roles in COURSE_EFFECT_OWNERS:
+        refs=period.get(field,[])
+        if len(set(refs))!=len(refs) or refs!=allocation.get(field,[]):
+            raise ValueError('LIVED_COURSE_ALLOCATION_REF_MISMATCH')
+        # Scan once per owner, not once per reference; unrelated old records
+        # are not duplicated into the compact period receipt.
+        wanted=set(refs);found={}
+        for row in world.get(owner,[]):
+            if row.get('id') not in wanted:continue
+            if row['id'] in found:raise ValueError('LIVED_COURSE_DUPLICATE_EFFECT')
+            found[row['id']]=row
+        if set(found)!=wanted:raise ValueError('LIVED_COURSE_EFFECT_MISSING')
+        for ref in refs:add(found[ref],roles)
+    recovery=allocation.get('rest_recovery_periods',[])
+    if period.get('rest_recovery_refs',[])!=[r['id'] for r in recovery]:
+        raise ValueError('LIVED_COURSE_REST_REF_MISMATCH')
+    for row in recovery:add(row,(('actor','OWN_REST_RECOVERY'),))
+    doses=period.get('supported_practice_doses',[])
+    if doses!=allocation.get('supported_practice_doses',[]):raise ValueError('LIVED_COURSE_PRACTICE_DOSE_MISMATCH')
+    for row in doses:add(row,(('actor','OWN_SUPPORTED_PRACTICE'),))
+    return sorted(out,key=lambda q:(q['role'],q['ref']))
+
+
+def _period_course_facts(world,period,allocation,aid,loc):
+    if (allocation['id']!=period['qualified_material_time_allocation_ref']
+            or allocation['start_clock']!=period['start'] or allocation['end_clock']!=period['end']):
+        raise ValueError('LIVED_COURSE_ALLOCATION_INTERVAL_MISMATCH')
+    own=[{'source_ref':p['source_ref'],'kind':p['kind'],
+            'operation':p.get('operation'),'modeled_source_fraction':p['provisional_exposure_fraction'],
+            'proposed_or_qualified_hours_per_active_day':p['hours_per_active_day']}
+        for p in period['processes'] if type(p) is dict and p.get('actor')==aid
+            and isinstance(p.get('kind'),str) and p['kind'].startswith('QUALIFIED_')]
+    held=[{'source_ref':p['source_ref'],'kind':key}
+        for key in ('structurally_withheld_processes','bodily_withheld_processes','situationally_withheld_processes')
+        for p in allocation.get(key,[]) if p.get('actor')==aid]
+    environments=[r['id'] for r in period.get('ordinary_environment_durations',[]) if r['site']==loc]
+    return {'qualified_modeled_processes':own,'withheld_processes_not_experiences':held,
+        'material_effects':_period_effect_rows(world,period,allocation,aid),
+        'objective_environment_opportunity_refs':environments,
+        'own_modeled_time_claim_hours_per_day':allocation['actor_hour_claims_per_day'].get(aid,0),
+        'unmodeled_free_time_not_actual_rest':allocation['free_hours_per_day_after_modeled_claims'].get(aid),
+        'individual_occurrences':'UNKNOWN_NOT_RENDERED',
+        'sensory_access_and_personal_appraisal':'NOT_INFERRED',
+        'temporal_order_inside_interval':'UNMODELED'}
+
+
+def conserve_actor_period_courses(world,actors,period,allocation,opening):
+    if not opening:return
+    rows=[]
+    for aid,prior in sorted(opening.items()):
+        loc=prior['location']
+        if actors[aid]['location']!=loc or world['positions'].get(aid)!=loc:
+            raise ValueError('LIVED_COURSE_LOCATION_CHANGED_WITHOUT_SPLIT')
+        row={**copy(prior),'period_ref':period['id'],'allocation_ref':allocation['id'],
+            'start_clock':period['start'],'end_clock':period['end'],
+            'body_after':_body_boundary(actors[aid]),
+            **_period_course_facts(world,period,allocation,aid,loc),
+            'grade':GRADE,'not_actor_conscious_history_or_formation':True}
+        row['id']=stable_id('actor_lived_course',row);rows.append(row)
+    period['actor_lived_courses']=rows
+
+
+def resolve_actor_period_course(world,period_ref,aid):
+    periods=[p for p in world.get('historical_periods',[]) if p['id']==period_ref]
+    if len(periods)!=1:raise ValueError('LIVED_COURSE_PERIOD_NOT_UNIQUE')
+    p=periods[0];rows=[r for r in p.get('actor_lived_courses',[]) if r['actor']==aid]
+    if not rows:return None
+    if len(rows)!=1:raise ValueError('LIVED_COURSE_ACTOR_NOT_UNIQUE')
+    row=rows[0];alloc=[a for a in world.get('historical_time_allocations',[]) if a['id']==row['allocation_ref']]
+    if (len(alloc)!=1 or row['period_ref']!=period_ref or row['start_clock']!=p['start']
+            or row['end_clock']!=p['end'] or row['location'] not in world['sites']
+            or row.get('grade')!=GRADE or row.get('not_actor_conscious_history_or_formation') is not True
+            or row['id']!=stable_id('actor_lived_course',{k:v for k,v in row.items() if k!='id'})):
+        raise ValueError('LIVED_COURSE_SOURCE_MISMATCH')
+    for field in ('body_before','body_after'):
+        if set(row[field])!=set(GESTATIONAL_BODY_KEYS):raise ValueError('LIVED_COURSE_BODY_FIELDS_MISMATCH')
+        _body_boundary({'body':row[field]})
+    facts=_period_course_facts(world,p,alloc[0],aid,row['location'])
+    if any(row.get(k)!=v for k,v in facts.items()):raise ValueError('LIVED_COURSE_EFFECT_SOURCE_MISMATCH')
+    return copy(row)
+
+
+def actor_local_period_basis(world,actor,period_ref):
+    """Narrow formation proposal input, not an actor-facing autobiography.
+
+    Return only personally conserved aggregate exposure references. The
+    objective record may warrant a bodily historical hypothesis, not the
+    identity or motive of a giver, witnessed episodes, or personal appraisal.
+    Do not hand objective effect rows or withheld reasons to semantic policy.
+    """
+    row=resolve_actor_period_course(world,period_ref,actor['id'])
+    if row is None:return None
+    start=row['start_clock'];end=row['end_clock']
+    own_care={x['ref'] for x in row['material_effects'] if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
+    care=[x['id'] for x in actor.get('undergone_care_periods',[])
+        if x.get('actor')==actor['id'] and x.get('from_clock')==start and x.get('through_clock')==end
+        and x.get('world_period_ref') in own_care]
+    p=next(p for p in world['historical_periods'] if p['id']==period_ref)
+    practice={q['actual_practice_exposure_ref'] for q in p.get('supported_practice_doses',[])
+        if q.get('actor')==actor['id'] and q.get('actual_practice_exposure_ref')}
+    acquired=[q['id'] for q in actor.get('practice_exposures',[])
+        if q.get('id') in practice and q.get('end_clock')==end]
+    return {'actor':actor['id'],'period_ref':period_ref,'course_ref':row['id'],
+        'start_clock':start,'end_clock':end,'own_modeled_bodily_boundaries':
+            {'before':row['body_before'],'after':row['body_after']},
+        'qualified_personal_aggregate_receipt_refs':sorted(set(care+acquired)),
+        'not_observed_daily_episodes_or_causal_recognition':True,
+        'no_automatic_formation':True,'grade':GRADE}
+
+
 def _practice_nutrition_model(world,site):
     return practice_nutrition_model(world,site)
 
@@ -185,6 +335,7 @@ def passage(world,actors,days,processes=None):
     processes=copy(processes or [])
     start=world['clock']
     gestation=gestational_opening(world,actors,start+days)
+    lived_opening=lived_course_opening(world,actors,gestation)
     # Explicitly 'QUALIFIED_*' material histories require an *entire-actor*
     # budget before any body, world or developmental mutation. Legacy
     # non-time scope-change processes remain governed by their prior reader.
@@ -335,6 +486,7 @@ def passage(world,actors,days,processes=None):
        'cannot_warrant':'UNRECORDED_SPECIFIC_OCCURRENCE',
        'grade':GRADE}
     conserve_gestational_interval(world,actors,period,allocation_receipt,gestation)
+    conserve_actor_period_courses(world,actors,period,allocation_receipt,lived_opening)
     from .routine_sources import conserve_routine_period
     conserve_routine_period(world,actors,period,allocation_receipt)
     world['historical_periods'].append(period)
