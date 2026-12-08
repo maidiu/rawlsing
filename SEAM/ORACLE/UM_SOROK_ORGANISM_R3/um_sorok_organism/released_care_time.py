@@ -120,6 +120,8 @@ def release_time_use_history(world,actors=None):
         matches=[p for p in periods if p.get('qualified_material_time_allocation_ref')==alloc['id'] and (p['start'],p['end'])==(start,end)]
         if len(matches)!=1:raise ValueError('GUARDIAN_TIME_USE_PERIOD_SOURCE')
         period=matches[0];procs=[p for p in period['processes'] if p.get('contingent_on_guardian_release')]
+        from .release_course_election import validate_company_election
+        for p in period['processes']:validate_company_election(world,p,start,days)
         local={k:q for k,q in releases.items() if (q['start_clock'],q['end_clock'])==(start,end)}
         rows=alloc.get('guardian_release_time_uses',[])
         validate_time_uses({'qualified':procs,'start_clock':start,'days':days,'guardian_release_time_uses':rows},local)

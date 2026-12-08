@@ -132,7 +132,11 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
         release_choice=raw.get('contingent_on_guardian_release',False)
-        election_basis=None
+        election_basis=None;company_election_basis=None
+        if 'company_course_option_ref' in raw:
+            from .release_course_election import qualify_company_course_election
+            company_election_basis=qualify_company_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='company_course_option_ref'}
         if 'release_course_option_ref' in raw:
             from .release_course_election import qualify_release_course_election
             election_basis=qualify_release_course_election(world,actors,days,raw)
@@ -153,6 +157,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
+        if company_election_basis:raw.update(company_course_option_ref=company_election_basis['option_id'],company_course_election_basis=company_election_basis)
         if release_choice and raw['kind']==PROVISION_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
             raise ValueError('RELEASED_FEEDING_REQUIRES_OWN_LIVED_SOURCE')
         if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
