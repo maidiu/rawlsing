@@ -1,3 +1,20 @@
+# NEIGHBOR-MINE A — NAHAG R21 current candidate
+
+Successor of 82c636c0efc77215e859c67b19da4c22c17d0cbd, not protected. 21 native version refinements; four distinct evidence contexts; 11 exact source-conserving edge-version reconciliations; 12 explicitly held divergent relationships. 272 identities, 104 joined/83 bounded local/85 partial, 3255 direct/343 uncompared, unchanged grades and residual ancestry. 70 new versions, 38 new org objects, 622 pins, 70 negative refusals, five reciprocal queries. Exact local B21 258 source pins/five changed before-after hashes; predecessor red reproduced, 7 histories per mode byte-identical original. M1 exact detached four focused methods per mode pass after import-path correction; original failure retained. H52 source/attributed owner evidence distinct from B21 H51 projection; actual C29 focused normal WAIT/SING three failures retained. H43 clock source condition, AG34 and IE scopes distinct.
+
+- [Drive candidate](https://drive.google.com/file/d/1eBulV5mbe6T4e3omQWL9ZlHkiC-3vagz/view) — 86,793,080 bytes; SHA256 dbdefb760cff183e8713ea1e127822c7ae8b80fd479c323873a42dac8eee0a9b; manifest 7806148e121f7eb43bafef4bee01158dbb63db65f085d9673462ef1c5a7003aa; DB 7cdcecc09a3a0c74714aa06dbea981b451b8bfede07f308a2fea47e767dfa01b; 1110 payloads. Two corrected byte-identical local reconstructions, Drive metadata size/digest match. Initial ordering mismatch and edge ancestry refusal preserved.
+- [GitHub replay](https://github.com/maidiu/rawlsing/blob/ecf497f8d591477738ab5a63ec7d3838337fff17/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R21/REPLAY.json); other-account/hosted execution unverified. Original selection unchanged.
+- [Compact receiving receipt](NAHAG_R21_receipt.json); detailed exact revisions, prior/new pins, original proposals, source evidence, raw local execution, and replay transaction in package.
+
+Query: `python -B neighbor_mine_composition.py . PARTICULAR_COMPANY --expected-package-manifest-sha256 7806148e121f7eb43bafef4bee01158dbb63db65f085d9673462ef1c5a7003aa --depth 2`. Distinct native context paths: PROPOSAL:NAHAG:R2:CONTEXT:R21:BG21, CROSS_SETTING, TIME, ECONOMY. Navigate both ways; no inferred causation.
+
+## Remaining
+Continue exact residual and version receiving: qualify the 12 held compositional edges against actual successor evidence; project-free H52 terms and C29 WAIT/SING adverse, independent temporal allocation and positive ordinary opportunity representation; mature/child long-history private refunction and compaction; historical-world and product authority residuals. Existing owner work continues; no assessment restart or gate.
+
+No current H52 project-free combined proof, C29 success, integrated R52, empirical or protected qualification, independent common acceptance or adequacy promotion. All prior obligations and holds retained. HQ_CURRENTNESS_HOLD full paired PROGRAMMA/authority currentness.
+
+---
+
 # NEIGHBOR-MINE A — NAHAG R2 / BG20 current candidate
 
 Native successor of R20 `4c291f1b2f532a769e343a7ffbbde8d09ebdb436`. Both evergreen amendments incorporated at 5a9e51a1adb181e5fb184d1efe54ecc650d04f8f. 373 new native organizational objects, 640 exact participant pins, all 282 original NAHAG edges, 11 additional R20 compound-context links, four design routes. 373 append/idempotence/rollback checks, 23 negative refusals, five reciprocal queries; all prior versions, participants, CAS and 14 source tables conserved. One BG20 ranking residual refined; no change in adequacy distribution (104 joined, 83 bounded local, 85 partial); 272 transformations, 3255 direct, 343 not directly compared. No new organism execution or independent acceptance of successor.
