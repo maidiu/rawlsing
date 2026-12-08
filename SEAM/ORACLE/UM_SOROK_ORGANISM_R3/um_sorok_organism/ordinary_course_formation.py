@@ -107,6 +107,20 @@ def ordinary_course_end_standing(owner,basis):
         and e.get('actor_felt_attempt')==basis['operation'] and not e.get('unfinished_own_activity')
         and basis.get('perceived_cue_ref') in e.get('received_sign_refs',[]))
 
+def ordinary_course_end_matches(owner,end):
+    """The admitted end must still bind the very same source and means."""
+    basis=end.get('ordinary_course_end_basis')
+    return (ordinary_course_end_standing(owner,basis)
+        and end.get('origin_event')==basis['origin_event']
+        and end.get('experience_ref')==basis['origin_experience_ref']
+        and end.get('actor_perceived_cue_ref')==basis['perceived_cue_ref']
+        and end.get('origin_clock')==basis['origin_clock']
+        and end.get('possible_means')==[basis['operation']]
+        and end.get('origin_material_object_ref') is None
+        and end.get('origin_ambient_feature_ref') is None
+        and end.get('incidental_object_end_basis') is None)
+
+
 def ordinary_course_world_standing(world,actor,basis):
     if not ordinary_course_end_standing(actor,basis):return False
     source=basis['source']
@@ -121,5 +135,5 @@ def projected_ordinary_course_ends(world,actor):
     for end in ends:
         basis=end.get('ordinary_course_end_basis')
         if basis is not None:
-            end['ordinary_course_source_unavailable']=not ordinary_course_world_standing(world,actor,basis)
+            end['ordinary_course_source_unavailable']=not (ordinary_course_end_matches(actor,end) and ordinary_course_world_standing(world,actor,basis))
     return ends
