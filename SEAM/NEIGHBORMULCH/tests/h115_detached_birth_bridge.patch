@@ -1,0 +1,28 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -279,7 +279,2 @@
+-        location=world['positions'][path['mother']]
+-        child=newborn(path['child_id'],path['child_name'],location)
+-        family['stage']='CHILD_BORN'
+-        family['birth']={'id':stable_id('conditional_birth',path),'clock':world['clock'],
+-            'child':child['id'],'biological_lineage_refs':[path['mother'],path['counterpart']],
+-            'conception_ref':family['conception']['id'],'location':location,
+-            'household_care_relationship_and_psyche_not_inferred':True,'grade':FAMILY_GRADE}
++        from .historical_parent_bridge import birth_from_gestational_course
++        child,family=birth_from_gestational_course(world,source,sha)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+@@ -383,4 +383,7 @@
+-                    from .types import newborn
+-                    if (_family_actor!=newborn(aid,_family_actor.get('name'),loc)
+-                            or prior_world.get('family_genesis',{}).get('stage')!='CONCEPTION_ADMITTED'):
+-                        raise Conflict('FAMILY_CHILD_NOT_SPARSE_OR_NO_CONCEPTION')
++                    from .historical_parent_bridge import birth_from_gestational_course
++                    try:
++                        expected_child,expected_family=birth_from_gestational_course(
++                            prior_world,content,payload['source_digest'])
++                    except ValueError as e:raise Conflict(str(e)) from e
++                    if _family_actor!=expected_child or family!=expected_family:
++                        raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
