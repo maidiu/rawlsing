@@ -4,7 +4,7 @@ Actual contact and actual own response qualify a possible later organization.
 The existing development owner admits a semantic hypothesis; no valence,
 caregiver recognition, skill or conscious explanation is forced here.
 """
-from .types import stable_id,copy
+from .types import stable_id,copy,digest
 from .bodily_care_contact import response_ref
 
 
@@ -44,6 +44,68 @@ def _standing_pair(owner,contact,orientation,t,site,quality,*,current_event=None
     basis['id']=stable_id('contact_formation_basis',basis);return basis
 
 
+def _particular_care(owner,event,experience,contact,site,clock):
+    """Join the existing personal care owner, not the hidden tactile giver.
+
+    A co-received public performed CARE sign and an actual bodily gain
+    qualify a particular relational hypothesis; neither recognition nor
+    causal comprehension or a stable caregiver disposition is asserted.
+    """
+    aid=_get(owner,'id',_get(owner,'actor'))
+    ep=_one([e for e in _get(owner,'lived_genesis_episodes',[]) if
+        (e.get('actor'),e.get('event_ref'),e.get('experience_ref'),e.get('location'),e.get('clock'))==
+        (aid,event,experience,site,clock) and contact in e.get('received_sign_refs',[])])
+    path=_one([p for p in _get(owner,'evidence_paths',[]) if
+        p.get('event')==event and p.get('experience_ref')==experience and p.get('own_action')=='RECEIVED_CARE'
+        and contact in p.get('received_cue_refs',[])])
+    if not ep or not path:return None
+    care=_one([c for c in _get(owner,'experienced_care_events',[]) if
+        (c.get('actor'),c.get('event_ref'),c.get('experience_ref'),c.get('location'),c.get('clock'))==
+        (aid,event,experience,site,clock) and c.get('source_care_event_type')=='RECEIVED_UNSOLICITED_CARE'
+        and c.get('received_cue_ref') in path.get('received_cue_refs',[])])
+    if not care:return None
+    ref=care['received_cue_ref'];giver=care.get('giver_ref')
+    if (not isinstance(giver,str) or giver==aid or ref==contact or care['id']!=stable_id('personally_experienced_care',
+        {'actor':aid,'event':event,'care_cue':ref}) or ref not in ep.get('received_sign_refs',[])
+        or {'cue_ref':ref,'kind':'performed_care','source_actor':giver} not in ep.get('personally_perceived_sign_sources',[])
+        or care.get('lived_bodily_regulation')!='SOURCEFREE_EVENT_QUALIFIED'
+        or care.get('actual_felt_body_change_model',{}).get('comfort',0)<=0):return None
+    return {'counterpart_ref':giver,'received_care_sign_ref':ref,'experienced_care_ref':care['id'],
+            'experienced_care_digest':digest(care),'co_received_not_identity_recognition':True}
+
+
+def _particular_basis(owner,basis):
+    joined=_particular_care(owner,basis['contact_event_ref'],basis['contact_experience_ref'],
+        basis['contact_cue_ref'],basis['site'],basis['clock']-1)
+    if joined is None:return None
+    b={k:copy(v) for k,v in basis.items() if k!='id'}
+    b['particular_care_basis']=joined
+    b['id']=stable_id('contact_formation_basis',b)
+    return b
+
+
+def particular_contact_available(owner,access,basis):
+    """A named form recruits only on a fresh co-received matching care act.
+
+    Mere presence of the historical caregiver alongside another's touch is
+    insufficient. A current dark contact remains anonymous even after learning.
+    This is an operation-specific approximation, not a general recognition law.
+    """
+    if basis is None or 'particular_care_basis' not in basis:return True
+    giver=basis['particular_care_basis']['counterpart_ref'];a=access.actor;t=access.world_clock
+    for c in access.cues:
+        if (c.get('kind')!='care_bodily_contact' or c.get('private_to')!=a or c.get('clock')!=t
+            or c.get('contact_quality')!=basis['contact_quality']):continue
+        path=_one([p for p in _get(owner,'evidence_paths',[]) if p.get('own_action')=='RECEIVED_CARE'
+            and c['id'] in p.get('received_cue_refs',[])])
+        if path is None:continue
+        current=_particular_care(owner,path['event'],path['experience_ref'],c['id'],access.location,t)
+        if current and current['counterpart_ref']==giver and any(q.get('id')==current['received_care_sign_ref']
+            and q.get('kind')=='performed_care' and q.get('source_actor')==giver
+            and q.get('actor_accessible_target_ref')==a and q.get('clock')==t for q in access.cues):return True
+    return False
+
+
 def possible_contact_formations(actor,experience,event_ref):
     a=actor['id'];sel=experience.get('own_practical_selection') or {};t=experience.get('clock');site=experience.get('location')
     if (actor['body']['language']>=.25 or experience.get('actor')!=a or experience.get('own_action')!='ORIENT'
@@ -57,15 +119,17 @@ def possible_contact_formations(actor,experience,event_ref):
         or sel.get('world_request')!={'operation':'ORIENT','addressed_party_ref':None,'material_object_ref':response_ref(a,{'id':ref,'clock':t-1})}):return []
     b=_standing_pair(actor,ref,c['id'],t,site,quality,current_event=event_ref,current_experience=experience['ref'])
     if b is None or sel.get('option_id')!=b['selected_orientation_option_ref']:return []
-    return [b]
+    particular=_particular_basis(actor,b)
+    return [b]+([particular] if particular else [])
 
 
 def qualify_contact_formation(actor,experience,event_ref,candidate,form,formation):
     ref=candidate['contact_orientation_basis_ref'];b=_one([x for x in possible_contact_formations(actor,experience,event_ref) if x['id']==ref])
     if b is None:raise ValueError('CONTACT_FORMATION_NO_OWN_EXERCISED_BASIS')
     term='contact_quality:'+b['contact_quality'];effects=set(form.get('enables',[]))|{t['action'] for t in form.get('tendencies',[])}
+    particular=b.get('particular_care_basis');counterpart=particular['counterpart_ref'] if particular else None
     if (set(form.get('cues',[]))!={term} or effects!={'ORIENT'} or form.get('access','tacit')!='tacit'
-        or form.get('scope',{}).get('counterpart') is not None or candidate.get('new_undertaking') or candidate.get('activity_refs')
+        or form.get('scope',{}).get('counterpart')!=counterpart or candidate.get('new_undertaking') or candidate.get('activity_refs')
         or {x['ref'] for x in formation['received_signs']}!={b['orientation_cue_ref']}
         or {x['ref'] for x in formation['prior_episodes']}!={b['contact_episode_ref']}
         or formation.get('retained_prior_episode_dependency') is not True):raise ValueError('CONTACT_FORMATION_UNQUALIFIED_OPERATIVE_SCOPE')
@@ -76,4 +140,5 @@ def contact_formation_standing(owner,basis):
     if type(basis) is not dict:return False
     if not all(k in basis for k in ('contact_cue_ref','orientation_cue_ref','clock','site','contact_quality','orientation_event_ref','orientation_experience_ref')):return False
     fresh=_standing_pair(owner,basis['contact_cue_ref'],basis['orientation_cue_ref'],basis['clock'],basis['site'],basis['contact_quality'],current_event=basis['orientation_event_ref'],current_experience=basis['orientation_experience_ref'])
+    if fresh is not None and 'particular_care_basis' in basis:fresh=_particular_basis(owner,fresh)
     return fresh is not None and fresh==basis
