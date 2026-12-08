@@ -259,6 +259,26 @@ def project_trial_horizons(constitution, access, candidate_actions,
             'no_automatic_durable_project': True, 'grade': GRADE}
 
 
+def bind_ordinary_offer_trials(option):
+    """BG22: bind a prospective OFFER to one actual situated possibility."""
+    from .ordinary_occasions import OFFER
+    if option.get('action')!=OFFER:return
+    bound=[]
+    for trial in option.get('possible_end_trials',[]):
+        for q in option.get('practical_alternatives',[]):
+            if (q.get('project_id') is not None or q.get('operation')!=OFFER
+                    or q.get('grounds_status') not in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')):continue
+            request=q['world_request'];other=trial.get('source_qualified_addressee_ref')
+            if other is not None and request['addressed_party_ref']!=other:continue
+            if trial.get('source_material_object_ref') is not None:continue
+            ticket=copy(trial);ticket.update(
+                trial_id=stable_id('end_trial_ordinary_offer',{'trial':trial['trial_id'],'option':q['option_id'],'request':request,'terms':q['occasion_terms']}),
+                selected_occasion_option_ref=q['option_id'],selected_occasion_world_request=copy(request),
+                selected_occasion_terms=copy(q['occasion_terms']))
+            bound.append(ticket)
+    option['possible_end_trials']=bound
+
+
 def select_bounded_exploratory_trial(options):
     """Small offline policy, NOT a general theory of choosing possible ends.
 
@@ -416,6 +436,16 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         witness['selected_human_food_offer_ref']=trial['selected_human_food_offer_ref']
         witness['offered_by_ref']=trial['offered_by_ref']
         witness['selected_offer_option_ref']=trial['selected_offer_option_ref']
+    if trial.get('selected_occasion_option_ref') is not None:
+        selected=experience.get('own_practical_selection') or {}
+        course=selected.get('selected_ordinary_occasion_course') or {}
+        if (selected.get('option_id')!=trial['selected_occasion_option_ref']
+                or selected.get('world_request')!=trial.get('selected_occasion_world_request')
+                or course.get('occasion_terms')!=trial.get('selected_occasion_terms')):
+            raise ValueError('POSSIBLE_END_TRIAL_ORDINARY_OFFER_NOT_SELECTED')
+        witness.update(selected_occasion_option_ref=trial['selected_occasion_option_ref'],
+                       selected_occasion_world_request=copy(trial['selected_occasion_world_request']),
+                       selected_occasion_terms=copy(trial['selected_occasion_terms']))
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         witness['private_rehearsal_ref']=end['private_rehearsal_ref']
     end.setdefault('trial_history', []).append(witness)
