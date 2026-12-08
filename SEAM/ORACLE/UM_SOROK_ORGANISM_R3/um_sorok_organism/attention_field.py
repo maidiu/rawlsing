@@ -10,7 +10,8 @@ attention must not turn an unprocessed sign into absent psychology. Preserve
 weak and contradictory cues without counting repeated descriptions as votes.
 SOURCEFREE; no native CAN/ADP authority, no scientific learning law.
 """
-from collections import Counter
+from collections import Counter, deque
+from itertools import groupby
 from dataclasses import replace
 from .types import copy, GRADE
 from .cultural_mediation import recruit_cross_object_attention
@@ -36,6 +37,25 @@ def _feature(cue, language):
         terms = []
     return tuple(sorted(set(t.casefold() for t in terms
                   if type(t) is str and t.strip())))[:24]
+
+
+def tied_source_interleave(entries,key):
+    """Provisional focal tie policy: diversify only inside an equal-score bucket.
+
+    Preserve the incumbent rank, rarity, first family, and intra-family order.
+    No extra focal slots and no claim about subjective attention.
+    """
+    out=[]
+    for _,group in groupby(sorted(entries,key=lambda x:(key(x),x['index'])),key):
+        queues={};order=[]
+        for row in group:
+            family='ambient' if row['cue'].get('kind')=='ambient_feature_present' else 'other'
+            if family not in queues:queues[family]=deque();order.append(family)
+            queues[family].append(row)
+        while any(queues.values()):
+            for family in order:
+                if queues[family]:out.append(queues[family].popleft())
+    return out
 
 
 def situate_attention(constitution, access, *, ceiling=8, historical=None, active_forms=None):
@@ -104,8 +124,8 @@ def situate_attention(constitution, access, *, ceiling=8, historical=None, activ
                           'rank':rank,'rarity':rarity,
                           'preverbal_resolution':language < .25})
     # Preserve some rare exposure despite dominant familiar/practical topics.
-    high = sorted(evaluated,key=lambda x:(-x['rank'],x['index']))
-    rare = sorted(evaluated,key=lambda x:(x['rarity'],x['index']))
+    high = tied_source_interleave(evaluated,lambda x:-x['rank'])
+    rare = tied_source_interleave(evaluated,lambda x:x['rarity'])
     reserve = max(1,capacity//4)
     chosen = []
     def add(entry):
