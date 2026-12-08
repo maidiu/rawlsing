@@ -1090,7 +1090,15 @@ Each prospective surface:
  circumstances:{policies:{actor_id:actor_policy,...}}, interval?:{mode:"ACTUAL",span:integer 1..3650}}.
 Event time = preceding actual clock + optional interval span + 1.
 Optional circumstances.period_ref must be in context.period_refs; never author
-new material period data. Family conditional surfaces ONLY from the explicit
+new material period data. ONLY when context.native_course_election_max_span=30,
+an actor policy for a positive interval of at most 30 days may include
+course_election:[{scope:"RELEASE"|"ORDINARY_COMPANY"|"ORDINARY_OWN",project_ref,
+operation,source_ref?,location?,kind?},...] (0..8 distinct exact selectors).
+This nominates an already acquired own routine as a conditional prospective
+course, not its future option ID, dose, counterpart consent or performance.
+[] explicitly abstains. Missing or ambiguous fresh offers do not elect.
+The native owner settles the actual material time, support and consequences.
+Never supply election fields to a live beat, birth surface or unsupported owner. Family conditional surfaces ONLY from the explicit
 context.conditional_family_sources_analyst_only catalog: circumstances.family
 ={kind:"INTERSECTION",source_seal_id,pathway_id:offered id or null} on the
 mother's actual step at the sealed intersection clock; {kind:"CONCEPTION",

@@ -139,7 +139,9 @@ class OneTurnPolicy:
                 policies=result["policies"]
                 require(self.principal in policies and set(policies)<={self.principal,*tips},
                         "LIVE_POLICY_FOREIGN_ACTOR")
-                for p in policies.values():policy_check(p)
+                for p in policies.values():
+                    policy_check(p)
+                    require("course_election" not in p,"LIVE_TURN_NO_HISTORICAL_INTERVAL_ELECTION")
                 rehearsal=None
                 if "private_rehearsal" in result:
                     r=result["private_rehearsal"]

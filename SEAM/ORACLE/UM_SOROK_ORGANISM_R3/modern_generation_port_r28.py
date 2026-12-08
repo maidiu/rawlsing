@@ -8,6 +8,7 @@ world outcomes or pre-issued future references. No remote call inside a step.
 from collections import Counter
 from dataclasses import asdict
 import hashlib
+from inspect import signature
 import fcntl
 import json
 from math import isfinite
@@ -770,8 +771,52 @@ def current_relational_courses(packet,actor,rows,matches):
         used.add(hits[0])
     return qualified
 
+COURSE_ELECTION_SCOPES=("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
+
+def course_election_check(rows):
+    require(type(rows) is list and len(rows)<=8,"GEN_COURSE_ELECTION_COUNT")
+    for row in rows:
+        require(exact_keys(row,("scope","project_ref","operation"),("source_ref","location","kind"))
+                and row["scope"] in COURSE_ELECTION_SCOPES
+                and all(text(v,512) for v in row.values()),"GEN_COURSE_ELECTION_SELECTOR")
+    require(len({canonical(row) for row in rows})==len(rows),"GEN_COURSE_ELECTION_DUPLICATE_SELECTOR")
+
+def bind_course_election(actor,packet,selectors):
+    """Lower conditional meanings against the actual native prospective offer.
+    No supplied option IDs, quantities, time allocation or coactor assent.
+    A missing/ambiguous offer does not nominate anything; malformed owner
+    packets and overlapping expenditures are errors, not actor abstention.
+    """
+    course_election_check(selectors)
+    clock=packet.get("clock");days=packet.get("days");rows=packet.get("options")
+    require(text(actor,512) and packet.get("actor",{}).get("id")==actor
+            and type(clock) is int and type(days) is int and 1<=days<=30
+            and type(rows) is list,"GEN_COURSE_ELECTION_PACKET")
+    ids=set()
+    for row in rows:
+        require(type(row) is dict and row.get("scope") in COURSE_ELECTION_SCOPES
+                and type(row.get("option")) is dict,"GEN_COURSE_ELECTION_OFFER")
+        q=row["option"]
+        require(q.get("actor")==actor and q.get("start_clock")==clock and q.get("days")==days
+                and all(text(q.get(k),512) for k in ("option_id","source_ref","project_ref","operation"))
+                and q["option_id"] not in ids,"GEN_COURSE_ELECTION_OFFER")
+        ids.add(q["option_id"])
+    chosen=[];sources=set()
+    for selector in selectors:
+        matches=[row["option"] for row in rows if row["scope"]==selector["scope"]
+                 and subset(row["option"],{k:v for k,v in selector.items() if k!="scope"})]
+        if len(matches)!=1:continue
+        q=matches[0]
+        require(q["source_ref"] not in sources,"GEN_COURSE_ELECTION_OVERLAP")
+        sources.add(q["source_ref"]);chosen.append(q["option_id"])
+    return chosen
+
+def supports_course_election(runtime):
+    return "electing_actor_ids" in signature(runtime.background).parameters
+
 def policy_check(policy):
-    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
+    require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation","course_election")),"GEN_POLICY_SHAPE")
+    if "course_election" in policy:course_election_check(policy["course_election"])
     if "nondeclarative_representation" in policy:
         require(not ({"private_rehearsal","private_comparison"}&set(policy)),"GEN_PRIVATE_SELECTION_CONFLICT")
         nondeclarative_policy_check(policy["nondeclarative_representation"])
@@ -1785,6 +1830,13 @@ class ConditionalPolicy:
         else:self.unattributed_task_counts[task]+=1
         policy=self.policies.get(actor,{})
         retro=self.rehearsal if self.rehearsal and self.rehearsal["actor"]==actor else None
+        if task=="prospective_course_election":
+            require("course_election" in policy,"GEN_UNPLANNED_COURSE_ELECTION")
+            chosen=bind_course_election(actor,packet,policy["course_election"])
+            self.routes["checkpoint_course_election_selected"]+=len(chosen)
+            self.routes["checkpoint_course_election_unbound"]+=len(policy["course_election"])-len(chosen)
+            if not policy["course_election"]:self.routes["checkpoint_course_election_explicit_abstention"]+=1
+            return {"task":task,"selected_option_ids":chosen}
         if task=="family_pathway_selection":
             require(self.family_choice is not None,"GEN_UNPLANNED_FAMILY_SELECTION")
             chosen=self.family_choice["pathway_id"]
@@ -2246,6 +2298,7 @@ class ModernDevelopmentOwner:
                          "conditional_family_sources_analyst_only":family,
                          "family_stage_analyst_only":world.get("family_genesis",{}).get("stage"),
                          "actor_contexts":result,"period_refs":sorted(self.period_catalog),
+                         **({"native_course_election_max_span":30} if supports_course_election(self.rt) else {}),
                          "qualified_routine_windows":{key:[{
                             "source_ref":p["source_ref"],
                             "kind":p["kind"],"actor":p["actor"],
@@ -2271,6 +2324,10 @@ class ModernDevelopmentOwner:
         if p.interval is not None:
             require(exact_keys(p.interval,("mode","span")) and p.interval["mode"]=="ACTUAL" and
                     type(p.interval["span"]) is int and 1<=p.interval["span"]<=3650,"GEN_INTERVAL")
+        electors=[aid for aid,policy in c["policies"].items() if "course_election" in policy]
+        if electors:
+            require(p.interval is not None and p.interval["span"]<=30,"GEN_COURSE_ELECTION_INTERVAL")
+            require(supports_course_election(self.rt),"GEN_NATIVE_COURSE_ELECTION_UNAVAILABLE")
         if "period_ref" in c:
             require(p.interval is not None and c["period_ref"] in self.period_catalog,"GEN_PERIOD_REF")
         if "next_analytic_reads" in c:
@@ -2343,7 +2400,7 @@ class ModernDevelopmentOwner:
             return {"kind":kind,"status":"NOT_REALIZED_CONDITIONS_UNMET"}
         return {"kind":kind,"status":"CHILD_BORN","native":self.rt.realize_family_birth()}
 
-    def advance_interval(self,span,processes,*,birth_surface=False,principal=None):
+    def advance_interval(self,span,processes,*,birth_surface=False,principal=None,electing_actor_ids=None):
         """Reuse the joined owner's source windows and discontinuity reader.
 
         No independent calendar or invented event. Passive boundaries are
@@ -2351,8 +2408,11 @@ class ModernDevelopmentOwner:
         is held rather than silently erased by a speculative time budget.
         A planned birth is settled by the existing family operation.
         """
+        election_kw={} if electing_actor_ids is None else {"electing_actor_ids":electing_actor_ids}
+        if election_kw:
+            require(supports_course_election(self.rt) and 1<=span<=30,"GEN_NATIVE_COURSE_ELECTION_UNAVAILABLE")
         if not self.qualified_interval_cuts:
-            out=self.rt.background(span,processes=processes)
+            out=self.rt.background(span,processes=processes,**election_kw)
             return [out],[latest_native_event(self.rt)]
         from um_sorok_organism.continuity_clock import (
             qualify_mixed_history_schedule,qualified_recurrent_interval,next_discontinuity,MAX_HORIZON)
@@ -2374,7 +2434,7 @@ class ModernDevelopmentOwner:
                             "GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE")
                 end=at
             require(end>clock,"GEN_ZERO_INTERVAL")
-            out=self.rt.background(end-clock,processes=active)
+            out=self.rt.background(end-clock,processes=active,**election_kw)
             evt=latest_native_event(self.rt)
             require(evt["id"]==out["receipt"] and evt["clock"]==end,"GEN_NATIVE_INTERVAL_RECEIPT")
             receipts.append(out);events.append(evt);world=self.rt.ledger.world(self.rt.world_id)[1]
@@ -2428,15 +2488,18 @@ class ModernDevelopmentOwner:
             self.db.commit()
             interval=None;interval_events=[]
             c=p.circumstances
-            if span:
-                intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
-                    birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0])
-                interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
-                require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
             policy=ConditionalPolicy(c["policies"],c.get("rehearsal"),c.get("family"))
             old=self.rt.semantic
             step_event=None;out=None;family_result=None
+            electors=sorted(aid for aid,pol in c["policies"].items() if "course_election" in pol)
             try:
+                if electors:self.rt.semantic=ValidatingSemanticService(policy)
+                if span:
+                    intervals,interval_events=self.advance_interval(span,detached(self.period_catalog.get(c.get("period_ref"),[])),
+                        birth_surface=p.operation=="REALIZE_FAMILY_BIRTH",principal=p.participants[0],
+                        **({"electing_actor_ids":electors} if electors else {}))
+                    interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
+                    require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
                 self.rt.semantic=ValidatingSemanticService(policy)
                 if p.operation=="CONTINUE_ACTOR_LIFE":
                     out=self.rt.step(p.participants[0]) # no injected action, target or coactor

@@ -299,6 +299,24 @@ jobs:
           cp "$root/tests/test_inference_dependent_material_means.py" tests/test_inference_dependent_material_means.py
           python -m unittest discover -s tests -p 'test_inference_dependent_material_means.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_dependent_material_means.py' -v
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56
+          path: ie-c56-owner
+          persist-credentials: false
+      - name: C56 historical checkpoint election through actual material settlement
+        if: ${{ !cancelled() }}
+        working-directory: ie-c56-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56"
+          test "$(git hash-object um_sorok_organism/prospective_course_selection.py)" = "04f5b0a0bfe84c5131edaf3fa280538127d16deb"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/tests/test_inference_historical_course_election.py" tests/test_inference_historical_course_election.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c56-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c56-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c56-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_historical_course_election.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_historical_course_election.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
