@@ -1308,6 +1308,60 @@ def _constitutive_continuation_locked(life,state):
                 live["committed_operations"]+=1;live["actor_life_transitions"]+=1
                 live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0];actors["LIVE"].add(evt[2])
                 _constitutive_receipt_tally(live,row,payload["developmental_effects"])
+    # R52 native ordinary segments never open a semantic turn reservation.
+    # They are continuing life nevertheless. Read the existing operator
+    # custody and reuse interval_tally against the actual immutable period.
+    # Do not count detailed live turns twice.
+    from continuing_life_r52 import acquired_period_evidence
+    registry=life.rt.ledger.world(wid)[1]["routine_source_registry"]
+    acquired=Counter();revisions=Counter()
+    ordinary_receipts=ordinary_missing=zero_progress=operator_held=births=0
+    for _,raw in life.db.execute("SELECT id,body FROM attempts ORDER BY id"):
+        row=json.loads(raw)
+        if row.get("operation") not in ("ABSENT_ACQUIRED_ORDINARY_INTERVAL","ABSENT_MIXED_SEGMENT"):continue
+        if row.get("status")!="RETURNED":
+            operator_held+=1;continue
+        before,after=row["before"],row["after"]
+        proof=row.get("ordinary_realization")
+        if before==after:
+            if proof is not None:raise ValueError("LAB_CONSTITUTIVE_ZERO_EVENT_PROOF")
+            zero_progress+=1;continue
+        evt=conn.execute("SELECT eid,clock,actor_id,kind,previous_hash,chain_hash,payload FROM events WHERE world_id=? AND chain_hash=?",(wid,after)).fetchone()
+        prior=conn.execute("SELECT clock FROM events WHERE world_id=? AND chain_hash=?",(wid,before)).fetchone()
+        if evt is None or prior is None or evt[4]!=before:
+            raise ValueError("LAB_CONSTITUTIVE_MIXED_NATIVE_CHAIN")
+        if evt[3]=="ACTOR_LIFE_TRANSITION":
+            if proof is not None or evt[0] not in seen:
+                raise ValueError("LAB_CONSTITUTIVE_MIXED_DETAIL_BINDING")
+            continue
+        if evt[3]=="FAMILY_CHILD_BORN":
+            if proof is not None or evt[0] in seen or evt[1]!=prior[0]:
+                raise ValueError("LAB_CONSTITUTIVE_MIXED_BIRTH_BINDING")
+            seen.add(evt[0]);births+=1;live["committed_operations"]+=1
+            continue
+        if evt[3]!="COMPRESSED_ORDINARY_LIFE":
+            raise ValueError("LAB_CONSTITUTIVE_MIXED_NATIVE_KIND")
+        payload=json.loads(evt[6])["payload"];period=payload["period"]
+        interval_tally(live,{"receipt":evt[0],"period":period,"effects":payload["changes"]},
+                       prior[0],evt[1],[after])
+        live["committed_operations"]+=1;live["interval_bearing_operations"]+=1
+        live["elapsed_owner_clock_ticks"]+=evt[1]-prior[0]
+        if proof is None:
+            ordinary_missing+=1;continue
+        if (proof.get("native_receipt")!=evt[0] or proof.get("native_chain_hash")!=after
+                or proof.get("remote_calls")!=0):
+            raise ValueError("LAB_CONSTITUTIVE_ACQUIRED_ORDINARY_BINDING")
+        tally=acquired_period_evidence(period,proof,registry);ordinary_receipts+=1
+        revisions.update(tally.pop("acquired_revision_dispositions"));acquired.update(tally)
+    live["acquired_ordinary_reproduction"]={
+        "receipt_bound_periods":ordinary_receipts,"legacy_periods_without_acquired_receipt":ordinary_missing,
+        "zero_event_operator_returns":zero_progress,"unresolved_operator_attempts":operator_held,
+        "conditional_birth_events":births,
+        **{k:round(acquired[k],5) for k in ("acquired_offered_source_rows","acquired_settled_source_rows",
+            "acquired_withheld_source_rows","acquired_supported_practice_actor_hours_model",
+            "acquired_positive_practice_dose_rows","acquired_zero_practice_dose_rows")},
+        "acquired_revision_dispositions":dict(revisions),
+        "not_a_measure_of_quality_or_savings":True}
     for mode,g in groups.items():
         g["distinct_primary_actors"]=len(actors[mode])
         for k in ("local_semantic_tasks","conditional_routes"):g[k]=dict(g[k])

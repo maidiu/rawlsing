@@ -67,6 +67,61 @@ def ordinary_realization(runtime,segment):
             "analyst_only_not_actor_access_or_observed_daily_events":True}
 
 
+def acquired_period_evidence(period,proof,registry):
+    """Read a settled native period, not a model nomination or a quality score.
+
+    The actor-hour totals come from the period owner, not the nominal source
+    plan or the operator's copied course receipt. The latter is evidence of
+    custody, not standing now. No retrospective reconstruction of access.
+    """
+    from collections import Counter
+    from math import isfinite
+    from um_sorok_organism.routine_sources import LIVED_CLASS
+    require(type(period) is dict and type(proof) is dict and
+            period.get("resolution")=="AGGREGATE_MODELED" and
+            period.get("cannot_warrant")=="UNRECORDED_SPECIFIC_OCCURRENCE" and
+            period.get("id")==proof.get("period_ref") and
+            digest(period)==proof.get("period_digest") and
+            type(period.get("start")) is int and type(period.get("end")) is int and
+            period["start"]<period["end"] and
+            (period["start"],period["end"])==(proof.get("from_clock"),proof.get("through_clock")),
+            "LIFE_ACQUIRED_PERIOD_BINDING")
+    active=period["processes"]
+    held=[q for k in ("structurally_withheld_processes","bodily_withheld_processes",
+                     "situationally_withheld_processes") for q in period.get(k,[])]
+    refs={q["source_ref"] for q in active+held
+          if registry.get(q.get("source_ref"),{}).get("evidence_class")==LIVED_CLASS}
+    require(proof.get("offered_acquired_source_refs")==sorted(refs),
+            "LIFE_ACQUIRED_PERIOD_ROSTER")
+    settled=[{k:q[k] for k in ("source_ref","actor","kind")} for q in active if q.get("source_ref") in refs]
+    withheld=[{k:q[k] for k in ("source_ref","reason")} for q in held if q.get("source_ref") in refs]
+    apps=[{"routine_ref":q["routine_ref"],"revision_ref":q["revision_ref"],
+           "disposition":q["disposition"],"application_digest":digest(q)}
+          for q in period.get("routine_revision_material_applications",[]) if q.get("routine_ref") in refs]
+    require(settled==proof.get("settled") and withheld==proof.get("withheld") and
+            apps==proof.get("revision_material_applications"),"LIFE_ACQUIRED_PERIOD_SETTLEMENT")
+    byref={q["source_ref"]:q for q in active if q.get("source_ref") in refs}
+    require(len(byref)==len(settled) and not set(byref)&{q["source_ref"] for q in withheld},
+            "LIFE_ACQUIRED_PERIOD_AMBIGUOUS_SETTLEMENT")
+    hours=0.;positive=zero=0;doses=[];seen=set()
+    for q in period.get("supported_practice_doses",[]):
+        ref=q.get("source_ref")
+        if ref not in refs:continue
+        n=q.get("supported_hours");p=byref.get(ref)
+        require(p is not None and p["kind"]=="QUALIFIED_ROUTINE_PRACTICE" and
+                p["actor"]==q.get("actor")==registry[ref].get("actor") and ref not in seen and
+                type(n) in (int,float) and isfinite(n) and n>=0,"LIFE_ACQUIRED_PERIOD_DOSE")
+        seen.add(ref);hours+=n;positive+=int(n>0);zero+=int(n==0)
+        doses.append(q)
+    require(seen=={ref for ref,p in byref.items() if p["kind"]=="QUALIFIED_ROUTINE_PRACTICE"},
+            "LIFE_ACQUIRED_PERIOD_MISSING_DOSE")
+    return {"acquired_offered_source_rows":len(refs),"acquired_settled_source_rows":len(settled),
+            "acquired_withheld_source_rows":len(withheld),
+            "acquired_supported_practice_actor_hours_model":round(hours,5),
+            "acquired_positive_practice_dose_rows":positive,"acquired_zero_practice_dose_rows":zero,
+            "acquired_revision_dispositions":dict(Counter(q["disposition"] for q in apps))}
+
+
 class ContinuingLife:
     def __init__(self,runtime,directory,actor,*,historical_provider,live_provider,
                  sourcefree_attested=False,period_catalog=None,family_sources=(),
@@ -378,46 +433,83 @@ class ContinuingLife:
         so a cold reopen cannot reset the ordinary phase and erase detail.
         The operator binds resolution/source choice, not an actor's conduct.
         """
-        from um_sorok_organism.continuity_clock import MAX_HORIZON
         with self.lock():
-            s=self.ready("LIVE")
-            require(not self.present(),"LIFE_USE_PRESENT_OWNER")
-            require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
-            w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
-            terminal=s["terminal"]["state"]
-            origin=terminal["clock"];departure=None
-            for e in w.get("neighbor_user_events",[]):
-                if (e.get("operation")=="LEAVE" and e.get("status")=="PERFORMED"
-                        and type(e.get("clock")) is int and origin<=e["clock"]<=clock):
-                    origin=e["clock"];departure=e["event_ref"]
-            require(type(target_clock) is int and clock<=target_clock<=clock+MAX_HORIZON,
-                    "LIFE_MIXED_TARGET")
-            require(type(ordinary_span) is int and 1<=ordinary_span<=MAX_HORIZON and
-                    type(detail_beats) is int and 1<=detail_beats<=24,"LIFE_MIXED_RESOLUTION")
-            catalog=self.config["period_catalog"]
-            require((period_ref is None and not catalog) or
-                    (type(period_ref) is str and period_ref in catalog),
-                    "LIFE_ORDINARY_EXPLICIT_PERIOD_SOURCE_REQUIRED")
-            resolution={"terminal":terminal["state_hash"],"departure":departure,
-                        "origin":origin,"ordinary_span":ordinary_span,
-                        "detail_beats":detail_beats,"period_ref":period_ref}
-            prior=s.get("absent_mixed_resolution")
-            if prior and (prior["terminal"],prior["departure"])==(resolution["terminal"],departure):
-                require(prior==resolution,"LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE")
-            def work(state):
-                with self.live() as session:
-                    out=session.continue_mixed_segment(target_clock,cadence_origin=origin,
-                        ordinary_span=ordinary_span,detail_beats=detail_beats,
-                        period_processes=detached(catalog[period_ref]) if period_ref is not None else [])
-                # A native HOLD remains visible; no loop consumes unresolved
-                # occasions. Resolution identity is recorded with this attempt.
-                state["absent_mixed_resolution"]=resolution
-                if out["segments"] and out["segments"][0]["kind"]=="QUALIFIED_ORDINARY_INTERVAL":
-                    require(not out["provider_attempted"],"LIFE_ORDINARY_UNEXPECTED_SEMANTIC_TASK")
-                    out["ordinary_realization"]=ordinary_realization(self.rt,out["segments"][0])
-                    out["ordinary_realization"]["remote_calls"]=0
-                return {**out,"resolution":detached(resolution)}
-            return self.execute(s,"ABSENT_MIXED_SEGMENT",work)
+            return self._absent_mixed_segment_locked(target_clock,ordinary_span=ordinary_span,
+                detail_beats=detail_beats,period_ref=period_ref)
+
+    def _absent_mixed_segment_locked(self,target_clock,*,ordinary_span,detail_beats,period_ref):
+        from um_sorok_organism.continuity_clock import MAX_HORIZON
+        s=self.ready("LIVE")
+        require(not self.present(),"LIFE_USE_PRESENT_OWNER")
+        require(s["terminal"] is not None,"LIFE_MISSING_TERMINAL")
+        w=self.rt.ledger.world(self.rt.world_id)[1];clock=w["clock"]
+        terminal=s["terminal"]["state"]
+        origin=terminal["clock"];departure=None
+        for e in w.get("neighbor_user_events",[]):
+            if (e.get("operation")=="LEAVE" and e.get("status")=="PERFORMED"
+                    and type(e.get("clock")) is int and origin<=e["clock"]<=clock):
+                origin=e["clock"];departure=e["event_ref"]
+        require(type(target_clock) is int and clock<=target_clock<=clock+MAX_HORIZON,
+                "LIFE_MIXED_TARGET")
+        require(type(ordinary_span) is int and 1<=ordinary_span<=MAX_HORIZON and
+                type(detail_beats) is int and 1<=detail_beats<=24,"LIFE_MIXED_RESOLUTION")
+        catalog=self.config["period_catalog"]
+        require((period_ref is None and not catalog) or
+                (type(period_ref) is str and period_ref in catalog),
+                "LIFE_ORDINARY_EXPLICIT_PERIOD_SOURCE_REQUIRED")
+        resolution={"terminal":terminal["state_hash"],"departure":departure,
+                    "origin":origin,"ordinary_span":ordinary_span,
+                    "detail_beats":detail_beats,"period_ref":period_ref}
+        prior=s.get("absent_mixed_resolution")
+        if prior and (prior["terminal"],prior["departure"])==(resolution["terminal"],departure):
+            require(prior==resolution,"LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE")
+        def work(state):
+            with self.live() as session:
+                out=session.continue_mixed_segment(target_clock,cadence_origin=origin,
+                    ordinary_span=ordinary_span,detail_beats=detail_beats,
+                    period_processes=detached(catalog[period_ref]) if period_ref is not None else [])
+            # A native HOLD remains visible; no loop consumes unresolved
+            # occasions. Resolution identity is recorded with this attempt.
+            state["absent_mixed_resolution"]=resolution
+            if out["segments"] and out["segments"][0]["kind"]=="QUALIFIED_ORDINARY_INTERVAL":
+                require(not out["provider_attempted"],"LIFE_ORDINARY_UNEXPECTED_SEMANTIC_TASK")
+                out["ordinary_realization"]=ordinary_realization(self.rt,out["segments"][0])
+                out["ordinary_realization"]["remote_calls"]=0
+            return {**out,"resolution":detached(resolution)}
+        return self.execute(s,"ABSENT_MIXED_SEGMENT",work)
+
+    def continue_absent_mixed_until(self,target_clock,*,ordinary_span,detail_beats,
+                                    max_segments,period_ref=None):
+        """Bounded continuing operation using the existing owner at each beat.
+
+        Every segment retains its own existing reservation and native CAS.
+        No caller retry, synthetic clock, new model allowance, or forced
+        passage through an unresolved actual obligation. The entire compound
+        operation is serialized with other cooperating operator operations.
+        """
+        require(type(max_segments) is int and 1<=max_segments<=240,
+                "LIFE_MIXED_COMPOUND_SEGMENT_LIMIT")
+        with self.lock():
+            rows=[]
+            for _ in range(max_segments):
+                row=self._absent_mixed_segment_locked(target_clock,ordinary_span=ordinary_span,
+                        detail_beats=detail_beats,period_ref=period_ref)
+                rows.append(row)
+                # A finite one-segment return is an ordinary custody boundary,
+                # not a license to cross a genuine owner hold.
+                if row["status"]=="MODELED_HISTORY_CUT_REACHED":break
+                if row["hold_reason"]!="FINITE_SEGMENT_BUDGET" or not row["segments"]:break
+            last=rows[-1]
+            return {"status":last["status"],"hold_reason":last["hold_reason"],
+                    "initial_modeled_clock":rows[0]["initial_modeled_clock"],
+                    "target_modeled_clock":last["target_modeled_clock"],
+                    "actual_modeled_clock":last["actual_modeled_clock"],
+                    "segments":[q for r in rows for q in r["segments"]],
+                    "provider_attempts":sum(r["provider_attempted"] for r in rows),
+                    "ordinary_realizations":[r["ordinary_realization"] for r in rows
+                                             if "ordinary_realization" in r],
+                    "segment_results":rows,"resolution":last["resolution"],
+                    "not_an_expenditure_grant_or_new_scheduler":True,"grade":GRADE}
 
     def resume_history(self):
         with self.lock():
