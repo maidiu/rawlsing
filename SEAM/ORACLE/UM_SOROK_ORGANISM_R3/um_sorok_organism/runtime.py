@@ -732,6 +732,8 @@ class ConstitutiveRuntime:
                     raise ValueError('POSSIBLE_END_TRIAL_OPERATION_CONFLICT')
             else:
                 action=proposed['action']
+            if 'relational_coenactment_ref' in proposed and requesting_actor is not None:
+                raise ValueError('RELATIONAL_COENACTMENT_NOT_UNADDRESSED_RESPONSE')
             opt=next((o for o in options if o['action']==action),None)
             if opt is None:raise ValueError('MODEL_ATTEMPT_NOT_ACTOR_ELIGIBLE')
             notice_choice=None

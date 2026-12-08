@@ -93,6 +93,31 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
             recorded['situated_practice_opening_choice']={
                 'option_ref':m['option_id'],'source':copy(b),
                 'not_current_permission_or_conscious_reason':True}
+    if 'relational_coenactment_ref' in proposal:
+        from .types import stable_id,copy
+        from .psychodynamics import RELATIONAL_COENACTMENT_OPERATIONS
+        rows=[r for r in chosen[0].get('relational_coenactments',[]) if r['id']==proposal['relational_coenactment_ref']]
+        if (len(rows)!=1 or chosen_action not in RELATIONAL_COENACTMENT_OPERATIONS or selected_projects
+                or chosen[0].get('possible_end_trials')
+                or any(proposal.get(k) is not None for k in ('possible_end_trial_id','project_id','project_ids'))):
+            raise ValueError('OPERATIVE_UNISSUED_RELATIONAL_COENACTMENT')
+        r=rows[0];alts=chosen[0].get('practical_alternatives',[])
+        if (len(alts)!=1 or alts[0].get('option_id')!=r['option_ref'] or proposal.get('practical_option_id')!=r['option_ref']
+                or alts[0].get('project_id') is not None or alts[0].get('binding_status')!='UNATTRIBUTED_OPERATION'
+                or alts[0].get('world_request')!={'operation':chosen_action,'addressed_party_ref':None,'material_object_ref':None}):
+            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT_OPTION')
+        if (r['actor']!=actor_id or r['as_of_clock']!=clock or r['operation']!=chosen_action
+                or r['id']!=stable_id('relational_coenactment',{k:v for k,v in r.items() if k!='id'})
+                or set(r['support_refs'])!=set(chosen[0].get('support_currents',[]))
+                or chosen[0].get('psychodynamic_status')!='ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT'):
+            raise ValueError('OPERATIVE_UNQUALIFIED_RELATIONAL_COENACTMENT')
+        native=provider_grade=='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM'
+        if native and (proposal.get('purpose_selection_grade')!='SOURCEFREE_RELATIONAL_COENACTMENT' or proposal.get('basis')!=[r['id']]):
+            raise ValueError('OPERATIVE_RELATIONAL_COENACTMENT_POLICY_MISMATCH')
+        recorded.update({'policy_path':'OFFLINE_RELATIONAL_COENACTMENT' if native else 'SEMANTIC_EXPLICIT_RELATIONAL_COENACTMENT_NOT_CAUSAL_PROOF',
+                         'recruited_ground_refs_at_choice':copy(r['support_refs']),
+                         'affected_option_refs':[r['option_ref']],'relational_coenactment':copy(r),'not_a_claim_of_complete_motive_resolution':True})
+        return recorded
     # Never grant an external model the internal offline-policy witness simply
     # because it submitted an identically worded selection_grade string.
     if provider_grade!='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM':

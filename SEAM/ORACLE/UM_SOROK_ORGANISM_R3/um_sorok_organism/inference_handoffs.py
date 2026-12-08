@@ -634,6 +634,8 @@ def prompt(profile, task, packet, incumbent):
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
+    if task=="actor_attempt" and any(o.get("relational_coenactments") for o in packet.get("options",[])):
+        incumbent+=("\nRELATIONAL COENACTMENT: use a full native response with action, exact relational_coenactment_ref, and the matching option_ref as practical_option_id; no project, trial, or indexed selection for this choice. Only one current issued joint course; it is not proof of a fused motive, other person's consent, or future effect. Other action or abstention remains valid.")
     if task=="development" and packet.get("historically_possible_coactivation_motifs"):
         incumbent+=("\nHISTORICAL COACTIVATION: choose optional full native ACQUIRE_RELATIONAL_MOTIF (candidate wrapper when indexed), coactivation_basis_ref from issued basis id, motif with source_forms drawn from source_form_refs (2–4), locations [basis.location], cue_terms [], one effect. RELATION_MEDIATION: exact source and distinct target among selected forms, target and mediated_action from direct_target_means, relation and polarity. RECRUIT_FORM: exact target from earlier_direct_associative_targets outside selected sources. No automatic links, motive, memory, or permission; abstain freely.")
     if task=="development" and packet.get("historically_possible_coactivation_revisions"):
@@ -1504,6 +1506,8 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
+    if "relational_coenactment_ref" in response:
+        raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
     if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
         from modern_generation_port_r28 import select_nondeclarative_representation
         if set(response)-{"task","selection","action"} or response.get("action","WAIT")!="WAIT":
