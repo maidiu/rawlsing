@@ -1,0 +1,80 @@
+{
+  "round": "NAHAG_R2_R22_RECEIPT_BRIDGE_AND_RECIPROCAL_RECONCILIATION_20261207",
+  "base_common_head": "e4d4587daa5ac6f0b0fdfac3600ed4d714bde1ed",
+  "predecessor_manifest": "7806148e121f7eb43bafef4bee01158dbb63db65f085d9673462ef1c5a7003aa",
+  "archive_sha256": "6edd211742a7a10b4b062ffe8d9574a7b3dd4fbaed000aa5d8228d0fadc509b7",
+  "native": {
+    "transformation_revisions": 3,
+    "contexts": 1,
+    "new_organization_objects": 9,
+    "edge_versions_reconciled": 17,
+    "previous_held_edges_reconciled": 12,
+    "held_graph_edges": 0,
+    "proposal_transactions": 26,
+    "new_version_count": 29,
+    "new_participant_pins": 151,
+    "negative_refusals": 29,
+    "queries": 5,
+    "integrity": "OK_FK0",
+    "all_prior_versions_participants_cas_14_source_tables_conserved": true,
+    "identities": 272,
+    "distribution": {
+      "joined": 104,
+      "local": 83,
+      "partial": 85
+    },
+    "direct": 3255,
+    "uncompared": 343
+  },
+  "execution": {
+    "scope": "Actual matched detached H51; not C28/C29 joined repair",
+    "source_archive": "2c887abb8e3dac6c7c8fa961076e43306e41642de10502af1f5afbdef993dcd9",
+    "with_runtime_sha256": "85b0e295a59952aa693167de73f4d1fbf2a9eef574fd9a1154f4738cc2bb137c",
+    "without_runtime_sha256": "c4d351bb5e363d1e4c3d0e2d61a4deeac25656e3a22bb2b396bae3049158605f",
+    "initial_digest": "1920f45339164ed45592ca9136acbb1441946da1714e3083d7538fad3168e5ee",
+    "normal_optimized_equal": true,
+    "with_bridge": {
+      "acceptance": 1,
+      "current_cue": 0,
+      "durable_path": 1,
+      "foreign_path": 0,
+      "father": "SING",
+      "neighbor": "SING",
+      "actual": [
+        "father",
+        "neighbor"
+      ],
+      "ledger": true
+    },
+    "without_bridge": {
+      "acceptance": 1,
+      "current_cue": 0,
+      "durable_path": 0,
+      "foreign_path": 0,
+      "father": "WAIT",
+      "neighbor": "SING",
+      "actual": [
+        "neighbor"
+      ],
+      "ledger": true
+    },
+    "c28": {
+      "commit": "d7aae0191f56f4f589b5d828dc7bed716aaf9acf",
+      "run": 47976891557,
+      "job": 147176363922
+    },
+    "c29": {
+      "commit": "c0a08ea74a8b3fb7fb364a2df1cdaf2160ccde93",
+      "run": 47977356180,
+      "job": 147177926576
+    },
+    "owner_notice": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7504974790"
+  },
+  "publication": {
+    "replay": "Two byte-identical local reconstructions",
+    "drive": "SHA256 and size metadata match; full remote byte readback not executed",
+    "carrier": "e277b5f3ad85dedf42462fb78cc8d230ab6e7a73",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "No C28/C29 owner repair or current joint H52 qualification; reconciled graph references are not causal promotions. No adequacy grade promotion. Protected and full paired currentness held."
+}
