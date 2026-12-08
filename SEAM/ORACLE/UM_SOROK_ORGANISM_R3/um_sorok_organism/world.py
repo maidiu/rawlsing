@@ -341,6 +341,33 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='addressed_ordinary_occasion_offer':
+        from .ordinary_occasions import history as occasion_history
+        ps,offers,accepted,closed,_=occasion_history(world)
+        o=offers.get(cue.get('ordinary_occasion_offer_ref'))
+        channels=recursive_encounter_channels(world,actor['id'],source,location)
+        if (o is None or o['id'] in accepted or o['id'] in closed or actor['id']!=o['other']
+            or cue.get('private_to')!=actor['id'] or o['actor']!=source or o['clock']!=cue['clock']
+            or actor['body']['language']<.35 or cue.get('modality')!='auditory'
+            or (channels is not None and not(channels['audible'] and channels['visible']))
+            or world['positions'].get(source)!=location or o['site']!=location
+            or cue.get('occasion_terms')!={k:o[k] for k in ('activity','start','end')}):return None
+        matches=[e for e in world.get('public_history',[]) if e.get('ordinary_occasion_ref')==o['id'] and e.get('occasion_offer_cue_ref')==cue['id']]
+        if len(matches)!=1:return None
+    if cue.get('kind')=='addressed_ordinary_occasion_response':
+        from .ordinary_occasions import history as occasion_history,ACCEPT,DECLINE
+        _,offers,accepted,closed,_=occasion_history(world)
+        ref=cue.get('ordinary_occasion_offer_ref');o=offers.get(ref)
+        response=accepted.get(ref) if cue.get('occasion_response')==ACCEPT else closed.get(ref)
+        channels=recursive_encounter_channels(world,actor['id'],source,location)
+        if (o is None or response is None or response['operation'] not in (ACCEPT,DECLINE)
+            or response['operation']!=cue.get('occasion_response') or response['id']!=cue.get('ordinary_occasion_response_ref')
+            or actor['id']!=o['actor'] or cue.get('private_to')!=actor['id'] or o['other']!=source
+            or response['clock']!=cue['clock'] or actor['body']['language']<.35 or cue.get('modality')!='auditory'
+            or (channels is not None and not(channels['audible'] and channels['visible']))
+            or world['positions'].get(source)!=location or o['site']!=location):return None
+        matches=[e for e in world.get('public_history',[]) if e.get('ordinary_occasion_ref')==response['id'] and e.get('occasion_response_cue_ref')==cue['id']]
+        if len(matches)!=1:return None
     if cue.get('kind')=='addressed_object_title_offer':
         # The actual terms sign is scoped to its particular intended recipient,
         # not an institutional audit or automatic acceptance/comprehension.
@@ -804,7 +831,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if attempt.intention=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' else None)
     # Structural conditions bite where the world attempts an operation, not
     # as identity scores preloaded into a psychological selector.
-    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=attempt.object_ref,recipient_ref=target)
+    from .ordinary_occasions import gate_object_ref as occasion_gate_object_ref
+    material_gate=evaluate_material_conjunction(world,aid,loc,attempt.action,object_ref=occasion_gate_object_ref(world,attempt),recipient_ref=target)
     if material_gate['readset']:
         world.setdefault('material_gate_audit',[]).append({
             'clock':world['clock']+1,'actor':aid,
@@ -834,6 +862,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     residential_receipt=None
     title_receipt=None
     product_terminal_receipt=None
+    occasion_receipt=None
+    from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,bound_activity,settle_action as settle_occasion
     bodily_support_receipt=None
     dependent_care_receipt=None
     if partner_attempt:
@@ -870,6 +900,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action in ('EAT','BUY_FOOD','WORK','REPAIR') and loc not in world['sites']:
         # No phantom production on detached dict returned by _site().
         status='BLOCKED';output='UNKNOWN_MATERIAL_SITE'
+    elif attempt.action in OCCASION_OPERATIONS or bound_activity(world,attempt):
+        if partner_attempt is not None or ensemble_attempts or human_vocal is not None:
+            raise ValueError('OCCASION_SEPARATE_ACTOR_CONDUCT_REQUIRED')
+        occasion_receipt=settle_occasion(world,actors,attempt,loc)
+        status=occasion_receipt['status'];output=occasion_receipt['outcome']
     elif attempt.action=='USE_BODILY_SUPPORT':
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
@@ -1505,6 +1540,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
+    if occasion_receipt is not None and status=='PERFORMED':
+        event_summary['ordinary_occasion_ref']=occasion_receipt['receipt_ref']
+        event_summary['ordinary_occasion_site']=loc
     if product_terminal_receipt is not None and status=='PERFORMED':event_summary['ordinary_terminal_ref']=product_terminal_receipt['receipt_ref']
     if title_receipt is not None and status=='PERFORMED':event_summary['ordinary_title_act_ref']=title_receipt['receipt_ref']
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
@@ -1588,6 +1626,19 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         transfer_sign['human_offer_event_ref']=human_vocal['user_event_ref']
         event_summary['human_food_transfer_cue_ref']=transfer_sign['id']
         public_event['human_food_transfer_cue_ref']=transfer_sign['id']
+    if attempt.action=='OFFER_ORDINARY_OCCASION' and occasion_receipt is not None and status=='PERFORMED':
+        row=world['ordinary_occasion_history'][-1]
+        terms=add_cue(world,'addressed_ordinary_occasion_offer',['ordinary_occasion_offer'],location=loc,
+            modality='auditory',private_to=target,source_actor=aid,description='An invitation to an ordinary occasion.',
+            lasting_ticks=0)
+        terms.update(ordinary_occasion_offer_ref=row['id'],occasion_terms={k:row[k] for k in ('activity','start','end')})
+        event_summary['occasion_offer_cue_ref']=terms['id'];public_event['occasion_offer_cue_ref']=terms['id']
+    if attempt.action in ('ACCEPT_ORDINARY_OCCASION','DECLINE_ORDINARY_OCCASION') and occasion_receipt is not None and status=='PERFORMED':
+        row=next(x for x in world['ordinary_occasion_history'] if x['id']==occasion_receipt['receipt_ref'])
+        response=add_cue(world,'addressed_ordinary_occasion_response',['ordinary_occasion_response'],location=loc,
+            modality='auditory',private_to=target,source_actor=aid,description='A response to an ordinary invitation.')
+        response.update(ordinary_occasion_offer_ref=row['offer_ref'],ordinary_occasion_response_ref=row['id'],occasion_response=row['operation'])
+        event_summary['occasion_response_cue_ref']=response['id'];public_event['occasion_response_cue_ref']=response['id']
     if attempt.action=='OFFER_OBJECT_TITLE' and title_receipt is not None and status=='PERFORMED':
         row=world['material_objects'][attempt.object_ref]['ordinary_title_history'][-1]
         terms=add_cue(world,'addressed_object_title_offer',['object_title_offer'],location=loc,

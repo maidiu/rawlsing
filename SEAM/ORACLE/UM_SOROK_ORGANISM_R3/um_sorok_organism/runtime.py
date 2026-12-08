@@ -12,6 +12,7 @@ from .storage import ResearchLedger
 from .constitution import materialize, actor_access, compose
 from .material_objects import ARTIFACT_LOAN_ACTIONS, ORDINARY_OBJECT_ACTIONS
 from .material_succession import OPERATIONS as TITLE_OPERATIONS
+from .material_afterlife import RECYCLE
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
@@ -777,6 +778,10 @@ class ConstitutiveRuntime:
                     or selected_refs or requesting_actor is not None or trial_choice is not None
                     or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE'):
                 raise ValueError('TITLE_EXACT_ACTOR_OPTION_REQUIRED')
+            if action==RECYCLE and (option_id is None or selected_alternative is None
+                    or selected_refs or requesting_actor is not None or trial_choice is not None
+                    or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_OBJECT_RECOVERY_COURSE'):
+                raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
             plural_courses=[]
             if len(selected_refs)>1 and action in ('CARE','FEED'):
                 for pid in selected_refs:
@@ -961,6 +966,9 @@ class ConstitutiveRuntime:
                 practical['selected_title_course']={k:copy(selected_alternative[k])
                     for k in ('option_id','binding_status','qualified_own_source_cue_ref','offered_price')
                     if k in selected_alternative}
+            if action==RECYCLE:
+                practical['selected_recovery_course']={k:copy(selected_alternative[k])
+                    for k in ('option_id','binding_status','opportunity_ref')}
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
@@ -1103,6 +1111,8 @@ class ConstitutiveRuntime:
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in TITLE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and attempt.action==RECYCLE and (target is not None or object_ref is not None):
+            raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and attempt.action in ('CARE','FEED') and target is not None
@@ -1215,6 +1225,8 @@ class ConstitutiveRuntime:
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in TITLE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and principal.action==RECYCLE and (target is not None or object_ref is not None):
+            raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and principal.action in ('CARE','FEED') and target is not None
@@ -1972,6 +1984,7 @@ class ConstitutiveRuntime:
             expression_access['own_practical_selection'].pop('selected_self_meal_source_option_ref',None)
             expression_access['own_practical_selection'].pop('selected_meeting',None)
             expression_access['own_practical_selection'].pop('selected_title_course',None)
+            expression_access['own_practical_selection'].pop('selected_recovery_course',None)
             expression_access['own_practical_selection'].pop('private_rehearsal',None)
             if (expression_access['own_practical_selection'].get('possible_end_trial') or {}).get('private_rehearsal_ref'):
                 expression_access['own_practical_selection'].pop('possible_end_trial',None)
