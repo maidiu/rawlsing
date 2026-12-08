@@ -171,6 +171,7 @@ jobs:
                                                       python $opt -m unittest -v test_h63_m2_actual_care_departure test_h64_m2_paid_dependent_care test_h65_m2_care_livelihood_pool h66_detached_m1_consumer test_h67_m2_own_care_statement test_h68_m2_renewed_dependent_care test_h69_m2_continuous_actual_care test_h70_m2_supplemental_guardian_care test_h71_m2_care_time_statement
                                                       if [ "$GITHUB_REF_NAME" = 'agent/convergence-c54-joint-acquired-material-means-20261208-r1' ]; then
                                                         python $opt -m unittest -v test_inference_dependent_material_means test_inference_handoffs_r1 test_inference_joint_historical_ingredients test_inference_reproduced_material_means test_inference_situated_material_means
+                                                        python $opt -m unittest -v test_convergence_c54_reciprocal_material_life
                                                       fi
                                                     fi
                                                   fi

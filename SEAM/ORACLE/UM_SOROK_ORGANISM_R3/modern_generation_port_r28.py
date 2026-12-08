@@ -568,10 +568,40 @@ def current_received_care_offer(packet,rule,actor,rows):
     # duplicate/competing personally received offers unresolved.
     if len(received)!=1:return []
     cue=received[0]
-    return [o for o in rows if o.get("grounds_status")=="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
-            and o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS"
-            and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
-            and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
+    # H66 project-free terms and the inherited named course are distinct
+    # actual local alternatives; neither establishes payment or performance.
+    from um_sorok_organism.types import stable_id
+    out=[]
+    for o in rows:
+        if (o.get("grounds_status")!="ACTOR_LOCAL_DEPENDENT_CARE_COURSE"
+                or o.get("world_request",{}).get("material_object_ref")!=cue["dependent_care_offer_ref"]
+                or o.get("world_request",{}).get("addressed_party_ref")!=cue["source_actor"]):
+            continue
+        if o.get("binding_status")=="OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS":
+            out.append(o)
+            continue
+        if o.get("binding_status")!="RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING":continue
+        access=packet.get("accessible",{});clock=access.get("world_clock");op=rule["action"]
+        terms=cue.get("care_offer_terms");issued=packet.get("practical_options",[])
+        if (packet.get("actor",{}).get("id")!=actor or access.get("actor")!=actor
+                or type(clock) is not int or o.get("actor")!=actor or o.get("as_of_clock")!=clock
+                or type(cue.get("clock")) is not int or cue["clock"]>clock
+                or cue.get("location")!=access.get("location") or type(terms) is not dict
+                or type(terms.get("offer_until")) is not int or clock>=terms["offer_until"]
+                or terms.get("funding_or_future_care_not_guaranteed") is not True
+                or o.get("operation")!=op or o.get("project_id") is not None
+                or o.get("not_actor_self_account") is not True or o.get("not_world_outcome") is not True
+                or o.get("care_offer_terms")!=terms or o.get("care_offer_cue_ref")!=cue.get("id")
+                or o.get("care_child_ref")!=cue.get("care_child_ref") or not text(cue.get("id"),512)
+                or o.get("world_request")!={"operation":op,"addressed_party_ref":cue["source_actor"],
+                                          "material_object_ref":cue["dependent_care_offer_ref"]}
+                or o.get("option_id")!=stable_id("received_care_option",{"actor":actor,"clock":clock,
+                                             "operation":op,"cue":cue["id"]})
+                or type(issued) is not list
+                or sum(type(q) is dict and q.get("option_id")==o.get("option_id") for q in issued)!=1):
+            continue
+        out.append(o)
+    return out
 
 def current_bodily_support_options(packet,actor,rows):
     """Bind the actual local material alternative, not a predicted bodily effect."""
