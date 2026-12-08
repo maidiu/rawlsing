@@ -45,7 +45,7 @@ class HeuristicSemanticProvider:
             # The sourcefree fallback must not dispose of a historically
             # particular object merely because disposal is permitted.
             possibilities=[q for q in packet.get('options',[])
-                if q['action']!='RECYCLE_OBJECT' and q['action'] not in OCCASION_OPERATIONS]
+                if q['action'] not in ('RECYCLE_OBJECT','USE_BODILY_SUPPORT') and q['action'] not in OCCASION_OPERATIONS]
             # The generic fallback may sing or rest, but must not consent to
             # or enact a particular finite arrangement merely because it exists.
             for i,q in enumerate(possibilities):

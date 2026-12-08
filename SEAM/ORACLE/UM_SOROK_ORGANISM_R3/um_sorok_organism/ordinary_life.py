@@ -200,6 +200,8 @@ def passage(world,actors,days,processes=None):
        **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
        **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}
           if allocation_receipt.get('food_production_period_refs') else {}),
+       **({'recovery_production_period_refs':allocation_receipt['recovery_production_period_refs']}
+          if allocation_receipt.get('recovery_production_period_refs') else {}),
        'material_feeding_period_refs':allocation_receipt[
            'material_feeding_period_refs'],
        'material_feeding_shortfall_refs':allocation_receipt[
