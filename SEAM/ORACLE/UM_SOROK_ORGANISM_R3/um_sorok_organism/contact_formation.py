@@ -14,7 +14,7 @@ def _one(rows):return rows[0] if len(rows)==1 else None
 
 def _standing_pair(owner,contact,orientation,t,site,quality,*,current_event=None,current_experience=None):
     a=_get(owner,'id',_get(owner,'actor'));paths=_get(owner,'evidence_paths',[]);parts=_get(owner,'participation_history',[]);eps=_get(owner,'lived_genesis_episodes',[])
-    origin=_one([p for p in paths if p.get('own_action')=='RECEIVED_CARE' and contact in p.get('received_cue_refs',[])])
+    origin=_one([p for p in paths if p.get('own_action') in ('RECEIVED_CARE','SIGNAL') and contact in p.get('received_cue_refs',[])])
     own=_one([p for p in paths if p.get('own_action')=='ORIENT' and orientation in p.get('received_cue_refs',[])])
     if not origin or not own or origin['event']==own['event']:return None
     if current_event is not None and (own['event'],own['experience_ref'])!=(current_event,current_experience):return None
@@ -26,7 +26,8 @@ def _standing_pair(owner,contact,orientation,t,site,quality,*,current_event=None
             and x.get('experienced_clock')==clock and x.get('own_attempted_operation')==op and x.get('own_status')==status and ref in x.get('received_cue_refs',[])])
         if not r or r['id']!=stable_id('participation',{'actor':a,'event':path['event'],'experience':path['experience_ref'],'operation':op}):return None
         return r
-    received=match(origin,t-1,None,'OBSERVED',contact);performed=match(own,t,'ORIENT','PERFORMED',orientation)
+    origin_operation='SIGNAL' if origin['own_action']=='SIGNAL' else None
+    received=match(origin,t-1,origin_operation,'PERFORMED' if origin_operation else 'OBSERVED',contact);performed=match(own,t,'ORIENT','PERFORMED',orientation)
     if not received or received.get('felt_effect_grade')!='SOMATIC_CARE_CANDIDATE' or not performed:return None
     def episode(path,clock,ref,kind,source):
         e=_one([x for x in eps if x.get('actor')==a and x.get('event_ref')==path['event'] and x.get('experience_ref')==path['experience_ref']
@@ -35,12 +36,18 @@ def _standing_pair(owner,contact,orientation,t,site,quality,*,current_event=None
         if not e or e['id']!=stable_id('personally_lived_genesis_episode',{'actor':a,'event':path['event'],'experience':path['experience_ref']}):return None
         return e
     e0=episode(origin,t-1,contact,'care_bodily_contact',None);e1=episode(own,t,orientation,'performed_orient',a)
-    if not e0 or not e1 or e0.get('actor_felt_attempt') is not None or e1.get('actor_felt_attempt')!='ORIENT' or e1.get('selected_practical_option_ref')!=option:return None
+    if not e0 or not e1 or e0.get('actor_felt_attempt')!=origin_operation or e1.get('actor_felt_attempt')!='ORIENT' or e1.get('selected_practical_option_ref')!=option:return None
+    if origin_operation:
+        signal_option=e0.get('selected_practical_option_ref')
+        if (not isinstance(signal_option,str) or origin.get('practical_option_ref')!=signal_option
+            or e0.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or e0.get('unfinished_own_activity') or not e0.get('received_relief')):return None
     basis={'actor':a,'site':site,'clock':t,'contact_quality':quality,'contact_cue_ref':contact,'orientation_cue_ref':orientation,
         'contact_episode_ref':e0['id'],'orientation_episode_ref':e1['id'],'contact_event_ref':origin['event'],'orientation_event_ref':own['event'],
         'contact_experience_ref':origin['experience_ref'],'orientation_experience_ref':own['experience_ref'],
         'contact_participation_ref':received['id'],'orientation_participation_ref':performed['id'],
         'selected_orientation_option_ref':option,'source_identity_not_established':True,'not_a_conscious_self_account':True}
+    if origin_operation:basis['own_signal_option_ref']=signal_option
     basis['id']=stable_id('contact_formation_basis',basis);return basis
 
 
