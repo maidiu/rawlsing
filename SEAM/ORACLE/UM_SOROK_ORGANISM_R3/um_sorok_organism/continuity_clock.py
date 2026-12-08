@@ -6,7 +6,7 @@ chooses the action. This does not invent unperformed micro-events, pretend a
 scheduling threshold was an experienced violation, or close other actors'
 rights. The actual runtime/world owners still author their own transactions.
 """
-from .types import GRADE, stable_id, copy
+from .types import GRADE, stable_id, copy, digest
 from .material_conjunction import next_material_gate_discontinuity, reproduction_settlement_limits
 
 MAX_HORIZON=3650
@@ -403,6 +403,45 @@ def record_actor_opportunity(world, obligation, actor, operation, status):
     obligation['last_opportunity_clock']=now
     obligation.setdefault('opportunity_history',[]).append(record)
     return record['id']
+
+def pending_opportunity_consumed(world,boundary,result,event):
+    """H53: actual opportunity consumed, not an inference of fulfillment.
+
+    Bind the existing bounded reoffer record to the exact committed actor
+    transition. A promise may remain pending after independent WAIT,
+    refusal or obstruction; no immediate replay or premature stop follows.
+    """
+    rows=[x for x in world.get('scheduled_obligations',[]) if x.get('id')==boundary.get('source_ref')]
+    if len(rows)!=1:return False
+    row=rows[0]
+    if row.get('status')!='PENDING':return True
+    a=boundary.get('actor');now=world['clock']
+    if (type(a) is not str or row.get('responsible_actor')!=a or result.get('actor')!=a
+            or row.get('last_opportunity_clock')!=now
+            or boundary.get('at')!=now-1 or row.get('due_clock')!=boundary.get('due_clock')):return False
+    expected=stable_id('obligation_opportunity',{'world':world['id'],'source':row['id'],'actor':a,'clock':now})
+    matches=[q for q in row.get('opportunity_history',[]) if q.get('clock')==now or q.get('id')==expected]
+    if len(matches)!=1:return False
+    q=matches[0]
+    if (q.get('id')!=expected or q.get('clock')!=now or q.get('actor')!=a
+            or type(result.get('attempted_operation')) is not str
+            or q.get('attempted_operation')!=result['attempted_operation']
+            or q.get('status') not in ('PERFORMED','PARTIAL','BLOCKED','REFUSED')
+            or q.get('obligation_status_after')!='PENDING'
+            or q.get('no_knowledge_consent_or_fulfillment_inferred') is not True
+            or q.get('grade')!=GRADE):return False
+    # Exact current transaction, not a caller's story about an earlier beat.
+    if (not isinstance(event,dict) or event.get('id')!=result.get('high_resolution_actor_event')
+            or event.get('world_id')!=world['id'] or event.get('actor_id')!=a
+            or event.get('kind')!='ACTOR_LIFE_TRANSITION' or event.get('clock')!=now):return False
+    env=event.get('envelope') or {};payload=env.get('payload') or {};actual=payload.get('actual') or {}
+    if (env.get('world_digest')!=digest(world) or payload.get('actor_selection_grade')=='INJECTED_NOT_NATIVE_ACTOR_CHOICE'
+            or actual.get('obligation_opportunity_ref')!=expected
+            or actual.get('actor')!=a or actual.get('action')!=q['attempted_operation']
+            or actual.get('clock')!=now or actual.get('status')!=q['status']):return False
+    try:return _opportunity_clock(row,now)>now
+    except ValueError:return False
+
 
 def next_discontinuity(world, actors, horizon):
     if type(horizon) is not int or not 1<=horizon<=MAX_HORIZON:
@@ -894,11 +933,11 @@ def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
             if not row['receipt']:raise ValueError('MIXED_HISTORY_DUE_OWNER_NO_RECEIPT')
             entries.append(row)
             if after!=clock+1:raise ValueError('MIXED_HISTORY_DETAIL_CLOCK_CONTRADICTION')
-            # Stop at an unresolved due act rather than making an actor repeat
-            # the same occasion forever. Prior real progress remains committed.
-            if any(x.get('id')==row['source_ref'] and x.get('status')=='PENDING'
-                   for x in read().get('scheduled_obligations',[])):
-                reason='DUE_OBLIGATION_STILL_UNRESOLVED';break
+            # A lawful independent act can consume this opportunity without
+            # discharging the obligation. Continue only when exact committed
+            # evidence qualifies its subsequent bounded reoffer.
+            if not pending_opportunity_consumed(read(),boundary,result,runtime.ledger.latest_event()):
+                reason='DUE_OBLIGATION_OPPORTUNITY_NOT_QUALIFIED';break
         elif position>=ordinary_span:
             # H44: reset of counts at each short detail window can repeatedly
             # exclude the same people. Read committed opportunities across a
