@@ -900,7 +900,16 @@ def continue_mixed_history(runtime,target_clock,*,cadence_origin=0,
                    for x in read().get('scheduled_obligations',[])):
                 reason='DUE_OBLIGATION_STILL_UNRESOLVED';break
         elif position>=ordinary_span:
-            counts=runtime.ledger.actor_life_counts_after(runtime.world_id,detail_start,clock)
+            # H44: reset of counts at each short detail window can repeatedly
+            # exclude the same people. Read committed opportunities across a
+            # bounded preceding horizon, not a new cursor or invented acts.
+            # Approximately two roster passes of detail capacity remain in
+            # scope; old privilege/deprivation does not become infinite debt.
+            # Present eligibility and the independent due-event owner remain
+            # unchanged. Counts are opportunities, never motives or need.
+            history_cycles=max(2,(2*len(actors)+detail_beats-1)//detail_beats)
+            count_origin=max(cadence_origin,detail_start-history_cycles*cycle)
+            counts=runtime.ledger.actor_life_counts_after(runtime.world_id,count_origin,clock)
             choice=choose_next_actor(world,actors,counts)
             if choice is None:reason='NO_SITUATED_ACTOR';break
             result=runtime.step(choice['actor'])
