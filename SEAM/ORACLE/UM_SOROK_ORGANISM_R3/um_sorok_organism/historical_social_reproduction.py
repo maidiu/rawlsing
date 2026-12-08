@@ -503,7 +503,7 @@ def _care(world,actors,proc,start,days,*,reserve=None):
     return row
 
 
-def _plan_wages(world, processes, start, days):
+def _plan_wages(world, processes, start, days, *, additional_claims=()):
     """Settle simultaneous coarse claims against each employer's finite cash.
 
     Reuse the existing scarce-claim allocator at five decimal places.
@@ -529,6 +529,9 @@ def _plan_wages(world, processes, start, days):
                'worker':a,'controller':controller,'source_ref':proc['source_ref'],
                'regime_ref':regime['id'] if regime else None}
         pools.setdefault(controller,[]).append(claim)
+    for claim in additional_claims:
+        if claim['id'] in seen:raise ValueError('HISTORICAL_TIME_DUPLICATE_CASH_CLAIM')
+        seen.add(claim['id']);pools.setdefault(claim['controller'],[]).append(claim)
     planned={}
     for controller,claims in sorted(pools.items()):
         cash=_cash_amount(world['accounts'].get(controller,0),'AGGREGATE_EMPLOYER_BALANCE')
@@ -639,13 +642,15 @@ def apply_period_allocation(world,actors,allocation):
         raise ValueError('HISTORICAL_TIME_DUPLICATE_SETTLEMENT')
     care=[];wages=[];practice_loads=[];project_loads=[];lived_practice_by_actor={}
     opening_cash=copy(world['accounts'])
-    wage_plan=_plan_wages(world,allocation['qualified'],start,days)
     supplemental=plan_supplemental_feeding(world,actors,allocation)
     reserve=plan_reserve(world,actors,allocation,supplemental=supplemental)
+    from .care_compensation import plan_period_claims,settle_period
+    wage_plan=_plan_wages(world,allocation['qualified'],start,days,additional_claims=plan_period_claims(world,allocation,reserve))
     # Stable processing is not a claim about historical chronological order.
     for proc in sorted(allocation['qualified'],key=claim_key):
         if proc['kind']=='QUALIFIED_REPRODUCTIVE_CARE':
-            care.append(_care(world,actors,proc,start,days,reserve=reserve))
+            row=_care(world,actors,proc,start,days,reserve=reserve);care.append(row)
+            settle_period(world,row,wage_plan.get(row['id']))
         elif proc['kind']=='QUALIFIED_WAGE_LABOR':
             wages.append(_work(world,actors,proc,start,days,wage_plan,reserve=reserve))
         elif proc.get('practice_project_ref') is not None:
@@ -720,6 +725,7 @@ def apply_period_allocation(world,actors,allocation):
         'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
+        **({'care_compensation_period_refs':[x['care_compensation']['id'] for x in care if 'care_compensation' in x]} if any('care_compensation' in x for x in care) else {}),
         'wage_period_refs':[x['id'] for x in wages],
         **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
         **({'food_production_period_refs':production_refs} if production_refs else {}),
