@@ -1,5 +1,16 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+## NAHAG R25–R30 — scoped constructional receiving (2026-12-08)
+
+[Machine round](CIC_PARTITIONS/refinement_rounds/CIC-CONSTRUCTION-RECEIVING-NAHAG-R25-R30-20261208.json) · [exact R30 native frontier](https://github.com/maidiu/rawlsing/blob/aa43486923807108c5401b7cb9102024b511d566/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/CURRENT_FRONTIER_A.md). 13 existing criteria in four partitions annotated; 155 rounds. All prior 58 obligations/191 criteria, 211 observations/786 links/58 events and primary grades conserved. Exact six published receipts read; native 272/104 joined/83 local/85 partial and 3255 direct/343 uncompared unchanged. No full DB or runtime reexecution; exhaustive R13–24 version receiving remains open.
+
+- Historically produced means: R27/LGE01 and detached LGE02–13 distinguish acquired exercise, particular speakers and renewed demonstrations, suspension without loss of standing, new independent object and later actual trial/uptake. Preserve post-takeup ancestry and general live residuals.
+- Reconstitution: R29 actual attributed detached 360-day continuity and C08/C09 controlled relation revision, nondeclarative recursive affect and later changed object action; positive determination is not merely qualification/admission or heuristic choice.
+- Independent material and social life: R25–26 particular receipt/object work; C30 actual hosted green; R28–30 actual attributed produced recovery, labor, finite material cost and independently received care; H63–71 releases mobility/time without automatic reallocation. C31 exact hosted green, C32–34 adverse; C52 and #1524 later candidate, not qualified.
+- Historically sustainable economy: R29 retained proof checks 456→30, IE 1955→1557 counted standing calls; not measured provider saving. C09 31/35 raw over-cap developmental packets with lossless projected bodies below threshold; actual raw refusal, no bypass. Different-operation 5053B vs 134843B not equivalent. Determine raw/wire/capture contract and adequate actual generation.
+
+Earlier staged HOME/PROGRAMMA incorporation holds superseded at candidate heads ee5c5c3d/c42e35cc/4f99b82c. OATH guard passed; inherited exact product-question positioning defect remains until corrected successor qualification. [Permanent corrective](https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7507410043). Continue actual HOME-local/paired receiving; no new grade, engineering or protected grant, no assessment restart.
+
 2026-12-07. Replaceable checkpoint, not authority. Exact previous complete history: [frontier at 6015536e](https://github.com/maidiu/rawlsing/blob/6015536ef70860d780ada9b5e5d2b41e53757619/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CURRENT_FRONTIER_G4_A.md); all prior partitions/ledger and Git history conserved.
 
 ## Actual published work
