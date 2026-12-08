@@ -186,3 +186,27 @@ def received_course_history(world,actor,site,source_ref):
     for r in sorted(rows,key=lambda q:(q['inspected_at_clock'],q['statement_cue_ref'])):
         unique[r['course']['elected_course_ref']]=r
     return sorted(unique.values(),key=lambda q:(q['course']['end_clock'],q['course']['elected_course_ref']))[-8:]
+
+
+def statement_desk_alternatives(constitution,access):
+    """Presence only: no access to the private record before chosen inquiry."""
+    from .organism import eligible
+    a=constitution.actor;now=access.world_clock;site=access.location;ref=notice_ref(site)
+    if (a!=access.actor or now!=constitution.clock or constitution.body['language']<.35
+        or not eligible(constitution.body,'INSPECT')[0]):return []
+    rows=[c for c in access.cues if c.get('kind')=='public_notice_visible'
+          and c.get('public_notice_ref')==ref and c.get('clock')==now and c.get('location')==site
+          and c.get('id')=='public_notice_visible:'+ref+':'+str(now) and c.get('modality')=='visual'
+          and c.get('public_content_not_yet_experienced') is True]
+    if len(rows)!=1:return []
+    c=rows[0]
+    return [{'option_id':stable_id('own_course_statement_inspection',{'actor':a,'clock':now,'presence':c['id']}),
+        'actor':a,'as_of_clock':now,'operation':'INSPECT','project_id':None,
+        'grounds_status':'ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK','binding_status':'PRESENT_DESK_NOT_PRIVATE_CONTENT',
+        'notice_presence_ref':c['id'],'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref},
+        'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+        'not_actor_self_account':True,'not_world_outcome':True}]
+
+
+def is_statement_desk(world,ref):
+    return type(ref) is str and any(_desk(world,s)==ref for s in world['sites'])
