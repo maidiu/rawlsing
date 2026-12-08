@@ -132,6 +132,11 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
         release_choice=raw.get('contingent_on_guardian_release',False)
+        election_ref=None
+        if 'release_course_option_ref' in raw:
+            from .release_course_election import qualify_release_course_election
+            election_ref=qualify_release_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='release_course_option_ref'}
         if 'contingent_on_guardian_release' in raw:
             from .released_care_time import course_slot
             if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND,PROVISION_KIND)
@@ -375,7 +380,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 fraction_by_actor[supporter]=(
                     fraction_by_actor.get(supporter,0.)+hours*fraction)
         if release_choice:
-            contingent.append((i,{**raw,'contingent_on_guardian_release':True},lived_source,hours*fraction));continue
+            contingent.append((i,{**raw,'contingent_on_guardian_release':True,**({'release_course_option_ref':election_ref} if election_ref else {})},lived_source,hours*fraction));continue
         normalized.append(copy(raw))
         claims.append((i,raw,lived_source,hours*fraction))
         fraction_by_actor[a]=fraction_by_actor.get(a,0.)+hours*fraction

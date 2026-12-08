@@ -34,6 +34,7 @@ def _row(proc,releases,start,days,group=None):
          'gross_released_hours':float(available),'explicit_course_hours':float(amount),
          'unused_released_hours':float(available-total),'not_individual_daily_acts_or_automatic_reallocation':True,'grade':GRADE}
     if len(group)>1:row.update(coallocated_course_claim_refs=sorted(claim_key(p) for p in group),total_explicit_course_hours=float(total))
+    if proc.get('release_course_option_ref'):row['release_course_option_ref']=proc['release_course_option_ref']
     row['id']=stable_id('guardian_release_time_use',row);return row
 
 
