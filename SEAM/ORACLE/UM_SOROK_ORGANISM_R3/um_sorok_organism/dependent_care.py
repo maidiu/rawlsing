@@ -167,12 +167,14 @@ def settle_care_arrangement(world,actors,attempt,location):
        'actor':a,'guardian':guardian,'provider':provider,'child':child,'location':location,
        'actual_attempt_authority':attempt.intention,'not_actual_care_or_child_assent':True,'grade':GRADE,**fields}
     r['id']=stable_id('dependent_care',r);world.setdefault('dependent_care_history',[]).append(r)
+    cue_ref=None
     if op=='OFFER_DEPENDENT_CARE':
         from .world import add_cue
         sign=add_cue(world,'dependent_care_offer',['dependent_care_offer','proposed_care'],location,
             'auditory','A particular care arrangement is offered.',a,provider,clock_offset=1,lasting_ticks=1)
-        sign.update(dependent_care_offer_ref=r['id'],care_child_ref=child,care_program_ref=p['id'])
-    return {'status':'PERFORMED','outcome':op+'_PERFORMED','receipt_ref':r['id']}
+        sign.update(dependent_care_offer_ref=r['id'],care_child_ref=child,care_program_ref=p['id'],care_offer_terms=offer_terms(world,p,r))
+        cue_ref=sign['id']
+    return {'status':'PERFORMED','outcome':op+'_PERFORMED','receipt_ref':r['id'],**({'offer_cue_ref':cue_ref} if cue_ref else {})}
 
 
 def care_arrangement_alternatives(world,actor,access,option):
@@ -210,3 +212,55 @@ def care_arrangement_alternatives(world,actor,access,option):
             out.append(row)
     return out[:24]
 
+
+
+def offer_terms(world,program,offer):
+    from .care_compensation import contract
+    c=contract(world,program)
+    return {'offer_until':offer['offer_until'],'maximum_grant_duration':program['duration'],
+        'care_site':program['site'],'permitted_destinations':copy(program['permitted_destinations']),
+        'compensation':copy(c) if c is not None else None,'funding_or_future_care_not_guaranteed':True}
+
+
+def qualified_offer_sign(world,actor,cue,location):
+    """Exact addressed terms, not private institutional resources or uptake."""
+    from .world import recursive_encounter_channels
+    ps,os,_,closed,_=history(world);a=actor['id'];o=os.get(cue.get('dependent_care_offer_ref'))
+    if (o is None or o['id'] in closed or o['provider']!=a or cue.get('private_to')!=a
+            or cue.get('source_actor')!=o['guardian'] or cue.get('clock')!=o['clock']
+            or cue.get('modality')!='auditory' or cue.get('location')!=location
+            or not o['clock']<=world['clock']<o['offer_until'] or actor['body']['language']<.35
+            or world['positions'].get(o['guardian'])!=location or o['location']!=location
+            or cue.get('care_child_ref')!=o['child'] or cue.get('care_program_ref')!=o['program']):return False
+    channels=recursive_encounter_channels(world,a,o['guardian'],location)
+    if channels is not None and not(channels['visible'] and channels['audible']):return False
+    ev=[e for e in world.get('public_history',[]) if e.get('action')=='OFFER_DEPENDENT_CARE' and e.get('status')=='PERFORMED' and e.get('clock')==o['clock'] and e.get('actor')==o['guardian'] and e.get('target')==a and e.get('object_ref')==o['child']]
+    if len(ev)!=1:return False
+    # Historical unpriced signs remain usable by their existing named-course
+    # consumer, but cannot acquire new terms or project-free standing.
+    if 'dependent_care_offer_cue_ref' not in ev[0]:return 'care_offer_terms' not in cue
+    return ev[0]['dependent_care_offer_cue_ref']==cue['id'] and cue.get('care_offer_terms')==offer_terms(world,ps[o['program']],o)
+
+
+def received_care_offer_alternatives(world,actor,access,operation):
+    """An independently situated invitation can precede any care project."""
+    from .organism import eligible
+    a=actor['id'];now=world['clock'];loc=access.location
+    if (operation not in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE') or actor['role']!='adult'
+            or a!=access.actor or now!=access.world_clock or not eligible(actor['body'],operation)[0]):return []
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'};out=[];seen=set()
+    for cue in access.cues:
+        if (cue.get('kind')!='dependent_care_offer' or 'care_offer_terms' not in cue or
+                cue.get('source_actor') not in present or cue.get('care_child_ref') not in present
+                or not qualified_offer_sign(world,actor,cue,loc)):continue
+        ref=cue['dependent_care_offer_ref']
+        if ref in seen:continue
+        seen.add(ref)
+        out.append({'option_id':stable_id('received_care_option',{'actor':a,'clock':now,'operation':operation,'cue':cue['id']}),
+            'actor':a,'as_of_clock':now,'operation':operation,'project_id':None,
+            'grounds_status':'ACTOR_LOCAL_DEPENDENT_CARE_COURSE','binding_status':'RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING',
+            'care_offer_terms':copy(cue['care_offer_terms']),'care_offer_cue_ref':cue['id'],'care_child_ref':cue['care_child_ref'],
+            'world_request':{'operation':operation,'addressed_party_ref':cue['source_actor'],'material_object_ref':ref},
+            'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+            'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+    return out[:24]

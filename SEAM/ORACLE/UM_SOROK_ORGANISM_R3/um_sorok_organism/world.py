@@ -346,6 +346,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='dependent_care_offer':
+        from .dependent_care import qualified_offer_sign
+        if not qualified_offer_sign(world,actor,cue,location):return None
     if cue.get('kind')=='addressed_ordinary_occasion_offer':
         from .ordinary_occasions import history as occasion_history,occasion_terms
         ps,offers,accepted,closed,_=occasion_history(world)
@@ -1570,7 +1573,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
     if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
-    if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
+    if dependent_care_receipt is not None and status=='PERFORMED':
+        event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
+        if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
     if occasion_receipt is not None and status=='PERFORMED':
