@@ -4,7 +4,8 @@ from .types import canonical
 
 TOP=frozenset(("context","previous","principal_packet","peer_tips","actor_source_packet",
     "checkpoint_context_references","checkpoint_situated_references","principal_exact_aliases","principal_reconstructed_fields",
-    "same_call_exact_aliases","reconstructed_fields","principal_situated_rosters","same_call_situated_rosters"))
+    "same_call_exact_aliases","reconstructed_fields","principal_situated_rosters","same_call_situated_rosters",
+    "peer_situated_rosters"))
 CONTEXT=frozenset(("actor_contexts","selected_exact_analytic_reads","conditional_family_sources_analyst_only",
     "qualified_routine_windows","prior_generation_and_live_ancestry","period_refs"))
 ACTOR=frozenset(("current_situated","accessible_memories","projects","analyst_only_historical_orientations",
@@ -15,7 +16,10 @@ TIP=frozenset(("situated","accessible","options","private_rehearsal_options","pr
     "focal_encounter_options","undertaking_attention_options","correspondence_attention_options",
     "practical_options","addressed_lexical_options","ensemble_options","nondeclarative_representation_options","mature_nondeclarative_companion_options",
     "historical_psychodynamic_context","selected_constitution","actor","current_situated"))
-NESTED={"context":CONTEXT,"context.actor_contexts":ACTOR,"previous":PREVIOUS,
+PEER=frozenset(("actor","accessible","candidate_actions","recruited","currents","inhibited",
+    "antagonisms","not_principal_access_or_coactor_consent"))
+PEER_BANK=frozenset(("bank","roster_digest"))
+NESTED={"peer_tips":PEER,"peer_situated_rosters":PEER_BANK,"context":CONTEXT,"context.actor_contexts":ACTOR,"previous":PREVIOUS,
         "principal_packet":TIP,"actor_source_packet":TIP}
 FIELDS=("instruction_utf8_bytes","user_utf8_bytes","instruction_json_escape_bytes",
         "user_json_escape_bytes","protocol_envelope_bytes")
@@ -32,12 +36,12 @@ def partition(obj,allowed):
         d[label]=d.get(label,0)+n(k)+1+n(v)
     if sum(d.values())!=n(obj):raise ValueError("WIRE_SECTION_ACCOUNTING")
     return d
-def actors_partition(actors):
+def actors_partition(actors,allowed=ACTOR):
     if type(actors) is not dict:return {"other_fields":n(actors)}
     d={"roster_structure":2+max(0,len(actors)-1)}
     for k,v in actors.items():
         d["roster_structure"]+=n(k)+1
-        add(d,partition(v,ACTOR))
+        add(d,partition(v,allowed))
     if sum(d.values())!=n(actors):raise ValueError("WIRE_ACTOR_ACCOUNTING")
     return d
 
@@ -68,6 +72,8 @@ def wire_attribution(wire):
     if type(packet) is dict:
         for field in ("context","previous","principal_packet","actor_source_packet"):
             if field in packet:detail[field]=partition(packet[field],NESTED[field])
+        for field in ("peer_tips","peer_situated_rosters"):
+            if field in packet:detail[field]=actors_partition(packet[field],NESTED[field])
         ctx=packet.get("context")
         if type(ctx) is dict and "actor_contexts" in ctx:
             detail["context.actor_contexts"]=actors_partition(ctx["actor_contexts"])

@@ -78,6 +78,36 @@ def add_cue(world,kind,tags,location='all',modality='visual',description='',sour
 
 # Independent site conditions, conserved by ordinary passage. These are
 # objective material premises, not observer attention or a human calendar.
+def visible_notice_alternatives(world,actor,access):
+    """An actual public sign can be inspected before a named inquiry exists.
+
+    Only presence and particular identity are exposed; private statements,
+    public words, comprehension and institutional success are not inferred.
+    """
+    a=actor['id'];loc=access.location;now=world['clock']
+    if (access.actor!=a or access.world_clock!=now or not eligible(actor['body'],'INSPECT')[0]
+            or not ordinary_actor_visual_access(world,actor,loc)):return []
+    posted=notices_present(world,loc,now);out=[];seen=set()
+    for c in access.cues:
+        ref=c.get('public_notice_ref')
+        if (c.get('kind')!='public_notice_visible' or type(ref) is not str or ref in seen
+                or c.get('id')!='public_notice_visible:'+ref+':'+str(now) or c.get('location')!=loc
+                or c.get('clock')!=now or c.get('modality')!='visual' or c.get('public_content_not_yet_experienced') is not True
+                or len([n for n in posted if n['id']==ref])!=1):continue
+        seen.add(ref)
+        out.append({'option_id':stable_id('visible_notice_inspection',{'actor':a,'clock':now,'cue':c['id']}),
+            'actor':a,'as_of_clock':now,'operation':'INSPECT','project_id':None,
+            'grounds_status':'ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE','binding_status':'EXACT_PRESENT_NOTICE_NOT_CONTENT_OR_SUCCESS',
+            'notice_presence_ref':c['id'],'world_request':{'operation':'INSPECT','addressed_party_ref':None,'material_object_ref':ref},
+            'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+            'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+    return out[:24]
+
+
+def is_posted_notice_ref(world,ref):
+    return isinstance(ref,str) and any(n.get('id')==ref for n in world.get('public_notices',[]) if isinstance(n,dict))
+
+
 def _site_environment_contract(world,location):
     spec=world.get('sites',{}).get(location,{}).get('ordinary_environment')
     if spec is None:return None
@@ -1519,7 +1549,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         public=[notice for notice in notices_present(
                     world,loc,world['clock'])
                 if notice['id']==attempt.object_ref]
-        if len(public)==1:
+        if len(public)==1 and not ordinary_actor_visual_access(world,actor,loc):
+            status='BLOCKED';output='PUBLIC_NOTICE_NOT_VISUALLY_AVAILABLE'
+        elif len(public)==1:
             inspected_public_notice=public[0]
             own_wage_statement=inspect_own_wage_statement(world,aid,loc,inspected_public_notice)
             from .care_compensation import inspect_own_statement

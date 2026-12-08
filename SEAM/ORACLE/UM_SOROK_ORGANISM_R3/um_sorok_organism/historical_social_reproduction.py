@@ -124,12 +124,24 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     if any(start_clock<t<start_clock+days for t,_ in food_production_boundaries(world,start_clock,start_clock+days)):
         raise ValueError('FOOD_PRODUCTION_SPLIT_AT_CHARTER_ACTIVATION')
     normalized=[];fraction_by_actor={};support_downgrades=[];withheld=[];bodily_withheld=[];situationally_withheld=[]
+    contingent=[];contingent_slots=set()
     claims=[];seen_lived=set()
     preproject_slots=set()
     routine_slots=set()
     scoped_project_slots=set();capacity_slots=set()
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
+        release_choice=raw.get('contingent_on_guardian_release',False)
+        if 'contingent_on_guardian_release' in raw:
+            from .released_care_time import course_slot
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR')
+                    or course_slot(raw) in contingent_slots
+                    or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
+                    or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
+                    or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
+                        (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' or raw.get('operation') not in ('SING','PRACTICE')))):
+                raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
+            contingent_slots.add(course_slot(raw));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
             raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(
@@ -272,7 +284,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # labor even after moving away from the exposure. Existing legacy
         # background without qualified bodily history retains its old scope.
         vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
-        if (lived_source or occupational or vulnerable) and operation is not None:
+        if (lived_source or occupational or vulnerable or release_choice) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
@@ -359,6 +371,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 # aggregate, not proof of consent on every unrendered day.
                 fraction_by_actor[supporter]=(
                     fraction_by_actor.get(supporter,0.)+hours*fraction)
+        if release_choice:
+            contingent.append((i,{**raw,'contingent_on_guardian_release':True},lived_source,hours*fraction));continue
         normalized.append(copy(raw))
         claims.append((i,raw,lived_source,hours*fraction))
         fraction_by_actor[a]=fraction_by_actor.get(a,0.)+hours*fraction
@@ -419,9 +433,18 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         still_over={a for a,x in fraction_by_actor.items() if x>ACTIVE_HOURS+1e-9}
         if still_over:
             raise ValueError('HISTORICAL_TIME_OVERBOOKED_ACTOR:'+','.join(sorted(still_over)))
-        normalized=[copy(raw) for i,raw,_,_ in claims if i not in removed]
+        claims=[c for c in claims if c[0] not in removed]
+        normalized=[copy(raw) for _,raw,_,_ in claims]
+    time_uses=[]
+    if contingent:
+        from .released_care_time import qualify_contingent_courses
+        admitted,time_uses,denied=qualify_contingent_courses(world,actors,normalized,contingent,fraction_by_actor,start_clock,days,ACTIVE_HOURS)
+        for i,raw,lived,amount in admitted:claims.append((i,raw,lived,amount))
+        for i,raw,reason in denied:hold_joint(i,raw,reason)
+        normalized=[copy(raw) for _,raw,_,_ in sorted(claims,key=lambda c:c[0])]
     return {
         'qualified':normalized,
+        **({'guardian_release_time_uses':time_uses} if time_uses else {}),
         **({'structurally_withheld_processes':withheld} if withheld else {}),
         **({'bodily_withheld_processes':bodily_withheld} if bodily_withheld else {}),
         **({'situationally_withheld_processes':situationally_withheld} if situationally_withheld else {}),
@@ -651,6 +674,8 @@ def apply_period_allocation(world,actors,allocation):
     if guardian_release:
         reserve=plan_reserve(world,actors,allocation,supplemental=supplemental,guardian_release=guardian_release)
         if plan_guardian_care_release(world,allocation,reserve)!=guardian_release:raise ValueError('SUPPLEMENTAL_CARE_SUPPORT_CHANGED_DURING_ALLOCATION')
+    from .released_care_time import validate_time_uses
+    validate_time_uses(allocation,guardian_release)
     from .care_compensation import plan_period_claims,settle_period
     wage_plan=_plan_wages(world,allocation['qualified'],start,days,additional_claims=plan_period_claims(world,allocation,reserve))
     # Stable processing is not a claim about historical chronological order.
@@ -732,6 +757,7 @@ def apply_period_allocation(world,actors,allocation):
         'simultaneous_body_reserve_claims':sorted(reserve['claims'].values(),key=lambda r:r['id']),
         'reserve_model_not_a_warrant_to_void_material_claims_or_acquired_practice':True,
         'care_period_refs':[x['id'] for x in care],
+        **({'guardian_release_time_uses':copy(allocation['guardian_release_time_uses'])} if allocation.get('guardian_release_time_uses') else {}),
         **({'supplemental_guardian_care_releases':sorted(guardian_release.values(),key=lambda q:q['id'])} if guardian_release else {}),
         **({'care_compensation_period_refs':[x['care_compensation']['id'] for x in care if 'care_compensation' in x]} if any('care_compensation' in x for x in care) else {}),
         'wage_period_refs':[x['id'] for x in wages],

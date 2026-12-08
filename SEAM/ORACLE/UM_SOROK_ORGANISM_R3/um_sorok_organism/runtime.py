@@ -505,6 +505,15 @@ class ConstitutiveRuntime:
                      or o.get('practical_alternatives')]
             from .prospective_horizon import bind_ordinary_offer_trials
             for o in options:bind_ordinary_offer_trials(o)
+        if requested_action is None and requesting_actor is None:
+            from .world import visible_notice_alternatives
+            rows=visible_notice_alternatives(world,actor,e)
+            if rows:
+                option=next((o for o in options if o['action']=='INSPECT'),None)
+                if option is None:
+                    option={'action':'INSPECT','score':.045,'basis':['PRESENT_PUBLIC_NOTICE'],'project_courses':[],'practical_alternatives':[]}
+                    options.append(option)
+                option.setdefault('practical_alternatives',[]).extend(rows)
         if requesting_actor is not None:
             valid=COOPERATIVE.get(requesting_action,set())
             opts=[o for o in options if o['action'] in valid]
@@ -789,6 +798,8 @@ class ConstitutiveRuntime:
                         if a['project_id'] is None),None)
                 else:
                     selected_alternative=None
+            if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE'
+                    and option_id is None):selected_alternative=None
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
             if action=='USE_BODILY_SUPPORT' and (option_id is None or selected_alternative is None
                     or selected_refs or requesting_actor is not None or trial_choice is not None
@@ -1063,6 +1074,10 @@ class ConstitutiveRuntime:
                     'occasion_basis':selected_alternative.get('occasion_basis'),
                     'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
                     'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref')}
+            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE':
+                if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None):
+                    raise ValueError('PUBLIC_NOTICE_EXACT_ACTOR_OPTION_REQUIRED')
+                practical['selected_public_notice_presence_ref']=selected_alternative['notice_presence_ref']
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
@@ -1192,6 +1207,10 @@ class ConstitutiveRuntime:
         actors=self.ledger.actors()
         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
+        from .world import is_posted_notice_ref
+        if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                attempt.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
+            raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
@@ -1267,6 +1286,10 @@ class ConstitutiveRuntime:
         pre_event_psychodynamics={}
         pre_event_formed_courses={}
         principal_projection=None
+        # Optional in-process owner read, only for the principal plan stack.
+        # No serialized peer context or new state enters the semantic packet.
+        peer_reader=getattr(getattr(self.semantic,"provider",None),"_owner_current_peer_read",None)
+        peer_projections={} if callable(peer_reader) else None
         for aid,person in actors.items():
             constitution=materialize(person,world)
             encounter=actor_access(person,world)
@@ -1275,6 +1298,8 @@ class ConstitutiveRuntime:
                 # All audit fields below are independently copied. No world
                 # or actor write, semantic call or phase transition intervenes.
                 principal_projection=(encounter,prior)
+            if peer_projections is not None:
+                peer_projections[aid]=(encounter,prior)
             if any(f.get('historical_formation') for f in person['forms'].values()):
                 pre_event_formed_courses[aid]=freeze_formation_courses(person,prior)
             pre_event_psychodynamics[aid]={
@@ -1289,8 +1314,23 @@ class ConstitutiveRuntime:
         # Snapshot physical state before independently authorized world settlement;
         # later psychic inference cannot retcon what this body had undergone.
         bodily_before={aid:copy(person['body']) for aid,person in actors.items()}
-        principal=self._actor_plan(actor_id,world,actors,requested_action,
-                                   _principal_projection=principal_projection)[0]
+        if peer_projections is None:
+            principal=self._actor_plan(actor_id,world,actors,requested_action,
+                                       _principal_projection=principal_projection)[0]
+        else:
+            # Do not lend mutable native bodies to a semantic adapter.
+            positions=copy(world["positions"])
+            people={aid:{"role":p["role"],"body":copy(p["body"])}
+                    for aid,p in actors.items()}
+            def read_projection(aid):
+                if aid not in peer_projections:raise ValueError("LIVE_PEER_PROJECTION_NOT_CURRENT")
+                access,tip=peer_projections[aid]
+                return asdict(access),copy(tip)
+            try:
+                with peer_reader(positions,people,read_projection):
+                    principal=self._actor_plan(actor_id,world,actors,requested_action,
+                                               _principal_projection=principal_projection)[0]
+            finally:peer_projections.clear()
         # A selected lexical act may use the already available actor-local
         # encounter. No new read of another psyche or visitor's private MII.
         speech_intent=principal.practical_selection.get('prospective_speech_intent')
@@ -1311,6 +1351,10 @@ class ConstitutiveRuntime:
             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
+        from .world import is_posted_notice_ref
+        if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                principal.practical_selection.get('selected_public_notice_presence_ref') or is_posted_notice_ref(world,object_ref)):
+            raise ValueError('PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS

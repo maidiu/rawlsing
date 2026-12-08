@@ -66,6 +66,14 @@ class ReciprocalMaterialLife(unittest.TestCase):
                         compiled=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},response)["policies"]
                         return ConditionalPolicy(compiled).propose(task,p)
                     return {"task":task,"action":"WAIT"}
+                if aid=="neighbor" and ctl["phase"]=="inquiry":
+                    rows=[q for q in p["practical_options"] if q.get("grounds_status")=="ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE" and q["world_request"]["material_object_ref"]==ctl["notice"]]
+                    self.assertEqual(len(rows),1)
+                    q=rows[0];self.assertIsNone(q["project_id"])
+                    self.assertNotIn("Own care compensation statements",str(q))
+                    response={"principal_selection":{"selection":{"roster":"practical_options","index":p["practical_options"].index(q)}},"principal_policy":{"formation":{"base":"NONE","rules":[]}}}
+                    compiled=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},response)["policies"]
+                    return ConditionalPolicy(compiled).propose(task,p)
                 if aid=="nadia" and ctl["phase"]=="trial":
                     q=[v for v in p.get("possible_end_trials",[]) if v.get("operation")=="EAT" and v.get("possible_end_ref")==ctl["end"]]
                     self.assertEqual(len(q),1)
@@ -127,7 +135,12 @@ class ReciprocalMaterialLife(unittest.TestCase):
                     if support:
                         q=world()["bodily_material_history"][-1]
                         self.assertEqual((q["actor"],q["recipient"],q["paid"]),("neighbor","nadia",.25))
-                    self.assertEqual(do(r,"neighbor","INSPECT",obj=ref)["status"],"PERFORMED")
+                    ctl.update(phase="inquiry",notice=ref)
+                    snap=r.ledger.world()
+                    with self.assertRaisesRegex(ValueError,"PUBLIC_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND"):
+                        r.step("neighbor",object_ref=ref)
+                    self.assertEqual(r.ledger.world(),snap)
+                    self.assertEqual(r.step("neighbor")["status"],"PERFORMED")
                     cues=actor_access(r.ledger.actor("neighbor")[1],world()).cues
                     q=[c["own_care_compensation_statement"] for c in cues if "own_care_compensation_statement" in c]
                     self.assertEqual(len(q),1);self.assertEqual(q[0]["paid"],"0.50000" if funded else "0.00000")

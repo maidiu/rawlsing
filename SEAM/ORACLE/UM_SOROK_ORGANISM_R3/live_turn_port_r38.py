@@ -8,6 +8,8 @@ historical developmental checkpoint cadence, native scientific authorization,
 or an assertion of actual model adequacy.
 """
 from collections import Counter
+from dataclasses import asdict
+from contextlib import contextmanager
 import fcntl
 import json
 from pathlib import Path
@@ -16,6 +18,7 @@ from time import perf_counter_ns
 
 from modern_generation_port_r28 import ConditionalPolicy, policy_check, require, canonical, digest, detached, exact_keys, text
 from um_sorok_organism.semantics import ValidatingSemanticService
+from um_sorok_organism.constitution import actor_access, materialize, compose
 
 GRADE="SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY"
 MAX_PEERS=8
@@ -63,11 +66,25 @@ class OneTurnPolicy:
         self.rt=runtime;self.provider=provider;self.custody=custody;self.source=source
         self.policy=None;self.started=False;self.principal=None
         self.grade=GRADE
+        self._current_native_read=None
+    @contextmanager
+    def _owner_current_peer_read(self,positions,people,read_projection):
+        """Private native planning stack only; release even on refusal."""
+        require(self._current_native_read is None and not self.started,"LIVE_PEER_READ_REENTRANT")
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
+        self._current_native_read=(positions,people,read_projection)
+        try:yield
+        finally:self._current_native_read=None
     def peer_tips(self,principal,packet):
-        people=self.rt.ledger.actors()
-        w=self.rt.ledger.world(self.rt.world_id)[1]
-        loc=w["positions"].get(principal)
-        relevant={a for a in people if a!=principal and w["positions"].get(a)==loc}
+        # Reuse only this occasion's native bodies, not any prior actor state.
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
+        if self._current_native_read is None:
+            people=self.rt.ledger.actors()
+            w=self.rt.ledger.world(self.rt.world_id)[1]
+            positions=w["positions"];read_projection=None
+        else:positions,people,read_projection=self._current_native_read
+        loc=positions.get(principal)
+        relevant={a for a in people if a!=principal and positions.get(a)==loc}
         for pool in ("practical_options","addressed_lexical_options"):
             for q in packet.get(pool,[]):
                 peer=q.get("world_request",{}).get("addressed_party_ref")
@@ -75,13 +92,20 @@ class OneTurnPolicy:
         require(len(relevant)<=MAX_PEERS,"LIVE_PEER_SCOPE_REQUIRES_EXPLICIT_QUALIFICATION")
         out={}
         for a in sorted(relevant):
-            tip=self.rt.situated(a);own=self.rt.see(a)
+            if read_projection is None:
+                const=materialize(people[a],w)
+                access=actor_access(people[a],w)
+                own=asdict(access)
+                tip=asdict(compose(const,access))
+            else:
+                own,tip=read_projection(a)
             out[a]={"actor":{"id":a,"role":people[a]["role"],"body":people[a]["body"]},
                     "accessible":{k:v for k,v in own.items() if k!="inaccessible_count"},
                     "candidate_actions":tip["candidate_actions"],"recruited":tip["recruited"],
                     "currents":tip["currents"],"inhibited":tip["inhibited"],
                     "antagonisms":tip["antagonisms"],
                     "not_principal_access_or_coactor_consent":True}
+        require(self.rt.ledger.latest_event()["chain_hash"]==self.source,"LIVE_PEER_SOURCE_CHANGED")
         return detached(out)
     def propose(self,task,packet):
         if self.policy is None:
@@ -89,7 +113,9 @@ class OneTurnPolicy:
             require(task=="actor_attempt" and packet.get("requesting_actor") is None,
                     "LIVE_NO_PRINCIPAL_SELECTION")
             self.principal=packet.get("actor",{}).get("id")
-            require(self.principal in self.rt.ledger.actors(),"LIVE_UNKNOWN_PRINCIPAL")
+            people=(self._current_native_read[1] if self._current_native_read is not None
+                    else self.rt.ledger.actors())
+            require(self.principal in people,"LIVE_UNKNOWN_PRINCIPAL")
             # Reserve before any paid call; on invalid context still conserve
             # the held selection occasion. No raw private packet in receipts.
             self.custody.reserve(self.source,{"source":self.source,"principal":self.principal,
@@ -145,6 +171,7 @@ class OneTurnPolicy:
                                  "wire_packet_bytes","packet_variant",
                                      "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
                                      "request_sha256","wire_attribution","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                     "peer_situated_reference_count","peer_situated_bank_bytes",
                                      "live_response_abi","live_semantic_response_sha256","live_native_response_sha256",
                                      "live_semantic_response_bytes","live_native_response_bytes")}
                 self.custody.update(self.source,**row)
