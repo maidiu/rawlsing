@@ -159,6 +159,8 @@ def release_time_use_history(world):
                 _validate_wage_course(world,alloc,period,p,q)
             elif p['kind']=='QUALIFIED_SELF_MEAL':
                 _validate_meal_course(world,alloc,period,p,q)
+            elif p['kind']=='QUALIFIED_FOOD_PURCHASE':
+                _validate_purchase_course(world,alloc,period,p,q)
             else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
             if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
             out[q['id']]=q
@@ -295,3 +297,41 @@ def _validate_meal_course(world,alloc,period,proc,use):
             or Decimal(str(row['nominal_recipient_nutrition_gain_model']))!=nominal
             or not 0<=Decimal(str(row['actual_recipient_nutrition_gain']))<=nominal):fail()
     if (receipt in alloc.get('material_self_meal_shortfall_refs',[]))!=(consumed<requested) or (receipt in period.get('material_self_meal_shortfall_refs',[]))!=(consumed<requested):fail()
+
+def _validate_purchase_course(world,alloc,period,proc,use):
+    """A released-time market visit cannot spend future cash or create stock."""
+    from .routine_sources import LIVED_CLASS
+    from .material_provisioning import _quantity,_allocate,UNIT
+    from .world import _cash_amount
+    from decimal import ROUND_DOWN,ROUND_UP
+    a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end'];days=end-start
+    source=world.get('routine_source_registry',{}).get(ref,{})
+    pool=[r for r in world.get('material_purchase_periods',[]) if r['location']==site and (r['start_clock'],r['end_clock'])==(start,end)]
+    rows=[r for r in pool if r['source_ref']==ref];claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
+    def fail():raise ValueError('GUARDIAN_TIME_USE_ACTUAL_PURCHASE')
+    if (len(rows)!=1 or len(claims)!=1 or source.get('evidence_class')!=LIVED_CLASS or source.get('operation')!='BUY_FOOD'
+            or source.get('process',{}).get('market_seller')!=proc.get('market_seller') or proc.get('supply_origin')!='SITE_MARKET_PURCHASE'):fail()
+    row,c=rows[0],claims[0];hours=round(use['explicit_course_hours'],5);basis=row.get('released_time_purchase_basis')
+    if type(basis) is not dict or set(basis)!={'opening_cash','cash_before_purchase_settlement','eligible_cash','remaining_stock_before_pool'}:fail()
+    requested=(_quantity(proc['food_units_per_active_day'],'RELEASED_PURCHASE_REQUEST',positive=True)*Decimal(str(proc['provisional_exposure_fraction']))*days).quantize(UNIT)
+    price=Decimal(str(_cash_amount(row['unit_price_model'],'RELEASED_PURCHASE_PRICE')))
+    cash=Decimal(str(min(_cash_amount(basis['opening_cash'],'RELEASED_PURCHASE_OPENING'),_cash_amount(basis['cash_before_purchase_settlement'],'RELEASED_PURCHASE_SETTLEMENT'))))
+    cap=requested if not price else min(requested,(cash/price).quantize(UNIT,rounding=ROUND_DOWN))
+    purchased=_quantity(row['purchased_food_units'],'RELEASED_PURCHASE_DELIVERY')
+    paid=Decimal(str(_cash_amount(row['actual_paid_model'],'RELEASED_PURCHASE_PAID')))
+    expected=stable_id('aggregate_purchase_claim',{'source':ref,'start':start,'days':days})
+    if (row['id']!=expected or expected not in alloc.get('material_purchase_period_refs',[]) or expected not in period.get('material_purchase_period_refs',[])
+            or (row['buyer'],row['seller'],row['location'],row['modeled_hours'])!=(a,proc['market_seller'],site,hours)
+            or (c['actor'],c['source_ref'],c['kind'],c['modeled_hours'])!=(a,ref,proc['kind'],hours)
+            or row['simultaneous_reserve_claim_ref']!=c['id'] or row['own_rest_expenditure_model']!=c['realized_rest_expenditure_model']
+            or Decimal(str(basis['eligible_cash']))!=cash or Decimal(str(row['requested_food_units']))!=requested
+            or Decimal(str(row['affordable_food_units']))!=cap or not 0<=purchased<=cap
+            or paid!=(purchased*price).quantize(UNIT,rounding=ROUND_UP) or paid>cash
+            or Decimal(str(row['uncovered_due_to_cash_units']))!=requested-cap or Decimal(str(row['uncovered_due_to_stock_units']))!=cap-purchased
+            or row.get('not_available_for_same_period_provisioning') is not True):fail()
+    stock=_quantity(basis['remaining_stock_before_pool'],'RELEASED_PURCHASE_STOCK')
+    if len({r['id'] for r in pool})!=len(pool) or len({r['buyer'] for r in pool})!=len(pool):fail()
+    if any(r['id'] not in alloc.get('material_purchase_period_refs',[]) or r['id'] not in period.get('material_purchase_period_refs',[])
+            or ('released_time_purchase_basis' in r and r['released_time_purchase_basis']['remaining_stock_before_pool']!=float(stock)) for r in pool):fail()
+    amounts={r['id']:v for r,v in _allocate(stock,[{'id':r['id'],'requested_units':str(_quantity(r['affordable_food_units'],'RELEASED_PURCHASE_POOL_CLAIM'))} for r in pool])}
+    if any(Decimal(str(r['purchased_food_units']))!=amounts.get(r['id'],Decimal(0)) for r in pool):fail()

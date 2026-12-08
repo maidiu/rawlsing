@@ -134,7 +134,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         release_choice=raw.get('contingent_on_guardian_release',False)
         if 'contingent_on_guardian_release' in raw:
             from .released_care_time import course_slot
-            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND)
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND)
                     or course_slot(raw) in contingent_slots
                     or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
                     or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
