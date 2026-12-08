@@ -431,10 +431,22 @@ def inspect_own_care_time(world,actor,location,notice,*,at=None):
     rows=[q for q in guardian_care_release_history(world).values() if q['guardian']==a and q['program_digest']==digest(p) and q['end_clock']<=clock]
     if not rows:return {'status':'BLOCKED','outcome':'NO_OWN_RELEASED_CARE_TIME_RECORD'}
     totals={k:format(sum((Decimal(str(q[k])) for q in rows),Decimal(0)),'.5f') for k in ('reserved_guardian_hours','released_guardian_hours_not_reallocated','remaining_guardian_hours')}
-    return {'status':'PERFORMED','outcome':'OWN_CARE_TIME_STATEMENT_INSPECTED','notice_ref':ref,'as_of_clock':clock,'guardian':a,**totals,'not_actual_daily_schedule_or_reallocated_activity':True}
+    from .released_care_time import release_time_use_history
+    own={q['id'] for q in rows}
+    uses=[q for q in release_time_use_history(world).values() if q['actor']==a and q['end_clock']<=clock and set(q['release_refs'])<=own]
+    if uses:
+        gross=sum((Decimal(str(q['released_guardian_hours_not_reallocated'])) for q in rows),Decimal(0))
+        used=sum((Decimal(str(q['explicit_course_hours'])) for q in uses),Decimal(0))
+        if used>gross:raise ValueError('GUARDIAN_TIME_USE_NONCONSERVATION')
+        totals.pop('released_guardian_hours_not_reallocated')
+        totals.update(gross_released_guardian_hours=format(gross,'.5f'),explicit_course_hours=format(used,'.5f'),unused_released_hours=format(gross-used,'.5f'))
+    return {'status':'PERFORMED','outcome':'OWN_CARE_TIME_STATEMENT_INSPECTED','notice_ref':ref,'as_of_clock':clock,'guardian':a,**totals,
+            **({'not_actual_daily_schedule_or_proof_of_success':True} if uses else {'not_actual_daily_schedule_or_reallocated_activity':True})}
 
 
 def care_time_description(q):
+    if 'gross_released_guardian_hours' in q:
+        return 'Own care time: reserved '+q['reserved_guardian_hours']+' hours; gross release '+q['gross_released_guardian_hours']+'; remaining care '+q['remaining_guardian_hours']+'; separately allocated '+q['explicit_course_hours']+'; unused release '+q['unused_released_hours']+'.'
     return 'Own care time: reserved '+q['reserved_guardian_hours']+' hours; released '+q['released_guardian_hours_not_reallocated']+'; remaining '+q['remaining_guardian_hours']+'.'
 
 

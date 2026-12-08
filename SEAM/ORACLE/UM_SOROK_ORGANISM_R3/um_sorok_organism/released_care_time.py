@@ -12,6 +12,9 @@ from .period_reserve import claim_key,plan_reserve
 
 def _row(proc,releases,start,days):
     own=sorted((q for q in releases.values() if q['guardian']==proc['actor'] and q['site']==proc['location']),key=lambda q:q['id'])
+    # A private statement has one program authority; do not silently assign
+    # one course to several independent institutions.
+    if len({q['program_digest'] for q in own})>1:return None
     available=sum((Decimal(str(q['released_guardian_hours_not_reallocated'])) for q in own),Decimal(0))
     amount=Decimal(str(proc['hours_per_active_day']))*Decimal(str(proc['provisional_exposure_fraction']))*days
     if amount<=0 or amount>available:return None
@@ -58,3 +61,53 @@ def validate_time_uses(allocation,releases):
         if row is None:raise ValueError('GUARDIAN_RELEASE_ACTUAL_TIME_UNAVAILABLE')
         rows.append(row)
     if rows!=allocation.get('guardian_release_time_uses',[]):raise ValueError('GUARDIAN_RELEASE_TIME_USE_DIVERGENCE')
+
+
+
+def release_time_use_history(world):
+    """Recover exact uses from completed periods and their actual settlement.
+
+    The original gross release is conserved; using it is a separate relation.
+    A course's allocated time is not evidence of successful skill acquisition.
+    """
+    from .dependent_care import guardian_care_release_history
+    from .ordinary_life import _nutrition_coverage
+    from .routine_sources import REST_RECOVERY_KIND,LIVED_CLASS,SCENARIO_CLASS
+    releases=guardian_care_release_history(world);out={}
+    periods=world.get('historical_periods',[])
+    for alloc in world.get('historical_time_allocations',[]):
+        start=alloc['start_clock'];end=alloc['end_clock'];days=end-start
+        if end>world['clock']:continue
+        matches=[p for p in periods if p.get('qualified_material_time_allocation_ref')==alloc['id'] and (p['start'],p['end'])==(start,end)]
+        if len(matches)!=1:raise ValueError('GUARDIAN_TIME_USE_PERIOD_SOURCE')
+        period=matches[0];procs=[p for p in period['processes'] if p.get('contingent_on_guardian_release')]
+        local={k:q for k,q in releases.items() if (q['start_clock'],q['end_clock'])==(start,end)}
+        rows=alloc.get('guardian_release_time_uses',[])
+        validate_time_uses({'qualified':procs,'start_clock':start,'days':days,'guardian_release_time_uses':rows},local)
+        if period.get('guardian_release_time_use_refs',[])!=[q['id'] for q in rows]:raise ValueError('GUARDIAN_TIME_USE_PERIOD_DIVERGENCE')
+        for p,q in zip(procs,rows):
+            a=p['actor'];ref=p['source_ref'];source=world.get('routine_source_registry',{}).get(ref,{})
+            if (source.get('id')!=ref or source.get('actor')!=a or source.get('location')!=p['location'] or source.get('kind')!=p['kind']
+                    or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
+                    or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
+            if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                if p.get('mode')!='SOLO_COMPONENT_PRACTICE' or p.get('operation') not in ('SING','PRACTICE'):raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
+                claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==q['course_claim_ref']]
+                doses=[d for d in period['supported_practice_doses'] if d['own_reserve_claim_ref']==q['course_claim_ref']]
+                if len(claims)!=1 or len(doses)!=1 or alloc['supported_practice_doses']!=period['supported_practice_doses']:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_DOSE')
+                c=claims[0];d=doses[0];fraction=p['provisional_exposure_fraction'];coverage=min(c['reserve_coverage'],_nutrition_coverage(d.get('required_nutrition_support',[]),[a],world,alloc,start,days))
+                if ((c['actor'],c['source_ref'],c['kind'],c['modeled_hours'])!=(a,ref,p['kind'],round(q['explicit_course_hours'],5))
+                        or (d['actor'],d['source_ref'],d['operation'],d['start_clock'],d['end_clock'])!=(a,ref,p['operation'],start,end)
+                        or d['required_reserve_claim_refs']!=[c['id']] or d['source_qualified_exposure_fraction']!=fraction
+                        or d['supported_exposure_fraction']!=fraction*coverage or d['source_qualified_hours']!=round(q['explicit_course_hours'],5)
+                        or d['supported_hours']!=round(days*fraction*coverage*p['hours_per_active_day'],5)
+                        or d['id']!=stable_id('supported_period_practice',{k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_DOSE')
+            elif p['kind']==REST_RECOVERY_KIND:
+                actual=[x for x in alloc.get('rest_recovery_periods',[]) if x['source_ref']==ref]
+                if (source.get('evidence_class')!=LIVED_CLASS or len(actual)!=1 or actual[0]['id'] not in period.get('rest_recovery_refs',[])
+                        or actual[0]['id']!=stable_id('period_rest_recovery',{'allocation':alloc['id'],'source':ref})
+                        or (actual[0]['actor'],actual[0]['location'],actual[0]['start_clock'],actual[0]['end_clock'],actual[0]['modeled_hours'])!=(a,p['location'],start,end,q['explicit_course_hours'])):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+            else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
+            if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
+            out[q['id']]=q
+    return out
