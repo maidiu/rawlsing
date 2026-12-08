@@ -205,7 +205,11 @@ class LiveTurnSession:
                             "LIVE_NATIVE_EVENT_MISMATCH")
                     self.custody.update(source,outcome="ACTUAL_TURN_COMMITTED",
                         native_receipt=evt["id"],after_hash=after["last_hash"],
-                        local_semantic_tasks=dict(p.policy.counts),conditional_routes=dict(p.policy.routes),
+                        local_semantic_tasks=dict(p.policy.counts),
+                        principal_local_semantic_tasks=dict(p.policy.actor_task_counts.get(p.principal,{})),
+                        other_local_semantic_tasks={a:dict(v) for a,v in p.policy.actor_task_counts.items() if a!=p.principal},
+                        unattributed_local_semantic_tasks=dict(p.policy.unattributed_task_counts),
+                        conditional_routes=dict(p.policy.routes),
                         local_packet_bytes=p.policy.packet_bytes)
                 else:require(not p.started,"LIVE_POLICY_WITHOUT_NATIVE_EVENT")
                 return result
