@@ -24,9 +24,9 @@ class RegulatoryMethod(unittest.TestCase):
             if task=='development':
                 if p['actor']['id']!='mother':return {'task':task,'candidates':[]}
                 phase=ctl['phase'];cs=[]
-                if phase in ('pause','resize','resume'):
-                    wanted={'pause':'PRACTICE','resize':'CARE','resume':'PRACTICE'}[phase]
-                    chosen={'pause':'PAUSE','resize':'RESIZE','resume':'RESUME'}[phase]
+                if phase in ('pause','resize','resume','change-dose','reuse-dose','forged-application','mixed-application','explicit-dose','abstain-dose'):
+                    wanted={'pause':'PRACTICE','resize':'CARE','resume':'PRACTICE','change-dose':'CARE','reuse-dose':'CARE','forged-application':'CARE','mixed-application':'CARE','explicit-dose':'CARE','abstain-dose':'CARE'}[phase]
+                    chosen={'pause':'PAUSE','resize':'RESIZE','resume':'RESUME','change-dose':'RESIZE','reuse-dose':'RESIZE','forged-application':'RESIZE','mixed-application':'RESIZE','explicit-dose':'RESIZE','abstain-dose':'RESIZE'}[phase]
                     if phase=='resume' and mode in ('resized_reentry','no_method_reentry','forged_reentry','dormant_reentry','denied_reentry'):chosen='RESIZE'
                     rows=[q for q in p.get('historically_possible_routine_revisions',[]) if q['basis']['operation']==wanted and chosen in q['allowed_modes']]
                     self.assertEqual(len(rows),1);q=rows[0];methods=q.get('historically_available_regulatory_methods',[])
@@ -40,7 +40,18 @@ class RegulatoryMethod(unittest.TestCase):
                         if phase=='resume' and mode=='forged_reentry':c['regulatory_method_ref']='invented'
                         if phase=='resume' and mode=='dormant_reentry':c['regulatory_method_ref']=ctl['first_method']
                         if mode=='forged_use' and phase=='resize':c['regulatory_method_ref']='invented'
-                        cs.append(c)
+                        if mode=='reuse' and phase=='resize':c.pop('interpretive_hypothesis')
+                        if phase=='change-dose':
+                            c.pop('regulatory_method_ref');c['dose']['hours_per_active_day']=3.
+                        if phase in ('reuse-dose','forged-application','mixed-application'):
+                            m,=methods;app,=[x for x in m.get('reusable_applications',[]) if x['dose']['hours_per_active_day']==2.]
+                            c={'kind':'REVISE_RECURRENT_ROUTINE','basis':q['basis'],'regulatory_method_ref':m['method_ref'],
+                               'reuse_application_ref':'forged' if phase=='forged-application' else app['application_ref']}
+                            if phase=='mixed-application':c['dose']={'hours_per_active_day':1.,'provisional_exposure_fraction':1.}
+                        if phase=='explicit-dose':c['interpretive_hypothesis']='Make room to reconsider commitments.'
+                        if phase=='abstain-dose':c=None
+                        if c is not None:cs.append(c)
+                        if phase in ('reuse-dose','explicit-dose'):ctl[phase+'_bytes']=len(__import__('um_sorok_organism.types',fromlist=['canonical']).canonical(c).encode())
                 if phase in ('form','revise_method'):
                     rows=p.get('historically_possible_regulatory_methods',[]);ctl['offers'].append(deepcopy(rows))
                     if rows and mode!='abstain':
@@ -94,6 +105,49 @@ class RegulatoryMethod(unittest.TestCase):
                 self.assertEqual(care['revisions'][-1]['regulatory_method_ref'],first['id'])
                 self.assertEqual(care['revisions'][-1]['effective_dose']['hours_per_active_day'],2.)
             p=rt.background(3,f.processes(rt,work))['period'];self.assertTrue(p['care_period_refs']);self.assertTrue(p['rest_recovery_refs'])
+            if mode=='reuse':
+                from um_sorok_organism.historical_routine_reorganization import exercised_method_source_rows
+                from um_sorok_organism.types import canonical
+                old=deepcopy(care['revisions'][-1]);self.assertEqual(old['interpretive_hypothesis'],first['content']);self.assertIn('retained_regulatory_meaning',old)
+                # Same capacity, freshly chosen independent variation; no new acquisition.
+                selected('REST','recovery','change-dose');self.assertEqual(len(forms()),1)
+                r=next(p for p in state()['projects'] if p['id']=='care')['recurrent_routines'][0]
+                self.assertEqual(r['revisions'][-1]['effective_dose']['hours_per_active_day'],3.)
+                varied=rt.background(1,f.processes(rt,work))['period'];self.assertEqual(varied['actor_time_claims']['mother'],15.)
+                rt.close()
+                import shutil
+                alternatives={}
+                for phase in ('explicit-dose','abstain-dose'):
+                    branch=Path(str(db)+'-'+phase);shutil.copyfile(db,branch);rt=ConstitutiveRuntime(str(branch),semantic=svc)
+                    selected('REST','recovery',phase)
+                    p0=rt.background(2,f.processes(rt,work))['period']
+                    alternatives[phase]=(p0['actor_time_claims']['mother'],rt.ledger.actor('mother')[1]['body'],rt.ledger.actor('nadia')[1]['body'],rt.ledger.world()[1]['accounts'])
+                    self.assertEqual(len(forms()),1);rt.close()
+                rt=ConstitutiveRuntime(str(db),semantic=svc)
+                for phase,error in [('forged-application','UNQUALIFIED_APPLICATION'),('mixed-application','INVALID_FIELDS')]:
+                    snap=(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events'])
+                    with self.assertRaisesRegex(InvalidDevelopment,error):selected('REST','recovery',phase)
+                    self.assertEqual(snap,(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events']))
+                selected('REST','recovery','reuse-dose')
+                r=next(p for p in state()['projects'] if p['id']=='care')['recurrent_routines'][0];rev=r['revisions'][-1];app=rev['reused_regulatory_application']
+                self.assertEqual(rev['effective_dose'],old['effective_dose']);self.assertEqual(app['prior_revision_ref'],old['id']);self.assertEqual(app['prior_period_ref'],p['id']);self.assertEqual(rev['interpretive_hypothesis'],first['content']);self.assertEqual(len(forms()),1)
+                self.assertEqual(r['revisions'][0],old)
+                p2=rt.background(2,f.processes(rt,work))['period'];self.assertTrue(p2['care_period_refs']);self.assertEqual(p2['actor_time_claims']['mother'],14.)
+                self.assertEqual((p2['actor_time_claims']['mother'],rt.ledger.actor('mother')[1]['body'],rt.ledger.actor('nadia')[1]['body'],rt.ledger.world()[1]['accounts']),alternatives['explicit-dose'])
+                self.assertEqual(alternatives['abstain-dose'][0],15.);self.assertLess(ctl['reuse-dose_bytes'],ctl['explicit-dose_bytes'])
+                print('SELECTED_CANDIDATE_BYTES',ctl['reuse-dose_bytes'],ctl['explicit-dose_bytes'],'equal actual accounts, bodies and time; abstain 15h',flush=True)
+                rt.close();rt=ConstitutiveRuntime(str(db),semantic=svc);a=state();now=rt.ledger.world()[1]['clock']+1
+                uses=exercised_method_source_rows(a,first,'workshop',now)
+                self.assertIn(rev['id'],{x['revision_ref'] for x in uses});self.assertTrue(method_standing(a,first))
+                bad=deepcopy(a);row=next(p for p in bad['projects'] if p['id']=='care')['recurrent_routines'][0];row['modeled_course_receipts']=[q for q in row['modeled_course_receipts'] if q['period_ref']!=app['prior_period_ref']]
+                self.assertNotIn(rev['id'],{x['revision_ref'] for x in exercised_method_source_rows(bad,first,'workshop',now)});self.assertTrue(method_standing(bad,first))
+                # Later novelty can still use the reproduced method as historical material.
+                selected('REST','recovery','revise_method');fs=forms();self.assertEqual(len(fs),2);new=fs[-1];self.assertEqual(new['routine_reorganization_basis']['prior_method_ref'],first['id']);self.assertTrue(method_standing(state(),new))
+                self.assertEqual(new['routine_reorganization_basis']['revision_ref'],rev['id'])
+                bad=deepcopy(state());row=next(p for p in bad['projects'] if p['id']=='care')['recurrent_routines'][0];row['modeled_course_receipts']=[q for q in row['modeled_course_receipts'] if q['period_ref']!=app['prior_period_ref']]
+                self.assertFalse(method_standing(bad,new));self.assertTrue(method_standing(bad,first));self.assertTrue(rt.verify()['valid'])
+                print('HISTORICALLY_REUSED_METHOD',first['id'],'settled',p2['actor_time_claims']['mother'],'new_method',new['id'],flush=True)
+                return
             if active:
                 self.assertEqual(p['actor_time_claims']['mother'],14.)
                 selected('REST','recovery','revise_method')
@@ -144,3 +198,6 @@ class RegulatoryMethod(unittest.TestCase):
     def test_method_informs_independently_settled_changed_dose_reentry(self):
         for mode in ('resized_reentry','no_method_reentry','forged_reentry','dormant_reentry','denied_reentry'):
             with self.subTest(mode=mode),tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
+
+    def test_acquired_method_reproduces_meaning_and_settled_parameterization(self):
+        with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'life','reuse')
