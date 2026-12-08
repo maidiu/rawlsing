@@ -53,6 +53,12 @@ class OccasionRecruitment(unittest.TestCase):
                     self.assertEqual(r.step('father')['status'],'PERFORMED')
                     w=r.ledger.world()[1];o=w['ordinary_occasion_history'][-1]['id']
                     self.assertFalse(history(w)[2])
+                    offer_sign=w['public_history'][-1]['occasion_offer_cue_ref']
+                    _,recipient=r.ledger.actor('neighbor')
+                    self.assertEqual(sum(offer_sign in p.get('received_cue_refs',[]) for p in recipient['evidence_paths']),1)
+                    for who in ('mother','father'):
+                        _,other=r.ledger.actor(who)
+                        self.assertFalse(any(offer_sign in p.get('received_cue_refs',[]) for p in other['evidence_paths']))
                     self.assertEqual(select('mother',ACCEPT,o).action,'WAIT')
                     self.assertEqual(select('father','SING',o).action,'WAIT')
                     plan=select('neighbor',ACCEPT,o)
@@ -61,6 +67,12 @@ class OccasionRecruitment(unittest.TestCase):
                     self.assertEqual(r.step('neighbor')['status'],'PERFORMED')
                     w=r.ledger.world()[1];self.assertIn(o,history(w)[2])
                     self.assertFalse(history(w)[4])
+                    response_sign=w['public_history'][-1]['occasion_response_cue_ref']
+                    _,inviter=r.ledger.actor('father')
+                    self.assertEqual(sum(response_sign in p.get('received_cue_refs',[]) for p in inviter['evidence_paths']),1)
+                    for who in ('mother','neighbor'):
+                        _,other=r.ledger.actor(who)
+                        self.assertFalse(any(response_sign in p.get('received_cue_refs',[]) for p in other['evidence_paths']))
                     self.assertEqual(select('father','SING',o).action,'WAIT')
                     r.background(14-w['clock'],[])
                     plan=select('father','SING',o)
