@@ -276,6 +276,10 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(recovery_rows)
     env.extend(c['operation'] for c in recovery_rows)
+    from .bodily_vulnerability import support_access
+    supports=support_access(world,actor,location,cues)
+    cues.extend(supports);receipts.extend(q['id'] for q in supports)
+    if supports:env.append('USE_BODILY_SUPPORT')
     # BG21's actual actor-local invitation is a possible entrance before a
     # named motive; neither objective agreement nor a charter grants assent.
     from .ordinary_occasions import OPERATIONS as OC_OPS, ACTIVITIES as OC_ACTS, preproject_occasion_alternatives
@@ -882,6 +886,12 @@ def compose(constitution,access,limit=50):
             'opportunity':'QUALIFIED_IRREVERSIBLE_RECOVERY_NOT_ASSENT'})
     else:
         actions.pop(RECYCLE,None)
+    from .bodily_vulnerability import present_support_alternatives
+    if present_support_alternatives(constitution,access):
+        actions.setdefault('USE_BODILY_SUPPORT',{'action':'USE_BODILY_SUPPORT','score':.045,
+            'basis':['PRESENT_MATERIAL_BODILY_SUPPORT'],
+            'opportunity':'MATERIAL_BODILY_MEANS_NOT_ASSUMED_PURPOSE'})
+    else:actions.pop('USE_BODILY_SUPPORT',None)
     for a,q in actions.items():
         if a in ('WORK','REPAIR','SING','JOIN','MAKE_SPACE','OPEN_HALL') and access.location not in ('workshop','home','hall'):
             q['score']*=.45
@@ -967,6 +977,9 @@ def compose(constitution,access,limit=50):
             option['project_courses']=[]
         if option['action']==RECYCLE:
             option['practical_alternatives']=recovery_alternatives(constitution,access,RECYCLE)
+            option['project_courses']=[]
+        if option['action']=='USE_BODILY_SUPPORT':
+            option['practical_alternatives']=present_support_alternatives(constitution,attention['focus_access'])
             option['project_courses']=[]
         annotate_material_alternatives(option,invested)
         if option['action']=='INSPECT':

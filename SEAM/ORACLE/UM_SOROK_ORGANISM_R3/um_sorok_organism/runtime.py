@@ -779,6 +779,10 @@ class ConstitutiveRuntime:
                 else:
                     selected_alternative=None
             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+            if action=='USE_BODILY_SUPPORT' and (option_id is None or selected_alternative is None
+                    or selected_refs or requesting_actor is not None or trial_choice is not None
+                    or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_PRESENT_BODILY_SUPPORT'):
+                raise ValueError('BODILY_SUPPORT_EXACT_ACTOR_OPTION_REQUIRED')
             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
                 raise ValueError('RESIDENCE_EXACT_ACTOR_OPTION_REQUIRED')
@@ -1182,6 +1186,8 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+        if requested_action is None and attempt.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
+            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in RESIDENCE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
@@ -1300,6 +1306,8 @@ class ConstitutiveRuntime:
         if requested_action is None and principal.action in HOUSEHOLD_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('HOUSEHOLD_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+        if requested_action is None and principal.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):
+            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in RESIDENCE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
