@@ -376,6 +376,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='care_bodily_contact':
+        from .bodily_care_contact import project_direct_contact
+        return project_direct_contact(world,actor,cue,location)
     if 'own_course_statement' in cue:
         from .prospective_course_statement import qualified_course_sign
         if not qualified_course_sign(world,actor,cue,location):return None
@@ -1786,6 +1789,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         coactor_contribution_cue_refs.append(response_sign['id'])
         event_summary['coactor_contribution_cue_refs']=coactor_contribution_cue_refs
         public_event['coactor_contribution_cue_refs']=copy(coactor_contribution_cue_refs)
+    if attempt.action=='CARE' and status=='PERFORMED' and world['sites'][loc].get('direct_care_contact') is not None:
+        from .bodily_care_contact import retain_direct_contact
+        contact_ref=retain_direct_contact(world,event_summary,loc)
+        if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
