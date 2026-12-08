@@ -6,3 +6,6 @@ Common R35 head 2ea86c33fe60579b96eedccbcc00116853325e25, authenticated archive/
 
 
 Disposable follow-through: [mechanism proof, exact code and receipt](B_NAHAG_R35_PLURAL_DISPOSABLE_PROOF.md). Isolated C401 copy, both 20-arm courts rerun normal/-O, 16 damaged-source refusals, 2 actual duplicate-nomination rollback and second-offer recovery cases per mode, 10 inherited tests per mode PASS. Owner source unchanged; no promotion or new work item. Preserve adverse and existing scalar downstream residuals. A native receipt pending.
+
+
+H10 further actual afterlife: [recovery-to-acquired-end court and reader extension](B_NAHAG_R35_PLURAL_RECOVERY.md). Common unchanged, M2 advanced fd5f88494c894796c1c7f3714a4b20cca131bede, source guard unchanged. Existing disposable recurrence settles equal 200h/.3 recovery but scalar H10 reader loses plural/mixed histories. Narrow existing reader adaptation restores new sustain_care end and actual later CARE (7 histories × 2 cuts × 2 modes; six inherited tests per mode); abstention and no prior selected care negative. Source-defined SING ensemble cross-setting reader distinct and unmodified. Same native proposals, no new owner or grade. Next actual cross-setting method local use, qualification and personal meaning projection.
