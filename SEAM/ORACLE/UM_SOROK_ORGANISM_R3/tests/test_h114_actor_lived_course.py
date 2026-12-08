@@ -41,3 +41,34 @@ class ActorCourse(unittest.TestCase):
         p=passage(w,a,1,[])
         self.assertNotIn('actor_lived_courses',p)
         self.assertIsNone(actor_local_period_basis(w,a['a'],p['id']))
+
+    def test_actual_plural_provision_and_absence_of_personal_receipt(self):
+        from tests.test_material_provisioning_r16 import family,process
+        for mode in ('stock','no_stock','low_sensor'):
+            with self.subTest(mode=mode):
+                w,a=family(include_sibling=True)
+                w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
+                if mode=='no_stock':w['sites']['home']['food']=0
+                if mode=='low_sensor':a['nadia']['body']['sensor']=.01
+                ps=[process(w,a,'mother','nadia',days=5,units=.5,desc='own'),
+                    process(w,a,'father','sibling',days=5,units=.5,desc='other')]
+                p=passage(w,a,5,ps);period=p['id']
+                n=resolve_actor_period_course(w,period,'nadia');s=resolve_actor_period_course(w,period,'sibling')
+                m=resolve_actor_period_course(w,period,'mother')
+                self.assertEqual([q['role'] for q in n['material_effects']],['PROVISION_RECEIVED'])
+                self.assertEqual([q['role'] for q in m['material_effects']],['PROVISION_GIVEN'])
+                self.assertEqual(n['material_effects'][0]['ref'],m['material_effects'][0]['ref'])
+                self.assertNotEqual(n['material_effects'][0]['ref'],s['material_effects'][0]['ref'])
+                basis=actor_local_period_basis(w,a['nadia'],period)
+                self.assertEqual(bool(basis['qualified_personal_aggregate_receipt_refs']),mode=='stock')
+                if mode=='stock':
+                    own=a['nadia']['undergone_care_periods'][0]
+                    self.assertEqual(basis['qualified_personal_aggregate_receipt_refs'],[own['id']])
+                    for field,value in [('id','forged'),('caregiver_ref','father'),('actor_identified_source_of_relief','KNOWN'),('aggregate_modeled_nutrition_gain',.99)]:
+                        fake=deepcopy(a['nadia']);fake['undergone_care_periods'][0][field]=value
+                        self.assertEqual(actor_local_period_basis(w,fake,period)['qualified_personal_aggregate_receipt_refs'],[])
+                    bad=deepcopy(w);bad['material_provisioning_periods'][0]['consumed_food_units']=99
+                    with self.assertRaisesRegex(ValueError,'LIVED_COURSE_EFFECT_SOURCE_MISMATCH'):
+                        resolve_actor_period_course(bad,period,'nadia')
+                self.assertNotIn('caregiver_ref',str(basis))
+                self.assertFalse(a['nadia']['forms'])

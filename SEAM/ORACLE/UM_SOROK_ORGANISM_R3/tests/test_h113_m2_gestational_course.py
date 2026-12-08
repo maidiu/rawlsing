@@ -11,6 +11,22 @@ from um_sorok_organism.semantics import (
 from tests.test_existing_family_continuity_r62 import packet,pathway
 
 class GestationalCourse(unittest.TestCase):
+    def test_unadopted_model_cannot_silently_enter_legacy_birth(self):
+        from um_sorok_organism.historical_parent_bridge import BIRTH_BODY_MODEL_POLICY
+        with TemporaryDirectory() as d:
+            r=ConstitutiveRuntime(str(Path(d)/'life'))
+            try:
+                r.initialize_antecedent_adult('mother','Mother',packet('mother'),
+                    other_adults=[('father','Father',packet('father'))])
+                p=pathway();p['gestational_birth_model']={'policy':BIRTH_BODY_MODEL_POLICY,
+                    'source_ref':'fictional-body','reference_maternal_nutrition':.9,
+                    'sensitivity':.5,'maximum_reduction':.2}
+                snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
+                with self.assertRaisesRegex(ValueError,'FAMILY_BIRTH_BODY_CONSUMER_NOT_ADOPTED'):
+                    r.register_family_pathways('mother',[p])
+                self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
+            finally:r.close()
+
     def test_actual_family_periods_gaps_and_cold_birth(self):
         fallback=HeuristicSemanticProvider()
         def model(task,p):

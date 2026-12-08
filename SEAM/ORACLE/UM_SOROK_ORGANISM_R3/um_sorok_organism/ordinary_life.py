@@ -248,15 +248,43 @@ def actor_local_period_basis(world,actor,period_ref):
     row=resolve_actor_period_course(world,period_ref,actor['id'])
     if row is None:return None
     start=row['start_clock'];end=row['end_clock']
-    own_care={x['ref'] for x in row['material_effects'] if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
-    care=[x['id'] for x in actor.get('undergone_care_periods',[])
-        if x.get('actor')==actor['id'] and x.get('from_clock')==start and x.get('through_clock')==end
-        and x.get('world_period_ref') in own_care]
+    own_care={x['ref']:x['role'] for x in row['material_effects']
+        if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
+    actual={}
+    for owner in ('reproductive_labor_periods','material_provisioning_periods'):
+        for q in world.get(owner,[]):
+            if q.get('id') in own_care:actual[q['id']]=q
+    care=[]
+    for q in actor.get('undergone_care_periods',[]):
+        ref=q.get('world_period_ref')
+        if ref not in own_care:continue
+        e=actual[ref];provision=own_care[ref]=='PROVISION_RECEIVED'
+        prefix='undergone_provision_period' if provision else 'undergone_care_period'
+        kind='MODELED_BODILY_PROVISIONING' if provision else 'MODELED_BODILY_CO_REGULATION'
+        effect=e['actual_recipient_nutrition_gain'] if provision else e['recipient_comfort_effect_model']
+        field='aggregate_modeled_nutrition_gain' if provision else 'aggregate_modeled_bodily_relief'
+        expected=effect if provision else round(effect,5)
+        if (q.get('id')!=stable_id(prefix,{'actor':actor['id'],'world_ref':ref})
+                or q.get('actor')!=actor['id'] or q.get('from_clock')!=start or q.get('through_clock')!=end
+                or q.get('source_ref')!=e['source_ref'] or q.get('caregiver_ref')!=e['giver']
+                or q.get('historical_exposure_kind')!=kind or q.get('grade')!=GRADE
+                or q.get('aggregate_modeled_care_hours')!=(e['modeled_labor_hours'] if provision else round(e['modeled_labor_hours'],3))
+                or q.get(field)!=expected or effect<=0 or e['modeled_labor_hours']<=0
+                or q.get('actor_identified_source_of_relief')!='NOT_ESTABLISHED'):
+            continue
+        care.append(q['id'])
     p=next(p for p in world['historical_periods'] if p['id']==period_ref)
-    practice={q['actual_practice_exposure_ref'] for q in p.get('supported_practice_doses',[])
-        if q.get('actor')==actor['id'] and q.get('actual_practice_exposure_ref')}
-    acquired=[q['id'] for q in actor.get('practice_exposures',[])
-        if q.get('id') in practice and q.get('end_clock')==end]
+    practice={q['actual_practice_exposure_ref']:q for q in p.get('supported_practice_doses',[])
+        if q.get('actor')==actor['id'] and q.get('actual_practice_exposure_ref') and q['supported_hours']>0}
+    acquired=[]
+    for q in actor.get('practice_exposures',[]):
+        d=practice.get(q.get('id'))
+        if d is not None and q.get('actor')==actor['id'] and q.get('start_clock')==start and q.get('end_clock')==end and (
+                q.get('source_ref'),q.get('operation'),q.get('supported_period_practice_ref'))==(
+                d['source_ref'],d['operation'],d['id']) and (
+                q.get('modeled_participation_days')==round((end-start)*d['supported_exposure_fraction'],3)
+                and q.get('grade')=='SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'):
+            acquired.append(q['id'])
     return {'actor':actor['id'],'period_ref':period_ref,'course_ref':row['id'],
         'start_clock':start,'end_clock':end,'own_modeled_bodily_boundaries':
             {'before':row['body_before'],'after':row['body_after']},
