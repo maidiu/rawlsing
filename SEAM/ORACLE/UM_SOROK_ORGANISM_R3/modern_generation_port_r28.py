@@ -520,7 +520,11 @@ def current_course_affects(packet,actor,rows,matches):
             owned=[a for a in affects if isinstance(a,dict) and
                    (a.get("id")==m["ref"] if "ref" in m else
                     a.get("expectation_ref")==m["expectation_ref"] and
-                    a.get("course_orientation")==m["orientation"])]
+                    a.get("course_orientation")==m["orientation"] and
+                    ("object_affect_ref" not in m or
+                     isinstance(a.get("basis"),dict) and
+                     "object_affect_ref" in a["basis"] and
+                     a["basis"]["object_affect_ref"]==m["object_affect_ref"]))]
             if len(owned)!=1:break
             a=owned[0];b=a.get("basis",{});ref=a.get("id")
             if not text(ref,512) or ref in used or sum(isinstance(v,dict) and v.get("id")==ref for v in affects)!=1:break
@@ -720,7 +724,10 @@ def policy_check(policy):
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
                     and isinstance(matches,list) and 1<=len(matches)<=4
                     and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
-                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
+                             exact_keys(m,("expectation_ref","orientation"),("object_affect_ref",)) and
+                             text(m["expectation_ref"],512) and
+                             ("object_affect_ref" not in m or m["object_affect_ref"] is None or
+                              text(m["object_affect_ref"],512)))
                         and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
                     and len({canonical(m) for m in matches})==len(matches)
                     and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches),
@@ -2319,7 +2326,7 @@ def bind_checkpoint_expectation_sources(request,response,owner):
     identity, or standing/availability decision. The actual event still
     qualifies each recruited affect independently. Read each used actor once.
     """
-    refs={}
+    refs={};objects={}
     for event in response.get("prospective") or []:
         policies=event["circumstances"].get("policies",{})
         if not isinstance(policies,dict):continue
@@ -2331,6 +2338,8 @@ def bind_checkpoint_expectation_sources(request,response,owner):
                 for match in rule["course_affect_matches"]:
                     if "expectation_ref" in match:
                         refs.setdefault(aid,set()).add(match["expectation_ref"])
+                        if match.get("object_affect_ref") is not None:
+                            objects.setdefault(aid,set()).add((match["expectation_ref"],match["object_affect_ref"]))
     if not refs:return 0
     contexts=request["context"].get("actor_contexts",{})
     for aid,needed in refs.items():
@@ -2344,6 +2353,20 @@ def bind_checkpoint_expectation_sources(request,response,owner):
         own={row.get("id") for row in rows if isinstance(row,dict) and row.get("actor")==aid}
         require(all(counts[ref]==1 and ref in own for ref in needed),
                 "GEN_CHECKPOINT_EXPECTATION_NOT_ISSUED")
+        for expectation_ref,object_ref in objects.get(aid,set()):
+            target=next(row for row in rows if row.get("id")==expectation_ref)
+            hits=[(row,aff) for row in rows if isinstance(row,dict)
+                  for aff in row.get("affective_organizations",[]) if isinstance(aff,dict)
+                  and aff.get("id")==object_ref]
+            require(len(hits)==1,"GEN_CHECKPOINT_AFFECT_OBJECT_NOT_ISSUED")
+            row,aff=hits[0]
+            shared=(target.get("shared_selected_operation_ref") is not None and
+                    target["shared_selected_operation_ref"]==row.get("shared_selected_operation_ref") and
+                    target.get("origin_event")==row.get("origin_event"))
+            require(row.get("actor")==aid and aff.get("actor")==aid and aff.get("depth")==1 and
+                    aff.get("expectation_ref")==row.get("id") and
+                    aff.get("project_ref")==row.get("project_id") and
+                    (row.get("id")==expectation_ref or shared),"GEN_CHECKPOINT_AFFECT_OBJECT_NOT_ISSUED")
     return sum(len(needed) for needed in refs.values())
 
 
