@@ -149,6 +149,9 @@ jobs:
                                 python $opt -m unittest -v test_convergence_c36_pending_continuation
                                 if [ "$GITHUB_REF_NAME" = 'agent/convergence-c38-particular-cultural-object-20261207-r1' ] || [ "$GITHUB_REF_NAME" = 'agent/convergence-c39-generative-method-continuation-20261207-r1' ] || [ "$GITHUB_REF_NAME" = 'agent/convergence-c40-personally-known-time-20261207-r1' ] || [ "$GITHUB_REF_NAME" = 'agent/convergence-c41-particular-occasion-trial-20261207-r1' ]; then
                                   python $opt -m unittest -v h57_detached_m1_consumer
+                                  if [ "$GITHUB_REF_NAME" = 'agent/convergence-c41-particular-occasion-trial-20261207-r1' ]; then
+                                    python $opt -m unittest -v test_convergence_c41_occasion_trial
+                                  fi
                                 fi
                               fi
                             fi
