@@ -351,7 +351,8 @@ def project_recursive_actor_sign(world, actor, cue, location):
             or actor['body']['language']<.35 or cue.get('modality')!='auditory'
             or (channels is not None and not(channels['audible'] and channels['visible']))
             or world['positions'].get(source)!=location or o['site']!=location
-            or cue.get('occasion_terms')!={k:o[k] for k in ('activity','start','end')}):return None
+            or cue.get('occasion_terms')!={k:o[k] for k in ('activity','start','end')}
+            or cue.get('occasion_predecessor_ref')!=o.get('counteroffer_of')):return None
         matches=[e for e in world.get('public_history',[]) if e.get('ordinary_occasion_ref')==o['id'] and e.get('occasion_offer_cue_ref')==cue['id']]
         if len(matches)!=1:return None
     if cue.get('kind')=='addressed_ordinary_occasion_response':
@@ -1632,6 +1633,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             modality='auditory',private_to=target,source_actor=aid,description='An invitation to an ordinary occasion.',
             lasting_ticks=0)
         terms.update(ordinary_occasion_offer_ref=row['id'],occasion_terms={k:row[k] for k in ('activity','start','end')})
+        if row.get('counteroffer_of') is not None:terms['occasion_predecessor_ref']=row['counteroffer_of']
         event_summary['occasion_offer_cue_ref']=terms['id'];public_event['occasion_offer_cue_ref']=terms['id']
     if attempt.action in ('ACCEPT_ORDINARY_OCCASION','DECLINE_ORDINARY_OCCASION') and occasion_receipt is not None and status=='PERFORMED':
         row=next(x for x in world['ordinary_occasion_history'] if x['id']==occasion_receipt['receipt_ref'])
