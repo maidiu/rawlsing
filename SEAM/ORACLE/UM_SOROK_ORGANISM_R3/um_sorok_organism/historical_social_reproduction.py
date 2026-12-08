@@ -133,13 +133,15 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         hours,fraction=_typecheck(raw)
         release_choice=raw.get('contingent_on_guardian_release',False)
         if 'contingent_on_guardian_release' in raw:
-            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND)
-                    or (raw['actor'],raw['kind'],raw.get('operation')) in contingent_slots
+            from .released_care_time import course_slot
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR')
+                    or course_slot(raw) in contingent_slots
+                    or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
                     or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
                     or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
                         (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' or raw.get('operation') not in ('SING','PRACTICE')))):
                 raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
-            contingent_slots.add((raw['actor'],raw['kind'],raw.get('operation')));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
+            contingent_slots.add(course_slot(raw));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
             raise ValueError("WORK_CAPACITY_MUST_BE_WORLD_OWNED")
         source_confirmation=verify_qualified_period_envelope(
@@ -282,7 +284,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         # labor even after moving away from the exposure. Existing legacy
         # background without qualified bodily history retains its old scope.
         vulnerable=any(x.get('actor')==a for x in world.get('bodily_material_history',[]))
-        if (lived_source or occupational or vulnerable) and operation is not None:
+        if (lived_source or occupational or vulnerable or release_choice) and operation is not None:
             ok,why=eligible(actors[a]['body'],operation)
             if not ok:
                 bodily_withheld.append({'input_index':i,'source_ref':raw['source_ref'],

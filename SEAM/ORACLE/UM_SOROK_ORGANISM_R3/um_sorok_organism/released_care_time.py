@@ -10,6 +10,10 @@ from .types import copy,stable_id,GRADE
 from .period_reserve import claim_key,plan_reserve
 
 
+def course_slot(proc):
+    return (proc['actor'],proc['kind'],proc.get('operation') if proc['kind']=='QUALIFIED_ROUTINE_PRACTICE' else None)
+
+
 def _row(proc,releases,start,days,group=None):
     own=sorted((q for q in releases.values() if q['guardian']==proc['actor'] and q['site']==proc['location']),key=lambda q:q['id'])
     # A private statement has one program authority; do not silently assign
@@ -61,7 +65,7 @@ def validate_time_uses(allocation,releases):
     rows=[];seen=set();sources=set();groups={};start=allocation['start_clock'];days=allocation['days']
     selected=[p for p in allocation['qualified'] if p.get('contingent_on_guardian_release')]
     for p in selected:
-        key=(p['actor'],p['kind'],p.get('operation'))
+        key=course_slot(p)
         if key in seen or p['source_ref'] in sources:raise ValueError('GUARDIAN_RELEASE_DUPLICATE_COURSE')
         seen.add(key);sources.add(p['source_ref']);groups.setdefault(p['actor'],[]).append(p)
     for p in selected:
@@ -115,6 +119,8 @@ def release_time_use_history(world):
                         or actual[0]['id']!=stable_id('period_rest_recovery',{'allocation':alloc['id'],'source':ref})
                         or (actual[0]['actor'],actual[0]['location'],actual[0]['start_clock'],actual[0]['end_clock'],actual[0]['modeled_hours'])!=(a,p['location'],start,end,q['explicit_course_hours'])):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
                 _validate_recovery_pool(alloc,period,a)
+            elif p['kind']=='QUALIFIED_WAGE_LABOR':
+                _validate_wage_course(world,alloc,period,p,q)
             else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
             if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
             out[q['id']]=q
@@ -151,3 +157,26 @@ def _validate_recovery_pool(alloc,period,actor):
                 or (r['rest_before_recovery'],r['rest_after_recovery'])!=(float(before),float(final))
                 or r['prior_reserve_receipt_ref']!=(reserves[0]['id'] if reserves else None)):
             raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+
+
+
+def _validate_wage_course(world,alloc,period,proc,use):
+    """Time release qualifies a particular wage course, never guaranteed payment."""
+    a=proc['actor'];ref=proc['source_ref'];site=proc['location'];start=period['start'];end=period['end']
+    rows=[r for r in world.get('wage_labor_periods',[]) if r['source_ref']==ref and (r['start_clock'],r['end_clock'])==(start,end)]
+    claims=[c for c in alloc['simultaneous_body_reserve_claims'] if c['id']==use['course_claim_ref']]
+    reserves=[r for r in alloc['simultaneous_body_reserves'] if r['actor']==a]
+    if len(rows)!=1 or len(claims)!=1 or len(reserves)!=1:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_WAGE')
+    w=rows[0];c=claims[0];r=reserves[0];hours=use['explicit_course_hours']
+    expected=stable_id('aggregate_wage_work',{'world':world['id'],'worker':a,'controller':w['controller'],'source':ref,'start':start,'days':end-start})
+    from .world import _cash_amount
+    due=_cash_amount(w['wage_due_sourcefree_model'],'RELEASED_TIME_WAGE_DUE');paid=_cash_amount(w['actual_paid_model'],'RELEASED_TIME_WAGE_PAID');pool=_cash_amount(w['employer_opening_balance_model'],'RELEASED_TIME_WAGE_POOL')
+    if (w['id']!=expected or expected not in alloc['wage_period_refs'] or expected not in period['wage_period_refs']
+            or (w['worker'],w['site'],w['modeled_labor_hours'])!=(a,site,round(hours,3))
+            or (c['actor'],c['source_ref'],c['kind'],c['modeled_hours'])!=(a,ref,proc['kind'],round(hours,5))
+            or w['simultaneous_reserve_claim_ref']!=c['id'] or w['reserve_receipt_ref']!=r['id'] or c['id'] not in r['claim_refs']
+            or (w['worker_rest_before_modeled_work'],w['worker_rest_after_modeled_work'],w['worker_rest_expenditure_model'])!=(c['rest_before'],c['rest_after'],c['realized_rest_expenditure_model'])):
+        raise ValueError('GUARDIAN_TIME_USE_ACTUAL_WAGE')
+    if (w.get('aggregate_work_capacity')!=proc.get('aggregate_work_capacity') or paid>min(due,pool)
+            or w['wage_arrears']!=round(due-paid,5)):
+        raise ValueError('GUARDIAN_TIME_USE_ACTUAL_WAGE')
