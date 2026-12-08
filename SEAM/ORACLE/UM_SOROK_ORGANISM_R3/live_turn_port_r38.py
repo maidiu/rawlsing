@@ -166,7 +166,7 @@ class LiveTurnSession:
         require(runtime.verify()["valid"],"LIVE_NATIVE_CHAIN_INVALID")
         root=runtime.ledger.events(limit=1)[0]["chain_hash"]
         self.custody=LiveAttemptCustody(custody_path,root)
-    def _run(self,operation):
+    def _run(self,operation,*,native_segment=False):
         with self.custody.path.with_suffix(self.custody.path.suffix+".lock").open("a") as lock:
             fcntl.flock(lock,fcntl.LOCK_EX)
             before=self.rt.verify()
@@ -180,7 +180,25 @@ class LiveTurnSession:
                 require(after["valid"],"LIVE_NATIVE_CHAIN_INVALID")
                 count=after["events"]-before["events"]
                 require(count in (0,1),"LIVE_MULTIPLE_NATIVE_EVENTS")
-                if count==1:
+                if native_segment:
+                    # The existing mixed-history owner determines the segment,
+                    # not the provider. Each call is bounded to one native event.
+                    segments=result["segments"]
+                    require(len(segments)==count,"LIVE_MIXED_SEGMENT_COUNT")
+                    if count:
+                        evt=self.rt.ledger.latest_event();segment=segments[0]
+                        expected={"QUALIFIED_ORDINARY_INTERVAL":"COMPRESSED_ORDINARY_LIFE",
+                                  "CONDITIONAL_BIRTH":"FAMILY_CHILD_BORN",
+                                  "DUE_ACTOR_OCCASION":"ACTOR_LIFE_TRANSITION",
+                                  "INDEPENDENT_DETAIL":"ACTOR_LIFE_TRANSITION"}
+                        require(segment["receipt"]==evt["id"] and
+                                segment["through_clock"]==evt["clock"]==result["actual_modeled_clock"] and
+                                expected.get(segment["kind"])==evt["kind"],"LIVE_MIXED_SEGMENT_MISMATCH")
+                        require(p.started==(evt["kind"]=="ACTOR_LIFE_TRANSITION"),
+                                "LIVE_MIXED_SEMANTIC_BOUNDARY")
+                    result={**result,"provider_attempted":p.started,
+                            "native_segment_not_inferred_microhistory":True}
+                if count==1 and (not native_segment or p.started):
                     require(p.started and p.policy is not None,"LIVE_NATIVE_EVENT_WITHOUT_POLICY")
                     evt=self.rt.ledger.latest_event()
                     require(evt["kind"]=="ACTOR_LIFE_TRANSITION" and evt["actor_id"]==p.principal,
@@ -210,6 +228,20 @@ class LiveTurnSession:
         return self._run(lambda:encounter.independent_actor_beat(actor))
     def continue_independent(self,*,interval_origin=None):
         return self._run(lambda:self.rt.continue_without_user(beats=1,interval_origin=interval_origin))
+    def continue_mixed_segment(self,target_clock,*,cadence_origin,ordinary_span,detail_beats,
+                               period_processes=None):
+        """One actual mixed-history segment, not a second scheduler.
+
+        Passive historical reproduction never needs a response. An actual
+        due or independently scheduled detail invokes the existing lazy
+        actor-specific provider at its own semantic boundary. No automatic
+        rescheduling, catch-up, additional allocation or remote retries.
+        """
+        return self._run(lambda:self.rt.continue_mixed_history(target_clock,
+            cadence_origin=cadence_origin,ordinary_span=ordinary_span,
+            detail_beats=detail_beats,max_segments=1,period_processes=period_processes),
+            native_segment=True)
+
     def bind_neighbor(self,user_id,*,mii_module=None):
         """Attach to the existing multi-beat owner without a second scheduler.
 
