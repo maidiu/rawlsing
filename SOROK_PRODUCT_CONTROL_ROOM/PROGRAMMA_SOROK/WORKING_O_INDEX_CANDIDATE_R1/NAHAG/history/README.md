@@ -1,0 +1,2 @@
+# Conserved NAHAG R1
+The exact original `NAHAG_R1_20261207.zip` (SHA-256 af182f2e7e6b11171ab7e0081956cd446707a83c661bb03429dd3ba256db8e7d) and extracted R1 payloads are conserved. The old entrypoint and steering are historical, not the current principal accession. R2 is an additive organizational revision: original graph records and edges remain unchanged; original front membership pins conserved. The original theoretical memorandum is also available separately in the investigations region.

@@ -1,0 +1,120 @@
+{
+  "native_db_sha256": "49a3a8e6fcba8194e00f1a35a16887df46fd3c25aa5245f9e18d260efb980da4",
+  "owner_archive_sha256": "c393be1173db7d3c91fada675b328cf22a4bf65d51901774bffac8602d3be1b6",
+  "payloads": {
+    "00_START_HERE.md": {
+      "bytes": 3329,
+      "sha256": "08e302a74e6fccb0aa3a908cce492a815e84ca8c00b373d3d13a1beea882b3ad"
+    },
+    "COMPOSITION.json": {
+      "bytes": 2161439,
+      "sha256": "8b75b45cf492126126a6740b5569e70a8435a992e1ba2f67a87d7ca4b262e535"
+    },
+    "FLEET_STEERING.md": {
+      "bytes": 7928,
+      "sha256": "a972bd98280bb30cc1b8535af96779468ef83f06e527b7c4809f2bec7818e153"
+    },
+    "NAHAG_CONCEPTION.md": {
+      "bytes": 10332,
+      "sha256": "bc69fa2b2b90f1c5dc6c1df93d6aefb729d4b4bd427016f9d73190fea3d9283f"
+    },
+    "NAVIGATION.md": {
+      "bytes": 4790,
+      "sha256": "6808935454cab71f8d1998a4278368e65ae973327eb931a5c21f5c77944b08b7"
+    },
+    "REVISION_RECEIPT.md": {
+      "bytes": 1871,
+      "sha256": "3130d49767fb62e8d425eaebe457a5f2a175e3ecc1feb56538074e8d64af04ba"
+    },
+    "build_composition.py": {
+      "bytes": 18031,
+      "sha256": "a2d10273a5303d1840a2e4c022bcaa9874bd8ce98dccb5372c6c188842656022"
+    },
+    "build_r2.py": {
+      "bytes": 24462,
+      "sha256": "5812b270cf85561d6bac1efb6d44e2072333ca4378ce80b6087a11d4b2a5e060"
+    },
+    "history/NAHAG_R1_20261207.zip": {
+      "bytes": 223629,
+      "sha256": "af182f2e7e6b11171ab7e0081956cd446707a83c661bb03429dd3ba256db8e7d"
+    },
+    "history/R1/00_START_HERE.md": {
+      "bytes": 3821,
+      "sha256": "c5cd33f5e34e7c0c86d0222c0ee80986aaad59ee135e7043217549f2470de76b"
+    },
+    "history/R1/COMPOSITION.json": {
+      "bytes": 980696,
+      "sha256": "51396c3d2d0054e63a66fa7dcfc46bda57544d920047a71c63f6f352ac97cd1d"
+    },
+    "history/R1/FLEET_STEERING.md": {
+      "bytes": 3600,
+      "sha256": "2331aa37657ae03573a696a6667d11130915a6f195741b817b45ed141125f340"
+    },
+    "history/R1/RUH_THROUGH_DUNYA.docx": {
+      "bytes": 45632,
+      "sha256": "f043b41256df7a307571fedc4fe9b0cef65c2e03e12b5df5a528a2f63550140c"
+    },
+    "history/R1/RUH_THROUGH_DUNYA.md": {
+      "bytes": 75540,
+      "sha256": "e03fe9033e79b799126f84e8978553da1da18a31611804fa5c60cdf9c9aee0bd"
+    },
+    "history/R1/build_composition.py": {
+      "bytes": 18010,
+      "sha256": "3c06c277d6b3d601fae35bf29e6e1d58b0f040b70ef9769d7149bbd419b3b127"
+    },
+    "history/R1/nahag.py": {
+      "bytes": 2754,
+      "sha256": "05ceb25126b9245cd6711f8cd390a8e2752c44e9b2049cde06e0cb5053d8cc66"
+    },
+    "history/R1/nahag_normal.log": {
+      "bytes": 103,
+      "sha256": "d7b3b550b9a82d5ccceb6389b56ff546ae6e2a3eb7378c1ae0e1983a1b13a532"
+    },
+    "history/R1/nahag_opt.log": {
+      "bytes": 103,
+      "sha256": "f71bb6c570c0e582effc055bdb8c6de0a0d82f9f497332cbc4f880f31cc514c6"
+    },
+    "history/R1/test_nahag.py": {
+      "bytes": 1892,
+      "sha256": "f3249392da4e20b444c22bacdf0557776e85e8c949448a7c0acfec7044281916"
+    },
+    "history/README.md": {
+      "bytes": 496,
+      "sha256": "3a6392505596270fda9b375ea2b45f8f4de30aea35b60b4f4fcad9d4251ac652"
+    },
+    "investigations/README.md": {
+      "bytes": 926,
+      "sha256": "34e5ae03482e8ee3cdf8236561787cd9a2dd3285d728dc936668b630880b654c"
+    },
+    "investigations/RUH_THROUGH_DUNYA.docx": {
+      "bytes": 45632,
+      "sha256": "f043b41256df7a307571fedc4fe9b0cef65c2e03e12b5df5a528a2f63550140c"
+    },
+    "investigations/RUH_THROUGH_DUNYA.md": {
+      "bytes": 75540,
+      "sha256": "e03fe9033e79b799126f84e8978553da1da18a31611804fa5c60cdf9c9aee0bd"
+    },
+    "nahag.py": {
+      "bytes": 5540,
+      "sha256": "d0cb411277cb4581c2fbbaaada6c15c2893a09cd95857d1f34961f0f30045156"
+    },
+    "nahag_normal.log": {
+      "bytes": 105,
+      "sha256": "86d04eaf3b3bb14fcac23752611626d15e25ae04f913e147b6e4167aee380217"
+    },
+    "nahag_opt.log": {
+      "bytes": 105,
+      "sha256": "fdba4fcb51f66ad1215e14d3439021100bf6b90c37fcde0b1a1439363ea92789"
+    },
+    "r1_nahag.py": {
+      "bytes": 2754,
+      "sha256": "05ceb25126b9245cd6711f8cd390a8e2752c44e9b2049cde06e0cb5053d8cc66"
+    },
+    "test_nahag.py": {
+      "bytes": 4498,
+      "sha256": "5158710bb8e8ed279fa219d302e2e3eb5c4f960f87b565f3fd30582566239954"
+    }
+  },
+  "predecessor_archive_sha256": "af182f2e7e6b11171ab7e0081956cd446707a83c661bb03429dd3ba256db8e7d",
+  "scope": "NAHAG R2 organizational and steering revision; no organism execution, no new native authority"
+}
