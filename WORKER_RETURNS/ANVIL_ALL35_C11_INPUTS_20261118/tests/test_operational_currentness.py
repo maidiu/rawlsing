@@ -265,5 +265,66 @@ class PhasedOwnerCourt(unittest.TestCase):
                 self.assertFalse(m.current_owner_dispatch(receipt,c))
 
 
+
+class SupplementarySourceCourt(unittest.TestCase):
+    @staticmethod
+    def record():
+        return {"identity": {"source_id": "SRC36", "identity_class": "ORIGINAL_SOURCE",
+                "source_sha256": "c36c80babbd299858010911231ee6fd3486902ff9446eb65c4ee10ee01cfbb59",
+                "family": "Arab Barometer", "wave": "IX",
+                "source_artifact_id": "ArabBarometer_WaveIX_English_Dataset_NOV_2026.sav"},
+                "declared_shape": {"rows":11264,"columns":844,"physical_slots":844,"partitions":9},
+                "metadata_pin": {"file_sha256":"a"*64,"canonical_sha256":"b"*64},
+                "admission_status":"CANDIDATE","source_identity_receipt":"TEST_ONLY"}
+    def state(self, record=None):
+        return {"source_specific":{"SRC36":{"supplementary_metadata":self.record() if record is None else record}},
+                "development_frontiers":{}, "operational_selection":{}, "qualification":{},
+                "protected_baseline":{"head":C}}
+    def test_supplementary_separate_from_original35(self):
+        ix = m.load_metadata_index(m.git_bytes(m.INDEX_COMMIT,m.INDEX_PATH))
+        for name in ("SRC36","ArabBar9","Arab Barometer Wave IX"):
+            spec = m.supplementary_source_spec(name,self.state())
+            self.assertEqual(spec["source_id"],"SRC36")
+            self.assertEqual(spec["supplementary_admission_status"],"CANDIDATE")
+            self.assertFalse(spec["original_source_bodies_read"])
+        self.assertEqual(list(ix),[f"SRC{i:02d}" for i in range(1,36)])
+        for name in ("SRC37","SRC07","ArabBar8"):
+            with self.assertRaises(m.ResolveRefusal):
+                m.supplementary_source_spec(name,self.state())
+        with self.assertRaises(m.ResolveRefusal):
+            m.supplementary_source_spec("SRC36",{})
+    def test_exact_source_geometry_and_pins(self):
+        for key,value in (("source_id","SRC07"),("wave","VIII"),("source_sha256","0"*64),
+                          ("identity_class","TEST_ONLY"),("source_artifact_id","foreign.sav")):
+            r=self.record();r["identity"][key]=value
+            with self.assertRaises(m.ResolveRefusal):
+                m.supplementary_source_spec("SRC36",self.state(r))
+        for key,value in (("rows",11263),("columns",1211),("physical_slots",843),("partitions",10)):
+            r=self.record();r["declared_shape"][key]=value
+            with self.assertRaises(m.ResolveRefusal):
+                m.supplementary_source_spec("SRC36",self.state(r))
+        for key,value in (("admission_status","READY"),("source_identity_receipt",""),("metadata_pin",{})):
+            r=self.record();r[key]=value
+            with self.assertRaises(m.ResolveRefusal):
+                m.supplementary_source_spec("SRC36",self.state(r))
+    def test_candidate_cannot_dispatch_and_received_is_not_selection(self):
+        from unittest.mock import patch
+        from contextlib import redirect_stdout
+        import io
+        for status in ("CANDIDATE","RECEIVED"):
+            r=self.record();r["admission_status"]=status;st=self.state(r)
+            out=io.StringIO()
+            with patch.object(m,"load_metadata_index",return_value={}), patch.object(m,"git_bytes",return_value=b""), \
+                 patch.object(m,"load_operation_state",return_value=st), patch.object(m,"read_live",return_value=({},[])), \
+                 patch.object(m,"gh_json",return_value={"commit":{"sha":C}}), \
+                 patch.object(m,"selected_owner_dispatch") as dispatch, \
+                 patch("sys.argv",["resolve_config.py","--operation","source-to-C11","--source","SRC36","--mode","prepare"]), redirect_stdout(out):
+                self.assertEqual(m.operational_main(),2)
+                dispatch.assert_not_called()
+            result=json.loads(out.getvalue())
+            self.assertFalse(result["execution_authorized"])
+            self.assertIn("SRC36_SOURCE_IDENTITY_ADMISSION_NOT_RECEIVED" if status=="CANDIDATE" else
+                          "OWNER_SELECTED_OPERATIONAL_CLOSURE_NOT_ESTABLISHED",result["holds"])
+
 if __name__ == "__main__":
     unittest.main()

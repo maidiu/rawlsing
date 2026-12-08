@@ -249,6 +249,42 @@ def metadata_spec(row):
             "original_source_bodies_read": False}
 
 
+
+# Supplementary source identity consultation lives in the existing S-C11
+# source_specific record. The frozen all35 index is never widened or rewritten.
+# This validates identity/metadata only; no configuration, grant or selection
+# is created here. An explicit received record still needs current owner dispatch.
+def supplementary_source_spec(name, state):
+    if name.casefold() not in ("src36", "arabbar9", "arab barometer wave 9",
+                               "arabbarometerwave9", "arab barometer wave ix"):
+        raise ResolveRefusal(f"UNKNOWN_SOURCE_ALIAS:{name}")
+    record = state.get("source_specific", {}).get("SRC36", {}).get("supplementary_metadata")
+    if not isinstance(record, dict):
+        raise ResolveRefusal("SRC36_SUPPLEMENTARY_METADATA_NOT_RECEIVED")
+    identity = record.get("identity")
+    expected = {"source_id": "SRC36", "identity_class": "ORIGINAL_SOURCE",
+                "source_sha256": "c36c80babbd299858010911231ee6fd3486902ff9446eb65c4ee10ee01cfbb59",
+                "family": "Arab Barometer", "wave": "IX",
+                "source_artifact_id": "ArabBarometer_WaveIX_English_Dataset_NOV_2026.sav"}
+    shape = record.get("declared_shape")
+    pin = record.get("metadata_pin")
+    status = record.get("admission_status")
+    if (identity != expected or not isinstance(shape, dict)
+            or shape.get("rows") != 11264 or shape.get("columns") != 844
+            or shape.get("physical_slots") != 844 or shape.get("partitions") != 9
+            or not isinstance(pin, dict)
+            or not all(exact_digest(pin.get(k)) for k in ("file_sha256", "canonical_sha256"))
+            or status not in ("CANDIDATE", "RECEIVED")
+            or not isinstance(record.get("source_identity_receipt"), str)
+            or not record["source_identity_receipt"].strip()):
+        raise ResolveRefusal("SRC36_SUPPLEMENTARY_METADATA_IDENTITY_OR_PIN_MISMATCH")
+    return {"source_id": "SRC36", "identity": dict(identity), "declared_shape": dict(shape),
+            "metadata_pin": dict(pin), "metadata_status": "SUPPLEMENTARY_PIN_NOT_RUNTIME_SELECTION",
+            "q2_input_status": "HELD", "original_source_bodies_read": False,
+            "supplementary_admission_status": status,
+            "source_identity_receipt": record["source_identity_receipt"]}
+
+
 def scope_applies(scope, sid, mode, operation="source-to-C11"):
     return (scope.get("operation") in (operation, "*")
             and scope.get("source_id") in (sid, "*")
@@ -928,8 +964,32 @@ def operational_main():
         return 0
     if not args.source:
         raise ResolveRefusal("SOURCE_REQUIRED")
-    sid = source_id(args.source, index)
-    spec = metadata_spec(index[sid])
+    state = None
+    try:
+        sid = source_id(args.source, index)
+        spec = metadata_spec(index[sid])
+    except ResolveRefusal:
+        if args.source.casefold() not in ("src36", "arabbar9", "arab barometer wave 9",
+                                          "arabbarometerwave9", "arab barometer wave ix"):
+            raise
+        try:
+            state = load_operation_state(args.g4_root, args.operation)
+            spec = supplementary_source_spec(args.source, state)
+        except (ResolveRefusal, OSError, subprocess.CalledProcessError, KeyError, ValueError, TypeError) as exc:
+            print(json.dumps({"status": "HQ_CURRENTNESS_HOLD", "source_id": "SRC36",
+                              "holds": [str(exc)], "execution_authorized": False,
+                              "invocation_ready": False}, sort_keys=True))
+            return 2
+        sid = spec["source_id"]
+        # Supplemental metadata is privately retained and pinned by the existing
+        # owner, not materialized by the historical all35 bundle materializer.
+        if args.out_dir:
+            raise ResolveRefusal("SUPPLEMENTARY_CONFIG_REQUIRES_EXISTING_OWNER_CUSTODY")
+        if args.mode != "metadata" and spec["supplementary_admission_status"] != "RECEIVED":
+            print(json.dumps({"status": "HQ_CURRENTNESS_HOLD", **spec,
+                              "holds": ["SRC36_SOURCE_IDENTITY_ADMISSION_NOT_RECEIVED"],
+                              "execution_authorized": False, "invocation_ready": False}, sort_keys=True))
+            return 2
     if args.out_dir:
         # Use the existing materializer; no alternate config parser.
         materialized = resolve_one(HERE / "bundles" / f"{sid}.json", args.out_dir)
@@ -937,14 +997,20 @@ def operational_main():
             raise ResolveRefusal("MATERIALIZED_METADATA_NOT_SELECTED_PIN")
         spec["materialization"] = materialized
     if args.mode == "metadata":
-        print(json.dumps({"status": "INDEX_PIN_RESOLVED", **spec}, sort_keys=True))
+        print(json.dumps({"status": ("SUPPLEMENTARY_PIN_RESOLVED" if
+                                     "supplementary_admission_status" in spec else "INDEX_PIN_RESOLVED"),
+                          **spec}, sort_keys=True))
         return 0
     try:
-        state = load_operation_state(args.g4_root, args.operation)
+        if state is None:
+            state = load_operation_state(args.g4_root, args.operation)
         try:
             live, events = read_live(state)
             selection = state.get("operational_selection", {}).get(f"{sid}:{args.mode}", {})
             if selection.get("selection_class") == "PROVISIONAL_OWNER_DISPATCH":
+                if ("supplementary_admission_status" in spec and
+                        (args.mode != "prepare" or selection.get("closure", {}).get("execution_protocol") != PHASED_PROTOCOL)):
+                    raise ResolveRefusal("SUPPLEMENTARY_SOURCE_REQUIRES_COMMON_PHASED_PREPARE")
                 plan = selected_owner_dispatch(spec, state, live, events, args.mode, args.runtime_root, args.local_root, current_owner_dispatch)
             else:
                 plan = check_selection(spec, state, live, events, args.mode)
