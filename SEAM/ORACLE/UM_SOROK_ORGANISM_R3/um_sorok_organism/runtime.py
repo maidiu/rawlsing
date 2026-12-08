@@ -1315,6 +1315,8 @@ class ConstitutiveRuntime:
                 'readset':copy(prior['readset']),
                 'recruited_form_refs':[x['id'] for x in prior['recruited']],
                 'inhibited_refs':copy(prior['inhibited']),
+                'reached_inhibited_form_refs':copy(prior['reached_inhibited_form_refs']),
+                'location':encounter.location,'clock':encounter.world_clock,
                 'currents':copy(prior['currents']),
                 'antagonisms':copy(prior['antagonisms']),
                 'sourcefree_grade':GRADE,
@@ -1700,7 +1702,10 @@ class ConstitutiveRuntime:
                     [own_selection.get('project_id')])]
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
+            from .relational_metabolism import freeze_situated_coactivation
+            coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
                 **({'mature_nondeclarative_companion_analytic_only':actor_attempt.practical_selection['private_rehearsal']['mature_memory_companion']['companion_id']}
@@ -1927,7 +1932,8 @@ class ConstitutiveRuntime:
             # expires during the objective turn; the experience still needs its own receipt.
             affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
-            from .relational_metabolism import possible_affective_motifs
+            from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
+            coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
@@ -1937,6 +1943,8 @@ class ConstitutiveRuntime:
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
                 'historically_possible_affective_motifs':copy(affective_motifs),
+                **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
+                **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
                    if private_rehearsal and private_rehearsal.get('comparison_sources') else {}),

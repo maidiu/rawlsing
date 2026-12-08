@@ -106,6 +106,7 @@ class Situated:
     suspended_actions: list[dict] = field(default_factory=list)
     learned_compositions: list[dict] = field(default_factory=list)
     attention_frame: dict = field(default_factory=dict)
+    reached_inhibited_form_refs: list[str] = field(default_factory=list)
 
 
 @dataclass

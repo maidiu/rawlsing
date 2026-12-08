@@ -1103,4 +1103,5 @@ def compose(constitution,access,limit=50):
                            [t['id'] for t in traces]+access.access_receipts)),
        unknowns=list(constitution.unknowns),antagonisms=dynamics['antagonisms'],
        suspended_actions=dynamics['suspended'],learned_compositions=learned,
-       attention_frame=attention['frame'])
+       attention_frame=attention['frame'],
+       reached_inhibited_form_refs=sorted(vetoed & potentially_active))

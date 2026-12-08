@@ -269,9 +269,240 @@ def derive_relational_metabolism(constitution, access, active_forms, inhibited):
     }
 
 
+def freeze_situated_coactivation(actor, prior, experience, event):
+    """One sparse conjunction, not pairwise learned links or self-knowledge.
+
+    Only an actual local receipt can conserve its pre-transition situated
+    organization. A bodily-ineligible, dormant or merely stored form is
+    not a reached inhibited form. MOVE is not evidence of coactivation in
+    its destination; conservatively withhold cross-site transitions here.
+    """
+    if (experience.get('actor')!=actor['id'] or prior['location']!=experience['location']
+            or prior['clock']>=experience['clock']
+            or not (experience.get('participated') or experience.get('perceived_cues'))):return None
+    active=sorted(set(prior['recruited_form_refs']))
+    inhibited=sorted(set(prior['reached_inhibited_form_refs'])-set(active))
+    refs=sorted(set(active)|set(inhibited))
+    if not active or len(refs)<2:return None
+    forms=actor['forms']
+    if any(ref not in forms or not forms[ref].get('origin') for ref in refs):return None
+    mediations=[{'motif_ref':c['motif_ref'],'source':c['relation_source_ref'],
+                 'target':c['relation_target_ref'],'relation':c['relation_transduced'],
+                 'mediated_action':c['action'],'polarity':c['polarity']}
+                for c in prior.get('currents',[])
+                if c.get('kind')=='RELATIONALLY_MEDIATED_ACTION_CURRENT'
+                and c.get('mediation_mode')=='HISTORICALLY_ACQUIRED_RELATION_TRANSDUCTION']
+    basis={'actor':actor['id'],'event_ref':event,'experience_ref':experience['ref'],
+           **({'operative_mediations':mediations} if mediations else {}),
+           'pre_clock':prior['clock'],'receipt_clock':experience['clock'],
+           'location':prior['location'],'direct_form_refs':active,'reached_inhibited_form_refs':inhibited,
+           'form_origin_digests':{ref:digest(forms[ref]['origin']) for ref in refs},
+           'received_cue_refs':sorted({c['id'] for c in experience.get('perceived_cues',[])}),
+           'participated':bool(experience.get('participated')),
+           'not_actor_conscious_or_causal_proof':True}
+    return {'id':stable_id('situated_coactivation',basis),**basis}
+
+
+def _coactivation_receipt(actor, path):
+    row=path.get('situated_coactivation_analytic_only')
+    if not isinstance(row,dict):return None
+    data={k:v for k,v in row.items() if k!='id'}
+    if (row.get('id')!=stable_id('situated_coactivation',data)
+            or row.get('actor')!=actor['id'] or row.get('event_ref')!=path.get('event')
+            or row.get('experience_ref')!=path.get('experience_ref')
+            or row.get('direct_form_refs')!=sorted(set(path.get('pre_event_affective_recruitment_analytic_only',[])))
+            or row.get('received_cue_refs')!=sorted(set(path.get('received_cue_refs',[])))):return None
+    return row
+
+
+def _coactivation_basis(actor, first, current):
+    if (first['event_ref']==current['event_ref'] or first['receipt_clock']>current['pre_clock']
+            or first['location']!=current['location']):return None
+    from .historical_formation import historical_form_standing
+    forms=actor['forms'];refs=[]
+    for ref,origin in current['form_origin_digests'].items():
+        if (first['form_origin_digests'].get(ref)==origin and ref in forms
+                and digest(forms[ref].get('origin'))==origin
+                and historical_form_standing(actor,forms[ref])):refs.append(ref)
+    direct=sorted(set(refs)&set(first['direct_form_refs'])&set(current['direct_form_refs']))
+    means={ref:sorted(set(forms[ref].get('enables',[]))) for ref in direct}
+    # Earlier direct forms not presently reached can become optional
+    # associative targets, never automatic links. Their actual origin and
+    # distinct earlier receipt remain necessary after acquisition.
+    targets=sorted(ref for ref in first['direct_form_refs']
+        if ref not in current['form_origin_digests'] and ref in forms
+        and digest(forms[ref].get('origin'))==first['form_origin_digests'].get(ref)
+        and historical_form_standing(actor,forms[ref]))
+    if len(refs)<2 or not direct or not (any(means.values()) or targets):return None
+    basis={'actor':actor['id'],'location':current['location'],'earlier_receipt_ref':first['id'],
+           'current_receipt_ref':current['id'],'earlier_digest':digest(first),'current_digest':digest(current),
+           'source_form_refs':sorted(refs),'direct_target_means':means,
+           **({'earlier_direct_associative_targets':targets} if targets else {}),
+           'not_automatic_association_or_causal_proof':True}
+    return {'id':stable_id('coactivation_motif_basis',basis),**basis}
+
+
+def possible_coactivation_motifs(actor, experience, event):
+    if experience.get('actor')!=actor['id']:return []
+    paths=actor.get('evidence_paths',[])
+    now=[_coactivation_receipt(actor,p) for p in paths if p.get('event')==event and p.get('experience_ref')==experience.get('ref')]
+    if len(now)!=1 or not now[0]:return []
+    out=[]
+    for path in reversed(paths[-33:-1]):
+        prior=_coactivation_receipt(actor,path)
+        if prior and (basis:=_coactivation_basis(actor,prior,now[0])):
+            out.append(basis)
+            if len(out)>=8:break
+    return out
+
+
+def _coactivation_effect_allowed(motif,basis):
+    sources=motif.get('source_forms',[]);effects=motif.get('effects',[])
+    if (not set(sources)<=set(basis['source_form_refs']) or motif.get('locations')!=[basis['location']]
+            or motif.get('cue_terms',[]) or motif.get('witnessed_source_actor_ref') is not None or len(effects)!=1):return False
+    e=effects[0]
+    if e.get('kind')=='RECRUIT_FORM':
+        return (set(e)=={'kind','target_form'} and e['target_form'] not in sources
+                and e['target_form'] in basis.get('earlier_direct_associative_targets',[])
+                and bool(set(sources)&set(basis['direct_target_means'])))
+    return (set(e)=={'kind','source','target','relation','mediated_action','polarity'}
+            and e['kind']=='RELATION_MEDIATION' and e['source'] in sources and e['target'] in sources
+            and e['source']!=e['target'] and e['relation'] in RELATIONS and e['polarity'] in POLARITIES
+            and e['mediated_action'] in basis['direct_target_means'].get(e['target'],[]))
+
+
+def _coactivation_motif_standing(actor,motif):
+    b=motif.get('coactivation_origin')
+    if not isinstance(b,dict) or b.get('id')!=stable_id('coactivation_motif_basis',{k:v for k,v in b.items() if k!='id'}):return False
+    paths=actor.get('evidence_paths',[]);found={}
+    for p in paths:
+        if (p.get('situated_coactivation_analytic_only') or {}).get('id') in (b.get('earlier_receipt_ref'),b.get('current_receipt_ref')):
+            r=_coactivation_receipt(actor,p)
+            if not r or r['id'] in found:return False
+            found[r['id']]=r
+    first=found.get(b.get('earlier_receipt_ref'));current=found.get(b.get('current_receipt_ref'))
+    if not first or not current or digest(first)!=b.get('earlier_digest') or digest(current)!=b.get('current_digest'):return False
+    if (first['event_ref']==current['event_ref'] or first['receipt_clock']>current['pre_clock']
+            or first['location']!=current['location'] or current['location']!=b.get('location')):return False
+    # Qualify the exact selected sources; changes to unrelated acquired
+    # forms must not silently retract or widen the historical conjunction.
+    from .historical_formation import historical_form_standing
+    for ref in motif.get('source_forms',[]):
+        f=actor['forms'].get(ref)
+        if (not f or not historical_form_standing(actor,f) or digest(f.get('origin'))!=first['form_origin_digests'].get(ref)
+                or first['form_origin_digests'].get(ref)!=current['form_origin_digests'].get(ref)):return False
+    for effect in motif.get('effects',[]):
+        if effect.get('kind')=='RECRUIT_FORM':
+            ref=effect.get('target_form');f=actor['forms'].get(ref)
+            if (not f or not historical_form_standing(actor,f)
+                    or ref not in first['direct_form_refs'] or ref in current['form_origin_digests']
+                    or digest(f.get('origin'))!=first['form_origin_digests'].get(ref)):return False
+    return (_coactivation_effect_allowed(motif,b) and motif.get('origin')==[current['event_ref']]
+            and motif.get('experience_ref')==current['experience_ref'])
+
+
+def _coactivation_revision_basis(actor,motif,row,previous_ref,previous_effect):
+    """A new own performed course while the exact earlier mediation was operative.
+
+    This is evidence for optional reconstitution, not evidence that the course
+    proved the new relation, resolved contradiction, or fulfilled a motive.
+    """
+    from .historical_symbolic_means import performed_episode
+    if (previous_effect.get('kind')!='RELATION_MEDIATION' or row['location']!=motif['locations'][0]
+            or not set(motif['source_forms'])<=set(row['form_origin_digests'])
+            or previous_effect['target'] not in row['direct_form_refs']
+            or any(digest(actor['forms'].get(ref,{}).get('origin'))!=row['form_origin_digests'].get(ref)
+                   for ref in motif['source_forms'])):return None
+    exact={k:v for k,v in previous_effect.items() if k!='kind'};exact['motif_ref']=motif['id']
+    if row.get('operative_mediations',[]).count(exact)!=1:return None
+    es=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('actor')==actor['id']
+        and e.get('event_ref')==row['event_ref'] and e.get('experience_ref')==row['experience_ref']]
+    if len(es)!=1:return None
+    e=es[0];op=e.get('actor_felt_attempt')
+    if (e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':actor['id'],'event':row['event_ref'],'experience':row['experience_ref']})
+            or e.get('clock')!=row['receipt_clock'] or e.get('location')!=row['location']
+            or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+            or op in (None,'WAIT',previous_effect['mediated_action'])
+            or op not in motif['coactivation_origin']['direct_target_means'].get(previous_effect['target'],[])
+            or not performed_episode(actor,e)):return None
+    return {'actor':actor['id'],'motif_ref':motif['id'],'origin_digest':digest(motif['coactivation_origin']),
+            'receipt_ref':row['id'],'receipt_digest':digest(row),'episode_ref':e['id'],'episode_digest':digest(e),
+            'event_ref':row['event_ref'],'experience_ref':row['experience_ref'],'clock':row['receipt_clock'],
+            'previous_revision_ref':previous_ref,'previous_effect':copy(previous_effect),
+            'actual_different_performed_operation':op,'not_proof_of_cause_or_resolution':True}
+
+
+def project_coactivation_motif(actor,motif):
+    # The initial historical qualification is independent of later revisions.
+    base=copy(motif);base['effects']=[copy(motif.get('coactivation_initial_effect',motif['effects'][0]))]
+    if not _coactivation_motif_standing(actor,base):return None
+    effect=base['effects'][0];prior=None;accepted=[]
+    first=next((r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p))
+                and r['id']==motif['coactivation_origin']['current_receipt_ref']),None)
+    if not first:return None
+    clock=first['receipt_clock']
+    for rev in motif.get('coactivation_effect_revisions',[]):
+        b=rev.get('basis',{});new=rev.get('new_effect',{})
+        rs=[r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p)) and r['id']==b.get('receipt_ref')]
+        if (len(rs)!=1 or rs[0]['pre_clock']<clock or rs[0]['receipt_clock']<=clock
+                or b!=_coactivation_revision_basis(actor,motif,rs[0],prior,effect)
+                or new==effect or {k:v for k,v in new.items() if k not in ('relation','polarity')}!={k:v for k,v in effect.items() if k not in ('relation','polarity')}
+                or not _coactivation_effect_allowed({**base,'effects':[new]},motif['coactivation_origin'])
+                or rev.get('id')!=stable_id('coactivation_effect_revision',{'basis':b,'new_effect':new})):break
+        effect=copy(new);prior=rev['id'];clock=rs[0]['receipt_clock'];accepted.append(copy(rev))
+    base['effects']=[effect]
+    if 'coactivation_effect_revisions' in motif:base['coactivation_effect_revisions']=accepted
+    return base
+
+
+def possible_coactivation_revisions(actor,experience,event):
+    if experience.get('actor')!=actor['id']:return []
+    rows=[r for p in actor.get('evidence_paths',[]) if (r:=_coactivation_receipt(actor,p))
+          and r['event_ref']==event and r['experience_ref']==experience.get('ref')]
+    if len(rows)!=1:return []
+    out=[]
+    for m in actor.get('relational_motifs',[]):
+        if 'coactivation_origin' not in m or m.get('status')!='ACTIVE':continue
+        q=project_coactivation_motif(actor,m);history=m.get('coactivation_effect_revisions',[])
+        if not q or len(q.get('coactivation_effect_revisions',[]))!=len(history):continue
+        previous=history[-1]['id'] if history else None
+        b=_coactivation_revision_basis(actor,m,rows[0],previous,q['effects'][0])
+        if b and (not history or b['clock']>history[-1]['basis']['clock']):
+            out.append({'basis_ref':stable_id('coactivation_revision_basis',b),'basis':b})
+        if len(out)>=8:break
+    return out
+
+
+def revise_coactivation_motif(actor,motif,candidate,event,experience):
+    if set(candidate)!={'kind','motif_id','coactivation_revision_basis_ref','new_relation','new_polarity'}:
+        raise InvalidRelationalMotif('COACTIVATION_REVISION_FIELDS')
+    b=next((q['basis'] for q in possible_coactivation_revisions(actor,experience,event)
+            if q['basis_ref']==candidate['coactivation_revision_basis_ref'] and q['basis']['motif_ref']==motif['id']),None)
+    if not b:raise InvalidRelationalMotif('COACTIVATION_REVISION_UNISSUED')
+    new=copy(b['previous_effect']);new.update(relation=candidate['new_relation'],polarity=candidate['new_polarity'])
+    if new==b['previous_effect'] or not _coactivation_effect_allowed({**motif,'effects':[new]},motif['coactivation_origin']):
+        raise InvalidRelationalMotif('COACTIVATION_REVISION_NO_VALID_CHANGE')
+    motif.setdefault('coactivation_initial_effect',copy(b['previous_effect']))
+    rev={'id':stable_id('coactivation_effect_revision',{'basis':b,'new_effect':new}),'basis':copy(b),'new_effect':new}
+    motif.setdefault('coactivation_effect_revisions',[]).append(rev);motif['effects']=[new]
+    q=project_coactivation_motif(actor,motif)
+    if not q or q['effects']!=[new] or len(q['coactivation_effect_revisions'])!=len(motif['coactivation_effect_revisions']):
+        raise InvalidRelationalMotif('COACTIVATION_REVISION_STANDING')
+    return rev
+
+
 def admit_motif(actor, candidate, event_ref, experience, index):
     """Prepare one bounded, actor-owned fictional motif for atomic admission."""
     motif = copy(candidate.get("motif", {}))
+    if any(k in motif for k in ('coactivation_origin','coactivation_initial_effect','coactivation_effect_revisions')):raise InvalidRelationalMotif('COACTIVATION_REQUIRES_ISSUED_HISTORY')
+    if 'coactivation_basis_ref' in candidate:
+        if set(candidate)!={'kind','motif','coactivation_basis_ref'} or not set(motif)<={'source_forms','locations','cue_terms','effects'}:
+            raise InvalidRelationalMotif('COACTIVATION_MOTIF_WRONG_OWNER_OR_FIELDS')
+        validate_motif(motif,actor['forms'])
+        basis=next((b for b in possible_coactivation_motifs(actor,experience,event_ref) if b['id']==candidate['coactivation_basis_ref']),None)
+        if not basis or not _coactivation_effect_allowed(motif,basis):raise InvalidRelationalMotif('COACTIVATION_MOTIF_UNQUALIFIED')
+        motif['coactivation_origin']=copy(basis)
+        motif['coactivation_initial_effect']=copy(motif['effects'][0])
     if "care_authority_relation_ref" in candidate and "affective_motif_basis_ref" in candidate:
         raise InvalidRelationalMotif("MOTIF_COMPETING_HISTORICAL_OWNERS")
     if 'affective_motif_origin' in motif or 'motif_history' in motif and any('affective_motif_revision' in h for h in motif['motif_history']):raise InvalidRelationalMotif('AFFECTIVE_MOTIF_REQUIRES_ISSUED_HISTORY')
@@ -1351,6 +1582,7 @@ def qualified_motifs(actor):
         if 'care_authority_mediation_basis' in m:
             if 'affective_motif_origin' in m:continue
             q=care.get(m['id'])
+        elif 'coactivation_origin' in m:q=project_coactivation_motif(actor,m)
         else:q=project_affective_motif(actor,m)
         if q is not None:out.append(q)
     return out

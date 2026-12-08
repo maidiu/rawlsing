@@ -448,6 +448,15 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
                 report.append({'kind':op,'motif':ident,'revision':revision['id'],'status':'ADMITTED_SOURCEFREE_AFFECTIVE_MOTIF_REVISION'})
                 continue
+            if 'coactivation_revision_basis_ref' in c:
+                if 'coactivation_origin' not in found:raise InvalidDevelopment('COACTIVATION_REVISION_WRONG_OWNER')
+                from .relational_metabolism import revise_coactivation_motif
+                try:revision=revise_coactivation_motif(actor,found,c,event_ref,experience)
+                except InvalidRelationalMotif as exc:raise InvalidDevelopment(str(exc)) from exc
+                report.append({'kind':op,'motif':ident,'revision':revision['id'],'status':'ADMITTED_SOURCEFREE_COACTIVATION_REVISION'})
+                continue
+            if 'coactivation_origin' in found and set(c)!={'kind','motif_id','status'}:
+                raise InvalidDevelopment('COACTIVATION_MOTIF_REQUIRES_NEW_QUALIFIED_CONFIGURATION')
             if 'affective_motif_revision_basis_ref' in c:raise InvalidDevelopment('AFFECTIVE_MOTIF_REVISION_WRONG_OWNER')
             # Changes to an existing learned configuration are themselves
             # historically qualified, reversible in documentary history.
