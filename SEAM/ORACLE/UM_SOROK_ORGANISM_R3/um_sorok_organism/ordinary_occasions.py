@@ -8,6 +8,8 @@ from .types import GRADE,stable_id,digest,copy
 
 POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R1'
 FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
+DROP_IN_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R3_DROP_IN'
+DROP_IN_PREFIX='ordinary-drop-in:'
 WINDOW_PREFIX='ordinary-window:'
 COUNTER_PREFIX='ordinary-counter:'
 OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
@@ -21,14 +23,16 @@ def charters(world):
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
         if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
-            or type(k) is not str or not k or p['id']!=k or p['policy'] not in (POLICY,FLEX_POLICY)
+            or type(k) is not str or not k or p['id']!=k or p['policy'] not in (POLICY,FLEX_POLICY,DROP_IN_POLICY)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in ACTIVITIES or type(p['participants']) is not list
             or any(type(a) is not str or a not in world['positions'] for a in p['participants'])
             or len(set(p['participants']))!=len(p['participants']) or type(p['places']) is not int
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
             or not 1<=p['start']<p['end']<=1000000
-            or ('public_notice_ref' in p and (p['policy']!=FLEX_POLICY or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+            or ('public_notice_ref' in p and (p['policy'] not in (FLEX_POLICY,DROP_IN_POLICY) or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+        if p['policy']==DROP_IN_POLICY and not p.get('public_notice_ref'):
+            raise ValueError('OCCASION_DROP_IN_REQUIRES_PUBLIC_TERMS')
         if p['activity']=='INSPECT':
             if type(p.get('activity_object_ref')) is not str or p['activity_object_ref'] not in world.get('material_objects',{}):
                 raise ValueError('OCCASION_INVALID_MATERIAL_OBJECT')
@@ -40,7 +44,9 @@ def occasion_terms(row,start=None,end=None):
     """Exact public offer terms; object identity is not title or its condition."""
     return {'activity':row['activity'],'start':row['start'] if start is None else start,
             'end':row['end'] if end is None else end,
-            **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {})}
+            **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
+            **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
+               if row.get('policy')==DROP_IN_POLICY or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {})}
 
 
 def inspection_object(world,actor,location,ref):
@@ -48,6 +54,18 @@ def inspection_object(world,actor,location,ref):
     if not ordinary_actor_visual_access(world,actor,location):return None
     objects=[obj for obj in material_objects_present(world,location) if obj['id']==ref]
     return objects[0] if len(objects)==1 else None
+
+
+def drop_in_ref(program):
+    """Same existing charter/time authority; no reservation or new scheduler."""
+    if type(program) is not str or not program:raise ValueError('OCCASION_DROP_IN_INVALID_PROGRAM')
+    return DROP_IN_PREFIX+program
+
+
+def drop_in_program(ps,ref):
+    if not isinstance(ref,str) or not ref.startswith(DROP_IN_PREFIX):return None
+    p=ps.get(ref[len(DROP_IN_PREFIX):])
+    return p if p is not None and p['policy']==DROP_IN_POLICY else None
 
 
 def window_request(program,start,end):
@@ -61,7 +79,8 @@ def offer_terms(ps,ref):
     """Resolve old exact-charter requests and opted-in particular proposals."""
     if type(ref) is not str:return None
     if ref in ps:
-        p=ps[ref];return p,p['start'],p['end']
+        p=ps[ref]
+        return None if p['policy']==DROP_IN_POLICY else (p,p['start'],p['end'])
     if not ref.startswith(WINDOW_PREFIX):return None
     parts=ref[len(WINDOW_PREFIX):].rsplit(':',2)
     if len(parts)!=3:return None
@@ -117,8 +136,11 @@ def _proposal_terms(ps,ref,offers,closed,actor,other,t):
 
 def gate_object_ref(world,attempt):
     """A chosen interval cannot evade the institution's charter-specific gate."""
-    if attempt.action=='INSPECT' and bound_activity(world,attempt):
-        ps,offers,_,_,_=history(world);o=offers.get(attempt.object_ref)
+    if attempt.action in ACTIVITIES and bound_activity(world,attempt):
+        ps,offers,_,_,_=history(world);p=drop_in_program(ps,attempt.object_ref)
+        if p is not None and p['activity']==attempt.action:
+            return p.get('activity_object_ref',p['id'])
+        o=offers.get(attempt.object_ref)
         if o is not None and o['activity']=='INSPECT':return ps[o['program']]['activity_object_ref']
     if attempt.action!=OFFER:return attempt.object_ref
     if isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(COUNTER_PREFIX):
@@ -171,6 +193,17 @@ def history(world,*,allow_due=False):
             expected=_offer_receipt(world,p,t,a,other,obj,terms[1],terms[2],terms[3])
             target=other
             offers[r['id']]=r
+        elif p['policy']==DROP_IN_POLICY:
+            # Each participation is an actual separate operation. Capacity
+            # counts distinct admitted performances over the complete window,
+            # not simultaneous seats, promises, mental presence or affiliation.
+            if (op!=p['activity'] or ref!=drop_in_ref(p['id']) or other is not None
+                    or a not in p['participants'] or not p['start']<t<=p['end']
+                    or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
+                raise ValueError('OCCASION_INVALID_DROP_IN_ACTIVITY')
+            obj=ref;target=None
+            expected=_receipt(world,p,t,a,op,ref,None,**occasion_terms(p))
+            acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
             if o is None or o['program']!=p['id'] or ref in closed:raise ValueError('OCCASION_INVALID_CONTINUATION')
@@ -219,7 +252,11 @@ def history(world,*,allow_due=False):
 
 
 def next_boundary(world,horizon):
-    _,offers,accepted,closed,_=history(world);now=world['clock'];cuts=[]
+    ps,offers,accepted,closed,_=history(world);now=world['clock'];cuts=[]
+    for p in ps.values():
+        if p['policy']==DROP_IN_POLICY:
+            for t in (p['start'],p['end']):
+                if now<t<=now+horizon:cuts.append((t,drop_in_ref(p['id'])))
     for ref,o in offers.items():
         if ref in closed:continue
         for t in ([o['start'],o['end']] if ref in accepted else [o['start']]):
@@ -243,14 +280,27 @@ def settle_boundary(world):
 
 
 def bound_activity(world,attempt):
-    return attempt.action in ACTIVITIES and isinstance(attempt.object_ref,str) and attempt.object_ref.startswith('ordinary_occasion_')
+    return attempt.action in ACTIVITIES and isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(('ordinary_occasion_',DROP_IN_PREFIX))
 
 
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     inspected=None
-    if op==OFFER:
+    p=drop_in_program(ps,ref)
+    if p is not None:
+        if (op!=p['activity'] or other is not None or a not in p['participants'] or loc!=p['site']
+                or world['positions'].get(a)!=loc or not p['start']<=now<p['end']
+                or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
+            return blocked('OCCASION_DROP_IN_UNAVAILABLE')
+        # The posted public source is a prospective condition, not a
+        # guarantee of actual access/uptake. An expired notice does not
+        # cancel a continuing valid charter once the window is open.
+        if op=='INSPECT':
+            inspected=inspection_object(world,actors[a],loc,p['activity_object_ref'])
+            if inspected is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
+        r=_receipt(world,p,t,a,op,ref,None,**occasion_terms(p))
+    elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
         p,start,end,prior=terms
@@ -383,10 +433,21 @@ def _public_occasion_options(world,actor,access,operation,present):
         advertised=posted_occasion(world,notice)
         if advertised is None:continue
         p,terms=advertised
-        if now+2>=p['end']:continue
         own=_own_notice_terms(world,actor,notice,terms)
         choices=[]
-        if operation=='INSPECT' and not own and notice['id'] in visible:
+        if p['policy']==DROP_IN_POLICY:
+            if now>=p['end']:continue
+            if operation=='INSPECT' and not own and notice['id'] in visible and now+1<p['end']:
+                choices.append((notice['id'],None,None))
+            elif own and operation==p['activity'] and p['start']<=now<p['end']:
+                # Do not project the private eligible roster, another's
+                # attendance or remaining capacity. Actual owner settles.
+                ref=drop_in_ref(p['id'])
+                prior=[q for q in world.get('ordinary_occasion_history',[]) if q.get('offer_ref')==ref and q.get('actor')==a]
+                if not prior and (operation!='INSPECT' or inspection_object(world,actor,access.location,p['activity_object_ref']) is not None):
+                    choices.append((ref,None,terms))
+        elif now+2>=p['end']:continue
+        elif operation=='INSPECT' and not own and notice['id'] in visible:
             choices.append((notice['id'],None,None))
         elif operation==OFFER and own:
             # Current own encountered public terms; no other person's private
@@ -429,7 +490,7 @@ def preproject_occasion_alternatives(world,actor,access,operation):
             or not eligible(actor['body'],operation)[0]):return []
     ps,offers,accepted,closed,acts=history(world)
     present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
-    out=_public_occasion_options(world,actor,access,operation,present) if operation=='INSPECT' else []
+    out=_public_occasion_options(world,actor,access,operation,present) if operation in ACTIVITIES else []
     if operation==OFFER:
         for ref,o in sorted(offers.items()):
             decline=closed.get(ref);p=ps[o['program']];other=o['actor']
