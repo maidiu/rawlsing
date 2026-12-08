@@ -114,7 +114,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price"})
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -616,6 +616,11 @@ def policy_check(policy):
                     and (w["addressed_party_ref"] is None or text(w["addressed_party_ref"],512))
                     and rule.get("pool","practical_options")=="practical_options"
                     and not ({"project_id","speech_intent","rank_by"}&set(rule)),"GEN_BODILY_SUPPORT_EXACT_OPTION_REQUIRED")
+        if "own_care_source_ref" in rule.get("option_match",{}):
+            o=rule["option_match"]
+            require(rule["action"]=="USE_BODILY_SUPPORT" and text(o["own_care_source_ref"],512)
+                    and text(o.get("world_request",{}).get("addressed_party_ref"),512),
+                    "GEN_BODILY_SUPPORT_CARE_SOURCE")
         if "title_price_ceiling" in rule:
             require(rule["action"] in TITLE_RESPONSES and title_price(rule["title_price_ceiling"]),
                     "GEN_TITLE_PRICE_CEILING")
