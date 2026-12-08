@@ -12,27 +12,8 @@ from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
 from test_inference_course_affect_dependencies import CourseAffectDependencies,policy as course_policy
 
 
-# Exact EventProposal / CheckpointProvider ABI; no dependency on an absent
-# detached-owner test module merely to construct these fixture documents.
-def event(ctx,ident,clock,actor,policies):
-    return {'event_id':ident,'event_time':clock,'operation':'CONTINUE_ACTOR_LIFE',
-            'source_refs':[ctx['source_ref']],'participants':[actor],
-            'circumstances':{'policies':policies},'interval':None}
-
-
-def retro(req):
-    previous=req['previous']
-    return {'batch_id':previous['batch_id'],'history_hash':previous['history_hash'],
-            'event_ids':[e['event_id'] for e in previous['events']],
-            'impressions':[{'event_id':e['event_id'],'interpretations':[]} for e in previous['events']]}
-
-
-def action(name):
-    return {'action':name}
-
-
-def policy(actions,rules):
-    return {'actions':actions,'formation':{'base':'NONE','rules':rules}}
+from test_modern_generation_port_r28 import event,retro,action,policy
+from developmental_recursion.contracts import digest as checkpoint_digest
 
 
 class ProspectiveAcquiredAffect(unittest.TestCase):
@@ -172,7 +153,7 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                 self.assertIsNone(selected['next_offset'])
                 native=next(e for e in rt.ledger.actor('a')[1]['expectations'] if e['id']==eid)
                 self.assertEqual(selected['rows'][0]['value'],native)
-                self.assertEqual(selected['rows'][0]['row_digest'],digest(native))
+                self.assertEqual(selected['rows'][0]['row_digest'],checkpoint_digest(native))
                 self.assertTrue(selected['exact_predicate_not_relevance_or_actor_access'])
                 # The actual acquired orientation must still be recruited
                 # against each new current option; the selected row is no action.
