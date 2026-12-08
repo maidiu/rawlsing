@@ -67,6 +67,61 @@ def ordinary_realization(runtime,segment):
             "analyst_only_not_actor_access_or_observed_daily_events":True}
 
 
+def acquired_period_evidence(period,proof,registry):
+    """Read a settled native period, not a model nomination or a quality score.
+
+    The actor-hour totals come from the period owner, not the nominal source
+    plan or the operator's copied course receipt. The latter is evidence of
+    custody, not standing now. No retrospective reconstruction of access.
+    """
+    from collections import Counter
+    from math import isfinite
+    from um_sorok_organism.routine_sources import LIVED_CLASS
+    require(type(period) is dict and type(proof) is dict and
+            period.get("resolution")=="AGGREGATE_MODELED" and
+            period.get("cannot_warrant")=="UNRECORDED_SPECIFIC_OCCURRENCE" and
+            period.get("id")==proof.get("period_ref") and
+            digest(period)==proof.get("period_digest") and
+            type(period.get("start")) is int and type(period.get("end")) is int and
+            period["start"]<period["end"] and
+            (period["start"],period["end"])==(proof.get("from_clock"),proof.get("through_clock")),
+            "LIFE_ACQUIRED_PERIOD_BINDING")
+    active=period["processes"]
+    held=[q for k in ("structurally_withheld_processes","bodily_withheld_processes",
+                     "situationally_withheld_processes") for q in period.get(k,[])]
+    refs={q["source_ref"] for q in active+held
+          if registry.get(q.get("source_ref"),{}).get("evidence_class")==LIVED_CLASS}
+    require(proof.get("offered_acquired_source_refs")==sorted(refs),
+            "LIFE_ACQUIRED_PERIOD_ROSTER")
+    settled=[{k:q[k] for k in ("source_ref","actor","kind")} for q in active if q.get("source_ref") in refs]
+    withheld=[{k:q[k] for k in ("source_ref","reason")} for q in held if q.get("source_ref") in refs]
+    apps=[{"routine_ref":q["routine_ref"],"revision_ref":q["revision_ref"],
+           "disposition":q["disposition"],"application_digest":digest(q)}
+          for q in period.get("routine_revision_material_applications",[]) if q.get("routine_ref") in refs]
+    require(settled==proof.get("settled") and withheld==proof.get("withheld") and
+            apps==proof.get("revision_material_applications"),"LIFE_ACQUIRED_PERIOD_SETTLEMENT")
+    byref={q["source_ref"]:q for q in active if q.get("source_ref") in refs}
+    require(len(byref)==len(settled) and not set(byref)&{q["source_ref"] for q in withheld},
+            "LIFE_ACQUIRED_PERIOD_AMBIGUOUS_SETTLEMENT")
+    hours=0.;positive=zero=0;doses=[];seen=set()
+    for q in period.get("supported_practice_doses",[]):
+        ref=q.get("source_ref")
+        if ref not in refs:continue
+        n=q.get("supported_hours");p=byref.get(ref)
+        require(p is not None and p["kind"]=="QUALIFIED_ROUTINE_PRACTICE" and
+                p["actor"]==q.get("actor")==registry[ref].get("actor") and ref not in seen and
+                type(n) in (int,float) and isfinite(n) and n>=0,"LIFE_ACQUIRED_PERIOD_DOSE")
+        seen.add(ref);hours+=n;positive+=int(n>0);zero+=int(n==0)
+        doses.append(q)
+    require(seen=={ref for ref,p in byref.items() if p["kind"]=="QUALIFIED_ROUTINE_PRACTICE"},
+            "LIFE_ACQUIRED_PERIOD_MISSING_DOSE")
+    return {"acquired_offered_source_rows":len(refs),"acquired_settled_source_rows":len(settled),
+            "acquired_withheld_source_rows":len(withheld),
+            "acquired_supported_practice_actor_hours_model":round(hours,5),
+            "acquired_positive_practice_dose_rows":positive,"acquired_zero_practice_dose_rows":zero,
+            "acquired_revision_dispositions":dict(Counter(q["disposition"] for q in apps))}
+
+
 class ContinuingLife:
     def __init__(self,runtime,directory,actor,*,historical_provider,live_provider,
                  sourcefree_attested=False,period_catalog=None,family_sources=(),
