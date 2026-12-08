@@ -41,7 +41,7 @@ class RecoveryChoiceCourt(unittest.TestCase):
                 self.assertEqual(do(r,'neighbor',ACCEPT,'father',ref)['status'],'PERFORMED')
                 self.assertEqual(select('father').action,'WAIT')
                 self.assertEqual(select('neighbor').action,RECYCLE)
-                before=(copy(r.ledger.world()),copy(r.ledger.actors()),r.verify()['events'])
+                before=(r.ledger.world(),copy(r.ledger.actors()),r.verify()['events'])
                 with self.assertRaisesRegex(ValueError,'RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND'):
                     r.step('neighbor',object_ref=ref)
                 self.assertEqual(before,(r.ledger.world(),r.ledger.actors(),r.verify()['events']))

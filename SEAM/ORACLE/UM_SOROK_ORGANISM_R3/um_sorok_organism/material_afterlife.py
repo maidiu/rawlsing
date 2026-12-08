@@ -70,7 +70,15 @@ def terminal_state(world,obj,*,through=None,allow_due=False):
     object or a person's recognition of loss.
     """
     from .world import _exact_material_delta
-    c=charter(world,obj);row=obj.get('ordinary_terminal_record');ref=obj['id']
+    # The shared world also holds legacy public-notice collision sentinels.
+    # They are not produced objects. Leave their qualification to their owner,
+    # but never suppress a malformed lifecycle-bearing object's provenance.
+    ref=obj.get('id')
+    if type(ref) is not str or not ref:
+        if any(k in obj for k in ('ordinary_product_origin','ordinary_terminal_record','ordinary_lifecycle_digest')):
+            raise ValueError('PRODUCT_LIFECYCLE_INVALID_OBJECT_ID')
+        return None
+    c=charter(world,obj);row=obj.get('ordinary_terminal_record')
     claims=[x for x in world.get('material_claims',[]) if x.get('kind')=='ORDINARY_PRODUCT_RECOVERY' and x.get('object_ref')==ref]
     events=[x for x in world.get('public_history',[]) if x.get('action')==RECYCLE and x.get('object_ref')==ref and x.get('status')=='PERFORMED']
     if c is None:
