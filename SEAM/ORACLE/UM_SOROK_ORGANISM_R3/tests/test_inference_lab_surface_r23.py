@@ -110,7 +110,10 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C30_JOINED_PINS,runtime:surface.C26_JOINED_PINS[runtime]},
                     {**surface.C30_JOINED_PINS,neighbor:"0"*40},
                     {**surface.C32_JOINED_PINS,runtime:surface.C28_JOINED_PINS[runtime]},
-                    {**surface.C32_JOINED_PINS,neighbor:"0"*40})
+                    {**surface.C32_JOINED_PINS,neighbor:"0"*40},
+                    {**surface.C35_JOINED_PINS,runtime:surface.C32_JOINED_PINS[runtime]},
+                    {**surface.C35_JOINED_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C35_JOINED_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C32_JOINED_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
         for bad in negatives:
             self.assertNotIn(bad,surface.SOURCE_PROFILES)
             def hash_object(args,*,text):
