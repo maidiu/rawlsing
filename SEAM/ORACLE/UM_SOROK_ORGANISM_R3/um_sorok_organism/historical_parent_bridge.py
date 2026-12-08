@@ -178,7 +178,7 @@ def qualify_birth_body_model(model):
     return copy(model)
 
 
-def birth_from_gestational_course(world,source,source_digest):
+def birth_from_gestational_course(world,source,source_digest,ledger_events=()):
     """Construct the original sparse newborn with an optional bounded body effect.
 
     Only the sealed, selected family premise may authorize this provisional
@@ -206,9 +206,10 @@ def birth_from_gestational_course(world,source,source_digest):
     location=world['positions'].get(path['mother'])
     if location not in world['sites'] or path['child_id'] in world['positions']:
         raise ValueError('FAMILY_BIRTH_GESTATIONAL_LOCATION_OR_ROSTER')
-    course=gestational_course(world)
+    course=gestational_course(world,ledger_events)
     child=newborn(path['child_id'],path['child_name'],location)
-    context={'course_ref':course['id'],'covered_clock_units':course['covered_period_clock_units'],
+    covered=course.get('covered_clock_units',course['covered_period_clock_units'])
+    context={'course_ref':course['id'],'covered_clock_units':covered,
         'unknown_clock_units':course['unmodeled_clock_units'],
         'interval_refs':course['interval_refs'],'model_status':'NO_DECLARED_BODY_MODEL',
         'no_fetal_experience_or_inherited_psyche':True}
@@ -216,9 +217,9 @@ def birth_from_gestational_course(world,source,source_digest):
         model=qualify_birth_body_model(chosen['gestational_birth_model'])
         context.update(model_source_ref=model['source_ref'],model_digest=digest(model),
             model_status='WITHHELD_INCOMPLETE_MODELED_COVERAGE')
-        if course['unmodeled_clock_units']==0 and course['covered_period_clock_units']>0:
+        if course['unmodeled_clock_units']==0 and covered>0:
             mean=math.fsum((q['end_clock']-q['start_clock'])*(q['body_before']['nutrition']+q['body_after']['nutrition'])/2
-                for q in course['maternal_conditions'])/course['covered_period_clock_units']
+                for q in course['maternal_conditions'])/covered
             before=child['body']['nutrition']
             reduction=min(model['maximum_reduction'],max(0.,model['reference_maternal_nutrition']-mean)*model['sensitivity'])
             child['body']['nutrition']=round(max(0.,before-reduction),5)

@@ -1,0 +1,44 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -277,7 +277,7 @@
+         if sha!=family['source_digest'] or world['clock']!=path['birth_clock']:
+             raise ValueError('FAMILY_BIRTH_WRONG_SOURCE_OR_CLOCK')
+         from .historical_parent_bridge import birth_from_gestational_course
+-        child,family=birth_from_gestational_course(world,source,sha)
++        child,family=birth_from_gestational_course(world,source,sha,self.ledger.events())
+         return self._admit_family_actor(version,world,child,family,'FAMILY_CHILD_BORN',
+                                         family['source_seal_id'],sha)
+ 
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+@@ -383,7 +383,7 @@
+                     from .historical_parent_bridge import birth_from_gestational_course
+                     try:
+                         expected_child,expected_family=birth_from_gestational_course(
+-                            prior_world,content,payload['source_digest'])
++                            prior_world,content,payload['source_digest'],self._iter_events())
+                     except ValueError as e:raise Conflict(str(e)) from e
+                     if _family_actor!=expected_child or family!=expected_family:
+                         raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
+@@ -452,7 +452,18 @@
+             if (type(world.get('clock')) is not int or world['clock']<0 or
+                     (latest and world['clock']<json.loads(latest[0])['clock'])):
+                 raise Conflict('WORLD_CLOCK_REGRESSION')
+-            envelope={'world':wid, 'clock':world['clock'],'kind':kind,'actor':actor_id,
++            # Derive private maternal endpoints from committed body states.
++            if 'gestational_body_beat' in payload:
++                raise Conflict('GESTATIONAL_BEAT_RESERVED_LEDGER_FIELD')
++            if kind=='ACTOR_LIFE_TRANSITION' and prior_family.get('stage')=='CONCEPTION_ADMITTED':
++                from .ordinary_life import gestational_beat_receipt
++                mother=prior_family['selected_pathway']['mother']
++                before=json.loads(self.conn.execute('SELECT body FROM actors WHERE id=?',(mother,)).fetchone()[0])
++                try:
++                    beat=gestational_beat_receipt(prior_world,world,before,full_actors[mother],actor_id,payload.get('actual'))
++                except ValueError as e:raise Conflict(str(e)) from e
++                if beat is not None:payload={**payload,'gestational_body_beat':beat}
++            envelope={'world':wid, 'clock':world['clock'],'kind':kind,'actor':actor_id,
+                       'payload':payload,'world_digest':digest(world),
+                       'actor_digests':{k:digest(v) for k,v in sorted(full_actors.items())},
+                       'grade':GRADE}
