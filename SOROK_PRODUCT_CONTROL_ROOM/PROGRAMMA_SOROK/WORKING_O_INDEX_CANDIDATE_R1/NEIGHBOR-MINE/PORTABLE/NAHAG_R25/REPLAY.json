@@ -1,0 +1,81 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R25_REPLAY",
+  "predecessor": {
+    "commit": "7c3277848d1400c2e07b2521a6d967b35f4e8eef",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R24/REPLAY.json",
+    "archive_sha256": "0acf652294cdf365687dbd2d93a2417bb44ee245c43f45f674c492a21d727821"
+  },
+  "input": {
+    "bytes": 4304846,
+    "sha256": "80e3bdbc0e9a531f6cca03e74c7fd86c2f8436300aa4318069bd346b21736241",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part00",
+        "git_blob": "f3a3cd12f3d0d3feb0ef1cec4ff28cc6a21b5ca8",
+        "bytes": 480000,
+        "sha256": "457b24dbbe94c464d243dcf22055233395e998ca899eaf905f4ab9aa19082c8e"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part01",
+        "git_blob": "226c42686fcd47cae8f027fac24fed60e85e52a2",
+        "bytes": 480000,
+        "sha256": "87354944c2afe70263262ef96e8c022ed4e1d751b9c0990037446db88a439595"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part02",
+        "git_blob": "6a9429ff33f8535ce392e06ce4a3b014d333d7ac",
+        "bytes": 480000,
+        "sha256": "d9c0b00583bb303f121d1346c3e09db44fb9f589c6da0eb5df5be3e8285c04b8"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part03",
+        "git_blob": "bc05b768bd3c21983ba48c18f5f9b692d28e26d5",
+        "bytes": 480000,
+        "sha256": "c8eb919c5d1ec41cd47df8774fbcb8dcac58853adb29791ace6e6ba8af2e02b4"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part04",
+        "git_blob": "0525459ffa5498b21e409b5e266c6a32a6039e70",
+        "bytes": 480000,
+        "sha256": "516c92f2ecfdaa50d7b713b76f5cc9f0230a2378493ff5aaa3cabd1ed7acc1d9"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part05",
+        "git_blob": "d139cdf62d5362aff31caab8bf8b8cbdb2b69701",
+        "bytes": 480000,
+        "sha256": "142f3d18a0369065ea6f7ae688abf22a388be07686bb6cbfac18dcbd4d9575fd"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part06",
+        "git_blob": "90966ebebfd3927153b8bed8050a34fd70068685",
+        "bytes": 480000,
+        "sha256": "6ce1e845b08cd90bee5deb8775a80be273599b765ea455bc221e2f0d032e0e87"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part07",
+        "git_blob": "078f9709a8ea0578a5f53a3c435d2f51177fc5e1",
+        "bytes": 480000,
+        "sha256": "c8bd4c0af25c7525d5e96c87ae32c29b8c8c4b4276d64d9fc325c53e0fe35d48"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/NAHAG_R25_REPLAY_INPUT.part08",
+        "git_blob": "0c3cacc140d156b3dd362addfd7bb4039feffde6",
+        "bytes": 464846,
+        "sha256": "aa30d98127ebfd1efc242e1c9e7c2edd88f63bf7d0e2e7fc15050deeea3d2f62"
+      }
+    ]
+  },
+  "steps": [
+    "Reconstruct exact predecessor archive; extract into B. Retrieve exact raw Git parts at this index commit in listed order; verify each Git blob/bytes/SHA256. Concatenate; verify input SHA256 and size; extract into E.",
+    "Copy E/apply_nahag_r2_r25.py into B and remove that script from E (the exact input directory contains evidence and plan only).",
+    "python -B B/apply_nahag_r2_r25.py B E OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "b99f4394d257175c6b4f12264c57155ec2c88747908ac7cb859f1a9d2c85608a",
+    "manifest_sha256": "6d1da0a6f037281679a93ce39ac1b8c756b4cba851acbad251f5325967b15060",
+    "db_sha256": "61464bad6f0cac43d0f33b2dce75f50c3f57adce17d9417ac8620c7bbbf6c087",
+    "bytes": 92131925,
+    "payloads": 1192
+  },
+  "qualification": "Two byte-identical local reconstructions. Exact raw Git input parts verified. Replay validates archived source and reproduces native receiving; does not rerun detached runtime tests. Hosted/other-account replay unverified."
+}
