@@ -22,6 +22,12 @@ FINAL='The object need not be explored again.'
 
 class PrivateProductAccess(unittest.TestCase):
  def test_continuing_product_access_and_activity(self):
+  self.product_course(('restore','decline_restore','wrong_source','no_loss','forge_loss','forge_restore'))
+
+ def test_cross_setting_reconstitution(self):
+  self.product_course(('restore','decline_restore','wrong_source','forge_restore'),cross_setting=True)
+
+ def product_course(self,modes,cross_setting=False):
   ctl={'phase':'idle','mode':'seed','object':None,'offers':[]}
   def pick(p,op):
    rows=[q for q in p['practical_options'] if q['operation']==op and q['world_request'].get('material_object_ref')==ctl['object'] and q.get('project_id') is None]
@@ -85,7 +91,7 @@ class PrivateProductAccess(unittest.TestCase):
    try:
     a=adult('person','Mara');a['projects']=[];a['body'].update(rest=.99,nutrition=.95);m=adult('maker','Maker');m['projects']=[{'id':'make','object':'ordinary worked things','means':['MAKE_OBJECT'],'status':'active'}];r.ledger.initialize(blank_world(),[a,m]);ctl['phase']='make';self.assertEqual(r.step('maker')['status'],'PERFORMED');ctl['object']=next(iter(r.ledger.world()[1]['material_objects']));ctl['phase']='inspect';self.assertEqual(r.step('person')['attempt'],'INSPECT');ctl['phase']='idle';self.assertEqual(r.step('person',requested_action='MOVE',object_ref='workshop')['status'],'PERFORMED');r.step('person',requested_action='REST');n=NeighborEncounter(r,'visitor',mii_module=mii);n.install_sourcefree_conditions({'grade':'SOURCEFREE_TEST_ONLY','user_conditions':{loc:{'light':'lit','sightline':'unobstructed','hearing':True,'sound_path':'audible','legibility':'readable'} for loc in ('workshop','home')},'actor_conditions':{who:{'facing':'entrance','visual':True,'light':'lit','sightline':'unobstructed','hearing':True,'sound_path':'audible'} for who in ('person','maker')}},request_id='geometry');self.assertEqual(n.contribute('arrive','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('remark','SAY',text='Imagine a doorway in a story.',target_actor_ref='person')['status'],'PERFORMED');ctl['phase']='receive';self.assertEqual(n.independent_actor_beat('person')['attempt'],'ORIENT');n.contribute('leave','LEAVE');ctl['phase']='idle';r.step('person',requested_action='REST');self.assertEqual(len(r.ledger.actor('person')[1]['memories']),2);baseline=snap(r)
    finally:r.close()
-   for mode in ('restore','decline_restore','wrong_source','no_loss','forge_loss','forge_restore'):
+   for mode in modes:
     with self.subTest(mode=mode):
      db=Path(d)/mode;shutil.copyfile(seed,db);r=rt(db);ctl.update(phase='imagine',mode=mode)
      try:
@@ -94,18 +100,29 @@ class PrivateProductAccess(unittest.TestCase):
        before=snap(r)
        with self.assertRaisesRegex(ValueError,'MEMORY_ACCESS_DECREASE_UNQUALIFIED_HISTORY'):r.step('person')
        self.assertEqual(snap(r),before);print('H48 REFUSED',mode,flush=True);continue
-      self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];clock=r.ledger.world()[1]['clock'];self.assertTrue(private_product_memory_standing(a,'person',mem(a,FIRST)));self.assertTrue(private_product_memory_standing(a,'person',mem(a,SECOND)));self.assertEqual(offered(a,FIRST,clock),mode=='no_loss');self.assertTrue(offered(a,SECOND,clock));before=snap(r);r.close();r=rt(db);self.assertEqual(snap(r),before);ctl['phase']='renew'
+      self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];clock=r.ledger.world()[1]['clock'];self.assertTrue(private_product_memory_standing(a,'person',mem(a,FIRST)));self.assertTrue(private_product_memory_standing(a,'person',mem(a,SECOND)));self.assertEqual(offered(a,FIRST,clock),mode=='no_loss');self.assertTrue(offered(a,SECOND,clock));before=snap(r);r.close();r=rt(db);self.assertEqual(snap(r),before);ctl['phase']='idle'
+      if cross_setting:
+       self.assertEqual(r.step('person',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+       self.assertEqual(r.ledger.actor('person')[1]['location'],'home')
+      ctl['phase']='renew'
       if mode=='forge_restore':
        before=snap(r)
        with self.assertRaisesRegex(ValueError,'MEMORY_ACCESS_RESTORE_UNQUALIFIED_HISTORY'):r.step('person')
        self.assertEqual(snap(r),before);print('H48 REFUSED',mode,flush=True);continue
-      self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];clock=r.ledger.world()[1]['clock'];access=mode in ('restore','no_loss');self.assertEqual(offered(a,FIRST,clock),access);self.assertTrue(offered(a,SECOND,clock));self.assertTrue(private_product_memory_standing(a,'person',mem(a,SECOND)));self.assertTrue(private_product_memory_standing(a,'person',mem(a,FIRST)));transitions=[q['kind'] for q in mem(a,FIRST).get('accessibility_transitions',[])];ctl['phase']='idle';self.assertEqual(r.step('person',requested_action='MOVE',object_ref='home')['status'],'PERFORMED');ctl['phase']='final-compare';self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];self.assertEqual('later-inhibition' in a['forms'],access);self.assertTrue(historical_form_standing(a,a['forms']['origin']))
+      self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];clock=r.ledger.world()[1]['clock'];access=mode in ('restore','no_loss');self.assertEqual(offered(a,FIRST,clock),access);self.assertTrue(offered(a,SECOND,clock));self.assertTrue(private_product_memory_standing(a,'person',mem(a,SECOND)));self.assertTrue(private_product_memory_standing(a,'person',mem(a,FIRST)));transitions=[q['kind'] for q in mem(a,FIRST).get('accessibility_transitions',[])];ctl['phase']='idle'
+      if not cross_setting:self.assertEqual(r.step('person',requested_action='MOVE',object_ref='home')['status'],'PERFORMED')
+      ctl['phase']='final-compare';self.assertEqual(r.step('person')['status'],'PERFORMED');a=r.ledger.actor('person')[1];self.assertEqual('later-inhibition' in a['forms'],access);self.assertTrue(historical_form_standing(a,a['forms']['origin']))
       if access:self.assertTrue(historical_form_standing(a,a['forms']['later-inhibition']))
       if mode=='restore':
-       intact=deepcopy(a);t=mem(a,FIRST)['accessibility_transitions'][-1];ev=t['event_ref'];bad=deepcopy(a);bad['evidence_paths']=[q for q in bad['evidence_paths'] if q['event']!=ev];clock=r.ledger.world()[1]['clock'];self.assertFalse(offered(bad,FIRST,clock));self.assertTrue(private_product_memory_standing(bad,'person',mem(bad,FIRST)));self.assertTrue(private_product_memory_standing(bad,'person',mem(bad,SECOND)));self.assertFalse(historical_form_standing(bad,bad['forms']['later-inhibition']));self.assertEqual(a,intact)
+       intact=deepcopy(a);t=mem(a,FIRST)['accessibility_transitions'][-1];ev=t['event_ref'];bad=deepcopy(a);
+       if cross_setting:
+        receipts=[q for m in a['memories'] for q in m.get('private_rehearsals',[]) if q['id']==t['basis']['current_comparison_ref']]
+        self.assertEqual(len(receipts),1);self.assertEqual(receipts[0]['location'],'home')
+        self.assertEqual({q['option']['comparison_source_location'] for q in receipts[0]['comparison_sources']},{'home','workshop'})
+       bad['evidence_paths']=[q for q in bad['evidence_paths'] if q['event']!=ev];clock=r.ledger.world()[1]['clock'];self.assertFalse(offered(bad,FIRST,clock));self.assertTrue(private_product_memory_standing(bad,'person',mem(bad,FIRST)));self.assertTrue(private_product_memory_standing(bad,'person',mem(bad,SECOND)));self.assertFalse(historical_form_standing(bad,bad['forms']['later-inhibition']));self.assertEqual(a,intact)
       before=snap(r);r.close();r=rt(db);self.assertEqual(snap(r),before);ctl['phase']='final-activity';x=r.step('person');self.assertEqual((x['attempt'],x['status']),('WAIT' if access else 'INSPECT','PERFORMED'),(x,ctl['recruited']));a=r.ledger.actor('person')[1];self.assertEqual(a['projects'],[]);self.assertEqual(a['possible_ends'],[]);self.assertTrue(r.verify()['valid']);ctl['phase']='idle';n=NeighborEncounter(r,'visitor',mii_module=mii);self.assertEqual(n.contribute('return','MOVE',destination='workshop')['status'],'PERFORMED');view=n.private_surface(n.new_private_profile());self.assertTrue(view['return_context']['intervening_life_not_disclosed'])
       for text in (FIRST,SECOND,RENEWED,FINAL):
        for surface in (r.ledger.world()[1],r.ledger.actor('maker')[1],view):self.assertNotIn(text,canonical(surface))
-      print('H48 RESULT',json.dumps({'mode':mode,'access':access,'transitions':transitions,'product_standing':True,'descendant_standing':True,'later_formation':access,'later':x['attempt'],'projects':0},sort_keys=True),flush=True)
+      print('H48 RESULT',json.dumps({'mode':mode,'cross_setting':cross_setting,'access':access,'transitions':transitions,'product_standing':True,'descendant_standing':True,'later_formation':access,'later':x['attempt'],'projects':0},sort_keys=True),flush=True)
      finally:r.close()
 if __name__=='__main__':unittest.main()

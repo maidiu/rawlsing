@@ -257,11 +257,13 @@ def _private_affect_origin(actor,memory):
 
 def _comparison_source_key(rec):
     # Keep the exact selected source witnesses, including typed object and
-    # prior private-product identities. Only the new selection clock and its
-    # derived option id may differ. No imagined content equality is implied.
+    # prior private-product identities and original source locations. The
+    # new selection clock, current setting and derived option id may differ.
+    # Each selection must separately stand in its own actual lived setting.
+    # No imagined content equality or transferred practical power is implied.
     return [{**{k:copy(v) for k,v in row.items() if k!='option'},
              'option':{k:copy(v) for k,v in row['option'].items()
-                       if k not in ('as_of_clock','rehearsal_id')}}
+                       if k not in ('as_of_clock','rehearsal_id','location')}}
             for row in rec.get('comparison_sources',[])]
 
 
@@ -279,7 +281,7 @@ def _private_product_restore_basis(actor,memory,loss,event,experience):
     if (not private_comparison_standing(actor,actor['id'],rec)
             or rec.get('clock')!=settled[1]['clock'] or rec['id']==old['id']
             or rec['clock']<=loss.get('basis',{}).get('current_clock',rec['clock'])
-            or rec.get('location')!=old.get('location')
+            or rec.get('location')!=settled[1].get('location')
             or any(x['option'].get('as_of_clock')!=rec['clock']-1 or x['option'].get('memory_ref')==memory['id'] for x in rec['comparison_sources'])
             or _comparison_source_key(rec)!=_comparison_source_key(old)):return None
     return {'access_source_kind':_COMPARISON_ACCESS,'actor':actor['id'],'memory_ref':memory['id'],

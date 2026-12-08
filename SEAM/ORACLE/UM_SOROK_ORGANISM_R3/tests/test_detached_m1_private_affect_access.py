@@ -12,7 +12,7 @@ from um_sorok_organism.reflective_regulation import private_comparison_standing,
 from um_sorok_organism.types import canonical,digest
 from um_sorok_organism.development import InvalidDevelopment
 class PrivateAffectAccess(unittest.TestCase):
- def arm(self,mode):
+ def arm(self,mode,cross_setting=False):
   ctl={'stage':'quiet','selected':{},'ref':None};secret='An optional private valuation of the difference between my two acquired material meanings.'
   def cb(task,p):
    stage=ctl['stage'];ref=ctl['ref']
@@ -102,6 +102,7 @@ class PrivateAffectAccess(unittest.TestCase):
     self.assertTrue(lived_affect_standing(a(),parent));self.assertTrue(lived_affect_standing(a(),child))
     # Retained history and earlier descendant remain operative even while access is lost.
     snap=(r.ledger.world(),r.ledger.actors());r.close();r=ConstitutiveRuntime(db,semantic=svc);self.assertEqual(snap,(r.ledger.world(),r.ledger.actors()))
+    if cross_setting:req('father','MOVE',object_ref='workshop')
     if mode=='forge':
      ctl['stage']='renew';before=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
      with self.assertRaisesRegex((ValueError,InvalidDevelopment),'MEMORY_ACCESS_RESTORE_UNQUALIFIED_HISTORY'):r.step('father')
@@ -114,13 +115,18 @@ class PrivateAffectAccess(unittest.TestCase):
      new_affects=[f for f in a()['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('object_affect_ref')==parent['id'] and f['id']!=child['id']];late,=new_affects
      bad=deepcopy(a());rr=remembered()['accessibility_transitions'][-1]['event_ref'];bad['evidence_paths']=[p for p in bad['evidence_paths'] if p.get('event')!=rr]
      self.assertTrue(lived_affect_standing(bad,parent));self.assertTrue(lived_affect_standing(bad,child));self.assertFalse(lived_affect_standing(bad,late))
+    if cross_setting:req('father','MOVE',object_ref='home')
     req('neighbor','CARRY_OBJECT',target='home',object_ref=ref);act('father','INSPECT','later');req('father','TURN_OBJECT','BLOCKED',object_ref=ref);req('neighbor','TURN_OBJECT',object_ref=ref);self.assertTrue(r.verify()['valid']);self.assertAlmostEqual(sum(w()['accounts'].values()),total);self.assertNotIn(secret,canonical(w()));self.assertNotIn(secret,canonical(a('neighbor')));self.assertEqual(a()['material_investments'],before_inv)
     later=[f for f in a()['forms'].values() if f.get('lived_affect',{}).get('basis',{}).get('object_affect_ref')==ctl.get('child') and ctl.get('child')];self.assertEqual(len(later),int(mode=='recursive_external'))
     if later:self.assertEqual(later[0]['lived_affect']['depth'],3);self.assertTrue(lived_affect_standing(a(),later[0]))
-    print('RESULT',json.dumps({'mode':mode,'memory':bool(ms),'depth2':formed,'depth3':bool(later),'later':'INSPECT','title':w()['material_objects'][ref]['owner'],'opening_world':opening_world,'opening_body':opening_body},sort_keys=True))
+    print('RESULT',json.dumps({'mode':mode,'cross_setting':cross_setting,'memory':bool(ms),'depth2':formed,'depth3':bool(later),'later':'INSPECT','title':w()['material_objects'][ref]['owner'],'opening_world':opening_world,'opening_body':opening_body},sort_keys=True))
    finally:r.close()
  def test_attributed_compound_course(self):
   for mode in ('restore','decline','wrong_sources','loss_only','no_loss','forge'):
    with self.subTest(mode=mode):self.arm(mode)
+
+ def test_cross_setting_affective_reconstitution(self):
+  for mode in ('restore','decline','wrong_sources','forge'):
+   with self.subTest(mode=mode):self.arm(mode,cross_setting=True)
 
 if __name__=='__main__':unittest.main()
