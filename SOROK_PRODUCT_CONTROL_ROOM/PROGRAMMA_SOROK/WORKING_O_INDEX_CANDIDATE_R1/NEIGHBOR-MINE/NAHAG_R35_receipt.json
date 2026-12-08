@@ -1,0 +1,149 @@
+{
+  "round": "NAHAG_R2_R35_POSITIVE_DETERMINATION_RECONSTITUTION_20261208",
+  "base_head": "99a87ce9fcfd7a307416bfc10ff6c2fe12bdfd69",
+  "base_manifest": "94a7464121b7dfb7baa9a8c69eb3bce003d3ad93a0ea0446cfed3659093fd8da",
+  "counts": {
+    "transformation_revisions": 34,
+    "context_records": 6,
+    "exact_candidate_definition_surfaces": 11,
+    "new_org_objects": 90,
+    "edge_reconciliations": 112,
+    "exact_new_participants": 1132,
+    "org_proposal_transactions": 202,
+    "negative_refusals": 236,
+    "total_new_versions": 236,
+    "queries": 6,
+    "divergent_pins": 0,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "joined_interconstitution": 104,
+      "bounded_local_realization": 83,
+      "partial": 85
+    },
+    "whole_transformations_closed": 0
+  },
+  "conservation": {
+    "prior_versions": 23988,
+    "prior_participants": 70728,
+    "source_tables": 14,
+    "all_prior_versions_participants_cas_conserved": true,
+    "integrity": "OK_FK0"
+  },
+  "sources": [
+    {
+      "id": "POD06",
+      "url": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7507955639",
+      "payloads": 41,
+      "sha256": "b3cb7712b8b82b03ddad99e2c52ca9a1942fb43da2867e9f7418e4daa934b793"
+    },
+    {
+      "id": "POD11",
+      "url": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7508468545",
+      "payloads": 31,
+      "sha256": "69e004337aacbb8669ea4aec26a39e14d8e76107e2dc1df4e80880d126b0228b"
+    },
+    {
+      "id": "POD16",
+      "url": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7510073566",
+      "payloads": 32,
+      "sha256": "e19621f22a72991506addc29db85df12a38e56c75418767d531b343d5c30250a"
+    },
+    {
+      "id": "POD21",
+      "url": "https://github.com/maidiu/rawlsing/issues/1457#issuecomment-7521586389",
+      "payloads": 36,
+      "sha256": "15e3a26fe0ec2e8cc29584def1cc6ff07a3d4303c0603b3c4ca9791dc91cadcf"
+    },
+    {
+      "id": "C13",
+      "url": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7524761445",
+      "payloads": 9,
+      "sha256": "f81fb3e6499a6045c8d7efe538426d38537dc601e6589598cb70288e5072be52"
+    },
+    {
+      "id": "AG87",
+      "url": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7509682210",
+      "payloads": 377,
+      "sha256": "990035de5c863c399c455a65b753cdea927fda1bcb575281755699939e816052"
+    },
+    {
+      "id": "C401",
+      "url": "https://github.com/maidiu/rawlsing/pull/1524#issuecomment-7509786835",
+      "payloads": 194,
+      "sha256": "4b350b13a18632f63268f24900177167fa5e74d8b5170bd8ba1765de26bf6cd5"
+    },
+    {
+      "id": "C13FULL_SELECTED",
+      "url": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7524761445",
+      "payloads": 163,
+      "sha256": "fc5f59c1d483cd8493a098868aa83631a890def1cbcd99923c1005f1b68dcf24"
+    },
+    {
+      "id": "M2H98_SOURCE_RECEIPT",
+      "url": "https://github.com/maidiu/rawlsing/issues/1458#issuecomment-7521903037",
+      "payloads": 1,
+      "sha256": "52af72759ea8e8dbecc9146e4df5fd8b03dd4a4a4377567b9d5d359da9680810"
+    }
+  ],
+  "source_qualifications": {
+    "POD": "35 exact archived changed source blobs and 105 log hashes checked against manifests; detached executions attributed, not A reruns.",
+    "C13": "224 original payloads verified; 162 original selected payloads plus original manifest in carrier. Omitted raw histories remain in pinned source archive, not deleted.",
+    "AG87": "377 original manifest payloads verified; distinct H48xH83 route, no duplicate retirement of R34.",
+    "C401": "170 exact projected Git blob hashes verified; A reran focused 20 methods/mode and original-runtime ablation (2 methods, 1 failure).",
+    "M2H98": "Inspected exact H97 and H98 commit patches, owner test counts attributed; no raw log archive, A execution or retirement on that basis."
+  },
+  "A_execution": {
+    "organism_reruns": 40,
+    "C401_methods_per_mode": 20,
+    "old_runtime_ablation": {
+      "methods": 2,
+      "failures": 1,
+      "scope": "WAIT versus named ACCEPT/DECLINE"
+    },
+    "paired_archived_JSON_matches": 51,
+    "paired_count_scope": "Matching files, not independent histories; some overlaps.",
+    "native_normal_and_optimized_replays": "BYTE_IDENTICAL",
+    "full_suite": false
+  },
+  "operative_work": {
+    "named_bounded_retirement_references": 14,
+    "not_distinct_completed_functions": true,
+    "principle": "Prior exact active text conserved, subject to expressly named bounded exclusions; wider authority, actual execution, generality and negatives remain. Local positive determination in care, cultural inquiry and material repair distinguished from unresolved same-operation unchanged conflicting currents, and optional revision or a third activity."
+  },
+  "publication": {
+    "archive_sha256": "444bea37e0597034373a128b04020e40b8e0cc7998c1472c3e3d3473ef31a3b0",
+    "manifest_sha256": "a3856f1222267fee2d65cf2e658c906068441b41a3a77a2cb836440b760486b0",
+    "db_sha256": "0b2de0d38796a63b211fc9e6b4b365f0d1970c582738246b38d8494d948759be",
+    "bytes": 155689380,
+    "payloads": 1311,
+    "parts": [
+      {
+        "url": "https://drive.google.com/file/d/1XVIRTCjv9C3gmynJMovWb9HWDBEg0j1m/view",
+        "id": "1XVIRTCjv9C3gmynJMovWb9HWDBEg0j1m",
+        "bytes": 55000000,
+        "sha256": "2a0f48be412e8e4acc66f71af5c2cc33fcf6771cb6f07bc6663716e8725a17a2"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1GRdYroRkc6wG4_MHs4ga3OiEix7wP3nL/view",
+        "id": "1GRdYroRkc6wG4_MHs4ga3OiEix7wP3nL",
+        "bytes": 55000000,
+        "sha256": "e9252618c837e59272c03f9ba9879fad8f958452c71c7804f2c24009a5d9e5ca"
+      },
+      {
+        "url": "https://drive.google.com/file/d/1zfCme39sJLh1R0usgGzXR5ogYolGmqh0/view",
+        "id": "1zfCme39sJLh1R0usgGzXR5ogYolGmqh0",
+        "bytes": 45689380,
+        "sha256": "fadb2b65864eb002db07b76594897075e3b6418b82fcb730335ad61a3b8ca13f"
+      }
+    ],
+    "carrier": "cda66e893b4fc2f864f9fef501bcb2fa558f603f",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R35/REPLAY.json",
+    "index_blob": "7963744ea64f35916ba2d76430b479d3efa270d1",
+    "replay_input_sha256": "2e591cf1b7c79d35b7695cb417d5b1325c507fa1dc0be3a9d7afd21addd632ef",
+    "replay_input_drive": "https://drive.google.com/file/d/1tXzvxZg-ftkzGuokZYtpauADzNNFz3NE/view",
+    "readback": "TWO_BYTE_IDENTICAL_NORMAL_OPTIMIZED_LOCAL_REPLAYS__MULTIPART_DRIVE_METADATA_SIZE_SHA256_MATCH",
+    "hosted": "UNVERIFIED"
+  },
+  "limits": "No fresh combined POD/C13/AG87/H98/C401 owner integration or general positive-determination closure. H98 source-only inspection and author reports. C13 complete original bank verified but only selected exact payloads retained here. No owner/protected acceptance, empirical/live qualification, grade promotion, full suite or hosted replay claim. HQ_CURRENTNESS_HOLD."
+}
