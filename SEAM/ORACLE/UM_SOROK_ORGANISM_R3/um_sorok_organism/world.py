@@ -1634,6 +1634,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    if care_labor_receipt is not None:
+        from .dependent_care import history as validate_dependent_care
+        validate_dependent_care(world)
     from .bodily_vulnerability import settle_work_beat,history as bodily_material_history
     bodily_rows=settle_work_beat(world,actors,event_summary,loc)
     if bodily_rows:event_summary['bodily_material_effect_refs']=[x['id'] for x in bodily_rows]

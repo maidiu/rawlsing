@@ -27,6 +27,8 @@ def programs(world):
         for field,upper in (('places',64),('offer_window',30),('duration',365)):
             if type(p.get(field)) is not int or not 1<=p[field]<=upper:
                 raise ValueError('DEPENDENT_CARE_INVALID_'+field.upper())
+        from .care_compensation import contract as care_compensation_contract
+        care_compensation_contract(world,p)
         sites.add(p['site'])
     return rows
 
@@ -87,6 +89,8 @@ def history(world):
                 raise ValueError('DEPENDENT_CARE_INVALID_ENDING')
             ended[g['id']]=t
         else:raise ValueError('DEPENDENT_CARE_UNKNOWN_RECEIPT')
+    from .care_compensation import validate_history as validate_compensation
+    validate_compensation(world,ps,grants,ended)
     return ps,offers,grants,closed,ended
 
 def active_grant(world,provider,child,clock=None):

@@ -270,7 +270,10 @@ def settle_actual_care(world, actors, giver, recipient, location, *, contingent=
                giver_rest_before_body_settlement=actors[giver]['body']['rest'],
                body_cost_settlement='EXISTING_RUNTIME_PERFORMED_ROW',
                objective_rule_readset=gate['readset'])
-    if grant:row['managed_dependent_care_grant_ref']=grant
+    if grant:
+        row['managed_dependent_care_grant_ref']=grant
+        from .care_compensation import settle_direct
+        settle_direct(world,row,grant)
     # Exact giver/recipient pair, one actual settlement, not an inferred debt
     # borne by the family as a whole. Late care remains care.
     for due in world.get('scheduled_obligations',[]):
