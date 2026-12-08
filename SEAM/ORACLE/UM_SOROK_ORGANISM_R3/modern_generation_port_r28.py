@@ -114,7 +114,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price"})
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -573,6 +573,39 @@ def current_received_care_offer(packet,rule,actor,rows):
             and o.get("world_request",{}).get("material_object_ref")==cue["dependent_care_offer_ref"]
             and o.get("world_request",{}).get("addressed_party_ref")==cue["source_actor"]]
 
+def current_bodily_support_options(packet,actor,rows):
+    """Bind the actual local material alternative, not a predicted bodily effect."""
+    from um_sorok_organism.types import stable_id
+    if packet.get('requesting_actor') is not None or packet.get('actor',{}).get('id')!=actor:return []
+    access=packet.get('accessible',{});clock=access.get('world_clock');location=access.get('location');cues=access.get('cues')
+    if type(clock) is not int or access.get('actor')!=actor or not isinstance(location,str) or not isinstance(cues,list):return []
+    out=[]
+    for q in rows:
+        if type(q) is not dict:continue
+        w=q.get('world_request',{});ref=q.get('support_resource_ref');kinds=q.get('support_kinds')
+        if type(w) is not dict:continue
+        recipient=w.get('addressed_party_ref')
+        if (q.get('actor')!=actor or q.get('as_of_clock')!=clock or q.get('operation')!='USE_BODILY_SUPPORT'
+                or q.get('grounds_status')!='ACTOR_LOCAL_PRESENT_BODILY_SUPPORT' or q.get('binding_status')!='PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT'
+                or q.get('project_id') is not None or q.get('not_world_outcome') is not True or q.get('not_actor_self_account') is not True
+                or not isinstance(ref,str) or not ref or not isinstance(kinds,list) or not kinds
+                or any(k not in ('rest','comfort','illness') for k in kinds) or len(kinds)!=len(set(kinds))
+                or w!={'operation':'USE_BODILY_SUPPORT','addressed_party_ref':recipient,'material_object_ref':ref}):continue
+        def matches(c):
+            if (type(c) is not dict or c.get('clock')!=clock or c.get('location')!=location or c.get('support_resource_ref')!=ref
+                    or c.get('support_kinds')!=kinds or not isinstance(c.get('id'),str)):return False
+            if stable_id('situated_bodily_support',{'actor':actor,'clock':clock,'cue':c['id']})!=q.get('option_id'):return False
+            if recipient is None:return (c.get('kind')=='bodily_support_present' and c.get('source_actor') is None
+                     and c.get('not_body_effect_or_future_availability') is True and 'own_care_source_ref' not in q)
+            return (isinstance(recipient,str) and recipient and recipient!=actor and c.get('kind')=='bodily_dependent_support_present'
+                    and c.get('source_actor')==recipient and c.get('support_recipient_ref')==recipient
+                    and isinstance(q.get('own_care_source_ref'),str) and bool(q['own_care_source_ref'])
+                    and c.get('own_care_source_ref')==q['own_care_source_ref'] and c.get('not_recipient_need_or_assent_or_future_success') is True
+                    and q.get('not_recipient_need_or_assent_inferred') is True)
+        if sum(matches(c) for c in cues)==1 and sum(type(x) is dict and x.get('option_id')==q.get('option_id') for x in packet.get('practical_options',[]))==1:out.append(q)
+    return out
+
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation")),"GEN_POLICY_SHAPE")
     if "nondeclarative_representation" in policy:
@@ -600,6 +633,20 @@ def policy_check(policy):
                     and type(o) is dict and o.get("grounds_status")=="ACTOR_ACCESSIBLE_OBJECT_TITLE_COURSE"
                     and "project_id" not in rule and "speech_intent" not in rule,
                     "GEN_TITLE_EXACT_OPTION_REQUIRED")
+        if rule["action"]=="USE_BODILY_SUPPORT":
+            o=rule.get("option_match",{});w=o.get("world_request",{}) if type(o) is dict else {}
+            require(type(o) is dict and o.get("grounds_status")=="ACTOR_LOCAL_PRESENT_BODILY_SUPPORT"
+                    and o.get("binding_status")=="PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT"
+                    and type(w) is dict and set(w)=={"operation","addressed_party_ref","material_object_ref"}
+                    and w["operation"]=="USE_BODILY_SUPPORT" and text(w["material_object_ref"],512)
+                    and (w["addressed_party_ref"] is None or text(w["addressed_party_ref"],512))
+                    and rule.get("pool","practical_options")=="practical_options"
+                    and not ({"project_id","speech_intent","rank_by"}&set(rule)),"GEN_BODILY_SUPPORT_EXACT_OPTION_REQUIRED")
+        if "own_care_source_ref" in rule.get("option_match",{}):
+            o=rule["option_match"]
+            require(rule["action"]=="USE_BODILY_SUPPORT" and text(o["own_care_source_ref"],512)
+                    and text(o.get("world_request",{}).get("addressed_party_ref"),512),
+                    "GEN_BODILY_SUPPORT_CARE_SOURCE")
         if rule["action"]==RECOVERY_OPERATION:
             o=rule.get("option_match",{})
             require(rule.get("pool","practical_options")=="practical_options"
@@ -816,10 +863,50 @@ TYPED_FORMATION_OFFERS = {
 DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
     ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
 
+def dependent_method_matches(v):
+    """Fresh local method selectors; no invented historical handles."""
+    if "method_matches" not in v:return []
+    matches=v["method_matches"]
+    require("method_match" not in v and type(matches) is list and 1<=len(matches)<=4 and
+            all(type(m) is dict and bool(m) and set(m)<={"method_ref","meaning_hypothesis"}
+                and all(text(x) for x in m.values()) for m in matches) and
+            len({canonical(m) for m in matches})==len(matches),"GEN_DEPENDENT_METHOD_MATCHES")
+    return matches
+
+
+def bind_dependent_methods(candidate,v,packet):
+    """All explicitly nominated methods must actually be offered now.
+
+    Preserve independent source episodes and semantic meanings, never import
+    their former practical means. Native formation requalifies actual use.
+    A missing dependency must not become an independent formation.
+    """
+    matches=dependent_method_matches(v)
+    if not matches:return detached(candidate)
+    out=detached(candidate);basis=out["formation_basis"]
+    actor=packet.get("actor",{}).get("id");forms=packet.get("actor_forms",{})
+    if type(forms) is not dict:return None
+    for match in matches:
+        rows=[q for q in packet.get("historically_exercised_regulatory_method_sources",[])
+              if subset(q,match)]
+        if len(rows)!=1:return None
+        row=rows[0];fid=row.get("method_ref");prior=row.get("prior_episode_ref")
+        if (row.get("optional_source_not_new_operation_or_required_formation") is not True or
+                not text(fid,512) or not text(prior,512) or fid==out["form"]["id"] or
+                fid in basis["source_form_refs"] or not isinstance(forms.get(fid),dict) or
+                forms[fid].get("actor",actor)!=actor or not forms[fid].get("routine_reorganization_basis")):
+            return None
+        basis["source_form_refs"].append(fid)
+        if prior not in basis["prior_episode_refs"]:basis["prior_episode_refs"].append(prior)
+        out.setdefault("source_links",[]).append({"source_form_ref":fid,"relation":"DERIVED_FROM"})
+    return out
+
+
 def dependent_formation_meaning_check(kind,v):
     # Semantic proposals, not authority to issue history or permissions.
-    require(exact_keys(v,("form","undertaking"),("method_match",)) if kind=="SYMBOLIC_UNDERTAKING"
-            else exact_keys(v,("form","relation")),"GEN_DEPENDENT_AUGMENT")
+    require(exact_keys(v,("form","undertaking"),("method_match","method_matches")) if kind=="SYMBOLIC_UNDERTAKING"
+            else exact_keys(v,("form","relation"),("method_matches",)),"GEN_DEPENDENT_AUGMENT")
+    dependent_method_matches(v)
     f=v["form"]
     require(exact_keys(f,("id","kind","content"),("strength","tendencies")) and
             text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
@@ -898,7 +985,7 @@ def dependent_formation_candidate(kind,q,v,packet):
                     q.get("project_ref")!=projects[0] or not text(q.get("basis_ref"),512) or
                     q.get("earlier_appearance")==q.get("later_appearance")):return None
             basis["changed_encounter_basis_ref"]=q["basis_ref"]
-    return detached(c)
+    return bind_dependent_methods(c,v,packet)
 
 
 # Semantic choice only; native ADD_FORM and historical standing remain owners.
@@ -1688,6 +1775,9 @@ class ConditionalPolicy:
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if action=="USE_BODILY_SUPPORT":
+                        rows=current_bodily_support_options(packet,actor,rows)
+                        self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action==RECOVERY_OPERATION:
                         rows=current_recovery_options(packet,actor,rows)
                         self.routes["checkpoint_recovery_option_"+("matched" if len(rows)==1 else "unmet")]+=1

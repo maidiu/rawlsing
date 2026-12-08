@@ -560,6 +560,61 @@ class HandoffCourt(unittest.TestCase):
                     self.assertIn("EXACT SAME-CALL SITUATED ROSTERS",system(seen[0]))
             self.assertLess(sizes[1],sizes[0])
 
+    def test_peer_situated_rosters_exact_and_scoped(self):
+        from dataclasses import replace
+        from um_sorok_organism.types import copy
+        from um_sorok_organism.inference_handoffs import (
+            compile_live_peer_rosters,expand_live_peer_rosters,_situated_pressures)
+        def peer(a,letter):
+            rows=[]
+            for op in ('WAIT','INSPECT','SING'):
+                row={'action':op,'basis':[letter*700],'support_currents':[{'detail':letter*1200}],
+                     'opposed_currents':[],'psychodynamic_status':'QUALIFIED'}
+                row['practical_alternatives']=[{'option_id':a+op+str(i),
+                    'recruitment_pressures':_situated_pressures(row)} for i in range(6)]
+                rows.append(row)
+            return {'actor':{'id':a},'candidate_actions':rows,'accessible':{'cues':[{'id':'private-'+a}]},
+                    'not_principal_access_or_coactor_consent':True}
+        peers={'b':peer('b','b'),'c':peer('c','c')};before=copy(peers)
+        projected,banks,count=compile_live_peer_rosters(peers)
+        self.assertGreater(count,0);self.assertEqual(peers,before)
+        self.assertEqual(expand_live_peer_rosters(projected,banks),peers)
+        self.assertEqual(projected['b']['accessible'],peers['b']['accessible'])
+        bad=copy(banks);bad['b'],bad['c']=bad['c'],bad['b']
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_DIGEST'):
+            expand_live_peer_rosters(projected,bad)
+        bad=copy(banks);bad['alien']=bad.pop('b')
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_SCOPE'):
+            expand_live_peer_rosters(projected,bad)
+        bad=copy(projected);bad['b']['actor']['id']='c'
+        with self.assertRaisesRegex(ValueError,'LIVE_PEER_ROSTER_BINDING'):
+            expand_live_peer_rosters(bad,banks)
+        collision=copy(peers);collision['b']['literal']={'$situated_value':0}
+        pp,bb,_=compile_live_peer_rosters(collision)
+        self.assertEqual(set(bb),{'c'});self.assertEqual(pp['b'],collision['b'])
+        self.assertEqual(expand_live_peer_rosters(pp,bb),collision)
+        request={'grade':'SOURCEFREE_CONDITIONAL_LIVE_TURN_NOT_MODEL_ADEQUACY',
+                 'source':'test','principal':'a','principal_packet':{'actor':{'id':'a'},'options':[{'action':'WAIT'}]},
+                 'peer_tips':peers}
+        proposal={'policies':{'a':{'actions':[{'action':'WAIT'}],'formation':{'base':'NONE','rules':[]}}}}
+        for original in (SONNET,DEEP):
+            sizes=[]
+            for compact in (False,True):
+                profile=replace(original,live_situated_reuse=compact)
+                seen=[]
+                def transport(w):
+                    self.assertEqual(expand_live_wire_request(body(w)),request)
+                    seen.append(w);return reply(profile,proposal)
+                provider=ExplicitLiveTurnProvider(**opts(profile),sourcefree_live_attested=True,transport=transport)
+                self.assertEqual(provider.call(request),proposal);self.assertEqual(len(seen),1)
+                receipt=provider.usage_snapshot()['receipts'][-1]
+                self.assertEqual(receipt['request_bytes'],len(canonical(seen[0]).encode('utf-8')))
+                sizes.append(receipt['request_bytes'])
+                if compact:
+                    self.assertGreater(receipt['peer_situated_reference_count'],0)
+                    self.assertIn('PEER-LOCAL EXACT ROSTERS',system(seen[0]))
+            self.assertLess(sizes[1],sizes[0])
+
     def test_situated_reference_strict_inverse_and_terminal_grammar(self):
         from dataclasses import replace
         from um_sorok_organism.inference_handoffs import (compile_checkpoint_situated_references,

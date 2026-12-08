@@ -484,12 +484,12 @@ _DEPENDENCY_AUGMENT_GRAMMAR={
         'augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. '
         "Actual fresh selected performed inspection of the particular object and native symbolic source may qualify a distinct SPEAK end. "
         "Optional method_match requires one actually exercised local regulatory method source; unavailable means the dependent nomination is unmet, not silently independent. "
-        "Independent formation omits method_match.",
+        "Independent formation omits method_match." + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
     "EXERCISED_FORM_INQUIRY":
         'augment {form:{id,kind,content,strength?,tendencies?},relation:"DERIVED_FROM"}. '
-        "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form.",
+        "Only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not mere presence or wording of a form." + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
     "CHANGED_FORMED_ENCOUNTER":
-        'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.',
+        'augment {form:{id,kind,content,strength?,tendencies?},relation:"REVALUES" or "CONTRADICTS"}. Actual changed personally received appearance in the same course, not proof of a false belief or causal explanation.' + " Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match.",
 }
 def scoped_development_contracts(packet):
     """Render already-supported supplemental grammar for actual opportunities.
@@ -764,6 +764,8 @@ def prompt(profile, task, packet, incumbent):
             "material_object_ref. Recovery is irreversible if the world performs it. An option is not assent, "
             "knowledge of hidden stock, a guarantee of recovery or a command to destroy. WAIT or another "
             "activity remains lawful; independently expired things cannot be selected as current means.")
+    if task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
+        incumbent+=("\nMATERIAL BODILY SUPPORT: USE_BODILY_SUPPORT requires actual unique practical option with grounds_status ACTOR_LOCAL_PRESENT_BODILY_SUPPORT, binding_status PRESENT_MEANS_NOT_PURCHASE_OR_EFFECT and exact world_request resource and recipient (null for self). A present means is not affordability, another's need or assent, or future effect. No automatic support use; absence or ambiguity does not bind.")
     parent_abi=parent_response_abi(profile,task,packet)
     if parent_abi:incumbent+=parent_decision_instructions(parent_abi,packet)
     scoped_contracts=development_scaffold and profile.development_offer_scoped_contracts
@@ -771,7 +773,7 @@ def prompt(profile, task, packet, incumbent):
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nHISTORICAL CONCERN CONSTRUCTORS (conditional, existing owner only). In formation.rules use {offer:<field>,construct:<kind>,match?:<fresh offer subset>,augment:{form:{id,kind,content,strength?,tendencies?},undertaking?:{id,object,motive,priority?},means?:[operation...]}}. IDs label novel organization only; no invented historical handles. Form kind RELATIONAL_INVESTMENT or TENSION, content novel personal meaning, strength optional 0..1. Tendencies [{action,polarity:APPROACH or WITHHOLD}] may coexist. WORK_CARE_CONCERN from historically_possible_work_care_concerns: WORK and CARE, at least one tendency, no undertaking. CROSS_SETTING_CONCERN from historically_possible_cross_setting_concerns: SING, no undertaking, no shared group motive. RECOVERY_CONCERN from historically_possible_recovery_formations: REST and required new unaddressed undertaking. AUTONOMY_CONCERN from historically_possible_autonomy_formations: required undertaking and means chosen only from prior actually exercised CARE/FEED. COLLECTIVE_CONCERN from historically_possible_collective_formations: SIGN_HALL_PETITION and required undertaking. Existing compiler copies exact source handles, scope, cues, activities and recipient from actual fresh offer. No current unique offer means no formation. An offer is not consent, causal self-knowledge or a right. Do not force compulsory conflict, recovery or shared interest. Example shape, not an instruction to form: {\"offer\":\"historically_possible_work_care_concerns\",\"construct\":\"WORK_CARE_CONCERN\",\"augment\":{\"form\":{\"id\":\"particular-new-concern\",\"kind\":\"TENSION\",\"content\":\"<particular meaning>\",\"tendencies\":[{\"action\":\"WORK\",\"polarity\":\"WITHHOLD\"},{\"action\":\"CARE\",\"polarity\":\"APPROACH\"}]}}}. For indexed isolated decisions use same construct/augment with current list index instead of match."
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
-        incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet."
+        incumbent+="\nEXERCISED HISTORICAL DEPENDENCY (only on actually offered owner contracts). Same conditional rule syntax. SYMBOLIC_UNDERTAKING on historically_qualified_symbolic_means_sources, augment {form:{id,kind,content,strength?,tendencies?},undertaking:{id,object,motive,priority?},method_match?:{method_ref?,meaning_hypothesis?}}. The actual fresh selected performed inspection of the particular object and the native symbolic source may qualify a distinct SPEAK end. Optional method_match requires one actually exercised local regulatory method source; if unavailable the whole dependent nomination is unmet, not silently independent. Independent formation omits method_match. EXERCISED_FORM_INQUIRY on historically_exercised_formation_sources, augment {form:{id,kind,content,strength?,tendencies?},relation:\"DERIVED_FROM\"}; only an actual later selected performed INSPECT project course and fresh prior exercised form handle, not merely the presence or wording of a form. CHANGED_FORMED_ENCOUNTER on historically_possible_changed_formed_encounters, same augment with relation REVALUES or CONTRADICTS; actual changed personally received appearance in the same course, not proof of a false belief or causal explanation. Form kind MEDIATOR, TENSION or RELATIONAL_INVESTMENT. Optional tendencies with action matching new SPEAK/INSPECT, polarity APPROACH/WITHHOLD and optional cue_terms [\"material_object\"]. Opposed tendencies may coexist. Exact source refs, receipt, scope, object sign and current exercised project are bound by existing compiler; no new rights or guaranteed outcome. The earlier form and independent activity need not disappear if the new dependency loses standing. No forced formation. On owners lacking an offer the conditional nomination remains unmet. Optional method_matches is an ordered list of 1–4 nonempty selectors {method_ref?,meaning_hypothesis?}, each matching one distinct actually exercised local regulatory method in the fresh historically_exercised_regulatory_method_sources roster. All named methods are required for this particular candidate; no silent independent fallback or imported means. Omit for an independent formation. Do not combine with method_match."
     if (task=="live_conditional_turn" or task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" or development_scaffold and not scoped_contracts):
         incumbent+="\nOLDER HISTORY / PRESENT RECONSTITUTION. A prior analyst read is not a newly accessible memory or a causal explanation. For a selected present recollective act use actor_policy.private_rehearsal={affect:\"NONE\",meaning:<particular imagined meaning>,memory_ref:<exact actor memory id>,memory_event_ref:<its actual origin>} only if warranted; actual current rehearsal options must match. An optional RETROSPECTIVE_REVALUATION rule on historically_possible_retrospective_orientation_revisions with augment {interpretive_hypothesis:<particular fallible meaning>} binds the fresh actual private rehearsal and native exercised-means offer; optional match on retrospective_repair_revaluation_basis.earlier_event_ref narrows it. Mere retrieval, old words, WAIT alone or a different actor's history do not qualify. Prior-batch REHEARSE carrier still supported; older actual memories may be approached by private_rehearsal instead, not fabricated previous-event IDs. Neither route rewrites earlier awareness. Choose no revision when not warranted."
     if task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL":
@@ -1169,6 +1171,58 @@ def expand_live_situated_rosters(packet, banks):
     return restored
 
 
+def compile_live_peer_rosters(peers):
+    """Reuse the same-call codec inside each peer's independent roster."""
+    if type(peers) is not dict:raise ValueError("LIVE_PEER_ROSTER_SHAPE")
+    projected=copy(peers);banks={};count=0
+    for aid,peer in projected.items():
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or _situated_reserved(peer)):
+            continue
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]}}
+        n=_compile_situated_actor(wrapper)
+        if n:
+            banks[aid]={"bank":wrapper.get("situated_wire_values",[]),
+                        "roster_digest":digest({"actor":aid,"candidate_actions":peers[aid]["candidate_actions"]})}
+            count+=n
+    if count and canonical(expand_live_peer_rosters(projected,banks))!=canonical(peers):
+        raise ValueError("LIVE_PEER_ROSTER_NOT_REVERSIBLE")
+    return (projected,banks,count) if count else (peers,{},0)
+
+
+def expand_live_peer_rosters(peers,banks):
+    if type(peers) is not dict or type(banks) is not dict or set(banks)-set(peers):
+        raise ValueError("LIVE_PEER_ROSTER_SCOPE")
+    restored=copy(peers)
+    for aid,entry in banks.items():
+        peer=restored[aid]
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or
+                type(entry) is not dict or set(entry)!={"bank","roster_digest"} or
+                type(entry["bank"]) is not list or type(entry["roster_digest"]) is not str):
+            raise ValueError("LIVE_PEER_ROSTER_BINDING")
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]},
+                 "situated_wire_values":copy(entry["bank"])}
+        _expand_checkpoint_situated_references({"checkpoint_situated_references":True,
+              "context":{"actor_contexts":{aid:wrapper}}})
+        if (_situated_reserved(peer) or digest({"actor":aid,"candidate_actions":peer["candidate_actions"]})
+                !=entry["roster_digest"]):raise ValueError("LIVE_PEER_ROSTER_DIGEST")
+    return restored
+
+
+_LIVE_PEER_ROSTER_RULES = (
+    "\nPEER-LOCAL EXACT ROSTERS: peer_situated_rosters is indexed by actor ID; "
+    "only the matching peer_tips entry's candidate_actions can use that entry's "
+    "bank. Resolve its $situated_value fields and $option_pressures using the "
+    "same enclosing-action rules above. roster_digest is transport integrity "
+    "metadata, not content or an instruction to retrieve anything. Unlisted "
+    "peers are unchanged. No bank confers principal access, common knowledge, "
+    "actual assent, future choice, or an additional psychological possibility."
+)
+
+
 def expand_checkpoint_wire_request(wire):
     """Exact inverse for transport qualification; never alters native access."""
     if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references","checkpoint_situated_references"}:
@@ -1405,6 +1459,10 @@ def expand_actor_attempt_selection(packet, response):
     operation = fixed_action if fixed_action is not None else row.get("operation")
     if type(operation) is not str or not operation.strip():
         raise ValueError("ACTOR_INDEX_OPERATION")
+    if operation=="USE_BODILY_SUPPORT":
+        from modern_generation_port_r28 import current_bodily_support_options
+        if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_BODILY_SUPPORT_UNBOUND")
     if "action" in response and response["action"] != operation:
         raise ValueError("ACTOR_INDEX_ACTION_CONFLICT")
     lowered = copy(response)
