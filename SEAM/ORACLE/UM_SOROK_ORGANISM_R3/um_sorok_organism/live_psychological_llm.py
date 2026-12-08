@@ -272,19 +272,23 @@ def _expand_structured_fields(task,packet,descriptions):
 
 
 def expand_actor_wire_request(wire):
-    from .inference_handoffs import expand_live_situated_rosters
+    from .inference_handoffs import expand_live_situated_rosters,expand_development_current_rosters
     if type(wire) is not dict or set(wire)-{
             "task","actor_source_packet","same_call_situated_rosters",
-            "same_call_exact_aliases","reconstructed_fields"}:
+            "same_call_exact_aliases","reconstructed_fields","development_current_rosters"}:
         raise ValueError("LIVE_ACTOR_WIRE_FIELDS")
-    result = copy(wire)
-    if result.get("task") != "actor_attempt":
+    result=copy(wire);task=result.get("task")
+    if task not in ("actor_attempt","development"):
         raise ValueError("LIVE_ACTOR_WIRE_TASK")
-    packet = expand_live_situated_rosters(
-        result["actor_source_packet"], result.pop("same_call_situated_rosters", {}))
-    packet = _expand_exact_aliases("actor_attempt", packet, result.pop("same_call_exact_aliases", {}))
-    result["actor_source_packet"] = _expand_structured_fields(
-        "actor_attempt", packet, result.pop("reconstructed_fields", {}))
+    if task=="development":
+        if "same_call_situated_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        packet=expand_development_current_rosters(result["actor_source_packet"],
+                    result.pop("development_current_rosters",{}))
+    else:
+        if "development_current_rosters" in result:raise ValueError("DEVELOPMENT_CURRENT_PHASE")
+        packet=expand_live_situated_rosters(result["actor_source_packet"],result.pop("same_call_situated_rosters",{}))
+    packet=_expand_exact_aliases(task,packet,result.pop("same_call_exact_aliases",{}))
+    result["actor_source_packet"]=_expand_structured_fields(task,packet,result.pop("reconstructed_fields",{}))
     return result
 
 
@@ -563,6 +567,11 @@ class ExplicitJSONLLMProvider:
         if receipt is not None and self.profile_semantic_demand:
             receipt["semantic_packet_profile"]=_semantic_packet_profile(task,packet)
             receipt["proposed_candidate_count"]=None
+        req=self._compile_actor_wire(task,packet,receipt)
+        return self._interpret_actor_wire(task,packet,req,receipt)
+
+    def _compile_actor_wire(self,task,packet,receipt):
+        """Pure compiler; does not authorize transport or lower a response."""
         if self.inference_profile is None:
             instructions=(
                 "You are a sourcefree research hypothesis generator for one "
@@ -1194,6 +1203,20 @@ class ExplicitJSONLLMProvider:
                         receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
                         receipt["situated_reference_count"]=count
                         receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
+        if task=="development" and self.compact_structured_packet:
+            from .inference_handoffs import compile_development_current_rosters,_DEVELOPMENT_CURRENT_RULES
+            projected,bindings,count=compile_development_current_rosters(body["actor_source_packet"])
+            if count:
+                trial_body=copy(body);trial_body["actor_source_packet"]=projected
+                trial_body["development_current_rosters"]=bindings
+                if canonical(expand_actor_wire_request(trial_body))!=canonical({"task":task,"actor_source_packet":packet}):
+                    raise ValueError("DEVELOPMENT_CURRENT_PROJECTION_NOT_REVERSIBLE")
+                trial=request(instructions+_DEVELOPMENT_CURRENT_RULES,trial_body)
+                if len(canonical(trial).encode("utf-8"))<len(canonical(req).encode("utf-8")):
+                    req=trial;body=trial_body;instructions+=_DEVELOPMENT_CURRENT_RULES
+                    if receipt is not None:
+                        receipt["packet_variant"]="DEVELOPMENT_CURRENT_EXACT"
+                        receipt["development_current_reference_count"]=count
         if receipt is not None:
             receipt["wire_packet_bytes"]=len(canonical(body["actor_source_packet"]).encode("utf-8"))
         # Injected transport permits local hermetic contract tests; production
@@ -1202,6 +1225,48 @@ class ExplicitJSONLLMProvider:
             receipt["instruction_bytes"]=len(instructions.encode("utf-8"))
             receipt["request_bytes"]=len(canonical(req).encode("utf-8"))
         self._record_profile_wire(task,packet,req,receipt)
+        return req
+
+    def inspect_actor_wire(self,task,packet,*,diagnostic_max_source_bytes):
+        """Local read-only exact representation accounting, not preflight approval.
+
+        The existing 128000-byte raw operational guard remains authoritative.
+        This method never dispatches, lowers, reserves a budget, records usage,
+        returns prompt text, changes actor state, or issues an eligible packet.
+        The separate explicit diagnostic bound limits local compilation work.
+        """
+        if task not in _ALLOWED or type(packet) is not dict:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_INPUT")
+        if type(diagnostic_max_source_bytes) is not int or not 1<=diagnostic_max_source_bytes<=512*1024:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_BOUND")
+        raw=canonical(packet);size=len(raw.encode("utf-8"))
+        if size>diagnostic_max_source_bytes:
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_SOURCE_LIMIT")
+        req=self._compile_actor_wire(task,packet,None)
+        body=json.loads(req["messages"][-1]["content"])
+        if task in ("actor_attempt","development"):
+            restored=expand_actor_wire_request(body)
+        else:
+            restored={"task":task,"actor_source_packet":_expand_structured_fields(task,
+                _expand_exact_aliases(task,body["actor_source_packet"],body.get("same_call_exact_aliases",{})),
+                body.get("reconstructed_fields",{}))}
+            if set(body)-{"task","actor_source_packet","same_call_exact_aliases","reconstructed_fields"} or body.get("task")!=task:
+                raise ValueError("ACTOR_WIRE_DIAGNOSTIC_SHAPE")
+        if canonical(restored)!=canonical({"task":task,"actor_source_packet":packet}):
+            raise ValueError("ACTOR_WIRE_DIAGNOSTIC_NOT_REVERSIBLE")
+        from .wire_economy import wire_attribution
+        from .types import digest
+        return {"grade":"LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION",
+                "task":task,"source_packet_bytes":size,"source_packet_sha256":digest(packet),
+                "raw_operational_limit_bytes":128000,
+                "raw_operational_guard":"REFUSED" if size>128000 else "WITHIN_RAW_BOUND_ONLY",
+                "diagnostic_source_limit_bytes":diagnostic_max_source_bytes,
+                "exact_user_body_bytes":len(canonical(body).encode("utf-8")),
+                "exact_wire_sha256":digest(req),"wire_attribution":wire_attribution(req),
+                "semantic_packet_profile":_semantic_packet_profile(task,packet),
+                "transport_attempts":0,"provider_token_or_budget_qualification":"NOT_EVALUATED"}
+
+    def _interpret_actor_wire(self,task,packet,req,receipt):
         result=self._dispatch_wire(req,receipt)
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
@@ -1295,7 +1360,7 @@ REGULATORY_METHOD from historically_possible_regulatory_methods, augment {future
 Exact complete candidate offers historically_possible_care_practice_revisions, historically_possible_relief_reconstitution and historically_possible_provisioning_reorganizations may be nominated or withheld; no fabricated source.
 Exact historically_possible_ordinary_context_transfers may be nominated without augmentation: only the actual actor-local exploration and offered basis, never automatic transfer of motive or another's consent.
 RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only for FEED, EAT and BUY_FOOD. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
-Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
+Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. Optional action.course_affect_matches is a list of 1-4 distinct {ref,orientation} or {expectation_ref,orientation} conditions on the SAME actual practical option (orientation APPROACH, WITHHOLD, or NO_DIRECT_TENDENCY). Requires option_match. An expectation_ref selector uses an existing exact own expectation, binds only one actually recruited affect of that orientation at dispatch, and cannot refer to a predicted future affect ID. All selectors must bind different actual own course affects, never inventory items or currents on another option. Opposed tendencies can coexist; matching never supplies a law that one wins. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
 You are the analyst-level sourcefree developmental construction machinery
 for a continuing fictional material-social organism. You are not any actor's
 conscious self and not the world owner. One response is one checkpoint:
@@ -1516,7 +1581,7 @@ REGULATORY_METHOD from historically_possible_regulatory_methods, augment {future
 Exact complete candidate offers historically_possible_care_practice_revisions, historically_possible_relief_reconstitution and historically_possible_provisioning_reorganizations may be nominated or withheld; no fabricated source.
 Exact historically_possible_ordinary_context_transfers may be nominated without augmentation: only the actual actor-local exploration and offered basis, never automatic transfer of motive or another's consent.
 RECURRENT_ROUTINE from historically_possible_recurrent_routines, augment {window_days,hours_per_active_day,provisional_exposure_fraction,food_units_per_active_day?} within offered maxima, food dose only for FEED, EAT and BUY_FOOD. ROUTINE_REVISION from historically_possible_routine_revisions, augment {mode,interpretive_hypothesis,dose?}; mode must be actually offered, dose only for RESIZE and within original ceiling. These are actor-local conditional nominations, never reciprocal assent, time coverage, future repetition or retroactive change. Existing owner determines shared matching, resource/time conflict, withdrawal and actual period realization.
-Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
+Optional action.current_match checks an actual situated current's exact {action?,kind?,ref?}; optional action.exclude_affect checks an exact practical option's own course_affective_organizations for {course_orientation,basis?:{formation_source}} and falls through if a matching organization exists. Optional action.course_affect_matches is a list of 1-4 distinct {ref,orientation} or {expectation_ref,orientation} conditions on the SAME actual practical option (orientation APPROACH, WITHHOLD, or NO_DIRECT_TENDENCY). Requires option_match. An expectation_ref selector uses an existing exact own expectation, binds only one actually recruited affect of that orientation at dispatch, and cannot refer to a predicted future affect ID. All selectors must bind different actual own course affects, never inventory items or currents on another option. Opposed tendencies can coexist; matching never supplies a law that one wins. These are proposed situated policies, not universal affect or work laws. No actor need understand these analyst-only determinants.
 You are constructing ONE situated response of a
 continuing fictional organism. The current principal's actual actor_attempt
 packet is the operative starting point. This is not a history generation

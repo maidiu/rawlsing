@@ -132,14 +132,20 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
     for i,raw in enumerate(processes):
         hours,fraction=_typecheck(raw)
         release_choice=raw.get('contingent_on_guardian_release',False)
+        election_ref=None
+        if 'release_course_option_ref' in raw:
+            from .release_course_election import qualify_release_course_election
+            election_ref=qualify_release_course_election(world,actors,days,raw)
+            raw={k:v for k,v in raw.items() if k!='release_course_option_ref'}
         if 'contingent_on_guardian_release' in raw:
             from .released_care_time import course_slot
-            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR')
+            if (release_choice is not True or raw['kind'] not in ('QUALIFIED_ROUTINE_PRACTICE',REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR',SELF_MEAL_KIND,PURCHASE_KIND,PROVISION_KIND)
                     or course_slot(raw) in contingent_slots
                     or (raw['kind']=='QUALIFIED_WAGE_LABOR' and raw.get('operation') not in (None,'WORK'))
                     or sum(isinstance(q,dict) and q.get('source_ref')==raw['source_ref'] for q in processes)!=1
                     or (raw['kind']=='QUALIFIED_ROUTINE_PRACTICE' and
-                        (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' or raw.get('operation') not in ('SING','PRACTICE')))):
+                        (raw.get('mode') not in ('SOLO_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE') or raw.get('operation') not in ('SING','PRACTICE')
+                         or (raw.get('mode')!='SOLO_COMPONENT_PRACTICE' and raw.get('operation')!='SING')))):
                 raise ValueError('GUARDIAN_RELEASE_UNSUPPORTED_CONTINGENT_COURSE')
             contingent_slots.add(course_slot(raw));raw={k:v for k,v in raw.items() if k!='contingent_on_guardian_release'}
         if "aggregate_work_capacity" in raw:
@@ -147,6 +153,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         source_confirmation=verify_qualified_period_envelope(
             world,raw,start_clock,days)
         raw={**raw,'source_registry_confirmation':source_confirmation}
+        if release_choice and raw['kind']==PROVISION_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
+            raise ValueError('RELEASED_FEEDING_REQUIRES_OWN_LIVED_SOURCE')
         if raw['kind']==REST_RECOVERY_KIND and source_confirmation['source_grade']!=LIVED_CLASS:
             raise ValueError('REST_RECOVERY_REQUIRES_OWN_LIVED_SOURCE')
         a=raw['actor'];site=raw['location']
@@ -372,19 +380,29 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 fraction_by_actor[supporter]=(
                     fraction_by_actor.get(supporter,0.)+hours*fraction)
         if release_choice:
-            contingent.append((i,{**raw,'contingent_on_guardian_release':True},lived_source,hours*fraction));continue
+            contingent.append((i,{**raw,'contingent_on_guardian_release':True,**({'release_course_option_ref':election_ref} if election_ref else {})},lived_source,hours*fraction));continue
         normalized.append(copy(raw))
         claims.append((i,raw,lived_source,hours*fraction))
         fraction_by_actor[a]=fraction_by_actor.get(a,0.)+hours*fraction
     # Unlike a legacy authored assisted fixture, actual reciprocal routines
     # each claim only their author's own time. Match before the budget check;
     # neither unilateral admission nor another's prior aid can spend time.
-    matched,unmatched=match_reciprocal_routine_claims(world,claims)
+    matched,unmatched=match_reciprocal_routine_claims(world,claims+contingent)
     def hold_joint(i,raw,reason):
         situationally_withheld.append({'input_index':i,'source_ref':raw['source_ref'],
             'actor':raw['actor'],'location':raw['location'],'start_clock':start_clock,
             'end_clock':start_clock+days,'reason':reason,'proposed_routine':copy(raw),
             'unexecuted_premise_not_missed_duty_or_sensed_event':True})
+    # Defer the entire independently matched plural course, including partners
+    # paying ordinary time, until actual guardian release is qualified.
+    from .released_care_time import joint_ref
+    deferred_groups={joint_ref(matched[i]) for i,_,_,_ in contingent if i in matched and joint_ref(matched[i])}
+    deferred=[]
+    for i,raw,lived,amount in contingent:
+        if raw.get('mode') in ('PLURAL_COMPONENT_PRACTICE','RECIPROCAL_COMPONENT_PRACTICE'):
+            if i not in matched:hold_joint(i,raw,'NO_COMPLETE_INDEPENDENT_JOINT_ROUTINE');continue
+            actual=matched[i];deferred.append((i,actual,lived,actual['hours_per_active_day']*actual['provisional_exposure_fraction']))
+        else:deferred.append((i,raw,lived,amount))
     if matched or unmatched:
         revised=[]
         for i,raw,lived,amount in claims:
@@ -393,6 +411,8 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                 hold_joint(i,raw,unmatched[i]);continue
             if i in matched:
                 actual=matched[i];dose=actual['hours_per_active_day']*actual['provisional_exposure_fraction']
+                if joint_ref(actual) in deferred_groups:
+                    fraction_by_actor[raw['actor']]-=amount;deferred.append((i,actual,lived,dose));continue
                 fraction_by_actor[raw['actor']]+=dose-amount
                 revised.append((i,actual,lived,dose))
             else:revised.append((i,raw,lived,amount))
@@ -436,10 +456,13 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
         claims=[c for c in claims if c[0] not in removed]
         normalized=[copy(raw) for _,raw,_,_ in claims]
     time_uses=[]
-    if contingent:
+    if deferred:
         from .released_care_time import qualify_contingent_courses
-        admitted,time_uses,denied=qualify_contingent_courses(world,actors,normalized,contingent,fraction_by_actor,start_clock,days,ACTIVE_HOURS)
-        for i,raw,lived,amount in admitted:claims.append((i,raw,lived,amount))
+        admitted,time_uses,denied=qualify_contingent_courses(world,actors,normalized,sorted(deferred,key=lambda c:c[0]),fraction_by_actor,start_clock,days,ACTIVE_HOURS)
+        for i,raw,lived,amount in admitted:
+            claims.append((i,raw,lived,amount))
+            if not raw.get('contingent_on_guardian_release'):
+                a=raw['actor'];fraction_by_actor[a]=fraction_by_actor.get(a,0.)+amount
         for i,raw,reason in denied:hold_joint(i,raw,reason)
         normalized=[copy(raw) for _,raw,_,_ in sorted(claims,key=lambda c:c[0])]
     return {

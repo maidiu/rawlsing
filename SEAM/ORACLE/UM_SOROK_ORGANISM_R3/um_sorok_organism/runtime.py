@@ -467,7 +467,13 @@ class ConstitutiveRuntime:
                     option={'action':op,'score':.045,'basis':['PERSONALLY_RECEIVED_CARE_TERMS'],'project_courses':[],'practical_alternatives':[]}
                     options.append(option)
                 options_already={q['option_id'] for q in option.get('practical_alternatives',[])}
-                option.setdefault('practical_alternatives',[]).extend(q for q in rows if q['option_id'] not in options_already)
+                # H66 fills a missing entrance, not a second identity for an
+                # already available named response to the same actual offer.
+                # Distinct named courses remain distinct and may be ambiguous.
+                named_requests=[q['world_request'] for q in option.get('practical_alternatives',[])
+                    if q.get('binding_status')=='OWN_CARE_COURSE_NOT_ASSENT_OR_SUCCESS' and q.get('project_id') is not None]
+                option.setdefault('practical_alternatives',[]).extend(q for q in rows
+                    if q['option_id'] not in options_already and q['world_request'] not in named_requests)
             options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
         if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
             from .material_objects import ordinary_product_alternatives

@@ -1224,6 +1224,109 @@ _LIVE_PEER_ROSTER_RULES = (
 )
 
 
+# Only named current-row schemas, and only one actual phase at a time.
+# Different historical pressures must not become one psychological object.
+_DEVELOPMENT_CURRENT_PATHS=("selected_constitution.currents",
+    "historical_psychodynamic_context.before_objective_transition.currents")
+_CURRENT_SHARED_FIELDS={
+    "LIVED_AFFECT_CURRENT":frozenset(("kind","grade","directly_recruited",
+        "not_public_self_knowledge","orientation","relation_object")),
+    "HISTORICAL_SIGNAL_PATH_REENCOUNTERED":frozenset(("kind","no_automatic_belief_update",
+        "not_imputed_counterfactual","old_selected_project_refs")),
+    "MEDIATOR":frozenset(("kind","actor_access","object")),
+}
+_DEVELOPMENT_CURRENT_RULES=(
+    "\nEXACT DEVELOPMENT CURRENT ROSTERS: development_current_rosters names only "
+    "encoded current lists in this actor packet. Each named list has groups "
+    "(literal shared fields) and rows in original order. A dictionary row is "
+    "literal; [i,fields] is the union of group i and its own disjoint fields. "
+    "Restore these lists BEFORE same-call aliases and structured fields. "
+    "Each group belongs to one list only; never borrow from the other phase. "
+    "The map's digest binds the original list to actor and path; it is not "
+    "psychological content or an external lookup. Preserve every distinct "
+    "current, contrary tendency, source reference and original order. Neither "
+    "phase is current self-knowledge, a conscious explanation, or a new choice."
+)
+
+
+def _encode_current_roster(rows):
+    if type(rows) is not list or any(type(row) is not dict for row in rows):return None,0
+    kinds={}
+    for row in rows:
+        k=row.get("kind")
+        if type(k) is str and k in _CURRENT_SHARED_FIELDS:kinds.setdefault(k,[]).append(row)
+    groups=[];indices={}
+    for kind,members in kinds.items():
+        if len(members)<2:continue
+        common={k:copy(v) for k,v in members[0].items() if k in _CURRENT_SHARED_FIELDS[kind]
+                and all(k in r and canonical(r[k])==canonical(v) for r in members)}
+        if set(common)=={"kind"}:continue
+        indices[kind]=len(groups);groups.append(common)
+    if not groups:return None,0
+    encoded=[];count=0
+    for row in rows:
+        i=indices.get(row.get("kind")) if type(row.get("kind")) is str else None
+        if i is None:encoded.append(copy(row));continue
+        encoded.append([i,{k:copy(v) for k,v in row.items() if k not in groups[i]}]);count+=1
+    return {"groups":groups,"rows":encoded},count
+
+
+def _decode_current_roster(encoded):
+    if (type(encoded) is not dict or set(encoded)!={"groups","rows"}
+            or type(encoded["groups"]) is not list or not encoded["groups"]
+            or type(encoded["rows"]) is not list):raise ValueError("DEVELOPMENT_CURRENT_ROSTER_SHAPE")
+    groups=encoded["groups"];seen=set();counts=[0]*len(groups);rows=[]
+    for group in groups:
+        kind=group.get("kind") if type(group) is dict else None
+        if (type(kind) is not str or kind not in _CURRENT_SHARED_FIELDS or kind in seen
+                or len(group)<2 or set(group)-_CURRENT_SHARED_FIELDS[kind]):
+            raise ValueError("DEVELOPMENT_CURRENT_GROUP")
+        seen.add(kind)
+    for row in encoded["rows"]:
+        if type(row) is dict:
+            rows.append(copy(row));continue
+        if (type(row) is not list or len(row)!=2 or type(row[0]) is not int
+                or not 0<=row[0]<len(groups) or type(row[1]) is not dict
+                or set(row[1])&set(groups[row[0]])):
+            raise ValueError("DEVELOPMENT_CURRENT_ROW")
+        i,fields=row;rows.append({**copy(groups[i]),**copy(fields)});counts[i]+=1
+    if any(n<2 for n in counts):raise ValueError("DEVELOPMENT_CURRENT_UNUSED_GROUP")
+    return rows
+
+
+def compile_development_current_rosters(packet):
+    aid=packet.get("actor",{}).get("id")
+    if type(aid) is not str or not aid:return packet,{},0
+    projected=copy(packet);bindings={};count=0
+    for path in _DEVELOPMENT_CURRENT_PATHS:
+        parent,key=_live_roster_parent(projected,path)
+        if type(parent) is not dict or key not in parent:continue
+        original=parent[key];encoded,n=_encode_current_roster(original)
+        if not n:continue
+        binding=digest({"actor":aid,"path":path,"rows":original})
+        if _situated_n(encoded)+_situated_n({path:binding})>=_situated_n(original):continue
+        parent[key]=encoded;bindings[path]=binding;count+=n
+    if count and canonical(expand_development_current_rosters(projected,bindings))!=canonical(packet):
+        raise ValueError("DEVELOPMENT_CURRENT_NOT_REVERSIBLE")
+    return projected,bindings,count
+
+
+def expand_development_current_rosters(packet,bindings):
+    if type(bindings) is not dict or set(bindings)-set(_DEVELOPMENT_CURRENT_PATHS):
+        raise ValueError("DEVELOPMENT_CURRENT_PATH")
+    restored=copy(packet);aid=restored.get("actor",{}).get("id")
+    if bindings and (type(aid) is not str or not aid):raise ValueError("DEVELOPMENT_CURRENT_ACTOR")
+    for path,expected in bindings.items():
+        parent,key=_live_roster_parent(restored,path)
+        if type(parent) is not dict or key not in parent or type(expected) is not str:
+            raise ValueError("DEVELOPMENT_CURRENT_BINDING")
+        rows=_decode_current_roster(parent[key])
+        if digest({"actor":aid,"path":path,"rows":rows})!=expected:
+            raise ValueError("DEVELOPMENT_CURRENT_DIGEST")
+        parent[key]=rows
+    return restored
+
+
 def expand_checkpoint_wire_request(wire):
     """Exact inverse for transport qualification; never alters native access."""
     if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references","checkpoint_situated_references"}:
