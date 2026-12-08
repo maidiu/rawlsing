@@ -415,6 +415,27 @@ def _own_performed(world,actor,row):
             _received_path(actor,events[0].get('primary_occurrence_cue_ref'),row['operation']))
 
 
+def _own_selected_occurrence(world,actor,row):
+    """BG22: a particular independently selected and lived course."""
+    if not _own_performed(world,actor,row):return False
+    ev=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
+    cue=ev[0].get('primary_occurrence_cue_ref')
+    paths=[x for x in actor.get('evidence_paths',[]) if cue in x.get('received_cue_refs',[]) and x.get('own_action')==row['operation']]
+    return (len(paths)==1 and bool(paths[0].get('practical_option_ref'))
+            and paths[0].get('purpose_status')!='EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE')
+
+
+def _personally_known_occasion_window(world,actor,p,o):
+    """BG22: a wider available envelope requires own actual inspection."""
+    from .practical_inquiry import notices_present
+    known={**p,'start':o['start'],'end':o['end']}
+    for notice in notices_present(world,p['site'],world['clock']):
+        advertised=posted_occasion(world,notice)
+        if advertised is not None and advertised[0]['id']==p['id'] and _own_notice_terms(world,actor,notice,advertised[1]):
+            return p
+    return known
+
+
 def preproject_occasion_alternatives(world,actor,access,operation):
     """First possible ordinary participation without a preinstalled project.
 
@@ -437,7 +458,7 @@ def preproject_occasion_alternatives(world,actor,access,operation):
                     or p['policy']!=FLEX_POLICY or loc!=p['site'] or other not in present
                     or not _own_performed(world,actor,decline)
                     or not _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')):continue
-            for proposed in available_window_requests(p,now):
+            for proposed in available_window_requests(_personally_known_occasion_window(world,actor,p,o),now):
                 _,start,end=offer_terms(ps,proposed);request=counter_request(ref,start,end)
                 if _proposal_terms(ps,request,offers,closed,a,other,now+1) is None:continue
                 out.append({'option_id':stable_id('preproject_counter_option',{'actor':a,'clock':now,'request':request}),
@@ -449,6 +470,34 @@ def preproject_occasion_alternatives(world,actor,access,operation):
                     'world_request':{'operation':OFFER,'addressed_party_ref':other,'material_object_ref':request},
                     'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                     'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+        # BG22: own actual exercise and independent release can become
+        # conditions of a distinct subsequent invitation, not retroactive assent.
+        for ref,o in sorted(offers.items()):
+            ending=closed.get(ref);p=ps[o['program']];other=o['actor'];agreement=accepted.get(ref);own_act=acts.get(ref,{}).get(a)
+            if (a!=o['other'] or ending is None or ending['operation']!=CANCEL or ending['actor']!=a
+                    or p['policy']!=FLEX_POLICY or loc!=p['site'] or other not in present
+                    or agreement is None or own_act is None
+                    or not all(_own_selected_occurrence(world,actor,q) for q in (agreement,own_act,ending))
+                    or not _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')):continue
+            for request in available_window_requests(_personally_known_occasion_window(world,actor,p,o),now):
+                _,start,end=offer_terms(ps,request)
+                def known_open_or_unresolved(rr,q):
+                    if q['actor']!=a or q['other']!=other or q['program']!=p['id'] or (q['start'],q['end'])!=(start,end):return False
+                    if not _own_selected_occurrence(world,actor,q) or now>=q['end']:return False
+                    stop=closed.get(rr)
+                    if stop is None:return True
+                    if stop['actor']==a and _own_selected_occurrence(world,actor,stop):return False
+                    if stop['operation']==DECLINE and _received(world,actor,access,stop,'occasion_response_cue_ref','addressed_ordinary_occasion_response'):return False
+                    return not (stop['operation']=='WINDOW_ELAPSED' and now>=stop['clock'])
+                if any(known_open_or_unresolved(rr,q) for rr,q in offers.items()):continue
+                out.append({'option_id':stable_id('preproject_renewal_option',{'actor':a,'clock':now,'prior':ref,'request':request,'other':other}),
+                    'actor':a,'as_of_clock':now,'operation':OFFER,'project_id':None,
+                    'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION','binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
+                    'occasion_basis':'OWN_EXERCISE_AND_RELEASE_OF_UNUSED_TIME','occasion_predecessor_ref':ref,
+                    'occasion_terms':occasion_terms(p,start,end),
+                    'world_request':{'operation':OFFER,'addressed_party_ref':other,'material_object_ref':request},
+                    'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+                    'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
         return (out+_public_occasion_options(world,actor,access,operation,present))[:24]
     for ref,o in sorted(offers.items()):
         if ref in closed or a not in (o['actor'],o['other']):continue
@@ -456,15 +505,8 @@ def preproject_occasion_alternatives(world,actor,access,operation):
         agreement=accepted.get(ref)
         own_invitation=inviter and _own_performed(world,actor,o)
         received_invitation=not inviter and _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')
-        # BG21: retain original personally received invitation and own
-        # independently selected acceptance, not just objective agreement.
-        own_acceptance=agreement and not inviter and received_invitation and _own_performed(world,actor,agreement)
-        if own_acceptance:
-            ev=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==agreement['id']]
-            cue=ev[0].get('primary_occurrence_cue_ref')
-            paths=[x for x in actor.get('evidence_paths',[]) if cue in x.get('received_cue_refs',[]) and x.get('own_action')==ACCEPT]
-            own_acceptance=(len(paths)==1 and bool(paths[0].get('practical_option_ref'))
-                and paths[0].get('purpose_status')!='EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE')
+        # BG21 source standing remains stricter than objective agreement.
+        own_acceptance=agreement and not inviter and received_invitation and _own_selected_occurrence(world,actor,agreement)
         received_acceptance=agreement and own_invitation and _received(world,actor,access,agreement,'occasion_response_cue_ref','addressed_ordinary_occasion_response')
         known_agreement=own_acceptance or received_acceptance
         target=None;basis=None
