@@ -275,3 +275,117 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                     expand_checkpoint_wire_request(bad)
                 self.assertEqual(o.snapshot(),before);self.assertTrue(rt.verify()['valid'])
             finally:o.close();rt.close()
+
+    def test_relational_history_selectors_preserve_whole_owner_rows(self):
+        from modern_generation_port_r28 import exact_selected_domain_rows
+        from um_sorok_organism.types import adult
+        from um_sorok_organism.development import admit
+        from um_sorok_organism.relational_metabolism import link_ref
+        from test_relational_metabolism_r4_integrated import form, lived, motif
+
+        # Use incumbent native admission, not authored revision records.
+        actor=adult('mother','Mother')
+        actor['forms']={'care':form('care','CARE',['rebuke']),
+                        'authority':form('authority','IMPOSE',['rebuke'])}
+        actor['links']=[{'source':'care','target':'authority','relation':'SUPPORTS',
+                         'contexts':['home'],'origin':['former-coactivity']}]
+        actor['relational_motifs']=[motif()]
+        lid=link_ref(actor['links'][0])
+        admit(actor,lived(),'objective:changed',[
+            {'kind':'REVALUE_RELATION','relation_id':lid,'new_relation':'CONFLICTS_WITH'},
+            {'kind':'REORGANIZE_RELATIONAL_MOTIF','motif_id':'moralized-care',
+             'status':'DORMANT','cue_terms':['public-exclusion']}])
+        before=deepcopy(actor)
+        select=lambda domain,eq,has:exact_selected_domain_rows(actor[domain],domain,eq,has,0,8)
+        relation=select('links',{'source':'care','target':'authority'},
+                        {'relational_history.event':'objective:changed'})
+        row,=relation['rows']
+        self.assertEqual(row['row_ref'],'id:'+lid)
+        self.assertEqual(row['row_digest'],checkpoint_digest(actor['links'][0]))
+        self.assertEqual(row['value'],actor['links'][0])
+        self.assertEqual(row['value']['relation'],'CONFLICTS_WITH')
+        self.assertEqual(row['value']['relational_history'][0]['relation'],'SUPPORTS')
+        dormant=select('relational_motifs',{'status':'DORMANT'},
+                       {'source_forms':'care','motif_history.event':'objective:changed'})
+        row,=dormant['rows']
+        self.assertEqual(row['value'],actor['relational_motifs'][0])
+        self.assertEqual(row['value']['motif_history'][0]['previous']['status'],'ACTIVE')
+        self.assertEqual(select('links',{'relation':'SUPPORTS'},
+                                {'relational_history.event':'objective:changed'})['matched_count'],0)
+        self.assertEqual(select('relational_motifs',{'status':'ACTIVE'},
+                                {'source_forms':'care'})['matched_count'],0)
+        self.assertEqual(select('relational_motifs',{},
+                                {'motif_history.event':'unissued'})['matched_count'],0)
+        self.assertEqual(actor,before)
+        # Returned rows cannot mutate the original standing/history.
+        row['value']['motif_history'].clear()
+        self.assertEqual(actor,before)
+        for domain,bad in [('links','relational_history.relation'),
+                           ('relational_motifs','motif_history.previous.status')]:
+            with self.assertRaises(RecursionRefusal):
+                select(domain,{}, {bad:'invented'})
+        with self.assertRaises(RecursionRefusal):
+            exact_selected_domain_rows(actor['links']*2,'links',{'source':'care'},{},0,1)
+
+    def test_actual_checkpoint_reads_particular_relation_and_motif(self):
+        # Explicit fictional seed is not a claim about a respondent.
+        # This separate course exercises the actual P2 read consumer.
+        seed={'answers':{'Q':'answer'},'fictional_seed':{'acquired_forms':[
+            {'kind':'RELATIONAL_INVESTMENT','cues':['rebuke'],'enables':['CARE']},
+            {'kind':'MEDIATOR','cues':['rebuke'],'enables':['IMPOSE']}],
+            'links':[{'source_index':0,'target_index':1,'relation':'SUPPORTS'}],
+            'relational_motifs':[{'source_indices':[0,1],'cue_terms':['rebuke'],
+               'effects':[{'kind':'ACTION_CURRENT','action':'IMPOSE','polarity':'APPROACH'}]}]}}
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);db=root/'life.sqlite'
+            rt=ConstitutiveRuntime(str(db))
+            rt.initialize([('a','A',seed),('b','B',seed)])
+            before=rt.ledger.actor('a')[1];link=before['links'][0];mid=before['relational_motifs'][0]['id']
+            queries=[
+                {'kind':'ACTOR_DOMAIN_SELECT','actor':'a','domain':'links',
+                 'equals':{'source':link['source'],'target':link['target']},
+                 'contains':{},'offset':0,'limit':1},
+                {'kind':'ACTOR_DOMAIN_SELECT','actor':'a','domain':'relational_motifs',
+                 'equals':{'id':mid,'status':'ACTIVE'},
+                 'contains':{'source_forms':link['source']},'offset':0,'limit':1}]
+            owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+            calls=[]
+            def model(req):
+                calls.append(req['mode']);ctx=req['context'];clock=ctx['clock']
+                if req['mode']=='TERMINAL':
+                    return {'retrospective':retro(req),'prospective':None}
+                if req['mode']=='BOOTSTRAP':
+                    plan=[event(ctx,'relation-read-'+str(i),clock+i+1,'a',
+                         {'a':policy([action('REST')])}) for i in range(3)]
+                    plan[-1]['circumstances']['next_analytic_reads']=queries
+                    return {'retrospective':None,'prospective':plan}
+                found=ctx['selected_exact_analytic_reads']
+                self.assertEqual([r['request'] for r in found],queries)
+                current=rt.ledger.actor('a')[1]
+                for read,domain in zip(found,['links','relational_motifs']):
+                    self.assertTrue(read['analyst_only_not_actor_self_knowledge'])
+                    self.assertEqual(read['source']['domain_digest'],checkpoint_digest(current[domain]))
+                    row,=read['value']['rows']
+                    self.assertEqual(row['value'],current[domain][0])
+                    self.assertEqual(row['row_digest'],checkpoint_digest(row['value']))
+                # No automatic psychological or action effect of reading.
+                return {'retrospective':retro(req),'prospective':[
+                    event(ctx,'relation-next-'+str(i),clock+i+1,'a',
+                          {'a':policy([action('REST'),action('WAIT')])}) for i in range(3)]}
+            class Provider:
+                def call(self,request):return model(request)
+            g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+            try:
+                g.bootstrap()
+                self.assertEqual(len(g.advance()['records']),3)
+                g.finish();g.terminal_handoff()
+                self.assertEqual(calls,['BOOTSTRAP','ORDINARY','TERMINAL'])
+                self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
+                alien=deepcopy(queries[1]);alien['actor']='b'
+                other,=owner.resolve_analytic_reads([alien])
+                self.assertEqual(other['value']['matched_count'],0)
+            finally:g.close();rt.close()
+            rt=ConstitutiveRuntime(str(db))
+            try:self.assertTrue(rt.verify()['valid'])
+            finally:rt.close()
+

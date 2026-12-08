@@ -59,8 +59,31 @@ SELECT_FIELDS={
     # Actual anticipations, not a derived inventory of actor self-knowledge.
     "expectations":({"id","project_id","state","origin_event","origin_experience_ref"},set()),
     "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
+    # Standing relations and their past are not the situated current.
+    "links":({"id","source","target","relation"},
+             {"origin","contexts","relational_history.event","contextual_revaluations.event_ref"}),
+    "relational_motifs":({"id","status","experience_ref","witnessed_source_actor_ref"},
+             {"source_forms","origin","cue_terms","locations","motif_history.event"}),
+}
+# Only these native owner revision references are selectable; no general path
+# traversal or inference over historical meanings. Return the whole owner row.
+SELECT_HISTORY_MEMBERS={
+    "links":{"relational_history.event":("relational_history","event"),
+             "contextual_revaluations.event_ref":("contextual_revaluations","event_ref")},
+    "relational_motifs":{"motif_history.event":("motif_history","event")},
 }
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_select_member(row,domain,field,value):
+    path=SELECT_HISTORY_MEMBERS.get(domain,{}).get(field)
+    if path is None:
+        values=row.get(field)
+        return type(values) is list and value in values
+    history=row.get(path[0])
+    return type(history) is list and any(
+        type(version) is dict and type(version.get(path[1])) is str
+        and version[path[1]]==value for version in history)
+
 
 def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
@@ -74,7 +97,7 @@ def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
     def matches(v):
         return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
-                and all(type(v.get(k)) is list and x in v[k] for k,x in contains.items()))
+                and all(exact_select_member(v,domain,k,x) for k,x in contains.items()))
     found=[(k,v) for k,v in rows if matches(v)]
     require(offset<=len(found),"GEN_SELECT_OFFSET")
     # An ambiguous identity is never silently selected by position.
