@@ -9,6 +9,7 @@ from .types import GRADE,stable_id,digest,copy
 POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R1'
 FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
 WINDOW_PREFIX='ordinary-window:'
+COUNTER_PREFIX='ordinary-counter:'
 OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
 DECLINE='DECLINE_ORDINARY_OCCASION'; CANCEL='CANCEL_ORDINARY_OCCASION'
 OPERATIONS=frozenset((OFFER,ACCEPT,DECLINE,CANCEL))
@@ -19,14 +20,15 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in (POLICY,FLEX_POLICY)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in ACTIVITIES or type(p['participants']) is not list
             or any(type(a) is not str or a not in world['positions'] for a in p['participants'])
             or len(set(p['participants']))!=len(p['participants']) or type(p['places']) is not int
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
-            or not 1<=p['start']<p['end']<=1000000):raise ValueError('OCCASION_INVALID_CHARTER')
+            or not 1<=p['start']<p['end']<=1000000
+            or ('public_notice_ref' in p and (p['policy']!=FLEX_POLICY or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
     return rows
 
 
@@ -69,15 +71,45 @@ def available_window_requests(p,now,preferences=()):
     return [window_request(p['id'],*q) for q in dict.fromkeys(pairs)][:24]
 
 
+def counter_request(prior,start,end):
+    """A new offer referencing a separately declined earlier offer."""
+    if type(prior) is not str or not prior.startswith('ordinary_occasion_') or type(start) is not int or type(end) is not int:
+        raise ValueError('OCCASION_COUNTER_REQUEST_INVALID')
+    return f'{COUNTER_PREFIX}{prior}:{start}:{end}'
+
+
+def _proposal_terms(ps,ref,offers,closed,actor,other,t):
+    if type(ref) is not str:return None
+    if not ref.startswith(COUNTER_PREFIX) or ref in ps:
+        terms=offer_terms(ps,ref)
+        return (*terms,None) if terms else None
+    parts=ref[len(COUNTER_PREFIX):].rsplit(':',2)
+    if len(parts)!=3:return None
+    prior,start,end=parts;o=offers.get(prior);declined=closed.get(prior)
+    if (o is None or declined is None or declined['operation']!=DECLINE
+            or declined['actor']!=actor or o['other']!=actor or o['actor']!=other
+            or declined['clock']>=t or any(q.get('counteroffer_of')==prior for q in offers.values())):return None
+    if any(not q.isascii() or not q.isdecimal() or len(q)>7 for q in (start,end)):return None
+    start,end=int(start),int(end);p=ps[o['program']]
+    if (ref!=counter_request(prior,start,end) or p['policy']!=FLEX_POLICY
+            or not t<start or not p['start']<=start<end<=p['end']
+            or (start,end)==(o['start'],o['end'])):return None
+    return p,start,end,prior
+
+
 def gate_object_ref(world,attempt):
     """A chosen interval cannot evade the institution's charter-specific gate."""
     if attempt.action!=OFFER:return attempt.object_ref
-    terms=offer_terms(charters(world),attempt.object_ref)
+    if isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(COUNTER_PREFIX):
+        ps,offers,_,closed,_=history(world)
+        terms=_proposal_terms(ps,attempt.object_ref,offers,closed,attempt.actor,attempt.target,world['clock']+1)
+    else:terms=offer_terms(charters(world),attempt.object_ref)
     return terms[0]['id'] if terms else attempt.object_ref
 
 
-def _offer_receipt(world,p,t,a,other,request,start,end):
+def _offer_receipt(world,p,t,a,other,request,start,end,prior=None):
     extra={} if request==p['id'] else {'window_request_ref':request}
+    if prior is not None:extra['counteroffer_of']=prior
     return _receipt(world,p,t,a,OFFER,None,other,start=start,end=end,activity=p['activity'],**extra)
 
 
@@ -111,11 +143,11 @@ def history(world,*,allow_due=False):
         if (p is None or type(t) is not int or not last<=t<=now or r.get('id') in seen):raise ValueError('OCCASION_INVALID_RECEIPT')
         seen.add(r['id']);last=t
         if op==OFFER:
-            obj=r.get('window_request_ref',p['id']);terms=offer_terms(ps,obj)
+            obj=r.get('window_request_ref',p['id']);terms=_proposal_terms(ps,obj,offers,closed,a,other,t)
             if (terms is None or terms[0]!=p or a not in p['participants'] or other not in p['participants']
                 or a==other or ref is not None or t>=terms[1]):
                 raise ValueError('OCCASION_INVALID_OFFER')
-            expected=_offer_receipt(world,p,t,a,other,obj,terms[1],terms[2])
+            expected=_offer_receipt(world,p,t,a,other,obj,terms[1],terms[2],terms[3])
             target=other
             offers[r['id']]=r
         else:
@@ -196,13 +228,13 @@ def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     if op==OFFER:
-        terms=offer_terms(ps,ref)
+        terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
-        p,start,end=terms
+        p,start,end,prior=terms
         if (loc!=p['site'] or a not in p['participants'] or other not in p['participants'] or other==a
             or world['positions'].get(other)!=loc or t>=start):return blocked('OCCASION_OFFER_UNAVAILABLE')
         # Offer itself can occur without uptake; recipient access is separate.
-        r=_offer_receipt(world,p,t,a,other,ref,start,end)
+        r=_offer_receipt(world,p,t,a,other,ref,start,end,prior)
     else:
         o=offers.get(ref)
         if o is None or ref in closed:return blocked('OCCASION_REFERENCE_UNAVAILABLE')
@@ -234,45 +266,11 @@ def _received(world,actor,access,row,event_field,kind):
     if len(signs)!=1:return False
     c=signs[0]
     if row['operation']==OFFER:
-        if c.get('ordinary_occasion_offer_ref')!=row['id'] or c.get('occasion_terms')!={k:row[k] for k in ('activity','start','end')}:return False
+        if (c.get('ordinary_occasion_offer_ref')!=row['id'] or c.get('occasion_terms')!={k:row[k] for k in ('activity','start','end')}
+                or c.get('occasion_predecessor_ref')!=row.get('counteroffer_of')):return False
     elif (c.get('ordinary_occasion_offer_ref')!=row['offer_ref'] or c.get('ordinary_occasion_response_ref')!=row['id']
           or c.get('occasion_response')!=row['operation']):return False
     return any(q.get('id')==ref and q.get('kind')==kind for q in access.cues) or _received_path(actor,ref)
-
-
-def received_ordinary_occasion_choices(world,actor,access):
-    """BG21 recipient-side exploratory courses, not installed interests or assent.
-    
-    C32 receives the existing H51 proposal on H52: exact OFFER interval,
-    not the encompassing charter window, governs the response and activity.
-    Later participation requires own actually selected performed acceptance.
-    """
-    if not world.get('ordinary_occasion_charters') or actor['id']!=access.actor or access.world_clock!=world['clock']:
-        return []
-    from .artifact_activity import _received_path
-    from .organism import eligible
-    ps,offers,accepted,closed,acts=history(world)
-    a=actor['id'];now=world['clock'];out=[]
-    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
-    for ref,o in offers.items():
-        if o['other']!=a or ref in closed:continue
-        p=ps[o['program']];other=o['actor']
-        if not _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer'):continue
-        agreement=accepted.get(ref)
-        if agreement is None:
-            if other in present and access.location==p['site'] and now<o['start']:
-                out.extend((op,ref,other) for op in (ACCEPT,DECLINE) if eligible(actor['body'],op)[0])
-            continue
-        ev=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==agreement['id']]
-        if len(ev)!=1:continue
-        cue=ev[0].get('primary_occurrence_cue_ref')
-        if not _received_path(actor,cue,ACCEPT):continue
-        paths=[x for x in actor.get('evidence_paths',[]) if cue in x.get('received_cue_refs',[]) and x.get('own_action')==ACCEPT]
-        if len(paths)!=1 or not paths[0].get('practical_option_ref') or paths[0].get('purpose_status')=='EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE':continue
-        if (access.location==p['site'] and o['start']<=now<o['end'] and a not in acts.get(ref,{})
-                and eligible(actor['body'],p['activity'])[0]):out.append((p['activity'],ref,None))
-        if now<o['end'] and eligible(actor['body'],CANCEL)[0]:out.append((CANCEL,ref,None))
-    return out
 
 
 def occasion_alternatives(world,actor,access,option):
@@ -320,19 +318,144 @@ def occasion_alternatives(world,actor,access,option):
                    {k:offers[ref][k] for k in ('activity','start','end')})
             row['occasion_terms']=terms
             out.append(row)
-    # BG21: actual company may precede a matching motive. Refine only a
-    # presently recruited unbound exploratory course; do not revive an
-    # inhibited operation or insert a project.
-    bases=[b for b in option.get('practical_alternatives',[])
-           if b.get('project_id') is None and b.get('binding_status')=='UNATTRIBUTED_OPERATION']
-    if len(bases)==1:
-        base=bases[0]
-        for action,ref,target in received_ordinary_occasion_choices(world,actor,access):
-            if action!=op:continue
-            row=copy(base);row.update(grounds_status='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE',
-                binding_status='OWN_SITUATED_COURSE_NOT_ASSENT_OR_SUCCESS',
-                option_id=stable_id('occasion_option',{'base':base['option_id'],'ref':ref,'clock':now}),
-                world_request={'operation':op,'addressed_party_ref':target,'material_object_ref':ref},
-                occasion_terms={k:offers[ref][k] for k in ('activity','start','end')})
-            out.append(row)
+    return out[:24]
+
+
+def posted_occasion(world,notice):
+    """Publicly offered terms, distinct from the institution's private charter."""
+    from .practical_inquiry import notices_present
+    matches=[n for n in notices_present(world,notice.get('location'),world['clock']) if n['id']==notice.get('id')]
+    if len(matches)!=1 or matches[0]!=notice:return None
+    ps=charters(world)
+    rows=[p for p in ps.values() if p.get('public_notice_ref')==notice['id'] and p['site']==notice['location']]
+    if len(rows)!=1:return None
+    p=rows[0];terms={k:p[k] for k in ('activity','start','end')}
+    if notice.get('ordinary_occasion_terms')!=terms:return None
+    return p,terms
+
+
+def _own_notice_terms(world,actor,notice,terms):
+    from .artifact_activity import _received_path
+    a=actor['id'];ref=notice['id']
+    for ev in world.get('public_history',[]):
+        if ev.get('actor')!=a or ev.get('action')!='INSPECT' or ev.get('status')!='PERFORMED' or ev.get('inspected_public_notice_ref')!=ref:continue
+        cue_ref=ev.get('primary_occurrence_cue_ref')
+        cues=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('source_actor')==a and c.get('private_to')==a
+              and c.get('kind')=='performed_inspect' and c.get('clock')==ev['clock'] and c.get('public_notice_ref')==ref
+              and c.get('public_occasion_terms')==terms]
+        if len(cues)==1 and _received_path(actor,cue_ref,'INSPECT'):return True
+    return False
+
+
+def _public_occasion_options(world,actor,access,operation,present):
+    from .practical_inquiry import notices_present
+    a=actor['id'];now=world['clock'];out=[]
+    visible={c.get('public_notice_ref') for c in access.cues if c.get('kind')=='public_notice_visible'}
+    for notice in notices_present(world,access.location,now):
+        advertised=posted_occasion(world,notice)
+        if advertised is None:continue
+        p,terms=advertised
+        if now+2>=p['end']:continue
+        own=_own_notice_terms(world,actor,notice,terms)
+        choices=[]
+        if operation=='INSPECT' and not own and notice['id'] in visible:
+            choices.append((notice['id'],None,None))
+        elif operation==OFFER and own:
+            # Current own encountered public terms; no other person's private
+            # admission, calendar or willingness is exposed by the candidate.
+            for ref in available_window_requests(p,now):
+                _,start,end=offer_terms({p['id']:p},ref)
+                for other in sorted(present-{None,a}):choices.append((ref,other,{'activity':p['activity'],'start':start,'end':end}))
+        for ref,other,particular in choices:
+            out.append({'option_id':stable_id('posted_occasion_option',{'actor':a,'clock':now,'operation':operation,'notice':notice['id'],'request':ref,'other':other}),
+                'actor':a,'as_of_clock':now,'operation':operation,'project_id':None,
+                'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION',
+                'binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
+                'occasion_basis':'OWN_INSPECTED_PUBLIC_TERMS' if own else 'VISIBLE_PUBLIC_NOTICE_NOT_YET_READ',
+                'occasion_notice_ref':notice['id'],
+                **({'occasion_terms':particular} if particular else {}),
+                'world_request':{'operation':operation,'addressed_party_ref':other,'material_object_ref':ref},
+                'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+                'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+    return out[:24]
+
+
+def _own_performed(world,actor,row):
+    from .artifact_activity import _received_path
+    events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
+    return (row['actor']==actor['id'] and len(events)==1 and
+            _received_path(actor,events[0].get('primary_occurrence_cue_ref'),row['operation']))
+
+
+def preproject_occasion_alternatives(world,actor,access,operation):
+    """First possible ordinary participation without a preinstalled project.
+
+    Exact addressed signs or personally enacted conduct qualify this course;
+    global reservations, other histories and institutional rosters are not
+    projected. An option is neither a motive nor independent world settlement.
+    """
+    from .organism import eligible
+    a=actor['id'];now=world['clock'];loc=access.location
+    if (not world.get('ordinary_occasion_charters') or operation not in OPERATIONS|ACTIVITIES|{'INSPECT'} or a!=access.actor
+            or access.world_clock!=now or world['positions'].get(a)!=loc
+            or not eligible(actor['body'],operation)[0]):return []
+    ps,offers,accepted,closed,acts=history(world)
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    if operation=='INSPECT':return _public_occasion_options(world,actor,access,operation,present)
+    out=[]
+    if operation==OFFER:
+        for ref,o in sorted(offers.items()):
+            decline=closed.get(ref);p=ps[o['program']];other=o['actor']
+            if (a!=o['other'] or decline is None or decline['operation']!=DECLINE
+                    or p['policy']!=FLEX_POLICY or loc!=p['site'] or other not in present
+                    or not _own_performed(world,actor,decline)
+                    or not _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')):continue
+            for proposed in available_window_requests(p,now):
+                _,start,end=offer_terms(ps,proposed);request=counter_request(ref,start,end)
+                if _proposal_terms(ps,request,offers,closed,a,other,now+1) is None:continue
+                out.append({'option_id':stable_id('preproject_counter_option',{'actor':a,'clock':now,'request':request}),
+                    'actor':a,'as_of_clock':now,'operation':OFFER,'project_id':None,
+                    'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION',
+                    'binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
+                    'occasion_basis':'OWN_DECLINE_AND_RECEIVED_INVITATION',
+                    'occasion_predecessor_ref':ref,'occasion_terms':{'activity':p['activity'],'start':start,'end':end},
+                    'world_request':{'operation':OFFER,'addressed_party_ref':other,'material_object_ref':request},
+                    'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+                    'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+        return (out+_public_occasion_options(world,actor,access,operation,present))[:24]
+    for ref,o in sorted(offers.items()):
+        if ref in closed or a not in (o['actor'],o['other']):continue
+        inviter=a==o['actor'];other=o['other'] if inviter else o['actor'];p=ps[o['program']]
+        agreement=accepted.get(ref)
+        own_invitation=inviter and _own_performed(world,actor,o)
+        received_invitation=not inviter and _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')
+        # BG21: independent selection and original received invitation
+        # are distinct from the objective agreement's material standing.
+        own_acceptance=agreement and not inviter and received_invitation and _own_performed(world,actor,agreement)
+        if own_acceptance:
+            ev=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==agreement['id']]
+            cue=ev[0].get('primary_occurrence_cue_ref')
+            paths=[x for x in actor.get('evidence_paths',[]) if cue in x.get('received_cue_refs',[]) and x.get('own_action')==ACCEPT]
+            own_acceptance=(len(paths)==1 and bool(paths[0].get('practical_option_ref'))
+                and paths[0].get('purpose_status')!='EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE')
+        received_acceptance=agreement and own_invitation and _received(world,actor,access,agreement,'occasion_response_cue_ref','addressed_ordinary_occasion_response')
+        known_agreement=own_acceptance or received_acceptance
+        target=None;basis=None
+        if (operation in (ACCEPT,DECLINE) and received_invitation and not agreement
+                and other in present and loc==p['site'] and now<o['start']):
+            target=other;basis='PERSONALLY_RECEIVED_INVITATION'
+        elif operation==CANCEL and (own_invitation or known_agreement) and now<o['end']:
+            basis='OWN_INVITATION_OR_KNOWN_AGREEMENT'
+        elif (operation==p['activity'] and known_agreement and loc==p['site']
+                and o['start']<=now<o['end'] and a not in acts.get(ref,{})):
+            basis='OWN_PERFORMED_ACCEPTANCE' if own_acceptance else 'PERSONALLY_RECEIVED_ACCEPTANCE'
+        if basis is None:continue
+        out.append({'option_id':stable_id('preproject_occasion_option',{'actor':a,'clock':now,'operation':operation,'offer':ref,'basis':basis}),
+            'actor':a,'as_of_clock':now,'operation':operation,'project_id':None,
+            'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION',
+            'binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
+            'occasion_basis':basis,'occasion_terms':{k:o[k] for k in ('activity','start','end')},
+            'world_request':{'operation':operation,'addressed_party_ref':target,'material_object_ref':ref},
+            'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+            'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
