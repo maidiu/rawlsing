@@ -6,39 +6,57 @@
     "archive_sha256": "444bea37e0597034373a128b04020e40b8e0cc7998c1472c3e3d3473ef31a3b0"
   },
   "input": {
-    "bytes": 1215201,
-    "sha256": "077705bc52c261da04b6950cc8094c8290e15a5165c0ee423c32f52bfb80a24f",
+    "bytes": 2507604,
+    "sha256": "7864e453dd2d3d11655d1ee6b5866127faa0ffb992e7ca40fd4a371088429bcd",
     "parts": [
       {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_UNSELECTED_REPLAY_INPUT.zip.part00.bin",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_AG106_HB139_REPLAY_INPUT.zip.part00.bin",
         "bytes": 600000,
-        "sha256": "82801f7a7563d4f5e130d795c9bfd15cbbe2c0b27b425853ea637e3f0545ac87",
-        "git_blob": "e4d21134346ca44b6d73652569c43ef20199ac68"
+        "sha256": "11875b5000bf4008f6edb36944fc8fc3da2e6338c71728287cb4fc087b8e4d46",
+        "git_blob": "c76cb888da279d1fbbc19d0c194edd15e9aff259"
       },
       {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_UNSELECTED_REPLAY_INPUT.zip.part01.bin",
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_AG106_HB139_REPLAY_INPUT.zip.part01.bin",
         "bytes": 600000,
-        "sha256": "a73eec3401f6370b41e02fea4b36a433a70405df24019c5975e24f260ea363b7",
-        "git_blob": "6616fa55c745ac2c13d26e6499dca2fe3ace0c8f"
+        "sha256": "2c7931c827fc6c0c24c5dd8779fc3026162c26e7050ff023244acf33edfda839",
+        "git_blob": "cbcc6682208106af47c9b9dadd7c86b42a35f863"
       },
       {
-        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_UNSELECTED_REPLAY_INPUT.zip.part02.bin",
-        "bytes": 15201,
-        "sha256": "589bcc2b9a33b45db458bd3eae3b4db8f6297809e286212b9f7ec24afbf9919d",
-        "git_blob": "1ba59167eb82f0c64a676c44f7b1f3be2292a9e4"
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_AG106_HB139_REPLAY_INPUT.zip.part02.bin",
+        "bytes": 600000,
+        "sha256": "7e8713da6eae930e8e4cace6287a707907184a617831e858b8b9975c6ac496b9",
+        "git_blob": "bbde6a0b6011eb3eadff1970a8c3dc583e4c5c07"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_AG106_HB139_REPLAY_INPUT.zip.part03.bin",
+        "bytes": 600000,
+        "sha256": "1cc8ce22da8b094950f463271018ef9f0356207f9afe1c2051e667246ec139f5",
+        "git_blob": "9dcd0c8b112a9b962f39bdc84c089c774e2d70bb"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/MINE_A_R36_AG106_HB139_REPLAY_INPUT.zip.part04.bin",
+        "bytes": 107604,
+        "sha256": "eefea3f007a2c81052ec8f38b353b9d3f0b526b945bb0bb758ceae557f7356fb",
+        "git_blob": "deeeecb985d172c4f45937e4dd22aac04ca19d1c"
       }
     ]
   },
   "steps": [
-    "Reconstruct exact R35 predecessor and extract into B; concatenate and authenticate all three input parts, extract into E.",
+    "Reconstruct exact R35 predecessor and extract into B; concatenate and authenticate all five input parts, extract into E.",
     "python -B E/apply_nahag_r2_r36_prepared.py B E/R36_COMBINED_PREVIEW.zip OUTPUT.zip"
   ],
   "output": {
-    "archive_sha256": "9faef8c9f0e93c820ac4d9c874492d880921bb1646dec4e3462bab1b66101ea1",
-    "manifest_sha256": "c82215f5cb46f9b797d5f2a0ec0e88087ebba8b0600ef47ec56afe607f0399f4",
-    "db_sha256": "42d96441e8af9c40c0efcbf43534366544e3d88bbfdc18df9ac5881d1a446a16",
-    "bytes": 157399728,
+    "archive_sha256": "3a677d94cbc77a2e1c59dd986543f46325685dd1ad26ca87bfddfafa440ac37f",
+    "manifest_sha256": "7fdb9f06a4f25be930305191820602828b37b8215a55dd9f9cd66960bf25f5e1",
+    "db_sha256": "5f9b3dc2ca96683e641f98c97f579796d7a24ded48ce58ea675dcd2a8328845b",
+    "bytes": 158832055,
     "payloads": 1314
   },
-  "qualification": "Unselected candidate only, no common STATUS change or native writer takeover. Exact preview delta applied in two fresh copies, native cold query executed; no hosted full chain."
+  "qualification": "Unselected candidate only, no common STATUS change or native writer takeover. Exact preview delta applied in two fresh copies, native cold query executed; no hosted full chain.",
+  "superseded_unselected_candidate": {
+    "carrier_commit": "6d13e8bd414a70da3818ad4f84f8d244daa544ef",
+    "archive_sha256": "9faef8c9f0e93c820ac4d9c874492d880921bb1646dec4e3462bab1b66101ea1",
+    "index_blob": "e78a1c4b364fdb8291b93f144b7d240dc0bf8b64",
+    "scope": "Prior unselected candidate preserved; new candidate rebuilds directly from exact R35, never sequential application."
+  }
 }
