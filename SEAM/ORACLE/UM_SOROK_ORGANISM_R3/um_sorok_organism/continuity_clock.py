@@ -898,6 +898,46 @@ def qualify_contingent_world_notice(world, actors, proposal):
             'not_an_external_news_source_verification':True}
 
 
+def contingent_notice_context_receipt(proposal,verdict):
+    """Bind the actual qualified pre-admission context to the world event.
+
+    This is a ledger-only receipt: no objective actor state or qualification
+    is to be copied into the public cue or actor's accessible encounter.
+    The caller must issue verdict by qualify_contingent_world_notice in the
+    same transaction, before advancing the clock.
+    """
+    from .types import digest
+    if verdict.get('status')!='ELIGIBLE_SOURCEFREE_NOTICE_ONLY' or verdict.get('offer_id')!=proposal.get('offer_id'):
+        raise ValueError('CONTINGENT_NOTICE_UNQUALIFIED_CONTEXT_RECEIPT')
+    if 'required_context' not in proposal:
+        if 'qualified_context_analyst_only' in verdict or 'qualified_context_digest' in verdict:
+            raise ValueError('CONTINGENT_NOTICE_UNEXPECTED_CONTEXT')
+        return {}
+    context=verdict.get('qualified_context_analyst_only')
+    if (type(context) is not list or len(context)!=len(proposal['required_context'])
+            or verdict.get('qualified_context_digest')!=digest(context)):
+        raise ValueError('CONTINGENT_NOTICE_CONTEXT_RECEIPT_MISMATCH')
+    row={'offer_id':proposal['offer_id'],'world_id':verdict['world_id'],
+         'at_world_clock':proposal['at_world_clock'],'proposal_hash':digest(proposal),
+         'qualified_context_digest':digest(context),'qualified_context_analyst_only':copy(context),
+         'not_actor_knowledge_or_fated_outcome':True,'grade':GRADE}
+    row['id']=stable_id('contingent_context_receipt',row)
+    return {'contingent_context_receipt_analyst_only':row}
+
+
+def settle_external_notice_boundary(world):
+    """Same objective boundary hook as actual activity and aggregate passage.
+
+    External signs do not defer independently due institutional deliveries,
+    housing/household obligations, expiring products or human commitments.
+    They do not themselves create a worker, household transfer or attendance.
+    """
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
+    settle_human_offer_deadlines(world)
+    settle_meeting_deadlines(world)
+
+
 def qualify_mixed_history_schedule(world,processes):
     """Registered aggregate premises, not an unconditional life script."""
     from .routine_sources import verify_qualified_period_envelope
