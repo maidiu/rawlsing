@@ -1,0 +1,43 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -893,6 +893,9 @@
+         # A learned relation of distributed practical power can add a real
+         # future *invitation* alternative. The Other's policy remains their own.
+         option['practical_alternatives']+=care_entrance_alternatives(constitution,attention['focus_access'],option['action'])
++        if option['action']=='ORIENT':
++            from .bodily_care_contact import contact_orientation_alternatives
++            option['practical_alternatives']+=contact_orientation_alternatives(constitution,attention['focus_access'])
+         option['practical_alternatives']+=conditional_assistance_options(
+             constitution,attention['focus_access'],option)
+         option['practical_alternatives']+=object_bound_alternatives(
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -748,6 +748,8 @@
+                     selected_alternative=None
+             if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'
+                     and option_id is None):selected_alternative=None
++            if selected_alternative and selected_alternative.get('grounds_status')=='OWN_RECEIVED_NONLEXICAL_CONTACT_ORIENTATION' and option_id is None:
++                selected_alternative=None
+             if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_CARE_NOTICE_ENTRANCE' and option_id is None:
+                 selected_alternative=None
+             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+@@ -1093,6 +1095,9 @@
+         actors=self.ledger.actors()
+         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
+         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
++        from .bodily_care_contact import is_response_ref
++        if requested_action is None and attempt.action=='ORIENT' and (is_response_ref(attempt.object_ref) or is_response_ref(object_ref)) and (target is not None or object_ref is not None):
++            raise ValueError('CONTACT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                 attempt.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[]))):
+             raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')
+@@ -1204,6 +1209,9 @@
+             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
+         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
+             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
++        from .bodily_care_contact import is_response_ref
++        if requested_action is None and principal.action=='ORIENT' and (is_response_ref(principal.object_ref) or is_response_ref(object_ref)) and (target is not None or object_ref is not None):
++            raise ValueError('CONTACT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
+                 principal.practical_selection.get('selected_care_notice_presence_ref') or any(n.get('id')==object_ref and 'public_dependent_care' in n.get('public_terms',[]) for n in world.get('public_notices',[]))):
+             raise ValueError('CARE_NOTICE_CANNOT_BE_EXTERNALLY_REBOUND')

@@ -376,6 +376,9 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if 'prior_contact_cue_ref' in cue:
+        from .bodily_care_contact import project_contact_response
+        return project_contact_response(world,actor,cue,location)
     if cue.get('kind')=='care_bodily_contact':
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
@@ -901,6 +904,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     inspected_public_notice=None
     inspected_occasion_terms=None
     oriented_ambient=None
+    oriented_contact=None
     own_wage_statement=None
     own_care_statement=None
     own_care_time_statement=None
@@ -1544,7 +1548,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     elif attempt.action=='REST':output='BODY_RESTED'
     elif attempt.action=='ORIENT':
         from .ambient_sensory import is_ambient_ref,qualify_orientation
-        if is_ambient_ref(attempt.object_ref):
+        from .bodily_care_contact import is_response_ref,qualify_contact_response
+        if is_response_ref(attempt.object_ref):
+            oriented_contact=qualify_contact_response(world,actor,attempt,loc)
+            if oriented_contact is None:status='BLOCKED';output='RECEIVED_CONTACT_UNAVAILABLE'
+            else:output='CONTACT_ORIENTATION_PERFORMED'
+        elif is_ambient_ref(attempt.object_ref):
             oriented_ambient=qualify_orientation(world,actor,attempt,loc)
             if oriented_ambient is None:status='BLOCKED';output='AMBIENT_FEATURE_UNAVAILABLE'
             else:output='AMBIENT_ORIENTATION_PERFORMED'
@@ -1843,6 +1852,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         sign['public_notice_ref']=inspected_public_notice['id']
         if inspected_occasion_terms is not None:sign['public_occasion_terms']=inspected_occasion_terms
         sign['world_rule_truth_not_inferred_from_public_text']=True
+    elif oriented_contact is not None:
+        quality=oriented_contact['contact_quality']
+        sign=add_cue(world,'performed_orient',['orient','contact_orientation','contact_quality:'+quality],
+            location=loc,modality='tactile',private_to=aid,source_actor=aid,threshold=oriented_contact['threshold'],
+            description='Bodily orientation following contact: '+quality+'.')
+        sign.update(prior_contact_cue_ref=oriented_contact['id'],contact_quality=quality,no_second_contact_inferred=True)
     elif oriented_ambient is not None:
         # The performed orienting act receives one present physical quality;
         # no felt meaning, recognition, lexical concept or acquired skill.
