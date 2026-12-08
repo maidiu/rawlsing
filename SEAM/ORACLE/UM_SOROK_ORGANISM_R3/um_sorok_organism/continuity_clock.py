@@ -732,6 +732,7 @@ CONTEXT_FIELDS={
 
 def qualify_notice_context_requirements(rows):
     from .organism import ACTIONS
+    from .ordinary_occasions import DROP_IN_ACTIVITIES
     if type(rows) is not list or not 1<=len(rows)<=12:
         raise ValueError('CONTINGENT_CONTEXT_INVALID_COUNT')
     from .types import digest
@@ -756,7 +757,7 @@ def qualify_notice_context_requirements(rows):
         if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
                 type(q['max_age']) is not int or not 0<=q['max_age']<=16):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
-        if kind=='ACTIVE_PUBLIC_DROP_IN' and q['activity'] not in ('SING','REST','INSPECT'):
+        if kind=='ACTIVE_PUBLIC_DROP_IN' and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):

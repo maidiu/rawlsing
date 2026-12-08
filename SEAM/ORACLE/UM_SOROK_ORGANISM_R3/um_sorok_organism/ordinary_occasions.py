@@ -17,7 +17,9 @@ COUNTER_PREFIX='ordinary-counter:'
 OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
 DECLINE='DECLINE_ORDINARY_OCCASION'; CANCEL='CANCEL_ORDINARY_OCCASION'
 OPERATIONS=frozenset((OFFER,ACCEPT,DECLINE,CANCEL))
-ACTIVITIES=frozenset(('SING','REST','INSPECT'))
+LEGACY_ACTIVITIES=frozenset(('SING','REST','INSPECT'))
+DROP_IN_ACTIVITIES=LEGACY_ACTIVITIES|{'PRACTICE'}
+ACTIVITIES=DROP_IN_ACTIVITIES
 
 
 def charters(world):
@@ -27,7 +29,7 @@ def charters(world):
         if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
-            or p['activity'] not in ACTIVITIES or type(p['participants']) is not list
+            or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
             or any(type(a) is not str or a not in world['positions'] for a in p['participants'])
             or len(set(p['participants']))!=len(p['participants']) or type(p['places']) is not int
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
@@ -440,7 +442,7 @@ def settle_action(world,actors,attempt,loc):
         r=_receipt(world,p,t,a,op,ref,other,**({'actual_site':loc} if op==CANCEL else
             {'activity_object_ref':inspected['id']} if inspected is not None else {}))
     world.setdefault('ordinary_occasion_history',[]).append(r)
-    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op=='SING' else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {})}
+    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op in ('SING','PRACTICE') else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {})}
 
 
 def _received(world,actor,access,row,event_field,kind):
