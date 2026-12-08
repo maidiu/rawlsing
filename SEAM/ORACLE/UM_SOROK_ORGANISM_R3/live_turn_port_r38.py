@@ -153,6 +153,7 @@ class OneTurnPolicy:
                                  "wire_packet_bytes","packet_variant",
                                      "alias_count","structured_field_count","handoff_ids","inference_profile_sha256","prompt_sha256",
                                      "request_sha256","wire_attribution","prompt_variant","situated_reference_count","situated_bank_bytes",
+                                     "peer_situated_reference_count","peer_situated_bank_bytes",
                                      "live_response_abi","live_semantic_response_sha256","live_native_response_sha256",
                                      "live_semantic_response_bytes","live_native_response_bytes")}
                 self.custody.update(self.source,**row)
