@@ -2,13 +2,13 @@
 import unittest,tempfile
 from pathlib import Path
 from copy import deepcopy
-from tests.test_early_ordinary_practice_r66 import EarlyOrdinaryPractice
 from um_sorok_organism.types import newborn,blank_world
 from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY
 from um_sorok_organism.ordinary_course_formation import supported_own_practice_sources
 
 class OrdinaryCourseFormationSources(unittest.TestCase):
     def test_actual_supported_practice_is_personal_and_not_an_episode(self):
+        from tests.test_early_ordinary_practice_r66 import EarlyOrdinaryPractice
         with tempfile.TemporaryDirectory() as d:
             fixture=EarlyOrdinaryPractice();stage={'action':'SIGNAL'}
             rt=fixture.runtime(Path(d)/'practice.db',stage)

@@ -477,7 +477,7 @@ def occasion_alternatives(world,actor,access,option):
         project=next((p for p in actor.get('projects',[]) if p['id']==base.get('project_id')),None)
         if project is None or op not in project.get('means',[]) or project.get('status','active')!='active':continue
         p=ps.get(project.get('ordinary_occasion_program_ref'));other=project.get('ordinary_occasion_partner_ref')
-        if p is None or a not in p['participants'] or other not in p['participants'] or other==a:continue
+        if p is None or p['policy'] in DROP_IN_POLICIES or a not in p['participants'] or other not in p['participants'] or other==a:continue
         choices=[]
         if op==OFFER and other in present and access.location==p['site']:
             if now+1<p['start']:choices.append((p['id'],other))
@@ -598,6 +598,55 @@ def _public_occasion_options(world,actor,access,operation,present):
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                 'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
+
+
+
+def personally_lived_drop_in_participation(world,actor,program_ref):
+    """Join independently settled attendance to this actor's actual receipt.
+
+    Recurrence of public windows, other attendances and missed opportunities
+    are not episodes of this person's life. This read has no private roster,
+    no invented refusal, no inferred enjoyment and no developmental write.
+    """
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+    if p is None or p['policy'] not in DROP_IN_POLICIES:return []
+    aid=actor['id'];out=[]
+    for ref,performances in sorted(acts.items()):
+        row=performances.get(aid)
+        if row is None or row['program']!=program_ref:continue
+        events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
+        if len(events)!=1:continue
+        ev=events[0];cue_ref=ev.get('primary_occurrence_cue_ref');op=row['operation']
+        signs=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('kind')=='performed_'+op.lower()
+            and c.get('source_actor')==aid and c.get('clock')==row['clock'] and c.get('location')==row['site']]
+        if type(cue_ref) is not str or len(signs)!=1:continue
+        paths=[q for q in actor.get('evidence_paths',[]) if q.get('own_action')==op and cue_ref in q.get('received_cue_refs',[])]
+        if len(paths)!=1:continue
+        path=paths[0];event=path.get('event');experience=path.get('experience_ref')
+        if not all(type(x) is str and x for x in (event,experience)):continue
+        participation=[q for q in actor.get('participation_history',[])
+            if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+            and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'
+            and q.get('experienced_clock')==row['clock'] and cue_ref in q.get('received_cue_refs',[])]
+        episodes=[q for q in actor.get('lived_genesis_episodes',[])
+            if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+            and q.get('clock')==row['clock'] and q.get('location')==row['site']
+            and q.get('actor_felt_attempt')==op and q.get('unfinished_own_activity') is False
+            and cue_ref in q.get('received_sign_refs',[])]
+        if len(participation)!=1 or len(episodes)!=1:continue
+        q=participation[0];e=episodes[0]
+        if (q.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':experience,'operation':op})
+                or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})):
+            continue
+        basis={'actor':aid,'program_ref':program_ref,'operation':op,'site':row['site'],
+            'window_ref':ref,'clock':row['clock'],'settled_occasion_ref':row['id'],
+            'event_ref':event,'experience_ref':experience,'perceived_cue_ref':cue_ref,
+            'participation_ref':q['id'],'episode_ref':e['id'],
+            'participation_digest':digest(q),'episode_digest':digest(e),
+            'no_automatic_motive_or_enjoyment':True,'grade':GRADE}
+        basis['id']=stable_id('personally_lived_drop_in_participation',basis)
+        out.append(basis)
+    return sorted(out,key=lambda q:(q['clock'],q['id']))
 
 
 def _own_performed(world,actor,row):
