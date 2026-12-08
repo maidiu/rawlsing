@@ -81,16 +81,42 @@ def _authority(world,child):
         if r.get('dependent')==child and r.get('authority_digest')!=digest(c):raise ValueError('DEPENDENT_MOBILITY_AUTHORITY_CHANGED')
     return c
 
+def _continuous_authority_intervals(world,grant):
+    """A renewed permission does not erase actual earlier material care.
+
+    Only exact accepted predecessor succession can bridge authority identities;
+    a fresh grant after explicit ending or expiration cannot inherit the bridge.
+    """
+    if grant is None:return {None:(0,world['clock']+1)}
+    from .dependent_care import history
+    _,_,grants,_,ended=history(world);out={};g=grant
+    while g is not None:
+        ref=g['id']
+        if ref in out or grants.get(ref)!=g:raise ValueError('CARE_RELEASE_INVALID_AUTHORITY_CHAIN')
+        out[ref]=(g['clock'],min(g['end_clock'],ended.get(ref,g['end_clock'])))
+        predecessor=g.get('renews_grant_ref')
+        if predecessor is None:break
+        prior=grants.get(predecessor)
+        if (prior is None or ended.get(predecessor)!=g['clock'] or prior['end_clock']!=g['renewal_previous_end']
+                or not prior['clock']<g['clock']<=prior['end_clock']
+                or any(prior[k]!=g[k] for k in ('provider','child','guardian','program'))):
+            raise ValueError('CARE_RELEASE_DISCONTINUOUS_AUTHORITY_CHAIN')
+        g=prior
+    return out
+
+
 def _recent_actual_care(world,child,provider,site,at,policy,grant):
     """Direct actual care only; grant, mere presence, promise and aggregate are not care."""
-    lower=max(at-policy['max_care_age_beats'],grant['clock'] if grant else 0)
+    intervals=_continuous_authority_intervals(world,grant)
+    lower=max(at-policy['max_care_age_beats'],min(start for start,end in intervals.values()))
     for move in world.get('ordinary_mobility_history',[]):
         if move['clock']<=at and (move['participant'] in (provider,child) or move.get('dependent')==child):
             lower=max(lower,move['clock'])
     for row in sorted(world.get('social_reproductive_labor',[]),key=lambda x:x['clock'],reverse=True):
-        t=row['clock']
+        t=row['clock'];interval=intervals.get(row.get('managed_dependent_care_grant_ref'))
+        if interval is None or not interval[0]<=t-1<interval[1]:continue
         if (not lower<t<=at or row.get('giver')!=provider or row.get('recipient')!=child or row.get('site')!=site
-                or row.get('settlement_kind')!='DIRECT_CARE' or row.get('managed_dependent_care_grant_ref')!=(grant['id'] if grant else None)
+                or row.get('settlement_kind')!='DIRECT_CARE'
                 or row.get('id')!=stable_id('care_work',{'giver':provider,'recipient':child,'clock':t,'location':site})):continue
         matches=[e for e in world.get('public_history',[]) if e.get('clock')==t and e.get('actor')==provider
             and e.get('action')=='CARE' and e.get('target')==child and e.get('status')=='PERFORMED'
