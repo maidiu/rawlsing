@@ -8,7 +8,7 @@ from dataclasses import asdict
 from test_h51_m2_ordinary_occasions import fixture
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
-from um_sorok_organism.ordinary_occasions import OFFER,ACCEPT,DECLINE,FLEX_POLICY,window_request,history,occasion_alternatives
+from um_sorok_organism.ordinary_occasions import OFFER,ACCEPT,DECLINE,FLEX_POLICY,window_request,history,preproject_occasion_alternatives
 from um_sorok_organism.constitution import actor_access,materialize,compose
 from um_sorok_organism.types import digest
 
@@ -19,7 +19,7 @@ class CompanyBeforeProject(unittest.TestCase):
         def callback(task,p):
             aid=p.get('actor',{}).get('id')
             if task=='actor_attempt':
-                rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status')=='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE']
+                rows=[q for q in p.get('practical_options',[]) if q.get('grounds_status') in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')]
                 state['options'][aid]=deepcopy(rows)
                 op=state['ops'].get(aid,'WAIT')
                 if op=='TRIAL':
@@ -30,7 +30,7 @@ class CompanyBeforeProject(unittest.TestCase):
                         return {'task':task,'possible_end_trial_id':trials[0]['trial_id']}
                     return {'task':task,'action':'WAIT'}
                 picked=[q for q in rows if q['operation']==op and
-                    (aid!='neighbor' or q.get('project_id') is None) and
+                    ((aid=='neighbor' and q.get('project_id') is None) or (aid=='father' and q.get('project_id')=='occasion')) and
                     (op!=OFFER or q['world_request']['material_object_ref']==requested)]
                 if picked:
                     self.assertEqual(len(picked),1)
@@ -91,7 +91,7 @@ class CompanyBeforeProject(unittest.TestCase):
                     for cut in (offer_sign,own_sign):
                         b=deepcopy(a);b['evidence_paths']=[p for p in b['evidence_paths'] if cut not in p.get('received_cue_refs',[])]
                         access=actor_access(b,w);options=asdict(compose(materialize(b,w),access))['candidate_actions']
-                        self.assertFalse(any(q.get('project_id') is None and q['world_request']['material_object_ref']==ref for opt in options if opt['action']=='SING' for q in occasion_alternatives(w,b,access,opt)))
+                        self.assertFalse(any(q.get('project_id') is None and q['world_request']['material_object_ref']==ref for opt in options if opt['action']=='SING' for q in preproject_occasion_alternatives(w,b,access,opt['action'])))
                     self.assertIn(ref,history(w)[2])
                 state['phase']='participate';state['ops']['neighbor']='WAIT' if mode=='no_attendance' else 'SING';state['ops']['father']='SING' if accepted else 'WAIT'
                 x=r.step('neighbor');y=r.step('father');w=r.ledger.world()[1];a=r.ledger.actor('neighbor')[1]

@@ -107,6 +107,9 @@ def actor_access(actor,world):
     eligible(actor['body'],'WAIT')
     location=world['positions'].get(actor['id'])
     cues=[]; counted=0;receipts=[]
+    from .ambient_sensory import actor_ambient_access
+    cues.extend(actor_ambient_access(world,actor,location))
+    receipts.extend(c['id'] for c in cues)
     for x in world['cues']:
         # An event in history is not a permanently present sensory object.
         # Materially persistent signs require an explicit, bounded lifetime.
@@ -274,9 +277,10 @@ def actor_access(actor,world):
     env.extend(c['operation'] for c in recovery_rows)
     # BG21's actual actor-local invitation is a possible entrance before a
     # named motive; neither objective agreement nor a charter grants assent.
-    from .ordinary_occasions import received_ordinary_occasion_choices
+    from .ordinary_occasions import OPERATIONS as OC_OPS, ACTIVITIES as OC_ACTS, preproject_occasion_alternatives
     local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
-    env.extend(op for op,_,_ in received_ordinary_occasion_choices(world,actor,local))
+    env.extend(op for op in sorted(OC_OPS|OC_ACTS|{'INSPECT'})
+               if preproject_occasion_alternatives(world,actor,local,op))
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -838,7 +842,7 @@ def compose(constitution,access,limit=50):
             'opportunity':'POSSIBLE_RETURN_NOT_CURRENT_PERMISSION'})
     # BG21: a particular received opportunity enters before inhibition.
     from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
-    for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES)&set(access.affordances)):
+    for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'})&set(access.affordances)):
         if action=='REST' or (action=='SING' and 'SING' in actions):continue
         if eligible(constitution.body,action)[0]:
             actions.setdefault(action,{'action':action,'score':.045,
@@ -918,6 +922,9 @@ def compose(constitution,access,limit=50):
              option['action'],access.location)
         option['practical_alternatives']=practical_alternatives(
             constitution,attention['focus_access'],option)
+        if option['action']=='ORIENT':
+            from .ambient_sensory import orientation_alternatives
+            option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
         # A learned relation of distributed practical power can add a real
         # future *invitation* alternative. The Other's policy remains their own.
         option['practical_alternatives']+=conditional_assistance_options(

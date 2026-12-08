@@ -13,7 +13,8 @@ from .constitution import materialize, actor_access, compose
 from .material_objects import ARTIFACT_LOAN_ACTIONS, ORDINARY_OBJECT_ACTIONS
 from .material_succession import OPERATIONS as TITLE_OPERATIONS
 from .material_afterlife import RECYCLE
-from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES, occasion_alternatives
+from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES, occasion_alternatives, preproject_occasion_alternatives
+from .ambient_sensory import is_ambient_ref
 from .organism import eligible, apply_body
 from .development import admit, recurring_provisional_growth, possible_practice_memory_access_decrease
 from .historical_memory_access import possible_memory_reaccess
@@ -472,9 +473,14 @@ class ConstitutiveRuntime:
                    if p.get('ordinary_occasion_program_ref') is not None}
             for o in options:
                 op=o['action']
-                if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES:continue
+                if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'}:continue
                 original=o.get('practical_alternatives',[])
-                qualified=occasion_alternatives(world,actor,e,o) if requesting_actor is None else []
+                qualified=(occasion_alternatives(world,actor,e,o)+preproject_occasion_alternatives(world,actor,e,op)) if requesting_actor is None else []
+                if op=='INSPECT':
+                    # The public cultural notice is an additional particular
+                    # inspection, not a replacement for existing inquiries.
+                    o['practical_alternatives']=original+qualified
+                    continue
                 if op in OCCASION_OPERATIONS:
                     o['practical_alternatives']=qualified
                 else:
@@ -810,8 +816,11 @@ class ConstitutiveRuntime:
             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
                 for p in actor.get('projects',[]) if p['id'] in selected_refs)
             exact_occasion=bool(selected_alternative and selected_alternative.get('grounds_status')
-                =='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE')
-            if action in OCCASION_OPERATIONS or (action in OCCASION_ACTIVITIES and (named_occasion or exact_occasion)):
+                in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'))
+            if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
+                    and (option_id is None or selected_refs or trial_choice is not None)):
+                raise ValueError('AMBIENT_ORIENTATION_EXACT_ACTOR_OPTION_REQUIRED')
+            if action in OCCASION_OPERATIONS or exact_occasion or (action in OCCASION_ACTIVITIES and named_occasion):
                 pid=selected_alternative.get('project_id') if selected_alternative else None
                 if (option_id is None or not exact_occasion
                         or selected_refs!=([pid] if pid is not None else [])
@@ -1004,14 +1013,17 @@ class ConstitutiveRuntime:
             if action==RECYCLE:
                 practical['selected_recovery_course']={k:copy(selected_alternative[k])
                     for k in ('option_id','binding_status','opportunity_ref')}
-            if (selected_alternative and selected_alternative.get('grounds_status')
-                    =='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE'):
+            if exact_occasion:
                 practical['selected_ordinary_occasion_course']={
+                    'grounds_status':selected_alternative['grounds_status'],
                     'option_id':selected_alternative['option_id'],
                     'project_id':selected_alternative['project_id'],
                     'binding_status':selected_alternative['binding_status'],
                     'occasion_ref':bound_object,
-                    'occasion_terms':copy(selected_alternative['occasion_terms'])}
+                    'occasion_terms':copy(selected_alternative.get('occasion_terms')),
+                    'occasion_basis':selected_alternative.get('occasion_basis'),
+                    'occasion_notice_ref':selected_alternative.get('occasion_notice_ref'),
+                    'occasion_predecessor_ref':selected_alternative.get('occasion_predecessor_ref')}
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
@@ -1156,6 +1168,10 @@ class ConstitutiveRuntime:
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action==RECYCLE and (target is not None or object_ref is not None):
             raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and attempt.action=='ORIENT' and (is_ambient_ref(attempt.object_ref) or is_ambient_ref(object_ref)) and (target is not None or object_ref is not None):
+            raise ValueError('AMBIENT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and (attempt.practical_selection.get('selected_ordinary_occasion_course') or {}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION' and (target is not None or object_ref is not None):
+            raise ValueError('ORDINARY_OCCASION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and ( attempt.action in OCCASION_OPERATIONS
                 or attempt.practical_selection.get('selected_ordinary_occasion_course')
                 or (attempt.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
@@ -1275,6 +1291,10 @@ class ConstitutiveRuntime:
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action==RECYCLE and (target is not None or object_ref is not None):
             raise ValueError('RECOVERY_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and principal.action=='ORIENT' and (is_ambient_ref(principal.object_ref) or is_ambient_ref(object_ref)) and (target is not None or object_ref is not None):
+            raise ValueError('AMBIENT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+        if requested_action is None and (principal.practical_selection.get('selected_ordinary_occasion_course') or {}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION' and (target is not None or object_ref is not None):
+            raise ValueError('ORDINARY_OCCASION_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and ( principal.action in OCCASION_OPERATIONS
                 or principal.practical_selection.get('selected_ordinary_occasion_course')
                 or (principal.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)

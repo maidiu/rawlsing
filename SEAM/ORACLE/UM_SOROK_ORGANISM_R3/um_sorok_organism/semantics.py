@@ -49,12 +49,13 @@ class HeuristicSemanticProvider:
             # The generic fallback may sing or rest, but must not consent to
             # or enact a particular finite arrangement merely because it exists.
             for i,q in enumerate(possibilities):
-                if q['action'] not in OCCASION_ACTIVITIES:continue
+                if q['action'] not in OCCASION_ACTIVITIES|{'INSPECT','ORIENT'}:continue
                 old=q.get('practical_alternatives',[])
-                if not any(v.get('grounds_status')=='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE' for v in old):continue
+                exact_grounds={'ACTOR_LOCAL_ORDINARY_OCCASION_COURSE',
+                    'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION','ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'}
+                if not any(v.get('grounds_status') in exact_grounds for v in old):continue
                 row=copy(q)
-                row['practical_alternatives']=[v for v in old
-                    if v.get('grounds_status')!='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE']
+                row['practical_alternatives']=[v for v in old if v.get('grounds_status') not in exact_grounds]
                 ids={v.get('project_id') for v in row['practical_alternatives']}
                 row['project_courses']=[v for v in row.get('project_courses',[])
                     if v['project_id'] in ids]
