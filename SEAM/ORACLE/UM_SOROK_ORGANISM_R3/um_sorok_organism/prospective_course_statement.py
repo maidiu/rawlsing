@@ -1,0 +1,108 @@
+"""Optional institutional reporting of one's own settled aggregate courses.
+
+The archive is not an experience. Only an actual qualified inspection opens
+an actor-local report, and the report does not assert daily events, a motive,
+other people's assent, or a causal explanation for an unmet course.
+"""
+from .types import copy, stable_id
+from .prospective_course_selection import settle_policy_elections
+
+
+def notice_ref(site):
+    return stable_id('posted_own_course_statement',{'site':site})
+
+
+def _desk(world,site):
+    ref=world['sites'].get(site,{}).get('prospective_course_statement_notice_ref')
+    if ref is not None and ref!=notice_ref(site):
+        raise ValueError('COURSE_STATEMENT_INVALID_DESK')
+    return ref
+
+
+def retain_settled_courses(world,period,receipts,settlements):
+    """Existing period transaction calls this after the independent settlement.
+
+    Opt-in institution records exact own-course results; no new public event
+    or sensory cue is manufactured here.
+    """
+    if not any(_desk(world,s) for s in world['sites']):return
+    if settlements!=settle_policy_elections(world,period,receipts):
+        raise ValueError('COURSE_STATEMENT_SETTLEMENT_DIVERGENCE')
+    records=world.setdefault('prospective_policy_period_records',[])
+    if any(r['period_ref']==period['id'] for r in records):
+        raise ValueError('COURSE_STATEMENT_DUPLICATE_PERIOD')
+    row={'period_ref':period['id'],'elections':copy(receipts),'settlements':copy(settlements)}
+    row['id']=stable_id('prospective_policy_period_record',row);records.append(row)
+
+
+def own_course_rows(world,actor,site,clock):
+    """Reconstruct at the original cutoff, excluding other actors and reasons."""
+    out=[];seen=set();last=-1
+    for r in world.get('prospective_policy_period_records',[]):
+        ps=[p for p in world['historical_periods'] if p['id']==r['period_ref']]
+        if (len(ps)!=1 or r['period_ref'] in seen or r['id']!=stable_id('prospective_policy_period_record',{k:v for k,v in r.items() if k!='id'})):
+            raise ValueError('COURSE_STATEMENT_RECORD_DIVERGENCE')
+        p=ps[0];seen.add(p['id'])
+        if p['start']<last or p['end']>world['clock']:raise ValueError('COURSE_STATEMENT_PERIOD_ORDER')
+        last=p['end']
+        if p['end']>clock:continue
+        actual=settle_policy_elections(world,p,r['elections'])
+        if actual!=r['settlements']:raise ValueError('COURSE_STATEMENT_SETTLEMENT_DIVERGENCE')
+        own=[e for e in r['elections'] if e['actor']==actor]
+        if not own:continue
+        e,=own;settled,=[s for s in actual if s['actor']==actor]
+        options={x['option']['option_id']:x['option'] for x in e['issued_options']}
+        for s in settled['outcomes']:
+            q=options[s['option_id']]
+            if q['location']!=site or s['status']=='NOT_ELECTED':continue
+            item={'period_ref':p['id'],'start_clock':p['start'],'end_clock':p['end'],
+                  'source_ref':q['source_ref'],'operation':q['operation'],'status':s['status'],
+                  'elected_course_ref':s['option_id']}
+            if s['status']=='ELECTED_AND_ALLOCATED':
+                item['allocated_modeled_hours']=s['effective_modeled_hours']
+                if 'supported_practice_hours' in s:item['supported_practice_hours']=s['supported_practice_hours']
+            out.append(item)
+    return out[-24:]
+
+
+def inspect_own_courses(world,actor,site,notice,*,at=None):
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    ref=_desk(world,site);clock=world['clock'] if at is None else at
+    if ref is None or notice.get('id')!=ref:return None
+    posted=[n for n in notices_present(world,site,clock) if n['id']==ref]
+    if len(posted)!=1 or posted[0]!=notice or notice.get('origin_rule_ref')!=site:
+        raise ValueError('COURSE_STATEMENT_UNQUALIFIED_DESK')
+    if at is None and (actor['body']['language']<.35 or not ordinary_actor_visual_access(world,actor,site)):
+        return {'status':'BLOCKED','outcome':'COURSE_STATEMENT_NOT_ACCESSIBLE'}
+    rows=own_course_rows(world,actor['id'],site,clock)
+    if not rows:return {'status':'BLOCKED','outcome':'NO_OWN_ELECTED_COURSE_RECORD'}
+    return {'status':'PERFORMED','outcome':'OWN_COURSE_STATEMENT_INSPECTED','notice_ref':ref,
+            'actor':actor['id'],'as_of_clock':clock,'courses':rows,
+            'not_daily_events_or_causal_explanation':True}
+
+
+def description(q):
+    return 'Own aggregate course statement: '+ '; '.join(
+        r['operation']+' '+('not allocated' if r['status']=='ELECTED_BUT_WITHHELD' else
+          str(r['allocated_modeled_hours'])+' modeled hours allocated'+
+          (', '+str(r['supported_practice_hours'])+' supported practice hours' if 'supported_practice_hours' in r else ''))
+        +' ('+str(r['start_clock'])+'–'+str(r['end_clock'])+')' for r in q['courses'])+'.'
+
+
+def qualified_course_sign(world,actor,cue,site):
+    from .practical_inquiry import notices_present
+    from .material_objects import ordinary_actor_visual_access
+    a=actor['id'];t=cue.get('clock');ref=cue.get('public_notice_ref')
+    if (type(t) is not int or t!=world['clock'] or cue.get('source_actor')!=a or cue.get('private_to')!=a
+        or cue.get('kind')!='performed_inspect' or cue.get('location')!=site or actor['body']['language']<.35
+        or not ordinary_actor_visual_access(world,actor,site)):return False
+    notices=[n for n in notices_present(world,site,t-1) if n['id']==ref]
+    events=[e for e in world['public_history'] if e.get('actor')==a and e.get('clock')==t and e.get('action')=='INSPECT'
+        and e.get('status')=='PERFORMED' and e.get('outcome')=='OWN_COURSE_STATEMENT_INSPECTED'
+        and e.get('inspected_public_notice_ref')==ref and e.get('primary_occurrence_cue_ref')==cue.get('id')]
+    if len(notices)!=1 or len(events)!=1:return False
+    q=inspect_own_courses(world,actor,site,notices[0],at=t-1)
+    return (q is not None and q['status']=='PERFORMED' and cue.get('own_course_statement')==q
+        and cue.get('description')==description(q) and cue.get('modality')=='visual'
+        and cue.get('tags')==['inspect','public_notice','own_course_inquiry'])
