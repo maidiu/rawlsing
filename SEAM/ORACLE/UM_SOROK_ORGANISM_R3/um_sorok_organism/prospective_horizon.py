@@ -276,20 +276,27 @@ def select_bounded_exploratory_trial(options):
     ]
     if not options_with_trial:
         return None
-    unique = {(t['possible_end_ref'], t['operation']): (o,t)
-              for o,t in options_with_trial}
-    # A singular untried alternative for ONE previously explored possibility
-    # can supply an exploratory *variation*. It is a defeasible sourcefree
-    # policy, not an empirical rule that all persons prefer novelty.
-    if len(unique) > 1:
-        ends = {t['possible_end_ref'] for _,t in unique.values()}
-        untried = [(o,t) for o,t in unique.values()
-                   if t.get('recognized_open_means_contrast')]
-        if len(ends) != 1 or len(untried) != 1:
+    # HARMONIZER-B H45: operation and possible end are not an exact
+    # alternative identity. The producer can issue a generic signal and
+    # several independently bound offers under the very same end/operation.
+    # Do not let iteration order manufacture a singular choice.
+    ids=[t.get('trial_id') for _,t in options_with_trial]
+    if (any(type(ref) is not str or not ref for ref in ids)
+            or len(set(ids))!=len(ids)
+            or any(o.get('action')!=t.get('operation') for o,t in options_with_trial)):
+        return None
+    if len(options_with_trial)>1:
+        ends={t['possible_end_ref'] for _,t in options_with_trial}
+        untried=[(o,t) for o,t in options_with_trial if t.get('recognized_open_means_contrast')]
+        if len(ends)!=1 or len(untried)!=1:
             return None
-        option, trial = untried[0]
+        option,trial=untried[0]
+        # An untried kind of means is not a preference for one of several
+        # particular materially bound realizations of that means.
+        if sum(t['operation']==trial['operation'] for _,t in options_with_trial)!=1:
+            return None
     else:
-        option, trial = next(iter(unique.values()))
+        option,trial=options_with_trial[0]
     return {
         'action': option['action'],
         'possible_end_trial_id': trial['trial_id'],
