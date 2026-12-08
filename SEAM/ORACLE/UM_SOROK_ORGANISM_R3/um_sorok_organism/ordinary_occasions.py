@@ -53,6 +53,22 @@ def offer_terms(ps,ref):
     return p,start,end
 
 
+def available_window_requests(p,now,preferences=()):
+    """Bounded positive affordances from a known charter, not another's calendar."""
+    if p['policy']!=FLEX_POLICY:return []
+    lo=max(p['start'],now+2);hi=p['end'];pairs=[]
+    if type(preferences) is list:
+        pairs.extend(tuple(q) for q in preferences[:16] if type(q) is list and len(q)==2
+                     and all(type(x) is int for x in q) and lo<=q[0]<q[1]<=hi)
+    if lo<hi:
+        # Short, intermediate and entire remaining venue windows are offered;
+        # no term is selected until an actor chooses one. No private roster.
+        for duration in sorted({min(2,hi-lo),min(4,hi-lo),hi-lo}):
+            for start in sorted({lo,(lo+hi-duration)//2,hi-duration}):
+                pairs.append((start,start+duration))
+    return [window_request(p['id'],*q) for q in dict.fromkeys(pairs)][:24]
+
+
 def gate_object_ref(world,attempt):
     """A chosen interval cannot evade the institution's charter-specific gate."""
     if attempt.action!=OFFER:return attempt.object_ref
@@ -74,8 +90,12 @@ def _receipt(world,p,t,actor,op,offer,other,**extra):
 def _reserved(p,o,offers,accepted,closed,t):
     active=[q for ref,q in offers.items() if ref in accepted and ref not in closed
         and t<=q['end'] and max(q['start'],o['start'])<min(q['end'],o['end'])]
-    return (sum(q['program']==p['id'] for q in active)>=p['places']
-        or any({o['actor'],o['other']}&{q['actor'],q['other']} for q in active))
+    if any({o['actor'],o['other']}&{q['actor'],q['other']} for q in active):return True
+    same=[q for q in active if q['program']==p['id']]
+    # A long proposal can intersect two disjoint bookings without requiring
+    # their simultaneous capacity. Sweep exact half-open intervals instead.
+    points={o['start']}|{max(q['start'],o['start']) for q in same}
+    return any(sum(q['start']<=at<q['end'] for q in same)>=p['places'] for at in points)
 
 
 def history(world,*,allow_due=False):
@@ -91,7 +111,6 @@ def history(world,*,allow_due=False):
         if (p is None or type(t) is not int or not last<=t<=now or r.get('id') in seen):raise ValueError('OCCASION_INVALID_RECEIPT')
         seen.add(r['id']);last=t
         if op==OFFER:
-
             obj=r.get('window_request_ref',p['id']);terms=offer_terms(ps,obj)
             if (terms is None or terms[0]!=p or a not in p['participants'] or other not in p['participants']
                 or a==other or ref is not None or t>=terms[1]):
@@ -241,13 +260,10 @@ def occasion_alternatives(world,actor,access,option):
         if op==OFFER and other in present and access.location==p['site']:
             if now+1<p['start']:choices.append((p['id'],other))
             if p['policy']==FLEX_POLICY:
-                # Actor-local project preferences are candidate terms, not assent.
-                preferences=project.get('ordinary_occasion_window_preferences',[])
-                if type(preferences) is list:
-                    for pair in preferences[:24]:
-                        if (type(pair) is list and len(pair)==2 and all(type(x) is int for x in pair)
-                            and now+1<pair[0] and p['start']<=pair[0]<pair[1]<=p['end']):
-                            choices.append((window_request(p['id'],*pair),other))
+                # Optional actor-owned preferences supplement bounded positive
+                # affordances; they do not become another person's obligations.
+                for request in available_window_requests(p,now,project.get('ordinary_occasion_window_preferences',[])):
+                    choices.append((request,other))
         for ref,o in offers.items():
             if ref in closed or o['program']!=p['id'] or {a,other}!={o['actor'],o['other']}:continue
             own_invite=o['actor']==a;agreement=accepted.get(ref)
@@ -264,5 +280,9 @@ def occasion_alternatives(world,actor,access,option):
             row=copy(base);row.update(grounds_status='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE',binding_status='OWN_SITUATED_COURSE_NOT_ASSENT_OR_SUCCESS',
                 option_id=stable_id('occasion_option',{'base':base['option_id'],'ref':ref,'clock':now}),
                 world_request={'operation':op,'addressed_party_ref':target,'material_object_ref':ref})
+            terms=offer_terms(ps,ref) if op==OFFER else None
+            terms=({'activity':terms[0]['activity'],'start':terms[1],'end':terms[2]} if terms else
+                   {k:offers[ref][k] for k in ('activity','start','end')})
+            row['occasion_terms']=terms
             out.append(row)
     return out[:24]
