@@ -472,7 +472,7 @@ class ConstitutiveRuntime:
                    if p.get('ordinary_occasion_program_ref') is not None}
             for o in options:
                 op=o['action']
-                if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES:continue
+                if op not in OCCASION_OPERATIONS and (op not in OCCASION_ACTIVITIES or not named):continue
                 original=o.get('practical_alternatives',[])
                 qualified=occasion_alternatives(world,actor,e,o) if (
                     requesting_actor is None and named) else []
@@ -483,7 +483,8 @@ class ConstitutiveRuntime:
                         if q.get('project_id') not in named]+qualified
                 retained={q.get('project_id') for q in o['practical_alternatives']}
                 o['project_courses']=[q for q in o.get('project_courses',[])
-                    if q['project_id'] in retained]
+                    if q['project_id'] in retained or (op in OCCASION_ACTIVITIES
+                        and q['project_id'] not in named)]
                 # An unavailable named course remains a possible psychic
                 # pressure in the pre-event audit, not an executable purpose.
             options=[o for o in options if o['action'] not in OCCASION_OPERATIONS
