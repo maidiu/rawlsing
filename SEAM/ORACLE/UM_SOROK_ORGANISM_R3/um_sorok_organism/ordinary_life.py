@@ -12,6 +12,109 @@ from .material_conjunction import (NUTRITION_SUPPORT_GRADE, validate_practice_nu
 COARSE_NUTRITION_DECAY_PER_DAY=.0008
 
 
+GESTATIONAL_BODY_KEYS=('nutrition','rest','comfort','pain','illness')
+GESTATIONAL_GRADE='SOURCEFREE_ACTUAL_MODELED_MATERNAL_CONDITIONS'
+
+
+def _body_boundary(actor,keys=GESTATIONAL_BODY_KEYS):
+    out={k:actor['body'][k] for k in keys}
+    if any(type(v) not in (int,float) or not math.isfinite(v) or not 0<=v<=1 for v in out.values()):
+        raise ValueError('ORDINARY_INVALID_BODY_BOUNDARY')
+    return out
+
+
+def gestational_opening(world,actors,end):
+    """Existing family premise, not biological diagnosis or a fetal psyche."""
+    family=world.get('family_genesis',{})
+    if family.get('stage')!='CONCEPTION_ADMITTED':return None
+    path=family['selected_pathway'];start=world['clock'];mother=path['mother']
+    if not path['conception_clock']<=start<end<=path['birth_clock']:
+        raise ValueError('GESTATIONAL_PERIOD_CROSSES_FAMILY_BOUNDARY')
+    if (family['conception']['clock']!=path['conception_clock'] or mother not in actors
+            or actors[mother]['role']!='adult' or path['child_id'] in actors
+            or actors[mother]['location']!=world['positions'].get(mother)):
+        raise ValueError('GESTATIONAL_MATERNAL_SOURCE_NOT_QUALIFIED')
+    return {'mother':mother,'location':actors[mother]['location'],
+        'family_source_digest':family['source_digest'],'conception_ref':family['conception']['id'],
+        'start_clock':start,'end_clock':end,'body_before':_body_boundary(actors[mother])}
+
+
+def conserve_gestational_interval(world,actors,period,allocation,opening):
+    """Attach actual endpoints to the incumbent period, not a separate ledger.
+
+    Maternal nutritional, reserve and bodily state can differ through actual
+    material life. No assumed intra-interval order, fetal experience, transfer
+    coefficient, developmental impairment or psychological meaning.
+    """
+    if opening is None:return
+    mother=opening['mother']
+    if (opening['start_clock']!=period['start'] or opening['end_clock']!=period['end']
+            or allocation['id']!=period['qualified_material_time_allocation_ref']
+            or actors[mother]['location']!=opening['location']):
+        raise ValueError('GESTATIONAL_PERIOD_SOURCE_MISMATCH')
+    row={**copy(opening),'period_ref':period['id'],'allocation_ref':allocation['id'],
+        'body_after':_body_boundary(actors[mother]),'grade':GESTATIONAL_GRADE,
+        'intra_interval_order':'UNMODELED','fetal_bodily_effect':'NOT_MODELED',
+        'not_fetal_psychological_experience':True}
+    row['id']=stable_id('gestational_body_interval',row)
+    period['gestational_body_interval']=row
+
+
+def gestational_course(world):
+    """Read the actual family-bound modeled intervals and explicit gaps.
+
+    Exact period/allocator/source standing is required. A missing historical
+    interval is unknown, not a good or bad pregnancy or an uneventful day.
+    The existing ledger authenticates the enclosing historical state; this
+    reader additionally refuses contradictory source links.
+    """
+    family=world.get('family_genesis',{})
+    if family.get('stage') not in ('CONCEPTION_ADMITTED','CHILD_BORN'):return None
+    path=family['selected_pathway'];mother=path['mother']
+    start=path['conception_clock'];end=min(world['clock'],path['birth_clock'])
+    if end<start or family['conception']['clock']!=start:
+        raise ValueError('GESTATIONAL_COURSE_INVALID_BOUNDARY')
+    periods=world.get('historical_periods',[]);allocations=world.get('historical_time_allocations',[])
+    rows=[];gaps=[];cursor=start
+    for p in sorted(periods,key=lambda p:(p['start'],p['end'])):
+        if p['end']<=start or p['start']>=end:continue
+        if not start<=p['start']<p['end']<=end or p['start']<cursor:
+            raise ValueError('GESTATIONAL_PERIOD_OVERLAP_OR_BOUNDARY')
+        if p['start']>cursor:gaps.append([cursor,p['start']])
+        row=p.get('gestational_body_interval')
+        if row is None:gaps.append([p['start'],p['end']])
+        else:
+            exact=[a for a in allocations if a.get('id')==p['qualified_material_time_allocation_ref']]
+            if (len(exact)!=1 or exact[0]['start_clock']!=p['start'] or exact[0]['end_clock']!=p['end']
+                    or row.get('allocation_ref')!=exact[0]['id'] or row.get('period_ref')!=p['id']
+                    or row.get('mother')!=mother or row.get('family_source_digest')!=family['source_digest']
+                    or row.get('conception_ref')!=family['conception']['id']
+                    or row.get('start_clock')!=p['start'] or row.get('end_clock')!=p['end']
+                    or row.get('grade')!=GESTATIONAL_GRADE or row.get('location') not in world['sites']
+                    or row.get('id')!=stable_id('gestational_body_interval',{k:v for k,v in row.items() if k!='id'})
+                    or row.get('intra_interval_order')!='UNMODELED'
+                    or row.get('fetal_bodily_effect')!='NOT_MODELED'
+                    or row.get('not_fetal_psychological_experience') is not True):
+                raise ValueError('GESTATIONAL_INTERVAL_SOURCE_MISMATCH')
+            for field in ('body_before','body_after'):
+                if set(row[field])!=set(GESTATIONAL_BODY_KEYS):raise ValueError('GESTATIONAL_INVALID_BODY_FIELDS')
+                _body_boundary({'body':row[field]})
+            rows.append(copy(row))
+        cursor=p['end']
+    if cursor<end:gaps.append([cursor,end])
+    # The world clock includes detailed beats as well as aggregate passage.
+    # Unknown gaps are measured in clock units, not asserted gestational days.
+    covered=sum(x['end_clock']-x['start_clock'] for x in rows)
+    out={'mother':mother,'child':path['child_id'],'conception_ref':family['conception']['id'],
+        'family_source_digest':family['source_digest'],'start_clock':start,'end_clock':end,
+        'covered_period_clock_units':covered,'unmodeled_clock_units':end-start-covered,
+        'unknown_intervals':gaps,'interval_refs':[x['id'] for x in rows],
+        'maternal_conditions':rows,'fetal_bodily_effect':'NOT_MODELED',
+        'not_child_memory_or_psychological_formation':True,'grade':GESTATIONAL_GRADE}
+    out['id']=stable_id('gestational_course',out)
+    return out
+
+
 def _practice_nutrition_model(world,site):
     return practice_nutrition_model(world,site)
 
@@ -81,6 +184,7 @@ def passage(world,actors,days,processes=None):
     if type(days) is not int or days<1 or days>3650:raise ValueError('UNSUPPORTED_TIME_PASSAGE')
     processes=copy(processes or [])
     start=world['clock']
+    gestation=gestational_opening(world,actors,start+days)
     # Explicitly 'QUALIFIED_*' material histories require an *entire-actor*
     # budget before any body, world or developmental mutation. Legacy
     # non-time scope-change processes remain governed by their prior reader.
@@ -230,6 +334,7 @@ def passage(world,actors,days,processes=None):
        'supported_practice_doses':copy(dose_receipts),
        'cannot_warrant':'UNRECORDED_SPECIFIC_OCCURRENCE',
        'grade':GRADE}
+    conserve_gestational_interval(world,actors,period,allocation_receipt,gestation)
     from .routine_sources import conserve_routine_period
     conserve_routine_period(world,actors,period,allocation_receipt)
     world['historical_periods'].append(period)
