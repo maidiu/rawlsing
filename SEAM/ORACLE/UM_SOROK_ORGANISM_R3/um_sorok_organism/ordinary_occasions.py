@@ -525,7 +525,8 @@ def posted_occasion(world,notice):
 
 
 def _own_notice_terms(world,actor,notice,terms,*,require_public_at_receipt=False):
-    from .artifact_activity import _received_path
+    if not require_public_at_receipt:
+        from .artifact_activity import _received_path
     a=actor['id'];ref=notice['id']
     for ev in world.get('public_history',[]):
         if ev.get('actor')!=a or ev.get('action')!='INSPECT' or ev.get('status')!='PERFORMED' or ev.get('inspected_public_notice_ref')!=ref:continue
@@ -536,7 +537,10 @@ def _own_notice_terms(world,actor,notice,terms,*,require_public_at_receipt=False
         cues=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('source_actor')==a and c.get('private_to')==a
               and c.get('kind')=='performed_inspect' and c.get('clock')==ev['clock'] and c.get('public_notice_ref')==ref
               and c.get('public_occasion_terms')==terms]
-        if len(cues)==1 and _received_path(actor,cue_ref,'INSPECT'):return True
+        if len(cues)!=1:continue
+        if require_public_at_receipt:
+            if _personally_lived_occurrence(world,actor,ev,'INSPECT',notice['location']) is not None:return True
+        elif _received_path(actor,cue_ref,'INSPECT'):return True
     return False
 
 
@@ -594,11 +598,45 @@ def _public_occasion_options(world,actor,access,operation,present):
                 'occasion_basis':'OWN_INSPECTED_PUBLIC_TERMS' if own else 'VISIBLE_PUBLIC_NOTICE_NOT_YET_READ',
                 'occasion_notice_ref':notice['id'],
                 **({'occasion_terms':particular} if particular else {}),
+                **({'prior_own_lived_occasion_refs':[q['id'] for q in
+                    personally_lived_drop_in_participation(world,actor,p['id'])[-8:]],
+                    'prior_own_participation_not_future_willingness':True}
+                   if p['policy'] in DROP_IN_POLICIES and own and particular is not None else {}),
                 'world_request':{'operation':operation,'addressed_party_ref':other,'material_object_ref':ref},
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                 'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
 
+
+
+def _personally_lived_occurrence(world,actor,ev,op,site):
+    """Exact owner-local receipt join, independent of any M1 admission."""
+    aid=actor['id'];cue_ref=ev.get('primary_occurrence_cue_ref');clock=ev.get('clock')
+    if ev.get('actor')!=aid or ev.get('action')!=op or ev.get('status')!='PERFORMED':return None
+    signs=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('kind')=='performed_'+op.lower()
+        and c.get('source_actor')==aid and c.get('clock')==clock and c.get('location')==site]
+    if type(cue_ref) is not str or len(signs)!=1:return None
+    paths=[q for q in actor.get('evidence_paths',[]) if q.get('own_action')==op and cue_ref in q.get('received_cue_refs',[])]
+    if len(paths)!=1:return None
+    path=paths[0];event=path.get('event');experience=path.get('experience_ref')
+    if not all(type(x) is str and x for x in (event,experience)):return None
+    participation=[q for q in actor.get('participation_history',[])
+        if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+        and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'
+        and q.get('experienced_clock')==clock and cue_ref in q.get('received_cue_refs',[])]
+    episodes=[q for q in actor.get('lived_genesis_episodes',[])
+        if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+        and q.get('clock')==clock and q.get('location')==site
+        and q.get('actor_felt_attempt')==op and q.get('unfinished_own_activity') is False
+        and cue_ref in q.get('received_sign_refs',[])]
+    if len(participation)!=1 or len(episodes)!=1:return None
+    q=participation[0];e=episodes[0]
+    if (q.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':experience,'operation':op})
+            or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})):
+        return None
+    return {'event_ref':event,'experience_ref':experience,'perceived_cue_ref':cue_ref,
+        'participation_ref':q['id'],'episode_ref':e['id'],
+        'participation_digest':digest(q),'episode_digest':digest(e)}
 
 
 def personally_lived_drop_in_participation(world,actor,program_ref):
@@ -616,34 +654,11 @@ def personally_lived_drop_in_participation(world,actor,program_ref):
         if row is None or row['program']!=program_ref:continue
         events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
         if len(events)!=1:continue
-        ev=events[0];cue_ref=ev.get('primary_occurrence_cue_ref');op=row['operation']
-        signs=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('kind')=='performed_'+op.lower()
-            and c.get('source_actor')==aid and c.get('clock')==row['clock'] and c.get('location')==row['site']]
-        if type(cue_ref) is not str or len(signs)!=1:continue
-        paths=[q for q in actor.get('evidence_paths',[]) if q.get('own_action')==op and cue_ref in q.get('received_cue_refs',[])]
-        if len(paths)!=1:continue
-        path=paths[0];event=path.get('event');experience=path.get('experience_ref')
-        if not all(type(x) is str and x for x in (event,experience)):continue
-        participation=[q for q in actor.get('participation_history',[])
-            if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
-            and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'
-            and q.get('experienced_clock')==row['clock'] and cue_ref in q.get('received_cue_refs',[])]
-        episodes=[q for q in actor.get('lived_genesis_episodes',[])
-            if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
-            and q.get('clock')==row['clock'] and q.get('location')==row['site']
-            and q.get('actor_felt_attempt')==op and q.get('unfinished_own_activity') is False
-            and cue_ref in q.get('received_sign_refs',[])]
-        if len(participation)!=1 or len(episodes)!=1:continue
-        q=participation[0];e=episodes[0]
-        if (q.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':experience,'operation':op})
-                or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})):
-            continue
-        basis={'actor':aid,'program_ref':program_ref,'operation':op,'site':row['site'],
+        own=_personally_lived_occurrence(world,actor,events[0],row['operation'],row['site'])
+        if own is None:continue
+        basis={'actor':aid,'program_ref':program_ref,'operation':row['operation'],'site':row['site'],
             'window_ref':ref,'clock':row['clock'],'settled_occasion_ref':row['id'],
-            'event_ref':event,'experience_ref':experience,'perceived_cue_ref':cue_ref,
-            'participation_ref':q['id'],'episode_ref':e['id'],
-            'participation_digest':digest(q),'episode_digest':digest(e),
-            'no_automatic_motive_or_enjoyment':True,'grade':GRADE}
+            **own,'no_automatic_motive_or_enjoyment':True,'grade':GRADE}
         basis['id']=stable_id('personally_lived_drop_in_participation',basis)
         out.append(basis)
     return sorted(out,key=lambda q:(q['clock'],q['id']))
