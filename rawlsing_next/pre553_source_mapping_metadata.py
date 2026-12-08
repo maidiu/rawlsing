@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
 
-from rawlsing_next.pre553_physical_decoder import PhysicalMissingState
+from rawlsing_next.pre553_physical_decoder import PhysicalMissingState, classify_physical_value
 
 
 COMPILER_ID = "PYAT_R157_NATIVE_MAPPING_METADATA_COMPILER@1.0.0"
@@ -30,6 +30,7 @@ _RANGE_STATE = PhysicalMissingState.FORMAT_USER_MISSING_RANGE.value
 _DISCRETE_STATE = PhysicalMissingState.FORMAT_USER_MISSING_VALUE.value
 _OBSERVED_STATE = PhysicalMissingState.OBSERVED_STORAGE_VALUE.value
 _SYSTEM_STATE = PhysicalMissingState.SYSTEM_MISSING.value
+_EXTENDED_STATE = PhysicalMissingState.FORMAT_EXTENDED_MISSING.value
 _RESPONSE_STATES = frozenset({
     "SUBSTANTIVE_RESPONSE", "MISSING", "DK", "REFUSAL", "IAP",
     "INAPPLICABLE", "NOT_ASKED", "SOURCE_SPECIFIC_SPECIAL", "INVALID_UNRESOLVED",
@@ -44,12 +45,15 @@ _SPECIAL_DISPOSITIONS = frozenset({
     "NATIVE_USER_MISSING",
     "NAMED_CATEGORY_NOT_USER_MISSING",
     "ELICITED_UNCERTAINTY_NOT_USER_MISSING",
+    "ELICITED_REFUSAL_NOT_USER_MISSING",
+    "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING",
     "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD",
 })
 _SOURCE_ISSUE_REASONS = {
     "NATIVE_USER_MISSING_WITHOUT_NATIVE_LABEL": "UNLABELLED_DECLARED_MISSING",
     "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD": "SEMANTIC_HOLD",
     "SOURCE_LITERAL_DEFECT__EXACT_MEANING_HELD": "SEMANTIC_HOLD",
+    "SOURCE_SPECIFIC_SEMANTIC_LIMIT__HELD": "SEMANTIC_HOLD",
 }
 _SHA_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 
@@ -117,8 +121,20 @@ def _json_value(value: Any, path: str, default: Any = None) -> Any:
         text = value.strip()
         if not text:
             return default
+        def unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            result: dict[str, Any] = {}
+            for key, item in pairs:
+                if key in result:
+                    _fail("DUPLICATE_METADATA_JSON_KEY", f"{path}: {key}")
+                result[key] = item
+            return result
+
+        def reject_constant(token: str) -> Any:
+            _fail("NON_FINITE_METADATA_JSON", f"{path}: {token}")
+
         try:
-            return json.loads(text)
+            return json.loads(text, object_pairs_hook=unique_pairs,
+                              parse_constant=reject_constant)
         except json.JSONDecodeError as exc:
             _fail("INVALID_METADATA_JSON", f"{path}: {exc.msg}")
     return value
@@ -168,6 +184,118 @@ def _response_state_from_label(label: str) -> str:
     return "SUBSTANTIVE_RESPONSE"
 
 
+def _uniformization_hold(row, var_name, operations):
+    """Honor the documentary successor's explicit operation-specific holds.
+
+    A candidate may preserve an unresolved value without granting use. This
+    gate is shared by metadata and continuing received-OD compilation.
+    """
+    contract = row.get("uniform_contract")
+    if contract in (None, ""):
+        if row.get("uniformization_holds_json") not in (None, ""):
+            _fail("UNIFORMIZATION_HOLD_WITHOUT_CONTRACT", var_name)
+        return
+    if contract != "GOLDDUST_ALIGNED_MINE_FIELD@1-candidate":
+        _fail("UNIFORMIZATION_CONTRACT_UNSUPPORTED", var_name)
+    holds = _json_value(row.get("uniformization_holds_json"), var_name, None)
+    if not isinstance(holds, list):
+        _fail("UNIFORMIZATION_HOLDS_REQUIRED", var_name)
+    for hold in holds:
+        if (not isinstance(hold, Mapping) or hold.get("operation") not in
+                {"native_declaration_compile", "semantic_compile", "effective_projection"}
+                or not isinstance(hold.get("reason"), str) or not hold["reason"]):
+            _fail("UNIFORMIZATION_HOLD_INVALID", var_name)
+    for hold in holds:
+        if hold["operation"] in operations:
+            _fail("UNIFORMIZATION_OPERATION_HELD", f"{var_name}: {hold['operation']}: {hold['reason']}")
+
+
+def _typed_context(row, var_name):
+    _uniformization_hold(row, var_name, {"native_declaration_compile"})
+    value = _json_value(row.get("native_missing_declarations_json"), var_name, None)
+    if not isinstance(value, Mapping) or value.get("kind") != "typed_declarations":
+        return None
+    if set(value) != {"kind", "source_format", "value_type", "declarations"}:
+        _fail("TYPED_DECLARATION_SHAPE", var_name)
+    if value["source_format"] not in ("SAV", "DTA") or value["value_type"] not in ("numeric", "string"):
+        _fail("TYPED_DECLARATION_FORMAT_OR_TYPE", var_name)
+    return value
+
+
+def _typed_code(raw, path, ctx=None, *, label_key=False):
+    if ctx is None:
+        return _number(raw, path)
+    if ctx["value_type"] == "string":
+        if not isinstance(raw, str):
+            _fail("TYPED_STRING_REQUIRED", path)
+        return raw
+    if ctx["source_format"] == "DTA" and isinstance(raw, str):
+        # Stata label keys can be written '.a'; the selected reader emits 'a'.
+        # This equivalence is only a dictionary lookup, never a physical key rewrite.
+        if re.fullmatch(r"[a-z]", raw):
+            return raw
+        if label_key and re.fullmatch(r"\.[a-z]", raw):
+            return raw[1:]
+    if not label_key and isinstance(raw, str):
+        _fail("TYPED_NUMERIC_STORAGE_REQUIRED", path)
+    return _number(raw, path)
+
+
+def _typed_sort(raw):
+    return (1, raw) if isinstance(raw, str) else (0, raw)
+
+
+def _typed_declarations(ctx, var_name):
+    entries = ctx["declarations"]
+    if not isinstance(entries, list):
+        _fail("TYPED_DECLARATIONS_NOT_LIST", var_name)
+    result = []
+    for item in entries:
+        item = _mapping(item, var_name)
+        kind = item.get("kind")
+        if ctx["source_format"] == "DTA":
+            # Stata format has no SAV user-missing points/ranges.  An empty
+            # list is admitted only against independently selected probe metadata.
+            if ctx["value_type"] != "numeric" or kind != "extended":
+                _fail("TYPED_DTA_DECLARATION_KIND", var_name)
+        elif ctx["value_type"] != "string" or kind != "discrete":
+            _fail("TYPED_SAV_DECLARATION_KIND", var_name)
+        if kind == "extended":
+            if set(item) != {"kind", "reader_token", "stata_token"}:
+                _fail("TYPED_EXTENDED_SHAPE", var_name)
+            token = item["reader_token"]
+            if not isinstance(token, str) or not re.fullmatch(r"[a-z]", token) or item["stata_token"] != "."+token:
+                _fail("TYPED_EXTENDED_TOKEN_CONFLICT", var_name)
+            result.append(dict(item))
+        else:
+            if set(item) != {"kind", "value"} or not isinstance(item["value"], str):
+                _fail("TYPED_STRING_DECLARATION_SHAPE", var_name)
+            result.append(dict(item))
+    if ctx["source_format"] == "SAV" and len(result) > 3:
+        _fail("TYPED_SAV_STRING_ARITY", var_name)
+    if len({canonical_sha256(x) for x in result}) != len(result):
+        _fail("TYPED_DECLARATION_DUPLICATE", var_name)
+    return tuple(result)
+
+
+def _validate_typed_context(row, slot, identity):
+    name = row["var_name"]
+    ctx = _typed_context(row, name)
+    if ctx is None:
+        return None
+    if ctx["source_format"] != identity.get("source_format"):
+        _fail("TYPED_SOURCE_FORMAT_CONFLICT", name)
+    is_string = str(slot.get("storage_type")).lower() in {"string", "str"}
+    if is_string != (ctx["value_type"] == "string") or (not is_string and slot.get("storage_type") not in {"double", "float", "int8", "int16", "int32"}):
+        _fail("TYPED_STORAGE_TYPE_CONFLICT", name)
+    # In this bounded entrance the independently pinned parent owns observed
+    # native declaration incidence. Do not accept candidate assertions of absence.
+    if slot.get("missing_declarations") is None:
+        _fail("TYPED_PHYSICAL_DECLARATION_EVIDENCE_REQUIRED", name)
+    _validate_declarations_against_physical(slot, name, _typed_declarations(ctx, name), typed=True)
+    return ctx
+
+
 def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[str, Any], ...]:
     raw = _json_value(
         row.get("native_missing_declarations_json"),
@@ -178,6 +306,18 @@ def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[
         _fail("CODEBOOK_MISSING_DECLARATIONS_ABSENT", var_name)
     declaration = _mapping(raw, f"{var_name}.native_missing_declarations_json")
     kind = declaration.get("kind")
+    ctx = _typed_context(row, var_name)
+    if ctx is not None:
+        if row.get("native_missing_kind") not in (None, "typed_declarations"):
+            _fail("CODEBOOK_MISSING_KIND_CONFLICT", var_name)
+        result = _typed_declarations(ctx, var_name)
+        # If this redundant legacy column is supplied, it must carry the exact
+        # reader tokens, not a possible-format vocabulary or numeric aliases.
+        points = _json_value(row.get("native_missing_values_json"), var_name, None)
+        expected = [d.get("reader_token", d.get("value")) for d in result]
+        if points is not None and points != expected:
+            _fail("TYPED_MISSING_VALUES_CONFLICT", var_name)
+        return result
     if kind not in _RAW_TYPE_BY_KIND:
         _fail("CODEBOOK_MISSING_KIND_UNKNOWN", f"{var_name}: {kind!r}")
     native_kind = row.get("native_missing_kind")
@@ -187,7 +327,8 @@ def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[
     if raw_type is not None:
         if isinstance(raw_type, bool) or not isinstance(raw_type, int):
             _fail("CODEBOOK_MISSING_RAW_TYPE_INVALID", var_name)
-        if raw_type != _RAW_TYPE_BY_KIND[kind]:
+        valid_raw_types = (1, 2, 3) if kind == "discrete" else (_RAW_TYPE_BY_KIND[kind],)
+        if raw_type not in valid_raw_types:
             _fail("CODEBOOK_MISSING_RAW_TYPE_CONFLICT", var_name)
     values = declaration.get("values")
     if not isinstance(values, list):
@@ -208,9 +349,15 @@ def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[
             _fail("CODEBOOK_MISSING_NONE_HAS_VALUES", var_name)
         return ()
     if kind == "discrete":
-        if len(declared_values) != 1:
+        # Positive SAV record type 2 counts disjoint points, not range endpoints.
+        # Keep the previously supported implicit single-point declaration; a
+        # multiple-point declaration must carry its exact positive record count.
+        arity = 1 if raw_type is None else raw_type
+        if len(declared_values) != arity:
             _fail("CODEBOOK_DISCRETE_ARITY_INVALID", var_name)
-        return ({"kind": "discrete", "value": declared_values[0]},)
+        if len(set(declared_values)) != arity:
+            _fail("CODEBOOK_DISCRETE_DUPLICATE_POINT", var_name)
+        return tuple({"kind": "discrete", "value": value} for value in declared_values)
     if kind == "inclusive_range":
         if len(declared_values) != 2:
             _fail("CODEBOOK_RANGE_ARITY_INVALID", var_name)
@@ -224,7 +371,12 @@ def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[
     if lo > hi:
         _fail("CODEBOOK_RANGE_BOUNDS_REVERSED", var_name)
     if lo <= discrete <= hi:
-        _fail("CODEBOOK_RANGE_AND_DISCRETE_OVERLAP", var_name)
+        # Preserve the native ordered pair, including the shadowed point.
+        # No generic overlap admission: explicit native order policy, raw
+        # record count and independent ordered physical parent required.
+        if (raw_type != -3 or declaration.get("overlap_policy") != "NATIVE_RANGE_FIRST_REDUNDANT_POINT"
+                or set(declaration) != {"kind", "raw_type", "values", "overlap_policy"}):
+            _fail("CODEBOOK_RANGE_AND_DISCRETE_OVERLAP", var_name)
     return (
         {"kind": "range", "lo": lo, "hi": hi},
         {"kind": "discrete", "value": discrete},
@@ -232,6 +384,7 @@ def _codebook_declarations(row: Mapping[str, Any], var_name: str) -> tuple[dict[
 
 
 def _codebook_labels(row: Mapping[str, Any], var_name: str) -> dict[float, str]:
+    ctx = _typed_context(row, var_name)
     raw = _json_value(
         row.get("native_value_labels_json"),
         f"{var_name}.native_value_labels_json",
@@ -240,7 +393,7 @@ def _codebook_labels(row: Mapping[str, Any], var_name: str) -> dict[float, str]:
     labels = _mapping(raw, f"{var_name}.native_value_labels_json")
     result: dict[float, str] = {}
     for key, label in labels.items():
-        value = _number(key, f"{var_name}.native_value_labels_json key")
+        value = _typed_code(key, f"{var_name}.native_value_labels_json key", ctx, label_key=True)
         if value in result:
             _fail("CODEBOOK_DUPLICATE_NUMERIC_LABEL", var_name)
         if not isinstance(label, str):
@@ -250,6 +403,7 @@ def _codebook_labels(row: Mapping[str, Any], var_name: str) -> dict[float, str]:
 
 
 def _codebook_dispositions(row: Mapping[str, Any], var_name: str) -> dict[float, str]:
+    ctx = _typed_context(row, var_name)
     raw = _json_value(
         row.get("special_state_dispositions_json"),
         f"{var_name}.special_state_dispositions_json",
@@ -258,11 +412,16 @@ def _codebook_dispositions(row: Mapping[str, Any], var_name: str) -> dict[float,
     dispositions = _mapping(raw, f"{var_name}.special_state_dispositions_json")
     result: dict[float, str] = {}
     for key, disposition in dispositions.items():
-        value = _number(key, f"{var_name}.special_state_dispositions_json key")
+        value = _typed_code(key, f"{var_name}.special_state_dispositions_json key", ctx, label_key=True)
         if value in result:
             _fail("CODEBOOK_DUPLICATE_DISPOSITION", var_name)
         if not isinstance(disposition, str) or disposition not in _SPECIAL_DISPOSITIONS:
             _fail("CODEBOOK_SPECIAL_DISPOSITION_UNKNOWN", f"{var_name}: {disposition!r}")
+        if disposition in {"ELICITED_REFUSAL_NOT_USER_MISSING", "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING"}:
+            expected = "REFUSAL_NOT_NATIVE_USER_MISSING" if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" else "Not sure"
+            legacy = _json_value(row.get("legacy_special_state_dispositions_json"), var_name, {})
+            if row.get("uniform_contract") != "GOLDDUST_ALIGNED_MINE_FIELD@1-candidate" or not isinstance(legacy, Mapping) or legacy.get(key) != expected:
+                _fail("EXPLICIT_NATIVE_DISPOSITION_PREDECESSOR_REQUIRED", f"{var_name}: {key}")
         result[value] = disposition
     return result
 
@@ -280,6 +439,7 @@ def _codebook_source_issues(
     declaration must not be promoted.  Unknown reasons are refused rather than
     silently ignored, so a future source defect cannot bypass this gate.
     """
+    ctx = _typed_context(row, var_name)
     raw = _json_value(
         row.get("native_source_issues_json"),
         f"{var_name}.native_source_issues_json",
@@ -295,7 +455,7 @@ def _codebook_source_issues(
         issue = _mapping(item, path)
         if issue.get("var_name") != var_name:
             _fail("CODEBOOK_SOURCE_ISSUE_VAR_CONFLICT", path)
-        code = _number(issue.get("code"), f"{path}.code")
+        code = _typed_code(issue.get("code"), f"{path}.code", ctx, label_key=True)
         reason = issue.get("reason")
         if reason not in _SOURCE_ISSUE_REASONS:
             _fail("CODEBOOK_SOURCE_ISSUE_REASON_UNKNOWN", f"{path}: {reason!r}")
@@ -325,7 +485,19 @@ def _is_semantic_hold(reason: str | None) -> bool:
     return reason is not None and _SOURCE_ISSUE_REASONS.get(reason) == "SEMANTIC_HOLD"
 
 
-def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool) -> tuple[str, str]:
+def _explicit_literal_state(label, disposition):
+    # Exact disposition + literal conjunction, not a generic substring rule.
+    # These two acquired alternatives are otherwise misclassified as substantive.
+    if label is None:
+        return None
+    if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and _normalise_label_text(label) == "not sure":
+        return "DK"
+    if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and _normalise_label_text(label) == "decline to answer":
+        return "REFUSAL"
+    return None
+
+
+def _semantic_state_from_exact_label(label: str | None, *, declared_missing: bool, disposition=None) -> tuple[str, str]:
     """Return (response_state, disposition) without a numeric-code convention.
 
     A recognized exact special label may be promoted.  A generic category
@@ -335,6 +507,9 @@ def _semantic_state_from_exact_label(label: str | None, *, declared_missing: boo
     itself is exact and no specific meaning is invented.
     """
     if label is not None:
+        explicit = _explicit_literal_state(label, disposition) if not declared_missing else None
+        if explicit is not None:
+            return explicit, "EXACT_EXPLICIT_NATIVE_DISPOSITION"
         derived = _response_state_from_label(label)
         if derived == "SUBSTANTIVE_RESPONSE":
             return "INVALID_UNRESOLVED", "EXACT_LABEL_DOES_NOT_DECLARE_SPECIAL_STATE"
@@ -345,12 +520,9 @@ def _semantic_state_from_exact_label(label: str | None, *, declared_missing: boo
 
 
 def _declaration_for(raw: float, declarations: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
-    for declaration in declarations:
-        if declaration["kind"] == "range" and declaration["lo"] <= raw <= declaration["hi"]:
-            return declaration
-        if declaration["kind"] == "discrete" and raw == declaration["value"]:
-            return declaration
-    return None
+    # Same physical classifier used by the actual decoder, not a second
+    # implementation of missingness.
+    return classify_physical_value(raw, tuple(declarations))[1]
 
 
 def _validate_special_dispositions(
@@ -371,6 +543,7 @@ def _validate_csv_only_labels(
     var_name: str,
     declarations: Sequence[Mapping[str, Any]],
 ) -> None:
+    ctx = _typed_context(row, var_name)
     raw = _json_value(
         row.get("csv_only_labels_json"),
         f"{var_name}.csv_only_labels_json",
@@ -386,7 +559,7 @@ def _validate_csv_only_labels(
             _fail("CSV_ONLY_LABEL_VAR_CONFLICT", var_name)
         if "code" not in entry or "native_user_missing" not in entry:
             _fail("CSV_ONLY_LABEL_INCOMPLETE", var_name)
-        code = _number(entry["code"], f"{var_name}.csv_only_labels_json.code")
+        code = _typed_code(entry["code"], f"{var_name}.csv_only_labels_json.code", ctx, label_key=True)
         native_user_missing = entry["native_user_missing"]
         if not isinstance(native_user_missing, bool):
             _fail("CSV_ONLY_LABEL_FLAG_INVALID", var_name)
@@ -397,14 +570,14 @@ def _validate_csv_only_labels(
             _fail("CSV_ONLY_LABEL_CONTRADICTS_DECLARATION", f"{var_name}: {code}")
 
 
-def _physical_labels(slot: Mapping[str, Any], var_name: str) -> dict[float, str]:
+def _physical_labels(slot: Mapping[str, Any], var_name: str, ctx=None) -> dict[Any, str]:
     raw = slot.get("value_labels")
     if raw is None:
         return {}
     labels = _mapping(raw, f"{var_name}.physical.value_labels")
     result: dict[float, str] = {}
     for key, label in labels.items():
-        value = _number(key, f"{var_name}.physical.value_labels key")
+        value = _typed_code(key, f"{var_name}.physical.value_labels key", ctx, label_key=True)
         if value in result:
             _fail("PHYSICAL_DUPLICATE_NUMERIC_LABEL", var_name)
         if not isinstance(label, str):
@@ -417,16 +590,17 @@ def _validate_labels_against_physical(
     slot: Mapping[str, Any],
     var_name: str,
     labels: Mapping[float, str],
+    ctx=None,
 ) -> None:
-    physical = _physical_labels(slot, var_name)
+    physical = _physical_labels(slot, var_name, ctx)
     if set(physical) != set(labels):
         _fail("CODEBOOK_PHYSICAL_LABEL_KEYS_CONFLICT", var_name)
     for raw, label in labels.items():
-        if physical[raw].strip() != label.strip():
+        if (physical[raw] != label if ctx is not None else physical[raw].strip() != label.strip()):
             _fail("CODEBOOK_PHYSICAL_LABEL_TEXT_CONFLICT", f"{var_name}: {raw}")
 
 
-def _normalise_declaration_item(value: Any, path: str) -> dict[str, Any]:
+def _normalise_declaration_item(value: Any, path: str, *, typed=False) -> dict[str, Any]:
     item = _mapping(value, path)
     kind = item.get("kind")
     if kind == "range":
@@ -436,16 +610,22 @@ def _normalise_declaration_item(value: Any, path: str) -> dict[str, Any]:
             "hi": _number(item.get("hi"), f"{path}.hi"),
         }
     if kind == "discrete":
-        return {"kind": "discrete", "value": _number(item.get("value"), f"{path}.value")}
+        raw = item.get("value")
+        return {"kind": "discrete", "value": raw if typed and isinstance(raw, str) else _number(raw, f"{path}.value")}
+    if kind == "extended" and typed:
+        # Reuse the same exact decoder-native representation as the new input.
+        return _typed_declarations({"source_format":"DTA", "value_type":"numeric", "declarations":[item]},path)[0]
     _fail("PHYSICAL_MISSING_DECLARATION_KIND_UNSUPPORTED", f"{path}: {kind!r}")
     raise AssertionError("unreachable")
 
 
-def _normalise_existing_declarations(value: Any, var_name: str) -> tuple[dict[str, Any], ...]:
+def _normalise_existing_declarations(value: Any, var_name: str, *, typed=False) -> tuple[dict[str, Any], ...]:
     if value is None:
         return ()
+    if typed and not isinstance(value, list):
+        _fail("TYPED_PARENT_DECLARATION_LIST_REQUIRED", var_name)
     if isinstance(value, list):
-        result = tuple(_normalise_declaration_item(item, f"{var_name}.physical.missing_declarations") for item in value)
+        result = tuple(_normalise_declaration_item(item, f"{var_name}.physical.missing_declarations", typed=typed) for item in value)
         return result
     payload = _mapping(value, f"{var_name}.physical.missing_declarations")
     if "kind" in payload:
@@ -472,10 +652,25 @@ def _validate_declarations_against_physical(
     slot: Mapping[str, Any],
     var_name: str,
     declarations: Sequence[Mapping[str, Any]],
+    *, typed=False,
 ) -> None:
-    existing = _normalise_existing_declarations(slot.get("missing_declarations"), var_name)
-    if not existing:
+    raw_existing = slot.get("missing_declarations")
+    # Null/absent means the indexed parent has not supplied a declaration.
+    # An explicit empty declaration is a statement of absence, not a wildcard.
+    overlap = (len(declarations) == 2 and declarations[0]["kind"] == "range"
+               and declarations[1]["kind"] == "discrete"
+               and isinstance(declarations[1]["value"], (int,float))
+               and declarations[0]["lo"] <= declarations[1]["value"] <= declarations[0]["hi"])
+    if overlap:
+        if not isinstance(raw_existing, list):
+            _fail("OVERLAP_ORDERED_NATIVE_PARENT_REQUIRED", var_name)
+        existing = _normalise_existing_declarations(raw_existing, var_name, typed=typed)
+        if tuple(map(_canonical_declaration, existing)) != tuple(map(_canonical_declaration, declarations)):
+            _fail("OVERLAP_NATIVE_ORDER_OR_DECLARATION_CONFLICT", var_name)
         return
+    if raw_existing is None:
+        return
+    existing = _normalise_existing_declarations(raw_existing, var_name, typed=typed)
     if sorted((_canonical_declaration(item) for item in existing)) != sorted(
         (_canonical_declaration(item) for item in declarations)
     ):
@@ -509,22 +704,21 @@ def _declared_binding_values(
         if declaration["kind"] == "range":
             values.update(_range_values(declaration, var_name))
         elif declaration["kind"] == "discrete":
-            values.add(float(declaration["value"]))
+            raw = declaration["value"]
+            values.add(raw if isinstance(raw, str) else float(raw))
+        elif declaration["kind"] == "extended":
+            values.add(declaration["reader_token"])
         else:
             _fail("DECLARED_BINDING_KIND_UNSUPPORTED", f"{var_name}: {declaration['kind']!r}")
-    return sorted(values)
+    return sorted(values, key=_typed_sort)
 
 
 def _physical_binding_state(
     raw: float,
     declarations: Sequence[Mapping[str, Any]],
 ) -> tuple[str, Mapping[str, Any] | None]:
-    declaration = _declaration_for(raw, declarations)
-    if declaration is None:
-        return _OBSERVED_STATE, None
-    if declaration["kind"] == "range":
-        return _RANGE_STATE, declaration
-    return _DISCRETE_STATE, declaration
+    state, declaration = classify_physical_value(raw, tuple(declarations))
+    return state.value, declaration
 
 
 def _occurrence_template(values: Sequence[Mapping[str, Any]], var_name: str) -> list[Mapping[str, Any]]:
@@ -545,14 +739,28 @@ def _compile_response_slot(
     row: Mapping[str, Any],
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     var_name = _text(row.get("var_name"), "codebook.var_name")
+    _uniformization_hold(row, var_name, {"semantic_compile", "effective_projection"})
+    ctx = _typed_context(row, var_name)
     declarations = _codebook_declarations(row, var_name)
     labels = _codebook_labels(row, var_name)
     dispositions = _codebook_dispositions(row, var_name)
     issues = _codebook_source_issues(row, var_name, labels, declarations, dispositions)
     _validate_special_dispositions(var_name, declarations, dispositions)
+    for raw, disposition in dispositions.items():
+        if disposition == "NATIVE_LABEL_SPECIAL__DECLARATION_DISAGREES__HELD" and not _is_semantic_hold(issues.get(raw)):
+            _fail("CODEBOOK_HELD_DISPOSITION_REQUIRES_EXACT_ISSUE", f"{var_name}: {raw}")
+        if disposition == "ELICITED_REFUSAL_NOT_USER_MISSING" and _explicit_literal_state(labels.get(raw), disposition) != "REFUSAL":
+            _fail("CODEBOOK_UNSUPPORTED_ELICITED_REFUSAL", f"{var_name}: {raw}")
+        if disposition == "EXACT_EPISTEMIC_NOT_SURE_NOT_USER_MISSING" and _explicit_literal_state(labels.get(raw), disposition) != "DK":
+            _fail("CODEBOOK_UNSUPPORTED_EXPLICIT_EPISTEMIC", f"{var_name}: {raw}")
+        if disposition == "ELICITED_UNCERTAINTY_NOT_USER_MISSING" and (
+            raw not in labels or (_response_state_from_label(labels[raw]) == "SUBSTANTIVE_RESPONSE"
+                                  and _explicit_literal_state(labels[raw], disposition) is None)
+        ) and not _is_semantic_hold(issues.get(raw)):
+            _fail("CODEBOOK_UNSUPPORTED_ELICITED_UNCERTAINTY", f"{var_name}: {raw}")
     _validate_csv_only_labels(row, var_name, declarations)
-    _validate_labels_against_physical(physical_slot, var_name, labels)
-    _validate_declarations_against_physical(physical_slot, var_name, declarations)
+    _validate_labels_against_physical(physical_slot, var_name, labels, ctx)
+    _validate_declarations_against_physical(physical_slot, var_name, declarations, typed=ctx is not None)
     values = section.get("values")
     if not isinstance(values, list) or not values:
         _fail("RESPONSE_VALUES_ABSENT", var_name)
@@ -575,6 +783,9 @@ def _compile_response_slot(
         if held:
             after_response_state = "INVALID_UNRESOLVED"
             disposition = "SOURCE_ISSUE_SEMANTIC_HOLD"
+        elif not declared_missing and _explicit_literal_state(labels.get(raw_number), dispositions.get(raw_number)) is not None:
+            after_response_state = _explicit_literal_state(labels.get(raw_number), dispositions.get(raw_number))
+            disposition = "EXACT_EXPLICIT_NATIVE_DISPOSITION"
         elif (not initial and expected_state == _OBSERVED_STATE
               and before_response_state == "SUBSTANTIVE_RESPONSE"):
             # A prior substantive state is not by itself evidence for an
@@ -595,7 +806,7 @@ def _compile_response_slot(
                 )
         else:
             after_response_state, disposition = _semantic_state_from_exact_label(
-                labels.get(raw_number), declared_missing=declared_missing,
+                labels.get(raw_number), declared_missing=declared_missing, disposition=dispositions.get(raw_number),
             )
         if initial:
             item["response_state"] = after_response_state
@@ -619,6 +830,8 @@ def _compile_response_slot(
                 "disposition": disposition,
             })
         if after_response_state != "SUBSTANTIVE_RESPONSE":
+            if ctx is not None and not initial and (item.get("canonical_value") is not None or item.get("transform_authority_ref") is not None or item.get("extra_authority_refs")):
+                _fail("AFFECTED_SEPARATE_AUTHORITY_RECONCILIATION", var_name)
             item["canonical_value"] = None
             item["transform_authority_ref"] = None
             item["extra_authority_refs"] = []
@@ -633,11 +846,13 @@ def _compile_response_slot(
                 _fail("RESPONSE_STATE_UNKNOWN", var_name)
             output_values.append(item)
             continue
-        if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        if ctx is None and (isinstance(raw, bool) or not isinstance(raw, (int, float))):
             _fail("RESPONSE_RAW_VALUE_NOT_NUMERIC", var_name)
-        raw_number = _number(raw, f"{var_name}.response.raw_value")
+        raw_number = _typed_code(raw, f"{var_name}.response.raw_value", ctx)
+        if ctx is not None and ctx["source_format"] == "DTA" and ctx["value_type"] == "numeric" and isinstance(raw, str) and _declaration_for(raw, declarations) is None:
+            _fail("TYPED_EXTENDED_TOKEN_NOT_IN_SELECTED_INCIDENCE", var_name)
         key = _typed_raw_key(raw)
-        if key in seen_raw:
+        if key in seen_raw or (ctx is not None and raw_number in existing_numeric):
             _fail("DUPLICATE_RESPONSE_RAW_VALUE", f"{var_name}: {raw!r}")
         seen_raw.add(key)
         existing_numeric.add(raw_number)
@@ -664,6 +879,8 @@ def _compile_response_slot(
                 physical_changed = True
                 item["missing_state"] = expected_state
                 item["source_missing_declaration"] = copy.deepcopy(dict(declaration))
+        if ctx is not None and physical_changed and (item.get("canonical_value") is not None or item.get("transform_authority_ref") is not None or item.get("extra_authority_refs")):
+            _fail("AFFECTED_SEPARATE_AUTHORITY_RECONCILIATION", var_name)
         apply_semantic_state(item, raw_number, expected_state)
         if physical_changed:
             changed.append({
@@ -701,7 +918,7 @@ def _compile_response_slot(
         added.append(raw_number)
     output_values.sort(key=lambda item: (
         1 if item.get("raw_value") is None else 0,
-        float(item["raw_value"]) if item.get("raw_value") is not None else 0.0,
+        _typed_sort(item["raw_value"]) if item.get("raw_value") is not None else (0, 0.0),
     ))
     output_section = copy.deepcopy(dict(section))
     output_section["values"] = output_values
@@ -712,7 +929,7 @@ def _compile_response_slot(
         "declarations": [copy.deepcopy(dict(item)) for item in declarations],
         "source_issues": [
             {"raw_value": raw, "reason": reason}
-            for raw, reason in sorted(issues.items())
+            for raw, reason in sorted(issues.items(), key=lambda item: _typed_sort(item[0]))
         ],
         "response_value_count_before": len(values),
         "response_value_count_after": len(output_values),
@@ -835,6 +1052,7 @@ def compile_source_mapping_successor(
         if key in physical_by_key:
             _fail("PHYSICAL_SLOT_DUPLICATE")
         physical_by_key[key] = payload
+    typed_coord_weight = {s["slot"]["name"] for k in ("coordinate_slots", "weight_slots") for s in document[k]}
     physical_with_declarations = 0
     physical_populated = 0
     physical_unaccounted: list[dict[str, Any]] = []
@@ -861,8 +1079,27 @@ def compile_source_mapping_successor(
                 "reason": "CODEBOOK_ROW_ABSENT",
             })
             continue
+        ctx = _validate_typed_context(row, payload, identity)
+        native_decl = _json_value(row.get("native_missing_declarations_json"),var_name,None)
+        overlap_policy = isinstance(native_decl, Mapping) and native_decl.get("overlap_policy") is not None
+        if overlap_policy:
+            if (identity.get("source_format") != "SAV" or payload.get("storage_type") != "double"
+                    or key[1] in typed_coord_weight):
+                _fail("OVERLAP_SOURCE_OR_ROLE_HELD",var_name)
+            if not all((expected_parent_canonical_sha256, expected_source_sha256, expected_codebook_sha256)):
+                _fail("OVERLAP_INDEPENDENT_INPUT_PINS_REQUIRED",var_name)
+            if codebook_ref.get("row_hash") != canonical_sha256(row):
+                _fail("OVERLAP_PARENT_ROW_HASH_CONFLICT",var_name)
+        if ctx is not None:
+            if key[1] in typed_coord_weight:
+                _fail("TYPED_COORDINATE_OR_WEIGHT_HELD", var_name)
+            if not all((expected_parent_canonical_sha256, expected_source_sha256, expected_codebook_sha256)):
+                _fail("TYPED_INDEPENDENT_INPUT_PINS_REQUIRED", var_name)
+            if codebook_ref.get("row_hash") != canonical_sha256(row):
+                _fail("TYPED_PARENT_ROW_HASH_CONFLICT", var_name)
+            _validate_labels_against_physical(payload, var_name, _codebook_labels(row,var_name), ctx)
         declarations = _codebook_declarations(row, var_name)
-        _validate_declarations_against_physical(payload, var_name, declarations)
+        _validate_declarations_against_physical(payload, var_name, declarations, typed=ctx is not None)
         if declarations:
             physical_with_declarations += 1
         if payload.get("missing_declarations") is None:
@@ -1015,6 +1252,7 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
     need(canonical_sha256(document) == expected_config_sha256, 'CONFIG_PIN')
     need(canonical_sha256(parent_document) == expected_parent_sha256, 'PARENT_CONFIG_PIN')
     need(parent_document['binding']==document['binding'] and parent_document['identity']==document['identity'], 'PARENT_SOURCE_IDENTITY')
+    need(isinstance(extraction.get('receipt'), Mapping) and 'unreceived_pool_sha256' not in extraction, 'UNRECEIVED_POOL_SCOPE')
     if 'active_records' in extraction['receipt']['body']:
         # The exact selected parent + received extraction are the independent
         # incidence and decision determinants. Reproduce the compiled document
@@ -1026,7 +1264,10 @@ def verify_effective_od_local_binding(document, extraction, *, expected_extracti
         result=_compile_continuing_received_od(copy.deepcopy(dict(parent_document)),extraction,
             expected_receipt_id=r['id'],expected_receipt_artifact_sha256=r['source_sha'],
             expected_documentary_codebook_sha256=extraction['scientific_edition'],input_sha256=plan['input_sha256'])
-        need(document==result['document'],'CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH')
+        # Python equality collapses distinct canonical numeric representations.
+        # Compare the already checked candidate pin to the reconstructed identity.
+        need(expected_config_sha256==canonical_sha256(result['document']),
+             'CONTINUING_SELECTED_PARENT_EFFECT_MISMATCH')
         return {'scope':'H1_H2_CONTINUING_SOURCE_STATIC_GUARD_NOT_NATIVE_AUTHORITY',
                 'fields':result['fields'],'field_rule_refs':result['field_rule_refs'],
                 'group_refs':result['group_memberships'],'shared_objects':result['objects'],
@@ -1539,7 +1780,109 @@ def apply_carrier_coordinate_holds(document: Mapping[str, Any], report: Mapping[
 __all__ += ["apply_carrier_coordinate_holds"]
 
 
+def _validate_uniform_answer_partition(row, answer, var_name):
+    """Check the marked uniform successor's literal partition and preserved body.
+
+    This is representation validation, never scientific issuance. Original
+    record authentication is a separate selected-receipt dependency.
+    """
+    _uniformization_hold(row, var_name, set())
+    marked = row.get("uniform_contract") == "GOLDDUST_ALIGNED_MINE_FIELD@1-candidate"
+    projection = answer.get("uniform_answer_projection")
+    if not marked and projection is None:
+        return
+    if not marked:
+        _fail("RECEIVED_OD_CONTINUING_UNIFORM_ANSWER_WITHOUT_CONTRACT", var_name)
+    if not isinstance(projection, Mapping) or not isinstance(projection.get("original_answer_sha256"), str):
+        _fail("RECEIVED_OD_CONTINUING_UNIFORM_ANSWER_PREDECESSOR_REQUIRED", var_name)
+    partitions = [answer.get(k) for k in ("effective_alternatives", "special_states", "unresolved_alternatives")]
+    if not all(isinstance(v, Mapping) for v in partitions):
+        _fail("RECEIVED_OD_CONTINUING_UNIFORM_ANSWER_DICTIONARIES_ABSENT", var_name)
+    av, sv, uv = partitions
+    raw_labels = _mapping(_json_value(row.get("native_value_labels_json"), var_name, None), var_name)
+    if set(av)&set(sv) or set(av)&set(uv) or set(sv)&set(uv) or set(av)|set(sv)|set(uv) != set(raw_labels):
+        _fail("RECEIVED_OD_CONTINUING_UNIFORM_ANSWER_CODE_CENSUS", var_name)
+    # Match native dictionary identities first, then test normalized alias collisions.
+    # No native declaration parsing here: a documentary hold remains discoverable.
+    for k,v in av.items():
+        if not isinstance(v, Mapping) or v.get("literal_native_label") != raw_labels[k]:
+            _fail("RECEIVED_OD_CONTINUING_UNIFORM_ALTERNATIVE_LITERAL", var_name)
+    for k,v in sv.items():
+        if not isinstance(v, Mapping) or v.get("native") is not True or type(v.get("native_declared_missing")) is not bool or v.get("effective_label") != raw_labels[k]:
+            _fail("RECEIVED_OD_CONTINUING_UNIFORM_SPECIAL_LITERAL", var_name)
+    for k,v in uv.items():
+        if not isinstance(v, Mapping) or v.get("literal_native_label") != raw_labels[k] or not isinstance(v.get("hold"), str) or not v["hold"]:
+            _fail("RECEIVED_OD_CONTINUING_UNIFORM_UNRESOLVED_LITERAL", var_name)
+    original = {k:v for k,v in answer.items() if k not in ("effective_alternatives", "special_states", "unresolved_alternatives", "uniform_answer_projection")}
+    if canonical_sha256(original) != projection["original_answer_sha256"]:
+        _fail("RECEIVED_OD_CONTINUING_UNIFORM_PREDECESSOR_BODY_CHANGED", var_name)
+
+
 # Inserted into incumbent pre553_source_mapping_metadata.py; no standalone pipeline.
+def _legacy_auxiliary_dependencies(pool, od, fields, response):
+    """Conserve exact historical header/group edges; use already selected topology.
+
+    This bounded legacy bridge is not a group constructor, receipt issuer, or
+    authority for aggregation.  Every auxiliary object must be referenced by
+    exactly its bound fields; the existing parent must already realize groups.
+    """
+    def need(ok, reason):
+        if not ok:
+            _fail('RECEIVED_OD_CONTINUING_LEGACY_AUX_'+reason)
+    refs={}; groups={}; incid={}
+    for slot,rid in od.items():
+        obj=pool[rid]; key=obj['key']; st=obj['stage']
+        if not key.startswith('legacy_aux:'):continue
+        oldkey=key[len('legacy_aux:'):]
+        isheader=oldkey==st+'_LEDGER:header'
+        isgroup=st=='D' and oldkey.startswith(('D_LEDGER:groups:','D_LEDGER:rank_groups:'))
+        need(isheader or isgroup,'KIND '+key)
+        prov=obj.get('provenance',{})
+        need(isinstance(prov,Mapping) and prov.get('predecessor_body_sha256')==obj['object_sha256']
+             and isinstance(prov.get('predecessor_id'),str) and (':'+oldkey+':') in prov['predecessor_id']
+             and prov.get('member_basis')=='EXACT_HISTORICAL_EFFECTIVE_OD_DEPENDENCY_LISTS_NOT_COHADMINISTRATION', 'PREDECESSOR '+key)
+        for pin in ('predecessor_extraction_sha256','predecessor_archive_sha256'):
+            _sha(prov.get(pin),'legacy_aux.'+pin)
+        need(isinstance(prov.get('predecessor_receipt'),str) and bool(prov['predecessor_receipt']), 'PREDECESSOR_RECEIPT '+key)
+        members=set(obj['bindings']);need(bool(members) and members<=set(fields),'MEMBERS '+key)
+        refs[rid]=set();incid[rid]=members
+        if isheader:
+            need(members==set(fields),'HEADER_CENSUS '+key)
+        else:
+            body=obj['body'];ordered=body.get('members');prior=prov.get('predecessor_bindings')
+            need(isinstance(ordered,list) and len(ordered)==len(members) and set(ordered)==members
+                 and isinstance(prior,Mapping) and set(prior)==members and bool(body.get('source_scope')),'GROUP_CENSUS '+key)
+            need(all(f in response and response[f]['values'] for f in ordered),'GROUP_RESPONSE_SLOT_MISSING '+key)
+            for f in ordered:
+                for val in response[f]['values']:
+                    need(bool(val['occurrences']),'GROUP_OCCURRENCE_EMPTY '+f)
+                    for occ in val['occurrences']:
+                        m=occ['multiplicity_order_rank_fields']
+                        if 'maximum_selected' in body:
+                            need(m.get('kind')=='MULTISELECT_CHILD_COLUMN' and m.get('source_native_selection_group_maximum')==body['maximum_selected'] and m.get('source_native_selection_group_member_count')==len(ordered) and m.get('source_native_selection_group_member_index')==ordered.index(f),'SELECTION_TOPOLOGY '+f)
+                        else:
+                            need(len(ordered)==2 and m.get('kind')=='SOURCE_NATIVE_RANK_POSITION_SINGLE_COLUMN' and m.get('source_rank_position')==ordered.index(f)+1 and m.get('paired_source_column')==next(k for k in ordered if k!=f),'RANK_TOPOLOGY '+f)
+            groups[rid]={'id':rid,'sha256':obj['object_sha256'],'members':ordered,'scope':body['source_scope'],'body':body}
+    byfield={f:set() for f in fields}
+    for f,x in fields.items():
+        for st in ('O','D'):
+            field_id=od.get(st+':field:'+f)
+            need(field_id is not None and field_id in pool,'REQUIRED_FIELD '+f+':'+st)
+            obj=pool[field_id];body=obj['body'];aux=body.get('auxiliary_rule_refs',[])
+            need(isinstance(aux,list) and all(isinstance(k,str) and k.startswith('legacy_aux:') for k in aux) and len(aux)==len(set(aux)), 'REF_SHAPE '+f)
+            if aux:
+                prov=obj.get('provenance',{})
+                need(isinstance(body.get('legacy_body'),Mapping) and body.get('legacy_body_sha256')==canonical_sha256(body['legacy_body'])==prov.get('predecessor_body_sha256'),'FIELD_PREDECESSOR '+f)
+            for k in aux:
+                rid=od.get(st+':'+k)
+                need(rid in refs and f in incid[rid], 'MEMBER_REF '+f)
+                p1=obj.get('provenance',{});p2=pool[rid].get('provenance',{})
+                need(all(p1.get(k)==p2.get(k) for k in ('predecessor_archive_sha256','predecessor_extraction_sha256','predecessor_receipt')), 'LINEAGE '+f)
+                refs[rid].add(f);byfield[f].add(rid)
+    need(refs==incid,'REFERENCE_ANTI_JOIN')
+    return byfield,groups
+
+
 def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                                     expected_receipt_artifact_sha256,
                                     expected_documentary_codebook_sha256,
@@ -1592,6 +1935,7 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
         for f,b in obj['bindings'].items():
             need(f in fields and b['row_sha256']==canonical_sha256(fields[f]['row'])
                  and b['var_id']==a['survey']+'@'+edition+':'+f,'MEMBER_ROW '+rid+':'+f)
+    auxiliary,groups=_legacy_auxiliary_dependencies(pool,od,fields,response)
     for f,x in fields.items():
         row=x['row']; pp=physical[f]; rowsha=canonical_sha256(row)
         need(x['disposition']=='SOURCE_STATIC_RECEIVED_INHERITANCE' and row['var_name']==f,
@@ -1607,6 +1951,7 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
             ruleid=od.get(st+':'+body['rule_ref']);need(ruleid is not None and f in pool[ruleid]['bindings'],'RULE_MEMBER '+f+':'+st)
             deps.update((rid,ruleid));nrefs+=2
             if st=='D':dbody=body
+        deps.update(auxiliary[f])
         need(set(refs)=={'O','D'} and set(x['object_ids'])==deps,'DEPENDENCY_ANTI_JOIN '+f);used.update(deps)
         labels0=json.loads(row['native_value_labels_json']); native_missing=json.loads(row['native_missing_declarations_json'])
         need(dbody['native_label_sha256']==canonical_sha256(labels0) and dbody['native_missing_sha256']==canonical_sha256(native_missing)
@@ -1615,13 +1960,22 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
         # Only exact dictionary dispositions and the existing structured
         # alternative/special-state dictionaries can cause a typed rule change.
         special={}; conflicts=[]; held_labels=[]; qref=None
-        if pp['storage_type']=='double':
+        _uniformization_hold(row, f, {'semantic_compile', 'effective_projection'} if f in response or f in coords else set())
+        ctx=_validate_typed_context(row,pp,doc['identity'])
+        nd=_json_value(row.get('native_missing_declarations_json'),f,None)
+        if isinstance(nd,Mapping) and nd.get('overlap_policy') is not None:
+            need(doc['identity'].get('source_format')=='SAV' and pp['storage_type']=='double'
+                 and f not in coords and f not in {s['slot']['name'] for s in doc['weight_slots']}, 'OVERLAP_SOURCE_OR_ROLE_HELD '+f)
+        _validate_uniform_answer_partition(row, answer, f)
+        if ctx is not None:
+            need(f not in coords and f not in {s['slot']['name'] for s in doc['weight_slots']}, 'TYPED_COORDINATE_OR_WEIGHT_HELD '+f)
+        if pp['storage_type']=='double' or ctx is not None:
             labels=_codebook_labels(row,f); declarations=_codebook_declarations(row,f)
-            _validate_labels_against_physical(pp,f,labels)
-            _validate_declarations_against_physical(pp,f,declarations)
+            _validate_labels_against_physical(pp,f,labels,ctx)
+            _validate_declarations_against_physical(pp,f,declarations,typed=ctx is not None)
             if pp.get('missing_declarations') is None:
                 pp['missing_declarations']=[dict(v) for v in declarations]
-            need(sorted(map(_canonical_declaration,_normalise_existing_declarations(pp.get('missing_declarations'),f)))==sorted(map(_canonical_declaration,declarations)), 'PHYSICAL_DECLARATION '+f)
+            need(sorted(map(_canonical_declaration,_normalise_existing_declarations(pp.get('missing_declarations'),f,typed=ctx is not None)))==sorted(map(_canonical_declaration,declarations)), 'PHYSICAL_DECLARATION '+f)
             issues=(_codebook_source_issues(row,f,labels,declarations,_codebook_dispositions(row,f))
                     if f in response or f in coords else {})
             if f in response:
@@ -1630,25 +1984,37 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                 # label parser or normalization authority. Explicit D scope
                 # cannot be silently bypassed by a prior substantive rule.
                 out,_=_compile_response_slot(section,pp,row)
-                alternatives=answer.get('effective_alternatives',{}); specials=answer.get('special_states',{})
+                alternatives=answer.get('effective_alternatives'); specials=answer.get('special_states')
                 need(isinstance(alternatives,Mapping) and isinstance(specials,Mapping),'UNSUPPORTED_ANSWER_SPACE '+f)
                 try:
-                    av={_number(k,f):v for k,v in alternatives.items()}
-                    sv={_number(k,f):v for k,v in specials.items()}
+                    av={_typed_code(k,f,ctx,label_key=True):v for k,v in alternatives.items()}
+                    sv={_typed_code(k,f,ctx,label_key=True):v for k,v in specials.items()}
                 except (ValueError,TypeError):
                     _fail('RECEIVED_OD_CONTINUING_NONNUMERIC_ANSWER_SPACE',f)
                 need(len(av)==len(alternatives) and len(sv)==len(specials) and not set(av)&set(sv),'DUPLICATE_ANSWER_CODE '+f)
+                if row.get('uniform_contract') == 'GOLDDUST_ALIGNED_MINE_FIELD@1-candidate':
+                    unresolved=answer['unresolved_alternatives']
+                    uv={_typed_code(k,f,ctx,label_key=True):v for k,v in unresolved.items()}
+                    need(len(uv)==len(unresolved) and not (set(uv)&(set(av)|set(sv)))
+                         and set(av)|set(sv)|set(uv)==set(labels), 'UNIFORM_ANSWER_CODE_CENSUS '+f)
+                # Positive alternative must be an exact literal native label.
+                # Uncompiled/documentary specials remain evidence, not a grant.
+                need(all(isinstance(v,Mapping) and ('literal_native_label' not in v or (k in labels and v['literal_native_label']==labels[k] and _declaration_for(k,declarations) is None and not (ctx and ctx['source_format']=='DTA' and ctx['value_type']=='numeric' and isinstance(k,str)))) for k,v in av.items()), 'ALTERNATIVE_NATIVE_MEANING '+f)
+                need(all(isinstance(v,Mapping) for v in sv.values()),'SPECIAL_STATE_SHAPE '+f)
+                # An explicitly supplied empty partition is valid; omission is not.
+                # A native literal excluded from both partitions remains held.
                 prior={_typed_raw_key(v['raw_value']):v for v in section['values'] if v['raw_value'] is not None}
                 for v in out['values']:
                     if v['raw_value'] is None:continue
-                    raw=float(v['raw_value']); old=prior.get(_typed_raw_key(v['raw_value']))
+                    raw=_typed_code(v['raw_value'],f,ctx); old=prior.get(_typed_raw_key(v['raw_value']))
                     state=v['response_state']; declaration=_declaration_for(raw,declarations)
                     alt=av.get(raw); label=labels.get(raw)
                     if _is_semantic_hold(issues.get(raw)):
                         state='INVALID_UNRESOLVED'
                     elif (isinstance(alt,Mapping) and label is not None and alt.get('literal_native_label')==label
                           and declaration is None and v['missing_state']==_OBSERVED_STATE
-                          and _response_state_from_label(label)=='SUBSTANTIVE_RESPONSE'):
+                          and _response_state_from_label(label)=='SUBSTANTIVE_RESPONSE'
+                          and _explicit_literal_state(label,_codebook_dispositions(row,f).get(raw)) is None):
                         # An independently received, exact positive successor may
                         # lift a previous source-local hold. No stronger role or
                         # transform is inferred, and raw identity is unchanged.
@@ -1663,11 +2029,11 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                         if (isinstance(entry,Mapping) and entry.get('native') is True
                                 and entry.get('native_declared_missing')==(declaration is not None)
                                 and entry.get('effective_label')==labels.get(raw)):
-                            state,_=_semantic_state_from_exact_label(labels.get(raw),declared_missing=declaration is not None)
+                            state,_=_semantic_state_from_exact_label(labels.get(raw),declared_missing=declaration is not None,disposition=_codebook_dispositions(row,f).get(raw))
                         elif declaration is not None and raw not in labels:
                             state='MISSING'
                         else:state='INVALID_UNRESOLVED'
-                    elif state not in ('MISSING','INVALID_UNRESOLVED'):
+                    elif state not in ('MISSING','INVALID_UNRESOLVED') or (state=='MISSING' and label is not None):
                         state='INVALID_UNRESOLVED'
                     if old is not None and (state!=old['response_state'] or v['response_state']!=old['response_state']):
                         need(old.get('canonical_value') is None and old.get('transform_authority_ref') is None and not old.get('extra_authority_refs'),
@@ -1677,7 +2043,10 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                     if state!='SUBSTANTIVE_RESPONSE':
                         v['canonical_value']=None;v['transform_authority_ref']=None;v['extra_authority_refs']=[]
                     if declaration is not None:
-                        special[str(raw)]={'state':state,'physical_state':v['missing_state'],'declaration':declaration,'reason':'EXACT_RECEIVED_NATIVE_STATE'}
+                        mapping={'state':state,'physical_state':v['missing_state'],'declaration':declaration,'reason':'EXACT_RECEIVED_NATIVE_STATE'}
+                        if ctx is not None:
+                            mapping['raw_value']=v['raw_value']
+                        special[str(raw)]=mapping
                     if state=='INVALID_UNRESOLVED':held_labels.append(str(raw))
                 section['values']=out['values']
             if f in coords:
@@ -1700,7 +2069,7 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
             need((pp.get('value_labels') or {})==labels0,'NATIVE_LABELS '+f)
             need(f not in response,'UNSUPPORTED_NONNUMERIC_RESPONSE '+f)
         plans[f]={'native_question_ref':qref,'documentary_row_sha256':rowsha,
-                  'objects':sorted(deps),'group_ids':[],'conflicts':conflicts,
+                  'objects':sorted(deps),'group_ids':sorted(auxiliary[f]&set(groups)),'conflicts':conflicts,
                   'domain':x['domain_disposition'],'qualification':None,
                   'source_local_disposition':x['disposition'],'recorded_missing_states':special,
                   'held_label_interpretations':held_labels,
@@ -1708,7 +2077,13 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
                     'uncompiled_semantics':'EXACT_DEPENDENCIES_PRESERVED_DEPENDENT_USE_HELD',
                     'verified_eligibility':'REQUIRES_SEPARATE_APPLICABLE_AUTHORITY',
                     'weighted_or_structural':'REQUIRES_SEPARATE_APPLICABLE_AUTHORITY'}}
-    need(used==set(pool),'UNCONSUMED_ACTIVE_OBJECT')
+    # Full receipt roster can contain archived rules with no operative dependency.
+    archived=a.get('reference_only_unconsumed_rule_ids', [])
+    need(isinstance(archived,list) and all(isinstance(rid,str) for rid in archived)
+         and len(archived)==len(set(archived)) and archived==sorted(archived), 'REFERENCE_ONLY_RULE_CENSUS')
+    need(set(archived)==set(pool)-used,'UNCONSUMED_ACTIVE_OBJECT')
+    need(all(pool[rid]['key'].startswith('rule:') and pool[rid]['body'].get('field') is None
+             and bool(pool[rid]['bindings']) for rid in archived),'REFERENCE_ONLY_RULE_SCOPE')
     evidence=doc['evidence']; prior_plan=evidence.get('received_od')
     if prior_plan is not None:
         # A new exact selected receipt may succeed the former compiled plan.
@@ -1722,16 +2097,17 @@ def _compile_continuing_received_od(doc, a, *, expected_receipt_id,
     plan={'scope':'SOURCE_STATIC_CANDIDATE_NO_NEW_AUTHORITY','receipt_representation':'active_records',
           'input_sha256':input_sha256,'source_sha256':doc['binding']['source_sha256'],
           'scientific_edition':edition,'documentary':None,'receipt_id':receipt['id'],
-          'receipt_artifact_sha256':receipt['source_sha'],'fields':plans,'groups':{},
+          'receipt_artifact_sha256':receipt['source_sha'],'fields':plans,'groups':groups,
           'incidence':{k:sorted(s['slot']['name'] for s in doc[k+'_slots']) for k in ('response','coordinate','weight')},
           'slot_rule_hashes':{k:{s['slot']['name']:canonical_sha256(s) for s in doc[k+'_slots']} for k in ('response','coordinate','weight')},
           'object_hashes':{rid:ob['object_sha256'] for rid,ob in pool.items()}}
+    if archived:plan['reference_only_unconsumed_rule_ids']=archived
     evidence['received_od']=plan
     evidence['pinned_inputs'].extend([{'kind':'RECEIVED_OD_EFFECTIVE_READER','sha256':input_sha256},
                                       {'kind':'RECEIVED_OD_COMPILED_PLAN','sha256':canonical_sha256(plan)}])
     doc['config_revision']+=1
     return {'document':doc,'coordinate_changes':changed,'response_changes':response_changes,
-            'fields':len(plans),'objects':len(pool),'group_memberships':0,'field_rule_refs':nrefs,
+            'fields':len(plans),'objects':len(pool),'group_memberships':sum(len(p['group_ids']) for p in plans.values()),'field_rule_refs':nrefs,
             'native_authority':'NOT_GRANTED'}
 
 
@@ -1762,9 +2138,11 @@ def compile_received_od(parent_config: Mapping[str, Any], inheritance_bytes: byt
     need(doc['identity']['expected_source_sha256']==_sha(expected_source_sha256,'source')
          and doc['binding']['source_sha256']==expected_source_sha256, 'SOURCE_PIN')
     need(hashlib.sha256(inheritance_bytes).hexdigest()==_sha(expected_inheritance_sha256,'inheritance'), 'INPUT_PIN')
-    a=json.loads(inheritance_bytes)
+    a=_json_value(inheritance_bytes.decode("utf-8"), "received_od")
     need(a['operation']=='source-local preparation' and a['native_authority']=='NOT_GRANTED','SCOPE')
-    receipt=a['receipt']; rb=receipt['body']; pool=a['objects']; fields=a['fields']
+    receipt=a.get('receipt')
+    need(isinstance(receipt, Mapping) and 'unreceived_pool_sha256' not in a, 'UNRECEIVED_POOL_SCOPE')
+    rb=receipt['body']; pool=a['objects']; fields=a['fields']
     if 'active_records' in rb:
         return _compile_continuing_received_od(doc,a,
             expected_receipt_id=expected_receipt_id,
@@ -1928,6 +2306,13 @@ def verify_received_od_projection(doc: Mapping[str, Any]) -> None:
         actual=[s['slot']['name'] for s in doc[k+'_slots']]
         need(len(actual)==len(set(actual)) and set(actual)==set(expected[k]),'EMITTING_INCIDENCE '+k)
     if p.get('receipt_representation')=='active_records':
+        used={rid for f in fields.values() for rid in f['objects']}
+        archived=p.get('reference_only_unconsumed_rule_ids',[])
+        need(isinstance(archived,list) and all(isinstance(rid,str) for rid in archived)
+             and archived==sorted(set(archived)) and not (used & set(archived))
+             and used|set(archived)==set(p['object_hashes']),'REFERENCE_ONLY_RULE_PARTITION')
+        need(all(gid in p['object_hashes'] and g.get('id')==gid and g.get('sha256')==p['object_hashes'][gid]==canonical_sha256(g['body']) and g['members']==g['body']['members'] and set(g['members'])<=set(fields) for gid,g in groups.items()),'CONTINUING_GROUP_BODY')
+        need(all(set(f['group_ids'])=={gid for gid,g in groups.items() if name in g['members']} and set(f['group_ids'])<=set(f['objects']) for name,f in fields.items()),'CONTINUING_GROUP_INCIDENCE')
         for k in ('response','coordinate','weight'):
             for section in doc[k+'_slots']:
                 need(canonical_sha256(section)==p['slot_rule_hashes'][k].get(section['slot']['name']),
@@ -1938,7 +2323,8 @@ def verify_received_od_projection(doc: Mapping[str, Any]) -> None:
         f=s['slot']['name']; x=fields[f]; q=qids[s['question_id']]
         need(s['slot']['ordinal']==physical[f] and q['native_question_ref']==x['native_question_ref'],'RESPONSE_ID '+f)
         for raw,mapping in x['recorded_missing_states'].items():
-            hits=[v for v in s['values'] if v['raw_value']==float(raw) and v['missing_state']==mapping['physical_state'] and v.get('source_missing_declaration')==mapping['declaration']]
+            target=mapping['raw_value'] if 'raw_value' in mapping else float(raw)
+            hits=[v for v in s['values'] if (v['raw_value']==target if 'raw_value' not in mapping else _typed_raw_key(v['raw_value'])==_typed_raw_key(target)) and v['missing_state']==mapping['physical_state'] and v.get('source_missing_declaration')==mapping['declaration']]
             need(len(hits)==1 and hits[0]['response_state']==mapping['state'] and hits[0].get('canonical_value') is None and hits[0].get('transform_authority_ref') is None,'MISSING_RESPONSE_STATE '+f+':'+raw)
         for gid in x['group_ids']:
             group=groups[gid]['body'];need(f in group['members'],'GROUP_MEMBER '+f)
@@ -1956,3 +2342,111 @@ def verify_received_od_projection(doc: Mapping[str, Any]) -> None:
             need(len(hits)==1 and hits[0]['coordinate_state']=='NOT_LAWFULLY_CONDITIONABLE' and hits[0].get('canonical_value') is None,'COORDINATE_HOLD '+f+':'+raw)
     # No additional role, weight, route or native permission is issued here.
 
+
+
+def preview_native_declaration_evidence(row, evidence, *, expected_row_sha256,
+                                        expected_evidence_sha256, expected_source_sha256,
+                                        corrected_tokens=None):
+    """Read-only declaration/label court; not a receipt or configuration entrance.
+
+    The caller verifies archive and independent-review pins and the exact edition
+    and dependency inventory. The prospective row is local only, and its hash
+    and narrow column changes are returned for existing successor receiving.
+    No operative compiler hold is disabled, no semantic fields are modified.
+    """
+    name = row['var_name']
+    if canonical_sha256(row) != expected_row_sha256 or canonical_sha256(evidence) != expected_evidence_sha256:
+        _fail('NATIVE_EVIDENCE_EXACT_PIN_CONFLICT', name)
+    if evidence['source']['sha256'] != expected_source_sha256 or evidence['field'] != name or evidence['physical']['name'] != name or evidence['documentary']['row_sha256'] != expected_row_sha256:
+        _fail('NATIVE_EVIDENCE_FIELD_OR_SOURCE_CONFLICT', name)
+    physical = evidence['physical']; source = evidence['source']; incidence = evidence['incidence']
+    if not incidence['reconciles_to_rows'] or incidence['state_count_sum'] != source['row_count'] or incidence['row_count'] != source['row_count']:
+        _fail('NATIVE_EVIDENCE_INCIDENCE_CONFLICT', name)
+    conflicts = physical['missing_declaration_conflicts']
+    overlap = False
+    if conflicts:
+        import struct
+        legacy = _json_value(row.get('legacy_native_missing_declarations_json'),name,None)
+        declared = _json_value(row.get('native_missing_declarations_json'),name,None)
+        ds = physical['missing_declarations']
+        # Require the actual raw -3 record and exact evidence of first-match
+        # classification. Other conflict kinds and partial inventories refuse.
+        if (source.get('format')!='SAV' or physical.get('storage_type')!='double'
+                or not isinstance(legacy,Mapping) or legacy.get('record_count')!=-3
+                or not isinstance(declared,Mapping) or declared.get('kind')!='inclusive_range_plus_discrete'
+                or declared.get('raw_type')!=-3 or not isinstance(ds,list) or len(ds)!=2
+                or ds[0].get('kind')!='range' or ds[1].get('kind')!='discrete'):
+            _fail('NATIVE_EVIDENCE_DECLARATION_CONFLICT', name)
+        vals=[ds[0].get('lo'),ds[0].get('hi'),ds[1].get('value')]
+        if not all(type(v) in (int,float) and math.isfinite(v) for v in vals):
+            _fail('NATIVE_EVIDENCE_DECLARATION_CONFLICT', name)
+        if (not vals[0] <= vals[2] <= vals[1] or declared.get('values')!=vals
+                or legacy.get('numeric_declarations')!=vals
+                or conflicts!=['DISCRETE_INSIDE_RANGE_DECLARATION:'+str(float(vals[2]))]
+                or incidence.get('conflicts')!=conflicts):
+            _fail('NATIVE_EVIDENCE_DECLARATION_CONFLICT', name)
+        hx=legacy.get('raw_hex')
+        if not isinstance(hx,list) or len(hx)!=3 or not any(
+                hx==[struct.pack(end+'d',v).hex() for v in vals] for end in ('<','>')):
+            _fail('NATIVE_OVERLAP_RAW_RECORD_CONFLICT',name)
+        inv=incidence.get('distinct_observed_values',{})
+        entries=inv.get('numeric_inventory')
+        from rawlsing_next.pre553_source_backed_c11_facade import physical_value_binding_key
+        if (inv.get('high_cardinality') or not isinstance(entries,list) or inv.get('exact')!=len(entries)
+                or len({x.get('binding_key') for x in entries})!=len(entries)):
+            _fail('NATIVE_OVERLAP_EXACT_INCIDENCE_REQUIRED',name)
+        counts={}; shadow=0
+        for x in entries:
+            raw=x.get('typed_value');n=x.get('count')
+            if type(raw) is not float or x.get('python_type')!='float' or type(n) is not int or n<=0:
+                _fail('NATIVE_OVERLAP_EXACT_INCIDENCE_REQUIRED',name)
+            state,chosen=classify_physical_value(raw,tuple(ds))
+            if state.value!=x.get('physical_state') or physical_value_binding_key(raw,state,chosen)!=x.get('binding_key'):
+                _fail('NATIVE_OVERLAP_BINDING_CONFLICT',name)
+            counts[state.value]=counts.get(state.value,0)+n
+            if raw==vals[2]:shadow+=n
+        if counts!=incidence.get('state_counts') or sum(counts.values())!=source['row_count'] or shadow<=0:
+            _fail('NATIVE_OVERLAP_INCIDENCE_CONFLICT',name)
+        overlap=True
+    holds = _json_value(row['uniformization_holds_json'], name, None)
+    if holds != evidence['documentary']['holds']:
+        _fail('NATIVE_EVIDENCE_HOLD_CONFLICT', name)
+    if row.get('native_ordinal') not in (None,'') and int(row['native_ordinal']) != physical['ordinal']:
+        _fail('NATIVE_EVIDENCE_ORDINAL_CONFLICT', name)
+    is_string = physical['storage_type'] == 'string'
+    if (row['storage_type'] != 'numeric') != is_string:
+        _fail('NATIVE_EVIDENCE_STORAGE_GRAIN_CONFLICT', name)
+    fmt = source['format']; native_holds = [h for h in holds if h['operation']=='native_declaration_compile']
+    q=copy.deepcopy(row)
+    if fmt=='DTA':
+        if (not isinstance(corrected_tokens, Mapping) or corrected_tokens.get('field')!=name or corrected_tokens.get('ordinal')!=physical['ordinal']
+            or corrected_tokens.get('raw_extended_missing')!=0 or corrected_tokens.get('raw_system_missing')!=incidence['state_counts'].get('SYSTEM_MISSING',0)
+            or corrected_tokens.get('reader_count_equals_raw_system_plus_extended') is not True):
+            _fail('CORRECTED_DTA_TOKEN_EVIDENCE_REQUIRED', name)
+        if physical['missing_declarations']:
+            _fail('DTA_NONEMPTY_DECLARATION_REQUIRES_SEPARATE_COURT', name)
+    if overlap:
+        if native_holds!=[{'operation':'native_declaration_compile','reason':'NATIVE_RANGE_OVERLAP_OR_ORDER_HELD'}]:
+            _fail('NATIVE_OVERLAP_PRIOR_HOLD_CONFLICT',name)
+        q['native_missing_declarations_json']=json.dumps(dict(declared,overlap_policy='NATIVE_RANGE_FIRST_REDUNDANT_POINT'),sort_keys=True,separators=(',',':'),ensure_ascii=False)
+        q['uniformization_holds_json']=json.dumps([h for h in holds if h['operation']!='native_declaration_compile'],sort_keys=True,separators=(',',':'),ensure_ascii=False)
+    elif native_holds:
+        if len(native_holds)!=1 or native_holds[0]['reason'] not in {'DTA_STORAGE_DECLARATION_PARITY_HELD','STRING_DECLARATION_PARITY_HELD'}:
+            _fail('NATIVE_EVIDENCE_UNSUPPORTED_PRIOR_HOLD', name)
+        if fmt!='DTA' and not (fmt=='SAV' and is_string):
+            _fail('NATIVE_EVIDENCE_TYPED_FORMAT_CONFLICT', name)
+        raw={'kind':'typed_declarations','source_format':fmt,'value_type':'string' if is_string else 'numeric','declarations':physical['missing_declarations']}
+        q['native_missing_declarations_json']=json.dumps(raw,sort_keys=True,separators=(',',':'),ensure_ascii=False)
+        q['native_missing_kind']='typed_declarations'
+        q['native_missing_values_json']=json.dumps([d.get('reader_token',d.get('value')) for d in raw['declarations']],separators=(',',':'),ensure_ascii=False)
+        q['uniformization_holds_json']=json.dumps([h for h in holds if h['operation']!='native_declaration_compile'],sort_keys=True,separators=(',',':'),ensure_ascii=False)
+    ctx=_validate_typed_context(q,physical,{'source_format':fmt});decl=_codebook_declarations(q,name)
+    _validate_declarations_against_physical(physical,name,decl,typed=ctx is not None)
+    labels=_codebook_labels(q,name)
+    _validate_labels_against_physical(physical,name,labels,ctx)
+    changed={k:{'before':row.get(k),'after':v} for k,v in q.items() if row.get(k)!=v}
+    if set(changed)-{'native_missing_declarations_json','native_missing_kind','native_missing_values_json','uniformization_holds_json'}:
+        _fail('NATIVE_EVIDENCE_UNEXPECTED_CHANGE',name)
+    return {'proposed_row_sha256':canonical_sha256(q),'changed_columns':changed,
+            'declarations':list(decl),'label_count':len(labels),'retained_other_holds':[h for h in holds if h['operation']!='native_declaration_compile'],
+            'scope':'DECLARATION_AND_LABEL_PARITY_ONLY__NOT_RECEIVED_OR_CONFIGURABLE'}

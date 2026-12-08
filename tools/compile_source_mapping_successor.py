@@ -59,7 +59,16 @@ def _read_codebook(path: Path) -> tuple[list[dict[str, Any]], str]:
     raw = path.read_bytes()
     csv.field_size_limit(100_000_000)
     text = raw.decode("utf-8-sig")
-    rows = [dict(row) for row in csv.DictReader(io.StringIO(text))]
+    reader = csv.DictReader(io.StringIO(text), strict=True)
+    headers = reader.fieldnames
+    if (not headers or any(not name or not name.strip() for name in headers)
+            or len(headers) != len(set(headers)) or "var_name" not in headers):
+        raise SystemExit("CODEBOOK_CSV_HEADERS_INVALID_OR_DUPLICATE")
+    rows = []
+    for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise SystemExit(f"CODEBOOK_CSV_ROW_WIDTH_CONFLICT: line {reader.line_num}")
+        rows.append(dict(row))
     return rows, _sha256_bytes(raw)
 
 
