@@ -94,4 +94,49 @@ def qualify_release_course_election(world,actors,days,process):
     if aid not in actors:raise ValueError('RELEASE_ELECTION_UNKNOWN_ACTOR')
     expected=resolve_release_course_election(world,actors[aid],days,[ref])
     if expected!=[process]:raise ValueError('RELEASE_ELECTION_PROCESS_DIVERGENCE')
-    return ref
+    return next(q for q in release_course_options(world,actors[aid],days) if q['option_id']==ref)
+
+
+def validate_historical_election(world,process,use,source,releases,prior_uses,actors=None):
+    """Reconstitute the option's own historical cutoff without a new election.
+
+    The world-only reader can check exact occurrence and material basis, but
+    only a reader supplied with the actor's own ledger can recheck reception.
+    H83/H84 legacy bare option IDs remain qualified only at their old scope.
+    """
+    from .types import digest
+    from .dependent_care import care_time_statement_from_histories,care_time_description,programs
+    from .practical_inquiry import notices_present
+    q=process.get('release_course_election_basis');marker=use.get('release_course_election_basis_digest')
+    if q is None and marker is None:return
+    def fail():raise ValueError('RELEASE_ELECTION_HISTORICAL_BASIS_DIVERGENCE')
+    if type(q) is not dict or marker!=digest(q):fail()
+    ref=process.get('release_course_option_ref');a=process['actor'];site=process['location'];start=use['start_clock'];days=use['end_clock']-start
+    if (q.get('option_id')!=ref or ref!=use.get('release_course_option_ref') or ref!=stable_id('prospective_release_course',{k:v for k,v in q.items() if k!='option_id'})
+            or (q.get('actor'),q.get('location'),q.get('source_ref'),q.get('kind'),q.get('start_clock'),q.get('days'))!=(a,site,process['source_ref'],process['kind'],start,days)
+            or q.get('operation')!=source.get('operation') or q.get('project_ref')!=source.get('process',{}).get('routine_project_ref')
+            or source.get('evidence_class')!=LIVED_CLASS or q.get('statement_basis_status')!='OWN_HISTORICAL_RECEIPT_NOT_PRESENT_PERCEPTION'
+            or q.get('future_release_and_material_success_not_guaranteed') is not True):fail()
+    revision=[x for x in source.get('revisions',[]) if x['clock']<=start]
+    original=source['process'];dose=revision[-1]['effective_dose'] if revision else original
+    if (revision and dose['state']!='ACTIVE') or (q.get('hours_per_active_day'),q.get('provisional_exposure_fraction'))!=(dose['hours_per_active_day'],dose['provisional_exposure_fraction']):fail()
+    if process.get('routine_revision_ref')!=(revision[-1]['id'] if revision else None):fail()
+    cues=[c for c in world.get('cues',[]) if c.get('id')==q.get('statement_cue_ref')]
+    if len(cues)!=1:fail()
+    c=cues[0];t=c.get('clock');notice_ref=c.get('public_notice_ref')
+    if (type(t) is not int or not 0<=start-t<=MAX_STATEMENT_AGE or c.get('location')!=site or c.get('private_to')!=a or c.get('source_actor')!=a
+            or c.get('kind')!='performed_inspect' or c.get('tags')!=['inspect','public_notice','care_time_inquiry'] or c.get('modality')!='visual'):fail()
+    ps=[p for p in programs(world).values() if p['site']==site and p.get('supplemental_guardian_care',{}).get('statement_notice_ref')==notice_ref]
+    ns=[n for n in notices_present(world,site,t-1) if n['id']==notice_ref]
+    if len(ps)!=1 or len(ns)!=1 or ns[0].get('origin_rule_ref')!=ps[0]['id']:fail()
+    statement=care_time_statement_from_histories(ps[0],a,t-1,releases,prior_uses)
+    if statement['status']!='PERFORMED' or statement!=q.get('prior_own_statement') or statement!=c.get('own_care_time_statement') or c.get('description')!=care_time_description(statement):fail()
+    events=[e for e in world.get('public_history',[]) if e.get('primary_occurrence_cue_ref')==c['id'] and e.get('clock')==t and e.get('actor')==a and e.get('action')=='INSPECT' and e.get('status')=='PERFORMED' and e.get('outcome')=='OWN_CARE_TIME_STATEMENT_INSPECTED' and e.get('inspected_public_notice_ref')==notice_ref]
+    if len(events)!=1 or q.get('statement_event_ref')!=stable_id('objective',{'world':world['id'],'summary':{**events[0],'own_care_time_statement_analyst_only':statement}}):fail()
+    if q.get('statement_participation_ref')!=stable_id('participation',{'actor':a,'event':q['statement_event_ref'],'experience':q.get('statement_experience_ref'),'operation':'INSPECT'}):fail()
+    if actors is not None:
+        own=actors.get(a)
+        if own is None or not _received_path(own,c['id'],'INSPECT'):fail()
+        paths=[p for p in own.get('evidence_paths',[]) if p.get('event')==q['statement_event_ref'] and p.get('experience_ref')==q['statement_experience_ref'] and p.get('own_action')=='INSPECT' and c['id'] in p.get('received_cue_refs',[])]
+        parts=[p for p in own.get('participation_history',[]) if p.get('id')==q['statement_participation_ref'] and p.get('event_ref')==q['statement_event_ref'] and p.get('experience_ref')==q['statement_experience_ref'] and p.get('experienced_clock')==t and p.get('own_status')=='PERFORMED' and c['id'] in p.get('received_cue_refs',[])]
+        if len(paths)!=1 or len(parts)!=1:fail()

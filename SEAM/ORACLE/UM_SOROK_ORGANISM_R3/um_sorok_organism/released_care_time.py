@@ -6,7 +6,7 @@ no time from mere consent or unsupported care is credited. This is an unordered
 sourcefree model, not a claim of daily scheduling or psychological desire.
 """
 from decimal import Decimal
-from .types import copy,stable_id,GRADE
+from .types import copy,stable_id,digest,GRADE
 from .period_reserve import claim_key,plan_reserve
 
 
@@ -35,6 +35,7 @@ def _row(proc,releases,start,days,group=None):
          'unused_released_hours':float(available-total),'not_individual_daily_acts_or_automatic_reallocation':True,'grade':GRADE}
     if len(group)>1:row.update(coallocated_course_claim_refs=sorted(claim_key(p) for p in group),total_explicit_course_hours=float(total))
     if proc.get('release_course_option_ref'):row['release_course_option_ref']=proc['release_course_option_ref']
+    if proc.get('release_course_election_basis'):row['release_course_election_basis_digest']=digest(proc['release_course_election_basis'])
     row['id']=stable_id('guardian_release_time_use',row);return row
 
 
@@ -102,7 +103,7 @@ def validate_time_uses(allocation,releases):
     if rows!=allocation.get('guardian_release_time_uses',[]):raise ValueError('GUARDIAN_RELEASE_TIME_USE_DIVERGENCE')
 
 
-def release_time_use_history(world):
+def release_time_use_history(world,actors=None):
     """Recover exact uses from completed periods and their actual settlement.
 
     The original gross release is conserved; using it is a separate relation.
@@ -128,6 +129,8 @@ def release_time_use_history(world):
             if (source.get('id')!=ref or source.get('actor')!=a or source.get('location')!=p['location'] or source.get('kind')!=p['kind']
                     or source.get('evidence_class') not in (LIVED_CLASS,SCENARIO_CLASS) or not source['from_clock']<=start<end<=source['through_clock']
                     or p['hours_per_active_day']>source['max_hours_per_active_day'] or ref not in alloc['source_qualified_process_refs']):raise ValueError('GUARDIAN_TIME_USE_COURSE_SOURCE')
+            from .release_course_election import validate_historical_election
+            validate_historical_election(world,p,q,source,releases,out,actors)
             if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
                 if p.get('mode')=='RECIPROCAL_COMPONENT_PRACTICE':
                     _validate_reciprocal_song(world,alloc,period,p,q)

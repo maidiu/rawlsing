@@ -241,7 +241,7 @@ def passage(world,actors,days,processes=None):
         guardian_care_release_history(world)
     if period.get('guardian_release_time_use_refs'):
         from .released_care_time import release_time_use_history
-        release_time_use_history(world)
+        release_time_use_history(world,actors)
     return period
 
 
