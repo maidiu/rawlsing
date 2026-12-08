@@ -1,0 +1,33 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R26_REPLAY",
+  "predecessor": {
+    "commit": "b9cc0964203bc1b72c68cada84abcf7195cf72c6",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R25/REPLAY.json",
+    "archive_sha256": "b99f4394d257175c6b4f12264c57155ec2c88747908ac7cb859f1a9d2c85608a"
+  },
+  "input": {
+    "bytes": 150217,
+    "sha256": "fba0fabac8d19c18189ebba0c1365ae34f338c6d30c36986c1ebfade03210ffd",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R26/NAHAG_R26_REPLAY.zip",
+        "git_blob": "9e3a7b4c9bbda99df8197aeb74c737455145dfd8",
+        "bytes": 150217,
+        "sha256": "fba0fabac8d19c18189ebba0c1365ae34f338c6d30c36986c1ebfade03210ffd"
+      }
+    ]
+  },
+  "steps": [
+    "Reconstruct exact predecessor archive; extract into B. Retrieve raw Git part; verify Git blob/bytes/SHA256; extract into E.",
+    "Copy E/apply_nahag_r2_r26.py into B and remove that script from E.",
+    "python -B B/apply_nahag_r2_r26.py B E OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "be1ae08b0bee3a3e61e199400bbc06d16a89388b759b062aa22cb3cf60beea65",
+    "manifest_sha256": "f3c5bf9563d71146c4051bc478e54ecf41c9ac7f704e7870939ab080ce4d05fb",
+    "db_sha256": "c3af61e5962f500d79af69490ac86f140f99cc016d35b1c8b5422c757f8ce834",
+    "bytes": 92464849,
+    "payloads": 1216
+  },
+  "qualification": "Two byte-identical local reconstructions; replay validates archived source and reproduces native receiving, not detached runtime tests. Hosted/other-account replay unverified."
+}
