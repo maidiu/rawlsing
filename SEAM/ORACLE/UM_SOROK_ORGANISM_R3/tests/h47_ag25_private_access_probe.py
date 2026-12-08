@@ -67,6 +67,9 @@ class WholeLife(unittest.TestCase):
     if phase=='final-play':
      active={q['id'] for q in p['situated']['recruited']};ctl['active']=sorted(active);ctl['antagonisms']=deepcopy(p['situated']['antagonisms']);ctl['currents']=deepcopy(p['situated']['currents'])
      return pick(task,p,'MARK_OBJECT','fifth','circle') if LATER in active and mode!='voluntary_wait' else {'task':task,'action':'WAIT'}
+    if phase=='recursive-outward':
+     ctl['active']={q['id'] for q in p['situated']['recruited']};ctl['currents']=deepcopy(p['situated']['currents'])
+     return pick(task,p,'TURN_OBJECT','third') if ctl['third_aff'] in ctl['active'] else {'task':task,'action':'WAIT'}
     if phase=='first-play':return pick(task,p,'TURN_OBJECT','tile')
     if phase in ('second-play','trace-extra'):return pick(task,p,'INSPECT','other')
     if phase in ('private','private-next'):
@@ -132,8 +135,9 @@ class WholeLife(unittest.TestCase):
      self.assertTrue(b['no_new_world_sign_or_proposition']);self.assertIsNone(b['current_cue_ref'])
      ref=stable_id('lived_form_affect',{'actor':aid,'basis':b});ctl['third_aff' if phase=='private-next' else 'plural']=ref
      if not ctl.get('abstain_early'):
-      cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'Changed sensible relationship','personal_sense':PRIVATE,'course_orientation':'NO_DIRECT_TENDENCY','recruitment_terms':['forged'] if ctl.get('forge_early') else b['cue_terms'][:1]}]
-      if mode=='early_recursive':cs.append({'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ref,'nondeclarative_representation_ref':'forged' if ctl.get('forge_trace') else b['private_comparison_ref']})
+      cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'Changed sensible relationship','personal_sense':PRIVATE,'course_orientation':'NO_DIRECT_TENDENCY','recruitment_terms':['forged'] if ctl.get('forge_early') else [TERM] if mode in ('early_recursive','early_recursive_abstain') else b['cue_terms'][:1]}]
+      if mode=='early_recursive_abstain' and phase=='private-next':cs=[]
+      elif mode in ('early_recursive','early_recursive_abstain'):cs.append({'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ref,'nondeclarative_representation_ref':'forged' if ctl.get('forge_trace') else b['private_comparison_ref']})
    return {'task':task,'candidates':cs}
   svc=ValidatingSemanticService(CallbackLLMProvider(cb));r=ConstitutiveRuntime(str(db),semantic=svc)
   def w():return r.ledger.world()[1]
@@ -203,11 +207,11 @@ class WholeLife(unittest.TestCase):
     with self.assertRaisesRegex(ValueError,'LIVED_AFFECT_UNQUALIFIED_RECRUITMENT_TERMS'):r.step(aid)
     self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_early']=False
     ctl['abstain_early']=mode=='early_abstain'
-    if mode=='early_recursive':
+    if mode in ('early_recursive','early_recursive_abstain'):
      ctl['forge_trace']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
      with self.assertRaisesRegex(ValueError,'NONDECLARATIVE_TRACE_UNQUALIFIED_RECEIPT'):r.step(aid)
      self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_trace']=False
-   self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else (4 if mode=='early_recursive' else (3 if plural_early else 2)));self.assertEqual(a()['body']['language'],0);cold()
+   self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else (4 if mode in ('early_recursive','early_recursive_abstain') else (3 if plural_early else 2)));self.assertEqual(a()['body']['language'],0);cold()
    if plural_early:
     self.assertEqual(a()['memories'],[]);self.assertEqual(a()['projects'],[])
     for f,parent in parents.items():self.assertEqual(a()['forms'][f],parent)
@@ -220,17 +224,27 @@ class WholeLife(unittest.TestCase):
      bad=deepcopy(a());bad['forms'].pop(removed);self.assertFalse(lived_affect_standing(bad,f))
      for remaining in set(parents)-{removed}:self.assertTrue(lived_affect_standing(bad,bad['forms'][remaining]))
     print('PREVERBAL_PLURAL',json.dumps({'parents':len(parents),'depth':2,'language':a()['body']['language'],'memories':len(a()['memories']),'projects':len(a()['projects'])}),flush=True)
-    if mode=='early_recursive':
+    if mode in ('early_recursive','early_recursive_abstain'):
      t,=[t for t in a()['traces'] if t.get('nondeclarative_source',{}).get('form_ref')==ctl['plural']]
      self.assertIsNone(t['nondeclarative_source']['cue_ref']);self.assertEqual(t['content'],'')
      ctl['phase']='quiet';self.assertEqual(r.step(aid)['attempt'],'WAIT');cold()
      ctl['phase']='private-next';self.assertEqual(r.step(aid)['attempt'],'WAIT');cold()
-     further=a()['forms'][ctl['third_aff']];self.assertEqual(further['lived_affect']['depth'],3);self.assertTrue(lived_affect_standing(a(),further))
+     formed=mode=='early_recursive'
+     if formed:
+      further=a()['forms'][ctl['third_aff']];self.assertEqual(further['lived_affect']['depth'],3);self.assertTrue(lived_affect_standing(a(),further))
+      bad=deepcopy(a());bad['traces']=[x for x in bad['traces'] if x['id']!=t['id']];self.assertTrue(lived_affect_standing(bad,f));self.assertFalse(lived_affect_standing(bad,further))
+     else:self.assertNotIn(ctl['third_aff'],a()['forms'])
      self.assertEqual(a()['memories'],[]);self.assertEqual(a()['projects'],[]);self.assertEqual(a()['body']['language'],0)
-     bad=deepcopy(a());bad['traces']=[x for x in bad['traces'] if x['id']!=t['id']];self.assertTrue(lived_affect_standing(bad,f));self.assertFalse(lived_affect_standing(bad,further))
      self.assertTrue(r.verify()['valid']);self.assertNotIn(PRIVATE,canonical(w()));self.assertNotIn(PRIVATE,canonical(a('father')))
-     print('PREVERBAL_RECURSION',json.dumps({'depth':3,'traces':len(a()['traces']),'language':0,'memories':0,'projects':0}),flush=True)
-     return
+     print('PREVERBAL_RECURSION',json.dumps({'depth':3 if formed else 2,'traces':len(a()['traces']),'language':0,'memories':0,'projects':0}),flush=True)
+     ctl['phase']='quiet';self.assertEqual(n.contribute('return','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('bring-third','CARRY_OBJECT',target_object_ref='third',destination='home')['status'],'PERFORMED');cold()
+     before=hashlib.sha256(canonical(w()).encode()).hexdigest();before_body=deepcopy(a()['body']);self.assertEqual(ordinary_object_state(w(),w()['material_objects']['third'])['face'],1)
+     ctl['phase']='recursive-outward';x=n.independent_actor_beat(aid);self.assertEqual((x['attempt'],x['status']),('TURN_OBJECT' if formed else 'WAIT','PERFORMED'));self.assertEqual(ctl['third_aff'] in ctl['active'],formed)
+     self.assertEqual(any(c.get('kind')=='LIVED_AFFECT_CURRENT' and c.get('ref')==ctl['third_aff'] and c.get('depth')==3 for c in ctl['currents']),formed)
+     self.assertEqual(ordinary_object_state(w(),w()['material_objects']['third'])['face'],0 if formed else 1);self.assertEqual(a()['projects'],[]);self.assertEqual(a()['body']['language'],0)
+     print('PREVERBAL_OUTWARD',json.dumps({'formed':formed,'attempt':x['attempt'],'face':ordinary_object_state(w(),w()['material_objects']['third'])['face'],'pre_world':before,'pre_body':before_body},sort_keys=True),flush=True)
+     self.assertTrue(r.verify()['valid']);self.assertNotIn(PRIVATE,canonical(w()));self.assertNotIn(PRIVATE,canonical(a('father')))
+     return before,before_body
    # Real independently responsive vocal episodes and embodied elapsed time,
    # using the existing R66 routine and admission rather than assigning language.
    ctl.update(phase='vocal',other=None);self.assertEqual(r.step(aid)['attempt'],'SIGNAL')
@@ -294,5 +308,7 @@ class WholeLife(unittest.TestCase):
    for mode in ('restore','early_abstain'):
     with self.subTest(mode=mode):self.arm(Path(d)/mode,mode,plural_early=True)
  def test_preverbal_private_product_trace_recursion(self):
-  with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'recursive','early_recursive',plural_early=True)
+  with tempfile.TemporaryDirectory() as d:
+   outcomes=[self.arm(Path(d)/mode,mode,plural_early=True) for mode in ('early_recursive','early_recursive_abstain')]
+   self.assertEqual(outcomes[0],outcomes[1])
 if __name__=='__main__':unittest.main()
