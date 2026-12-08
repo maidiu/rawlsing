@@ -783,10 +783,50 @@ TYPED_FORMATION_OFFERS = {
 DEPENDENT_FORMATION_OFFERS={k:TYPED_FORMATION_OFFERS[k] for k in
     ("SYMBOLIC_UNDERTAKING","EXERCISED_FORM_INQUIRY","CHANGED_FORMED_ENCOUNTER")}
 
+def dependent_method_matches(v):
+    """Fresh local method selectors; no invented historical handles."""
+    if "method_matches" not in v:return []
+    matches=v["method_matches"]
+    require("method_match" not in v and type(matches) is list and 1<=len(matches)<=4 and
+            all(type(m) is dict and bool(m) and set(m)<={"method_ref","meaning_hypothesis"}
+                and all(text(x) for x in m.values()) for m in matches) and
+            len({canonical(m) for m in matches})==len(matches),"GEN_DEPENDENT_METHOD_MATCHES")
+    return matches
+
+
+def bind_dependent_methods(candidate,v,packet):
+    """All explicitly nominated methods must actually be offered now.
+
+    Preserve independent source episodes and semantic meanings, never import
+    their former practical means. Native formation requalifies actual use.
+    A missing dependency must not become an independent formation.
+    """
+    matches=dependent_method_matches(v)
+    if not matches:return detached(candidate)
+    out=detached(candidate);basis=out["formation_basis"]
+    actor=packet.get("actor",{}).get("id");forms=packet.get("actor_forms",{})
+    if type(forms) is not dict:return None
+    for match in matches:
+        rows=[q for q in packet.get("historically_exercised_regulatory_method_sources",[])
+              if subset(q,match)]
+        if len(rows)!=1:return None
+        row=rows[0];fid=row.get("method_ref");prior=row.get("prior_episode_ref")
+        if (row.get("optional_source_not_new_operation_or_required_formation") is not True or
+                not text(fid,512) or not text(prior,512) or fid==out["form"]["id"] or
+                fid in basis["source_form_refs"] or not isinstance(forms.get(fid),dict) or
+                forms[fid].get("actor",actor)!=actor or not forms[fid].get("routine_reorganization_basis")):
+            return None
+        basis["source_form_refs"].append(fid)
+        if prior not in basis["prior_episode_refs"]:basis["prior_episode_refs"].append(prior)
+        out.setdefault("source_links",[]).append({"source_form_ref":fid,"relation":"DERIVED_FROM"})
+    return out
+
+
 def dependent_formation_meaning_check(kind,v):
     # Semantic proposals, not authority to issue history or permissions.
-    require(exact_keys(v,("form","undertaking"),("method_match",)) if kind=="SYMBOLIC_UNDERTAKING"
-            else exact_keys(v,("form","relation")),"GEN_DEPENDENT_AUGMENT")
+    require(exact_keys(v,("form","undertaking"),("method_match","method_matches")) if kind=="SYMBOLIC_UNDERTAKING"
+            else exact_keys(v,("form","relation"),("method_matches",)),"GEN_DEPENDENT_AUGMENT")
+    dependent_method_matches(v)
     f=v["form"]
     require(exact_keys(f,("id","kind","content"),("strength","tendencies")) and
             text(f["id"],120) and f["kind"] in ("MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
@@ -865,7 +905,7 @@ def dependent_formation_candidate(kind,q,v,packet):
                     q.get("project_ref")!=projects[0] or not text(q.get("basis_ref"),512) or
                     q.get("earlier_appearance")==q.get("later_appearance")):return None
             basis["changed_encounter_basis_ref"]=q["basis_ref"]
-    return detached(c)
+    return bind_dependent_methods(c,v,packet)
 
 
 # Semantic choice only; native ADD_FORM and historical standing remain owners.

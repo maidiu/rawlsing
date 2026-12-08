@@ -240,7 +240,10 @@ jobs:
           cp "$root/continuing_life_r52.py" continuing_life_r52.py
           cp "$root/live_turn_port_r38.py" live_turn_port_r38.py
           cp "$root/tests/test_inference_method_afterlife.py" tests/test_inference_method_afterlife.py
+          cp "$root/tests/test_inference_joint_historical_ingredients.py" tests/test_inference_joint_historical_ingredients.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h48-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_joint_historical_ingredients.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_joint_historical_ingredients.py' -v
           python -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_method_afterlife.py' -v
           python -m unittest discover -s tests -p 'test_inference_nondeclarative_graph.py' -v
