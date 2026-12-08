@@ -488,3 +488,49 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                                      'REST' if present and active else 'WAIT')
                     self.assertTrue(rt.verify()['valid'])
                 finally:rt.close()
+
+    def test_checkpoint_shared_verified_cut_preserves_every_actor_projection(self):
+        from unittest.mock import patch
+        from um_sorok_organism.types import adult,blank_world
+        from modern_generation_port_r28 import ANALYTIC_DOMAINS,analytic_domain_metadata
+        from developmental_recursion.contracts import canonical
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);rt=ConstitutiveRuntime(str(root/'life.db'))
+            people=[adult(k,k) for k in ('a','b','c')]
+            for a in people:
+                a['projects']=[{'id':'rest:'+a['id'],'object':'repos — راحة '+a['id'],
+                             'means':['REST'],'priority':.7,'status':'active'}]
+            rt.ledger.initialize(blank_world(),people)
+            rt.cue(kind='ordinary_contact',tags=['rest'],private_to='a',description='a private sign',lasting_ticks=4)
+            o=ModernDevelopmentOwner(rt,'a',root/'owner.db',sourcefree_attested=True)
+            reads=[{'kind':'ACTOR_DOMAIN','actor':'a','domain':'projects'},
+                   {'kind':'ACTOR_DOMAIN_PAGE','actor':'a','domain':'projects','offset':0,'limit':1},
+                   {'kind':'ACTOR_ROW','actor':'a','domain':'projects','row_ref':'id:rest:a'}]
+            try:
+                before=o.snapshot();raw=rt.ledger.actors()
+                with patch.object(rt.ledger,'world',wraps=rt.ledger.world) as w,patch.object(rt.ledger,'actor',wraps=rt.ledger.actor) as a:
+                    old_now=o.snapshot();old_people=rt.ledger.actors()
+                    old_tips={k:rt.situated(k) for k in old_people}
+                    rt.ledger.world(rt.world_id)
+                    old_reads=o.resolve_analytic_reads(reads,now=old_now,people=old_people)
+                    old_counts=(w.call_count,a.call_count)
+                with patch.object(rt.ledger,'world',wraps=rt.ledger.world) as w,patch.object(rt.ledger,'actor',wraps=rt.ledger.actor) as a:
+                    ctx=o.context(reads)
+                    new_counts=(w.call_count,a.call_count)
+                self.assertEqual(new_counts,(old_counts[0]-len(raw),old_counts[1]-len(raw)))
+                self.assertEqual(ctx['selected_exact_analytic_reads'],old_reads)
+                for aid,person in raw.items():
+                    row=ctx['actor_contexts'][aid]
+                    self.assertEqual(canonical(row['current_situated']),canonical(old_tips[aid]))
+                    for key in ANALYTIC_DOMAINS:
+                        if key not in person:continue
+                        v=person[key]
+                        expected={'count':len(v) if isinstance(v,(list,dict)) else None,
+                                  'digest':checkpoint_digest(v),'bytes':len(canonical(v).encode('utf-8'))}
+                        self.assertEqual(analytic_domain_metadata(v),expected)
+                        self.assertEqual(row['exact_analytic_domain_index'][key],expected)
+                self.assertEqual(rt.ledger.actors(),raw);self.assertEqual(o.snapshot(),before)
+                self.assertTrue(rt.verify()['valid'])
+                print('IE_SHARED_CUT',{'actors':len(raw),'old_world_actor_reads':old_counts,
+                                       'new_world_actor_reads':new_counts},flush=True)
+            finally:o.close();rt.close()

@@ -6,6 +6,8 @@ transition. A checkpoint proposes conditional actor-local policies, never
 world outcomes or pre-issued future references. No remote call inside a step.
 """
 from collections import Counter
+from dataclasses import asdict
+import hashlib
 import fcntl
 import json
 from math import isfinite
@@ -84,6 +86,17 @@ def exact_select_member(row,domain,field,value):
         type(version) is dict and type(version.get(path[1])) is str
         and version[path[1]]==value for version in history)
 
+
+def analytic_domain_metadata(value):
+    """Exact P2 canonical digest and byte length from one encoding."""
+    encoded=canonical(value).encode("utf-8")
+    return {"count":len(value) if isinstance(value,(dict,list)) else None,
+            "digest":hashlib.sha256(encoded).hexdigest(),"bytes":len(encoded)}
+
+def analytic_row_metadata(ref,value,unique):
+    encoded=canonical(value).encode("utf-8")
+    return {"row_ref":ref,"row_digest":hashlib.sha256(encoded).hexdigest(),
+            "bytes":len(encoded),"unique":unique}
 
 def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
@@ -2125,6 +2138,7 @@ class ModernDevelopmentOwner:
     def resolve_analytic_reads(self,reads,*,now=None,people=None):
         require(isinstance(reads,list) and len(reads)<=MAX_ANALYTIC_READS,"GEN_ANALYTIC_READ_LIMIT")
         out=[];seen=set();people=self.rt.ledger.actors() if people is None else people;events=None
+        domain_digests={}
         now=now or self.snapshot()
         for read in reads:
             require(isinstance(read,dict) and read.get("actor") in people,"GEN_ANALYTIC_READ_ACTOR")
@@ -2136,8 +2150,10 @@ class ModernDevelopmentOwner:
                         "GEN_ANALYTIC_READ_DOMAIN")
                 require(read["domain"] in people[aid],"GEN_ANALYTIC_READ_DOMAIN_ABSENT")
                 value=people[aid][read["domain"]]
+                key=(aid,read["domain"])
+                if key not in domain_digests:domain_digests[key]=digest(value)
                 identity={"current_state":now.state_hash,"domain":read["domain"],
-                          "domain_digest":digest(value)}
+                          "domain_digest":domain_digests[key]}
                 if kind=="ACTOR_DOMAIN_SELECT":
                     value=exact_selected_domain_rows(value,read["domain"],read["equals"],read["contains"],read["offset"],read["limit"])
                 elif kind!="ACTOR_DOMAIN":
@@ -2149,8 +2165,8 @@ class ModernDevelopmentOwner:
                         counts=Counter(k for k,_ in rows)
                         value={"count":len(rows),"offset":offset,"limit":limit,
                                "next_offset":offset+limit if offset+limit<len(rows) else None,
-                               "rows":[{"row_ref":k,"row_digest":digest(v),"bytes":len(canonical(v).encode("utf-8")),
-                                       "unique":counts[k]==1} for k,v in rows[offset:offset+limit]]}
+                               "rows":[analytic_row_metadata(k,v,counts[k]==1)
+                                       for k,v in rows[offset:offset+limit]]}
                     else:
                         require(text(read["row_ref"],1024),"GEN_ROW_REF")
                         matches=[v for k,v in rows if k==read["row_ref"]]
@@ -2181,8 +2197,15 @@ class ModernDevelopmentOwner:
         """
         now=self.snapshot()
         result={};people=self.rt.ledger.actors()
+        _,world=self.rt.ledger.world(self.rt.world_id)
+        require(world["clock"]==now.clock,"GEN_READ_STATE_MOVED")
+        # Same three native operations as ConstitutiveRuntime.situated;
+        # each actor still gets its own perception and composition. Reuse
+        # only this verified-cut world and its already read actor rows.
+        # Nothing is retained across the checkpoint or a native transition.
+        from um_sorok_organism.constitution import materialize,actor_access,compose
         for aid,a in people.items():
-            situated=self.rt.situated(aid)
+            situated=asdict(compose(materialize(a,world),actor_access(a,world)))
             memories=[m for m in a.get("memories",[]) if m.get("status")=="ACTOR_ACCESSIBLE"]
             working=memories
             if self.selective_memory_context and len(memories)>RECENT_ACCESSIBLE_MEMORY:
@@ -2205,8 +2228,7 @@ class ModernDevelopmentOwner:
                               "not_a_change_of_actor_accessibility":True}} if self.selective_memory_context else {}),
                          "analyst_only_historical_orientations":a.get("historical_orientations",[]),
                          "current_situated":situated,
-                         "exact_analytic_domain_index":{k:{"count":len(a[k]) if isinstance(a[k],(dict,list)) else None,
-                             "digest":digest(a[k]),"bytes":len(canonical(a[k]).encode("utf-8"))}
+                         "exact_analytic_domain_index":{k:analytic_domain_metadata(a[k])
                              for k in ANALYTIC_DOMAINS if k in a},
                          "possible_ends":a.get("possible_ends",[]),
                          "recent_lived_source_refs":[{"objective_ref":x["event"],"experience_ref":x.get("experience_ref")}
@@ -2220,7 +2242,6 @@ class ModernDevelopmentOwner:
                 {k:x[k] for k in ("id","source_ref","intersection_clock","intersection_site",
                                   "conception_clock","birth_clock","counterpart_id","child_id")}
                 for x in source["candidates"]]}
-        _,world=self.rt.ledger.world(self.rt.world_id)
         return detached({"grade":GRADE,"source_ref":self.source_ref,"clock":now.clock,
                          "conditional_family_sources_analyst_only":family,
                          "family_stage_analyst_only":world.get("family_genesis",{}).get("stage"),
