@@ -25,6 +25,127 @@ REPEATABLE = frozenset({'SING','JOIN','MAKE_SPACE','PRACTICE',
                         'FEED','SIGN_FOOD_PETITION'})
 
 
+# A derived bounded locator, not a second power or experience history.
+# Old actor state can acquire it once on a genuine new exercise write.
+# Reads never rebuild or scan the entire prior exercise history.
+LOCATORS='power_exercise_locators_analytic_only'
+LOCATOR_LIMIT=24
+
+def _receipt_basis(actor_id,row):
+    if (not isinstance(row,dict) or row.get('actor')!=actor_id
+            or row.get('operation') not in REPEATABLE
+            or row.get('attempt_status_analyst_receipt')!='PERFORMED'
+            or row.get('felt_attempt') is not True):return None
+    fields=('id','actor','event_ref','experience_ref','operation','encounter_location',
+            'participation_configuration','coactor_as_experienced','personally_received_sign_refs',
+            'attempt_status_analyst_receipt','felt_attempt')
+    basis={k:row.get(k) for k in fields}
+    if not all(type(basis[k]) is str and basis[k] for k in
+               ('id','event_ref','experience_ref','encounter_location')):return None
+    if basis['id']!=stable_id('power_exercise',{'actor':actor_id,
+                'world_event':basis['event_ref'],'operation':basis['operation']}):return None
+    config=basis['participation_configuration'];other=basis['coactor_as_experienced']
+    if config=='PERCEIVED_JOINT_PARTICIPATION':
+        if type(other) is not str or not other:return None
+    elif config!='NO_PERCEIVED_JOINT_PARTICIPATION' or other is not None:return None
+    signs=basis['personally_received_sign_refs']
+    if type(signs) is not list or any(type(x) is not str for x in signs) or len(set(signs))!=len(signs):return None
+    return basis
+
+def _receipt_carriers(actor_id,basis,path,episode):
+    if not isinstance(path,dict) or not isinstance(episode,dict):return False
+    event=basis['event_ref'];exp=basis['experience_ref']
+    signs=set(basis['personally_received_sign_refs'])
+    received=path.get('received_cue_refs');lived=episode.get('received_sign_refs')
+    return (path.get('event')==event and path.get('experience_ref')==exp
+            and episode.get('event_ref')==event and episode.get('experience_ref')==exp
+            and episode.get('actor')==actor_id
+            and episode.get('actor_felt_attempt')==basis['operation']
+            and episode.get('id')==stable_id('personally_lived_genesis_episode',{
+                'actor':actor_id,'event':event,'experience':exp})
+            and type(received) is list and type(lived) is list
+            and all(type(x) is str for x in received+lived)
+            and signs==set(received)==set(lived))
+
+def _group_key(basis):
+    return stable_id('exercise_locator_group',{k:basis[k] for k in
+        ('operation','participation_configuration','coactor_as_experienced')})
+
+def _append_locator(index,actor_id,row,i,paths,episodes,pi,ei):
+    basis=_receipt_basis(actor_id,row)
+    if (basis is None or pi is None or ei is None
+            or not _receipt_carriers(actor_id,basis,paths[pi],episodes[ei])):return
+    group=index['sites'].setdefault(basis['encounter_location'],{}).setdefault(_group_key(basis),[])
+    group.append({'row':i,'path':pi,'episode':ei,
+                  'receipt_ref':basis['id'],'basis_ref':stable_id('exercise_locator_basis',basis)})
+    del group[:-LOCATOR_LIMIT]
+
+def _unique_positions(rows,event_key):
+    out={}
+    for i,row in enumerate(rows):
+        if not isinstance(row,dict):continue
+        key=(row.get(event_key),row.get('experience_ref'))
+        if not all(type(x) is str and x for x in key):continue
+        out[key]=None if key in out else i
+    return out
+
+def _ensure_locator_index(actor,prior):
+    index=actor.get(LOCATORS)
+    if (isinstance(index,dict) and index.get('actor')==actor['id']
+            and index.get('indexed_count')==len(prior) and isinstance(index.get('sites'),dict)):return index
+    # One-time upgrade or count-mismatch repair at actual exercise write;
+    # only existing source-qualified receipts are indexed, never invented.
+    index={'actor':actor['id'],'indexed_count':len(prior),'sites':{}}
+    paths=actor.get('evidence_paths',[]);episodes=actor.get('lived_genesis_episodes',[])
+    pp=_unique_positions(paths,'event');ee=_unique_positions(episodes,'event_ref')
+    for i,row in enumerate(prior):
+        if not isinstance(row,dict):continue
+        key=(row.get('event_ref'),row.get('experience_ref'))
+        if all(type(x) is str for x in key):
+            _append_locator(index,actor['id'],row,i,paths,episodes,pp.get(key),ee.get(key))
+    actor[LOCATORS]=index
+    return index
+
+def _record_locator(actor,prior,receipt):
+    # Called before append, using the existing runtime's freshly retained
+    # evidence and lived episode. Old detached fixtures without them still
+    # retain the original exercise receipt, but get no extra locator.
+    index=_ensure_locator_index(actor,prior)
+    paths=actor.get('evidence_paths',[]);episodes=actor.get('lived_genesis_episodes',[])
+    if paths and episodes:
+        _append_locator(index,actor['id'],receipt,len(prior),paths,episodes,len(paths)-1,len(episodes)-1)
+    index['indexed_count']=len(prior)+1
+
+def relevant_witness_indices(constitution,access,present):
+    prior=constitution.power_exercises
+    selected=set(range(max(0,len(prior)-512),len(prior)))
+    index=getattr(constitution,LOCATORS,None)
+    if (not isinstance(index,dict) or index.get('actor')!=constitution.actor
+            or index.get('indexed_count')!=len(prior)
+            or not isinstance(index.get('sites'),dict)):return sorted(selected)
+    groups=index['sites'].get(access.location,{})
+    if not isinstance(groups,dict):return sorted(selected)
+    paths=constitution.evidence_paths;episodes=constitution.lived_genesis_episodes
+    qualified={}
+    for key,locators in groups.items():
+        if type(locators) is not list or len(locators)>LOCATOR_LIMIT:continue
+        for loc in locators:
+            if not isinstance(loc,dict):continue
+            i,pi,ei=(loc.get(k) for k in ('row','path','episode'))
+            if any(type(n) is not int or not 0<=n<size for n,size in
+                   ((i,len(prior)),(pi,len(paths)),(ei,len(episodes)))):continue
+            basis=_receipt_basis(constitution.actor,prior[i])
+            if (basis is None or basis['encounter_location']!=access.location
+                    or _group_key(basis)!=key or loc.get('receipt_ref')!=basis['id']
+                    or loc.get('basis_ref')!=stable_id('exercise_locator_basis',basis)
+                    or not _receipt_carriers(constitution.actor,basis,paths[pi],episodes[ei])):continue
+            supported=basis['participation_configuration']=='PERCEIVED_JOINT_PARTICIPATION'
+            group=(basis['operation'],supported,supported and basis['coactor_as_experienced'] in present)
+            qualified.setdefault(group,set()).add(i)
+    for rows in qualified.values():selected.update(sorted(rows)[-LOCATOR_LIMIT:])
+    return sorted(selected)
+
+
 def retain_exercised_power(actor, experience, objective_ref, location):
     """Preserve actor's personally undergone attempt and conditions of exercise.
 
@@ -96,6 +217,7 @@ def retain_exercised_power(actor, experience, objective_ref, location):
             receipt['worked_object_ref']=obj
             receipt['own_selected_repair_sign_ref']=signs[0]['id']
             receipt['own_selected_option_ref']=sel['option_id']
+    _record_locator(actor,prior,receipt)
     prior.append(receipt)
     return {'kind':'RETAIN_EXERCISED_POWER',
             'ref':key,'configuration':configuration,
@@ -121,7 +243,8 @@ def situated_exercised_repertoire(constitution, access):
                 and type(x.get('visitor_ref')) is str}
     eligible_at_site={}
     held_back=[]
-    for x in prior[-512:]:
+    for i in relevant_witness_indices(constitution,access,present):
+        x=prior[i]
         if not isinstance(x,dict) or x.get('operation') not in REPEATABLE:
             continue
         if x.get('attempt_status_analyst_receipt')!='PERFORMED':

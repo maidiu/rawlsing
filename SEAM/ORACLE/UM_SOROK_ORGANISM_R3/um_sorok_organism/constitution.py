@@ -67,6 +67,7 @@ def materialize(actor,world):
         participation_history=copy(actor.get('participation_history',[])),
         functional_bindings=copy(actor.get('functional_bindings',[])),
         power_exercises=copy(actor.get('power_exercises',[])),
+        power_exercise_locators_analytic_only=copy(actor.get('power_exercise_locators_analytic_only')),
         notice_exposures=copy(actor.get('notice_exposures',[])),
         object_encounters=copy(actor.get('object_encounters',[])),
         material_investments=copy(actor.get('material_investments',[])),
