@@ -6,7 +6,7 @@ from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import adult,blank_world
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.mediated_efficacy import situated_component_efficacy
-from continuing_life_r52 import ContinuingLife
+from continuing_life_r52 import ContinuingLife,acquired_period_evidence
 from modern_generation_port_r28 import RecursionRefusal
 
 def action(op):return {'action':op}
@@ -87,7 +87,13 @@ class AcquiredMixedLife(unittest.TestCase):
                     else:self.assertTrue(proof['withheld'])
                 else:self.assertNotIn('ordinary_realization',row)
                 return row
-            step();self.assertEqual(len(live.requests),0)
+            with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_COMPOUND_SEGMENT_LIMIT'):
+                s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=0)
+            first=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=1)
+            self.assertEqual(first['hold_reason'],'FINITE_SEGMENT_BUDGET')
+            self.assertEqual(first['provider_attempts'],0);self.assertEqual(len(live.requests),0)
+            segments.extend(first['segments'])
+            self.assertEqual(first['ordinary_realizations'],[s.receipts()[-1]['ordinary_realization']])
             with self.assertRaisesRegex(RecursionRefusal,'LIFE_USE_CONSERVED_MIXED_RESOLUTION'):
                 s.ordinary_absent_interval(target)
             with self.assertRaisesRegex(RecursionRefusal,'LIFE_MIXED_RESOLUTION_CHANGED_WITHIN_ABSENCE'):
@@ -96,7 +102,26 @@ class AcquiredMixedLife(unittest.TestCase):
         finally:s.close();rt.close()
         rt=open_rt();s=operator(rt)
         try:
-            while rt.ledger.world()[1]['clock']<target:step()
+            second=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=20)
+            self.assertEqual(second['status'],'MODELED_HISTORY_CUT_REACHED')
+            self.assertEqual(second['provider_attempts'],2);segments.extend(second['segments'])
+            self.assertTrue(all(q['remote_calls']==0 for q in second['ordinary_realizations']))
+            allrows=first['ordinary_realizations']+second['ordinary_realizations']
+            self.assertEqual(sum(q['through_clock']-q['from_clock'] for q in allrows),20)
+            self.assertEqual(sum(q.get('own_supported_practice_hours',0) for r in allrows for q in r['native_course_receipts']),40 if both else 0)
+            self.assertEqual(len({r['native_receipt'] for r in allrows}),len(allrows))
+            native={e['id']:e for e in rt.ledger.events()}
+            registry=rt.ledger.world()[1]['routine_source_registry'];tallies=[]
+            for proof in allrows:
+                period=native[proof['native_receipt']]['envelope']['payload']['period']
+                q=acquired_period_evidence(period,proof,registry);tallies.append(q)
+                self.assertEqual(q['acquired_settled_source_rows'],2 if both else 0)
+                bad=deepcopy(proof);bad['settled']=[] if both else [{'source_ref':'fake','actor':'a','kind':'QUALIFIED_ROUTINE_PRACTICE'}]
+                with self.assertRaisesRegex(ValueError,'LIFE_ACQUIRED_PERIOD_SETTLEMENT'):
+                    acquired_period_evidence(period,bad,registry)
+            self.assertEqual(sum(q['acquired_supported_practice_actor_hours_model'] for q in tallies),40 if both else 0)
+            stop=s.continue_absent_mixed_until(target,ordinary_span=10,detail_beats=1,max_segments=20)
+            self.assertEqual(stop['segments'],[]);self.assertEqual(stop['provider_attempts'],0)
             self.assertEqual(len(live.requests),2)
             self.assertEqual([x['from_clock'] for x in segments if x['kind']=='INDEPENDENT_DETAIL'],[start+10,start+21])
             self.assertEqual(sum(x['through_clock']-x['from_clock'] for x in segments if x['kind']=='QUALIFIED_ORDINARY_INTERVAL'),20)
