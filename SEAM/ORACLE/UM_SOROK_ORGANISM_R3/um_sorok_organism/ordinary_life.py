@@ -195,6 +195,8 @@ def passage(world,actors,days,processes=None):
        **({'elapsed_meeting_refs':elapsed_meetings} if elapsed_meetings else {}),
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
+       **({'supplemental_guardian_care_release_refs':[q['id'] for q in allocation_receipt['supplemental_guardian_care_releases']]} if allocation_receipt.get('supplemental_guardian_care_releases') else {}),
+       **({'care_compensation_period_refs':allocation_receipt['care_compensation_period_refs']} if allocation_receipt.get('care_compensation_period_refs') else {}),
        'wage_period_refs':allocation_receipt['wage_period_refs'],
        **({'bodily_material_effect_refs':allocation_receipt['bodily_material_effect_refs']} if allocation_receipt.get('bodily_material_effect_refs') else {}),
        **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
@@ -230,6 +232,12 @@ def passage(world,actors,days,processes=None):
     from .routine_sources import conserve_routine_period
     conserve_routine_period(world,actors,period,allocation_receipt)
     world['historical_periods'].append(period)
+    if period.get('care_compensation_period_refs'):
+        from .dependent_care import history as validate_dependent_care
+        validate_dependent_care(world)
+    if period.get('supplemental_guardian_care_release_refs'):
+        from .dependent_care import guardian_care_release_history
+        guardian_care_release_history(world)
     return period
 
 

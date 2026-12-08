@@ -453,10 +453,21 @@ class ConstitutiveRuntime:
                         'project_courses':copy(care.get('project_courses',[])),
                         'practical_alternatives':alternatives})
         if requested_action is None and requesting_actor is None:
-            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives
+            from .dependent_care import OPERATIONS as CARE_OPERATIONS,care_arrangement_alternatives,received_care_offer_alternatives
             for o in options:
                 if o['action'] in CARE_OPERATIONS:
                     o['practical_alternatives']=care_arrangement_alternatives(world,actor,e,o)
+            # H66: actually received terms can become a particular optional
+            # course before a matching enduring project exists.
+            for op in ('ACCEPT_DEPENDENT_CARE','DECLINE_DEPENDENT_CARE'):
+                rows=received_care_offer_alternatives(world,actor,e,op)
+                if not rows:continue
+                option=next((o for o in options if o['action']==op),None)
+                if option is None:
+                    option={'action':op,'score':.045,'basis':['PERSONALLY_RECEIVED_CARE_TERMS'],'project_courses':[],'practical_alternatives':[]}
+                    options.append(option)
+                options_already={q['option_id'] for q in option.get('practical_alternatives',[])}
+                option.setdefault('practical_alternatives',[]).extend(q for q in rows if q['option_id'] not in options_already)
             options=[o for o in options if o['action'] not in CARE_OPERATIONS or o['practical_alternatives']]
         if requested_action is None and requesting_actor is None and (world['sites'].get(e.location,{}).get('ordinary_product_forms') is not None or any(p.get('material_product_form_ref') is not None for p in actor.get('projects',[]))):
             from .material_objects import ordinary_product_alternatives
