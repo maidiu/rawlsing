@@ -20,7 +20,7 @@ import mii
 TERM='material_surface:hue:blue';FORM='earlier-blue-exploration';LATER='later-shared-surface-making';LATER2='later-second-shared-making';PRIVATE='A private nonlinguistic affective hypothesis, not the child speaking.'
 
 class WholeLife(unittest.TestCase):
- def arm(self,db,mode):
+ def arm(self,db,mode,saturate=False):
   ctl={'phase':'prepare','selection':[]};aid='nadia'
   def pick(task,p,op,obj=None,target=None):
    rows=[q for q in p.get('practical_options',[]) if q['operation']==op and (obj is None or q['world_request'].get('material_object_ref')==obj) and (target is None or q['world_request'].get('addressed_party_ref')==target)]
@@ -68,7 +68,7 @@ class WholeLife(unittest.TestCase):
      active={q['id'] for q in p['situated']['recruited']};ctl['active']=sorted(active);ctl['antagonisms']=deepcopy(p['situated']['antagonisms']);ctl['currents']=deepcopy(p['situated']['currents'])
      return pick(task,p,'MARK_OBJECT','fifth','circle') if LATER in active and mode!='voluntary_wait' else {'task':task,'action':'WAIT'}
     if phase=='first-play':return pick(task,p,'TURN_OBJECT','tile')
-    if phase=='second-play':return pick(task,p,'INSPECT','other')
+    if phase in ('second-play','trace-extra'):return pick(task,p,'INSPECT','other')
     if phase=='private':
      self.assertLess(p['actor']['body']['language'],.35);self.assertFalse(p.get('private_comparison_options'));self.assertFalse(p.get('private_rehearsal_options'))
      rows=p.get('nondeclarative_representation_options',[]);prim=[q for q in rows if q['source']['form_ref']==ctl['aff']];other=[q for q in rows if q['source']['form_ref']==FORM];self.assertEqual(len(prim),1,rows);self.assertEqual(len(other),1,rows)
@@ -116,6 +116,10 @@ class WholeLife(unittest.TestCase):
    if phase=='second-play' and ex['own_action']=='INSPECT':
     signs=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_inspect' and TERM in c.get('tags',[]) and c.get('source_actor')==aid];self.assertTrue(signs)
     rows=[b for b in p['historically_possible_lived_affects'] if b['current_cue_ref'] in {q['id'] for q in signs} and b['object_affect_ref'] is None];self.assertEqual(len(rows),1,(signs,p['historically_possible_lived_affects']));b=rows[0];ctl['aff']=stable_id('lived_form_affect',{'actor':aid,'basis':b});cs=[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':b,'affect_name':'sensible attraction','personal_sense':PRIVATE,'course_orientation':'APPROACH'},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ctl['aff'],'nondeclarative_cue_ref':b['current_cue_ref']}]
+   if phase=='trace-extra' and ex['own_action']=='INSPECT':
+    q,=[c for c in ex['perceived_cues'] if c.get('kind')=='performed_inspect' and c.get('source_actor')==aid]
+    ident='additional-sensible-occasion-'+str(ctl['trace_index'])
+    cs=[{'kind':'ADD_FORM','form':{'id':ident,'kind':'MEDIATOR','content':'A particular further encounter with this surface','cues':[TERM],'enables':['INSPECT'],'scope':{'locations':['home']},'access':'tacit'},'formation_basis':{'experience_ref':ex['ref'],'cue_refs':[q['id']],'prior_episode_refs':[],'source_form_refs':[]}},{'kind':'TRACE','content':'','cue_terms':[],'nondeclarative_form_ref':ident,'nondeclarative_cue_ref':q['id']}]
    if phase=='private':
     self.assertTrue(p.get('actual_private_rehearsal_analyst_only'))
    return {'task':task,'candidates':cs}
@@ -127,6 +131,14 @@ class WholeLife(unittest.TestCase):
   def cold():
    nonlocal r,n
    snap=(r.ledger.world(),r.ledger.actors());r.close();r=ConstitutiveRuntime(str(db),semantic=svc);self.assertEqual(snap,(r.ledger.world(),r.ledger.actors()));n=NeighborEncounter(r,'visitor',mii_module=mii)
+  def wait_for_traces(*refs):
+   if not saturate:return
+   ctl['phase']='quiet'
+   for _ in range(20):
+    opts=offer_nondeclarative_representations(a(),w()['clock'],a()['location'],['WAIT'])
+    if set(refs)<={q['source']['form_ref'] for q in opts}:return
+    self.assertEqual(r.step(aid)['attempt'],'WAIT')
+   self.fail('Previously acquired traces never became available together')
   try:
    world,people=household_world();world['sites']['home']['food']=0.;world['holdings']['father']['food']=551.;h=habitat();world['material_objects']=deepcopy(h['material_objects']);world['material_objects']['third']=deepcopy(world['material_objects']['other']);third=world['material_objects']['third'];third['id']='third';third['ordinary_handling']['source_ref']='material:third';third['ordinary_handling']['initial']['face']=1
    world['material_objects']['fourth']=deepcopy(third);fourth=world['material_objects']['fourth'];fourth['id']='fourth';fourth['ordinary_handling']['source_ref']='material:fourth';fourth['ordinary_handling']['initial']['face']=1
@@ -165,9 +177,14 @@ class WholeLife(unittest.TestCase):
    self.assertEqual(n.contribute('enter','MOVE',destination='home')['status'],'PERFORMED');n.contribute('place','PLACE_OBJECT',target_object_ref='tile',destination='shelf');ctl['phase']='first-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'TURN_OBJECT');self.assertTrue(historical_form_standing(a(),a()['forms'][FORM]));self.assertEqual(len(a()['traces']),1)
    ctl['phase']='quiet';self.assertEqual(n.contribute('carry-first','CARRY_OBJECT',target_object_ref='tile',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('turn-other','TURN_OBJECT',target_object_ref='other')['status'],'PERFORMED');self.assertEqual(n.contribute('bring-other','CARRY_OBJECT',target_object_ref='other',destination='home')['status'],'PERFORMED')
    ctl['phase']='second-play';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'INSPECT');self.assertTrue(lived_affect_standing(a(),a()['forms'][ctl['aff']]));self.assertEqual(len(a()['traces']),2)
+   if saturate:
+    for i in range(13):
+     ctl.update(phase='trace-extra',trace_index=i);self.assertEqual(n.independent_actor_beat(aid)['attempt'],'INSPECT')
+     ctl['phase']='quiet';req(aid,'REST')
+    self.assertEqual(len(a()['traces']),15)
    ctl['phase']='quiet';self.assertEqual(n.contribute('carry-other','CARRY_OBJECT',target_object_ref='other',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('depart','LEAVE')['status'],'PERFORMED');r.step('father');r.step('father');cold()
-   self.assertFalse(w()['neighbor_users']['visitor']['present']);self.assertFalse(offer_private_comparisons(a(),w()['clock'],'home',['WAIT','REST','ORIENT']));self.assertEqual(len(offer_nondeclarative_representations(a(),w()['clock'],'home',['WAIT'])),2)
-   ctl['phase']='private';self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),2);self.assertEqual(a()['body']['language'],0);cold()
+   self.assertFalse(w()['neighbor_users']['visitor']['present']);self.assertFalse(offer_private_comparisons(a(),w()['clock'],'home',['WAIT','REST','ORIENT']));self.assertEqual(len(offer_nondeclarative_representations(a(),w()['clock'],'home',['WAIT'])),12 if saturate else 2)
+   wait_for_traces(FORM,ctl['aff']);ctl['phase']='private';self.assertEqual(r.step(aid)['attempt'],'WAIT');oldtraces=deepcopy(a()['traces']);self.assertEqual(len(oldtraces),15 if saturate else 2);self.assertEqual(a()['body']['language'],0);cold()
    # Real independently responsive vocal episodes and embodied elapsed time,
    # using the existing R66 routine and admission rather than assigning language.
    ctl.update(phase='vocal',other=None);self.assertEqual(r.step(aid)['attempt'],'SIGNAL')
@@ -184,11 +201,11 @@ class WholeLife(unittest.TestCase):
    if mode!='no_language':self.assertTrue(historical_form_standing(a(),a()['forms'][LATER]));self.assertEqual(len(a()['memories']),1)
    ctl['phase']='quiet';self.assertEqual(n.contribute('remove-third','CARRY_OBJECT',target_object_ref='third',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('depart-again','LEAVE')['status'],'PERFORMED');r.step('father');cold()
    from um_sorok_organism.relational_metabolism import private_motif_memory_witness
-   ctl['phase']='mixed';ctl['forge_memory']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
+   wait_for_traces(ctl['aff']);ctl['phase']='mixed';ctl['forge_memory']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
    with self.assertRaisesRegex(ValueError,'PRIVATE_MOTIF_MEMORY_UNQUALIFIED_SOURCE'):r.step(aid)
    self.assertEqual(snap,(r.ledger.world(),r.ledger.actors(),r.verify()['events']));ctl['forge_memory']=False;self.assertEqual(r.step(aid)['attempt'],'WAIT');self.assertEqual(len(a()['relational_motifs']),1)
    cold();ctl['phase']='quiet';self.assertEqual(n.contribute('return-again','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('mark-fourth','MARK_OBJECT',target_object_ref='fourth',destination='dot')['status'],'PERFORMED');self.assertEqual(n.contribute('fourth','CARRY_OBJECT',target_object_ref='fourth',destination='home')['status'],'PERFORMED');ctl['phase']='second-mark';self.assertEqual(n.independent_actor_beat(aid)['attempt'],'MARK_OBJECT');self.assertTrue(historical_form_standing(a(),a()['forms'][LATER2]))
-   ctl['phase']='quiet';self.assertEqual(n.contribute('remove-fourth','CARRY_OBJECT',target_object_ref='fourth',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('depart-third','LEAVE')['status'],'PERFORMED');r.step('father');cold();ctl['phase']='mixed2';self.assertEqual(r.step(aid)['attempt'],'WAIT')
+   ctl['phase']='quiet';self.assertEqual(n.contribute('remove-fourth','CARRY_OBJECT',target_object_ref='fourth',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('depart-third','LEAVE')['status'],'PERFORMED');r.step('father');cold();wait_for_traces(ctl['aff']);ctl['phase']='mixed2';self.assertEqual(r.step(aid)['attempt'],'WAIT')
    motifs=a()['relational_motifs'];self.assertEqual(len(motifs),2);ctl['ids']=[m['id'] for m in motifs];self.assertEqual([project_affective_motif(a(),m)['effects'][0]['polarity'] for m in motifs],['APPROACH','WITHHOLD']);mems=[m for m in a()['memories'] if m.get('private_motif_memory')];self.assertEqual(len(mems),2);self.assertTrue(all(private_motif_memory_witness(a(),m,m['private_motif_memory']['motif_ref'])==m['private_motif_memory'] for m in mems))
    ctl['memory_A']=mems[0]['id'];ctl['memory_B']=mems[1]['id']
    pre=hashlib.sha256(canonical(w()).encode()).hexdigest();body=deepcopy(a()['body']);ctl['phase']='paired'
@@ -206,7 +223,7 @@ class WholeLife(unittest.TestCase):
    self.assertEqual(offered(a()),mode=='no_loss');self.assertTrue(offered(a(),'B'))
    self.assertEqual(memory(a())['content'],mems[0]['content']);self.assertEqual(memory(a())['private_motif_memory'],mems[0]['private_motif_memory'])
    self.assertTrue(lived_affect_standing(a(),vals[0]));self.assertTrue(all(affective_motif_origin_standing(a(),m) for m in motifs))
-   cold();ctl['phase']='restore-private'
+   cold();wait_for_traces(ctl['aff']);ctl['phase']='restore-private'
    if mode=='restore':
     ctl['forge_restore']=True;snap=(r.ledger.world(),r.ledger.actors(),r.verify()['events'])
     with self.assertRaisesRegex(ValueError,'MEMORY_ACCESS_RESTORE_UNQUALIFIED_HISTORY'):r.step(aid)
@@ -218,10 +235,12 @@ class WholeLife(unittest.TestCase):
    self.assertTrue(lived_affect_standing(a(),vals[0]));self.assertTrue(all(affective_motif_origin_standing(a(),m) for m in motifs));access=offered(a());kinds=[t['kind'] for t in memory(a()).get('accessibility_transitions',[])]
    cold();ctl['phase']='quiet';self.assertEqual(n.contribute('return-fourth','MOVE',destination='workshop')['status'],'PERFORMED');self.assertEqual(n.contribute('mark-fifth','MARK_OBJECT',target_object_ref='fifth',destination='dot')['status'],'PERFORMED');self.assertEqual(n.contribute('fifth','CARRY_OBJECT',target_object_ref='fifth',destination='home')['status'],'PERFORMED');ctl['phase']='final-play';x=n.independent_actor_beat(aid);self.assertEqual(x['attempt'],'WAIT' if mode in ('oppose','voluntary_wait') else 'MARK_OBJECT',(x,ctl['active']));self.assertEqual(x['status'],'PERFORMED');conflicts=[q for q in ctl['antagonisms'] if q['action']=='MARK_OBJECT'];self.assertEqual(bool(conflicts),len(set(expected))==2);self.assertEqual(w()['material_objects']['fifth']['ordinary_state']['marks'][1],['dot'] if x['attempt']=='WAIT' else ['dot','circle'])
    self.assertEqual(a()['projects'],[]);self.assertNotIn(PRIVATE,canonical(n.private_surface(n.new_private_profile())));self.assertNotIn(PRIVATE,canonical(a('father')));self.assertNotIn(PRIVATE,canonical(w()));self.assertEqual(sum(w()['accounts'].values()),total);self.assertTrue(r.verify()['valid'])
-   print('RESULT',json.dumps({'mode':mode,'access':access,'transitions':kinds,'age':a()['age_days'],'language':a()['body']['language'],'child_projects':0,'private_motif_memories':len(mems),'pair_valuation':bool(vals),'polarity':expected,'opposed':bool(conflicts),'later':x['attempt'],'fifth_marks':w()['material_objects']['fifth']['ordinary_state']['marks'][1],'actual_provisioned_units':sum(q['consumed_food_units'] for q in w()['material_provisioning_periods'] if q.get('giver')=='father'),'pre_world':pre,'pre_body':body},sort_keys=True),flush=True)
+   print('RESULT',json.dumps({'mode':mode,'saturated_traces':saturate,'access':access,'transitions':kinds,'age':a()['age_days'],'language':a()['body']['language'],'child_projects':0,'private_motif_memories':len(mems),'pair_valuation':bool(vals),'polarity':expected,'opposed':bool(conflicts),'later':x['attempt'],'fifth_marks':w()['material_objects']['fifth']['ordinary_state']['marks'][1],'actual_provisioned_units':sum(q['consumed_food_units'] for q in w()['material_provisioning_periods'] if q.get('giver')=='father'),'pre_world':pre,'pre_body':body},sort_keys=True),flush=True)
   finally:r.close()
  def test_whole_life(self):
   with tempfile.TemporaryDirectory() as d:
    for mode in ('restore','loss_only','wrong_source','decline_restore','no_loss'):
     with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
+ def test_continuing_child_saturated_trace_history(self):
+  with tempfile.TemporaryDirectory() as d:self.arm(Path(d)/'saturated','restore',saturate=True)
 if __name__=='__main__':unittest.main()

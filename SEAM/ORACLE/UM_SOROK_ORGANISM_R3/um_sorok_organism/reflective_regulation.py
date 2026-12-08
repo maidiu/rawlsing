@@ -379,6 +379,33 @@ def private_lived_affect_memory_witness(owner,memory,form_ref):
 
 
 
+def _bounded_private_options(rows, clock, limit, *, recent=4,
+                             identity=lambda q:q['rehearsal_id'],
+                             origin=lambda q:q['memory_event_ref']):
+    """Bound the semantic opportunity, not the actor's historical standing.
+
+    Retain recent distinct origins and rotate a second window over other
+    qualified options. One event's many variants cannot exhaust all recent
+    places. Rotation is an apparatus opportunity, not attention, forgetting,
+    selected activity, or a claim of psychological salience. No new state.
+    """
+    by_id = {}
+    for q in rows:
+        by_id.setdefault(identity(q), q)
+    unique = list(by_id.values())
+    if len(unique) <= limit:
+        return unique
+    representatives, variants, seen = [], [], set()
+    for q in unique:
+        event = origin(q)
+        (variants if event in seen else representatives).append(q)
+        seen.add(event)
+    fixed = representatives[:recent]
+    pool = representatives[recent:] + variants
+    start = clock % len(pool)
+    return fixed + (pool[start:] + pool[:start])[:limit-len(fixed)]
+
+
 def offer_private_rehearsals(actor,clock,location,available_operations,*,body=None, comparison=False):
     """Actor-local, finite recollective opportunities; no matching external cue required.
 
@@ -488,8 +515,11 @@ def offer_private_rehearsals(actor,clock,location,available_operations,*,body=No
                         'affective_object':copy(aff) if aff else None,
                         'not_current_perception_or_accurate_memory_proof':True,
                         'carrier_operation':'WAIT','grade':GRADE})
-            if len(out)>=12:return out
-    return out
+    if comparison:
+        # Qualification precedes allocation: invalid ancestry must not hide
+        # unrelated standing sources behind the bounded roster.
+        out = [q for q in out if _comparison_source_witness(actor,aid,q)]
+    return _bounded_private_options(out,clock,12)
 
 
 def _historical_relation_object(history, memory, relation_ref):
@@ -641,7 +671,6 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
     rows=offer_private_rehearsals(actor,clock,location,available_operations,body=body,comparison=True)
     # Keep distinct origins; a memory's affective and memory-only forms are
     # both legitimate but are not two different historical occurrences.
-    rows=[q for q in rows if _comparison_source_witness(actor,actor['id'],q)]
     # Offer separately selected relation objects only from actual accessible
     # memories of their founding event. No arbitrary private iceberg browse.
     variants=[]
@@ -657,9 +686,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
             opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
             if _comparison_source_witness(actor,actor['id'],opt):variants.append(opt)
-            if len(variants)>=8:break
-        if len(variants)>=8:break
-    rows+=variants
+    rows+=_bounded_private_options(variants,clock,8)
     from .expectation_afterlife import lived_affect_standing,_lived_affect_object
     typed=[]
     for q in rows:
@@ -670,9 +697,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
             opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
             if _comparison_source_witness(actor,actor['id'],opt):typed.append(opt)
-            if len(typed)>=8:break
-        if len(typed)>=8:break
-    rows+=typed
+    rows+=_bounded_private_options(typed,clock,8)
     from .relational_metabolism import affective_motif_object
     motifs=[]
     for q in rows:
@@ -685,9 +710,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
             opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
             if _comparison_source_witness(actor,actor['id'],opt):motifs.append(opt)
-            if len(motifs)>=8:break
-        if len(motifs)>=8:break
-    rows+=motifs
+    rows+=_bounded_private_options(motifs,clock,8)
     material=[]
     for q in rows:
         if q.get('affect_ref') is not None or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory')):continue
@@ -699,9 +722,7 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
             opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
             if _comparison_source_witness(actor,actor['id'],opt):material.append(opt)
-            if len(material)>=8:break
-        if len(material)>=8:break
-    rows+=material
+    rows+=_bounded_private_options(material,clock,8)
     rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 
@@ -1051,8 +1072,7 @@ def offer_nondeclarative_representations(actor,clock,location,operations,*,body=
         basis={'actor':actor['id'],'as_of_clock':clock,'location':location,'source':copy(s),
                'carrier_operation':'WAIT','not_current_perception_or_inner_speech':True}
         rows.append({**basis,'rehearsal_id':stable_id('nondeclarative_representation_option',basis)})
-        if len(rows)>=12:break
-    return rows
+    return _bounded_private_options(rows,clock,12,origin=lambda q:q['source']['event_ref'])
 
 
 def _mature_nondeclarative_companion(owner,option,form_ref):
@@ -1083,8 +1103,8 @@ def offer_mature_nondeclarative_companions(actor,clock,location,operations,*,bod
         if not ep or not any(x['source']['clock']<ep['clock'] for x in prior):continue
         for f in actor['forms'].values():
             if (v:=_mature_nondeclarative_companion(actor,q,f['id'])) is not None:rows.append(v)
-            if len(rows)>=12:return rows
-    return rows
+    return _bounded_private_options(rows,clock,12,identity=lambda q:q['companion_id'],
+                                    origin=lambda q:q['memory_option']['memory_event_ref'])
 
 
 def nondeclarative_representation_standing(owner,rec):
