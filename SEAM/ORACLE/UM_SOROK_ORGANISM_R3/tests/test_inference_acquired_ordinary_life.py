@@ -90,6 +90,15 @@ class AcquiredOrdinaryLife(unittest.TestCase):
                 self.assertEqual(row["remote_calls"],0)
                 self.assertEqual(row["native_continuation"]["independent_actor_beats"],0)
                 self.assertEqual(row["native_receipt"],rt.ledger.latest_event()["id"])
+                e=row["ordinary_realization"]
+                self.assertEqual(e,s.receipts()[-1]["ordinary_realization"])
+                self.assertEqual(len(e["settled"]),2 if both else 0)
+                self.assertEqual(len(e["native_course_receipts"]),2 if both else 1)
+                if both:
+                    self.assertTrue(all(q["own_supported_practice_hours"]>0 for q in e["native_course_receipts"]))
+                else:
+                    self.assertTrue(e["withheld"])
+                    self.assertTrue(all(q["own_modeled_hours"]==0 for q in e["native_course_receipts"]))
             self.assertEqual((len(counts),len(p.requests),live.calls),(n,h,0))
             periods=[x for x in rt.ledger.world()[1]["historical_periods"] if x["start"]>=start]
             self.assertTrue(periods)

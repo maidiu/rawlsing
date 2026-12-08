@@ -115,6 +115,8 @@ class ContinuingLife:
         s["expected"]=after;s["pending"]=None
         if next_mode is not None:s["mode"]=next_mode
         row.update(status="RETURNED",after=after,result_digest=digest(result))
+        if operation=="ABSENT_ACQUIRED_ORDINARY_INTERVAL":
+            row["ordinary_realization"]=detached(result["ordinary_realization"])
         self.db.execute("UPDATE attempts SET body=? WHERE id=?",(canonical(row),attempt))
         self.save(s);self.db.commit()
         return result
@@ -295,7 +297,41 @@ class ContinuingLife:
                         event["id"]==segments[0]["receipt"] and
                         event["clock"]==actual["actual_modeled_clock"],
                         "LIFE_ORDINARY_NATIVE_RECEIPT_MISMATCH")
+                period=event["envelope"]["payload"]["period"]
+                require(period["start"]==clock and period["end"]==event["clock"],
+                        "LIFE_ORDINARY_PERIOD_BOUNDARY_MISMATCH")
+                # The native segment roster is an offer, NOT exercise.
+                # Preserve the independently settled period as the sole
+                # authority, including withholding and actual supported dose.
+                registry=self.rt.ledger.world(self.rt.world_id)[1]["routine_source_registry"]
+                settled=[{"source_ref":p["source_ref"],"actor":p["actor"],"kind":p["kind"]}
+                         for p in period["processes"] if p.get("source_ref") in refs]
+                withheld=[{"source_ref":p["source_ref"],"reason":p["reason"]}
+                          for k in ("structurally_withheld_processes","bodily_withheld_processes",
+                                    "situationally_withheld_processes")
+                          for p in period.get(k,[]) if p.get("source_ref") in refs]
+                # Read actual actor-owned modeled-course receipts from the
+                # native state, not inferred duration times nominal dose.
+                receipts=[]
+                for aid,a in self.rt.ledger.actors().items():
+                    for project in a.get("projects",[]):
+                        for routine in project.get("recurrent_routines",[]):
+                            ref=routine.get("id")
+                            if ref not in refs or registry.get(ref,{}).get("actor")!=aid:continue
+                            for q in routine.get("modeled_course_receipts",[]):
+                                if q.get("period_ref")==period["id"]:
+                                    receipts.append({"actor":aid,"source_ref":ref,"receipt_digest":digest(q),
+                                      **{k:q[k] for k in ("coverage","own_modeled_hours",
+                                                           "own_supported_practice_hours",
+                                                           "own_supported_practice_ref") if k in q}})
+                ordinary={"native_receipt":event["id"],"native_chain_hash":event["chain_hash"],
+                          "period_ref":period["id"],"period_digest":digest(period),
+                          "from_clock":clock,"through_clock":event["clock"],
+                          "offered_acquired_source_refs":sorted(set(refs)&set(segments[0]["source_refs"])),
+                          "settled":settled,"withheld":withheld,"native_course_receipts":receipts,
+                          "remote_calls":0,"analyst_only_not_actor_access_or_observed_daily_events":True}
                 return {"status":"ORDINARY_SEGMENT_RETURNED","requested_clock":target_clock,
+                        "ordinary_realization":ordinary,
                         "actual_clock":event["clock"],"native_receipt":event["id"],
                         "native_chain_hash":event["chain_hash"],
                         "source_refs":segments[0]["source_refs"],
