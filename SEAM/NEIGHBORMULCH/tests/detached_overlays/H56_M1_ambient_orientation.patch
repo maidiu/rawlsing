@@ -1,0 +1,44 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -105,6 +105,9 @@
+     eligible(actor['body'],'WAIT')
+     location=world['positions'].get(actor['id'])
+     cues=[]; counted=0;receipts=[]
++    from .ambient_sensory import actor_ambient_access
++    cues.extend(actor_ambient_access(world,actor,location))
++    receipts.extend(c['id'] for c in cues)
+     for x in world['cues']:
+         # An event in history is not a permanently present sensory object.
+         # Materially persistent signs require an explicit, bounded lifetime.
+@@ -878,6 +881,9 @@
+              option['action'],access.location)
+         option['practical_alternatives']=practical_alternatives(
+             constitution,attention['focus_access'],option)
++        if option['action']=='ORIENT':
++            from .ambient_sensory import orientation_alternatives
++            option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
+         # A learned relation of distributed practical power can add a real
+         # future *invitation* alternative. The Other's policy remains their own.
+         option['practical_alternatives']+=conditional_assistance_options(
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -764,6 +764,9 @@
+                         if a['project_id'] is None),None)
+                 else:
+                     selected_alternative=None
++            if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
++                    and (option_id is None or selected_refs)):
++                raise ValueError('AMBIENT_ORIENTATION_EXACT_ACTOR_OPTION_REQUIRED')
+             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
+                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
+@@ -1220,6 +1223,9 @@
+             raise ValueError('RESIDENCE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+         if requested_action is None and principal.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
+             raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
++        from .ambient_sensory import is_ambient_ref
++        if requested_action is None and principal.action=='ORIENT' and (is_ambient_ref(principal.object_ref) or is_ambient_ref(object_ref)) and (target is not None or object_ref is not None):
++            raise ValueError('AMBIENT_ORIENTATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,bound_activity as bound_occasion_activity
+         if requested_action is None and (principal.action in OCCASION_OPERATIONS or bound_occasion_activity(world,principal)
+                 or (principal.action in ('SING','REST') and isinstance(object_ref,str) and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):

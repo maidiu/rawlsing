@@ -87,12 +87,15 @@ def _site_environment_contract(world,location):
             or type(spec['phases']) is not list or not 2<=len(spec['phases'])<=32):
         raise ValueError('INVALID_ORDINARY_ENVIRONMENT_CONTRACT')
     for phase in spec['phases']:
-        if (type(phase) is not dict or set(phase)!={'ticks','light','sound_path'}
+        if (type(phase) is not dict or set(phase)-{'ambient_features'}!={'ticks','light','sound_path'}
                 or type(phase['ticks']) is not int or not 1<=phase['ticks']<=3650
                 or phase['light'] not in ('lit','dark','unknown')
                 or phase['sound_path'] not in ('audible','blocked','unknown')):
             raise ValueError('INVALID_ORDINARY_ENVIRONMENT_PHASE')
-    if len({(x['light'],x['sound_path']) for x in spec['phases']})<2:
+        from .ambient_sensory import validate_features
+        validate_features(phase.get('ambient_features',[]))
+    if len({digest({'light':x['light'],'sound_path':x['sound_path'],
+                    'ambient_features':sorted(x.get('ambient_features',[]),key=lambda r:r['id'])}) for x in spec['phases']})<2:
         raise ValueError('ORDINARY_ENVIRONMENT_NO_VARIATION')
     return spec
 
@@ -110,6 +113,7 @@ def site_environment_at(world,location,clock=None):
         if offset<phase['ticks']:
             return {'source_ref':spec['source_ref'],'source_digest':digest(spec),'phase_index':i,
                     'light':phase['light'],'sound_path':phase['sound_path'],
+                    **({'ambient_features':copy(phase['ambient_features'])} if 'ambient_features' in phase else {}),
                     'next_boundary':clock+phase['ticks']-offset}
         offset-=phase['ticks']
     raise ValueError('INVALID_ORDINARY_ENVIRONMENT_PHASE')
@@ -150,7 +154,8 @@ def site_environment_interval(world,start,end):
         record={'site':site,'source_ref':spec['source_ref'],'source_digest':digest(spec),
             'start_clock':start,'end_clock':end,'unmodeled_ticks':max(0,min(end,origin)-start),
             'phase_durations':[{'phase_index':i,'ticks':after[i]-before[i],
-                'light':phase['light'],'sound_path':phase['sound_path']} for i,phase in enumerate(phases)],
+                'light':phase['light'],'sound_path':phase['sound_path'],
+                **({'ambient_features':copy(phase['ambient_features'])} if 'ambient_features' in phase else {})} for i,phase in enumerate(phases)],
             'no_individual_experience_or_microevents':True,'grade':GRADE}
         record['id']=stable_id('ordinary_environment_interval',record);rows.append(record)
     return rows
@@ -850,6 +855,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     actual_meeting_ref=None
     inspected_public_notice=None
     inspected_occasion_terms=None
+    oriented_ambient=None
     own_wage_statement=None
     inspected_material_object=None
     worked_material_object=None
@@ -1474,7 +1480,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 'no_material_transfer':True,
                 'future_consent_or_motive_not_inferred':True})
     elif attempt.action=='REST':output='BODY_RESTED'
-    elif attempt.action=='ORIENT':output='ORIENTING_PERFORMED'
+    elif attempt.action=='ORIENT':
+        from .ambient_sensory import is_ambient_ref,qualify_orientation
+        if is_ambient_ref(attempt.object_ref):
+            oriented_ambient=qualify_orientation(world,actor,attempt,loc)
+            if oriented_ambient is None:status='BLOCKED';output='AMBIENT_FEATURE_UNAVAILABLE'
+            else:output='AMBIENT_ORIENTATION_PERFORMED'
+        else:output='ORIENTING_PERFORMED'
     elif attempt.action=='INSPECT':
         # An investigation has a real object. An arbitrary administrator's
         # private record is not what a posted notice says, and the actor must
@@ -1543,6 +1555,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
+    if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
     if dependent_care_receipt is not None and status=='PERFORMED':event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
     if household_support is not None and status=='PERFORMED':event_summary['household_support_ref']=household_support['receipt_ref']
     if residential_receipt is not None and status=='PERFORMED':event_summary['residential_tenure_ref']=residential_receipt['receipt_ref']
@@ -1716,6 +1729,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         sign['public_notice_ref']=inspected_public_notice['id']
         if inspected_occasion_terms is not None:sign['public_occasion_terms']=inspected_occasion_terms
         sign['world_rule_truth_not_inferred_from_public_text']=True
+    elif oriented_ambient is not None:
+        # The performed orienting act receives one present physical quality;
+        # no felt meaning, recognition, lexical concept or acquired skill.
+        sign=add_cue(world,'performed_orient',['orient','ambient_condition','ambient_'+oriented_ambient['modality']],
+            location=loc,modality=oriented_ambient['modality'],private_to=aid,source_actor=aid,
+            threshold=oriented_ambient['threshold'],description=oriented_ambient['ambient_quality'])
+        sign.update(ambient_feature_ref=oriented_ambient['ambient_feature_ref'],ambient_quality=oriented_ambient['ambient_quality'],
+                    not_lexical_comprehension_or_subjective_value=True)
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.

@@ -2068,6 +2068,13 @@ class NeighborEncounter:
         visible_identity = (self.mii.glance_available(mii_house, self.user_id)
                             and user_view.get('sightline') == 'unobstructed')
         mandatory = [{'kind': 'LOCATION', 'text': loc}]
+        from um_sorok_organism.ambient_sensory import ambient_rows
+        for feature in ambient_rows(world,loc):
+            if ((feature['modality']=='visual' and visible_identity)
+                    or (feature['modality']=='auditory' and audible)):
+                mandatory.append({'kind':'CO_AMBIENT_CONDITION','text':feature['ambient_quality'],
+                    'modality':feature['modality'],'ambient_feature_ref':feature['ambient_feature_ref'],
+                    'interpretation':'NONE','actual_human_perception_not_inferred':True})
         for actor_id, actor_loc in sorted(world['positions'].items()):
             if visible_identity and actor_loc == loc and participant_encounter_channels(
                     world,self.user_id,actor_id,loc,audible=True,visible=True)[1]:
