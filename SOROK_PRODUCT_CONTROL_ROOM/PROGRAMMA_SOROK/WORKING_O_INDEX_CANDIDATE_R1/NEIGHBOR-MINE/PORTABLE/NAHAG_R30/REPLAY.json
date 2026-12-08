@@ -1,0 +1,51 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R30_REPLAY",
+  "predecessor": {
+    "commit": "d7ffcfcb3d82d31a930deba9a015331dfeb83859",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R29/REPLAY.json",
+    "archive_sha256": "32a49e60a624cf3919f7b147e6153c4ede98196b2ca17a55d9f4bbd866dfecea"
+  },
+  "input": {
+    "bytes": 6457672,
+    "sha256": "b5622f83f37d3e371c723f729974d62676072c87449984afc118d1ca96b0ee46",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/NAHAG_R30_REPLAY.part00",
+        "bytes": 1800000,
+        "sha256": "bbb5c2390342cc613fe63d00a2e2c1c8354cb2c52ee8bd76d9d4297515903eb8",
+        "git_blob": "2f78135c118a1d8c6fa4890a3a8b5a6bae9a9526"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/NAHAG_R30_REPLAY.part01",
+        "bytes": 1800000,
+        "sha256": "3dd8d0b6eab31cc91d89298ec2e5be9f2dcabe92ca2e92d2a263b294032089b9",
+        "git_blob": "524d2e8d67d8074940cde02005edc3dc638cc426"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/NAHAG_R30_REPLAY.part02",
+        "bytes": 1800000,
+        "sha256": "a9abf9125d78a2603bd1a83820ebf9703a6740eea85eb7faa1f154b867e70d60",
+        "git_blob": "6a5561ddc8b2487e07f7d7cc0f12fd295df0f402"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R30/NAHAG_R30_REPLAY.part03",
+        "bytes": 1057672,
+        "sha256": "b42e5d60a4279b3947c5a7d21c95af60833a1575161df2144786f1214311b47f",
+        "git_blob": "c8830ff00261950233064a580be93ea2b855ddac"
+      }
+    ]
+  },
+  "steps": [
+    "Reconstruct exact predecessor archive and extract into B; retrieve raw Git parts in listed order, verify each Git blob/bytes/SHA256, concatenate and verify input, extract into E.",
+    "Copy E/apply_nahag_r2_r30.py into B; KEEP the script in E because this exact replay includes it in evidence.",
+    "python -B B/apply_nahag_r2_r30.py B E OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "3c4c28abe64cb2b8f9c80de6cf8faaaedb6ef70dbbda876b3e08f87a65e552e9",
+    "manifest_sha256": "6964148dd0a79ac0bd748d3700b91fd245e9a790d1d97924c68f819af4d74c9c",
+    "db_sha256": "ddc76f2287ceedb1af48c6f9320d3a643a065b106c7cca12b06c54f35cdeee37",
+    "bytes": 106812562,
+    "payloads": 1250
+  },
+  "qualification": "Two byte-identical local native replays; full AG55–65, BG25, HB84–93 and selected A rerun outputs. Hosted and other-account execution unverified."
+}
