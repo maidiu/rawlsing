@@ -918,6 +918,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
         status=bodily_support_receipt['status'];output=bodily_support_receipt['outcome']
+        if status=='PERFORMED' and target is not None:
+            effects[target]={'action':'RECEIVED_BODILY_SUPPORT','bodily':True}
     elif attempt.action=='RECYCLE_OBJECT':
         from .material_afterlife import settle_recovery
         product_terminal_receipt=settle_recovery(world,actors,attempt,loc)
@@ -1853,7 +1855,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # objective two-person history even when neither party interprets it alike.
     # Give *eligible* witnesses the target identity, not the target's mind,
     # relational meaning, consent, or a privileged explanation of this act.
-    if (status=='PERFORMED' and attempt.action in ('CARE','FEED','IMPOSE')
+    if (status=='PERFORMED' and attempt.action in ('CARE','FEED','IMPOSE','USE_BODILY_SUPPORT')
             and type(target) is str and target in actors and target!=aid
             and world['positions'].get(target)==loc):
         field=_field(world,aid,target)
