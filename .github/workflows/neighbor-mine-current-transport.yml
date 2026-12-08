@@ -1,4 +1,4 @@
-name: NEIGHBOR-MINE current authenticated package transport
+name: NEIGHBOR-MINE selected authenticated package transport
 on:
   push:
     branches: [archive/neighbor-mine-portable]
@@ -7,7 +7,7 @@ permissions:
 jobs:
   transport:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -15,17 +15,42 @@ jobs:
           sparse-checkout: |
             SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE
           sparse-checkout-cone-mode: true
-      - uses: actions/setup-python@v5
+      - name: Resolve explicit selected common commit
+        id: selected
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json,re
+          from pathlib import Path
+          s=json.loads(Path('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/SELECTED_REPLAY.json').read_text())
+          h=s['common_commit']
+          if not re.fullmatch('[0-9a-f]{40}',h):raise RuntimeError('INVALID_COMMON_COMMIT')
+          print('commit='+h)
+          PY
+      - uses: actions/checkout@v4
         with:
-          python-version: '3.11'
-      - name: Authenticate and reconstruct current package from GitHub only
-        run: python -B SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/materialize.py "$RUNNER_TEMP/neighbor-mine"
+          ref: ${{ steps.selected.outputs.commit }}
+          path: selected-common
+          persist-credentials: false
+          sparse-checkout: |
+            SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json
+          sparse-checkout-cone-mode: false
+      - name: Reconstruct selected exact archive from GitHub carrier
+        # The native package is byte-sensitive to Python, SQLite and zlib. The
+        # script checks all three runtime versions and refuses any mismatch.
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" -e CARRIER_HEAD="$GITHUB_SHA" debian:13-slim sh -ec '
+            apt-get update -qq
+            apt-get install -y -qq --no-install-recommends python3
+            P=SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE
+            python3 -B /repo/$P/PORTABLE/replay_selected.py /out/neighbor-mine --status /repo/selected-common/$P/STATUS.json --carrier-head "$CARRIER_HEAD"
+          '
       - uses: actions/upload-artifact@v4
         with:
           name: neighbor-mine-current-authenticated
           path: |
             ${{ runner.temp }}/neighbor-mine/*.zip
             ${{ runner.temp }}/neighbor-mine/native_frontier_receipt.json
+            ${{ runner.temp }}/neighbor-mine/selected_transport_receipt.json
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
