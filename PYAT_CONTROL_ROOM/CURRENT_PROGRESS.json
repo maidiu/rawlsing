@@ -4574,5 +4574,54 @@
       ]
     },
     "next": "Conserve A retained carriers. Executive/PM complete actual source identity receiving and scoped effective O/D on continuing common estate; full R157/owner binding and current phased preparation. No new physical build, no authority inferred from metadata."
+  },
+  "pm_src36_receiving_20261208": {
+    "status": "PRIVATE_EXECUTED_SUPPLEMENTAL_IDENTITY_AND_SOURCE_STATIC_OD_RECEIVING__NO_OPERATIVE_GRANT",
+    "bank": {
+      "url": "https://drive.google.com/file/d/1Vwbtcz3dKPZGsHfbE88JBpFuDjUcuEo1/view",
+      "sha256": "d3fa4ecd892fbecd0b0273fca1d8d546f54894918aaff6320eec1f4e8f958c71",
+      "bytes": 4011521,
+      "payloads": 22,
+      "drive_metadata_verified": true
+    },
+    "parent_sqlite": "ea8771066e46e83b1470f719ffd26bd110dfe2b0cacdd7e6cfe71d3b38c5ba6f",
+    "result_sqlite": "d37a618b5878ae56941579f3ac21dbcacef4f2181ec140036289bb0b1a697c62",
+    "admission_sha256": "3f59b7a9da12d1f8a7324e023db8d2d60a04d3b02b45a275499af63ffcec7bd1",
+    "runtime_sha256": "5357f4cbb40f32ba1a19ea7a23bec4e084c137e717ff6818dceaf3ca4f29b0a9",
+    "roster_sha256": "f387e06caa66e6e1cf53f3c382775f825185224a4deb7832eca0288e124bff07",
+    "evidence_archive_payloads": 176,
+    "guarded_transitions": 6,
+    "original35": 35,
+    "original35_obligations": 350,
+    "receipt": "ODCRISJ:ArabBar9:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:902e63e8dea8c7f24013befaf065f046d5a440f4ba13d8cfd750d6f59306e279",
+    "review_archive_sha256": "6cda1f9f1fe527e83f635aa16f53a70ee7997da00c843ced7b74310e9ae82a31",
+    "edition": "7271b88f1ee6e60b85ff2d7522a7024e76a88acf2ff5a5757c4e290c03a0e11b",
+    "bundle": "0fc942e71bd8a7e46010a5701934baecc18e3207db63adafd0583bbabf8a9710",
+    "resource_sha256": "551899c564995d559c3847904cde0ef33b0d6959c2aa14d963a59d9d38bb0f2e",
+    "fields": 844,
+    "objects": 2272,
+    "shared_rules": 584,
+    "components": {
+      "MINE1": "ACCEPT_SCOPED",
+      "O": "ACCEPT_SCOPED",
+      "D": "ACCEPT_SCOPED",
+      "MINE2": "HELD",
+      "MINE3": "HELD"
+    },
+    "groups": {
+      "terminal": 96,
+      "selected": 92,
+      "selected_memberships": 842,
+      "conserved_at_other_appendix": 4,
+      "other_memberships": 112,
+      "other_appendix": "de64cf2674abb67b2f95ecaf7093757660445723414107e8d161089872028021"
+    },
+    "unresolved_declared_alternatives": 3709,
+    "positive_alternatives": 0,
+    "prior_B_compiler_withheld": 4548,
+    "tests": "Eight invalid supplemental identities refused; wrong external pin refused; actual cold 844/2272; 12 parent table rowsets conserved except intended ledger/selection/3 receipts; integrity OK FK0; interrupted transaction resumed; unauthorized-review refusal not rerun at this cut.",
+    "review": "PM composite scoped receipt of prior distinct B and reciprocal evidence, no new independent code or whole-wave review.",
+    "holds": "MINE2 exact appendix successor; MINE3; independent supplemental OD runtime receiving; canonical selection v14 remains R4; supplementary metadata admission_status remains CANDIDATE; full R157 and source/host/provider/replay/retention bindings; logical 0/9; no query, routing or weight grant; protected receiving.",
+    "next": "Consume bank on exact R4 parent via incumbent custodian; independently receive narrow runtime; resolve four existing groups without reconstruction; obtain exact applicable owner decision for native recorded-slot local replay and retention; consume nine already qualified carriers. No physical rebuild."
   }
 }
