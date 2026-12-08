@@ -182,3 +182,66 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
             rt=ConstitutiveRuntime(str(db))
             try:self.assertTrue(rt.verify()['valid'])
             finally:rt.close()
+
+    def test_particular_higher_order_object_is_not_direct_affect(self):
+        """Same own expectation and orientation; different actual relation."""
+        for relation in ('higher_order','direct','abstain'):
+            with self.subTest(relation=relation),TemporaryDirectory() as tmp:
+                root=Path(tmp);db=root/'life.sqlite'
+                old=CourseAffectDependencies().arm(db,False,through=3)[0]
+                eid=old['expectation_ref'];obj=old['id'];calls=[]
+                rt=ConstitutiveRuntime(str(db))
+                owner=ModernDevelopmentOwner(rt,'a',root/'owner.sqlite',sourcefree_attested=True)
+                higher={'expectation_ref':eid,'orientation':'WITHHOLD','object_affect_ref':obj}
+                direct={'expectation_ref':eid,'orientation':'WITHHOLD','object_affect_ref':None}
+                rule=course_policy([{'ref':obj,'orientation':'APPROACH'},higher]);policy_check(rule)
+                class Provider:
+                    def call(self,req):
+                        calls.append(req['mode']);ctx=req['context'];clock=ctx['clock']
+                        if req['mode']=='TERMINAL':return {'retrospective':retro(req),'prospective':None}
+                        appraisal={'offer':'historically_possible_delayed_appraisals','construct':'DELAYED_APPRAISAL',
+                                   'match':{'expectation_ref':eid},'augment':{'appraisal':'MEANING_UNRESOLVED'}}
+                        affect={'offer':'historically_possible_activity_affects','construct':'ACTIVITY_AFFECT',
+                                'match':{'expectation_ref':eid,'object_affect_ref':obj if relation=='higher_order' else None},
+                                'augment':{'affect_name':'unease','personal_sense':'Unease has become significant.',
+                                           'course_orientation':'WITHHOLD'}}
+                        policies=[policy([action('REST')],[appraisal]),
+                                  policy([action('REST')],[affect] if relation!='abstain' else []),rule]
+                        return {'retrospective':None,'prospective':[
+                            event(ctx,'object-'+str(i),clock+i+1,'a',{'a':p}) for i,p in enumerate(policies)]}
+                req={'mode':'BOOTSTRAP','context':owner.context(),'previous':None}
+                bad=course_policy([dict(higher,object_affect_ref='unissued')]);policy_check(bad)
+                before=owner.snapshot()
+                with self.assertRaisesRegex(RecursionRefusal,'GEN_CHECKPOINT_AFFECT_OBJECT_NOT_ISSUED'):
+                    bind_checkpoint_expectation_sources(req,{'prospective':[event(req['context'],'bad',before.clock+1,'a',{'a':bad})]},owner)
+                self.assertEqual(owner.snapshot(),before)
+                for invalid in (False,[],{},''):
+                    with self.assertRaisesRegex(RecursionRefusal,'GEN_COURSE_AFFECT_MATCH'):
+                        policy_check(course_policy([dict(higher,object_affect_ref=invalid)]))
+                g=ModernGeneration(owner,Provider(),root/'batch.sqlite',root/'cycle.json')
+                try:
+                    batch=g.bootstrap();expected='REST' if relation=='higher_order' else 'WAIT'
+                    self.assertEqual([r['objective']['attempt'] for r in batch['records']],['REST','REST',expected])
+                    self.assertTrue(all(r['consequences']['remote_calls_during_event']==0 for r in batch['records']))
+                    affects=[a for e in rt.ledger.actor('a')[1]['expectations'] for a in e.get('affective_organizations',[])]
+                    self.assertEqual(len(affects),1 if relation=='abstain' else 2)
+                    if relation!='abstain':
+                        self.assertEqual(affects[-1]['basis']['object_affect_ref'],obj if relation=='higher_order' else None)
+                        self.assertEqual(affects[-1]['depth'],2 if relation=='higher_order' else 1)
+                    g.finish();g.terminal_handoff();self.assertEqual(calls,['BOOTSTRAP','TERMINAL'])
+                    self.assertTrue(g.engine.verify());self.assertTrue(rt.verify()['valid'])
+                finally:g.close();rt.close()
+                rt=ConstitutiveRuntime(str(db));rt.cue(kind='ordinary_contact',tags=['rest'],description='A sign.',lasting_ticks=4)
+                class Live:
+                    def call(self,req):
+                        p=req['principal_packet']
+                        for match,selected in ((higher,relation=='higher_order'),(direct,relation=='direct')):
+                            ans=ConditionalPolicy({'a':course_policy([match])}).propose('actor_attempt',p)
+                            self_test.assertEqual('practical_option_id' in ans,selected)
+                        return {'policies':{'a':rule}}
+                self_test=self;session=LiveTurnSession(rt,Live(),root/'live.sqlite',sourcefree_attested=True)
+                try:
+                    session.continue_independent()
+                    self.assertEqual(rt.ledger.latest_event()['envelope']['payload']['attempt']['action'],expected)
+                    self.assertTrue(rt.verify()['valid'])
+                finally:session.close();rt.close()
