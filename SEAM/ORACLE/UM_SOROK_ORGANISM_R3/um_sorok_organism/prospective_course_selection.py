@@ -23,9 +23,12 @@ def prospective_course_packet(world,actor,days):
         for q in options:
             o=surviving.get(q['operation'])
             if not o or not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[])):continue
+            from .prospective_course_statement import received_course_history
+            history=received_course_history(world,actor,q['location'],q['source_ref'])
             offered.append({'scope':scope,'option':copy(q),
                             'psychodynamic_status':o.get('psychodynamic_status','NO_RECORDED_OPPOSED_CURRENT'),
-                            'opposed_currents':copy(o.get('opposed_currents',{}))})
+                            'opposed_currents':copy(o.get('opposed_currents',{})),
+                            **({'own_received_course_history':history} if history else {})})
     return {'actor':{'id':actor['id'],'role':actor['role'],'body':copy(actor['body'])},
             'clock':world['clock'],'days':days,'options':offered,
             'no_future_material_support_or_counterpart_assent_inferred':True,

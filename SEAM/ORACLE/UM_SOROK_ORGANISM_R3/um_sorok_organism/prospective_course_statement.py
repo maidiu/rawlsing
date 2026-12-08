@@ -106,3 +106,46 @@ def qualified_course_sign(world,actor,cue,site):
     return (q is not None and q['status']=='PERFORMED' and cue.get('own_course_statement')==q
         and cue.get('description')==description(q) and cue.get('modality')=='visual'
         and cue.get('tags')==['inspect','public_notice','own_course_inquiry'])
+
+
+def received_course_history(world,actor,site,source_ref):
+    """Historical own inspection available for a particular acquired course.
+
+    Exact personal reception, not a world query masquerading as experience.
+    A bounded source-local historical basis need not be currently perceived,
+    consciously recollected, trusted, or the determining reason for choice.
+    """
+    from .artifact_activity import _received_path
+    from .practical_inquiry import notices_present
+    a=actor['id'];now=world['clock'];rows=[]
+    if world['positions'].get(a)!=site:return []
+    for c in world.get('cues',[]):
+        t=c.get('clock');ref=c.get('public_notice_ref')
+        if (type(t) is not int or not 0<=now-t<=30 or c.get('location')!=site
+            or c.get('private_to')!=a or c.get('source_actor')!=a or c.get('kind')!='performed_inspect'
+            or c.get('modality')!='visual' or c.get('tags')!=['inspect','public_notice','own_course_inquiry']
+            or 'own_course_statement' not in c or not _received_path(actor,c['id'],'INSPECT')):continue
+        paths=[p for p in actor['evidence_paths'] if c['id'] in p.get('received_cue_refs',[]) and p.get('own_action')=='INSPECT']
+        path,=paths
+        parts=[p for p in actor['participation_history'] if p.get('actor')==a and p.get('event_ref')==path['event']
+            and p.get('experience_ref')==path['experience_ref'] and p.get('own_attempted_operation')=='INSPECT'
+            and p.get('own_status')=='PERFORMED' and p.get('experienced_clock')==t and c['id'] in p.get('received_cue_refs',[])]
+        if len(parts)!=1 or parts[0]['id']!=stable_id('participation',{'actor':a,'event':path['event'],'experience':path['experience_ref'],'operation':'INSPECT'}):continue
+        events=[e for e in world['public_history'] if e.get('actor')==a and e.get('clock')==t and e.get('action')=='INSPECT'
+            and e.get('status')=='PERFORMED' and e.get('outcome')=='OWN_COURSE_STATEMENT_INSPECTED'
+            and e.get('inspected_public_notice_ref')==ref and e.get('primary_occurrence_cue_ref')==c['id']]
+        notices=[n for n in notices_present(world,site,t-1) if n['id']==ref]
+        if len(events)!=1 or len(notices)!=1:continue
+        q=inspect_own_courses(world,actor,site,notices[0],at=t-1)
+        if (q is None or q['status']!='PERFORMED' or q!=c['own_course_statement'] or c.get('description')!=description(q)
+            or path['event']!=stable_id('objective',{'world':world['id'],'summary':{**events[0],'own_course_statement_analyst_only':q}})):continue
+        for item in q['courses']:
+            if item['source_ref']!=source_ref:continue
+            rows.append({'statement_cue_ref':c['id'],'statement_event_ref':path['event'],
+                'statement_experience_ref':path['experience_ref'],'statement_participation_ref':parts[0]['id'],
+                'inspected_at_clock':t,'course':copy(item),'not_current_perception_or_motive':True})
+    # Repeated inspection of one settled course does not create more courses.
+    unique={}
+    for r in sorted(rows,key=lambda q:(q['inspected_at_clock'],q['statement_cue_ref'])):
+        unique[r['course']['elected_course_ref']]=r
+    return sorted(unique.values(),key=lambda q:(q['course']['end_clock'],q['course']['elected_course_ref']))[-8:]
