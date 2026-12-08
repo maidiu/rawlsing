@@ -1,0 +1,28 @@
+name: SRC06 exact public parent recovery
+on:
+  push:
+    branches: ['golddust/src06-browser-b-exact-entrance-r1']
+permissions:
+  contents: read
+jobs:
+  exact-parent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f12c84d3ecff502a35aeb8dcba1692527fef9b8b
+          fetch-depth: 1
+      - name: Exact historical config only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 1924499ef52403a0f331b8aff9b7c7eff99bf1e2
+          mkdir -p "$RUNNER_TEMP/src06"
+          git show 1924499ef52403a0f331b8aff9b7c7eff99bf1e2:rawlsing_next/source_configuration/data/SRC06/source.config.json > "$RUNNER_TEMP/src06/SRC06.parent.json"
+          echo "41537ccb3c61bac057fd5c462ec2562de20988465f92a1d317f2ce01046e5114  $RUNNER_TEMP/src06/SRC06.parent.json" | sha256sum -c -
+      - uses: actions/upload-artifact@v4
+        with:
+          name: src06-exact-public-parent
+          path: ${{ runner.temp }}/src06
+          retention-days: 3
