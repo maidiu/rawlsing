@@ -1158,6 +1158,58 @@ def expand_live_situated_rosters(packet, banks):
     return restored
 
 
+def compile_live_peer_rosters(peers):
+    """Reuse the same-call codec inside each peer's independent roster."""
+    if type(peers) is not dict:raise ValueError("LIVE_PEER_ROSTER_SHAPE")
+    projected=copy(peers);banks={};count=0
+    for aid,peer in projected.items():
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or _situated_reserved(peer)):
+            continue
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]}}
+        n=_compile_situated_actor(wrapper)
+        if n:
+            banks[aid]={"bank":wrapper.get("situated_wire_values",[]),
+                        "roster_digest":digest({"actor":aid,"candidate_actions":peers[aid]["candidate_actions"]})}
+            count+=n
+    if count and canonical(expand_live_peer_rosters(projected,banks))!=canonical(peers):
+        raise ValueError("LIVE_PEER_ROSTER_NOT_REVERSIBLE")
+    return (projected,banks,count) if count else (peers,{},0)
+
+
+def expand_live_peer_rosters(peers,banks):
+    if type(peers) is not dict or type(banks) is not dict or set(banks)-set(peers):
+        raise ValueError("LIVE_PEER_ROSTER_SCOPE")
+    restored=copy(peers)
+    for aid,entry in banks.items():
+        peer=restored[aid]
+        if (type(aid) is not str or type(peer) is not dict or
+                peer.get("actor",{}).get("id")!=aid or
+                not isinstance(peer.get("candidate_actions"),list) or
+                type(entry) is not dict or set(entry)!={"bank","roster_digest"} or
+                type(entry["bank"]) is not list or type(entry["roster_digest"]) is not str):
+            raise ValueError("LIVE_PEER_ROSTER_BINDING")
+        wrapper={"current_situated":{"candidate_actions":peer["candidate_actions"]},
+                 "situated_wire_values":copy(entry["bank"])}
+        _expand_checkpoint_situated_references({"checkpoint_situated_references":True,
+              "context":{"actor_contexts":{aid:wrapper}}})
+        if (_situated_reserved(peer) or digest({"actor":aid,"candidate_actions":peer["candidate_actions"]})
+                !=entry["roster_digest"]):raise ValueError("LIVE_PEER_ROSTER_DIGEST")
+    return restored
+
+
+_LIVE_PEER_ROSTER_RULES = (
+    "\nPEER-LOCAL EXACT ROSTERS: peer_situated_rosters is indexed by actor ID; "
+    "only the matching peer_tips entry's candidate_actions can use that entry's "
+    "bank. Resolve its $situated_value fields and $option_pressures using the "
+    "same enclosing-action rules above. roster_digest is transport integrity "
+    "metadata, not content or an instruction to retrieve anything. Unlisted "
+    "peers are unchanged. No bank confers principal access, common knowledge, "
+    "actual assent, future choice, or an additional psychological possibility."
+)
+
+
 def expand_checkpoint_wire_request(wire):
     """Exact inverse for transport qualification; never alters native access."""
     if type(wire) is not dict or set(wire)-{"mode","context","previous","checkpoint_context_references","checkpoint_situated_references"}:
