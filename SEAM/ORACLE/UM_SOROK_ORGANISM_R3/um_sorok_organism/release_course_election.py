@@ -60,13 +60,19 @@ def company_course_options(world,actor,days):
     return _course_options(world,actor,days)
 
 
+def ordinary_own_course_options(world,actor,days):
+    """Own acquired nonjoint activities can spend ordinary, not released, time."""
+    if type(days) is not int or not 1<=days<=30:raise ValueError('RELEASE_ELECTION_HORIZON')
+    return _course_options(world,actor,days,ordinary_own=True)
+
+
 def _known_company(process):
     if process.get('coactivity_group'):return sorted(set(process['coactivity_group'])-{process['actor']})
     if process.get('coactivity_partner'):return [process['coactivity_partner']]
     return []
 
 
-def _course_options(world,actor,days,*,received=None):
+def _course_options(world,actor,days,*,received=None,ordinary_own=False):
     now=world['clock'];aid=actor['id'];site=world['positions'].get(aid)
     out=[]
     for ref,source in sorted(world.get('routine_source_registry',{}).items()):
@@ -74,7 +80,8 @@ def _course_options(world,actor,days,*,received=None):
                 or source.get('location')!=site or not source['from_clock']<=now<now+days<=source['through_clock']):continue
         p=source['process'];kind=p['kind'];op=source['operation']
         company=_known_company(p)
-        if received is None and not company:continue
+        if received is None and not ordinary_own and not company:continue
+        if ordinary_own and company:continue
         if kind not in (REST_RECOVERY_KIND,'QUALIFIED_WAGE_LABOR','QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE','QUALIFIED_MATERIAL_FEEDING'):continue
         if company:
             if kind!='QUALIFIED_ROUTINE_PRACTICE' or p.get('mode') not in ('RECIPROCAL_COMPONENT_PRACTICE','PLURAL_COMPONENT_PRACTICE') or op!='SING':continue
@@ -90,7 +97,9 @@ def _course_options(world,actor,days,*,received=None):
                 statement_event_ref=received['event_ref'],statement_experience_ref=received['experience_ref'],
                 statement_participation_ref=received['participation_ref'],statement_basis_status='OWN_HISTORICAL_RECEIPT_NOT_PRESENT_PERCEPTION')
         if company:q.update(known_company_refs=company,company_basis_status='OWN_ACQUIRED_COMPANY_NOT_COUNTERPART_ASSENT')
-        q['option_id']=stable_id('prospective_release_course' if received is not None else 'prospective_company_course',q);out.append(q)
+        if ordinary_own:q['ordinary_own_basis_status']='OWN_ACQUIRED_NONJOINT_NOT_FUTURE_SUPPORT'
+        prefix='prospective_ordinary_own_course' if ordinary_own else 'prospective_release_course' if received is not None else 'prospective_company_course'
+        q['option_id']=stable_id(prefix,q);out.append(q)
     return out
 
 
@@ -103,10 +112,15 @@ def resolve_company_course_election(world,actor,days,selected_ids):
     return _resolve(world,actor,days,selected_ids,release=False)
 
 
-def _resolve(world,actor,days,selected_ids,*,release):
+def resolve_ordinary_own_course_election(world,actor,days,selected_ids):
+    return _resolve(world,actor,days,selected_ids,release=False,ordinary_own=True)
+
+
+def _resolve(world,actor,days,selected_ids,*,release,ordinary_own=False):
     from .released_care_time import course_slot
     if type(selected_ids) is not list or len(selected_ids)>8 or any(type(x) is not str for x in selected_ids) or len(set(selected_ids))!=len(selected_ids):raise ValueError('RELEASE_ELECTION_INVALID_SELECTION')
-    available={q['option_id']:q for q in (release_course_options(world,actor,days) if release else company_course_options(world,actor,days))}
+    options=ordinary_own_course_options(world,actor,days) if ordinary_own else release_course_options(world,actor,days) if release else company_course_options(world,actor,days)
+    available={q['option_id']:q for q in options}
     if any(x not in available for x in selected_ids):raise ValueError('RELEASE_ELECTION_UNAVAILABLE_OPTION')
     out=[];slots=set()
     for ref in selected_ids:
@@ -114,6 +128,7 @@ def _resolve(world,actor,days,selected_ids,*,release):
         if slot in slots:raise ValueError('RELEASE_ELECTION_DUPLICATE_COURSE_SLOT')
         slots.add(slot);p.update(routine_window_application='SITUATED_CONDITIONAL_ROUTINE')
         if release:p.update(contingent_on_guardian_release=True,release_course_option_ref=ref)
+        elif ordinary_own:p['ordinary_own_course_option_ref']=ref
         else:p['company_course_option_ref']=ref
         out.append(p)
     return out
@@ -134,6 +149,34 @@ def qualify_company_course_election(world,actors,days,process):
     expected=resolve_company_course_election(world,actors[aid],days,[ref])
     if expected!=[process]:raise ValueError('COMPANY_ELECTION_PROCESS_DIVERGENCE')
     return next(q for q in company_course_options(world,actors[aid],days) if q['option_id']==ref)
+
+
+def qualify_ordinary_own_course_election(world,actors,days,process):
+    aid=process['actor'];ref=process['ordinary_own_course_option_ref']
+    if aid not in actors:raise ValueError('ORDINARY_OWN_ELECTION_UNKNOWN_ACTOR')
+    if resolve_ordinary_own_course_election(world,actors[aid],days,[ref])!=[process]:
+        raise ValueError('ORDINARY_OWN_ELECTION_PROCESS_DIVERGENCE')
+    return next(q for q in ordinary_own_course_options(world,actors[aid],days) if q['option_id']==ref)
+
+
+def validate_ordinary_own_election(world,process,start,days):
+    q=process.get('ordinary_own_course_election_basis');ref=process.get('ordinary_own_course_option_ref')
+    if q is None and ref is None:return
+    def fail():raise ValueError('ORDINARY_OWN_ELECTION_HISTORICAL_BASIS_DIVERGENCE')
+    if type(q) is not dict or q.get('option_id')!=ref or ref!=stable_id('prospective_ordinary_own_course',{k:v for k,v in q.items() if k!='option_id'}):fail()
+    source=world.get('routine_source_registry',{}).get(process['source_ref'],{});original=source.get('process',{})
+    revs=[r for r in source.get('revisions',[]) if r['clock']<=start];dose=revs[-1]['effective_dose'] if revs else original
+    if (source.get('evidence_class')!=LIVED_CLASS or not source['from_clock']<=start<start+days<=source['through_clock']
+        or (q.get('actor'),q.get('location'),q.get('source_ref'),q.get('kind'),q.get('start_clock'),q.get('days'))!=(process['actor'],process['location'],process['source_ref'],process['kind'],start,days)
+        or q.get('operation')!=source.get('operation') or q.get('project_ref')!=original.get('routine_project_ref') or _known_company(original)
+        or q.get('ordinary_own_basis_status')!='OWN_ACQUIRED_NONJOINT_NOT_FUTURE_SUPPORT'
+        or q.get('future_release_and_material_success_not_guaranteed') is not True or (revs and dose['state']!='ACTIVE')
+        or (q.get('hours_per_active_day'),q.get('provisional_exposure_fraction'))!=(dose['hours_per_active_day'],dose['provisional_exposure_fraction'])
+        or process.get('routine_revision_ref')!=(revs[-1]['id'] if revs else None)
+        or process.get('contingent_on_guardian_release') or process.get('release_course_option_ref') or process.get('company_course_option_ref')):fail()
+    if process.get('aggregate_work_capacity'):
+        if process['hours_per_active_day']*process['provisional_exposure_fraction']>q['hours_per_active_day']*q['provisional_exposure_fraction']:fail()
+    elif (process['hours_per_active_day'],process['provisional_exposure_fraction'])!=(q['hours_per_active_day'],q['provisional_exposure_fraction']):fail()
 
 
 def validate_company_election(world,process,start,days):

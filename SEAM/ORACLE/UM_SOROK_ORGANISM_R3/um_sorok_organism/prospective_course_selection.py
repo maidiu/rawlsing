@@ -7,7 +7,8 @@ choice; the existing period owner alone settles material support.
 from .types import copy, stable_id, digest
 from .constitution import actor_access, materialize, compose
 from .release_course_election import (release_course_options, company_course_options,
-    resolve_release_course_election, resolve_company_course_election)
+    resolve_release_course_election, resolve_company_course_election,
+    ordinary_own_course_options, resolve_ordinary_own_course_election)
 from .released_care_time import course_slot
 from .semantics import HeuristicSemanticProvider
 
@@ -19,7 +20,8 @@ def prospective_course_packet(world,actor,days):
     surviving={o['action']:o for o in situated.candidate_actions}
     offered=[]
     for scope,options in [('RELEASE',release_course_options(world,actor,days)),
-                          ('ORDINARY_COMPANY',company_course_options(world,actor,days))]:
+                          ('ORDINARY_COMPANY',company_course_options(world,actor,days)),
+                          ('ORDINARY_OWN',ordinary_own_course_options(world,actor,days))]:
         for q in options:
             o=surviving.get(q['operation'])
             if not o or not any(p['project_id']==q['project_ref'] for p in o.get('project_courses',[])):continue
@@ -52,7 +54,8 @@ def elect_prospective_courses(world,actor,days,semantic):
     rows=[];slots=set();sources=set()
     for ref in selected:
         q=available[ref]
-        resolver=resolve_release_course_election if q['scope']=='RELEASE' else resolve_company_course_election
+        resolver={'RELEASE':resolve_release_course_election,'ORDINARY_COMPANY':resolve_company_course_election,
+                  'ORDINARY_OWN':resolve_ordinary_own_course_election}[q['scope']]
         row,=resolver(world,actor,days,[ref]);slot=course_slot(row)
         if slot in slots or row['source_ref'] in sources:raise ValueError('PROSPECTIVE_DUPLICATE_COURSE')
         slots.add(slot);sources.add(row['source_ref']);rows.append(row)
@@ -73,7 +76,7 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
         # It cannot supply a policy-issued course for the electing actor.
         issued_sources={q['option']['source_ref'] for q in receipt['issued_options']}
         # Also reject externally supplied eligible but inhibited course sources.
-        issued_sources.update(q['source_ref'] for q in release_course_options(world,actors[aid],days)+company_course_options(world,actors[aid],days))
+        issued_sources.update(q['source_ref'] for q in release_course_options(world,actors[aid],days)+company_course_options(world,actors[aid],days)+ordinary_own_course_options(world,actors[aid],days))
         if any(p['actor']==aid and p['source_ref'] in issued_sources for p in rows):raise ValueError('PROSPECTIVE_BASELINE_DUPLICATES_POLICY_DOMAIN')
         for p in chosen:
             if p['source_ref'] in sources:raise ValueError('PROSPECTIVE_DUPLICATE_SOURCE')
@@ -115,7 +118,7 @@ def settle_policy_elections(world,period,receipts):
             if holds:
                 k,p=holds[0];row.update(status='ELECTED_BUT_WITHHELD',withheld_family=k,withheld_digest=digest(p))
             else:
-                p=matches[0];field='release_course_option_ref' if off['scope']=='RELEASE' else 'company_course_option_ref'
+                p=matches[0];field={'RELEASE':'release_course_option_ref','ORDINARY_COMPANY':'company_course_option_ref','ORDINARY_OWN':'ordinary_own_course_option_ref'}[off['scope']]
                 if p.get(field)!=ref:raise ValueError('PROSPECTIVE_SETTLEMENT_OPTION_MISMATCH')
                 hours=Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*receipt['days']
                 row.update(status='ELECTED_AND_ALLOCATED',effective_modeled_hours=float(hours),settled_process_digest=digest(p))
