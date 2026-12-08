@@ -775,7 +775,7 @@ def resolve_notice_context(world,actors,location,requirements):
     """
     from .types import digest
     from .material_objects import material_objects_present,ordinary_surface
-    from .ordinary_occasions import charters,drop_in_publication,DROP_IN_POLICY
+    from .ordinary_occasions import charters,drop_in_publication,active_drop_in_ref,drop_in_window,DROP_IN_SERIES_POLICY
     from .world import site_environment_at
     from .organism import eligible
     from .material_conjunction import evaluate_material_conjunction
@@ -805,12 +805,14 @@ def resolve_notice_context(world,actors,location,requirements):
                     'operation':q['operation'],'actor_ref':q['actor_ref']}
         elif kind=='ACTIVE_PUBLIC_DROP_IN':
             p=charters(world).get(q['program_ref'])
-            if p is not None and p['policy']==DROP_IN_POLICY and p['site']==location and (
-                    p['activity']==q['activity'] and p['start']<=now<p['end']):
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if ref is not None and p['site']==location and p['activity']==q['activity']:
                 notice=drop_in_publication(world,p,now)
                 if notice is not None:
                     basis={'program_ref':p['id'],'charter_digest':digest(p),'notice_ref':notice['id'],
-                        'notice_digest':digest(notice),'not_actual_attendance':True}
+                        'notice_digest':digest(notice),'not_actual_attendance':True,
+                        **({'active_window_ref':ref,'active_window':list(drop_in_window(p,ref))}
+                           if p['policy']==DROP_IN_SERIES_POLICY else {})}
         elif kind=='CURRENT_ENVIRONMENT':
             env=site_environment_at(world,location,now)
             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
