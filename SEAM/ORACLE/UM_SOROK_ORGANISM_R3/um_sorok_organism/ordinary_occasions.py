@@ -286,3 +286,55 @@ def occasion_alternatives(world,actor,access,option):
             row['occasion_terms']=terms
             out.append(row)
     return out[:24]
+
+
+def _own_performed(world,actor,row):
+    from .artifact_activity import _received_path
+    events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
+    return (row['actor']==actor['id'] and len(events)==1 and
+            _received_path(actor,events[0].get('primary_occurrence_cue_ref'),row['operation']))
+
+
+def preproject_occasion_alternatives(world,actor,access,operation):
+    """First possible ordinary participation without a preinstalled project.
+
+    Exact addressed signs or personally enacted conduct qualify this course;
+    global reservations, other histories and institutional rosters are not
+    projected. An option is neither a motive nor independent world settlement.
+    """
+    from .organism import eligible
+    a=actor['id'];now=world['clock'];loc=access.location
+    if (operation not in (OPERATIONS-{OFFER})|ACTIVITIES or a!=access.actor
+            or access.world_clock!=now or world['positions'].get(a)!=loc
+            or not eligible(actor['body'],operation)[0]):return []
+    ps,offers,accepted,closed,acts=history(world)
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    out=[]
+    for ref,o in sorted(offers.items()):
+        if ref in closed or a not in (o['actor'],o['other']):continue
+        inviter=a==o['actor'];other=o['other'] if inviter else o['actor'];p=ps[o['program']]
+        agreement=accepted.get(ref)
+        own_invitation=inviter and _own_performed(world,actor,o)
+        received_invitation=not inviter and _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer')
+        own_acceptance=agreement and not inviter and _own_performed(world,actor,agreement)
+        received_acceptance=agreement and own_invitation and _received(world,actor,access,agreement,'occasion_response_cue_ref','addressed_ordinary_occasion_response')
+        known_agreement=own_acceptance or received_acceptance
+        target=None;basis=None
+        if (operation in (ACCEPT,DECLINE) and received_invitation and not agreement
+                and other in present and loc==p['site'] and now<o['start']):
+            target=other;basis='PERSONALLY_RECEIVED_INVITATION'
+        elif operation==CANCEL and (own_invitation or known_agreement) and now<o['end']:
+            basis='OWN_INVITATION_OR_KNOWN_AGREEMENT'
+        elif (operation==p['activity'] and known_agreement and loc==p['site']
+                and o['start']<=now<o['end'] and a not in acts.get(ref,{})):
+            basis='OWN_PERFORMED_ACCEPTANCE' if own_acceptance else 'PERSONALLY_RECEIVED_ACCEPTANCE'
+        if basis is None:continue
+        out.append({'option_id':stable_id('preproject_occasion_option',{'actor':a,'clock':now,'operation':operation,'offer':ref,'basis':basis}),
+            'actor':a,'as_of_clock':now,'operation':operation,'project_id':None,
+            'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION',
+            'binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
+            'occasion_basis':basis,'occasion_terms':{k:o[k] for k in ('activity','start','end')},
+            'world_request':{'operation':operation,'addressed_party_ref':target,'material_object_ref':ref},
+            'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
+            'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
+    return out[:24]
