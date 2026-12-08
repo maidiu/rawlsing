@@ -107,7 +107,40 @@ def release_time_use_history(world):
                 if (source.get('evidence_class')!=LIVED_CLASS or len(actual)!=1 or actual[0]['id'] not in period.get('rest_recovery_refs',[])
                         or actual[0]['id']!=stable_id('period_rest_recovery',{'allocation':alloc['id'],'source':ref})
                         or (actual[0]['actor'],actual[0]['location'],actual[0]['start_clock'],actual[0]['end_clock'],actual[0]['modeled_hours'])!=(a,p['location'],start,end,q['explicit_course_hours'])):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+                _validate_recovery_pool(alloc,period,a)
             else:raise ValueError('GUARDIAN_TIME_USE_COURSE_SCOPE')
             if q['id'] in out:raise ValueError('GUARDIAN_TIME_USE_DUPLICATE')
             out[q['id']]=q
     return out
+
+
+
+def _validate_recovery_pool(alloc,period,actor):
+    """Reconstruct the incumbent bounded end-of-period recovery, not new energy."""
+    from .routine_sources import REST_RECOVERY_KIND
+    from .material_provisioning import _allocate,UNIT
+    from decimal import ROUND_DOWN
+    start=period['start'];end=period['end'];procs=[p for p in period['processes'] if p['kind']==REST_RECOVERY_KIND and p['actor']==actor]
+    rows=[r for r in alloc.get('rest_recovery_periods',[]) if r['actor']==actor]
+    reserves=[r for r in alloc['simultaneous_body_reserves'] if r['actor']==actor]
+    if not rows or len(rows)!=len(procs) or len(reserves)>1:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+    before=Decimal(str(reserves[0]['rest_after'] if reserves else rows[0]['rest_before_recovery']))
+    if not 0<=before<=1:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+    claims=[];expected={}
+    for p in procs:
+        ref=stable_id('period_rest_recovery',{'allocation':alloc['id'],'source':p['source_ref']})
+        hours=Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*(end-start)
+        nominal=(hours*Decimal('0.0015')).quantize(UNIT,rounding=ROUND_DOWN)
+        if ref in expected:raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+        claims.append({'id':ref,'requested_units':str(nominal)});expected[ref]=(p,hours,nominal)
+    amounts={r['id']:v for r,v in _allocate((Decimal(1)-before).quantize(UNIT,rounding=ROUND_DOWN),claims)}
+    final=before+sum(amounts.values(),Decimal(0))
+    if {r['id'] for r in rows}!=set(expected) or len({r['id'] for r in rows})!=len(rows):raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
+    for r in rows:
+        p,hours,nominal=expected[r['id']];actual=amounts.get(r['id'],Decimal(0))
+        if (r['id'] not in period.get('rest_recovery_refs',[]) or r['source_ref']!=p['source_ref'] or r['location']!=p['location']
+                or (r['start_clock'],r['end_clock'],r['modeled_hours'])!=(start,end,float(hours))
+                or (r['nominal_rest_recovery_model'],r['actual_rest_recovery_model'],r['unused_recovery_headroom_limited'])!=(float(nominal),float(actual),float(nominal-actual))
+                or (r['rest_before_recovery'],r['rest_after_recovery'])!=(float(before),float(final))
+                or r['prior_reserve_receipt_ref']!=(reserves[0]['id'] if reserves else None)):
+            raise ValueError('GUARDIAN_TIME_USE_ACTUAL_RECOVERY')
