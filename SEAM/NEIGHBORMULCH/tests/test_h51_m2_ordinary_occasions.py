@@ -106,6 +106,9 @@ class OrdinaryOccasions(unittest.TestCase):
                 self.assertEqual(do(r,'neighbor',DECLINE,'father',o)['status'],'PERFORMED')
                 q=invite(r,'neighbor','father',window_request('song',18,22))
                 self.assertEqual(do(r,'father',ACCEPT,'neighbor',q)['status'],'PERFORMED')
+                conflict=invite(r,'mother','neighbor',window_request('song',19,24))
+                self.assertEqual(do(r,'neighbor',ACCEPT,'mother',conflict)['status'],'BLOCKED')
+                self.assertEqual(do(r,'mother',CANCEL,obj=conflict)['status'],'PERFORMED')
                 z=invite(r,'mother','neighbor',window_request('song',23,27))
                 self.assertEqual(do(r,'neighbor',ACCEPT,'mother',z)['status'],'PERFORMED')
                 w=r.ledger.world()[1]
@@ -129,6 +132,23 @@ class OrdinaryOccasions(unittest.TestCase):
                 with self.assertRaises(ValueError):history(bad)
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+    def test_flexible_capacity_is_simultaneous_not_total_intersections(self):
+        from um_sorok_organism.ordinary_occasions import _reserved,FLEX_POLICY,available_window_requests,offer_terms
+        w,_=fixture();p=w['ordinary_occasion_charters']['song'];p.update(policy=FLEX_POLICY,places=2,start=10,end=30)
+        def offer(actor,other,start,end):return {'actor':actor,'other':other,'start':start,'end':end,'program':'song'}
+        old={'one':offer('a','b',12,16),'two':offer('c','d',16,20)};accepted=dict.fromkeys(old,True)
+        proposed=offer('e','f',14,18)
+        self.assertFalse(_reserved(p,proposed,old,accepted,{},1))
+        old['two']['start']=15
+        self.assertTrue(_reserved(p,proposed,old,accepted,{},1))
+        self.assertFalse(_reserved(p,proposed,old,accepted,{'two':True},1))
+        self.assertTrue(_reserved(p,offer('a','f',14,18),old,accepted,{},1))
+        refs=available_window_requests(p,15,[[17,22],[False,22],[17,31]])
+        terms=[offer_terms({'song':p},ref)[1:] for ref in refs]
+        self.assertIn((17,22),terms);self.assertGreater(len(terms),1)
+        self.assertTrue(all(17<=start<end<=30 for start,end in terms))
+        self.assertEqual(available_window_requests(p,29),[])
 
     def test_institutional_closure_blocks_participation_not_prior_agreement(self):
         from um_sorok_organism.institutional_lifecycle import POLICY as LIFE_POLICY
