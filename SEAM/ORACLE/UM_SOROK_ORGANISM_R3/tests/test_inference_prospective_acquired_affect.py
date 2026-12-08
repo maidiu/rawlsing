@@ -245,3 +245,33 @@ class ProspectiveAcquiredAffect(unittest.TestCase):
                     self.assertEqual(rt.ledger.latest_event()['envelope']['payload']['attempt']['action'],expected)
                     self.assertTrue(rt.verify()['valid'])
                 finally:session.close();rt.close()
+
+    def test_native_multilingual_checkpoint_read_digest_and_reuse(self):
+        from um_sorok_organism.types import adult,blank_world
+        from um_sorok_organism.inference_handoffs import (
+            compile_checkpoint_context_references,expand_checkpoint_wire_request)
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);rt=ConstitutiveRuntime(str(root/'life.db'))
+            a=adult('a','A');a['projects']=[{'id':'rest','object':'repos après le travail — راحة',
+                        'means':['REST'],'priority':.7,'status':'active'}]
+            rt.ledger.initialize(blank_world(),[a]);o=ModernDevelopmentOwner(rt,'a',root/'owner.db',sourcefree_attested=True)
+            try:
+                before=o.snapshot()
+                reads=[{'kind':'ACTOR_DOMAIN','actor':'a','domain':'projects'},
+                       {'kind':'ACTOR_DOMAIN_SELECT','actor':'a','domain':'projects',
+                        'equals':{'id':'rest'},'contains':{},'offset':0,'limit':1}]
+                req={'mode':'BOOTSTRAP','context':o.context(reads),'previous':None}
+                value=req['context']['selected_exact_analytic_reads'][0]['value']
+                self.assertNotEqual(digest(value),checkpoint_digest(value))
+                wire=compile_checkpoint_context_references(req)
+                self.assertTrue(wire['checkpoint_context_references'])
+                self.assertEqual(expand_checkpoint_wire_request(wire),req)
+                self.assertEqual(expand_checkpoint_wire_request(req),req)
+                bad=deepcopy(wire);bad['context']['actor_contexts']['a']['projects'][0]['object']='altered'
+                with self.assertRaisesRegex(ValueError,'CHECKPOINT_CONTEXT_VALUE_DIGEST'):
+                    expand_checkpoint_wire_request(bad)
+                bad=deepcopy(req);bad['context']['selected_exact_analytic_reads'][0]['value_digest']=digest(value)
+                with self.assertRaisesRegex(ValueError,'CHECKPOINT_CONTEXT_READ_DIGEST'):
+                    expand_checkpoint_wire_request(bad)
+                self.assertEqual(o.snapshot(),before);self.assertTrue(rt.verify()['valid'])
+            finally:o.close();rt.close()
