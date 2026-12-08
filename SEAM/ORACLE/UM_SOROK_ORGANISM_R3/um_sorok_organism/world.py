@@ -849,6 +849,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     future_care_obligation_ref=None
     actual_meeting_ref=None
     inspected_public_notice=None
+    inspected_occasion_terms=None
     own_wage_statement=None
     inspected_material_object=None
     worked_material_object=None
@@ -1487,7 +1488,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             if own_wage_statement is not None:
                 status=own_wage_statement['status'];output=own_wage_statement['outcome']
                 if status!='PERFORMED':inspected_public_notice=None
-            else:output='PUBLIC_NOTICE_INSPECTED' 
+            else:
+                output='PUBLIC_NOTICE_INSPECTED'
+                from .ordinary_occasions import posted_occasion
+                advertised=posted_occasion(world,inspected_public_notice)
+                if advertised is not None:inspected_occasion_terms=copy(advertised[1])
         else:
             objects=[obj for obj in material_objects_present(world,loc)
                      if obj['id']==attempt.object_ref]
@@ -1709,6 +1714,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 'public_text','PUBLIC_NOTICE_WITHOUT_TEXT'),
             source_actor=aid)
         sign['public_notice_ref']=inspected_public_notice['id']
+        if inspected_occasion_terms is not None:sign['public_occasion_terms']=inspected_occasion_terms
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
