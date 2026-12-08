@@ -1,0 +1,3 @@
+# SUPERSEDED — INFERENCE ECONOMY HOME R1
+
+The principal's December 7 direction requires LIVE-GEN and INFERENCE ECONOMY to ground in one shared constitution. **Read [LIVE-GENFERENCE ECONOMY HOME R2](../LIVE_GENFERENCE_ECONOMY/00_LIVE_GENFERENCE_ECONOMY_HOME.md) first.** The [hostile review and disposition](../LIVE_GENFERENCE_ECONOMY/01_HOSTILE_REVIEW_AND_R2_DISPOSITION.md) preserves R1's defects. [Original immutable R1](https://github.com/maidiu/rawlsing/blob/cae0f28500fe21bbf5ff02d46fe1977eeaf6abf7/SOROK_PRODUCT_CONTROL_ROOM/INFERENCE_ECONOMY/00_INFERENCE_ECONOMY_HOME.md) remains historical evidence. This redirect is not a second HOME or protected receiving. No implementation or owner grant.
