@@ -1,5 +1,7 @@
 # SOROK PROGRAMMA — O-INDEX LIVE RECEIVING START_HERE
 
+**Discussion-resolution conservation:** the same [machine programme](CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json) now contains `discussion_resolution_conservation_20261208`: concrete counterexamples, originary care-world differentiation, implicit induction, contradictory identification, cultural appropriation, event/peer-audience push-pull, curiosity/fear associative swarm, opacity, qualified economy and theoretical distinctions. Developed articulation, not a verbatim transcript or empirical law. All earlier contents retained.
+
 ## NAHAG conservation intensification — user-authorized 2026-12-08
 
 [Existing machine programme](CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json) now explicitly carries originary constitution (qualified PYAT constraints, disciplined fictional extrapolation, independent parent/caregiver histories, prenatal bodily and actual earliest inhabited formation), constitutive compression (historically fertile occasions against actual aggregate life), and the entire reciprocal developmental circuit (ordinary life, multiactor recruitment, positive determination, received impression, associative reorganization, self-reception, subsequent life). See `conservation_intensification_20261208` in the same round. No new criterion, grade, owner, trial, or parallel estate. Source/owner and MINE-A native receiving remain distinct; construction continues. Prior programme and original synthesis retained.
