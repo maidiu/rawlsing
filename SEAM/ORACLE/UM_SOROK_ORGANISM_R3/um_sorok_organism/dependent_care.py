@@ -8,6 +8,7 @@ The world and existing period owner settle conduct and expenditure separately.
 from .types import stable_id,digest,GRADE,copy
 
 POLICY='SOURCEFREE_FINITE_DEPENDENT_CARE_R1'
+SUPPLEMENTAL_POLICY='SOURCEFREE_SUBSTITUTABLE_GUARDIAN_CARE_R1'
 OPERATIONS=frozenset(('OFFER_DEPENDENT_CARE','ACCEPT_DEPENDENT_CARE',
     'DECLINE_DEPENDENT_CARE','END_DEPENDENT_CARE'))
 
@@ -29,6 +30,18 @@ def programs(world):
                 raise ValueError('DEPENDENT_CARE_INVALID_'+field.upper())
         if 'renewal_window' in p and (type(p['renewal_window']) is not int or not 1<=p['renewal_window']<=p['duration']):
             raise ValueError('DEPENDENT_CARE_INVALID_RENEWAL_WINDOW')
+        if 'supplemental_guardian_care' in p:
+            m=p['supplemental_guardian_care']
+            if (type(m) is not dict or set(m)!={'policy','pairs'} or m['policy']!=SUPPLEMENTAL_POLICY
+                    or type(m['pairs']) is not list or not 1<=len(m['pairs'])<=64):raise ValueError('DEPENDENT_CARE_INVALID_SUPPLEMENTAL_POLICY')
+            seen=set()
+            for pair in m['pairs']:
+                if (type(pair) is not dict or set(pair)!={'guardian','child'} or any(type(v) is not str or v not in world['positions'] for v in pair.values())):
+                    raise ValueError('DEPENDENT_CARE_INVALID_SUPPLEMENTAL_PAIR')
+                key=(pair['guardian'],pair['child']);base=_base(world,pair['child'])
+                if key in seen or base is None or pair['guardian'] not in base['caregivers']:
+                    raise ValueError('DEPENDENT_CARE_INVALID_SUPPLEMENTAL_PAIR')
+                seen.add(key)
         from .care_compensation import contract as care_compensation_contract
         care_compensation_contract(world,p)
         sites.add(p['site'])
@@ -299,3 +312,54 @@ def received_care_offer_alternatives(world,actor,access,operation):
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
             'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
+
+
+
+def plan_guardian_care_release(world,allocation,reserve):
+    """Only declared substitutable care hours, not all relational caregiving.
+
+    A delegated caregiver's *supported* aggregate labor can displace a
+    bounded guardian demand for the same child and site. No invented daily
+    sequence, no release from authority alone, no reallocation of free time.
+    Cyclic provider/guardian roles are left unchanged by this approximation.
+    """
+    from decimal import Decimal,ROUND_DOWN
+    from .period_reserve import claim_key
+    from .material_provisioning import _allocate,UNIT
+    if not any(isinstance(p,dict) and p.get('supplemental_guardian_care') for p in world.get('dependent_care_programs',{}).values()):return {}
+    ps,_,grants,_,ended=history(world);start=allocation['start_clock'];days=allocation['days'];end=start+days
+    care=[p for p in allocation['qualified'] if p['kind']=='QUALIFIED_REPRODUCTIVE_CARE']
+    providers={p['actor'] for p in care if p.get('managed_dependent_care_grant_ref')}
+    groups={};out={}
+    for proc in care:
+        g=grants.get(proc.get('managed_dependent_care_grant_ref'))
+        if g is None:continue
+        p=ps[g['program']];model=p.get('supplemental_guardian_care')
+        if model is None:continue
+        if (not _active(g,ended,start) or end>min(g['end_clock'],ended.get(g['id'],g['end_clock']))
+                or (proc['actor'],proc['recipient'])!=(g['provider'],g['child']) or proc['location'] not in [p['site'],*p['permitted_destinations']]):
+            raise ValueError('SUPPLEMENTAL_CARE_PERIOD_AUTHORITY')
+        groups.setdefault((g['id'],proc['location']),[]).append(proc)
+    for (ref,site),sources in sorted(groups.items()):
+        g=grants[ref];p=ps[g['program']];model=p['supplemental_guardian_care'];child=g['child']
+        guardian_ids={pair['guardian'] for pair in model['pairs'] if pair['child']==child}-providers
+        source_claims=sorted(claim_key(q) for q in sources)
+        supported=sum(((Decimal(str(reserve['claims'][k]['modeled_hours']))*Decimal(str(reserve['claims'][k]['reserve_coverage']))).quantize(Decimal('.001'),rounding=ROUND_DOWN) for k in source_claims),Decimal(0))
+        if supported<=0:continue
+        claims=[]
+        for proc in care:
+            if proc['actor'] not in guardian_ids or proc['recipient']!=child or proc['location']!=site or proc.get('managed_dependent_care_grant_ref'):continue
+            hours=(Decimal(str(proc['hours_per_active_day']))*Decimal(str(proc['provisional_exposure_fraction']))*days).quantize(UNIT,rounding=ROUND_DOWN)
+            claims.append({'id':claim_key(proc),'requested_units':str(hours),'guardian':proc['actor']})
+        for row,value in _allocate(supported,claims):
+            if value<=0:continue
+            key=row['id']
+            if key in out:raise ValueError('SUPPLEMENTAL_CARE_DUPLICATE_GUARDIAN_RELEASE')
+            reserved=Decimal(row['requested_units'])
+            q={'grant_ref':ref,'program_digest':digest(p),'start_clock':start,'end_clock':end,
+               'guardian':row['guardian'],'child':child,'site':site,'guardian_claim_ref':key,
+               'provider_claim_refs':source_claims,'provider_supported_hours':float(supported),
+               'reserved_guardian_hours':float(reserved),'released_guardian_hours_not_reallocated':float(value),
+               'remaining_guardian_hours':float(reserved-value),'not_actual_daily_acts_or_lost_relationship':True,'grade':GRADE}
+            q['id']=stable_id('supplemental_guardian_care_release',q);out[key]=q
+    return out

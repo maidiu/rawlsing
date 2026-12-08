@@ -195,6 +195,7 @@ def passage(world,actors,days,processes=None):
        **({'elapsed_meeting_refs':elapsed_meetings} if elapsed_meetings else {}),
        'qualified_material_time_allocation_ref':allocation_receipt['id'],
        'care_period_refs':allocation_receipt['care_period_refs'],
+       **({'supplemental_guardian_care_release_refs':[q['id'] for q in allocation_receipt['supplemental_guardian_care_releases']]} if allocation_receipt.get('supplemental_guardian_care_releases') else {}),
        **({'care_compensation_period_refs':allocation_receipt['care_compensation_period_refs']} if allocation_receipt.get('care_compensation_period_refs') else {}),
        'wage_period_refs':allocation_receipt['wage_period_refs'],
        **({'bodily_material_effect_refs':allocation_receipt['bodily_material_effect_refs']} if allocation_receipt.get('bodily_material_effect_refs') else {}),
