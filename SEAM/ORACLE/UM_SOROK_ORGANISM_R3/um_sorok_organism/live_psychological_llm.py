@@ -1203,7 +1203,9 @@ class ExplicitJSONLLMProvider:
                         receipt["packet_variant"]="SITUATED_ROSTER_EXACT"
                         receipt["situated_reference_count"]=count
                         receipt["situated_bank_bytes"]=len(canonical(banks).encode("utf-8"))
-        if task=="development" and self.compact_structured_packet:
+        # The legacy structured ABI has only aliases and reconstructed_fields.
+        # A third reversible representation requires an explicit profile.
+        if task=="development" and self.compact_structured_packet and self.inference_profile is not None:
             from .inference_handoffs import compile_development_current_rosters,_DEVELOPMENT_CURRENT_RULES
             projected,bindings,count=compile_development_current_rosters(body["actor_source_packet"])
             if count:

@@ -62,3 +62,21 @@ class DevelopmentCurrentWireCourt(unittest.TestCase):
                     self.assertIn('same_call_exact_aliases',body(seen[0]))
                     self.assertIn('development_current_rosters',body(seen[0]))
             self.assertLess(sizes[1],sizes[0])
+
+    def test_legacy_structured_consumer_retains_two_transform_abi(self):
+        import json
+        from um_sorok_organism.live_psychological_llm import _expand_exact_aliases,_expand_structured_fields
+        p=self.packet();seen=[]
+        def legacy_transport(wire):
+            b=json.loads(wire['messages'][1]['content']);task=b['task']
+            self.assertNotIn('development_current_rosters',b)
+            packet=_expand_exact_aliases(task,b['actor_source_packet'],b.get('same_call_exact_aliases',{}))
+            packet=_expand_structured_fields(task,packet,b.get('reconstructed_fields',{}))
+            self.assertEqual(canonical(packet),canonical(p));seen.append(task)
+            return {'choices':[{'message':{'content':canonical({'task':task,'candidates':[]})}}]}
+        provider=ExplicitJSONLLMProvider(endpoint='https://example.invalid/chat/completions',
+            model='legacy-fixture',api_key='not-a-key',allow_private_actor_data=True,
+            transport=legacy_transport,compact_exact_packet=True,compact_structured_packet=True,
+            metrics_capacity=1)
+        self.assertEqual(provider.propose('development',p),{'task':'development','candidates':[]})
+        self.assertEqual(seen,['development'])
