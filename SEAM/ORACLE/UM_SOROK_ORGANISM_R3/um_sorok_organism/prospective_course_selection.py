@@ -77,3 +77,55 @@ def elect_period_courses(world,actors,days,baseline,actor_ids,semantic):
             sources.add(p['source_ref']);rows.append(p)
         receipts.append(receipt)
     return rows,receipts
+
+
+def settle_policy_elections(world,period,receipts):
+    """Join actual period allocation to the exact own policy decision.
+
+    Analyst-only settlement: no experienced refusal, recollection, acquired
+    intention, or daily occurrence follows from these aggregate records.
+    The prior election is never retroactively changed by non-support.
+    """
+    from decimal import Decimal
+    allocation=[a for a in world['historical_time_allocations'] if a['id']==period['qualified_material_time_allocation_ref']]
+    if len(allocation)!=1:raise ValueError('PROSPECTIVE_SETTLEMENT_ALLOCATION')
+    allocation=allocation[0];out=[];seen=set()
+    for receipt in receipts:
+        aid=receipt['actor'];offered=receipt['issued_options'];selected=receipt['selected_option_ids']
+        available={q['option']['option_id']:q for q in offered}
+        if (aid in seen or len(available)!=len(offered) or not set(selected)<=set(available)
+                or len(set(selected))!=len(selected) or receipt['clock']!=period['start']
+                or receipt['days']!=period['end']-period['start']
+                or receipt['id']!=stable_id('prospective_policy_election',{k:v for k,v in receipt.items() if k!='id'})):
+            raise ValueError('PROSPECTIVE_SETTLEMENT_RECEIPT')
+        seen.add(aid);outcomes=[]
+        for ref,off in sorted(available.items()):
+            q=off['option'];source=q['source_ref']
+            if q['actor']!=aid:raise ValueError('PROSPECTIVE_SETTLEMENT_FOREIGN_OPTION')
+            row={'option_id':ref,'source_ref':source,'scope':off['scope'],'operation':q['operation']}
+            if ref not in selected:
+                row['status']='NOT_ELECTED';outcomes.append(row);continue
+            matches=[p for p in period['processes'] if p.get('actor')==aid and p.get('source_ref')==source]
+            holds=[(k,p) for k in ('structurally_withheld_processes','bodily_withheld_processes','situationally_withheld_processes')
+                   for p in allocation.get(k,[]) if p.get('actor')==aid and p.get('source_ref')==source]
+            if len(matches)+len(holds)!=1:raise ValueError('PROSPECTIVE_SETTLEMENT_SOURCE_NOT_UNIQUE')
+            if holds:
+                k,p=holds[0];row.update(status='ELECTED_BUT_WITHHELD',withheld_family=k,withheld_digest=digest(p))
+            else:
+                p=matches[0];field='release_course_option_ref' if off['scope']=='RELEASE' else 'company_course_option_ref'
+                if p.get(field)!=ref:raise ValueError('PROSPECTIVE_SETTLEMENT_OPTION_MISMATCH')
+                hours=Decimal(str(p['hours_per_active_day']))*Decimal(str(p['provisional_exposure_fraction']))*receipt['days']
+                row.update(status='ELECTED_AND_ALLOCATED',effective_modeled_hours=float(hours),settled_process_digest=digest(p))
+                if off['scope']=='RELEASE':
+                    uses=[u for u in allocation.get('guardian_release_time_uses',[]) if u['actor']==aid and u['source_ref']==source]
+                    if len(uses)!=1 or uses[0]['release_course_option_ref']!=ref:raise ValueError('PROSPECTIVE_SETTLEMENT_RELEASE_MISMATCH')
+                    row['release_time_use_ref']=uses[0]['id']
+                if p['kind']=='QUALIFIED_ROUTINE_PRACTICE':
+                    doses=[d for d in period['supported_practice_doses'] if d['actor']==aid and d['source_ref']==source]
+                    if len(doses)!=1:raise ValueError('PROSPECTIVE_SETTLEMENT_PRACTICE_MISMATCH')
+                    row.update(supported_practice_ref=doses[0]['id'],supported_practice_hours=doses[0]['supported_hours'])
+            outcomes.append(row)
+        result={'actor':aid,'policy_election_ref':receipt['id'],'period_ref':period['id'],'allocation_ref':allocation['id'],
+                'outcomes':outcomes,'no_issued_courses':not offered,'analyst_only_not_experienced_occurrence':True}
+        result['id']=stable_id('prospective_policy_material_settlement',result);out.append(result)
+    return out
