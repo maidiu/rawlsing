@@ -51,7 +51,18 @@ class MaterialGenesis(unittest.TestCase):
                     if signs:
                         c=[{'kind':'NOTICE_POSSIBLE_END','perceived_cue_ref':signs[0]['id'],'possible_object':'Obtain nourishment through my own eating','possible_means':['EAT'],'cue_terms':['own_food_available']}]
                 elif aid=='nadia' and phase=='takeup' and mode!='child_nonformation':
-                    c=deepcopy(p.get('historically_possible_ordinary_exercise_takeups',[]))
+                    if ex.get("own_action")=="EAT" and ex.get("status")=="PERFORMED":
+                        ends=[e for e in p["actor_possible_ends"] if e["id"]==ctl["end"] and e["status"]=="POSSIBLE_NOT_ACQUIRED_MOTIVE"]
+                        self.assertEqual(len(ends),1)
+                        e=ends[0];trials=[t for t in e.get("trial_history",[]) if t["operation"]=="EAT" and t["actor_experienced_status"]=="PERFORMED"]
+                        self.assertEqual(len(trials),1)
+                        self.assertNotEqual(trials[0]["experience_ref"],ex["ref"])
+                        sel=ex.get("own_practical_selection") or {}
+                        self.assertEqual(sel.get("selected_project_refs"),[])
+                        self.assertIsNone(sel.get("possible_end_trial"))
+                        signs=[z for z in ex.get("perceived_cues",[]) if z["kind"]=="performed_eat" and z.get("source_actor")==aid]
+                        self.assertEqual(len(signs),1)
+                        c=[{"kind":"TAKE_UP_POSSIBLE_END","possible_end_ref":e["id"],"means":["EAT"],"priority":.32,"later_perceived_cue_ref":signs[0]["id"]}]
                 elif aid=='nadia' and phase=='routine':
                     c=[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':v['basis'],'window_days':20,'hours_per_active_day':1.,'provisional_exposure_fraction':1.,'food_units_per_active_day':1.} for v in p.get('historically_possible_recurrent_routines',[]) if v['basis']['operation']=='EAT']
                 return {'task':task,'candidates':c}

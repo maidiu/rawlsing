@@ -88,7 +88,18 @@ class ReciprocalMaterialLife(unittest.TestCase):
                     signs=[v for v in ex.get("perceived_cues",[]) if v.get("kind")=="performed_eat" and v.get("source_actor")==aid]
                     if signs:c=[{"kind":"NOTICE_POSSIBLE_END","perceived_cue_ref":signs[0]["id"],"possible_object":"Obtain nourishment through my own eating","possible_means":["EAT"],"cue_terms":["own_food_available"]}]
                 elif aid=="nadia" and ctl["phase"]=="takeup" and formed:
-                    c=deepcopy(p.get("historically_possible_ordinary_exercise_takeups",[]))
+                    if ex.get("own_action")=="EAT" and ex.get("status")=="PERFORMED":
+                        ends=[e for e in p["actor_possible_ends"] if e["id"]==ctl["end"] and e["status"]=="POSSIBLE_NOT_ACQUIRED_MOTIVE"]
+                        self.assertEqual(len(ends),1)
+                        e=ends[0];trials=[t for t in e.get("trial_history",[]) if t["operation"]=="EAT" and t["actor_experienced_status"]=="PERFORMED"]
+                        self.assertEqual(len(trials),1)
+                        self.assertNotEqual(trials[0]["experience_ref"],ex["ref"])
+                        sel=ex.get("own_practical_selection") or {}
+                        self.assertEqual(sel.get("selected_project_refs"),[])
+                        self.assertIsNone(sel.get("possible_end_trial"))
+                        signs=[z for z in ex.get("perceived_cues",[]) if z["kind"]=="performed_eat" and z.get("source_actor")==aid]
+                        self.assertEqual(len(signs),1)
+                        c=[{"kind":"TAKE_UP_POSSIBLE_END","possible_end_ref":e["id"],"means":["EAT"],"priority":.32,"later_perceived_cue_ref":signs[0]["id"]}]
                 return {"task":task,"candidates":c}
             raise AssertionError(task)
         svc=ValidatingSemanticService(CallbackLLMProvider(cb))
@@ -163,6 +174,38 @@ class ReciprocalMaterialLife(unittest.TestCase):
                 self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snap)
                 self.assertTrue(r.verify()["valid"])
             finally:r.close()
+
+    def test_first_meal_is_local_optional_and_bodily_conditioned(self):
+        for mode in ("available","empty","other_stock","no_vision","exhausted","abstain"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as d:
+                def cb(task,p):
+                    if task=="expression":return {"task":task,"surface":"Ordinary life."}
+                    if task=="development":return {"task":task,"candidates":[]}
+                    if task=="actor_attempt":
+                        q=[v for v in p["practical_options"] if v.get("operation")=="EAT" and v.get("project_id") is None]
+                        self.assertEqual(bool(q),mode in ("available","abstain"))
+                        if q and mode!="abstain":return {"task":task,"practical_option_id":q[0]["option_id"]}
+                        return {"task":task,"action":"WAIT"}
+                    raise AssertionError(task)
+                r=ConstitutiveRuntime(str(Path(d)/"life"),semantic=ValidatingSemanticService(CallbackLLMProvider(cb)))
+                try:
+                    w,people=fixture();a=next(x for x in people if x["id"]=="nadia")
+                    a["body"].update(rest=.03 if mode=="exhausted" else .78,sensor=0. if mode=="no_vision" else .4,nutrition=.3)
+                    w["holdings"]["nadia"]={"food":0 if mode in ("empty","other_stock") else 8}
+                    w["holdings"]["mother"]={"food":17 if mode=="other_stock" else 0}
+                    r.ledger.initialize(w,people);before=r.ledger.world()[1]
+                    cues=actor_access(r.ledger.actor("nadia")[1],before).cues
+                    own=[c for c in cues if c.get("kind")=="own_food_available"]
+                    self.assertEqual(bool(own),mode in ("available","exhausted","abstain"))
+                    for c in own:
+                        self.assertNotIn("quantity",c);self.assertNotIn("food_units",c)
+                    x=r.step("nadia");after=r.ledger.world()[1]
+                    self.assertEqual((x["attempt"],x["status"]),("EAT" if mode=="available" else "WAIT","PERFORMED"))
+                    self.assertEqual(after["holdings"]["nadia"]["food"],before["holdings"]["nadia"]["food"]-int(mode=="available"))
+                    self.assertEqual(after["holdings"]["mother"],before["holdings"]["mother"])
+                    self.assertFalse(r.ledger.actor("nadia")[1]["projects"])
+                    self.assertTrue(r.verify()["valid"])
+                finally:r.close()
 
     def test_joint_labor_care_time_and_developmental_possibility(self):
         for mode in ("full","unfunded","no_input","abstain","nonformation","grant_only","declined"):

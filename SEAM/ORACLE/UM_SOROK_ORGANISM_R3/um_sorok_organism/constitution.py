@@ -246,6 +246,18 @@ def actor_access(actor,world):
     shared=(site.get('shared_household_food') is True and
             _nonnegative_transfer_amount(site.get('food',0),
               'INVALID_ACTOR_ACCESS_SHARED_FOOD')>=1)
+    # An immature actor can encounter its own held food before a meal end
+    # is acquired. Reuse the native source qualification and material debit;
+    # no stock count, another person's holdings or predicted success enters.
+    if actor['role']=='child' and held>=1 and ordinary_actor_visual_access(world,actor,location):
+        from .material_provisioning import current_feeding_sources
+        if 'GIVER_HELD_FOOD' in current_feeding_sources(world,actor['id'],location,self_meal=True):
+            cues.append({'id':'own_food_available:'+actor['id']+':'+str(world['clock']),
+                'clock':world['clock'],'kind':'own_food_available','tags':['own_food_available'],
+                'location':location,'modality':'practical','source_actor':actor['id'],
+                'description':'Own held food is presently available.',
+                'not_acquired_meal_purpose_or_success':True})
+            env.append('EAT')
     if any(c.get('kind')=='coactor_present' for c in cues) and (
             held>=1 or shared or _nonnegative_transfer_amount(
                 site.get('mutual_aid_food',0),'INVALID_ACTOR_ACCESS_COMMONS_FOOD')>=1):
@@ -786,6 +798,14 @@ def compose(constitution,access,limit=50):
     for a in ('WAIT','REST','ORIENT','SIGNAL'):
         status,why=eligible(constitution.body,a)
         if status:actions.setdefault(a,{'action':a,'score':.06,'basis':['organism'],'opportunity':'ORGANISM'})
+    # Present native food and bodily eligibility permit a first optional
+    # self-meal. A motive, project or acquired routine does not precede it.
+    if (constitution.role=='child' and 'EAT' in access.affordances
+            and eligible(constitution.body,'EAT')[0]
+            and any(c.get('kind')=='own_food_available' for c in access.cues)):
+        actions.setdefault('EAT',{'action':'EAT','score':.045,
+            'basis':['PRESENT_OWN_HELD_FOOD'],
+            'opportunity':'EXPLORATORY_SELF_MEAL_NOT_ACQUIRED_PURPOSE'})
     # An immature organism need not already possess an exercised power
     # to try moving its body. A first, unpurposed, physically eligible
     # exploration is an occasion for actual exercise, not installed skill.

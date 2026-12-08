@@ -745,7 +745,7 @@ def prompt(profile, task, packet, incumbent):
             "not a free action name. For future acceptance or decline of dependent care use "
             "{action:ACCEPT_DEPENDENT_CARE|DECLINE_DEPENDENT_CARE,option_match:{grounds_status:ACTOR_LOCAL_DEPENDENT_CARE_COURSE,project_id?},"
             "received_care_offer:{source_actor,care_child_ref,care_program_ref}}. "
-            Bind exactly one actual privately received offer and its current own practical option, never guess its future material_object_ref. "
+            "Bind exactly one actual privately received offer and its current own practical option, never guess its future material_object_ref. "
             "An actual H66 project-free response may match project_id:null and binding_status:RECEIVED_CARE_TERMS_NOT_ASSENT_OR_FUNDING; it does not require an already acquired care project. The named course remains distinct. Received compensation terms do not guarantee funds or performance. "
             "This is only the provider's independently selected response; separate actual guardian offer, expiry, refusal, "
             "grant, transfer and material settlement remain native. A household contribution does not establish a shared psyche. "
