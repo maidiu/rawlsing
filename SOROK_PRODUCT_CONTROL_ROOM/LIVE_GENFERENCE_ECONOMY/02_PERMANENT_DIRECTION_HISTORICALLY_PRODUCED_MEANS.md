@@ -2,6 +2,10 @@
 
 Principal instruction, December 7, 2026. Read with HOME R3 §0A and the original RŪḤ THROUGH DUNYA memorandum §11. This supplements the whole undertaking; it neither replaces it nor creates a new campaign, owner, compulsory court, or expenditure authorization.
 
+## Permanent complementary corrective — historically sustainable generative richness (user, 2026-12-08)
+
+[Controlling fleet corrective](https://github.com/maidiu/rawlsing/issues/1461#issuecomment-7507410043). C08 actual developmental packet ceiling is an organismic problem, not merely transport optimization: distinguish total historical constitution, standing, operative organization, situated availability, focal processing and computational representation. An acquired power may economize later operation or open more demanding activity. The whole iceberg need not be transmitted to the tip; economic limits must not impoverish the actual iceberg or substitute a scripted choice. Preserve positive organismic determination, opacity, novelty and independent consequences. Determine exact raw ceiling's contract and independently bounded full request before changing it; no silent bypass/raise or new expenditure. Use competent existing IE, LIVE-GEN and M1 correspondence, exact [C08 evidence](https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7507027494) and [IE routing](https://github.com/maidiu/rawlsing/pull/1484#issuecomment-7507037374). Continue actual whole-organism sculpting, not an exclusive transport campaign.
+
 ## Original direction (verbatim, formatting normalized)
 
 Read §11 of the original RŪḤ THROUGH DUNYA memorandum preserved within NAHAG's investigations.
