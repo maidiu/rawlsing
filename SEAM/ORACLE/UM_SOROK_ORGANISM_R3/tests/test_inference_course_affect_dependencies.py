@@ -17,7 +17,7 @@ def policy(matches,project='rest'):
 
 
 class CourseAffectDependencies(unittest.TestCase):
-    def arm(self,db,opposition):
+    def arm(self,db,opposition,through=5):
         phase={'n':0}
         def model(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
@@ -48,12 +48,12 @@ class CourseAffectDependencies(unittest.TestCase):
                 'priority':.7,'status':'active','expected_difference':{'feature':'a certain sign','direction':'MORE','sign_tags':['rest']}},
                 {'id':'other-rest','object':'another practical end','means':['REST'],'priority':.3,'status':'active'}]
             rt.ledger.initialize(blank_world(),[a])
-            for n in range(5):
+            for n in range(through):
                 phase['n']=n;self.assertEqual(rt.step('a')['status'],'PERFORMED')
             # Keep a native present sign without inventing any affective history.
             rt.cue(kind='ordinary_contact',tags=['rest'],description='A sign.',lasting_ticks=4)
             affects=[a for e in rt.ledger.actor('a')[1]['expectations'] for a in e.get('affective_organizations',[])]
-            self.assertEqual(len(affects),2 if opposition else 1)
+            self.assertEqual(len(affects),2 if opposition and through==5 else 1)
             self.assertTrue(rt.verify()['valid'])
         finally:rt.close()
         return affects

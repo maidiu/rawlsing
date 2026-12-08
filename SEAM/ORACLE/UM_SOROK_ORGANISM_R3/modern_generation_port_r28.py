@@ -513,17 +513,23 @@ def current_course_affects(packet,actor,rows,matches):
                 or not exact_row(situated.get("candidate_actions",[]),q)):continue
         affects=q.get("course_affective_organizations",[])
         if not isinstance(affects,list):continue
+        used=set()
         for m in matches:
-            owned=[a for a in affects if isinstance(a,dict) and a.get("id")==m["ref"]]
+            owned=[a for a in affects if isinstance(a,dict) and
+                   (a.get("id")==m["ref"] if "ref" in m else
+                    a.get("expectation_ref")==m["expectation_ref"] and
+                    a.get("course_orientation")==m["orientation"])]
             if len(owned)!=1:break
-            a=owned[0];b=a.get("basis",{})
+            a=owned[0];b=a.get("basis",{});ref=a.get("id")
+            if not text(ref,512) or ref in used or sum(isinstance(v,dict) and v.get("id")==ref for v in affects)!=1:break
+            used.add(ref)
             if (a.get("actor")!=actor or a.get("project_ref")!=q["project_id"]
                     or a.get("course_orientation")!=m["orientation"] or not isinstance(b,dict)
                     or b.get("project_ref")!=q["project_id"] or b.get("location")!=location
                     or b.get("expectation_ref")!=a.get("expectation_ref")
                     or not text(a.get("expectation_ref"),512)):break
             source=[c for c in currents if isinstance(c,dict) and c.get("kind")=="ACTIVITY_AFFECT_CURRENT"
-                    and c.get("ref")==m["ref"] and c.get("option_ref")==q["option_id"]]
+                    and c.get("ref")==ref and c.get("option_ref")==q["option_id"]]
             if len(source)!=1 or not subset(source[0],{"project_ref":q["project_id"],
                     "operation":q["operation"],"orientation":m["orientation"],
                     "object_affect_ref":b.get("object_affect_ref"),"not_public_self_knowledge":True}):break
@@ -711,9 +717,12 @@ def policy_check(policy):
             matches=rule["course_affect_matches"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options"
                     and isinstance(matches,list) and 1<=len(matches)<=4
-                    and all(exact_keys(m,("ref","orientation")) and text(m["ref"],512)
+                    and all((exact_keys(m,("ref","orientation")) and text(m["ref"],512) or
+                             exact_keys(m,("expectation_ref","orientation")) and text(m["expectation_ref"],512))
                         and m["orientation"] in ("APPROACH","WITHHOLD","NO_DIRECT_TENDENCY") for m in matches)
-                    and len({m["ref"] for m in matches})==len(matches),"GEN_COURSE_AFFECT_MATCH")
+                    and len({canonical(m) for m in matches})==len(matches)
+                    and len({m["ref"] for m in matches if "ref" in m})==sum("ref" in m for m in matches),
+                    "GEN_COURSE_AFFECT_MATCH")
         if "exclude_affect" in rule:
             m=rule["exclude_affect"]
             require("option_match" in rule and rule.get("pool","practical_options")=="practical_options" and
