@@ -23,7 +23,7 @@ class ExternalBoundaryOwner(unittest.TestCase):
 
     def test_context_sealed_as_analyst_receipt_not_an_actor_fact(self):
         w=blank_world();a=adult('a','A');w['positions']['a']='home'
-        w['sites']['home']['ordinary_environment']={'source_ref':'light','origin_clock':0,'phases':[{'ticks':2,'light':'lit','sound_path':'audible'}]}
+        w['sites']['home']['ordinary_environment']={'source_ref':'light','origin_clock':0,'phases':[{'ticks':2,'light':'lit','sound_path':'audible'},{'ticks':2,'light':'dark','sound_path':'blocked'}]}
         p={'offer_id':'notice','at_world_clock':0,'location':'home','kind':'ordinary_contact',
             'tags':['ordinary'],'description':'A sound.','required_actor_locations':{'a':'home'},
             'required_context':[{'kind':'CURRENT_ENVIRONMENT','light':'lit','sound_path':'audible'}]}

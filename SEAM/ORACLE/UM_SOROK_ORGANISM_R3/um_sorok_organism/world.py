@@ -1849,15 +1849,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         contact_ref=retain_feeding_contact(world,event_summary,loc)
         if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
     if ordinary_object_act is not None and status=='PERFORMED':
-        from .material_objects import ordinary_sound_for_act
+        from .material_objects import emit_ordinary_material_sound
         obj=world['material_objects'][attempt.object_ref]
-        sound=ordinary_sound_for_act(world,obj,ordinary_object_act['receipt']['id'])
-        if sound is not None:
-            acoustic=add_cue(world,'ordinary_material_sound',['ordinary_material_sound'],
-                location=sound['location'],modality='auditory',description=sound['quality'],
-                source_actor=sound['source_actor'],threshold=sound['threshold'],lasting_ticks=sound['lasting_ticks'])
-            acoustic.update(material_sound_object_ref=sound['object_ref'],material_sound_act_ref=sound['act_ref'],
-                material_sound_policy_digest=sound['policy_digest'],material_sound_quality=sound['quality'])
+        acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
+        if acoustic is not None:
             event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
