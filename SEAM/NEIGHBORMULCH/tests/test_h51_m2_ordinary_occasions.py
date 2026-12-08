@@ -92,6 +92,44 @@ class OrdinaryOccasions(unittest.TestCase):
                 t=invite(r,'mother','father','later');w=r.ledger.world()[1];r.background(30-w['clock'],[])
                 _,_,accepted,closed,acts=history(r.ledger.world()[1]);self.assertEqual(set(accepted),{o,q});self.assertEqual(closed[s]['operation'],DECLINE);self.assertEqual(closed[t]['operation'],'WINDOW_ELAPSED');self.assertFalse(acts);self.assertTrue(r.verify()['valid'])
             finally:r.close()
+    def test_flexible_independent_counterproposal_and_disjoint_reservations(self):
+        from um_sorok_organism.ordinary_occasions import FLEX_POLICY,window_request
+        with tempfile.TemporaryDirectory() as d:
+            r=ConstitutiveRuntime(str(Path(d)/'w'),semantic=semantic({}))
+            try:
+                w,p=fixture();p[2]['location']='workshop'
+                w['ordinary_occasion_charters']['song'].update(policy=FLEX_POLICY,start=10,end=28)
+                r.ledger.initialize(w,p)
+                self.assertEqual(do(r,'father',OFFER,'neighbor',window_request('quiet',16,20))['status'],'BLOCKED')
+                self.assertEqual(do(r,'father',OFFER,'neighbor',window_request('song',9,15))['status'],'BLOCKED')
+                o=invite(r,'father','neighbor',window_request('song',12,16))
+                self.assertEqual(do(r,'neighbor',DECLINE,'father',o)['status'],'PERFORMED')
+                q=invite(r,'neighbor','father',window_request('song',18,22))
+                self.assertEqual(do(r,'father',ACCEPT,'neighbor',q)['status'],'PERFORMED')
+                z=invite(r,'mother','neighbor',window_request('song',23,27))
+                self.assertEqual(do(r,'neighbor',ACCEPT,'mother',z)['status'],'PERFORMED')
+                w=r.ledger.world()[1]
+                self.assertEqual(next_boundary(w,100)['at'],18)
+                self.assertEqual(history(w)[1][q]['start'],18)
+                r.background(18-w['clock'],[])
+                self.assertEqual(do(r,'father','SING',obj=q)['status'],'PERFORMED')
+                self.assertEqual(do(r,'neighbor','SING',obj=q)['status'],'PERFORMED')
+                w=r.ledger.world()[1];r.background(22-w['clock'],[])
+                w=r.ledger.world()[1];r.background(23-w['clock'],[])
+                self.assertEqual(do(r,'mother','SING',obj=z)['status'],'PERFORMED')
+                self.assertEqual(do(r,'neighbor','SING',obj=z)['status'],'PERFORMED')
+                w=r.ledger.world()[1]
+                _,offers,accepted,closed,acts=history(w)
+                self.assertEqual(closed[o]['operation'],DECLINE)
+                self.assertEqual(set(accepted),{q,z})
+                self.assertEqual(set(acts[q]),{'father','neighbor'})
+                self.assertEqual(set(acts[z]),{'mother','neighbor'})
+                bad=deepcopy(w)
+                next(x for x in bad['ordinary_occasion_history'] if x['id']==q)['start']=17
+                with self.assertRaises(ValueError):history(bad)
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()
+
     def test_institutional_closure_blocks_participation_not_prior_agreement(self):
         from um_sorok_organism.institutional_lifecycle import POLICY as LIFE_POLICY
         with tempfile.TemporaryDirectory() as d:
