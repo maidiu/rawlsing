@@ -56,6 +56,8 @@ SELECT_FIELDS={
     "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
     "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
     "projects":({"id","status","addressed_party_ref"},{"means"}),
+    # Actual anticipations, not a derived inventory of actor self-knowledge.
+    "expectations":({"id","project_id","state","origin_event","origin_experience_ref"},set()),
     "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
 }
 RECENT_ACCESSIBLE_MEMORY=16
