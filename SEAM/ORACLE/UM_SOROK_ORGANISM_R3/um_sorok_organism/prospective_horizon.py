@@ -28,6 +28,28 @@ def _present_terms(access):
     return terms
 
 
+def received_end_source_standing(owner,end):
+    """BG21: standing of a direct NOTICE_POSSIBLE_END, not conscious recall.
+    
+    The actual origin event/experience/cue must join the retained path and
+    personally lived episode. Other genesis families retain their own
+    qualifiers. A severed source does not erase the raw historical record.
+    Compaction requires its own qualified carrier.
+    """
+    if end.get('meaning_hypothesis_not_empirical_learning_law') is not True or end.get('genesis_family') is not None:
+        return True
+    def get(key,default=None):
+        return owner.get(key,default) if isinstance(owner,dict) else getattr(owner,key,default)
+    aid=get('id') if isinstance(owner,dict) else get('actor')
+    event=end.get('origin_event');exp=end.get('experience_ref');cue=end.get('actor_perceived_cue_ref')
+    if not all(type(x) is str and x for x in (aid,event,exp,cue)):return False
+    paths=[p for p in get('evidence_paths',[]) if p.get('event')==event and p.get('experience_ref')==exp]
+    episodes=[e for e in get('lived_genesis_episodes',[]) if e.get('event_ref')==event and e.get('experience_ref')==exp]
+    return (len(paths)==len(episodes)==1 and cue in paths[0].get('received_cue_refs',[])
+        and episodes[0].get('actor')==aid and cue in episodes[0].get('received_sign_refs',[])
+        and episodes[0].get('id')==stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':exp}))
+
+
 def project_trial_horizons(constitution, access, candidate_actions,
                            functional_correspondences=()):
     """Attach *prospectable* trials to existing eligible operations.
@@ -48,6 +70,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
             continue
         if end.get('status') != 'POSSIBLE_NOT_ACQUIRED_MOTIVE':
             continue
+        if not received_end_source_standing(constitution,end):continue
         from .historical_new_direction import direction_basis_available,KIND
         direction=end.get('incidental_object_end_basis') or {}
         if not direction_basis_available(constitution,direction,access.location):continue
@@ -302,6 +325,7 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
     if len(matches) != 1 or matches[0].get('status') != 'POSSIBLE_NOT_ACQUIRED_MOTIVE':
         raise ValueError('POSSIBLE_END_TRIAL_NO_LIVE_END')
     end = matches[0]
+    if not received_end_source_standing(actor,end):raise ValueError('POSSIBLE_END_TRIAL_ORIGIN_SOURCE_NOT_STANDING')
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
                                    experience.get('location'),experience.get('clock',-1),history=actor)

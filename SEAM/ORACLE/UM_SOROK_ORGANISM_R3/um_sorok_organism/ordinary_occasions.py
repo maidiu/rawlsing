@@ -240,6 +240,41 @@ def _received(world,actor,access,row,event_field,kind):
     return any(q.get('id')==ref and q.get('kind')==kind for q in access.cues) or _received_path(actor,ref)
 
 
+def received_ordinary_occasion_choices(world,actor,access):
+    """BG21 recipient-side exploratory courses, not installed interests or assent.
+    
+    C32 receives the existing H51 proposal on H52: exact OFFER interval,
+    not the encompassing charter window, governs the response and activity.
+    Later participation requires own actually selected performed acceptance.
+    """
+    if not world.get('ordinary_occasion_charters') or actor['id']!=access.actor or access.world_clock!=world['clock']:
+        return []
+    from .artifact_activity import _received_path
+    from .organism import eligible
+    ps,offers,accepted,closed,acts=history(world)
+    a=actor['id'];now=world['clock'];out=[]
+    present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
+    for ref,o in offers.items():
+        if o['other']!=a or ref in closed:continue
+        p=ps[o['program']];other=o['actor']
+        if not _received(world,actor,access,o,'occasion_offer_cue_ref','addressed_ordinary_occasion_offer'):continue
+        agreement=accepted.get(ref)
+        if agreement is None:
+            if other in present and access.location==p['site'] and now<o['start']:
+                out.extend((op,ref,other) for op in (ACCEPT,DECLINE) if eligible(actor['body'],op)[0])
+            continue
+        ev=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==agreement['id']]
+        if len(ev)!=1:continue
+        cue=ev[0].get('primary_occurrence_cue_ref')
+        if not _received_path(actor,cue,ACCEPT):continue
+        paths=[x for x in actor.get('evidence_paths',[]) if cue in x.get('received_cue_refs',[]) and x.get('own_action')==ACCEPT]
+        if len(paths)!=1 or not paths[0].get('practical_option_ref') or paths[0].get('purpose_status')=='EXTERNALLY_INJECTED_NO_ATTESTED_ACTOR_PURPOSE':continue
+        if (access.location==p['site'] and o['start']<=now<o['end'] and a not in acts.get(ref,{})
+                and eligible(actor['body'],p['activity'])[0]):out.append((p['activity'],ref,None))
+        if now<o['end'] and eligible(actor['body'],CANCEL)[0]:out.append((CANCEL,ref,None))
+    return out
+
+
 def occasion_alternatives(world,actor,access,option):
     """M1-facing, optional actor-owned named courses, never a global calendar.
 
@@ -284,5 +319,20 @@ def occasion_alternatives(world,actor,access,option):
             terms=({'activity':terms[0]['activity'],'start':terms[1],'end':terms[2]} if terms else
                    {k:offers[ref][k] for k in ('activity','start','end')})
             row['occasion_terms']=terms
+            out.append(row)
+    # BG21: actual company may precede a matching motive. Refine only a
+    # presently recruited unbound exploratory course; do not revive an
+    # inhibited operation or insert a project.
+    bases=[b for b in option.get('practical_alternatives',[])
+           if b.get('project_id') is None and b.get('binding_status')=='UNATTRIBUTED_OPERATION']
+    if len(bases)==1:
+        base=bases[0]
+        for action,ref,target in received_ordinary_occasion_choices(world,actor,access):
+            if action!=op:continue
+            row=copy(base);row.update(grounds_status='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE',
+                binding_status='OWN_SITUATED_COURSE_NOT_ASSENT_OR_SUCCESS',
+                option_id=stable_id('occasion_option',{'base':base['option_id'],'ref':ref,'clock':now}),
+                world_request={'operation':op,'addressed_party_ref':target,'material_object_ref':ref},
+                occasion_terms={k:offers[ref][k] for k in ('activity','start','end')})
             out.append(row)
     return out[:24]

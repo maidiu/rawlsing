@@ -272,6 +272,11 @@ def actor_access(actor,world):
         actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted))
     cues.extend(recovery_rows)
     env.extend(c['operation'] for c in recovery_rows)
+    # BG21's actual actor-local invitation is a possible entrance before a
+    # named motive; neither objective agreement nor a charter grants assent.
+    from .ordinary_occasions import received_ordinary_occasion_choices
+    local=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+    env.extend(op for op,_,_ in received_ordinary_occasion_choices(world,actor,local))
     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
 
 
@@ -522,9 +527,11 @@ def compose(constitution,access,limit=50):
     # without instantly becoming a project, desired end, or self-narrative.
     # We read bounded historical descendants of actual actor-received cues.
     candidate_history_refs=set()
+    from .prospective_horizon import received_end_source_standing
     for end in constitution.possible_ends[-128:]:
         if end.get('status')!='POSSIBLE_NOT_ACQUIRED_MOTIVE':
             continue
+        if not received_end_source_standing(constitution,end):continue
         qualified={str(x).lower() for x in end.get('cue_terms',[])}
         if qualified and qualified & cues:
             candidate_history_refs.add(end['id'])
@@ -829,6 +836,14 @@ def compose(constitution,access,limit=50):
         actions.setdefault('MOVE',{'action':'MOVE','score':.045,
             'basis':['ACTOR_LIVED_FAMILIAR_DESTINATION'],
             'opportunity':'POSSIBLE_RETURN_NOT_CURRENT_PERMISSION'})
+    # BG21: a particular received opportunity enters before inhibition.
+    from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS, ACTIVITIES as OCCASION_ACTIVITIES
+    for action in sorted((OCCASION_OPERATIONS|OCCASION_ACTIVITIES)&set(access.affordances)):
+        if action=='REST' or (action=='SING' and 'SING' in actions):continue
+        if eligible(constitution.body,action)[0]:
+            actions.setdefault(action,{'action':action,'score':.045,
+                'basis':['PERSONALLY_AVAILABLE_ORDINARY_OCCASION'],
+                'opportunity':'EXPLORATORY_ORDINARY_COMPANY_NOT_ASSENT'})
     for action in MEETING_ACTIONS:
         if eligible(constitution.body,action)[0] and meeting_options(constitution,access,action):
             actions.setdefault(action,{'action':action,'score':.045,

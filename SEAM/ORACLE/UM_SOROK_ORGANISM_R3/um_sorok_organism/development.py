@@ -721,6 +721,9 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             if (end.get('status')!='POSSIBLE_NOT_ACQUIRED_MOTIVE'
                     or end['origin_event']==event_ref):
                 raise InvalidDevelopment('POSSIBLE_END_CANNOT_RETROACTIVELY_BECOME_INTENT')
+            from .prospective_horizon import received_end_source_standing
+            if not received_end_source_standing(actor,end):
+                raise InvalidDevelopment('POSSIBLE_END_TAKEUP_ORIGIN_SOURCE_NOT_STANDING')
             # The second episode must remain an independently experienced
             # event. An LLM may nominate WHICH actually received cue became
             # consequential, but cannot create or retrospectively access it.

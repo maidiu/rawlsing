@@ -465,17 +465,16 @@ class ConstitutiveRuntime:
                     old=o['practical_alternatives'];o['practical_alternatives']=[q for q in old if q.get('project_id') is None]+ordinary_product_alternatives(world,actor,e,o)
             options=[o for o in options if o['action']!='MAKE_OBJECT' or o.get('practical_alternatives')]
         if requested_action is None:
-            # H51 owns finite arrangements, actual receipt and independent
-            # settlement. Only refine already recruited, actor-owned projects.
+            # H51/H52 owns finite arrangements, actual receipt and independent
+            # settlement. BG21 additionally receives a project-free entrance.
             # Preserve unrelated SING/REST, including ordinary solo activity.
             named={p['id'] for p in actor.get('projects',[])
                    if p.get('ordinary_occasion_program_ref') is not None}
             for o in options:
                 op=o['action']
-                if op not in OCCASION_OPERATIONS and (op not in OCCASION_ACTIVITIES or not named):continue
+                if op not in OCCASION_OPERATIONS|OCCASION_ACTIVITIES:continue
                 original=o.get('practical_alternatives',[])
-                qualified=occasion_alternatives(world,actor,e,o) if (
-                    requesting_actor is None and named) else []
+                qualified=occasion_alternatives(world,actor,e,o) if requesting_actor is None else []
                 if op in OCCASION_OPERATIONS:
                     o['practical_alternatives']=qualified
                 else:
@@ -810,10 +809,13 @@ class ConstitutiveRuntime:
                 raise ValueError('RECOVERY_EXACT_ACTOR_OPTION_REQUIRED')
             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None
                 for p in actor.get('projects',[]) if p['id'] in selected_refs)
-            if action in OCCASION_OPERATIONS or (action in OCCASION_ACTIVITIES and named_occasion):
-                if (option_id is None or selected_alternative is None
-                        or len(selected_refs)!=1 or requesting_actor is not None or trial_choice is not None
-                        or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE'):
+            exact_occasion=bool(selected_alternative and selected_alternative.get('grounds_status')
+                =='ACTOR_LOCAL_ORDINARY_OCCASION_COURSE')
+            if action in OCCASION_OPERATIONS or (action in OCCASION_ACTIVITIES and (named_occasion or exact_occasion)):
+                pid=selected_alternative.get('project_id') if selected_alternative else None
+                if (option_id is None or not exact_occasion
+                        or selected_refs!=([pid] if pid is not None else [])
+                        or requesting_actor is not None or trial_choice is not None):
                     raise ValueError('OCCASION_EXACT_ACTOR_OPTION_REQUIRED')
             plural_courses=[]
             if len(selected_refs)>1 and action in ('CARE','FEED'):
@@ -1008,7 +1010,8 @@ class ConstitutiveRuntime:
                     'option_id':selected_alternative['option_id'],
                     'project_id':selected_alternative['project_id'],
                     'binding_status':selected_alternative['binding_status'],
-                    'occasion_ref':bound_object}
+                    'occasion_ref':bound_object,
+                    'occasion_terms':copy(selected_alternative['occasion_terms'])}
             # A particular learned cultural reference is a historical course,
             # not the object itself. Preserve only an explicitly selected,
             # issued inquiry alternative, before independent world settlement.
