@@ -855,12 +855,12 @@ class ExplicitJSONLLMProvider:
             if task=="development" and packet.get("historically_possible_routine_revisions"):
                 instructions+=(" For historically_possible_routine_revisions optionally "
                     "emit REVISE_RECURRENT_ROUTINE with exact issued basis, mode from allowed_modes, "
-                    "and nonblank interpretive_hypothesis at most 512 characters. For RESIZE "
+                    "and normally a nonblank interpretive_hypothesis at most 512 characters. For explicit RESIZE "
                     "also supply dose with exactly the numeric fields of original_ceiling "
                     "(omit state), strictly positive and within original ceilings. FEED "
                     "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
                     "Do not rewrite earlier activity, extend the window, infer the Other's "
-                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. With an exact method selected, you may omit interpretive_hypothesis to use retained meaning or supply a fresh interpretation. Alternatively, select an exact issued reusable_applications application_ref from that method with only kind, basis, regulatory_method_ref and reuse_application_ref; omit mode, dose and interpretation. Prior actual settlement is not present permission, guaranteed realization or a required choice. Abstention retains the earlier premise.")
         else:
             instructions=(
                 "You are a sourcefree research hypothesis generator for one "
@@ -1120,12 +1120,12 @@ class ExplicitJSONLLMProvider:
             if task=="development" and packet.get("historically_possible_routine_revisions"):
                 instructions+=(" For historically_possible_routine_revisions optionally "
                     "emit REVISE_RECURRENT_ROUTINE with exact issued basis, mode from allowed_modes, "
-                    "and nonblank interpretive_hypothesis at most 512 characters. For RESIZE "
+                    "and normally a nonblank interpretive_hypothesis at most 512 characters. For explicit RESIZE "
                     "also supply dose with exactly the numeric fields of original_ceiling "
                     "(omit state), strictly positive and within original ceilings. FEED "
                     "food units retain five decimals. PAUSE/RESUME/RETIRE require no dose. "
                     "Do not rewrite earlier activity, extend the window, infer the Other's "
-                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. Abstention retains the earlier premise.")
+                    "motive or require continued assent. Optionally cite regulatory_method_ref from this exact offer historically_available_regulatory_methods; never invent one. With an exact method selected, you may omit interpretive_hypothesis to use retained meaning or supply a fresh interpretation. Alternatively, select an exact issued reusable_applications application_ref from that method with only kind, basis, regulatory_method_ref and reuse_application_ref; omit mode, dose and interpretation. Prior actual settlement is not present permission, guaranteed realization or a required choice. Abstention retains the earlier premise.")
             if task=="development":
                 instructions+=(
                     "If the new end explicitly depends on retaining these named lived episodes, optionally set formation_basis.retain_named_prior_episode_witnesses to true with a nonempty prior_episode_refs list. Exact actor-local episode, path and own-attempt settlement witnesses then remain required for standing; this is not a requirement for all forms or proof of compacted memory. "

@@ -647,12 +647,40 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
     offers=possible_routine_revisions(actor,experience,event_ref)
     q=next((x for x in offers if x['basis']==candidate.get('basis')),None)
     if q is None:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_BASIS')
+    # Choosing the already acquired method can reproduce its retained meaning
+    # without generating another explanation. Explicit novel interpretation
+    # remains an equal route. A separately selected prior settled application
+    # can supply the numerical pattern too, against the fresh current offer.
+    method=candidate.get('regulatory_method_ref')
+    selected=None;application=None;retained=None
+    if 'regulatory_method_ref' in candidate:
+        selected=next((m for m in q.get('historically_available_regulatory_methods',[])
+                       if m['method_ref']==method),None)
+        if selected is None:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD')
+    original=candidate
+    if 'reuse_application_ref' in candidate:
+        if set(candidate)!={'kind','basis','regulatory_method_ref','reuse_application_ref'}:
+            raise ValueError('LIVED_ROUTINE_REVISION_INVALID_FIELDS')
+        ref=candidate['reuse_application_ref']
+        from .historical_routine_reorganization import reusable_method_applications
+        matches=[x for x in reusable_method_applications(actor,actor['forms'][method],q['basis'])
+                 if x['application_ref']==ref] if selected else []
+        if len(matches)!=1:raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_APPLICATION')
+        application=matches[0]
+        candidate={k:copy(v) for k,v in candidate.items() if k!='reuse_application_ref'}
+        candidate.update(mode=application['mode'],dose=copy(application['dose']))
     mode=candidate.get('mode')
     if mode not in q['allowed_modes']:raise ValueError('LIVED_ROUTINE_REVISION_INVALID_MODE')
-    fields={'kind','basis','mode','interpretive_hypothesis'}
+    fields={'kind','basis','mode'}
+    if selected:fields.add('regulatory_method_ref')
     prior=copy(q['basis']['prior_effective_dose'])
     ceiling=q['original_ceiling']
-    meaning=candidate.get('interpretive_hypothesis')
+    if 'interpretive_hypothesis' in candidate:
+        fields.add('interpretive_hypothesis');meaning=candidate['interpretive_hypothesis']
+    elif selected:
+        from .historical_routine_reorganization import retained_method_meaning
+        form=actor['forms'][method];meaning=form['content'];retained=retained_method_meaning(form)
+    else:meaning=None
     if type(meaning) is not str or not meaning.strip() or len(meaning)>512:
         raise ValueError('LIVED_ROUTINE_REVISION_INVALID_MEANING')
     if mode=='RESIZE':
@@ -670,19 +698,16 @@ def admit_routine_revision(actor,experience,event_ref,candidate):
         if dose=={k:v for k,v in prior.items() if k!='state'}:raise ValueError('LIVED_ROUTINE_REVISION_NO_CHANGE')
     else:
         effective={**prior,'state':{'PAUSE':'PAUSED','RESUME':'ACTIVE','RETIRE':'RETIRED'}[mode]}
-    method=candidate.get('regulatory_method_ref')
-    if 'regulatory_method_ref' in candidate:
-        fields.add('regulatory_method_ref')
-        if not any(m['method_ref']==method for m in q.get('historically_available_regulatory_methods',[])):
-            raise ValueError('LIVED_ROUTINE_REVISION_UNQUALIFIED_METHOD')
     if set(candidate)!=fields:raise ValueError('LIVED_ROUTINE_REVISION_INVALID_FIELDS')
     basis=q['basis'];project=next(p for p in actor['projects'] if p['id']==basis['project_ref'])
     row=next(x for x in project['recurrent_routines'] if x['id']==basis['routine_ref'])
-    revision={'id':stable_id('routine_revision',{'event':event_ref,'candidate':candidate}),
+    revision={'id':stable_id('routine_revision',{'event':event_ref,'candidate':original}),
               'event_ref':event_ref,'clock':experience['clock'],'mode':mode,
               'basis':copy(basis),'effective_dose':effective,
               'interpretive_hypothesis':meaning,'not_retroactive_or_actor_self_report':True,
               **({'regulatory_method_ref':method} if method is not None else {})}
+    if retained is not None:revision['retained_regulatory_meaning']=retained
+    if application is not None:revision['reused_regulatory_application']=copy(application)
     if method is not None:
         form=actor['forms'][method]
         if form['routine_reorganization_basis']['location']!=basis['location']:

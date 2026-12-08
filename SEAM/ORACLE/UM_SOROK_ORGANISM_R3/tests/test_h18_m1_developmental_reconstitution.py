@@ -22,7 +22,10 @@ class DevelopmentalReconstitution(unittest.TestCase):
     def test_child_acquired_method_becomes_means_of_further_acquisition(self):
         self.child_course()
 
-    def child_course(self, continuation=None):
+    def test_child_reuses_acquired_meaning_without_reproducing_explanation(self):
+        self.child_course(retained_meaning=True)
+
+    def child_course(self, continuation=None, retained_meaning=False):
         h = h19.NourishedContinuation()
         ctl = {'phase': 'quiet', 'op': 'REST', 'feed': True, 'admit': True,
                'offers': [], 'revision_methods': []}
@@ -69,6 +72,7 @@ class DevelopmentalReconstitution(unittest.TestCase):
                     self.assertEqual(len(methods), 1)
                     c.update(dose={'hours_per_active_day': 1., 'provisional_exposure_fraction': 1.},
                              regulatory_method_ref=methods[0]['method_ref'])
+                    if retained_meaning:c.pop('interpretive_hypothesis')
                 cs.append(c)
             if phase in ('first', 'successor'):
                 candidates = [q for q in p.get('historically_possible_regulatory_methods', [])
@@ -167,6 +171,7 @@ class DevelopmentalReconstitution(unittest.TestCase):
                 select(rt, 'REST', 'resize')
                 rev = routine(rt, 'REST')['revisions'][-1]
                 self.assertEqual(rev['regulatory_method_ref'], first['id'])
+                if retained_meaning:self.assertEqual(rev['interpretive_hypothesis'],first['content']);self.assertIn('retained_regulatory_meaning',rev)
                 self.assertTrue(rt.verify()['valid'])
             finally:
                 rt.close()
@@ -216,6 +221,7 @@ class DevelopmentalReconstitution(unittest.TestCase):
                         self.assertEqual(bool(ctl['revision_methods'][-1]), formed)
                         if formed:
                             self.assertEqual(routine(rt, 'SING')['revisions'][-1]['regulatory_method_ref'], successor['id'])
+                            if retained_meaning:self.assertEqual(routine(rt, 'SING')['revisions'][-1]['interpretive_hypothesis'],successor['content'])
                             self.assertTrue(method_standing(state(rt), successor))
                             self.assertTrue(method_standing(state(rt), first))
                         final = period(rt)
