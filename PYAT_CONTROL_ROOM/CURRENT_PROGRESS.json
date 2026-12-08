@@ -4487,5 +4487,92 @@
     "total_cold_objects": 4511,
     "holds": "HQ_CURRENTNESS_HOLD canonical MINE_LATEST remains v13; R4 candidate successor only; exact patch independent receiving, operative source/host/provider/retention/query rights and protected G4/pair remain separate. No global pointer mutation, no new independent review claim, no new native build.",
     "next": "R4 guarded replay and common custodian pointer reconciliation with other pending exact receipts; select eligible operative source scope only through incumbent rights/host/provider contracts. No general reauthoring."
+  },
+  "g4_src36_supplementary_admission_20261208": {
+    "supplementary_metadata": {
+      "identity": {
+        "source_id": "SRC36",
+        "identity_class": "ORIGINAL_SOURCE",
+        "source_sha256": "c36c80babbd299858010911231ee6fd3486902ff9446eb65c4ee10ee01cfbb59",
+        "family": "Arab Barometer",
+        "wave": "IX",
+        "source_artifact_id": "ArabBarometer_WaveIX_English_Dataset_NOV_2026.sav"
+      },
+      "declared_shape": {
+        "rows": 11264,
+        "columns": 844,
+        "physical_slots": 844,
+        "partitions": 9,
+        "spSS_storage_slots": 1211,
+        "response_slots": 820,
+        "coordinate_slots": 11,
+        "physical_only_slots": 13,
+        "weight_slots": 0
+      },
+      "metadata_pin": {
+        "file_sha256": "e0c6e392d29a5d7b7f36d11064b16393da8bf58eda85689296812ee242b8438e",
+        "canonical_sha256": "68268b8945e9efa89a75eb7642d3cbbfbb02e4b61ceb94adfcbdd80b28460f35"
+      },
+      "admission_status": "CANDIDATE",
+      "source_identity_receipt": "https://github.com/maidiu/rawlsing/pull/1448#issuecomment-7507312377"
+    },
+    "source_alias": "ArabBar9",
+    "original35_denominator_unchanged": true,
+    "physical": {
+      "grade": "ACCEPT_SCOPED_INDEPENDENT_PHYSICAL_COMPONENT__REPORTED_B_EXECUTION_ARCHIVE_REHASHED",
+      "countries": 9,
+      "rows": 11264,
+      "columns": 844,
+      "source_cells": 9506816,
+      "discrepancies": 0,
+      "adverse_refusals": 27,
+      "bytes": 4972544,
+      "archive_sha256": "eb7647c81565a3d1fb74e263f81aee4ef83d05a3890219ee28144196aaee52e9",
+      "archive": "https://drive.google.com/file/d/1ZRZnshOMV8S9GJkzuiBMq_SPN6a9n_ou/view",
+      "receipt_index_sha256": "f52882c7790d25e6cf1b0c23f30a2538a0f810694fc7552fe001c205cfbc905c",
+      "rebuild_required": false
+    },
+    "science": {
+      "objects": 2272,
+      "corrective_bodies": 44,
+      "field_bindings": 844,
+      "withheld_nonmissing_alternatives": 4548,
+      "operative_effective_od": false
+    },
+    "implementation": {
+      "adapter_candidate_head": "d9a0b3779ff4bb45602bfc549e90e15d435a0614",
+      "adapter_report": "https://github.com/maidiu/rawlsing/pull/1476#issuecomment-7507637076",
+      "resolver_candidate_head": "4a326ef3062c373d7fe934a918a0111d8a4bb04f",
+      "resolver_pr": 1455,
+      "resolver_test_run": 48011191090,
+      "resolver_test_status": "QUEUED_AT_OBSERVATION__NOT_EXECUTED_CLAIM"
+    },
+    "evidence": {
+      "A_R1": {
+        "sha256": "f38a57a0404f9fb5ad9267ac89c5f06fcb25d26e9c06c8042503b353ded2ec4e",
+        "payloads_rehashed": 56
+      },
+      "B_R3": {
+        "sha256": "59c217de8b4c5d88fbb6a06f6ce2b129040f53124c934b36ee0e248a7900987c",
+        "payloads_rehashed": 46,
+        "bank": "https://drive.google.com/file/d/15NomQCmSwavnc3qxVz1s44BNfcPApL0L/view"
+      }
+    },
+    "logical": {
+      "preparations": 0,
+      "reopens": 0
+    },
+    "holds_by_mode": {
+      "prepare": [
+        "SRC36_SOURCE_IDENTITY_ADMISSION_NOT_RECEIVED",
+        "EFFECTIVE_OD_AND_FULL_R157_AUTHORITY_TOPOLOGY_BINDINGS_NOT_RECEIVED",
+        "CURRENT_EXISTING_OWNER_DISPATCH_AND_RETENTION_REQUIRED"
+      ],
+      "query": [
+        "NO_OPERATIVE_SOURCE_OR_QUERY_SELECTION",
+        "FORGE_PAUSED_BY_USER"
+      ]
+    },
+    "next": "Conserve A retained carriers. Executive/PM complete actual source identity receiving and scoped effective O/D on continuing common estate; full R157/owner binding and current phased preparation. No new physical build, no authority inferred from metadata."
   }
 }
