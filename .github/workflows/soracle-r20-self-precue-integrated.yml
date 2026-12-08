@@ -205,10 +205,27 @@ jobs:
           python -m unittest discover -s tests -p 'test_inference_nondeclarative.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_nondeclarative.py' -v
       - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
         with:
           ref: 37657fae8fef09c5c80bf657d355e903960e634e
           path: ie-h48-owner
           persist-credentials: false
+      - name: H48 exact matched one-pass acquired source qualification
+        if: ${{ !cancelled() }}
+        working-directory: ie-h48-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "37657fae8fef09c5c80bf657d355e903960e634e"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          test "$(git hash-object um_sorok_organism/constitution.py)" = "060727119dc34e05dabebdca6ef929e3f72a79ec"
+          ref="$RUNNER_TEMP/nahag-h48-compose-reference.py"
+          cp um_sorok_organism/constitution.py "$ref"
+          patch --batch --fuzz=0 -p1 < "$root/docs/H48_ONE_PASS_ACQUIRED_QUALIFICATION.patch"
+          test "$(git hash-object um_sorok_organism/constitution.py)" = "f7f168f8443df27acbcdb570e048ff44e3173e6b"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h48-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h48-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python "$root/tests/compare_acquired_source_qualification.py" "$ref"
+          python -O "$root/tests/compare_acquired_source_qualification.py" "$ref"
+          cp "$ref" um_sorok_organism/constitution.py
+
       - name: H48 actual nondeclarative graph and renewal
         working-directory: ie-h48-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
