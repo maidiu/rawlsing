@@ -829,8 +829,20 @@ class ConstitutiveRuntime:
                 selected_alternative=matches[0];bound_occasion_trial=True
             exact_occasion=bool(selected_alternative and selected_alternative.get('grounds_status')
                 in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'))
+            bound_ambient_trial=False
+            if trial_choice is not None and trial_choice.get('selected_ambient_option_ref') is not None:
+                matches=[q for q in alternatives if q.get('option_id')==trial_choice['selected_ambient_option_ref']
+                    and q.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION' and q.get('project_id') is None
+                    and q.get('ambient_feature_ref')==trial_choice.get('selected_ambient_feature_ref')]
+                if (action!='ORIENT' or len(matches)!=1 or option_id is not None or selected_refs
+                        or requesting_actor is not None or bound_occasion_trial
+                        or trial_choice.get('selected_offer_option_ref') is not None
+                        or trial_choice.get('source_material_object_ref') is not None):
+                    raise ValueError('AMBIENT_TRIAL_NO_LONGER_QUALIFIED')
+                selected_alternative=matches[0];bound_ambient_trial=True
             if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
-                    and (option_id is None or selected_refs or trial_choice is not None)):
+                    and ((option_id is None and not bound_ambient_trial) or selected_refs
+                         or (trial_choice is not None and not bound_ambient_trial))):
                 raise ValueError('AMBIENT_ORIENTATION_EXACT_ACTOR_OPTION_REQUIRED')
             if action in OCCASION_OPERATIONS or exact_occasion or (action in OCCASION_ACTIVITIES and named_occasion):
                 pid=selected_alternative.get('project_id') if selected_alternative else None

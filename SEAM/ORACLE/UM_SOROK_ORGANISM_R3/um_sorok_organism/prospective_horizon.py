@@ -95,6 +95,11 @@ def project_trial_horizons(constitution, access, candidate_actions,
         # The referential match is analyst/world-qualified, NOT asserted as
         # a preverbal explicit concept.
         source_object=end.get('origin_material_object_ref')
+        ambient=end.get('origin_ambient_feature_ref')
+        if ambient is not None:
+            from .ambient_sensory import is_ambient_ref
+            if not is_ambient_ref(ambient) or not any(c.get('kind')=='ambient_feature_present'
+                    and c.get('ambient_feature_ref')==ambient for c in access.cues):continue
         # The actually sensed particular Other can remain a prospective
         # address even when today's generic public care sign is absent.
         # This proves no knowledge of that Other's future willingness.
@@ -122,7 +127,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
             # can bind a different actor-recognizable correspondence.
             if not object_continuity:
                 continue
-        elif not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
+        elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
             continue
         means = end.get('possible_means', [])
         if direction.get('relation_kind')==KIND:means=['INSPECT']
@@ -221,6 +226,14 @@ def project_trial_horizons(constitution, access, candidate_actions,
             if private_ground:
                 trial['private_rehearsal_ref']=private_ground['id']
                 trial['not_current_world_sign_or_recollected_fact']=True
+            if ambient is not None:
+                matches=[q for q in option.get('practical_alternatives',[])
+                    if q.get('grounds_status')=='ACTOR_ACCESSIBLE_AMBIENT_ORIENTATION'
+                    and q.get('ambient_feature_ref')==ambient and q.get('project_id') is None]
+                if operation!='ORIENT' or len(matches)!=1:continue
+                trial.update(trial_id=stable_id('end_trial_ambient_orientation',{
+                    'trial':ident,'option':matches[0]['option_id'],'feature':ambient}),
+                    selected_ambient_option_ref=matches[0]['option_id'],selected_ambient_feature_ref=ambient)
             option.setdefault('possible_end_trials', []).append(trial)
             # An already licensed prospective SIGNAL trial can be enacted
             # through a PARTICULAR actual human food offer. Keep generic
@@ -446,6 +459,18 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         witness.update(selected_occasion_option_ref=trial['selected_occasion_option_ref'],
                        selected_occasion_world_request=copy(trial['selected_occasion_world_request']),
                        selected_occasion_terms=copy(trial['selected_occasion_terms']))
+    ambient=end.get('origin_ambient_feature_ref')
+    if ambient is not None or trial.get('selected_ambient_option_ref') is not None:
+        selected=experience.get('own_practical_selection') or {}
+        if (ambient is None or trial.get('selected_ambient_feature_ref')!=ambient
+                or selected.get('option_id')!=trial.get('selected_ambient_option_ref')
+                or selected.get('world_request')!={'operation':'ORIENT','addressed_party_ref':None,'material_object_ref':ambient}):
+            raise ValueError('POSSIBLE_END_AMBIENT_TRIAL_NOT_SELECTED')
+        witness.update(selected_ambient_feature_ref=ambient,selected_ambient_option_ref=trial['selected_ambient_option_ref'])
+        signs=[q for q in experience.get('perceived_cues',[]) if q.get('kind')=='performed_orient'
+            and q.get('source_actor')==actor['id'] and q.get('ambient_feature_ref')==ambient]
+        if experience.get('status')=='PERFORMED' and len(signs)==1:
+            witness['personally_received_ambient_cue_ref']=signs[0]['id']
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         witness['private_rehearsal_ref']=end['private_rehearsal_ref']
     end.setdefault('trial_history', []).append(witness)
