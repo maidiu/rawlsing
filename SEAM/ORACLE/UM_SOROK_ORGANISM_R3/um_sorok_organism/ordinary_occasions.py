@@ -68,6 +68,31 @@ def drop_in_program(ps,ref):
     return p if p is not None and p['policy']==DROP_IN_POLICY else None
 
 
+def drop_in_publication(world,p,clock):
+    """Resolve actual immutable public terms, including a formerly posted notice.
+
+    No attendance, personal awareness, access right or future success follows.
+    The source must have been issued by the operative clock; an earlier finite
+    posting can remain the historical basis of a later open activity window.
+    """
+    if p['policy']!=DROP_IN_POLICY:return None
+    rows=[n for n in world.get('public_notices',[]) if isinstance(n,dict)
+          and n.get('id')==p['public_notice_ref']]
+    if len(rows)!=1:return None
+    n=rows[0];start=n.get('effective_from',0);end=n.get('effective_until')
+    if (n.get('public') is not True or n.get('location')!=p['site']
+            or n.get('ordinary_occasion_terms')!=occasion_terms(p)
+            or type(start) is not int or not 0<=start<=clock
+            or (end is not None and (type(end) is not int or end<start))):return None
+    return n
+
+
+def _drop_in_receipt(world,p,t,a,ref,publication):
+    return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p),
+        public_notice_ref=publication['id'],public_notice_digest=digest(publication),
+        no_independent_consent_or_attendance_inferred=True)
+
+
 def window_request(program,start,end):
     """An independently selected proposal, not a reservation or new charter."""
     if type(program) is not str or not program or type(start) is not int or type(end) is not int:
@@ -202,7 +227,9 @@ def history(world,*,allow_due=False):
                     or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
                 raise ValueError('OCCASION_INVALID_DROP_IN_ACTIVITY')
             obj=ref;target=None
-            expected=_receipt(world,p,t,a,op,ref,None,**occasion_terms(p))
+            publication=drop_in_publication(world,p,t-1)
+            if publication is None:raise ValueError('OCCASION_DROP_IN_PUBLICATION_MISSING')
+            expected=_drop_in_receipt(world,p,t,a,ref,publication)
             acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
@@ -293,13 +320,15 @@ def settle_action(world,actors,attempt,loc):
                 or world['positions'].get(a)!=loc or not p['start']<=now<p['end']
                 or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
             return blocked('OCCASION_DROP_IN_UNAVAILABLE')
+        publication=drop_in_publication(world,p,now)
+        if publication is None:return blocked('OCCASION_DROP_IN_PUBLICATION_UNQUALIFIED')
         # The posted public source is a prospective condition, not a
         # guarantee of actual access/uptake. An expired notice does not
         # cancel a continuing valid charter once the window is open.
         if op=='INSPECT':
             inspected=inspection_object(world,actors[a],loc,p['activity_object_ref'])
             if inspected is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
-        r=_receipt(world,p,t,a,op,ref,None,**occasion_terms(p))
+        r=_drop_in_receipt(world,p,t,a,ref,publication)
     elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
@@ -412,11 +441,14 @@ def posted_occasion(world,notice):
     return p,terms
 
 
-def _own_notice_terms(world,actor,notice,terms):
+def _own_notice_terms(world,actor,notice,terms,*,require_public_at_receipt=False):
     from .artifact_activity import _received_path
     a=actor['id'];ref=notice['id']
     for ev in world.get('public_history',[]):
         if ev.get('actor')!=a or ev.get('action')!='INSPECT' or ev.get('status')!='PERFORMED' or ev.get('inspected_public_notice_ref')!=ref:continue
+        if require_public_at_receipt:
+            at=ev['clock']-1;finish=notice.get('effective_until')
+            if not notice.get('effective_from',0)<=at or (finish is not None and at>finish):continue
         cue_ref=ev.get('primary_occurrence_cue_ref')
         cues=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('source_actor')==a and c.get('private_to')==a
               and c.get('kind')=='performed_inspect' and c.get('clock')==ev['clock'] and c.get('public_notice_ref')==ref
@@ -429,11 +461,26 @@ def _public_occasion_options(world,actor,access,operation,present):
     from .practical_inquiry import notices_present
     a=actor['id'];now=world['clock'];out=[]
     visible={c.get('public_notice_ref') for c in access.cues if c.get('kind')=='public_notice_visible'}
-    for notice in notices_present(world,access.location,now):
-        advertised=posted_occasion(world,notice)
-        if advertised is None:continue
-        p,terms=advertised
-        own=_own_notice_terms(world,actor,notice,terms)
+    current=notices_present(world,access.location,now)
+    published={n['id']:n for n in current}
+    # A past actual own receipt can support later attendance even when the
+    # notice itself is gone from immediate perception. Do not project the
+    # terms of an expired uninspected notice to anyone.
+    drop_ins={}
+    for p in charters(world).values():
+        if p['policy']!=DROP_IN_POLICY or p['site']!=access.location or now>=p['end']:continue
+        n=drop_in_publication(world,p,now)
+        if n is None:continue
+        published[n['id']]=n
+        drop_ins[n['id']]=p
+    for notice in sorted(published.values(),key=lambda n:n['id']):
+        p=drop_ins.get(notice['id'])
+        if p is None:
+            advertised=posted_occasion(world,notice)
+            if advertised is None:continue
+            p,terms=advertised
+        else:terms=occasion_terms(p)
+        own=_own_notice_terms(world,actor,notice,terms,require_public_at_receipt=p['policy']==DROP_IN_POLICY)
         choices=[]
         if p['policy']==DROP_IN_POLICY:
             if now>=p['end']:continue
