@@ -461,6 +461,12 @@ def passage(world,actors,days,processes=None):
     if type(days) is not int or days<1 or days>3650:raise ValueError('UNSUPPORTED_TIME_PASSAGE')
     processes=copy(processes or [])
     start=world['clock']
+    # Preserve the incumbent public transaction's birth-boundary conflict.
+    # Detect it before passage mutates any world or actor state.
+    family=world.get('family_genesis',{})
+    if family.get('stage')=='CONCEPTION_ADMITTED' and start+days>family['selected_pathway']['birth_clock']:
+        from .storage import Conflict
+        raise Conflict('FAMILY_BIRTH_BOUNDARY_REQUIRES_REALIZATION')
     gestation=gestational_opening(world,actors,start+days)
     lived_opening=lived_course_opening(world,actors,gestation)
     # Explicitly 'QUALIFIED_*' material histories require an *entire-actor*
