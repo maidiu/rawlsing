@@ -435,16 +435,18 @@ def settle_period_purchases(world,actors,allocation,opening_cash,*,reserve=None)
     if not claims:return []
     if len({q["buyer"] for q in claims})!=len(claims):
         raise ValueError("PURCHASE_PERIOD_COMPETING_BUYER_COURSES")
-    pools={};affordable={};released_budgets={}
+    pools={};affordable={};released_budgets={};ordinary_budgets={}
     contingent_refs={p['source_ref'] for p in allocation['qualified'] if p['kind']==PURCHASE_KIND and p.get('contingent_on_guardian_release')}
+    ordinary_refs={p['source_ref'] for p in allocation['qualified'] if p['kind']==PURCHASE_KIND and p.get('ordinary_own_course_option_ref')}
     for q in claims:
         a=q["buyer"];cash=Decimal(str(min(
             _cash_amount(opening_cash.get(a,0),"PURCHASE_OPENING_CASH"),
             _cash_amount(world["accounts"].get(a,0),"PURCHASE_SETTLEMENT_CASH"))))
         cap=q["requested"] if not q["price"] else min(q["requested"],(cash/q["price"]).quantize(UNIT,rounding=ROUND_DOWN))
         affordable[q["id"]]=cap
-        if q['source_ref'] in contingent_refs:
-            released_budgets[q['id']]={'opening_cash':_cash_amount(opening_cash.get(a,0),'PURCHASE_OPENING_CASH'),
+        if q['source_ref'] in contingent_refs|ordinary_refs:
+            budgets=released_budgets if q['source_ref'] in contingent_refs else ordinary_budgets
+            budgets[q['id']]={'opening_cash':_cash_amount(opening_cash.get(a,0),'PURCHASE_OPENING_CASH'),
                 'cash_before_purchase_settlement':_cash_amount(world['accounts'].get(a,0),'PURCHASE_SETTLEMENT_CASH'),
                 'eligible_cash':float(cash)}
         pools.setdefault(q["location"],[]).append({"id":q["id"],"requested_units":str(cap)})
@@ -468,6 +470,7 @@ def settle_period_purchases(world,actors,allocation,opening_cash,*,reserve=None)
                 "uncovered_due_to_stock_units":float(affordable[q["id"]]-amount),
                 "unit_price_model":float(q["price"]),"modeled_hours":q["modeled_hours"],
                 **({"released_time_purchase_basis":{**released_budgets[q["id"]],"remaining_stock_before_pool":float(pool)}} if q["id"] in released_budgets else {}),
+                **({"ordinary_own_purchase_basis":{**ordinary_budgets[q["id"]],"remaining_stock_before_pool":float(pool)}} if q["id"] in ordinary_budgets else {}),
                 "policy":"OPENING_CASH_REMAINING_STOCK_END_BOUNDARY_R1",
                 "not_available_for_same_period_provisioning":True,
                 "not_individually_witnessed_purchase_events":True,"grade":GRADE})
