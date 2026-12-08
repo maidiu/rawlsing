@@ -4333,7 +4333,50 @@
       "logical_headers": 10173177,
       "reported_mismatches": 0,
       "unresolved": 2102647,
-      "grade": "ACCEPT_SCOPED_PRIVATE_NATIVE_RETAINED_REOPEN_AND_SOURCE_DIFFERENTIAL; PM checked immutable bank/manifest and custody, did not rerun native court; nine existing registrar proposals retain statuses; operative OD absent"
+      "grade": "ACCEPT_SCOPED_PRIVATE_NATIVE_RETAINED_REOPEN_AND_SOURCE_DIFFERENTIAL; PM checked immutable bank/manifest and custody, did not rerun native court; nine existing registrar proposals retain statuses; operative OD absent",
+      "local_od_receiving": {
+        "status": "LOCAL_OD_RECEIVED_RESTRICTED__COMMON_SELECTION_AND_PROTECTED_RECEIVING_HELD",
+        "scope": "Historical typed recorded-state I02, no R10 scientific receipt, new reviewer identity, native analytical authority, I03, broader MINE or protected adoption.",
+        "historical_review": "https://github.com/maidiu/rawlsing/pull/1448#issuecomment-7424732928",
+        "historical_receipt": "ODCRISJ:ArabBar8:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:2af867ffb3f0f8e4a664e8f5d524b317133990ee5cc35d42f2e050c97cba00f9",
+        "historical_archive_bytes_available": false,
+        "receipt": "ODCRISJ:ArabBar8:RECEIPT:OD:HOLD_EXACT_EVIDENCE_GAP:95d1d9ed533b03a99b4e4c52fce7b33d0605874e950ee3d5e4a39e05e298595f",
+        "review_archive_sha256": "9c6ad116349877e412a8a818bd166e30113f6fbeaa094f5e5ed09e49711cbc08",
+        "scientific_edition": "f3919a349cdf3bacc2e837912eacd87920bc92403c9c819c350c676b9ff83f87",
+        "documentary_selection": "20b79297cb630aced42bc5bb5e1e61b79a0af591a39208eca1af5cbee899a921",
+        "components": {
+          "O": "ACCEPT_SCOPED",
+          "D": "ACCEPT_SCOPED",
+          "MINE1": "HELD",
+          "MINE2": "HELD",
+          "MINE3": "HELD"
+        },
+        "fields": 690,
+        "objects": 1748,
+        "native_code_fates": 3357,
+        "literal_meanings": 2790,
+        "typed_entries": 2582,
+        "mismatches": 0,
+        "held_codes": 791,
+        "compiler_conflicts": 22,
+        "base_db_sha256": "356b0ca6d6e598c40d9c16f537904d9c4e972eaf5ff959e173f1fe72477c456b",
+        "result_db_sha256": "8f920d725f4245367b01b3fa261af0dea26153ed3220287f14be078031660acf",
+        "delta_sha256": "9d0763b9fb01abfc12f322ad7fabf5c01358a724ca5849fe18fca45595c9c65b",
+        "delta_rows": 11102,
+        "deleted_rows": 0,
+        "exact_12_table_replay": true,
+        "unauthorized_replay_refused": true,
+        "fresh_reader_wrong_pins_refused": 2,
+        "selected_common_pointer_mutated": false,
+        "evidence": {
+          "url": "https://drive.google.com/file/d/1x6fr54RDsDmqlKkE8LB16_3HgGtRRKCN/view",
+          "sha256": "2992b814848a604111d8ec253f866c728510b0f3da79770feb541e81a597add4",
+          "bytes": 4452094
+        },
+        "protected_observed_head": "a75b49ea80fbcd4c50654b982efce18009090687",
+        "candidate_parent": "7055ede46099f0737f8835bb02cfdb0d96b74fe6",
+        "remaining": "Guarded common delta receiving and pointer CAS preserving other pending waves; independent review of amended G4 candidate and protected CAS. No native rebuild or self-certification."
+      }
     },
     "SRC04": {
       "report": "https://github.com/maidiu/rawlsing/pull/1451#issuecomment-7506103701",
