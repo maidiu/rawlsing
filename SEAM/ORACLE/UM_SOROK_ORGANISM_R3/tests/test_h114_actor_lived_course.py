@@ -68,8 +68,14 @@ class ActorCourse(unittest.TestCase):
                     for field,value in [('id','forged'),('caregiver_ref','father'),('actor_identified_source_of_relief','KNOWN'),('aggregate_modeled_nutrition_gain',.99)]:
                         fake=deepcopy(a['nadia']);fake['undergone_care_periods'][0][field]=value
                         self.assertEqual(actor_local_period_basis(w,fake,period)['qualified_personal_aggregate_receipt_refs'],[])
-                    bad=deepcopy(w);bad['material_provisioning_periods'][0]['consumed_food_units']=99
-                    with self.assertRaisesRegex(ValueError,'LIVED_COURSE_EFFECT_SOURCE_MISMATCH'):
-                        resolve_actor_period_course(bad,period,'nadia')
+                    # Source identity, not storage order, determines which child's course is invalidated.
+                    for damaged,unaffected,source in (('nadia','sibling',n),('sibling','nadia',s)):
+                        bad=deepcopy(w)
+                        ref=source['material_effects'][0]['ref']
+                        next(q for q in bad['material_provisioning_periods'] if q['id']==ref)['consumed_food_units']=99
+                        with self.assertRaisesRegex(ValueError,'LIVED_COURSE_EFFECT_SOURCE_MISMATCH'):
+                            resolve_actor_period_course(bad,period,damaged)
+                        self.assertEqual(resolve_actor_period_course(bad,period,unaffected),
+                                         resolve_actor_period_course(w,period,unaffected))
                 self.assertNotIn('caregiver_ref',str(basis))
                 self.assertFalse(a['nadia']['forms'])
