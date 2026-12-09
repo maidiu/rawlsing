@@ -464,3 +464,7 @@ Fresh own inspection offers from existing open-correspondence and material-invol
 ### JOB82 — open possible binding across particular objects and independent Others
 
 Receive exact C77 open material/social correspondence trial for INSPECT/SIGNAL. Native trial and binding identity, current own option and actual sign, location/clock and distinct prior particular remain required. Named past end qualified at checkpoint via exact existing actor domain. Neither analogy, consent nor a durable motive is inferred. Original POD43/POD44 lived trajectories with compiler absence, duplication, staleness and Other isolation; native forgery remains independently refused. No future IDs, new owner or extra model invocation. Execution pending.
+
+### JOB83 — reciprocal C81 care compiler receiving
+
+Receive exact C81 care_candidate from 1bc9d1fec0a72a7ee789edd8bc123d54c75a358c rather than duplicate its logic. Typed CARE_ORIENTATION, CARE_REVISION and CARE_REOPENING through the incumbent conditional/indexed ABI; preserve fresh native receipt, no augment, actual independent response and admission. Add exact C81 detached care wire/capture and exercised formation original courts. Prior ef3afeb3 C77 9/9 each mode and comprehensive job passed; full inherited 1025 tests/987 passes/7 errors/31 skips. New court pending.

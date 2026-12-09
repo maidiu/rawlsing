@@ -360,6 +360,35 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c77-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c77-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c77-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_ordinary_course_afterlife.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_ordinary_course_afterlife.py' -v
+  c81-reciprocal-care:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 1bc9d1fec0a72a7ee789edd8bc123d54c75a358c
+          path: ie-c81-owner
+          persist-credentials: false
+      - name: C81 actual care formation, admission capture and replay
+        working-directory: ie-c81-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "1bc9d1fec0a72a7ee789edd8bc123d54c75a358c"
+          test "$(git hash-object tests/test_ag104r_care_wire.py)" = "4a52c325c3cb467a592bc63f08f39afee60115f5"
+          test "$(git hash-object tests/test_ag104r_care_formation.py)" = "fa477a6a7c54611745484c2b72c6299b2a373b03"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c81-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c81-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c81-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_ag104r_care_*.py' -v
+          python -O -m unittest discover -s tests -p 'test_ag104r_care_*.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

@@ -1248,6 +1248,8 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in ("historically_possible_co_regulation","historically_possible_plural_care","historically_possible_co_regulation_revision","historically_possible_reopened_care"):
+                require(rule.get("construct") in CARE_CONSTRUCTS,"GEN_CARE_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_open_material_meanings","historically_possible_open_material_revisions"):
                 require(rule.get("construct") in ("OPEN_MATERIAL_MEANING","MATERIAL_CONCERN_REVISION"),"GEN_OPEN_MATERIAL_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_aggregate_practice_formations","historically_possible_coenactment_formations"):
@@ -1333,6 +1335,9 @@ TYPED_FORMATION_OFFERS = {
     "COENACTMENT_FORMATION": ("historically_possible_coenactment_formations",),
     "COACTIVATION_MOTIF": ("historically_possible_coactivation_motifs",),
     "COACTIVATION_REVISION": ("historically_possible_coactivation_revisions",),
+    "CARE_ORIENTATION": ("historically_possible_co_regulation","historically_possible_plural_care"),
+    "CARE_REVISION": ("historically_possible_co_regulation_revision",),
+    "CARE_REOPENING": ("historically_possible_reopened_care",),
     "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
     "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
@@ -1872,8 +1877,42 @@ def lived_relational_candidate(kind,q,v,packet):
                      "effects":[{"kind":"RELATION_MEDIATION","source":refs[0],"target":refs[1],
                                  "mediated_action":b["mediated_action"],**detached(v)}]}}
 
+CARE_CONSTRUCTS=frozenset(("CARE_ORIENTATION","CARE_REVISION","CARE_REOPENING"))
+
+
+def care_candidate(kind,q,packet):
+    """Use a particular selected current native care offer, never rank persons."""
+    from um_sorok_organism.co_regulation_history import sourcefree_co_regulation_proposal,sourcefree_revision_proposal
+    from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition,propose_one_reopening
+    if not isinstance(packet,dict) or not isinstance(q,dict):return None
+    aid=packet.get("actor",{}).get("id");e=packet.get("experience",{})
+    if not aid or e.get("actor")!=aid or type(e.get("clock")) is not int:return None
+    cues=e.get("perceived_cues",[])
+    if kind=="CARE_ORIENTATION":
+        partner=q.get("caregiver_ref");cue=q.get("current_perceived_cue_ref",q.get("perceived_cue_ref"))
+        if (not text(partner,512) or partner==aid or not text(cue,512)
+                or sum(c.get("id")==cue and c.get("source_actor")==partner and c.get("kind")=="coactor_present" for c in cues if isinstance(c,dict))!=1):return None
+        if q.get("kind")=="POSSIBLE_ACQUIRED_CO_REGULATION" and q.get("source_care_period_refs"):
+            rows=sourcefree_co_regulation_proposal([q])
+        elif q.get("high_resolution_care_refs") or q.get("aggregate_care_refs"):
+            rows=choose_one_grounded_plural_acquisition([q])
+        else:return None
+    elif kind=="CARE_REOPENING":
+        if q.get("kind")!="POSSIBLE_REOPEN_AFTER_MATERIAL_CARE" or not text(q.get("orientation_ref"),512):return None
+        cue=q.get("received_source_cue_ref");partner=q.get("caregiver_ref")
+        if sum(c.get("id")==cue and ((c.get("source_actor")==partner and c.get("kind") in ("performed_care","performed_feed")) or (c.get("kind")=="performed_signal" and c.get("actor_accessible_care_responder_ref")==partner and c.get("actual_independent_care_response_not_a_motive") is True)) for c in cues if isinstance(c,dict))!=1:return None
+        rows=propose_one_reopening([q])
+    else:
+        if (q.get("kind")!="POSSIBLE_REORGANIZATION_OF_CO_REGULATION"
+                or not text(q.get("orientation_ref"),512) or e.get("own_action")!="SIGNAL"
+                or e.get("status")!="PARTIAL" or not any(c.get("kind")=="performed_signal" and c.get("source_actor")==aid for c in cues if isinstance(c,dict))):return None
+        rows=sourcefree_revision_proposal([q])
+    return rows[0] if len(rows)==1 else None
+
+
 def rich_meaning_check(kind,v):
-    if kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
+    if kind in CARE_CONSTRUCTS:require(v=={},"GEN_CARE_SOURCE_ONLY")
+    elif kind in _LIVED_RELATIONAL_CONSTRUCTS:lived_relational_meaning_check(kind,v)
     elif kind in EXERCISED_POWER_SOURCE_FIELDS:exercised_power_meaning_check(kind,v)
     elif kind=="RETROSPECTIVE_REVALUATION":
         require(exact_keys(v,("interpretive_hypothesis",)) and text(v["interpretive_hypothesis"]),
@@ -2264,6 +2303,7 @@ def current_ordinary_course_trials(packet,aid,rows):
                     for roster in (flat,nested))]
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
     if kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
         return receiving_formation_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
