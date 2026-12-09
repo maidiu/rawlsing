@@ -20,7 +20,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
-    'h163_detached_actor_selected_material_play.patch':'c57b05f73c140c7a38c6e713b842b02ecde2c99f',
+    'h163_detached_actor_selected_material_play.patch':'af0bcec6e6f28f49cde99541defb6a5051b6062e',
     'h160_detached_world_qualified_care.patch':'a69b52d750b7605c6989c389b3d6804e810cb1d4',
     'h150_detached_ordinary_course_takeup.patch':'afd13c9cce839c0381a80e50faf087e951d884e3',
     'h137_detached_originary_entry_m2.patch':'1f4170232821d92285fc16beea1d798ae788df93',

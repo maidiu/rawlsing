@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[4]
 class ActualNeighborMaterialCourt(unittest.TestCase):
     def test_actual_neighbor_material_course(self):
         env=os.environ.copy();env['PYTHONDONTWRITEBYTECODE']='1'
-        paths=[ROOT/'SEAM/ORACLE/UM_SOROK_ORGANISM_R3',ROOT/'SEAM/NEIGHBORMULCH/tests',
+        paths=[ROOT/'SEAM/ORACLE/UM_SOROK_ORGANISM_R3',ROOT/'SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests',ROOT/'SEAM/NEIGHBORMULCH/tests',
             ROOT/'SEAM/NEIGHBORMULCH',ROOT/'WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1']
         env['PYTHONPATH']=os.pathsep.join(map(str,paths))
         for flags in ([],['-O']):

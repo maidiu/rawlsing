@@ -31,7 +31,8 @@ class WorldQualifiedCareGenesis(unittest.TestCase):
                     try:
                         w,a=family()
                         if opted:w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
-                        r.ledger.initialize(w,list(a.values()))
+                        w['positions'].clear()  # ledger owns initial registration
+                    r.ledger.initialize(w,list(a.values()))
                         src=r.register_historical_routine_source({'kind':'QUALIFIED_REPRODUCTIVE_CARE',
                             'actor':'mother','location':'home','start_clock':0,'end_clock':4,
                             'max_hours_per_active_day':4,'description':'actual care'})
@@ -70,6 +71,7 @@ class WorldQualifiedCareGenesis(unittest.TestCase):
                 try:
                     w,a=family();fake={**period(),'start_clock':0,'end_clock':0}
                     ref=conserve_received_period_care(a['nadia'],fake)['id']
+                    w['positions'].clear()  # ledger owns initial registration
                     r.ledger.initialize(w,list(a.values()))
                     self.assertEqual(world_qualified_aggregate_care_refs(r.ledger.world()[1],r.ledger.actor('nadia')[1],[ref]),set())
                     snap=(r.ledger.world(),r.ledger.actors(),r.ledger.events())

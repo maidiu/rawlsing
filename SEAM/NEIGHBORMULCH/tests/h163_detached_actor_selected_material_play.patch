@@ -86,11 +86,11 @@ diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEA
          actors=self.ledger.actors()
          if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
 -        attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
--        if target is not None
+-        if target is not None and attempt.target not in (None,target):
 +        attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
 +        if attempt.practical_selection.get('selected_ordinary_occasion_course') and (target is not None or object_ref is not None):
 +            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
-+        if target is not None
++        if target is not None and attempt.target not in (None,target):
              raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
          if target is not None:attempt.target=target
          if object_ref is not None and attempt.object_ref not in (None,object_ref):
@@ -98,10 +98,10 @@ diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEA
              speech_access=principal_projection[0]
          # No cross-phase, cross-beat or persisted projection cache.
          del principal_projection
--        if principal.practical_selection.get('productive_witness_attention') is not None
+-        if principal.practical_selection.get('productive_witness_attention') is not None and (target is not None or object_ref is not None):
 +        if principal.practical_selection.get('selected_ordinary_occasion_course') and (target is not None or object_ref is not None):
 +            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
-+        if principal.practical_selection.get('productive_witness_attention') is not None
++        if principal.practical_selection.get('productive_witness_attention') is not None and (target is not None or object_ref is not None):
              raise ValueError('PRODUCTIVE_WITNESS_CANNOT_BE_EXTERNALLY_ADDRESSED')
          if principal.practical_selection.get('correspondence_attention') is not None and (target is not None or object_ref is not None):
              raise ValueError('CORRESPONDENCE_CANNOT_BE_EXTERNALLY_ADDRESSED')

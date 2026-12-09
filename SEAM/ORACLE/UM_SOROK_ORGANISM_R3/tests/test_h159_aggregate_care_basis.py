@@ -22,6 +22,7 @@ class AggregateCareBasis(unittest.TestCase):
                     w,a=family(include_sibling=True)
                     w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
                     w['sites']['home']['food']=6 if stock else 0
+                    w['positions'].clear()  # ledger owns initial registration
                     r.ledger.initialize(w,list(a.values()))
                     processes=[]
                     for giver,recipient in (('mother','nadia'),('father','sibling')):
