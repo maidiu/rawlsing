@@ -2738,5 +2738,202 @@
       }
     },
     "next": "Competent independent receiving of four candidate additions, continued actual HOME/HOMESPEC/CIC/MINE reciprocal enrichment from qualified returns; no assessment restart, new court, commission or protected promotion."
+  },
+  "nahag_r37_c78_reciprocal_receiving_20261209": {
+    "status": "SCOPED_RECIPROCAL_RECEIVING_R2_PUBLISHED__NO_AUTHOR_OR_PROTECTED_PROMOTION",
+    "as_of": "2026-12-09",
+    "prior_programma": "d1b98da59d2e1bd4c79bc13491b8e2dbe7f036fd",
+    "homes": {
+      "co": {
+        "commit": "e48ac59517b57583237634845ccde5a1ebcca83d",
+        "blob": "22fa46132ee2e3b1edf4ceeff99db25fe6f079c8",
+        "additions": 5
+      },
+      "neighbor": {
+        "commit": "56dddd5e51bc5a14dd151eb59a6d9f1b9e71c4b3",
+        "blob": "3ddd47fbcf325f377dc1c3aaec3dc9e327930199",
+        "additions": 5
+      },
+      "readback": "EXACT_AND_INVERSE_CONSERVED"
+    },
+    "homespec_receiving": {
+      "files": [
+        {
+          "namespace": "CO-A",
+          "commit": "7c59bed0e9f4e20ced27d22bf1e7ae2546e0e2ec",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/HQ_RECIPROCAL_RECEIVING_20261209_R2.jsonl",
+          "blob": "331c5ecf5567f62cacdaf7e55676f847234c5df9",
+          "records": 5,
+          "pins": 16
+        },
+        {
+          "namespace": "CO-B",
+          "commit": "7c59bed0e9f4e20ced27d22bf1e7ae2546e0e2ec",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/HQ_RECIPROCAL_RECEIVING_20261209_R2.jsonl",
+          "blob": "4919ebbce8705199c8a6fb0c877c4524bbf03192",
+          "records": 5,
+          "pins": 18
+        },
+        {
+          "namespace": "NEIGHBOR-A",
+          "commit": "5f7b39958037d41fd118af04638baf068f6e2cde",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HQ_RECIPROCAL_RECEIVING_20261209_R2.jsonl",
+          "blob": "7d46ef1fd365806def5da4eacd07273dd2a92aeb",
+          "records": 5,
+          "pins": 19
+        },
+        {
+          "namespace": "NEIGHBOR-B",
+          "commit": "ae0063dda939d451269f3ecb1ff953f42fe312ee",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HQ_RECIPROCAL_RECEIVING_20261209_R2.jsonl",
+          "blob": "be5c5c011c57533d175f9362b75807541ac1c59a",
+          "records": 5,
+          "pins": 20
+        }
+      ],
+      "records": 20,
+      "target_references": 73,
+      "prior_R1": "17 additions/58 references",
+      "scope": "Additive HQ candidate only. Author sequences and terminal pointers unchanged; full effective replay and adoption remain outstanding."
+    },
+    "cic": {
+      "head": "8714b3fd25debfd0e2aaa69df57182d47133c9c0",
+      "navigation": "530b0bfd0d3dbdab0d5a088a2a338a842b21bdc6",
+      "criteria_enriched": 21,
+      "partitions": 7,
+      "rounds": 157,
+      "obligations": 58,
+      "criteria": 191,
+      "manifest": "13ecb7a01666f1531e290e50f5bd05c4cd718429",
+      "snapshot": "0403c12f699ec58c7b84a8f49beedc0da7a63d05",
+      "round_blob": "0d7da56effb1afaf20c8488c0ac48b47eceaddab",
+      "scope": "Exact partition readback and inverse conservation, no new grade, CI pending at machine commit observation."
+    },
+    "native_r37": {
+      "head": "30bf4e02dd1976ac7b9e745e8170c516dca711d8",
+      "status_blob": "d61adafa80aba78f88a4e70c800b6f0771bb35c4",
+      "round": "NAHAG_R37_C75_FOCUSED",
+      "counts": {
+        "unique_affected": 8,
+        "transform_versions": 10,
+        "edge_reconciliations": 42,
+        "contexts": 3,
+        "historical_HB_author_comparisons": 0,
+        "objects": 19773,
+        "versions": 24666,
+        "participants": 76190,
+        "new_objects": 3,
+        "new_versions": 55,
+        "new_participants": 336,
+        "transformations": 272,
+        "distribution": {
+          "joined_interconstitution": 104,
+          "bounded_local_realization": 83,
+          "partial": 85
+        },
+        "direct": 3255,
+        "uncompared": 343
+      },
+      "publication": {
+        "file_id": null,
+        "path": null,
+        "bytes": 189181686,
+        "sha256": "0cb57e112c858358cb0979bbfb7de0427722fd7f5471ce5bbd7f7aca59739cd7",
+        "manifest_sha256": "5093edbf11a736a255bfe2eebf8b638cdbfb43502e728d4174243789b1660931",
+        "db_sha256": "6fa973d03350ef17208ce359f23c14d9fff749185290bc29bf0d486da66a43af",
+        "db_bytes": 154890240,
+        "payloads": 1317,
+        "readback": "TWO_EXACT_FRESH_NATIVE_DB_COMMITS_AND_BYTE_IDENTICAL_FULL_ARCHIVES__COLD_BUILD_FRONTIER_IMPACT__DRIVE_METADATA_CHECKSUMS_MATCH",
+        "google_drive": {
+          "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+          "file_url": null,
+          "parts": [
+            {
+              "id": "1Ug73Jg2i4ykuALziZR9BLxBgQKdPcN4e",
+              "url": "https://drive.google.com/file/d/1Ug73Jg2i4ykuALziZR9BLxBgQKdPcN4e/view",
+              "bytes": 55000000,
+              "sha256": "00f23955c44442eeacf27cb00f2d0b51ec19a150228c6e00ee511f567c225f41"
+            },
+            {
+              "id": "1yBgJWgy9qv6EY68WtF5GtR7z-0KRzPXZ",
+              "url": "https://drive.google.com/file/d/1yBgJWgy9qv6EY68WtF5GtR7z-0KRzPXZ/view",
+              "bytes": 55000000,
+              "sha256": "b0cdc4b98cdb8505efdfb36f69019ba8f39488bdb5799b54ccca722eda3692cb"
+            },
+            {
+              "id": "1Yf6On0tKqn7ZSPPDeVOPsccOME2nPM2u",
+              "url": "https://drive.google.com/file/d/1Yf6On0tKqn7ZSPPDeVOPsccOME2nPM2u/view",
+              "bytes": 55000000,
+              "sha256": "585ed7db502a99bf8bf2539908d5b4aa777c278c10ba59dd48d277d8d3aac16b"
+            },
+            {
+              "id": "1QFmxfH7L6qL_rqf-VErbWwCO-QkYbhBI",
+              "url": "https://drive.google.com/file/d/1QFmxfH7L6qL_rqf-VErbWwCO-QkYbhBI/view",
+              "bytes": 24181686,
+              "sha256": "1cc77fa3c882c4d21a5e61a91b366be0aad823458b825b47e50d6bd1e180b5f5"
+            }
+          ],
+          "assembly": "Concatenate part00 through part03 in order; verify whole SHA256."
+        },
+        "github_transport": {
+          "carrier_branch": "archive/neighbor-mine-portable",
+          "carrier_commit": "6df28f4efa02af295d97196adf334206ce34d360",
+          "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/REPLAY.json",
+          "index_blob": "ccdfd05ca63a29844317a1a0cc7845951efc8d67",
+          "package_sha256": "0cb57e112c858358cb0979bbfb7de0427722fd7f5471ce5bbd7f7aca59739cd7",
+          "source_archive_sha256": "db5d8f995cbebb55f8ad603f15e455c6562b8d1ce6aebf3ccf4fd852a8070541",
+          "predecessor_commit": "5c6532671964dd2c58cd78ec54af9d7b0c75d3ec",
+          "hosted_grade": "R36_HOSTED_EXACT_PASS__R37_FULL_CHAIN_PENDING"
+        },
+        "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+      },
+      "hosted_exact": {
+        "run": 48354416963,
+        "job": 148483532015,
+        "carrier": "78452283d8e06c2bb7b4000a7af7427fe969c7d1",
+        "archive_sha256": "0cb57e112c858358cb0979bbfb7de0427722fd7f5471ce5bbd7f7aca59739cd7",
+        "manifest_sha256": "5093edbf11a736a255bfe2eebf8b638cdbfb43502e728d4174243789b1660931",
+        "db_sha256": "6fa973d03350ef17208ce359f23c14d9fff749185290bc29bf0d486da66a43af",
+        "artifact": 16310233705,
+        "steps": 38,
+        "terminal": "SELECTED_TRANSPORT_OK",
+        "other_account": false
+      },
+      "prior_r36_hosted": {
+        "run_id": 48350961863,
+        "job_id": 148471063790,
+        "artifact_id": 16309700549,
+        "carrier_head": "5c6532671964dd2c58cd78ec54af9d7b0c75d3ec",
+        "package_sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4",
+        "steps": 37,
+        "grade": "EXECUTED_HOSTED_EXACT_SELECTED_CHAIN",
+        "failure_before_fix": 48350137121,
+        "cause": "patch executable absent in Debian image; added dependency, exact runtime/authentication unchanged"
+      },
+      "scope": "Exact STATUS and hosted log inspected; no independent native DB rerun, science, or protected adoption."
+    },
+    "convergence": {
+      "published": {
+        "head": "f2ce5c360985c46aff840f362d6c88887e2ecf33",
+        "receipt": "https://github.com/maidiu/rawlsing/pull/1524#issuecomment-7559017069",
+        "selected_per_mode": 92,
+        "scope": "Author reported exact joined C78; hosted full, independent and protected held."
+      },
+      "later_detached": [
+        {
+          "id": "LIVE-GEN C51",
+          "receipt": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7559203956",
+          "scope": "52 captured calls/33 native admissions, six direct/tape DBs reportedly identical; mocked semantic transport."
+        },
+        {
+          "id": "AG104 ordinary checkpoint/live",
+          "receipt": "https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7559276371",
+          "scope": "104 selected/mode, six actual checkpoint/cold mock histories, future trial uniquely binds actual fresh owner offer; no live provider."
+        }
+      ]
+    },
+    "protected_revision": 39,
+    "protected_status": "HQ_CURRENTNESS_HOLD",
+    "next": "Actual incumbent owner receiving and full joined compatibility, no assessment restart; generality, actual independent and capable-model qualification, source-authority, protected paired currentness remain distinct."
   }
 }
