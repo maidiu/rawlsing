@@ -392,6 +392,142 @@ def actor_local_period_basis(world,actor,period_ref):
         'no_automatic_formation':True,'grade':GRADE}
 
 
+def _own_detailed_course_receipt(actor,event,world):
+    """Narrow actor-addressed read of an already committed particular beat."""
+    aid=actor['id'];env=event['envelope'];payload=env['payload']
+    q=payload.get('private_actor_experience_receipts',{}).get(aid)
+    if q is None:return None
+    ref=payload.get('objective_ref');clock=event['clock']
+    if (q.get('actor')!=aid or q.get('clock')!=clock or q.get('location') not in world['sites']
+            or type(ref) is not str or q.get('ref')!=payload.get('subjective_experience_refs',{}).get(aid)
+            or type(q.get('perceived_cues')) is not list):
+        raise ValueError('LIVED_COURSE_DETAILED_RECEIPT_MISMATCH')
+    signs=q['perceived_cues'];refs=[c.get('id') for c in signs]
+    if (any(type(x) is not str or not x for x in refs) or len(refs)!=len(set(refs))
+            or q['ref']!=stable_id('experience',{'actor':aid,'event':ref,'cues':signs,
+                'participated':q.get('participated'),'felt_enactment':q.get('felt_enactment')})):
+        raise ValueError('LIVED_COURSE_DETAILED_RECEIPT_IDENTITY')
+    if not q.get('participated') and not refs:return None
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==ref and p.get('experience_ref')==q['ref']]
+    if len(paths)>1:raise ValueError('LIVED_COURSE_DUPLICATE_DETAILED_PATH')
+    if not paths:return None
+    path=paths[0]
+    if path.get('own_action')!=q.get('own_action') or path.get('received_cue_refs')!=refs:
+        raise ValueError('LIVED_COURSE_DETAILED_PATH_DIVERGENCE')
+    if any(c.get('private_to') not in (None,aid) for c in signs):
+        raise ValueError('LIVED_COURSE_FOREIGN_PRIVATE_SIGN')
+    own=q.get('own_action');felt=q.get('felt_enactment')
+    if own is not None and (q.get('participated') is not True or not isinstance(felt,dict)
+            or felt.get('attempted_operation')!=own or felt.get('objective_result_not_inferred') is not True):
+        raise ValueError('LIVED_COURSE_DETAILED_OWN_ACT_MISMATCH')
+    if own is None and felt is not None:raise ValueError('LIVED_COURSE_DETAILED_FOREIGN_ACT')
+    episodes=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ref and e.get('experience_ref')==q['ref']]
+    if len(episodes)>1:raise ValueError('LIVED_COURSE_DUPLICATE_EPISODE')
+    if episodes:
+        e=episodes[0]
+        if (e.get('actor')!=aid or e.get('clock')!=clock or e.get('location')!=q['location']
+                or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ref,'experience':q['ref']})
+                or e.get('received_sign_refs')!=refs):
+            raise ValueError('LIVED_COURSE_DETAILED_EPISODE_DIVERGENCE')
+    row={'kind':'OWN_DETAILED_RECEIPT','start_clock':clock-1,'end_clock':clock,
+        'actor':aid,'location':q['location'],'ledger_event_ref':event['id'],
+        'objective_ref':ref,'experience_ref':q['ref'],'experience_digest':digest(q),
+        'own_attempted_operation':own,'own_status':q['status'],
+        'felt_effect_not_objective_cause':q.get('felt_effect'),
+        'received_sign_refs':refs,'participated':q['participated'],
+        'lived_episode_ref':episodes[0]['id'] if episodes else None,
+        'own_independent_selection_receipt':bool(q.get('own_practical_selection')),
+        'not_current_memory_or_new_formation':True,'grade':GRADE}
+    row['id']=stable_id('own_detailed_course_receipt',row)
+    return row
+
+
+def read_actor_lived_course(ledger,actor_id,start_clock,end_clock,*,world_id='w1',maximum_segments=256):
+    """Read a bounded mixed-resolution slice through the existing ledger.
+
+    Do not expand periods into daily episodes, infer absence from silence, or
+    give an actor a prenatal history. Return actual own detailed experiences,
+    exact aggregate body/exposure source refs, and explicit uncovered time.
+    Partial overlap with a compressed interval is unknown at that resolution.
+    This is an analyst/formation-source read, not actor-facing autobiography.
+    No routine semantic call or persistent derived history is added.
+    """
+    if (type(start_clock) is not int or type(end_clock) is not int or not 0<=start_clock<end_clock
+            or type(maximum_segments) is not int or not 1<=maximum_segments<=4096):
+        raise ValueError('LIVED_COURSE_INVALID_QUERY')
+    with ledger.tx():
+        verified=ledger.verify_chain()
+        _,world=ledger.world(world_id);_,actor=ledger.actor(actor_id)
+        if end_clock>world['clock']:raise ValueError('LIVED_COURSE_QUERY_FUTURE')
+        periods={p['id']:p for p in world.get('historical_periods',[])}
+        if len(periods)!=len(world.get('historical_periods',[])):raise ValueError('LIVED_COURSE_DUPLICATE_PERIOD')
+        rows=[];entrance=None;seen_periods=set()
+        for event in ledger._iter_events():
+            env=event['envelope'];clock=event['clock']
+            if event['world_id']!=world_id:raise ValueError('LIVED_COURSE_FOREIGN_WORLD')
+            if entrance is None and actor_id in env['actor_digests']:
+                if event['kind'] not in ('INITIALIZATION','FAMILY_CHILD_BORN','FAMILY_COUNTERPART_ADMITTED'):
+                    raise ValueError('LIVED_COURSE_INVALID_ACTOR_ENTRANCE')
+                entrance=clock
+            if clock<=start_clock:continue
+            if event['kind']=='COMPRESSED_ORDINARY_LIFE':
+                p=env['payload']['period'];ref=p['id'];a,b=p['start'],p['end']
+                if a>=end_clock:continue
+                if ref in seen_periods or periods.get(ref)!=p or b!=clock or not a<b:
+                    raise ValueError('LIVED_COURSE_PERIOD_LEDGER_MISMATCH')
+                seen_periods.add(ref)
+                lo,hi=max(a,start_clock),min(b,end_clock)
+                if not lo<hi:continue
+                if entrance is None or b<=entrance:continue
+                if a<entrance:raise ValueError('LIVED_COURSE_PERIOD_CROSSES_ENTRANCE')
+                if (lo,hi)!=(a,b):
+                    rows.append({'kind':'UNRESOLVED_PARTIAL_AGGREGATE','start_clock':lo,'end_clock':hi,
+                        'original_period_ref':ref,'original_bounds':[a,b],
+                        'no_interpolated_body_or_occurrences':True})
+                else:
+                    local=actor_local_period_basis(world,actor,ref)
+                    if local is not None:
+                        rows.append({'kind':'QUALIFIED_OWN_AGGREGATE','start_clock':a,'end_clock':b,
+                            'ledger_event_ref':event['id'],'period_ref':ref,'course_ref':local['course_ref'],
+                            'own_bodily_boundaries_analyst_only':local['own_modeled_bodily_boundaries'],
+                            'qualified_personal_aggregate_receipt_refs':local['qualified_personal_aggregate_receipt_refs'],
+                            'not_daily_occurrences_or_automatic_formation':True})
+            elif (event['kind']=='ACTOR_LIFE_TRANSITION' and clock<=end_clock
+                    and entrance is not None and clock>entrance):
+                row=_own_detailed_course_receipt(actor,event,world)
+                if row is not None:rows.append(row)
+            if len(rows)>maximum_segments:raise ValueError('LIVED_COURSE_QUERY_TOO_BROAD_SPLIT_INTERVAL')
+        if entrance is None:raise ValueError('LIVED_COURSE_ACTOR_ENTRANCE_MISSING')
+        # Fail closed on a world period in the slice which did not stand in
+        # an actual immutable ledger event. Historical source omission is
+        # not silently recoded as a period of uneventful life.
+        for ref,p in periods.items():
+            if p['start']<end_clock and p['end']>start_clock and ref not in seen_periods:
+                raise ValueError('LIVED_COURSE_WORLD_PERIOD_UNANCHORED')
+        timeline=[];cursor=start_clock
+        if cursor<min(entrance,end_clock):
+            t=min(entrance,end_clock)
+            timeline.append({'kind':'NOT_YET_AN_ACTOR','start_clock':cursor,'end_clock':t});cursor=t
+        for row in sorted(rows,key=lambda q:(q['start_clock'],q['end_clock'])):
+            a,b=row['start_clock'],row['end_clock']
+            if a<cursor:raise ValueError('LIVED_COURSE_OVERLAPPING_RESOLUTIONS')
+            if a>cursor:timeline.append({'kind':'UNMODELED_OR_NO_QUALIFIED_OWN_RECEIPT',
+                'start_clock':cursor,'end_clock':a,'not_evidence_of_no_life':True})
+            timeline.append(row);cursor=b
+        if cursor<end_clock:timeline.append({'kind':'UNMODELED_OR_NO_QUALIFIED_OWN_RECEIPT',
+            'start_clock':cursor,'end_clock':end_clock,'not_evidence_of_no_life':True})
+        if len(timeline)>maximum_segments:raise ValueError('LIVED_COURSE_QUERY_TOO_BROAD_SPLIT_INTERVAL')
+        durations={}
+        for row in timeline:
+            kind=row['kind'];durations[kind]=durations.get(kind,0)+row['end_clock']-row['start_clock']
+        out={'actor':actor_id,'world':world_id,'start_clock':start_clock,'end_clock':end_clock,
+            'actor_entrance_clock':entrance,'ledger_cut':verified['last_hash'],
+            'timeline':timeline,'clock_units_by_resolution':durations,
+            'not_omniscient_actor_biography_or_calibrated_life_duration':True,'grade':GRADE}
+        out['id']=stable_id('actor_mixed_lived_course',out)
+        return out
+
+
 def _practice_nutrition_model(world,site):
     return practice_nutrition_model(world,site)
 

@@ -7,7 +7,7 @@ from tests.test_h137_originary_world import setting,packet
 from tests.test_existing_family_continuity_r62 import pathway
 from um_sorok_organism.originary_world import (originary_adult_context,prepare_originary_world,
     initialize_originary_antecedent)
-from um_sorok_organism.ordinary_life import gestational_course
+from um_sorok_organism.ordinary_life import gestational_course,read_actor_lived_course
 from um_sorok_organism.types import newborn
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.semantics import HeuristicSemanticProvider,CallbackLLMProvider,ValidatingSemanticService
@@ -67,6 +67,8 @@ class WorldAndFamilyContinuity(unittest.TestCase):
                 self.assertEqual(r.step('nurse',requested_action='CARE',target='nadia')['status'],'PERFORMED')
                 w=r.ledger.world()[1];self.assertTrue(any(q['giver']=='nurse' and q['recipient']=='nadia' for q in w['social_reproductive_labor']))
                 self.assertEqual(gestational_course(w,r.ledger.events()),course)
+                child_course=read_actor_lived_course(r.ledger,'nadia',0,w['clock'])
+                self.assertEqual(child_course['timeline'][0],{'kind':'NOT_YET_AN_ACTOR','start_clock':0,'end_clock':6})
                 self.assertTrue(r.verify()['valid']);snap=(w,r.ledger.actors())
             finally:r.close()
             r=ConstitutiveRuntime(str(db),semantic=svc)
