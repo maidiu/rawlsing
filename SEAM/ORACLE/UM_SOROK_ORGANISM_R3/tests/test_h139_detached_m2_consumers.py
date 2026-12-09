@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[4]
 ORG=Path('SEAM/ORACLE/UM_SOROK_ORGANISM_R3')
 DET=Path('SEAM/NEIGHBORMULCH/tests')
 PINNED={
+    'attention_field.py':'45530ccd743d51dfdc93c6b53f8cdaed9f4e15cb',
     'material_investments.py':'c658cdd894ea861c866fdb34545ab43290715aa2',
     'runtime.py':'6e758b098bd2902d49f780fae37ab64a51c8313f',
     'storage.py':'1edb71a9a01e39ebe8a2017aba78ad63a31510dc',
@@ -21,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h172_detached_human_material_focal.patch':'03e4bf8f0493d662c3da06b8b74e26f7a99136b8',
     'h170_detached_actor_selected_marking.patch':'b51bf89d1cb4047bec2df95c39f4b1bbd0965212',
     'h168_detached_material_variation_investment.patch':'841122130c3bff8967361e852375cd097f1fe4f3',
     'h163_detached_actor_selected_material_play.patch':'af0bcec6e6f28f49cde99541defb6a5051b6062e',
@@ -41,7 +43,7 @@ def blob(path):
     return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
 
 class DetachedM2Consumers(unittest.TestCase):
-    def run_join(self,patches,modules):
+    def run_join(self,patches,modules,*,neighbor=False):
         self.assertIsNotNone(shutil.which('git'),'git required for exact detached owner patch application')
         for f,sha in PINNED.items():self.assertEqual(blob(ROOT/ORG/'um_sorok_organism'/f),sha,f)
         for f in patches:self.assertEqual(blob(ROOT/DET/f),PATCHES[f],f)
@@ -53,8 +55,21 @@ class DetachedM2Consumers(unittest.TestCase):
             for m in modules:
                 if m.startswith('h'):
                     shutil.copy2(ROOT/DET/(m.split('.')[0]+'.py'),scratch/DET)
+            extra=[]
+            if neighbor:
+                files={
+                    DET/'test_h36_m2_ordinary_material_life.py':'1923730b4dc5bb6ac56c79576121f8472c9b201e',
+                    DET/'test_h34_m2_quiet_company.py':'860a2ff8a39f302bceec82e5a92b69495917023f',
+                    DET.parent/'neighbor_runtime.py':'07a9729d08a38d1ea098d07d84e1e28a9e08318e',
+                    Path('WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1/mii.py'):'5d0a816a6fe298beb7eac23baed0129ca72669c0',
+                    Path('WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1/attention.py'):'d7cbdd1b0d9df2e2995c6a11bd55aa790692f93a'}
+                for f,sha in files.items():
+                    self.assertEqual(blob(ROOT/f),sha)
+                    (scratch/f).parent.mkdir(parents=True,exist_ok=True)
+                    shutil.copy2(ROOT/f,scratch/f)
+                extra=[DET.parent,Path('WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1')]
             env=os.environ.copy()
-            env['PYTHONPATH']=os.pathsep.join(str(scratch/q) for q in (ORG,ORG/'tests',DET))
+            env['PYTHONPATH']=os.pathsep.join(str(scratch/q) for q in (ORG,ORG/'tests',DET,*extra))
             env['PYTHONDONTWRITEBYTECODE']='1'
             # All hunks must apply at exact source standing. Do not silently
             # skip, fuzz an anchor, or replace an owner with a historical file.
@@ -145,3 +160,7 @@ class DetachedM2Consumers(unittest.TestCase):
                        'h150_detached_ordinary_course_takeup.patch','h160_detached_world_qualified_care.patch',
                        'h163_detached_actor_selected_material_play.patch','h168_detached_material_variation_investment.patch'],
                        ['h171_detached_continuing_life_plural_material_investment'])
+
+    def test_actual_human_material_change_selected_reception_and_investment(self):
+        self.run_join(['h168_detached_material_variation_investment.patch','h172_detached_human_material_focal.patch'],
+                       ['h172_detached_human_material_focal'],neighbor=True)

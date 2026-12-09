@@ -554,7 +554,7 @@ def _own_detailed_course_receipt(actor,event,world):
                 'object_ref_as_received':c['material_object_ref'],
                 'act_ref_as_received':c['ordinary_object_act_ref'],
                 'surface_as_received':copy(c['material_surface_features'])}}
-               if c.get('kind') in ('performed_turn_object','performed_mark_object','performed_erase_object_mark') and c.get('modality')=='visual'
+               if c.get('kind') in ('performed_turn_object','performed_mark_object','performed_erase_object_mark','visitor_ordinary_object_activity') and c.get('modality')=='visual'
                and type(c.get('material_object_ref')) is str
                and type(c.get('ordinary_object_act_ref')) is str
                and type(c.get('material_surface_features')) is dict else {})} for c in signs],
