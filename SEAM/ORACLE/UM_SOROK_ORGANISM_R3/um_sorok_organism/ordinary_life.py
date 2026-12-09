@@ -549,7 +549,15 @@ def _own_detailed_course_receipt(actor,event,world):
         'felt_effect_not_objective_cause':q.get('felt_effect'),
         'received_sign_refs':refs,
         'received_sign_sources':[{'ref':c['id'],'kind':c.get('kind'),
-            'source_actor':c.get('source_actor'),'modality':c.get('modality')} for c in signs],
+            'source_actor':c.get('source_actor'),'modality':c.get('modality'),
+            **({'received_material_change':{
+                'object_ref_as_received':c['material_object_ref'],
+                'act_ref_as_received':c['ordinary_object_act_ref'],
+                'surface_as_received':copy(c['material_surface_features'])}}
+               if c.get('kind')=='performed_turn_object' and c.get('modality')=='visual'
+               and type(c.get('material_object_ref')) is str
+               and type(c.get('ordinary_object_act_ref')) is str
+               and type(c.get('material_surface_features')) is dict else {})} for c in signs],
         'participated':q['participated'],
         'lived_episode_ref':episodes[0]['id'] if episodes else None,
         'own_independent_selection_receipt':bool(q.get('own_practical_selection')),

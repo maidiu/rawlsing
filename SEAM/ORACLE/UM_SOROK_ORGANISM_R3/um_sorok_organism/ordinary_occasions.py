@@ -810,6 +810,17 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                 if (sign['source_actor']!=other or sign['kind']!='performed_'+row['operation'].lower()
                         or seg['location']!=row['site']):
                     continue
+                received_material=None
+                if row['operation']=='TURN_OBJECT':
+                    # Only the actual material sign retained in the personal
+                    # receipt, not the present face or an analyst's object history.
+                    q=sign.get('received_material_change')
+                    if (type(q) is not dict
+                            or q.get('object_ref_as_received')!=ps[row['program']]['activity_object_ref']
+                            or q.get('act_ref_as_received')!=row.get('ordinary_object_act_ref')
+                            or type(q.get('surface_as_received')) is not dict):
+                        continue
+                    received_material=copy(q)
                 earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
                 contact={'actor':actor_id,'other_as_received':other,
                     'clock':row['clock'],'received_sign_ref':cue,
@@ -818,6 +829,7 @@ def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_c
                     'objective_source_analyst_only':{'settled_occasion_ref':row['id'],
                         'program_ref':row['program'],'window_ref':ref},
                     'prior_own_lived_participation_refs':earlier,
+                    **({'received_material_change':received_material} if received_material is not None else {}),
                     'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
                 contact['id']=stable_id('personally_received_cultural_contact',contact)
                 contacts.append(contact)
