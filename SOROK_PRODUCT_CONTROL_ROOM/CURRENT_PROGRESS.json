@@ -2597,5 +2597,146 @@
       "No exhaustive R31–36 native DB replay or full four-spec ordered effective replay by HQ",
       "No grade, protected status, task register or incumbent writer changes"
     ]
+  },
+  "nahag_r36_homespec_reciprocal_receiving_20261209": {
+    "status": "HQ_CANDIDATE_HOMESPEC_RECEIVING_PUBLISHED__AUTHOR_AND_PROTECTED_ADOPTION_HELD",
+    "as_of": "2026-12-09",
+    "prior_programma": "661582b886aaf1906269ee1766370977e22155fc",
+    "protected_revision": 39,
+    "protected_status": "UNCHANGED__HQ_CURRENTNESS_HOLD",
+    "homesp_ec_receiving": {
+      "files": [
+        {
+          "namespace": "CO-A",
+          "commit": "a47b7af7400bcd0cb4a946f5d264d17bc2e9c140",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/HQ_RECIPROCAL_RECEIVING_20261209_R1.jsonl",
+          "blob": "52ca158a3671501c8f5cc1ca2ec8726d73af26d9",
+          "records": 4,
+          "pins": 11
+        },
+        {
+          "namespace": "CO-B",
+          "commit": "a47b7af7400bcd0cb4a946f5d264d17bc2e9c140",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/HQ_RECIPROCAL_RECEIVING_20261209_R1.jsonl",
+          "blob": "6afed10a67881961e173d855b87472eed38c19f0",
+          "records": 4,
+          "pins": 15
+        },
+        {
+          "namespace": "NEIGHBOR-A",
+          "commit": "a7204b543f583c239a020dc6831e08d5cdc715b6",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HQ_RECIPROCAL_RECEIVING_20261209_R1.jsonl",
+          "blob": "bae261db36bf7655d3dfbf456a0c1dd8c3ed3113",
+          "records": 4,
+          "pins": 13
+        },
+        {
+          "namespace": "NEIGHBOR-B",
+          "commit": "f200e722440f504ce9f21039b4062bfd0a99a7e4",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HQ_RECIPROCAL_RECEIVING_20261209_R1.jsonl",
+          "blob": "1044f84536f88486f6c6515b35d5947a5b1bf858",
+          "records": 5,
+          "pins": 19
+        }
+      ],
+      "records": 17,
+      "target_references": 58,
+      "readback": "EXACT",
+      "scope": "Additive HQ candidate after incumbent author sequence. No author pointer, grade, native, scientific or protected mutation. Existing source locks remain exact historical sources."
+    },
+    "native_r36": {
+      "head": "420255d0b9efc608db8cab63889d0ef35415306e",
+      "status_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json",
+      "status_blob": "00b0199f96457024b1b4307e3067151de96256a2",
+      "round": "NAHAG_R36_C71_HB152",
+      "counts": {
+        "unique_affected": 42,
+        "transform_versions": 116,
+        "edge_reconciliations": 179,
+        "contexts": 25,
+        "historical_HB_author_comparisons": 67,
+        "objects": 19770,
+        "versions": 24611,
+        "participants": 75854,
+        "new_objects": 92,
+        "new_versions": 387,
+        "new_participants": 3994,
+        "transformations": 272,
+        "distribution": {
+          "joined_interconstitution": 104,
+          "bounded_local_realization": 83,
+          "partial": 85
+        },
+        "direct": 3255,
+        "uncompared": 343
+      },
+      "publication": {
+        "file_id": null,
+        "path": null,
+        "bytes": 185644600,
+        "sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4",
+        "manifest_sha256": "453ef023a4fc1adccdbe8a00804c0dc646335640082fec0dd24d28b7101cd920",
+        "db_sha256": "7bd23f1017a7cf512abe9268be4a661455fe7f680c068a3f904d96d83cf0b9ee",
+        "db_bytes": 154386432,
+        "payloads": 1314,
+        "readback": "TWO_BYTE_IDENTICAL_FRESH_NORMAL_OPTIMIZED_BUILDS_AND_FINAL_BOUNDARY_DISPATCHER__COLD_BUILD_FRONTIER_IMPACT__DRIVE_METADATA_CHECKSUMS_MATCH",
+        "google_drive": {
+          "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+          "file_url": null,
+          "parts": [
+            {
+              "url": "https://drive.google.com/file/d/1q9uk8xOS-TA--6ASgYrlmSImSNMR30Gv/view",
+              "id": "1q9uk8xOS-TA--6ASgYrlmSImSNMR30Gv",
+              "bytes": 55000000,
+              "sha256": "21a994cc045c85942b51c5e2ad32ab81ad3de0ed8a96e28f92fd21b17295ac5a"
+            },
+            {
+              "url": "https://drive.google.com/file/d/1fRjgBgA7Ecg3OJfytWgddXCVkPrFNQM5/view",
+              "id": "1fRjgBgA7Ecg3OJfytWgddXCVkPrFNQM5",
+              "bytes": 55000000,
+              "sha256": "88c6d2011b82b48c15d665fdb776dd0c18ec1c8ed69b5bf67e25254f9b500a43"
+            },
+            {
+              "url": "https://drive.google.com/file/d/1HYBQYd7K_9Vq-Bc2tS8UJtDwsHs4o0P3/view",
+              "id": "1HYBQYd7K_9Vq-Bc2tS8UJtDwsHs4o0P3",
+              "bytes": 55000000,
+              "sha256": "0736be43ce29a0e4d97d9017314e1ea38caa533b73fc9f3bb659da8f18be1d21"
+            },
+            {
+              "url": "https://drive.google.com/file/d/1_iUnttiBgUCnLiyhKvuQlKpDG-lIWN5x/view",
+              "id": "1_iUnttiBgUCnLiyhKvuQlKpDG-lIWN5x",
+              "bytes": 20644600,
+              "sha256": "4cca19b6c001f65e7e24072e4623d49bd91820f99e3315c6dd75eb7510234a78"
+            }
+          ],
+          "assembly": "Concatenate part00 through part03 in order; verify whole SHA256."
+        },
+        "github_transport": {
+          "carrier_branch": "archive/neighbor-mine-portable",
+          "carrier_commit": "dac9811f3f29dc83dc7970ede84e5d86dd663e99",
+          "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/REPLAY.json",
+          "index_blob": "8d83c639c7fedb448e5218fcf919e402fde37d9c",
+          "package_sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4",
+          "source_archive_sha256": "4a213fd0feca2fd486a5ac422b374643bf95cc49087bc582b9624b501893dd5e",
+          "predecessor_commit": "cda66e893b4fc2f864f9fef501bcb2fa558f603f",
+          "hosted_grade": "FINAL_BOUNDARY_EXACT_LOCAL_REPLAY__HOSTED_FULL_CHAIN_OTHER_ACCOUNT_UNVERIFIED"
+        },
+        "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+      },
+      "limits": [
+        "Manifest immutable retains historical UNSELECTED and DISPOSABLE labels from construction; selection occurs through canonical STATUS, not byte rewriting.",
+        "Common selection not independent receiving or protected acceptance.",
+        "Full hosted replay and other-account execution not yet verified.",
+        "Later fleet returns, including C74 and HB157, remain eligible for next receiving; no implied closure. HQ_CURRENTNESS_HOLD broader protected reconciliation unchanged."
+      ],
+      "scope": "Common selection now published; previous R36 unselected preview preserved historically. Author reported replay not independently reexecuted."
+    },
+    "further_eligible_receiving": {
+      "live_gen_c47": {
+        "source": "https://github.com/maidiu/rawlsing/pull/1442#issuecomment-7558607530",
+        "scope": "Attributed detached C75/AG104-R-C75/C46, 92 selected methods per mode, 67 exact DB pairs; no paid calls, full hosted or independent qualification."
+      }
+    },
+    "next": "Competent independent receiving of four candidate additions, continued actual HOME/HOMESPEC/CIC/MINE reciprocal enrichment from qualified returns; no assessment restart, new court, commission or protected promotion."
   }
 }
