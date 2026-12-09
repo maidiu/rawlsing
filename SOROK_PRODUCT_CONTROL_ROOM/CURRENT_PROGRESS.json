@@ -3069,5 +3069,233 @@
     "protected_revision": 39,
     "protected_status": "HQ_CURRENTNESS_HOLD",
     "next": "Competent owner receiving of actual compatible returns and full joined verification; no status escalation by documentary recurrence."
+  },
+  "nahag_pod69_hb166_r38_reciprocal_receiving_20261209": {
+    "status": "SCOPED_HQ_CANDIDATE_RECEIVING__AUTHOR_AND_PROTECTED_ADOPTION_HELD",
+    "as_of": "2026-12-09",
+    "prior_programma": "08ec90d041d19342c95f97f97d9f302d4f3c4d37",
+    "homes": {
+      "co": {
+        "commit": "cab0ef730fb29969c322c1f20183f10ff5dcc014",
+        "blob": "0e592f012f40a9b6d7efc301c7797d0e032431c9",
+        "additions": 3
+      },
+      "neighbor": {
+        "commit": "dd049b48f676785dc9af4df8825d3cc9b089cf9e",
+        "blob": "0956acac8c87e58ba945fa333940cb8b17cc2768",
+        "additions": 3
+      },
+      "scope": "Exact readback and inverse conservation; author semantic adoption held."
+    },
+    "homesp_ec_receiving": {
+      "files": [
+        {
+          "namespace": "CO-A",
+          "commit": "8a1e36e985a27c91e2a0c812d9307eb3095b8380",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/A/HQ_RECIPROCAL_RECEIVING_20261209_R3.jsonl",
+          "blob": "7b73b38707bfd044be34aeeaf6de76d0f45106a4",
+          "records": 2,
+          "pins": 8
+        },
+        {
+          "namespace": "CO-B",
+          "commit": "8a1e36e985a27c91e2a0c812d9307eb3095b8380",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/CO-HQ/HOMESPEC/B/HQ_RECIPROCAL_RECEIVING_20261209_R3.jsonl",
+          "blob": "4b25c8f2134629e7964e2fd34d4ef2b1ffac875b",
+          "records": 2,
+          "pins": 7
+        },
+        {
+          "namespace": "NEIGHBOR-A",
+          "commit": "5475226452a5f7071d64cf4f0c2bd7011af22814",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/NEIGHBORMULCH/HOMESPEC_A/HQ_RECIPROCAL_RECEIVING_20261209_R3.jsonl",
+          "blob": "abca706eecf7c8b0548c52d9ff7e2e36b3612409",
+          "records": 2,
+          "pins": 7
+        },
+        {
+          "namespace": "NEIGHBOR-B",
+          "commit": "8a1e36e985a27c91e2a0c812d9307eb3095b8380",
+          "path": "SOROK_PRODUCT_CONTROL_ROOM/SOROK-PM/HOMESPEC/NEIGHBOR-B/HQ_RECIPROCAL_RECEIVING_20261209_R3.jsonl",
+          "blob": "b4f975b5d3f41f7b35d60056e55d271966a12ba8",
+          "records": 3,
+          "pins": 11
+        }
+      ],
+      "records": 9,
+      "target_references": 33,
+      "scope": "Reuse previous exact scoped effective target records; four author terminal blobs unchanged; no new full projection, author adoption or grade change."
+    },
+    "cic": {
+      "head": "ae1e34646276a0bd5ee908434a0dbcf67a5f5ed3",
+      "navigation": "823cd787447fea9f36fe6552a85d021409c3c0ba",
+      "round_blob": "16f032f727f7ba837ab3a9be013399dd61db207a",
+      "manifest": "a52c72626ca37c883e56d61aa9585b38847eb9f4",
+      "snapshot": "2d5dabe0f11ba6dd8a8dcbb6e736da82b10cfb85",
+      "criteria_enriched": 20,
+      "partitions": 12,
+      "rounds": 159,
+      "obligations": 58,
+      "criteria": 191,
+      "hosted_pass": [
+        48378793086,
+        48379201862
+      ],
+      "prior_round158_hosted_pass": [
+        48360338626,
+        48361079713
+      ]
+    },
+    "sorokuda": {
+      "head": "9867ff14d2c3a66142b17155e730e9549214c2ff",
+      "original_ledger_blob": "e1cf80a0e3691bd6b06c19a518af5d062410a945",
+      "functions": [
+        "N02",
+        "N06",
+        "N07",
+        "M04",
+        "M13",
+        "M19",
+        "M21",
+        "M26"
+      ],
+      "bank_ci": 48379947690,
+      "normalized_identities_unchanged": 1063
+    },
+    "native_r38": {
+      "head": "f23d0d006e522176b3a41c382cd45ba538a63ca3",
+      "status_blob": "5db625061579ed2f1e70f01f7774d6e9d28a0df2",
+      "receipt_blob": "f8f9e67cccdc2396f7ba1cf8c29df3da56391246",
+      "counts": {
+        "unique_affected": 5,
+        "transform_versions": 6,
+        "edge_reconciliations": 36,
+        "contexts": 3,
+        "historical_HB_author_comparisons": 2,
+        "objects": 19778,
+        "versions": 24713,
+        "participants": 76425,
+        "new_objects": 5,
+        "new_versions": 47,
+        "new_participants": 235,
+        "transformations": 272,
+        "distribution": {
+          "joined_interconstitution": 104,
+          "bounded_local_realization": 83,
+          "partial": 85
+        },
+        "direct": 3255,
+        "uncompared": 343
+      },
+      "conservation": {
+        "prior_versions": 24666,
+        "prior_participants": 76190,
+        "source_tables": 14,
+        "active_shared_work": "all preserved",
+        "divergent_composition_edges": 0,
+        "grade_changes": 0,
+        "whole_closures": 0,
+        "stale_or_wrong_base_refusals": 47,
+        "idempotent_repeats": 47,
+        "exact_rollback": "PASS"
+      },
+      "publication": {
+        "file_id": null,
+        "path": null,
+        "bytes": 190510850,
+        "sha256": "9cbb2b797d632cadaf4058115627a71db648ebab0ffa12f102c1bb39eec3c5a2",
+        "manifest_sha256": "bf889224458e7b2d368770ea62de72932340fa23852b8e310557bfa37474db44",
+        "db_sha256": "c542690b8f0dc22a6ce14497f604ce3562ac3e88f1820c7591e0e280b999d178",
+        "db_bytes": 155295744,
+        "payloads": 1320,
+        "readback": "TWO_EXACT_NATIVE_COMMITS__BYTE_IDENTICAL_COMPLETE_ARCHIVES__COLD_BUILD_FRONTIER_IMPACT_PASS__DRIVE_HASHES_MATCH",
+        "google_drive": {
+          "folder_url": "https://drive.google.com/drive/folders/1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+          "file_url": null,
+          "parts": [
+            {
+              "id": "1jjkmhrrVqWRbWMev_Yj4MyqrEe1Bq4GA",
+              "url": "https://drive.google.com/file/d/1jjkmhrrVqWRbWMev_Yj4MyqrEe1Bq4GA/view",
+              "bytes": 55000000,
+              "sha256": "48222fd27cb1ec2d2a654ff5b200a3452a7ac0637c11b5f169e2d5b9e5d48a8c"
+            },
+            {
+              "id": "1lAHOPjkjwZl7UiPFpuzDH77Af9hmaXzi",
+              "url": "https://drive.google.com/file/d/1lAHOPjkjwZl7UiPFpuzDH77Af9hmaXzi/view",
+              "bytes": 55000000,
+              "sha256": "7a3f9ef2022c6d54eca9fd36bc3cba9ba4a7430a847ee219e03e80db7d6a4fb6"
+            },
+            {
+              "id": "1NBfe0v0CQmQUChWApSXGriLBHTuOsGFO",
+              "url": "https://drive.google.com/file/d/1NBfe0v0CQmQUChWApSXGriLBHTuOsGFO/view",
+              "bytes": 55000000,
+              "sha256": "04c72ac9d3e34a4107b5e443c23482e3b19360a7546a76fe170315406ec8f8cd"
+            },
+            {
+              "id": "1o54WA518h1ujmKnNoZicmlts4QqFqEL5",
+              "url": "https://drive.google.com/file/d/1o54WA518h1ujmKnNoZicmlts4QqFqEL5/view",
+              "bytes": 25510850,
+              "sha256": "6298c7b5b8f947789c2cac8fe10e94e9892da526049d8420f18405c708e67801"
+            }
+          ],
+          "assembly": "Concatenate part00 through part03 in order; verify whole SHA256."
+        },
+        "github_transport": {
+          "carrier_branch": "archive/neighbor-mine-portable",
+          "carrier_commit": "9eda527ec19553ed0fa50e872a1fb3b91c216113",
+          "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R38/REPLAY.json",
+          "index_blob": "63a51c3ec5f1e35f8db9ade9bc0e4c7453cc6b36",
+          "package_sha256": "9cbb2b797d632cadaf4058115627a71db648ebab0ffa12f102c1bb39eec3c5a2",
+          "source_archive_sha256": "973c8ba58178563acc7da165248a7b2d7d3b2313e8b37d5c0d696e616a82e719",
+          "predecessor_commit": "78452283d8e06c2bb7b4000a7af7427fe969c7d1",
+          "hosted_grade": "R37_HOSTED_EXACT_PASS__R38_FULL_CHAIN_PENDING"
+        },
+        "transport_kind": "MULTIPART_DRIVE_OR_GITHUB_RECONSTRUCTION"
+      },
+      "scope": "Selected native candidate read directly; raw archives and specialist runtime not rerun by HQ. MINE author reports two exact builds and cold BUILD/FRONTIER/IMPACT. O-Index documentary CI 48378243748 success; R38 hosted transport not established. R37 transport remains independently verified at its own cut."
+    },
+    "actual_hosted": {
+      "convergence": {
+        "head": "f2ce5c360985c46aff840f362d6c88887e2ecf33",
+        "run": 48355144724,
+        "status": "FAILURE",
+        "normal_co": {
+          "job": 148486160795,
+          "tests": 1257,
+          "errors": 1,
+          "error": "C41 occasion trial accept KeyError: 'id'"
+        },
+        "normal_focused": {
+          "job": 148486161094,
+          "error": "same C41 KeyError"
+        },
+        "optimized": "CO and focused failed; raw optimized logs not separately inspected",
+        "other": "generation, NEIGHBOR, cultural revision succeeded both modes; dependent integrated/repaired jobs skipped"
+      },
+      "ie": {
+        "head": "ef3afeb3758592aa83e88465ab0f559c2f164772",
+        "run": 48358651735,
+        "status": "FAILURE",
+        "comprehensive_handoffs": "PASS",
+        "c77_historical_afterlife": "9 normal and 9 optimized PASS",
+        "r20_organism": {
+          "job": 148498773138,
+          "tests": 1025,
+          "errors": 7,
+          "skips": 31,
+          "error_summary": "3 missing bodily_vulnerability, historical_form_standing import, method_formation_sources_standing import, 2 R23_INHERITED_SOURCE_DRIFT"
+        },
+        "optimized": "SKIPPED",
+        "h16_r23": "SKIPPED"
+      }
+    },
+    "protected_head": "a75b49ea80fbcd4c50654b982efce18009090687",
+    "protected_pair": [
+      "a565e6239ee730bf8aae796d1c5afb35207b1e93",
+      "f2081d41452a5fb5d7061fcf340af725e4ee07af"
+    ],
+    "protected_revision": 39,
+    "protected_status": "HQ_CURRENTNESS_HOLD",
+    "next": "Competent owner adoption of HOME/HOMESPEC; actual later independent response-to-formation and further-life integration; exact R38 transport, later B returns and full compatible owner join. No runtime engineering commission or protected escalation."
   }
 }
