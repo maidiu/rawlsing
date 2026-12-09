@@ -510,6 +510,12 @@ def aggregate_orientation_world_standing(world,actor,orientation):
         rows=[q for q in actor.get('undergone_care_periods',[]) if q.get('id')==ref]
         if (len(rows)!=1 or rows[0].get('caregiver_ref')!=partner
                 or type(rows[0].get('through_clock')) is not int or rows[0]['through_clock']>origin):return False
+    sign=orientation.get('current_perceived_cue_ref')
+    paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==orientation.get('origin_event')
+           and p.get('experience_ref')==orientation.get('experience_ref') and sign in p.get('received_cue_refs',[])
+           and any(c.get('ref')==sign and c.get('kind')=='coactor_present' and c.get('source_actor')==partner
+                   for c in p.get('lived_affect_signs_analytic_only',[]))]
+    if len(paths)!=1:return False
     try:return world_qualified_aggregate_care_refs(world,actor,refs)==set(refs)
     except (KeyError,ValueError,TypeError):return False
 
@@ -537,6 +543,24 @@ def qualify_regulation_genesis_sources(world,actor,care,plural):
 
 
 def require_regulation_admission_sources(world,actor,candidates):
+    # Native historical-form ancestry may carry an earlier exercised care
+    # course. Do not let a later semantic proposal launder withdrawn world
+    # standing through a perfectly intact raw actor record.
+    refs=set()
+    for q in candidates:
+        if q.get('kind') not in ('ADD_FORM','DIFFERENTIATE'):continue
+        basis=q.get('formation_basis')
+        if not isinstance(basis,dict) or not isinstance(basis.get('source_form_refs'),list):continue
+        refs.update(r for r in basis['source_form_refs'] if isinstance(r,str))
+    if refs:
+        projected=projected_regulation_orientations(world,actor)
+        if len(projected)!=len(actor.get('co_regulation_orientations',[])):
+            from .historical_formation import historical_form_standing
+            care_view={**actor,'co_regulation_orientations':projected}
+            for ref in refs:
+                f=actor.get('forms',{}).get(ref)
+                if f and historical_form_standing(actor,f) and not historical_form_standing(care_view,f):
+                    raise ValueError('LIVED_CARE_DESCENDANT_UNQUALIFIED_WORLD_SOURCE')
     for q in candidates:
         if q.get('kind') in ('REVISE_CO_REGULATION_ORIENTATION','REOPEN_CO_REGULATION_ORIENTATION'):
             rows=[o for o in actor.get('co_regulation_orientations',[]) if o.get('id')==q.get('orientation_ref')]

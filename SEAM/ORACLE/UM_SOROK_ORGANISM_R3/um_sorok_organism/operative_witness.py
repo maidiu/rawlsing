@@ -123,7 +123,25 @@ def freeze_operative_witness(actor_id,clock,options,chosen_action,proposal,provi
     if provider_grade!='SOURCEFREE_RULE_BASED_PLACEHOLDER_NO_LLM':
         return recorded
     marker=proposal.get('purpose_selection_grade')
-    if marker==NONPROJECT_APPROACH:
+    if marker=='SOURCEFREE_PARTICULAR_PREPROJECT_RECOVERY':
+        from .types import copy,stable_id
+        b=chosen[0].get('particular_preproject_recovery') or {};p=_preproject(chosen[0])
+        rival=[o for o in options if o.get('action')=='ORIENT' and (_preproject(o) or {}).get('status')=='ACQUIRED_NONPROJECT_APPROACH']
+        rival_refs=sorted({ref for o in rival for ref in o['preproject_recruitment']['ground_refs']})
+        if (chosen_action!='REST' or selected_projects or not p or p.get('status')!='ACQUIRED_NONPROJECT_APPROACH'
+                or len(rival)>1 or any(o.get('action') not in ('REST','ORIENT') and (_preproject(o) or {}).get('status')=='ACQUIRED_NONPROJECT_APPROACH' for o in options) or b.get('actor')!=actor_id or b.get('as_of_clock')!=clock
+                or b.get('operation')!='REST' or proposal.get('basis')!=[b.get('id')]
+                or b.get('origin_event_ref') not in p['ground_refs'] or not 0<=b.get('current_exhaustion',1)<.4
+                or {r['origin_event_ref'] for r in b.get('orienting_history',[])}!=set(rival_refs)
+                or b.get('id')!=stable_id('particular_preproject_recovery',{k:v for k,v in b.items() if k!='id'})):
+            raise ValueError('OPERATIVE_UNQUALIFIED_PREPROJECT_RECOVERY')
+        relations=b.get('relational_suspensions',[])
+        relational_refs=[q['orientation_ref'] for q in relations]+[n['response_ref'] for q in relations for n in q['nonresponse_sources']]
+        recorded.update({'policy_path':'OFFLINE_PARTICULAR_PREPROJECT_RECOVERY',
+                         'recruited_ground_refs_at_choice':sorted([b['expectation_ref'],b['origin_episode_ref'],*rival_refs,*relational_refs]),
+                         'affected_option_refs':['REST']+(['ORIENT'] if rival else []),'particular_preproject_recovery':copy(b),
+                         'not_a_claim_of_complete_motive_resolution':True})
+    elif marker==NONPROJECT_APPROACH:
         p=_preproject(chosen[0]);refs=p['ground_refs'] if p else []
         if (not p or p.get('status')!='ACQUIRED_NONPROJECT_APPROACH'
                 or chosen_action not in ('ORIENT','SIGNAL') or selected_projects):

@@ -446,19 +446,231 @@ def record_lived_co_regulation_response(actor, experience, selection, event_ref,
     return receipt
 
 
+def qualified_unfinished_call(owner,orientation,response):
+    """A failed particular solicitation is an actual lived course, not a label.
+
+    Conserve the actor's selected address, received sign and independently
+    settled unfinished activity. Never infer the recipient's motive.
+    """
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    other=orientation.get('caregiver_ref');clock=response.get('event_clock')
+    ev=response.get('event_ref');ex=response.get('experience_ref');sign=response.get('received_sign_ref')
+    if (orientation.get('actor')!=aid or response.get('actor')!=aid or response.get('orientation_ref')!=orientation.get('id')
+            or response.get('caregiver_ref')!=other or response.get('attempted_operation')!='SIGNAL'
+            or response.get('actor_experienced_attempt_status')!='PARTIAL'
+            or response.get('analyst_qualified_experience_class')!='UNFINISHED_ATTEMPT_WITH_RECEIVED_SIGN'
+            or type(clock) is not int or type(orientation.get('origin_event_clock')) is not int or clock<=orientation['origin_event_clock']
+            or response.get('id')!=stable_id('lived_co_regulation_response',{'actor':aid,'orientation':orientation['id'],'event':ev,'sign':sign})):return None
+    opt=stable_id('historically_addressed_signal',{'actor':aid,'clock':clock-1,'partner':other,'orientation':orientation['id']})
+    paths=[p for p in rows('evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex]
+    eps=[e for e in rows('lived_genesis_episodes') if e.get('actor')==aid and e.get('event_ref')==ev and e.get('experience_ref')==ex]
+    parts=[p for p in rows('participation_history') if p.get('actor')==aid and p.get('event_ref')==ev and p.get('experience_ref')==ex]
+    if len(paths)!=1 or len(eps)!=1 or len(parts)!=1:return None
+    path,ep,part=paths[0],eps[0],parts[0]
+    if (path.get('own_action')!='SIGNAL' or path.get('selected_project_refs')!=[] or path.get('practical_option_ref')!=opt
+            or sign not in path.get('received_cue_refs',[]) or not any(c.get('ref')==sign and c.get('kind')=='performed_signal'
+                and c.get('source_actor')==aid and 'attempt_not_completed' in c.get('tags',[]) for c in path.get('lived_affect_signs_analytic_only',[]))
+            or ep.get('actor_felt_attempt')!='SIGNAL' or ep.get('clock')!=clock or ep.get('location')!=orientation.get('scope_location')
+            or ep.get('selected_project_refs')!=[] or ep.get('selected_addressed_party_ref')!=other
+            or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' or ep.get('selected_possible_end_trial_ref')
+            or ep.get('selected_practical_option_ref')!=opt or not ep.get('unfinished_own_activity') or sign not in ep.get('received_sign_refs',[])
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':ev,'experience':ex})
+            or part.get('own_attempted_operation')!='SIGNAL' or part.get('own_selected_addressed_party_ref')!=other
+            or part.get('own_status')!='PARTIAL' or part.get('experienced_clock')!=clock or sign not in part.get('received_cue_refs',[])
+            or part.get('id')!=stable_id('participation',{'actor':aid,'event':ev,'experience':ex,'operation':'SIGNAL'})):return None
+    return {'response_ref':response['id'],'event_ref':ev,'clock':clock,'response_digest':digest(response),
+            'episode_ref':ep['id'],'episode_digest':digest(ep),'participation_digest':digest(part),'path_digest':digest(path)}
+
+
+def qualified_aggregate_regulation_origin(owner,orientation,origin_path,*,prior_nutrition=False):
+    """One actor-owned aggregate origin, reusable after positive or failed calls.
+
+    Objective producer standing is independently required by runtime issuance
+    and constitution projection. No claim of remembered individual care.
+    """
+    def get(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    o=orientation;periods=o.get('source_care_period_refs',[])
+    if type(periods) is not list or any(type(r) is not str for r in periods) or len(set(periods))!=len(periods):return None
+    if not periods:return []
+    other=o.get('caregiver_ref');origin=o.get('origin_event_clock')
+    if (o.get('actor')!=aid or type(origin) is not int or not isinstance(other,str) or other==aid
+            or not any(c.get('ref')==o.get('current_perceived_cue_ref') and c.get('kind')=='coactor_present'
+                       and c.get('source_actor')==other for c in origin_path.get('lived_affect_signs_analytic_only',[]))):return None
+    aggregate=[]
+    for ref in periods:
+        rows=[q for q in get('undergone_care_periods') if q.get('id')==ref]
+        if len(rows)!=1:return None
+        q=rows[0];kind=q.get('historical_exposure_kind')
+        if (q.get('actor')!=aid or q.get('caregiver_ref')!=other
+                or kind not in ('MODELED_BODILY_CO_REGULATION','MODELED_BODILY_PROVISIONING')):return None
+        provision=kind=='MODELED_BODILY_PROVISIONING'
+        prefix='undergone_provision_period' if provision else 'undergone_care_period'
+        relief='aggregate_modeled_nutrition_gain' if provision else 'aggregate_modeled_bodily_relief'
+        if (not isinstance(q.get('world_period_ref'),str) or not isinstance(q.get('source_ref'),str)
+                or q.get('id')!=stable_id(prefix,{'actor':aid,'world_ref':q['world_period_ref']})
+                or q.get('grade')!=GRADE or type(q.get('from_clock')) is not int
+                or type(q.get('through_clock')) is not int
+                or not 0<=q['from_clock']<q['through_clock']<=origin
+                or any(type(q.get(key)) not in (int,float) or not 0<q[key]<float('inf')
+                       for key in ('aggregate_modeled_care_hours',relief))
+                or (provision and not prior_nutrition)):return None
+        aggregate.append({'period_ref':ref,'period_digest':digest(q)})
+    return aggregate
+
+
+def qualified_initial_nonresponse_suspension(owner,orientation,clock):
+    """Historical relational interruption, not an enduring verdict about the Other."""
+    def get(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    o=orientation;hist=o.get('interpretation_history',[]);refs=o.get('source_lived_care_event_refs',[])
+    periods=o.get('source_care_period_refs',[])
+    origin=o.get('origin_event_clock');other=o.get('caregiver_ref');cue=o.get('current_perceived_cue_ref')
+    if (not hist or type(refs) is not list or type(periods) is not list or not (refs or periods)
+            or any(type(r) is not str for r in refs+periods) or len(set(refs+periods))!=len(refs)+len(periods)
+            or o.get('actor')!=aid or type(origin) is not int or type(clock) is not int or origin>=clock
+            or cue!='presence:'+str(other)+':'+str(origin)
+            or o.get('id')!=stable_id('acquired_coregulation',{'actor':aid,'partner':other,'event':o.get('origin_event'),
+                'periods':periods,'lived_events':refs,'cue':cue})):return None
+    def path(ev,ex,sign):
+        rows=[p for p in get('evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex and sign in p.get('received_cue_refs',[])]
+        return rows[0] if len(rows)==1 else None
+    op=path(o.get('origin_event'),o.get('experience_ref'),cue)
+    if not op:return None
+    def earlier(c):
+        return (c.get('actor')==aid and c.get('giver_ref')==other and type(c.get('clock')) is int and c['clock']<origin
+                and c.get('id')==stable_id('personally_experienced_care',{'actor':aid,'event':c.get('event_ref'),'care_cue':c.get('received_cue_ref')})
+                and any(type(v) in (int,float) and 0<v<=1 for v in c.get('actual_felt_body_change_model',{}).values()))
+    cares=[]
+    for ref in refs:
+        rows=[c for c in get('experienced_care_events') if c.get('id')==ref and earlier(c)]
+        if len(rows)!=1:return None
+        c=rows[0];cp=path(c['event_ref'],c['experience_ref'],c['received_cue_ref'])
+        if not cp:return None
+        cares.append({'care_ref':ref,'care_digest':digest(c),'path_digest':digest(cp)})
+    aggregate=qualified_aggregate_regulation_origin(owner,o,op,prior_nutrition=any(
+        earlier(c) and c.get('actual_felt_body_change_model',{}).get('nutrition',0)>0
+        and path(c['event_ref'],c['experience_ref'],c['received_cue_ref']) for c in get('experienced_care_events')))
+    if aggregate is None:return None
+    first=hist[0];sources=first.get('qualified_nonresponse_sources',[])
+    if (first.get('before')!='PROVISIONAL' or first.get('after')!='UNRESOLVED_AFTER_NONRESPONSE'
+            or not 2<=len(sources)<=8 or len({q.get('response_ref') for q in sources})!=len(sources)):return None
+    responses=o.get('response_history',[]);clocks=[]
+    for q in sources:
+        rr=[r for r in responses if r.get('id')==q.get('response_ref')]
+        if len(rr)!=1 or qualified_unfinished_call(owner,o,rr[0])!=q:return None
+        clocks.append(q['clock'])
+    if (clocks!=sorted(set(clocks)) or clocks[-1]>clock or first.get('changed_at_event')!=sources[-1]['event_ref']
+            or first.get('new_lived_response_ref')!=sources[-1]['response_ref']):return None
+    # Later actual reinterpretation is compatible with this earlier exercise.
+    for h in hist[1:]:
+        ev=h.get('event_ref',h.get('changed_at_event'))
+        cs={c['clock'] for c in get('experienced_care_events') if c.get('event_ref')==ev and type(c.get('clock')) is int}
+        cs.update(r['event_clock'] for r in responses if r.get('event_ref')==ev and type(r.get('event_clock')) is int)
+        if len(cs)!=1 or next(iter(cs))<=clock:return None
+    return {'orientation_ref':o['id'],'caregiver_ref':other,'as_of_clock':clock,'scope_location':o.get('scope_location'),
+            'origin_event_ref':o['origin_event'],'origin_path_digest':digest(op),'earlier_care_sources':cares,
+            **({'original_aggregate_care_basis':aggregate} if aggregate else {}),
+            'transition_digest':digest(first),'nonresponse_sources':sources,
+            'not_a_claim_about_other_motive_or_permanent_availability':True}
+
+
+def qualified_nonresponse_suspension(owner,orientation,clock):
+    """Read a suspended relation at the actual time of its exercise.
+
+    Keep the original first-suspension basis stable. Recurrent suspension
+    adds an ordered lived chain: each new suspension follows actual fresh
+    care and its own distinct unfinished calls. Later reinterpretation is
+    not retrospective erasure, nor is any phase a verdict about the Other.
+    """
+    initial=qualified_initial_nonresponse_suspension(owner,orientation,clock)
+    if initial:return initial
+    def get(k):return owner.get(k,[]) if isinstance(owner,dict) else getattr(owner,k,[])
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    o=orientation;hist=o.get('interpretation_history',[]);other=o.get('caregiver_ref')
+    if len(hist)<3 or type(clock) is not int:return None
+    first=qualified_initial_nonresponse_suspension(owner,{**o,'interpretation_history':hist[:1]},clock)
+    if not first:return None
+    responses=o.get('response_history',[]);care=get('experienced_care_events')
+    paths=get('evidence_paths');parts=get('participation_history')
+    current=first['nonresponse_sources'];transition=first['transition_digest'];last=current[-1]['clock']
+    phase='UNRESOLVED_AFTER_NONRESPONSE';prior=[];reopenings=[];previous_reopen=None
+    for h in hist[1:]:
+        if phase=='UNRESOLVED_AFTER_NONRESPONSE':
+            if h.get('before')!=phase or h.get('after')!='OPEN_AFTER_LIVED_CARE_NOT_SETTLED_TRUST':return None
+            rows=[c for c in care if c.get('id')==h.get('personally_lived_care_ref') and c.get('event_ref')==h.get('event_ref')]
+            if len(rows)!=1:return None
+            c=rows[0];t=c.get('clock')
+            if type(t) is not int or t<=last:return None
+            if t>clock:break
+            ev=c['event_ref'];ex=c.get('experience_ref');sign=c.get('received_cue_ref')
+            if (c.get('actor')!=aid or c.get('giver_ref')!=other or c.get('location')!=o.get('scope_location')
+                    or c.get('id')!=stable_id('personally_experienced_care',{'actor':aid,'event':ev,'care_cue':sign})
+                    or c.get('not_aggregate_daily_episode')!='ACTUAL_WORLD_TRANSACTION'):return None
+            pp=[p for p in paths if p.get('event')==ev and p.get('experience_ref')==ex and sign in p.get('received_cue_refs',[])]
+            ps=[p for p in parts if p.get('actor')==aid and p.get('event_ref')==ev and p.get('experience_ref')==ex
+                and p.get('experienced_clock')==t and sign in p.get('received_cue_refs',[])]
+            if len(pp)!=1 or len(ps)!=1:return None
+            p=pp[0];part=ps[0];operation=part.get('own_attempted_operation')
+            if part.get('id')!=stable_id('participation',{'actor':aid,'event':ev,'experience':ex,'operation':operation}):return None
+            signs=[s for s in p.get('lived_affect_signs_analytic_only',[]) if s.get('ref')==sign]
+            if len(signs)!=1:return None
+            s=signs[0]
+            if c.get('source_care_event_type')=='RECEIVED_UNSOLICITED_CARE':
+                if (p.get('own_action') not in ('RECEIVED_CARE','RECEIVED_FEEDING') or operation is not None
+                        or part.get('felt_effect_grade')!='SOMATIC_CARE_CANDIDATE' or part.get('own_status')!='OBSERVED'
+                        or s.get('kind') not in ('performed_care','performed_feed') or s.get('source_actor')!=other):return None
+            elif c.get('source_care_event_type')=='INDEPENDENT_CARE_RESPONSE_TO_SIGNAL':
+                if (p.get('own_action')!='SIGNAL' or operation!='SIGNAL' or part.get('own_status')!='PERFORMED'
+                        or part.get('reciprocated_partner_actor_visible')!=other or s.get('kind')!='performed_signal'
+                        or s.get('source_actor')!=aid):return None
+            else:return None
+            delta={}
+            for d in part.get('bodily_differences_objective_analytic_not_actor_beliefs',[]):
+                feature=d.get('feature')
+                if feature not in ('comfort','nutrition'):continue
+                if (feature in delta or d.get('source')!='ACTUAL_ACTOR_BODY_DELTA'
+                        or any(type(d.get(k)) not in (int,float) or not 0<=d[k]<=1 for k in ('prior','after'))):return None
+                delta[feature]=round(d['after']-d['prior'],5)
+            if set(delta)!={'comfort','nutrition'} or delta!=c.get('actual_felt_body_change_model') or not any(v>0 for v in delta.values()):return None
+            prior.append({'transition_digest':transition,'nonresponse_sources':current})
+            previous_reopen={'care_ref':c['id'],'clock':t,'care_digest':digest(c),'path_digest':digest(p),
+                             'participation_digest':digest(part),'transition_digest':digest(h)}
+            reopenings.append(previous_reopen);phase=h['after'];last=t
+        else:
+            if h.get('before')!=phase or h.get('after')!='UNRESOLVED_AFTER_NONRESPONSE':return None
+            sources=h.get('qualified_nonresponse_sources',[])
+            if (not 2<=len(sources)<=8 or len({q.get('response_ref') for q in sources})!=len(sources)
+                    or h.get('reopened_from_lived_care_ref')!=previous_reopen['care_ref']
+                    or h.get('fresh_nonresponse_refs')!=[q.get('response_ref') for q in sources]):return None
+            ts=[]
+            for q in sources:
+                rr=[r for r in responses if r.get('id')==q.get('response_ref')]
+                if len(rr)!=1 or qualified_unfinished_call(owner,o,rr[0])!=q:return None
+                ts.append(q['clock'])
+            if (ts!=sorted(set(ts)) or ts[0]<=last or h.get('changed_at_event')!=sources[-1]['event_ref']
+                    or h.get('new_lived_response_ref')!=sources[-1]['response_ref']):return None
+            if ts[-1]>clock:break
+            current=sources;transition=digest(h);last=ts[-1];phase=h['after']
+    if phase!='UNRESOLVED_AFTER_NONRESPONSE' or not reopenings:return None
+    return {**first,'transition_digest':transition,'nonresponse_sources':current,
+            'prior_suspension_sources':prior,'reopening_sources':reopenings}
+
+
 def _revisable_response_course(actor, orientation):
     """A renewed relation is historically open, not immune to later failure.
 
-    Initial provisional paths retain their existing R14 warrant. For a reopened
-    path, count only personally sensed, particular failed calls *after* the
+    Both initial and reopened paths require actual personal settlements. For
+    a reopened path, count only particular failed calls *after* the
     actual new care which reopened this same orientation. Old disappointment
     remains history, not a substitute for another lived contradiction. Neither
     a refusal nor a failed material contribution proves a private motive.
     """
     phase=orientation.get('interpretation_phase','PROVISIONAL')
-    unfinished=[x for x in orientation.get('response_history',[])
-                if x.get('analyst_qualified_experience_class')==
-                'UNFINISHED_ATTEMPT_WITH_RECEIVED_SIGN']
+    unfinished=sorted([x for x in orientation.get('response_history',[])
+                       if qualified_unfinished_call(actor,orientation,x)],key=lambda x:x['event_clock'])
+    if len({x['event_clock'] for x in unfinished})!=len(unfinished):return [],None
     if phase=='PROVISIONAL':
         return unfinished,None
     if phase!='OPEN_AFTER_LIVED_CARE_NOT_SETTLED_TRUST':
@@ -578,6 +790,7 @@ def admit_co_regulation_revision(actor,experience,event_ref,proposal):
         'before':old,'after':phase,'changed_at_event':event_ref,
         'experience_ref':experience.get('ref'),
         'new_lived_response_ref':response[0]['id'],
+        'qualified_nonresponse_sources':[qualified_unfinished_call(actor,orientation,x) for x in previous[-8:]],
         **({'reopened_from_lived_care_ref':reopened_from,
             'fresh_nonresponse_refs':[x['id'] for x in previous[-8:]]}
            if reopened_from else {}),

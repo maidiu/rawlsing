@@ -2183,7 +2183,7 @@ class ConstitutiveRuntime:
             # Preserve the actual pre-action solicitation even when the selected focal sign
             # expires during the objective turn; the experience still needs its own receipt.
             affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
-            lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+            lived_affects=possible_lived_affects(care_view,experience,objective_ref,affective_selection,private_rehearsal)
             from .reflective_regulation import possible_received_event_memories
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)

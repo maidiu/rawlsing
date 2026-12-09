@@ -858,7 +858,7 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
        'path_digest':digest(p),'episode_digest':digest(e),'source_kind':kind,
        'current_cue_ref':sign,'private_comparison_ref':comparison,'object_affect_ref':parent,
        'not_conscious_reason_or_world_fact':True}
-    if kind=='RECEIVED_SIGN':
+    if kind in ('RECEIVED_SIGN','EXERCISED_PREPROJECT_RECOVERY'):
         if sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]):return None
         s=_one([q for q in e.get('personally_perceived_sign_sources',[]) if q.get('cue_ref')==sign])
         if not s or s.get('kind') in ('coactor_present','material_object_present','public_notice_visible','visitor_vocal_partner'):return None
@@ -868,6 +868,12 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         # Some older episode projections retain tags separately. Use only
         # personally received event tags, not a hidden physical property.
         if not b['cue_terms']:return None
+        if kind=='EXERCISED_PREPROJECT_RECOVERY':
+            from .preproject_agency import exercised_preproject_recovery_source
+            if parent is not None or comparison is not None:return None
+            source=exercised_preproject_recovery_source(a,e['event_ref'],e['experience_ref'],sign)
+            if not source:return None
+            b['preproject_recovery_exercise']=source
     elif kind=='PRIVATE_COMPARISON':
         r=_comparison_record(a,comparison)
         if not r or r.get('event_ref')!=e['event_ref'] or r.get('experience_ref')!=e['experience_ref'] or r.get('clock')!=e['clock']:return None
@@ -971,6 +977,8 @@ def possible_lived_affects(actor,experience,event_ref,selected=None,private_comp
     # One offer per particular sign and one per situated historical affect;
     # finite bounded roster, never a fabricated project or universal feeling.
     cues=[c for c in experience.get('perceived_cues',[]) if c.get('id') in p.get('received_cue_refs',[])]
+    for c in cues[:8]:
+        if c.get('kind')=='performed_rest':append(_lived_affect_basis(actor,receipt,'EXERCISED_PREPROJECT_RECOVERY',sign=c['id']))
     for c in cues[:8]:
         append(_lived_affect_basis(actor,receipt,'RECEIVED_SIGN',sign=c['id']))
     for parent in reversed(parents[-8:]):
