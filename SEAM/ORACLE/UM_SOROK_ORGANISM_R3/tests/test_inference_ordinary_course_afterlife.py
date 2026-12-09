@@ -1,0 +1,67 @@
+"""Exact C77 ordinary-course source -> conditional end -> trial -> continuing project."""
+import os,unittest
+from copy import deepcopy
+from unittest.mock import patch
+from modern_generation_port_r28 import ConditionalPolicy,policy_check,RecursionRefusal
+
+class OrdinaryCourseCompiler(unittest.TestCase):
+    def test_actual_c77_native_course_afterlife(self):
+        try:
+            from tests import test_h151_joined_ordinary_takeup as owner
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"end":0,"trial":0,"takeup":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p);aid=p.get("actor",{}).get("id")
+                if task=="actor_attempt" and native.get("possible_end_trial_id"):
+                    row,=[q for q in p["possible_end_trials"] if q["trial_id"]==native["possible_end_trial_id"]]
+                    if not row.get("ordinary_course_basis_ref"):return native
+                    rule={"action":row["operation"],"pool":"possible_end_trials","ordinary_course_trial":True,
+                          "option_match":{"hypothesized_difference":row["hypothesized_difference"]}}
+                    pol={"actions":[rule,{"action":"WAIT"}]};policy_check(pol)
+                    out=ConditionalPolicy({aid:pol}).propose(task,p);outer.assertEqual(out,native)
+                    bad=deepcopy(p);bad["possible_end_trials"]*=2
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["action"],"WAIT")
+                    counts["trial"]+=1
+                    return out
+                if task!="development":return native
+                for c in native["candidates"]:
+                    if c.get("kind")=="NOTICE_POSSIBLE_END" and "ordinary_course_end_basis" in c:
+                        q=c["ordinary_course_end_basis"]
+                        rule={"offer":"historically_possible_ordinary_course_ends","construct":"ORDINARY_COURSE_END",
+                              "match":{"id":q["id"]},"augment":{k:c[k] for k in ("possible_object","cue_terms")}}
+                        kind="end"
+                    elif c.get("kind")=="TAKE_UP_POSSIBLE_END" and "ordinary_course_takeup_basis" in c:
+                        if c not in p.get("historically_possible_ordinary_course_takeups",[]):
+                            return native # original native forged-candidate arm
+                        rule={"offer":"historically_possible_ordinary_course_takeups","construct":"ORDINARY_COURSE_TAKEUP",
+                              "match":{"possible_end_ref":c["possible_end_ref"]},"augment":{}}
+                        kind="takeup"
+                    else:continue
+                    pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
+                    out=ConditionalPolicy({aid:pol}).propose(task,p)
+                    outer.assertEqual(out["candidates"],[c]);counts[kind]+=1
+                    bad=deepcopy(p);bad["experience"]["perceived_cues"]=[]
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["candidates"],[])
+                    bad=deepcopy(p);bad[rule["offer"]]*=2
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["candidates"],[])
+                    return out
+                return native
+        with patch.object(owner,"CallbackLLMProvider",Compiled):
+            result=unittest.TestResult()
+            owner.OrdinaryTakeup("test_actual_recruitment_not_automatic_or_retroactive").run(result)
+        self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreater(counts["end"],0);self.assertGreater(counts["trial"],0)
+        self.assertEqual(counts["takeup"],1)
+        print("IE_ORDINARY_COURSE_AFTERLIFE",counts,flush=True)
+
+    def test_typed_policy_rejects_invented_course_basis_and_unscoped_trial(self):
+        for rule in ({"offer":"historically_possible_ordinary_course_ends","augment":{}},
+                     {"offer":"historically_possible_ordinary_course_takeups","construct":"ORDINARY_COURSE_TAKEUP",
+                      "augment":{"ordinary_course_takeup_basis":{}}}):
+            with self.assertRaises(RecursionRefusal):policy_check({"formation":{"base":"NONE","rules":[rule]}})
+        with self.assertRaises(RecursionRefusal):policy_check({"actions":[
+            {"action":"SING","option_match":{"ordinary_course_basis_ref":"future"}}]})

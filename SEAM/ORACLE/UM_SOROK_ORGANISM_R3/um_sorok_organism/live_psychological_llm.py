@@ -1171,6 +1171,8 @@ candidate pathway can fail, abstain, or remain unbound; no regeneration or
 forced subsequent family stage. Do not invent private actor experience of
 genealogy/birth. Every actual next event will recheck current eligibility.
 
+For native ordinary-course offers, formation.rules may use construct ORDINARY_COURSE_END on historically_possible_ordinary_course_ends with augment {possible_object,cue_terms}; the compiler copies the exact newly issued source and derives possible_means from its operation. ORDINARY_COURSE_TAKEUP on historically_possible_ordinary_course_takeups takes augment {} and copies the complete fresh issued candidate. An independent trial uses action SING or PRACTICE, pool possible_end_trials, ordinary_course_trial:true, option_match {hypothesized_difference:particular proposed possible object} or exact already issued possible_end_ref/ordinary_course_basis_ref. Never predict a future end or trial ID. Later own performed activity and native admission remain required; no automatic adoption.
+
 actor_policy may contain actions (ordered conditional alternatives),
 formation, expression. actions:[{action:operation name, option_match?:{project_id?,
 world_request?:{material_object_ref?,addressed_party_ref?,operation?},binding_status?,

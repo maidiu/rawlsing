@@ -157,7 +157,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source"})
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source","ordinary_course_basis_ref","hypothesized_difference"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -1013,7 +1013,7 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
@@ -1079,6 +1079,12 @@ def policy_check(policy):
                 require(spec is not None and food_fields=={spec[0]}
                         and rule["option_match"][spec[0]] in FOOD_SOURCE_VALUES
                         and rule.get("pool","practical_options")=="practical_options","GEN_FOOD_SOURCE_SELECTOR")
+            trial_fields={"ordinary_course_basis_ref","hypothesized_difference"}&set(rule["option_match"])
+            if trial_fields or "ordinary_course_trial" in rule:
+                require(rule.get("pool")=="possible_end_trials" and
+                        rule.get("ordinary_course_trial") is True and rule["action"] in ("SING","PRACTICE")
+                        and all(text(rule["option_match"][k],512) for k in trial_fields),
+                        "GEN_ORDINARY_COURSE_TRIAL_SELECTOR")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
                         type(rule["option_match"]["counter_due_clock"]) is int and
@@ -1124,6 +1130,9 @@ def policy_check(policy):
                     isinstance(rule["project_course_actions"],list) and 1<=len(rule["project_course_actions"])<=12
                     and all(text(v,80) for v in rule["project_course_actions"]) and
                     set(rule)=={"action","project_course_actions"},"GEN_PROJECT_COURSE_RANK")
+        if "ordinary_course_trial" in rule:
+            require(rule.get("ordinary_course_trial") is True and rule.get("pool")=="possible_end_trials"
+                    and "option_match" in rule and rule["action"] in ("SING","PRACTICE"),"GEN_ORDINARY_COURSE_TRIAL_SELECTOR")
         if "pool" in rule:
             require(rule["pool"] in ("practical_options","addressed_lexical_options","possible_end_trials","ensemble_options") and
                     "option_match" in rule,"GEN_ACTION_POOL")
@@ -1195,6 +1204,9 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in ("historically_possible_ordinary_course_ends","historically_possible_ordinary_course_takeups"):
+                require(rule.get("construct") in ("ORDINARY_COURSE_END","ORDINARY_COURSE_TAKEUP"),
+                        "GEN_ORDINARY_COURSE_TYPED_OFFER")
             if rule["offer"] in MEMORY_ACCESS_OFFERS:
                 require("construct" not in rule and "resolver" not in rule and not rule.get("augment"),
                         "GEN_MEMORY_ACCESS_EXACT_ONLY")
@@ -1265,6 +1277,8 @@ TYPED_FORMATION_OFFERS = {
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
+    "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
+    "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
     "RECURRENT_ROUTINE_REVISION": ("historically_possible_routine_revisions",),
     "ROUTINE_REVISION": ("historically_possible_routine_revisions",),
@@ -1854,6 +1868,12 @@ def rich_meaning_check(kind,v):
         require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
                 text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
+    elif kind=="ORDINARY_COURSE_END":
+        require(exact_keys(v,("possible_object","cue_terms")) and text(v["possible_object"])
+                and type(v["cue_terms"]) is list and len(v["cue_terms"])<=12
+                and all(text(k,80) for k in v["cue_terms"]),"GEN_ORDINARY_COURSE_END_MEANING")
+    elif kind=="ORDINARY_COURSE_TAKEUP":
+        require(v=={},"GEN_ORDINARY_COURSE_TAKEUP_NO_AUGMENT")
     elif kind=="RECURRENT_ROUTINE":
         require(exact_keys(v,("window_days","hours_per_active_day","provisional_exposure_fraction"),
                            ("food_units_per_active_day",)) and
@@ -1877,6 +1897,57 @@ def rich_meaning_check(kind,v):
                                ("food_units_per_active_day",)) and
                     all(type(x) in (int,float) and isfinite(x) and x>0 for x in dose.values()),
                     "GEN_ROUTINE_REVISION_DOSE")
+
+def ordinary_course_candidate(kind,q,v,packet):
+    """Receive C77 issued aggregate/cultural history, never invent a microevent."""
+    from um_sorok_organism.types import stable_id
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});aid=packet.get("actor",{}).get("id")
+    event=packet.get("evidence_path",{}).get("event");clock=e.get("clock")
+    sel=e.get("own_practical_selection") or {}
+    if (not text(aid) or e.get("actor")!=aid or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or not text(event,512)
+            or type(clock) is not int or clock!=packet.get("clock")
+            or sel.get("actor")!=aid or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or sel.get("selected_project_refs")!=[] or sel.get("possible_end_trial") is not None):return None
+    b=q if kind=="ORDINARY_COURSE_END" else q.get("ordinary_course_takeup_basis",{})
+    if type(b) is not dict:return None
+    prefix="ordinary_course_possible_end_basis" if kind=="ORDINARY_COURSE_END" else "ordinary_course_takeup_basis"
+    op=b.get("operation")
+    if (b.get("actor")!=aid or op not in ("PRACTICE","SING") or op!=e.get("own_action")
+            or b.get("location")!=e.get("location") or b.get("id")!=stable_id(prefix,{k:x for k,x in b.items() if k!="id"})):return None
+    if kind=="ORDINARY_COURSE_END":
+        cue=b.get("perceived_cue_ref");source=b.get("source",{})
+        if (b.get("origin_event")!=event or b.get("origin_experience_ref")!=e.get("ref")
+                or b.get("origin_clock")!=clock or type(source) is not dict
+                or type(source.get("end_clock")) is not int or source["end_clock"]>=clock
+                or source.get("operation")!=op or source.get("location")!=e.get("location")):return None
+    else:
+        cue=b.get("later_perceived_cue_ref")
+        if (q.get("kind")!="TAKE_UP_POSSIBLE_END" or q.get("possible_end_ref")!=b.get("possible_end_ref")
+                or not text(b.get("possible_end_ref"),512) or not text(b.get("prior_trial_ref"),512)
+                or b.get("later_event_ref")!=event or b.get("later_experience_ref")!=e.get("ref")
+                or q.get("later_perceived_cue_ref")!=cue or q.get("means")!=[op]):return None
+    if not text(cue,512) or len([c for c in e.get("perceived_cues",[]) if type(c) is dict
+            and c.get("id")==cue and c.get("kind")=="performed_"+op.lower() and c.get("source_actor")==aid])!=1:return None
+    if kind=="ORDINARY_COURSE_TAKEUP":return detached(q)
+    return {"kind":"NOTICE_POSSIBLE_END","ordinary_course_end_basis":detached(b),
+            "perceived_cue_ref":cue,"possible_means":[op],**detached(v)}
+
+def current_ordinary_course_trials(packet,aid,rows):
+    """Bind an actual issued trial; no prefigured future end identifier."""
+    a=packet.get("accessible",{});s=packet.get("situated",{})
+    clock=a.get("world_clock")
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=aid
+            or a.get("actor")!=aid or s.get("actor")!=aid or type(clock) is not int or s.get("clock")!=clock):return []
+    flat=packet.get("possible_end_trials",[])
+    nested=[t for o in packet.get("options",[]) if type(o) is dict for t in o.get("possible_end_trials",[])]
+    return [q for q in rows if q.get("actor")==aid and q.get("as_of_clock")==clock
+            and q.get("operation") in ("PRACTICE","SING") and q.get("actor_project_ref") is None
+            and q.get("not_acquired_durable_motive") is True and text(q.get("ordinary_course_basis_ref"),512)
+            and text(q.get("possible_end_ref"),512) and text(q.get("trial_id"),512)
+            and all([t for t in roster if type(t) is dict and t.get("trial_id")==q["trial_id"]]==[q]
+                    for roster in (flat,nested))]
 
 def rich_candidate(kind,q,v,packet=None):
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
@@ -1968,6 +2039,8 @@ def rich_candidate(kind,q,v,packet=None):
         if v["future_operation"] not in q["possible_operations"]:return None
         return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
                 "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
+    if kind in ("ORDINARY_COURSE_END","ORDINARY_COURSE_TAKEUP"):
+        return ordinary_course_candidate(kind,q,v,packet)
     if kind=="RECURRENT_ROUTINE":
         require(q.get("kind")=="ACQUIRE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_OFFER")
         food=q["basis"]["operation"] in ("FEED","EAT","BUY_FOOD")
@@ -2116,6 +2189,9 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
+                    if rule.get("ordinary_course_trial") is True:
+                        rows=current_ordinary_course_trials(packet,actor,rows)
+                        self.routes["checkpoint_ordinary_course_trial_"+("matched" if len(rows)==1 else "unmet")]+=1
                     matches=relational_current_selectors(rule)
                     if matches:
                         for m in matches:check_relational_current(rule,m)

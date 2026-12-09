@@ -323,6 +323,36 @@ jobs:
           cp "$root/tests/test_inference_dependent_material_means.py" tests/test_inference_dependent_material_means.py
           python -m unittest discover -s tests -p 'test_inference_dependent_material_means.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_dependent_material_means.py' -v
+  c77-historical-afterlife:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 5c165451057032bb8aeb5d5d1184547c3e9f9101
+          path: ie-c77-owner
+          persist-credentials: false
+      - name: C77 actual ordinary-course afterlife through specialist compiler
+        working-directory: ie-c77-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_C77: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "5c165451057032bb8aeb5d5d1184547c3e9f9101"
+          test "$(git hash-object um_sorok_organism/ordinary_course_formation.py)" = "ccafc5f10c50e492102e116188f4cc88d5e1a74d"
+          test "$(git hash-object tests/test_h151_joined_ordinary_takeup.py)" = "fe67f563603ff9b1389ad4f9d112c9b59ef6be66"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/tests/test_inference_ordinary_course_afterlife.py" tests/test_inference_ordinary_course_afterlife.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c77-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c77-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c77-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          python -m unittest discover -s tests -p 'test_inference_ordinary_course_afterlife.py' -v
+          python -O -m unittest discover -s tests -p 'test_inference_ordinary_course_afterlife.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
