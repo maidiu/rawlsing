@@ -19,7 +19,7 @@ OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
 DECLINE='DECLINE_ORDINARY_OCCASION'; CANCEL='CANCEL_ORDINARY_OCCASION'
 OPERATIONS=frozenset((OFFER,ACCEPT,DECLINE,CANCEL))
 LEGACY_ACTIVITIES=frozenset(('SING','REST','INSPECT'))
-DROP_IN_ACTIVITIES=LEGACY_ACTIVITIES|{'PRACTICE'}
+DROP_IN_ACTIVITIES=LEGACY_ACTIVITIES|{'PRACTICE','TURN_OBJECT'}
 ACTIVITIES=DROP_IN_ACTIVITIES
 
 
@@ -56,7 +56,7 @@ def charters(world):
                     or not _valid_material_condition_clause(q)
                     or q['object_ref'] not in world.get('material_objects',{})):
                 raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT')
-        if p['activity']=='INSPECT':
+        if p['activity'] in ('INSPECT','TURN_OBJECT'):
             if type(p.get('activity_object_ref')) is not str or p['activity_object_ref'] not in world.get('material_objects',{}):
                 raise ValueError('OCCASION_INVALID_MATERIAL_OBJECT')
         elif 'activity_object_ref' in p:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_OBJECT')
@@ -239,13 +239,14 @@ def _qualified_historical_material_context(p,t,row):
     return copy(row)
 
 
-def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None):
+def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_act_ref=None):
     bounds=drop_in_window(p,ref)
     if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
         **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
            if 'required_material_context' in p else {}),
+        **({'ordinary_object_act_ref':object_act_ref} if p['activity']=='TURN_OBJECT' else {}),
         no_independent_consent_or_attendance_inferred=True)
 
 
@@ -387,7 +388,18 @@ def history(world,*,allow_due=False):
             publication=drop_in_publication(world,p,t-1)
             if publication is None:raise ValueError('OCCASION_DROP_IN_PUBLICATION_MISSING')
             context=_qualified_historical_material_context(p,t,r.get('material_context_receipt'))
-            expected=_drop_in_receipt(world,p,t,a,ref,publication,context)
+            object_act_ref=None
+            if op=='TURN_OBJECT':
+                from .material_objects import ordinary_object_state
+                material=world['material_objects'][p['activity_object_ref']]
+                ordinary_object_state(world,material)
+                object_act_ref=r.get('ordinary_object_act_ref')
+                matches=[q for q in material.get('ordinary_handling_history',[]) if q['id']==object_act_ref
+                    and q['participant_kind']=='ACTOR' and q['participant']==a and q['clock']==t
+                    and q['operation']==op and q['target'] is None and q['after']['location']==p['site']]
+                if len(matches)!=1:raise ValueError('OCCASION_PHYSICAL_ACTIVITY_SOURCE_MISSING')
+                obj=material['id']
+            expected=_drop_in_receipt(world,p,t,a,ref,publication,context,object_act_ref)
             acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
@@ -429,6 +441,8 @@ def history(world,*,allow_due=False):
                 and e.get('status')=='PERFORMED']
             if len(matches)!=1:raise ValueError('OCCASION_ACTUAL_OCCURRENCE_MISSING_OR_AMBIGUOUS')
             if op=='INSPECT' and matches[0].get('inspected_material_object_ref')!=p['activity_object_ref']:raise ValueError('OCCASION_INSPECTED_OBJECT_DIVERGENCE')
+            if op=='TURN_OBJECT' and (matches[0].get('ordinary_object_act_ref')!=r['ordinary_object_act_ref']
+                    or matches[0].get('ordinary_occasion_request_ref')!=ref):raise ValueError('OCCASION_PHYSICAL_ACTIVITY_DIVERGENCE')
     if set(events)-seen:raise ValueError('OCCASION_RECEIPT_MISSING')
     for ref,o in offers.items():
         due=o['end'] if ref in accepted else o['start']
@@ -470,7 +484,7 @@ def bound_activity(world,attempt):
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
-    inspected=None
+    inspected=None;physical=None
     p=drop_in_program(ps,ref)
     if p is not None:
         if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
@@ -488,7 +502,14 @@ def settle_action(world,actors,attempt,loc):
         context=drop_in_material_context(world,p)
         if 'required_material_context' in p and context is None:
             return blocked('OCCASION_MATERIAL_CONTEXT_UNAVAILABLE')
-        r=_drop_in_receipt(world,p,t,a,ref,publication,context)
+        if op=='TURN_OBJECT':
+            from .material_objects import settle_ordinary_object
+            if inspection_object(world,actors[a],loc,p['activity_object_ref']) is None:
+                return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
+            physical=settle_ordinary_object(world,a,'ACTOR',loc,op,p['activity_object_ref'],None)
+            if physical['status']!='PERFORMED':return blocked(physical['outcome'])
+        r=_drop_in_receipt(world,p,t,a,ref,publication,context,
+            physical['receipt']['id'] if physical else None)
     elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
@@ -517,7 +538,8 @@ def settle_action(world,actors,attempt,loc):
         r=_receipt(world,p,t,a,op,ref,other,**({'actual_site':loc} if op==CANCEL else
             {'activity_object_ref':inspected['id']} if inspected is not None else {}))
     world.setdefault('ordinary_occasion_history',[]).append(r)
-    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op in ('SING','PRACTICE') else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {})}
+    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op in ('SING','PRACTICE') else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {}),
+            **({'ordinary_object_act':physical} if physical is not None else {})}
 
 
 def _received(world,actor,access,row,event_field,kind):
@@ -656,7 +678,7 @@ def _public_occasion_options(world,actor,access,operation,present):
                 ref=active_drop_in_ref(p,now)
                 if ref is not None:
                     prior=[q for q in world.get('ordinary_occasion_history',[]) if q.get('offer_ref')==ref and q.get('actor')==a]
-                    if not prior and (operation!='INSPECT' or inspection_object(world,actor,access.location,p['activity_object_ref']) is not None):
+                    if not prior and (operation not in ('INSPECT','TURN_OBJECT') or inspection_object(world,actor,access.location,p['activity_object_ref']) is not None):
                         choices.append((ref,None,occasion_terms(p,*drop_in_window(p,ref))))
         elif now+2>=p['end']:continue
         elif operation=='INSPECT' and not own and notice['id'] in visible:

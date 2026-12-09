@@ -1000,6 +1000,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         occasion_receipt=settle_occasion(world,actors,attempt,loc)
         status=occasion_receipt['status'];output=occasion_receipt['outcome']
         inspected_material_object=occasion_receipt.get('inspected_object')
+        ordinary_object_act=occasion_receipt.get('ordinary_object_act')
+        if ordinary_object_act is not None:output=ordinary_object_act['outcome']
     elif attempt.action=='USE_BODILY_SUPPORT':
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
@@ -1700,6 +1702,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
+        if occasion_receipt is not None:
+            event_summary['ordinary_occasion_request_ref']=attempt.object_ref
+            event_summary['object_ref']=ordinary_object_act['receipt']['object_ref']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
@@ -1850,7 +1855,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         from .material_objects import emit_ordinary_material_sound
-        obj=world['material_objects'][attempt.object_ref]
+        obj=world['material_objects'][ordinary_object_act['receipt']['object_ref']]
         acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
         if acoustic is not None:
             event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
@@ -2026,7 +2031,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['description']=CADENCES[cadence]
             sign['tags'].append('vocal_cadence:'+cadence.lower())
     if ordinary_object_act is not None and status=='PERFORMED':
-        sign['material_object_ref']=attempt.object_ref
+        sign['material_object_ref']=ordinary_object_act['receipt']['object_ref']
         sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
         features=ordinary_glance_features(ordinary_object_act['visible_features'])
         sign['material_surface_features']=features
