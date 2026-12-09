@@ -727,12 +727,18 @@ CONTEXT_FIELDS={
     'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
     'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
     'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
+    'CURRENT_SITE_RESOURCE':{'kind','resource','minimum','maximum'},
+    'CURRENT_INSTITUTIONAL_PHASE':{'kind','charter_ref','phase'},
+    'CURRENT_ROUTE_EDGE':{'kind','route_ref','destination_ref','mode'},
+    'ACTIVE_DELEGATED_CARE':{'kind','program_ref','provider_ref','child_ref'},
 }
 
 
 def qualify_notice_context_requirements(rows):
     from .organism import ACTIONS
     from .ordinary_occasions import DROP_IN_ACTIVITIES
+    from .institutional_lifecycle import STATES
+    import math
     if type(rows) is not list or not 1<=len(rows)<=12:
         raise ValueError('CONTINGENT_CONTEXT_INVALID_COUNT')
     from .types import digest
@@ -745,7 +751,7 @@ def qualify_notice_context_requirements(rows):
         if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
         seen.add(ident)
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -764,6 +770,16 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ENVIRONMENT')
         if kind=='BODY_AND_STRUCTURAL_GATE' and q['operation'] not in ACTIONS:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_OPERATION')
+        if kind=='CURRENT_SITE_RESOURCE' and (q['resource'] not in ('food','stock')
+                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
+                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_RESOURCE_RANGE')
+        if kind=='CURRENT_INSTITUTIONAL_PHASE' and q['phase'] not in STATES:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_LIFECYCLE_PHASE')
+        if kind=='CURRENT_ROUTE_EDGE' and q['mode'] not in ('ACTOR','DEPENDENT','OBJECT'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ROUTE_MODE')
+        if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
 
 
 def resolve_notice_context(world,actors,location,requirements):
@@ -780,6 +796,10 @@ def resolve_notice_context(world,actors,location,requirements):
     from .world import site_environment_at
     from .organism import eligible
     from .material_conjunction import evaluate_material_conjunction
+    from .institutional_lifecycle import phase_at,history as lifecycle_history
+    from .ordinary_mobility import route_available,_network
+    from .dependent_care import active_grant,managed_care_permission
+    import math
     now=world['clock'];receipts=[]
     for q in requirements:
         kind=q['kind'];basis=None
@@ -831,6 +851,47 @@ def resolve_notice_context(world,actors,location,requirements):
                         basis={'actor_ref':a['id'],'operation':q['operation'],
                             'gate_decision':gate['decision'],'gate_readset':copy(gate['readset']),
                             'not_full_action_qualification':True}
+        elif kind=='CURRENT_SITE_RESOURCE':
+            value=world['sites'][location].get(q['resource'])
+            if value is not None and (type(value) not in (int,float) or not math.isfinite(value) or value<0):
+                raise ValueError('CONTINGENT_CONTEXT_CORRUPT_MATERIAL_RESOURCE')
+            if value is not None and q['minimum']<=value<=q['maximum']:
+                basis={'site':location,'resource':q['resource'],'quantity':value,
+                    'not_personal_possession_or_claim_or_future_supply':True}
+        elif kind=='CURRENT_INSTITUTIONAL_PHASE':
+            # A prospective schedule without its actual settled transition
+            # history is not enough to ground a particular worldly occasion.
+            current=phase_at(world,location)
+            if current is not None and current['charter_ref']==q['charter_ref']:
+                rows=lifecycle_history(world)
+                if current['phase']==q['phase']:
+                    actual=[r for r in rows if r['site']==location]
+                    tail=actual[-1] if actual else None
+                    basis={'charter_ref':current['charter_ref'],'charter_digest':current['charter_digest'],
+                        'phase':current['phase'],'transition_receipt_ref':tail['id'] if tail else None,
+                        'transition_receipt_digest':digest(tail) if tail else None,
+                        'not_actor_understanding_or_personal_loss':True}
+        elif kind=='CURRENT_ROUTE_EDGE':
+            net=_network(world)
+            if net is not None and q['destination_ref'] in world['sites'] and q['destination_ref']!=location:
+                allowed,edge=route_available(world,location,q['destination_ref'],q['mode'],now)
+                if allowed and edge is not None and edge['id']==q['route_ref']:
+                    # Only the named objective edge, not a particular person's
+                    # power, knowledge, permission, departure or arrival.
+                    basis={'route_ref':edge['id'],'route_digest':digest(edge),'network_digest':digest(net),
+                        'destination_ref':edge['destination'],'mode':q['mode'],
+                        'not_actual_crossing_or_actor_authorization':True}
+        elif kind=='ACTIVE_DELEGATED_CARE':
+            provider=q['provider_ref'];child=q['child_ref']
+            if (provider in actors and child in actors and world['positions'].get(provider)==location
+                    and world['positions'].get(child)==location
+                    and actors[provider].get('location')==actors[child].get('location')==location):
+                g=active_grant(world,provider,child,now)
+                allowed,ref=managed_care_permission(world,provider,child,location,now)
+                if g is not None and g['clock']<=now and allowed and ref==g['id'] and g['program']==q['program_ref']:
+                    basis={'grant_ref':g['id'],'grant_digest':digest(g),'program_ref':g['program'],
+                        'provider_ref':provider,'child_ref':child,'end_clock':g['end_clock'],
+                        'not_actual_care_or_future_consent':True}
         if basis is None:return None
         receipt={'kind':kind,'requirement_digest':digest(q),'site':location,'clock':now,
             'basis':basis,'not_actor_knowledge_or_response':True,'grade':GRADE}
