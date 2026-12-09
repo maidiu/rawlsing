@@ -392,6 +392,10 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if cue.get('kind') in ('care_bodily_contact','feeding_bodily_contact'):
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
+    if ('own_service_wage_statement' in cue or any(isinstance(t,str) and t.startswith(
+            ('earned_service_wage:','received_service_wage_','performed_service_count:')) for t in cue.get('tags',[]))):
+        from .labor_dependency import qualified_service_wage_sign
+        if not qualified_service_wage_sign(world,actor,cue,location):return None
     if 'own_course_statement' in cue:
         from .prospective_course_statement import qualified_course_sign
         if not qualified_course_sign(world,actor,cue,location):return None
@@ -1897,6 +1901,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                          '; total received '+own_wage_statement['received_service_wage_total']+'.'
                          if 'earned_service_wage' in own_wage_statement else ''))
         sign['public_notice_ref']=own_wage_statement['notice_ref']
+        if 'earned_service_wage' in own_wage_statement:
+            sign['own_service_wage_statement']={k:copy(own_wage_statement[k]) for k in
+                ('notice_ref','worker','as_of_clock','earned_service_wage',
+                 'received_service_wage_at_performance','received_service_wage_total',
+                 'performed_service_count','repaid_arrears','outstanding_arrears')}
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_public_notice is not None:
         # The personally received cue contains only what the institution

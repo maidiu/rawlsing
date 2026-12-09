@@ -31,5 +31,14 @@ class CompensatedServiceReceipt(unittest.TestCase):
                 self.assertTrue(any(sign['id'] in q.get('received_cue_refs',[]) for q in a['evidence_paths']))
                 self.assertFalse(any(sign['id'] in q.get('received_cue_refs',[]) for q in b['evidence_paths']))
                 self.assertFalse(a['projects'])
+                from copy import deepcopy
+                from um_sorok_organism.world import project_recursive_actor_sign
+                self.assertIsNotNone(project_recursive_actor_sign(w,a,sign,'workshop'))
+                self.assertIsNone(project_recursive_actor_sign(w,b,sign,'workshop'))
+                for field in ('earned_service_wage','received_service_wage_total','as_of_clock','worker'):
+                    bad=deepcopy(sign);bad['own_service_wage_statement'][field]='forged'
+                    self.assertIsNone(project_recursive_actor_sign(w,a,bad,'workshop'))
+                bad=deepcopy(sign);bad['tags'].append('received_service_wage_total:99')
+                self.assertIsNone(project_recursive_actor_sign(w,a,bad,'workshop'))
                 self.assertTrue(r.verify()['valid'])
             finally:r.close()

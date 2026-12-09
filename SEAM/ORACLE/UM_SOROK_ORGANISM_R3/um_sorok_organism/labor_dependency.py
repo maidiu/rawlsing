@@ -584,6 +584,72 @@ def _qualified_debts(world,regime,clock):
     return out,processed_sources
 
 
+def service_wage_statement_at(world,regime,who,as_of):
+    """Reconstruct only the actual own service statement at its issuance cut.
+
+    Validate the existing settlement history, then exclude later acts and
+    repayments from this sign. No present employer balance or worker cash
+    is reconstructed from the historical wage figures.
+    """
+    from decimal import Decimal
+    if type(as_of) is not int or not 0<=as_of<=world["clock"]:return None
+    if not regime.get("service_program_ref") or who not in regime["contracts"]:return None
+    if not any(e.get("actor")==who and e.get("action")==ACCEPT and e.get("status")=="PERFORMED"
+            and type(e.get("clock")) is int and e["clock"]<=as_of
+            and e.get("institutional_policy_ref")==stable_id("accepted_wage_contract",{
+                "actor":who,"site":regime["site"],"clock":e["clock"],"source":regime["id"]})
+            for e in world["public_history"]):return None
+    from .ordinary_occasions import history
+    _,_,_,_,acts=history(world)
+    rows=[q for performers in acts.values() for q in performers.values()
+          if q["actor"]==who and q["program"]==regime["service_program_ref"] and q["clock"]<=as_of]
+    total=lambda k:sum((Decimal(str(q["paid_service_basis"][k])) for q in rows),Decimal(0))
+    earned=total("wage_due");received=total("wage_paid");unpaid=total("wage_unpaid")
+    debts,_=_qualified_debts(world,regime,world["clock"])
+    own={ref:q for ref,q in debts.items() if q["debt"]["worker"]==who and q["due_clock"]<=as_of}
+    due=sum((q["amount"] for q in own.values()),Decimal(0))
+    paid=sum((Decimal(str(p["paid"])) for s in world.get("wage_arrears_settlements",[])
+              if s.get("regime_ref")==regime["id"] and s["clock"]<=as_of
+              for p in s["payments"] if p["liability_ref"] in own),Decimal(0))
+    if earned!=received+unpaid or unpaid!=due or not 0<=paid<=due:
+        raise ValueError("R19_SERVICE_STATEMENT_NONCONSERVATION")
+    return {"earned_service_wage":format(earned,".5f"),
+            "received_service_wage_at_performance":format(received,".5f"),
+            "received_service_wage_total":format(received+paid,".5f"),
+            "performed_service_count":len(rows),"repaid_arrears":format(paid,".5f"),
+            "outstanding_arrears":format(due-paid,".5f")}
+
+
+def qualified_service_wage_sign(world,actor,cue,location):
+    """Exact personal inspection and actual statement, not a posted invitation."""
+    from .material_objects import ordinary_actor_visual_access
+    who=actor["id"];t=cue.get("clock");regime=_regime(world,location)
+    if (regime is None or not regime.get("service_program_ref") or
+            type(t) is not int or not 0<t<=world["clock"] or
+            cue.get("kind")!="performed_inspect" or cue.get("source_actor")!=who
+            or cue.get("private_to")!=who or cue.get("modality")!="visual"
+            or cue.get("location")!=location or not ordinary_actor_visual_access(world,actor,location)
+            or actor["body"]["language"]<.35):return False
+    ref=regime.get("wage_inquiry_notice_ref")
+    if cue.get("public_notice_ref")!=ref:return False
+    matches=[e for e in world["public_history"] if e.get("actor")==who and e.get("action")=="INSPECT"
+             and e.get("status")=="PERFORMED" and e.get("clock")==t
+             and e.get("inspected_public_notice_ref")==ref and e.get("primary_occurrence_cue_ref")==cue.get("id")]
+    if len(matches)!=1:return False
+    statement=service_wage_statement_at(world,regime,who,t-1)
+    if statement is None:return False
+    expected={"notice_ref":ref,"worker":who,"as_of_clock":t-1,**statement}
+    if cue.get("own_service_wage_statement")!=expected:return False
+    tags=['inspect','public_notice','own_wage_statement','repaid_arrears:'+statement['repaid_arrears'],
+          'outstanding_arrears:'+statement['outstanding_arrears']]+[
+          key+':'+str(statement[key]) for key in ('earned_service_wage',
+          'received_service_wage_at_performance','received_service_wage_total','performed_service_count')]
+    description=('Own wage statement: repaid arrears '+statement['repaid_arrears']+
+        '; outstanding arrears '+statement['outstanding_arrears']+'. Own performed services earned '+
+        statement['earned_service_wage']+'; total received '+statement['received_service_wage_total']+'.')
+    return cue.get("tags")==tags and cue.get("description")==description
+
+
 def inspect_own_wage_statement(world,who,site,notice):
     """Return only actual worker-specific earned arrears and repayment.
 
@@ -609,21 +675,10 @@ def inspect_own_wage_statement(world,who,site,notice):
     due=sum((r["amount"] for r in own),Decimal(0))
     service={}
     if regime.get("service_program_ref") is not None:
-        # An actual settled service, not calendar attendance or an offered wage.
-        # The public charter/contract/history owner verifies every source.
-        from .ordinary_occasions import history
-        _,_,_,_,acts=history(world)
-        rows=[q for performers in acts.values() for q in performers.values()
-              if q["actor"]==who and q["program"]==regime["service_program_ref"]
-              and q["clock"]<=world["clock"]]
-        total=lambda k:sum((Decimal(str(q["paid_service_basis"][k])) for q in rows),Decimal(0))
-        earned=total("wage_due");received=total("wage_paid");unpaid=total("wage_unpaid")
-        if earned!=received+unpaid or unpaid!=due:
+        service=service_wage_statement_at(world,regime,who,world["clock"])
+        if service is None:raise ValueError("R19_SERVICE_STATEMENT_NO_ACTUAL_CONTRACT")
+        if service["outstanding_arrears"]!=format(due-paid,".5f"):
             raise ValueError("R19_SERVICE_STATEMENT_NONCONSERVATION")
-        service={"earned_service_wage":format(earned,".5f"),
-                 "received_service_wage_at_performance":format(received,".5f"),
-                 "received_service_wage_total":format(received+paid,".5f"),
-                 "performed_service_count":len(rows)}
     return {"status":"PERFORMED","outcome":"OWN_WAGE_STATEMENT_INSPECTED",
             **service,
             "notice_ref":expected,"worker":who,"as_of_clock":world["clock"],
