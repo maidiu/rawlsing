@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -207,7 +207,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -260,7 +260,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -291,7 +291,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
             formation=None
             if 'formation_basis' in c or 'source_links' in c or 'new_undertaking' in c or 'witnessed_relation_model_ref' in c or 'relational_revaluation' in c or 'collective_opening_basis_ref' in c or 'resumed_care_basis_ref' in c or 'witnessed_autonomy_basis_ref' in c or 'cross_setting_concern_basis_ref' in c or 'work_care_basis_ref' in c or form['kind']=='TENSION' or form.get('tendencies'):
-                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form)
+                try:formation, source_links=qualify_formation(actor,experience,event_ref,c,form,issued_aggregate_practice_sources=issued_aggregate_practice_sources)
                 except InvalidHistoricalFormation as exc:raise InvalidDevelopment(str(exc)) from exc
                 if 'witnessed_relation_model_ref' in c:
                     from .historical_relational_formation import qualify_reconstitution

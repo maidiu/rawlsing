@@ -104,7 +104,7 @@ def practical_alternatives(constitution,access,option):
                       if p['id']==course['project_id']),None)
         if project is None:continue
         if act=='ORIENT' and project.get('productive_witness_means'):
-            for cue in productive_witness_signs(project,access):
+            for cue in productive_witness_signs(project,access,constitution):
                 attention=productive_witness_option(project,access,cue)
                 alts.append({'option_id':attention['attention_ref'],'actor':actor,
                     'as_of_clock':clock,'operation':act,'project_id':project['id'],

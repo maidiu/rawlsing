@@ -178,7 +178,38 @@ def possible_productive_witness_reorganizations(actor,experience,event_ref):
     return out[:3]
 
 
-def productive_witness_signs(project,access):
+def productive_witness_standing(constitution, project, clock):
+    """Requalify the admitted receptive means from the actor's exact own history.
+
+    Reuse the original offer qualifier with the conserved historical sign
+    projection. This is a source read, never a reconstructed lived episode.
+    Failure removes only the acquired receptive means, not the older project.
+    """
+    from .modality_history import FIELD, qualified_modalities
+    b=project.get('productive_witness_means')
+    if not isinstance(b,dict) or b.get('actor')!=constitution.actor or b.get('project_ref')!=project.get('id'):return False
+    history=[h for h in project.get('productive_witness_history',[]) if h.get('basis')==b and h.get('event_ref')==b.get('solo_event_ref') and h.get('experience_ref')==b.get('solo_experience_ref')]
+    if len(history)!=1 or history[0].get('previous_means') not in (['SING'],['SPEAK']):return False
+    old_means=history[0]['previous_means'];op=old_means[0]
+    joint=[e for e in constitution.lived_genesis_episodes if e.get('id')==b.get('joint_episode_ref') and e.get('event_ref')==b.get('joint_event_ref') and e.get('actor')==constitution.actor]
+    if len(joint)!=1:return False
+    ep=joint[0]
+    paths=[p for p in constitution.evidence_paths if p.get('event')==ep['event_ref'] and p.get('experience_ref')==ep['experience_ref'] and p.get('own_action')==op and p.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE' and p.get('selected_project_refs')==[project['id']] and p.get('practical_option_ref')==ep.get('selected_practical_option_ref')]
+    if len(paths)!=1 or not set(ep.get('received_sign_refs',[]))<=set(paths[0].get('received_cue_refs',[])):return False
+    solo=[p for p in constitution.evidence_paths if p.get('event')==b.get('solo_event_ref') and p.get('experience_ref')==b.get('solo_experience_ref') and p.get('purpose_status')=='NO_ACTOR_AUTHORED_ATTEMPT' and p.get('own_action') is None and b.get('solo_sign_ref') in p.get('received_cue_refs',[])]
+    if len(solo)!=1:return False
+    path=solo[0];ctx=path.get('received_local_vocal_context') or {};ref=b['solo_sign_ref'];other=b['counterpart_ref'];loc=b['location'];t=ctx.get('clock')
+    if (ctx.get('cue_ref')!=ref or ctx.get('other_ref')!=other or ctx.get('location')!=loc or type(t) is not int or t>clock or 'auditory' not in qualified_modalities(constitution.actor,path) or [ref,'auditory'] not in path[FIELD]['received_sign_modalities']):return False
+    signs=[z for z in path.get('lived_affect_signs_analytic_only',[]) if z.get('ref')==ref and z.get('source_actor')==other and z.get('kind')=='performed_sing' and 'solo_practice' in z.get('tags',[])]
+    if len(signs)!=1:return False
+    prior=copy(project);prior['means']=copy(old_means);prior['status']='active';prior.pop('productive_witness_means',None);prior.pop('productive_witness_history',None)
+    view={'id':constitution.actor,'projects':[prior],'evidence_paths':constitution.evidence_paths,'participation_history':constitution.participation_history,'lived_genesis_episodes':constitution.lived_genesis_episodes}
+    sign={'id':ref,'kind':signs[0]['kind'],'source_actor':other,'modality':'auditory','location':loc,'clock':t,'tags':copy(signs[0]['tags'])}
+    source={'actor':constitution.actor,'ref':b['solo_experience_ref'],'clock':t,'location':loc,'status':'OBSERVED','participated':False,'perceived_cues':[sign]}
+    return any(q.get('productive_witness_basis')==b for q in possible_productive_witness_reorganizations(view,source,b['solo_event_ref']))
+
+
+def productive_witness_signs(project,access,constitution):
     """A receptive course is local and depends on a currently receivable act.
 
     The older productive course stays available independently. Silence, loss
@@ -187,6 +218,7 @@ def productive_witness_signs(project,access):
     binding=project.get('productive_witness_means')
     if not isinstance(binding,dict) or binding.get('actor')!=access.actor:return []
     if binding.get('project_ref')!=project.get('id') or binding.get('location')!=access.location:return []
+    if not productive_witness_standing(constitution,project,access.world_clock):return []
     return [c for c in access.cues
             if _solo_vocal_sign(c,binding.get('counterpart_ref'),access.location)
             and c.get('clock')==access.world_clock]
@@ -456,7 +488,7 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
             x['means']=[m for m in x.get('means',[]) if m not in ('WORK','BUY_FOOD')]
         if p.get('commons_provisioning_basis') and encounter.location!=p['commons_provisioning_basis']['location']:
             x['means']=[m for m in x.get('means',[]) if m!='CONTRIBUTE_FOOD_COMMONS']
-        if p.get('productive_witness_means') and not productive_witness_signs(p,encounter):
+        if p.get('productive_witness_means') and not productive_witness_signs(p,encounter,constitution):
             x['means']=[m for m in x.get('means',[]) if m!='ORIENT']
         x['recruitment_basis']=['ACTIVITY_CUE'] if cue_match else []
         x['recruitment_basis'] += ['FORM_LINK:'+r['source'] for r in recruiting]

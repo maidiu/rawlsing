@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 from copy import deepcopy
 import unittest
 from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.storage import Conflict
 from um_sorok_organism.ordinary_life import gestational_course
 from um_sorok_organism.types import newborn
 from um_sorok_organism.semantics import (
@@ -59,7 +60,7 @@ class GestationalCourse(unittest.TestCase):
                 legacy=deepcopy(w);del legacy['historical_periods'][-1]['gestational_body_interval']
                 self.assertEqual(gestational_course(legacy)['unmodeled_clock_units'],4)
                 snapshot=(r.ledger.world(),r.ledger.actors(),r.ledger.events())
-                with self.assertRaisesRegex(ValueError,'GESTATIONAL_PERIOD_CROSSES_FAMILY_BOUNDARY'):
+                with self.assertRaisesRegex(Conflict,'FAMILY_BIRTH_BOUNDARY'):
                     r.background(1)
                 self.assertEqual((r.ledger.world(),r.ledger.actors(),r.ledger.events()),snapshot)
                 r.close();r=ConstitutiveRuntime(str(db),semantic=service)

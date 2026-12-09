@@ -21,6 +21,7 @@ ISSUED_FIELDS={
     "issued_relation_revisions":"historically_possible_reconstitutive_relation_revisions",
     "issued_lived_affects":"historically_possible_lived_affects",
     "issued_affective_motifs":"historically_possible_affective_motifs",
+    "issued_aggregate_practice_sources":"historically_possible_aggregate_practice_formations",
 }
 
 def _issued_from_packet(packet):
@@ -39,7 +40,12 @@ def _recorded_issued(w,packet):
         if any(expected.values()):
             raise ValueError("LAB_ADMISSION_ISSUER_MISSING")
         return expected
-    if w["issued_psychological_evidence"]!=expected:
+    actual=copy(w["issued_psychological_evidence"])
+    # Old V2 captures did not record this new issuer. Only empty absence
+    # is compatible; a historical aggregate offer cannot be invented.
+    if 'issued_aggregate_practice_sources' not in actual and not expected['issued_aggregate_practice_sources']:
+        actual['issued_aggregate_practice_sources']=[]
+    if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
 
@@ -64,7 +70,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -77,7 +83,8 @@ class AdmissionCapture:
             raise ValueError("LAB_ADMISSION_SOURCE_MISMATCH")
         actual={"issued_relation_revisions":issued_relation_revisions,
                 "issued_lived_affects":issued_lived_affects,
-                "issued_affective_motifs":issued_affective_motifs}
+                "issued_affective_motifs":issued_affective_motifs,
+                "issued_aggregate_practice_sources":issued_aggregate_practice_sources}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")

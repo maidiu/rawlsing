@@ -378,14 +378,18 @@ class ResearchLedger:
                 expected.setdefault('accounts',{})[aid]=0.0
                 expected.setdefault('holdings',{})[aid]={'food':0}
                 expected['family_genesis']=copy(payload['family_genesis'])
-                if world!=expected:raise Conflict('FAMILY_ADMISSION_REWRITES_WORLD')
                 if kind=='FAMILY_CHILD_BORN':
-                    from .types import newborn
-                    if (_family_actor!=newborn(aid,_family_actor.get('name'),loc)
-                            or prior_world.get('family_genesis',{}).get('stage')!='CONCEPTION_ADMITTED'):
-                        raise Conflict('FAMILY_CHILD_NOT_SPARSE_OR_NO_CONCEPTION')
+                    from .historical_parent_bridge import birth_from_gestational_course,apply_birth_care_authority
+                    try:
+                        expected_child,expected_family=birth_from_gestational_course(
+                            prior_world,content,payload['source_digest'],self._iter_events(),actors=full_actors)
+                        if _family_actor!=expected_child or family!=expected_family:
+                            raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
+                        apply_birth_care_authority(expected,expected_family)
+                    except ValueError as e:raise Conflict(str(e)) from e
                 elif (_family_actor.get('role')!='adult' or prior_world.get('family_genesis')):
                     raise Conflict('FAMILY_COUNTERPART_NOT_INDEPENDENT_ADULT')
+                if world!=expected:raise Conflict('FAMILY_ADMISSION_REWRITES_WORLD')
                 full_actors[aid]=_family_actor
             prior_family=prior_world.get('family_genesis',{})
             if kind=='FAMILY_EXISTING_COUNTERPART_BOUND':
@@ -449,6 +453,17 @@ class ResearchLedger:
             if (type(world.get('clock')) is not int or world['clock']<0 or
                     (latest and world['clock']<json.loads(latest[0])['clock'])):
                 raise Conflict('WORLD_CLOCK_REGRESSION')
+            # Derive private maternal endpoints from committed body states.
+            if 'gestational_body_beat' in payload:
+                raise Conflict('GESTATIONAL_BEAT_RESERVED_LEDGER_FIELD')
+            if kind=='ACTOR_LIFE_TRANSITION' and prior_family.get('stage')=='CONCEPTION_ADMITTED':
+                from .ordinary_life import gestational_beat_receipt
+                mother=prior_family['selected_pathway']['mother']
+                before=json.loads(self.conn.execute('SELECT body FROM actors WHERE id=?',(mother,)).fetchone()[0])
+                try:
+                    beat=gestational_beat_receipt(prior_world,world,before,full_actors[mother],actor_id,payload.get('actual'))
+                except ValueError as e:raise Conflict(str(e)) from e
+                if beat is not None:payload={**payload,'gestational_body_beat':beat}
             envelope={'world':wid, 'clock':world['clock'],'kind':kind,'actor':actor_id,
                       'payload':payload,'world_digest':digest(world),
                       'actor_digests':{k:digest(v) for k,v in sorted(full_actors.items())},

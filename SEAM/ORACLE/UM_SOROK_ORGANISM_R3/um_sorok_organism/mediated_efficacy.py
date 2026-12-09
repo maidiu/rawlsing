@@ -133,6 +133,46 @@ def qualified_project_exercise_basis(actor,project_ref,exercise_ref,operation,lo
     return e if len(paths)==len(courses)==1 else None
 
 
+def _lived_solo_project_anchor(actor, process, start_clock):
+    """Qualify the admitted source's own exercise, not a fresh episode.
+
+    Called only after ordinary-life source, election and support settlement.
+    This is the existing narrow R67 solo vocal history, not generic project
+    authorization, a new load regime or daily observed action.
+    """
+    from .routine_sources import LIVED_CLASS
+    c=process.get('source_registry_confirmation') or {}
+    op=process.get('operation');site=process.get('location')
+    ref=process.get('source_ref');pid=process.get('routine_project_ref')
+    if (c.get('source_grade')!=LIVED_CLASS or c.get('source_ref')!=ref
+            or process.get('mode')!='SOLO_COMPONENT_PRACTICE'
+            or op!='SING' or type(pid) is not str or not pid
+            or process.get('actor')!=actor.get('id')):return None
+    projects=[p for p in actor.get('projects',[]) if p.get('id')==pid]
+    if len(projects)!=1:return None
+    rows=[r for r in projects[0].get('recurrent_routines',[]) if r.get('id')==ref]
+    if len(rows)!=1:return None
+    r=rows[0];basis=r.get('basis') or {};ex=basis.get('exercises') or []
+    scope={'actor':actor['id'],'project_ref':pid,'operation':op,'location':site}
+    if (r.get('grade')!=LIVED_CLASS or r.get('coactivity_partner') or r.get('coactivity_group')
+            or r.get('admitted_clock')!=c.get('source_recorded_at')
+            or not all(r.get(k)==v and basis.get(k)==v for k,v in scope.items())
+            or len(ex)!=3 or len({x.get('event_ref') for x in ex})!=3
+            or any(not all(x.get(k)==v for k,v in scope.items()) or x.get('coactivity_partner') or x.get('coactivity_group') for x in ex)):
+        return None
+    a=ex[-1]
+    if (a.get('event_ref')!=basis.get('admission_event_ref') or a.get('clock')!=r.get('admitted_clock')
+            or type(a.get('clock')) is not int or a['clock']>start_clock):return None
+    paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==a['event_ref']
+           and q.get('experience_ref')==a.get('experience_ref') and q.get('routine_exercise_analytic_only')==a]
+    if len(paths)!=1:return None
+    anchors=[q for q in actor.get('power_exercises',[]) if q.get('event_ref')==a['event_ref']
+             and q.get('experience_ref')==a.get('experience_ref') and q.get('event_clock')==a['clock']]
+    if len(anchors)!=1:return None
+    anchor=qualified_project_exercise_basis(actor,pid,anchors[0].get('id'),op,site,start_clock)
+    return (pid,anchor) if anchor is not None else None
+
+
 def conserve_compressed_practice(actor, process, start_clock, days):
     """Bounded *aggregate* participation, never fictitious single events.
 
@@ -230,6 +270,19 @@ def conserve_compressed_practice(actor, process, start_clock, days):
             'anchor_actual_experience_ref':project_exercise['experience_ref'],
             'modeled_practice_hours':round(days*fraction*process['hours_per_active_day'],5),
             'not_daily_project_selection_or_motive_fulfillment':True})
+    # Preserve the existing native receipt ID and existing allocator semantics.
+    # Only enrich this *newly settled* positive receipt with the already
+    # qualified own exercise. No world process, project load or dose changes.
+    if prior is None and project_exercise is None and fraction>0:
+        native=_lived_solo_project_anchor(actor,process,start_clock)
+        if native is not None:
+            pid,anchor=native
+            record.update({'practice_project_ref':pid,'project_exercise_ref':anchor['id'],
+                'anchor_actual_event_ref':anchor['event_ref'],
+                'anchor_actual_experience_ref':anchor['experience_ref'],
+                'modeled_practice_hours':round(days*fraction*process['hours_per_active_day'],5),
+                'not_daily_project_selection_or_motive_fulfillment':True,
+                'native_admitted_routine_anchor_ref':source})
     records.append(record)
     return record
 

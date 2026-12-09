@@ -25,7 +25,7 @@ from .historical_cross_setting import possible_cross_setting_concerns
 from .historical_work_care import possible_work_care_concerns
 from .reflective_regulation import offer_private_rehearsals, perform_private_rehearsal, offer_private_comparisons
 from .historical_routine_reorganization import possible_exercised_method_sources, possible_regulatory_methods
-from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters, possible_aggregate_practice_formations, possible_coenactment_formations
+from .historical_formation import freeze_formation_courses, possible_exercised_formation_sources, possible_changed_formed_encounters, issue_world_backed_aggregate_practice_formations, possible_coenactment_formations
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
@@ -230,7 +230,7 @@ class ConstitutiveRuntime:
         version,world=self.ledger.world(self.world_id)
         mother=self.ledger.actor(mother_id)[1]
         actors={a:self.ledger.actor(a)[1] for a in world['positions']}
-        source=qualify_family_pathways(world,mother,candidates,actors)
+        source=qualify_family_pathways(world,mother,candidates,actors,allow_birth_body_model=True,allow_birth_care_authority=True)
         sid='family_pathways:'+mother_id
         self.ledger.seal_source(sid,FAMILY_SOURCE,source,expected_world=version)
         return {'source_seal_id':sid,'proposal_clock':source['proposal_clock'],
@@ -248,6 +248,9 @@ class ConstitutiveRuntime:
         world.setdefault('accounts',{})[aid]=0.0
         world.setdefault('holdings',{})[aid]={'food':0}
         world['family_genesis']=copy(family)
+        if kind=='FAMILY_CHILD_BORN':
+            from .historical_parent_bridge import apply_birth_care_authority
+            apply_birth_care_authority(world,family)
         result=self.ledger.commit(self.world_id,version,world,{}, {},kind,aid,
                 {'admitted_actor':aid,'source_seal_id':sid,'source_digest':sha,
                  'family_genesis':family,'no_automatic_actor_experience':True,'grade':FAMILY_GRADE},
@@ -311,13 +314,8 @@ class ConstitutiveRuntime:
         path=family['selected_pathway'];source,sha=self._family_source(family['source_seal_id'])
         if sha!=family['source_digest'] or world['clock']!=path['birth_clock']:
             raise ValueError('FAMILY_BIRTH_WRONG_SOURCE_OR_CLOCK')
-        location=world['positions'][path['mother']]
-        child=newborn(path['child_id'],path['child_name'],location)
-        family['stage']='CHILD_BORN'
-        family['birth']={'id':stable_id('conditional_birth',path),'clock':world['clock'],
-            'child':child['id'],'biological_lineage_refs':[path['mother'],path['counterpart']],
-            'conception_ref':family['conception']['id'],'location':location,
-            'household_care_relationship_and_psyche_not_inferred':True,'grade':FAMILY_GRADE}
+        from .historical_parent_bridge import birth_from_gestational_course
+        child,family=birth_from_gestational_course(world,source,sha,self.ledger.events(),actors=self.ledger.actors())
         return self._admit_family_actor(version,world,child,family,'FAMILY_CHILD_BORN',
                                         family['source_seal_id'],sha)
 
@@ -1991,7 +1989,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_coenactment_formations':joint_sources}
                     if (joint_sources:=possible_coenactment_formations(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_aggregate_practice_formations':aggregate_sources}
-                    if (aggregate_sources:=possible_aggregate_practice_formations(actors[aid],experience,objective_ref)) else {}),
+                    if (aggregate_sources:=issue_world_backed_aggregate_practice_formations(world,actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_formation_sources':formation_sources}
                     if (formation_sources:=possible_exercised_formation_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_regulatory_method_sources':method_sources}
@@ -2178,7 +2176,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

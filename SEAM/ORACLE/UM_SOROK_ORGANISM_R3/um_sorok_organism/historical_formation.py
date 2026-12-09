@@ -968,6 +968,30 @@ def possible_aggregate_practice_formations(actor,experience,event_ref):
     return [r for r in rows if r['id'] not in used][-8:]
 
 
+def issue_world_backed_aggregate_practice_formations(world,actor,experience,event_ref):
+    """Existing optional developmental sources, now checked against actual settlement.
+
+    No world rows, caregiver identity or withheld reasons are sent to the
+    semantic provider. Issue the existing actor-local offer unchanged.
+    """
+    from .ordinary_life import qualified_actor_period_practice_refs,actor_local_period_basis
+    rows=possible_aggregate_practice_formations(actor,experience,event_ref)
+    result=[]
+    for r in rows:
+        periods=[p for p in world.get('historical_periods',[]) if any(
+            d.get('id')==r['supported_period_practice_ref'] and d.get('actual_practice_exposure_ref')==r['practice_ref']
+            and d.get('actor')==actor['id'] for d in p.get('supported_practice_doses',[]))]
+        if len(periods)!=1:continue
+        p=periods[0];pid=p['id']
+        if r['practice_ref'] not in qualified_actor_period_practice_refs(world,actor,pid,location=r['location']):continue
+        if any(q.get('actor')==actor['id'] for q in p.get('actor_lived_courses',[])):
+            try:local=actor_local_period_basis(world,actor,pid)
+            except ValueError:continue
+            if local is None or r['practice_ref'] not in local['qualified_personal_aggregate_receipt_refs']:continue
+        result.append(r)
+    return result
+
+
 def aggregate_practice_formation_standing(owner,formation):
     basis=formation.get('aggregate_practice_basis')
     if basis is None:return True
@@ -1143,7 +1167,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -1387,6 +1411,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form):
         aggregate=_unique([r for r in possible_aggregate_practice_formations(actor,experience,event_ref)
             if r['id']==basis['aggregate_practice_basis_ref']])
         require(aggregate is not None,'UNQUALIFIED_AGGREGATE_PRACTICE_SOURCE')
+        require(aggregate in issued_aggregate_practice_sources,'UNISSUED_WORLD_BACKED_AGGREGATE_PRACTICE_SOURCE')
         require(aggregate['prior_episode_ref'] in prior_refs and aggregate['current_sign_ref'] in cue_refs
                 and scope.get('locations')==[experience['location']]
                 and triggers<=set().union(*(terms(c) for c in selected))
