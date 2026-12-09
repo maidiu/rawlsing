@@ -11,6 +11,7 @@ FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
 DROP_IN_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R3_DROP_IN'
 DROP_IN_SERIES_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R4_DROP_IN_SERIES'
 DROP_IN_POLICIES=frozenset((DROP_IN_POLICY,DROP_IN_SERIES_POLICY))
+OPEN_ROSTER_POLICY='ACTUAL_WORLD_ENTRANTS_NOT_PRENAMED'
 DROP_IN_PREFIX='ordinary-drop-in:'
 WINDOW_PREFIX='ordinary-window:'
 COUNTER_PREFIX='ordinary-counter:'
@@ -26,7 +27,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -35,6 +36,9 @@ def charters(world):
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
             or not 1<=p['start']<p['end']<=1000000
             or ('public_notice_ref' in p and (p['policy'] not in ({FLEX_POLICY}|DROP_IN_POLICIES) or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+        if 'eligibility_policy' in p and (p['policy'] not in DROP_IN_POLICIES
+                or p['eligibility_policy']!=OPEN_ROSTER_POLICY or p['participants']):
+            raise ValueError('OCCASION_INVALID_OPEN_ROSTER')
         if p['policy'] in DROP_IN_POLICIES and not p.get('public_notice_ref'):
             raise ValueError('OCCASION_DROP_IN_REQUIRES_PUBLIC_TERMS')
         if p['policy']==DROP_IN_SERIES_POLICY:
@@ -66,6 +70,7 @@ def occasion_terms(row,start=None,end=None):
             **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
             **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
                if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
+            **({'eligibility_policy':OPEN_ROSTER_POLICY} if row.get('eligibility_policy')==OPEN_ROSTER_POLICY else {}),
             **({'series_interval':row['series_interval'],'series_occurrences':row['series_occurrences'],
                 'series_first_start':row.get('series_first_start',row['start']),
                 'series_first_end':row.get('series_first_end',row['end'])}
@@ -168,6 +173,13 @@ def drop_in_publication(world,p,clock):
             or type(start) is not int or not 0<=start<=clock
             or (end is not None and (type(end) is not int or end<start))):return None
     return n
+
+
+def _drop_in_eligible_member(world,p,a):
+    # Open institutions admit actual world entrants, never speculative unborn
+    # IDs. Location, bodily and structural authorization remain separate.
+    return (type(a) is str and a in world['positions'] and
+            (p.get('eligibility_policy')==OPEN_ROSTER_POLICY or a in p['participants']))
 
 
 def _drop_in_receipt(world,p,t,a,ref,publication):
@@ -309,7 +321,7 @@ def history(world,*,allow_due=False):
             # counts distinct admitted performances over the complete window,
             # not simultaneous seats, promises, mental presence or affiliation.
             if (op!=p['activity'] or bounds is None or other is not None
-                    or a not in p['participants'] or not bounds[0]<t<=bounds[1]
+                    or not _drop_in_eligible_member(world,p,a) or not bounds[0]<t<=bounds[1]
                     or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
                 raise ValueError('OCCASION_INVALID_DROP_IN_ACTIVITY')
             obj=ref;target=None
@@ -401,7 +413,7 @@ def settle_action(world,actors,attempt,loc):
     inspected=None
     p=drop_in_program(ps,ref)
     if p is not None:
-        if (op!=p['activity'] or other is not None or a not in p['participants'] or loc!=p['site']
+        if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
                 or world['positions'].get(a)!=loc or active_drop_in_ref(p,now)!=ref
                 or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
             return blocked('OCCASION_DROP_IN_UNAVAILABLE')
