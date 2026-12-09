@@ -1,0 +1,78 @@
+"""H139: execute shared-owner proposals on a disposable exact source copy.
+
+This is author-side joined evidence, NOT adoption of runtime/storage/parent
+owners and not independent receiving. No network, no protected write and no
+workflow change. The existing inherited regression invokes these tests.
+"""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import hashlib,os,shutil,subprocess,sys,unittest
+
+ROOT=Path(__file__).resolve().parents[4]
+ORG=Path('SEAM/ORACLE/UM_SOROK_ORGANISM_R3')
+DET=Path('SEAM/NEIGHBORMULCH/tests')
+PINNED={
+    'runtime.py':'6e758b098bd2902d49f780fae37ab64a51c8313f',
+    'storage.py':'1edb71a9a01e39ebe8a2017aba78ad63a31510dc',
+    'parents.py':'3a4827e09586023c79affd17c4d51e7afa27ce3c',
+}
+PATCHES={
+    'h115_detached_birth_bridge.patch':'1865f704adaead6f934ee4893c4e801272baee63',
+    'h120_detached_gestational_ledger.patch':'c4a2fb15dec8b4a5d4c870b108bddeb468392ad7',
+    'h125_detached_birth_care_authority.patch':'372b4aaee0cf71f84964b8a8f4a55e3f2418a29c',
+    'h127_detached_external_notice_boundary_m2.patch':'9ccecf2ec33d1c1bacd963e11955cdc3a6c2a6ab',
+    'h136_detached_neutral_response.patch':'0f6b240389594ad4333979eabdf50e2707b44512',
+    'h138_detached_originary_parent_context.patch':'2b8d6c83c102d661ff6e60e1742f8be71a737978',
+}
+
+def blob(path):
+    b=path.read_bytes()
+    return hashlib.sha1(('blob '+str(len(b))+'\0').encode()+b).hexdigest()
+
+class DetachedM2Consumers(unittest.TestCase):
+    def run_join(self,patches,modules):
+        self.assertIsNotNone(shutil.which('git'),'git required for exact detached owner patch application')
+        for f,sha in PINNED.items():self.assertEqual(blob(ROOT/ORG/'um_sorok_organism'/f),sha,f)
+        for f in patches:self.assertEqual(blob(ROOT/DET/f),PATCHES[f],f)
+        with TemporaryDirectory() as d:
+            scratch=Path(d)/'joined'
+            for sub in ('um_sorok_organism','tests'):
+                shutil.copytree(ROOT/ORG/sub,scratch/ORG/sub,ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
+            (scratch/DET).mkdir(parents=True)
+            for m in modules:
+                if m.startswith('h'):
+                    shutil.copy2(ROOT/DET/(m.split('.')[0]+'.py'),scratch/DET)
+            env=os.environ.copy()
+            env['PYTHONPATH']=os.pathsep.join(str(scratch/q) for q in (ORG,ORG/'tests',DET))
+            env['PYTHONDONTWRITEBYTECODE']='1'
+            # All hunks must apply at exact source standing. Do not silently
+            # skip, fuzz an anchor, or replace an owner with a historical file.
+            for f in patches:
+                for check in (True,False):
+                    cmd=['git','apply']+(['--check'] if check else [])+[str(ROOT/DET/f)]
+                    x=subprocess.run(cmd,cwd=scratch,env=env,text=True,capture_output=True,timeout=30)
+                    self.assertEqual(x.returncode,0,f+' '+x.stderr[-3000:])
+            receipt={f:blob(scratch/ORG/'um_sorok_organism'/f) for f in PINNED}
+            for flags in ([],['-O']):
+                cmd=[sys.executable,*flags,'-m','unittest','-v',*modules]
+                x=subprocess.run(cmd,cwd=scratch/ORG,env=env,text=True,capture_output=True,timeout=180)
+                print('H139_DETACHED_JOIN',{'patches':patches,'joined_blobs':receipt,
+                    'optimized':bool(flags),'returncode':x.returncode},flush=True)
+                print((x.stdout+x.stderr)[-16000:],flush=True)
+                self.assertEqual(x.returncode,0,(x.stdout+x.stderr)[-16000:])
+            for f,sha in PINNED.items():self.assertEqual(blob(ROOT/ORG/'um_sorok_organism'/f),sha)
+
+    def test_actual_birth_body_and_independent_care_authority(self):
+        self.run_join(['h115_detached_birth_bridge.patch','h120_detached_gestational_ledger.patch',
+                       'h125_detached_birth_care_authority.patch'],
+                       ['h115_detached_m1_gestational_birth','h125_detached_m1_originary_care_ecology'])
+
+    def test_independent_other_and_external_institutional_time(self):
+        self.run_join(['h127_detached_external_notice_boundary_m2.patch','h136_detached_neutral_response.patch'],
+                       ['h136_detached_neutral_response',
+                        'tests.test_h38_m2_institutional_supply.InstitutionalSupply.test_same_clock_work_cannot_consume_later_supply_and_external_cue_settles',
+                        'tests.test_h124_contingent_actual_context'])
+
+    def test_actual_material_context_reaches_existing_adult_constructor(self):
+        self.run_join(['h138_detached_originary_parent_context.patch'],
+                       ['h138_detached_contextual_adult_entrance'])

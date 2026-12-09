@@ -1,4 +1,4 @@
-"""H115 detached owner join: apply h115_detached_birth_bridge.patch first."""
+"""H115/H120 detached owner join: apply both birth and ledger-beat patches."""
 from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -41,10 +41,10 @@ class BirthBridge(unittest.TestCase):
                 r.select_family_intersection(sid)
                 r.step('father',requested_action='CARE',target='mother')
                 r.admit_family_conception()
-                if mode=='gap':r.step('mother',requested_action='WAIT')
+                if mode=='gap':r.cue(kind='ordinary_contact',description='An objective sign only.')
                 r.background(9-r.ledger.world()[1]['clock'])
                 v,w=r.ledger.world();source,sha=r._family_source(sid)
-                child,family=birth_from_gestational_course(w,source,sha)
+                child,family=birth_from_gestational_course(w,source,sha,r.ledger.events())
                 context=family['birth']['gestational_context']
                 baseline=newborn('nadia','Nadia')
                 self.assertEqual({k:v for k,v in child.items() if k!='body'},
