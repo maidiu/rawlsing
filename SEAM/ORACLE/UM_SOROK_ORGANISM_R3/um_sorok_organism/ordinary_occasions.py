@@ -520,33 +520,77 @@ def bound_activity(world,attempt):
     return attempt.action in ACTIVITIES and isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(('ordinary_occasion_',DROP_IN_PREFIX))
 
 
+def _drop_in_opening(world,actors,p,a,op,ref,other,loc,acts):
+    """Shared actual opening checks, separate from selection and settlement."""
+    now=world['clock']
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
+            or world['positions'].get(a)!=loc or active_drop_in_ref(p,now)!=ref
+            or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
+        return blocked('OCCASION_DROP_IN_UNAVAILABLE')
+    publication=drop_in_publication(world,p,now)
+    if publication is None:return blocked('OCCASION_DROP_IN_PUBLICATION_UNQUALIFIED')
+    inspected=None;physical=None
+    if op=='INSPECT' or op in MATERIAL_PLAY_ACTIVITIES:
+        obj=inspection_object(world,actors[a],loc,p['activity_object_ref'])
+        if obj is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
+        if op=='INSPECT':inspected=obj
+    context=drop_in_material_context(world,p)
+    if 'required_material_context' in p and context is None:
+        return blocked('OCCASION_MATERIAL_CONTEXT_UNAVAILABLE')
+    if op in MATERIAL_PLAY_ACTIVITIES:
+        from .material_objects import qualify_ordinary_object_change
+        physical=qualify_ordinary_object_change(world,a,'ACTOR',loc,op,p['activity_object_ref'],p.get('activity_mark_form'))
+        if physical['status']!='QUALIFIED':return blocked(physical['outcome'])
+    return {'status':'QUALIFIED','publication':publication,'context':context,
+            'inspected':inspected,'physical':physical}
+
+
+def feasible_drop_in_for_actor(world,actors,location,actor_ref,program_ref,activity):
+    """A named actor could now attempt this objective particular occasion.
+
+    Analyst-only, does not allocate capacity, insert an option, or attest
+    knowledge, willingness, independent reception or future performance.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref);actor=actors.get(actor_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES or actor is None
+            or actor.get('id')!=actor_ref or actor.get('location')!=location
+            or p['activity']!=activity or world['positions'].get(actor_ref)!=location):return None
+    ref=active_drop_in_ref(p,world['clock'])
+    if ref is None or not eligible(actor['body'],activity)[0]:return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,activity,
+        object_ref=p.get('activity_object_ref',p['id']),recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    q=_drop_in_opening(world,actors,p,actor_ref,activity,ref,None,location,acts)
+    if q['status']!='QUALIFIED':return None
+    return {'actor_ref':actor_ref,'program_ref':program_ref,'charter_digest':digest(p),
+            'activity':activity,'active_window_ref':ref,'active_window':list(drop_in_window(p,ref)),
+            'notice_ref':q['publication']['id'],'notice_digest':digest(q['publication']),
+            'remaining_places':p['places']-len(acts.get(ref,{})),
+            'body_gate_qualified':True,'structural_gate_decision':gate['decision'],
+            'structural_gate_readset':copy(gate['readset']),
+            **({'material_context_receipt':q['context']} if q['context'] is not None else {}),
+            **({'qualified_physical_change_digest':digest(q['physical']['receipt'])}
+               if q['physical'] is not None else {}),
+            'not_allocated_place_or_personal_knowledge_or_willingness':True}
+
+
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     inspected=None;physical=None
     p=drop_in_program(ps,ref)
     if p is not None:
-        if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
-                or world['positions'].get(a)!=loc or active_drop_in_ref(p,now)!=ref
-                or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
-            return blocked('OCCASION_DROP_IN_UNAVAILABLE')
-        publication=drop_in_publication(world,p,now)
-        if publication is None:return blocked('OCCASION_DROP_IN_PUBLICATION_UNQUALIFIED')
-        # The posted public source is a prospective condition, not a
-        # guarantee of actual access/uptake. An expired notice does not
-        # cancel a continuing valid charter once the window is open.
-        if op=='INSPECT':
-            inspected=inspection_object(world,actors[a],loc,p['activity_object_ref'])
-            if inspected is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
-        context=drop_in_material_context(world,p)
-        if 'required_material_context' in p and context is None:
-            return blocked('OCCASION_MATERIAL_CONTEXT_UNAVAILABLE')
-        if op in MATERIAL_PLAY_ACTIVITIES:
+        q=_drop_in_opening(world,actors,p,a,op,ref,other,loc,acts)
+        if q['status']!='QUALIFIED':return q
+        publication=q['publication'];context=q['context'];inspected=q['inspected']
+        if q['physical'] is not None:
             from .material_objects import settle_ordinary_object
-            if inspection_object(world,actors[a],loc,p['activity_object_ref']) is None:
-                return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
             physical=settle_ordinary_object(world,a,'ACTOR',loc,op,p['activity_object_ref'],p.get('activity_mark_form'))
-            if physical['status']!='PERFORMED':return blocked(physical['outcome'])
+            if physical['status']!='PERFORMED' or physical['receipt']!=q['physical']['receipt']:
+                raise ValueError('OCCASION_QUALIFICATION_SETTLEMENT_DIVERGENCE')
         r=_drop_in_receipt(world,p,t,a,ref,publication,context,
             physical['receipt']['id'] if physical else None)
     elif op==OFFER:

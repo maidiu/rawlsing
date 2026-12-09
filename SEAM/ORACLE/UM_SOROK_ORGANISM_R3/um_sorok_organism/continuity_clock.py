@@ -734,6 +734,7 @@ CONTEXT_FIELDS={
     'CURRENT_ROUTE_EDGE':{'kind','route_ref','destination_ref','mode'},
     'ACTIVE_DELEGATED_CARE':{'kind','program_ref','provider_ref','child_ref'},
     'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
 }
 
 
@@ -770,7 +771,7 @@ def qualify_notice_context_requirements(rows):
         if kind=='RECENT_AUTHORED_MATERIAL_ACT' and (q['operation'] not in ORDINARY_OBJECT_ACTIONS
                 or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_AUTHORED_MATERIAL_ACT')
-        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):
@@ -946,6 +947,9 @@ def resolve_notice_context(world,actors,location,requirements):
                     basis={'grant_ref':g['id'],'grant_digest':digest(g),'program_ref':g['program'],
                         'provider_ref':provider,'child_ref':child,'end_clock':g['end_clock'],
                         'not_actual_care_or_future_consent':True}
+        elif kind=='ACTOR_FEASIBLE_DROP_IN':
+            from .ordinary_occasions import feasible_drop_in_for_actor
+            basis=feasible_drop_in_for_actor(world,actors,location,q['actor_ref'],q['program_ref'],q['activity'])
         elif kind=='RECENT_SETTLED_COURSE_EFFECT':
             from .ordinary_life import settled_course_effect
             if q['actor_ref'] in actors:

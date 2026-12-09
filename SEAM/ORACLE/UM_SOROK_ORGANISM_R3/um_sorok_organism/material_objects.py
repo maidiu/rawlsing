@@ -1039,8 +1039,8 @@ def emit_ordinary_material_sound(world,obj,act_ref):
     return acoustic
 
 
-def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
-    """Actual finite physical change; all effects in the incumbent transaction.
+def qualify_ordinary_object_change(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
+    """Pure qualification of the next possible physical change, not an act.
 
     The caller separately owns bodily eligibility, human authorship, sensory
     access, site ingress and structural material restrictions. This owner
@@ -1077,10 +1077,19 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
          'object_ref':object_ref,'operation':operation,'target':target,'contract_digest':digest(c),
          'before':prior,'after':after,'human_event_ref':human_event_ref}
     row['id']=stable_id('ordinary_object_act',row)
-    obj.setdefault('ordinary_handling_history',[]).append(row)
-    obj['ordinary_state']=copy(after);obj['location']=after['location']
-    return {'status':'PERFORMED','outcome':'ORDINARY_OBJECT_CHANGED','receipt':copy(row),
+    return {'status':'QUALIFIED','outcome':'ORDINARY_OBJECT_CHANGE_AVAILABLE','receipt':copy(row),
             'visible_features':_visible_face(c,after,close=True),'visible_surface':after['surface']}
+
+
+def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
+    """Actual finite physical change through the same pure qualification."""
+    q=qualify_ordinary_object_change(world,participant,kind,location,operation,object_ref,target,
+                                      human_event_ref=human_event_ref)
+    if q['status']!='QUALIFIED':return q
+    row=q['receipt'];obj=world['material_objects'][object_ref]
+    obj.setdefault('ordinary_handling_history',[]).append(copy(row))
+    obj['ordinary_state']=copy(row['after']);obj['location']=row['after']['location']
+    return {**q,'status':'PERFORMED','outcome':'ORDINARY_OBJECT_CHANGED'}
 
 
 def _visible_face(c,state,*,close):
