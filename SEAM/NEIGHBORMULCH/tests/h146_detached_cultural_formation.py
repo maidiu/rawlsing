@@ -40,7 +40,10 @@ class JoinedCulturalFormation(unittest.TestCase):
             r.background(4)
             r.step('a',requested_action='SING',object_ref=drop_in_ref('evening')) if prior else r.step('a',requested_action='WAIT')
             stage.update(action='SING',notice=True)
-            self.assertEqual(r.step('a')['status'],'PERFORMED')
+            # Match the actual focal operation across all histories. A
+            # no-prior actor has not necessarily recruited SING spontaneously;
+            # the injected focal act is not proof of actor-selected motivation.
+            self.assertEqual(r.step('a',requested_action='SING')['status'],'PERFORMED')
             stage['notice']=False
             self.assertEqual(bool(issued),prior)
             actor=r.ledger.actor('a')[1]

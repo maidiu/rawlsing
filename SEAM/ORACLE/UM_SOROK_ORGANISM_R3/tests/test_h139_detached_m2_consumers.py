@@ -21,7 +21,7 @@ PINNED={
 }
 PATCHES={
     'h150_detached_ordinary_course_takeup.patch':'afd13c9cce839c0381a80e50faf087e951d884e3',
-    'h137_detached_originary_entry_m2.patch':'60a49ece0f152185ae6dc119787a331920d72fc6',
+    'h137_detached_originary_entry_m2.patch':'1f4170232821d92285fc16beea1d798ae788df93',
     'h141_detached_m2_ordinary_course_formation.patch':'361feb442cfc3fb598a907cd6081a5d6f45eb1a7',
     'h115_detached_birth_bridge.patch':'1865f704adaead6f934ee4893c4e801272baee63',
     'h120_detached_gestational_ledger.patch':'c4a2fb15dec8b4a5d4c870b108bddeb468392ad7',
