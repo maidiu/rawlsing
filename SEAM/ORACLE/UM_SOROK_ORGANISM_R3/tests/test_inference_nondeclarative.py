@@ -79,7 +79,9 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
             if os.getenv("IE_REQUIRE_MATERIAL")=="1":raise
             self.skipTest("Exact H44 owner checkout required")
         from um_sorok_organism.semantics import CallbackLLMProvider
-        original=CallbackLLMProvider.propose;counts=Counter()
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        original=CallbackLLMProvider.propose;original_step=ConstitutiveRuntime.step;counts=Counter()
+        injected={"armed":False,"sent":False}
         def bridge(self_provider,task,p):
             native=original(self_provider,task,p)
             if task=="development":
@@ -100,6 +102,13 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
                 self.assertEqual(out,native);return out
             if task!="actor_attempt" or "nondeclarative_rehearsal_id" not in native:return native
             rows=p["nondeclarative_representation_options"]
+            # The inherited H44 fixture actually exercises a forged memory
+            # basis, but never arms ctl["forge"] for the selection branch.
+            # Exercise the real native selection refusal once at the first
+            # actual valid private occasion, not merely a fabricated packet.
+            if injected["armed"] and not injected["sent"]:
+                injected["sent"]=True
+                return {**native,"nondeclarative_rehearsal_id":"IE_UNISSUED_PRIVATE_SELECTION"}
             def selector(ident):
                 matches=[q for q in rows if q["rehearsal_id"]==ident]
                 if len(matches)!=1:return None
@@ -135,7 +144,22 @@ class NondeclarativeSelectionCourt(unittest.TestCase):
             counts["indexed"]+=1
             counts["mixed" if "mature_companion" in rule else "paired" if "companion" in rule else "single"]+=1
             return out
-        with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge):
+        def checked_step(rt,*args,**kwargs):
+            if counts["native_forgery"] or injected["armed"]:return original_step(rt,*args,**kwargs)
+            injected.update(armed=True,sent=False)
+            before=(rt.ledger.world(),rt.ledger.actors(),rt.ledger.events())
+            try:
+                return original_step(rt,*args,**kwargs)
+            except ValueError as exc:
+                if not injected["sent"]:raise
+                self.assertIn("NONDECLARATIVE_UNISSUED_OR_CONFLICTING_SELECTION",str(exc))
+                self.assertEqual(before,(rt.ledger.world(),rt.ledger.actors(),rt.ledger.events()))
+                counts["native_forgery"]+=1
+            finally:injected["armed"]=False
+            # TEST ONLY: deliberately rejected source never committed; now
+            # run the original fixture's valid actual selection at same state.
+            return original_step(rt,*args,**kwargs)
+        with tempfile.TemporaryDirectory() as d,patch.object(CallbackLLMProvider,"propose",bridge),patch.object(ConstitutiveRuntime,"step",checked_step):
             for mode in ("both","oppose","no_comparison"):
                 with self.subTest(mode=mode):owner.WholeLife().arm(Path(d)/mode,mode)
         self.assertGreater(counts["paired"],0);self.assertGreater(counts["mixed"],0)

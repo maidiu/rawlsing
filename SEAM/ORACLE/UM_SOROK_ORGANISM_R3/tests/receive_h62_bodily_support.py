@@ -4,6 +4,7 @@ Only adapt the five owner-authored insertions to the earlier native cut.
 Do not patch the repository or authorize this composite as owner source.
 """
 from pathlib import Path
+import ast
 import subprocess
 import sys
 
@@ -15,7 +16,7 @@ EXPECTED = {
     'organism.py': 'f99f581a128ede32e2ac44929d1fd62f9827fba1',
 }
 
-def receive(root):
+def receive(root,dependency_root):
     if subprocess.check_output(['git','rev-parse','HEAD'], cwd=root, text=True).strip() != '9afc500d6abca9e12d7244965bf683c50141fce4':
         raise ValueError('H62_RECEIVING_HEAD_DRIFT')
     native = root / 'um_sorok_organism'
@@ -51,13 +52,31 @@ def receive(root):
     q = insert(q, "        if target is not None and principal.target not in (None,target):\n",
         "        if requested_action is None and principal.action=='USE_BODILY_SUPPORT' and (target is not None or object_ref is not None):\n"
         "            raise ValueError('BODILY_SUPPORT_CANNOT_BE_EXTERNALLY_REBOUND')\n")
-    # Validate both translations before writing either.
+    # H62 predates artifact_activity; H61 already imports its exact
+    # actor receipt qualifier. Receive only that existing pure helper from
+    # independently selected C56; do not import unrelated loan operations.
+    dep=dependency_root/'um_sorok_organism'/'artifact_activity.py'
+    dep_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=dependency_root,text=True).strip()
+    dep_blob=subprocess.check_output(['git','hash-object',str(dep)],cwd=dependency_root,text=True).strip()
+    if dep_head!='a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56' or dep_blob!='2f8750d6a85c5496533df28dcd8c381679cab27f':
+        raise ValueError('H62_RECEIVED_PATH_DEPENDENCY_DRIFT')
+    original=dep.read_text()
+    helper,=[node for node in ast.parse(original).body if isinstance(node,ast.FunctionDef) and node.name=='_received_path']
+    received=ast.get_source_segment(original,helper)
+    body=(native/'bodily_vulnerability.py').read_text()
+    anchor="def _personally_lived_dependent_course(world,actor,child,site,authority):\n"
+    body=insert(body,anchor,received+"\n\n")
+    imp="    from .artifact_activity import _received_path\n"
+    if body.count(imp)!=1:raise ValueError('H62_RECEIVED_PATH_IMPORT_DRIFT')
+    body=body.replace(imp,"",1)
+    # Validate every translation before writing any.
     compile(c,'constitution.py','exec')
     compile(q,'runtime.py','exec')
-    for name,source in [('constitution.py',c),('runtime.py',q)]:
+    compile(body,'bodily_vulnerability.py','exec')
+    for name,source in [('constitution.py',c),('runtime.py',q),('bodily_vulnerability.py',body)]:
         path = native/name
         path.write_text(source)
         print(name,subprocess.check_output(['git','hash-object',str(path)],cwd=root,text=True).strip())
 
 if __name__ == '__main__':
-    receive(Path(sys.argv[1]).resolve())
+    receive(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())
