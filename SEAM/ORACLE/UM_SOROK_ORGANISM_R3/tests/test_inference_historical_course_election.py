@@ -312,6 +312,20 @@ class HistoricalElectionCourt(unittest.TestCase):
                     refs=native["selected_option_ids"];rows=[q for q in p["options"] if q["option"]["option_id"] in refs]
                     if len(rows)!=len(refs):return native
                     selectors=[{"scope":q["scope"],**{k:q["option"][k] for k in ("project_ref","operation","source_ref")}} for q in rows]
+                    for q,selector in zip(rows,selectors):
+                        history=q.get("own_received_course_history",[])
+                        if not history:continue
+                        receipt=history[-1];course=receipt["course"]
+                        guarded={**selector,"psychodynamic_status":q["psychodynamic_status"],
+                                 "received_course_match":{"status":course["status"],"elected_course_ref":course["elected_course_ref"],
+                                     "statement_event_ref":receipt["statement_event_ref"]}}
+                        self_test.assertEqual(bind_course_election(aid,p,[guarded]),[q["option"]["option_id"]])
+                        absent=deepcopy(p)
+                        for row in absent["options"]:row.pop("own_received_course_history",None)
+                        self_test.assertEqual(bind_course_election(aid,absent,[guarded]),[])
+                        forged=deepcopy(guarded);forged["received_course_match"]["statement_event_ref"]="not-received"
+                        self_test.assertEqual(bind_course_election(aid,p,[forged]),[])
+                        counts["guarded"]=counts.get("guarded",0)+1
                     pol={"course_election":selectors};policy_check(pol)
                     out=ConditionalPolicy({aid:pol}).propose(task,p)
                     self_test.assertEqual(set(out["selected_option_ids"]),set(refs));counts["election"]+=1;return out
@@ -360,6 +374,7 @@ class HistoricalElectionCourt(unittest.TestCase):
         self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreater(counts["election"],0);self.assertGreater(counts["inquiry"],0)
         self.assertEqual(counts["revision"],2);self.assertEqual(counts["adverse"],1)
+        self.assertGreater(counts.get("guarded",0),0)
         print("IE_RECEIVED_COURSE",counts,flush=True)
 
     def test_profiled_direct_election_exact_native_owner(self):

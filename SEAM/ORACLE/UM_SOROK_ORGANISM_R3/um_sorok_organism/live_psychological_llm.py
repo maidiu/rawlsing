@@ -1134,7 +1134,10 @@ Optional circumstances.period_ref must be in context.period_refs; never author
 new material period data. ONLY when context.native_course_election_max_span=30,
 an actor policy for a positive interval of at most 30 days may include
 course_election:[{scope:"RELEASE"|"ORDINARY_COMPANY"|"ORDINARY_OWN",project_ref,
-operation,source_ref?,location?,kind?},...] (0..8 distinct exact selectors).
+operation,source_ref?,location?,kind?,psychodynamic_status?,received_course_match?},...] (0..8 distinct exact selectors).
+Optional received_course_match:{status:ELECTED_AND_ALLOCATED|ELECTED_BUT_WITHHELD,
+statement_event_ref?,elected_course_ref?} requires one actual own received
+statement for the offered source, not analyst-only aggregate history.
 This nominates an already acquired own routine as a conditional prospective
 course, not its future option ID, dose, counterpart consent or performance.
 An explicit source_ref must identify an already issued own recurrent_routines

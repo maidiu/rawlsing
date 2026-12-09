@@ -649,7 +649,8 @@ def prompt(profile, task, packet, incumbent):
         if packet.get("mode")!="TERMINAL" and ctx.get("native_course_election_max_span")==30:
             incumbent+=("\nOPTIONAL NATIVE COURSE ELECTION: for CONTINUE_ACTOR_LIFE with span 1..30, "
                 "each electing actor's policy may contain course_election:[{scope:RELEASE|ORDINARY_COMPANY|ORDINARY_OWN,"
-                "project_ref,operation,source_ref?,location?,kind?}] (0..8 distinct). "
+                "project_ref,operation,source_ref?,location?,kind?,psychodynamic_status?,received_course_match?}] (0..8 distinct). "
+                "Optional received_course_match:{status:ELECTED_AND_ALLOCATED|ELECTED_BUT_WITHHELD,statement_event_ref?,elected_course_ref?} requires one actual own received statement for the offered source; never analyst-only aggregate history. "
                 "[] explicitly abstains; named source_ref must be an already issued own project routine. "
                 "Omit it for a future actual acquired course. Match fresh owner options, never future IDs, "
                 "doses, allocation, another's assent or guaranteed performance. "

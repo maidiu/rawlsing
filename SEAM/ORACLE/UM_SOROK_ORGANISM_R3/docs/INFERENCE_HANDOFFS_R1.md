@@ -392,3 +392,7 @@ C56 already introduced prospective_course_election on ExplicitJSONLLMProvider an
 ### JOB64 — conserve actual aggregate election history across live/historical ancestry
 
 Reuse JOB57 projection on the existing native live tail in link_actual_live_interval, without a new scheduler or authority. Optional course_results_analyst_only joins exact native aggregate period receipt, independent election and settlement, allocated hours/delivery, and the old actor-accessible ancestry unchanged. Validation reconstructs the actual cut; omission or altered delivery refuses. Next historical bootstrap sees the exact live ancestry; later checkpoints already retain its immutable digest. C56 test extends actual P2 terminal with independently executed native local one-day election, zero food delivery, cold successor owner context and forged/omitted result refusal. Native direct local election only, not a newly commissioned live operator route. Authored, execution pending.
+
+### JOB65 — actual received-course-conditioned continuation
+
+Extend the existing conditional election selector, not the native settlement owner. A prospective course may depend on its exact current psychodynamic status or one actual own received course statement for that same source and operation. Missing, ambiguous or unreceived history yields no nomination. No attribution of conscious motive, no future option identifiers or analyst-only history substitution. H94 native receipt fixture checks admitted receipt, omitted receipt and forged event selector. Authored; exact execution pending.

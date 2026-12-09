@@ -831,9 +831,14 @@ COURSE_ELECTION_SCOPES=("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
 def course_election_check(rows):
     require(type(rows) is list and len(rows)<=8,"GEN_COURSE_ELECTION_COUNT")
     for row in rows:
-        require(exact_keys(row,("scope","project_ref","operation"),("source_ref","location","kind"))
+        require(exact_keys(row,("scope","project_ref","operation"),("source_ref","location","kind","psychodynamic_status","received_course_match"))
                 and row["scope"] in COURSE_ELECTION_SCOPES
-                and all(text(v,512) for v in row.values()),"GEN_COURSE_ELECTION_SELECTOR")
+                and all(text(v,512) for k,v in row.items() if k!="received_course_match"),"GEN_COURSE_ELECTION_SELECTOR")
+        if "received_course_match" in row:
+            m=row["received_course_match"]
+            require(exact_keys(m,("status",),("statement_event_ref","elected_course_ref"))
+                    and m["status"] in ("ELECTED_AND_ALLOCATED","ELECTED_BUT_WITHHELD")
+                    and all(text(v,512) for v in m.values()),"GEN_COURSE_RECEIVED_MATCH")
     require(len({canonical(row) for row in rows})==len(rows),"GEN_COURSE_ELECTION_DUPLICATE_SELECTOR")
 
 def bind_course_election(actor,packet,selectors):
@@ -858,8 +863,32 @@ def bind_course_election(actor,packet,selectors):
         ids.add(q["option_id"])
     chosen=[];sources=set()
     for selector in selectors:
+        def matches_receipt(row):
+            if "psychodynamic_status" in selector and row.get("psychodynamic_status")!=selector["psychodynamic_status"]:
+                return False
+            m=selector.get("received_course_match")
+            if m is None:return True
+            q=row["option"];history=row.get("own_received_course_history",[])
+            require(type(history) is list,"GEN_COURSE_RECEIVED_HISTORY")
+            hits=[]
+            for receipt in history:
+                require(type(receipt) is dict and type(receipt.get("course")) is dict
+                        and receipt.get("not_current_perception_or_motive") is True
+                        and all(text(receipt.get(k),512) for k in ("statement_cue_ref","statement_event_ref","statement_experience_ref","statement_participation_ref"))
+                        and type(receipt.get("inspected_at_clock")) is int,"GEN_COURSE_RECEIVED_HISTORY")
+                c=receipt["course"]
+                require(c.get("source_ref")==q["source_ref"] and c.get("operation")==q["operation"]
+                        and type(c.get("start_clock")) is int and type(c.get("end_clock")) is int
+                        and 0<=c["start_clock"]<c["end_clock"]<=receipt["inspected_at_clock"]<=clock
+                        and text(c.get("elected_course_ref"),512),"GEN_COURSE_RECEIVED_HISTORY")
+                if (c.get("status")==m["status"]
+                        and ("statement_event_ref" not in m or receipt["statement_event_ref"]==m["statement_event_ref"])
+                        and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])):
+                    hits.append(receipt)
+            return len(hits)==1
         matches=[row["option"] for row in rows if row["scope"]==selector["scope"]
-                 and subset(row["option"],{k:v for k,v in selector.items() if k!="scope"})]
+                 and subset(row["option"],{k:v for k,v in selector.items() if k not in ("scope","psychodynamic_status","received_course_match")})
+                 and matches_receipt(row)]
         if len(matches)!=1:continue
         q=matches[0]
         require(q["source_ref"] not in sources,"GEN_COURSE_ELECTION_OVERLAP")
