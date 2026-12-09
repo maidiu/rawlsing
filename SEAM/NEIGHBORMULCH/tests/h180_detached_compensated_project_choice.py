@@ -42,7 +42,7 @@ class CompensatedProjectChoice(unittest.TestCase):
                                 and q['world_request']['addressed_party_ref'] is None))]
                         seen.extend(rows)
                         return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
-                    return {'task':task,'action':{'free':'SING','accept':'ACCEPT_WORK_TERMS','withdraw':'WITHDRAW_FROM_WAGE_WORK','wait':'WAIT'}[kind]}
+                    return {'task':task,'action':{'free':'SING','accept':'ACCEPT_WORK_TERMS','withdraw':'WITHDRAW_FROM_WAGE_WORK','rest':'REST','wait':'WAIT'}[kind]}
                 raise AssertionError(task)
             svc=ValidatingSemanticService(CallbackLLMProvider(policy));db=Path(d)/'life'
             r=ConstitutiveRuntime(str(db),semantic=svc)
@@ -72,8 +72,15 @@ class CompensatedProjectChoice(unittest.TestCase):
                 w=r.ledger.world()[1];row=history(w)[4][drop_in_ref('song',2)]['a']
                 self.assertEqual(row['paid_service_basis']['wage_paid'],.25)
                 stage['kind']='withdraw';self.assertEqual(r.step('a')['status'],'PERFORMED')
-                stage['kind']='project_free';seen.clear()
+                # The new context is not an automatic cue for the retained project.
+                # Actual recovery and independently chosen free reenactment precede
+                # renewed contextual recruitment, with no artificial body reset.
+                self.assertTrue(any(p['id']==pid for p in r.ledger.actor('a')[1]['projects']))
                 n=len(r.ledger.world()[1]['material_claims'])
+                stage['kind']='rest'
+                for _ in range(2):self.assertEqual(r.step('a')['attempt'],'REST')
+                stage['kind']='free';self.assertEqual(r.step('a')['attempt'],'SING')
+                stage['kind']='project_free';seen.clear()
                 self.assertEqual(r.step('a')['attempt'],'SING')
                 self.assertTrue(seen);self.assertEqual(seen[0]['project_id'],pid)
                 self.assertEqual(len(r.ledger.world()[1]['material_claims']),n)
