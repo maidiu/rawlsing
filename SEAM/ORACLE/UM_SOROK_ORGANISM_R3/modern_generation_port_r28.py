@@ -857,6 +857,7 @@ def historical_relational_selectors(policy):
             add(m.get("basis"),"relation_ref")
         elif kind in ("AFFECTIVE_MOTIF_REVISION","COACTIVATION_REVISION"):
             add(m.get("basis"),"motif_ref")
+        elif kind=="COENACTMENT_FORMATION":add(m,"motif_ref")
         elif kind=="LIVED_FORM_AFFECT":
             add(m.get("relation_object"),"relation_ref")
             add(m.get("affective_motif_object"),"motif_ref")
@@ -1211,6 +1212,8 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in ("historically_possible_aggregate_practice_formations","historically_possible_coenactment_formations"):
+                require(rule.get("construct") in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"),"GEN_RECEIVING_FORM_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_coactivation_motifs","historically_possible_coactivation_revisions"):
                 require(rule.get("construct") in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"),"GEN_COACTIVATION_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_ordinary_course_ends","historically_possible_ordinary_course_takeups"):
@@ -1286,6 +1289,8 @@ TYPED_FORMATION_OFFERS = {
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
+    "AGGREGATE_PRACTICE_FORMATION": ("historically_possible_aggregate_practice_formations",),
+    "COENACTMENT_FORMATION": ("historically_possible_coenactment_formations",),
     "COACTIVATION_MOTIF": ("historically_possible_coactivation_motifs",),
     "COACTIVATION_REVISION": ("historically_possible_coactivation_revisions",),
     "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
@@ -1879,6 +1884,8 @@ def rich_meaning_check(kind,v):
         require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
                 text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
+    elif kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
+        receiving_formation_meaning_check(kind,v)
     elif kind in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"):
         coactivation_meaning_check(kind,v)
     elif kind=="ORDINARY_COURSE_END":
@@ -1910,6 +1917,53 @@ def rich_meaning_check(kind,v):
                                ("food_units_per_active_day",)) and
                     all(type(x) in (int,float) and isfinite(x) and x>0 for x in dose.values()),
                     "GEN_ROUTINE_REVISION_DOSE")
+
+def receiving_formation_meaning_check(kind,v):
+    optional=("aggregate_recruitment_mode",) if kind=="AGGREGATE_PRACTICE_FORMATION" else ()
+    require(exact_keys(v,("form",),optional),"GEN_RECEIVING_FORM_AUGMENT")
+    f=v["form"]
+    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
+            and text(f["id"],120) and f["kind"] in ("PRACTICE","MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
+            and text(f["content"],1024) and type(f["cues"]) is list and 1<=len(f["cues"])<=12
+            and all(text(x,120) for x in f["cues"])
+            and ("access" not in f or type(f["access"]) is str)
+            and ("strength" not in f or type(f["strength"]) in (float,int) and isfinite(f["strength"]) and 0<=f["strength"]<=1),
+            "GEN_RECEIVING_FORM_MEANING")
+    if "aggregate_recruitment_mode" in v:
+        require(v["aggregate_recruitment_mode"] in ("INHABITED_LOCAL_CONTEXT","SITUATED_SIGN"),
+                "GEN_AGGREGATE_RECRUITMENT_MODE")
+
+def receiving_formation_candidate(kind,q,v,packet):
+    from um_sorok_organism.types import stable_id
+    from um_sorok_organism.historical_formation import terms
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});path=packet.get("evidence_path",{})
+    aid=packet.get("actor",{}).get("id");event=path.get("event")
+    op=q.get("receiving_operation");loc=e.get("location");ref=e.get("ref")
+    agg=kind=="AGGREGATE_PRACTICE_FORMATION"
+    prefix="aggregate_formation_source" if agg else "coenactment_formation_source"
+    flag="aggregate_not_microepisode_or_conscious_recollection" if agg else "not_fused_motive_or_imported_means"
+    if (not text(aid) or e.get("actor")!=aid or q.get("actor")!=aid
+            or not text(event,512) or not text(ref,512) or path.get("experience_ref")!=ref
+            or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or not text(op,80) or op!=e.get("own_action") or not text(loc,512) or q.get("location")!=loc
+            or q.get(flag) is not True or q.get("id")!=stable_id(prefix,{k:x for k,x in q.items() if k!="id"})
+            or q.get("receiving_episode_ref")!=stable_id("personally_lived_genesis_episode",{"actor":aid,"event":event,"experience":ref})
+            or not text(q.get("prior_episode_ref"),512)):
+        return None
+    signs=[c for c in e.get("perceived_cues",[]) if type(c) is dict and c.get("id")==q.get("current_sign_ref")]
+    if len(signs)!=1 or not text(signs[0].get("id"),512) or signs[0]["id"] not in path.get("received_cue_refs",[]):
+        return None
+    if not set(x.casefold() for x in v["form"]["cues"])<=terms(signs[0]):return None
+    if agg and (not text(q.get("practice_ref"),512) or not text(q.get("supported_period_practice_ref"),512)
+                or type(q.get("supported_hours")) not in (int,float) or not isfinite(q["supported_hours"]) or q["supported_hours"]<=0):
+        return None
+    if not agg and (not text(q.get("coenactment_ref"),512) or not text(q.get("motif_ref"),512)
+                    or not text(q.get("joint_operation"),80) or q["joint_operation"]==op):return None
+    basis={"experience_ref":ref,"cue_refs":[signs[0]["id"]],"prior_episode_refs":[q["prior_episode_ref"]],
+           "source_form_refs":[],("aggregate_practice_basis_ref" if agg else "coenactment_formation_basis_ref"):q["id"]}
+    if "aggregate_recruitment_mode" in v:basis["aggregate_recruitment_mode"]=v["aggregate_recruitment_mode"]
+    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[op],"scope":{"locations":[loc]}},"formation_basis":basis}
 
 def coactivation_meaning_check(kind,v):
     if kind=="COACTIVATION_REVISION":
@@ -2063,6 +2117,8 @@ def current_ordinary_course_trials(packet,aid,rows):
                     for roster in (flat,nested))]
 
 def rich_candidate(kind,q,v,packet=None):
+    if kind in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"):
+        return receiving_formation_candidate(kind,q,v,packet)
     if kind in _LIVED_RELATIONAL_CONSTRUCTS:return lived_relational_candidate(kind,q,v,packet)
     if kind in EXERCISED_POWER_SOURCE_FIELDS:return exercised_power_candidate(kind,q,v,packet)
     if kind=="RETROSPECTIVE_REVALUATION":

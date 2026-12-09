@@ -150,3 +150,48 @@ class OrdinaryCourseCompiler(unittest.TestCase):
         self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertEqual(len(counts),3)
         print("IE_RELATIONAL_COENACTMENT",len(counts),flush=True)
+
+    def test_actual_c77_receiving_formation_afterlife(self):
+        try:
+            from tests import test_pod34_aggregate_formation as aggregate
+            from tests import test_pod42_coenactment_formation as joint
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"aggregate":0,"joint":0,"forged":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="development":return native
+                for c in native["candidates"]:
+                    b=c.get("formation_basis",{})
+                    for key,kind,offer,count in (
+                        ("aggregate_practice_basis_ref","AGGREGATE_PRACTICE_FORMATION","historically_possible_aggregate_practice_formations","aggregate"),
+                        ("coenactment_formation_basis_ref","COENACTMENT_FORMATION","historically_possible_coenactment_formations","joint")):
+                        if key not in b:continue
+                        v={"form":{k:x for k,x in c["form"].items() if k not in ("enables","scope")}}
+                        if "aggregate_recruitment_mode" in b:v["aggregate_recruitment_mode"]=b["aggregate_recruitment_mode"]
+                        rule={"offer":offer,"construct":kind,"match":{"id":b[key]},"augment":v}
+                        pol={"formation":{"rules":[rule]}};policy_check(pol)
+                        cp=ConditionalPolicy({p["actor"]["id"]:pol})
+                        out=cp.propose(task,p)
+                        if not any(q["id"]==b[key] for q in p.get(offer,[])):
+                            outer.assertEqual(out["candidates"],[]);counts["forged"]+=1
+                            return native
+                        outer.assertEqual(out["candidates"],[c])
+                        bad=deepcopy(p);bad["experience"]["perceived_cues"]=[]
+                        outer.assertEqual(cp.propose(task,bad)["candidates"],[])
+                        bad=deepcopy(p);bad[offer]*=2
+                        outer.assertEqual(cp.propose(task,bad)["candidates"],[])
+                        counts[count]+=1
+                        return out
+                return native
+        for owner,cls in ((aggregate,aggregate.AggregateFormation),(joint,joint.CoenactmentFormation)):
+            with patch.object(owner,"CallbackLLMProvider",Compiled):
+                result=unittest.TestResult()
+                unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(result)
+                self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreaterEqual(counts["aggregate"],4)
+        self.assertGreaterEqual(counts["joint"],1)
+        self.assertEqual(counts["forged"],2)

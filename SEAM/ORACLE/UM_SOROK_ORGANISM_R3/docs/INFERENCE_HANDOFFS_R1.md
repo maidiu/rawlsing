@@ -440,3 +440,7 @@ Receive C77 native coactivation_motif and revision offers as typed conditional c
 ### JOB76 — economically exercise native positive relational coenactment without flattening its grounds
 
 Receive current C77 exact relational_coenactments row through optional historical action selector, with no competing project/trial/practical selector. Same actor/clock/location, exact flat/nested/situated alternative, actual direct and mediated currents, native derived identity and complete support set. Named motif uses existing checkpoint standing binder. Return existing exact native semantic joint selection, not a false offline-policy marker or a generic SING/REST. Reuse POD42 original full four-arm court including actual later formation and forge/abstention/unattributed alternatives, with compiler stale/foreign/no-current/no-situated/duplicate negatives. No selection law, new owner or paid calls. Committed, execution pending.
+
+### JOB77 — actual receiving formation after aggregate practice or joint exercise
+
+Receive the distinct C77 aggregate and coenactment formation offers through typed conditional construction. Exact current personally received sign and receiving episode, local operation/scope, prior episode and owner-issued basis remain required. No inferred microepisode, automatic acquisition, imported power or fused motive. Preserve native independent world-backing, standing and rollback. Detached C77 POD34/POD42 original courts plus compiler absence/duplication/forgery checks; execution pending. No native owner change or additional call.

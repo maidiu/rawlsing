@@ -349,6 +349,7 @@ jobs:
           test "$(git hash-object tests/test_h151_joined_ordinary_takeup.py)" = "fe67f563603ff9b1389ad4f9d112c9b59ef6be66"
           test "$(git hash-object tests/test_pod37_coactivation_motif.py)" = "ab695b1022597295b2ab46f408ce6213f6526ca1"
           test "$(git hash-object tests/test_pod40_temporal_mediation.py)" = "5e4c179ff5ccb808bc3e02adf3bd82aef863a6b6"
+          test "$(git hash-object tests/test_pod34_aggregate_formation.py)" = "4d771a4ba97001a93706919f5667b410a7764ec7"
           test "$(git hash-object tests/test_pod42_coenactment_formation.py)" = "8d3c93a79616e68890c59c15490e8ed48692588a"
           root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
