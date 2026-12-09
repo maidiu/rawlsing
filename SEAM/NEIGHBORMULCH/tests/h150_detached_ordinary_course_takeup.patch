@@ -1,0 +1,108 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1409,14 +1409,16 @@
+             private_rehearsal=(perform_private_rehearsal(actors[aid],experience,objective_ref,
+                 actor_attempt.practical_selection,bodily_before[aid])
+                 if personally_done and actor_attempt is not None else None)
+-            from .ordinary_course_formation import possible_ordinary_course_end_bases
++            from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
+-            course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
++            course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
++            course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
+             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+                 'selected_constitution':selected,
+                 'actor_forms':copy(actors[aid]['forms']),
+-                **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
++                **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
++                **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
+                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}
+                    if (retrospective:=possible_retrospective_orientation_revisions(
+@@ -1587,7 +1589,7 @@
+                     })
+             developmental[aid]=admit(actors[aid],experience,objective_ref,
+                                     developmental_candidates,
+-                                    issued_trial=issued_trial,issued_ordinary_course_end_bases=course_end_bases)
++                                    issued_trial=issued_trial,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups)
+             for report in developmental[aid]:
+                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
+                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -97,7 +97,7 @@
+     return value
+ 
+ 
+-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=()):
++def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
+     """Atomic actor-owned admission; an issued trial cannot become its own motive.
+ 
+     Preserve R3's one actual trial recorder and R13/R18's separate issuer
+@@ -168,7 +168,7 @@
+             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
+                          'trial':copy(issued_trial)}]+candidates
+     candidate_actor=copy(actor)
+-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases)
++    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups)
+     actor.clear()
+     actor.update(candidate_actor)
+     return result
+@@ -218,7 +218,7 @@
+     return candidates
+ 
+ 
+-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=()):
++def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
+     """Mutates only the stage copy; caller commits atomically with world.
+ 
+     A proposal is admissible only after an event actually occurred to which the
+@@ -720,7 +720,19 @@
+                 productive_takeup=copy(matches[0]['productive_vocal_takeup_basis'])
+             elif 'productive_vocal_takeup_basis' in c:
+                 raise InvalidDevelopment('PRODUCTIVE_VOCAL_TAKEUP_WRONG_END_FAMILY')
+-            claimed_later_sign=c.get('later_perceived_cue_ref')
++            course_takeup=None
++            if end.get('ordinary_course_end_basis') is not None:
++                from .ordinary_course_formation import qualify_ordinary_course_takeup
++                course_takeup=qualify_ordinary_course_takeup(actor,experience,event_ref,end)
++                matches=[p for p in issued_ordinary_course_takeups if p.get('possible_end_ref')==ref
++                    and p.get('ordinary_course_takeup_basis')==course_takeup
++                    and p.get('later_perceived_cue_ref')==c.get('later_perceived_cue_ref')
++                    and p.get('means')==c.get('means')]
++                if course_takeup is None or c.get('ordinary_course_takeup_basis')!=course_takeup or len(matches)!=1:
++                    raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_NO_QUALIFIED_LATER_COURSE')
++            elif 'ordinary_course_takeup_basis' in c:
++                raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_WRONG_END_FAMILY')
++            claimed_later_sign=c.get('later_perceived_cue_ref')
+             if (claimed_later_sign is not None and
+                     (type(claimed_later_sign) is not str or
+                      claimed_later_sign not in later_received)):
+@@ -749,8 +761,9 @@
+                 'not_actor_self_account':True,
+                 'unobserved_alternatives':'UNKNOWN_NOT_OBSERVED',
+             }
+-            if dependency_takeup is not None:
+-                takeup_evidence['dependency_takeup_basis']=dependency_takeup
++            if course_takeup is not None:takeup_evidence['ordinary_course_takeup_basis']=copy(course_takeup)
++            if dependency_takeup is not None:
++                takeup_evidence['dependency_takeup_basis']=dependency_takeup
+             if private_takeup is not None:
+                 takeup_evidence['private_takeup_basis']=private_takeup
+             if productive_takeup is not None:
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
+@@ -380,7 +380,8 @@
+         witness['selected_offer_option_ref']=trial['selected_offer_option_ref']
+     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
+         witness['private_rehearsal_ref']=end['private_rehearsal_ref']
+-    end.setdefault('trial_history', []).append(witness)
++    if course is not None:witness['ordinary_course_basis_ref']=course['id']
++    end.setdefault('trial_history', []).append(witness)
+     return {'kind': 'RECORD_POSSIBLE_END_TRIAL',
+             'trial_history_ref': trial_id, 'possible_end': end['id'],
+             'status': 'REAL_ATTEMPT_NOT_DURABLE_PROJECT', 'grade': GRADE}

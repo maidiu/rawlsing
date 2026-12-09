@@ -181,3 +181,63 @@ def projected_ordinary_course_ends(world,actor):
         if basis is not None:
             end['ordinary_course_source_unavailable']=not (ordinary_course_end_matches(actor,end) and ordinary_course_world_standing(world,actor,basis))
     return ends
+
+
+def qualify_ordinary_course_takeup(actor,experience,event_ref,end):
+    """A distinct, independently chosen reenactment after a real prior trial.
+
+    This qualifies a *proposal* to take up a possible end, never an automatic
+    transition from repetitions or an inferred explanation of their appeal.
+    All evidence remains in the existing person's possible end and history.
+    """
+    if end.get('status')!='POSSIBLE_NOT_ACQUIRED_MOTIVE' or not ordinary_course_end_matches(actor,end):return None
+    basis=end['ordinary_course_end_basis']
+    focal=_own_focal(actor,experience,event_ref)
+    if focal is None:return None
+    episode,cue=focal
+    if (episode['actor_felt_attempt']!=basis['operation'] or episode['location']!=basis['location']
+            or episode['clock']<=basis['origin_clock']):return None
+    for trial in reversed(end.get('trial_history',[])):
+        ref=trial.get('original_situated_trial_ref')
+        if (trial.get('ordinary_course_basis_ref')!=basis['id'] or trial.get('operation')!=basis['operation']
+                or trial.get('actor_experienced_status')!='PERFORMED'
+                or trial.get('eliciting_possible_end_ref')!=end['id']
+                or trial.get('original_end_origin_event')!=basis['origin_event']
+                or trial.get('id')!=stable_id('lived_end_trial',{'actor':actor['id'],'possible_end':end['id'],
+                    'event':trial.get('event_ref'),'option':ref})):continue
+        witnesses=[q for q in actor.get('lived_genesis_episodes',[]) if q.get('event_ref')==trial['event_ref']
+            and q.get('experience_ref')==trial['experience_ref']]
+        if len(witnesses)!=1:continue
+        q=witnesses[0]
+        if (q.get('actor')!=actor['id'] or q.get('selected_possible_end_trial_ref')!=ref
+                or q.get('selected_project_refs')!=[] or q.get('actor_felt_attempt')!=basis['operation']
+                or q.get('unfinished_own_activity') is not False or q.get('location')!=basis['location']
+                or not basis['origin_clock']<q['clock']<episode['clock']
+                or sorted(q.get('received_sign_refs',[]))!=trial.get('received_sign_refs')):continue
+        # The prior trial needs its own received outward sign, not just a
+        # successful analyst settlement or a claim of conscious mastery.
+        own=[s for s in q.get('personally_perceived_sign_sources',[]) if s.get('kind')=='performed_'+basis['operation'].lower()
+                and s.get('source_actor')==actor['id'] and s.get('cue_ref') in trial['received_sign_refs']]
+        if len(own)!=1:continue
+        body={'actor':actor['id'],'possible_end_ref':end['id'],'ordinary_course_basis_ref':basis['id'],
+            'prior_trial_ref':trial['id'],'prior_trial_episode_ref':q['id'],
+            'prior_trial_digest':digest(trial),'prior_trial_episode_digest':digest(q),
+            'later_event_ref':event_ref,'later_experience_ref':experience['ref'],
+            'later_episode_ref':episode['id'],'later_episode_digest':digest(episode),
+            'later_perceived_cue_ref':cue['id'],'operation':basis['operation'],
+            'location':basis['location'],'not_original_purpose_or_automatic_motive':True,'grade':GRADE}
+        body['id']=stable_id('ordinary_course_takeup_basis',body)
+        return body
+    return None
+
+
+def possible_ordinary_course_takeups(world,actor,experience,event_ref):
+    out=[]
+    for end in actor.get('possible_ends',[])[-128:]:
+        basis=end.get('ordinary_course_end_basis')
+        if basis is None or not ordinary_course_world_standing(world,actor,basis):continue
+        q=qualify_ordinary_course_takeup(actor,experience,event_ref,end)
+        if q is not None:out.append({'kind':'TAKE_UP_POSSIBLE_END','possible_end_ref':end['id'],
+            'ordinary_course_takeup_basis':q,'later_perceived_cue_ref':q['later_perceived_cue_ref'],
+            'means':[q['operation']]})
+    return out[:8]
