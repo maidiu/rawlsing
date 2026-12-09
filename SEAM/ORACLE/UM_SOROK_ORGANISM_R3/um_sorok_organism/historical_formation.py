@@ -1180,7 +1180,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
@@ -1409,6 +1409,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         coregulation_use=_unique([u for u in possible_exercised_coregulation_sources(actor,experience,event_ref)
                          if u['id']==basis['exercised_coregulation_source_ref'] and u['episode_ref'] in prior_refs])
         require(coregulation_use is not None,'UNQUALIFIED_EXERCISED_COREGULATION_SOURCE')
+        if coregulation_use.get('aggregate_origin_care_refs'):
+            require(coregulation_use in issued_exercised_coregulation_sources,'UNISSUED_WORLD_BACKED_EXERCISED_CARE_SOURCE')
     cultural_use=None
     if 'exercised_cultural_inquiry_source_ref' in basis:
         from .cultural_mediation import possible_exercised_cultural_inquiry_sources

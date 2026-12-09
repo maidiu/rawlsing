@@ -198,6 +198,42 @@ def admit_co_regulation(actor,experience,event_ref,proposal):
             'recipient':actor['id'],'caregiver_ref':partner,'grade':GRADE}
 
 
+def require_issued_care_candidates(actor,candidates,*,issued_co_regulation=(),issued_plural_care=(),
+                                   issued_reopened_care=(),issued_co_regulation_revision=()):
+    """Preserve semantic choice, but only within the actual owner's issued basis.
+
+    Aggregate-derived admission cannot use a personal receipt alone. Lived-only
+    acquisition/revision keeps its existing owner checks. This is used in
+    native atomic admit, including scratch replay of the exact issuer roster.
+    """
+    for c in candidates:
+        kind=c.get('kind')
+        if kind=='ACQUIRE_CO_REGULATION_ORIENTATION' and c.get('period_refs'):
+            refs=c['period_refs'];lived=c.get('lived_care_event_refs',[])
+            if (type(refs) is not list or type(lived) is not list
+                    or any(type(x) is not str for x in refs+lived)):
+                raise ValueError('COREGULATION_UNISSUED_AGGREGATE_SOURCE')
+            partner=c.get('caregiver_ref');cue=c.get('perceived_cue_ref')
+            own=any(q.get('caregiver_ref')==partner and q.get('current_perceived_cue_ref')==cue
+                    and not lived and set(refs)<=set(q.get('source_care_period_refs',[]))
+                    for q in issued_co_regulation)
+            plural=any(q.get('caregiver_ref')==partner and q.get('perceived_cue_ref')==cue
+                    and set(refs)<=set(q.get('aggregate_care_refs',[]))
+                    and set(lived)<=set(q.get('high_resolution_care_refs',[])) for q in issued_plural_care)
+            if not (own or plural):raise ValueError('COREGULATION_UNISSUED_AGGREGATE_SOURCE')
+        elif kind in ('REOPEN_CO_REGULATION_ORIENTATION','REVISE_CO_REGULATION_ORIENTATION'):
+            rows=[q for q in actor.get('co_regulation_orientations',[]) if q.get('id')==c.get('orientation_ref')]
+            if len(rows)!=1 or not rows[0].get('source_care_period_refs'):continue
+            if kind=='REOPEN_CO_REGULATION_ORIENTATION':
+                allowed=any(q.get('orientation_ref')==rows[0]['id']
+                    and q.get('source_personally_lived_care_ref')==c.get('care_event_ref')
+                    and q.get('received_source_cue_ref')==c.get('perceived_cue_ref') for q in issued_reopened_care)
+            else:
+                allowed=any(q.get('orientation_ref')==rows[0]['id']
+                    and q.get('recent_nonresponse_ref')==c.get('latest_response_ref') for q in issued_co_regulation_revision)
+            if not allowed:raise ValueError('COREGULATION_UNISSUED_AGGREGATE_AFTERLIFE')
+
+
 def sourcefree_co_regulation_proposal(possibilities):
     """One uniquely sourced prior caregiver, not a universal care reflex."""
     if len(possibilities)!=1:return []
@@ -559,8 +595,9 @@ def exercised_coregulation_sources(owner, location, before_clock, episode_refs=N
     Distinguish independently selected signal, personally lived positive care,
     and historical formation. The read does not infer rejection from an
     unfinished call, identify the other's reasons, or grant new permission.
-    This bounded route requires high-resolution original care, not aggregate
-    care alone; other formations need not cite this route.
+    Aggregate origin is only a historical condition, never the lived call.
+    Runtime filters the original orientation through its independent world
+    source reader; native formation must receive the fresh exact offer.
     """
     from .historical_symbolic_means import performed_episode
     def get(k, default=None):
@@ -582,14 +619,25 @@ def exercised_coregulation_sources(owner, location, before_clock, episode_refs=N
     out=[]
     for o in orientations:
         other=o.get('caregiver_ref');origin=o.get('origin_event_clock');refs=o.get('source_lived_care_event_refs',[])
-        if (o.get('actor')!=aid or type(origin) is not int or not refs or o.get('source_care_period_refs')
+        periods=o.get('source_care_period_refs',[])
+        if (o.get('actor')!=aid or type(origin) is not int or not (refs or periods)
+                or type(periods) is not list or type(refs) is not list
+                or any(type(x) is not str for x in periods+refs) or len(set(periods))!=len(periods)
                 or len(set(refs))!=len(refs) or o.get('scope_location') not in (None,location)
                 or o.get('id')!=stable_id('acquired_coregulation',{'actor':aid,'partner':other,'event':o.get('origin_event'),
-                    'periods':[],'lived_events':refs,'cue':o.get('current_perceived_cue_ref')})
+                    'periods':periods,'lived_events':refs,'cue':o.get('current_perceived_cue_ref')})
                 or o.get('current_perceived_cue_ref')!='presence:'+str(other)+':'+str(origin)
                 or path(o.get('origin_event'),o.get('experience_ref'),o.get('current_perceived_cue_ref')) is None):continue
         original=[c for c in cares if c.get('id') in refs and qualified_care(c,other) and c['clock']<origin]
         if len(original)!=len(refs) or {c['id'] for c in original}!=set(refs):continue
+        aggregate=[]
+        for ref in periods:
+            source=one([q for q in get('undergone_care_periods',[]) if q.get('id')==ref
+                        and q.get('actor')==aid and q.get('caregiver_ref')==other
+                        and type(q.get('through_clock')) is int and q['through_clock']<=origin])
+            if source is None:break
+            aggregate.append(source)
+        if len(aggregate)!=len(periods):continue
         for r in o.get('response_history',[]):
             clock=r.get('event_clock');ev=r.get('event_ref');ex=r.get('experience_ref');sign=r.get('received_sign_ref')
             if (r.get('actor')!=aid or r.get('orientation_ref')!=o['id'] or r.get('caregiver_ref')!=other
@@ -623,6 +671,7 @@ def exercised_coregulation_sources(owner, location, before_clock, episode_refs=N
                'episode_ref':ep['id'],'response_ref':r['id'],'care_ref':c['id'],'location':location,'clock':clock,
                'as_of_clock':before_clock,'episode_digest':digest(ep),'participation_digest':digest(part),
                'original_care_digests':[digest(x) for x in original],'response_digest':digest(r),'care_digest':digest(c),
+               **({'aggregate_origin_care_refs':periods,'aggregate_origin_care_digests':[digest(x) for x in aggregate]} if periods else {}),
                'not_knowledge_of_other_motive_or_future_response':True}
             out.append({'id':stable_id('exercised_coregulation_source',b),**b})
     return sorted(out,key=lambda x:(x['clock'],x['id']),reverse=True)

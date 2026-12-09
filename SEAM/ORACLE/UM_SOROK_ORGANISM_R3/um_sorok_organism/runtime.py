@@ -2227,7 +2227,7 @@ class ConstitutiveRuntime:
                 **({'historically_exercised_cultural_inquiry_sources':cultural_sources}
                     if (cultural_sources:=possible_exercised_cultural_inquiry_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_exercised_coregulation_sources':coregulation_sources}
-                    if (coregulation_sources:=possible_exercised_coregulation_sources(actors[aid],experience,objective_ref)) else {}),
+                    if (coregulation_sources:=possible_exercised_coregulation_sources(care_view,experience,objective_ref)) else {}),
                 **({'historically_exercised_affect_sources':affect_sources}
                     if (affect_sources:=possible_exercised_affect_sources(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_coenactment_formations':joint_sources}
@@ -2423,7 +2423,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

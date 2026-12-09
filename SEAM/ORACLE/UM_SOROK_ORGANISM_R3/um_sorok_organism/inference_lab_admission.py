@@ -24,6 +24,11 @@ ISSUED_FIELDS={
     "issued_aggregate_practice_sources":"historically_possible_aggregate_practice_formations",
     "issued_ordinary_course_end_bases":"historically_possible_ordinary_course_ends",
     "issued_ordinary_course_takeups":"historically_possible_ordinary_course_takeups",
+    "issued_co_regulation":"historically_possible_co_regulation",
+    "issued_plural_care":"historically_possible_plural_care",
+    "issued_reopened_care":"historically_possible_reopened_care",
+    "issued_co_regulation_revision":"historically_possible_co_regulation_revision",
+    "issued_exercised_coregulation_sources":"historically_exercised_coregulation_sources",
 }
 
 def _issued_from_packet(packet):
@@ -51,6 +56,16 @@ def _recorded_issued(w,packet):
         actual['issued_ordinary_course_end_bases']=[]
     if 'issued_ordinary_course_takeups' not in actual and not expected['issued_ordinary_course_takeups']:
         actual['issued_ordinary_course_takeups']=[]
+    if "issued_co_regulation" not in actual and not expected["issued_co_regulation"]:
+        actual["issued_co_regulation"]=[]
+    if "issued_plural_care" not in actual and not expected["issued_plural_care"]:
+        actual["issued_plural_care"]=[]
+    if "issued_reopened_care" not in actual and not expected["issued_reopened_care"]:
+        actual["issued_reopened_care"]=[]
+    if "issued_co_regulation_revision" not in actual and not expected["issued_co_regulation_revision"]:
+        actual["issued_co_regulation_revision"]=[]
+    if "issued_exercised_coregulation_sources" not in actual and not expected["issued_exercised_coregulation_sources"]:
+        actual["issued_exercised_coregulation_sources"]=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -76,7 +91,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_co_regulation=(),issued_plural_care=(),issued_reopened_care=(),issued_co_regulation_revision=(),issued_exercised_coregulation_sources=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -92,7 +107,12 @@ class AdmissionCapture:
                 "issued_affective_motifs":issued_affective_motifs,
                 "issued_aggregate_practice_sources":issued_aggregate_practice_sources,
                 "issued_ordinary_course_end_bases":issued_ordinary_course_end_bases,
-                "issued_ordinary_course_takeups":issued_ordinary_course_takeups}
+                "issued_ordinary_course_takeups":issued_ordinary_course_takeups,
+                "issued_co_regulation":issued_co_regulation,
+                "issued_plural_care":issued_plural_care,
+                "issued_reopened_care":issued_reopened_care,
+                "issued_co_regulation_revision":issued_co_regulation_revision,
+                "issued_exercised_coregulation_sources":issued_exercised_coregulation_sources}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")
