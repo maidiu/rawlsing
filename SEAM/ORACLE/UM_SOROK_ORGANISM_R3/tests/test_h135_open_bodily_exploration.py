@@ -22,7 +22,11 @@ class OpenBodilyExploration(unittest.TestCase):
             try:
                 a=adult('a','A');a['body']['motor']=.5
                 r.ledger.initialize(w,[a,adult('b','B'),newborn('c','C')])
-                self.assertFalse(eligible(r.ledger.actor('c')[1]['body'],'PRACTICE')[0])
+                # Actual newborn capacity, not a conventional age prohibition.
+                child=r.ledger.actor('c')[1]
+                self.assertTrue(eligible(child['body'],'PRACTICE')[0])
+                weak=deepcopy(child['body']);weak['motor']=.14
+                self.assertFalse(eligible(weak,'PRACTICE')[0])
                 r.background(4);w=r.ledger.world()[1]
                 before=r.ledger.actor('a')[1]
                 proposal={'offer_id':'open','at_world_clock':4,'location':'home','kind':'ordinary_contact',
@@ -37,6 +41,15 @@ class OpenBodilyExploration(unittest.TestCase):
                 self.assertEqual(personally_lived_drop_in_participation(w,r.ledger.actor('b')[1],'evening'),[])
                 self.assertEqual(a['projects'],[])
                 self.assertEqual(a['possible_ends'],[])
+                self.assertEqual(personally_lived_drop_in_participation(w,r.ledger.actor('c')[1],'evening'),[])
+                r.background(2);r.background(4)
+                before=r.ledger.actor('c')[1]
+                self.assertEqual(r.step('c',requested_action='PRACTICE',object_ref=drop_in_ref('evening',11))['status'],'PERFORMED')
+                c=r.ledger.actor('c')[1];w=r.ledger.world()[1]
+                self.assertGreater(c['body']['motor'],before['body']['motor'])
+                self.assertEqual(len(personally_lived_drop_in_participation(w,c,'evening')),1)
+                self.assertEqual(c['projects'],[])
+                self.assertEqual(c['possible_ends'],[])
                 self.assertTrue(r.verify()['valid'])
                 bad=deepcopy(w);p=bad['ordinary_occasion_charters']['evening'];p['policy']=POLICY
                 del p['series_interval'];del p['series_occurrences'];del p['public_notice_ref']
