@@ -484,3 +484,7 @@ Extend existing selected analytic reads with ACTOR_LIVED_COURSE and ACTOR_CULTUR
 ### JOB87 — adult originary material context across the actual profiled handoff
 
 Receive C81 exact owner prompt conditioning and distinguish objective local opening from autobiographical memory, empirical causal rule, private Other or issued practice constraint. Both full and indexed adult envelopes conserve it; no new source or trait transfer. Exact H138 independent adult initialization routed through both existing mock profiled transports, verifying source-preserving decoded wire, one dispatch per adult and divergent native organizations. Execution pending; no empirical or paid claim.
+
+### JOB88 — actual joined-owner reception of the seven inherited errors
+
+C81 native joined regression run 48382252401 completed successfully; old specialist full suite at ef3afeb3 remains 7 errors (5 test-module import errors and 2 R23 exact source drift refusals), 31 skips. Exact C81 already contains all three missing native sources and all five original byte-identical affected tests. Its R23 owner explicitly adds exact C81 complete source profile and amended test. Do not modify/delete older tests, loosen pins or replace native implementations. Add detached C81 exact-source specialist-overlay court (6 module patterns, all attempted even if one fails, both normal/-O). The full specialist regression remains red; new court pending. This is scoped diagnostic/receiving evidence, not a new approval gate or protected merge.

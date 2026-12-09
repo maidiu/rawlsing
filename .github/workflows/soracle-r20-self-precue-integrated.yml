@@ -400,6 +400,52 @@ jobs:
           cp "$root/tests/test_inference_c81_historical_life.py" tests/test_inference_c81_historical_life.py
           IE_REQUIRE_C81=1 python -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
           IE_REQUIRE_C81=1 python -O -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
+  c81-inherited-source-reconciliation:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, optimized]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 1bc9d1fec0a72a7ee789edd8bc123d54c75a358c
+          path: ie-c81-regression
+          persist-credentials: false
+      - name: Exact owner and specialist overlay; exercise every formerly blocked module
+        working-directory: ie-c81-regression/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          TEST_MODE: ${{ matrix.mode }}
+        run: |
+          test "$(git rev-parse HEAD)" = "1bc9d1fec0a72a7ee789edd8bc123d54c75a358c"
+          test "$(git hash-object tests/test_inference_dependent_material_means.py)" = "19b464e57ad19d1264fcfc4df0a02e09e789cc29"
+          test "$(git hash-object tests/test_inference_joint_historical_ingredients.py)" = "b019b07c3e2d080354e3176af4efdd758acebe95"
+          test "$(git hash-object tests/test_inference_method_afterlife.py)" = "282f329b93d634e52582ff88e445800dc7efe716"
+          test "$(git hash-object tests/test_inference_reproduced_material_means.py)" = "e8da79596e556316fd99e3f38e7ed09b4d371071"
+          test "$(git hash-object tests/test_inference_situated_material_means.py)" = "88cdc8fc6c6504c1995a29a4b3d4a7e6dfa43fa2"
+          test "$(git hash-object tests/test_inference_lab_surface_r23.py)" = "4ab96262578ec51731e07545657d9b641789b8fd"
+          test "$(git hash-object um_sorok_organism/bodily_vulnerability.py)" = "5649497cf994623c35ba40a0916cf660ac158c64"
+          test "$(git hash-object um_sorok_organism/historical_formation.py)" = "c100152703c04da958711ba8e5faabb728d20d7b"
+          test "$(git hash-object um_sorok_organism/historical_routine_reorganization.py)" = "7e24beba77e6bc6308613e6cd423d152bd75dbba"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c81-regression/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c81-regression/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c81-regression/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          fail=0
+          if [ "$TEST_MODE" = optimized ]; then flags=-O; else flags=; fi
+          for file in test_inference_dependent_material_means.py test_inference_joint_historical_ingredients.py test_inference_method_afterlife.py test_inference_reproduced_material_means.py test_inference_situated_material_means.py test_inference_lab_surface_r23.py; do
+            python $flags -m unittest discover -s tests -p "$file" -v || fail=1
+          done
+          exit "$fail"
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
