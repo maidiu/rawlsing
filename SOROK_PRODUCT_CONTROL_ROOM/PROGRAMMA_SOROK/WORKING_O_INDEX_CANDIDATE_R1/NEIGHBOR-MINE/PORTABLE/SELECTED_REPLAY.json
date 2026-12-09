@@ -1,13 +1,13 @@
 {
   "schema": "NEIGHBOR_MINE_SELECTED_REPLAY_R1",
-  "common_commit": "67a6ddc1bd214499c142a170146c0eaca2230944",
-  "common_status_blob": "d6ec7f5b22e836b66a70ee9f1da1ce490353c886",
-  "carrier_data_commit": "2e473c267b9874a26c4a789fcac6debc3b30129c",
-  "package_sha256": "e9de5ba50b0ce87778a38835df11a93acf65d041d9a0bcecd69b5475d5dbfcbd",
-  "manifest_sha256": "f9c879b92a0bc1505f2ed1adaf12651cb7f21a6d4d41206cc2595946381a9fae",
-  "db_sha256": "1754276f626c05605253a859b679fec4e3ffb5270028c9b34897ec84db78c10d",
-  "bytes": 195102310,
-  "payloads": 1326,
+  "common_commit": "f6409871e5ed15be89691f169283453eaf42464e",
+  "common_status_blob": "4b5560e60ccf7277b9b4ce77be9106974d019c12",
+  "carrier_data_commit": "f6b830f5e8f44f389e100a3e139dd367076553fe",
+  "package_sha256": "4c4c108f107167eb747eae1223fe6ebc57310afaf69f812cdf255eb62c9a7cc1",
+  "manifest_sha256": "647d81daabb94ed15cb0df05f5d344faed93ed5fc7c8a11c5850f8f64395a260",
+  "db_sha256": "3a4bc10bf366bc7e278718cb240bb18ff2881daca2211d8aa6c882252b83137d",
+  "bytes": 200458389,
+  "payloads": 1329,
   "base_index_blob": "4eeee03f0937b9b1d86480cc9b0ce13abaac4d20",
   "detached_sha256": "f75c3bbf035e9bc21024cf9365eb16b82e996bcfc0adc02f09b1da7290ac1675",
   "runtime": {
@@ -183,6 +183,10 @@
     [
       "NAHAG_R40",
       "10179dacda5359ecb5667559374fb8e0c61f0aa7"
+    ],
+    [
+      "NAHAG_R41",
+      "84f4e446188a76a7dd08e058d6a673ace3ac90ea"
     ]
   ]
 }
