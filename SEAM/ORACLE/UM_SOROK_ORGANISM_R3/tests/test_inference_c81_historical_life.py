@@ -34,11 +34,15 @@ class C81HistoricalLife(unittest.TestCase):
                 live=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},
                     {"principal_selection":{"selection":selection},"principal_policy":{}})
                 outer.assertEqual(ConditionalPolicy(live["policies"]).propose(task,p),native)
-                for cut in ("stale","foreign","duplicate","no_read"):
+                for cut in ("stale","foreign","duplicate","no_read","missing_situated_operation","missing_planning_row"):
                     bad=deepcopy(p)
                     if cut=="stale":bad["accessible"]["world_clock"]-=1
                     elif cut=="foreign":bad["requesting_actor"]="other"
                     elif cut=="duplicate":bad["practical_options"].append(deepcopy(q))
+                    elif cut=="missing_situated_operation":
+                        bad["situated"]["candidate_actions"]=[o for o in bad["situated"]["candidate_actions"] if o.get("action")!=op]
+                    elif cut=="missing_planning_row":
+                        for o in bad["options"]:o["practical_alternatives"]=[v for v in o.get("practical_alternatives",[]) if v.get("option_id")!=q["option_id"]]
                     else:
                         for alt in bad["practical_options"]:
                             if alt["option_id"]==q["option_id"]:alt["occasion_basis"]="UNRECEIVED"

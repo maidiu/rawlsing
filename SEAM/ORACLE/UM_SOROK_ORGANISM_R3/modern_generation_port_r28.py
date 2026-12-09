@@ -2224,8 +2224,25 @@ def current_posted_occasion_options(packet,aid,op,match):
                 and q.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"
                 and q.get("binding_status")=="PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS"
                 and q.get("occasion_notice_ref")==notice and q.get("occasion_basis")==basis]
+    # Unlike an ordinary composed course, a posted occasion is issued by
+    # runtime._actor_plan AFTER copying situated.candidate_actions.
+    # Retain actual situated operation eligibility, not a nonexistent prior row.
     access=packet.get("accessible",{});clock=access.get("world_clock")
-    for q in fresh_own_courses(packet,aid,candidates):
+    situated=packet.get("situated",{})
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=aid
+            or access.get("actor")!=aid or situated.get("actor")!=aid
+            or type(clock) is not int or situated.get("clock")!=clock
+            or not text(access.get("location"),512)):return out
+    eligible=[o for o in situated.get("candidate_actions",[]) if type(o) is dict and o.get("action")==op]
+    if len(eligible)!=1:return out
+    flat=packet.get("practical_options",[])
+    nested=[(o.get("action"),v) for o in packet.get("options",[]) if type(o) is dict
+            for v in o.get("practical_alternatives",[]) if type(v) is dict]
+    for q in candidates:
+        ident=q.get("option_id")
+        if (not text(ident,512) or q.get("actor")!=aid or q.get("as_of_clock")!=clock
+                or [v for v in flat if type(v) is dict and v.get("option_id")==ident]!=[q]
+                or [(action,v) for action,v in nested if v.get("option_id")==ident]!=[(op,q)]):continue
         req=q.get("world_request",{});ref=req.get("material_object_ref")
         if (not text(ref,512) or req!={"operation":op,"addressed_party_ref":None,"material_object_ref":ref}
                 or q.get("not_actor_self_account") is not True or q.get("not_world_outcome") is not True
