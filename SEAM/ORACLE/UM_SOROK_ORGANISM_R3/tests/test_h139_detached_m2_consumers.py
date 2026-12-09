@@ -84,3 +84,7 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_ordinary_history_actual_optional_formation_and_later_trial(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch'],
                        ['h133_detached_joined_ordinary_course'])
+
+    def test_cultural_history_actual_optional_formation_and_later_trial(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch'],
+                       ['h146_detached_cultural_formation'])
