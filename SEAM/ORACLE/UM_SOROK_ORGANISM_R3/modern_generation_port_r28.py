@@ -919,6 +919,30 @@ def course_election_check(rows):
                         and m["material_delivery"] in COURSE_DELIVERY_STATES,"GEN_COURSE_RECEIVED_DELIVERY_SELECTOR")
     require(len({canonical(row) for row in rows})==len(rows),"GEN_COURSE_ELECTION_DUPLICATE_SELECTOR")
 
+def qualified_received_course_rows(history,source_ref,operation,clock):
+    """Native receipt shape shared by issuance and fresh conditional lowering."""
+    require(type(history) is list,"GEN_COURSE_RECEIVED_HISTORY")
+    qualified=[]
+    for receipt in history:
+        require(type(receipt) is dict and type(receipt.get("course")) is dict
+                and receipt.get("not_current_perception_or_motive") is True
+                and all(text(receipt.get(k),512) for k in ("statement_cue_ref","statement_event_ref","statement_experience_ref","statement_participation_ref"))
+                and type(receipt.get("inspected_at_clock")) is int,"GEN_COURSE_RECEIVED_HISTORY")
+        c=receipt["course"]
+        require(c.get("source_ref")==source_ref and c.get("operation")==operation
+                and type(c.get("start_clock")) is int and type(c.get("end_clock")) is int
+                and 0<=c["start_clock"]<c["end_clock"]<=receipt["inspected_at_clock"]<=clock
+                and text(c.get("elected_course_ref"),512),"GEN_COURSE_RECEIVED_HISTORY")
+        qualified.append(receipt)
+    return qualified
+
+def received_course_matches(receipt,m):
+    c=receipt["course"]
+    return (c.get("status")==m["status"]
+            and ("statement_event_ref" not in m or receipt["statement_event_ref"]==m["statement_event_ref"])
+            and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])
+            and ("material_delivery" not in m or received_material_delivery_state(c)==m["material_delivery"]))
+
 def bind_course_election(actor,packet,selectors):
     """Lower conditional meanings against the actual native prospective offer.
     No supplied option IDs, quantities, time allocation or coactor assent.
@@ -947,19 +971,7 @@ def bind_course_election(actor,packet,selectors):
             m=selector.get("received_course_match")
             if m is None:return True
             q=row["option"];history=row.get("own_received_course_history",[])
-            require(type(history) is list,"GEN_COURSE_RECEIVED_HISTORY")
-            qualified=[]
-            for receipt in history:
-                require(type(receipt) is dict and type(receipt.get("course")) is dict
-                        and receipt.get("not_current_perception_or_motive") is True
-                        and all(text(receipt.get(k),512) for k in ("statement_cue_ref","statement_event_ref","statement_experience_ref","statement_participation_ref"))
-                        and type(receipt.get("inspected_at_clock")) is int,"GEN_COURSE_RECEIVED_HISTORY")
-                c=receipt["course"]
-                require(c.get("source_ref")==q["source_ref"] and c.get("operation")==q["operation"]
-                        and type(c.get("start_clock")) is int and type(c.get("end_clock")) is int
-                        and 0<=c["start_clock"]<c["end_clock"]<=receipt["inspected_at_clock"]<=clock
-                        and text(c.get("elected_course_ref"),512),"GEN_COURSE_RECEIVED_HISTORY")
-                qualified.append(receipt)
+            qualified=qualified_received_course_rows(history,q["source_ref"],q["operation"],clock)
             if m.get("recency")=="LATEST_SETTLED_RECEIVED":
                 # Recency is relative to the personally received source-local
                 # history, not all actual settlements or the newest matching
@@ -968,15 +980,7 @@ def bind_course_election(actor,packet,selectors):
                 last=max(r["course"]["end_clock"] for r in qualified)
                 qualified=[r for r in qualified if r["course"]["end_clock"]==last]
                 if len(qualified)!=1:return False
-            hits=[]
-            for receipt in qualified:
-                c=receipt["course"]
-                if (c.get("status")==m["status"]
-                        and ("statement_event_ref" not in m or receipt["statement_event_ref"]==m["statement_event_ref"])
-                        and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])
-                        and ("material_delivery" not in m or received_material_delivery_state(c)==m["material_delivery"])):
-                    hits.append(receipt)
-            return len(hits)==1
+            return sum(received_course_matches(receipt,m) for receipt in qualified)==1
         matches=[row["option"] for row in rows if row["scope"]==selector["scope"]
                  and subset(row["option"],{k:v for k,v in selector.items() if k not in ("scope","psychodynamic_status","received_course_match")})
                  and matches_receipt(row)]
@@ -2971,13 +2975,16 @@ def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
     for event in response.get("prospective") or []:
         for aid,pol in event["circumstances"].get("policies",{}).items():
             for m in pol.get("course_election",[]):
+                receipt=m.get("received_course_match",{})
+                named=bool({"statement_event_ref","elected_course_ref"}&set(receipt))
+                require(not named or "source_ref" in m,"GEN_COURSE_RECEIPT_SOURCE_REQUIRED")
                 if "source_ref" in m:needs.setdefault(aid,[]).append(m)
     if not needs:return 0
     contexts=request["context"]["actor_contexts"]
     actor_cache={} if actor_cache is None else actor_cache
     _,world=owner.rt.ledger.world(owner.rt.world_id)
     require(world["clock"]==request["context"]["clock"],"GEN_COURSE_SOURCE_CUT_MOVED")
-    qualified=set()
+    qualified=set();history_cache={}
     for aid,selectors in needs.items():
         require(aid in contexts,"GEN_COURSE_SOURCE_ACTOR")
         if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
@@ -2991,6 +2998,42 @@ def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
                     and ("location" not in m or m["location"]==src.get("location"))
                     and ("kind" not in m or m["kind"]==src.get("kind")),
                     "GEN_COURSE_SOURCE_NOT_ISSUED")
+            receipt=m.get("received_course_match",{})
+            if {"statement_event_ref","elected_course_ref"}&set(receipt):
+                # Explicit IDs describe already personally received historical
+                # products. Future unnamed conditions remain open; recency is
+                # only evaluated at fresh execution, not frozen here.
+                actor=actor_cache[aid];clock=world["clock"]
+                from um_sorok_organism.prospective_course_statement import received_course_history
+                def at(cut):
+                    key=(aid,ref,cut)
+                    if key not in history_cache:
+                        history_cache[key]=qualified_received_course_rows(
+                            received_course_history(world,actor,src["location"],ref,at=cut),
+                            ref,row["operation"],cut)
+                    return history_cache[key]
+                histories=list(at(clock))
+                for read in request["context"].get("selected_exact_analytic_reads",[]):
+                    asked=read.get("request",{})
+                    if (asked.get("kind"),asked.get("actor"),asked.get("source_ref"))!=("ACTOR_COURSE_HISTORY",aid,ref):continue
+                    cut=asked.get("as_of_clock");value=read.get("value",{});identity=read.get("source",{})
+                    require(type(cut) is int and 0<=cut<=clock
+                            and identity.get("domain_digest")==index["digest"]
+                            and identity.get("source_row_digest")==digest(row)
+                            and identity.get("native_registry_digest")==digest(src)
+                            and identity.get("evidence_paths_digest")==digest(actor["evidence_paths"])
+                            and identity.get("participation_history_digest")==digest(actor["participation_history"])
+                            and value.get("source_ref")==ref and value.get("as_of_clock")==cut
+                            and read.get("value_digest")==digest(value),
+                            "GEN_COURSE_RECEIPT_READ_DIVERGENCE")
+                    actual=at(cut)
+                    require(value.get("rows")==actual,"GEN_COURSE_RECEIPT_READ_DIVERGENCE")
+                    histories.extend(actual)
+                # Reinspection of one period can return a different evidence
+                # path but not another settled course. Exact statement event,
+                # when specified, must also have actually matched.
+                matches={canonical(v["course"]) for v in histories if received_course_matches(v,receipt)}
+                require(len(matches)==1,"GEN_COURSE_RECEIPT_NOT_ISSUED")
             qualified.add((aid,ref))
     return len(qualified)
 

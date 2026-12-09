@@ -149,7 +149,33 @@ class HistoricalElectionCourt(unittest.TestCase):
                             self.assertEqual(old["value"]["rows"],[])
                             self.assertEqual(now["source"]["current_state"],prior.state_hash)
                             self.assertEqual(now["source"]["domain_digest"],owner.context()["actor_contexts"]["mother"]["exact_analytic_domain_index"]["projects"]["digest"])
-                            self.assertEqual(owner.context([ask])["selected_exact_analytic_reads"],[now])
+                            ctx=owner.context([ask])
+                            self.assertEqual(ctx["selected_exact_analytic_reads"],[now])
+                            from modern_generation_port_r28 import bind_checkpoint_course_sources
+                            def bind(sel,context=ctx):
+                                return bind_checkpoint_course_sources({"context":context},{"prospective":[
+                                    {"circumstances":{"policies":{"mother":{"course_election":[sel]}}}}]},owner)
+                            named=dict(selector,source_ref=source)
+                            self.assertEqual(bind(named),1) # unnamed future receipt may still occur
+                            explicit=deepcopy(named)
+                            explicit["received_course_match"]["elected_course_ref"]=outcome["option_id"]
+                            if inspect:
+                                receipt,=now["value"]["rows"]
+                                explicit["received_course_match"]["statement_event_ref"]=receipt["statement_event_ref"]
+                                self.assertEqual(bind(explicit),1)
+                                forged=deepcopy(ctx)
+                                forged["selected_exact_analytic_reads"][0]["value"]["rows"]=[]
+                                with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIPT_READ_DIVERGENCE"):
+                                    bind(explicit,forged)
+                            else:
+                                with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIPT_NOT_ISSUED"):
+                                    bind(explicit)
+                            wrong=deepcopy(explicit);wrong["received_course_match"]["elected_course_ref"]="forged"
+                            with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIPT_NOT_ISSUED"):
+                                bind(wrong)
+                            del explicit["source_ref"]
+                            with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIPT_SOURCE_REQUIRED"):
+                                bind(explicit)
                             self.assertEqual(owner.snapshot(),prior)
                             for bad in (dict(ask,actor="father"),dict(ask,source_ref="unknown")):
                                 with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_SOURCE_NOT_ISSUED"):

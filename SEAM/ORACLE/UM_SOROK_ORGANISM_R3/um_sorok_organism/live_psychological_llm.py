@@ -1145,7 +1145,11 @@ unknown; allocation alone never establishes delivery. This is not a motive.
 Optional recency: LATEST_SETTLED_RECEIVED chooses the latest end_clock in the
 native personally received source-local roster BEFORE other match conditions;
 a tie refuses. It is not the latest actual world period or newest matching
-outcome. Exact older receipts remain selectable without this constraint.
+outcome. Exact older receipts remain selectable without this constraint. At checkpoint
+issuance an explicit statement_event_ref or elected_course_ref requires the
+named own source_ref and an actual received identity (current native history
+or selected exact historical read). Unnamed future receipt conditions remain
+open; recency and availability are requalified at actual election.
 This nominates an already acquired own routine as a conditional prospective
 course, not its future option ID, dose, counterpart consent or performance.
 An explicit source_ref must identify an already issued own recurrent_routines
