@@ -3,6 +3,7 @@ import copy
 import tempfile
 import unittest
 from dataclasses import replace
+from unittest.mock import patch
 from pathlib import Path
 
 from um_sorok_organism.constitution import materialize, actor_access, compose
@@ -14,7 +15,7 @@ from um_sorok_organism.types import newborn, blank_world
 
 
 class AggregateFormation(unittest.TestCase):
-    def arm(self, db, *, supported, admit, forged=False, expire=False, contextual=False, course_policy=False):
+    def arm(self, db, *, supported, admit, forged=False, expire=False, contextual=False, course_policy=False, world_cut=False):
         stage={'action':'SIGNAL','form':False};offers=[]
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary play.'}
@@ -89,7 +90,13 @@ class AggregateFormation(unittest.TestCase):
                 with self.assertRaisesRegex(InvalidDevelopment,'UNQUALIFIED_AGGREGATE_PRACTICE_SOURCE'):rt.step('nadia')
                 self.assertEqual(child(),old);self.assertEqual(rt.ledger.world()[1],w);self.assertEqual(rt.verify()['events'],count)
                 return
-            self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
+            captures=[]
+            from um_sorok_organism.development import admit as admit_owner
+            def capture(actor,experience,event,candidates,**kwargs):
+                if world_cut:captures.append((copy.deepcopy(actor),copy.deepcopy(experience),event,copy.deepcopy(candidates),copy.deepcopy(kwargs)))
+                return admit_owner(actor,experience,event,candidates,**kwargs)
+            with patch('um_sorok_organism.runtime.admit',side_effect=capture):
+                self.assertEqual(rt.step('nadia')['status'],'PERFORMED')
             self.assertEqual(bool(offers),supported)
             a=child();w=rt.ledger.world()[1];formed=supported and admit
             self.assertEqual('ordinary_play' in a['forms'],formed)
@@ -100,6 +107,30 @@ class AggregateFormation(unittest.TestCase):
                 if course_policy:
                     self.assertIn(basis['practice_ref'],own['qualified_personal_aggregate_receipt_refs'])
                 self.assertTrue(historical_form_standing(a,f))
+                if world_cut:
+                    self.assertEqual(len(captures),1)
+                    raw,experience,event,candidates,kwargs=captures[0]
+                    self.assertIn(basis,kwargs['issued_aggregate_practice_sources'])
+                    before=copy.deepcopy(raw)
+                    kwargs['issued_aggregate_practice_sources']=[]
+                    with self.assertRaisesRegex(InvalidDevelopment,'UNISSUED_WORLD_BACKED_AGGREGATE_PRACTICE_SOURCE'):
+                        admit_owner(raw,experience,event,candidates,**kwargs)
+                    self.assertEqual(raw,before)
+                    self.assertIn(basis['practice_ref'],materialize(a,w).qualified_aggregate_practice_world_refs)
+                    cuts=[]
+                    for field in ('historical_periods','historical_time_allocations','routine_source_registry'):
+                        cut=copy.deepcopy(w);cut[field]={} if field=='routine_source_registry' else []
+                        cuts.append(cut)
+                    cut=copy.deepcopy(w)
+                    for allocation in cut['historical_time_allocations']:
+                        allocation['simultaneous_body_reserve_claims']=[]
+                    cuts.append(cut)
+                    for cut in cuts:
+                        const=materialize(a,cut)
+                        self.assertFalse(historical_form_standing(const,f))
+                        self.assertNotIn('ordinary_play',[r['id'] for r in compose(const,actor_access(a,cut)).recruited])
+                        self.assertEqual(a['forms']['ordinary_play'],f)
+                    self.assertIn(basis['practice_ref'],materialize(a,w).qualified_aggregate_practice_world_refs)
                 for field,key in (('practice_exposures','practice_ref'),('power_exercises','anchor_ref'),
                                   ('lived_genesis_episodes','receiving_episode_ref'),('lived_genesis_episodes','prior_episode_ref')):
                     cut=copy.deepcopy(a);cut[field]=[r for r in cut[field] if r['id']!=basis[key]]
@@ -152,3 +183,10 @@ class AggregateFormation(unittest.TestCase):
                 with self.subTest(supported=supported,admit=admit):
                     self.arm(Path(d)/f'joined-{supported}-{admit}.db',supported=supported,admit=admit,
                              expire=True,contextual=True,course_policy=True)
+
+    def test_world_backing_is_issued_at_admission_and_requalified_on_composition(self):
+        with tempfile.TemporaryDirectory() as d:
+            for course_policy in (False,True):
+                with self.subTest(course_policy=course_policy):
+                    self.arm(Path(d)/f'world-backed-{course_policy}.db',supported=True,admit=True,
+                             contextual=True,expire=True,world_cut=True,course_policy=course_policy)

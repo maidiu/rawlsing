@@ -975,9 +975,11 @@ def issue_world_backed_aggregate_practice_formations(world,actor,experience,even
     semantic provider. Issue the existing actor-local offer unchanged.
     """
     from .ordinary_life import qualified_actor_period_practice_refs,actor_local_period_basis
+    from .mediated_efficacy import settled_aggregate_practice_witness
     rows=possible_aggregate_practice_formations(actor,experience,event_ref)
     result=[]
     for r in rows:
+        if settled_aggregate_practice_witness(world,actor,r['practice_ref']) is None:continue
         periods=[p for p in world.get('historical_periods',[]) if any(
             d.get('id')==r['supported_period_practice_ref'] and d.get('actual_practice_exposure_ref')==r['practice_ref']
             and d.get('actor')==actor['id'] for d in p.get('supported_practice_doses',[]))]
@@ -992,9 +994,20 @@ def issue_world_backed_aggregate_practice_formations(world,actor,experience,even
     return result
 
 
+def aggregate_practice_world_refs(world,actor):
+    """Owner-side read of actual settled sources, not a new actor memory."""
+    from .mediated_efficacy import settled_aggregate_practice_witness
+    refs={b['practice_ref'] for f in actor.get('forms',{}).values()
+          if (b:=(f.get('historical_formation') or {}).get('aggregate_practice_basis'))
+          and type(b.get('practice_ref')) is str}
+    return sorted(ref for ref in refs if settled_aggregate_practice_witness(world,actor,ref) is not None)
+
+
 def aggregate_practice_formation_standing(owner,formation):
     basis=formation.get('aggregate_practice_basis')
     if basis is None:return True
+    world_refs=_get(owner,'qualified_aggregate_practice_world_refs')
+    if world_refs is not None and basis.get('practice_ref') not in world_refs:return False
     return any(row==basis for row in aggregate_practice_sources(owner,formation.get('event'),formation.get('experience_ref'),practice_ref=basis.get('practice_ref')))
 
 
