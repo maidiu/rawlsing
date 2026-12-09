@@ -32,7 +32,7 @@ class WorldQualifiedCareGenesis(unittest.TestCase):
                         w,a=family()
                         if opted:w['sites']['home']['ordinary_lived_course']=LIVED_COURSE_POLICY
                         w['positions'].clear()  # ledger owns initial registration
-                    r.ledger.initialize(w,list(a.values()))
+                        r.ledger.initialize(w,list(a.values()))
                         src=r.register_historical_routine_source({'kind':'QUALIFIED_REPRODUCTIVE_CARE',
                             'actor':'mother','location':'home','start_clock':0,'end_clock':4,
                             'max_hours_per_active_day':4,'description':'actual care'})
