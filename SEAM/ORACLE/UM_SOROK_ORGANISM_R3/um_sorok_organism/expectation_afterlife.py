@@ -14,6 +14,96 @@ a measured updating law, or an imported theory of conscious reflection.
 from .types import GRADE, copy, stable_id, digest
 
 
+def received_singing_context(actor,experience,project_ref):
+    """The same selected undertaking can have distinct material courses.
+
+    Require own performed sensory reception, not merely prospective terms.
+    The paid option is already independently source-checked and settled by
+    the world owner; this read neither asserts payment nor creates a motive.
+    """
+    sel=experience.get('own_practical_selection') or {};ctx=sel.get('singing_course_context')
+    if (experience.get('actor')!=actor.get('id') or experience.get('own_action')!='SING'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or sel.get('selected_project_refs')!=[project_ref] or sel.get('project_id')!=project_ref
+            or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT' or sel.get('possible_end_trial') is not None
+            or not isinstance(ctx,dict)):return None
+    projects=[p for p in actor.get('projects',[]) if p.get('id')==project_ref and (p.get('takeup_evidence') or {}).get('ordinary_course_takeup_basis') is not None]
+    if len(projects)!=1:return None
+    paid=sel.get('selected_remunerated_contribution')
+    if ctx=={'kind':'UNPAID_SINGING'} and paid is None:kind='performed_sing'
+    elif (isinstance(paid,dict) and ctx=={'kind':'REMUNERATED_SINGING','regime_ref':paid.get('regime_ref')}
+          and type(ctx['regime_ref']) is str and paid.get('project_ref')==project_ref):kind='own_contribution_payment'
+    else:return None
+    signs=[q for q in experience.get('perceived_cues',[]) if q.get('kind')==kind and q.get('source_actor')==actor['id'] and type(q.get('id')) is str]
+    if len(signs)!=1:return None
+    if kind=='own_contribution_payment' and signs[0].get('private_to')!=actor['id']:return None
+    return copy(ctx)
+
+
+def _singing_path(owner,path,project_ref,ctx,sign_ref=None):
+    """Actual same-mode own performed occurrence, not a matching operation name."""
+    if (not path or path.get('singing_course_context')!=ctx or path.get('own_action')!='SING'
+            or path.get('purpose_status')!='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+            or path.get('selected_project_refs')!=[project_ref]):return False
+    kind='own_contribution_payment' if ctx.get('kind')=='REMUNERATED_SINGING' else 'performed_sing'
+    if ctx.get('kind') not in ('REMUNERATED_SINGING','UNPAID_SINGING'):return False
+    aid=owner.get('id') if isinstance(owner,dict) else owner.actor
+    signs=[c for c in _history(owner,'evidence_paths') if c.get('event')==path.get('event')]
+    if len(signs)!=1:return False
+    sign=[c for c in path.get('lived_affect_signs_analytic_only',[]) if c.get('kind')==kind and c.get('source_actor')==aid and c.get('ref') in path.get('received_cue_refs',[])]
+    if len(sign)!=1 or (sign_ref is not None and sign[0]['ref']!=sign_ref):return False
+    project=_one([p for p in _history(owner,'projects') if p.get('id')==project_ref])
+    if not project or not (project.get('takeup_evidence') or {}).get('ordinary_course_takeup_basis'):return False
+    ep=_one([e for e in _history(owner,'lived_genesis_episodes') if e.get('event_ref')==path.get('event') and e.get('experience_ref')==path.get('experience_ref') and e.get('actor')==aid])
+    if (not ep or ep.get('actor_felt_attempt')!='SING' or ep.get('unfinished_own_activity')
+            or ep.get('selected_project_refs')!=[project_ref] or ep.get('selected_addressed_party_ref') is not None or ep.get('selected_possible_end_trial_ref') is not None or ep.get('selected_practical_option_ref')!=path.get('practical_option_ref')
+            or ep.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':path['event'],'experience':path['experience_ref']})):return False
+    from .historical_symbolic_means import performed_episode
+    parts=[p for p in _history(owner,'participation_history') if p.get('event_ref')==path['event'] and p.get('experience_ref')==path['experience_ref'] and p.get('actor')==aid]
+    return len(parts)==1 and parts[0].get('joint_participation_perceived') is False and performed_episode({'id':aid,'participation_history':_history(owner,'participation_history'),'evidence_paths':_history(owner,'evidence_paths')},ep)
+
+
+def remove_singing_context(alt):
+    """An addressed or group refinement cannot inherit the solo scope."""
+    alt.pop('singing_course_context',None)
+    rows=[a for a in alt.get('course_affective_organizations',[]) if a.get('basis',{}).get('singing_course_context') is None]
+    if rows:
+        alt['course_affective_organizations']=rows
+        alt['affective_course_status']='OPPOSED_AFFECTIVE_ORIENTATIONS' if {'APPROACH','WITHHOLD'}<={a['course_orientation'] for a in rows} else 'DIFFERENTIATED_AFFECTIVE_SIGNIFICANCE'
+    else:
+        alt.pop('course_affective_organizations',None);alt.pop('affective_course_status',None)
+    rows=[a for a in alt.get('prior_actor_appraisals',[]) if a.get('singing_course_context') is None]
+    if rows:alt['prior_actor_appraisals']=rows
+    else:alt.pop('prior_actor_appraisals',None)
+
+
+def annotate_singing_context(owner,alt,location):
+    """Project only actual standing affects of this particular available course."""
+    ctx=alt.get('singing_course_context');pid=alt.get('project_id')
+    if not ctx:return []
+    records=[e for e in _history(owner,'expectations')[-256:] if e.get('project_id')==pid and e.get('singing_course_context')==ctx]
+    # A paid alternative may be derived from an ordinary option. Do not copy
+    # that option's differentiated meaning into the remunerated alternative.
+    old=[a for a in alt.get('course_affective_organizations',[]) if a.get('basis',{}).get('singing_course_context') is None]
+    rows=[a for e in records for a in e.get('affective_organizations',[]) if a.get('basis',{}).get('location')==location and a.get('basis',{}).get('singing_course_context')==ctx and _affect_history(owner,e,a)]
+    if old or rows:
+        alt['course_affective_organizations']=old+copy(rows)
+        alt['affective_course_status']='OPPOSED_AFFECTIVE_ORIENTATIONS' if {'APPROACH','WITHHOLD'}<={a['course_orientation'] for a in old+rows} else 'DIFFERENTIATED_AFFECTIVE_SIGNIFICANCE'
+    else:
+        alt.pop('course_affective_organizations',None);alt.pop('affective_course_status',None)
+    generic=[e for e in alt.get('prior_actor_appraisals',[]) if e.get('singing_course_context') is None]
+    qualified=[]
+    for e in records:
+        if e.get('state') in (None,'STILL_PENDING') or not e.get('appraisal_history'):continue
+        ap=e['appraisal_history'][-1]
+        p=_one([p for p in _history(owner,'evidence_paths') if p.get('event')==ap.get('event')])
+        if not _singing_path(owner,p,pid,ctx,ap.get('perceived_cue_ref')):continue
+        qualified.append({'expectation_ref':e['id'],'state':e['state'],'appraisal_event_refs':[ap['event']],
+            'objective_success':'NOT_INFERRED','not_actor_conscious_report':True,'singing_course_context':copy(ctx)})
+    if generic or qualified:alt['prior_actor_appraisals']=generic+qualified
+    else:alt.pop('prior_actor_appraisals',None)
+    return rows
+
 def source_qualified_appraisal_candidates(actor, experience, event_ref):
     if actor.get('id')!=experience.get('actor') or not event_ref:
         raise ValueError('APPRAISAL_FOREIGN_ACTOR_OR_EVENT')
@@ -31,6 +121,9 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
             'ACTOR_INTERPRETS_DISAPPOINTED',
             'ACTOR_INTERPRETS_SUPPORTED'):
             continue
+        ctx=exp.get('singing_course_context')
+        if ctx is not None and (received_singing_context(actor,experience,exp['project_id'])!=ctx
+                or not _singing_path(actor,_one([p for p in actor.get('evidence_paths',[]) if p.get('event')==exp.get('origin_event')]),exp['project_id'],ctx)):continue
         signs=exp.get('anticipated_difference',{}).get('sign_tags',[])
         if type(signs) is not list or not signs:
             continue
@@ -39,6 +132,8 @@ def source_qualified_appraisal_candidates(actor, experience, event_ref):
                   if wished & {str(t).casefold() for t in c.get('tags',[])
                                if type(t) is str}]
         for cue in matching:
+            if ctx is not None and cue.get('source_actor')!=actor['id']:continue
+            if ctx is not None and cue.get('kind')!=('own_contribution_payment' if ctx['kind']=='REMUNERATED_SINGING' else 'performed_sing'):continue
             if any(x.get('perceived_cue_ref')==cue['id']
                    for x in exp.get('appraisal_history',[])):
                 continue
@@ -107,7 +202,7 @@ def annotate_practical_expectations(constitution,options):
     """
     known={}
     for exp in constitution.expectations[-256:]:
-        if (type(exp) is dict and exp.get('project_id')
+        if (type(exp) is dict and exp.get('project_id') and exp.get('singing_course_context') is None
                 and exp.get('state') not in (None,'STILL_PENDING')):
             known.setdefault(exp['project_id'],[]).append(exp)
     annotations=0
@@ -264,6 +359,8 @@ def possible_activity_affects(actor, experience, event_ref):
     for exp in expectations:
         origin=by_event.get(exp.get('origin_event'))
         pid=exp['project_id']
+        ctx=exp.get('singing_course_context')
+        if ctx is not None and (received_singing_context(actor,experience,pid)!=ctx or not origin or not _singing_path(actor,origin[1],pid,ctx) or not _singing_path(actor,current[1],pid,ctx)):continue
         if (origin is None or origin[0]>=current[0]
                 or origin[1].get('experience_ref')!=exp.get('origin_experience_ref')
                 or pid not in origin[1].get('selected_project_refs',[])
@@ -290,7 +387,9 @@ def possible_activity_affects(actor, experience, event_ref):
                 or appraisal.get('appraisal') not in
                    ('ACTOR_INTERPRETS_SUPPORTED','ACTOR_INTERPRETS_DISAPPOINTED','MEANING_UNRESOLVED')
                 or not tags.intersection(appraisal.get('appraised_sign_tags',[]))):continue
+        if ctx is not None and not _singing_path(actor,previous[1],pid,ctx,sign):continue
         for cue in received.values():
+            if ctx is not None and not _singing_path(actor,current[1],pid,ctx,cue['id']):continue
             matching=sorted(tags.intersection(str(t).casefold() for t in cue.get('tags',[])))
             if not matching or cue['id']==sign or cue['id'] in previous[1].get('received_cue_refs',[]):continue
             objects=[None]
@@ -321,6 +420,7 @@ def possible_activity_affects(actor, experience, event_ref):
                        'current_event_ref':event_ref,'current_experience_ref':experience['ref'],
                        'current_cue_ref':cue['id'],'cue_terms':matching,
                        'location':experience['location'],'object_affect_ref':target}
+                if ctx is not None:basis['singing_course_context']=copy(ctx)
                 if target in parents and parents[target].get('depth',1)>1:
                     basis['object_affect_constitution_digest']=lineage_digests[target]
                 offers.append(basis)
@@ -378,7 +478,7 @@ def annotate_activity_affects(constitution, access, options):
         if exp.get('actor')!=constitution.actor:continue
         for aff in exp.get('affective_organizations',[]):
             b=aff.get('basis',{})
-            if (aff.get('actor')!=constitution.actor or aff.get('expectation_ref')!=exp['id']
+            if (b.get('singing_course_context') is not None or aff.get('actor')!=constitution.actor or aff.get('expectation_ref')!=exp['id']
                     or aff.get('project_ref')!=exp.get('project_id')
                     or b.get('location')!=access.location):continue
             # Newly recursive relations are only operative while their exact
@@ -419,6 +519,10 @@ def annotate_activity_affects(constitution, access, options):
                                  'operation':opt['action'],'orientation':a['course_orientation'],
                                  'object_affect_ref':a['basis']['object_affect_ref'],
                                  'not_public_self_knowledge':True})
+    for opt in options:
+        for alt in opt.get('practical_alternatives',[]):
+            for a in annotate_singing_context(constitution,alt,access.location):
+                readset.add(a['id']);currents.append({'kind':'ACTIVITY_AFFECT_CURRENT','ref':a['id'],'project_ref':alt['project_id'],'option_ref':alt['option_id'],'operation':opt['action'],'orientation':a['course_orientation'],'object_affect_ref':a['basis']['object_affect_ref'],'not_public_self_knowledge':True})
     return {'readset':sorted(readset),'currents':currents}
 
 
@@ -667,6 +771,9 @@ def _affect_history_step(owner, expectation, aff):
     if expectation.get('shared_selected_operation_ref') is not None and (
             expectation['shared_selected_operation_ref']!=origin[1].get('practical_option_ref')
             or expectation.get('shared_selected_project_refs')!=origin[1].get('selected_project_refs')):return False
+    ctx=expectation.get('singing_course_context')
+    if b.get('singing_course_context')!=ctx:return False
+    if ctx is not None and (not _singing_path(owner,origin[1],expectation['project_id'],ctx) or not _singing_path(owner,prior[1],expectation['project_id'],ctx,b['appraisal_cue_ref']) or not _singing_path(owner,current[1],expectation['project_id'],ctx,b['current_cue_ref'])):return False
     target=b.get('object_affect_ref')
     if target is None:return aff.get('depth')==1 and 'object_affect_constitution_digest' not in b
     pair=_one([(e,a) for e in _history(owner,'expectations') for a in e.get('affective_organizations',[])

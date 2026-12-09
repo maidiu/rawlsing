@@ -1,0 +1,157 @@
+"""Actual practice ancestry, accepted terms, separate paid and unpaid expressive acts."""
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from tests.test_h122_open_ordinary_life import habitat
+from um_sorok_organism.runtime import ConstitutiveRuntime
+from um_sorok_organism.types import adult
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+from um_sorok_organism.ordinary_occasions import drop_in_ref
+from um_sorok_organism.labor_dependency import CONTRIBUTION_POLICY,remunerated_contribution_basis
+
+class RemuneratedCulturalCourse(unittest.TestCase):
+    def arm(self,db,mode):
+        stage={'action':'WAIT','notice':False,'trial':False,'takeup':False,'routine':False,'choice':None,'affect_phase':None}
+        offered=[];seen=[]
+        def policy(task,p):
+            if task=='expression':return {'task':task,'surface':'Ordinary activity.'}
+            if task=='prospective_course_election':
+                rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN' and q['option']['actor']=='a' and q['option']['operation']=='SING']
+                self.assertEqual(len(rows),1)
+                return {'task':task,'selected_option_ids':[rows[0]['option_id']] if mode!='no_training' else []}
+            if task=='actor_attempt':
+                if p['actor']['id']!='a':return {'task':task,'action':'WAIT'}
+                if stage['trial']:
+                    rows=[q for q in p.get('possible_end_trials',[]) if q.get('ordinary_course_basis_ref')]
+                    return {'task':task,'possible_end_trial_id':rows[0]['trial_id']} if rows else {'task':task,'action':'WAIT'}
+                if stage['choice']:
+                    options=[q for q in p.get('practical_options',[]) if q.get('project_id') and q['operation']=='SING'
+                             and q.get('world_request',{}).get('addressed_party_ref') is None
+                             and q.get('world_request',{}).get('material_object_ref') is None]
+                    offered[:]=deepcopy(options)
+                    self.assertFalse(any(q.get('singing_course_context') for q in p.get('ensemble_options',[])))
+                    rows=[q for q in options if q['grounds_status']==('ACTOR_LOCAL_REMUNERATED_CONTRIBUTION' if stage['choice']=='paid' else 'AVAILABLE_SINGLE_PROJECT_COURSE')]
+                    return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
+                return {'task':task,'action':stage['action']}
+            if task=='development':
+                seen.append((p['actor']['id'],deepcopy(p['experience']['perceived_cues'])))
+                if p['actor']['id']!='a':return {'task':task,'candidates':[]}
+                if stage['affect_phase']=='configure':
+                    self.assertEqual(p['experience']['own_action'],'SING')
+                    return {'task':task,'candidates':[{'kind':'REORGANIZE_PROJECT','project_id':p['experience']['own_practical_selection']['project_id'],'expected_difference':{'feature':'Own encountered vocal expression','direction':'UNKNOWN','sign_tags':['sing']}}]}
+                if stage['affect_phase']=='appraise':
+                    rows=p.get('historically_possible_delayed_appraisals',[])
+                    self.assertTrue(rows)
+                    q=rows[0]
+                    return {'task':task,'candidates':[{'kind':'APPRAISE_EXPECTED_DIFFERENCE','expectation_ref':q['expectation_ref'],'perceived_cue_ref':q['source_perceived_cue_ref'],'appraisal':'ACTOR_INTERPRETS_SUPPORTED'}]}
+                if stage['affect_phase']=='form':
+                    rows=[q for q in p.get('historically_possible_activity_affects',[]) if q.get('singing_course_context') and q['object_affect_ref'] is None]
+                    self.assertTrue(rows,'no differentiated actual course affect')
+                    if mode=='affect_decline':return {'task':task,'candidates':[]}
+                    q=rows[0];paid=q['singing_course_context']['kind']=='REMUNERATED_SINGING'
+                    return {'task':task,'candidates':[{'kind':'ACQUIRE_ACTIVITY_AFFECT','basis':q,'affect_name':'weariness' if paid else 'delight','personal_sense':'This contracted activity can feel burdensome' if paid else 'This own exercise can be enjoyable','course_orientation':'WITHHOLD' if paid else 'APPROACH'}]}
+                if stage['notice']:
+                    rows=p.get('historically_possible_ordinary_course_ends',[])
+                    if rows:
+                        q=rows[0];return {'task':task,'candidates':[{'kind':'NOTICE_POSSIBLE_END','possible_object':'Explore singing again','possible_means':['SING'],'cue_terms':['sing'],'perceived_cue_ref':q['perceived_cue_ref'],'ordinary_course_end_basis':q}]}
+                if stage['takeup']:return {'task':task,'candidates':p.get('historically_possible_ordinary_course_takeups',[])[:1]}
+                if stage['routine']:
+                    rows=[q for q in p.get('historically_possible_recurrent_routines',[]) if q['basis']['operation']=='SING']
+                    if rows:return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':rows[0]['basis'],'window_days':30,'hours_per_active_day':1.,'provisional_exposure_fraction':1.}]}
+                return {'task':task,'candidates':[]}
+            raise AssertionError(task)
+        svc=ValidatingSemanticService(CallbackLLMProvider(policy))
+        r=ConstitutiveRuntime(str(db),semantic=svc)
+        try:
+            w=habitat();w['sites']['home']['controller']='music_venue';w['institutions']['music_venue']={'controls':'home','wage':.25,'claims_output':True};w['accounts']['music_venue']=.1 if mode=='shortfall' else 2.
+            r.ledger.initialize(w,[adult(a,a.upper()) for a in ('a','b','c')])
+            r.background(4);self.assertEqual(r.step('a',requested_action='SING',object_ref=drop_in_ref('evening'))['status'],'PERFORMED')
+            stage.update(action='SING',notice=True);r.step('a');stage['notice']=False
+            stage['trial']=True;self.assertEqual(r.step('a')['attempt'],'SING');stage['trial']=False
+            stage['takeup']=True;r.step('a');stage['takeup']=False
+            a=r.ledger.actor('a')[1];self.assertEqual(len(a['projects']),1);pid=a['projects'][0]['id']
+            stage.update(choice='ordinary',routine=True)
+            for _ in range(3):self.assertEqual(r.step('a')['status'],'PERFORMED')
+            stage.update(choice=None,routine=False,action='WAIT')
+            r.step('a',requested_action='REST');r.background(2,[],electing_actor_ids=['a'])
+            r.step('a',requested_action='REST')
+            if mode in ('affect','affect_decline'):
+                stage.update(choice='ordinary',affect_phase='configure');r.step('a')
+                for phase in (None,'appraise','form'):
+                    stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                stage.update(choice=None,affect_phase=None);r.step('a',requested_action='REST')
+            r.register_sourcefree_work_regime({'grade':'EXPLICIT_SOURCEFREE_INSTITUTIONAL_SCENARIO','site':'home','controller':'music_venue','eligible_workers':['a'],'delegates':['b'],'source_ref':'fictional paid cultural contribution','remunerated_operation':'SING','contribution_policy':CONTRIBUTION_POLICY})
+            notice=r.ledger.world()[1]['work_regimes']['home']['terms_notice_ref']
+            self.assertEqual(r.step('a',requested_action='INSPECT',object_ref=notice)['status'],'PERFORMED')
+            if mode!='decline':
+                stage['action']='ACCEPT_WORK_TERMS';self.assertEqual(r.step('a')['status'],'PERFORMED');stage['action']='WAIT'
+            w=r.ledger.world()[1];a=r.ledger.actor('a')[1]
+            qualified=mode not in ('decline','no_training');basis=remunerated_contribution_basis(w,a,pid)
+            self.assertEqual(bool(basis),qualified, (a['projects'],a.get('practice_exposures'),w['work_regimes']))
+            if qualified:
+                for cut in ('contract','acceptance','notice','practice','allocation','takeup'):
+                    ww,aa=deepcopy(w),deepcopy(a)
+                    if cut=='contract':ww['work_regimes']['home']['contracts']={}
+                    elif cut=='acceptance':ww['public_history']=[q for q in ww['public_history'] if q.get('action')!='ACCEPT_WORK_TERMS']
+                    elif cut=='notice':ww['public_notices']=[q for q in ww['public_notices'] if q['id']!=notice]
+                    elif cut=='practice':aa['practice_exposures']=[]
+                    elif cut=='allocation':ww['historical_time_allocations']=[]
+                    else:aa['projects'][0]['takeup_evidence'].pop('ordinary_course_takeup_basis')
+                    self.assertIsNone(remunerated_contribution_basis(ww,aa,pid),cut)
+            stage['choice']='ordinary' if mode=='unpaid' else 'paid'
+            if qualified and mode!='unpaid':
+                with self.assertRaisesRegex(ValueError,'REMUNERATED_CONTRIBUTION'):r.plan('a',target='b')
+            seen.clear();result=r.step('a');w2=r.ledger.world()[1]
+            paid=qualified and mode!='unpaid';self.assertEqual(result['attempt'],'SING' if qualified else 'WAIT')
+            self.assertEqual(result['status'],'PERFORMED');self.assertEqual(w2['sites']['home']['stock'],w['sites']['home']['stock'])
+            self.assertEqual(len(w2['material_claims'])-len(w['material_claims']),int(paid))
+            if paid:
+                own=[c for aid,cs in seen if aid=='a' for c in cs if c['kind']=='own_contribution_payment']
+                self.assertEqual(len(own),1);self.assertFalse(any(c['kind']=='own_contribution_payment' for aid,cs in seen if aid!='a' for c in cs))
+                self.assertEqual(w2['public_history'][-1]['outcome'],'SING_PERFORMED')
+                row=w2['material_claims'][-1];self.assertEqual(row['contribution_operation'],'SING');self.assertNotIn('goods_produced',row)
+                amount=.1 if mode=='shortfall' else .25
+                self.assertEqual((row['wage'],row['wage_due'],row['wage_unpaid']),(amount,.25,round(.25-amount,5)))
+                self.assertAlmostEqual(w2['accounts']['music_venue'],w['accounts']['music_venue']-amount)
+                self.assertAlmostEqual(w2['accounts']['a'],w['accounts']['a']+amount)
+            else:self.assertEqual(w2['accounts'],w['accounts'])
+            if mode in ('affect','affect_decline'):
+                for phase in ('appraise','form'):
+                    stage['affect_phase']=None;r.step('a',requested_action='REST');stage['affect_phase']=phase
+                    self.assertEqual(r.step('a')['status'],'PERFORMED')
+                stage['affect_phase']=None;r.step('a',requested_action='REST')
+                a2=r.ledger.actor('a')[1];forms=[f for e in a2['expectations'] for f in e.get('affective_organizations',[]) if f.get('basis',{}).get('singing_course_context')]
+                self.assertEqual(len(forms),2 if mode=='affect' else 0)
+                stage['choice']='ordinary';r.plan('a')
+                both={q['singing_course_context']['kind']:q for q in offered if q.get('singing_course_context')}
+                self.assertEqual(set(both),{'UNPAID_SINGING','REMUNERATED_SINGING'})
+                if mode=='affect':
+                    for kind,orientation in (('UNPAID_SINGING','APPROACH'),('REMUNERATED_SINGING','WITHHOLD')):
+                        self.assertEqual([f['course_orientation'] for f in both[kind]['course_affective_organizations'] if f['basis'].get('singing_course_context')],[orientation])
+                    from um_sorok_organism.expectation_afterlife import annotate_singing_context
+                    for f in forms:
+                        ctx=f['basis']['singing_course_context'];bad=deepcopy(a2)
+                        bad['evidence_paths']=[p for p in bad['evidence_paths'] if p.get('event')!=f['basis']['appraisal_event_ref']]
+                        self.assertEqual(annotate_singing_context(bad,deepcopy(both[ctx['kind']]),'home'),[])
+                else:self.assertFalse(any(q.get('course_affective_organizations') for q in both.values()))
+            self.assertEqual(r.step('a',requested_action='WORK')['status'],'BLOCKED')
+            if qualified:
+                stage.update(choice=None,action='WITHDRAW_FROM_WAGE_WORK');self.assertEqual(r.step('a')['status'],'PERFORMED')
+                stage.update(choice='ordinary',action='WAIT');self.assertEqual(r.step('a')['attempt'],'SING');self.assertFalse(any(q['grounds_status']=='ACTOR_LOCAL_REMUNERATED_CONTRIBUTION' for q in offered))
+            self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+        finally:r.close()
+        r=ConstitutiveRuntime(str(db),semantic=svc)
+        try:self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+        finally:r.close()
+
+    def test_paid_unpaid_declined_untrained_and_shortfall(self):
+        with TemporaryDirectory() as d:
+            for mode in ('paid','unpaid','decline','no_training','shortfall'):
+                with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)
+
+    def test_paid_and_unpaid_affective_significance_remain_distinct(self):
+        with TemporaryDirectory() as d:
+            for mode in ('affect','affect_decline'):
+                with self.subTest(mode=mode):self.arm(Path(d)/mode,mode)

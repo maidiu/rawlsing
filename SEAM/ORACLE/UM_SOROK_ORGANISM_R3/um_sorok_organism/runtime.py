@@ -668,6 +668,12 @@ class ConstitutiveRuntime:
                             if v['world_request']['addressed_party_ref']==requesting_actor]
                     o.setdefault('practical_alternatives',[]).extend(source_options)
                 elif o.get('action')=='SING' and requesting_actor is None:
+                    from .labor_dependency import remunerated_contribution_alternatives
+                    new_paid=remunerated_contribution_alternatives(world,actor,o)
+                    if new_paid:
+                        from .expectation_afterlife import annotate_singing_context
+                        for q in new_paid:annotate_singing_context(actor,q,e.location)
+                    o.setdefault('practical_alternatives',[]).extend(new_paid)
                     # Explicit invitation to a bounded ensemble of actually
                     # perceived actors, never inferred participation.
                     present=sorted({c['source_actor'] for c in e.cues
@@ -717,6 +723,12 @@ class ConstitutiveRuntime:
                 for alt in offer_addressed_lexical_alternatives(e,o,set(situated.get(
                     'attention_frame',{}).get('focally_eligible_cue_refs',[])))]
             if requesting_actor is not None:addressed_options=[]
+            # The solo course's differentiated significance cannot be copied
+            # into ensemble, addressed or independently responding refinements.
+            from .expectation_afterlife import remove_singing_context
+            for q in [*ensemble_options,*addressed_options,*[a for o in options for a in o.get('practical_alternatives',[])]]:
+                if q.get('singing_course_context') is not None and (requesting_actor is not None or q.get('grounds_status') not in ('AVAILABLE_SINGLE_PROJECT_COURSE','ACTOR_LOCAL_REMUNERATED_CONTRIBUTION')):
+                    remove_singing_context(q)
             flat_alternatives=[copy(alt) for o in options
                                for alt in o.get('practical_alternatives',[])]
             flat_trials=[copy(t) for o in options for t in o.get('possible_end_trials',[])]
@@ -1302,6 +1314,12 @@ class ConstitutiveRuntime:
                         or len(selected_refs)!=1 or bound_target is None or bound_object is None):
                     raise ValueError('OBJECT_INVITATION_REQUIRES_EXACT_ACTOR_SELECTION')
                 practical['selected_historical_object_invitation']=copy(selected_alternative['historical_object_invitation_basis'])
+            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_REMUNERATED_CONTRIBUTION':
+                if (action!='SING' or requesting_actor is not None or trial_choice is not None
+                        or proposed.get('practical_option_id')!=selected_alternative['option_id']
+                        or len(selected_refs)!=1 or bound_target is not None or bound_object is not None):
+                    raise ValueError('REMUNERATED_CONTRIBUTION_EXACT_SELECTION_REQUIRED')
+                practical['selected_remunerated_contribution']=copy(selected_alternative['remunerated_contribution_basis'])
             if selected_alternative and selected_alternative.get('grounds_status')=='CURRENT_PLURAL_VOCAL_INVITATION':
                 if (action!='SING' or requesting_actor is not None or trial_choice is not None
                         or proposed.get('practical_option_id')!=selected_alternative['option_id']
@@ -1359,12 +1377,15 @@ class ConstitutiveRuntime:
             if selected_alternative and selected_alternative.get('course_historical_currents'):
                 practical['course_historical_currents_analytic_only']=copy(
                     selected_alternative['course_historical_currents'])
+            if selected_alternative and selected_alternative.get('singing_course_context') is not None:
+                practical['singing_course_context']=copy(selected_alternative['singing_course_context'])
             # Retain the exact private affective alternatives offered, not a
             # causal assertion about which affect actually decided the attempt.
             affect_courses=[{'project_id':a['project_id'],'option_id':a['option_id'],
                              'affects':copy(a['course_affective_organizations'])}
                             for a in alternatives if a.get('project_id') in selected_refs
-                            and a.get('course_affective_organizations')]
+                            and a.get('course_affective_organizations')
+                            and (not a.get('singing_course_context') or (selected_alternative and a['option_id']==selected_alternative['option_id']))]
             if affect_courses:
                 practical['selected_course_affects_analytic_only']=affect_courses
             if notice_choice is not None:
@@ -1439,6 +1460,8 @@ class ConstitutiveRuntime:
                 or (attempt.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
                     and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if attempt.practical_selection.get('selected_remunerated_contribution') and (target is not None or object_ref is not None):
+            raise ValueError('REMUNERATED_CONTRIBUTION_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and attempt.action in ('CARE','FEED') and target is not None
@@ -1598,6 +1621,8 @@ class ConstitutiveRuntime:
                 or (principal.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
                     and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+        if principal.practical_selection.get('selected_remunerated_contribution') and (target is not None or object_ref is not None):
+            raise ValueError('REMUNERATED_CONTRIBUTION_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
         if (requested_action is None and principal.action in ('CARE','FEED') and target is not None
@@ -1725,7 +1750,7 @@ class ConstitutiveRuntime:
             # actual recipient's independently filtered access may retain it.
             # The passage of time must not turn received assent into either
             # omniscient knowledge or a lost historical opportunity.
-            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref'):
+            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref'):
                 if summary.get(field) is not None:contribution_refs.add(summary[field])
             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
                               and x['id'] not in {c['id'] for c in personal_cues}]
@@ -1926,6 +1951,7 @@ class ConstitutiveRuntime:
             reception=received_event_source(experience,objective_ref)
             from .relational_metabolism import freeze_situated_coactivation
             coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
+            from .expectation_afterlife import received_singing_context
             actors[aid].setdefault('evidence_paths',[]).append({
                 **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
@@ -1949,6 +1975,8 @@ class ConstitutiveRuntime:
                 **({'pre_event_formed_course_sources_analytic_only':formed_courses} if formed_courses else {}),
                 **({'received_collective_opening_analytic_only':collective_opening} if collective_opening else {}),
                 **({'witnessed_autonomy_basis_analytic_only':autonomy} if autonomy else {}),
+                **({'singing_course_context':copy(singing_context)}
+                   if (singing_context:=received_singing_context(actors[aid],experience,own_selection.get('project_id'))) else {}),
                 'event':objective_ref,'experience_ref':experience['ref'],
                 'own_action':own,'purpose_status':own_selection['status'],
                 'selected_project_ref':own_selection.get('project_id'),

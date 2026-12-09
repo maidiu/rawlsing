@@ -1118,6 +1118,10 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                 if settlement is not None:
                     world.setdefault('wage_arrears_settlements',[]).append(settlement)
                 output='FOOD_PURCHASED'
+    elif attempt.practical_selection.get('selected_remunerated_contribution') is not None:
+        from .labor_dependency import settle_remunerated_contribution
+        paid_contribution=settle_remunerated_contribution(world,actor,attempt)
+        status=paid_contribution['status'];output=paid_contribution['outcome']
     elif attempt.action=='WORK' and work_permission(
             world,aid,loc) not in (
             'QUALIFIED_WORK_CONTRACT_ACTIVE',
@@ -1148,22 +1152,13 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             output='SELF_CONTROLLED_GOODS_PRODUCED'
         elif controller is not None:
             institution=world['institutions'][controller]
-            wage=_cash_amount(institution.get('wage',0), 'INVALID_WAGE')
-            available=_cash_amount(world['accounts'].get(controller,0),
-                                                      'INVALID_CONTROLLER_BALANCE')
-            worker_balance=_cash_amount(world['accounts'].get(aid,0),
-                                                      'INVALID_WORKER_BALANCE')
-            # Precise within research account's declared five-decimal units.
-            due=round(wage,5)
-            paid=round(min(round(available,5),due),5)
-            unpaid=round(max(0,due-paid),5)
+            from .labor_dependency import detailed_wage_transfer_plan
+            due,paid,unpaid,employer_next,worker_next=detailed_wage_transfer_plan(world,aid,controller)
             # Qualify material and monetary deltas BEFORE any persisted write.
             # Rounding separately validated operands does not guarantee a real
             # debit, credit or added stock at large magnitudes.
             production=plan_detailed_food_production(world,loc,aid)
             stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA') if production is None else None
-            employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
-            worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
             if production is None:site['stock']=stock_next
             else:
                 if production.get('output_commodity')=='recovery_stock':
@@ -1627,8 +1622,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # A receipt may only identify a material claim if this action really
     # produced one; a blocked WORK attempt or a non-employer site does not.
     last_claim=world.get('material_claims',[])[-1] if world.get('material_claims') else None
-    claim_ref=(len(world['material_claims']) if attempt.action=='WORK' and
-               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT') and last_claim and
+    claim_ref=(len(world['material_claims']) if ((attempt.action=='WORK' and
+               output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')) or
+               (attempt.action=='SING' and output=='REMUNERATED_CONTRIBUTION_PERFORMED')) and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,
@@ -1716,6 +1712,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if attempt.action=='REST' and output=='JOINT_ACTIVITY_PERFORMED':
         # A visible resting body does not reveal a shared occasion.
         perceptible_outcome='BODY_RESTED'
+    if output=='REMUNERATED_CONTRIBUTION_PERFORMED':
+        # A public sound does not disclose a private wage transfer.
+        perceptible_outcome='SING_PERFORMED'
     if ensemble_occurrence:
         # Perceiving the principal alone does not reveal which others
         # responded. Each additional contribution has a separate sign.
@@ -2011,6 +2010,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if ensemble_occurrence:
         sign['ensemble_occurrence_ref']=ensemble_occurrence
         sign['ensemble_contribution_not_shared_intention']=True
+    if output=='REMUNERATED_CONTRIBUTION_PERFORMED' and claim_ref is not None:
+        row=world['material_claims'][claim_ref-1]
+        # This explicitly modeled settlement presents the worker with a
+        # private receipt, not an inferred recognition of the institution.
+        receipt=add_cue(world,'own_contribution_payment',
+            ['own_contribution_payment','paid:'+str(row['wage']),'due:'+str(row['wage_due']),'unpaid:'+str(row['wage_unpaid'])],
+            location=loc,modality='visual',private_to=aid,source_actor=aid,
+            description='Own contribution statement: paid '+str(row['wage'])+'; due '+str(row['wage_due'])+'; unpaid '+str(row['wage_unpaid'])+'.')
+        event_summary['own_contribution_payment_cue_ref']=receipt['id']
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']

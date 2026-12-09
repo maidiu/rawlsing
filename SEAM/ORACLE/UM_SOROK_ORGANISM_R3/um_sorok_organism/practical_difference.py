@@ -197,6 +197,9 @@ def practical_alternatives(constitution,access,option):
                 'support_currents':copy(option.get('support_currents',[])),
                 'not_a_transparent_self_account':True},
             'source_grade':GRADE,'not_actor_self_account':True,
+            **({'singing_course_context':{'kind':'UNPAID_SINGING'}}
+               if act=='SING' and target is None and object_ref is None
+               and (project.get('takeup_evidence') or {}).get('ordinary_course_takeup_basis') is not None else {}),
             'not_world_outcome':True,'priority':project.get('priority',.5)})
         if human_counterpart:
             alts[-1]['binding_status']='OTHER_PRESENT_BUT_INDEPENDENT_RESPONSE_REQUIRED'
@@ -453,6 +456,8 @@ def start_expectation(actor,practical_selection,experience,event_ref):
          'known_to_actor':'NOT_ESTABLISHED_BY_MODEL_ATTEMPT',
          'objective_success':'NOT_INFERRED','other_paths':'UNKNOWN_NOT_OBSERVED',
          'source_grade':GRADE}
+    if practical_selection.get('singing_course_context') is not None:
+        rec['singing_course_context']=copy(practical_selection['singing_course_context'])
     actor.setdefault('expectations',[]).append(rec)
     return rec
 
@@ -472,6 +477,13 @@ def appraise_expected_difference(actor,experience,event_ref,proposal):
               if isinstance(c,dict) and type(c.get('id')) is str}
     if sign is not None and (type(sign) is not str or sign not in received):
         raise ValueError('EXPECTATION_APPRAISAL_SIGN_NOT_ACTOR_RECEIVED')
+    if prior.get('singing_course_context') is not None:
+        from .expectation_afterlife import received_singing_context,_singing_path,_one
+        if (received_singing_context(actor,experience,prior['project_id'])!=prior['singing_course_context']
+                or not _singing_path(actor,_one([p for p in actor.get('evidence_paths',[]) if p.get('event')==prior.get('origin_event')]),prior['project_id'],prior['singing_course_context'])):
+            raise ValueError('SINGING_APPRAISAL_WRONG_COURSE')
+        if sign is not None and not any(c.get('id')==sign and c.get('kind')==('own_contribution_payment' if prior['singing_course_context']['kind']=='REMUNERATED_SINGING' else 'performed_sing') and c.get('source_actor')==actor['id'] for c in experience.get('perceived_cues',[])):
+            raise ValueError('SINGING_APPRAISAL_WRONG_SIGN')
     if appraisal!='STILL_PENDING' and sign is None:
         raise ValueError('EXPECTATION_APPRAISAL_NEEDS_ACTUAL_SIGN')
     if appraisal=='STILL_PENDING' and sign is None and not experience.get('participated'):
