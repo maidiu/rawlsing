@@ -468,3 +468,7 @@ Receive exact C77 open material/social correspondence trial for INSPECT/SIGNAL. 
 ### JOB83 — reciprocal C81 care compiler receiving
 
 Receive exact C81 care_candidate from 1bc9d1fec0a72a7ee789edd8bc123d54c75a358c rather than duplicate its logic. Typed CARE_ORIENTATION, CARE_REVISION and CARE_REOPENING through the incumbent conditional/indexed ABI; preserve fresh native receipt, no augment, actual independent response and admission. Add exact C81 detached care wire/capture and exercised formation original courts. Prior ef3afeb3 C77 9/9 each mode and comprehensive job passed; full inherited 1025 tests/987 passes/7 errors/31 skips. New court pending.
+
+### JOB84 — conserve both ordinary-course semantic ABIs and exact native current identity
+
+C81 compact form/sign and mode alias receive into JOB74/77 existing single compiler; no duplicated formation. Preserve explicit source sign guard, all native historic modes, exact derived trial identity across legacy, typed, indexed and live-principal paths. Reuse C81 recursive aggregate and checkpoint/cold-live capture courts in both modes. Preserve old plural care resolver (JOB83 guard correction), not an implicit removal. Pending execution.

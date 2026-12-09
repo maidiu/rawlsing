@@ -389,6 +389,10 @@ jobs:
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c81-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c81-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c81-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_ag104r_care_*.py' -v
           python -O -m unittest discover -s tests -p 'test_ag104r_care_*.py' -v
+          test "$(git hash-object tests/test_ag104r_ordinary_historical_wire.py)" = "73ec5ec0c2a1ba9ba4b9f5a49a82c0c18328598e"
+          test "$(git hash-object tests/test_ag104r_ordinary_checkpoint.py)" = "0509df923501fdaf79c53396dd63111f2caff297"
+          python -m unittest discover -s tests -p 'test_ag104r_ordinary_*.py' -v
+          python -O -m unittest discover -s tests -p 'test_ag104r_ordinary_*.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

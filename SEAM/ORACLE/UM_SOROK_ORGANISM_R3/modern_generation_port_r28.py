@@ -1127,7 +1127,10 @@ def policy_check(policy):
             if trial_fields or "ordinary_course_trial" in rule:
                 require(rule.get("pool")=="possible_end_trials" and
                         rule.get("ordinary_course_trial") is True and rule["action"] in ("SING","PRACTICE")
-                        and all(text(rule["option_match"][k],512) for k in trial_fields),
+                        and set(rule["option_match"])<={"operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference"}
+                        and rule["option_match"].get("operation",rule["action"])==rule["action"]
+                        and all(text(v,512) for v in rule["option_match"].values())
+                        and not ({"project_id","speech_intent","rank_by","course_affect_matches","exclude_affect","recruited_form_ref"}&set(rule)),
                         "GEN_ORDINARY_COURSE_TRIAL_SELECTOR")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
@@ -1249,7 +1252,9 @@ def policy_check(policy):
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
             if rule["offer"] in ("historically_possible_co_regulation","historically_possible_plural_care","historically_possible_co_regulation_revision","historically_possible_reopened_care"):
-                require(rule.get("construct") in CARE_CONSTRUCTS,"GEN_CARE_TYPED_OFFER")
+                require(rule.get("construct") in CARE_CONSTRUCTS or
+                        rule["offer"]=="historically_possible_plural_care" and rule.get("resolver")=="EXISTING_PLURAL_CARE_SOURCE_RESOLUTION",
+                        "GEN_CARE_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_open_material_meanings","historically_possible_open_material_revisions"):
                 require(rule.get("construct") in ("OPEN_MATERIAL_MEANING","MATERIAL_CONCERN_REVISION"),"GEN_OPEN_MATERIAL_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_aggregate_practice_formations","historically_possible_coenactment_formations"):
@@ -1968,9 +1973,9 @@ def rich_meaning_check(kind,v):
     elif kind in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"):
         coactivation_meaning_check(kind,v)
     elif kind=="ORDINARY_COURSE_END":
-        require(exact_keys(v,("possible_object","cue_terms")) and text(v["possible_object"])
-                and type(v["cue_terms"]) is list and len(v["cue_terms"])<=12
-                and all(text(k,80) for k in v["cue_terms"]),"GEN_ORDINARY_COURSE_END_MEANING")
+        require(exact_keys(v,("possible_object",),("cue_terms",)) and text(v["possible_object"])
+                and type(v.get("cue_terms",[])) is list and len(v.get("cue_terms",[]))<=12
+                and all(text(k,80) for k in v.get("cue_terms",[])),"GEN_ORDINARY_COURSE_END_MEANING")
     elif kind=="ORDINARY_COURSE_TAKEUP":
         require(v=={},"GEN_ORDINARY_COURSE_TAKEUP_NO_AUGMENT")
     elif kind=="RECURRENT_ROUTINE":
@@ -1998,18 +2003,20 @@ def rich_meaning_check(kind,v):
                     "GEN_ROUTINE_REVISION_DOSE")
 
 def receiving_formation_meaning_check(kind,v):
-    optional=("aggregate_recruitment_mode",) if kind=="AGGREGATE_PRACTICE_FORMATION" else ()
-    require(exact_keys(v,("form",),optional),"GEN_RECEIVING_FORM_AUGMENT")
+    agg=kind=="AGGREGATE_PRACTICE_FORMATION"
+    optional=("aggregate_recruitment_mode","recruitment_mode") if agg else ()
+    require(exact_keys(v,("form",),optional) and not {"aggregate_recruitment_mode","recruitment_mode"}<=set(v),"GEN_RECEIVING_FORM_AUGMENT")
     f=v["form"]
-    require(exact_keys(f,("id","kind","content","cues"),("access","strength"))
-            and text(f["id"],120) and f["kind"] in ("PRACTICE","MEDIATOR","TENSION","RELATIONAL_INVESTMENT")
-            and text(f["content"],1024) and type(f["cues"]) is list and 1<=len(f["cues"])<=12
-            and all(text(x,120) for x in f["cues"])
-            and ("access" not in f or type(f["access"]) is str)
+    require(exact_keys(f,("id","kind","content") if agg else ("id","kind","content","cues"),
+                       ("cues","access","strength") if agg else ("access","strength"))
+            and text(f["id"],120) and f["kind"] in (("PRACTICE","MEDIATOR","TENSION","RELATIONAL_INVESTMENT","DISCRIMINATION","EXPECTATION") if agg else ("PRACTICE","MEDIATOR","TENSION","RELATIONAL_INVESTMENT"))
+            and text(f["content"],1024) and ("cues" not in f or type(f["cues"]) is list and 1<=len(f["cues"])<=12
+            and all(text(x,120) for x in f["cues"]))
+            and f.get("access","tacit") in ("tacit","articulated","controlled")
             and ("strength" not in f or type(f["strength"]) in (float,int) and isfinite(f["strength"]) and 0<=f["strength"]<=1),
             "GEN_RECEIVING_FORM_MEANING")
-    if "aggregate_recruitment_mode" in v:
-        require(v["aggregate_recruitment_mode"] in ("INHABITED_LOCAL_CONTEXT","SITUATED_SIGN"),
+    if agg:
+        require(v.get("aggregate_recruitment_mode",v.get("recruitment_mode","SITUATED_SIGN")) in ("INHABITED_LOCAL_CONTEXT","SITUATED_SIGN"),
                 "GEN_AGGREGATE_RECRUITMENT_MODE")
 
 def receiving_formation_candidate(kind,q,v,packet):
@@ -2033,7 +2040,10 @@ def receiving_formation_candidate(kind,q,v,packet):
     signs=[c for c in e.get("perceived_cues",[]) if type(c) is dict and c.get("id")==q.get("current_sign_ref")]
     if len(signs)!=1 or not text(signs[0].get("id"),512) or signs[0]["id"] not in path.get("received_cue_refs",[]):
         return None
-    if not set(x.casefold() for x in v["form"]["cues"])<=terms(signs[0]):return None
+    cues=v["form"].get("cues",[signs[0].get("kind")])
+    if (signs[0].get("source_actor")!=aid or signs[0].get("kind")!="performed_"+op.lower()
+            or any(not text(x,120) for x in cues) or not set(x.casefold() for x in cues)<=terms(signs[0])
+            or v["form"]["id"] in packet.get("actor_forms",{})):return None
     if agg and (not text(q.get("practice_ref"),512) or not text(q.get("supported_period_practice_ref"),512)
                 or type(q.get("supported_hours")) not in (int,float) or not isfinite(q["supported_hours"]) or q["supported_hours"]<=0):
         return None
@@ -2041,8 +2051,9 @@ def receiving_formation_candidate(kind,q,v,packet):
                     or not text(q.get("joint_operation"),80) or q["joint_operation"]==op):return None
     basis={"experience_ref":ref,"cue_refs":[signs[0]["id"]],"prior_episode_refs":[q["prior_episode_ref"]],
            "source_form_refs":[],("aggregate_practice_basis_ref" if agg else "coenactment_formation_basis_ref"):q["id"]}
-    if "aggregate_recruitment_mode" in v:basis["aggregate_recruitment_mode"]=v["aggregate_recruitment_mode"]
-    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"enables":[op],"scope":{"locations":[loc]}},"formation_basis":basis}
+    mode=v.get("aggregate_recruitment_mode",v.get("recruitment_mode"))
+    if mode is not None:basis["aggregate_recruitment_mode"]=mode
+    return {"kind":"ADD_FORM","form":{**detached(v["form"]),"cues":detached(cues),"enables":[op],"scope":{"locations":[loc]}},"formation_basis":basis}
 
 def coactivation_meaning_check(kind,v):
     if kind=="COACTIVATION_REVISION":
@@ -2135,7 +2146,7 @@ def ordinary_course_candidate(kind,q,v,packet):
             and c.get("id")==cue and c.get("kind")=="performed_"+op.lower() and c.get("source_actor")==aid])!=1:return None
     if kind=="ORDINARY_COURSE_TAKEUP":return detached(q)
     return {"kind":"NOTICE_POSSIBLE_END","ordinary_course_end_basis":detached(b),
-            "perceived_cue_ref":cue,"possible_means":[op],**detached(v)}
+            "perceived_cue_ref":cue,"possible_means":[op],"cue_terms":[],**detached(v)}
 
 def open_material_candidate(kind,q,v,packet):
     """Fresh owner offer after own inspection, not a general object label.
@@ -2287,20 +2298,33 @@ def current_relational_coenactments(packet,aid,op,match):
         out.append(row)
     return out
 
-def current_ordinary_course_trials(packet,aid,rows):
-    """Bind an actual issued trial; no prefigured future end identifier."""
-    a=packet.get("accessible",{});s=packet.get("situated",{})
-    clock=a.get("world_clock")
-    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=aid
-            or a.get("actor")!=aid or s.get("actor")!=aid or type(clock) is not int or s.get("clock")!=clock):return []
+def current_ordinary_course_trials(packet,actor,rows):
+    """Qualify one currently issued unaddressed ordinary-course trial.
+
+    A future policy can name its hypothesized difference, not invent the end
+    or trial identity. Native world-backed standing and the actual trial
+    admission remain the owner of those identities and their effects.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});s=packet.get("situated",{});clock=a.get("world_clock")
+    if (packet.get("actor",{}).get("id")!=actor or a.get("actor")!=actor or s.get("actor")!=actor
+            or type(clock) is not int or s.get("clock")!=clock or packet.get("requesting_actor") is not None):return []
     flat=packet.get("possible_end_trials",[])
-    nested=[t for o in packet.get("options",[]) if type(o) is dict for t in o.get("possible_end_trials",[])]
-    return [q for q in rows if q.get("actor")==aid and q.get("as_of_clock")==clock
-            and q.get("operation") in ("PRACTICE","SING") and q.get("actor_project_ref") is None
-            and q.get("not_acquired_durable_motive") is True and text(q.get("ordinary_course_basis_ref"),512)
-            and text(q.get("possible_end_ref"),512) and text(q.get("trial_id"),512)
-            and all([t for t in roster if type(t) is dict and t.get("trial_id")==q["trial_id"]]==[q]
-                    for roster in (flat,nested))]
+    nested=[t for o in packet.get("options",[]) if type(o) is dict for t in o.get("possible_end_trials",[]) if type(t) is dict]
+    out=[]
+    for q in rows:
+        if (type(q) is not dict or q.get("actor")!=actor or q.get("as_of_clock")!=clock
+                or q.get("operation") not in ("PRACTICE","SING") or not text(q.get("ordinary_course_basis_ref"),512)
+                or not text(q.get("possible_end_ref"),512) or not text(q.get("origin_event"),512)
+                or not text(q.get("origin_experience_ref"),512) or q.get("functional_bridge_ref") is not None
+                or q.get("actor_project_ref") is not None or q.get("source_qualified_addressee_ref") is not None
+                or q.get("source_material_object_ref") is not None or q.get("not_acquired_durable_motive") is not True):continue
+        ident=stable_id("end_trial",{"actor":actor,"clock":clock,"possible_end":q["possible_end_ref"],
+                                   "operation":q["operation"],"functional_bridge":None})
+        if q.get("trial_id")!=ident:continue
+        if all([x for x in roster if type(x) is dict and x.get("trial_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+    return out
+
 
 def rich_candidate(kind,q,v,packet=None):
     if kind in CARE_CONSTRUCTS:return care_candidate(kind,q,packet)
@@ -2568,9 +2592,12 @@ class ConditionalPolicy:
                         return {"task":task,"action":"ORIENT",native:rows[0]["attention_id"]}
                     rows=[o for o in packet.get(pool,[])
                           if o.get("operation")==action and subset(o,rule["option_match"])]
-                    if rule.get("ordinary_course_trial") is True:
-                        rows=current_ordinary_course_trials(packet,actor,rows)
-                        self.routes["checkpoint_ordinary_course_trial_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if pool=="possible_end_trials":
+                        rows=[q for q in rows if "ordinary_course_basis_ref" not in q
+                              or current_ordinary_course_trials(packet,actor,[q])==[q]]
+                        if rule.get("ordinary_course_trial") is True:
+                            rows=current_ordinary_course_trials(packet,actor,rows)
+                            self.routes["checkpoint_ordinary_course_trial_"+("matched" if len(rows)==1 else "unmet")]+=1
                     matches=relational_current_selectors(rule)
                     if matches:
                         for m in matches:check_relational_current(rule,m)
