@@ -79,13 +79,18 @@ class JoinedOrdinaryCourse(unittest.TestCase):
             if ends:
                 end=ends[0];basis=end['ordinary_course_end_basis'];w=rt.ledger.world()[1]
                 self.assertTrue(ordinary_course_world_standing(w,actor,basis))
-                for mode in ('practice','episode','period','allocation','dose','relation'):
+                for mode in ('practice','episode','period','allocation','dose','relation','registry','reserve'):
                     a=copy.deepcopy(actor);z=copy.deepcopy(w)
                     if mode=='practice':a['practice_exposures']=[q for q in a['practice_exposures'] if q['id']!=basis['source']['practice_ref']]
                     elif mode=='episode':a['lived_genesis_episodes']=[q for q in a['lived_genesis_episodes'] if q['id']!=basis['focal_episode_ref']]
                     elif mode=='period':z['historical_periods']=[q for q in z['historical_periods'] if q['id']!=basis['source']['period_ref']]
                     elif mode=='allocation':z['historical_time_allocations']=[]
                     elif mode=='dose':next(q for q in z['historical_periods'] if q['id']==basis['source']['period_ref'])['supported_practice_doses']=[]
+                    elif mode=='registry':z['routine_source_registry']={}
+                    elif mode=='reserve':
+                        p=next(q for q in z['historical_periods'] if q['id']==basis['source']['period_ref'])
+                        al=next(q for q in z['historical_time_allocations'] if q['id']==p['qualified_material_time_allocation_ref'])
+                        al['simultaneous_body_reserve_claims']=[]
                     else:next(q for q in a['possible_ends'] if q['id']==end['id'])['possible_means']=['SING']
                     q=next(q for q in projected_ordinary_course_ends(z,a) if q['id']==end['id'])
                     self.assertTrue(q['ordinary_course_source_unavailable'],mode)

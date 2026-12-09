@@ -379,6 +379,54 @@ def qualified_actor_period_practice_refs(world,actor,period_ref,*,location=None)
     return sorted(set(out))
 
 
+def _qualified_personal_aggregate_care(world,actor,row):
+    start=row['start_clock'];end=row['end_clock']
+    own_care={x['ref']:x['role'] for x in row['material_effects']
+        if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
+    actual={}
+    for owner in ('reproductive_labor_periods','material_provisioning_periods'):
+        for q in world.get(owner,[]):
+            if q.get('id') in own_care:actual.setdefault(q['id'],[]).append(q)
+    care_exposures=[]
+    records=actor.get('undergone_care_periods',[])
+    by_ref={}
+    for q in records:
+        if type(q) is dict and q.get('world_period_ref') in own_care:
+            by_ref.setdefault(q['world_period_ref'],[]).append(q)
+    for ref,matches in by_ref.items():
+        if len(matches)!=1 or len(actual.get(ref,[]))!=1:continue
+        q=matches[0]
+        e=actual[ref][0];provision=own_care[ref]=='PROVISION_RECEIVED'
+        prefix='undergone_provision_period' if provision else 'undergone_care_period'
+        kind='MODELED_BODILY_PROVISIONING' if provision else 'MODELED_BODILY_CO_REGULATION'
+        producer_grade=('SOURCEFREE_QUALIFIED_MATERIAL_PROVISIONING' if provision
+                        else 'SOURCEFREE_QUALIFIED_AGGREGATE_CARE')
+        effect=e['actual_recipient_nutrition_gain'] if provision else e['recipient_comfort_effect_model']
+        field='aggregate_modeled_nutrition_gain' if provision else 'aggregate_modeled_bodily_relief'
+        expected=effect if provision else round(effect,5)
+        hours=e['modeled_labor_hours'] if provision else round(e['modeled_labor_hours'],3)
+        if (q.get('id')!=stable_id(prefix,{'actor':actor['id'],'world_ref':ref})
+                or q.get('actor')!=actor['id'] or q.get('from_clock')!=start or q.get('through_clock')!=end
+                or q.get('source_ref')!=e['source_ref'] or q.get('caregiver_ref')!=e['giver']
+                or e.get('recipient')!=actor['id'] or e.get('grade')!=producer_grade
+                or q.get('location')!=row['location'] or q.get('location')!=e.get('location' if provision else 'site')
+                or q.get('historical_exposure_kind')!=kind or q.get('grade')!=GRADE
+                or type(q.get('aggregate_modeled_care_hours')) not in (int,float)
+                or type(q.get(field)) not in (int,float)
+                or q.get('aggregate_modeled_care_hours')!=hours or q.get(field)!=expected
+                or not math.isfinite(hours) or not math.isfinite(expected)
+                or expected<=0 or hours<=0
+                or q.get('actor_identified_source_of_relief')!='NOT_ESTABLISHED'
+                or q.get('caregiver_consent_at_individual_unrendered_times')!='NOT_PROVED'
+                or q.get('attachment_or_trust')!='NOT_ESTABLISHED'
+                or q.get('conscious_memories_of_each_episode')!='NOT_GENERATED'):
+            continue
+        care_exposures.append({'receipt_ref':q['id'],'historical_exposure_kind':kind,
+            'from_clock':start,'through_clock':end,'aggregate_modeled_care_hours':hours,
+            field:expected,'not_identified_giver_or_observed_individual_event':True})
+    return sorted(care_exposures,key=lambda q:q['receipt_ref'])
+
+
 def actor_local_period_basis(world,actor,period_ref):
     """Narrow formation proposal input, not an actor-facing autobiography.
 
@@ -390,38 +438,116 @@ def actor_local_period_basis(world,actor,period_ref):
     row=resolve_actor_period_course(world,period_ref,actor['id'])
     if row is None:return None
     start=row['start_clock'];end=row['end_clock']
-    own_care={x['ref']:x['role'] for x in row['material_effects']
-        if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
-    actual={}
-    for owner in ('reproductive_labor_periods','material_provisioning_periods'):
-        for q in world.get(owner,[]):
-            if q.get('id') in own_care:actual[q['id']]=q
-    care=[]
-    for q in actor.get('undergone_care_periods',[]):
-        ref=q.get('world_period_ref')
-        if ref not in own_care:continue
-        e=actual[ref];provision=own_care[ref]=='PROVISION_RECEIVED'
-        prefix='undergone_provision_period' if provision else 'undergone_care_period'
-        kind='MODELED_BODILY_PROVISIONING' if provision else 'MODELED_BODILY_CO_REGULATION'
-        effect=e['actual_recipient_nutrition_gain'] if provision else e['recipient_comfort_effect_model']
-        field='aggregate_modeled_nutrition_gain' if provision else 'aggregate_modeled_bodily_relief'
-        expected=effect if provision else round(effect,5)
-        if (q.get('id')!=stable_id(prefix,{'actor':actor['id'],'world_ref':ref})
-                or q.get('actor')!=actor['id'] or q.get('from_clock')!=start or q.get('through_clock')!=end
-                or q.get('source_ref')!=e['source_ref'] or q.get('caregiver_ref')!=e['giver']
-                or q.get('historical_exposure_kind')!=kind or q.get('grade')!=GRADE
-                or q.get('aggregate_modeled_care_hours')!=(e['modeled_labor_hours'] if provision else round(e['modeled_labor_hours'],3))
-                or q.get(field)!=expected or effect<=0 or e['modeled_labor_hours']<=0
-                or q.get('actor_identified_source_of_relief')!='NOT_ESTABLISHED'):
-            continue
-        care.append(q['id'])
+    care_exposures=_qualified_personal_aggregate_care(world,actor,row)
+    care=[q['receipt_ref'] for q in care_exposures]
     acquired=qualified_actor_period_practice_refs(world,actor,period_ref,location=row['location'])
     return {'actor':actor['id'],'period_ref':period_ref,'course_ref':row['id'],
         'start_clock':start,'end_clock':end,'own_modeled_bodily_boundaries':
             {'before':row['body_before'],'after':row['body_after']},
         'qualified_personal_aggregate_receipt_refs':sorted(set(care+acquired)),
+        'qualified_personal_aggregate_care':care_exposures,
         'not_observed_daily_episodes_or_causal_recognition':True,
         'no_automatic_formation':True,'grade':GRADE}
+
+
+def world_qualified_aggregate_care_refs(world,actor,refs):
+    """Bounded join to independent material producers, including pre-H114 history."""
+    wanted=set(refs)
+    if not wanted:return set()
+    rows=[q for q in actor.get('undergone_care_periods',[])
+          if type(q) is dict and q.get('id') in wanted]
+    relevant={q.get('world_period_ref') for q in rows if type(q.get('world_period_ref')) is str}
+    if not relevant:return set()
+    allocations={}
+    for a in world.get('historical_time_allocations',[]):
+        allocations.setdefault(a.get('id'),[]).append(a)
+    out=set();seen=set()
+    for p in world.get('historical_periods',[]):
+        own_refs=relevant&set(p.get('care_period_refs',[])+p.get('material_feeding_period_refs',[]))
+        if not own_refs:continue
+        if seen&own_refs:raise ValueError('LIVED_CARE_SOURCE_AMBIGUOUS_PERIOD')
+        seen|=own_refs
+        allocation=allocations.get(p.get('qualified_material_time_allocation_ref'),[])
+        if len(allocation)!=1:raise ValueError('LIVED_CARE_SOURCE_MISSING_ALLOCATION')
+        a=allocation[0]
+        if (a['start_clock'],a['end_clock'])!=(p['start'],p['end']):
+            raise ValueError('LIVED_CARE_SOURCE_ALLOCATION_INTERVAL_MISMATCH')
+        local=resolve_actor_period_course(world,p['id'],actor['id'])
+        if local is not None:
+            out.update(q['receipt_ref'] for q in _qualified_personal_aggregate_care(world,actor,local))
+        else:
+            # No synthetic actor-addressed course or body boundaries.
+            effects=_period_effect_rows(world,p,a,actor['id'])
+            for loc in {q.get('location') for q in rows
+                        if q.get('world_period_ref') in own_refs and type(q.get('location')) is str}:
+                if loc not in world['sites']:continue
+                out.update(q['receipt_ref'] for q in _qualified_personal_aggregate_care(world,actor,{
+                    'start_clock':p['start'],'end_clock':p['end'],'location':loc,'material_effects':effects}))
+    return out&wanted
+
+
+def aggregate_orientation_world_standing(world,actor,orientation):
+    """A derived read of an admitted aggregate-based orientation, not its writer.
+
+    High-resolution-only orientations retain their incumbent qualification.
+    Never infer a new orientation, erase a historical record or transfer a
+    caregiver's recognition from the producer's objective receipt.
+    """
+    refs=orientation.get('source_care_period_refs',[])
+    if type(refs) is not list:return False
+    if not refs:return True
+    lived=orientation.get('source_lived_care_event_refs',[])
+    origin=orientation.get('origin_event_clock');partner=orientation.get('caregiver_ref')
+    if (any(type(x) is not str or not x for x in refs) or len(refs)!=len(set(refs))
+            or type(lived) is not list or any(type(x) is not str for x in lived)
+            or orientation.get('actor')!=actor.get('id') or type(partner) is not str
+            or type(origin) is not int or not 0<=origin<=world['clock']
+            or orientation.get('id')!=stable_id('acquired_coregulation',{
+                'actor':actor['id'],'partner':partner,'event':orientation.get('origin_event'),
+                'periods':refs,'lived_events':lived,'cue':orientation.get('current_perceived_cue_ref')})):
+        return False
+    for ref in refs:
+        rows=[q for q in actor.get('undergone_care_periods',[]) if q.get('id')==ref]
+        if (len(rows)!=1 or rows[0].get('caregiver_ref')!=partner
+                or type(rows[0].get('through_clock')) is not int or rows[0]['through_clock']>origin):return False
+    try:return world_qualified_aggregate_care_refs(world,actor,refs)==set(refs)
+    except (KeyError,ValueError,TypeError):return False
+
+
+def projected_regulation_orientations(world,actor):
+    """Keep raw history; withhold unqualified aggregate-dependent recruitment."""
+    return [copy(q) for q in actor.get('co_regulation_orientations',[])
+            if aggregate_orientation_world_standing(world,actor,q)]
+
+
+def qualify_regulation_genesis_sources(world,actor,care,plural):
+    refs=[ref for q in care for ref in q['source_care_period_refs']]
+    refs.extend(ref for q in plural for ref in q['aggregate_care_refs'])
+    supported=world_qualified_aggregate_care_refs(world,actor,refs)
+    own=[]
+    for q in care:
+        kept=[ref for ref in q['source_care_period_refs'] if ref in supported]
+        if kept:own.append({**q,'source_care_period_refs':kept})
+    combined=[]
+    for q in plural:
+        kept=[ref for ref in q['aggregate_care_refs'] if ref in supported]
+        if kept or q['high_resolution_care_refs']:
+            combined.append({**q,'aggregate_care_refs':kept})
+    return own,combined
+
+
+def require_regulation_admission_sources(world,actor,candidates):
+    for q in candidates:
+        if q.get('kind') in ('REVISE_CO_REGULATION_ORIENTATION','REOPEN_CO_REGULATION_ORIENTATION'):
+            rows=[o for o in actor.get('co_regulation_orientations',[]) if o.get('id')==q.get('orientation_ref')]
+            if len(rows)==1 and not aggregate_orientation_world_standing(world,actor,rows[0]):
+                raise ValueError('LIVED_CARE_ORIENTATION_SOURCE_UNAVAILABLE')
+        if q.get('kind')!='ACQUIRE_CO_REGULATION_ORIENTATION':continue
+        refs=q.get('period_refs',[])
+        if type(refs) is not list or any(type(x) is not str for x in refs):
+            raise ValueError('LIVED_CARE_ADMISSION_INVALID_REFS')
+        if world_qualified_aggregate_care_refs(world,actor,refs)!=set(refs):
+            raise ValueError('LIVED_CARE_ADMISSION_UNQUALIFIED_WORLD_SOURCE')
 
 
 def _own_detailed_course_receipt(actor,event,world):
@@ -448,14 +574,23 @@ def _own_detailed_course_receipt(actor,event,world):
         raise ValueError('LIVED_COURSE_DETAILED_PATH_DIVERGENCE')
     if any(c.get('private_to') not in (None,aid) for c in signs):
         raise ValueError('LIVED_COURSE_FOREIGN_PRIVATE_SIGN')
-    own=q.get('own_action');felt=q.get('felt_enactment')
-    # Runtime distinguishes an actually undergone material effect from an
-    # independently attempted action. Receiving care is never attempting care.
-    received=own if own in ('RECEIVED_CARE','RECEIVED_FEEDING') else None
-    if received is not None:
-        if q.get('participated') is not True or felt is not None or q.get('felt_effect')!='SOMATIC_CARE_CANDIDATE':
-            raise ValueError('LIVED_COURSE_DETAILED_RECEIVED_EFFECT_MISMATCH')
-        own=None
+    own=q.get('own_action');felt=q.get('felt_enactment');received=None
+    # Existing runtime uses two received-effect markers in own_action. They
+    # are a child's own lived receipt, not an attempt by that child.
+    if own in ('RECEIVED_CARE','RECEIVED_FEEDING'):
+        actual=payload.get('actual',{})
+        op,field,history=(('CARE','social_reproductive_labor_ref','social_reproductive_labor')
+            if own=='RECEIVED_CARE' else ('FEED','material_feeding_ref','material_feeding_events'))
+        material_ref=actual.get(field)
+        matches=[x for x in world.get(history,[]) if x.get('id')==material_ref and material_ref is not None
+            and x.get('recipient')==aid and x.get('giver')==actual.get('actor')
+            and x.get('site')==q['location'] and x.get('clock')==clock]
+        if (q.get('participated') is not True or felt is not None or q.get('own_practical_selection') is not None
+                or q.get('status')!='OBSERVED' or q.get('felt_effect')!='SOMATIC_CARE_CANDIDATE'
+                or actual.get('action')!=op or actual.get('target')!=aid or actual.get('status')!='PERFORMED'
+                or actual.get('actor')==aid or len(matches)!=1):
+            raise ValueError('LIVED_COURSE_RECEIVED_EFFECT_MISMATCH')
+        received=own;own=None
     if own is not None and (q.get('participated') is not True or not isinstance(felt,dict)
             or felt.get('attempted_operation')!=own or felt.get('objective_result_not_inferred') is not True):
         raise ValueError('LIVED_COURSE_DETAILED_OWN_ACT_MISMATCH')
@@ -476,7 +611,15 @@ def _own_detailed_course_receipt(actor,event,world):
         'felt_effect_not_objective_cause':q.get('felt_effect'),
         'received_sign_refs':refs,
         'received_sign_sources':[{'ref':c['id'],'kind':c.get('kind'),
-            'source_actor':c.get('source_actor'),'modality':c.get('modality')} for c in signs],
+            'source_actor':c.get('source_actor'),'modality':c.get('modality'),
+            **({'received_material_change':{
+                'object_ref_as_received':c['material_object_ref'],
+                'act_ref_as_received':c['ordinary_object_act_ref'],
+                'surface_as_received':copy(c['material_surface_features'])}}
+               if c.get('kind')=='performed_turn_object' and c.get('modality')=='visual'
+               and type(c.get('material_object_ref')) is str
+               and type(c.get('ordinary_object_act_ref')) is str
+               and type(c.get('material_surface_features')) is dict else {})} for c in signs],
         'participated':q['participated'],
         'lived_episode_ref':episodes[0]['id'] if episodes else None,
         'own_independent_selection_receipt':bool(q.get('own_practical_selection')),
@@ -534,6 +677,7 @@ def read_actor_lived_course(ledger,actor_id,start_clock,end_clock,*,world_id='w1
                             'ledger_event_ref':event['id'],'period_ref':ref,'course_ref':local['course_ref'],
                             'own_bodily_boundaries_analyst_only':local['own_modeled_bodily_boundaries'],
                             'qualified_personal_aggregate_receipt_refs':local['qualified_personal_aggregate_receipt_refs'],
+                            'qualified_personal_aggregate_care':local['qualified_personal_aggregate_care'],
                             'not_daily_occurrences_or_automatic_formation':True})
             elif (event['kind']=='ACTOR_LIFE_TRANSITION' and clock<=end_clock
                     and entrance is not None and clock>entrance):
@@ -715,7 +859,7 @@ def passage(world,actors,days,processes=None):
         record['id']=stable_id('supported_period_practice',record)
         if effective_fraction>0:
             effective={**process,'provisional_exposure_fraction':effective_fraction}
-            receipt=conserve_compressed_practice(actors[process['actor']],effective,start,days)
+            receipt=conserve_compressed_practice(actors[process['actor']],effective,start,days,world=world)
             if receipt and not receipt.get('already_recorded'):
                 receipt['source_qualified_exposure_fraction']=source_fraction
                 receipt['supported_exposure_fraction']=effective_fraction

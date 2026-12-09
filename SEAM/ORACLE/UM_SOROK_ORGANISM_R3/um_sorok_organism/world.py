@@ -376,6 +376,16 @@ def project_recursive_actor_sign(world, actor, cue, location):
     if environment is not None and ((cue.get('modality')=='visual' and environment['light']!='lit')
             or (cue.get('modality')=='auditory' and environment['sound_path']!='audible')):
         return None
+    if cue.get('kind')=='ordinary_material_sound':
+        # Raw objective source only. Existing ambient access projects the
+        # physical sound once, without participant/object/policy identities.
+        return None
+    if 'material_sound_cue_ref' in cue:
+        from .ambient_sensory import qualified_material_sound_orientation_sign
+        if not qualified_material_sound_orientation_sign(world,actor,cue,location):return None
+    if 'ordinary_surface_object_ref' in cue or 'ordinary_surface_features' in cue:
+        from .ambient_sensory import qualified_surface_orientation_sign
+        if not qualified_surface_orientation_sign(world,actor,cue,location):return None
     if cue.get('kind')=='care_bodily_contact':
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
@@ -963,6 +973,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         occasion_receipt=settle_occasion(world,actors,attempt,loc)
         status=occasion_receipt['status'];output=occasion_receipt['outcome']
         inspected_material_object=occasion_receipt.get('inspected_object')
+        ordinary_object_act=occasion_receipt.get('ordinary_object_act')
+        if ordinary_object_act is not None:output=ordinary_object_act['outcome']
     elif attempt.action=='USE_BODILY_SUPPORT':
         from .bodily_vulnerability import settle_own_support
         bodily_support_receipt=settle_own_support(world,actors,attempt,loc)
@@ -1638,7 +1650,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                         inspected_material_object['id']
                         if inspected_material_object else None),
                    'co_present_not_verified_witnessing':True}
-    if oriented_ambient is not None and status=='PERFORMED':event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+    if oriented_ambient is not None and status=='PERFORMED':
+        event_summary['ambient_feature_ref']=oriented_ambient['ambient_feature_ref']
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            event_summary['ordinary_surface_object_ref']=oriented_ambient['ordinary_surface_object_ref']
+        if 'material_sound_cue_ref' in oriented_ambient:
+            event_summary['oriented_material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     if dependent_care_receipt is not None and status=='PERFORMED':
         event_summary['dependent_care_receipt_ref']=dependent_care_receipt['receipt_ref']
         if dependent_care_receipt.get('offer_cue_ref'):event_summary['dependent_care_offer_cue_ref']=dependent_care_receipt['offer_cue_ref']
@@ -1653,6 +1670,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     if mobility_ref is not None:event_summary['ordinary_mobility_ref']=mobility_ref
     if ordinary_object_act is not None and status=='PERFORMED':
         event_summary['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
+        if occasion_receipt is not None:
+            event_summary['ordinary_occasion_request_ref']=attempt.object_ref
+            event_summary['object_ref']=ordinary_object_act['receipt']['object_ref']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
@@ -1793,6 +1813,12 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         from .bodily_care_contact import retain_direct_contact
         contact_ref=retain_direct_contact(world,event_summary,loc)
         if contact_ref:event_summary['care_contact_cue_ref']=contact_ref
+    if ordinary_object_act is not None and status=='PERFORMED':
+        from .material_objects import emit_ordinary_material_sound
+        obj=world['material_objects'][ordinary_object_act['receipt']['object_ref']]
+        acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
+        if acoustic is not None:
+            event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
@@ -1851,6 +1877,11 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             threshold=oriented_ambient['threshold'],description=oriented_ambient['ambient_quality'])
         sign.update(ambient_feature_ref=oriented_ambient['ambient_feature_ref'],ambient_quality=oriented_ambient['ambient_quality'],
                     not_lexical_comprehension_or_subjective_value=True)
+        if 'ordinary_surface_object_ref' in oriented_ambient:
+            sign.update(ordinary_surface_object_ref=oriented_ambient['ordinary_surface_object_ref'],
+                ordinary_surface_features=copy(oriented_ambient['ordinary_surface_features']))
+        if 'material_sound_cue_ref' in oriented_ambient:
+            sign['material_sound_cue_ref']=oriented_ambient['material_sound_cue_ref']
     elif inspected_material_object is not None:
         # The actor sees apparent condition, not title, production class,
         # source labor, all past repairs or another person's private meaning.
@@ -1952,7 +1983,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['description']=CADENCES[cadence]
             sign['tags'].append('vocal_cadence:'+cadence.lower())
     if ordinary_object_act is not None and status=='PERFORMED':
-        sign['material_object_ref']=attempt.object_ref
+        sign['material_object_ref']=ordinary_object_act['receipt']['object_ref']
         sign['ordinary_object_act_ref']=ordinary_object_act['receipt']['id']
         features=ordinary_glance_features(ordinary_object_act['visible_features'])
         sign['material_surface_features']=features

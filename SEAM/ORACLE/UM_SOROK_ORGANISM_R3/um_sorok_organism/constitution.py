@@ -56,6 +56,7 @@ from .labor_dependency import (
 def materialize(actor,world):
     from .ordinary_course_formation import projected_ordinary_course_ends
     from .historical_formation import aggregate_practice_world_refs
+    from .ordinary_life import projected_regulation_orientations
     world_refs=aggregate_practice_world_refs(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs}
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
@@ -78,7 +79,7 @@ def materialize(actor,world):
         practice_exposures=copy(actor.get('practice_exposures',[])),
         qualified_aggregate_practice_world_refs=world_refs,
         undergone_care_periods=copy(actor.get('undergone_care_periods',[])),
-        co_regulation_orientations=copy(actor.get('co_regulation_orientations',[])),
+        co_regulation_orientations=projected_regulation_orientations(world,actor),
         experienced_care_events=copy(actor.get('experienced_care_events',[])),
         performed_feeding_events=copy(actor.get('performed_feeding_events',[])),
         institutional_expectations=copy(actor.get('institutional_expectations',[])),

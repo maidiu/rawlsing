@@ -40,19 +40,19 @@ def _unique_text(xs,allowed=None):
 
 def _site(world,key,row,adult_ids):
     from .world import _site_environment_contract
+    from .ambient_sensory import SURFACE_ORIENTATION_POLICY
     from .ordinary_life import LIVED_COURSE_POLICY
     if (type(row) is not dict or set(row)!={'source_ref','historical_premise','opening'}
             or not _text(row['source_ref']) or not _text(row['historical_premise'],1000)
             or type(row['opening']) is not dict or not {'food','stock','access'}<=set(row['opening'])<=SITE_FIELDS):
         raise ValueError('ORIGINARY_SITE_UNQUALIFIED')
     q=copy(row['opening'])
-    if q.get('ordinary_surface_orientation') is not None:
-        raise ValueError('ORIGINARY_SURFACE_ORIENTATION_OWNER_NOT_RECEIVED')
     if (not all(_quantity(q[k]) for k in ('food','stock')) or q['access'] not in ('public','controlled')
             or not _unique_text(q.get('admitted',[]),adult_ids)
             or ('shared_household_food' in q and type(q['shared_household_food']) is not bool)
             or any(not _quantity(q[k]) for k in ('mutual_aid_food','food_price') if k in q)
             or ('ordinary_surfaces' in q and (not q['ordinary_surfaces'] or not _unique_text(q['ordinary_surfaces'])))
+            or q.get('ordinary_surface_orientation') not in (None,SURFACE_ORIENTATION_POLICY)
             or q.get('ordinary_lived_course') not in (None,LIVED_COURSE_POLICY)
             or ('provisioning_rule' in q and q['provisioning_rule']!='PROPORTIONAL_DECLARED_CLAIMS_R1')):
         raise ValueError('ORIGINARY_SITE_INVALID_OPENING')
@@ -132,11 +132,9 @@ def prepare_originary_world(world_id,spec,adult_ids):
                 or not _unique_text(obj['ordinary_handling'].get('participants'),adult_ids)):
             raise ValueError('ORIGINARY_OBJECT_UNQUALIFIED')
     world['material_objects']=copy(objects)
-    from .material_objects import ordinary_object_state,ordinary_layout
+    from .material_objects import ordinary_object_state,ordinary_sound_contract,ordinary_layout
     for obj in world['material_objects'].values():
-        if 'ordinary_sound' in obj:
-            raise ValueError('ORIGINARY_SOUND_OWNER_NOT_RECEIVED')
-        ordinary_object_state(world,obj)
+        ordinary_object_state(world,obj);ordinary_sound_contract(obj)
     ordinary_layout(world)
     notices=spec.get('public_notices',[])
     if type(notices) is not list or len(notices)>128:raise ValueError('ORIGINARY_NOTICES_UNQUALIFIED')

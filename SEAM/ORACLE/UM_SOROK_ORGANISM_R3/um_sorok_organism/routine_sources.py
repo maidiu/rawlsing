@@ -495,6 +495,14 @@ def live_routine_situational_reason(world,actors,process):
     project=matches[0]
     if project.get('status','active')!='active' or op not in project.get('means',[]):
         return 'PARTICULAR_PROJECT_NO_LONGER_RECRUITS_OPERATION'
+    # Typed source standing, including an earlier aggregate, is not a
+    # permanent permit for an otherwise invalid current routine.
+    ends=[e for e in a.get('possible_ends',[]) if e.get('id')==project.get('possible_end_ref')]
+    if ((project.get('takeup_evidence') or {}).get('ordinary_course_takeup_basis') is not None
+            or any(e.get('ordinary_course_end_basis') is not None for e in ends)):
+        from .ordinary_course_formation import ordinary_project_world_available
+        if not ordinary_project_world_available(world,a,project,process['location'],world['clock']):
+            return 'PARTICULAR_ORDINARY_PROJECT_SOURCE_UNAVAILABLE' 
     receipts=[x for x in project.get('recurrent_routines',[]) if x.get('id')==row['id']]
     if (len(receipts)!=1 or receipts[0]['through_clock']!=row['through_clock']
             or receipts[0]['basis']['admission_event_ref']!=row['admission_event_ref']):

@@ -400,6 +400,8 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
     result=[]
     for p in constitution.projects:
         if p.get('status','active')!='active': continue
+        from .ordinary_course_formation import ordinary_course_project_available
+        if not ordinary_course_project_available(constitution,p,encounter):continue
         undertaking=p.get('historical_undertaking_basis') or {}
         source_form=constitution.forms.get(undertaking.get('form_ref'),{})
         formation=source_form.get('historical_formation') or {}

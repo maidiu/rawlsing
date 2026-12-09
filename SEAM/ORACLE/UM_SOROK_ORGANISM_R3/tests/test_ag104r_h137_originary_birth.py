@@ -12,18 +12,28 @@ from um_sorok_organism.semantics import HeuristicSemanticProvider,CallbackLLMPro
 from um_sorok_organism.historical_parent_bridge import BIRTH_BODY_MODEL_POLICY,BIRTH_CARE_MODEL_POLICY
 from um_sorok_organism.ordinary_mobility import _authority
 from um_sorok_organism.originary_world import SEAL_ID
+from um_sorok_organism.ambient_sensory import SURFACE_ORIENTATION_POLICY,actor_ambient_access
+from um_sorok_organism.material_objects import ORDINARY_SOUND_POLICY
+from um_sorok_organism.world import project_recursive_actor_sign
 from test_h137_originary_world import setting
 from test_existing_family_continuity_r62 import packet,pathway
 
 class OriginaryBirth(unittest.TestCase):
-    def arm(self,db,mode):
+    def arm(self,db,mode,sensory=None):
         calls=[];packets=[];fallback=HeuristicSemanticProvider();phase={'father_memory':True,'child_response':False}
         def cb(task,p):
             if task=='adult_constructor':calls.append(p['actor_id']);return fallback.propose(task,p)
             if task=='family_pathway_selection':
                 self.assertNotIn('private-garden-memory',str(p));return {'task':task,'pathway_id':'retained'}
             if task=='actor_attempt':
-                if p['actor']['id']=='nadia':packets.append(deepcopy(p));return {'task':task,'action':'SIGNAL'}
+                if p['actor']['id']=='nadia':
+                    packets.append(deepcopy(p))
+                    if phase.get('orientation'):
+                        rows=[q for q in p['practical_options'] if q['operation']=='ORIENT' and q.get('modality')==phase['orientation']]
+                        self.assertEqual(len(rows),1)
+                        if sensory=='orient':return {'task':task,'practical_option_id':rows[0]['option_id']}
+                        return {'task':task,'action':'WAIT'}
+                    return {'task':task,'action':'SIGNAL'}
                 if phase['child_response'] and p['actor']['id']=='nurse' and mode=='care':
                     self.assertIn('CARE',[q['action'] for q in p['options']]);return {'task':task,'action':'CARE'}
                 return {'task':task,'action':'WAIT'}
@@ -38,6 +48,9 @@ class OriginaryBirth(unittest.TestCase):
         svc=ValidatingSemanticService(CallbackLLMProvider(cb));r=ConstitutiveRuntime(str(db),semantic=svc)
         try:
             spec=setting();spec['sites']['home']['opening']['food']=0 if mode=='poor' else 2
+            if sensory:
+                spec['sites']['garden']['opening']['ordinary_surface_orientation']=SURFACE_ORIENTATION_POLICY
+                spec['ordinary_objects']['tile']['ordinary_sound']={'policy':ORDINARY_SOUND_POLICY,'source_ref':'garden-tile-rattle','operations':{'TURN_OBJECT':{'quality':'wooden rattle','threshold':.2,'lasting_ticks':1}}}
             spec['ordinary_route_network']['edges'].append({'id':'care-road','origin':'workshop','destination':'garden','first_clock':0,'last_clock':40,'modes':['ACTOR']})
             r.initialize_antecedent_adult('mother','Mother',packet('mother'),other_adults=[('father','Father',packet('father')),('nurse','Nurse',packet('nurse'))],originary_material_setting=spec)
             self.assertEqual(calls,['mother','father','nurse']);w=r.ledger.world()[1]
@@ -65,6 +78,27 @@ class OriginaryBirth(unittest.TestCase):
             ctx=w['family_genesis']['birth']['gestational_context'];self.assertEqual(ctx['covered_clock_units'],4);self.assertEqual(ctx['unknown_clock_units'],0);self.assertEqual(ctx['model_status'],'APPLIED_DECLARED_SOURCEFREE_ENDPOINT_APPROXIMATION')
             baseline=newborn('nadia','Nadia','garden');baseline['body']['nutrition']=child['body']['nutrition'];self.assertEqual(child,baseline)
             self.assertIn('private-garden-memory',str(people['father']['memories']));self.assertNotIn('private-garden-memory',str(child))
+            if sensory:
+                def access(key):
+                    ww=r.ledger.world()[1];aa=r.ledger.actor('nadia')[1]
+                    return [q for q in actor_ambient_access(ww,aa,'garden') if key in q]
+                blue,=access('ordinary_surface_object_ref');self.assertEqual(blue['ordinary_surface_features']['hue'],'blue')
+                self.assertEqual(access('material_sound_cue_ref'),[])
+                phase['orientation']='visual';step=r.step('nadia');self.assertEqual(step['status'],'PERFORMED');self.assertEqual(step['attempt'],'ORIENT' if sensory=='orient' else 'WAIT')
+                ww=r.ledger.world()[1];aa=r.ledger.actor('nadia')[1]
+                seen=[q for q in ww['cues'] if q.get('source_actor')=='nadia' and q.get('kind')=='performed_orient']
+                self.assertEqual(len(seen),int(sensory=='orient'))
+                if seen:self.assertIsNotNone(project_recursive_actor_sign(ww,aa,seen[-1],'garden'))
+                self.assertEqual(r.step('father',requested_action='TURN_OBJECT',object_ref='tile')['status'],'PERFORMED')
+                red,=access('ordinary_surface_object_ref');self.assertEqual(red['ordinary_surface_features']['hue'],'red');self.assertNotEqual(red['ambient_feature_ref'],blue['ambient_feature_ref'])
+                sound,=access('material_sound_cue_ref');self.assertIsNone(sound['source_actor']);self.assertNotIn('material_sound_object_ref',sound)
+                phase['orientation']='auditory';step=r.step('nadia');self.assertEqual(step['status'],'PERFORMED');self.assertEqual(step['attempt'],'ORIENT' if sensory=='orient' else 'WAIT')
+                phase.pop('orientation');ww=r.ledger.world()[1];aa=r.ledger.actor('nadia')[1]
+                heard=[q for q in ww['cues'] if q.get('source_actor')=='nadia' and q.get('kind')=='performed_orient' and q.get('material_sound_cue_ref')==sound['material_sound_cue_ref']]
+                self.assertEqual(len(heard),int(sensory=='orient'))
+                if heard:self.assertIsNotNone(project_recursive_actor_sign(ww,aa,heard[-1],'garden'))
+                self.assertFalse(aa['forms']);self.assertFalse(aa['possible_ends']);self.assertEqual(aa['body']['language'],0.)
+                print('originary sensory',sensory,len(seen),len(heard),flush=True)
             self.assertEqual(r.ledger.actor('nurse')[1]['location'],'workshop');self.assertFalse(child['experienced_care_events'])
             self.assertEqual(r.step('nurse',requested_action='MOVE',object_ref='garden')['status'],'PERFORMED');phase['child_response']=True
             x=r.step('nadia',requested_action='SIGNAL',target='nurse');print('originary',mode,meal['status'],child['body']['nutrition'],x['status'],x.get('coactor'))
@@ -79,7 +113,10 @@ class OriginaryBirth(unittest.TestCase):
         with TemporaryDirectory() as d:
             vals={m:self.arm(Path(d)/m,m) for m in ('care','poor','wait','absent')}
             self.assertLess(vals['poor'],vals['care']);self.assertEqual(vals['care'],vals['wait']);self.assertIsNone(vals['absent'])
-    def test_unreceived_owners_refused_before_model_or_genesis(self):
+    def test_actual_birth_into_sensory_world_independent_orientation_or_abstention(self):
+        with TemporaryDirectory() as d:
+            self.assertEqual(self.arm(Path(d)/"orient","care","orient"),self.arm(Path(d)/"abstain","care","abstain"))
+    def test_invalid_sensory_contracts_refused_before_model_or_genesis(self):
         calls=[];fb=HeuristicSemanticProvider()
         def cb(task,p):calls.append(task);return fb.propose(task,p)
         svc=ValidatingSemanticService(CallbackLLMProvider(cb))
@@ -89,8 +126,8 @@ class OriginaryBirth(unittest.TestCase):
                 try:
                     s=setting()
                     if mode=='sound':s['ordinary_objects']['tile']['ordinary_sound']={'policy':'unreceived'}
-                    else:s['sites']['garden']['opening']['ordinary_surface_orientation']='SOURCEFREE_VISIBLE_SURFACE_ORIENTATION_R1'
-                    with self.assertRaisesRegex(ValueError,'OWNER_NOT_RECEIVED'):
+                    else:s['sites']['garden']['opening']['ordinary_surface_orientation']='UNQUALIFIED_POLICY'
+                    with self.assertRaisesRegex(ValueError,'INVALID_ORDINARY_SOUND_CONTRACT|ORIGINARY_SITE_INVALID_OPENING'):
                         r.initialize_antecedent_adult('mother','Mother',packet('mother'),other_adults=[('father','Father',packet('father')),('nurse','Nurse',packet('nurse'))],originary_material_setting=s)
                     self.assertEqual(calls,[]);self.assertEqual(r.ledger.actors(),{});self.assertEqual(r.ledger.events(),[])
                     with self.assertRaises(Missing):r.ledger.world()

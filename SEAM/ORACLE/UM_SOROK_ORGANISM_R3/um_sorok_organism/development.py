@@ -887,7 +887,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                     and p.get('ordinary_course_takeup_basis')==course_takeup
                     and p.get('later_perceived_cue_ref')==c.get('later_perceived_cue_ref')
                     and p.get('means')==c.get('means')]
-                if course_takeup is None or c.get('ordinary_course_takeup_basis')!=course_takeup or len(matches)!=1:
+                if course_takeup is None or c.get('ordinary_course_takeup_basis')!=course_takeup or len(matches)!=1 or c!=matches[0]:
                     raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_NO_QUALIFIED_LATER_COURSE')
             elif 'ordinary_course_takeup_basis' in c:
                 raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_WRONG_END_FAMILY')
@@ -1033,6 +1033,8 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 raise InvalidDevelopment(str(error)) from error
         elif op=='ADD_PROJECT':
             project=copy(c.get('project',{}))
+            if 'ordinary_course_takeup_basis' in (project.get('takeup_evidence') or {}) or any(e.get('id')==project.get('possible_end_ref') and e.get('ordinary_course_end_basis') for e in actor.get('possible_ends',[])):
+                raise InvalidDevelopment('ORDINARY_COURSE_PROJECT_REQUIRES_TYPED_TAKEUP')
             if not project.get('object') or not isinstance(project.get('means'),list):
                 raise InvalidDevelopment('INVALID_NEW_PROJECT')
             if any(not isinstance(op,str) or op not in ACTIONS for op in project['means']):

@@ -953,9 +953,19 @@ class ConstitutiveRuntime:
             if action in CARE_OPERATIONS and (option_id is None or selected_alternative is None
                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_DEPENDENT_CARE_COURSE'):
                 raise ValueError('CARE_ARRANGEMENT_EXACT_ACTOR_OPTION_REQUIRED')
-            if action in ORDINARY_OBJECT_ACTIONS and (option_id is None or selected_alternative is None
-                    or selected_refs or selected_alternative.get('grounds_status')!='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'):
-                raise ValueError('ORDINARY_OBJECT_EXACT_ACTOR_OPTION_REQUIRED')
+            if action in ORDINARY_OBJECT_ACTIONS:
+                # Same incumbent material settlement, two exact actor-local
+                # entrances: direct object use or a personally read play window.
+                # Only TURN_OBJECT can use the latter and still must pass the
+                # existing occasion-specific and independent material gates.
+                physical_occasion=(action=='TURN_OBJECT' and selected_alternative is not None
+                    and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
+                    and selected_alternative.get('occasion_terms',{}).get('activity')=='TURN_OBJECT'
+                    and requesting_actor is None and trial_choice is None)
+                if (option_id is None or selected_alternative is None or selected_refs
+                        or not (selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
+                                or physical_occasion)):
+                    raise ValueError('ORDINARY_OBJECT_EXACT_ACTOR_OPTION_REQUIRED')
             if action=='MAKE_OBJECT' and any(p.get('material_product_form_ref') is not None
                     for p in actor.get('projects',[]) if p['id'] in selected_refs):
                 if (option_id is None or selected_alternative is None
@@ -1412,6 +1422,8 @@ class ConstitutiveRuntime:
         if requested_action is None and attempt.action=='CARRY_CHILD' and (target is not None or object_ref is not None):
             raise ValueError('DEPENDENT_CARRY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
+            if (attempt.practical_selection.get('selected_ordinary_occasion_course') or {}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION':
+                raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and attempt.action in TITLE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
@@ -1569,6 +1581,8 @@ class ConstitutiveRuntime:
         if requested_action is None and principal.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=principal.object_ref:
             raise ValueError('PRODUCTIVE_FORM_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in (ARTIFACT_LOAN_ACTIONS|ORDINARY_OBJECT_ACTIONS) and (target is not None or object_ref is not None):
+            if (principal.practical_selection.get('selected_ordinary_occasion_course') or {}).get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION':
+                raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
             raise ValueError('ARTIFACT_CUSTODY_CANNOT_BE_EXTERNALLY_REBOUND')
         if requested_action is None and principal.action in TITLE_OPERATIONS and (target is not None or object_ref is not None):
             raise ValueError('TITLE_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
@@ -2102,10 +2116,16 @@ class ConstitutiveRuntime:
                 actors[aid],experience,objective_ref)
             plural_care_genesis=plural_acquisition_candidate(
                 actors[aid],experience,objective_ref)
+            from .ordinary_life import (qualify_regulation_genesis_sources,
+                require_regulation_admission_sources,projected_regulation_orientations)
+            care_genesis,plural_care_genesis=qualify_regulation_genesis_sources(
+                world,actors[aid],care_genesis,plural_care_genesis)
+            care_view={**actors[aid],
+                "co_regulation_orientations":projected_regulation_orientations(world,actors[aid])}
             renewed_relational_possibility=sourcequalified_reopening(
-                actors[aid],experience,objective_ref)
+                care_view,experience,objective_ref)
             care_revision=possible_revision_after_nonresponse(
-                actors[aid],experience,objective_ref)
+                care_view,experience,objective_ref)
             institutional_learning=possible_institutional_learning(
                 actors[aid],experience,objective_ref)
             # Two *distinct* actor-lived material-public practices may give
@@ -2389,6 +2409,7 @@ class ConstitutiveRuntime:
                     'objective_event_ref':objective_ref},
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'})
             developmental_candidates=copy(proposal['candidates'])
+            require_regulation_admission_sources(world,actors[aid],developmental_candidates)
             issued_trial=None
             if personally_done and actor_attempt is not None:
                 issued_trial=actor_attempt.practical_selection.get('possible_end_trial')
