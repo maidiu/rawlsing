@@ -21,6 +21,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h170_detached_actor_selected_marking.patch':'b51bf89d1cb4047bec2df95c39f4b1bbd0965212',
     'h168_detached_material_variation_investment.patch':'841122130c3bff8967361e852375cd097f1fe4f3',
     'h163_detached_actor_selected_material_play.patch':'af0bcec6e6f28f49cde99541defb6a5051b6062e',
     'h160_detached_world_qualified_care.patch':'a69b52d750b7605c6989c389b3d6804e810cb1d4',
@@ -127,3 +128,7 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_own_material_variation_investment_and_later_play(self):
         self.run_join(['h163_detached_actor_selected_material_play.patch','h168_detached_material_variation_investment.patch'],
                        ['h168_detached_material_variation_investment'])
+
+    def test_actual_actor_selected_marking_and_erasure(self):
+        self.run_join(['h163_detached_actor_selected_material_play.patch','h170_detached_actor_selected_marking.patch'],
+                       ['h170_detached_actor_selected_marking'])

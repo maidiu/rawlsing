@@ -40,6 +40,11 @@ class MaterialMarkCourse(unittest.TestCase):
             try:
                 r.ledger.initialize(mark_world(),[adult(a,a.upper()) for a in ('a','b','c')])
                 r.background(4);ref=drop_in_ref('evening',4);erase=drop_in_ref('erase')
+                from um_sorok_organism.continuity_clock import resolve_notice_context
+                def feasible(program,op):
+                    return resolve_notice_context(r.ledger.world()[1],r.ledger.actors(),'home',[{
+                        'kind':'AVAILABLE_MATERIAL_DROP_IN','program_ref':program,'activity':op,'object_ref':'tile'}])
+                self.assertIsNotNone(feasible('evening','MARK_OBJECT'))
                 self.assertEqual(r.step('a',requested_action='MARK_OBJECT',object_ref=ref,target='line')['status'],'BLOCKED')
                 self.assertEqual(r.step('a',requested_action='MARK_OBJECT',object_ref=ref)['status'],'PERFORMED')
                 w=r.ledger.world()[1];obj=w['material_objects']['tile']
@@ -49,7 +54,9 @@ class MaterialMarkCourse(unittest.TestCase):
                 self.assertEqual(mark['activity_mark_form'],'circle')
                 self.assertEqual(w['public_history'][-1]['target'],'circle')
                 self.assertEqual(w['public_history'][-1]['ordinary_object_act_ref'],mark['ordinary_object_act_ref'])
+                self.assertIsNone(feasible('evening','MARK_OBJECT'))
                 self.assertEqual(r.step('b',requested_action='MARK_OBJECT',object_ref=ref)['status'],'BLOCKED')
+                self.assertIsNotNone(feasible('erase','ERASE_OBJECT_MARK'))
                 self.assertEqual(r.step('a',requested_action='ERASE_OBJECT_MARK',object_ref=erase)['status'],'BLOCKED')
                 self.assertEqual(r.step('b',requested_action='ERASE_OBJECT_MARK',object_ref=erase)['status'],'PERFORMED')
                 w=r.ledger.world()[1];obj=w['material_objects']['tile']
@@ -62,6 +69,7 @@ class MaterialMarkCourse(unittest.TestCase):
                     from um_sorok_organism.ordinary_occasions import next_boundary
                     boundary=next_boundary(r.ledger.world()[1],12-now)
                     r.background((boundary['at'] if boundary else 12)-now)
+                self.assertIsNone(feasible('evening','MARK_OBJECT'))
                 self.assertEqual(r.step('a',requested_action='MARK_OBJECT',object_ref=drop_in_ref('evening',12))['status'],'BLOCKED')
                 w=r.ledger.world()[1];obj=w['material_objects']['tile']
                 self.assertEqual(len(obj['ordinary_handling_history']),2)

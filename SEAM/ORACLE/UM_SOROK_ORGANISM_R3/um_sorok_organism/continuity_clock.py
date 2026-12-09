@@ -799,7 +799,8 @@ def resolve_notice_context(world,actors,location,requirements):
     from .types import digest
     from .material_objects import material_objects_present,ordinary_surface,ordinary_object_state
     from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,
-        DROP_IN_SERIES_POLICY,drop_in_material_context,history as occasion_history)
+        DROP_IN_SERIES_POLICY,drop_in_material_context,drop_in_physical_context,
+        MATERIAL_PLAY_ACTIVITIES,history as occasion_history)
     from .world import site_environment_at
     from .organism import eligible
     from .material_conjunction import evaluate_material_conjunction
@@ -870,12 +871,14 @@ def resolve_notice_context(world,actors,location,requirements):
                     and len(acts.get(ref,{}))<p['places']):
                 notice=drop_in_publication(world,p,now)
                 context=drop_in_material_context(world,p)
-                if notice is not None and context is not None:
+                physical=drop_in_physical_context(world,p) if p['activity'] in MATERIAL_PLAY_ACTIVITIES else None
+                if notice is not None and context is not None and (p['activity'] not in MATERIAL_PLAY_ACTIVITIES or physical is not None):
                     basis={'program_ref':p['id'],'charter_digest':digest(p),
                         'notice_ref':notice['id'],'notice_digest':digest(notice),
                         'active_window_ref':ref,'active_window':list(drop_in_window(p,ref)),
                         'remaining_places':p['places']-len(acts.get(ref,{})),
                         'material_context_receipt':context,
+                        **({'physical_context_receipt':physical} if physical is not None else {}),
                         'not_personal_entitlement_or_actual_attendance':True}
         elif kind=='CURRENT_ENVIRONMENT':
             env=site_environment_at(world,location,now)

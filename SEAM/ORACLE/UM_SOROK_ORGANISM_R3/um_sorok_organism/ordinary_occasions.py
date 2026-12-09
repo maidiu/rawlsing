@@ -224,6 +224,33 @@ def drop_in_material_context(world,p):
     return context
 
 
+def drop_in_physical_context(world,p):
+    """Physical possibility at this opening, without participant rights.
+
+    A remaining place cannot replenish spent marking material or create an
+    erasable trace. This read delegates to the incumbent object transition,
+    does not perform it, and does not assert that anyone can/will attend.
+    """
+    if p['activity'] not in MATERIAL_PLAY_ACTIVITIES:return None
+    from .material_objects import (material_objects_present,ordinary_object_state,
+        _ordinary_contract,_ordinary_next,ordinary_surface_room)
+    objects=[o for o in material_objects_present(world,p['site'])
+        if o['id']==p['activity_object_ref']]
+    if len(objects)!=1:return None
+    obj=objects[0];contract=_ordinary_contract(world,obj)
+    if contract is None:return None
+    before=ordinary_object_state(world,obj)
+    after=_ordinary_next(world,contract,before,p['activity'],p.get('activity_mark_form'))
+    if after is None or not ordinary_surface_room(world,after['location'],after['surface'],obj['id']):
+        return None
+    row={'object_ref':obj['id'],'opening_clock':world['clock'],'operation':p['activity'],
+        'physical_target':p.get('activity_mark_form'),'object_state_digest':digest(before),
+        'possible_next_state_digest':digest(after),'contract_digest':digest(contract),
+        'not_actor_authority_willingness_or_actual_act':True}
+    row['id']=stable_id('ordinary_occasion_physical_context',row)
+    return row
+
+
 def _qualified_historical_material_context(p,t,row):
     """Conserve the committed opening receipt, not today's object state.
 
