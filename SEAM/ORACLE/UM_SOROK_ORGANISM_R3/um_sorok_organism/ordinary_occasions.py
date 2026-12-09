@@ -690,12 +690,30 @@ def _public_occasion_options(world,actor,access,operation,present):
                 _,start,end=offer_terms({p['id']:p},ref)
                 for other in sorted(present-{None,a}):choices.append((ref,other,occasion_terms(p,start,end)))
         for ref,other,particular in choices:
+            # An actual posted material activity can recruit an already
+            # acquired particular object investment. Only the actor's own
+            # received terms identify the object, and only actor-local
+            # investments enter; no private roster or future outcome.
+            invested={}
+            if (own and particular is not None and operation=='TURN_OBJECT'
+                    and type(p.get('activity_object_ref')) is str):
+                obj=p['activity_object_ref']
+                rows=[q for q in actor.get('material_investments',[]) if q.get('actor')==a
+                    and q.get('material_object_ref')==obj and q.get('status')=='ACTIVE']
+                if rows:
+                    directions=sorted({q['orientation'] for q in rows})
+                    invested={'acquired_object_orientations':directions,
+                        'source_investment_refs':[q['id'] for q in rows],
+                        'opposed_object_orientation_unresolved':'SUSTAIN' in directions and 'WITHHOLD' in directions,
+                        'invested_occasion_object_ref':obj,
+                        'not_a_world_permission_or_actor_self_report':True}
             out.append({'option_id':stable_id('posted_occasion_option',{'actor':a,'clock':now,'operation':operation,'notice':notice['id'],'request':ref,'other':other}),
                 'actor':a,'as_of_clock':now,'operation':operation,'project_id':None,
                 'grounds_status':'ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION',
                 'binding_status':'PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS',
                 'occasion_basis':'OWN_INSPECTED_PUBLIC_TERMS' if own else 'VISIBLE_PUBLIC_NOTICE_NOT_YET_READ',
                 'occasion_notice_ref':notice['id'],
+                **invested,
                 **({'occasion_terms':particular} if particular else {}),
                 **({'prior_own_lived_occasion_refs':[q['id'] for q in
                     personally_lived_drop_in_participation(world,actor,p['id'])[-8:]],

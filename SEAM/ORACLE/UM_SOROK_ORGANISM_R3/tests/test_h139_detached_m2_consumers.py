@@ -12,6 +12,7 @@ ROOT=Path(__file__).resolve().parents[4]
 ORG=Path('SEAM/ORACLE/UM_SOROK_ORGANISM_R3')
 DET=Path('SEAM/NEIGHBORMULCH/tests')
 PINNED={
+    'material_investments.py':'c658cdd894ea861c866fdb34545ab43290715aa2',
     'runtime.py':'6e758b098bd2902d49f780fae37ab64a51c8313f',
     'storage.py':'1edb71a9a01e39ebe8a2017aba78ad63a31510dc',
     'parents.py':'3a4827e09586023c79affd17c4d51e7afa27ce3c',
@@ -20,6 +21,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h168_detached_material_variation_investment.patch':'841122130c3bff8967361e852375cd097f1fe4f3',
     'h163_detached_actor_selected_material_play.patch':'af0bcec6e6f28f49cde99541defb6a5051b6062e',
     'h160_detached_world_qualified_care.patch':'a69b52d750b7605c6989c389b3d6804e810cb1d4',
     'h150_detached_ordinary_course_takeup.patch':'afd13c9cce839c0381a80e50faf087e951d884e3',
@@ -121,3 +123,7 @@ class DetachedM2Consumers(unittest.TestCase):
                        'h150_detached_ordinary_course_takeup.patch','h160_detached_world_qualified_care.patch',
                        'h163_detached_actor_selected_material_play.patch'],
                        ['h164_detached_continuing_life_material_play'])
+
+    def test_own_material_variation_investment_and_later_play(self):
+        self.run_join(['h163_detached_actor_selected_material_play.patch','h168_detached_material_variation_investment.patch'],
+                       ['h168_detached_material_variation_investment'])
