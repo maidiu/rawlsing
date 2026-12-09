@@ -135,8 +135,28 @@ class HistoricalElectionCourt(unittest.TestCase):
                     def packet():
                         return prospective_course_packet(rt.ledger.world()[1],rt.ledger.actor("mother")[1],2)
                     self.assertEqual(bind_course_election("mother",packet(),[selector]),[])
+                    source=outcome["source_ref"];cut_before=rt.ledger.world()[1]["clock"]
                     phase="inspect";self.assertEqual(rt.step("mother")["attempt"],"INSPECT" if inspect else "WAIT")
                     p=packet();q,=p["options"]
+                    cut_after=rt.ledger.world()[1]["clock"]
+                    with TemporaryDirectory() as journal:
+                        owner=ModernDevelopmentOwner(rt,"mother",Path(journal)/"reads.db",sourcefree_attested=True)
+                        try:
+                            ask={"kind":"ACTOR_COURSE_HISTORY","actor":"mother","source_ref":source,"as_of_clock":cut_after}
+                            prior=owner.snapshot()
+                            now,old=owner.resolve_analytic_reads([ask,dict(ask,as_of_clock=cut_before)])
+                            self.assertEqual(now["value"]["rows"],q.get("own_received_course_history",[]))
+                            self.assertEqual(old["value"]["rows"],[])
+                            self.assertEqual(now["source"]["current_state"],prior.state_hash)
+                            self.assertEqual(now["source"]["domain_digest"],owner.context()["actor_contexts"]["mother"]["exact_analytic_domain_index"]["projects"]["digest"])
+                            self.assertEqual(owner.context([ask])["selected_exact_analytic_reads"],[now])
+                            self.assertEqual(owner.snapshot(),prior)
+                            for bad in (dict(ask,actor="father"),dict(ask,source_ref="unknown")):
+                                with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_SOURCE_NOT_ISSUED"):
+                                    owner.resolve_analytic_reads([bad])
+                            with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_ANALYTIC_READ"):
+                                owner.resolve_analytic_reads([dict(ask,as_of_clock=cut_after+1)])
+                        finally:owner.close()
                     self.assertEqual(bind_course_election("mother",p,[selector]),[q["option"]["option_id"]] if inspect else [])
                     wrong=deepcopy(selector);wrong["received_course_match"]["material_delivery"]="NONE_DELIVERED" if expected!="NONE_DELIVERED" else "FULL_DELIVERY"
                     self.assertEqual(bind_course_election("mother",p,[wrong]),[])

@@ -2456,7 +2456,7 @@ class ModernDevelopmentOwner:
         _,w=self.rt.ledger.world(self.rt.world_id)
         return StateIdentity(self.root,self.actor,self.branch,w["clock"],verified["last_hash"])
 
-    def resolve_analytic_reads(self,reads,*,now=None,people=None):
+    def resolve_analytic_reads(self,reads,*,now=None,people=None,world=None):
         require(isinstance(reads,list) and len(reads)<=MAX_ANALYTIC_READS,"GEN_ANALYTIC_READ_LIMIT")
         out=[];seen=set();people=self.rt.ledger.actors() if people is None else people;events=None
         domain_digests={}
@@ -2494,6 +2494,28 @@ class ModernDevelopmentOwner:
                         require(len(matches)==1,"GEN_ROW_ABSENT_OR_AMBIGUOUS")
                         identity["row_ref"]=read["row_ref"]
                         value=matches[0]
+            elif kind=="ACTOR_COURSE_HISTORY":
+                require(exact_keys(read,("kind","actor","source_ref","as_of_clock"))
+                        and text(read["source_ref"],512) and type(read["as_of_clock"]) is int
+                        and 0<=read["as_of_clock"]<=now.clock,"GEN_COURSE_ANALYTIC_READ")
+                require(supports_course_election(self.rt),"GEN_NATIVE_COURSE_ELECTION_UNAVAILABLE")
+                if world is None:_,world=self.rt.ledger.world(self.rt.world_id)
+                require(world["clock"]==now.clock,"GEN_READ_STATE_MOVED")
+                actor=people[aid];ref=read["source_ref"];cut=read["as_of_clock"]
+                project,row,src=qualified_course_source(actor,world,ref)
+                from um_sorok_organism.prospective_course_statement import received_course_history
+                rows=received_course_history(world,actor,src["location"],ref,at=cut)
+                for domain in ("projects","evidence_paths","participation_history"):
+                    key=(aid,domain)
+                    if key not in domain_digests:domain_digests[key]=digest(actor[domain])
+                identity={"current_state":now.state_hash,"domain":"projects",
+                          "domain_digest":domain_digests[(aid,"projects")],
+                          "source_ref":ref,"source_row_digest":digest(row),"native_registry_digest":digest(src),
+                          "evidence_paths_digest":domain_digests[(aid,"evidence_paths")],
+                          "participation_history_digest":domain_digests[(aid,"participation_history")]}
+                value={"source_ref":ref,"project_ref":project["id"],"location":src["location"],
+                       "as_of_clock":cut,"lookback_ticks":30,"max_rows":8,"rows":rows,
+                       "bounded_native_received_history_not_current_access_or_complete_history":True}
             elif kind=="ACTUAL_EXPERIENCE":
                 require(exact_keys(read,("kind","actor","objective_ref")) and text(read["objective_ref"]),
                         "GEN_ANALYTIC_READ_SOURCE")
@@ -2576,7 +2598,7 @@ class ModernDevelopmentOwner:
                             for p in rows] for key,rows in self.period_catalog.items()},
                          **({"prior_generation_and_live_ancestry":self.continuity_link}
                             if self.continuity_link else {}),
-                         "selected_exact_analytic_reads":self.resolve_analytic_reads(analytic_reads or [],now=now,people=people),
+                         "selected_exact_analytic_reads":self.resolve_analytic_reads(analytic_reads or [],now=now,people=people,world=world),
                          "actor_contexts_are_separate_analyst_only_not_actor_self_report":True})
 
     def validate_proposal(self,p):
@@ -2923,6 +2945,23 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     return len(qualified)
 
 
+def qualified_course_source(actor,world,ref):
+    """Exact native own standing source, not current availability."""
+    from um_sorok_organism.routine_sources import LIVED_CLASS
+    aid=actor["id"];src=world.get("routine_source_registry",{}).get(ref,{})
+    hits=[(p,row) for p in actor.get("projects",[]) for row in p.get("recurrent_routines",[]) if row.get("id")==ref]
+    require(len(hits)==1 and src.get("id")==ref and src.get("actor")==aid
+            and src.get("evidence_class")==LIVED_CLASS,"GEN_COURSE_SOURCE_NOT_ISSUED")
+    project,row=hits[0];process=src.get("process",{})
+    require(project["id"]==row.get("project_ref")==process.get("routine_project_ref")
+            and row.get("actor")==aid and row.get("operation")==src.get("operation")
+            and row.get("location")==src.get("location")==process.get("location")
+            and row.get("through_clock")==src.get("through_clock")
+            and row.get("basis",{}).get("admission_event_ref")==src.get("admission_event_ref")
+            and row.get("revisions",[])==src.get("revisions",[]),
+            "GEN_COURSE_SOURCE_NOT_ISSUED")
+    return project,row,src
+
 def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
     """Exact named acquired source at issuance; future election remains conditional.
     Reuse the full existing actor project domain and the native world registry,
@@ -2934,7 +2973,6 @@ def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
             for m in pol.get("course_election",[]):
                 if "source_ref" in m:needs.setdefault(aid,[]).append(m)
     if not needs:return 0
-    from um_sorok_organism.routine_sources import LIVED_CLASS
     contexts=request["context"]["actor_contexts"]
     actor_cache={} if actor_cache is None else actor_cache
     _,world=owner.rt.ledger.world(owner.rt.world_id)
@@ -2948,17 +2986,8 @@ def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
         require(index["count"]==len(projects) and index["digest"]==digest(projects)
                 and contexts[aid]["projects"]==projects,"GEN_COURSE_SOURCE_PROJECT_DOMAIN_MOVED")
         for m in selectors:
-            ref=m["source_ref"];src=world.get("routine_source_registry",{}).get(ref,{})
-            hits=[(p,row) for p in projects for row in p.get("recurrent_routines",[]) if row.get("id")==ref]
-            require(len(hits)==1 and src.get("id")==ref and src.get("actor")==aid
-                    and src.get("evidence_class")==LIVED_CLASS,"GEN_COURSE_SOURCE_NOT_ISSUED")
-            project,row=hits[0];process=src.get("process",{})
-            require(project["id"]==row.get("project_ref")==m["project_ref"]==process.get("routine_project_ref")
-                    and row.get("actor")==aid and row.get("operation")==m["operation"]==src.get("operation")
-                    and row.get("location")==src.get("location")==process.get("location")
-                    and row.get("through_clock")==src.get("through_clock")
-                    and row.get("basis",{}).get("admission_event_ref")==src.get("admission_event_ref")
-                    and row.get("revisions",[])==src.get("revisions",[])
+            ref=m["source_ref"];project,row,src=qualified_course_source(actor_cache[aid],world,ref)
+            require(project["id"]==m["project_ref"] and row["operation"]==m["operation"]
                     and ("location" not in m or m["location"]==src.get("location"))
                     and ("kind" not in m or m["kind"]==src.get("kind")),
                     "GEN_COURSE_SOURCE_NOT_ISSUED")
