@@ -849,6 +849,7 @@ def historical_relational_selectors(policy):
             if kind in ("RELATION","AFFECTIVE_MOTIF"):
                 add(s.get("object_match"),"relation_ref" if kind=="RELATION" else "motif_ref")
     comparison(policy.get("private_comparison"))
+    for action in policy.get("actions",[]):add(action.get("relational_coenactment_match"),"motif_ref")
     for rule in policy.get("formation",{}).get("rules",[]):
         m=rule.get("match",{});kind=rule.get("construct")
         if rule.get("private_construct")=="RECONSTITUTE_RELATION":comparison(m)
@@ -1013,8 +1014,14 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "relational_coenactment_match" in rule:
+            m=rule["relational_coenactment_match"]
+            require(set(rule)=={"action","relational_coenactment_match"} and rule["action"] in ("SING","REST")
+                    and type(m) is dict and bool(m) and set(m)<={"direct_form_ref","motif_ref","location"}
+                    and all(text(v,512) for v in m.values()),"GEN_COENACTMENT_SELECTOR")
+            continue
         if rule["action"] in TITLE_OPERATIONS:
             o=rule.get("option_match",{})
             require(rule.get("pool","practical_options")=="practical_options"
@@ -1997,6 +2004,49 @@ def ordinary_course_candidate(kind,q,v,packet):
     return {"kind":"NOTICE_POSSIBLE_END","ordinary_course_end_basis":detached(b),
             "perceived_cue_ref":cue,"possible_means":[op],**detached(v)}
 
+def current_relational_coenactments(packet,aid,op,match):
+    """Consume the existing positive joint course, not two generic currents.
+    Native owner still decides eligibility, actual selection receipt and world
+    settlement. A candidate is not a universal criterion of determination.
+    """
+    from um_sorok_organism.types import stable_id
+    if op not in ("SING","REST") or packet.get("requesting_actor") is not None:return []
+    access=packet.get("accessible",{});s=packet.get("situated",{})
+    clock=access.get("world_clock")
+    if (packet.get("actor",{}).get("id")!=aid or access.get("actor")!=aid
+            or s.get("actor")!=aid or type(clock) is not int or s.get("clock")!=clock):return []
+    def rows(roster):
+        return [q for o in roster if type(o) is dict for q in o.get("relational_coenactments",[]) if type(q) is dict]
+    options=packet.get("options",[]);situated=s.get("candidate_actions",[])
+    out=[]
+    for row in rows(options):
+        if (row.get("actor")!=aid or row.get("as_of_clock")!=clock or row.get("location")!=access.get("location")
+                or row.get("operation")!=op or not subset(row,match)
+                or row.get("not_fused_motive_or_resolution_of_other_contradictions") is not True
+                or row.get("id")!=stable_id("relational_coenactment",{k:v for k,v in row.items() if k!="id"})):continue
+        ident=row["id"]
+        if any([q for q in roster if q.get("id")==ident]!=[row] for roster in (rows(options),rows(situated))):continue
+        owning=[o for o in options if o.get("action")==op and row in o.get("relational_coenactments",[])]
+        if len(owning)!=1:continue
+        owner=owning[0];alts=owner.get("practical_alternatives",[])
+        if (owner.get("project_courses") or owner.get("possible_end_trials") or len(alts)!=1
+                or owner.get("psychodynamic_status")!="ACQUIRED_APPROACH_WITHOUT_RECORDED_COUNTERCURRENT"
+                or set(owner.get("support_currents",[]))!=set(row.get("support_refs",[]))):continue
+        alt=alts[0]
+        if (alt.get("option_id")!=row.get("option_ref") or alt.get("project_id") is not None
+                or alt.get("binding_status")!="UNATTRIBUTED_OPERATION"
+                or alt.get("world_request")!={"operation":op,"addressed_party_ref":None,"material_object_ref":None}
+                or fresh_own_courses(packet,aid,[alt])!=[alt]):continue
+        mediated=row.get("mediated_current",{});currents=s.get("currents",[])
+        direct=[c for c in currents if subset(c,{"kind":"ACQUIRED_ACTION_CURRENT","action":op,
+                                               "polarity":"APPROACH","form_ref":row.get("direct_form_ref")})]
+        if (len(direct)!=1 or currents.count(mediated)!=1
+                or not subset(mediated,{"kind":"RELATIONALLY_MEDIATED_ACTION_CURRENT","action":op,
+                                        "polarity":"APPROACH","motif_ref":row.get("motif_ref")})
+                or set(row.get("support_refs",[]))!={row.get("direct_form_ref"),"motif:"+str(row.get("motif_ref"))}):continue
+        out.append(row)
+    return out
+
 def current_ordinary_course_trials(packet,aid,rows):
     """Bind an actual issued trial; no prefigured future end identifier."""
     a=packet.get("accessible",{});s=packet.get("situated",{})
@@ -2209,6 +2259,13 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "relational_coenactment_match" in rule:
+                    rows=current_relational_coenactments(packet,actor,action,rule["relational_coenactment_match"])
+                    self.routes["checkpoint_relational_coenactment_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:
+                        q=rows[0]
+                        return {"task":task,"action":action,"relational_coenactment_ref":q["id"],"practical_option_id":q["option_ref"]}
+                    continue
                 if "recruited_form_ref" in rule:
                     forms=packet.get("situated",{}).get("recruited",[])
                     matches=[f for f in forms if type(f) is dict

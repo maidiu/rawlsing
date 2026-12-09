@@ -114,3 +114,39 @@ class OrdinaryCourseCompiler(unittest.TestCase):
         self.assertGreater(counts["motif"],0);self.assertEqual(counts["revision"],2)
         self.assertEqual(counts["native_adverse"],2)
         print("IE_COACTIVATION_AFTERLIFE",counts,flush=True)
+
+    def test_actual_c77_joint_course_preserves_native_witness(self):
+        try:
+            from tests import test_pod42_coenactment_formation as owner
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts=[];outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="actor_attempt" or "relational_coenactment_ref" not in native:return native
+                q,=[x for o in p["options"] for x in o.get("relational_coenactments",[])
+                     if x["id"]==native["relational_coenactment_ref"]]
+                rule={"action":q["operation"],"relational_coenactment_match":{
+                    "direct_form_ref":q["direct_form_ref"],"motif_ref":q["motif_ref"],"location":q["location"]}}
+                pol={"actions":[rule,{"action":"WAIT"}]};policy_check(pol);aid=p["actor"]["id"]
+                out=ConditionalPolicy({aid:pol}).propose(task,p);outer.assertEqual(out,native)
+                for mutate in ("stale","foreign","no_current","no_situated","duplicate"):
+                    bad=deepcopy(p)
+                    if mutate=="stale":bad["accessible"]["world_clock"]-=1
+                    if mutate=="foreign":bad["requesting_actor"]="other"
+                    if mutate=="no_current":bad["situated"]["currents"]=[]
+                    if mutate=="no_situated":bad["situated"]["candidate_actions"]=[]
+                    if mutate=="duplicate":
+                        for o in bad["options"]:
+                            if o.get("relational_coenactments"):o["relational_coenactments"]*=2
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["action"],"WAIT")
+                counts.append(q["id"]);return out
+        with patch.object(owner,"CallbackLLMProvider",Compiled):
+            result=unittest.TestResult()
+            owner.CoenactmentFormation("test_joint_exercise_becomes_optional_new_formation").run(result)
+        self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertEqual(len(counts),3)
+        print("IE_RELATIONAL_COENACTMENT",len(counts),flush=True)
