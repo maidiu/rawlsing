@@ -1,0 +1,26 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -176,9 +176,13 @@
+-    def initialize_antecedent_adult(self,actor_id,name,packet,*,authored_structural_history=None,
+-                                    other_adults=()):
+-        """Antecedent adult life, optionally with independently constructed adults.
+-        No precreated child or inferred relationship between the adults.
+-        """
+-        world=blank_world(self.world_id)
+-        entries=[(actor_id,name,packet),*other_adults]
+-        ids=[a for a,_,_ in entries]
+-        if len(set(ids))!=len(ids):raise ValueError('DUPLICATE_ANTECEDENT_ACTOR')
++    def initialize_antecedent_adult(self,actor_id,name,packet,*,authored_structural_history=None,
++                                    other_adults=(),originary_material_setting=None):
++        """Antecedent adult life, optionally with independently constructed adults.
++        No precreated child or inferred relationship between the adults.
++        """
++        if originary_material_setting is not None:
++            from .originary_world import initialize_originary_antecedent
++            return initialize_originary_antecedent(self,[(actor_id,name,packet),*other_adults],
++                originary_material_setting,authored_structural_history)
++        world=blank_world(self.world_id)
++        entries=[(actor_id,name,packet),*other_adults]
++        ids=[a for a,_,_ in entries]
++        if len(set(ids))!=len(ids):raise ValueError('DUPLICATE_ANTECEDENT_ACTOR')
