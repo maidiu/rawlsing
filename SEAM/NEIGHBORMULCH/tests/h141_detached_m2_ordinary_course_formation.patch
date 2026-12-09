@@ -133,7 +133,7 @@ diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_hori
 -        if source_object is not None:
 -            # A shared analyst token 'material_object' is not evidence that
 +        course=end.get('ordinary_course_end_basis')
-+        course_ground=bool(course and course['location']==access.location and course['origin_clock']<constitution.clock)
++        course_ground=bool(course and course['location']==access.location and course['origin_clock']<=constitution.clock)
 +        if course is not None and not course_ground:continue
 +        if course_ground:bridge=None
 +        if source_object is not None:
