@@ -2490,6 +2490,28 @@ class ModernDevelopmentOwner:
                         require(len(matches)==1,"GEN_ROW_ABSENT_OR_AMBIGUOUS")
                         identity["row_ref"]=read["row_ref"]
                         value=matches[0]
+            elif kind in ("ACTOR_LIVED_COURSE","ACTOR_CULTURAL_CONTACTS"):
+                require(exact_keys(read,("kind","actor","start_clock","end_clock","maximum_segments"))
+                        and type(read["start_clock"]) is int and type(read["end_clock"]) is int
+                        and 0<=read["start_clock"]<read["end_clock"]<=now.clock
+                        and type(read["maximum_segments"]) is int and 1<=read["maximum_segments"]<=256,
+                        "GEN_LIVED_COURSE_READ_BOUNDS")
+                try:
+                    if kind=="ACTOR_LIVED_COURSE":
+                        from um_sorok_organism.ordinary_life import read_actor_lived_course as reader
+                    else:
+                        from um_sorok_organism.ordinary_occasions import read_personally_received_cultural_contacts as reader
+                except ImportError as e:raise RecursionRefusal("GEN_NATIVE_LIVED_COURSE_UNAVAILABLE") from e
+                try:
+                    value=reader(self.rt.ledger,aid,read["start_clock"],read["end_clock"],
+                                 world_id=self.rt.world_id,maximum_segments=read["maximum_segments"])
+                except ValueError as e:raise RecursionRefusal("GEN_NATIVE_LIVED_COURSE_READ:"+str(e)) from e
+                require(value.get("ledger_cut")==now.state_hash and value.get("actor")==aid
+                        and value.get("start_clock")==read["start_clock"] and value.get("end_clock")==read["end_clock"],
+                        "GEN_LIVED_COURSE_READ_DIVERGENCE")
+                identity={"current_state":now.state_hash,"native_ledger_cut":value["ledger_cut"],
+                          "reader":kind,"world_id":self.rt.world_id,
+                          "maximum_segments":read["maximum_segments"]}
             elif kind=="ACTUAL_EXPERIENCE":
                 require(exact_keys(read,("kind","actor","objective_ref")) and text(read["objective_ref"]),
                         "GEN_ANALYTIC_READ_SOURCE")
