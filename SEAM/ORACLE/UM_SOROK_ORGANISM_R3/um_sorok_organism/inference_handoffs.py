@@ -1635,6 +1635,11 @@ def expand_actor_attempt_selection(packet, response):
            "request_ref":row["world_request"]["material_object_ref"]}
         if current_posted_occasion_options(packet,packet.get("actor",{}).get("id"),row["operation"],m)!=[row]:
             raise ValueError("ACTOR_INDEX_POSTED_OCCASION_UNBOUND")
+    if name=="practical_options" and row.get("grounds_status")=="HISTORICALLY_ACQUIRED_CO_REGULATION":
+        from modern_generation_port_r28 import current_care_orientations
+        m={"caregiver_ref":row["world_request"]["addressed_party_ref"],"orientation_ref":row["origin_orientation_ref"]}
+        if current_care_orientations(packet,packet.get("actor",{}).get("id"),operation,m)!=[row]:
+            raise ValueError("ACTOR_INDEX_CARE_ORIENTATION_UNBOUND")
     if name=="possible_end_trials" and "ordinary_course_basis_ref" in row:
         from modern_generation_port_r28 import current_ordinary_course_trials
         if current_ordinary_course_trials(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
@@ -1739,6 +1744,9 @@ def expand_live_principal_selection(request,response):
                 and row.get("occasion_notice_ref") and row.get("operation") in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST")):
             rule={"action":row["operation"],"posted_occasion_match":{"occasion_notice_ref":row["occasion_notice_ref"],
                   "occasion_basis":row["occasion_basis"],"request_ref":row["world_request"]["material_object_ref"]}}
+        elif pool=="practical_options" and row.get("grounds_status")=="HISTORICALLY_ACQUIRED_CO_REGULATION":
+            rule={"action":"SIGNAL","care_orientation_match":{
+                "caregiver_ref":row["world_request"]["addressed_party_ref"],"orientation_ref":row["origin_orientation_ref"]}}
         elif pool=="possible_end_trials" and row.get("ordinary_course_basis_ref"):
             rule["ordinary_course_trial"]=True
             rule["option_match"]={k:v for k,v in m.items() if k in ("operation","possible_end_ref","ordinary_course_basis_ref","hypothesized_difference")}

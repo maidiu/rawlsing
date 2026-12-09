@@ -143,3 +143,57 @@ class C81HistoricalLife(unittest.TestCase):
             self.assertNotEqual(seen["mother"]["id"],seen["father"]["id"])
             self.assertNotIn("father",str(seen["mother"]))
             print("IE_C81_ORIGINARY_PROFILE",profile.family,len(seen),flush=True)
+
+    def test_historical_solicitation_after_nonresponse_and_reopening(self):
+        try:
+            from tests import test_ag104r_care_wire as owner
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C81")=="1":raise
+            self.skipTest("exact C81 owner required")
+        outer=self;seen=[]
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="actor_attempt" or "practical_option_id" not in native:return native
+                rows=[q for q in p["practical_options"] if q["option_id"]==native["practical_option_id"]]
+                if len(rows)!=1 or rows[0].get("grounds_status")!="HISTORICALLY_ACQUIRED_CO_REGULATION":return native
+                q=rows[0];aid=p["actor"]["id"]
+                m={"caregiver_ref":q["world_request"]["addressed_party_ref"],"orientation_ref":q["origin_orientation_ref"],
+                   "reopened_after_actual_contradiction":q["reopened_after_actual_contradiction"]}
+                pol={"actions":[{"action":"SIGNAL","care_orientation_match":m},{"action":"WAIT"}]}
+                policy_check(pol);cp=ConditionalPolicy({aid:pol});out=cp.propose(task,p)
+                expected={k:v for k,v in native.items() if k!="action"}
+                outer.assertEqual(out,expected)
+                ix={"roster":"practical_options","index":p["practical_options"].index(q)}
+                outer.assertEqual(expand_actor_attempt_selection(p,{"task":task,"selection":ix}),expected)
+                live=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},
+                    {"principal_selection":{"selection":ix},"principal_policy":{}})
+                outer.assertEqual(ConditionalPolicy(live["policies"]).propose(task,p),expected)
+                for cut in ("stale","foreign","duplicate","missing_copresence"):
+                    bad=deepcopy(p)
+                    if cut=="stale":bad["accessible"]["world_clock"]-=1
+                    elif cut=="foreign":bad["requesting_actor"]="other"
+                    elif cut=="duplicate":bad["practical_options"].append(deepcopy(q))
+                    else:bad["accessible"]["cues"]=[c for c in bad["accessible"]["cues"] if c.get("source_actor")!=m["caregiver_ref"]]
+                    outer.assertEqual(cp.propose(task,bad)["action"],"WAIT")
+                seen.append(m)
+                return out
+        with patch.object(owner,"CallbackLLMProvider",Compiled):
+            result=unittest.TestResult()
+            owner.CareWire("test_actual_contradiction_revision_and_renewed_care").run(result)
+        self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertTrue(any(x["reopened_after_actual_contradiction"] for x in seen))
+        self.assertTrue(any(not x["reopened_after_actual_contradiction"] for x in seen))
+        from modern_generation_port_r28 import bind_checkpoint_care_sources,analytic_domain_metadata
+        from types import SimpleNamespace
+        rows=owner.CareWire().arm()["actors"]["nadia"]["co_regulation_orientations"]
+        row=rows[0];aid="nadia"
+        req={"context":{"actor_contexts":{aid:{"exact_analytic_domain_index":{"co_regulation_orientations":analytic_domain_metadata(rows)}}}}}
+        response={"prospective":[{"circumstances":{"policies":{aid:{"actions":[{"action":"SIGNAL","care_orientation_match":{
+            "caregiver_ref":row["caregiver_ref"],"orientation_ref":row["id"]}}]}}}}]}
+        cache={aid:{"co_regulation_orientations":rows}}
+        self.assertEqual(bind_checkpoint_care_sources(req,response,SimpleNamespace(),cache),1)
+        bad=deepcopy(response);bad["prospective"][0]["circumstances"]["policies"][aid]["actions"][0]["care_orientation_match"]["orientation_ref"]="not-issued"
+        with self.assertRaises(RecursionRefusal):bind_checkpoint_care_sources(req,bad,SimpleNamespace(),cache)
+        print("IE_C81_CARE_SOLICITATION",len(seen),flush=True)

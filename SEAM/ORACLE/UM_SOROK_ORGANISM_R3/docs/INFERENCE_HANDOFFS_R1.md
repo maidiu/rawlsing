@@ -488,3 +488,7 @@ Receive C81 exact owner prompt conditioning and distinguish objective local open
 ### JOB88 — actual joined-owner reception of the seven inherited errors
 
 C81 native joined regression run 48382252401 completed successfully; old specialist full suite at ef3afeb3 remains 7 errors (5 test-module import errors and 2 R23 exact source drift refusals), 31 skips. Exact C81 already contains all three missing native sources and all five original byte-identical affected tests. Its R23 owner explicitly adds exact C81 complete source profile and amended test. Do not modify/delete older tests, loosen pins or replace native implementations. Add detached C81 exact-source specialist-overlay court (6 module patterns, all attempted even if one fails, both normal/-O). The full specialist regression remains red; new court pending. This is scoped diagnostic/receiving evidence, not a new approval gate or protected merge.
+
+### JOB89 — particular historical solicitation across contradiction
+
+C81 own care orientation becomes a selectable exact present solicitation, not a global ranking or prediction of the caregiver's response. Named already-issued orientation checked against original actor digest at checkpoint, independent of later availability. Current native flat/nested/situated roster, co-presence, stable identity and optional actual reopening guard; conditional, direct index and live-principal lowering agree. Actual C81 nonresponse/revision/reopening fixture and exact issuance tests added; execution pending.

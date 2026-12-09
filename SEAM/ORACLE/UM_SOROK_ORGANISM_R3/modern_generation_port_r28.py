@@ -1036,8 +1036,17 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match","posted_occasion_match")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match","posted_occasion_match","care_orientation_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "care_orientation_match" in rule:
+            m=rule["care_orientation_match"]
+            require(set(rule)=={"action","care_orientation_match"} and rule["action"]=="SIGNAL"
+                    and exact_keys(m,("caregiver_ref",),("orientation_ref","reopened_after_actual_contradiction"))
+                    and text(m["caregiver_ref"],512)
+                    and ("orientation_ref" not in m or text(m["orientation_ref"],512))
+                    and ("reopened_after_actual_contradiction" not in m or type(m["reopened_after_actual_contradiction"]) is bool),
+                    "GEN_CARE_ORIENTATION_SELECTOR")
+            continue
         if "posted_occasion_match" in rule:
             m=rule["posted_occasion_match"];op=rule["action"]
             require(set(rule)=={"action","posted_occasion_match"} and op in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST")
@@ -2275,6 +2284,34 @@ def current_open_correspondence_trials(packet,aid,op,match):
         out.append(q)
     return out
 
+def current_care_orientations(packet,aid,op,match):
+    """One present own historical solicitation; no promise of the Other's care."""
+    from um_sorok_organism.types import stable_id
+    if op!="SIGNAL" or match.get("caregiver_ref")==aid:return []
+    partner=match["caregiver_ref"]
+    a=packet.get("accessible",{})
+    if not any(type(c) is dict and c.get("kind")=="coactor_present" and c.get("source_actor")==partner
+               for c in a.get("cues",[])):return []
+    rows=[q for q in packet.get("practical_options",[]) if type(q) is dict
+          and q.get("operation")==op and q.get("project_id") is None
+          and q.get("grounds_status")=="HISTORICALLY_ACQUIRED_CO_REGULATION"
+          and q.get("binding_status")=="HISTORICALLY_ADDRESSED_PARTNER_PRESENT"
+          and q.get("world_request")=={"operation":op,"addressed_party_ref":partner,"material_object_ref":None}]
+    out=[]
+    for q in fresh_own_courses(packet,aid,rows):
+        ref=q.get("origin_orientation_ref")
+        if (not text(ref,512) or ("orientation_ref" in match and match["orientation_ref"]!=ref)
+                or q.get("caregiver_participation_not_required_or_assumed") is not True
+                or q.get("not_a_conscious_reason_or_love_claim") is not True
+                or type(q.get("reopened_after_actual_contradiction")) is not bool
+                or ("reopened_after_actual_contradiction" in match and
+                    q["reopened_after_actual_contradiction"]!=match["reopened_after_actual_contradiction"])
+                or q["option_id"]!=stable_id("historically_addressed_signal",{
+                    "actor":aid,"clock":a["world_clock"],"partner":partner,"orientation":ref})):continue
+        out.append(q)
+    return out
+
+
 def current_material_concerns(packet,aid,op,match):
     """Select one existing positive practical possibility and its distinct concern.
     The native freeze/settlement owner independently qualifies the investment.
@@ -2577,6 +2614,11 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "care_orientation_match" in rule:
+                    rows=current_care_orientations(packet,actor,action,rule["care_orientation_match"])
+                    self.routes["checkpoint_care_orientation_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
+                    continue
                 if "posted_occasion_match" in rule:
                     rows=current_posted_occasion_options(packet,actor,action,rule["posted_occasion_match"])
                     self.routes["checkpoint_posted_occasion_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -3528,6 +3570,38 @@ def bind_checkpoint_open_end_sources(request,response,owner,actor_cache=None):
             qualified.add((aid,ref))
     return len(qualified)
 
+def bind_checkpoint_care_sources(request,response,owner,actor_cache=None):
+    """Exact already-issued orientation, even if future recruitment is suspended."""
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,pol in event["circumstances"].get("policies",{}).items():
+            for rule in pol.get("actions",[]):
+                m=rule.get("care_orientation_match",{})
+                if "orientation_ref" in m:needs.setdefault(aid,[]).append(m)
+            for rule in pol.get("formation",{}).get("rules",[]):
+                if rule.get("construct") not in ("CARE_REVISION","CARE_REOPENING"):continue
+                m=rule.get("match",{})
+                if "orientation_ref" in m:needs.setdefault(aid,[]).append(m)
+    if not needs:return 0
+    actor_cache={} if actor_cache is None else actor_cache
+    contexts=request["context"].get("actor_contexts",{});qualified=set()
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_CARE_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        rows=actor_cache[aid].get("co_regulation_orientations",[])
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("co_regulation_orientations",{})
+        require(type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_CARE_DOMAIN_MOVED")
+        for m in selectors:
+            ref=m["orientation_ref"]
+            hits=[q for q in rows if type(q) is dict and q.get("id")==ref]
+            require(text(ref,512) and len(hits)==1 and hits[0].get("actor")==aid
+                    and ("caregiver_ref" not in m or hits[0].get("caregiver_ref")==m["caregiver_ref"]),
+                    "GEN_CHECKPOINT_CARE_NOT_ISSUED")
+            qualified.add((aid,ref))
+    return len(qualified)
+
+
 def bind_checkpoint_material_sources(request,response,owner,actor_cache=None):
     """Named own historical identities at issuance, not predicted future options."""
     needs={}
@@ -3688,6 +3762,8 @@ class CheckpointProvider:
             if count:rec["prospective_relational_source_count"]=count
             open_count=bind_checkpoint_open_end_sources(request,response,self.owner,actor_cache)
             if open_count:rec["prospective_open_end_source_count"]=open_count
+            care_count=bind_checkpoint_care_sources(request,response,self.owner,actor_cache)
+            if care_count:rec["prospective_care_source_count"]=care_count
             material_count=bind_checkpoint_material_sources(request,response,self.owner,actor_cache)
             if material_count:rec["prospective_material_source_count"]=material_count
             count=bind_checkpoint_course_sources(request,response,self.owner,actor_cache)
