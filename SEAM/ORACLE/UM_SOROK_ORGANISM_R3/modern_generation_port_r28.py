@@ -1764,8 +1764,9 @@ def rich_meaning_check(kind,v):
     elif kind=="WITNESSED_OTHER_RELATION":
         require(exact_keys(v,("hypothesis",)) and text(v["hypothesis"]),"GEN_OTHER_RELATION_HYPOTHESIS")
     elif kind=="ORDINARY_OBJECT_INVESTMENT":
-        require(exact_keys(v,("orientation",)) and
-                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED"),
+        require(exact_keys(v,("orientation",),("received_variation",)) and
+                v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
+                ("received_variation" not in v or v["received_variation"] is True),
                 "GEN_ORDINARY_OBJECT_ORIENTATION")
     elif kind=="INCIDENTAL_OBJECT_END":
         require(exact_keys(v,("possible_object","possible_means")) and
@@ -1882,8 +1883,39 @@ def rich_candidate(kind,q,v,packet=None):
                     or not any(c.get("material_object_ref")==obj and text(c.get("id"),512)
                                for c in e.get("perceived_cues",[]) if type(c) is dict)):
                 return None
-            return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
-                    "orientation":v["orientation"]}
+            candidate={"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,
+                       "orientation":v["orientation"]}
+            if v.get("received_variation") is True:
+                # Select the bounded current owner-issued course, not model-supplied
+                # event/actor identities or a reconstruction from today's surface.
+                from um_sorok_organism.types import stable_id
+                course=q.get("own_received_material_variation_course")
+                event=packet.get("evidence_path",{}).get("event")
+                if (type(course) is not list or not 2<=len(course)<=12 or not text(event,512)
+                        or not all(type(r) is dict and text(r.get("encounter_ref"),512)
+                            and text(r.get("event_ref"),512) and text(r.get("experience_ref"),512)
+                            and text(r.get("encounter_digest"),512)
+                            and type(r.get("received_material_variation")) is dict
+                            for r in course)):return None
+                refs=[r["encounter_ref"] for r in course]
+                variations=[r["received_material_variation"] for r in course]
+                if (len(set(refs))!=len(refs) or len({r["event_ref"] for r in course})<2
+                        or not all(vr.get("modality")=="visual" and text(vr.get("act_ref"),512)
+                                   and type(vr.get("surface")) is dict
+                                   and vr.get("not_own_act_or_other_motive_inferred") is True for vr in variations)
+                        or len({digest(vr["surface"]) for vr in variations})<2
+                        or course[-1]["event_ref"]!=event or course[-1]["experience_ref"]!=e["ref"]):return None
+                last=variations[-1]
+                matches=[c for c in e.get("perceived_cues",[]) if type(c) is dict
+                         and text(c.get("id"),512) and c.get("material_object_ref")==obj
+                         and c.get("modality")=="visual" and c.get("ordinary_object_act_ref")==last["act_ref"]
+                         and c.get("material_surface_features")==last["surface"]
+                         and c.get("source_actor")==last.get("source_actor_as_received")
+                         and c["id"] in packet.get("evidence_path",{}).get("received_cue_refs",[])
+                         and stable_id("object_experience",{"actor":a,"event":event,"cue":c["id"],"object":obj})==refs[-1]]
+                if len(matches)!=1:return None
+                candidate["material_variation_basis"]=refs
+            return candidate
         obj=q.get("world_material_object_ref");cue=q.get("source_cue_ref")
         if (not text(obj,512) or not text(cue,512) or not e.get("participated")
                 or not text(q.get("origin_event_ref"),512)
