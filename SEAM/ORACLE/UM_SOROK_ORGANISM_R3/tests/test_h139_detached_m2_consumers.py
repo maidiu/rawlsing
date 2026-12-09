@@ -22,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h180_detached_compensated_project_choice.patch':'e71b63e614c124ec096b6733362981303aaf4d85',
     'h178_detached_sound_standing.patch':'d5e28372b39391830e528b1e0019ba42ee976546',
     'h177_detached_ambient_orientation_consumer.patch':'b131da927ff6af0adab67dc5b47e7e0f22f6e34c',
     'h173_detached_acoustic_discrimination.patch':'eb646baa8342fd29308669b93839fee91ce4f485',
@@ -175,3 +176,9 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_unstructured_ordinary_life_optional_end_trial_and_takeup(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch'],
                        ['h174_detached_unstructured_ordinary_life'])
+
+
+    def test_actual_free_formation_compensated_and_uncompensated_choice(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
+                       'h180_detached_compensated_project_choice.patch'],
+                       ['h180_detached_compensated_project_choice'])

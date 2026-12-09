@@ -1035,3 +1035,37 @@ def preproject_occasion_alternatives(world,actor,access,operation):
             'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
             'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
+
+
+def compensated_project_alternatives(actor,rows,alternatives):
+    """Offer an encountered paid means to an independently eligible project.
+
+    A real paid occasion may serve an already constituted nonpecuniary end.
+    Neither a matching means nor a wage implies why the actor would choose it.
+    No new project, new legal permission, private roster or guaranteed income.
+    """
+    out=[]
+    for row in rows:
+        terms=row.get('occasion_terms',{})
+        if 'paid_service_terms' not in terms:continue
+        for base in alternatives:
+            if (base.get('grounds_status')!='AVAILABLE_SINGLE_PROJECT_COURSE'
+                    or base.get('project_id') is None or base.get('actor')!=actor['id']
+                    or base.get('operation')!=row['operation']
+                    or base.get('world_request',{}).get('material_object_ref') is not None
+                    or base.get('world_request',{}).get('addressed_party_ref') is not None):continue
+            project=next((p for p in actor.get('projects',[]) if p.get('id')==base['project_id']
+                         and p.get('status','active')=='active'),None)
+            if project is None or row['operation'] not in project.get('means',[]):continue
+            q=copy(base);q.update(
+                option_id=stable_id('compensated_project_option',{'base':base['option_id'],'occasion':row['option_id']}),
+                grounds_status='ACTOR_LOCAL_COMPENSATED_PROJECT_COURSE',
+                binding_status='OWN_PUBLIC_TERMS_AND_AVAILABLE_PROJECT_NOT_ASSENT_OR_SUCCESS',
+                world_request=copy(row['world_request']),occasion_terms=copy(terms),
+                occasion_notice_ref=row['occasion_notice_ref'],
+                underlying_occasion_option_ref=row['option_id'],
+                underlying_project_option_ref=base['option_id'],
+                project_not_identical_to_wage_purpose=True,
+                not_world_outcome=True)
+            out.append(q)
+    return out[:24]
