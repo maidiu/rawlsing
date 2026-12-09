@@ -1885,10 +1885,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         sign=add_cue(world,'performed_inspect',
             ['inspect','public_notice','own_wage_statement',
              'repaid_arrears:'+own_wage_statement['repaid_arrears'],
-             'outstanding_arrears:'+own_wage_statement['outstanding_arrears']],
+             'outstanding_arrears:'+own_wage_statement['outstanding_arrears']]+
+            ([key+':'+str(own_wage_statement[key]) for key in
+                ('earned_service_wage','received_service_wage_at_performance',
+                 'received_service_wage_total','performed_service_count')]
+             if 'earned_service_wage' in own_wage_statement else []),
             location=loc,modality='visual',private_to=aid,source_actor=aid,
             description='Own wage statement: repaid arrears '+own_wage_statement['repaid_arrears']+
-                        '; outstanding arrears '+own_wage_statement['outstanding_arrears']+'.')
+                        '; outstanding arrears '+own_wage_statement['outstanding_arrears']+'.'+
+                        (' Own performed services earned '+own_wage_statement['earned_service_wage']+
+                         '; total received '+own_wage_statement['received_service_wage_total']+'.'
+                         if 'earned_service_wage' in own_wage_statement else ''))
         sign['public_notice_ref']=own_wage_statement['notice_ref']
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_public_notice is not None:

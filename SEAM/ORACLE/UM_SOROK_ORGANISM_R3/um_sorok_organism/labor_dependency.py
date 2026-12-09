@@ -607,7 +607,25 @@ def inspect_own_wage_statement(world,who,site,notice):
          and r["due_clock"]<=world["clock"]]
     paid=sum((r["paid"] for r in own),Decimal(0))
     due=sum((r["amount"] for r in own),Decimal(0))
+    service={}
+    if regime.get("service_program_ref") is not None:
+        # An actual settled service, not calendar attendance or an offered wage.
+        # The public charter/contract/history owner verifies every source.
+        from .ordinary_occasions import history
+        _,_,_,_,acts=history(world)
+        rows=[q for performers in acts.values() for q in performers.values()
+              if q["actor"]==who and q["program"]==regime["service_program_ref"]
+              and q["clock"]<=world["clock"]]
+        total=lambda k:sum((Decimal(str(q["paid_service_basis"][k])) for q in rows),Decimal(0))
+        earned=total("wage_due");received=total("wage_paid");unpaid=total("wage_unpaid")
+        if earned!=received+unpaid or unpaid!=due:
+            raise ValueError("R19_SERVICE_STATEMENT_NONCONSERVATION")
+        service={"earned_service_wage":format(earned,".5f"),
+                 "received_service_wage_at_performance":format(received,".5f"),
+                 "received_service_wage_total":format(received+paid,".5f"),
+                 "performed_service_count":len(rows)}
     return {"status":"PERFORMED","outcome":"OWN_WAGE_STATEMENT_INSPECTED",
+            **service,
             "notice_ref":expected,"worker":who,"as_of_clock":world["clock"],
             "repaid_arrears":format(paid,".5f"),"outstanding_arrears":format(due-paid,".5f"),
             "unbound_legacy_liabilities_not_included":True,
