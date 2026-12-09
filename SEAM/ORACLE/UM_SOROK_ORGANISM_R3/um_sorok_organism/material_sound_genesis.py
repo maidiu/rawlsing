@@ -76,7 +76,7 @@ def qualify_sound_form(actor,experience,event_ref,candidate,form):
     cues=form.get('cues',[])
     reserved=any(isinstance(x,str) and x.lower().startswith(PREFIX) for x in cues)
     basis=candidate.get('material_sound_basis')
-    if not reserved and basis is None:return
+    if not reserved and basis is None and 'material_sound_basis' not in form:return
     matches=[q for q in sound_formation_candidates(actor,experience,event_ref) if q==basis]
     if (len(matches)!=1 or cues!=[basis['quality_ref']] or form.get('kind')!='DISCRIMINATION'
             or form.get('scope')!={'locations':[basis['location']]}
@@ -84,3 +84,103 @@ def qualify_sound_form(actor,experience,event_ref,candidate,form):
             or form.get('material_sound_basis') is not None):
         raise ValueError('SOUND_FORM_UNQUALIFIED_PERSONAL_COURSE')
     form['material_sound_basis']=copy(basis)
+
+
+def sound_form_standing(actor,form,world,cues,events):
+    """Recheck historical own receptions, without retesting today's body or
+    sensory conditions. Missing source is a hold, not historical erasure."""
+    from .material_objects import qualified_ordinary_sound
+    b=form.get('material_sound_basis')
+    if not isinstance(b,dict):return False
+    fields={'actor','event_ref','experience_ref','quality_ref','quality','location',
+            'own_reception_refs','source_identity_not_inferred','grade','id'}
+    if (set(b)!=fields or b['actor']!=actor['id'] or b['grade']!=GRADE
+            or type(b['quality']) is not str or not b['quality'].strip()
+            or b['quality_ref']!=sound_quality_ref(b['quality'])
+            or b['source_identity_not_inferred'] is not True
+            or b['id']!=stable_id('possible_sound_discrimination',{k:v for k,v in b.items() if k!='id'})
+            or form.get('actor')!=actor['id'] or form.get('kind')!='DISCRIMINATION'
+            or form.get('cues')!=[b['quality_ref']] or form.get('enables')!=['ORIENT']
+            or form.get('scope')!={'locations':[b['location']]}
+            or form.get('always_recruitable')
+            or b['event_ref'] not in form.get('origin',[])
+            or (form.get('evidence') or {}).get('experience_ref')!=b['experience_ref']):return False
+    refs=b['own_reception_refs']
+    if (type(refs) is not list or not 2<=len(refs)<=8
+            or any(type(x) is not str for x in refs) or len(set(refs))!=len(refs)):return False
+    paths={}
+    for path in actor.get('evidence_paths',[]):
+        q=path.get('own_selected_sound_reception')
+        if not isinstance(q,dict) or q.get('id') not in refs:continue
+        if q['id'] in paths:return False
+        paths[q['id']]=(path,q)
+    if set(paths)!=set(refs):return False
+    prior=-1;emissions=set();own_events=set()
+    for ref in refs:
+        path,q=paths[ref]
+        if (q.get('id')!=stable_id('own_selected_sound_reception',{k:v for k,v in q.items() if k!='id'})
+                or q.get('actor')!=actor['id'] or q.get('grade')!=GRADE
+                or q.get('event_ref')!=path.get('event') or q.get('experience_ref')!=path.get('experience_ref')
+                or path.get('own_action')!='ORIENT'
+                or path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+                or path.get('selected_project_refs')!=[] or type(path.get('practical_option_ref')) is not str
+                or q.get('received_sign_ref') not in path.get('received_cue_refs',[])
+                or q.get('source_identity_not_inferred') is not True
+                or q.get('quality')!=b['quality'] or q.get('quality_ref')!=b['quality_ref']
+                or q.get('location')!=b['location'] or type(q.get('clock')) is not int
+                or not prior<q['clock']<=world['clock'] or q.get('event_ref') in own_events
+                or q.get('sound_occurrence_ref') in emissions):return False
+        sign=cues.get(q['received_sign_ref'],{});emission=cues.get(q['sound_occurrence_ref'],{})
+        if (sign.get('kind')!='performed_orient' or sign.get('modality')!='auditory'
+                or sign.get('private_to')!=actor['id'] or sign.get('source_actor')!=actor['id']
+                or sign.get('clock')!=q['clock'] or sign.get('location')!=q['location']
+                or sign.get('material_sound_cue_ref')!=q['sound_occurrence_ref']
+                or sign.get('ambient_quality')!=q['quality']):return False
+        source=qualified_ordinary_sound(world,emission,q['location'],q['clock'])
+        if source is None or source['quality']!=q['quality'] or source['threshold']!=sign.get('threshold'):return False
+        ambient_ref=stable_id('ambient_feature',{'world':world['id'],'site':q['location'],
+            'material_sound_cue':q['sound_occurrence_ref'],'policy':source['policy_digest'],'quality':q['quality']})
+        public=events.get(sign['id'],[])
+        if (len(public)!=1 or public[0].get('actor')!=actor['id'] or public[0].get('action')!='ORIENT'
+                or public[0].get('status')!='PERFORMED' or public[0].get('clock')!=q['clock']
+                or public[0].get('ambient_feature_ref')!=ambient_ref
+                or public[0].get('object_ref')!=ambient_ref
+                or public[0].get('oriented_material_sound_cue_ref')!=q['sound_occurrence_ref']
+                or sign.get('ambient_feature_ref')!=ambient_ref):return False
+        prior=q['clock'];own_events.add(q['event_ref']);emissions.add(q['sound_occurrence_ref'])
+    last=paths[refs[-1]][1]
+    return (last['event_ref'],last['experience_ref'])==(b['event_ref'],b['experience_ref'])
+
+
+def projected_sound_forms(world,actor):
+    """Only the disposable read withholds an unsupported specialized form.
+    Build indexes once, only when this actor has such a form."""
+    forms=copy(actor['forms'])
+    selected=[f for f in forms.values() if 'material_sound_basis' in f or any(
+        isinstance(x,str) and x.lower().startswith(PREFIX) for x in f.get('cues',[]))]
+    if not selected:return forms
+    cues={};events={}
+    for c in world.get('cues',[]):
+        if c['id'] in cues:cues[c['id']]={}
+        else:cues[c['id']]=c
+    for e in world.get('public_history',[]):
+        if e.get('primary_occurrence_cue_ref') is not None:
+            events.setdefault(e['primary_occurrence_cue_ref'],[]).append(e)
+    for f in selected:
+        if not sound_form_standing(actor,f,world,cues,events):
+            f['material_sound_source_unavailable']=True
+            f['lifecycle']='DORMANT'
+    return forms
+
+
+def current_sound_matches(form,access):
+    """A sensory quality is not a project keyword or generic cue tag.
+    Separate acquired associative routes remain available to composition."""
+    b=form.get('material_sound_basis')
+    if not isinstance(b,dict):return False
+    return any(c.get('kind')=='ambient_feature_present'
+        and c.get('modality')=='auditory'
+        and type(c.get('material_sound_cue_ref')) is str
+        and c.get('ambient_quality')==b['quality']
+        and b['quality_ref'] in c.get('tags',[])
+        for c in access.cues)

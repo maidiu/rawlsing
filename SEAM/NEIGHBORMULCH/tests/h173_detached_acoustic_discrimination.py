@@ -71,6 +71,19 @@ class AcousticDiscrimination(unittest.TestCase):
                     self.assertEqual(n.contribute('turn3','TURN_OBJECT',target_object_ref='tile')['status'],'PERFORMED')
                     if accept:
                         self.assertTrue(any(q.get('ref')==fid for q in r.situated('child')['currents']))
+                        from um_sorok_organism.constitution import materialize,actor_access,compose
+                        w=r.ledger.world()[1];frozen=deepcopy(child)
+                        cut=deepcopy(child)
+                        cut['evidence_paths']=[q for q in cut['evidence_paths'] if 'own_selected_sound_reception' not in q]
+                        actual=compose(materialize(cut,w),actor_access(cut,w))
+                        self.assertIn(fid,actual.dormant)
+                        self.assertFalse(any(q.get('ref')==fid for q in actual.currents))
+                        missing=deepcopy(w)
+                        oldref=next(q['own_selected_sound_reception']['sound_occurrence_ref']
+                                    for q in child['evidence_paths'] if 'own_selected_sound_reception' in q)
+                        missing['cues']=[q for q in missing['cues'] if q['id']!=oldref]
+                        self.assertIn(fid,compose(materialize(child,missing),actor_access(child,missing)).dormant)
+                        self.assertEqual(child,frozen)
                     self.assertEqual(r.step('child')['status'],'PERFORMED')
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()

@@ -1,0 +1,33 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -46,11 +46,12 @@
+     RESIGN as LABOR_RESIGN,CONTRIBUTE as LABOR_FUND,DRAW as LABOR_DRAW)
+ 
+ 
+-def materialize(actor,world):
+-    world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
++def materialize(actor,world):
++    from .material_sound_genesis import projected_sound_forms
++    world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
+     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
+         role=actor['role'],age_days=actor['age_days'],
+-        forms=copy(actor['forms']),links=copy(actor['links']),projects=copy(actor['projects']),
++        forms=projected_sound_forms(world,actor),links=copy(actor['links']),projects=copy(actor['projects']),
+         activity_links=copy(actor.get('activity_links',[])),
+         composition_methods=copy(actor.get('composition_methods',[])),
+         relational_motifs=copy(actor.get('relational_motifs',[])),
+@@ -293,8 +294,11 @@
+         if not _form_in_scope(f,access):
+             dormant.append(fid);continue
+         match=set(str(x).lower() for x in f.get('cues',[]))
+-        if match & (cues|project_tags) or f.get('always_recruitable'):
+-            active[fid]=copy(f)
++        if 'material_sound_basis' in f:
++            from .material_sound_genesis import current_sound_matches
++            if current_sound_matches(f,access):active[fid]=copy(f)
++        elif match & (cues|project_tags) or f.get('always_recruitable'):
++            active[fid]=copy(f)
+     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
+     # itself been defeated in an acyclic inhibition graph cannot veto the
+     # third form. Conservatism is retained for cyclic and support-dependent
