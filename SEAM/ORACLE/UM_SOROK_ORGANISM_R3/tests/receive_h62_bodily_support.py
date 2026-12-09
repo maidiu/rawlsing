@@ -16,6 +16,17 @@ EXPECTED = {
     'organism.py': 'f99f581a128ede32e2ac44929d1fd62f9827fba1',
 }
 
+def received_path_source(dependency_root):
+    dep=dependency_root/'um_sorok_organism'/'artifact_activity.py'
+    dep_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=dependency_root,text=True).strip()
+    dep_blob=subprocess.check_output(['git','hash-object',str(dep)],cwd=dependency_root,text=True).strip()
+    if dep_head!='a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56' or dep_blob!='2f8750d6a85c5496533df28dcd8c381679cab27f':
+        raise ValueError('DETACHED_RECEIVED_PATH_DEPENDENCY_DRIFT')
+    original=dep.read_text()
+    helper,=[node for node in ast.parse(original).body if isinstance(node,ast.FunctionDef) and node.name=='_received_path']
+    return ast.get_source_segment(original,helper)
+
+
 def receive(root,dependency_root):
     if subprocess.check_output(['git','rev-parse','HEAD'], cwd=root, text=True).strip() != '9afc500d6abca9e12d7244965bf683c50141fce4':
         raise ValueError('H62_RECEIVING_HEAD_DRIFT')
@@ -55,14 +66,7 @@ def receive(root,dependency_root):
     # H62 predates artifact_activity; H61 already imports its exact
     # actor receipt qualifier. Receive only that existing pure helper from
     # independently selected C56; do not import unrelated loan operations.
-    dep=dependency_root/'um_sorok_organism'/'artifact_activity.py'
-    dep_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=dependency_root,text=True).strip()
-    dep_blob=subprocess.check_output(['git','hash-object',str(dep)],cwd=dependency_root,text=True).strip()
-    if dep_head!='a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56' or dep_blob!='2f8750d6a85c5496533df28dcd8c381679cab27f':
-        raise ValueError('H62_RECEIVED_PATH_DEPENDENCY_DRIFT')
-    original=dep.read_text()
-    helper,=[node for node in ast.parse(original).body if isinstance(node,ast.FunctionDef) and node.name=='_received_path']
-    received=ast.get_source_segment(original,helper)
+    received=received_path_source(dependency_root)
     body=(native/'bodily_vulnerability.py').read_text()
     anchor="def _personally_lived_dependent_course(world,actor,child,site,authority):\n"
     body=insert(body,anchor,received+"\n\n")
@@ -78,5 +82,27 @@ def receive(root,dependency_root):
         path.write_text(source)
         print(name,subprocess.check_output(['git','hash-object',str(path)],cwd=root,text=True).strip())
 
+def receive_title(root,dependency_root):
+    """Translate only the existing receipt qualifier onto detached H49."""
+    head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+    if head!='f3736f8c0155443484e5476f14790fea17c49063':
+        raise ValueError('H49_RECEIVING_HEAD_DRIFT')
+    path=root/'um_sorok_organism'/'material_succession.py'
+    blob=subprocess.check_output(['git','hash-object',str(path)],cwd=root,text=True).strip()
+    if blob!='bc141f5e4e41c0095da61bb25d19d4fbfbeb5362':
+        raise ValueError('H49_RECEIVING_BLOB_DRIFT')
+    original=path.read_text()
+    anchor='def projected_title_opportunities(actor,world,access):\n'
+    imp='    from .artifact_activity import _received_path\n'
+    if original.count(anchor)!=1 or original.count(imp)!=1:
+        raise ValueError('H49_RECEIVING_ANCHOR_DRIFT')
+    source=original.replace(anchor,received_path_source(dependency_root)+'\n\n'+anchor,1).replace(imp,'',1)
+    compile(source,str(path),'exec')
+    path.write_text(source)
+    print(path.name,subprocess.check_output(['git','hash-object',str(path)],cwd=root,text=True).strip())
+
 if __name__ == '__main__':
-    receive(Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve())
+    roots=Path(sys.argv[1]).resolve(),Path(sys.argv[2]).resolve()
+    if len(sys.argv)==3:receive(*roots)
+    elif len(sys.argv)==4 and sys.argv[3]=='H49':receive_title(*roots)
+    else:raise ValueError('DETACHED_RECEIVING_SCOPE')

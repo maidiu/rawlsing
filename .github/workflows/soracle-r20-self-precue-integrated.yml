@@ -258,6 +258,12 @@ jobs:
           ref: f3736f8c0155443484e5476f14790fea17c49063
           path: ie-h49-owner
           persist-credentials: false
+      - uses: actions/checkout@v4
+        if: ${{ !cancelled() }}
+        with:
+          ref: a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56
+          path: ie-c56-owner
+          persist-credentials: false
       - name: H49 actual title-offer projection and detached selection
         working-directory: ie-h49-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
@@ -268,6 +274,7 @@ jobs:
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
           cp "$root/tests/test_inference_title_succession.py" tests/test_inference_title_succession.py
+          python "$root/tests/receive_h62_bodily_support.py" "$PWD" "$GITHUB_WORKSPACE/ie-c56-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3" H49
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-h49-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-h49-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_title_succession.py' -v
@@ -276,12 +283,6 @@ jobs:
         with:
           ref: 9afc500d6abca9e12d7244965bf683c50141fce4
           path: ie-h62-owner
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        if: ${{ !cancelled() }}
-        with:
-          ref: a0a916c9053ea3547c0d5cf7d0439daf8f1b0d56
-          path: ie-c56-owner
           persist-credentials: false
       - name: H62 actual material production through mixed-life operator
         if: ${{ !cancelled() }}
