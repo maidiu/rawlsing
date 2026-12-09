@@ -164,6 +164,67 @@ class HistoricalElectionCourt(unittest.TestCase):
                     elif owner:owner.close()
                     rt.close()
 
+    def test_actual_election_on_qualified_continuity_cuts(self):
+        if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
+            self.skipTest("exact native C56 owner required")
+        from test_h42_m2_dependent_care import fixture
+        from um_sorok_organism.routine_sources import acquired_routine_processes
+        from modern_generation_port_r28 import separate_dynamic_election_sources
+        def model(task,p):
+            if task=="actor_attempt":
+                rows=[q for q in p["practical_options"] if q["operation"]=="EAT"
+                      and q["project_id"]=="own-meals" and q.get("selected_self_meal_source") in (None,"GIVER_HELD_FOOD")]
+                return {"task":task,"practical_option_id":rows[0]["option_id"]} if rows else {"task":task,"action":"WAIT"}
+            if task=="development":
+                for q in p.get("historically_possible_recurrent_routines",[]):
+                    if q["basis"]["operation"]=="EAT":
+                        return {"task":task,"candidates":[{"kind":"ACQUIRE_RECURRENT_ROUTINE","basis":q["basis"],
+                          "window_days":90,"hours_per_active_day":1.,"provisional_exposure_fraction":1.,
+                          "food_units_per_active_day":1.}]}
+                return {"task":task,"candidates":[]}
+            if task=="expression":return {"task":task,"surface":"Ordinary life."}
+            raise AssertionError(task)
+        for elect in (True,False):
+            with self.subTest(elect=elect),TemporaryDirectory() as d:
+                root=Path(d);rt=ConstitutiveRuntime(str(root/"native.db"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
+                owner=None
+                try:
+                    w,actors=fixture();w["holdings"]["mother"]["food"]=8
+                    next(a for a in actors if a["id"]=="mother")["projects"].append(
+                        {"id":"own-meals","object":"own nourishment","means":["EAT"],"status":"active"})
+                    rt.ledger.initialize(w,actors)
+                    for _ in range(3):self.assertEqual(rt.step("mother")["attempt"],"EAT")
+                    # Force an independent sign expiry inside the aggregate
+                    # surface; the native continuity owner must retain the cut.
+                    rt.cue(kind="ordinary_contact",tags=["temporary"],lasting_ticks=1)
+                    w=rt.ledger.world()[1];meal,=[q for q in acquired_routine_processes(w) if q["kind"]=="QUALIFIED_SELF_MEAL"]
+                    people=rt.ledger.actors()
+                    self.assertEqual(separate_dynamic_election_sources(w,people,1,[meal],set(),["mother"]),[])
+                    self.assertEqual(separate_dynamic_election_sources(w,people,1,[meal],{meal["source_ref"]},["mother"]),[meal])
+                    self.assertEqual(separate_dynamic_election_sources(w,people,1,[meal],set(),["father"]),[meal])
+                    owner=ModernDevelopmentOwner(rt,"mother",root/"owner.db",sourcefree_attested=True,qualified_interval_cuts=True)
+                    before=owner.snapshot();pol={"course_election":[SELECTOR] if elect else [],
+                        "actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}
+                    proposal=EventProposal("cut",before.clock+5,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
+                        {"policies":{"mother":pol}},{"mode":"ACTUAL","span":4})
+                    result=owner.realize("cut",proposal,before)
+                    rows=result.objective["interval"]["segments"]
+                    self.assertGreaterEqual(len(rows),2)
+                    self.assertEqual(sum(q["period"]["end"]-q["period"]["start"] for q in rows),4)
+                    for period in rows:
+                        settlement,=period["prospective_course_material_settlements"]
+                        outcome,=settlement["outcomes"]
+                        self.assertEqual(outcome["status"],"ELECTED_AND_ALLOCATED" if elect else "NOT_ELECTED")
+                        self.assertEqual(len([q for q in period["period"]["processes"] if q["source_ref"]==meal["source_ref"]]),int(elect))
+                    after=rt.ledger.world()[1]
+                    self.assertEqual(after["holdings"]["mother"]["food"],1 if elect else 5)
+                    self.assertEqual(result.consequences["remote_calls_during_event"],0)
+                    self.assertTrue(rt.verify()["valid"])
+                    print("IE_CUT_ELECTION",{"elected":elect,"segments":len(rows),"food":after["holdings"]["mother"]["food"]},flush=True)
+                finally:
+                    if owner:owner.close()
+                    rt.close()
+
     def test_actual_received_course_revision_through_existing_compiler(self):
         if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
             self.skipTest("exact native C56 owner required")

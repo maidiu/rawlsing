@@ -2182,6 +2182,22 @@ class ConditionalPolicy:
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
 
+def separate_dynamic_election_sources(world,actors,days,active,explicit_refs,electors):
+    """Keep the existing continuity cut, but do not spend the same acquired
+    source as both its dynamically included routine and an elected course.
+    Native election remains the authority for the actual offered choices.
+    Explicit authored baseline is never silently removed.
+    """
+    from um_sorok_organism.release_course_election import (
+        release_course_options,company_course_options,ordinary_own_course_options)
+    domain=set()
+    for aid in electors:
+        for reader in (release_course_options,company_course_options,ordinary_own_course_options):
+            domain.update((aid,q["source_ref"]) for q in reader(world,actors[aid],days))
+    return [p for p in active if p["source_ref"] in explicit_refs
+            or (p["actor"],p["source_ref"]) not in domain]
+
+
 def project_actual_course_period(world,receipt,event):
     """Analyst-only, compact projection of native election and settlement.
     No retrospective actor receipt, psychological interpretation or new writer.
@@ -2544,11 +2560,13 @@ class ModernDevelopmentOwner:
         require(not any(x.get("present") is True for x in world.get("neighbor_users",{}).values()),
                 "GEN_PRESENT_VISITOR_REQUIRES_LIVE_OWNER")
         schedule=qualify_mixed_history_schedule(world,processes)
+        explicit_refs={row["source_ref"] for _,_,row in schedule}
         receipts=[];events=[]
         while world["clock"]<target:
             clock=world["clock"]
             end,active=qualified_recurrent_interval(world,schedule,clock,min(target,clock+MAX_HORIZON))
-            boundary=next_discontinuity(world,self.rt.ledger.actors(),end-clock)
+            people=self.rt.ledger.actors()
+            boundary=next_discontinuity(world,people,end-clock)
             if boundary:
                 kind=boundary["kind"];at=boundary["at"]
                 if kind=="CONDITIONAL_FAMILY_BIRTH":
@@ -2558,6 +2576,8 @@ class ModernDevelopmentOwner:
                             "GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE")
                 end=at
             require(end>clock,"GEN_ZERO_INTERVAL")
+            if election_kw:
+                active=separate_dynamic_election_sources(world,people,end-clock,active,explicit_refs,electing_actor_ids)
             out=self.rt.background(end-clock,processes=active,**election_kw)
             evt=latest_native_event(self.rt)
             require(evt["id"]==out["receipt"] and evt["clock"]==end,"GEN_NATIVE_INTERVAL_RECEIPT")
