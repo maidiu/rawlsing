@@ -404,3 +404,7 @@ JOB59 and JOB60 reached and passed H44/H62; H48 then actually executed and faile
 ### JOB67 — preserve native food-source distinctions in conditional and indexed selection
 
 Receive native EAT/FEED material refinements rather than collapsing two practical means into one operation. Selector allows the existing selected_self_meal_source or selected_feeding_source; exact current actor/clock, underlying situated base, flat/nested refined option, recipient and native derived identity must agree. Both live indexed lowering and historical conditional selection use this reader. New C56 four-event P2 case nominates recurrent formation after actual repeated meals and later conditionally elects the newly admitted routine without any invented future ID; matched no-formation arm. Authored; exact execution pending.
+
+### JOB68 — receive food-source semantics through both checkpoint and live prompt surfaces
+
+Expose exact native self-meal and feeding source selector fields in both existing policy grammars, retaining source-specific material settlement, independent recipient, and no inferred future availability. Add matched actual native own-stock versus shared-stock selected meal court: indexed actor selection, live principal policy lowering, missing situated-base refusal and independent native stock consequences. No new material owner or source law. Authored; exact execution pending.

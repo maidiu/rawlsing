@@ -52,6 +52,46 @@ class HistoricalElectionCourt(unittest.TestCase):
         with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_ELECTION_SELECTOR"):
             CheckpointProvider.bind(request,bad)
 
+    def test_actual_meal_source_conditional_and_live_index(self):
+        if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
+            self.skipTest("exact native C56 owner required")
+        from test_h42_m2_dependent_care import fixture
+        from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_live_principal_selection
+        for source in ("GIVER_HELD_FOOD","SHARED_SITE_FOOD"):
+            with self.subTest(source=source),TemporaryDirectory() as d:
+                self_test=self;seen=[]
+                def model(task,p):
+                    if task=="actor_attempt":
+                        if p["actor"]["id"]!="mother":return {"task":task,"action":"WAIT"}
+                        rows=[q for q in p["practical_options"] if q.get("project_id")=="own-meals"
+                              and q.get("selected_self_meal_source")==source]
+                        q,=rows;idx={"selection":{"roster":"practical_options","index":p["practical_options"].index(q)}}
+                        expected={"task":task,"practical_option_id":q["option_id"]}
+                        self_test.assertEqual(expand_actor_attempt_selection(p,{"task":task,**idx}),expected)
+                        live=expand_live_principal_selection({"principal":"mother","principal_packet":p,"peer_tips":{}},
+                            {"principal_selection":idx,"principal_policy":{}})
+                        self_test.assertEqual(ConditionalPolicy(live["policies"]).propose(task,p),expected)
+                        bad=deepcopy(p);bad["situated"]["candidate_actions"]=[]
+                        with self_test.assertRaisesRegex(ValueError,"FOOD_SOURCE_UNBOUND"):
+                            expand_actor_attempt_selection(bad,{"task":task,**idx})
+                        seen.append(q["option_id"]);return expected
+                    if task=="development":return {"task":task,"candidates":[]}
+                    if task=="expression":return {"task":task,"surface":"A meal."}
+                    raise AssertionError(task)
+                rt=ConstitutiveRuntime(str(Path(d)/"native.db"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
+                try:
+                    w,actors=fixture();w["holdings"]["mother"]["food"]=2
+                    w["sites"]["home"].update(food=3,shared_household_food=True,provisioning_rule="PROPORTIONAL_DECLARED_CLAIMS_R1")
+                    next(a for a in actors if a["id"]=="mother")["projects"].append(
+                        {"id":"own-meals","object":"own nourishment","means":["EAT"],"status":"active"})
+                    rt.ledger.initialize(w,actors)
+                    self.assertEqual(rt.step("mother")["attempt"],"EAT")
+                    after=rt.ledger.world()[1]
+                    self.assertEqual(after["holdings"]["mother"]["food"],1 if source=="GIVER_HELD_FOOD" else 2)
+                    self.assertEqual(after["sites"]["home"]["food"],3 if source=="GIVER_HELD_FOOD" else 2)
+                    self.assertEqual(len(seen),1);self.assertTrue(rt.verify()["valid"])
+                finally:rt.close()
+
     def test_acquire_then_elect_within_one_checkpoint(self):
         if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
             self.skipTest("exact native C56 owner required")
