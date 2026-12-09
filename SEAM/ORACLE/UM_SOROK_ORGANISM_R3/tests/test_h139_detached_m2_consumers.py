@@ -15,8 +15,12 @@ PINNED={
     'runtime.py':'6e758b098bd2902d49f780fae37ab64a51c8313f',
     'storage.py':'1edb71a9a01e39ebe8a2017aba78ad63a31510dc',
     'parents.py':'3a4827e09586023c79affd17c4d51e7afa27ce3c',
+    'development.py':'58d1f944a4c788af3c8ac2e733f517f13127936c',
+    'constitution.py':'a335159ecccaf5991a4ea0c14e8049ba8b5c83bd',
+    'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h141_detached_m2_ordinary_course_formation.patch':'f91932875ba77ee259891f064a8947f715de8d07',
     'h115_detached_birth_bridge.patch':'1865f704adaead6f934ee4893c4e801272baee63',
     'h120_detached_gestational_ledger.patch':'c4a2fb15dec8b4a5d4c870b108bddeb468392ad7',
     'h125_detached_birth_care_authority.patch':'372b4aaee0cf71f84964b8a8f4a55e3f2418a29c',
@@ -76,3 +80,7 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_material_context_reaches_existing_adult_constructor(self):
         self.run_join(['h138_detached_originary_parent_context.patch'],
                        ['h138_detached_contextual_adult_entrance'])
+
+    def test_ordinary_history_actual_optional_formation_and_later_trial(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch'],
+                       ['h133_detached_joined_ordinary_course'])
