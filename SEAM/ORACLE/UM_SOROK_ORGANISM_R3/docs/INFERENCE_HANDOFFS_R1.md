@@ -456,3 +456,7 @@ Extend existing exact ACTOR_DOMAIN_SELECT, not a new memory owner. Explicit fixe
 ### JOB80 — receive a selected particular material concern without resolving opposition
 
 C77 native material_exercise_choices, matching fresh own flat/nested/situated practical alternative, operation and particular object, exact distinct concern selection and unchanged other investments. Existing checkpoint actor cache and domain digest bind named prior investment; no prediction of future current choice. Direct profile retains native explicit selection and refuses mixed indexed/native choice. Detached exact POD52 court preserves native forged rollback, unattributed activity and later revision. No world/actor writer or additional inference; execution pending.
+
+### JOB81 — new material meaning and historically exercised concern revision
+
+Fresh own inspection offers from existing open-correspondence and material-involvement owners. The compiler preserves both opposed meanings on the same particular, qualifies fresh personal receipt and delegates full historical standing/actual object consequences to native admission. Named earlier investment references bind at checkpoint without predicting future revision identity. Exact C77 POD43 and POD52 original trajectories plus refusal/duplicate/missing-sign controls. Also corrected missing explicit base NONE in JOB77 test policy. No new writer or model call. Execution pending.

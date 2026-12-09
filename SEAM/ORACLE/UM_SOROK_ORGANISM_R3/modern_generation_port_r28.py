@@ -1242,6 +1242,8 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in ("historically_possible_open_material_meanings","historically_possible_open_material_revisions"):
+                require(rule.get("construct") in ("OPEN_MATERIAL_MEANING","MATERIAL_CONCERN_REVISION"),"GEN_OPEN_MATERIAL_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_aggregate_practice_formations","historically_possible_coenactment_formations"):
                 require(rule.get("construct") in ("AGGREGATE_PRACTICE_FORMATION","COENACTMENT_FORMATION"),"GEN_RECEIVING_FORM_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_coactivation_motifs","historically_possible_coactivation_revisions"):
@@ -1318,6 +1320,8 @@ TYPED_FORMATION_OFFERS = {
     "REGULATORY_METHOD": ("historically_possible_regulatory_methods",),
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
+    "OPEN_MATERIAL_MEANING": ("historically_possible_open_material_meanings",),
+    "MATERIAL_CONCERN_REVISION": ("historically_possible_open_material_revisions",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
     "AGGREGATE_PRACTICE_FORMATION": ("historically_possible_aggregate_practice_formations",),
     "COENACTMENT_FORMATION": ("historically_possible_coenactment_formations",),
@@ -1906,7 +1910,7 @@ def rich_meaning_check(kind,v):
                 all(type(x) is str and x in ("INSPECT","REPAIR","ORIENT") for x in v["possible_means"]) and
                 len(set(v["possible_means"]))==len(v["possible_means"]),
                 "GEN_INCIDENTAL_OBJECT_MEANING")
-    elif kind=="RECIPROCAL_MATERIAL_MEANING":
+    elif kind in ("RECIPROCAL_MATERIAL_MEANING","OPEN_MATERIAL_MEANING","MATERIAL_CONCERN_REVISION"):
         require(exact_keys(v,("orientation","personal_meaning")) and
                 v["orientation"] in ("SUSTAIN","WITHHOLD","UNRESOLVED") and
                 text(v["personal_meaning"],1000),"GEN_RECIPROCAL_MATERIAL_MEANING")
@@ -2088,6 +2092,32 @@ def ordinary_course_candidate(kind,q,v,packet):
     return {"kind":"NOTICE_POSSIBLE_END","ordinary_course_end_basis":detached(b),
             "perceived_cue_ref":cue,"possible_means":[op],**detached(v)}
 
+def open_material_candidate(kind,q,v,packet):
+    """Fresh owner offer after own inspection, not a general object label.
+    Keep incompatible orientations separate, and let the existing native
+    source owner requalify the complete earlier exercise/receipt chain.
+    """
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});path=packet.get("evidence_path",{});aid=packet.get("actor",{}).get("id")
+    obj=q.get("material_object_ref");rev=kind=="MATERIAL_CONCERN_REVISION"
+    if (not text(aid) or e.get("actor")!=aid or e.get("status")!="PERFORMED"
+            or e.get("participated") is not True or e.get("own_action")!="INSPECT"
+            or not text(obj,512) or not text(q.get("basis_ref"),512)
+            or path.get("experience_ref")!=e.get("ref")
+            or v["orientation"] not in q.get("possible_orientations",[])):return None
+    received=[c for c in e.get("perceived_cues",[]) if type(c) is dict
+              and c.get("kind")=="performed_inspect" and c.get("source_actor")==aid
+              and c.get("material_object_ref")==obj and c.get("id") in path.get("received_cue_refs",[])]
+    if len(received)!=1:return None
+    if rev:
+        if (q.get("not_required_change_or_erasure") is not True
+                or not text(q.get("prior_investment_ref"),512)):return None
+    elif (q.get("not_automatic_interest_or_material_right") is not True
+            or q.get("current_inspection_sign_ref")!=received[0]["id"]
+            or not text(q.get("earlier_explored_object_ref"),512)):return None
+    key="material_revision_basis_ref" if rev else "open_material_basis_ref"
+    return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,key:q["basis_ref"],**detached(v)}
+
 def current_material_concerns(packet,aid,op,match):
     """Select one existing positive practical possibility and its distinct concern.
     The native freeze/settlement owner independently qualifies the investment.
@@ -2259,6 +2289,8 @@ def rich_candidate(kind,q,v,packet=None):
                 "origin_material_object_ref":obj,**detached(v),
                 "cue_terms":["material_object"],
                 **({"incidental_object_end_basis":detached(basis)} if basis is not None else {})}
+    if kind in ("OPEN_MATERIAL_MEANING","MATERIAL_CONCERN_REVISION"):
+        return open_material_candidate(kind,q,v,packet)
     if kind=="RECIPROCAL_MATERIAL_MEANING":
         if v["orientation"] not in q["possible_orientations"]:return None
         return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":q["material_object_ref"],
@@ -3277,6 +3309,14 @@ def bind_checkpoint_material_sources(request,response,owner,actor_cache=None):
             for rule in policy.get("actions",[]):
                 m=rule.get("material_concern_match",{})
                 if "investment_ref" in m:needs.setdefault(aid,[]).append(m)
+            for rule in policy.get("formation",{}).get("rules",[]):
+                if rule.get("construct")!="MATERIAL_CONCERN_REVISION":continue
+                m=rule.get("match",{})
+                if "prior_investment_ref" in m:
+                    require(text(m["prior_investment_ref"],512)
+                            and text(m.get("material_object_ref"),512),"GEN_MATERIAL_REVISION_NAMED_SOURCE")
+                    needs.setdefault(aid,[]).append({"investment_ref":m["prior_investment_ref"],
+                                                     "material_object_ref":m["material_object_ref"]})
     actor_cache={} if actor_cache is None else actor_cache
     contexts=request["context"].get("actor_contexts",{});qualified=set()
     for aid,selectors in needs.items():

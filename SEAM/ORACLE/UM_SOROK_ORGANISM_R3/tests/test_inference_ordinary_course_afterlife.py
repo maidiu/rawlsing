@@ -173,7 +173,7 @@ class OrdinaryCourseCompiler(unittest.TestCase):
                         v={"form":{k:x for k,x in c["form"].items() if k not in ("enables","scope")}}
                         if "aggregate_recruitment_mode" in b:v["aggregate_recruitment_mode"]=b["aggregate_recruitment_mode"]
                         rule={"offer":offer,"construct":kind,"match":{"id":b[key]},"augment":v}
-                        pol={"formation":{"rules":[rule]}};policy_check(pol)
+                        pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
                         cp=ConditionalPolicy({p["actor"]["id"]:pol})
                         out=cp.propose(task,p)
                         if not any(q["id"]==b[key] for q in p.get(offer,[])):
@@ -260,3 +260,51 @@ class OrdinaryCourseCompiler(unittest.TestCase):
             owner.JoinedMaterialConcern("test_selected_concern_can_revise_without_eliminating_other_concern").run(result)
             self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreaterEqual(counts["matched"],1);self.assertEqual(counts["forged"],1)
+
+    def test_actual_c77_open_material_meaning_and_revision(self):
+        try:
+            from tests import test_pod43_open_material_meaning as owner
+            from tests import test_pod52_joined_material_concern as joint
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"meaning":0,"revision":0,"forged":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="development":return native
+                rules=[];forged=False
+                for c in native["candidates"]:
+                    if "open_material_basis_ref" in c:
+                        key="open_material_basis_ref";construct="OPEN_MATERIAL_MEANING"
+                        offer="historically_possible_open_material_meanings";count="meaning"
+                    elif "material_revision_basis_ref" in c:
+                        key="material_revision_basis_ref";construct="MATERIAL_CONCERN_REVISION"
+                        offer="historically_possible_open_material_revisions";count="revision"
+                    else:return native
+                    rows=[q for q in p.get(offer,[]) if q["basis_ref"]==c[key]]
+                    if not rows:forged=True;counts["forged"]+=1
+                    else:counts[count]+=1
+                    rules.append({"offer":offer,"construct":construct,
+                                  "match":{"basis_ref":c[key],"material_object_ref":c["material_object_ref"]},
+                                  "augment":{k:c[k] for k in ("orientation","personal_meaning")}})
+                if not rules:return native
+                pol={"formation":{"base":"NONE","rules":rules}};policy_check(pol)
+                cp=ConditionalPolicy({p["actor"]["id"]:pol});out=cp.propose(task,p)
+                if forged:
+                    outer.assertEqual(out["candidates"],[])
+                    return native
+                outer.assertEqual(out,native)
+                bad=deepcopy(p);bad["experience"]["perceived_cues"]=[]
+                outer.assertEqual(cp.propose(task,bad)["candidates"],[])
+                bad=deepcopy(p)
+                for field in {r["offer"] for r in rules}:bad[field]*=2
+                outer.assertEqual(cp.propose(task,bad)["candidates"],[])
+                return out
+        for module,cls in ((owner,owner.OpenMaterialMeaning),(joint,joint.JoinedMaterialConcern)):
+            with patch.object(module,"CallbackLLMProvider",Compiled):
+                result=unittest.TestResult();unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(result)
+                self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreater(counts["meaning"],2);self.assertGreater(counts["revision"],1)
+        self.assertGreaterEqual(counts["forged"],2)
