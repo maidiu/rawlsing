@@ -40,7 +40,8 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -v "$RUNNER_TEMP:/out" -e CARRIER_HEAD="$GITHUB_SHA" debian:13-slim sh -ec '
             apt-get update -qq
-            apt-get install -y -qq --no-install-recommends python3
+            apt-get install -y -qq --no-install-recommends python3 patch
+            command -v patch >/dev/null
             P=SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE
             python3 -B /repo/$P/PORTABLE/replay_selected.py /out/neighbor-mine --status /repo/selected-common/$P/STATUS.json --carrier-head "$CARRIER_HEAD"
           '
