@@ -31,6 +31,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'bodily abilities, object-directed activity and explicitly supplied eligible '+
   'options, choose one ACTION that is literally present in options. '+
   'It can be ordinary continuation or refusal, not a maximally dramatic event. '+
+  'An ordinary material alternative may issue material_exercise_choices. To explicitly exercise one historically available concern, select its exact practical_option_id and material_exercise_investment_ref from that alternative. This is optional, not a resolution of the other concurrent concerns or a material right. Other selections or abstention remain lawful. '+
   'An issued relational_coenactments row may be selected with action, exact relational_coenactment_ref and its option_ref as practical_option_id, without project or trial option. This explicitly chooses a joint historically acquired direct and mediated course, not a fused motive or guarantee. Other movement or abstention remains lawful. '+
   'For an issued ordinary-object course TURN_OBJECT, PLACE_OBJECT, CARRY_OBJECT, MARK_OBJECT or ERASE_OBJECT_MARK, select its exact practical_option_id. A surface or destination in addressed_party_ref is a material binding, not a person. The present face is not the hidden face; ownership, successful effect, purpose and enjoyment are not inferred. Curiosity and nonparticipation may be project-free. '+
   'When responding to an invitation, offered WAIT is neutral nonparticipation: no project, target, performed response or refusal. '+

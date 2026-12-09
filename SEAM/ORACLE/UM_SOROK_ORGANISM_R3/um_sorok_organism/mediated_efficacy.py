@@ -428,3 +428,69 @@ def seed_fictional_adult_training(actor, proposals, *, source_grade):
         actor.setdefault('practice_exposures',[]).append(row)
         rows.append(row)
     return rows
+
+
+def settled_aggregate_practice_witness(world,actor,practice_ref):
+    """Read existing actual time/reserve/dose settlement for one own exposure.
+
+    No microepisode, personal appraisal or current facility is inferred. An
+    optional M2 actor-lived-course receipt, when present, is a stronger
+    producer boundary rather than a competing historical store.
+    """
+    from .routine_sources import verify_qualified_period_envelope
+    from .period_reserve import claim_key
+    from math import isfinite
+    def one(rows):return rows[0] if len(rows)==1 else None
+    aid=actor['id']
+    q=one([q for q in actor.get('practice_exposures',[]) if q.get('id')==practice_ref])
+    if (not q or q.get('actor')!=aid or q.get('grade')!='SOURCEFREE_CONDITIONED_AGGREGATE_PRACTICE'
+            or q.get('individual_microevents_not_invented') is not True
+            or q.get('support_configuration')!='SOLO_COMPONENT_PRACTICE'):return None
+    start,end=q.get('start_clock'),q.get('end_clock');source=q.get('source_ref')
+    if type(start) is not int or type(end) is not int or not start<end<=world['clock']:return None
+    periods=[p for p in world.get('historical_periods',[]) if any(d.get('actual_practice_exposure_ref')==practice_ref
+              for d in p.get('supported_practice_doses',[]))]
+    p=one(periods)
+    if (not p or (p.get('start'),p.get('end'))!=(start,end) or p.get('resolution')!='AGGREGATE_MODELED'
+            or p.get('qualified_aggregate_practice_refs',[]).count(practice_ref)!=1):return None
+    d=one([d for d in p.get('supported_practice_doses',[]) if d.get('actual_practice_exposure_ref')==practice_ref])
+    if (not d or d.get('id')!=q.get('supported_period_practice_ref')
+            or d.get('id')!=stable_id('supported_period_practice',{k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})
+            or (d.get('actor'),d.get('source_ref'),d.get('operation'),d.get('start_clock'),d.get('end_clock'))!=(aid,source,q.get('operation'),start,end)
+            or d.get('no_individual_practice_events_or_competence_inferred') is not True):return None
+    allocation=one([a for a in world.get('historical_time_allocations',[]) if a.get('id')==p.get('qualified_material_time_allocation_ref')])
+    if (not allocation or (allocation.get('start_clock'),allocation.get('end_clock'))!=(start,end)
+            or allocation.get('supported_practice_doses')!=p.get('supported_practice_doses')):return None
+    process=one([r for r in p.get('processes',[]) if r.get('source_ref')==source and r.get('actor')==aid])
+    if (not process or process.get('kind')!='QUALIFIED_ROUTINE_PRACTICE'
+            or (process.get('location'),process.get('operation'),process.get('mode'))!=(q.get('location'),q.get('operation'),q.get('support_configuration'))
+            or any(process.get(k)!=q.get(k) for k in ('preproject_exercise_ref','practice_project_ref','project_exercise_ref'))):return None
+    try:
+        confirmation=verify_qualified_period_envelope(world,{k:v for k,v in process.items() if k!='source_registry_confirmation'},start,end-start)
+    except (KeyError,ValueError,TypeError):return None
+    if confirmation!=process.get('source_registry_confirmation'):return None
+    fraction=d.get('supported_exposure_fraction');nominal=d.get('source_qualified_exposure_fraction');hours=process.get('hours_per_active_day')
+    if (any(type(x) not in (int,float) or not isfinite(x) for x in (fraction,nominal,hours))
+            or not 0<fraction<=nominal<=1 or not 0<hours<=16
+            or nominal!=process.get('provisional_exposure_fraction')
+            or q.get('supported_exposure_fraction')!=fraction or q.get('source_qualified_exposure_fraction')!=nominal
+            or d.get('supported_hours')!=round((end-start)*fraction*hours,5) or d['supported_hours']<=0
+            or d.get('source_qualified_hours')!=round((end-start)*nominal*hours,5)
+            or q.get('modeled_practice_hours')!=d['supported_hours']
+            or q.get('modeled_participation_days')!=round((end-start)*fraction,3)):return None
+    claim=one([c for c in allocation.get('simultaneous_body_reserve_claims',[]) if c.get('id')==d.get('own_reserve_claim_ref')])
+    if (not claim or claim.get('id')!=claim_key(process) or claim.get('actor')!=aid or claim.get('source_ref')!=source
+            or claim.get('kind')!='QUALIFIED_ROUTINE_PRACTICE' or d.get('required_reserve_claim_refs')!=[claim['id']]
+            or type(claim.get('reserve_coverage')) not in (int,float) or not 0<claim['reserve_coverage']<=1
+            or fraction>nominal*claim['reserve_coverage']):return None
+    course=None
+    if any(r.get('actor')==aid for r in p.get('actor_lived_courses',[])):
+        from . import ordinary_life
+        reader=getattr(ordinary_life,'actor_local_period_basis',None)
+        if reader is None:return None
+        try:local=reader(world,actor,p['id'])
+        except (KeyError,ValueError,TypeError):return None
+        if not local or practice_ref not in local.get('qualified_personal_aggregate_receipt_refs',[]):return None
+        course=local['course_ref']
+    return {'period_ref':p['id'],'allocation_ref':allocation['id'],'practice_ref':practice_ref,'dose_ref':d['id'],
+            **({'actor_lived_course_ref':course} if course else {}),'not_daily_occurrences_or_actor_causal_knowledge':True}

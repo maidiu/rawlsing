@@ -91,7 +91,26 @@ def _revision_exercise(orientation):
     return {'SUSTAIN':'REPAIR','WITHHOLD':'INSPECT','UNRESOLVED':'INSPECT'}.get(orientation)
 
 
-def freeze_open_material_exercise(actor,alternative,location,clock):
+def material_exercise_choices(rows,alternative,location,clock):
+    """Issue distinct historically available concerns, not a winning orientation."""
+    if (alternative.get('project_id') is not None
+            or alternative.get('grounds_status')!='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE'):
+        return []
+    operation=alternative.get('operation')
+    obj=alternative.get('world_request',{}).get('material_object_ref')
+    if operation not in ('REPAIR','INSPECT') or not isinstance(obj,str):return []
+    from .types import digest
+    out=[]
+    for r in rows:
+        scope=_revisable_material_basis(r)
+        if (not scope or r.get('status')!='ACTIVE' or r.get('material_object_ref')!=obj
+                or scope[0]!=location or scope[1]>clock or _revision_exercise(r.get('orientation'))!=operation):continue
+        out.append({'investment_ref':r['id'],'investment_digest':digest(r),'orientation':r['orientation'],
+                    'not_resolution_of_other_investments':True})
+    return out
+
+
+def freeze_open_material_exercise(actor,alternative,location,clock,*,selected_investment_ref=None):
     """An exact selected material exercise can retain a standing particular investment.
 
     Availability at selection is not a report of why the actor chose it.
@@ -99,27 +118,34 @@ def freeze_open_material_exercise(actor,alternative,location,clock):
     from .types import digest
     refs=alternative.get('source_investment_refs',[])
     directions=alternative.get('acquired_object_orientations',[]);operation=alternative.get('operation')
-    if (len(directions)!=1 or operation!=_revision_exercise(directions[0]) or operation not in ('REPAIR','INSPECT')
-            or alternative.get('project_id') is not None
-            or alternative.get('grounds_status')!='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE' or len(refs)!=1):return None
-    rows=[r for r in actor.get('material_investments',[]) if r.get('id')==refs[0]]
+    explicit=selected_investment_ref is not None
+    if not explicit:
+        if len(directions)!=1 or len(refs)!=1 or operation!=_revision_exercise(directions[0]):return None
+        selected_investment_ref=refs[0]
+    if (operation not in ('REPAIR','INSPECT') or alternative.get('project_id') is not None
+            or alternative.get('grounds_status')!='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE'
+            or selected_investment_ref not in refs):return None
+    rows=[r for r in actor.get('material_investments',[]) if r.get('id')==selected_investment_ref]
     if len(rows)!=1:return None
     r=rows[0];obj=alternative['world_request'].get('material_object_ref')
-    scope=_revisable_material_basis(r)
-    if (not scope or r.get('material_object_ref')!=obj or r.get('orientation')!=directions[0]
-            or scope[0]!=location or scope[1]>clock or not material_investment_standing(actor,r)):return None
+    qualified=material_exercise_choices(rows,alternative,location,clock)
+    if (len(qualified)!=1 or r.get('actor')!=actor['id'] or r.get('orientation') not in directions
+            or not material_investment_standing(actor,r)):return None
+    if explicit and qualified[0] not in alternative.get('material_exercise_choices',[]):return None
     b={'actor':actor['id'],'object_ref':obj,'location':location,'as_of_clock':clock,
        'option_ref':alternative['option_id'],'investment_ref':r['id'],'investment_digest':digest(r),
        **({'operation':operation} if operation!='REPAIR' else {}),
+       **({'explicit_selected_investment_ref':selected_investment_ref} if explicit else {}),
        'not_a_causal_self_explanation':True}
     return {'id':stable_id('selected_open_material_exercise',b),**b}
 
 
-def open_material_revision_sources(owner,event_ref,experience_ref,*,investment_ref=None,_seen=frozenset()):
+def _open_material_revision_pairs(owner,event_ref,experience_ref,*,investment_ref=None,expected_basis=None):
     """A later selected inspection can reconstitute one earlier investment.
 
-    Earlier actual repair or inspection and later perception are distinct. A replacement
-    does not overwrite the old meaning, nor extinguish other investments.
+    Earlier actual repair or inspection and later perception are distinct.
+    This internal operation verifies the local receipt only. The caller must
+    independently establish the returned parent's complete standing.
     """
     from .historical_new_direction import _view,_occurrence,_one
     from .types import digest
@@ -132,16 +158,18 @@ def open_material_revision_sources(owner,event_ref,experience_ref,*,investment_r
     out=[]
     for p in a['evidence_paths']:
         b=p.get('selected_open_material_exercise_analytic_only')
+        if expected_basis is not None and b!=expected_basis.get('selected_exercise'):continue
         if (not isinstance(b,dict) or b.get('id')!=stable_id('selected_open_material_exercise',{k:v for k,v in b.items() if k!='id'})
                 or b.get('actor')!=aid or b.get('object_ref')!=obj or b.get('location')!=later['location']
+                or ('explicit_selected_investment_ref' in b and b['explicit_selected_investment_ref']!=b.get('investment_ref'))
                 or (investment_ref is not None and b.get('investment_ref')!=investment_ref)):continue
         r=_one([r for r in records if r.get('id')==b.get('investment_ref')])
         scope=_revisable_material_basis(r) if r else None;operation=b.get('operation','REPAIR')
-        if (not scope or r['id'] in _seen or operation!=_revision_exercise(r.get('orientation'))
+        if (not scope or operation!=_revision_exercise(r.get('orientation'))
                 or operation not in ('REPAIR','INSPECT') or r.get('material_object_ref')!=obj
                 or scope[0]!=later['location'] or type(b.get('as_of_clock')) is not int
                 or not scope[1]<=b['as_of_clock']<later['clock']-1
-                or digest(r)!=b.get('investment_digest') or not material_investment_standing(owner,r,_seen=_seen)):continue
+                or digest(r)!=b.get('investment_digest')):continue
         seen=_one([q for q in a['object_encounters'] if q.get('actor')==aid and q.get('event_ref')==p.get('event')
                 and q.get('experience_ref')==p.get('experience_ref') and q.get('material_object_ref')==obj
                 and q.get('source_kind')=='performed_'+operation.lower()])
@@ -154,17 +182,25 @@ def open_material_revision_sources(owner,event_ref,experience_ref,*,investment_r
            'prior_investment_digest':digest(r),'selected_exercise':copy(b),
            ('actual_repair' if operation=='REPAIR' else 'actual_inspection_exercise'):exercise,'later_inspection':later,
            'not_automatic_satisfaction_or_verified_causal_explanation':True,'grade':GRADE}
-        out.append({'id':stable_id('open_material_revision_basis',x),**x})
+        row={'id':stable_id('open_material_revision_basis',x),**x}
+        if expected_basis is None or expected_basis==row:out.append((row,r))
     return out
+
+
+def open_material_revision_sources(owner,event_ref,experience_ref,*,investment_ref=None,_seen=frozenset(),_reader=None):
+    read=_reader if _reader is not None else _material_standing_reader(owner)
+    return [b for b,parent in _open_material_revision_pairs(owner,event_ref,experience_ref,investment_ref=investment_ref)
+            if read(parent,_seen)]
 
 
 def possible_open_material_revisions(actor,experience,event_ref):
     if experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED':return []
+    read=_material_standing_reader(actor)
     replaced={r['material_revision_basis']['prior_investment_ref'] for r in actor.get('material_investments',[])
-              if 'material_revision_basis' in r and material_investment_standing(actor,r)}
+              if 'material_revision_basis' in r and read(r)}
     return [{'basis_ref':b['id'],'material_object_ref':b['material_object_ref'],'prior_investment_ref':b['prior_investment_ref'],
              'possible_orientations':sorted(ORIENTATIONS),'not_required_change_or_erasure':True}
-            for b in open_material_revision_sources(actor,event_ref,experience['ref']) if b['prior_investment_ref'] not in replaced][-4:]
+            for b in open_material_revision_sources(actor,event_ref,experience['ref'],_reader=read) if b['prior_investment_ref'] not in replaced][-4:]
 
 
 def qualify_open_material_revision(actor,experience,event_ref,candidate):
@@ -240,49 +276,92 @@ def admit_material_investment(actor,experience,event_ref,candidate):
             'not_a_public_description':True,'grade':GRADE}
 
 
-def material_investment_standing(owner,record,*,_seen=frozenset()):
-    """Requalify explicit open-material ancestry, retaining incumbent scope.
-
-    Ordinary and reciprocal records have the existing independent branches;
-    the new branch cannot recruit from only the current visible object.
-    """
-    get=lambda k,default=None:owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
-    aid=get('id',get('actor'));obj=record.get('material_object_ref')
-    if record.get('id') in _seen or record.get('actor')!=aid:return False
+def _local_material_investment_standing(owner, record):
+    """An acquired meaning requires its own actual personal reception."""
+    from .historical_productive_reciprocity import reciprocal_basis_standing
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    obj=record.get('material_object_ref');ev=record.get('origin_event');ex=record.get('experience_ref')
+    refs=record.get('source_personal_encounter_refs')
+    if (record.get('actor')!=aid or record.get('orientation') not in ORIENTATIONS
+            or not all(isinstance(x,str) and x for x in (obj,ev,ex))
+            or not isinstance(refs,list) or not refs or not all(isinstance(x,str) for x in refs)
+            or len(set(refs))!=len(refs)
+            or record.get('id')!=stable_id('material_investment',{'actor':aid,'event':ev,
+                'object':obj,'orientation':record['orientation'],'source':refs[-1]})):return False
+    paths=[p for p in rows('evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex]
+    if len(paths)!=1:return False
+    encounters=[q for q in rows('object_encounters') if q.get('actor')==aid and q.get('event_ref')==ev
+                and q.get('experience_ref')==ex and q.get('material_object_ref')==obj]
+    if [q.get('id') for q in encounters]!=refs:return False
+    for q in encounters:
+        sign=q.get('perceived_cue_ref')
+        if (not isinstance(sign,str) or sign not in paths[0].get('received_cue_refs',[])
+                or q['id']!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':obj})
+                or not any(c.get('ref')==sign and c.get('kind')==q.get('source_kind')
+                           for c in paths[0].get('lived_affect_signs_analytic_only',[]))):return False
     if 'material_revision_basis' in record:
         b=record['material_revision_basis'];meaning=record.get('personal_meaning')
-        ev,ex=record.get('origin_event'),record.get('experience_ref')
         if (not isinstance(b,dict) or 'open_material_basis' in record or 'reciprocal_material_basis' in record
                 or not isinstance(meaning,str) or not meaning.strip() or b.get('material_object_ref')!=obj
+                or not isinstance(b.get('prior_investment_ref'),str)
                 or b.get('later_inspection',{}).get('event_ref')!=ev
-                or b.get('later_inspection',{}).get('experience_ref')!=ex):return False
-        refs=record.get('source_personal_encounter_refs',[])
-        rows=[r for r in get('object_encounters',[]) if r.get('id') in refs]
-        if (not refs or len(rows)!=len(refs) or len(set(refs))!=len(refs)
-                or any(r.get('actor')!=aid or r.get('material_object_ref')!=obj
-                       or r.get('event_ref')!=ev or r.get('experience_ref')!=ex for r in rows)
-                or b['later_inspection']['encounter_ref'] not in refs):return False
-        return b in open_material_revision_sources(owner,ev,ex,investment_ref=b.get('prior_investment_ref'),_seen=_seen|{record['id']})
-    if 'open_material_basis' in record:
+                or b.get('later_inspection',{}).get('experience_ref')!=ex
+                or b.get('later_inspection',{}).get('encounter_ref') not in refs):return False
+    elif 'open_material_basis' in record:
         from .functional_correspondence import open_material_meaning_standing
         b=record['open_material_basis'];meaning=record.get('personal_meaning')
         if ('reciprocal_material_basis' in record or not isinstance(b,dict) or not isinstance(meaning,str)
                 or not meaning.strip() or b.get('material_object_ref')!=obj
-                or b.get('later_inspection',{}).get('event_ref')!=record.get('origin_event')
-                or b.get('later_inspection',{}).get('experience_ref')!=record.get('experience_ref')):return False
-        refs=record.get('source_personal_encounter_refs',[])
-        rows=[r for r in get('object_encounters',[]) if r.get('id') in refs]
-        if (not refs or len(rows)!=len(refs) or len(set(refs))!=len(refs)
-                or any(r.get('actor')!=aid or r.get('material_object_ref')!=obj
-                       or r.get('event_ref')!=record.get('origin_event')
-                       or r.get('experience_ref')!=record.get('experience_ref') for r in rows)
-                or b['later_inspection']['encounter_ref'] not in refs):return False
-        return open_material_meaning_standing(owner,b)
-    if 'reciprocal_material_basis' in record or 'personal_meaning' in record:
-        from .historical_productive_reciprocity import reciprocal_basis_standing
+                or b.get('later_inspection',{}).get('event_ref')!=ev or b.get('later_inspection',{}).get('experience_ref')!=ex
+                or b.get('later_inspection',{}).get('encounter_ref') not in refs
+                or not open_material_meaning_standing(owner,b)):return False
+    elif 'reciprocal_material_basis' in record or 'personal_meaning' in record:
         b=record.get('reciprocal_material_basis');meaning=record.get('personal_meaning')
-        return isinstance(b,dict) and isinstance(meaning,str) and bool(meaning.strip()) and b.get('material_object_ref')==obj and reciprocal_basis_standing(owner,b)
+        if (not isinstance(b,dict) or not isinstance(meaning,str) or not meaning.strip()
+                or b.get('material_object_ref')!=obj or not reciprocal_basis_standing(owner,b)):return False
     return True
+
+
+def _material_standing_reader(owner):
+    """One ephemeral read of the existing history; no persistent cache.
+
+    Iterate source ancestry, rather than recursively re-reading every older
+    exercise. Exact receipt pairs are checked before descending. Memoization
+    is local to this immutable read, keyed by the full record digest, and
+    cannot survive a new composition, source cut or developmental mutation.
+    """
+    from .types import digest
+    memo={}
+    def read(record, excluded=frozenset()):
+        # A caller-specified exclusion is a traversal constraint, not a
+        # standing result which may safely be reused by another traversal.
+        use_memo=not excluded
+        seen=set(excluded);chain=[];current=record;valid=False
+        while isinstance(current,dict):
+            ref=current.get('id')
+            if not isinstance(ref,str) or ref in seen:break
+            key=(ref,digest(current))
+            if use_memo and key in memo:
+                valid=memo[key];break
+            seen.add(ref);chain.append(key)
+            if not _local_material_investment_standing(owner,current):break
+            basis=current.get('material_revision_basis')
+            if basis is None:
+                valid=True;break
+            pairs=_open_material_revision_pairs(owner,current['origin_event'],current['experience_ref'],
+                investment_ref=basis['prior_investment_ref'],expected_basis=basis)
+            if len(pairs)!=1:break
+            current=pairs[0][1]
+        if use_memo:
+            for key in chain:memo[key]=valid
+        return valid
+    return read
+
+
+def material_investment_standing(owner,record,*,_seen=frozenset()):
+    """Requalify the complete historical chain, with no recursive depth limit."""
+    return _material_standing_reader(owner)(record,_seen)
 
 
 def recruit_material_investments(constitution,access):
@@ -294,7 +373,8 @@ def recruit_material_investments(constitution,access):
     admitted=[x for x in getattr(constitution,'material_investments',[])
               if x.get('material_object_ref') in present
               and x.get('status')=='ACTIVE']
-    admitted=[x for x in admitted if material_investment_standing(constitution,x)
+    read=_material_standing_reader(constitution)
+    admitted=[x for x in admitted if read(x)
               and ('reciprocal_material_basis' not in x or x['reciprocal_material_basis'].get('location')==access.location)
               and ('open_material_basis' not in x or x['open_material_basis'].get('location')==access.location)
               and ('material_revision_basis' not in x or x['material_revision_basis'].get('location')==access.location)]
@@ -340,7 +420,7 @@ def invested_material_action_options(constitution,access):
     return {'proposals':out,'recruitment':recruited}
 
 
-def annotate_material_alternatives(option,invested):
+def annotate_material_alternatives(option,invested,constitution=None,access=None):
     """Retain opposing investments at the PARTICULAR object alternative."""
     for alt in option.get('practical_alternatives',[]):
         ref=alt.get('world_request',{}).get('material_object_ref')
@@ -353,6 +433,9 @@ def annotate_material_alternatives(option,invested):
             'SUSTAIN' in alt['acquired_object_orientations'] and
             'WITHHOLD' in alt['acquired_object_orientations'])
         alt['not_a_world_permission_or_actor_self_report']=True
+        if constitution is not None and access is not None:
+            choices=material_exercise_choices(rows,alt,access.location,constitution.clock)
+            if choices:alt['material_exercise_choices']=choices
         meanings=[{'investment_ref':r['id'],'personal_meaning':r['personal_meaning'],
                    'orientation':r['orientation'],'not_verified_causal_explanation':True}
                   for r in rows if 'reciprocal_material_basis' in r]

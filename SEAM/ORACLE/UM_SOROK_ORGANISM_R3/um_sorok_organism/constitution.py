@@ -1027,7 +1027,7 @@ def compose(constitution,access,limit=50):
         if option['action']=='USE_BODILY_SUPPORT':
             option['practical_alternatives']=present_support_alternatives(constitution,attention['focus_access'])
             option['project_courses']=[]
-        annotate_material_alternatives(option,invested)
+        annotate_material_alternatives(option,invested,constitution,access)
         if option['action']=='INSPECT':
             for alt in option['practical_alternatives']:
                 for row in cross_object:

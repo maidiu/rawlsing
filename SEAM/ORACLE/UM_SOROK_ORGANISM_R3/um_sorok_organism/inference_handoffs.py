@@ -655,6 +655,8 @@ def prompt(profile, task, packet, incumbent):
         incumbent+=("\nJOINT ACTIVITY AFTERLIFE: optional full native ADD_FORM (candidate wrapper when indexed), formation_basis.coenactment_formation_basis_ref from issued id, its prior_episode_ref in prior_episode_refs and current_sign_ref in cue_refs. Local scope and actually exercised receiving operation only. Earlier jointly selected activity can inform a new particular meaning; no fused motive, automatic learning, or imported means. Abstention lawful.")
     if task=="actor_attempt" and any(t.get("open_situated_correspondence_basis") for t in packet.get("possible_end_trials",[])):
         incumbent+=("\nOPEN MATERIAL TRIAL: select the exact issued possible_end_trial_id or its existing trial roster index. A new visible object or separately qualified different Other may be explored through an earlier own enacted possibility; neither similarity, possession, an Other's response nor success is assumed. Abstention lawful.")
+    if task=="actor_attempt" and any(a.get("material_exercise_choices") for a in packet.get("practical_options",[])):
+        incumbent+=("\nMATERIAL CONCERN: use a full native response with exact practical_option_id and issued material_exercise_investment_ref from that option. No indexed or other competing selector. Does not resolve other concurrent concerns or confer rights; abstain freely.")
     if task=="development" and packet.get("historically_possible_open_material_revisions"):
         incumbent+=("\nMATERIAL RECONSTITUTION: optional full native INVEST_MATERIAL_OBJECT (candidate wrapper when indexed), exact material_revision_basis_ref and material_object_ref, orientation and personal_meaning. Actual repair or inspection followed by distinct own inspection may reconstitute an earlier or already revised particular meaning locally. Preserve its historical record, other investments and independent material rights. Abstain freely.")
     if task=="development" and packet.get("historically_possible_open_material_meanings"):
@@ -1534,7 +1536,7 @@ def expand_actor_attempt_selection(packet, response):
     if response.get("task") != "actor_attempt":
         raise ValueError("ACTOR_INDEX_TASK")
     selection = response["selection"]
-    if "relational_coenactment_ref" in response:
+    if "relational_coenactment_ref" in response or "material_exercise_investment_ref" in response:
         raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
     if type(selection) is dict and selection.get("roster")=="nondeclarative_representation_options":
         from modern_generation_port_r28 import select_nondeclarative_representation

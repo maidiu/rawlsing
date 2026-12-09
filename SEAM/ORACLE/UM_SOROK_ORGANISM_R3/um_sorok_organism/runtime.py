@@ -1205,9 +1205,22 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
-            if (selected_alternative and proposed.get('practical_option_id')==selected_alternative['option_id']
-                    and trial_choice is None and not selected_refs and requesting_actor is None):
-                b=freeze_open_material_exercise(actor,selected_alternative,e.location,world['clock'])
+            explicit_material='material_exercise_investment_ref' in proposed
+            material_context=(selected_alternative is not None
+                    and proposed.get('practical_option_id')==selected_alternative['option_id']
+                    and trial_choice is None and not selected_refs and requesting_actor is None)
+            selected_material=proposed.get('material_exercise_investment_ref')
+            if explicit_material and (not material_context or type(selected_material) is not str
+                    or not selected_material or any(proposed.get(k) is not None for k in (
+                       'relational_coenactment_ref','private_rehearsal_id','private_rehearsal_companion_id',
+                       'nondeclarative_representation_id','private_comparison_id','undertaking_attention_id',
+                       'correspondence_attention_id','focal_encounter_id','notice_expectation_ref',
+                       'defer_course_option_id','interactivity_relation_ref','speech_intent'))):
+                raise ValueError('MATERIAL_EXERCISE_REQUIRES_EXACT_UNADDRESSED_OPTION')
+            if material_context:
+                b=freeze_open_material_exercise(actor,selected_alternative,e.location,world['clock'],
+                    selected_investment_ref=selected_material)
+                if explicit_material and not b:raise ValueError('UNISSUED_MATERIAL_EXERCISE_INVESTMENT')
                 if b:practical['selected_open_material_exercise_analytic_only']=b
             if action in TITLE_OPERATIONS:
                 practical['selected_title_course']={k:copy(selected_alternative[k])
