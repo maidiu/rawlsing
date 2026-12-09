@@ -60,6 +60,79 @@ def supported_own_cultural_sources(world,actor,operation):
     return sorted(out,key=lambda q:(q['end_clock'],q['lived_occasion_ref']))
 
 
+def _free_activity_standing(owner,source):
+    """Exact own unbound activity, not an analyst's public activity history."""
+    aid=_aid(owner);op=source.get('operation');loc=source.get('location')
+    prior=source.get('prior_receipts')
+    if (type(prior) is not list or len(prior)!=2 or op not in OPERATIONS
+            or len({q.get('event_ref') for q in prior})!=2):
+        return False
+    clocks=[]
+    for row in prior:
+        paths=[q for q in _get(owner,'evidence_paths',[])
+               if q.get('event')==row.get('event_ref') and q.get('experience_ref')==row.get('experience_ref')]
+        ps=[q for q in _get(owner,'participation_history',[]) if q.get('id')==row.get('participation_ref')]
+        es=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==row.get('episode_ref')]
+        if len(paths)!=1 or len(ps)!=1 or len(es)!=1:return False
+        path,q,e=paths[0],ps[0],es[0];cue=row.get('perceived_cue_ref')
+        if not (digest(path)==row.get('selection_path_digest') and digest(q)==row.get('participation_digest')
+                and digest(e)==row.get('episode_digest')
+                and path.get('purpose_status')=='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+                and path.get('own_action')==op and path.get('selected_project_refs')==[]
+                and path.get('provisional_end_trial_ref_analytic_only') is None
+                and type(path.get('practical_option_ref')) is str
+                and path.get('practical_option_ref')==e.get('selected_practical_option_ref')
+                and e.get('actor')==q.get('actor')==aid
+                and e.get('event_ref')==q.get('event_ref')==row.get('event_ref')
+                and e.get('experience_ref')==q.get('experience_ref')==row.get('experience_ref')
+                and e.get('clock')==q.get('experienced_clock')==row.get('clock')
+                and e.get('location')==loc and e.get('actor_felt_attempt')==q.get('own_attempted_operation')==op
+                and e.get('unfinished_own_activity') is False and q.get('own_status')=='PERFORMED'
+                and e.get('selected_project_refs')==[] and e.get('selected_possible_end_trial_ref') is None
+                and e.get('selected_addressed_party_ref') is None
+                and q.get('reciprocated_partner_actor_visible') is None
+                and cue in path.get('received_cue_refs',[]) and cue in e.get('received_sign_refs',[])
+                and cue in q.get('received_cue_refs',[])):
+            return False
+        clocks.append(row['clock'])
+    return clocks[0]<clocks[1]==source.get('end_clock')
+
+
+def supported_own_free_sources(world,actor,operation,location,before):
+    """Everyday freely selected unbound acts, without an institution or routine.
+
+    Two distinct prior actual acts qualify a bounded semantic occasion; this
+    is an evidentiary discriminator, not a universal repetition-learning law.
+    No event is created by the read and no claim of enjoyment is made.
+    """
+    if operation not in OPERATIONS:return []
+    from .ordinary_occasions import _personally_lived_occurrence
+    rows=[]
+    for ev in reversed(world.get('public_history',[])):
+        if (ev.get('clock',before)>=before or ev.get('actor')!=actor['id']
+                or ev.get('action')!=operation or ev.get('status')!='PERFORMED'
+                or ev.get('target') is not None or ev.get('object_ref') is not None
+                or ev.get('coactor') is not None or ev.get('ordinary_occasion_ref') is not None
+                or ev.get('ensemble_occurrence_ref') is not None
+                or ev.get('human_vocal_event_ref') is not None):continue
+        own=_personally_lived_occurrence(world,actor,ev,operation,location)
+        if own is None:continue
+        paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==own['event_ref']
+               and q.get('experience_ref')==own['experience_ref']]
+        if len(paths)!=1:continue
+        path=paths[0]
+        if (path.get('purpose_status')!='ACTOR_POLICY_NO_ATTESTED_PROJECT_PURPOSE'
+                or path.get('selected_project_refs')!=[] or path.get('provisional_end_trial_ref_analytic_only') is not None
+                or type(path.get('practical_option_ref')) is not str):continue
+        rows.append({**own,'clock':ev['clock'],'selection_path_digest':digest(path)})
+        if len(rows)==2:break
+    if len(rows)!=2:return []
+    source={'source_kind':'PERSONALLY_LIVED_FREE_ACTIVITY','prior_receipts':list(reversed(rows)),
+            'location':location,'operation':operation,'end_clock':rows[0]['clock'],
+            'no_institutional_attendance_or_competence_or_motive_inferred':True}
+    return [source] if _free_activity_standing(actor,source) else []
+
+
 def _own_focal(actor,experience,event_ref):
     aid=actor['id'];op=experience.get('own_action')
     sel=experience.get('own_practical_selection') or {};request=sel.get('world_request') or {}
@@ -91,6 +164,7 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     # performance may qualify an optional later end. Neither is privileged
     # as more real to the psyche. Most recent eligible sources first.
     sources=supported_own_cultural_sources(world,actor,op)
+    sources.extend(supported_own_free_sources(world,actor,op,episode['location'],clock))
     for period in reversed(world.get('historical_periods',[])[-32:]):
         if period['end']<clock:sources.extend(supported_own_practice_sources(world,actor,period['id'],op))
     sources=[q for q in sources if q['location']==episode['location'] and q['end_clock']<clock]
@@ -133,6 +207,8 @@ def ordinary_course_end_standing(owner,basis):
             and p.get('own_status')=='PERFORMED' and q.get('unfinished_own_activity') is False
             and source.get('perceived_cue_ref') in q.get('received_sign_refs',[])
             and source.get('perceived_cue_ref') in p.get('received_cue_refs',[])):return False
+    elif source.get('source_kind')=='PERSONALLY_LIVED_FREE_ACTIVITY':
+        if not _free_activity_standing(owner,source):return False
     elif source.get('source_kind') is None:
         practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
         if len(practices)!=1:return False
@@ -169,6 +245,8 @@ def ordinary_course_world_standing(world,actor,basis):
     try:
         if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
             return source in supported_own_cultural_sources(world,actor,basis['operation'])
+        if source.get('source_kind')=='PERSONALLY_LIVED_FREE_ACTIVITY':
+            return source in supported_own_free_sources(world,actor,basis['operation'],basis['location'],basis['origin_clock'])
         return source in supported_own_practice_sources(world,actor,source['period_ref'],basis['operation'])
     except (KeyError,ValueError,TypeError):
         return False

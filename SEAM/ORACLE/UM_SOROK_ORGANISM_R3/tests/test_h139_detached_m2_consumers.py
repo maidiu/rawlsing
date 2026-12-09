@@ -169,3 +169,7 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_acoustic_history_optional_discrimination_and_recruitment(self):
         self.run_join(['h173_detached_acoustic_discrimination.patch'],
                        ['h173_detached_acoustic_discrimination'],neighbor=True)
+
+    def test_unstructured_ordinary_life_optional_end_trial_and_takeup(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch'],
+                       ['h174_detached_unstructured_ordinary_life'])
