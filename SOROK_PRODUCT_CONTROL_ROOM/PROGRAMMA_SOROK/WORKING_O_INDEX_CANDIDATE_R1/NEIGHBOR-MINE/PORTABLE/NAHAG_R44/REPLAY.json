@@ -1,0 +1,32 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R44_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "9fe39b3c9a55566cb631eb43ba98bbf19c985347",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R43/REPLAY.json",
+    "archive_sha256": "9cfcc1faa478991c01ba824f52ca40d15a5fe3cfdfd6b04d1e76a6bd517898a4"
+  },
+  "input": {
+    "bytes": 36475,
+    "sha256": "6edb5fd4c1447b4aa9eacc5d106bba02b6bce15a838dc169fb70ba71e237a3ad",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R44/R44_REPLAY.part000",
+        "bytes": 36475,
+        "sha256": "6edb5fd4c1447b4aa9eacc5d106bba02b6bce15a838dc169fb70ba71e237a3ad",
+        "git_blob": "f3fb5632035ccab73c5edb50d09b0ecadcc5076e"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R43 predecessor and R44 replay input.",
+    "python -B E/apply_nahag_r2_r44_prepared.py B E/R44_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "ddd5dbde97bc882592836e835f8d0110d8e28e45f72c489d742f67d961adb117",
+    "manifest_sha256": "3fb82805c151c47e3838f1de0e366c15b6c2a2072641a5bbf39d8488a27f7910",
+    "db_sha256": "83ddef993a8cf8d3051201b8bcd96728e0ec2b29194396c0249f4ca808b3e982",
+    "bytes": 204226422,
+    "payloads": 1338
+  },
+  "qualification": "Ten C90 actual controlled method lifecycle trajectories across normal/-O, 9 conserving native successor versions, two byte-identical materializations, no owner, independent common or protected grade promotion."
+}
