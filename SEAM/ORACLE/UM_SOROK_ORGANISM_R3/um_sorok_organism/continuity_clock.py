@@ -733,6 +733,7 @@ CONTEXT_FIELDS={
     'CURRENT_INSTITUTIONAL_PHASE':{'kind','charter_ref','phase'},
     'CURRENT_ROUTE_EDGE':{'kind','route_ref','destination_ref','mode'},
     'ACTIVE_DELEGATED_CARE':{'kind','program_ref','provider_ref','child_ref'},
+    'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
 }
 
 
@@ -784,6 +785,12 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_LIFECYCLE_PHASE')
         if kind=='CURRENT_ROUTE_EDGE' and q['mode'] not in ('ACTOR','DEPENDENT','OBJECT'):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ROUTE_MODE')
+        if kind=='RECENT_SETTLED_COURSE_EFFECT':
+            from .ordinary_life import SETTLED_COURSE_METRICS
+            if (q['role'] not in SETTLED_COURSE_METRICS or type(q['max_age']) is not int
+                    or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
+                    or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
         if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
 
@@ -939,6 +946,13 @@ def resolve_notice_context(world,actors,location,requirements):
                     basis={'grant_ref':g['id'],'grant_digest':digest(g),'program_ref':g['program'],
                         'provider_ref':provider,'child_ref':child,'end_clock':g['end_clock'],
                         'not_actual_care_or_future_consent':True}
+        elif kind=='RECENT_SETTLED_COURSE_EFFECT':
+            from .ordinary_life import settled_course_effect
+            if q['actor_ref'] in actors:
+                actual=settled_course_effect(world,q['period_ref'],q['actor_ref'],q['role'],q['effect_ref'],location)
+                if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                        and actual['quantity']>=q['minimum']):
+                    basis=actual
         if basis is None:return None
         receipt={'kind':kind,'requirement_digest':digest(q),'site':location,'clock':now,
             'basis':basis,'not_actor_knowledge_or_response':True,'grade':GRADE}

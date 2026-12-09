@@ -387,6 +387,59 @@ def _qualified_personal_aggregate_care(world,actor,row):
     return sorted(care_exposures,key=lambda q:q['receipt_ref'])
 
 
+# These are objective material quantities, never remembered individual acts.
+# A settled row with zero delivery or support is not a positive occasion.
+SETTLED_COURSE_METRICS={
+    'CARE_GIVEN':('reproductive_labor_periods','modeled_labor_hours'),
+    'CARE_RECEIVED':('reproductive_labor_periods','recipient_comfort_effect_model'),
+    'PROVISION_GIVEN':('material_provisioning_periods','consumed_food_units'),
+    'PROVISION_RECEIVED':('material_provisioning_periods','actual_recipient_nutrition_gain'),
+    'WAGE_WORK':('wage_labor_periods','modeled_labor_hours'),
+    'OWN_MEAL':('material_self_meal_periods','actual_recipient_nutrition_gain'),
+    'OWN_PURCHASE':('material_purchase_periods','purchased_food_units'),
+    'OWN_REST_RECOVERY':(None,'actual_rest_recovery_model'),
+    'OWN_SUPPORTED_PRACTICE':(None,'supported_hours'),
+}
+
+
+def settled_course_effect(world,period_ref,actor_ref,role,effect_ref,location):
+    """Objective exact prior material settlement for an opted-in lived course.
+
+    No actor-local experience, aggregate awareness or future availability
+    is inferred. Even a real historical gain cannot be spent again now.
+    """
+    spec=SETTLED_COURSE_METRICS.get(role)
+    if spec is None:return None
+    periods=[p for p in world.get('historical_periods',[]) if p['id']==period_ref]
+    if not periods:return None
+    if len(periods)!=1:raise ValueError('SETTLED_COURSE_AMBIGUOUS_PERIOD')
+    period=periods[0]
+    course=resolve_actor_period_course(world,period_ref,actor_ref)
+    if course is None or course['location']!=location or course['end_clock']>world['clock']:return None
+    links=[q for q in course['material_effects'] if q['role']==role and q['ref']==effect_ref]
+    if not links:return None
+    if len(links)!=1:raise ValueError('SETTLED_COURSE_AMBIGUOUS_EFFECT')
+    owner,metric=spec
+    if owner is not None:rows=world.get(owner,[])
+    elif role=='OWN_SUPPORTED_PRACTICE':rows=period.get('supported_practice_doses',[])
+    else:
+        alloc=[a for a in world['historical_time_allocations'] if a['id']==course['allocation_ref']]
+        if len(alloc)!=1:raise ValueError('SETTLED_COURSE_ALLOCATION_MISSING')
+        rows=alloc[0].get('rest_recovery_periods',[])
+    matches=[q for q in rows if q.get('id')==effect_ref]
+    if len(matches)!=1 or digest(matches[0])!=links[0]['digest']:
+        raise ValueError('SETTLED_COURSE_EFFECT_DIVERGENCE')
+    value=matches[0].get(metric)
+    if type(value) not in (int,float) or not math.isfinite(value) or value<0:
+        raise ValueError('SETTLED_COURSE_INVALID_QUANTITY')
+    if value<=0:return None
+    return {'actor_ref':actor_ref,'period_ref':period_ref,'course_ref':course['id'],
+            'effect_ref':effect_ref,'effect_digest':links[0]['digest'],
+            'role':role,'settled_metric':metric,'quantity':value,
+            'from_clock':course['start_clock'],'through_clock':course['end_clock'],
+            'not_personal_appraisal_or_current_resource_or_future_commitment':True}
+
+
 def actor_local_period_basis(world,actor,period_ref):
     """Narrow formation proposal input, not an actor-facing autobiography.
 
