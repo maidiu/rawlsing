@@ -337,3 +337,44 @@ class HistoricalElectionCourt(unittest.TestCase):
         self.assertGreater(counts["election"],0);self.assertGreater(counts["inquiry"],0)
         self.assertEqual(counts["revision"],2);self.assertEqual(counts["adverse"],1)
         print("IE_RECEIVED_COURSE",counts,flush=True)
+
+    def test_profiled_direct_election_exact_native_owner(self):
+        if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
+            self.skipTest("exact native C56 owner required")
+        from unittest.mock import patch
+        import h95_detached_m1_ordinary_own_course as owner
+        from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
+        from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider
+        from um_sorok_organism.inference_handoffs import active_handoffs
+        task="prospective_course_election";self_test=self
+        for profile in (SONNET,DEEP):
+            seen=[]
+            class ProfiledElection(CallbackLLMProvider):
+                def __init__(self,callback):
+                    super().__init__(callback)
+                    self.profiled=ExplicitJSONLLMProvider(**opts(profile),transport=self.mock)
+                    self.expected=None
+                def mock(self,wire):
+                    packet=self.expected
+                    self_test.assertEqual(body(wire),{"task":task,"actor_source_packet":packet})
+                    self_test.assertIn("zero to eight distinct exact",system(wire))
+                    seen.append(packet["actor"]["id"])
+                    return reply(profile,self.fn(task,packet))
+                def propose(self,kind,packet):
+                    if kind!=task:return super().propose(kind,packet)
+                    self.expected=packet
+                    result=self.profiled.propose(kind,packet)
+                    receipt=self.profiled.usage_snapshot()["receipts"][-1]
+                    self_test.assertEqual(receipt["handoff_ids"],list(active_handoffs(kind,packet)))
+                    self_test.assertEqual(receipt["transport"],"MOCK")
+                    self_test.assertEqual(receipt["attempts"],1)
+                    return result
+            with patch.object(owner,"CallbackLLMProvider",ProfiledElection):
+                result=unittest.TestResult()
+                owner.IndependentOrdinaryOwnCourse("test_own_acquired_meal_election_spends_ordinary_time_and_food").run(result)
+            self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+            self.assertGreaterEqual(len(seen),4);self.assertTrue(all(a=="mother" for a in seen))
+            packet={"actor":{"id":"mother"},"options":[{"option":{"option_id":"issued"}}]}
+            provider=ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:reply(profile,{"task":task,"selected_option_ids":["forged"]}))
+            with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_UNISSUED_PROSPECTIVE_COURSE"):
+                provider.propose(task,packet)

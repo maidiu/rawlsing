@@ -27,7 +27,8 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 _ALLOWED=("actor_attempt","development","adult_constructor",
-          "blind_adult_interview","expression","family_pathway_selection")
+          "blind_adult_interview","expression","family_pathway_selection",
+          "prospective_course_election")
 
 
 # PFF §11 / PRE-A0 §§16–18: same-call context compilation, not a new
@@ -572,6 +573,22 @@ class ExplicitJSONLLMProvider:
 
     def _compile_actor_wire(self,task,packet,receipt):
         """Pure compiler; does not authorize transport or lower a response."""
+        if task=="prospective_course_election":
+            instructions=("Consider this fictional person's own historically available courses, bodily circumstances and possibly opposed psychic currents. "
+                "Return only JSON with task equal to prospective_course_election and selected_option_ids, zero to eight distinct exact "
+                "option.option_id strings from supplied options. Empty selection is lawful. Choose only this actor's contributions; "
+                "do not assume another participant's willingness, future caregiving, income, material settlement, or actual future experience. "
+                "Do not restore absent options, invent a source, change dose or emit additional fields. Selection is provisional, not performance or self-attested purpose. "
+                "The existing period owner independently determines material feasibility.")
+            body={"task":task,"actor_source_packet":packet}
+            legacy={"model":self.model,"messages":[{"role":"system","content":instructions},{"role":"user","content":canonical(body)}],
+                    "response_format":{"type":"json_object"},**({self.completion_limit_field:self.completion_token_limit} if self.completion_token_limit is not None else {})}
+            req=self._compile_profile_wire(task,packet,instructions,body,legacy)
+            if receipt is not None:
+                receipt.update(prompt_variant="PROSPECTIVE_COURSE_TASK",wire_packet_bytes=len(canonical(packet).encode("utf-8")),
+                    instruction_bytes=len(instructions.encode("utf-8")),request_bytes=len(canonical(req).encode("utf-8")))
+            self._record_profile_wire(task,packet,req,receipt)
+            return req
         instructions=(
             "You are a sourcefree research hypothesis generator for one "
             "historically situated fictional actor. Return ONLY one JSON "
@@ -962,6 +979,20 @@ class ExplicitJSONLLMProvider:
         data=self._decode_json_response(result,receipt)
         if data.get("task")!=task:
             raise ValueError("REMOTE_MODEL_TASK_MISMATCH")
+        if task=="prospective_course_election":
+            refs=data.get("selected_option_ids")
+            if (set(data)!={"task","selected_option_ids"} or type(refs) is not list
+                    or len(refs)>8 or any(type(x) is not str for x in refs) or len(set(refs))!=len(refs)):
+                raise ValueError("REMOTE_MODEL_BAD_PROSPECTIVE_COURSE_ELECTION")
+            # Current issued option identity, not a predicted source.
+            # The native election owner independently rechecks settlement.
+            rows=packet.get("options")
+            if type(rows) is not list or any(type(row) is not dict or type(row.get("option")) is not dict for row in rows):
+                raise ValueError("REMOTE_MODEL_BAD_PROSPECTIVE_COURSE_PACKET")
+            available=[row["option"].get("option_id") for row in rows]
+            if any(type(x) is not str or not x for x in available) or len(set(available))!=len(available):
+                raise ValueError("REMOTE_MODEL_BAD_PROSPECTIVE_COURSE_PACKET")
+            if not set(refs)<=set(available):raise ValueError("REMOTE_MODEL_UNISSUED_PROSPECTIVE_COURSE")
         if self.inference_profile is not None and task in ("adult_constructor","blind_adult_interview"):
             from .inference_handoffs import parent_response_abi,expand_parent_decisions
             from .types import digest

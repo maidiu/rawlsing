@@ -251,6 +251,7 @@ def active_handoffs(task, packet):
     if task=="blind_adult_interview":
         return ("BLIND_GROUNDED",) if "evidence_roster" in packet else ("BLIND_READOUT",)
     if task=="family_pathway_selection": return ("FAMILY_INTERSECTION",)
+    if task=="prospective_course_election":return ("ROUTINE_HYPERCOMPRESSION","CONTRADICTORY_CONCERN")
     if task=="actor_attempt":
         ids=["SITUATED_SELECTION"]
         if packet.get("requesting_actor") is not None: ids.append("INDEPENDENT_OTHER")
@@ -788,6 +789,8 @@ def prompt(profile, task, packet, incumbent):
     if task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL" and "ANTECEDENT_CONTINUITY" in ids):
         incumbent+="\nCONTINUING ADULT AND FAMILY LIFE. The adults already exist. Their initial organization may have a bounded fictional historical basis rather than recorded lived events. Do not re-create them, re-ask their questionnaire or derive conduct from an inferred survey answer. For each adult separately inspect actual current recruited and suspended alternatives, operative undertakings, bodily conditions, local material possibilities, independently continuing Others and actual historical receipts. Retain unresolved opposed tendencies and dormant forms. A past acquired means does not guarantee present exercise; an acquired historical form does not make its historical hypothesis an observed event. Use the existing exact analyst domain reads when a particular earlier source or inactive form is necessary; analyst access is not personal awareness. In a family branch, conditional selection, actual directed encounter, conception premise, birth, caregiving and material reproduction remain distinct. No shared will, reciprocal attachment, implicit reproductive consent, automatic parent identity transformation or child psyche follows from genealogy. Plan independent actual opportunities and responses; subsequent formation is optional and must use the new actor-local experience. In live mode do not use a peer's private organization as the principal's knowledge. Do not generate new survey targets or infer empirical correspondence from this course."
     def output_contract(x):
+        if task=="prospective_course_election":
+            return "One actor-local selected_option_ids array of zero to eight distinct current exact offered IDs; no formation or separate task."
         if parent_abi:return "Use the indexed parent response ABI below, not native envelopes; native admission remains unchanged."
         if development_scaffold:return "Ordered decisions: exact current offer index with semantic augmentation, or complete native candidate; preserve the existing native candidate semantics."
         if scaffold and x.id=="RETROSPECTIVE_INTERPRETATION":
@@ -821,6 +824,7 @@ def prompt(profile, task, packet, incumbent):
         "development":'{"task":"development","candidates":[]}',
         "blind_adult_interview":'{"task":"blind_adult_interview","responses":{}}',
         "family_pathway_selection":'{"task":"family_pathway_selection","pathway_id":null}',
+        "prospective_course_election":'{"task":"prospective_course_election","selected_option_ids":[]}',
         "actor_attempt":'{"task":"actor_attempt","practical_option_id":"<EXACT_ISSUED_ID>"}',
         "expression":('{"task":"expression","speech":"<ACTOR_WORDS>"}' if ids==("LEXICAL_REALIZATION",)
             else '{"task":"expression","surface":"<OUTWARD_SURFACE>"}'),
