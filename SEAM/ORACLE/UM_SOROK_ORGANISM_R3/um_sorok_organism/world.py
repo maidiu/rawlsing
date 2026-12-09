@@ -1175,22 +1175,15 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             output='SELF_CONTROLLED_GOODS_PRODUCED'
         elif controller is not None:
             institution=world['institutions'][controller]
-            wage=_cash_amount(institution.get('wage',0), 'INVALID_WAGE')
-            available=_cash_amount(world['accounts'].get(controller,0),
-                                                      'INVALID_CONTROLLER_BALANCE')
-            worker_balance=_cash_amount(world['accounts'].get(aid,0),
-                                                      'INVALID_WORKER_BALANCE')
-            # Precise within research account's declared five-decimal units.
-            due=round(wage,5)
-            paid=round(min(round(available,5),due),5)
-            unpaid=round(max(0,due-paid),5)
+            from .labor_dependency import plan_detailed_wage_transfer
+            transfer=plan_detailed_wage_transfer(world,aid,controller,institution.get('wage',0))
+            due=transfer['due'];paid=transfer['paid'];unpaid=transfer['unpaid']
             # Qualify material and monetary deltas BEFORE any persisted write.
             # Rounding separately validated operands does not guarantee a real
             # debit, credit or added stock at large magnitudes.
             production=plan_detailed_food_production(world,loc,aid)
             stock_next=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA') if production is None else None
-            employer_next=_exact_material_delta(available,-paid,'INVALID_EMPLOYER_TRANSFER_PRECISION')
-            worker_next=_exact_material_delta(worker_balance,paid,'INVALID_WORKER_TRANSFER_PRECISION')
+            employer_next=transfer['employer_after'];worker_next=transfer['worker_after']
             if production is None:site['stock']=stock_next
             else:
                 if production.get('output_commodity')=='recovery_stock':
@@ -1301,6 +1294,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             world,actors,aid,loc,attempt.intention)
         status=institutional['status']
         output=institutional['outcome']
+        policy_receipt=institutional.get('contract_ref')
     elif attempt.action==WORK_POOL:
         institutional=fund_worker_relief(
             world,actors,aid,loc,attempt.intention)
@@ -1663,6 +1657,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                output in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT') and last_claim and
                last_claim['worker']==aid and last_claim['clock']==world['clock']-1
                else None)
+    if occasion_receipt is not None and status=='PERFORMED' and occasion_receipt.get('paid_service_claim_index') is not None:
+        claim_ref=occasion_receipt['paid_service_claim_index']
     event_summary={'clock':world['clock'],'actor':aid,'action':attempt.action,
                    'target':target,'outcome':output,'status':status,
                    'coactor':partner_attempt.actor if partner_attempt else None,
