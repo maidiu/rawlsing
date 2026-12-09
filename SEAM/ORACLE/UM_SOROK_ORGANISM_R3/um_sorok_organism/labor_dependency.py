@@ -219,7 +219,8 @@ def register_work_regime(world,actors,spec):
         "contracts":{},
         "suspensions":[],
         **({"service_program_ref":service,"service_operation":program["activity"],
-            "service_terms_digest":digest(program["paid_service_terms"])} if service is not None else {}),
+            "service_terms_digest":digest(program["paid_service_terms"]),
+            "service_wage_statement_format":"OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2"} if service is not None else {}),
         **({"aggregate_work_capacity_ref":capacity["id"],
             "aggregate_work_capacity":capacity} if capacity else {}),
         "enforcement_service_ref":enforcement,
@@ -619,6 +620,28 @@ def _qualified_debts(world,regime,clock):
     return out,processed_sources
 
 
+def _service_contract_condition_at(world,regime,who,as_of):
+    """A contract condition, not present bodily capacity, offered work or motive."""
+    accepts=[e for e in world["public_history"] if e.get("actor")==who
+             and e.get("action")==ACCEPT and e.get("status")=="PERFORMED"
+             and type(e.get("clock")) is int and e["clock"]<=as_of
+             and e.get("institutional_policy_ref")==stable_id("accepted_wage_contract",{
+                 "actor":who,"site":regime["site"],"clock":e["clock"],"source":regime["id"]})]
+    if not accepts:return None
+    latest=max(accepts,key=lambda e:e["clock"])
+    ref=latest["institutional_policy_ref"]
+    if sum(e["institutional_policy_ref"]==ref for e in accepts)!=1:
+        raise ValueError("R19_SERVICE_CONTRACT_ACCEPTANCE_DIVERGENCE")
+    withdrawals=[e for e in world["public_history"] if e.get("actor")==who
+                 and e.get("action")==RESIGN and e.get("status")=="PERFORMED"
+                 and e.get("institutional_policy_ref")==ref
+                 and latest["clock"]<e.get("clock",-1)<=as_of]
+    if len(withdrawals)>1:raise ValueError("R19_SERVICE_CONTRACT_WITHDRAWAL_DIVERGENCE")
+    if withdrawals:return "WORKER_WITHDREW"
+    if _service_suspensions_at(world,regime,who,as_of):return "EMPLOYER_SUSPENDED"
+    return "ACTIVE_NOT_ASSURANCE_OF_OCCASION"
+
+
 def service_wage_statement_at(world,regime,who,as_of):
     """Reconstruct only the actual own service statement at its issuance cut.
 
@@ -629,11 +652,8 @@ def service_wage_statement_at(world,regime,who,as_of):
     from decimal import Decimal
     if type(as_of) is not int or not 0<=as_of<=world["clock"]:return None
     if not regime.get("service_program_ref") or who not in regime["contracts"]:return None
-    if not any(e.get("actor")==who and e.get("action")==ACCEPT and e.get("status")=="PERFORMED"
-            and type(e.get("clock")) is int and e["clock"]<=as_of
-            and e.get("institutional_policy_ref")==stable_id("accepted_wage_contract",{
-                "actor":who,"site":regime["site"],"clock":e["clock"],"source":regime["id"]})
-            for e in world["public_history"]):return None
+    condition=_service_contract_condition_at(world,regime,who,as_of)
+    if condition is None:return None
     from .ordinary_occasions import history
     _,_,_,_,acts=history(world)
     rows=[q for performers in acts.values() for q in performers.values()
@@ -652,7 +672,32 @@ def service_wage_statement_at(world,regime,who,as_of):
             "received_service_wage_at_performance":format(received,".5f"),
             "received_service_wage_total":format(received+paid,".5f"),
             "performed_service_count":len(rows),"repaid_arrears":format(paid,".5f"),
-            "outstanding_arrears":format(due-paid,".5f")}
+            "outstanding_arrears":format(due-paid,".5f"),
+            **({"service_contract_condition":condition}
+                if regime.get("service_wage_statement_format")=="OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2" else {})}
+
+
+def service_wage_sign_surface(statement):
+    """One shared material sign grammar for emission and historical verification."""
+    tags=['inspect','public_notice','own_wage_statement',
+          'repaid_arrears:'+statement['repaid_arrears'],
+          'outstanding_arrears:'+statement['outstanding_arrears']]
+    description=('Own wage statement: repaid arrears '+statement['repaid_arrears']+
+                 '; outstanding arrears '+statement['outstanding_arrears']+'.')
+    if 'earned_service_wage' in statement:
+        tags += [key+':'+str(statement[key]) for key in (
+            'earned_service_wage','received_service_wage_at_performance',
+            'received_service_wage_total','performed_service_count')]
+        description += (' Own performed services earned '+statement['earned_service_wage']+
+                        '; total received '+statement['received_service_wage_total']+'.')
+    if 'service_contract_condition' in statement:
+        condition=statement['service_contract_condition']
+        words={'WORKER_WITHDREW':'worker withdrew from the contract',
+               'EMPLOYER_SUSPENDED':'employer suspended the contract',
+               'ACTIVE_NOT_ASSURANCE_OF_OCCASION':'contract active, not a guarantee of available work'}
+        tags.append('service_contract_condition:'+condition)
+        description += ' Own contract condition: '+words[condition]+'.'
+    return tags,description
 
 
 def historical_service_wage_sign_matches(world,who,cue,location):
@@ -673,13 +718,7 @@ def historical_service_wage_sign_matches(world,who,cue,location):
     if statement is None:return False
     expected={"notice_ref":ref,"worker":who,"as_of_clock":t-1,**statement}
     if cue.get("own_service_wage_statement")!=expected:return False
-    tags=['inspect','public_notice','own_wage_statement','repaid_arrears:'+statement['repaid_arrears'],
-          'outstanding_arrears:'+statement['outstanding_arrears']]+[
-          key+':'+str(statement[key]) for key in ('earned_service_wage',
-          'received_service_wage_at_performance','received_service_wage_total','performed_service_count')]
-    description=('Own wage statement: repaid arrears '+statement['repaid_arrears']+
-        '; outstanding arrears '+statement['outstanding_arrears']+'. Own performed services earned '+
-        statement['earned_service_wage']+'; total received '+statement['received_service_wage_total']+'.')
+    tags,description=service_wage_sign_surface(statement)
     return cue.get("tags")==tags and cue.get("description")==description
 
 

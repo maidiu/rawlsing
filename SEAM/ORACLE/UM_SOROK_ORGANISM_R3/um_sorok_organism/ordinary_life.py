@@ -578,7 +578,7 @@ def _own_detailed_course_receipt(actor,event,world):
     wage_receipts={}
     for c in signs:
         if 'own_service_wage_statement' not in c and not any(isinstance(t,str) and t.startswith(
-                ('earned_service_wage:','received_service_wage_','performed_service_count:')) for t in c.get('tags',[])):continue
+                ('earned_service_wage:','received_service_wage_','performed_service_count:','service_contract_condition:')) for t in c.get('tags',[])):continue
         if not historical_service_wage_sign_matches(world,aid,c,q['location']):
             raise ValueError('LIVED_COURSE_UNQUALIFIED_OWN_SERVICE_WAGE_SIGN')
         wage_receipts[c['id']]=copy(c['own_service_wage_statement'])

@@ -393,7 +393,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
     if ('own_service_wage_statement' in cue or any(isinstance(t,str) and t.startswith(
-            ('earned_service_wage:','received_service_wage_','performed_service_count:')) for t in cue.get('tags',[]))):
+            ('earned_service_wage:','received_service_wage_','performed_service_count:','service_contract_condition:')) for t in cue.get('tags',[]))):
         from .labor_dependency import qualified_service_wage_sign
         if not qualified_service_wage_sign(world,actor,cue,location):return None
     if 'own_course_statement' in cue:
@@ -1886,26 +1886,17 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         # The source-bound inquiry is an actual own sensory receipt, not
         # the entire accounting archive or a public statement about income.
         event_summary['own_wage_statement_analyst_only']=copy(own_wage_statement)
-        sign=add_cue(world,'performed_inspect',
-            ['inspect','public_notice','own_wage_statement',
-             'repaid_arrears:'+own_wage_statement['repaid_arrears'],
-             'outstanding_arrears:'+own_wage_statement['outstanding_arrears']]+
-            ([key+':'+str(own_wage_statement[key]) for key in
-                ('earned_service_wage','received_service_wage_at_performance',
-                 'received_service_wage_total','performed_service_count')]
-             if 'earned_service_wage' in own_wage_statement else []),
-            location=loc,modality='visual',private_to=aid,source_actor=aid,
-            description='Own wage statement: repaid arrears '+own_wage_statement['repaid_arrears']+
-                        '; outstanding arrears '+own_wage_statement['outstanding_arrears']+'.'+
-                        (' Own performed services earned '+own_wage_statement['earned_service_wage']+
-                         '; total received '+own_wage_statement['received_service_wage_total']+'.'
-                         if 'earned_service_wage' in own_wage_statement else ''))
+        from .labor_dependency import service_wage_sign_surface
+        wage_tags,wage_description=service_wage_sign_surface(own_wage_statement)
+        sign=add_cue(world,'performed_inspect',wage_tags,location=loc,modality='visual',
+                     private_to=aid,source_actor=aid,description=wage_description)
         sign['public_notice_ref']=own_wage_statement['notice_ref']
         if 'earned_service_wage' in own_wage_statement:
             sign['own_service_wage_statement']={k:copy(own_wage_statement[k]) for k in
                 ('notice_ref','worker','as_of_clock','earned_service_wage',
                  'received_service_wage_at_performance','received_service_wage_total',
-                 'performed_service_count','repaid_arrears','outstanding_arrears')}
+                 'performed_service_count','repaid_arrears','outstanding_arrears','service_contract_condition')
+                 if k in own_wage_statement}
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_public_notice is not None:
         # The personally received cue contains only what the institution
