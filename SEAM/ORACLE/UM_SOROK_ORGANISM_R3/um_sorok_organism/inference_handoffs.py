@@ -1584,6 +1584,10 @@ def expand_actor_attempt_selection(packet, response):
         from modern_generation_port_r28 import current_bodily_support_options
         if name!="practical_options" or current_bodily_support_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
             raise ValueError("ACTOR_INDEX_BODILY_SUPPORT_UNBOUND")
+    if row.get("grounds_status") in ("PRESENT_SELF_MEAL_SOURCE_ALTERNATIVE","PRESENT_FEEDING_SOURCE_ALTERNATIVE"):
+        from modern_generation_port_r28 import current_food_source_options
+        if name!="practical_options" or current_food_source_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:
+            raise ValueError("ACTOR_INDEX_FOOD_SOURCE_UNBOUND")
     if row.get("grounds_status")=="ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK":
         from modern_generation_port_r28 import current_course_statement_options
         if name!="practical_options" or current_course_statement_options(packet,packet.get("actor",{}).get("id"),[row])!=[row]:

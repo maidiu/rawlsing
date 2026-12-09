@@ -52,6 +52,51 @@ class HistoricalElectionCourt(unittest.TestCase):
         with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_ELECTION_SELECTOR"):
             CheckpointProvider.bind(request,bad)
 
+    def test_acquire_then_elect_within_one_checkpoint(self):
+        if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
+            self.skipTest("exact native C56 owner required")
+        from test_h42_m2_dependent_care import fixture
+        from um_sorok_organism.prospective_course_selection import prospective_course_packet
+        for acquire in (True,False):
+            with self.subTest(acquire=acquire),TemporaryDirectory() as d:
+                root=Path(d);rt=ConstitutiveRuntime(str(root/"native.db"))
+                gen=None;owner=None
+                try:
+                    w,actors=fixture();w["holdings"]["mother"]["food"]=5
+                    next(a for a in actors if a["id"]=="mother")["projects"].append(
+                        {"id":"own-meals","object":"own nourishment","means":["EAT"],"status":"active"})
+                    rt.ledger.initialize(w,actors)
+                    self.assertFalse(prospective_course_packet(rt.ledger.world()[1],rt.ledger.actor("mother")[1],2)["options"])
+                    owner=ModernDevelopmentOwner(rt,"mother",root/"owner.db",sourcefree_attested=True)
+                    before=owner.snapshot()
+                    eat={"actions":[{"action":"EAT","option_match":{"project_id":"own-meals","selected_self_meal_source":"GIVER_HELD_FOOD"}},
+                         {"action":"EAT","option_match":{"project_id":"own-meals","grounds_status":"AVAILABLE_SINGLE_PROJECT_COURSE"}}],
+                         "formation":{"base":"NONE","rules":[{"offer":"historically_possible_recurrent_routines",
+                           "construct":"RECURRENT_ROUTINE","match":{"basis":{"operation":"EAT","project_ref":"own-meals"}},
+                           "augment":{"window_days":90,"hours_per_active_day":1.,"provisional_exposure_fraction":1.,
+                                      "food_units_per_active_day":1.}}] if acquire else []}}
+                    later={"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]},"course_election":[SELECTOR]}
+                    events=[EventProposal(str(i),before.clock+i,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
+                            {"policies":{"mother":eat}}).document() for i in (1,2,3)]
+                    events.append(EventProposal("future-course",before.clock+6,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
+                            {"policies":{"mother":later}},{"mode":"ACTUAL","span":2}).document())
+                    class Mock:
+                        def call(self,request):
+                            return {"retrospective":None,"prospective":events}
+                    gen=ModernGeneration(owner,Mock(),root/"batch.sqlite",root/"cycle.json")
+                    batch=gen.bootstrap()
+                    self.assertEqual(len(batch["records"]),4)
+                    final=batch["records"][-1]["objective"]["interval"]
+                    election,=final["prospective_course_policy_elections"]
+                    self.assertEqual(len(election["selected_option_ids"]),int(acquire))
+                    w=rt.ledger.world()[1]
+                    self.assertEqual(w["holdings"]["mother"]["food"],0 if acquire else 2)
+                    self.assertTrue(rt.verify()["valid"])
+                finally:
+                    if gen:gen.close()
+                    elif owner:owner.close()
+                    rt.close()
+
     def test_actual_checkpoint_policy_period(self):
         if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
             self.skipTest("exact native C56 owner required; no simulated settlement")

@@ -157,7 +157,7 @@ def subset(row, match):
 # These are existing actor-local opportunity rosters, not new perception or
 # psychological authority. Match only stable, explicitly issued attributes.
 ACTION_OPTION_MATCH_FIELDS = frozenset({"project_id","world_request","binding_status",
-                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref"})
+                                               "grounds_status","operation","source_material_object_ref","genesis_family","productive_witness_attention","cross_object_attention_analytic_only","acquired_object_orientations","possible_end_ref","private_rehearsal_ref","counter_due_clock","offered_price","own_care_source_ref","selected_self_meal_source","selected_feeding_source"})
 ATTENTION_POLICY_POOLS = {
     "undertaking_attention_options": ("undertaking_attention_id",
         frozenset(("counterpart_ref","source_kind","source_event_ref","commitment_ref","location"))),
@@ -688,6 +688,54 @@ def current_bodily_support_options(packet,actor,rows):
 
 COURSE_DESK_GROUNDS="ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK"
 
+FOOD_SOURCE_ALTERNATIVES={
+    "EAT":("selected_self_meal_source","PRESENT_SELF_MEAL_SOURCE_ALTERNATIVE","self_meal_source"),
+    "FEED":("selected_feeding_source","PRESENT_FEEDING_SOURCE_ALTERNATIVE","feeding_source_option"),
+}
+FOOD_SOURCE_VALUES={"GIVER_HELD_FOOD","MUTUAL_AID_FOOD","SHARED_SITE_FOOD"}
+
+def current_food_source_options(packet,actor,rows):
+    """Match a native material refinement, not a new appetitive or stock model.
+    Refined rows are in the actual planning roster, whereas situated
+    candidate_actions retains the underlying project course.
+    """
+    from um_sorok_organism.types import stable_id
+    a=packet.get("accessible",{});s=packet.get("situated",{})
+    clock=a.get("world_clock")
+    if (packet.get("actor",{}).get("id")!=actor or a.get("actor")!=actor
+            or s.get("actor")!=actor or type(clock) is not int or s.get("clock")!=clock):return []
+    def alternatives(options):
+        return [q for o in options if type(o) is dict for q in o.get("practical_alternatives",[]) if type(q) is dict]
+    flat=packet.get("practical_options",[])
+    nested=alternatives(packet.get("options",[]));base=alternatives(s.get("candidate_actions",[]))
+    out=[]
+    for q in rows:
+        spec=FOOD_SOURCE_ALTERNATIVES.get(q.get("operation"))
+        if spec is None:continue
+        field,grounds,prefix=spec;source=q.get(field);ref=q.get("source_base_option_ref")
+        if (source not in FOOD_SOURCE_VALUES or q.get("grounds_status")!=grounds
+                or q.get("actor")!=actor or q.get("as_of_clock")!=clock or not text(ref,512)):continue
+        originals=[x for x in base if x.get("option_id")==ref]
+        if len(originals)!=1:continue
+        original=originals[0]
+        if (original.get("actor")!=actor or original.get("as_of_clock")!=clock
+                or original.get("operation")!=q["operation"]
+                or original.get("project_id")!=q.get("project_id")
+                or original.get("world_request")!=q.get("world_request")
+                or original.get("grounds_status")!=q.get("source_base_grounds_status")):continue
+        request=q.get("world_request",{});target=request.get("addressed_party_ref")
+        basis={"base":ref,"actor":actor,"clock":clock,"source":source}
+        if q["operation"]=="EAT":
+            if packet.get("requesting_actor") is not None or target is not None or request.get("material_object_ref") is not None:continue
+        else:
+            if not text(target,512) or target==actor or (packet.get("requesting_actor") not in (None,target)):continue
+            if not any(c.get("kind")=="coactor_present" and c.get("source_actor")==target for c in a.get("cues",[]) if type(c) is dict):continue
+            basis["recipient"]=target
+        ident=q.get("option_id")
+        if ident!=stable_id(prefix,basis):continue
+        if all([x for x in roster if type(x) is dict and x.get("option_id")==ident]==[q] for roster in (flat,nested)):out.append(q)
+    return out
+
 def current_course_statement_options(packet,actor,rows):
     """Fresh present desk only; no report contents before actual inspection."""
     from um_sorok_organism.types import stable_id
@@ -978,6 +1026,12 @@ def policy_check(policy):
             require(isinstance(rule["option_match"],dict) and bool(rule["option_match"]) and
                     set(rule["option_match"])<= ACTION_OPTION_MATCH_FIELDS,
                     "GEN_ACTION_MATCH")
+            food_fields={"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"])
+            if food_fields:
+                spec=FOOD_SOURCE_ALTERNATIVES.get(rule["action"])
+                require(spec is not None and food_fields=={spec[0]}
+                        and rule["option_match"][spec[0]] in FOOD_SOURCE_VALUES
+                        and rule.get("pool","practical_options")=="practical_options","GEN_FOOD_SOURCE_SELECTOR")
             if "counter_due_clock" in rule["option_match"]:
                 require(rule["action"]=="COUNTER_MEETING" and
                         type(rule["option_match"]["counter_due_clock"]) is int and
@@ -2023,6 +2077,9 @@ class ConditionalPolicy:
                     if action in TITLE_OPERATIONS:
                         rows=current_title_options(packet,rule,actor,rows)
                         self.routes["checkpoint_title_option_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if {"selected_self_meal_source","selected_feeding_source"}&set(rule["option_match"]):
+                        rows=current_food_source_options(packet,actor,rows)
+                        self.routes["checkpoint_food_source_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if action=="USE_BODILY_SUPPORT":
                         rows=current_bodily_support_options(packet,actor,rows)
                         self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1

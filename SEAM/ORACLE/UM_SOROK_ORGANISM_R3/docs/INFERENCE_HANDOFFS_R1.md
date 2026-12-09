@@ -400,3 +400,7 @@ Extend the existing conditional election selector, not the native settlement own
 ### JOB66 — separate semantic and native adversarial refusal in H48
 
 JOB59 and JOB60 reached and passed H44/H62; H48 then actually executed and failed because the test bridge intercepted the native wrong-target adversary at the earlier compiler boundary (DEVELOPMENT_RECEIPT_CONSTRUCT_UNMET), rather than letting the fixture independently test native NONDECLARATIVE_RECONSTITUTION_UNREPRESENTED_SOURCE and atomicity. Preserve both: require compiler refusal on the actual unrepresented target, route that exact original hostile candidate into native admission, retain the fixture's specific error and ledger equality. Count the actual reached dual refusal. No production lowering relaxation. Authored; exact execution pending.
+
+### JOB67 — preserve native food-source distinctions in conditional and indexed selection
+
+Receive native EAT/FEED material refinements rather than collapsing two practical means into one operation. Selector allows the existing selected_self_meal_source or selected_feeding_source; exact current actor/clock, underlying situated base, flat/nested refined option, recipient and native derived identity must agree. Both live indexed lowering and historical conditional selection use this reader. New C56 four-event P2 case nominates recurrent formation after actual repeated meals and later conditionally elects the newly admitted routine without any invented future ID; matched no-formation arm. Authored; exact execution pending.
