@@ -448,3 +448,7 @@ Receive the distinct C77 aggregate and coenactment formation offers through type
 ### JOB78 — receive native C77 deferred private articulation in the direct provider
 
 Exact C77 PRIVATE_SELF_LANGUAGE task contract, post-settlement expression wire and native output validation, indexed comparison preserving deferred realization rather than prewriting content. Legacy comparison and outward expression remain separate. Profiled mock courts exercise both families, null, ambiguous/competing content and public-surface refusal. This does not introduce a new call or authorize any paid request; historical conditional prewritten comparison remains distinct from actual deferred articulation. Execution pending.
+
+### JOB79 — selective actual coactivation ancestry and effect-version retrieval
+
+Extend existing exact ACTOR_DOMAIN_SELECT, not a new memory owner. Explicit fixed native paths for coactivation receipt identity, joint selection witness identity/motif, acquisition origin receipt, and motif revision identities/event/receipt. Return whole exact row retaining earlier versions; absence, duplicates, arbitrary path and current-recruitment boundaries remain distinct. Existing count/byte limits unchanged. Structural test controls added; actual owner history readback still pending.

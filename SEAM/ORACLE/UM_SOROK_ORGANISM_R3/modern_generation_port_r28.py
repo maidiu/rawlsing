@@ -55,7 +55,7 @@ SELECT_FIELDS={
     "memories":({"id","status","experience"},{"origin","cue_terms"}),
     "traces":({"id","status","experience"},{"origin","cue_terms"}),
     "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
-    "evidence_paths":({"event","experience_ref","own_action","purpose_status"},{"received_cue_refs","selected_project_refs"}),
+    "evidence_paths":({"event","experience_ref","own_action","purpose_status","situated_coactivation_analytic_only.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref"},{"received_cue_refs","selected_project_refs"}),
     "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
     "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
     "projects":({"id","status","addressed_party_ref"},{"means"}),
@@ -65,17 +65,39 @@ SELECT_FIELDS={
     # Standing relations and their past are not the situated current.
     "links":({"id","source","target","relation"},
              {"origin","contexts","relational_history.event","contextual_revaluations.event_ref"}),
-    "relational_motifs":({"id","status","experience_ref","witnessed_source_actor_ref"},
-             {"source_forms","origin","cue_terms","locations","motif_history.event"}),
+    "relational_motifs":({"id","status","experience_ref","witnessed_source_actor_ref","coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref"},
+             {"source_forms","origin","cue_terms","locations","motif_history.event","coactivation_effect_revisions.id","coactivation_effect_revisions.basis.event_ref","coactivation_effect_revisions.basis.receipt_ref"}),
 }
 # Only these native owner revision references are selectable; no general path
 # traversal or inference over historical meanings. Return the whole owner row.
 SELECT_HISTORY_MEMBERS={
     "links":{"relational_history.event":("relational_history","event"),
              "contextual_revaluations.event_ref":("contextual_revaluations","event_ref")},
-    "relational_motifs":{"motif_history.event":("motif_history","event")},
+    "relational_motifs":{"motif_history.event":("motif_history","event"),
+                         "coactivation_effect_revisions.id":("coactivation_effect_revisions","id"),
+                         "coactivation_effect_revisions.basis.event_ref":("coactivation_effect_revisions","basis","event_ref"),
+                         "coactivation_effect_revisions.basis.receipt_ref":("coactivation_effect_revisions","basis","receipt_ref")},
+}
+SELECT_SCALAR_PATHS={
+    "relational_motifs":{k:("coactivation_origin",k.split(".")[-1]) for k in
+                         ("coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref")},
+    "evidence_paths":{
+        "situated_coactivation_analytic_only.id":("situated_coactivation_analytic_only","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.id":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","motif_ref"),
+    },
 }
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_named_path(row,path):
+    for key in path:
+        if type(row) is not dict:return None
+        row=row.get(key)
+    return row
+
+def exact_select_scalar(row,domain,field,value):
+    actual=exact_named_path(row,SELECT_SCALAR_PATHS.get(domain,{}).get(field,(field,)))
+    return type(actual) is str and actual==value
 
 def exact_select_member(row,domain,field,value):
     path=SELECT_HISTORY_MEMBERS.get(domain,{}).get(field)
@@ -84,8 +106,7 @@ def exact_select_member(row,domain,field,value):
         return type(values) is list and value in values
     history=row.get(path[0])
     return type(history) is list and any(
-        type(version) is dict and type(version.get(path[1])) is str
-        and version[path[1]]==value for version in history)
+        type(actual:=exact_named_path(version,path[1:])) is str and actual==value for version in history)
 
 
 def analytic_domain_metadata(value):
@@ -110,7 +131,7 @@ def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
             "GEN_SELECT_BOUNDS")
     rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
     def matches(v):
-        return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
+        return (type(v) is dict and all(exact_select_scalar(v,domain,k,x) for k,x in equals.items())
                 and all(exact_select_member(v,domain,k,x) for k,x in contains.items()))
     found=[(k,v) for k,v in rows if matches(v)]
     require(offset<=len(found),"GEN_SELECT_OFFSET")

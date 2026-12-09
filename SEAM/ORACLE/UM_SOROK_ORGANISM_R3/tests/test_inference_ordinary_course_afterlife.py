@@ -195,3 +195,31 @@ class OrdinaryCourseCompiler(unittest.TestCase):
         self.assertGreaterEqual(counts["aggregate"],4)
         self.assertGreaterEqual(counts["joint"],1)
         self.assertEqual(counts["forged"],2)
+
+    def test_selective_coactivation_ancestry_preserves_effect_versions(self):
+        from modern_generation_port_r28 import exact_selected_domain_rows
+        from um_sorok_organism.types import copy
+        motif={"id":"motif","coactivation_origin":{"earlier_receipt_ref":"prior","current_receipt_ref":"later"},
+               "coactivation_effect_revisions":[{"id":"r1","basis":{"event_ref":"event1","receipt_ref":"receipt1"},"new_effect":{"polarity":"APPROACH"}},
+                                                {"id":"r2","basis":{"event_ref":"event2","receipt_ref":"receipt2"},"new_effect":{"polarity":"WITHHOLD"}}]}
+        other={"id":"other","coactivation_origin":{"earlier_receipt_ref":"else"}}
+        for equals,contains in (({"coactivation_origin.earlier_receipt_ref":"prior"},{}),
+                                ({},{"coactivation_effect_revisions.basis.event_ref":"event1"}),
+                                ({},{"coactivation_effect_revisions.basis.receipt_ref":"receipt2"}),
+                                ({},{"coactivation_effect_revisions.id":"r1"})):
+            selected=exact_selected_domain_rows([motif,other],"relational_motifs",equals,contains,0,8)
+            self.assertEqual(selected["matched_count"],1)
+            self.assertEqual(selected["rows"][0]["value"],motif)
+            self.assertTrue(selected["exact_predicate_not_relevance_or_actor_access"])
+        self.assertEqual(exact_selected_domain_rows([other],"relational_motifs",{},
+            {"coactivation_effect_revisions.basis.receipt_ref":"receipt2"},0,8)["matched_count"],0)
+        path={"event":"event1","situated_coactivation_analytic_only":{"id":"receipt1"},
+              "pre_world_operative_policy_witness_analytic_only":{"relational_coenactment":{"id":"joint","motif_ref":"motif"}}}
+        for k,v in (("situated_coactivation_analytic_only.id","receipt1"),
+                    ("pre_world_operative_policy_witness_analytic_only.relational_coenactment.id","joint"),
+                    ("pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref","motif")):
+            self.assertEqual(exact_selected_domain_rows([path],"evidence_paths",{k:v},{},0,8)["rows"][0]["value"],path)
+        with self.assertRaises(RecursionRefusal):exact_selected_domain_rows([motif],"relational_motifs",{},
+            {"coactivation_effect_revisions.new_effect.polarity":"APPROACH"},0,8)
+        with self.assertRaises(RecursionRefusal):exact_selected_domain_rows([motif,copy(motif)],"relational_motifs",
+            {"coactivation_origin.current_receipt_ref":"later"},{},0,8)
