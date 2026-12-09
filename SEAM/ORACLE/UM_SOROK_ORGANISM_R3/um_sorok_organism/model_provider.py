@@ -20,6 +20,7 @@ SEMANTIC_TASK_INSTRUCTIONS={
   'fictional_backfill. Forms must have id, kind, cues, enables, scope, access, '+
   'object, strength. Distinguish interpretive proposals and uncertain histories. '+
   'Never make another person\'s conduct or survey source facts up. '
+  'When originary_material_context is supplied, use only that actor-local objective entrance to condition provisional meanings, projects and historical hypotheses; not a personal memory, hidden roster, empirical law or new material entitlement. '
   'If historical_organization_mode is BOUNDED_FICTIONAL_BACKFILL, return historical_organization only (plus task): '
   'periods with id,constraint_ref,start_age_day,end_age_day,participation_fraction,support_configuration; '
   'formations with period_refs,form,project (or null); relations with source,target,relation. '

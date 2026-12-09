@@ -266,7 +266,8 @@ def initialize_originary_antecedent(runtime,entries,spec,authored_structural_his
     if authored_structural_history is not None:
         admit_authored_structural_history(world,set(ids),authored_structural_history)
         seals.append(('authored_structural_history','FICTIONAL_WORLD_CONDITIONING',authored_structural_history))
-    people=locate_originary_adults([construct_parent(a,n,p,runtime.semantic) for a,n,p in entries],spec,world)
+    people=locate_originary_adults([construct_parent(a,n,p,runtime.semantic,
+        originary_context=originary_adult_context(world,spec,a)) for a,n,p in entries],spec,world)
     seals.extend(('fictional_source:'+a,'CONDITIONING_NOT_REAL_PERSON',p) for a,_,p in entries)
     runtime.ledger.initialize(world,people,source_seals=seals)
     return {'world':runtime.world_id,'actors':ids,'originary_source_ref':world['originary_material_setting']['id'],'grade':GRADE}
