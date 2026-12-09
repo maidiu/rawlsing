@@ -452,3 +452,7 @@ Exact C77 PRIVATE_SELF_LANGUAGE task contract, post-settlement expression wire a
 ### JOB79 — selective actual coactivation ancestry and effect-version retrieval
 
 Extend existing exact ACTOR_DOMAIN_SELECT, not a new memory owner. Explicit fixed native paths for coactivation receipt identity, joint selection witness identity/motif, acquisition origin receipt, and motif revision identities/event/receipt. Return whole exact row retaining earlier versions; absence, duplicates, arbitrary path and current-recruitment boundaries remain distinct. Existing count/byte limits unchanged. Structural test controls added; actual owner history readback still pending.
+
+### JOB80 — receive a selected particular material concern without resolving opposition
+
+C77 native material_exercise_choices, matching fresh own flat/nested/situated practical alternative, operation and particular object, exact distinct concern selection and unchanged other investments. Existing checkpoint actor cache and domain digest bind named prior investment; no prediction of future current choice. Direct profile retains native explicit selection and refuses mixed indexed/native choice. Detached exact POD52 court preserves native forged rollback, unattributed activity and later revision. No world/actor writer or additional inference; execution pending.

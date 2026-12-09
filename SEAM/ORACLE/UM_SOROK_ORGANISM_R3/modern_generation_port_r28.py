@@ -1036,8 +1036,17 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "material_concern_match" in rule:
+            m=rule["material_concern_match"]
+            require(set(rule)=={"action","material_concern_match"} and rule["action"] in ("REPAIR","INSPECT")
+                    and exact_keys(m,("material_object_ref",),("investment_ref","orientation"))
+                    and all(text(v,512) for v in m.values())
+                    and ("orientation" not in m or m["orientation"] in
+                         (("SUSTAIN",) if rule["action"]=="REPAIR" else ("WITHHOLD","UNRESOLVED"))),
+                    "GEN_MATERIAL_CONCERN_SELECTOR")
+            continue
         if "relational_coenactment_match" in rule:
             m=rule["relational_coenactment_match"]
             require(set(rule)=={"action","relational_coenactment_match"} and rule["action"] in ("SING","REST")
@@ -2079,6 +2088,35 @@ def ordinary_course_candidate(kind,q,v,packet):
     return {"kind":"NOTICE_POSSIBLE_END","ordinary_course_end_basis":detached(b),
             "perceived_cue_ref":cue,"possible_means":[op],**detached(v)}
 
+def current_material_concerns(packet,aid,op,match):
+    """Select one existing positive practical possibility and its distinct concern.
+    The native freeze/settlement owner independently qualifies the investment.
+    An opposed concern remains standing; selection does not adjudicate it.
+    """
+    if op not in ("REPAIR","INSPECT"):return []
+    obj=match["material_object_ref"]
+    rows=[q for q in packet.get("practical_options",[]) if type(q) is dict
+          and q.get("operation")==op and q.get("project_id") is None
+          and q.get("grounds_status")=="PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE"
+          and q.get("binding_status")=="OBJECT_CURRENTLY_VISIBLE_NOT_EVIDENCE_OF_RIGHTS"
+          and q.get("world_request")=={"operation":op,"addressed_party_ref":None,"material_object_ref":obj}]
+    out=[]
+    for q in fresh_own_courses(packet,aid,rows):
+        choices=q.get("material_exercise_choices")
+        if type(choices) is not list or any(type(c) is not dict for c in choices):continue
+        directions=("SUSTAIN",) if op=="REPAIR" else ("WITHHOLD","UNRESOLVED")
+        m={k:v for k,v in match.items() if k!="material_object_ref"}
+        for c in choices:
+            ref=c.get("investment_ref")
+            if (not text(ref,512) or not text(c.get("investment_digest"),128)
+                    or c.get("not_resolution_of_other_investments") is not True
+                    or c.get("orientation") not in directions
+                    or ref not in q.get("source_investment_refs",[])
+                    or c["orientation"] not in q.get("acquired_object_orientations",[])
+                    or sum(x.get("investment_ref")==ref for x in choices)!=1 or not subset(c,m)):continue
+            out.append((q["option_id"],ref))
+    return out
+
 def current_relational_coenactments(packet,aid,op,match):
     """Consume the existing positive joint course, not two generic currents.
     Native owner still decides eligibility, actual selection receipt and world
@@ -2336,6 +2374,13 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "material_concern_match" in rule:
+                    rows=current_material_concerns(packet,actor,action,rule["material_concern_match"])
+                    self.routes["checkpoint_material_concern_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:
+                        option,investment=rows[0]
+                        return {"task":task,"practical_option_id":option,"material_exercise_investment_ref":investment}
+                    continue
                 if "relational_coenactment_match" in rule:
                     rows=current_relational_coenactments(packet,actor,action,rule["relational_coenactment_match"])
                     self.routes["checkpoint_relational_coenactment_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -3224,6 +3269,32 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     return len(qualified)
 
 
+def bind_checkpoint_material_sources(request,response,owner,actor_cache=None):
+    """Named own historical identities at issuance, not predicted future options."""
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            for rule in policy.get("actions",[]):
+                m=rule.get("material_concern_match",{})
+                if "investment_ref" in m:needs.setdefault(aid,[]).append(m)
+    actor_cache={} if actor_cache is None else actor_cache
+    contexts=request["context"].get("actor_contexts",{});qualified=set()
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_MATERIAL_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        actor=actor_cache[aid];rows=actor.get("material_investments",[])
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("material_investments",{})
+        require(type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_MATERIAL_DOMAIN_MOVED")
+        for m in selectors:
+            ref=m["investment_ref"];hits=[x for x in rows if x.get("id")==ref]
+            require(len(hits)==1 and hits[0].get("actor")==aid
+                    and hits[0].get("material_object_ref")==m["material_object_ref"]
+                    and ("orientation" not in m or hits[0].get("orientation")==m["orientation"]),
+                    "GEN_CHECKPOINT_MATERIAL_NOT_ISSUED")
+            qualified.add((aid,ref))
+    return len(qualified)
+
 def qualified_course_source(actor,world,ref):
     """Exact native own standing source, not current availability."""
     from um_sorok_organism.routine_sources import LIVED_CLASS
@@ -3348,6 +3419,8 @@ class CheckpointProvider:
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_relational_source_count"]=count
+            material_count=bind_checkpoint_material_sources(request,response,self.owner,actor_cache)
+            if material_count:rec["prospective_material_source_count"]=material_count
             count=bind_checkpoint_course_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_course_source_count"]=count
             rec["outcome"]="RETURNED"

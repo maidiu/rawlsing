@@ -223,3 +223,40 @@ class OrdinaryCourseCompiler(unittest.TestCase):
             {"coactivation_effect_revisions.new_effect.polarity":"APPROACH"},0,8)
         with self.assertRaises(RecursionRefusal):exact_selected_domain_rows([motif,copy(motif)],"relational_motifs",
             {"coactivation_origin.current_receipt_ref":"later"},{},0,8)
+
+    def test_actual_c77_selected_material_concern(self):
+        try:
+            from tests import test_pod52_joined_material_concern as owner
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"matched":0,"forged":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p);ref=native.get("material_exercise_investment_ref")
+                if task!="actor_attempt" or ref is None:return native
+                q,=[q for q in p["practical_options"] if q["option_id"]==native["practical_option_id"]]
+                rule={"action":q["operation"],"material_concern_match":{
+                    "material_object_ref":q["world_request"]["material_object_ref"],"investment_ref":ref}}
+                pol={"actions":[rule,{"action":"WAIT"}]};policy_check(pol)
+                cp=ConditionalPolicy({p["actor"]["id"]:pol});out=cp.propose(task,p)
+                if not any(c["investment_ref"]==ref for c in q["material_exercise_choices"]):
+                    outer.assertEqual(out["action"],"WAIT");counts["forged"]+=1
+                    return native
+                outer.assertEqual(out,native);counts["matched"]+=1
+                for mutate in ("stale","duplicate","other","unqualified"):
+                    bad=deepcopy(p)
+                    if mutate=="stale":bad["accessible"]["world_clock"]-=1
+                    if mutate=="duplicate":bad["practical_options"].append(deepcopy(q))
+                    if mutate=="other":bad["requesting_actor"]="other"
+                    if mutate=="unqualified":
+                        for a in bad["practical_options"]:
+                            if a["option_id"]==q["option_id"]:a["material_exercise_choices"]=[]
+                    outer.assertEqual(cp.propose(task,bad)["action"],"WAIT")
+                return out
+        with patch.object(owner,"CallbackLLMProvider",Compiled):
+            result=unittest.TestResult()
+            owner.JoinedMaterialConcern("test_selected_concern_can_revise_without_eliminating_other_concern").run(result)
+            self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreaterEqual(counts["matched"],1);self.assertEqual(counts["forged"],1)
