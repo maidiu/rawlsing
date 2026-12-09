@@ -353,25 +353,47 @@ def actor_local_period_basis(world,actor,period_ref):
     for owner in ('reproductive_labor_periods','material_provisioning_periods'):
         for q in world.get(owner,[]):
             if q.get('id') in own_care:actual[q['id']]=q
-    care=[]
-    for q in actor.get('undergone_care_periods',[]):
-        ref=q.get('world_period_ref')
-        if ref not in own_care:continue
+    # Keep the personally undergone magnitude, not just an opaque ID.
+    # Giver/source identity is required to verify the producer join, but
+    # belongs to the analyst's world, not to this personal basis.
+    care=[];care_exposures=[]
+    records=actor.get('undergone_care_periods',[])
+    by_ref={}
+    for q in records:
+        if type(q) is dict and q.get('world_period_ref') in own_care:
+            by_ref.setdefault(q['world_period_ref'],[]).append(q)
+    for ref,matches in by_ref.items():
+        if len(matches)!=1:continue
+        q=matches[0]
         e=actual[ref];provision=own_care[ref]=='PROVISION_RECEIVED'
         prefix='undergone_provision_period' if provision else 'undergone_care_period'
         kind='MODELED_BODILY_PROVISIONING' if provision else 'MODELED_BODILY_CO_REGULATION'
+        producer_grade=('SOURCEFREE_QUALIFIED_MATERIAL_PROVISIONING' if provision
+                        else 'SOURCEFREE_QUALIFIED_AGGREGATE_CARE')
         effect=e['actual_recipient_nutrition_gain'] if provision else e['recipient_comfort_effect_model']
         field='aggregate_modeled_nutrition_gain' if provision else 'aggregate_modeled_bodily_relief'
         expected=effect if provision else round(effect,5)
+        hours=e['modeled_labor_hours'] if provision else round(e['modeled_labor_hours'],3)
         if (q.get('id')!=stable_id(prefix,{'actor':actor['id'],'world_ref':ref})
                 or q.get('actor')!=actor['id'] or q.get('from_clock')!=start or q.get('through_clock')!=end
                 or q.get('source_ref')!=e['source_ref'] or q.get('caregiver_ref')!=e['giver']
+                or e.get('recipient')!=actor['id'] or e.get('grade')!=producer_grade
+                or q.get('location')!=row['location'] or q.get('location')!=e.get('location' if provision else 'site')
                 or q.get('historical_exposure_kind')!=kind or q.get('grade')!=GRADE
-                or q.get('aggregate_modeled_care_hours')!=(e['modeled_labor_hours'] if provision else round(e['modeled_labor_hours'],3))
-                or q.get(field)!=expected or effect<=0 or e['modeled_labor_hours']<=0
-                or q.get('actor_identified_source_of_relief')!='NOT_ESTABLISHED'):
+                or type(q.get('aggregate_modeled_care_hours')) not in (int,float)
+                or type(q.get(field)) not in (int,float)
+                or q.get('aggregate_modeled_care_hours')!=hours or q.get(field)!=expected
+                or not math.isfinite(hours) or not math.isfinite(expected)
+                or expected<=0 or hours<=0
+                or q.get('actor_identified_source_of_relief')!='NOT_ESTABLISHED'
+                or q.get('caregiver_consent_at_individual_unrendered_times')!='NOT_PROVED'
+                or q.get('attachment_or_trust')!='NOT_ESTABLISHED'
+                or q.get('conscious_memories_of_each_episode')!='NOT_GENERATED'):
             continue
         care.append(q['id'])
+        care_exposures.append({'receipt_ref':q['id'],'historical_exposure_kind':kind,
+            'from_clock':start,'through_clock':end,'aggregate_modeled_care_hours':hours,
+            field:expected,'not_identified_giver_or_observed_individual_event':True})
     p=next(p for p in world['historical_periods'] if p['id']==period_ref)
     practice={q['actual_practice_exposure_ref']:q for q in p.get('supported_practice_doses',[])
         if q.get('actor')==actor['id'] and q.get('actual_practice_exposure_ref') and q['supported_hours']>0}
@@ -388,6 +410,7 @@ def actor_local_period_basis(world,actor,period_ref):
         'start_clock':start,'end_clock':end,'own_modeled_bodily_boundaries':
             {'before':row['body_before'],'after':row['body_after']},
         'qualified_personal_aggregate_receipt_refs':sorted(set(care+acquired)),
+        'qualified_personal_aggregate_care':sorted(care_exposures,key=lambda q:q['receipt_ref']),
         'not_observed_daily_episodes_or_causal_recognition':True,
         'no_automatic_formation':True,'grade':GRADE}
 
@@ -502,6 +525,7 @@ def read_actor_lived_course(ledger,actor_id,start_clock,end_clock,*,world_id='w1
                             'ledger_event_ref':event['id'],'period_ref':ref,'course_ref':local['course_ref'],
                             'own_bodily_boundaries_analyst_only':local['own_modeled_bodily_boundaries'],
                             'qualified_personal_aggregate_receipt_refs':local['qualified_personal_aggregate_receipt_refs'],
+                            'qualified_personal_aggregate_care':local['qualified_personal_aggregate_care'],
                             'not_daily_occurrences_or_automatic_formation':True})
             elif (event['kind']=='ACTOR_LIFE_TRANSITION' and clock<=end_clock
                     and entrance is not None and clock>entrance):
