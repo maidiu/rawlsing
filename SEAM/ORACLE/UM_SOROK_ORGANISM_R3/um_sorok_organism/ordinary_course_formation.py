@@ -41,6 +41,25 @@ def supported_own_practice_sources(world,actor,period_ref,operation):
             'not_daily_occurrence_or_motive':True})
     return sorted(out,key=lambda q:q['practice_ref'])
 
+def supported_own_cultural_sources(world,actor,operation):
+    """Personally lived performances, not advertised or inferred attendance."""
+    from .ordinary_occasions import charters,personally_lived_drop_in_participation,DROP_IN_POLICIES
+    if operation not in OPERATIONS:return []
+    out=[]
+    for p in charters(world).values():
+        if p['policy'] not in DROP_IN_POLICIES or p['activity']!=operation:continue
+        for q in personally_lived_drop_in_participation(world,actor,p['id']):
+            out.append({'source_kind':'PERSONALLY_LIVED_DROP_IN',
+                'lived_occasion_ref':q['id'],'program_ref':p['id'],
+                'participation_ref':q['participation_ref'],'participation_digest':q['participation_digest'],
+                'episode_ref':q['episode_ref'],'episode_digest':q['episode_digest'],
+                'event_ref':q['event_ref'],'experience_ref':q['experience_ref'],
+                'perceived_cue_ref':q['perceived_cue_ref'],
+                'location':q['site'],'operation':operation,'end_clock':q['clock'],
+                'not_preexisting_motive_or_shared_affiliation':True})
+    return sorted(out,key=lambda q:(q['end_clock'],q['lived_occasion_ref']))
+
+
 def _own_focal(actor,experience,event_ref):
     aid=actor['id'];op=experience.get('own_action')
     sel=experience.get('own_practical_selection') or {};request=sel.get('world_request') or {}
@@ -68,20 +87,23 @@ def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
     if focal is None:return []
     episode,cue=focal;clock=episode['clock'];op=episode['actor_felt_attempt']
     if clock!=world['clock'] or world['positions'].get(actor['id'])!=episode['location']:return []
-    out=[]
-    # A bounded query of existing history, not a claim to total biography.
+    # Both an actual aggregate dose and an individually lived cultural
+    # performance may qualify an optional later end. Neither is privileged
+    # as more real to the psyche. Most recent eligible sources first.
+    sources=supported_own_cultural_sources(world,actor,op)
     for period in reversed(world.get('historical_periods',[])[-32:]):
-        if period['end']>=clock:continue
-        for source in supported_own_practice_sources(world,actor,period['id'],op):
-            if source['location']!=episode['location']:continue
-            body={'actor':actor['id'],'source':source,'origin_event':event_ref,
-                'origin_experience_ref':experience['ref'],'origin_clock':clock,
-                'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
-                'perceived_cue_ref':cue['id'],'operation':op,'location':episode['location'],
-                'no_automatic_pleasure_preference_or_motive':True,'grade':GRADE}
-            body['id']=stable_id('ordinary_course_possible_end_basis',body)
-            out.append(body)
-            if len(out)>=8:return out
+        if period['end']<clock:sources.extend(supported_own_practice_sources(world,actor,period['id'],op))
+    sources=[q for q in sources if q['location']==episode['location'] and q['end_clock']<clock]
+    sources.sort(key=lambda q:(q['end_clock'],digest(q)),reverse=True)
+    out=[]
+    for source in sources[:8]:
+        body={'actor':actor['id'],'source':source,'origin_event':event_ref,
+            'origin_experience_ref':experience['ref'],'origin_clock':clock,
+            'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
+            'perceived_cue_ref':cue['id'],'operation':op,'location':episode['location'],
+            'no_automatic_pleasure_preference_or_motive':True,'grade':GRADE}
+        body['id']=stable_id('ordinary_course_possible_end_basis',body)
+        out.append(body)
     return out
 
 def ordinary_course_end_standing(owner,basis):
@@ -93,14 +115,34 @@ def ordinary_course_end_standing(owner,basis):
     if (source.get('operation')!=basis['operation'] or source.get('location')!=basis.get('location')
             or type(source.get('end_clock')) is not int or type(basis.get('origin_clock')) is not int
             or source['end_clock']>=basis['origin_clock']):return False
-    practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
     episodes=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==basis.get('focal_episode_ref')]
-    if len(practices)!=1 or len(episodes)!=1:return False
-    q=practices[0];e=episodes[0];aid=_aid(owner)
-    return (q.get('actor')==aid and digest(q)==source.get('practice_digest')
-        and q.get('supported_period_practice_ref')==source.get('supported_practice_ref')
-        and q.get('operation')==basis['operation'] and q.get('location')==basis.get('location')
-        and q.get('end_clock')==source['end_clock'] and e.get('actor')==aid
+    if len(episodes)!=1:return False
+    e=episodes[0];aid=_aid(owner)
+    if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+        prior=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==source.get('episode_ref')]
+        participation=[q for q in _get(owner,'participation_history',[]) if q.get('id')==source.get('participation_ref')]
+        if len(prior)!=1 or len(participation)!=1:return False
+        q=prior[0];p=participation[0]
+        if not (digest(q)==source.get('episode_digest') and digest(p)==source.get('participation_digest')
+            and q.get('actor')==p.get('actor')==aid
+            and q.get('event_ref')==p.get('event_ref')==source.get('event_ref')
+            and q.get('experience_ref')==p.get('experience_ref')==source.get('experience_ref')
+            and q.get('clock')==p.get('experienced_clock')==source['end_clock']
+            and q.get('location')==source['location']
+            and q.get('actor_felt_attempt')==p.get('own_attempted_operation')==source['operation']
+            and p.get('own_status')=='PERFORMED' and q.get('unfinished_own_activity') is False
+            and source.get('perceived_cue_ref') in q.get('received_sign_refs',[])
+            and source.get('perceived_cue_ref') in p.get('received_cue_refs',[])):return False
+    elif source.get('source_kind') is None:
+        practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
+        if len(practices)!=1:return False
+        q=practices[0]
+        if not (q.get('actor')==aid and digest(q)==source.get('practice_digest')
+            and q.get('supported_period_practice_ref')==source.get('supported_practice_ref')
+            and q.get('operation')==basis['operation'] and q.get('location')==basis.get('location')
+            and q.get('end_clock')==source['end_clock']):return False
+    else:return False
+    return (e.get('actor')==aid
         and digest(e)==basis.get('focal_episode_digest')
         and e.get('event_ref')==basis.get('origin_event') and e.get('experience_ref')==basis.get('origin_experience_ref')
         and e.get('clock')==basis['origin_clock'] and e.get('location')==basis.get('location')
@@ -125,6 +167,8 @@ def ordinary_course_world_standing(world,actor,basis):
     if not ordinary_course_end_standing(actor,basis):return False
     source=basis['source']
     try:
+        if source.get('source_kind')=='PERSONALLY_LIVED_DROP_IN':
+            return source in supported_own_cultural_sources(world,actor,basis['operation'])
         return source in supported_own_practice_sources(world,actor,source['period_ref'],basis['operation'])
     except (KeyError,ValueError,TypeError):
         return False
