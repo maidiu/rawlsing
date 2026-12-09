@@ -557,7 +557,11 @@ def _own_detailed_course_receipt(actor,event,world):
                if c.get('kind') in ('performed_turn_object','performed_mark_object','performed_erase_object_mark','visitor_ordinary_object_activity') and c.get('modality')=='visual'
                and type(c.get('material_object_ref')) is str
                and type(c.get('ordinary_object_act_ref')) is str
-               and type(c.get('material_surface_features')) is dict else {})} for c in signs],
+               and type(c.get('material_surface_features')) is dict else {}),
+            **({'received_acoustic_quality':{'sound_occurrence_ref':c['material_sound_cue_ref'],
+                'quality_as_received':c['ambient_quality'],'source_identity_not_inferred':True}}
+               if c.get('kind')=='performed_orient' and c.get('modality')=='auditory'
+               and type(c.get('material_sound_cue_ref')) is str and type(c.get('ambient_quality')) is str else {})} for c in signs],
         'participated':q['participated'],
         'lived_episode_ref':episodes[0]['id'] if episodes else None,
         'own_independent_selection_receipt':bool(q.get('own_practical_selection')),

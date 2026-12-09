@@ -99,7 +99,9 @@ def actor_ambient_access(world,actor,location,clock=None):
             if source.get('grade')!='SOURCEFREE_TEST_ONLY' or conditions.get('hearing') is not True or conditions.get('sound_path')!='audible':continue
         out.append({**row,'id':stable_id('ambient_access',{'actor':actor['id'],'clock':clock,'feature':row['ambient_feature_ref']}),
             'kind':'ambient_feature_present','clock':clock,'location':location,'source_actor':None,
-            'tags':['ambient_condition','ambient_'+mode],'description':row['ambient_quality'],
+            'tags':['ambient_condition','ambient_'+mode]+(
+                [stable_id('material_sound_quality',{'quality':row['ambient_quality']})]
+                if row.get('material_sound_cue_ref') is not None else []),'description':row['ambient_quality'],
             'not_lexical_comprehension_or_subjective_value':True,'not_a_performed_experience':True,'grade':GRADE})
     return out
 
