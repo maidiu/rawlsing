@@ -132,3 +132,16 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_actor_selected_marking_and_erasure(self):
         self.run_join(['h163_detached_actor_selected_material_play.patch','h170_detached_actor_selected_marking.patch'],
                        ['h170_detached_actor_selected_marking'])
+
+    def test_nourished_child_continuation_with_independent_neutral_response(self):
+        self.run_join(['h127_detached_external_notice_boundary_m2.patch','h136_detached_neutral_response.patch'],
+                       ['tests.test_h19_m2_nourished_continuation.NourishedContinuation.test_actual_child_history_food_and_nonformation'])
+
+    def test_continuing_life_through_plural_material_investment(self):
+        self.run_join(['h137_detached_originary_entry_m2.patch','h138_detached_originary_parent_context.patch',
+                       'h115_detached_birth_bridge.patch','h120_detached_gestational_ledger.patch',
+                       'h125_detached_birth_care_authority.patch','h127_detached_external_notice_boundary_m2.patch',
+                       'h136_detached_neutral_response.patch','h141_detached_m2_ordinary_course_formation.patch',
+                       'h150_detached_ordinary_course_takeup.patch','h160_detached_world_qualified_care.patch',
+                       'h163_detached_actor_selected_material_play.patch','h168_detached_material_variation_investment.patch'],
+                       ['h171_detached_continuing_life_plural_material_investment'])
