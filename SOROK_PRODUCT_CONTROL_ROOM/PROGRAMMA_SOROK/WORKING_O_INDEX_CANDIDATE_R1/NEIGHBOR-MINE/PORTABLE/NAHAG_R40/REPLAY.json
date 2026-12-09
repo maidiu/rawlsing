@@ -1,0 +1,44 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R40_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "23485a9fb268131869dbfdfd1d50198c55e36fbb",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R39/REPLAY.json",
+    "archive_sha256": "71a26ddddde614eac62ee1e9a61e90c1389e1a7379f8c1ce4d0f4222664c9177"
+  },
+  "input": {
+    "bytes": 2600185,
+    "sha256": "e1e94b864e623a7be5a62b220f7b5fe228bf38fcce4589f2eb318d7352a98a58",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R40/MINE_A_R40_C78_AG_CARE_PLAY_REPLAY.zip.part00.bin",
+        "bytes": 900000,
+        "sha256": "534ea6c704423375aaf3ef4e9381841b1009110c92649e20eee4acfc492bcd2d",
+        "git_blob": "c436ca930a81e74335d0575bad625bbd24409c7f"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R40/MINE_A_R40_C78_AG_CARE_PLAY_REPLAY.zip.part01.bin",
+        "bytes": 900000,
+        "sha256": "5123030793e98e6a6f243b3f09c7e8cfc86a77d15178d6281c92539580d5ac57",
+        "git_blob": "7785953e88055ce8da735af79a55c1c0351b0a80"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R40/MINE_A_R40_C78_AG_CARE_PLAY_REPLAY.zip.part02.bin",
+        "bytes": 800185,
+        "sha256": "38769daa300bacb5c443427e24903db48b053b10b95c1d0cca89d36c31cd709f",
+        "git_blob": "483ebfd2581fda92b56ed0d2b63fbeeb995cc3f0"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R39 predecessor and all three replay parts.",
+    "python -B E/apply_nahag_r2_r40_prepared.py B E/R40_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "e9de5ba50b0ce87778a38835df11a93acf65d041d9a0bcecd69b5475d5dbfcbd",
+    "manifest_sha256": "f9c879b92a0bc1505f2ed1adaf12651cb7f21a6d4d41206cc2595946381a9fae",
+    "db_sha256": "1754276f626c05605253a859b679fec4e3ffb5270028c9b34897ec84db78c10d",
+    "bytes": 195102310,
+    "payloads": 1326
+  },
+  "qualification": "Two byte-identical fresh exact builds, 123 selected methods each normal and optimized, 259/259 C78 source paths match remote tree; exact C78+AG deltas. No active owner or independent protected qualification."
+}
