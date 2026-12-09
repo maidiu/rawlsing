@@ -417,6 +417,13 @@ def _own_detailed_course_receipt(actor,event,world):
     if any(c.get('private_to') not in (None,aid) for c in signs):
         raise ValueError('LIVED_COURSE_FOREIGN_PRIVATE_SIGN')
     own=q.get('own_action');felt=q.get('felt_enactment')
+    # Runtime distinguishes an actually undergone material effect from an
+    # independently attempted action. Receiving care is never attempting care.
+    received=own if own in ('RECEIVED_CARE','RECEIVED_FEEDING') else None
+    if received is not None:
+        if q.get('participated') is not True or felt is not None or q.get('felt_effect')!='SOMATIC_CARE_CANDIDATE':
+            raise ValueError('LIVED_COURSE_DETAILED_RECEIVED_EFFECT_MISMATCH')
+        own=None
     if own is not None and (q.get('participated') is not True or not isinstance(felt,dict)
             or felt.get('attempted_operation')!=own or felt.get('objective_result_not_inferred') is not True):
         raise ValueError('LIVED_COURSE_DETAILED_OWN_ACT_MISMATCH')
@@ -433,8 +440,12 @@ def _own_detailed_course_receipt(actor,event,world):
         'actor':aid,'location':q['location'],'ledger_event_ref':event['id'],
         'objective_ref':ref,'experience_ref':q['ref'],'experience_digest':digest(q),
         'own_attempted_operation':own,'own_status':q['status'],
+        'undergone_effect_kind':received,
         'felt_effect_not_objective_cause':q.get('felt_effect'),
-        'received_sign_refs':refs,'participated':q['participated'],
+        'received_sign_refs':refs,
+        'received_sign_sources':[{'ref':c['id'],'kind':c.get('kind'),
+            'source_actor':c.get('source_actor'),'modality':c.get('modality')} for c in signs],
+        'participated':q['participated'],
         'lived_episode_ref':episodes[0]['id'] if episodes else None,
         'own_independent_selection_receipt':bool(q.get('own_practical_selection')),
         'not_current_memory_or_new_formation':True,'grade':GRADE}
