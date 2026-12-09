@@ -33,6 +33,14 @@ class SurfaceIntakeR23(unittest.TestCase):
                 row["proposal_digest"]=digest(row["proposal"]);bad["sha256"]=digest(bad["payload"])
                 with self.assertRaisesRegex(ValueError,"EXPRESSION_EVENT_MISMATCH"):
                     verify_surface(bad,witness,source_head=HEAD)
+                if doc["payload"]["rows"][r["target_expression_seq"]]["packet"].get("expression_phase")=="RETROSPECTIVE_ACTOR_SURFACE":
+                    for field,value in (("expression_phase","PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT"),
+                                        ("surface_is_fallible_not_operative_history_or_new_world_act",False)):
+                        bad=copy(doc);row=bad["payload"]["rows"][r["target_expression_seq"]]
+                        row["packet"][field]=value
+                        row["packet_digest"]=digest(row["packet"]);bad["sha256"]=digest(bad["payload"])
+                        with self.assertRaises(ValueError):
+                            verify_surface(bad,witness,source_head=HEAD)
                 bad=copy(witness);bad["surfaces"][0]["view"]["mandatory"]=[]
                 with self.assertRaisesRegex(ValueError,"WITNESS_BINDING"):
                     verify_surface(doc,bad,source_head=HEAD)
@@ -152,7 +160,10 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C68_BIRTH_CARE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
                     {**surface.C69_RECURSIVE_MATERIAL_PINS,runtime:"0"*40},
                     {**surface.C69_RECURSIVE_MATERIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
-                    {**surface.C69_RECURSIVE_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
+                    {**surface.C69_RECURSIVE_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C71_RECEIVED_EVENT_PINS,runtime:"0"*40},
+                    {**surface.C71_RECEIVED_EVENT_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C71_RECEIVED_EVENT_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
         # C28 and C32 share all pins except runtime. Substituting C28's
         # runtime therefore recreates an explicitly authorized historical
         # tuple, not a hybrid. Preserve that positive identity separately.

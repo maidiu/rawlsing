@@ -109,6 +109,15 @@ HANDOFFS = (
    "Attach utterance to actual world occurrence; independently qualify listener sensory access",
    "Own and Other's distinct later experience, possible lexical acquisition.",
    "One expression at lexical phase; no duplicate post-event narration."),
+ H("PRIVATE_SELF_LANGUAGE","runtime.step / reflective_regulation.perform_private_rehearsal",
+   "Actual own selected WAIT, after native settlement and source requalification",
+   "Realize optional private self-language from two personally available remembered contents, not analytic causal knowledge.",
+   "Actor-only finite received sign projection and exact selected remembered contents; no underlying analytic references.",
+   "Construct a fallible articulation, including contradiction, ambiguity or silence; no public speech, fabricated experience, or verified motive.",
+   "task expression, private_self_language nonblank <=512 or null; no other output fields",
+   "Existing native comparison receipt admits only qualified private product; optional separate development retains it.",
+   "New private product may become accessible historical material, not an automatic memory, purpose or outward act.",
+   "Reuses one expression dispatch on this actual selected beat; no duplicate narration."),
  H("OUTWARD_SURFACE","runtime.step post-development expression",
    "Actual outcome and actor-accessible expression projection","Render perceptible surface without revealing psychological machinery.",
    "Actual result, filtered actor_accessible, explicit no inner omniscience",
@@ -259,6 +268,7 @@ def active_handoffs(task, packet):
             ids.append("PRIVATE_EXPLORATION")
         return tuple(ids)
     if task=="expression":
+        if packet.get("expression_phase")=="PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT":return ("PRIVATE_SELF_LANGUAGE",)
         return ("LEXICAL_REALIZATION",) if packet.get("expression_phase")=="LEXICAL_REALIZATION_BEFORE_EXPERIENCE" else ("OUTWARD_SURFACE",)
     if task=="development":
         ids=["FORMATION"]
@@ -590,7 +600,8 @@ def private_comparison_instructions(task,packet):
     future=task=="live_conditional_turn" or (task=="developmental_checkpoint" and packet.get("mode")!="TERMINAL")
     if not future and (task!="actor_attempt" or not packet.get("private_comparison_options")):return ""
     native=("For actor_attempt select two actually offered private_comparison_options with action WAIT, "
-            "private_rehearsal_id, private_rehearsal_companion_id and private_rehearsal_content. ")
+            "private_rehearsal_id, private_rehearsal_companion_id and either private_rehearsal_content (legacy construction) "
+            "or private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE with no content (actual later private expression). ")
     policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
             'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF,'
             'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
@@ -668,6 +679,11 @@ def prompt(profile, task, packet, incumbent):
             +"The mature companion concerns an actually acquired later form and its later memory, not recovered words from infancy. "
             "The native bodily and historical capacity gates remain authoritative. No obligatory formation; absence falls through.")
     incumbent+=private_reconstitution_instructions(task,packet,indexed=development_scaffold)
+    if task=="development" and packet.get("historically_possible_received_event_memories"):
+        incumbent+=("\nACTOR-LOCAL RECEIVED MEMORY. Optional native MEMORY with the exact offered "
+            "received_event_memory_ref, personally constructed content and cue_terms. No own act, bodily "
+            "relief, other person's private meaning or objective truth is implied. Declining remains lawful. "
+            "Use the native candidate rather than inventing a new receipt construct.")
     if nondecl_future or task=="development" and (packet.get("historically_possible_private_product_memory")
             or packet.get("historically_possible_memory_access_decreases") or packet.get("historically_possible_memory_reaccess")):
         incumbent+=("\nRECURSIVE PRIVATE PRODUCTS AND ACCESSIBILITY. After actual two-source comparison, "
@@ -835,6 +851,7 @@ def prompt(profile, task, packet, incumbent):
         "prospective_course_election":'{"task":"prospective_course_election","selected_option_ids":[]}',
         "actor_attempt":'{"task":"actor_attempt","practical_option_id":"<EXACT_ISSUED_ID>"}',
         "expression":('{"task":"expression","speech":"<ACTOR_WORDS>"}' if ids==("LEXICAL_REALIZATION",)
+            else '{"task":"expression","private_self_language":"<FALLIBLE_PRIVATE_ARTICULATION_OR_NULL>"}' if ids==("PRIVATE_SELF_LANGUAGE",)
             else '{"task":"expression","surface":"<OUTWARD_SURFACE>"}'),
         "adult_constructor":('{"task":"adult_constructor","historical_organization":{"periods":[...],"formations":[...],"relations":[...]}}'
             if "ADULT_BOUNDED_HISTORY" in ids else '{"task":"adult_constructor","forms":[...],"links":[...],"projects":[...]}'),
@@ -1481,7 +1498,8 @@ def actor_attempt_index_instructions(packet):
     pair_rule=(
         " For actual private_comparison_options only, a distinct ordered pair "
         "selection={roster:private_comparison_options,index:<primary>,companion_index:<other>} "
-        "selects two exact issued memories; supply private_rehearsal_content. "
+        "selects two exact issued memories; supply either private_rehearsal_content (legacy) or "
+        "private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE, not both. "
         "Do not infer awareness, a changed affect or a revision from comparison alone."
         if type(comparisons) is list and len(comparisons)>=2 else "")
     nondecl_rule=(" For a nonlinguistic re-presentation use selection={roster:nondeclarative_representation_options,"
@@ -1497,7 +1515,7 @@ def actor_attempt_index_instructions(packet):
         "situated candidate_actions as issued options. This replaces only its "
         "native selection ID; do not also return any native option/trial/"
         "attention/rehearsal ID. A rehearsal implies WAIT and still requires "
-        "your own private_rehearsal_content. Attention implies ORIENT. Practical "
+        "your own private_rehearsal_content unless the selected distinct pair defers private self-language to the actual expression operation. Attention implies ORIENT. Practical "
         "and possible-end trial operations must agree with any action you return. "
         "The native runtime still adjudicates eligibility, purpose and outcome. "
         "An index does not acquire a motive, imply another actor's participation, "
@@ -1540,6 +1558,12 @@ def expand_actor_attempt_selection(packet, response):
                 or set(response)&_ACTOR_SELECTION_NATIVE_FIELDS
                 or response.get("action","WAIT")!="WAIT"):
             raise ValueError("ACTOR_COMPARISON_INDEX_SHAPE")
+        # Indexed transport preserves the native optional deferred operation;
+        # never turn it into a preauthored private content or accept both.
+        if "private_rehearsal_realization" in response and (
+                response["private_rehearsal_realization"]!="ACTOR_LIMITED_SELF_LANGUAGE"
+                or set(response)-{"task","selection","action","private_rehearsal_realization"}):
+            raise ValueError("ACTOR_COMPARISON_INDEX_REALIZATION")
         rows=packet.get("private_comparison_options")
         ix=(selection["index"],selection["companion_index"])
         if (type(rows) is not list or ix[0]==ix[1]
@@ -1558,6 +1582,8 @@ def expand_actor_attempt_selection(packet, response):
             or selection["roster"] not in _ACTOR_SELECTION_ROSTERS
             or type(selection["index"]) is not int):
         raise ValueError("ACTOR_INDEX_SHAPE")
+    if "private_rehearsal_realization" in response:
+        raise ValueError("ACTOR_INDEX_PRIVATE_REALIZATION_REQUIRES_COMPARISON")
     if set(response) & _ACTOR_SELECTION_NATIVE_FIELDS:
         raise ValueError("ACTOR_INDEX_MIXED_NATIVE_SELECTION")
     name, index = selection["roster"], selection["index"]

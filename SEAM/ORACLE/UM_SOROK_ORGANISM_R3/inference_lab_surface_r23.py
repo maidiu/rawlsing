@@ -179,7 +179,10 @@ C68_BIRTH_CARE_PINS={**C67_OPEN_SOCIAL_PINS,
 C69_RECURSIVE_MATERIAL_PINS={**C68_BIRTH_CARE_PINS,
     R3+"/um_sorok_organism/runtime.py":"762dcc1f66a572006dc0884fbdcbbdf39ae61381",
 }
-SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS,C07_JOINED_PINS,C09_JOINED_PINS,C13_JOINED_PINS,C15_JOINED_PINS,C16_JOINED_PINS,C17_JOINED_PINS,C19_JOINED_PINS,C20_JOINED_PINS,C24_JOINED_PINS,C26_JOINED_PINS,C28_JOINED_PINS,C30_JOINED_PINS,C32_JOINED_PINS,C35_JOINED_PINS,C38_JOINED_PINS,C41_JOINED_PINS,C42_JOINED_PINS,C44_JOINED_PINS,C48_JOINED_PINS,C54_JOINED_PINS,C54_CONSOLIDATED_PINS,C54_CARE_RESPONSE_PINS,C56_PROSPECTIVE_CARE_PINS,C62_COACTIVATION_COENACTMENT_PINS,C64_JOINT_AFTERLIFE_PINS,C66_OPEN_MATERIAL_PINS,C67_OPEN_SOCIAL_PINS,C68_BIRTH_CARE_PINS,C69_RECURSIVE_MATERIAL_PINS)
+C71_RECEIVED_EVENT_PINS={**C69_RECURSIVE_MATERIAL_PINS,
+    R3+"/um_sorok_organism/runtime.py":"f01d704506bf17e3d8aaae114a51d4355552137e",
+}
+SOURCE_PROFILES=(PINS,JOINED_PINS,COUNTER_PINS,PURCHASE_PINS,ENSEMBLE_PINS,PLURAL_PINS,PLURAL_OPT_IN_PINS,H06_JOINED_PINS,H16_JOINED_PINS,C03_JOINED_PINS,C07_JOINED_PINS,C09_JOINED_PINS,C13_JOINED_PINS,C15_JOINED_PINS,C16_JOINED_PINS,C17_JOINED_PINS,C19_JOINED_PINS,C20_JOINED_PINS,C24_JOINED_PINS,C26_JOINED_PINS,C28_JOINED_PINS,C30_JOINED_PINS,C32_JOINED_PINS,C35_JOINED_PINS,C38_JOINED_PINS,C41_JOINED_PINS,C42_JOINED_PINS,C44_JOINED_PINS,C48_JOINED_PINS,C54_JOINED_PINS,C54_CONSOLIDATED_PINS,C54_CARE_RESPONSE_PINS,C56_PROSPECTIVE_CARE_PINS,C62_COACTIVATION_COENACTMENT_PINS,C64_JOINT_AFTERLIFE_PINS,C66_OPEN_MATERIAL_PINS,C67_OPEN_SOCIAL_PINS,C68_BIRTH_CARE_PINS,C69_RECURSIVE_MATERIAL_PINS,C71_RECEIVED_EVENT_PINS)
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
       "unacquired":{"learn":False},"unaddressed":{"acknowledge":False}}
 
@@ -275,10 +278,18 @@ def verify_surface(document,witness,*,source_head):
     if (len(steps)!=len(rows) or len(surfaces)!=1
             or witness["task_counts"].get("expression")!=len(rows)):
         raise ValueError("R23_CAPTURE_COVERAGE")
+    # Preserve historical packet contracts at their exact pins. The live-generation
+    # retrospective owner uses a typed phase and explicitly fallible surface;
+    # do not accept lexical or private realization as public retrospective evidence.
+    typed_retrospective=witness.get("source_pins")==C71_RECEIVED_EVENT_PINS
     for i,(row,step) in enumerate(zip(rows,steps)):
         packet=row["packet"];result=step["result"];event=step["event"]
         if (step["seq"]!=i or row["task"]!="expression"
-                or set(packet)!={"actor_id","actual","actor_accessible","restriction"}
+                or set(packet)!=({"actor_id","actual","actor_accessible","restriction",
+                    "expression_phase","surface_is_fallible_not_operative_history_or_new_world_act"}
+                    if typed_retrospective else {"actor_id","actual","actor_accessible","restriction"})
+                or (typed_retrospective and (packet["expression_phase"]!="RETROSPECTIVE_ACTOR_SURFACE"
+                    or packet["surface_is_fallible_not_operative_history_or_new_world_act"] is not True))
                 or packet["restriction"]!="NO_INNER_PSYCHIC_OMNISCIENCE"
                 or packet["actor_id"]!=event["actor_id"]
                 or result["receipt"]!=event["id"] or result["clock"]!=event["clock"]

@@ -116,6 +116,114 @@ from .relational_metabolism import (
 from .world import (IndependentWorldAuthority, COOPERATIVE, add_cue,
                     register_recursive_encounter_paths, qualified_human_vocal_receipt, select_committed_human_event)
 
+def actor_received_sign_surface(cue):
+    """Restrict an already actor-qualified native sign to its lived surface.
+
+    Preserve finite *received* qualities and symbolic terms, not the native
+    referent, its source history, the authority's rule or another psyche.
+    Availability remains distinct from attention, comprehension and value.
+    """
+    from .material_objects import _SURFACE_DOMAINS, MARK_FORMS
+    if not isinstance(cue,dict) or cue.get('kind')=='opened_correspondence' or cue.get('modality')=='practical':
+        return None
+    row={k:copy(cue[k]) for k in ('kind','modality','description',
+        'lexical_comprehension','vocal_cadence','source_actor',
+        'speaker_identity_visually_eligible_not_recognition',
+        'source_identity_visually_eligible_not_recognition',
+        'lexical_acquisition_route') if k in cue}
+    for k in ('not_actor_attention_or_understanding','recognition_not_established',
+              'source_identification_not_established','not_affection_or_causal_comprehension',
+              'not_lexical_comprehension_or_subjective_value','not_a_performed_experience',
+              'public_content_not_yet_experienced','world_rule_truth_not_inferred_from_public_text',
+              'ownership_and_private_history_not_perceived','public_appearance_not_complete_object_history',
+              'address_does_not_establish_trust_or_confidentiality','not_acceptance_or_private_motive'):
+        if cue.get(k) is True:row[k]=True
+    if (cue.get('source_identification_not_established') is True or
+            cue.get('speaker_identity_visually_eligible_not_recognition') is False or
+            cue.get('source_identity_visually_eligible_not_recognition') is False):
+        row['source_actor']=None
+    if cue.get('lexical_comprehension')=='SOURCEFREE_CAPACITY_ELIGIBLE' and isinstance(cue.get('spoken_text'),str):
+        row['spoken_text']=cue['spoken_text']
+        row['utterance_claim_truth']='NOT_ESTABLISHED'
+    features=cue.get('material_surface_features')
+    if cue.get('modality')=='visual' and isinstance(features,dict):
+        surface={k:features[k] for k,domain in _SURFACE_DOMAINS.items()
+                 if isinstance(features.get(k),str) and features[k] in domain}
+        if features.get('marked') in ('yes','no'):surface['marked']=features['marked']
+        for i in range(1,9):
+            k='mark_'+str(i)
+            if isinstance(features.get(k),str) and features[k] in MARK_FORMS:surface[k]=features[k]
+        if surface:row['material_surface_features']=surface
+    arrangement=cue.get('ordinary_material_arrangement')
+    if cue.get('modality')=='visual' and type(arrangement) is dict:
+        count=arrangement.get('visible_count');counts=arrangement.get('feature_counts')
+        allowed={k+':'+v for k in ('hue','contour') for v in _SURFACE_DOMAINS[k]}|{'marked:yes'}
+        if (type(count) is int and 0<=count<=64 and type(counts) is dict and
+                all(k in allowed and type(v) is int and 1<=v<=count for k,v in counts.items()) and
+                all(sum(v for k,v in counts.items() if k.startswith(d+':'))<=count for d in ('hue','contour'))):
+            row['ordinary_material_arrangement']={'visible_count':count,'feature_counts':copy(counts)}
+            row['arrangement_not_individual_attention_or_meaning']=True
+    if cue.get('kind') in ('ambient_feature_present','performed_orient') and cue.get('modality') in ('visual','auditory','tactile','olfactory'):
+        quality=cue.get('ambient_quality')
+        if isinstance(quality,str) and quality.strip() and len(quality)<=160:
+            row['ambient_quality']=quality
+    if cue.get('kind')=='care_bodily_contact' and cue.get('modality')=='tactile' and cue.get('source_identification_not_established') is True:
+        quality=cue.get('contact_quality')
+        if isinstance(quality,str) and quality and len(quality)<=64:row['contact_quality']=quality
+    # The owner has already qualified these symbolic terms for this recipient.
+    # Retain the received activity and temporal interval, not the object ref,
+    # charter, counteroffer ancestry, other person's calendar or actual assent.
+    terms_key=('occasion_terms' if cue.get('kind')=='addressed_ordinary_occasion_offer' else
+               'public_occasion_terms' if cue.get('kind')=='performed_inspect' and cue.get('world_rule_truth_not_inferred_from_public_text') is True else None)
+    terms=cue.get(terms_key) if terms_key else None
+    if type(terms) is dict and terms.get('activity') in ('SING','REST','INSPECT'):
+        start,end=terms.get('start'),terms.get('end')
+        if type(start) is int and type(end) is int and 1<=start<end<=1000000:
+            row[terms_key]={'activity':terms['activity'],'start':start,'end':end}
+    if cue.get('kind')=='addressed_ordinary_occasion_response' and cue.get('occasion_response') in ('ACCEPT_ORDINARY_OCCASION','DECLINE_ORDINARY_OCCASION'):
+        row['occasion_response']=cue['occasion_response']
+    return row
+
+
+def retrospective_expression_packet(actor_id, observed):
+    """One finite actor-perspectival surface, not a projection of the iceberg.
+
+    `observed` comes from the actual actor-specific experiential receipt.
+    Its analytic fields also serve developmental owners, so simply copying
+    the receipt (even with a blacklist) leaks operative histories. Keep the
+    personally available sign surface separate from the native audit.
+    This is deliberately not a model of conscious recall or an expression
+    admissibility test: self-articulation may be partial or mistaken.
+    """
+    if not isinstance(observed,dict) or observed.get('actor')!=actor_id:
+        raise ValueError('EXPRESSION_FOREIGN_OR_ABSENT_RECEIPT')
+    access={k:copy(observed[k]) for k in (
+        'location','own_action','status','participated','felt_effect') if k in observed}
+    access['actor']=actor_id
+    # Do not forward even a valid private operation, trial, selected motive,
+    # expectation, recruitment witness, world request or causal source ref.
+    # All remain in the separate exact native experience and audit records.
+    felt=observed.get('felt_enactment')
+    access['felt_enactment']=({k:copy(felt[k]) for k in (
+        'attempted_operation','body_access','objective_result_not_inferred') if k in felt}
+        if isinstance(felt,dict) else None)
+    signs=[row for cue in observed.get('perceived_cues',[])
+           if (row:=actor_received_sign_surface(cue)) is not None]
+    access['perceived_cues']=signs
+    action=access.get('own_action') or (access['felt_enactment'] or {}).get('attempted_operation') or 'UNKNOWN_TO_ACTOR'
+    # Outcome is a received sign of own activity, not the actual objective
+    # world reason or another participant's result. Other perceived signs
+    # remain available independently in the actor's sensory receipt.
+    own_sign=next((c.get('description','EVENT_PERCEIVED') for c in signs
+                  if c.get('source_actor')==actor_id and c.get('kind')=='performed_'+str(action).lower()),
+                  'UNKNOWN_TO_ACTOR')
+    return {'actor_id':actor_id,'actual':{'action':action,'outcome':own_sign,
+                'status':access.get('status','UNKNOWN_TO_ACTOR')},
+            'actor_accessible':access,'restriction':'NO_INNER_PSYCHIC_OMNISCIENCE',
+            'expression_phase':'RETROSPECTIVE_ACTOR_SURFACE',
+            'surface_is_fallible_not_operative_history_or_new_world_act':True}
+
+
 def _bind_actor_trial_particular_object(alternatives, trial):
     """Choose one perceived thing, not one asserted explanation for perceiving it.
 
@@ -615,6 +723,25 @@ class ConstitutiveRuntime:
             mature_companions=(offer_mature_nondeclarative_companions(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             nondeclarative_options=(offer_nondeclarative_representations(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
             comparison_options=(offer_private_comparisons(actor,world['clock'],e.location,[o['action'] for o in options]) if requesting_actor is None else [])
+            from .reflective_regulation import private_language_speech_sources
+            # Exact retained articulation may supply a particular voluntary
+            # speech opportunity; presence supplies no assent or reception.
+            operations=[o['action'] for o in options]
+            product_entrance=('SPEAK' not in operations and requesting_actor is None
+                and eligible(actor['body'],'SPEAK')[0]
+                and any(c.get('kind')=='coactor_present' and c.get('source_actor')!=actor_id for c in e.cues))
+            speech_product_options=(private_language_speech_sources(actor,world['clock'],e.location,
+                operations+(['SPEAK'] if product_entrance else []),comparison_options) if requesting_actor is None else [])
+            product_only_speech=bool(product_entrance and speech_product_options)
+            if product_only_speech:
+                from .practical_difference import practical_alternatives
+                option={'action':'SPEAK','score':0.0,'basis':['PRESENT_OTHER_AND_ACCESSIBLE_PRIVATE_LANGUAGE_PRODUCT'],
+                        'project_courses':[],'opportunity':'EXACT_SELECTED_PRIVATE_LANGUAGE_SOURCE_REQUIRED'}
+                option['practical_alternatives']=practical_alternatives(materialize(actor,world),e,option)
+                options.append(option)
+                flat_alternatives.extend(copy(option['practical_alternatives']))
+                addressed_options.extend(offer_addressed_lexical_alternatives(e,option,set(situated.get(
+                    'attention_frame',{}).get('focally_eligible_cue_refs',[]))))
             undertaking_options=(offer_undertaking_attention(actor,world,e,
                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]))
                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
@@ -640,6 +767,7 @@ class ConstitutiveRuntime:
                 **({'nondeclarative_representation_options':copy(nondeclarative_options)} if nondeclarative_options else {}),
                 **({'mature_nondeclarative_companion_options':copy(mature_companions)} if mature_companions else {}),
                 **({'private_comparison_options':copy(comparison_options)} if comparison_options else {}),
+                **({'private_language_speech_options':copy(speech_product_options)} if speech_product_options else {}),
                 'undertaking_attention_options':copy(undertaking_options),
                 **({'correspondence_attention_options':correspondence_options} if correspondence_options else {}),
                 **({'focal_encounter_options':focal_options} if focal_options else {}),
@@ -647,16 +775,19 @@ class ConstitutiveRuntime:
                 'selected_option_is_not_conscious_intent':True,
                 'requesting_actor':requesting_actor,'requesting_action':requesting_action})
             private_choice=None
-            if any(k in proposed for k in ('private_rehearsal_id','private_rehearsal_content','private_rehearsal_companion_id')):
+            if any(k in proposed for k in ('private_rehearsal_id','private_rehearsal_content','private_rehearsal_companion_id','private_rehearsal_realization')):
                 paired='private_rehearsal_companion_id' in proposed
                 rows=[o for o in (comparison_options if paired else private_options) if o['rehearsal_id']==proposed.get('private_rehearsal_id')]
                 content=proposed.get('private_rehearsal_content')
+                deferred=proposed.get('private_rehearsal_realization')=='ACTOR_LIMITED_SELF_LANGUAGE'
                 if (len(rows)!=1 or proposed.get('action')!='WAIT'
                         or any(proposed.get(k) is not None for k in
                                ('project_id','project_ids','practical_option_id','possible_end_trial_id'))
-                        or type(content) is not str or not content.strip() or len(content)>512):
+                        or ('private_rehearsal_realization' in proposed and not deferred)
+                        or (deferred and (not paired or 'private_rehearsal_content' in proposed or actor_id!=actor.get('id') or requesting_actor is not None))
+                        or (not deferred and (type(content) is not str or not content.strip() or len(content)>512))):
                     raise ValueError('PRIVATE_REHEARSAL_UNISSUED_OR_CONFLICTING_SELECTION')
-                private_choice={'option':copy(rows[0]),'imagined_content':content}
+                private_choice={'option':copy(rows[0]),**({'realization':'ACTOR_LIMITED_SELF_LANGUAGE'} if deferred else {'imagined_content':content})}
                 if paired:
                     companions=[q for q in comparison_options if q['rehearsal_id']==proposed['private_rehearsal_companion_id']]
                     if (len(companions)!=1 or companions[0]['memory_ref']==rows[0]['memory_ref']
@@ -667,7 +798,7 @@ class ConstitutiveRuntime:
                 refs=[proposed.get('nondeclarative_rehearsal_id')]+([proposed['nondeclarative_companion_id']] if 'nondeclarative_companion_id' in proposed else [])
                 rows=[q for ref in refs for q in nondeclarative_options if q['rehearsal_id']==ref]
                 if (len(rows)!=len(refs) or len({q['source']['event_ref'] for q in rows})!=len(rows) or private_choice is not None or proposed.get('action')!='WAIT'
-                        or any(proposed.get(k) is not None for k in ('project_id','project_ids','practical_option_id','possible_end_trial_id','private_rehearsal_content','focal_encounter_id','undertaking_attention_id','correspondence_attention_id','notice_expectation_ref','defer_course_option_id'))):
+                        or any(proposed.get(k) is not None for k in ('project_id','project_ids','practical_option_id','possible_end_trial_id','private_rehearsal_content','private_rehearsal_realization','focal_encounter_id','undertaking_attention_id','correspondence_attention_id','notice_expectation_ref','defer_course_option_id'))):
                     raise ValueError('NONDECLARATIVE_UNISSUED_OR_CONFLICTING_SELECTION')
                 private_choice={'nondeclarative_options':copy(rows)}
                 if 'mature_nondeclarative_companion_id' in proposed:
@@ -1110,6 +1241,19 @@ class ConstitutiveRuntime:
                     and proposed.get('practical_option_id')==selected_alternative['option_id']
                     and trial_choice is None and not selected_refs):
                 practical['cultural_reference_ref']=selected_alternative['cultural_reference_ref']
+            if product_only_speech and action=='SPEAK' and 'speech_private_product_id' not in proposed:
+                raise ValueError('PRIVATE_LANGUAGE_SPEECH_EXACT_SOURCE_REQUIRED')
+            if 'speech_private_product_id' in proposed:
+                from .reflective_regulation import selected_private_language_for_speech
+                rows=[q for q in speech_product_options if q['option_id']==proposed['speech_private_product_id']]
+                if (len(rows)!=1 or action!='SPEAK' or requesting_actor is not None
+                        or 'speech_intent' in proposed or private_choice is not None or trial_choice is not None):
+                    raise ValueError('PRIVATE_LANGUAGE_SPEECH_UNISSUED_OR_CONFLICTING')
+                source={k:copy(v) for k,v in rows[0].items() if k!='remembered_content'}
+                if selected_private_language_for_speech(actor,source)!=rows[0]['remembered_content']:
+                    raise ValueError('PRIVATE_LANGUAGE_SPEECH_SOURCE_NOT_STANDING')
+                practical['selected_speech_private_product']=source
+                practical['prospective_speech_intent']='Speak from the selected remembered articulation, not necessarily verbatim.'
             if 'speech_intent' in proposed:
                 intent=proposed['speech_intent']
                 if (action!='SPEAK' or requesting_actor is not None
@@ -1467,16 +1611,29 @@ class ConstitutiveRuntime:
             # state. The actor's selected communicative aim is not fact.
             selected_cues=[]
             for cue in speech_access.cues:
-                if cue.get('kind')=='opened_correspondence':continue
-                selected_cues.append({k:copy(cue[k]) for k in
-                    ('kind','modality','description','spoken_text','lexical_comprehension')
-                    if k in cue})
+                row=actor_received_sign_surface(cue)
+                if row is None:continue
+                # Preserve the inherited omission of general source identities
+                # in this lexical prompt. Only the independently selected
+                # exact address below names a particular addressee.
+                row.pop('source_actor',None)
+                selected_cues.append(row)
+            speech_source=principal.practical_selection.get('selected_speech_private_product')
+            selected_product=None
+            if speech_source is not None:
+                from .reflective_regulation import selected_private_language_for_speech
+                selected_product=selected_private_language_for_speech(actors[actor_id],speech_source)
+                if selected_product is None:
+                    raise ValueError('PRIVATE_LANGUAGE_SPEECH_SOURCE_NOT_STANDING')
             lexical_expression=self.semantic.proposal('expression',{
                 'actor_id':actor_id,
                 'actual':{'action':'SPEAK','status':'PERFORMED',
                           'outcome':'SPEECH_ACT_LOCALLY_SETTLED'},
                 'actor_accessible':{'location':speech_access.location,
-                    'perceived_cues':selected_cues},
+                    'perceived_cues':selected_cues,
+                    'scope':'ACCESSIBLE_AT_SELECTION_NOT_ALL_RECEIVED_OR_ATTENDED',
+                    **({'selected_remembered_articulation':selected_product,
+                        'remembered_articulation_not_world_fact':True} if selected_product is not None else {})},
                 'prospective_speech_intent':speech_intent,
                 **({'addressed_party_ref':principal.target,
                     'address_is_not_privacy_or_recipient_assent':True}
@@ -1518,6 +1675,7 @@ class ConstitutiveRuntime:
                     if row['actor']==actor_id and summary.get('material_purchase_basis') else {})},
                 purpose_selection=chosen.purpose_selection)
         developmental={};subjective={};post_event_psychodynamics={}
+        private_expression_consumed=False
         for aid in actors:
             # Separate actor-specific view, no analyst world description in LLM input.
             access=actor_access(actors[aid],world)
@@ -1677,8 +1835,19 @@ class ConstitutiveRuntime:
                         'no_shared_motive_or_future_participation':True}
             # A proposed utterance aim is not an experienced or spoken word.
             # Actual lexical content arrives only through the settled cue.
+            speech_product_receipt=None
             if experience['own_practical_selection'] is not None:
                 experience['own_practical_selection'].pop('prospective_speech_intent',None)
+                speech_source=experience['own_practical_selection'].pop('selected_speech_private_product',None)
+                if speech_source is not None and aid==actor_id and own=='SPEAK' and lexical_expression is not None:
+                    actual_words=[q for q in personal_cues if q.get('source_actor')==aid
+                                  and q.get('spoken_text')==lexical_expression.get('speech')
+                                  and q.get('utterance_grade')=='SOURCEFREE_REALIZED_LEXICAL_OCCURRENCE']
+                    if len(actual_words)==1:
+                        speech_product_receipt={'source':copy(speech_source),'actual_utterance_ref':actual_words[0]['id'],
+                            'actual_words_digest':digest(actual_words[0]['spoken_text']),
+                            'not_verified_motive_or_identity_of_meanings':True}
+                        experience['own_private_language_speech_analytic_only']=copy(speech_product_receipt)
             # Read the actual material owner receipt, not the model's account
             # of its own expertise. The actor need not know this causal source.
             if own=='REPAIR' and experience['own_practical_selection'] is not None:
@@ -1722,9 +1891,12 @@ class ConstitutiveRuntime:
                     [own_selection.get('project_id')])]
             affect_sources=freeze_exercised_affect_candidates(experience.get('own_practical_selection') or {}) if personally_done and personally_done.get('status')=='PERFORMED' else []
             cultural_use=freeze_exercised_cultural_inquiry(actors[aid],experience)
+            from .reflective_regulation import received_event_source
+            reception=received_event_source(experience,objective_ref)
             from .relational_metabolism import freeze_situated_coactivation
             coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             actors[aid].setdefault('evidence_paths',[]).append({
+                **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('nondeclarative_options') else {}),
@@ -1733,6 +1905,9 @@ class ConstitutiveRuntime:
                 **({'private_comparison_analytic_only':[q['rehearsal_id'] for q in
                         (actor_attempt.practical_selection['private_rehearsal']['option'],actor_attempt.practical_selection['private_rehearsal']['companion'])]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('companion') else {}),
+                **({'private_comparison_realization_analytic_only':'ACTOR_LIMITED_SELF_LANGUAGE'}
+                   if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('realization')=='ACTOR_LIMITED_SELF_LANGUAGE' else {}),
+                **({'own_private_language_speech_analytic_only':copy(speech_product_receipt)} if speech_product_receipt else {}),
                 **({'selected_cultural_inquiry_analytic_only':cultural_use} if cultural_use else {}),
                 **({'selected_open_material_exercise_analytic_only':copy(experience['own_practical_selection']['selected_open_material_exercise_analytic_only'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_open_material_exercise_analytic_only') else {}),
@@ -1944,8 +2119,27 @@ class ConstitutiveRuntime:
                 'antagonisms':copy(selected['antagonisms']),
                 'grade':GRADE,'not_a_public_tip':True,
             }
+            # The optional selected private-language operation reuses the one
+            # existing expression dispatch. It runs only after the actual
+            # interval, body/experience and native composition are established,
+            # and before the developmental owner receives its possible product.
+            def realize_private_language(memories):
+                nonlocal private_expression_consumed
+                if aid!=actor_id or private_expression_consumed or lexical_expression is not None:
+                    raise ValueError('PRIVATE_SELF_LANGUAGE_EXPRESSION_CONFLICT')
+                packet=retrospective_expression_packet(aid,experience)
+                packet['expression_phase']='PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT'
+                packet['actor_accessible']['selected_remembered_contents']=copy(memories)
+                packet['restriction']='PRIVATE_FALLIBLE_SELF_LANGUAGE_ONLY_NO_WORLD_ACT_OR_ANALYST_KNOWLEDGE'
+                private_expression_consumed=True
+                reply=self.semantic.proposal('expression',packet)
+                if (reply.get('task')!='expression' or 'private_self_language' not in reply
+                        or set(reply)-{'task','private_self_language','semantic_grade'}):
+                    raise ValueError('PRIVATE_SELF_LANGUAGE_INVALID_RESPONSE')
+                return reply['private_self_language']
             private_rehearsal=(perform_private_rehearsal(actors[aid],experience,objective_ref,
-                actor_attempt.practical_selection,bodily_before[aid])
+                actor_attempt.practical_selection,bodily_before[aid],
+                realize=realize_private_language)
                 if personally_done and actor_attempt is not None else None)
             from .historical_formation import possible_reconstitutive_relation_revisions
             relation_revisions=possible_reconstitutive_relation_revisions(actors[aid],experience,objective_ref,selected,private_rehearsal)
@@ -1954,6 +2148,7 @@ class ConstitutiveRuntime:
             # expires during the objective turn; the experience still needs its own receipt.
             affective_selection={'recruited':[actors[aid]['forms'][fid] for fid in sorted(set(pre_event_psychodynamics[aid]['recruited_form_refs'])) if fid in actors[aid]['forms']]}
             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+            from .reflective_regulation import possible_received_event_memories
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
@@ -1968,6 +2163,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                **({'historically_possible_received_event_memories':received_memories}
+                   if (received_memories:=possible_received_event_memories(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
                    if private_rehearsal and private_rehearsal.get('comparison_sources') else {}),
                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}
@@ -2191,47 +2388,13 @@ class ConstitutiveRuntime:
                 elif report.get('kind')=='REVISE_RECURRENT_ROUTINE':
                     report['source_ref']=register_routine_revision(world,actors[aid],report,objective_ref)
         observed=subjective.get(actor_id,{})
-        # A privileged world audit outcome is NOT automatically what this
-        # person saw or can disclose. The event's public sign is deliberately
-        # less informative than the real objective financial/material reason.
-        public_sign=next((cue.get('description','EVENT_PERCEIVED') for cue in
-                         observed.get('perceived_cues',[]) if cue.get('kind','').startswith('performed_')),
-                         'UNKNOWN_TO_ACTOR')
-        actual_tip={'action':principal.action,'outcome':public_sign,
-                    'status':summary['status']}
-        expression_access=copy(observed)
-        expression_access.pop('performed_repair_technique_ref_analytic_only',None)
-        if expression_access.get('own_practical_selection'):
-            expression_access['own_practical_selection'].pop('selected_self_meal_source',None)
-            expression_access['own_practical_selection'].pop('selected_self_meal_source_option_ref',None)
-            expression_access['own_practical_selection'].pop('selected_meeting',None)
-            expression_access['own_practical_selection'].pop('selected_title_course',None)
-            expression_access['own_practical_selection'].pop('selected_recovery_course',None)
-            expression_access['own_practical_selection'].pop('selected_ordinary_occasion_course',None)
-            expression_access['own_practical_selection'].pop('private_rehearsal',None)
-            if (expression_access['own_practical_selection'].get('possible_end_trial') or {}).get('private_rehearsal_ref'):
-                expression_access['own_practical_selection'].pop('possible_end_trial',None)
-            expression_access['own_practical_selection'].pop('undertaking_attention',None)
-            expression_access['own_practical_selection'].pop('focal_encounter',None)
-            expression_access['own_practical_selection'].pop('cross_object_attention_analytic_only',None)
-            expression_access['own_practical_selection'].pop('productive_witness_attention',None)
-            expression_access['own_practical_selection'].pop('notice_expectation',None)
-            expression_access['own_practical_selection'].pop('interactivity_deferral',None)
-            expression_access['own_practical_selection'].pop('interactivity_relation_analytic_only',None)
-            expression_access['own_practical_selection'].pop('selected_course_affects_analytic_only',None)
-            expression_access['own_practical_selection'].pop('course_historical_currents_analytic_only',None)
-            expression_access['own_practical_selection'].pop('care_contradictions_analytic_only',None)
-        expression_access.pop('undertaking_attention_receipt',None)
-        expression_access.pop('focal_encounter_receipt',None)
-        if correspondence_cue is not None:
-            expression_access.pop('correspondence_attention_receipt',None)
-            expression_access.get('own_practical_selection',{}).pop('correspondence_attention',None)
-            expression_access['perceived_cues']=[c for c in expression_access.get('perceived_cues',[])
-                if c.get('kind')!='opened_correspondence']
-        expression=(lexical_expression if lexical_expression is not None else
-            self.semantic.proposal('expression',{'actor_id':actor_id,'actual':actual_tip,
-               'actor_accessible':expression_access,
-               'restriction':'NO_INNER_PSYCHIC_OMNISCIENCE'}))
+        # Analyst-only causal witnesses must remain in the audit ledger, not
+        # become the person's explanation of their own action. Only the
+        # access-qualified receipt supplies the retrospective tip surface.
+        expression=({'surface':None} if private_expression_consumed else
+            lexical_expression if lexical_expression is not None else
+            self.semantic.proposal('expression',retrospective_expression_packet(
+                actor_id,observed)))
         payload={'attempt':principal.document(),'actor_selection_grade':principal.intention,
                  'external_research_plan_context':copy(research_plan_context),
                  'external_plan_is_not_actor_chosen_undertaking':True,

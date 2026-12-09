@@ -275,6 +275,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
     for idx,c in enumerate(candidates):
         op=c.get('kind')
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
+        if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
@@ -1164,6 +1165,10 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                    'grade':GRADE,'status':'NONDECLARATIVE' if op=='TRACE' else 'ACTOR_ACCESSIBLE',
                    'cue_terms':c.get('cue_terms',[]),'content':c.get('content',''),
                    'manifestation':c.get('manifestation','uninterpreted')}
+            if 'received_event_memory_ref' in c:
+                from .reflective_regulation import qualify_received_event_memory
+                try:qualify_received_event_memory(actor,experience,event_ref,entry,c)
+                except ValueError as exc:raise InvalidDevelopment(str(exc)) from exc
             if 'private_product_ref' in c:
                 from .reflective_regulation import qualify_private_product_memory
                 try:qualify_private_product_memory(actor,experience,event_ref,entry,c)
