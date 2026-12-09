@@ -505,6 +505,7 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         witness['open_situated_correspondence_basis']=copy(trial['open_situated_correspondence_basis'])
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         witness['private_rehearsal_ref']=end['private_rehearsal_ref']
+    if course is not None:witness['ordinary_course_basis_ref']=course['id']
     end.setdefault('trial_history', []).append(witness)
     return {'kind': 'RECORD_POSSIBLE_END_TRIAL',
             'trial_history_ref': trial_id, 'possible_end': end['id'],

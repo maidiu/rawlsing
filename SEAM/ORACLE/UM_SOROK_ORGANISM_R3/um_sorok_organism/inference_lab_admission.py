@@ -23,6 +23,7 @@ ISSUED_FIELDS={
     "issued_affective_motifs":"historically_possible_affective_motifs",
     "issued_aggregate_practice_sources":"historically_possible_aggregate_practice_formations",
     "issued_ordinary_course_end_bases":"historically_possible_ordinary_course_ends",
+    "issued_ordinary_course_takeups":"historically_possible_ordinary_course_takeups",
 }
 
 def _issued_from_packet(packet):
@@ -48,6 +49,8 @@ def _recorded_issued(w,packet):
         actual['issued_aggregate_practice_sources']=[]
     if 'issued_ordinary_course_end_bases' not in actual and not expected['issued_ordinary_course_end_bases']:
         actual['issued_ordinary_course_end_bases']=[]
+    if 'issued_ordinary_course_takeups' not in actual and not expected['issued_ordinary_course_takeups']:
+        actual['issued_ordinary_course_takeups']=[]
     if actual!=expected:
         raise ValueError("LAB_ADMISSION_ISSUER_MISMATCH")
     return copy(expected)
@@ -73,7 +76,7 @@ class AdmissionCapture:
         self.max_bytes=max_bytes;self.bytes=0;self.failed=False
 
     def invoke(self,owner,actor,experience,event_ref,candidates,*,issued_trial=None,
-               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=()):
+               issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
         if self.failed:raise ValueError("LAB_ADMISSION_CAPTURE_INCOMPLETE")
         if not self.capture.rows:raise ValueError("LAB_ADMISSION_WITHOUT_SEMANTIC_CALL")
         r=self.capture.rows[-1];p=r["packet"]
@@ -88,7 +91,8 @@ class AdmissionCapture:
                 "issued_lived_affects":issued_lived_affects,
                 "issued_affective_motifs":issued_affective_motifs,
                 "issued_aggregate_practice_sources":issued_aggregate_practice_sources,
-                "issued_ordinary_course_end_bases":issued_ordinary_course_end_bases}
+                "issued_ordinary_course_end_bases":issued_ordinary_course_end_bases,
+                "issued_ordinary_course_takeups":issued_ordinary_course_takeups}
         try:
             if any(type(rows) not in (list,tuple) for rows in actual.values()):
                 raise ValueError("LAB_ADMISSION_ISSUER_SHAPE")

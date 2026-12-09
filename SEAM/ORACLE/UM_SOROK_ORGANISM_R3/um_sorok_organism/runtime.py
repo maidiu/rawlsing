@@ -2168,8 +2168,9 @@ class ConstitutiveRuntime:
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
-            from .ordinary_course_formation import possible_ordinary_course_end_bases
+            from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
             course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
+            course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2178,6 +2179,7 @@ class ConstitutiveRuntime:
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
                 **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
+                **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
@@ -2400,7 +2402,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

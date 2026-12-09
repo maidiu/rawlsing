@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -207,7 +207,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -260,7 +260,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -277,6 +277,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
+        if 'ordinary_course_takeup_basis' in c and op!='TAKE_UP_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_REQUIRES_TYPED_ADMISSION')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
@@ -878,6 +879,18 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 productive_takeup=copy(matches[0]['productive_vocal_takeup_basis'])
             elif 'productive_vocal_takeup_basis' in c:
                 raise InvalidDevelopment('PRODUCTIVE_VOCAL_TAKEUP_WRONG_END_FAMILY')
+            course_takeup=None
+            if end.get('ordinary_course_end_basis') is not None:
+                from .ordinary_course_formation import qualify_ordinary_course_takeup
+                course_takeup=qualify_ordinary_course_takeup(actor,experience,event_ref,end)
+                matches=[p for p in issued_ordinary_course_takeups if p.get('possible_end_ref')==ref
+                    and p.get('ordinary_course_takeup_basis')==course_takeup
+                    and p.get('later_perceived_cue_ref')==c.get('later_perceived_cue_ref')
+                    and p.get('means')==c.get('means')]
+                if course_takeup is None or c.get('ordinary_course_takeup_basis')!=course_takeup or len(matches)!=1:
+                    raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_NO_QUALIFIED_LATER_COURSE')
+            elif 'ordinary_course_takeup_basis' in c:
+                raise InvalidDevelopment('ORDINARY_COURSE_TAKEUP_WRONG_END_FAMILY')
             claimed_later_sign=c.get('later_perceived_cue_ref')
             if (claimed_later_sign is not None and
                     (type(claimed_later_sign) is not str or
@@ -907,6 +920,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 'not_actor_self_account':True,
                 'unobserved_alternatives':'UNKNOWN_NOT_OBSERVED',
             }
+            if course_takeup is not None:takeup_evidence['ordinary_course_takeup_basis']=copy(course_takeup)
             if dependency_takeup is not None:
                 takeup_evidence['dependency_takeup_basis']=dependency_takeup
             if private_takeup is not None:
