@@ -459,6 +459,101 @@ def received_open_situated_material_correspondence(actor,end,trial,experience):
                 'material_object_ref':b['current_material_object_ref']})
 
 
+def _open_social_origin(owner,end):
+    """Requalify an earlier actually selected and answered ordinary call."""
+    from .historical_new_direction import _view,_one
+    from .historical_symbolic_means import performed_episode
+    from .mediated_efficacy import preproject_vocal_basis
+    from .types import digest
+    a=_view(owner);aid=a['id']
+    if not isinstance(owner,dict):a.update(role=owner.role,vocal_turn_experiences=owner.vocal_turn_experiences)
+    if (a.get('role')!='child' or end.get('origin_material_object_ref') is not None
+            or end.get('addressed_party_ref') is not None or end.get('incidental_object_end_basis')
+            or end.get('genesis_family') or end.get('eliciting_actor_action')!='SIGNAL'
+            or 'SIGNAL' not in end.get('possible_means',[])):return None
+    event=end.get('origin_event');experience=end.get('experience_ref');sign=end.get('actor_perceived_cue_ref')
+    t=_one([r for r in a.get('vocal_turn_experiences',[]) if r.get('actor')==aid
+        and r.get('event_ref')==event and r.get('experience_ref')==experience
+        and r.get('personally_received_response_sign_ref')==sign
+        and r.get('source_route')=='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE'
+        and r.get('childs_own_attempted_operation')=='SIGNAL'])
+    if not t or type(t.get('clock')) is not int:return None
+    other=t.get('independently_responding_other_ref');site=t.get('ordinary_location');clock=t['clock']
+    if (not isinstance(other,str) or other==aid or not isinstance(site,str)
+            or t.get('id')!=stable_id('social_vocal_turn',{'actor':aid,'event':event,'sign':sign,'other':other})):return None
+    early=preproject_vocal_basis(a,site,clock-1)
+    if (not early or early['id']!=t.get('ordinary_preproject_vocal_basis_ref')
+            or early.get('anchor_actual_event_ref')!=t.get('originating_own_vocal_event_ref')):return None
+    option=stable_id('preproject_addressed_vocal_trial',{'actor':aid,'clock':clock-1,'other':other,'ordinary_basis':early['id']})
+    ep=_one([e for e in a['lived_genesis_episodes'] if e.get('actor')==aid and e.get('event_ref')==event
+        and e.get('experience_ref')==experience and e.get('clock')==clock and e.get('location')==site
+        and e.get('actor_felt_attempt')=='SIGNAL' and e.get('selection_source')=='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
+        and e.get('selected_addressed_party_ref')==other and e.get('selected_practical_option_ref')==option
+        and e.get('selected_project_refs')==[] and e.get('selected_possible_end_trial_ref') is None
+        and sign in e.get('received_sign_refs',[])])
+    p=_one([p for p in a['participation_history'] if p.get('actor')==aid and p.get('event_ref')==event
+        and p.get('experience_ref')==experience and p.get('own_selected_addressed_party_ref')==other
+        and p.get('joint_participation_perceived') is True and p.get('reciprocated_partner_actor_visible')==other])
+    path=_one([p for p in a['evidence_paths'] if p.get('event')==event and p.get('experience_ref')==experience
+        and p.get('practical_option_ref')==option and sign in p.get('received_cue_refs',[])])
+    if not ep or not p or not path or not performed_episode(a,ep):return None
+    return {'event_ref':event,'experience_ref':experience,'sign_ref':sign,'episode_ref':ep['id'],
+            'vocal_turn_ref':t['id'],'vocal_turn_digest':digest(t),'clock':clock,'location':site,
+            'other_ref':other,'ordinary_basis_ref':early['id'],'option_ref':option,'operation':'SIGNAL'}
+
+
+def open_situated_social_correspondences(constitution,access,end,candidate_actions):
+    """A different present Other can occasion a new actual exploratory address.
+
+    No equivalence, transferred response, right, consent or motive follows.
+    """
+    from .mediated_efficacy import preproject_vocal_basis
+    from .social_vocal_development import ordinary_vocal_actor_view
+    origin=_open_social_origin(constitution,end)
+    if not origin or constitution.actor!=access.actor or origin['clock']>=access.world_clock:return []
+    early=preproject_vocal_basis(ordinary_vocal_actor_view(constitution),access.location,access.world_clock)
+    if not early:return []
+    out=[]
+    for option in candidate_actions:
+        if option['action']!='SIGNAL':continue
+        for alt in option.get('practical_alternatives',[]):
+            other=alt.get('world_request',{}).get('addressed_party_ref')
+            if (not isinstance(other,str) or other in (origin['other_ref'],access.actor)
+                    or alt.get('actor')!=access.actor or alt.get('as_of_clock')!=access.world_clock
+                    or alt.get('project_id') is not None or alt.get('grounds_status')!='PREPROJECT_ORDINARY_VOCAL_EXPLORATION'
+                    or alt.get('binding_status')!='QUALIFIED_AS_PRESENT' or alt.get('source_aggregate_ref')!=early['id']
+                    or alt.get('world_request')!={'operation':'SIGNAL','addressed_party_ref':other,'material_object_ref':None}):continue
+            signs=[c for c in access.cues if c.get('kind')=='coactor_present' and c.get('source_actor')==other]
+            if len(signs)!=1 or any(t.get('open_situated_correspondence_basis',{}).get('current_other_ref')==other
+                    for t in end.get('trial_history',[])):continue
+            b={'actor':access.actor,'possible_end_ref':end['id'],'origin_occurrence':origin,
+               'location':access.location,'as_of_clock':access.world_clock,'operation':'SIGNAL',
+               'current_other_ref':other,'current_cue_ref':signs[0]['id'],'current_option_ref':alt['option_id'],
+               'current_ordinary_basis_ref':early['id'],'not_similarity_or_consent_or_motive':True}
+            out.append({'id':stable_id('open_situated_correspondence',b),**b})
+            if len(out)>=4:return out
+    return out
+
+
+def received_open_situated_correspondence(actor,end,trial,experience):
+    b=trial.get('open_situated_correspondence_basis')
+    if not isinstance(b,dict):return False
+    if 'current_other_ref' not in b:return received_open_situated_material_correspondence(actor,end,trial,experience)
+    from .mediated_efficacy import preproject_vocal_basis
+    origin=_open_social_origin(actor,end);other=b.get('current_other_ref');site=b.get('location');clock=b.get('as_of_clock')
+    if (not origin or not isinstance(other,str) or other in (origin['other_ref'],actor['id'])
+            or 'current_material_object_ref' in b or type(clock) is not int or origin['clock']>=clock
+            or b.get('id')!=stable_id('open_situated_correspondence',{k:v for k,v in b.items() if k!='id'})):return False
+    early=preproject_vocal_basis(actor,site,clock);sel=experience.get('own_practical_selection') or {}
+    return (bool(early) and b.get('current_ordinary_basis_ref')==early['id']
+            and b.get('actor')==actor['id'] and b.get('possible_end_ref')==end['id'] and b.get('origin_occurrence')==origin
+            and clock==experience.get('clock',-2)-1 and site==experience.get('location')
+            and b.get('operation')==trial.get('operation')=='SIGNAL' and sel.get('possible_end_trial')==trial
+            and b.get('current_option_ref')==sel.get('option_id')==stable_id('preproject_addressed_vocal_trial',{
+                'actor':actor['id'],'clock':clock,'other':other,'ordinary_basis':early['id']})
+            and sel.get('world_request')=={'operation':'SIGNAL','addressed_party_ref':other,'material_object_ref':None})
+
+
 def open_material_meaning_sources(owner,event_ref,experience_ref,*,trial_ref=None):
     """An actual open exploration can become a new particular investment.
 

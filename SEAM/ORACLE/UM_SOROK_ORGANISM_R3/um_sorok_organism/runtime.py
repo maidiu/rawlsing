@@ -909,8 +909,17 @@ class ConstitutiveRuntime:
                 selected_alternative=qualified[0]
             if trial_choice is not None and trial_choice.get('open_situated_correspondence_basis') is not None:
                 b=trial_choice['open_situated_correspondence_basis']
-                selected_alternative=_bind_actor_trial_particular_object(alternatives,
-                    {**trial_choice,'source_material_object_ref':b['current_material_object_ref']})
+                if 'current_other_ref' in b:
+                    qualified=[a for a in alternatives if a.get('option_id')==b['current_option_ref']
+                        and a.get('grounds_status')=='PREPROJECT_ORDINARY_VOCAL_EXPLORATION'
+                        and a.get('binding_status')=='QUALIFIED_AS_PRESENT'
+                        and a.get('source_aggregate_ref')==b['current_ordinary_basis_ref']
+                        and a.get('world_request')=={'operation':'SIGNAL','addressed_party_ref':b['current_other_ref'],'material_object_ref':None}]
+                    if len(qualified)!=1:raise ValueError('OPEN_SITUATED_SOCIAL_OPTION_LOST')
+                    selected_alternative=qualified[0]
+                else:
+                    selected_alternative=_bind_actor_trial_particular_object(alternatives,
+                        {**trial_choice,'source_material_object_ref':b['current_material_object_ref']})
                 if selected_alternative['option_id']!=b['current_option_ref']:
                     raise ValueError('OPEN_SITUATED_CORRESPONDENCE_OPTION_LOST')
             if trial_choice is not None and trial_choice.get(

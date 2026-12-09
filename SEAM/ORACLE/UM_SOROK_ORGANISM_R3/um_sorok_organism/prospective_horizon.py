@@ -129,8 +129,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
             if not object_continuity:
                 continue
         elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
-            from .functional_correspondence import open_situated_material_correspondences
-            open_bindings=open_situated_material_correspondences(constitution,access,end,candidate_actions)
+            from .functional_correspondence import open_situated_material_correspondences,open_situated_social_correspondences
+            open_bindings=(open_situated_material_correspondences(constitution,access,end,candidate_actions)
+                           +open_situated_social_correspondences(constitution,access,end,candidate_actions))
             if not open_bindings:continue
         means = end.get('possible_means', [])
         if direction.get('relation_kind')==KIND:means=['INSPECT']
@@ -484,8 +485,8 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         if experience.get('status')=='PERFORMED' and len(signs)==1:
             witness['personally_received_ambient_cue_ref']=signs[0]['id']
     if trial.get('open_situated_correspondence_basis') is not None:
-        from .functional_correspondence import received_open_situated_material_correspondence
-        if not received_open_situated_material_correspondence(actor,end,trial,experience):
+        from .functional_correspondence import received_open_situated_correspondence
+        if not received_open_situated_correspondence(actor,end,trial,experience):
             raise ValueError('OPEN_SITUATED_CORRESPONDENCE_NOT_ACTUALLY_SELECTED')
         witness['open_situated_correspondence_basis']=copy(trial['open_situated_correspondence_basis'])
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':

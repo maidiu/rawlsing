@@ -184,9 +184,9 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
                 'functional_bridge':issued_trial.get('functional_bridge_ref')})
             valid_ids={stable_id('end_trial_ambient_orientation',{'trial':base,'option':option,'feature':feature})}
         if issued_trial.get('open_situated_correspondence_basis') is not None:
-            from .functional_correspondence import received_open_situated_material_correspondence
+            from .functional_correspondence import received_open_situated_correspondence
             ends=[e for e in actor.get('possible_ends',[]) if e['id']==issued_trial.get('possible_end_ref')]
-            if (len(ends)!=1 or not received_open_situated_material_correspondence(actor,ends[0],issued_trial,experience)
+            if (len(ends)!=1 or not received_open_situated_correspondence(actor,ends[0],issued_trial,experience)
                     or issued_trial.get('functional_bridge_ref') is not None or issued_trial.get('selected_offer_option_ref') is not None):
                 raise InvalidDevelopment('UNISSUED_OPEN_SITUATED_CORRESPONDENCE_TRIAL')
             base=stable_id('end_trial',{**identity,'possible_end':issued_trial['possible_end_ref'],'functional_bridge':None})
