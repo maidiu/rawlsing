@@ -163,3 +163,68 @@ class HistoricalElectionCourt(unittest.TestCase):
                     if generation:generation.close()
                     elif owner:owner.close()
                     rt.close()
+
+    def test_actual_received_course_revision_through_existing_compiler(self):
+        if not __import__("inspect").signature(ConstitutiveRuntime.background).parameters.get("electing_actor_ids"):
+            self.skipTest("exact native C56 owner required")
+        from unittest.mock import patch
+        import h94_detached_m1_received_course_revision as owner
+        from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_live_principal_selection
+        counts={"election":0,"inquiry":0,"revision":0,"adverse":0}
+        self_test=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p);aid=p.get("actor",{}).get("id")
+                if task=="prospective_course_election":
+                    refs=native["selected_option_ids"];rows=[q for q in p["options"] if q["option"]["option_id"] in refs]
+                    if len(rows)!=len(refs):return native
+                    selectors=[{"scope":q["scope"],**{k:q["option"][k] for k in ("project_ref","operation","source_ref")}} for q in rows]
+                    pol={"course_election":selectors};policy_check(pol)
+                    out=ConditionalPolicy({aid:pol}).propose(task,p)
+                    self_test.assertEqual(set(out["selected_option_ids"]),set(refs));counts["election"]+=1;return out
+                if task=="actor_attempt":
+                    rows=[q for q in p.get("practical_options",[]) if q["option_id"]==native.get("practical_option_id")
+                          and q.get("grounds_status")=="ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK"]
+                    if not rows:return native
+                    q,=rows
+                    pol={"actions":[{"action":"INSPECT","option_match":{"grounds_status":q["grounds_status"],
+                        "world_request":q["world_request"]}},{"action":"WAIT"}]}
+                    policy_check(pol);out=ConditionalPolicy({aid:pol}).propose(task,p)
+                    self_test.assertEqual(out,native);counts["inquiry"]+=1
+                    indexed={"selection":{"roster":"practical_options","index":p["practical_options"].index(q)}}
+                    self_test.assertEqual(expand_actor_attempt_selection(p,{"task":task,**indexed}),native)
+                    live=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},
+                         {"principal_selection":indexed,"principal_policy":{}})
+                    self_test.assertEqual(ConditionalPolicy(live["policies"]).propose(task,p),native)
+                    bad=deepcopy(p);bad["accessible"]["cues"]=[c for c in bad["accessible"]["cues"] if c.get("id")!=q["notice_presence_ref"]]
+                    self_test.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad),{"task":task,"action":"WAIT"})
+                    with self_test.assertRaisesRegex(ValueError,"COURSE_DESK_UNBOUND"):
+                        expand_actor_attempt_selection(bad,{"task":task,**indexed})
+                    return out
+                if task=="development":
+                    for c in native["candidates"]:
+                        b=c.get("basis",{});s=b.get("own_course_statement_basis")
+                        if c.get("kind")!="REVISE_RECURRENT_ROUTINE" or not s:continue
+                        offers=p.get("historically_possible_routine_revisions",[])
+                        rows=[q for q in offers if q["basis"]==b]
+                        if not rows:
+                            counts["adverse"]+=1;return native # retain actual native forged-basis arm
+                        q,=rows
+                        rule={"offer":"historically_possible_routine_revisions","construct":"RECURRENT_ROUTINE_REVISION",
+                              "match":{"basis":{"routine_ref":b["routine_ref"],"own_course_statement_basis":{
+                                  "course":{"source_ref":b["routine_ref"],"status":s["course"]["status"]}}}},
+                              "augment":{k:v for k,v in c.items() if k not in ("kind","basis")}}
+                        pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
+                        out=ConditionalPolicy({aid:pol}).propose(task,p)
+                        self_test.assertEqual(out["candidates"],[c]);counts["revision"]+=1
+                        bad=deepcopy(p);bad["experience"]["perceived_cues"]=[cue for cue in bad["experience"]["perceived_cues"] if cue.get("id")!=s["statement_cue_ref"]]
+                        self_test.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["candidates"],[])
+                        return out
+                return native
+        with patch.object(owner,"CallbackLLMProvider",Compiled):
+            result=unittest.TestResult()
+            owner.DetachedReceivedCourseRevision("test_own_material_consequence_can_change_actual_acquired_course").run(result)
+        self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreater(counts["election"],0);self.assertGreater(counts["inquiry"],0)
+        self.assertEqual(counts["revision"],2);self.assertEqual(counts["adverse"],1)
+        print("IE_RECEIVED_COURSE",counts,flush=True)

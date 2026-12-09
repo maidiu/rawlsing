@@ -686,6 +686,61 @@ def current_bodily_support_options(packet,actor,rows):
     return out
 
 
+COURSE_DESK_GROUNDS="ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK"
+
+def current_course_statement_options(packet,actor,rows):
+    """Fresh present desk only; no report contents before actual inspection."""
+    from um_sorok_organism.types import stable_id
+    access=packet.get("accessible",{});clock=access.get("world_clock");site=access.get("location")
+    out=[]
+    for q in fresh_own_courses(packet,actor,rows):
+        ref=stable_id("posted_own_course_statement",{"site":site})
+        presence="public_notice_visible:"+ref+":"+str(clock)
+        if (q.get("operation")!="INSPECT" or q.get("project_id") is not None
+                or q.get("grounds_status")!=COURSE_DESK_GROUNDS
+                or q.get("binding_status")!="PRESENT_DESK_NOT_PRIVATE_CONTENT"
+                or q.get("notice_presence_ref")!=presence
+                or q.get("option_id")!=stable_id("own_course_statement_inspection",{"actor":actor,"clock":clock,"presence":presence})
+                or q.get("world_request")!={"operation":"INSPECT","addressed_party_ref":None,"material_object_ref":ref}
+                or q.get("not_actor_self_account") is not True or q.get("not_world_outcome") is not True):continue
+        cues=[c for c in access.get("cues",[]) if isinstance(c,dict)
+                and c.get("kind")=="public_notice_visible" and c.get("id")==presence
+                and c.get("public_notice_ref")==ref and c.get("clock")==clock
+                and c.get("location")==site and c.get("modality")=="visual"
+                and c.get("prospective_course_statement_desk") is True
+                and c.get("public_content_not_yet_experienced") is True
+                and "own_course_statement" not in c]
+        if len(cues)==1:out.append(q)
+    return out
+
+def qualified_statement_revision_offer(packet,offer):
+    """A current native offer must have the own actual selected inspection.
+    Native admission still requalifies participation and historical standing.
+    """
+    b=offer.get("basis",{});s=b.get("own_course_statement_basis")
+    if s is None:return True
+    if type(s) is not dict:return False
+    e=packet.get("experience",{});aid=packet.get("actor",{}).get("id")
+    sel=e.get("own_practical_selection") or {};event=packet.get("evidence_path",{}).get("event")
+    course=s.get("course",{});clock=e.get("clock")
+    if (not text(aid,512) or e.get("actor")!=aid or b.get("actor")!=aid
+            or e.get("own_action")!="INSPECT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+            or type(clock) is not int or b.get("clock")!=clock or s.get("inspected_at_clock")!=clock
+            or not text(event,512) or b.get("event_ref")!=event or s.get("statement_event_ref")!=event
+            or b.get("experience_ref")!=e.get("ref") or s.get("statement_experience_ref")!=e.get("ref")
+            or b.get("location")!=e.get("location") or not text(b.get("routine_ref"),512)
+            or course.get("source_ref")!=b.get("routine_ref")
+            or course.get("status") not in ("ELECTED_AND_ALLOCATED","ELECTED_BUT_WITHHELD")
+            or sel.get("actor")!=aid or sel.get("status")!="ACTOR_POLICY_PRACTICAL_ATTEMPT"
+            or (b.get("own_attempt") or {}).get("option_ref")!=sel.get("option_id")):return False
+    cues=[c for c in e.get("perceived_cues",[]) if isinstance(c,dict) and c.get("id")==s.get("statement_cue_ref")]
+    if len(cues)!=1:return False
+    cue=cues[0];statement=cue.get("own_course_statement",{})
+    return (cue.get("private_to")==aid and cue.get("source_actor")==aid
+            and cue.get("clock")==clock and cue.get("location")==e.get("location")
+            and statement.get("actor")==aid and statement.get("as_of_clock")==clock-1
+            and sum(item==course for item in statement.get("courses",[]))==1)
+
 def relational_current_selector(m):
     return isinstance(m,dict) and ("relation_ref" in m or "motif_ref" in m)
 
@@ -851,6 +906,13 @@ def policy_check(policy):
                     and (w["addressed_party_ref"] is None or text(w["addressed_party_ref"],512))
                     and rule.get("pool","practical_options")=="practical_options"
                     and not ({"project_id","speech_intent","rank_by"}&set(rule)),"GEN_BODILY_SUPPORT_EXACT_OPTION_REQUIRED")
+        if rule.get("option_match",{}).get("grounds_status")==COURSE_DESK_GROUNDS:
+            m=rule["option_match"];w=m.get("world_request",{})
+            require(rule["action"]=="INSPECT" and rule.get("pool","practical_options")=="practical_options"
+                    and m.get("binding_status","PRESENT_DESK_NOT_PRIVATE_CONTENT")=="PRESENT_DESK_NOT_PRIVATE_CONTENT"
+                    and type(w) is dict and w.get("operation")=="INSPECT" and text(w.get("material_object_ref"),512)
+                    and w.get("addressed_party_ref") is None
+                    and not ({"project_id","rank_by","speech_intent"}&set(rule)),"GEN_COURSE_DESK_EXACT_OPTION")
         if "own_care_source_ref" in rule.get("option_match",{}):
             o=rule["option_match"]
             require(rule["action"]=="USE_BODILY_SUPPORT" and text(o["own_care_source_ref"],512)
@@ -1787,6 +1849,7 @@ def rich_candidate(kind,q,v,packet=None):
         return {"kind":"ACQUIRE_RECURRENT_ROUTINE","basis":q["basis"],**v}
     if kind in ("RECURRENT_ROUTINE_REVISION","ROUTINE_REVISION"):
         require(q.get("kind")=="REVISE_RECURRENT_ROUTINE","GEN_ROUTINE_BAD_REVISION_OFFER")
+        if not qualified_statement_revision_offer(packet or {},q):return None
         if v["mode"] not in q["allowed_modes"]:return None
         if v["mode"]=="RESIZE":
             ceiling={k:x for k,x in q["original_ceiling"].items() if k!="state"}
@@ -1934,6 +1997,9 @@ class ConditionalPolicy:
                     if action=="USE_BODILY_SUPPORT":
                         rows=current_bodily_support_options(packet,actor,rows)
                         self.routes["checkpoint_bodily_support_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if rule["option_match"].get("grounds_status")==COURSE_DESK_GROUNDS:
+                        rows=current_course_statement_options(packet,actor,rows)
+                        self.routes["checkpoint_course_desk_"+("matched" if len(rows)==1 else "unmet")]+=1
                     if "received_care_offer" in rule:
                         rows=current_received_care_offer(packet,rule,actor,rows)
                         self.routes["checkpoint_received_care_offer_"+("matched" if len(rows)==1 else "unmet")]+=1
