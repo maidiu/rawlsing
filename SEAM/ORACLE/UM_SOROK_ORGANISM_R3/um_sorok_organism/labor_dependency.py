@@ -276,6 +276,42 @@ def _was_inspected(actor,ref,clock):
                for x in actor.get("notice_exposures",[]))
 
 
+def _service_suspensions_at(world,regime,who,opening):
+    """An actual independently financed employer restriction, not a psychic breach.
+
+    A historical paid-service receipt is judged at its own opening. A
+    later sanction cannot invalidate an earlier actual contribution.
+    """
+    rows=[]
+    for q in regime["suspensions"]:
+        if q.get("worker")!=who:continue
+        start=q.get("start_clock");end=q.get("through_clock")
+        if type(start) is not int or type(end) is not int:
+            raise ValueError("R19_SERVICE_SANCTION_INVALID_CLOCK")
+        if not start<=opening<=end:continue
+        delegate=q.get("delegate");controller=regime["controller"]
+        provider=regime["enforcement_service_ref"]
+        ref=stable_id("work_suspension",{"worker":who,"regime":regime["id"],"clock":start})
+        transfer=stable_id("sourcefree_labor_account_transfer",{"payer":controller,"receiver":provider,
+                    "clock":start,"amount":SERVICE_COST,"kind":"FINANCED_EMPLOYER_LABOR_SANCTION"})
+        claims=[x for x in world["material_claims"] if x.get("clock")==start
+                and x.get("kind")=="FINANCED_EMPLOYER_LABOR_SANCTION"
+                and x.get("payer")==controller and x.get("recipient")==provider
+                and x.get("amount")==SERVICE_COST and x.get("source_ref")==regime["id"]
+                and x.get("actor_selection_source")==q.get("actor_selection_source")]
+        events=[e for e in world["public_history"] if e.get("clock")==start and e.get("actor")==delegate
+                and e.get("action")==SUSPEND and e.get("target")==who and e.get("status")=="PERFORMED"
+                and e.get("institutional_policy_ref")==ref]
+        if (q.get("id")!=ref or q.get("clock")!=start or end!=start+SUSPENSION_TICKS-1
+                or q.get("controller")!=controller or q.get("service_payment_ref")!=transfer
+                or delegate==who or delegate not in regime["authorized_delegates"]
+                or q.get("worker_assent_not_assumed") is not True or q.get("grade")!=GRADE
+                or len(claims)!=1 or len(events)!=1 or any(x["id"]==ref for x in rows)):
+            raise ValueError("R19_SERVICE_SANCTION_SOURCE_DIVERGENCE")
+        rows.append(q)
+    return rows
+
+
 def work_permission(world,who,site,*,service_program_ref=None):
     regime=_regime(world,site)
     if regime is None:return "NO_ADDITIONAL_CONTRACT_REGIME"
@@ -284,11 +320,11 @@ def work_permission(world,who,site,*,service_program_ref=None):
             not contract or contract.get("status")!="ACTIVE"):
         return "NO_ACCEPTED_WAGE_CONTRACT"
     now=world["clock"]
-    if any(x.get("worker")==who and
-           type(x.get("start_clock")) is int and
-           type(x.get("through_clock")) is int and
-           x["start_clock"]<=now<=x["through_clock"]
-           for x in regime["suspensions"]):
+    suspended=(_service_suspensions_at(world,regime,who,now) if regime.get("service_program_ref")
+               else [x for x in regime["suspensions"] if x.get("worker")==who
+                   and type(x.get("start_clock")) is int and type(x.get("through_clock")) is int
+                   and x["start_clock"]<=now<=x["through_clock"]])
+    if suspended:
         return "EMPLOYER_SANCTION_PREVENTS_PAID_WORK"
     if regime.get("service_program_ref")!=service_program_ref:
         return "CONTRACT_REQUIRES_EXACT_SERVICE_OCCASION"
@@ -422,8 +458,7 @@ def _service_contract_stood(world,regime,actor,contract_ref,accepted_at,opening)
     if any(e.get("actor")==actor and e.get("action")==RESIGN and e.get("status")=="PERFORMED"
             and e.get("institutional_policy_ref")==contract_ref and accepted_at<e.get("clock",-1)<=opening
             for e in world["public_history"]):return False
-    return not any(s.get("worker")==actor and s["start_clock"]<=opening<=s["through_clock"]
-                   for s in regime["suspensions"])
+    return not _service_suspensions_at(world,regime,actor,opening)
 
 
 def qualify_compensated_service(world,program,actor):
