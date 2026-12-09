@@ -1,0 +1,44 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R42_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "f6b830f5e8f44f389e100a3e139dd367076553fe",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/REPLAY.json",
+    "archive_sha256": "4c4c108f107167eb747eae1223fe6ebc57310afaf69f812cdf255eb62c9a7cc1"
+  },
+  "input": {
+    "bytes": 2645609,
+    "sha256": "4a577081790092da32d35b78fb0522256530959492951e3e6ab74cf4952b42dc",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R42/R42_REPLAY.part000",
+        "bytes": 900000,
+        "sha256": "057e24468fcd0f34fc8286647dc43e3cdf1b172b94b90ece54065fb77c2315af",
+        "git_blob": "838b1d886bb588d3a252d03b662e5abf8923f888"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R42/R42_REPLAY.part001",
+        "bytes": 900000,
+        "sha256": "e4444788aa741909bce457894395d96a2244257f29bbda1dd08cc029fdb4502a",
+        "git_blob": "ee47a7acf115d4edef5ad06f4af3fccb707cb5ac"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R42/R42_REPLAY.part002",
+        "bytes": 845609,
+        "sha256": "904b4eca5b9c745e3ef73e38ddcf1f3567b3925351bcd720024591dc552ba008",
+        "git_blob": "2615251aadd68b5d206e41dbb224049a728120b7"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R41 predecessor and all three replay inputs.",
+    "python -B E/apply_nahag_r2_r42_prepared.py B E/R42_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "fd4afe0041a1f07d067d586a8b96cb283623686946e232e5f27fad920314b2f8",
+    "manifest_sha256": "9e8a50e9df025edf9e33468e21e00dfd7606671263e3392ffccaa05505744150",
+    "db_sha256": "2645e63215c952b6febf3b3c3076abb50ed9746934eac8c02c2534611b9c1dd2",
+    "bytes": 203289056,
+    "payloads": 1332
+  },
+  "qualification": "Two exact fresh native builds. C83 4, detached paid/variation 2, HB171 5 fresh methods per mode; M2 and IE attributed scoped hosted outcomes. Corrective V read-only navigation, no grade or protected qualification."
+}
