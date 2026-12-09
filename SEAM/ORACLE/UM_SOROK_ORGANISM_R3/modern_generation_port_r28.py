@@ -2116,6 +2116,64 @@ class ConditionalPolicy:
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
 
+def project_actual_course_period(world,receipt,event):
+    """Analyst-only, compact projection of native election and settlement.
+    No retrospective actor receipt, psychological interpretation or new writer.
+    The existing native material-delivery reader distinguishes time allocated
+    from the actual delivery of food, wages and purchases.
+    """
+    from um_sorok_organism.prospective_course_selection import settle_policy_elections
+    from um_sorok_organism.prospective_course_statement import own_material_delivery
+    period=receipt["period"];elections=receipt["prospective_course_policy_elections"]
+    settled=receipt["prospective_course_material_settlements"]
+    payload=event["envelope"]["payload"]
+    require(event["kind"]=="COMPRESSED_ORDINARY_LIFE" and event["id"]==receipt["receipt"]
+            and event["clock"]==period["end"] and payload["period"]==period
+            and payload["prospective_course_policy_elections"]==elections
+            and payload["prospective_course_material_settlements"]==settled,
+            "GEN_COURSE_PERIOD_RECEIPT_DIVERGENCE")
+    require(settle_policy_elections(world,period,elections)==settled,
+            "GEN_COURSE_PERIOD_SETTLEMENT_DIVERGENCE")
+    by_actor={}
+    for e,q in zip(elections,settled):
+        aid=e["actor"]
+        require(aid==q["actor"] and aid not in by_actor
+                and q["policy_election_ref"]==e["id"],"GEN_COURSE_PERIOD_ACTOR_DIVERGENCE")
+        offers={row["option"]["option_id"]:row["option"] for row in e["issued_options"]}
+        rows=[]
+        for outcome in q["outcomes"]:
+            option=offers[outcome["option_id"]]
+            row={k:outcome[k] for k in ("option_id","source_ref","operation","scope","status",
+                  "effective_modeled_hours","withheld_family","release_time_use_ref",
+                  "supported_practice_ref","supported_practice_hours") if k in outcome}
+            row.update(project_ref=option["project_ref"],location=option["location"])
+            if outcome["status"]=="ELECTED_AND_ALLOCATED":
+                delivery=own_material_delivery(world,period,aid,outcome,option,ordinary=True)
+                if delivery is not None:row["actual_own_material_delivery"]=delivery
+            rows.append(row)
+        by_actor[aid]={"election_ref":e["id"],"settlement_ref":q["id"],
+                       "no_issued_courses":q["no_issued_courses"],"outcomes":rows}
+    return detached({"native_receipt":event["id"],"chain_hash":event["chain_hash"],
+        "period_ref":period["id"],"allocation_ref":period["qualified_material_time_allocation_ref"],
+        "start":period["start"],"end":period["end"],"by_actor":by_actor,
+        "analyst_only_not_experienced_occurrence":True})
+
+
+def checkpoint_course_afterlives(history):
+    """Derived from the exact preceding P2 journal, never actor-accessible."""
+    require(digest(history["records"])==history["history_hash"],"GEN_COURSE_HISTORY_DIVERGENCE")
+    events=[]
+    for record in history["records"]:
+        rows=record["objective"].get("interval_course_results_analyst_only",[])
+        if not rows:continue
+        require(all(q["chain_hash"] in record["readset"] for q in rows),
+                "GEN_COURSE_HISTORY_UNBOUND")
+        events.append({"event_id":record["event_id"],"periods":rows})
+    if not events:return None
+    return detached({"batch_id":history["batch_id"],"history_hash":history["history_hash"],
+        "events":events,"not_actor_access_or_observed_daily_occurrences":True})
+
+
 class ModernDevelopmentOwner:
     """Adapter to the existing modern runtime, not an independent state writer.
 
@@ -2486,7 +2544,7 @@ class ModernDevelopmentOwner:
                                 "GEN_DUE_OCCASION_REQUIRES_EXPLICIT_SURFACE")
             self.db.execute("INSERT INTO operations VALUES (?,?,?,NULL)",(operation_id,ph,before))
             self.db.commit()
-            interval=None;interval_events=[]
+            interval=None;interval_events=[];course_results=[]
             c=p.circumstances
             policy=ConditionalPolicy(c["policies"],c.get("rehearsal"),c.get("family"))
             old=self.rt.semantic
@@ -2500,6 +2558,12 @@ class ModernDevelopmentOwner:
                         **({"electing_actor_ids":electors} if electors else {}))
                     interval=intervals[0] if len(intervals)==1 else {"segments":intervals}
                     require(interval_events[-1]["clock"]==expected.clock+span,"GEN_INTERVAL_RECEIPT_CLOCK")
+                    elected=[(receipt,event) for receipt,event in zip(intervals,interval_events)
+                             if "prospective_course_policy_elections" in receipt]
+                    if elected:
+                        world=self.rt.ledger.world(self.rt.world_id)[1]
+                        course_results=[project_actual_course_period(world,receipt,event)
+                                        for receipt,event in elected]
                 self.rt.semantic=ValidatingSemanticService(policy)
                 if p.operation=="CONTINUE_ACTOR_LIFE":
                     out=self.rt.step(p.participants[0]) # no injected action, target or coactor
@@ -2523,6 +2587,7 @@ class ModernDevelopmentOwner:
             result=RealizedEvent(operation_id,ph,expected,after,"REALIZED",
                 {"native_receipt":event["id"],"step_receipt":step_event["id"] if step_event else None,
                  "actual":detached(payload.get("actual")),"interval":detached(interval),
+                 **({"interval_course_results_analyst_only":course_results} if course_results else {}),
                  "attempt":out["attempt"] if out else None,
                  "status":out["status"] if out else None,
                  "selection_grade":out["selection_grade"] if out else None,
@@ -2787,14 +2852,16 @@ class ModernGeneration:
     def _run(self,method):
         self.provider.current_attempt_id=None
         try:
-            reads=[]
+            reads=[];course_afterlives=None
             if method.__name__ in ("advance","finish"):
                 store=self.cycle._load()
                 if store.get("phase")=="PENDING_BATCH":
                     pending=store["pending"];history=self.engine.history(pending["batch_id"])
                     require(history==pending,"GEN_ANALYTIC_READ_HISTORY_CHANGED")
                     reads=history["records"][-1]["consequences"].get("next_analytic_reads",[])
+                    course_afterlives=checkpoint_course_afterlives(history)
             context=self.owner.context(reads)
+            if course_afterlives is not None:context["prior_course_results_analyst_only"]=course_afterlives
             if self.owner.continuity_link and method.__name__!="bootstrap":
                 link=context["prior_generation_and_live_ancestry"]
                 context["prior_generation_and_live_ancestry"]={

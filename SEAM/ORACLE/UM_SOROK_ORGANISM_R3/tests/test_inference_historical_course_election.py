@@ -72,7 +72,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                 return {"task":task,"candidates":[]}
             if task=="expression":return {"task":task,"surface":"Ordinary life."}
             raise AssertionError(task)
-        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2),("batch",2)]:
+        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2),("batch",2),("batch-empty",0)]:
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 root=Path(d);rt=ConstitutiveRuntime(str(root/"native.sqlite"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
                 owner=None;generation=None
@@ -99,7 +99,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                          "formation":{"base":"NONE","rules":[]}}
                     proposal=EventProposal("ordinary",before.clock+3,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
                                           {"policies":{"mother":pol},"period_ref":"baseline"},{"mode":"ACTUAL","span":2})
-                    if mode=="batch":
+                    if mode in ("batch","batch-empty"):
                         calls=[]
                         class MockCheckpoint:
                             def call(self,req):
@@ -112,6 +112,15 @@ class HistoricalElectionCourt(unittest.TestCase):
                                         EventProposal("later-2",before.clock+5,"CONTINUE_ACTOR_LIFE",
                                             (owner.source_ref,),("mother",),{"policies":{"mother":{"actions":[{"action":"WAIT"}],"formation":{"base":"NONE","rules":[]}}}}).document()]}
                                 prev=req["previous"]
+                                history=req["context"]["prior_course_results_analyst_only"]
+                                self_outer.assertEqual(history["history_hash"],prev["history_hash"])
+                                item,=history["events"];self_outer.assertEqual(item["event_id"],"ordinary")
+                                period,=item["periods"]
+                                own,=period["by_actor"]["mother"]["outcomes"]
+                                self_outer.assertEqual(own["status"],"ELECTED_AND_ALLOCATED")
+                                self_outer.assertEqual(own["actual_own_material_delivery"]["consumed_food_units"],stock)
+                                self_outer.assertNotIn("prior_course_results_analyst_only",str(prev))
+                                self_outer.assertNotIn("interval_course_results_analyst_only",str(prev))
                                 ids=[e["event_id"] for e in prev["events"]]
                                 return {"retrospective":{"batch_id":prev["batch_id"],"history_hash":prev["history_hash"],
                                          "event_ids":ids,"impressions":[{"event_id":i,"interpretations":[]} for i in ids]},
@@ -132,14 +141,23 @@ class HistoricalElectionCourt(unittest.TestCase):
                                      "ELECTED_BUT_WITHHELD" if mode=="overbooked" else "ELECTED_AND_ALLOCATED")
                     self.assertEqual(consequences["local_semantic_tasks"]["prospective_course_election"],1)
                     self.assertEqual(consequences["remote_calls_during_event"],0)
+                    projected,=objective["interval_course_results_analyst_only"]
+                    own,=projected["by_actor"]["mother"]["outcomes"]
+                    self.assertEqual(own["status"],status["status"])
+                    self.assertEqual(projected["period_ref"],actual["period"]["id"])
+                    self.assertEqual(projected["native_receipt"],actual["receipt"])
+                    self.assertTrue(projected["analyst_only_not_experienced_occurrence"])
+                    if mode in ("full","empty","batch","batch-empty"):
+                        self.assertEqual(own["actual_own_material_delivery"]["consumed_food_units"],stock)
+                    else:self.assertNotIn("actual_own_material_delivery",own)
                     after=rt.ledger.world()[1]
-                    if mode in ("full","empty","batch"):
+                    if mode in ("full","empty","batch","batch-empty"):
                         meal,=after["material_self_meal_periods"];self.assertEqual(meal["consumed_food_units"],stock)
                         self.assertEqual(actual["period"]["processes"][0]["ordinary_own_course_option_ref"],option["option"]["option_id"])
                     else:
                         self.assertFalse(after.get("material_self_meal_periods"))
                         self.assertEqual(after["holdings"]["mother"]["food"],stock)
-                    if mode!="batch":self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
+                    if mode not in ("batch","batch-empty"):self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
                     self.assertTrue(rt.verify()["valid"])
                 finally:
                     if generation:generation.close()

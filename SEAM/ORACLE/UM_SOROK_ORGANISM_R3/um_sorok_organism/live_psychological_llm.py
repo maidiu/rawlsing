@@ -1080,7 +1080,15 @@ ORDINARY only, link to exactly one next prospective surface for that actor by
 circumstances.retrospective_event_id. The owner will recheck accessible memory,
 current practical eligibility, and the exact actual historically possible
 retrospective revision after the actual selected rehearsal. No rewrite of
-earlier awareness. INTERPRET_ONLY/ABSTAIN do not install psychology. Terminal
+earlier awareness. INTERPRET_ONLY/ABSTAIN do not install psychology. Optional
+context.prior_course_results_analyst_only binds prior actual aggregate elections
+and material settlements to the previous batch/history hash. Use these to
+inform future situated hypotheses; allocated hours are not delivery, and zero
+delivery is not an actor's experienced rejection. This is analyst-only, never
+an accessible receipt or evidence of remembered daily events. Do not attribute
+an interpretation or REHEARSE to a person without their actual received detail
+receipt. If own course information is personally needed, seek an existing
+actual actor-local source (e.g. qualified course-statement inspection). Terminal
 interpretations have no present carrier; never nominate REHEARSE there.
 
 Each prospective surface:
