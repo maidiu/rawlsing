@@ -319,3 +319,69 @@ def possible_ordinary_course_takeups(world,actor,experience,event_ref):
             'ordinary_course_takeup_basis':q,'later_perceived_cue_ref':q['later_perceived_cue_ref'],
             'means':[q['operation']]})
     return out[:8]
+
+
+def possible_compensated_project_revaluations(world,actor,experience,event_ref):
+    """A previously exercised cultural project encounters its material consequence.
+
+    The existing private desk supplies the actual own sign. A paid performance
+    selected for a project does not prove a financial motive; the model may
+    propose changed project importance, or nothing. No inferred breach,
+    permission, alternative income or claim on another person's psychology.
+    """
+    from .ordinary_occasions import history,personally_lived_drop_in_participation
+    from .labor_dependency import historical_service_wage_sign_matches
+    aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
+    if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or type(clock) is not int or clock!=world['clock'] or actor.get('location')!=site):return []
+    paths=[q for q in actor.get('evidence_paths',[]) if q.get('event')==event_ref
+           and q.get('experience_ref')==experience.get('ref') and q.get('own_action')=='INSPECT']
+    if len(paths)!=1:return []
+    signs=[q for q in experience.get('perceived_cues',[]) if q.get('clock')==clock
+           and q.get('id') in paths[0].get('received_cue_refs',[])
+           and 'own_service_wage_statement' in q]
+    if len(signs)!=1:return []
+    sign=signs[0]
+    actual=[q for q in world.get('cues',[]) if q.get('id')==sign['id']]
+    if (len(actual)!=1 or any(sign.get(k)!=actual[0].get(k) for k in
+            ('own_service_wage_statement','description','tags','private_to','source_actor','location'))
+            or not historical_service_wage_sign_matches(world,aid,actual[0],site)):return []
+    regime=world.get('work_regimes',{}).get(site,{})
+    program=regime.get('service_program_ref')
+    if type(program) is not str:return []
+    _,_,_,_,acts=history(world)
+    performed={q['id']:q for rows in acts.values() for q in rows.values()
+               if q.get('actor')==aid and q.get('program')==program
+               and q.get('paid_service_basis') and q['clock']<clock}
+    prior=personally_lived_drop_in_participation(world,actor,program)
+    out=[]
+    for project in actor.get('projects',[]):
+        if project.get('status','active')!='active':continue
+        pid=project['id']
+        if any(e.get('event')==event_ref and e.get('compensated_course_revaluation')
+               for e in project.get('history',[])):continue
+        for q in reversed(prior):
+            if q['settled_occasion_ref'] not in performed or q['operation'] not in project.get('means',[]):continue
+            pp=[v for v in actor.get('evidence_paths',[]) if v.get('event')==q['event_ref']
+                and v.get('experience_ref')==q['experience_ref']
+                and v.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                and v.get('selected_project_refs')==[pid] and v.get('own_action')==q['operation']
+                and q['perceived_cue_ref'] in v.get('received_cue_refs',[])
+                and type(v.get('practical_option_ref')) is str]
+            if len(pp)!=1:continue
+            basis={'actor':aid,'project_id':pid,'program_ref':program,'location':site,
+                   'prior_own_operation':q['operation'],'prior_own_event_ref':q['event_ref'],
+                   'prior_own_experience_ref':q['experience_ref'],'prior_lived_participation_ref':q['id'],
+                   'prior_selection_path_digest':digest(pp[0]),
+                   'received_event_ref':event_ref,'received_experience_ref':experience['ref'],
+                   'received_cue_ref':sign['id'],'own_statement':copy(sign['own_service_wage_statement']),
+                   'previous_priority':project.get('priority',.4),
+                   'not_financial_motive_or_employer_intention_or_future_income':True}
+            out.append({'kind':'REORGANIZE_PROJECT','project_id':pid,
+                        'compensated_course_revaluation_basis':basis,
+                        'allowed_change':'PRIORITY_AND_FALLIBLE_PERSONAL_SIGNIFICANCE_ONLY',
+                        'project_object':project.get('object'),'no_change_is_lawful':True})
+            break
+        if len(out)>=8:break
+    return out

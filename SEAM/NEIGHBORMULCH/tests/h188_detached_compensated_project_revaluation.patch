@@ -1,0 +1,97 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1430,7 +1430,9 @@
+                 if personally_done and actor_attempt is not None else None)
+             from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
+             course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
+-            course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
++            course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
++            from .ordinary_course_formation import possible_compensated_project_revaluations
++            compensated_revaluations=possible_compensated_project_revaluations(world,actors[aid],experience,objective_ref)
+             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+@@ -1437,7 +1439,8 @@
+                 'selected_constitution':selected,
+                 'actor_forms':copy(actors[aid]['forms']),
+                 **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
+-                **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
++                **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
++                **({'historically_possible_compensated_project_revaluations':copy(compensated_revaluations)} if compensated_revaluations else {}),
+                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                 **({'historically_possible_retrospective_orientation_revisions':copy(retrospective)}
+                    if (retrospective:=possible_retrospective_orientation_revisions(
+@@ -1608,7 +1611,8 @@
+                     })
+             developmental[aid]=admit(actors[aid],experience,objective_ref,
+                                     developmental_candidates,
+-                                    issued_trial=issued_trial,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups)
++                                    issued_trial=issued_trial,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,
++                                    issued_compensated_revaluations=compensated_revaluations)
+             for report in developmental[aid]:
+                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
+                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -97,7 +97,7 @@
+     return value
+ 
+ 
+-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
++def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=()):
+     """Atomic actor-owned admission; an issued trial cannot become its own motive.
+ 
+     Preserve R3's one actual trial recorder and R13/R18's separate issuer
+@@ -168,7 +168,7 @@
+             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
+                          'trial':copy(issued_trial)}]+candidates
+     candidate_actor=copy(actor)
+-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups)
++    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_compensated_revaluations=issued_compensated_revaluations)
+     actor.clear()
+     actor.update(candidate_actor)
+     return result
+@@ -218,7 +218,7 @@
+     return candidates
+ 
+ 
+-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=()):
++def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=()):
+     """Mutates only the stage copy; caller commits atomically with world.
+ 
+     A proposal is admissible only after an event actually occurred to which the
+@@ -233,7 +233,8 @@
+     for idx,c in enumerate(candidates):
+         op=c.get('kind')
+         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
+-        if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
++        if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
++        if 'compensated_course_revaluation_basis' in c and op!='REORGANIZE_PROJECT':raise InvalidDevelopment('COMPENSATED_REVALUATION_REQUIRES_PROJECT')
+         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
+         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
+                   'grade':GRADE,'semantic_hypothesis':True}
+@@ -891,7 +892,21 @@
+             provisioning_basis=c.get('provisioning_means_basis')
+             commons_basis=c.get('commons_provisioning_basis')
+             lexical_basis=c.get('lexical_revaluation_basis')
+-            if 'lexical_revaluation_basis' in c:
++            if 'compensated_course_revaluation_basis' in c:
++                basis=c['compensated_course_revaluation_basis'];significance=c.get('personal_significance')
++                if (set(c)!={'kind','project_id','compensated_course_revaluation_basis','priority','personal_significance'}
++                        or not any(q['project_id']==ident and q['compensated_course_revaluation_basis']==basis for q in issued_compensated_revaluations)
++                        or basis.get('actor')!=actor['id'] or basis.get('received_event_ref')!=event_ref
++                        or basis.get('received_experience_ref')!=experience['ref']
++                        or basis.get('previous_priority')!=project.get('priority',.4)
++                        or type(significance) is not str or not significance.strip() or len(significance)>512):
++                    raise InvalidDevelopment('COMPENSATED_COURSE_REVALUATION_UNQUALIFIED')
++                priority=validate_activity_priority(c['priority'])
++                if priority==project.get('priority',.4):raise InvalidDevelopment('COMPENSATED_REVALUATION_NO_OPERATIVE_CHANGE')
++                evidence['compensated_course_revaluation']={'basis':copy(basis),'personal_significance':significance,
++                    'prior_priority':project.get('priority',.4),'new_priority':priority,
++                    'fallible_semantic_hypothesis_not_actor_self_report':True}
++            elif 'lexical_revaluation_basis' in c:
+                 # Exact basis issued by this actor's actual received sign and
+                 # previously lived course. Preserve the old project and its
+                 # history. No objective truth or new means are admitted.
