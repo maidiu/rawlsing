@@ -854,7 +854,7 @@ def historical_relational_selectors(policy):
         if rule.get("private_construct")=="RECONSTITUTE_RELATION":comparison(m)
         if kind=="RECONSTITUTIVE_RELATION_REVISION":
             add(m.get("basis"),"relation_ref")
-        elif kind=="AFFECTIVE_MOTIF_REVISION":
+        elif kind in ("AFFECTIVE_MOTIF_REVISION","COACTIVATION_REVISION"):
             add(m.get("basis"),"motif_ref")
         elif kind=="LIVED_FORM_AFFECT":
             add(m.get("relation_object"),"relation_ref")
@@ -1204,6 +1204,8 @@ def policy_check(policy):
                      rule["offer"]==EXERCISED_POWER_SOURCE_FIELDS[rule["construct"]][0]) and
                     isinstance(rule.get("match",{}),dict) and isinstance(rule.get("augment",{}),dict),
                     "GEN_NOMINATION_RULE")
+            if rule["offer"] in ("historically_possible_coactivation_motifs","historically_possible_coactivation_revisions"):
+                require(rule.get("construct") in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"),"GEN_COACTIVATION_TYPED_OFFER")
             if rule["offer"] in ("historically_possible_ordinary_course_ends","historically_possible_ordinary_course_takeups"):
                 require(rule.get("construct") in ("ORDINARY_COURSE_END","ORDINARY_COURSE_TAKEUP"),
                         "GEN_ORDINARY_COURSE_TYPED_OFFER")
@@ -1277,6 +1279,8 @@ TYPED_FORMATION_OFFERS = {
     "RECIPROCAL_MATERIAL_MEANING": ("historically_possible_reciprocal_material_meanings",),
     "ORDINARY_OBJECT_INVESTMENT": ("historically_possible_material_meanings",),
     "INCIDENTAL_OBJECT_END": ("historically_possible_incidental_goods",),
+    "COACTIVATION_MOTIF": ("historically_possible_coactivation_motifs",),
+    "COACTIVATION_REVISION": ("historically_possible_coactivation_revisions",),
     "ORDINARY_COURSE_END": ("historically_possible_ordinary_course_ends",),
     "ORDINARY_COURSE_TAKEUP": ("historically_possible_ordinary_course_takeups",),
     "RECURRENT_ROUTINE": ("historically_possible_recurrent_routines",),
@@ -1868,6 +1872,8 @@ def rich_meaning_check(kind,v):
         require(exact_keys(v,("future_operation","recruitment_polarity","method_meaning")) and
                 text(v["future_operation"],80) and v["recruitment_polarity"] in ("APPROACH","WITHHOLD") and
                 text(v["method_meaning"],512),"GEN_REGULATORY_METHOD_MEANING")
+    elif kind in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"):
+        coactivation_meaning_check(kind,v)
     elif kind=="ORDINARY_COURSE_END":
         require(exact_keys(v,("possible_object","cue_terms")) and text(v["possible_object"])
                 and type(v["cue_terms"]) is list and len(v["cue_terms"])<=12
@@ -1897,6 +1903,63 @@ def rich_meaning_check(kind,v):
                                ("food_units_per_active_day",)) and
                     all(type(x) in (int,float) and isfinite(x) and x>0 for x in dose.values()),
                     "GEN_ROUTINE_REVISION_DOSE")
+
+def coactivation_meaning_check(kind,v):
+    if kind=="COACTIVATION_REVISION":
+        require(exact_keys(v,("new_relation","new_polarity")) and v["new_relation"] in RELATIONS
+                and v["new_polarity"] in POLARITIES,"GEN_COACTIVATION_REVISION_MEANING")
+        return
+    require(exact_keys(v,("source_forms","effect")) and type(v["source_forms"]) is list
+            and 2<=len(v["source_forms"])<=4 and all(text(r,512) for r in v["source_forms"])
+            and len(set(v["source_forms"]))==len(v["source_forms"]),"GEN_COACTIVATION_MEANING")
+    sources=v["source_forms"];e=v["effect"]
+    if exact_keys(e,("kind","target_form")):
+        require(e["kind"]=="RECRUIT_FORM" and text(e["target_form"],512) and e["target_form"] not in sources,
+                "GEN_COACTIVATION_EFFECT")
+    else:
+        require(exact_keys(e,("kind","source","target","relation","mediated_action","polarity"))
+                and e["kind"]=="RELATION_MEDIATION" and e["source"] in sources and e["target"] in sources
+                and e["source"]!=e["target"] and e["relation"] in RELATIONS and e["polarity"] in POLARITIES
+                and text(e["mediated_action"],80),"GEN_COACTIVATION_EFFECT")
+
+def coactivation_candidate(kind,q,v,packet):
+    from um_sorok_organism.types import stable_id,digest as native_digest
+    if type(packet) is not dict or type(q) is not dict:return None
+    e=packet.get("experience",{});path=packet.get("evidence_path",{})
+    aid=packet.get("actor",{}).get("id");rec=path.get("situated_coactivation_analytic_only") or {}
+    event=path.get("event");clock=e.get("clock");location=e.get("location")
+    if (not text(aid) or e.get("actor")!=aid or rec.get("actor")!=aid
+            or not text(event,512) or rec.get("event_ref")!=event
+            or rec.get("experience_ref")!=e.get("ref") or path.get("experience_ref")!=e.get("ref")
+            or type(clock) is not int or rec.get("receipt_clock")!=clock or rec.get("location")!=location
+            or rec.get("id")!=stable_id("situated_coactivation",{k:x for k,x in rec.items() if k!="id"})):
+        return None
+    if kind=="COACTIVATION_REVISION":
+        b=q.get("basis",{});prev=b.get("previous_effect",{})
+        if (b.get("actor")!=aid or b.get("receipt_ref")!=rec["id"] or b.get("receipt_digest")!=native_digest(rec)
+                or b.get("event_ref")!=event or b.get("experience_ref")!=e.get("ref") or b.get("clock")!=clock
+                or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                or b.get("actual_different_performed_operation")!=e.get("own_action")
+                or not text(b.get("motif_ref"),512)
+                or prev.get("kind")!="RELATION_MEDIATION"
+                or q.get("basis_ref")!=stable_id("coactivation_revision_basis",b)
+                or (prev.get("relation"),prev.get("polarity"))==(v["new_relation"],v["new_polarity"])):
+            return None
+        return {"kind":"REORGANIZE_RELATIONAL_MOTIF","motif_id":b["motif_ref"],
+                "coactivation_revision_basis_ref":q["basis_ref"],**detached(v)}
+    if (q.get("actor")!=aid or q.get("location")!=location
+            or q.get("current_receipt_ref")!=rec["id"] or q.get("current_digest")!=native_digest(rec)
+            or not text(q.get("earlier_receipt_ref"),512) or q["earlier_receipt_ref"]==rec["id"]
+            or q.get("id")!=stable_id("coactivation_motif_basis",{k:x for k,x in q.items() if k!="id"})
+            or q.get("not_automatic_association_or_causal_proof") is not True
+            or not set(v["source_forms"])<=set(q.get("source_form_refs",[]))):return None
+    effect=v["effect"];means=q.get("direct_target_means",{})
+    if effect["kind"]=="RECRUIT_FORM":
+        if effect["target_form"] not in q.get("earlier_direct_associative_targets",[]) or not set(v["source_forms"])&set(means):return None
+    elif effect["mediated_action"] not in means.get(effect["target"],[]):return None
+    return {"kind":"ACQUIRE_RELATIONAL_MOTIF","coactivation_basis_ref":q["id"],
+            "motif":{"source_forms":detached(v["source_forms"]),"locations":[location],"cue_terms":[],
+                     "effects":[detached(effect)]}}
 
 def ordinary_course_candidate(kind,q,v,packet):
     """Receive C77 issued aggregate/cultural history, never invent a microevent."""
@@ -2039,6 +2102,8 @@ def rich_candidate(kind,q,v,packet=None):
         if v["future_operation"] not in q["possible_operations"]:return None
         return {"kind":"ACQUIRE_REFLECTIVE_REGULATION","routine_reorganization_basis_ref":q["basis_ref"],
                 "historical_source_ref":q["historical_source_ref"],"perceived_cue_ref":q["perceived_cue_ref"],**v}
+    if kind in ("COACTIVATION_MOTIF","COACTIVATION_REVISION"):
+        return coactivation_candidate(kind,q,v,packet)
     if kind in ("ORDINARY_COURSE_END","ORDINARY_COURSE_TAKEUP"):
         return ordinary_course_candidate(kind,q,v,packet)
     if kind=="RECURRENT_ROUTINE":

@@ -65,3 +65,52 @@ class OrdinaryCourseCompiler(unittest.TestCase):
             with self.assertRaises(RecursionRefusal):policy_check({"formation":{"base":"NONE","rules":[rule]}})
         with self.assertRaises(RecursionRefusal):policy_check({"actions":[
             {"action":"SING","option_match":{"ordinary_course_basis_ref":"future"}}]})
+
+    def test_actual_c77_coactivation_and_reconstitution(self):
+        try:
+            from tests import test_pod37_coactivation_motif as original
+            from tests import test_pod40_temporal_mediation as temporal
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"motif":0,"revision":0,"native_adverse":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="development":return native
+                for c in native["candidates"]:
+                    if "coactivation_basis_ref" in c:
+                        field="historically_possible_coactivation_motifs";ref=c["coactivation_basis_ref"]
+                        rows=[q for q in p.get(field,[]) if q["id"]==ref]
+                        motif=c["motif"]
+                        rule={"offer":field,"construct":"COACTIVATION_MOTIF","match":{"id":ref},
+                              "augment":{"source_forms":motif["source_forms"],"effect":motif["effects"][0]}}
+                        kind="motif"
+                    elif "coactivation_revision_basis_ref" in c:
+                        field="historically_possible_coactivation_revisions";ref=c["coactivation_revision_basis_ref"]
+                        rows=[q for q in p.get(field,[]) if q["basis_ref"]==ref]
+                        rule={"offer":field,"construct":"COACTIVATION_REVISION","match":{"basis_ref":ref},
+                              "augment":{k:c[k] for k in ("new_relation","new_polarity")}}
+                        kind="revision"
+                    else:continue
+                    pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
+                    aid=p["actor"]["id"];out=ConditionalPolicy({aid:pol}).propose(task,p)
+                    if not rows:
+                        outer.assertEqual(out["candidates"],[]);counts["native_adverse"]+=1
+                        return native
+                    outer.assertEqual(out["candidates"],[c]);counts[kind]+=1
+                    bad=deepcopy(p);bad["evidence_path"].pop("situated_coactivation_analytic_only",None)
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["candidates"],[])
+                    bad=deepcopy(p);bad[field]*=2
+                    outer.assertEqual(ConditionalPolicy({aid:pol}).propose(task,bad)["candidates"],[])
+                    return out
+                return native
+        for owner,case,name in ((original,original.CoactivationMotif,"test_optional_actual_conjunction_changes_later_operation"),
+                                (temporal,temporal.TemporalMediation,"test_reconstitution_keeps_old_valid_prefix")):
+            with patch.object(owner,"CallbackLLMProvider",Compiled):
+                result=unittest.TestResult();case(name).run(result)
+            self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreater(counts["motif"],0);self.assertEqual(counts["revision"],2)
+        self.assertEqual(counts["native_adverse"],2)
+        print("IE_COACTIVATION_AFTERLIFE",counts,flush=True)
