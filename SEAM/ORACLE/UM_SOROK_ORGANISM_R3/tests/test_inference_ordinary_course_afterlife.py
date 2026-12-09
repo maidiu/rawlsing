@@ -308,3 +308,38 @@ class OrdinaryCourseCompiler(unittest.TestCase):
                 self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreater(counts["meaning"],2);self.assertGreater(counts["revision"],1)
         self.assertGreaterEqual(counts["forged"],2)
+
+    def test_actual_c77_open_correspondence_across_particulars(self):
+        try:
+            from tests import test_pod43_open_material_meaning as material
+            from tests import test_pod44_open_social_correspondence as social
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C77")=="1":raise
+            self.skipTest("exact C77 owner checkout required")
+        counts={"INSPECT":0,"SIGNAL":0};outer=self
+        class Compiled(CallbackLLMProvider):
+            def propose(self,task,p):
+                native=super().propose(task,p)
+                if task!="actor_attempt" or not native.get("possible_end_trial_id"):return native
+                rows=[q for q in p["possible_end_trials"] if q["trial_id"]==native["possible_end_trial_id"]]
+                if len(rows)!=1 or not rows[0].get("open_situated_correspondence_basis"):return native
+                q=rows[0];b=q["open_situated_correspondence_basis"];op=q["operation"]
+                key="current_material_object_ref" if op=="INSPECT" else "current_other_ref"
+                rule={"action":op,"open_correspondence_match":{key:b[key],"possible_end_ref":q["possible_end_ref"]}}
+                pol={"actions":[rule,{"action":"WAIT"}]};policy_check(pol)
+                cp=ConditionalPolicy({p["actor"]["id"]:pol});out=cp.propose(task,p)
+                outer.assertEqual(out,native);counts[op]+=1
+                for mutate in ("duplicate","missing_sign","foreign","stale"):
+                    bad=deepcopy(p)
+                    if mutate=="duplicate":bad["possible_end_trials"].append(deepcopy(q))
+                    if mutate=="missing_sign":bad["accessible"]["cues"]=[]
+                    if mutate=="foreign":bad["requesting_actor"]="other"
+                    if mutate=="stale":bad["accessible"]["world_clock"]-=1
+                    outer.assertEqual(cp.propose(task,bad)["action"],"WAIT")
+                return out
+        for mod,cls in ((material,material.OpenMaterialMeaning),(social,social.OpenSocialCorrespondence)):
+            with patch.object(mod,"CallbackLLMProvider",Compiled):
+                result=unittest.TestResult();unittest.defaultTestLoader.loadTestsFromTestCase(cls).run(result)
+                self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+        self.assertGreater(counts["INSPECT"],0);self.assertGreater(counts["SIGNAL"],0)

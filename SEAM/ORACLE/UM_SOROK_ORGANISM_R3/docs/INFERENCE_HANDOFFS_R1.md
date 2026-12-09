@@ -460,3 +460,7 @@ C77 native material_exercise_choices, matching fresh own flat/nested/situated pr
 ### JOB81 — new material meaning and historically exercised concern revision
 
 Fresh own inspection offers from existing open-correspondence and material-involvement owners. The compiler preserves both opposed meanings on the same particular, qualifies fresh personal receipt and delegates full historical standing/actual object consequences to native admission. Named earlier investment references bind at checkpoint without predicting future revision identity. Exact C77 POD43 and POD52 original trajectories plus refusal/duplicate/missing-sign controls. Also corrected missing explicit base NONE in JOB77 test policy. No new writer or model call. Execution pending.
+
+### JOB82 — open possible binding across particular objects and independent Others
+
+Receive exact C77 open material/social correspondence trial for INSPECT/SIGNAL. Native trial and binding identity, current own option and actual sign, location/clock and distinct prior particular remain required. Named past end qualified at checkpoint via exact existing actor domain. Neither analogy, consent nor a durable motive is inferred. Original POD43/POD44 lived trajectories with compiler absence, duplication, staleness and Other isolation; native forgery remains independently refused. No future IDs, new owner or extra model invocation. Execution pending.

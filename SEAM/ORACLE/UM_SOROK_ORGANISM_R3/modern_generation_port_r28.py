@@ -1036,8 +1036,14 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "open_correspondence_match" in rule:
+            m=rule["open_correspondence_match"];op=rule["action"]
+            require(set(rule)=={"action","open_correspondence_match"} and op in ("INSPECT","SIGNAL")
+                    and exact_keys(m,("current_material_object_ref" if op=="INSPECT" else "current_other_ref",),("possible_end_ref",))
+                    and all(text(v,512) for v in m.values()),"GEN_OPEN_CORRESPONDENCE_SELECTOR")
+            continue
         if "material_concern_match" in rule:
             m=rule["material_concern_match"]
             require(set(rule)=={"action","material_concern_match"} and rule["action"] in ("REPAIR","INSPECT")
@@ -2118,6 +2124,58 @@ def open_material_candidate(kind,q,v,packet):
     key="material_revision_basis_ref" if rev else "open_material_basis_ref"
     return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,key:q["basis_ref"],**detached(v)}
 
+def current_open_correspondence_trials(packet,aid,op,match):
+    """A new particular, already issued possible binding; no similarity law."""
+    from um_sorok_organism.types import stable_id
+    access=packet.get("accessible",{});s=packet.get("situated",{})
+    clock=access.get("world_clock");loc=access.get("location")
+    if (packet.get("requesting_actor") is not None or packet.get("actor",{}).get("id")!=aid
+            or access.get("actor")!=aid or s.get("actor")!=aid or type(clock) is not int
+            or s.get("clock")!=clock or not text(loc,512)):return []
+    flat=packet.get("possible_end_trials",[])
+    def nested(options):
+        return [t for o in options if type(o) is dict for t in o.get("possible_end_trials",[])]
+    out=[]
+    for q in flat:
+        b=q.get("open_situated_correspondence_basis") if type(q) is dict else None
+        if (type(b) is not dict or not subset(b,match) or b.get("actor")!=aid
+                or b.get("as_of_clock")!=clock or b.get("location")!=loc
+                or b.get("operation")!=op or q.get("actor")!=aid
+                or q.get("as_of_clock")!=clock or q.get("operation")!=op
+                or q.get("actor_project_ref") is not None or q.get("not_acquired_durable_motive") is not True
+                or q.get("optional_model_selected_open_binding_not_automatic") is not True
+                or not text(b.get("possible_end_ref"),512) or b["possible_end_ref"]!=q.get("possible_end_ref")
+                or b.get("id")!=stable_id("open_situated_correspondence",{k:v for k,v in b.items() if k!="id"})):continue
+        origin=b.get("origin_occurrence",{})
+        if type(origin.get("clock")) is not int or origin["clock"]>=clock:continue
+        base=stable_id("end_trial",{"actor":aid,"clock":clock,"possible_end":q["possible_end_ref"],
+                                    "operation":op,"functional_bridge":q.get("functional_bridge_ref")})
+        if q.get("trial_id")!=stable_id("open_end_trial",{"trial":base,"basis":b["id"]}):continue
+        if any([t for t in roster if type(t) is dict and t.get("trial_id")==q["trial_id"]]!=[q]
+               for roster in (flat,nested(packet.get("options",[])),nested(s.get("candidate_actions",[])))):continue
+        if op=="INSPECT":
+            obj=b.get("current_material_object_ref");other=None
+            if (not text(obj,512) or obj==origin.get("material_object_ref") or "current_other_ref" in b
+                    or b.get("not_similarity_or_rights_or_motive") is not True):continue
+            ground="PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE";binding="OBJECT_CURRENTLY_VISIBLE_NOT_EVIDENCE_OF_RIGHTS"
+            sign={"kind":"material_object_present","material_object_ref":obj,"id":b.get("current_cue_ref")}
+        else:
+            other=b.get("current_other_ref");obj=None
+            if (not text(other,512) or other in (aid,origin.get("other_ref")) or "current_material_object_ref" in b
+                    or b.get("not_similarity_or_consent_or_motive") is not True
+                    or not text(b.get("current_ordinary_basis_ref"),512)):continue
+            ground="PREPROJECT_ORDINARY_VOCAL_EXPLORATION";binding="QUALIFIED_AS_PRESENT"
+            sign={"kind":"coactor_present","source_actor":other,"id":b.get("current_cue_ref")}
+        if not text(sign["id"],512) or sum(subset(c,sign) for c in access.get("cues",[]))!=1:continue
+        alts=[a for a in packet.get("practical_options",[]) if type(a) is dict
+              and a.get("option_id")==b.get("current_option_ref") and a.get("project_id") is None
+              and a.get("operation")==op and a.get("grounds_status")==ground and a.get("binding_status")==binding
+              and a.get("world_request")=={"operation":op,"addressed_party_ref":other,"material_object_ref":obj}
+              and (op!="SIGNAL" or a.get("source_aggregate_ref")==b["current_ordinary_basis_ref"])]
+        if len(fresh_own_courses(packet,aid,alts))!=1:continue
+        out.append(q)
+    return out
+
 def current_material_concerns(packet,aid,op,match):
     """Select one existing positive practical possibility and its distinct concern.
     The native freeze/settlement owner independently qualifies the investment.
@@ -2406,6 +2464,11 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "open_correspondence_match" in rule:
+                    rows=current_open_correspondence_trials(packet,actor,action,rule["open_correspondence_match"])
+                    self.routes["checkpoint_open_correspondence_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:return {"task":task,"possible_end_trial_id":rows[0]["trial_id"]}
+                    continue
                 if "material_concern_match" in rule:
                     rows=current_material_concerns(packet,actor,action,rule["material_concern_match"])
                     self.routes["checkpoint_material_concern_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -3301,6 +3364,27 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     return len(qualified)
 
 
+def bind_checkpoint_open_end_sources(request,response,owner,actor_cache=None):
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,policy in event["circumstances"].get("policies",{}).items():
+            for rule in policy.get("actions",[]):
+                m=rule.get("open_correspondence_match",{})
+                if "possible_end_ref" in m:needs.setdefault(aid,set()).add(m["possible_end_ref"])
+    actor_cache={} if actor_cache is None else actor_cache
+    contexts=request["context"].get("actor_contexts",{});qualified=set()
+    for aid,refs in needs.items():
+        require(aid in contexts,"GEN_CHECKPOINT_OPEN_END_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        rows=actor_cache[aid].get("possible_ends",[])
+        index=contexts[aid].get("exact_analytic_domain_index",{}).get("possible_ends",{})
+        require(type(rows) is list and index.get("digest")==digest(rows)
+                and index.get("count")==len(rows),"GEN_CHECKPOINT_OPEN_END_DOMAIN_MOVED")
+        for ref in refs:
+            require(sum(q.get("id")==ref for q in rows)==1,"GEN_CHECKPOINT_OPEN_END_NOT_ISSUED")
+            qualified.add((aid,ref))
+    return len(qualified)
+
 def bind_checkpoint_material_sources(request,response,owner,actor_cache=None):
     """Named own historical identities at issuance, not predicted future options."""
     needs={}
@@ -3459,6 +3543,8 @@ class CheckpointProvider:
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_relational_source_count"]=count
+            open_count=bind_checkpoint_open_end_sources(request,response,self.owner,actor_cache)
+            if open_count:rec["prospective_open_end_source_count"]=open_count
             material_count=bind_checkpoint_material_sources(request,response,self.owner,actor_cache)
             if material_count:rec["prospective_material_source_count"]=material_count
             count=bind_checkpoint_course_sources(request,response,self.owner,actor_cache)
