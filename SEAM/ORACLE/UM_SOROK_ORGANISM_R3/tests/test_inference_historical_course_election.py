@@ -173,7 +173,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                         row=batch["records"][0];objective=row["objective"];consequences=row["consequences"]
                         self.assertEqual(len(batch["records"]),3)
                         self.assertEqual(owner.checkpoint_receipts()[0]["prospective_course_source_count"],1)
-                        generation.finish();generation.terminal_handoff()
+                        generation.finish();handoff=generation.terminal_handoff()
                         self.assertTrue(generation.engine.verify());self.assertEqual(calls,["BOOTSTRAP","TERMINAL"])
                         if mode in ("batch-sonnet","batch-deep"):
                             receipts=provider.usage_snapshot()["receipts"]
@@ -206,6 +206,30 @@ class HistoricalElectionCourt(unittest.TestCase):
                         self.assertFalse(after.get("material_self_meal_periods"))
                         self.assertEqual(after["holdings"]["mother"]["food"],stock)
                     if mode not in ("batch","batch-empty","batch-sonnet","batch-deep"):self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
+                    if mode=="batch":
+                        from modern_generation_port_r28 import link_actual_live_interval,validate_actual_live_link
+                        # Actual existing native independent aggregate entry,
+                        # using a local conditional policy, not a new live grant.
+                        old=rt.semantic
+                        try:
+                            rt.semantic=ValidatingSemanticService(ConditionalPolicy({"mother":{"course_election":[named]}}))
+                            live=rt.background(1,[],electing_actor_ids=["mother"])
+                        finally:rt.semantic=old
+                        link=link_actual_live_interval(rt,handoff,root/"cycle.json")
+                        self.assertTrue(validate_actual_live_link(rt,link))
+                        result,=link["course_results_analyst_only"]
+                        self.assertEqual(result["native_receipt"],live["receipt"])
+                        self.assertEqual(result["by_actor"]["mother"]["outcomes"][0]["actual_own_material_delivery"]["consumed_food_units"],0)
+                        self.assertEqual(link["events"][0]["actor_accessible"],{})
+                        for mutate in ("omit","delivery"):
+                            bad=deepcopy(link)
+                            if mutate=="omit":bad.pop("course_results_analyst_only")
+                            else:bad["course_results_analyst_only"][0]["by_actor"]["mother"]["outcomes"][0]["actual_own_material_delivery"]["consumed_food_units"]=1
+                            with self.assertRaisesRegex(RecursionRefusal,"GEN_LIVE_LINK_COURSE_RESULT_DIVERGENCE"):
+                                validate_actual_live_link(rt,bad)
+                        resumed=ModernDevelopmentOwner(rt,"mother",root/"resumed.sqlite",sourcefree_attested=True,continuity_link=link)
+                        try:self.assertEqual(resumed.context()["prior_generation_and_live_ancestry"],link)
+                        finally:resumed.close()
                     self.assertTrue(rt.verify()["valid"])
                 finally:
                     if generation:generation.close()

@@ -3036,6 +3036,20 @@ def _native_link_rows(tail):
              "actor_accessible":e["envelope"].get("payload",{}).get("private_actor_experience_receipts",{})}
             for e in tail]
 
+def actual_live_course_results(world,tail):
+    """Recover the same analyst projection from immutable native live tail.
+    Actor-accessible ancestry remains exactly the inherited projection.
+    """
+    rows=[]
+    for event in tail:
+        p=event["envelope"].get("payload",{})
+        if "prospective_course_policy_elections" not in p:continue
+        receipt={"receipt":event["id"],"period":p["period"],
+                 "prospective_course_policy_elections":p["prospective_course_policy_elections"],
+                 "prospective_course_material_settlements":p["prospective_course_material_settlements"]}
+        rows.append(project_actual_course_period(world,receipt,event))
+    return rows
+
 def validate_actual_live_link(runtime,link):
     require(runtime.verify()["valid"],"GEN_LIVE_LINK_NATIVE_CHAIN")
     events=runtime.ledger.events()
@@ -3045,7 +3059,12 @@ def validate_actual_live_link(runtime,link):
     a=[i for i,e in enumerate(events) if e["chain_hash"]==state["state_hash"]]
     b=[i for i,e in enumerate(events) if e["chain_hash"]==link["resumption_chain_hash"]]
     require(len(a)==len(b)==1 and a[0]<b[0],"GEN_LIVE_LINK_ANCESTRY")
-    require(link["events"]==_native_link_rows(events[a[0]+1:b[0]+1]),"GEN_LIVE_LINK_FABRICATED_RECEIPT")
+    tail=events[a[0]+1:b[0]+1]
+    require(link["events"]==_native_link_rows(tail),"GEN_LIVE_LINK_FABRICATED_RECEIPT")
+    if "course_results_analyst_only" in link or any("prospective_course_policy_elections" in e["envelope"].get("payload",{}) for e in tail):
+        world=runtime.ledger.world(runtime.world_id)[1]
+        require(link.get("course_results_analyst_only",[])==actual_live_course_results(world,tail),
+                "GEN_LIVE_LINK_COURSE_RESULT_DIVERGENCE")
     return True
 
 def link_actual_live_interval(runtime,handoff,prior_cycle_path,*,max_events=128):
@@ -3070,7 +3089,9 @@ def link_actual_live_interval(runtime,handoff,prior_cycle_path,*,max_events=128)
     world=runtime.ledger.world(runtime.world_id)[1]
     require(not any(x.get("present") is True for x in world.get("neighbor_users",{}).values()),
             "GEN_LIVE_LINK_PRESENT_VISITOR")
+    course_results=actual_live_course_results(world,tail)
     return detached({"root":state["root"],"actor":state["actor"],
         "prior_terminal":handoff,"resumption_chain_hash":events[-1]["chain_hash"],
         "events":_native_link_rows(tail),
+        **({"course_results_analyst_only":course_results} if course_results else {}),
         "grade":"ACTUAL_LEDGER_LINK_NOT_ACTOR_RECOLLECTION_OR_HUMAN_AUTHORITY"})

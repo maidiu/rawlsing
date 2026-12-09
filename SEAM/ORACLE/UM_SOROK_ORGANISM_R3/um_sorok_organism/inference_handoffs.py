@@ -637,9 +637,11 @@ def prompt(profile, task, packet, incumbent):
     # which otherwise disappear with that paragraph.
     if scaffold:
         ctx=packet.get("context",{})
-        if ctx.get("prior_course_results_analyst_only") is not None:
+        if (ctx.get("prior_course_results_analyst_only") is not None
+                or ctx.get("prior_generation_and_live_ancestry",{}).get("course_results_analyst_only")):
             incumbent+=("\nACTUAL AGGREGATE COURSE HISTORY: context.prior_course_results_analyst_only "
-                "is bound to previous.batch_id/history_hash, not an actor's experience. "
+                "is bound to previous.batch_id/history_hash, or course_results_analyst_only in prior_generation_and_live_ancestry "
+                "is bound to actual native ancestry; neither is an actor's experience. "
                 "Distinguish election, allocation, supported practice and actual material delivery. "
                 "No daily microevents, other-person knowledge or actor recollection inferred. "
                 "An interpretation requires a real received detail receipt; a received course statement "
