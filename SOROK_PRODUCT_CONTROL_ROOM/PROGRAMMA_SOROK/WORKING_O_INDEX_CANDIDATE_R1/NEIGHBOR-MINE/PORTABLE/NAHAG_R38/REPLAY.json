@@ -1,0 +1,38 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R38_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "6df28f4efa02af295d97196adf334206ce34d360",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/REPLAY.json",
+    "archive_sha256": "0cb57e112c858358cb0979bbfb7de0427722fd7f5471ce5bbd7f7aca59739cd7"
+  },
+  "input": {
+    "bytes": 1228958,
+    "sha256": "973c8ba58178563acc7da165248a7b2d7d3b2313e8b37d5c0d696e616a82e719",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R38/MINE_A_R38_FURTHER_LIFE_REPLAY.zip.part00.bin",
+        "bytes": 900000,
+        "sha256": "a50f0561202e483f02a91f026ddf9ee4e7917dc294999b99e3f06750e1d4e489",
+        "git_blob": "3268af5c778d884ced2e8e095a065b0115a0d824"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R38/MINE_A_R38_FURTHER_LIFE_REPLAY.zip.part01.bin",
+        "bytes": 328958,
+        "sha256": "aa77fe7b95bcc0e5c8b06ad7f3595df2ea7433b57898463b985968a5b6060e99",
+        "git_blob": "4894619958d5c4c8019cf96ad461fa374e4efad4"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact selected R37 predecessor; concatenate and authenticate both raw replay inputs.",
+    "python -B E/apply_nahag_r2_r38_prepared.py B E/R38_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "9cbb2b797d632cadaf4058115627a71db648ebab0ffa12f102c1bb39eec3c5a2",
+    "manifest_sha256": "bf889224458e7b2d368770ea62de72932340fa23852b8e310557bfa37474db44",
+    "db_sha256": "c542690b8f0dc22a6ce14497f604ce3562ac3e88f1820c7591e0e280b999d178",
+    "bytes": 190510850,
+    "payloads": 1320
+  },
+  "qualification": "Two exact fresh native transactions and byte-identical authenticated archives; two fresh focal methods per mode on distinct owner branches; inherited HB162 and B evidence attributed. No owner or independent protected qualification."
+}
