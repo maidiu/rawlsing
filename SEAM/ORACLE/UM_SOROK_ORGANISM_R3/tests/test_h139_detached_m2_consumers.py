@@ -20,6 +20,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h137_detached_originary_entry_m2.patch':'60a49ece0f152185ae6dc119787a331920d72fc6',
     'h141_detached_m2_ordinary_course_formation.patch':'f91932875ba77ee259891f064a8947f715de8d07',
     'h115_detached_birth_bridge.patch':'1865f704adaead6f934ee4893c4e801272baee63',
     'h120_detached_gestational_ledger.patch':'c4a2fb15dec8b4a5d4c870b108bddeb468392ad7',
@@ -88,3 +89,10 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_cultural_history_actual_optional_formation_and_later_trial(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch'],
                        ['h146_detached_cultural_formation'])
+
+    def test_one_continuing_originary_family_care_culture_formation_course(self):
+        self.run_join(['h137_detached_originary_entry_m2.patch','h138_detached_originary_parent_context.patch',
+                       'h115_detached_birth_bridge.patch','h120_detached_gestational_ledger.patch',
+                       'h125_detached_birth_care_authority.patch','h127_detached_external_notice_boundary_m2.patch',
+                       'h136_detached_neutral_response.patch','h141_detached_m2_ordinary_course_formation.patch'],
+                       ['h147_detached_continuing_life'])
