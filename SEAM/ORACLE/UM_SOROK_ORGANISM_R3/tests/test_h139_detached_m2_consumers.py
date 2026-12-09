@@ -95,7 +95,8 @@ class DetachedM2Consumers(unittest.TestCase):
         self.run_join(['h137_detached_originary_entry_m2.patch','h138_detached_originary_parent_context.patch',
                        'h115_detached_birth_bridge.patch','h120_detached_gestational_ledger.patch',
                        'h125_detached_birth_care_authority.patch','h127_detached_external_notice_boundary_m2.patch',
-                       'h136_detached_neutral_response.patch','h141_detached_m2_ordinary_course_formation.patch'],
+                       'h136_detached_neutral_response.patch','h141_detached_m2_ordinary_course_formation.patch',
+                       'h150_detached_ordinary_course_takeup.patch'],
                        ['h147_detached_continuing_life'])
 
     def test_actual_ordinary_end_takeup_and_durable_future_recruitment(self):

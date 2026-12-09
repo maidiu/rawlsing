@@ -24,7 +24,7 @@ from um_sorok_organism.semantics import HeuristicSemanticProvider,CallbackLLMPro
 class ContinuingLife(unittest.TestCase):
     def test_actual_single_life_across_owners(self):
         fallback=HeuristicSemanticProvider();contexts={};issued=[]
-        stage={'focal':False,'trial':False}
+        stage={'focal':False,'trial':False,'takeup':False,'recruit':False};selected=[]
         def policy(task,p):
             if task=='adult_constructor':
                 contexts[p['actor_id']]=deepcopy(p['originary_material_context'])
@@ -38,13 +38,23 @@ class ContinuingLife(unittest.TestCase):
             if task=='family_pathway_selection':return {'task':task,'pathway_id':'retained'}
             if task=='actor_attempt':
                 if p['actor']['id']=='nadia':
+                    if stage['recruit']:
+                        rows=[q for q in p.get('practical_options',[]) if q.get('project_id') and q['operation']=='PRACTICE'
+                            and q.get('world_request',{}).get('addressed_party_ref') is None
+                            and q.get('world_request',{}).get('material_object_ref') is None]
+                        if rows:
+                            selected.append(rows[0]);return {'task':task,'action':'PRACTICE','practical_option_id':rows[0]['option_id']}
+                        return {'task':task,'action':'WAIT'}
                     if stage['trial']:
                         rows=[q for q in p.get('possible_end_trials',[]) if q.get('ordinary_course_basis_ref')]
                         if rows:return {'task':task,'possible_end_trial_id':rows[0]['trial_id']}
                         return {'task':task,'action':'WAIT'}
-                    if stage['focal']:return {'task':task,'action':'PRACTICE'}
+                    if stage['takeup'] or stage['focal']:return {'task':task,'action':'PRACTICE'}
                 return {'task':task,'action':'WAIT'}
             if task=='development':
+                if stage['takeup']:
+                    rows=p.get('historically_possible_ordinary_course_takeups',[])
+                    return {'task':task,'candidates':rows[:1] if p.get('actor',{}).get('id')=='nadia' else []}
                 if stage['focal']:
                     bases=[q for q in p.get('historically_possible_ordinary_course_ends',[])
                         if q['actor']=='nadia' and q['source'].get('source_kind')=='PERSONALLY_LIVED_DROP_IN']
@@ -119,7 +129,19 @@ class ContinuingLife(unittest.TestCase):
                 current=next(q for q in a['possible_ends'] if q['id']==end['id'])
                 self.assertTrue(current['trial_history']);self.assertFalse(a['projects'])
                 stage['trial']=False
-                self.assertEqual(r.step('nadia',requested_action='PRACTICE')['status'],'PERFORMED')
+                stage['takeup']=True
+                self.assertEqual(r.step('nadia')['status'],'PERFORMED')
+                stage['takeup']=False
+                a=r.ledger.actor('nadia')[1]
+                self.assertEqual(len(a['projects']),1)
+                project=a['projects'][0]
+                self.assertTrue(project['takeup_evidence']['ordinary_course_takeup_basis']['prior_trial_ref'])
+                self.assertEqual(next(q for q in a['possible_ends'] if q['id']==end['id'])['status'],'TAKEN_UP_AS_PRACTICAL_PROJECT')
+                stage['recruit']=True
+                recruited=r.step('nadia')
+                self.assertEqual((recruited['attempt'],recruited['status']),('PRACTICE','PERFORMED'))
+                self.assertEqual(selected[0]['project_id'],project['id'])
+                stage['recruit']=False
                 self.assertEqual(r.step('nadia',requested_action='TURN_OBJECT',object_ref='tile')['status'],'PERFORMED')
                 w=r.ledger.world()[1];a=r.ledger.actor('nadia')[1]
                 tile=w['material_objects']['tile']
