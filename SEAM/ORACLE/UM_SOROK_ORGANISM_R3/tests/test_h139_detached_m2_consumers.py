@@ -20,6 +20,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h160_detached_world_qualified_care.patch':'a69b52d750b7605c6989c389b3d6804e810cb1d4',
     'h150_detached_ordinary_course_takeup.patch':'afd13c9cce839c0381a80e50faf087e951d884e3',
     'h137_detached_originary_entry_m2.patch':'1f4170232821d92285fc16beea1d798ae788df93',
     'h141_detached_m2_ordinary_course_formation.patch':'361feb442cfc3fb598a907cd6081a5d6f45eb1a7',
@@ -102,3 +103,7 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_ordinary_end_takeup_and_durable_future_recruitment(self):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch'],
                        ['h151_detached_ordinary_takeup'])
+
+    def test_world_qualified_actual_care_genesis(self):
+        self.run_join(['h160_detached_world_qualified_care.patch'],
+                       ['h160_detached_world_qualified_care'])

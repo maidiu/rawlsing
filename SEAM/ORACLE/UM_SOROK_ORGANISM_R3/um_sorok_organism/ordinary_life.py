@@ -336,16 +336,7 @@ def resolve_actor_period_course(world,period_ref,aid):
     return copy(row)
 
 
-def actor_local_period_basis(world,actor,period_ref):
-    """Narrow formation proposal input, not an actor-facing autobiography.
-
-    Return only personally conserved aggregate exposure references. The
-    objective record may warrant a bodily historical hypothesis, not the
-    identity or motive of a giver, witnessed episodes, or personal appraisal.
-    Do not hand objective effect rows or withheld reasons to semantic policy.
-    """
-    row=resolve_actor_period_course(world,period_ref,actor['id'])
-    if row is None:return None
+def _qualified_personal_aggregate_care(world,actor,row):
     start=row['start_clock'];end=row['end_clock']
     own_care={x['ref']:x['role'] for x in row['material_effects']
         if x['role'] in ('CARE_RECEIVED','PROVISION_RECEIVED')}
@@ -356,7 +347,7 @@ def actor_local_period_basis(world,actor,period_ref):
     # Keep the personally undergone magnitude, not just an opaque ID.
     # Giver/source identity is required to verify the producer join, but
     # belongs to the analyst's world, not to this personal basis.
-    care=[];care_exposures=[]
+    care_exposures=[]
     records=actor.get('undergone_care_periods',[])
     by_ref={}
     for q in records:
@@ -390,10 +381,25 @@ def actor_local_period_basis(world,actor,period_ref):
                 or q.get('attachment_or_trust')!='NOT_ESTABLISHED'
                 or q.get('conscious_memories_of_each_episode')!='NOT_GENERATED'):
             continue
-        care.append(q['id'])
         care_exposures.append({'receipt_ref':q['id'],'historical_exposure_kind':kind,
             'from_clock':start,'through_clock':end,'aggregate_modeled_care_hours':hours,
             field:expected,'not_identified_giver_or_observed_individual_event':True})
+    return sorted(care_exposures,key=lambda q:q['receipt_ref'])
+
+
+def actor_local_period_basis(world,actor,period_ref):
+    """Narrow formation proposal input, not an actor-facing autobiography.
+
+    Return only personally conserved aggregate exposure references. The
+    objective record may warrant a bodily historical hypothesis, not the
+    identity or motive of a giver, witnessed episodes, or personal appraisal.
+    Do not hand objective effect rows or withheld reasons to semantic policy.
+    """
+    row=resolve_actor_period_course(world,period_ref,actor['id'])
+    if row is None:return None
+    start=row['start_clock'];end=row['end_clock']
+    care_exposures=_qualified_personal_aggregate_care(world,actor,row)
+    care=[q['receipt_ref'] for q in care_exposures]
     p=next(p for p in world['historical_periods'] if p['id']==period_ref)
     practice={q['actual_practice_exposure_ref']:q for q in p.get('supported_practice_doses',[])
         if q.get('actor')==actor['id'] and q.get('actual_practice_exposure_ref') and q['supported_hours']>0}
@@ -413,6 +419,82 @@ def actor_local_period_basis(world,actor,period_ref):
         'qualified_personal_aggregate_care':sorted(care_exposures,key=lambda q:q['receipt_ref']),
         'not_observed_daily_episodes_or_causal_recognition':True,
         'no_automatic_formation':True,'grade':GRADE}
+
+
+def world_qualified_aggregate_care_refs(world,actor,refs):
+    """Verify the incumbent aggregate-care producer against selected own refs.
+
+    This is a bounded source join, not a new history or psychological owner.
+    A site that did not opt into H114 still has independent material period
+    and allocation records; it does NOT acquire a synthetic lived-course row.
+    For opted-in courses also require the conserved actor-addressed receipt.
+    """
+    wanted=set(refs)
+    if not wanted:return set()
+    rows=[q for q in actor.get('undergone_care_periods',[])
+          if type(q) is dict and q.get('id') in wanted]
+    relevant={q.get('world_period_ref') for q in rows if type(q.get('world_period_ref')) is str}
+    if not relevant:return set()
+    allocations={}
+    for a in world.get('historical_time_allocations',[]):
+        allocations.setdefault(a.get('id'),[]).append(a)
+    out=set();seen=set()
+    for p in world.get('historical_periods',[]):
+        own_refs=relevant&set(p.get('care_period_refs',[])+p.get('material_feeding_period_refs',[]))
+        if not own_refs:continue
+        if seen&own_refs:raise ValueError('LIVED_CARE_SOURCE_AMBIGUOUS_PERIOD')
+        seen|=own_refs
+        allocation=allocations.get(p.get('qualified_material_time_allocation_ref'),[])
+        if len(allocation)!=1:raise ValueError('LIVED_CARE_SOURCE_MISSING_ALLOCATION')
+        a=allocation[0]
+        if (a['start_clock'],a['end_clock'])!=(p['start'],p['end']):
+            raise ValueError('LIVED_CARE_SOURCE_ALLOCATION_INTERVAL_MISMATCH')
+        local=resolve_actor_period_course(world,p['id'],actor['id'])
+        if local is not None:
+            out.update(q['receipt_ref'] for q in _qualified_personal_aggregate_care(world,actor,local))
+        else:
+            # No actor-course standing claimed. The same material effects
+            # and exact personal receipt qualify, but no body boundaries,
+            # site tenure, or other lived-course fields are reconstructed.
+            effects=_period_effect_rows(world,p,a,actor['id'])
+            for loc in {q.get('location') for q in rows
+                        if q.get('world_period_ref') in own_refs and type(q.get('location')) is str}:
+                if loc not in world['sites']:continue
+                out.update(q['receipt_ref'] for q in _qualified_personal_aggregate_care(world,actor,{
+                    'start_clock':p['start'],'end_clock':p['end'],'location':loc,'material_effects':effects}))
+    return out&wanted
+
+
+def qualify_regulation_genesis_sources(world,actor,care,plural):
+    """Conserve both incumbent candidate types; remove only ungrounded dose refs."""
+    refs=[ref for q in care for ref in q['source_care_period_refs']]
+    refs.extend(ref for q in plural for ref in q['aggregate_care_refs'])
+    supported=world_qualified_aggregate_care_refs(world,actor,refs)
+    own=[]
+    for q in care:
+        kept=[ref for ref in q['source_care_period_refs'] if ref in supported]
+        if kept:own.append({**q,'source_care_period_refs':kept})
+    combined=[]
+    for q in plural:
+        kept=[ref for ref in q['aggregate_care_refs'] if ref in supported]
+        if kept or q['high_resolution_care_refs']:
+            combined.append({**q,'aggregate_care_refs':kept})
+    return own,combined
+
+
+def require_regulation_admission_sources(world,actor,candidates):
+    """Prevent a semantic response from bypassing the independent source join.
+
+    Only aggregate care is checked here; the existing owner independently
+    qualifies perceived co-presence, particular lived events and admission.
+    """
+    for q in candidates:
+        if q.get('kind')!='ACQUIRE_CO_REGULATION_ORIENTATION':continue
+        refs=q.get('period_refs',[])
+        if type(refs) is not list or any(type(x) is not str for x in refs):
+            raise ValueError('LIVED_CARE_ADMISSION_INVALID_REFS')
+        if world_qualified_aggregate_care_refs(world,actor,refs)!=set(refs):
+            raise ValueError('LIVED_CARE_ADMISSION_UNQUALIFIED_WORLD_SOURCE')
 
 
 def _own_detailed_course_receipt(actor,event,world):

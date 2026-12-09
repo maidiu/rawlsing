@@ -1,0 +1,22 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1373,6 +1373,10 @@
+                 actors[aid],experience,objective_ref)
+             plural_care_genesis=plural_acquisition_candidate(
+                 actors[aid],experience,objective_ref)
++            from .ordinary_life import (qualify_regulation_genesis_sources,
++                require_regulation_admission_sources)
++            care_genesis,plural_care_genesis=qualify_regulation_genesis_sources(
++                world,actors[aid],care_genesis,plural_care_genesis)
+             renewed_relational_possibility=sourcequalified_reopening(
+                 actors[aid],experience,objective_ref)
+             care_revision=possible_revision_after_nonresponse(
+@@ -1571,6 +1575,7 @@
+                     'objective_event_ref':objective_ref},
+                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'})
+             developmental_candidates=copy(proposal['candidates'])
++            require_regulation_admission_sources(world,actors[aid],developmental_candidates)
+             issued_trial=None
+             if personally_done and actor_attempt is not None:
+                 issued_trial=actor_attempt.practical_selection.get('possible_end_trial')
