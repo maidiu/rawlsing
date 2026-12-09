@@ -281,7 +281,8 @@ def _ordinary_transfer_sources(actor,p,location,clock):
     basis=p.get('ordinary_vocal_genesis_basis')
     if not basis or location==basis.get('location'):return []
     origin=basis['location']
-    if not ordinary_vocal_basis_still_qualified(actor,basis,origin,clock):return []
+    from .psychic_genesis import ordinary_productive_vocal_project_standing
+    if not ordinary_productive_vocal_project_standing(actor,p,clock):return []
     old=_ordinary_project_own_sing(actor,p,origin,clock-1)
     if not old:return []
     home,home_sign=old[-1]
@@ -304,7 +305,9 @@ def _ordinary_transfer_sources(actor,p,location,clock):
 def ordinary_vocal_project_site(actor,p,location,clock):
     basis=p.get('ordinary_vocal_genesis_basis')
     if not basis:return False
-    if ordinary_vocal_basis_still_qualified(actor,basis,location,clock):return True
+    from .psychic_genesis import ordinary_productive_vocal_project_standing
+    if not ordinary_productive_vocal_project_standing(actor,p,clock):return False
+    if basis.get('location')==location:return True
     # Transfer remains historical, local, and optional; never copy all
     # original counterpart or affective determinations into the new setting.
     for r in p.get('ordinary_vocal_context_transfers',[]):

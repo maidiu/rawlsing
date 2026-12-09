@@ -20,13 +20,28 @@ class OpenSocialCorrespondence(unittest.TestCase):
                     stage['notice']=False;e=p['experience'];sign=next(c for c in e['perceived_cues'] if c['kind']=='performed_signal' and c.get('actual_independent_speech_response'))
                     return {'task':task,'candidates':[{'kind':'NOTICE_POSSIBLE_END','perceived_cue_ref':sign['id'],
                         'possible_object':'Another vocal exchange.','possible_means':['SIGNAL'],'cue_terms':['performed_signal']}]}
-                if stage['action']=='OPEN' and p['experience']['actor']=='nadia' and mode in ('coordinate','coordinate_forge'):
+                if stage['action']=='OPEN' and p['experience']['actor']=='nadia' and mode in ('coordinate','coordinate_forge','project','project_abstain','end_abstain','project_forge'):
                     rows=p.get('historically_possible_social_vocal_development',[]);self.assertEqual(len(rows),1)
                     if mode=='coordinate_forge':rows=[dict(rows[0],later_actual_vocal_turn_ref='invented')]
                     return {'task':task,'candidates':rows}
+                if p['experience']['actor']=='nadia' and mode in ('project','project_abstain','end_abstain','project_forge'):
+                    if stage['action']=='SOLO':
+                        ends=[x for x in p.get('historically_possible_genetic_ends',[]) if x.get('productive_vocal_basis',{}).get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE']
+                        self.assertEqual(len(ends),1);return {'task':task,'candidates':ends if mode!='end_abstain' else []}
+                    if stage['action']=='TAKEUP':
+                        rows=p.get('historically_possible_productive_vocal_takeups',[]);self.assertEqual(len(rows),int(mode!='end_abstain'))
+                        if mode=='project_forge':rows[0]['productive_vocal_takeup_basis']['trial_episode_ref']='invented'
+                        return {'task':task,'candidates':rows if mode in ('project','project_forge') else []}
                 return {'task':task,'candidates':[]}
             if task!='actor_attempt':raise AssertionError(task)
             if p['actor']['id']!='nadia':return {'task':task,'action':stage['reply'] if p.get('requesting_actor') else 'REST'}
+            if stage['action']=='TRIAL':
+                rows=[t for t in p['possible_end_trials'] if t.get('historical_ordinary_vocal_basis_ref')]
+                self.assertEqual(len(rows),int(mode!='end_abstain'));return {'task':task,'possible_end_trial_id':rows[0]['trial_id']} if rows else {'task':task,'action':'WAIT'}
+            if stage['action']=='PROJECT':
+                rows=[o for o in p['practical_options'] if o['operation']=='SING' and o.get('project_id') and o.get('grounds_status')!='CURRENT_PLURAL_VOCAL_INVITATION']
+                self.assertEqual(len(rows),int(mode=='project'));return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
+            if stage['action']=='TAKEUP':return {'task':task,'action':'SING'}
             if stage['action']=='SOLO':
                 rows=[o for o in p['options'] if o['action']=='SING' and 'ACQUIRED_SOCIAL_VOCAL_POWER_AVAILABLE_FOR_OWN_EXPLORATION' in o.get('historical_support_statuses',[])]
                 return {'task':task,'action':'SING' if rows else 'WAIT'}
@@ -67,9 +82,9 @@ class OpenSocialCorrespondence(unittest.TestCase):
                 self.assertEqual(r['coactor'],'REFUSE' if mode=='refuse' else 'SPEAK')
                 self.assertEqual(r['status'],'PARTIAL' if mode=='refuse' else 'PERFORMED')
             self.assertEqual(now['possible_ends'][0]['status'],'POSSIBLE_NOT_ACQUIRED_MOTIVE');self.assertEqual(now['projects'],[]);self.assertTrue(cold.verify()['valid'])
-            acquired=mode=='coordinate';self.assertEqual(now['body']['language'],.07 if acquired else 0)
-            self.assertEqual(len(now['vocal_turn_experiences']),2 if mode in ('admit','coordinate') else 1)
-            if mode in ('admit','coordinate'):
+            acquired=mode in ('coordinate','project','project_abstain','end_abstain','project_forge');self.assertEqual(now['body']['language'],.07 if acquired else 0)
+            self.assertEqual(len(now['vocal_turn_experiences']),2 if mode=='admit' or acquired else 1)
+            if mode=='admit' or acquired:
                 self.assertEqual(now['vocal_turn_experiences'][-1]['open_social_trial_basis'],history[0]['open_situated_correspondence_basis'])
             self.assertEqual(bool(now['vocal_coordination_practices']),acquired)
             if acquired:
@@ -82,6 +97,33 @@ class OpenSocialCorrespondence(unittest.TestCase):
                 self.assertTrue(now['vocal_coordination_practices'])
             stage['action']='SOLO';cold.background(1)
             result=cold.step('nadia');self.assertEqual(result['attempt'],'SING' if acquired else 'WAIT');self.assertTrue(cold.verify()['valid'])
+            if mode in ('project','project_abstain','end_abstain','project_forge'):
+                from um_sorok_organism.psychic_genesis import ordinary_productive_vocal_end_standing,ordinary_productive_vocal_project_standing
+                from um_sorok_organism.activity import ordinary_vocal_project_site
+                child=cold.ledger.actor('nadia')[1];world=cold.ledger.world()[1];ends=[e for e in child['possible_ends'] if e.get('productive_vocal_basis')]
+                self.assertEqual(len(ends),int(mode!='end_abstain'))
+                if ends:
+                    end=ends[0];self.assertTrue(ordinary_productive_vocal_end_standing(child,end,world['clock']+1))
+                    cut=copy.deepcopy(child);cut['lived_genesis_episodes']=[e for e in cut['lived_genesis_episodes'] if e['id']!=end['productive_vocal_basis']['own_episode_ref']]
+                    self.assertFalse(ordinary_productive_vocal_end_standing(cut,end,world['clock']+1))
+                cold.background(2);stage['action']='TRIAL';self.assertEqual(cold.step('nadia')['attempt'],'WAIT' if mode=='end_abstain' else 'SING')
+                stage['action']='TAKEUP'
+                if mode=='project_forge':
+                    child=cold.ledger.actor('nadia')[1];world=cold.ledger.world()[1]
+                    with self.assertRaises(ValueError):cold.step('nadia')
+                    self.assertEqual(cold.ledger.actor('nadia')[1],child);self.assertEqual(cold.ledger.world()[1],world);return
+                self.assertEqual(cold.step('nadia')['attempt'],'SING');child=cold.ledger.actor('nadia')[1];world=cold.ledger.world()[1]
+                self.assertEqual(len(child['projects']),int(mode=='project'))
+                if mode=='project':
+                    p=child['projects'][0];b=p['takeup_evidence']['productive_vocal_takeup_basis'];clock=world['clock']+1
+                    self.assertTrue(ordinary_productive_vocal_project_standing(child,p,clock))
+                    self.assertTrue(ordinary_vocal_project_site(child,p,'home',clock));self.assertEqual(len(set(b['source_event_refs'])),5)
+                    for ref in (b['trial_episode_ref'],b['later_own_episode_ref'],end['productive_vocal_basis']['own_episode_ref']):
+                        cut=copy.deepcopy(child);cut['lived_genesis_episodes']=[e for e in cut['lived_genesis_episodes'] if e['id']!=ref]
+                        self.assertFalse(ordinary_vocal_project_site(cut,p,'home',clock));self.assertEqual(cut['projects'],child['projects'])
+                    cut=copy.deepcopy(child);next(e for e in cut['possible_ends'] if e['id']==p['possible_end_ref'])['trial_history']=[]
+                    self.assertFalse(ordinary_vocal_project_site(cut,p,'home',clock))
+                stage['action']='PROJECT';self.assertEqual(cold.step('nadia')['attempt'],'SING' if mode=='project' else 'WAIT');self.assertTrue(cold.verify()['valid'])
         finally:cold.close()
 
     def test_open_social_trial_preserves_independent_other(self):
@@ -92,4 +134,9 @@ class OpenSocialCorrespondence(unittest.TestCase):
     def test_open_answered_trial_can_mediate_later_own_vocal_exercise(self):
         with tempfile.TemporaryDirectory() as d:
             for mode in ('coordinate','coordinate_forge'):
+                with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode)
+
+    def test_open_social_history_becomes_optional_continuing_own_project(self):
+        with tempfile.TemporaryDirectory() as d:
+            for mode in ('project','project_abstain','end_abstain','project_forge'):
                 with self.subTest(mode=mode):self.arm(str(Path(d)/(mode+'.db')),mode)

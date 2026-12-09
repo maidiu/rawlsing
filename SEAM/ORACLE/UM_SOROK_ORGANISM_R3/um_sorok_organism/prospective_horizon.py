@@ -115,10 +115,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
         ordinary_vocal_ground=False
         vocal_basis=end.get('productive_vocal_basis',{})
         if vocal_basis.get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE':
-            ordinary_vocal_ground=(type(end.get('origin_clock')) is int
-                and end['origin_clock']<constitution.clock
-                and ordinary_vocal_basis_still_qualified(ordinary_vocal_actor_view(constitution),
-                      vocal_basis,access.location,constitution.clock))
+            from .psychic_genesis import ordinary_productive_vocal_end_standing
+            ordinary_vocal_ground=(vocal_basis.get('location')==access.location
+                and ordinary_productive_vocal_end_standing(ordinary_vocal_actor_view(constitution),end,constitution.clock))
             if not ordinary_vocal_ground:continue
         open_bindings=[]
         if source_object is not None:
@@ -379,6 +378,10 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         raise ValueError('POSSIBLE_END_TRIAL_NO_LIVE_END')
     end = matches[0]
     if not received_end_source_standing(actor,end):raise ValueError('POSSIBLE_END_TRIAL_ORIGIN_SOURCE_NOT_STANDING')
+    if end.get('productive_vocal_basis',{}).get('source_route')=='ORDINARY_RESPONSIVE_COORDINATION_THEN_OWN_EXERCISE':
+        from .psychic_genesis import ordinary_productive_vocal_end_standing
+        if not ordinary_productive_vocal_end_standing(actor,end,experience.get('clock',-1)):
+            raise ValueError('ORDINARY_VOCAL_END_TRIAL_UNQUALIFIED_HISTORY')
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
                                    experience.get('location'),experience.get('clock',-1),history=actor)
