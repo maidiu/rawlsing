@@ -725,6 +725,7 @@ CONTEXT_FIELDS={
     'KNOWN_OTHER_NOT_PRESENT':{'kind','actor_ref'},
     'RECENT_PUBLIC_ACT':{'kind','actor_ref','operation','cue_ref','max_age'},
     'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
+    'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
     'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
     'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
     'CURRENT_SITE_RESOURCE':{'kind','resource','minimum','maximum'},
@@ -763,7 +764,7 @@ def qualify_notice_context_requirements(rows):
         if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
                 type(q['max_age']) is not int or not 0<=q['max_age']<=16):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
-        if kind=='ACTIVE_PUBLIC_DROP_IN' and q['activity'] not in DROP_IN_ACTIVITIES:
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):
@@ -792,7 +793,8 @@ def resolve_notice_context(world,actors,location,requirements):
     """
     from .types import digest
     from .material_objects import material_objects_present,ordinary_surface
-    from .ordinary_occasions import charters,drop_in_publication,active_drop_in_ref,drop_in_window,DROP_IN_SERIES_POLICY
+    from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,
+        DROP_IN_SERIES_POLICY,drop_in_material_context,history as occasion_history)
     from .world import site_environment_at
     from .organism import eligible
     from .material_conjunction import evaluate_material_conjunction
@@ -834,6 +836,25 @@ def resolve_notice_context(world,actors,location,requirements):
                         'notice_digest':digest(notice),'not_actual_attendance':True,
                         **({'active_window_ref':ref,'active_window':list(drop_in_window(p,ref))}
                            if p['policy']==DROP_IN_SERIES_POLICY else {})}
+        elif kind=='AVAILABLE_MATERIAL_DROP_IN':
+            # Stronger than a calendar/publication condition. The existing
+            # settlement owner resolves both the live material clause and the
+            # independently consumed places; never allocate a place here.
+            ps,_,_,_,acts=occasion_history(world)
+            p=ps.get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if (ref is not None and p['site']==location and p['activity']==q['activity']
+                    and p.get('required_material_context',{}).get('object_ref')==q['object_ref']
+                    and len(acts.get(ref,{}))<p['places']):
+                notice=drop_in_publication(world,p,now)
+                context=drop_in_material_context(world,p)
+                if notice is not None and context is not None:
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),
+                        'notice_ref':notice['id'],'notice_digest':digest(notice),
+                        'active_window_ref':ref,'active_window':list(drop_in_window(p,ref)),
+                        'remaining_places':p['places']-len(acts.get(ref,{})),
+                        'material_context_receipt':context,
+                        'not_personal_entitlement_or_actual_attendance':True}
         elif kind=='CURRENT_ENVIRONMENT':
             env=site_environment_at(world,location,now)
             if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
