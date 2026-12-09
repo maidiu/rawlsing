@@ -1,0 +1,32 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R45_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "bca08a6b662bad00703d3046c8097f0a36a06f59",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R44/REPLAY.json",
+    "archive_sha256": "ddd5dbde97bc882592836e835f8d0110d8e28e45f72c489d742f67d961adb117"
+  },
+  "input": {
+    "bytes": 407823,
+    "sha256": "710a7c3b4d4e9cd13f218f6e513b246b99a06cdb676d57378c429b1e9daf4e66",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R45/R45_REPLAY.part000",
+        "bytes": 407823,
+        "sha256": "710a7c3b4d4e9cd13f218f6e513b246b99a06cdb676d57378c429b1e9daf4e66",
+        "git_blob": "5bff8734d71b094e13a38def3154945649dbd808"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R44 predecessor and R45 replay input.",
+    "python -B E/apply_nahag_r2_r45_prepared.py B E/R45_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "b92560cd0b7608915b8b4f8e99707e008376078eb98584661498310e4b8c9e24",
+    "manifest_sha256": "5ec267cbdc2bd105c9495f7aa3f78bcb03f525ad8ef2114035120aec43a61f12",
+    "db_sha256": "e50592ce8ec971e022b0e1530fec6b21c5db780db62ae777153156646ce6466c",
+    "bytes": 204706814,
+    "payloads": 1341
+  },
+  "qualification": "Exact detached C90 fleet composed execution, 25 conserving native successor versions, two byte-identical materializations, no owner, independent common or protected grade promotion."
+}
