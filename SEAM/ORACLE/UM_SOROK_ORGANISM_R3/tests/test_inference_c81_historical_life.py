@@ -51,3 +51,49 @@ class C81HistoricalLife(unittest.TestCase):
                 self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreaterEqual(counts["read"],2);self.assertGreaterEqual(counts["participation"],2)
         print("IE_C81_POSTED_OCCASIONS",counts,flush=True)
+
+    def test_native_mixed_history_and_received_material_contact_reads(self):
+        try:
+            from tests.test_h162_material_play import play_world
+            from tests.test_h130_ordinary_cultural_series import model
+            from um_sorok_organism.ordinary_occasions import drop_in_ref,read_personally_received_cultural_contacts
+            from um_sorok_organism.ordinary_life import read_actor_lived_course
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C81")=="1":raise
+            self.skipTest("exact C81 owner required")
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from um_sorok_organism.runtime import ConstitutiveRuntime
+        from um_sorok_organism.types import adult
+        from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
+        from modern_generation_port_r28 import ModernDevelopmentOwner
+        with TemporaryDirectory() as d:
+            rt=ConstitutiveRuntime(str(Path(d)/"life"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
+            try:
+                rt.ledger.initialize(play_world(),[adult("a","A"),adult("b","B"),adult("c","C","workshop")])
+                rt.background(4);ref=drop_in_ref("evening",4)
+                for aid in ("a","b"):
+                    self.assertEqual(rt.step(aid,requested_action="TURN_OBJECT",object_ref=ref)["status"],"PERFORMED")
+                owner=ModernDevelopmentOwner(rt,"a",Path(d)/"receipt",sourcefree_attested=True)
+                prior=owner.snapshot()
+                asks=[dict(kind=kind,actor=aid,start_clock=0,end_clock=6,maximum_segments=32)
+                      for kind in ("ACTOR_LIVED_COURSE","ACTOR_CULTURAL_CONTACTS") for aid in ("a","b","c")]
+                rows=owner.resolve_analytic_reads(asks)
+                self.assertEqual(owner.context(asks)["selected_exact_analytic_reads"],rows)
+                for ask,row in zip(asks,rows):
+                    reader=read_actor_lived_course if ask["kind"]=="ACTOR_LIVED_COURSE" else read_personally_received_cultural_contacts
+                    self.assertEqual(row["value"],reader(rt.ledger,ask["actor"],0,6,maximum_segments=32))
+                    self.assertTrue(row["analyst_only_not_actor_self_knowledge"])
+                    self.assertEqual(row["source"]["native_ledger_cut"],prior.state_hash)
+                a,b,c=[x["value"]["contacts"] for x in rows[3:]]
+                self.assertEqual(a[0]["received_material_change"]["surface_as_received"]["hue"],"red")
+                self.assertEqual(b[0]["received_material_change"]["surface_as_received"]["hue"],"blue")
+                self.assertFalse(c)
+                old=owner.resolve_analytic_reads([dict(asks[3],end_clock=5)])[0]["value"]
+                self.assertFalse(old["contacts"])
+                for bad in (dict(asks[0],actor="not-actor"),dict(asks[0],end_clock=7),
+                            dict(asks[0],maximum_segments=257),dict(asks[0],start_clock=6),
+                            dict(asks[0],maximum_segments=1)):
+                    with self.assertRaises(RecursionRefusal):owner.resolve_analytic_reads([bad])
+                self.assertEqual(owner.snapshot(),prior);self.assertTrue(rt.verify()["valid"])
+            finally:rt.close()

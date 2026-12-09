@@ -476,3 +476,7 @@ C81 compact form/sign and mode alias receive into JOB74/77 existing single compi
 ### JOB85 — actor-local posted ordinary participation and physical play
 
 Exact native posted_occasion_option identity through one conditional selector for current unseen notice reading or personally inspected terms and actual independently eligible drop-in performance. No analyst calendar, preinstalled motive or inference of other participation; retain source, material object, actual clock and own choice. Indexed/direct live-principal selectors use same fresh guard. Original H163/H164 actual continuing life courts with absence/staleness/duplicate/foreign controls. No new native writer or call. Pending execution.
+
+### JOB86 — actor-specific mixed-resolution history and personally received cultural material
+
+Extend existing selected analytic reads with ACTOR_LIVED_COURSE and ACTOR_CULTURAL_CONTACTS, invoking native C81 ledger readers at verified cut, retaining not-yet-actor, uncovered, partial aggregate, source and distinct material signs; no second store, inferred awareness or fabricated microepisodes. Bounded 1..256 native segments, 12 reads/256KiB total unchanged. H165 material contact fixture compares exact native reads, earlier cutoff, isolated actor, bounds, nonmutation, and context delivery. Pending execution.
