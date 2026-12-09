@@ -1036,8 +1036,19 @@ def policy_check(policy):
     actions=policy.get("actions",[])
     require(isinstance(actions,list) and len(actions)<=MAX_POLICY_ITEMS,"GEN_ACTION_POLICY_SIZE")
     for rule in actions:
-        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match")) and
+        require(exact_keys(rule,("action",),("option_match","project_id","speech_intent","rank_by","pool","project_course_actions","current_match","relational_current_matches","exclude_affect","course_affect_matches","recruited_form_ref","received_care_offer","title_price_ceiling","ordinary_course_trial","relational_coenactment_match","material_concern_match","open_correspondence_match","posted_occasion_match")) and
                 text(rule["action"],80),"GEN_ACTION_RULE")
+        if "posted_occasion_match" in rule:
+            m=rule["posted_occasion_match"];op=rule["action"]
+            require(set(rule)=={"action","posted_occasion_match"} and op in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST")
+                    and exact_keys(m,("occasion_notice_ref","occasion_basis"),("request_ref","activity_object_ref"))
+                    and all(text(v,512) for v in m.values())
+                    and m["occasion_basis"] in ("OWN_INSPECTED_PUBLIC_TERMS","VISIBLE_PUBLIC_NOTICE_NOT_YET_READ")
+                    and (m["occasion_basis"]!="VISIBLE_PUBLIC_NOTICE_NOT_YET_READ" or
+                         op=="INSPECT" and "activity_object_ref" not in m
+                         and m.get("request_ref",m["occasion_notice_ref"])==m["occasion_notice_ref"]),
+                    "GEN_POSTED_OCCASION_SELECTOR")
+            continue
         if "open_correspondence_match" in rule:
             m=rule["open_correspondence_match"];op=rule["action"]
             require(set(rule)=={"action","open_correspondence_match"} and op in ("INSPECT","SIGNAL")
@@ -2174,6 +2185,44 @@ def open_material_candidate(kind,q,v,packet):
     key="material_revision_basis_ref" if rev else "open_material_basis_ref"
     return {"kind":"INVEST_MATERIAL_OBJECT","material_object_ref":obj,key:q["basis_ref"],**detached(v)}
 
+def current_posted_occasion_options(packet,aid,op,match):
+    """Own visible notice or own previously inspected terms, not a calendar.
+    Settlement/availability and the physical operation stay with native owner.
+    """
+    from um_sorok_organism.types import stable_id
+    out=[];notice=match["occasion_notice_ref"];basis=match["occasion_basis"]
+    if op not in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST"):return out
+    candidates=[q for q in packet.get("practical_options",[]) if type(q) is dict
+                and q.get("operation")==op and q.get("project_id") is None
+                and q.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"
+                and q.get("binding_status")=="PERSONAL_SOURCE_NOT_ASSENT_OR_SUCCESS"
+                and q.get("occasion_notice_ref")==notice and q.get("occasion_basis")==basis]
+    access=packet.get("accessible",{});clock=access.get("world_clock")
+    for q in fresh_own_courses(packet,aid,candidates):
+        req=q.get("world_request",{});ref=req.get("material_object_ref")
+        if (not text(ref,512) or req!={"operation":op,"addressed_party_ref":None,"material_object_ref":ref}
+                or q.get("not_actor_self_account") is not True or q.get("not_world_outcome") is not True
+                or q.get("option_id")!=stable_id("posted_occasion_option",{"actor":aid,"clock":clock,
+                      "operation":op,"notice":notice,"request":ref,"other":None})
+                or "request_ref" in match and ref!=match["request_ref"]):continue
+        if basis=="VISIBLE_PUBLIC_NOTICE_NOT_YET_READ":
+            if (op!="INSPECT" or ref!=notice or "occasion_terms" in q
+                    or sum(subset(c,{"kind":"public_notice_visible","public_notice_ref":notice})
+                           for c in access.get("cues",[]))!=1):continue
+        elif basis=="OWN_INSPECTED_PUBLIC_TERMS":
+            terms=q.get("occasion_terms",{})
+            if (type(terms) is not dict or terms.get("activity")!=op
+                    or terms.get("attendance_policy")!="INDEPENDENT_DROP_IN"
+                    or type(terms.get("start")) is not int or type(terms.get("end")) is not int
+                    or not terms["start"]<=clock<terms["end"]
+                    or q.get("prior_own_participation_not_future_willingness") is not True
+                    or type(q.get("prior_own_lived_occasion_refs")) is not list
+                    or "activity_object_ref" in match and terms.get("activity_object_ref")!=match["activity_object_ref"]
+                    or op=="TURN_OBJECT" and not text(terms.get("activity_object_ref"),512)):continue
+        else:continue
+        out.append(q)
+    return out
+
 def current_open_correspondence_trials(packet,aid,op,match):
     """A new particular, already issued possible binding; no similarity law."""
     from um_sorok_organism.types import stable_id
@@ -2528,6 +2577,11 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if "posted_occasion_match" in rule:
+                    rows=current_posted_occasion_options(packet,actor,action,rule["posted_occasion_match"])
+                    self.routes["checkpoint_posted_occasion_"+("matched" if len(rows)==1 else "unmet")]+=1
+                    if len(rows)==1:return {"task":task,"practical_option_id":rows[0]["option_id"]}
+                    continue
                 if "open_correspondence_match" in rule:
                     rows=current_open_correspondence_trials(packet,actor,action,rule["open_correspondence_match"])
                     self.routes["checkpoint_open_correspondence_"+("matched" if len(rows)==1 else "unmet")]+=1

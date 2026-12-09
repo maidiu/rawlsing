@@ -472,3 +472,7 @@ Receive exact C81 care_candidate from 1bc9d1fec0a72a7ee789edd8bc123d54c75a358c r
 ### JOB84 — conserve both ordinary-course semantic ABIs and exact native current identity
 
 C81 compact form/sign and mode alias receive into JOB74/77 existing single compiler; no duplicated formation. Preserve explicit source sign guard, all native historic modes, exact derived trial identity across legacy, typed, indexed and live-principal paths. Reuse C81 recursive aggregate and checkpoint/cold-live capture courts in both modes. Preserve old plural care resolver (JOB83 guard correction), not an implicit removal. Pending execution.
+
+### JOB85 — actor-local posted ordinary participation and physical play
+
+Exact native posted_occasion_option identity through one conditional selector for current unseen notice reading or personally inspected terms and actual independently eligible drop-in performance. No analyst calendar, preinstalled motive or inference of other participation; retain source, material object, actual clock and own choice. Indexed/direct live-principal selectors use same fresh guard. Original H163/H164 actual continuing life courts with absence/staleness/duplicate/foreign controls. No new native writer or call. Pending execution.

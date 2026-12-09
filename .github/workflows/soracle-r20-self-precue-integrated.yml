@@ -393,6 +393,11 @@ jobs:
           test "$(git hash-object tests/test_ag104r_ordinary_checkpoint.py)" = "0509df923501fdaf79c53396dd63111f2caff297"
           python -m unittest discover -s tests -p 'test_ag104r_ordinary_*.py' -v
           python -O -m unittest discover -s tests -p 'test_ag104r_ordinary_*.py' -v
+          test "$(git hash-object tests/test_h163_actor_selected_material_play.py)" = "c9d4e67bc595cb4bedb3e410869f9982ee91a0ec"
+          test "$(git hash-object tests/test_h164_continuing_life_material_play.py)" = "8bc0080360c8d383418788d3448009dcf0d9bdb3"
+          cp "$root/tests/test_inference_c81_historical_life.py" tests/test_inference_c81_historical_life.py
+          IE_REQUIRE_C81=1 python -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
+          IE_REQUIRE_C81=1 python -O -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
