@@ -8,31 +8,52 @@ from .types import GRADE,stable_id,digest,copy
 
 POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R1'
 FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
+DROP_IN_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R3_DROP_IN'
+DROP_IN_SERIES_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R4_DROP_IN_SERIES'
+DROP_IN_POLICIES=frozenset((DROP_IN_POLICY,DROP_IN_SERIES_POLICY))
+DROP_IN_PREFIX='ordinary-drop-in:'
 WINDOW_PREFIX='ordinary-window:'
 COUNTER_PREFIX='ordinary-counter:'
 OFFER='OFFER_ORDINARY_OCCASION'; ACCEPT='ACCEPT_ORDINARY_OCCASION'
 DECLINE='DECLINE_ORDINARY_OCCASION'; CANCEL='CANCEL_ORDINARY_OCCASION'
 OPERATIONS=frozenset((OFFER,ACCEPT,DECLINE,CANCEL))
-ACTIVITIES=frozenset(('SING','REST','INSPECT'))
+LEGACY_ACTIVITIES=frozenset(('SING','REST','INSPECT'))
+DROP_IN_ACTIVITIES=LEGACY_ACTIVITIES|{'PRACTICE'}
+ACTIVITIES=DROP_IN_ACTIVITIES
 
 
 def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
-            or type(k) is not str or not k or p['id']!=k or p['policy'] not in (POLICY,FLEX_POLICY)
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+            or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
-            or p['activity'] not in ACTIVITIES or type(p['participants']) is not list
+            or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
             or any(type(a) is not str or a not in world['positions'] for a in p['participants'])
             or len(set(p['participants']))!=len(p['participants']) or type(p['places']) is not int
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
             or not 1<=p['start']<p['end']<=1000000
-            or ('public_notice_ref' in p and (p['policy']!=FLEX_POLICY or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+            or ('public_notice_ref' in p and (p['policy'] not in ({FLEX_POLICY}|DROP_IN_POLICIES) or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+        if p['policy'] in DROP_IN_POLICIES and not p.get('public_notice_ref'):
+            raise ValueError('OCCASION_DROP_IN_REQUIRES_PUBLIC_TERMS')
+        if p['policy']==DROP_IN_SERIES_POLICY:
+            interval=p.get('series_interval');count=p.get('series_occurrences')
+            if ('@' in k or type(interval) is not int or not p['end']-p['start']<interval<=3650
+                    or type(count) is not int or not 2<=count<=512
+                    or p['end']+(count-1)*interval>1000000):
+                raise ValueError('OCCASION_INVALID_DROP_IN_SERIES')
+        elif 'series_interval' in p or 'series_occurrences' in p:
+            raise ValueError('OCCASION_UNEXPECTED_SERIES_FIELDS')
         if p['activity']=='INSPECT':
             if type(p.get('activity_object_ref')) is not str or p['activity_object_ref'] not in world.get('material_objects',{}):
                 raise ValueError('OCCASION_INVALID_MATERIAL_OBJECT')
         elif 'activity_object_ref' in p:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_OBJECT')
+    for k,p in rows.items():
+        if p['policy']!=DROP_IN_POLICY or '@' not in k:continue
+        program,_,at=k.rpartition('@');series=rows.get(program)
+        if series is not None and series['policy']==DROP_IN_SERIES_POLICY and _series_index(series,at) is not None:
+            raise ValueError('OCCASION_AMBIGUOUS_DROP_IN_REFERENCE')
     return rows
 
 
@@ -40,7 +61,13 @@ def occasion_terms(row,start=None,end=None):
     """Exact public offer terms; object identity is not title or its condition."""
     return {'activity':row['activity'],'start':row['start'] if start is None else start,
             'end':row['end'] if end is None else end,
-            **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {})}
+            **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
+            **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
+               if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
+            **({'series_interval':row['series_interval'],'series_occurrences':row['series_occurrences'],
+                'series_first_start':row.get('series_first_start',row['start']),
+                'series_first_end':row.get('series_first_end',row['end'])}
+               if row.get('policy')==DROP_IN_SERIES_POLICY or 'series_interval' in row else {})}
 
 
 def inspection_object(world,actor,location,ref):
@@ -48,6 +75,99 @@ def inspection_object(world,actor,location,ref):
     if not ordinary_actor_visual_access(world,actor,location):return None
     objects=[obj for obj in material_objects_present(world,location) if obj['id']==ref]
     return objects[0] if len(objects)==1 else None
+
+
+def drop_in_ref(program,start=None):
+    """One exact charter or a particular finite recurring opportunity."""
+    if type(program) is not str or not program:raise ValueError('OCCASION_DROP_IN_INVALID_PROGRAM')
+    if start is not None and (type(start) is not int or not 1<=start<=1000000):
+        raise ValueError('OCCASION_DROP_IN_INVALID_START')
+    return DROP_IN_PREFIX+program+('' if start is None else '@'+str(start))
+
+
+def _series_index(p,at):
+    if (type(at) is not str or not at.isascii() or not at.isdecimal() or len(at)>7
+            or at!=str(int(at))):return None
+    delta=int(at)-p['start']
+    if delta<0:return None
+    i,remainder=divmod(delta,p['series_interval'])
+    return i if not remainder and i<p['series_occurrences'] else None
+
+
+def drop_in_program(ps,ref):
+    if not isinstance(ref,str) or not ref.startswith(DROP_IN_PREFIX):return None
+    key=ref[len(DROP_IN_PREFIX):]
+    p=ps.get(key)
+    if p is not None and p['policy']==DROP_IN_POLICY:return p
+    program,sep,at=key.rpartition('@')
+    p=ps.get(program)
+    if (sep and p is not None and p['policy']==DROP_IN_SERIES_POLICY
+            and _series_index(p,at) is not None):return p
+    return None
+
+
+def drop_in_window(p,ref):
+    if p['policy']==DROP_IN_POLICY:
+        return (p['start'],p['end']) if ref==drop_in_ref(p['id']) else None
+    if p['policy']!=DROP_IN_SERIES_POLICY or not isinstance(ref,str):return None
+    prefix=drop_in_ref(p['id'])+'@'
+    if not ref.startswith(prefix):return None
+    i=_series_index(p,ref[len(prefix):])
+    if i is None:return None
+    offset=i*p['series_interval']
+    return p['start']+offset,p['end']+offset
+
+
+def drop_in_final_end(p):
+    return p['end']+((p['series_occurrences']-1)*p['series_interval']
+                    if p['policy']==DROP_IN_SERIES_POLICY else 0)
+
+
+def active_drop_in_ref(p,clock):
+    """Arithmetic read of the current window, no synthetic history or timer."""
+    if p['policy'] not in DROP_IN_POLICIES or clock<p['start'] or clock>=drop_in_final_end(p):return None
+    if p['policy']==DROP_IN_POLICY:return drop_in_ref(p['id'])
+    i=(clock-p['start'])//p['series_interval']
+    start=p['start']+i*p['series_interval']
+    ref=drop_in_ref(p['id'],start)
+    bounds=drop_in_window(p,ref)
+    return ref if bounds is not None and bounds[0]<=clock<bounds[1] else None
+
+
+def _next_drop_in_boundary(p,now):
+    if p['policy']==DROP_IN_POLICY:
+        return [(t,drop_in_ref(p['id'])) for t in (p['start'],p['end']) if now<t]
+    i=max(0,(now-p['start'])//p['series_interval'])
+    if i>=p['series_occurrences']:return []
+    out=[]
+    for j in (i,i+1):
+        if j>=p['series_occurrences']:continue
+        start=p['start']+j*p['series_interval'];ref=drop_in_ref(p['id'],start)
+        out.extend((t,ref) for t in drop_in_window(p,ref) if now<t)
+    return out
+
+
+def drop_in_publication(world,p,clock):
+    """Actual public terms, including a formerly posted notice; no attendance inferred."""
+    if p['policy'] not in DROP_IN_POLICIES:return None
+    if len([q for q in charters(world).values() if q.get('public_notice_ref')==p['public_notice_ref']])!=1:return None
+    rows=[n for n in world.get('public_notices',[]) if isinstance(n,dict)
+          and n.get('id')==p['public_notice_ref']]
+    if len(rows)!=1:return None
+    n=rows[0];start=n.get('effective_from',0);end=n.get('effective_until')
+    if (n.get('public') is not True or n.get('location')!=p['site']
+            or n.get('ordinary_occasion_terms')!=occasion_terms(p)
+            or type(start) is not int or not 0<=start<=clock
+            or (end is not None and (type(end) is not int or end<start))):return None
+    return n
+
+
+def _drop_in_receipt(world,p,t,a,ref,publication):
+    bounds=drop_in_window(p,ref)
+    if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
+    return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
+        public_notice_ref=publication['id'],public_notice_digest=digest(publication),
+        no_independent_consent_or_attendance_inferred=True)
 
 
 def window_request(program,start,end):
@@ -61,7 +181,8 @@ def offer_terms(ps,ref):
     """Resolve old exact-charter requests and opted-in particular proposals."""
     if type(ref) is not str:return None
     if ref in ps:
-        p=ps[ref];return p,p['start'],p['end']
+        p=ps[ref]
+        return None if p['policy'] in DROP_IN_POLICIES else (p,p['start'],p['end'])
     if not ref.startswith(WINDOW_PREFIX):return None
     parts=ref[len(WINDOW_PREFIX):].rsplit(':',2)
     if len(parts)!=3:return None
@@ -117,8 +238,11 @@ def _proposal_terms(ps,ref,offers,closed,actor,other,t):
 
 def gate_object_ref(world,attempt):
     """A chosen interval cannot evade the institution's charter-specific gate."""
-    if attempt.action=='INSPECT' and bound_activity(world,attempt):
-        ps,offers,_,_,_=history(world);o=offers.get(attempt.object_ref)
+    if attempt.action in ACTIVITIES and bound_activity(world,attempt):
+        ps,offers,_,_,_=history(world);p=drop_in_program(ps,attempt.object_ref)
+        if p is not None and p['activity']==attempt.action:
+            return p.get('activity_object_ref',p['id'])
+        o=offers.get(attempt.object_ref)
         if o is not None and o['activity']=='INSPECT':return ps[o['program']]['activity_object_ref']
     if attempt.action!=OFFER:return attempt.object_ref
     if isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(COUNTER_PREFIX):
@@ -171,6 +295,17 @@ def history(world,*,allow_due=False):
             expected=_offer_receipt(world,p,t,a,other,obj,terms[1],terms[2],terms[3])
             target=other
             offers[r['id']]=r
+        elif p['policy'] in DROP_IN_POLICIES:
+            bounds=drop_in_window(p,ref)
+            if (op!=p['activity'] or bounds is None or other is not None
+                    or a not in p['participants'] or not bounds[0]<t<=bounds[1]
+                    or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
+                raise ValueError('OCCASION_INVALID_DROP_IN_ACTIVITY')
+            obj=ref;target=None
+            publication=drop_in_publication(world,p,t-1)
+            if publication is None:raise ValueError('OCCASION_DROP_IN_PUBLICATION_MISSING')
+            expected=_drop_in_receipt(world,p,t,a,ref,publication)
+            acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
             if o is None or o['program']!=p['id'] or ref in closed:raise ValueError('OCCASION_INVALID_CONTINUATION')
@@ -219,7 +354,10 @@ def history(world,*,allow_due=False):
 
 
 def next_boundary(world,horizon):
-    _,offers,accepted,closed,_=history(world);now=world['clock'];cuts=[]
+    ps,offers,accepted,closed,_=history(world);now=world['clock'];cuts=[]
+    for p in ps.values():
+        if p['policy'] in DROP_IN_POLICIES:
+            cuts.extend((t,ref) for t,ref in _next_drop_in_boundary(p,now) if t<=now+horizon)
     for ref,o in offers.items():
         if ref in closed:continue
         for t in ([o['start'],o['end']] if ref in accepted else [o['start']]):
@@ -243,14 +381,26 @@ def settle_boundary(world):
 
 
 def bound_activity(world,attempt):
-    return attempt.action in ACTIVITIES and isinstance(attempt.object_ref,str) and attempt.object_ref.startswith('ordinary_occasion_')
+    return attempt.action in ACTIVITIES and isinstance(attempt.object_ref,str) and attempt.object_ref.startswith(('ordinary_occasion_',DROP_IN_PREFIX))
 
 
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
     inspected=None
-    if op==OFFER:
+    p=drop_in_program(ps,ref)
+    if p is not None:
+        if (op!=p['activity'] or other is not None or a not in p['participants'] or loc!=p['site']
+                or world['positions'].get(a)!=loc or active_drop_in_ref(p,now)!=ref
+                or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
+            return blocked('OCCASION_DROP_IN_UNAVAILABLE')
+        publication=drop_in_publication(world,p,now)
+        if publication is None:return blocked('OCCASION_DROP_IN_PUBLICATION_UNQUALIFIED')
+        if op=='INSPECT':
+            inspected=inspection_object(world,actors[a],loc,p['activity_object_ref'])
+            if inspected is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
+        r=_drop_in_receipt(world,p,t,a,ref,publication)
+    elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
         p,start,end,prior=terms
@@ -278,7 +428,7 @@ def settle_action(world,actors,attempt,loc):
         r=_receipt(world,p,t,a,op,ref,other,**({'actual_site':loc} if op==CANCEL else
             {'activity_object_ref':inspected['id']} if inspected is not None else {}))
     world.setdefault('ordinary_occasion_history',[]).append(r)
-    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op=='SING' else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {})}
+    return {'status':'PERFORMED','outcome':('SOLO_PRACTICE' if op in ('SING','PRACTICE') else 'BODY_RESTED' if op=='REST' else 'VISIBLE_MATERIAL_OBJECT_INSPECTED' if inspected is not None else 'ORDINARY_OCCASION_ACTIVITY_PERFORMED'),'receipt_ref':r['id'],**({'inspected_object':inspected} if inspected is not None else {})}
 
 
 def _received(world,actor,access,row,event_field,kind):
@@ -315,7 +465,7 @@ def occasion_alternatives(world,actor,access,option):
         project=next((p for p in actor.get('projects',[]) if p['id']==base.get('project_id')),None)
         if project is None or op not in project.get('means',[]) or project.get('status','active')!='active':continue
         p=ps.get(project.get('ordinary_occasion_program_ref'));other=project.get('ordinary_occasion_partner_ref')
-        if p is None or a not in p['participants'] or other not in p['participants'] or other==a:continue
+        if p is None or p['policy'] in DROP_IN_POLICIES or a not in p['participants'] or other not in p['participants'] or other==a:continue
         choices=[]
         if op==OFFER and other in present and access.location==p['site']:
             if now+1<p['start']:choices.append((p['id'],other))
@@ -362,16 +512,23 @@ def posted_occasion(world,notice):
     return p,terms
 
 
-def _own_notice_terms(world,actor,notice,terms):
-    from .artifact_activity import _received_path
+def _own_notice_terms(world,actor,notice,terms,*,require_public_at_receipt=False):
+    if not require_public_at_receipt:
+        from .artifact_activity import _received_path
     a=actor['id'];ref=notice['id']
     for ev in world.get('public_history',[]):
         if ev.get('actor')!=a or ev.get('action')!='INSPECT' or ev.get('status')!='PERFORMED' or ev.get('inspected_public_notice_ref')!=ref:continue
+        if require_public_at_receipt:
+            at=ev['clock']-1;finish=notice.get('effective_until')
+            if not notice.get('effective_from',0)<=at or (finish is not None and at>finish):continue
         cue_ref=ev.get('primary_occurrence_cue_ref')
         cues=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('source_actor')==a and c.get('private_to')==a
               and c.get('kind')=='performed_inspect' and c.get('clock')==ev['clock'] and c.get('public_notice_ref')==ref
               and c.get('public_occasion_terms')==terms]
-        if len(cues)==1 and _received_path(actor,cue_ref,'INSPECT'):return True
+        if len(cues)!=1:continue
+        if require_public_at_receipt:
+            if _personally_lived_occurrence(world,actor,ev,'INSPECT',notice['location']) is not None:return True
+        elif _received_path(actor,cue_ref,'INSPECT'):return True
     return False
 
 
@@ -379,14 +536,36 @@ def _public_occasion_options(world,actor,access,operation,present):
     from .practical_inquiry import notices_present
     a=actor['id'];now=world['clock'];out=[]
     visible={c.get('public_notice_ref') for c in access.cues if c.get('kind')=='public_notice_visible'}
-    for notice in notices_present(world,access.location,now):
-        advertised=posted_occasion(world,notice)
-        if advertised is None:continue
-        p,terms=advertised
-        if now+2>=p['end']:continue
-        own=_own_notice_terms(world,actor,notice,terms)
+    current=notices_present(world,access.location,now)
+    published={n['id']:n for n in current}
+    drop_ins={}
+    for p in charters(world).values():
+        if p['policy'] not in DROP_IN_POLICIES or p['site']!=access.location or now>=drop_in_final_end(p):continue
+        n=drop_in_publication(world,p,now)
+        if n is None:continue
+        published[n['id']]=n
+        drop_ins[n['id']]=p
+    for notice in sorted(published.values(),key=lambda n:n['id']):
+        p=drop_ins.get(notice['id'])
+        if p is None:
+            advertised=posted_occasion(world,notice)
+            if advertised is None:continue
+            p,terms=advertised
+        else:terms=occasion_terms(p)
+        own=_own_notice_terms(world,actor,notice,terms,require_public_at_receipt=p['policy'] in DROP_IN_POLICIES)
         choices=[]
-        if operation=='INSPECT' and not own and notice['id'] in visible:
+        if p['policy'] in DROP_IN_POLICIES:
+            if now>=drop_in_final_end(p):continue
+            if operation=='INSPECT' and not own and notice['id'] in visible and now+1<drop_in_final_end(p):
+                choices.append((notice['id'],None,None))
+            elif own and operation==p['activity']:
+                ref=active_drop_in_ref(p,now)
+                if ref is not None:
+                    prior=[q for q in world.get('ordinary_occasion_history',[]) if q.get('offer_ref')==ref and q.get('actor')==a]
+                    if not prior and (operation!='INSPECT' or inspection_object(world,actor,access.location,p['activity_object_ref']) is not None):
+                        choices.append((ref,None,occasion_terms(p,*drop_in_window(p,ref))))
+        elif now+2>=p['end']:continue
+        elif operation=='INSPECT' and not own and notice['id'] in visible:
             choices.append((notice['id'],None,None))
         elif operation==OFFER and own:
             # Current own encountered public terms; no other person's private
@@ -402,10 +581,64 @@ def _public_occasion_options(world,actor,access,operation,present):
                 'occasion_basis':'OWN_INSPECTED_PUBLIC_TERMS' if own else 'VISIBLE_PUBLIC_NOTICE_NOT_YET_READ',
                 'occasion_notice_ref':notice['id'],
                 **({'occasion_terms':particular} if particular else {}),
+                **({'prior_own_lived_occasion_refs':[q['id'] for q in
+                    personally_lived_drop_in_participation(world,actor,p['id'])[-8:]],
+                    'prior_own_participation_not_future_willingness':True}
+                   if p['policy'] in DROP_IN_POLICIES and own and particular is not None else {}),
                 'world_request':{'operation':operation,'addressed_party_ref':other,'material_object_ref':ref},
                 'anticipated_difference':None,'beneficiary_as_apprehended':None,'priority':None,
                 'not_actor_self_account':True,'not_world_outcome':True,'source_grade':GRADE})
     return out[:24]
+
+
+def _personally_lived_occurrence(world,actor,ev,op,site):
+    """Exact owner-local receipt join, independent of any M1 admission."""
+    aid=actor['id'];cue_ref=ev.get('primary_occurrence_cue_ref');clock=ev.get('clock')
+    if ev.get('actor')!=aid or ev.get('action')!=op or ev.get('status')!='PERFORMED':return None
+    signs=[c for c in world['cues'] if c.get('id')==cue_ref and c.get('kind')=='performed_'+op.lower()
+        and c.get('source_actor')==aid and c.get('clock')==clock and c.get('location')==site]
+    if type(cue_ref) is not str or len(signs)!=1:return None
+    paths=[q for q in actor.get('evidence_paths',[]) if q.get('own_action')==op and cue_ref in q.get('received_cue_refs',[])]
+    if len(paths)!=1:return None
+    path=paths[0];event=path.get('event');experience=path.get('experience_ref')
+    if not all(type(x) is str and x for x in (event,experience)):return None
+    participation=[q for q in actor.get('participation_history',[])
+        if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+        and q.get('own_attempted_operation')==op and q.get('own_status')=='PERFORMED'
+        and q.get('experienced_clock')==clock and cue_ref in q.get('received_cue_refs',[])]
+    episodes=[q for q in actor.get('lived_genesis_episodes',[])
+        if q.get('actor')==aid and q.get('event_ref')==event and q.get('experience_ref')==experience
+        and q.get('clock')==clock and q.get('location')==site
+        and q.get('actor_felt_attempt')==op and q.get('unfinished_own_activity') is False
+        and cue_ref in q.get('received_sign_refs',[])]
+    if len(participation)!=1 or len(episodes)!=1:return None
+    q=participation[0];e=episodes[0]
+    if (q.get('id')!=stable_id('participation',{'actor':aid,'event':event,'experience':experience,'operation':op})
+            or e.get('id')!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience})):
+        return None
+    return {'event_ref':event,'experience_ref':experience,'perceived_cue_ref':cue_ref,
+        'participation_ref':q['id'],'episode_ref':e['id'],
+        'participation_digest':digest(q),'episode_digest':digest(e)}
+
+
+def personally_lived_drop_in_participation(world,actor,program_ref):
+    """Join independently settled attendance to this actor's actual receipt."""
+    ps,_,_,_,acts=history(world);p=ps.get(program_ref)
+    if p is None or p['policy'] not in DROP_IN_POLICIES:return []
+    aid=actor['id'];out=[]
+    for ref,performances in sorted(acts.items()):
+        row=performances.get(aid)
+        if row is None or row['program']!=program_ref:continue
+        events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
+        if len(events)!=1:continue
+        own=_personally_lived_occurrence(world,actor,events[0],row['operation'],row['site'])
+        if own is None:continue
+        basis={'actor':aid,'program_ref':program_ref,'operation':row['operation'],'site':row['site'],
+            'window_ref':ref,'clock':row['clock'],'settled_occasion_ref':row['id'],
+            **own,'no_automatic_motive_or_enjoyment':True,'grade':GRADE}
+        basis['id']=stable_id('personally_lived_drop_in_participation',basis)
+        out.append(basis)
+    return sorted(out,key=lambda q:(q['clock'],q['id']))
 
 
 def _own_performed(world,actor,row):
@@ -450,7 +683,7 @@ def preproject_occasion_alternatives(world,actor,access,operation):
             or not eligible(actor['body'],operation)[0]):return []
     ps,offers,accepted,closed,acts=history(world)
     present={c.get('source_actor') for c in access.cues if c.get('kind')=='coactor_present'}
-    out=_public_occasion_options(world,actor,access,operation,present) if operation=='INSPECT' else []
+    out=_public_occasion_options(world,actor,access,operation,present) if operation in ACTIVITIES else []
     if operation==OFFER:
         for ref,o in sorted(offers.items()):
             decline=closed.get(ref);p=ps[o['program']];other=o['actor']

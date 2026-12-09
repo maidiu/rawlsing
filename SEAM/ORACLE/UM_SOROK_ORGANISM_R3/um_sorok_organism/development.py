@@ -105,7 +105,7 @@ def validate_activity_priority(value):
     return value
 
 
-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=()):
+def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=()):
     """Atomic actor-owned admission; an issued trial cannot become its own motive.
 
     Preserve R3's one actual trial recorder and R13/R18's separate issuer
@@ -207,7 +207,7 @@ def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relat
             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
                          'trial':copy(issued_trial)}]+candidates
     candidate_actor=copy(actor)
-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources)
+    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_aggregate_practice_sources=issued_aggregate_practice_sources,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases)
     actor.clear()
     actor.update(candidate_actor)
     return result
@@ -260,7 +260,7 @@ def possible_practice_memory_access_decrease(actor,experience,event_ref):
     return candidates
 
 
-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=()):
+def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_aggregate_practice_sources=(),issued_ordinary_course_end_bases=()):
     """Mutates only the stage copy; caller commits atomically with world.
 
     A proposal is admissible only after an event actually occurred to which the
@@ -276,6 +276,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
         op=c.get('kind')
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
+        if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
@@ -711,6 +712,16 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                 if matches[0].get('relation_kind')==DIRECTION_KIND and possible!=['INSPECT','REPAIR']:
                     raise InvalidDevelopment('NEW_DIRECTION_REQUIRES_QUALIFIED_EXPLORATORY_AND_PRACTICAL_MEANS')
                 end['incidental_object_end_basis']=copy(matches[0])
+            if c.get('ordinary_course_end_basis') is not None:
+                from .ordinary_course_formation import ordinary_course_end_standing
+                basis=c['ordinary_course_end_basis']
+                if (basis not in issued_ordinary_course_end_bases or not ordinary_course_end_standing(actor,basis)
+                        or basis.get('origin_event')!=event_ref or basis.get('origin_experience_ref')!=experience['ref']
+                        or basis.get('perceived_cue_ref')!=ref or possible!=[basis['operation']]
+                        or origin_object is not None or ambient is not None or c.get('incidental_object_end_basis') is not None):
+                    raise InvalidDevelopment('ORDINARY_COURSE_END_NOT_ISSUED')
+                end['ordinary_course_end_basis']=copy(basis)
+                end['origin_clock']=basis['origin_clock']
             actor.setdefault('possible_ends',[]).append(end)
             report.append({'kind':op,'possible_end':end_id,
                            'status':'ADMITTED_PROVISIONAL_END_NOT_YET_MOTIVE'})

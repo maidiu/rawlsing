@@ -757,6 +757,122 @@ def _pre_encounter_receipt(runtime, subject_id, initial, target, segments,
 
 
 
+CONTEXT_FIELDS={
+    'PRESENT_MATERIAL_OBJECT':{'kind','object_ref','glance_features'},
+    'KNOWN_OTHER_NOT_PRESENT':{'kind','actor_ref'},
+    'RECENT_PUBLIC_ACT':{'kind','actor_ref','operation','cue_ref','max_age'},
+    'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
+    'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
+    'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
+}
+
+
+def qualify_notice_context_requirements(rows):
+    from .organism import ACTIONS
+    from .ordinary_occasions import DROP_IN_ACTIVITIES
+    if type(rows) is not list or not 1<=len(rows)<=12:
+        raise ValueError('CONTINGENT_CONTEXT_INVALID_COUNT')
+    from .types import digest
+    seen=set()
+    for q in rows:
+        if (type(q) is not dict or type(q.get('kind')) is not str
+                or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
+        kind=q['kind'];ident=digest(q)
+        if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+        seen.add(ident)
+        for k,v in q.items():
+            if k in ('kind','glance_features','max_age'):continue
+            if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+            if type(v) is not str or not v.strip() or len(v)>160:
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            f=q['glance_features']
+            if (type(f) is not dict or not set(f)<={'hue','contour'}
+                    or any(type(v) is not str or not v or len(v)>80 for v in f.values())):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_SURFACE')
+        if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
+                type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
+        if kind=='ACTIVE_PUBLIC_DROP_IN' and q['activity'] not in DROP_IN_ACTIVITIES:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
+        if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
+                or q['sound_path'] not in ('audible','blocked')):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ENVIRONMENT')
+        if kind=='BODY_AND_STRUCTURAL_GATE' and q['operation'] not in ACTIONS:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OPERATION')
+
+
+def resolve_notice_context(world,actors,location,requirements):
+    """Resolve concrete alternative contexts through the existing owners.
+
+    No insertion of a missing Other or object, no fabricated response, no
+    assertion that an accessible surface was attended to. BODY_AND_STRUCTURAL
+    is only its named partial feasibility check, not a successful action.
+    All rows are objective analysis and stay out of the public sensory cue.
+    """
+    from .types import digest
+    from .material_objects import material_objects_present,ordinary_surface
+    from .ordinary_occasions import charters,drop_in_publication,active_drop_in_ref,drop_in_window,DROP_IN_SERIES_POLICY
+    from .world import site_environment_at
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    now=world['clock'];receipts=[]
+    for q in requirements:
+        kind=q['kind'];basis=None
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            objects=[o for o in material_objects_present(world,location) if o['id']==q['object_ref']]
+            if len(objects)==1:
+                obj=objects[0];features=ordinary_surface(world,obj,close=False)
+                if not q['glance_features'] or q['glance_features']==features:
+                    basis={'object_ref':obj['id'],'glance_features':features}
+        elif kind=='KNOWN_OTHER_NOT_PRESENT':
+            aid=q['actor_ref']
+            if aid in actors and world['positions'].get(aid) in world['sites'] and world['positions'][aid]!=location:
+                basis={'actor_ref':aid,'not_at_site':location}
+        elif kind=='RECENT_PUBLIC_ACT':
+            events=[e for e in world.get('public_history',[]) if
+                e.get('primary_occurrence_cue_ref')==q['cue_ref'] and e.get('actor')==q['actor_ref']
+                and e.get('action')==q['operation'] and e.get('status')=='PERFORMED'
+                and type(e.get('clock')) is int and 0<=now-e['clock']<=q['max_age']]
+            cues=[c for c in world.get('cues',[]) if c.get('id')==q['cue_ref']
+                and c.get('source_actor')==q['actor_ref'] and c.get('location')==location
+                and c.get('private_to') is None]
+            if q['actor_ref'] in actors and len(events)==len(cues)==1 and events[0]['clock']==cues[0]['clock']:
+                basis={'event_cue_ref':q['cue_ref'],'event_clock':events[0]['clock'],
+                    'operation':q['operation'],'actor_ref':q['actor_ref']}
+        elif kind=='ACTIVE_PUBLIC_DROP_IN':
+            p=charters(world).get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if ref is not None and p['site']==location and p['activity']==q['activity']:
+                notice=drop_in_publication(world,p,now)
+                if notice is not None:
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),'notice_ref':notice['id'],
+                        'notice_digest':digest(notice),'not_actual_attendance':True,
+                        **({'active_window_ref':ref,'active_window':list(drop_in_window(p,ref))}
+                           if p['policy']==DROP_IN_SERIES_POLICY else {})}
+        elif kind=='CURRENT_ENVIRONMENT':
+            env=site_environment_at(world,location,now)
+            if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
+                basis={k:env[k] for k in ('source_ref','source_digest','phase_index','light','sound_path')}
+        elif kind=='BODY_AND_STRUCTURAL_GATE':
+            a=actors.get(q['actor_ref'])
+            if a is not None and world['positions'].get(a['id'])==location and a.get('location')==location:
+                allowed,_=eligible(a['body'],q['operation'])
+                if allowed:
+                    gate=evaluate_material_conjunction(world,a['id'],location,q['operation'],
+                        object_ref=q['object_ref'],recipient_ref=q['recipient_ref'])
+                    if gate['decision'] not in ('BLOCKED','UNRESOLVED'):
+                        basis={'actor_ref':a['id'],'operation':q['operation'],
+                            'gate_decision':gate['decision'],'gate_readset':copy(gate['readset']),
+                            'not_full_action_qualification':True}
+        if basis is None:return None
+        receipt={'kind':kind,'requirement_digest':digest(q),'site':location,'clock':now,
+            'basis':basis,'not_actor_knowledge_or_response':True,'grade':GRADE}
+        receipt['id']=stable_id('contingent_context',receipt);receipts.append(receipt)
+    return receipts
+
+
 def qualify_contingent_world_notice(world, actors, proposal):
     """Qualify a *shared candidate occasion* in one independently continuing world.
 
@@ -767,10 +883,11 @@ def qualify_contingent_world_notice(world, actors, proposal):
     injury, health outcome, treatment effect or actor response. Actual material
     consequences require the already competent world/event owners.
     """
-    if type(proposal) is not dict or set(proposal) != {
-            'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
-            'description', 'required_actor_locations'}:
+    fields={'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
+            'description', 'required_actor_locations'}
+    if type(proposal) is not dict or set(proposal) not in (fields,fields|{'required_context'}):
         raise ValueError('CONTINGENT_NOTICE_INVALID_CONTRACT')
+    if 'required_context' in proposal:qualify_notice_context_requirements(proposal['required_context'])
     offer_id=proposal['offer_id']
     clock=proposal['at_world_clock']
     location=proposal['location']
@@ -806,10 +923,46 @@ def qualify_contingent_world_notice(world, actors, proposal):
     if any(world['positions'].get(aid)!=site for aid,site in requires.items()):
         return {'status':'INAPPLICABLE_ACTOR_LIFE_DIVERGED',
                 'offer_id':offer_id,'world_id':world.get('id')}
+    extra={}
+    if 'required_context' in proposal:
+        context=resolve_notice_context(world,actors,location,proposal['required_context'])
+        if context is None:return {'status':'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED',
+            'offer_id':offer_id,'world_id':world.get('id')}
+        from .types import digest
+        extra={'qualified_context_analyst_only':context,'qualified_context_digest':digest(context)}
     return {'status':'ELIGIBLE_SOURCEFREE_NOTICE_ONLY',
-            'offer_id':offer_id,'world_id':world.get('id'),
+            'offer_id':offer_id,'world_id':world.get('id'),**extra,
             'no_world_outcome_or_actor_knowledge_inferred':True,
             'not_an_external_news_source_verification':True}
+
+
+def contingent_notice_context_receipt(proposal,verdict):
+    """Bind actual qualified pre-admission context to the world event, ledger only."""
+    from .types import digest
+    if verdict.get('status')!='ELIGIBLE_SOURCEFREE_NOTICE_ONLY' or verdict.get('offer_id')!=proposal.get('offer_id'):
+        raise ValueError('CONTINGENT_NOTICE_UNQUALIFIED_CONTEXT_RECEIPT')
+    if 'required_context' not in proposal:
+        if 'qualified_context_analyst_only' in verdict or 'qualified_context_digest' in verdict:
+            raise ValueError('CONTINGENT_NOTICE_UNEXPECTED_CONTEXT')
+        return {}
+    context=verdict.get('qualified_context_analyst_only')
+    if (type(context) is not list or len(context)!=len(proposal['required_context'])
+            or verdict.get('qualified_context_digest')!=digest(context)):
+        raise ValueError('CONTINGENT_NOTICE_CONTEXT_RECEIPT_MISMATCH')
+    row={'offer_id':proposal['offer_id'],'world_id':verdict['world_id'],
+         'at_world_clock':proposal['at_world_clock'],'proposal_hash':digest(proposal),
+         'qualified_context_digest':digest(context),'qualified_context_analyst_only':copy(context),
+         'not_actor_knowledge_or_fated_outcome':True,'grade':GRADE}
+    row['id']=stable_id('contingent_context_receipt',row)
+    return {'contingent_context_receipt_analyst_only':row}
+
+
+def settle_external_notice_boundary(world):
+    """Same objective boundary hook as actual activity and aggregate passage."""
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
+    settle_human_offer_deadlines(world)
+    settle_meeting_deadlines(world)
 
 
 def qualify_mixed_history_schedule(world,processes):

@@ -36,6 +36,9 @@ def received_end_source_standing(owner,end):
     qualifiers. A severed source does not erase the raw historical record.
     Compaction requires its own qualified carrier.
     """
+    if end.get('ordinary_course_end_basis') is not None:
+        from .ordinary_course_formation import ordinary_course_end_matches
+        if end.get('ordinary_course_source_unavailable') or not ordinary_course_end_matches(owner,end):return False
     if end.get('meaning_hypothesis_not_empirical_learning_law') is not True or end.get('genesis_family') is not None:
         return True
     def get(key,default=None):
@@ -120,6 +123,10 @@ def project_trial_horizons(constitution, access, candidate_actions,
                 and ordinary_productive_vocal_end_standing(ordinary_vocal_actor_view(constitution),end,constitution.clock))
             if not ordinary_vocal_ground:continue
         open_bindings=[]
+        course=end.get('ordinary_course_end_basis')
+        course_ground=bool(course and course['location']==access.location and course['origin_clock']<constitution.clock)
+        if course is not None and not course_ground:continue
+        if course_ground:bridge=None
         if source_object is not None:
             # A shared analyst token 'material_object' is not evidence that
             # this child has generalized a good from object A to object B.
@@ -127,7 +134,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
             # can bind a different actor-recognizable correspondence.
             if not object_continuity:
                 continue
-        elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
+        elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground and not course_ground:
             from .functional_correspondence import open_situated_material_correspondences,open_situated_social_correspondences
             open_bindings=(open_situated_material_correspondences(constitution,access,end,candidate_actions)
                            +open_situated_social_correspondences(constitution,access,end,candidate_actions))
@@ -225,6 +232,8 @@ def project_trial_horizons(constitution, access, candidate_actions,
                 'not_a_prediction_of_objective_success': True,
                 'grade': GRADE,
             }
+            if course_ground:
+                trial['ordinary_course_basis_ref']=course['id']
             if ordinary_vocal_ground:
                 trial['historical_ordinary_vocal_basis_ref']=vocal_basis['vocal_coordination_practice_ref']
                 trial['not_current_external_sign_or_present_other_required']=True
@@ -382,6 +391,8 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         from .psychic_genesis import ordinary_productive_vocal_end_standing
         if not ordinary_productive_vocal_end_standing(actor,end,experience.get('clock',-1)):
             raise ValueError('ORDINARY_VOCAL_END_TRIAL_UNQUALIFIED_HISTORY')
+    course=end.get('ordinary_course_end_basis')
+    if course is not None and (trial.get('ordinary_course_basis_ref')!=course['id'] or course['location']!=experience.get('location') or course['operation']!=trial['operation'] or course['origin_clock']>=experience.get('clock',-1) or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):raise ValueError('ORDINARY_COURSE_TRIAL_UNQUALIFIED')
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
                                    experience.get('location'),experience.get('clock',-1),history=actor)

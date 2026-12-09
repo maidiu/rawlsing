@@ -1,0 +1,213 @@
+"""Explicit fictional worldly entrance using the incumbent material owners.
+
+The original sites and institutions are still the same world machinery. A
+source can give them nondefault opening conditions, add particular places,
+routes, objects and public opportunities, and locate independently
+constituted adults. Historical antecedents are premises, not reconstructed
+private respondent experience or automatically acquired organizations.
+"""
+from .types import blank_world,copy,digest,stable_id,GRADE
+import math
+
+POLICY='SOURCEFREE_ORIGINARY_MATERIAL_SETTING_R1'
+SOURCE_CATEGORY='FICTIONAL_ORIGINARY_MATERIAL_SETTING'
+SEAL_ID='originary_material_setting'
+REQUIRED={'policy','source_ref','sites','adult_locations'}
+OPTIONAL={'ordinary_route_network','ordinary_objects','public_notices','ordinary_occasions',
+          'dependent_care_programs','institutions','institutional_lifecycle_charters',
+          'opening_holdings','opening_accounts'}
+SITE_FIELDS={'food','stock','access','admitted','shared_household_food','mutual_aid_food',
+             'provisioning_rule','food_price','ordinary_environment','ordinary_surfaces',
+             'ordinary_surface_limits','ordinary_surface_orientation','ordinary_lived_course'}
+
+
+def _text(x,limit=160):
+    return type(x) is str and bool(x.strip()) and len(x)<=limit
+
+
+def _quantity(x):
+    return type(x) in (int,float) and math.isfinite(x) and 0<=x<=1000000
+
+
+def _mapping(x,maximum):
+    return type(x) is dict and len(x)<=maximum and all(_text(k) for k in x)
+
+
+def _unique_text(xs,allowed=None):
+    return (type(xs) is list and all(_text(x) and (allowed is None or x in allowed) for x in xs)
+            and len(set(xs))==len(xs))
+
+
+def _site(world,key,row,adult_ids):
+    from .world import _site_environment_contract
+    from .ordinary_life import LIVED_COURSE_POLICY
+    if (type(row) is not dict or set(row)!={'source_ref','historical_premise','opening'}
+            or not _text(row['source_ref']) or not _text(row['historical_premise'],1000)
+            or type(row['opening']) is not dict or not {'food','stock','access'}<=set(row['opening'])<=SITE_FIELDS):
+        raise ValueError('ORIGINARY_SITE_UNQUALIFIED')
+    q=copy(row['opening'])
+    if q.get('ordinary_surface_orientation') is not None:
+        raise ValueError('ORIGINARY_SURFACE_ORIENTATION_OWNER_NOT_RECEIVED')
+    if (not all(_quantity(q[k]) for k in ('food','stock')) or q['access'] not in ('public','controlled')
+            or not _unique_text(q.get('admitted',[]),adult_ids)
+            or ('shared_household_food' in q and type(q['shared_household_food']) is not bool)
+            or any(not _quantity(q[k]) for k in ('mutual_aid_food','food_price') if k in q)
+            or ('ordinary_surfaces' in q and (not q['ordinary_surfaces'] or not _unique_text(q['ordinary_surfaces'])))
+            or q.get('ordinary_lived_course') not in (None,LIVED_COURSE_POLICY)
+            or ('provisioning_rule' in q and q['provisioning_rule']!='PROPORTIONAL_DECLARED_CLAIMS_R1')):
+        raise ValueError('ORIGINARY_SITE_INVALID_OPENING')
+    prior=world['sites'].get(key,{})
+    world['sites'][key]={**prior,**q}
+    _site_environment_contract(world,key)
+
+
+def _institution(world,ident,row,adult_ids):
+    fields={'source_ref','historical_premise','controls','wage','claims_output','opening_cash'}
+    if (type(row) is not dict or set(row)!=fields or not _text(row['source_ref'])
+            or not _text(row['historical_premise'],1000) or row['controls'] not in world['sites']
+            or not _quantity(row['wage']) or not _quantity(row['opening_cash'])
+            or type(row['claims_output']) is not bool or ident in adult_ids):
+        raise ValueError('ORIGINARY_INSTITUTION_UNQUALIFIED')
+    prior=world['institutions'].get(ident,{})
+    if prior and prior.get('controls')!=row['controls']:raise ValueError('ORIGINARY_INSTITUTION_REBIND')
+    if any(k!=ident and v.get('controls')==row['controls'] for k,v in world['institutions'].items()):
+        raise ValueError('ORIGINARY_INSTITUTION_AMBIGUOUS_CONTROL')
+    world['institutions'][ident]={**prior,'controls':row['controls'],'wage':row['wage'],'claims_output':row['claims_output']}
+    world['sites'][row['controls']]['controller']=ident
+    world['accounts'][ident]=row['opening_cash']
+
+
+def prepare_originary_world(world_id,spec,adult_ids):
+    """Build the same world state before the first actor transaction.
+
+    The supplied setting is not a developmental prediction. Roster checks
+    use a temporary initial location map and remove it before ledger.initialize,
+    whose existing authority admits the actual constructed adults.
+    """
+    if (not _text(world_id) or type(spec) is not dict or not REQUIRED<=set(spec)<=REQUIRED|OPTIONAL
+            or spec['policy']!=POLICY or not _text(spec['source_ref'])
+            or not _mapping(spec['sites'],48) or not spec['sites']
+            or not _mapping(spec['adult_locations'],48) or not adult_ids
+            or any(not _text(a) for a in adult_ids) or len(set(adult_ids))!=len(adult_ids)
+            or set(spec['adult_locations'])!=set(adult_ids)):
+        raise ValueError('ORIGINARY_SETTING_UNQUALIFIED')
+    adult_ids=set(adult_ids)
+    world=blank_world(world_id)
+    if adult_ids&set(world['institutions']):raise ValueError('ORIGINARY_ADULT_INSTITUTION_COLLISION')
+    for key,row in spec['sites'].items():_site(world,key,row,adult_ids)
+    institutions=spec.get('institutions',{})
+    if not _mapping(institutions,32):raise ValueError('ORIGINARY_INSTITUTIONS_UNQUALIFIED')
+    for ident,row in institutions.items():_institution(world,ident,row,adult_ids)
+    positions=spec['adult_locations']
+    for aid,site in positions.items():
+        if (not _text(site) or site not in world['sites']
+                or (world['sites'][site]['access']!='public' and aid not in world['sites'][site].get('admitted',[]))):
+            raise ValueError('ORIGINARY_ADULT_LOCATION_UNQUALIFIED')
+    world['positions']=copy(positions)
+    for field,target in (('opening_holdings','holdings'),('opening_accounts','accounts')):
+        rows=spec.get(field,{})
+        if (not _mapping(rows,48) or not set(rows)<=adult_ids or not all(_quantity(v) for v in rows.values())):
+            raise ValueError('ORIGINARY_ADULT_MATERIAL_ENDOWMENT_UNQUALIFIED')
+        world.setdefault(target,{}).update({aid:({'food':v} if field=='opening_holdings' else v) for aid,v in rows.items()})
+    if 'ordinary_route_network' in spec:
+        from .ordinary_mobility import _network
+        world['ordinary_route_network']=copy(spec['ordinary_route_network']);_network(world)
+        # Reject simultaneous competing route assertions at construction.
+        edges=world['ordinary_route_network']['edges']
+        for i,a in enumerate(edges):
+            for b in edges[:i]:
+                if (a['origin']==b['origin'] and a['destination']==b['destination']
+                        and set(a['modes'])&set(b['modes'])
+                        and max(a['first_clock'],b['first_clock'])<=min(a['last_clock'],b['last_clock'])):
+                    raise ValueError('ORIGINARY_AMBIGUOUS_ROUTE')
+    objects=spec.get('ordinary_objects',{})
+    if not _mapping(objects,128):raise ValueError('ORIGINARY_OBJECTS_UNQUALIFIED')
+    allowed={'id','kind','location','visible','grade','condition','owner','ordinary_handling','ordinary_sound'}
+    for ident,obj in objects.items():
+        if (type(obj) is not dict or not allowed-{'ordinary_sound'}<=set(obj)<=allowed
+                or obj['id']!=ident or obj['kind']!='ORDINARY_MATERIAL_OBJECT'
+                or type(obj['visible']) is not bool or obj['grade']!=GRADE or not _quantity(obj['condition'])
+                or obj['condition']>1 or not _text(obj['owner']) or obj['location'] not in world['sites']
+                or type(obj['ordinary_handling']) is not dict
+                or not _unique_text(obj['ordinary_handling'].get('participants'),adult_ids)):
+            raise ValueError('ORIGINARY_OBJECT_UNQUALIFIED')
+    world['material_objects']=copy(objects)
+    from .material_objects import ordinary_object_state,ordinary_layout
+    for obj in world['material_objects'].values():
+        if 'ordinary_sound' in obj:
+            raise ValueError('ORIGINARY_SOUND_OWNER_NOT_RECEIVED')
+        ordinary_object_state(world,obj)
+    ordinary_layout(world)
+    notices=spec.get('public_notices',[])
+    if type(notices) is not list or len(notices)>128:raise ValueError('ORIGINARY_NOTICES_UNQUALIFIED')
+    seen=set()
+    for n in notices:
+        if (type(n) is not dict or not {'id','location','public','public_text','effective_from','effective_until'}<=set(n)
+                <={'id','location','public','public_text','effective_from','effective_until','public_terms','ordinary_occasion_terms'}
+                or not _text(n['id']) or n['id'] in seen or n['location'] not in world['sites']
+                or n['public'] is not True or not _text(n['public_text'],500)
+                or type(n['effective_from']) is not int or n['effective_from']!=0
+                or (n['effective_until'] is not None and (type(n['effective_until']) is not int or n['effective_until']<0))
+                or not _unique_text(n.get('public_terms',[]))):
+            raise ValueError('ORIGINARY_NOTICE_UNQUALIFIED')
+        seen.add(n['id'])
+    world['public_notices']=copy(notices)
+    if 'ordinary_occasions' in spec:
+        from .ordinary_occasions import charters,drop_in_publication,DROP_IN_POLICIES
+        if not _mapping(spec['ordinary_occasions'],64):raise ValueError('ORIGINARY_OCCASIONS_UNQUALIFIED')
+        world['ordinary_occasion_charters']=copy(spec['ordinary_occasions'])
+        for p in charters(world).values():
+            if p['policy'] in DROP_IN_POLICIES and drop_in_publication(world,p,0) is None:
+                raise ValueError('ORIGINARY_DROP_IN_UNPUBLISHED')
+    if 'dependent_care_programs' in spec:
+        from .dependent_care import programs
+        if not _mapping(spec['dependent_care_programs'],48):raise ValueError('ORIGINARY_CARE_PROGRAMS_UNQUALIFIED')
+        world['dependent_care_programs']=copy(spec['dependent_care_programs']);programs(world)
+    if 'institutional_lifecycle_charters' in spec:
+        from .institutional_lifecycle import charters
+        if not _mapping(spec['institutional_lifecycle_charters'],48):raise ValueError('ORIGINARY_LIFECYCLE_UNQUALIFIED')
+        world['institutional_lifecycle_charters']=copy(spec['institutional_lifecycle_charters']);charters(world)
+    # This is a source locator for the objective beginning, not the current
+    # state after use, expenditure, change or actual institutional history.
+    world['positions']={}
+    origin={'source_ref':spec['source_ref'],'source_seal_id':SEAL_ID,
+            'source_digest':digest({'category':SOURCE_CATEGORY,'content':spec}),
+            'initial_world_digest':digest(world),'not_observed_history_or_actor_experience':True,
+            'no_reconstructed_consent_or_shared_motive':True,'grade':GRADE}
+    origin['id']=stable_id('originary_material_setting',origin)
+    world['originary_material_setting']=origin
+    return world
+
+
+def locate_originary_adults(people,spec,world):
+    """Same constructed adult psyche; explicit initial location only."""
+    ids=[a['id'] for a in people]
+    if len(ids)!=len(set(ids)) or set(ids)!=set(spec['adult_locations']) or any(a.get('role')!='adult' for a in people):
+        raise ValueError('ORIGINARY_ADULT_ROSTER_MISMATCH')
+    origin=world.get('originary_material_setting',{})
+    if origin.get('source_digest')!=digest({'category':SOURCE_CATEGORY,'content':spec}):
+        raise ValueError('ORIGINARY_SOURCE_DIVERGENCE')
+    out=copy(people)
+    for a in out:a['location']=spec['adult_locations'][a['id']]
+    return out
+
+
+def initialize_originary_antecedent(runtime,entries,spec,authored_structural_history=None):
+    """One original world transaction through the incumbent constructor/ledger.
+
+    The authored objective setting is validated before invoking the model.
+    No new persistence store, no precreated child, no answer-key injection
+    into the setting; original adult inputs retain independent source seals.
+    """
+    from .parents import construct_parent
+    from .material_conjunction import admit_authored_structural_history
+    entries=list(entries);ids=[a for a,_,_ in entries]
+    world=prepare_originary_world(runtime.world_id,spec,ids)
+    seals=[(SEAL_ID,SOURCE_CATEGORY,copy(spec))]
+    if authored_structural_history is not None:
+        admit_authored_structural_history(world,set(ids),authored_structural_history)
+        seals.append(('authored_structural_history','FICTIONAL_WORLD_CONDITIONING',authored_structural_history))
+    people=locate_originary_adults([construct_parent(a,n,p,runtime.semantic) for a,n,p in entries],spec,world)
+    seals.extend(('fictional_source:'+a,'CONDITIONING_NOT_REAL_PERSON',p) for a,_,p in entries)
+    runtime.ledger.initialize(world,people,source_seals=seals)
+    return {'world':runtime.world_id,'actors':ids,'originary_source_ref':world['originary_material_setting']['id'],'grade':GRADE}

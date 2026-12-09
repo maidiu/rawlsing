@@ -54,6 +54,7 @@ from .labor_dependency import (
 
 
 def materialize(actor,world):
+    from .ordinary_course_formation import projected_ordinary_course_ends
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
         role=actor['role'],age_days=actor['age_days'],
@@ -61,7 +62,7 @@ def materialize(actor,world):
         activity_links=copy(actor.get('activity_links',[])),
         composition_methods=copy(actor.get('composition_methods',[])),
         relational_motifs=qualified_motifs(actor),
-        possible_ends=copy(actor.get('possible_ends',[])),
+        possible_ends=projected_ordinary_course_ends(world,actor),
         evidence_paths=copy(actor.get('evidence_paths',[])),
         expectations=copy(actor.get('expectations',[])),
         participation_history=copy(actor.get('participation_history',[])),

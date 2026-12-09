@@ -1,0 +1,139 @@
+"""A bounded ordinary-course to focal-activity bridge, not another psyche.
+The existing developmental owner may notice a possible end, or decline.
+No compressed event is made into an experience; neither dose nor a focal act
+establishes pleasure, preference, mastery or a durable motive.
+"""
+from .types import copy,digest,stable_id,GRADE
+from .ordinary_life import actor_local_period_basis
+
+OPERATIONS=('PRACTICE','SING')
+
+def _get(owner,key,default=None):
+    return owner.get(key,default) if isinstance(owner,dict) else getattr(owner,key,default)
+
+def _aid(owner):
+    return _get(owner,'id') if isinstance(owner,dict) else _get(owner,'actor')
+
+def supported_own_practice_sources(world,actor,period_ref,operation):
+    if operation not in OPERATIONS:return []
+    local=actor_local_period_basis(world,actor,period_ref)
+    if local is None:return []
+    p=next(q for q in world['historical_periods'] if q['id']==period_ref)
+    refs=set(local['qualified_personal_aggregate_receipt_refs'])
+    out=[]
+    for receipt in actor.get('practice_exposures',[]):
+        if receipt.get('id') not in refs or receipt.get('operation')!=operation:continue
+        doses=[d for d in p['supported_practice_doses'] if d.get('actual_practice_exposure_ref')==receipt['id']
+            and d.get('id')==receipt.get('supported_period_practice_ref')]
+        if len(doses)!=1:continue
+        d=doses[0]
+        if (d['id']!=stable_id('supported_period_practice',
+                {k:v for k,v in d.items() if k not in ('id','actual_practice_exposure_ref')})
+                or d['supported_hours']<=0 or receipt.get('modeled_participation_days',0)<=0
+                or receipt.get('individual_microevents_not_invented') is not True):continue
+        sources=[q for q in p['processes'] if q.get('source_ref')==receipt['source_ref']
+            and q.get('actor')==actor['id'] and q.get('operation')==operation]
+        if len(sources)!=1 or receipt.get('location')!=sources[0].get('location'):continue
+        out.append({'period_ref':period_ref,'course_ref':local['course_ref'],
+            'practice_ref':receipt['id'],'practice_digest':digest(receipt),
+            'supported_practice_ref':d['id'],'location':receipt['location'],
+            'operation':operation,'end_clock':local['end_clock'],
+            'not_daily_occurrence_or_motive':True})
+    return sorted(out,key=lambda q:q['practice_ref'])
+
+def _own_focal(actor,experience,event_ref):
+    aid=actor['id'];op=experience.get('own_action')
+    sel=experience.get('own_practical_selection') or {};request=sel.get('world_request') or {}
+    if (op not in OPERATIONS or experience.get('actor')!=aid or experience.get('status')!='PERFORMED'
+            or experience.get('participated') is not True or experience.get('reciprocated_partner') is not None
+            or sel.get('actor')!=aid or sel.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or sel.get('selected_project_refs')!=[] or sel.get('possible_end_trial') is not None
+            or type(sel.get('option_id')) is not str or request.get('operation')!=op
+            or request.get('addressed_party_ref') is not None or request.get('material_object_ref') is not None):
+        return None
+    rows=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==event_ref
+        and e.get('experience_ref')==experience.get('ref') and e.get('actor')==aid
+        and e.get('actor_felt_attempt')==op and e.get('clock')==experience.get('clock')
+        and e.get('location')==experience.get('location') and not e.get('unfinished_own_activity')
+        and e.get('selected_practical_option_ref')==sel['option_id']]
+    if len(rows)!=1:return None
+    episode=rows[0]
+    cues=[q for q in experience.get('perceived_cues',[]) if q.get('kind')=='performed_'+op.lower()
+        and q.get('source_actor')==aid and q.get('id') in episode.get('received_sign_refs',[])]
+    if len(cues)!=1:return None
+    return episode,cues[0]
+
+def possible_ordinary_course_end_bases(world,actor,experience,event_ref):
+    focal=_own_focal(actor,experience,event_ref)
+    if focal is None:return []
+    episode,cue=focal;clock=episode['clock'];op=episode['actor_felt_attempt']
+    if clock!=world['clock'] or world['positions'].get(actor['id'])!=episode['location']:return []
+    out=[]
+    # A bounded query of existing history, not a claim to total biography.
+    for period in reversed(world.get('historical_periods',[])[-32:]):
+        if period['end']>=clock:continue
+        for source in supported_own_practice_sources(world,actor,period['id'],op):
+            if source['location']!=episode['location']:continue
+            body={'actor':actor['id'],'source':source,'origin_event':event_ref,
+                'origin_experience_ref':experience['ref'],'origin_clock':clock,
+                'focal_episode_ref':episode['id'],'focal_episode_digest':digest(episode),
+                'perceived_cue_ref':cue['id'],'operation':op,'location':episode['location'],
+                'no_automatic_pleasure_preference_or_motive':True,'grade':GRADE}
+            body['id']=stable_id('ordinary_course_possible_end_basis',body)
+            out.append(body)
+            if len(out)>=8:return out
+    return out
+
+def ordinary_course_end_standing(owner,basis):
+    """Recheck own retained practice and focal witnesses, without a second store."""
+    if (type(basis) is not dict or basis.get('actor')!=_aid(owner) or basis.get('operation') not in OPERATIONS
+            or basis.get('id')!=stable_id('ordinary_course_possible_end_basis',{k:v for k,v in basis.items() if k!='id'})):
+        return False
+    source=basis.get('source',{})
+    if (source.get('operation')!=basis['operation'] or source.get('location')!=basis.get('location')
+            or type(source.get('end_clock')) is not int or type(basis.get('origin_clock')) is not int
+            or source['end_clock']>=basis['origin_clock']):return False
+    practices=[q for q in _get(owner,'practice_exposures',[]) if q.get('id')==source.get('practice_ref')]
+    episodes=[q for q in _get(owner,'lived_genesis_episodes',[]) if q.get('id')==basis.get('focal_episode_ref')]
+    if len(practices)!=1 or len(episodes)!=1:return False
+    q=practices[0];e=episodes[0];aid=_aid(owner)
+    return (q.get('actor')==aid and digest(q)==source.get('practice_digest')
+        and q.get('supported_period_practice_ref')==source.get('supported_practice_ref')
+        and q.get('operation')==basis['operation'] and q.get('location')==basis.get('location')
+        and q.get('end_clock')==source['end_clock'] and e.get('actor')==aid
+        and digest(e)==basis.get('focal_episode_digest')
+        and e.get('event_ref')==basis.get('origin_event') and e.get('experience_ref')==basis.get('origin_experience_ref')
+        and e.get('clock')==basis['origin_clock'] and e.get('location')==basis.get('location')
+        and e.get('actor_felt_attempt')==basis['operation'] and not e.get('unfinished_own_activity')
+        and basis.get('perceived_cue_ref') in e.get('received_sign_refs',[]))
+
+def ordinary_course_end_matches(owner,end):
+    """The admitted end must still bind the very same source and means."""
+    basis=end.get('ordinary_course_end_basis')
+    return (ordinary_course_end_standing(owner,basis)
+        and end.get('origin_event')==basis['origin_event']
+        and end.get('experience_ref')==basis['origin_experience_ref']
+        and end.get('actor_perceived_cue_ref')==basis['perceived_cue_ref']
+        and end.get('origin_clock')==basis['origin_clock']
+        and end.get('possible_means')==[basis['operation']]
+        and end.get('origin_material_object_ref') is None
+        and end.get('origin_ambient_feature_ref') is None
+        and end.get('incidental_object_end_basis') is None)
+
+
+def ordinary_course_world_standing(world,actor,basis):
+    if not ordinary_course_end_standing(actor,basis):return False
+    source=basis['source']
+    try:
+        return source in supported_own_practice_sources(world,actor,source['period_ref'],basis['operation'])
+    except (KeyError,ValueError,TypeError):
+        return False
+
+def projected_ordinary_course_ends(world,actor):
+    """Annotate only the disposable read model. Never rewrite raw history."""
+    ends=copy(actor.get('possible_ends',[]))
+    for end in ends:
+        basis=end.get('ordinary_course_end_basis')
+        if basis is not None:
+            end['ordinary_course_source_unavailable']=not (ordinary_course_end_matches(actor,end) and ordinary_course_world_standing(world,actor,basis))
+    return ends

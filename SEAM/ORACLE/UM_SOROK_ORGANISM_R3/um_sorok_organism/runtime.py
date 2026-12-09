@@ -317,10 +317,14 @@ class ConstitutiveRuntime:
         return {'world':self.world_id,'actors':[a['id'] for a in parents+[child]],'grade':GRADE}
 
     def initialize_antecedent_adult(self,actor_id,name,packet,*,authored_structural_history=None,
-                                    other_adults=()):
+                                    other_adults=(),originary_material_setting=None):
         """Antecedent adult life, optionally with independently constructed adults.
         No precreated child or inferred relationship between the adults.
         """
+        if originary_material_setting is not None:
+            from .originary_world import initialize_originary_antecedent
+            return initialize_originary_antecedent(self,[(actor_id,name,packet),*other_adults],
+                originary_material_setting,authored_structural_history)
         world=blank_world(self.world_id)
         entries=[(actor_id,name,packet),*other_adults]
         ids=[a for a,_,_ in entries]
@@ -462,10 +466,8 @@ class ConstitutiveRuntime:
                     modality=modality,private_to=private_to,source_actor=actor_id,
                     clock_offset=1,lasting_ticks=lasting_ticks)
         world['clock']+=1
-        from .institutional_reproduction import settle_finite_hall_window
-        settle_finite_hall_window(world)
-        from .continuity_clock import settle_meeting_deadlines
-        settle_meeting_deadlines(world)
+        from .continuity_clock import settle_external_notice_boundary
+        settle_external_notice_boundary(world)
         receipt=self.ledger.commit(self.world_id,wv,world,{}, {},'OBJECTIVE_CUE',actor_id,
             {'cue_ref':cue['id'],'issuer':'EXTERNAL_RESEARCH_FIXTURE','not_actor_memory':True})
         return {'receipt':receipt['id'],'cue':cue,'grade':GRADE}
@@ -494,6 +496,8 @@ class ConstitutiveRuntime:
                     'grade':GRADE}
         if verdict['status']!='ELIGIBLE_SOURCEFREE_NOTICE_ONLY':
             return {**verdict,'no_world_write':True,'grade':GRADE}
+        from .continuity_clock import contingent_notice_context_receipt
+        context_receipt=contingent_notice_context_receipt(proposal,verdict)
         cue=add_cue(world,proposal['kind'],proposal['tags'],
                     location=proposal['location'],
                     description=proposal['description'],
@@ -503,16 +507,15 @@ class ConstitutiveRuntime:
         cue['contingent_offer_hash']=offer_hash
         cue['external_sign_only_not_verified_news_or_world_damage']=True
         world['clock']+=1
-        from .institutional_reproduction import settle_finite_hall_window
-        settle_finite_hall_window(world)
-        from .continuity_clock import settle_meeting_deadlines
-        settle_meeting_deadlines(world)
+        from .continuity_clock import settle_external_notice_boundary
+        settle_external_notice_boundary(world)
         committed=self.ledger.commit(self.world_id,v,world,{}, {},
              'SOURCEFREE_CONTINGENT_WORLD_NOTICE',None,{
                 'offer_id':proposal['offer_id'],
                 'proposal_hash':offer_hash,
                 'cue_ref':cue['id'],
                 'independent_branch_eligibility':verdict['status'],
+                **context_receipt,
                 'world_life_not_user_or_model_autocompleted':True,
                 'not_proof_of_current_real_world_event':True,
                 'not_actor_perception_memory_emotion_or_consent':True,
@@ -1408,7 +1411,7 @@ class ConstitutiveRuntime:
         if requested_action is None and ( attempt.action in OCCASION_OPERATIONS
                 or attempt.practical_selection.get('selected_ordinary_occasion_course')
                 or (attempt.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
-                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
+                    and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and attempt.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
@@ -1565,7 +1568,7 @@ class ConstitutiveRuntime:
         if requested_action is None and ( principal.action in OCCASION_OPERATIONS
                 or principal.practical_selection.get('selected_ordinary_occasion_course')
                 or (principal.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
-                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
+                    and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
         if target is not None and principal.target not in (None,target):
             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
@@ -2152,6 +2155,8 @@ class ConstitutiveRuntime:
             from .relational_metabolism import possible_affective_motifs, possible_coactivation_motifs, possible_coactivation_revisions
             coactivation_motifs=possible_coactivation_motifs(actors[aid],experience,objective_ref)
             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+            from .ordinary_course_formation import possible_ordinary_course_end_bases
+            course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2159,6 +2164,7 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
                 'historically_possible_affective_motifs':copy(affective_motifs),
                 **({'historically_possible_coactivation_motifs':coactivation_motifs} if coactivation_motifs else {}),
                 **({'historically_possible_coactivation_revisions':revisions} if (revisions:=possible_coactivation_revisions(actors[aid],experience,objective_ref)) else {}),
@@ -2381,7 +2387,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
