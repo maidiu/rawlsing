@@ -1705,6 +1705,9 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         if occasion_receipt is not None:
             event_summary['ordinary_occasion_request_ref']=attempt.object_ref
             event_summary['object_ref']=ordinary_object_act['receipt']['object_ref']
+            # A material mark-form is not an addressed person. The caller
+            # selected the exact charter, whose published target settles here.
+            event_summary['target']=ordinary_object_act['receipt']['target']
     if hall_signature_ref is not None:event_summary['hall_petition_signature_ref']=hall_signature_ref
     if artifact_custody is not None and status=='PERFORMED':
         event_summary['artifact_custody_ref']=artifact_custody['custody_ref']
