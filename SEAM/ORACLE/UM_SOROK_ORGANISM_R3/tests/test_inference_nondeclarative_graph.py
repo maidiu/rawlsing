@@ -55,6 +55,17 @@ class NondeclarativeGraphCourt(unittest.TestCase):
                         "form":{k:v for k,v in c["form"].items() if k not in ("enables","scope")},
                         "source_form_refs":basis["source_form_refs"],
                         "source_relations":[{k:v for k,v in q.items() if k!="direction"} for q in c["source_links"]]}}
+                    # Preserve the native court's deliberately unrepresented
+                    # target arm. Independently require that the semantic
+                    # compiler refuses it, then submit the original candidate
+                    # to native admission for its own exact refusal/atomicity.
+                    from modern_generation_port_r28 import current_nondeclarative_sources
+                    current=current_nondeclarative_sources(p)
+                    if current is not None and not set(basis["source_form_refs"])<={f for f,_ in current[1]}:
+                        with self.assertRaises(ValueError):
+                            expand_development_decisions(p,{"task":task,"decisions":[item]})
+                        items.append({"candidate":c});counts["hostile_native"]+=1
+                        counts["compiler_unrepresented_refusal"]+=1;continue
                     counts["graph"]+=1;items.append(item);continue
                 if c["kind"]=="REVALUE_RELATION":
                     field="historically_possible_reconstitutive_relation_revisions"
@@ -71,4 +82,5 @@ class NondeclarativeGraphCourt(unittest.TestCase):
             result=unittest.TestResult();suite.run(result)
         self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertGreater(counts["graph"],0);self.assertGreater(counts["revision"],0)
+        self.assertGreater(counts["compiler_unrepresented_refusal"],0)
         print("NONDECLARATIVE_GRAPH",dict(counts),flush=True)

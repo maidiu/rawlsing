@@ -396,3 +396,7 @@ Reuse JOB57 projection on the existing native live tail in link_actual_live_inte
 ### JOB65 — actual received-course-conditioned continuation
 
 Extend the existing conditional election selector, not the native settlement owner. A prospective course may depend on its exact current psychodynamic status or one actual own received course statement for that same source and operation. Missing, ambiguous or unreceived history yields no nomination. No attribution of conscious motive, no future option identifiers or analyst-only history substitution. H94 native receipt fixture checks admitted receipt, omitted receipt and forged event selector. Authored; exact execution pending.
+
+### JOB66 — separate semantic and native adversarial refusal in H48
+
+JOB59 and JOB60 reached and passed H44/H62; H48 then actually executed and failed because the test bridge intercepted the native wrong-target adversary at the earlier compiler boundary (DEVELOPMENT_RECEIPT_CONSTRUCT_UNMET), rather than letting the fixture independently test native NONDECLARATIVE_RECONSTITUTION_UNREPRESENTED_SOURCE and atomicity. Preserve both: require compiler refusal on the actual unrepresented target, route that exact original hostile candidate into native admission, retain the fixture's specific error and ledger equality. Count the actual reached dual refusal. No production lowering relaxation. Authored; exact execution pending.
