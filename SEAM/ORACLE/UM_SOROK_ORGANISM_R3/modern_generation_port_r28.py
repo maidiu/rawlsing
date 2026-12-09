@@ -25,7 +25,7 @@ from um_sorok_organism.semantics import HeuristicSemanticProvider, ValidatingSem
 from um_sorok_organism.historical_parent_bridge import (
     FAMILY_SOURCE, situated_family_pathways, family_encounter_evidence)
 from um_sorok_organism.plural_care_paths import choose_one_grounded_plural_acquisition
-from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES
+from um_sorok_organism.relational_metabolism import RELATIONS, POLARITIES, link_ref
 
 GRADE = "PROVISIONAL_SOURCEFREE_MODERN_GENERATION_PORT_NOT_NATIVE_OR_MODEL_ADEQUACY"
 MAX_TEXT = 512
@@ -49,18 +49,78 @@ MAX_DOMAIN_SELECT=8
 # Explicit native attributes; no free-text match, inferred relevance, arbitrary
 # nested traversal, or cross-actor join. Each full returned row is exact.
 SELECT_FIELDS={
+    "co_regulation_orientations":({"id","actor","caregiver_ref","origin_event","experience_ref","status","scope_location","interpretation_phase"},{"source_care_period_refs","source_lived_care_event_refs","response_history.id","response_history.event_ref","response_history.received_sign_ref","interpretation_history.event_ref","interpretation_history.changed_at_event","interpretation_history.new_lived_response_ref","interpretation_history.personally_lived_care_ref"}),
+    "material_investments":({"id","actor","material_object_ref","orientation","origin_event","experience_ref","status","material_revision_basis.prior_investment_ref","material_revision_basis.later_inspection.event_ref","open_material_basis.later_inspection.event_ref"},{"source_personal_encounter_refs"}),
     "memories":({"id","status","experience"},{"origin","cue_terms"}),
     "traces":({"id","status","experience"},{"origin","cue_terms"}),
     "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
-    "evidence_paths":({"event","experience_ref","own_action","purpose_status"},{"received_cue_refs","selected_project_refs"}),
+    "evidence_paths":({"event","experience_ref","own_action","purpose_status","situated_coactivation_analytic_only.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.id","pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref"},{"received_cue_refs","selected_project_refs"}),
     "historical_orientations":({"id","actor","location","origin_event","origin_experience_ref","operation","orientation_mode"},{"coexperienced_other_refs"}),
     "power_exercises":({"id","actor","operation","event_ref","experience_ref","encounter_location","attempt_status_analyst_receipt"},set()),
     "projects":({"id","status","addressed_party_ref"},{"means"}),
     # Actual anticipations, not a derived inventory of actor self-knowledge.
     "expectations":({"id","project_id","state","origin_event","origin_experience_ref"},set()),
     "forms":({"id","kind","lifecycle"},{"origin","cues","enables"}),
+    # Standing relations and their past are not the situated current.
+    "links":({"id","source","target","relation"},
+             {"origin","contexts","relational_history.event","contextual_revaluations.event_ref"}),
+    "relational_motifs":({"id","status","experience_ref","witnessed_source_actor_ref","coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref"},
+             {"source_forms","origin","cue_terms","locations","motif_history.event","coactivation_effect_revisions.id","coactivation_effect_revisions.basis.event_ref","coactivation_effect_revisions.basis.receipt_ref"}),
+}
+# Only these native owner revision references are selectable; no general path
+# traversal or inference over historical meanings. Return the whole owner row.
+SELECT_HISTORY_MEMBERS={
+    "co_regulation_orientations":{
+        "response_history.id":("response_history","id"),
+        "response_history.event_ref":("response_history","event_ref"),
+        "response_history.received_sign_ref":("response_history","received_sign_ref"),
+        "interpretation_history.event_ref":("interpretation_history","event_ref"),
+        "interpretation_history.changed_at_event":("interpretation_history","changed_at_event"),
+        "interpretation_history.new_lived_response_ref":("interpretation_history","new_lived_response_ref"),
+        "interpretation_history.personally_lived_care_ref":("interpretation_history","personally_lived_care_ref"),
+    },
+    "links":{"relational_history.event":("relational_history","event"),
+             "contextual_revaluations.event_ref":("contextual_revaluations","event_ref")},
+    "relational_motifs":{"motif_history.event":("motif_history","event"),
+                         "coactivation_effect_revisions.id":("coactivation_effect_revisions","id"),
+                         "coactivation_effect_revisions.basis.event_ref":("coactivation_effect_revisions","basis","event_ref"),
+                         "coactivation_effect_revisions.basis.receipt_ref":("coactivation_effect_revisions","basis","receipt_ref")},
+}
+SELECT_SCALAR_PATHS={
+    "material_investments":{
+        "material_revision_basis.prior_investment_ref":("material_revision_basis","prior_investment_ref"),
+        "material_revision_basis.later_inspection.event_ref":("material_revision_basis","later_inspection","event_ref"),
+        "open_material_basis.later_inspection.event_ref":("open_material_basis","later_inspection","event_ref"),
+    },
+    "relational_motifs":{k:("coactivation_origin",k.split(".")[-1]) for k in
+                         ("coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref")},
+    "evidence_paths":{
+        "situated_coactivation_analytic_only.id":("situated_coactivation_analytic_only","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.id":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","id"),
+        "pre_world_operative_policy_witness_analytic_only.relational_coenactment.motif_ref":("pre_world_operative_policy_witness_analytic_only","relational_coenactment","motif_ref"),
+    },
 }
 RECENT_ACCESSIBLE_MEMORY=16
+
+def exact_named_path(row,path):
+    for key in path:
+        if type(row) is not dict:return None
+        row=row.get(key)
+    return row
+
+def exact_select_scalar(row,domain,field,value):
+    actual=exact_named_path(row,SELECT_SCALAR_PATHS.get(domain,{}).get(field,(field,)))
+    return type(actual) is str and actual==value
+
+def exact_select_member(row,domain,field,value):
+    path=SELECT_HISTORY_MEMBERS.get(domain,{}).get(field)
+    if path is None:
+        values=row.get(field)
+        return type(values) is list and value in values
+    history=row.get(path[0])
+    return type(history) is list and any(
+        type(actual:=exact_named_path(version,path[1:])) is str and actual==value for version in history)
+
 
 def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
     require(domain in SELECT_FIELDS,"GEN_SELECT_DOMAIN")
@@ -73,16 +133,20 @@ def exact_selected_domain_rows(value,domain,equals,contains,offset,limit):
             "GEN_SELECT_BOUNDS")
     rows=exact_domain_rows(value);counts=Counter(k for k,_ in rows)
     def matches(v):
-        return (type(v) is dict and all(type(v.get(k)) is str and v[k]==x for k,x in equals.items())
-                and all(type(v.get(k)) is list and x in v[k] for k,x in contains.items()))
+        return (type(v) is dict and all(exact_select_scalar(v,domain,k,x) for k,x in equals.items())
+                and all(exact_select_member(v,domain,k,x) for k,x in contains.items()))
     found=[(k,v) for k,v in rows if matches(v)]
     require(offset<=len(found),"GEN_SELECT_OFFSET")
     # An ambiguous identity is never silently selected by position.
     require(all(counts[k]==1 for k,_ in found),"GEN_SELECT_AMBIGUOUS_ROW")
     page=found[offset:offset+limit]
+    native_counts=Counter(link_ref(v) for _,v in rows) if domain=="links" else Counter()
+    if domain=="links":
+        require(all(native_counts[link_ref(v)]==1 for _,v in found),"GEN_SELECT_AMBIGUOUS_RELATION")
     return {"domain_count":len(rows),"matched_count":len(found),"offset":offset,"limit":limit,
             "next_offset":offset+limit if offset+limit<len(found) else None,
-            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v)} for k,v in page],
+            "rows":[{"row_ref":k,"row_digest":digest(v),"value":detached(v),
+                     **({"native_relation_ref":link_ref(v)} if domain=="links" else {})} for k,v in page],
             "exact_predicate_not_relevance_or_actor_access":True}
 
 
