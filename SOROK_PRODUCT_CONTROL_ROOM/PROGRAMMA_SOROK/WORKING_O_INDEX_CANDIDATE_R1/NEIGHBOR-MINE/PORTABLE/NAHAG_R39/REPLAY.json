@@ -1,0 +1,38 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R39_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "9eda527ec19553ed0fa50e872a1fb3b91c216113",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R38/REPLAY.json",
+    "archive_sha256": "9cbb2b797d632cadaf4058115627a71db648ebab0ffa12f102c1bb39eec3c5a2"
+  },
+  "input": {
+    "bytes": 1602598,
+    "sha256": "b04a2e36e9cd7323c98ebbed626c3b8db92e6c08ec95e51389b93ee214dd93e6",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R39/MINE_A_R39_HB166_REPLAY.zip.part00.bin",
+        "bytes": 900000,
+        "sha256": "8ffc279d29224c258f59ecc928e65353039f0a608801cb41165c786d376eaa51",
+        "git_blob": "53c83561935369740e4ae7111e3933ddb10e7ca6"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R39/MINE_A_R39_HB166_REPLAY.zip.part01.bin",
+        "bytes": 702598,
+        "sha256": "b072e6172aa534a3310aaf6458d77a5214829ebde4db129603c0e1f8f0c26619",
+        "git_blob": "0d609b87b2722a2456ae5f26178d846eefa6d2ed"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R38 predecessor and both replay input parts.",
+    "python -B E/apply_nahag_r2_r39_prepared.py B E/R39_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "71a26ddddde614eac62ee1e9a61e90c1389e1a7379f8c1ce4d0f4222664c9177",
+    "manifest_sha256": "0d08f3317c578a18ee5a4d04ec2714e6da48a9274f91617916b3076e8a42c27c",
+    "db_sha256": "56ed17d2c0a37d8f21d572a1559226d38f421f9e0fb81324e329b98795696699",
+    "bytes": 192305042,
+    "payloads": 1323
+  },
+  "qualification": "Two exact fresh native transactions, 33 selected HB166 methods each mode PASS; 28 original historical comparisons preserved with explicit historical exact pins and distinct receiving versions. No active owner or independent protected qualification."
+}
