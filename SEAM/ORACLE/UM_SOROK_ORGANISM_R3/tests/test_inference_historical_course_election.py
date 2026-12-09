@@ -72,7 +72,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                 return {"task":task,"candidates":[]}
             if task=="expression":return {"task":task,"surface":"Ordinary life."}
             raise AssertionError(task)
-        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2),("batch",2),("batch-empty",0)]:
+        for mode,stock in [("full",2),("empty",0),("abstain",2),("overbooked",2),("batch",2),("batch-empty",0),("batch-sonnet",2),("batch-deep",0)]:
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 root=Path(d);rt=ConstitutiveRuntime(str(root/"native.sqlite"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
                 owner=None;generation=None
@@ -110,7 +110,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                          "formation":{"base":"NONE","rules":[]}}
                     proposal=EventProposal("ordinary",before.clock+3,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
                                           {"policies":{"mother":pol},"period_ref":"baseline"},{"mode":"ACTUAL","span":2})
-                    if mode in ("batch","batch-empty"):
+                    if mode in ("batch","batch-empty","batch-sonnet","batch-deep"):
                         calls=[]
                         class MockCheckpoint:
                             def call(self,req):
@@ -125,7 +125,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                                 prev=req["previous"]
                                 history=req["context"]["prior_course_results_analyst_only"]
                                 self_outer.assertEqual(history["history_hash"],prev["history_hash"])
-                                item,=history["events"];self_outer.assertEqual(item["event_id"],"ordinary")
+                                item,=history["events"];self_outer.assertEqual(item["event_id"],prev["events"][0]["event_id"])
                                 period,=item["periods"]
                                 own,=period["by_actor"]["mother"]["outcomes"]
                                 self_outer.assertEqual(own["status"],"ELECTED_AND_ALLOCATED")
@@ -137,13 +137,49 @@ class HistoricalElectionCourt(unittest.TestCase):
                                          "event_ids":ids,"impressions":[{"event_id":i,"interpretations":[]} for i in ids]},
                                         "prospective":None}
                         self_outer=self
-                        generation=ModernGeneration(owner,MockCheckpoint(),root/"batch.sqlite",root/"cycle.json")
+                        mock=MockCheckpoint();provider=mock
+                        if mode in ("batch-sonnet","batch-deep"):
+                            from dataclasses import replace
+                            from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
+                            from um_sorok_organism.inference_handoffs import expand_checkpoint_wire_request
+                            from um_sorok_organism.live_psychological_llm import ExplicitDevelopmentalCheckpointProvider
+                            profile=replace(SONNET if mode=="batch-sonnet" else DEEP,
+                                            checkpoint_scaffold=True,checkpoint_principal_policy=mode=="batch-deep",
+                                            checkpoint_context_reuse=True,checkpoint_situated_reuse=True)
+                            def transport(wire):
+                                req=expand_checkpoint_wire_request(body(wire))
+                                native=mock.call(req);ret=native["retrospective"];pros=native["prospective"]
+                                if pros is not None:
+                                    self.assertIn("OPTIONAL NATIVE COURSE ELECTION",system(wire))
+                                else:self.assertIn("ACTUAL AGGREGATE COURSE HISTORY",system(wire))
+                                semantic=None
+                                if pros is not None:
+                                    semantic=[]
+                                    for row in pros:
+                                        principal=row["participants"][0];c=deepcopy(row["circumstances"])
+                                        item={"principal":principal,"operation":row["operation"],"circumstances":c}
+                                        if row.get("interval"):item["span"]=row["interval"]["span"]
+                                        if profile.checkpoint_principal_policy:
+                                            policies=c.pop("policies")
+                                            item["principal_policy"]=policies.pop(principal,None)
+                                            if policies:item["other_policies"]=[{"actor":a,"policy":p} for a,p in policies.items()]
+                                        semantic.append(item)
+                                return reply(profile,{"retrospective":None if ret is None else [i["interpretations"] for i in ret["impressions"]],
+                                                      "prospective":semantic})
+                            provider=ExplicitDevelopmentalCheckpointProvider(**opts(profile),
+                                sourcefree_checkpoint_attested=True,transport=transport)
+                        generation=ModernGeneration(owner,provider,root/"batch.sqlite",root/"cycle.json")
                         batch=generation.bootstrap()
                         row=batch["records"][0];objective=row["objective"];consequences=row["consequences"]
                         self.assertEqual(len(batch["records"]),3)
                         self.assertEqual(owner.checkpoint_receipts()[0]["prospective_course_source_count"],1)
                         generation.finish();generation.terminal_handoff()
                         self.assertTrue(generation.engine.verify());self.assertEqual(calls,["BOOTSTRAP","TERMINAL"])
+                        if mode in ("batch-sonnet","batch-deep"):
+                            receipts=provider.usage_snapshot()["receipts"]
+                            self.assertEqual(len(receipts),2)
+                            self.assertTrue(all(q["transport"]=="MOCK" and q["attempts"]==1 for q in receipts))
+                            self.assertTrue(all(q["checkpoint_response_abi"]==("PRINCIPAL_POLICY_V2" if mode=="batch-deep" else "SEMANTIC_DECISIONS_V1") for q in receipts))
                     else:
                         out=owner.realize("ordinary-operation",proposal,before)
                         objective=out.objective;consequences=out.consequences
@@ -159,17 +195,17 @@ class HistoricalElectionCourt(unittest.TestCase):
                     self.assertEqual(projected["period_ref"],actual["period"]["id"])
                     self.assertEqual(projected["native_receipt"],actual["receipt"])
                     self.assertTrue(projected["analyst_only_not_experienced_occurrence"])
-                    if mode in ("full","empty","batch","batch-empty"):
+                    if mode in ("full","empty","batch","batch-empty","batch-sonnet","batch-deep"):
                         self.assertEqual(own["actual_own_material_delivery"]["consumed_food_units"],stock)
                     else:self.assertNotIn("actual_own_material_delivery",own)
                     after=rt.ledger.world()[1]
-                    if mode in ("full","empty","batch","batch-empty"):
+                    if mode in ("full","empty","batch","batch-empty","batch-sonnet","batch-deep"):
                         meal,=after["material_self_meal_periods"];self.assertEqual(meal["consumed_food_units"],stock)
                         self.assertEqual(actual["period"]["processes"][0]["ordinary_own_course_option_ref"],option["option"]["option_id"])
                     else:
                         self.assertFalse(after.get("material_self_meal_periods"))
                         self.assertEqual(after["holdings"]["mother"]["food"],stock)
-                    if mode not in ("batch","batch-empty"):self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
+                    if mode not in ("batch","batch-empty","batch-sonnet","batch-deep"):self.assertEqual(owner.realize("ordinary-operation",proposal,before),out)
                     self.assertTrue(rt.verify()["valid"])
                 finally:
                     if generation:generation.close()

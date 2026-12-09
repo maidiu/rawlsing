@@ -315,6 +315,7 @@ jobs:
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
           cp "$root/tests/test_inference_historical_course_election.py" tests/test_inference_historical_course_election.py
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c56-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c56-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c56-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           python -m unittest discover -s tests -p 'test_inference_historical_course_election.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_historical_course_election.py' -v

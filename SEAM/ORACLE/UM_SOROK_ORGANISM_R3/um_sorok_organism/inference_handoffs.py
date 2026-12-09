@@ -631,6 +631,26 @@ def prompt(profile, task, packet, incumbent):
     if principal_abi or (scaffold and packet.get("mode")=="TERMINAL"):
         incumbent=checkpoint_principal_instructions(incumbent,packet["mode"])
     elif scaffold:incumbent=checkpoint_semantic_instructions(incumbent)
+    # The opt-in semantic ABI replaces the native envelope paragraph;
+    # preserve the newer substantive interval/retrospective instructions
+    # which otherwise disappear with that paragraph.
+    if scaffold:
+        ctx=packet.get("context",{})
+        if ctx.get("prior_course_results_analyst_only") is not None:
+            incumbent+=("\nACTUAL AGGREGATE COURSE HISTORY: context.prior_course_results_analyst_only "
+                "is bound to previous.batch_id/history_hash, not an actor's experience. "
+                "Distinguish election, allocation, supported practice and actual material delivery. "
+                "No daily microevents, other-person knowledge or actor recollection inferred. "
+                "An interpretation requires a real received detail receipt; a received course statement "
+                "requires actual qualified inspection, never an analyst substitution.")
+        if packet.get("mode")!="TERMINAL" and ctx.get("native_course_election_max_span")==30:
+            incumbent+=("\nOPTIONAL NATIVE COURSE ELECTION: for CONTINUE_ACTOR_LIFE with span 1..30, "
+                "each electing actor's policy may contain course_election:[{scope:RELEASE|ORDINARY_COMPANY|ORDINARY_OWN,"
+                "project_ref,operation,source_ref?,location?,kind?}] (0..8 distinct). "
+                "[] explicitly abstains; named source_ref must be an already issued own project routine. "
+                "Omit it for a future actual acquired course. Match fresh owner options, never future IDs, "
+                "doses, allocation, another's assent or guaranteed performance. "
+                "The existing native owner independently settles material consequences.")
     development_scaffold=task=="development" and profile.development_scaffold
     if development_scaffold:incumbent+=development_decision_instructions(packet)
     incumbent+=ordinary_object_affordance_instructions(task,packet,indexed=development_scaffold)
