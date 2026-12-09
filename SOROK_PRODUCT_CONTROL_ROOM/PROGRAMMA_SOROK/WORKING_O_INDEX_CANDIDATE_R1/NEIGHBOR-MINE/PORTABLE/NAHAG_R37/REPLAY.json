@@ -1,0 +1,50 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R37_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "dac9811f3f29dc83dc7970ede84e5d86dd663e99",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R36/REPLAY.json",
+    "archive_sha256": "c79e006c76a2a046358804d228b4be846213ed964590d2d14e1267b6053080d4"
+  },
+  "input": {
+    "bytes": 3410644,
+    "sha256": "db5d8f995cbebb55f8ad603f15e455c6562b8d1ce6aebf3ccf4fd852a8070541",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/MINE_A_R37_C75_FOCUSED_REPLAY_INPUT.zip.part00.bin",
+        "bytes": 900000,
+        "sha256": "74b414110e42c7bbb13aa1990e4f4c2de766b7f69e43a8d0f95e51567345c3f4",
+        "git_blob": "7bec456e0a1aaccc49cb536c5bd51d833a4cf0b0"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/MINE_A_R37_C75_FOCUSED_REPLAY_INPUT.zip.part01.bin",
+        "bytes": 900000,
+        "sha256": "c67ca4b97f3556434f6a462463eed6b8c2071652e843fd44c34f0eed0db66b98",
+        "git_blob": "5e804b4563f8c163f83d727528f62be1c52cf36e"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/MINE_A_R37_C75_FOCUSED_REPLAY_INPUT.zip.part02.bin",
+        "bytes": 900000,
+        "sha256": "f7f01a592836f3b53e50aeb6c69dbe61396a3c02df648016cf82e3cec8757e1c",
+        "git_blob": "b661ac2ccd8b89f24df0e3263d5e6eaa497cff17"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R37/MINE_A_R37_C75_FOCUSED_REPLAY_INPUT.zip.part03.bin",
+        "bytes": 710644,
+        "sha256": "5ed95023ff993037ae1abc955c8b5de4e7476d83bc8e048564e8da79dc17919d",
+        "git_blob": "3cfa707b80af9d29ed2e19485acfa423cf87c3e1"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact selected R36 predecessor; concatenate and authenticate all four raw replay inputs.",
+    "python -B E/apply_nahag_r2_r37_prepared.py B E/R37_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "0cb57e112c858358cb0979bbfb7de0427722fd7f5471ce5bbd7f7aca59739cd7",
+    "manifest_sha256": "5093edbf11a736a255bfe2eebf8b638cdbfb43502e728d4174243789b1660931",
+    "db_sha256": "6fa973d03350ef17208ce359f23c14d9fff749185290bc29bf0d486da66a43af",
+    "bytes": 189181686,
+    "payloads": 1317
+  },
+  "qualification": "Two exact fresh native DB transactions and byte-identical authenticated archives; four focused methods each mode, no active owner or independent protected qualification."
+}
