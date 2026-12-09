@@ -128,9 +128,11 @@ ATTENTION_POLICY_POOLS = {
 _COMPARISON_OBJECT_FIELDS={
     "ORDINARY_MEMORY":None,"ACTIVITY_AFFECT":"affect_ref",
     "RELATION":"relation_object","LIVED_AFFECT":"lived_affect_object","AFFECTIVE_MOTIF":"affective_motif_object",
+    "MATERIAL_INVESTMENT":"material_investment_object",
 }
 _COMPARISON_OBJECT_KEYS={"RELATION":("source_form_ref","relation_ref","target_form_ref"),
-                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",)}
+                         "LIVED_AFFECT":("form_ref",),"AFFECTIVE_MOTIF":("motif_ref",),
+                         "MATERIAL_INVESTMENT":("investment_ref","material_object_ref")}
 
 def private_comparison_selector_check(s):
     require(exact_keys(s,("object_kind",),("memory_ref","memory_event_ref","object_match"))
@@ -1374,6 +1376,11 @@ def lived_relational_meaning_check(kind,v):
         require(exact_keys(v,keys) and v[keys[0]] in RELATIONS and v[keys[1]] in POLARITIES,
                 "GEN_AFFECTIVE_MOTIF_MEANING")
 
+def native_material_comparison_digest(record):
+    from um_sorok_organism.types import digest as native_digest
+    return native_digest(record)
+
+
 def _current_actual_comparison(packet,ref):
     """Bind only the already performed owner record, never a remembered
     hypothesis or the earlier selection packet."""
@@ -1572,6 +1579,18 @@ def lived_relational_candidate(kind,q,v,packet):
                        for c in e.get("perceived_cues",[])):return None
         elif b.get("source_kind")=="PRIVATE_COMPARISON":
             if not _current_actual_comparison(packet,b.get("private_comparison_ref")):return None
+            rec=packet["actual_private_rehearsal_analyst_only"]
+            opts=[s.get("option") for s in rec["comparison_sources"] if type(s) is dict]
+            if len(opts)!=2 or any(type(o) is not dict for o in opts):return None
+            material=[o["material_investment_object"] for o in opts if "material_investment_object" in o]
+            if material or "material_investment_object" in b:
+                if (len(material)!=1 or material[0]!=b.get("material_investment_object")
+                        or rec.get("realization_mode")!="ACTOR_LIMITED_SELF_LANGUAGE"
+                        or b.get("comparison_digest")!=native_material_comparison_digest(rec)
+                        or b.get("not_automatic_material_revision_or_end") is not True
+                        or b.get("object_affect_ref") is not None or b.get("current_cue_ref") is not None
+                        or e.get("own_action")!="WAIT" or e.get("status")!="PERFORMED" or e.get("participated") is not True
+                        or any(o.get("affect_ref") is not None or any(k in o for k in ("relation_object","lived_affect_object","affective_motif_object")) for o in opts)):return None
         elif b.get("source_kind")=="NONDECLARATIVE_REPRESENTATION":
             # A separately optional valuation of an actual represented
             # earlier affect. No new sign, recalled proposition or project.

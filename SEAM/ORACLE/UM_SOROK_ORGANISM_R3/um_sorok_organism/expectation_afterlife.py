@@ -881,6 +881,29 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         objects=[q['relation_object'] for q in opts if 'relation_object' in q]
         affect_objects=[q['lived_affect_object'] for q in opts if 'lived_affect_object' in q]
         motif_objects=[q['affective_motif_object'] for q in opts if 'affective_motif_object' in q]
+        material_objects=[q['material_investment_object'] for q in opts if 'material_investment_object' in q]
+        if material_objects:
+            # A new valuation of a particular material concern is distinct
+            # from revising its orientation or acquiring another practical end.
+            # Require the actual actor-limited expression route, exactly one
+            # typed concern, and a distinct ordinary/private-product memory.
+            if (len(material_objects)!=1 or objects or affect_objects or motif_objects or parent is not None
+                    or r.get('realization_mode')!='ACTOR_LIMITED_SELF_LANGUAGE'
+                    or any(q.get('affect_ref') is not None for q in opts)):return None
+            obj=material_objects[0];origin=obj['origin_inspection']
+            old=_lived_receipt(a,origin['event_ref'],origin['experience_ref'])
+            if not old or origin['clock']>=e['clock']:return None
+            signs=[s for s in old[0].get('lived_affect_signs_analytic_only',[])
+                   if s.get('ref')==origin['sign_ref'] and s.get('kind')=='performed_inspect' and s.get('source_actor')==a['id']]
+            if len(signs)!=1:return None
+            # Exact same-object present access is separately checked in
+            # composition. These are only historically received cue terms.
+            terms=sorted({t.lower() for t in signs[0].get('tags',[]) if isinstance(t,str) and t})[:16]
+            if not terms:return None
+            b.update(comparison_digest=digest(r),relation_object=None,private_affect_object=None,
+                     material_investment_object=copy(obj),cue_terms=terms,
+                     not_automatic_material_revision_or_end=True)
+            return b
         pair=(len(motif_objects)==2 and not objects and not affect_objects
               and len({x['motif_ref'] for x in motif_objects})==2)
         if not pair and len(objects)+len(affect_objects)+len(motif_objects)!=1:return None
@@ -929,6 +952,11 @@ def _lived_affect_basis(owner,receipt,kind,sign=None,comparison=None,parent=None
         old=f['lived_affect']['basis']
         if old['clock']>=e['clock']:return None
         b['object_affect_constitution']=_lived_affect_object(a,f)
+        inherited=old.get('material_investment_object') or old.get('material_affect_scope')
+        if inherited:
+            # Preserve the exact material-local scope through dependent
+            # valuation; an unrelated later sign does not grant generalization.
+            b['material_affect_scope']=copy(inherited)
     return b
 
 

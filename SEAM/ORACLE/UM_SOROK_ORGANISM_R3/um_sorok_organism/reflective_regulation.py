@@ -427,6 +427,48 @@ def _historical_relation_object(history, memory, relation_ref):
             'not_current_activation_or_objective_fact':True}
 
 
+def _historical_material_investment_object(history, memory, investment_ref):
+    """An exact previously acquired material concern as object of reflection.
+
+    A retained ordinary memory of the actual formative inspection is required.
+    This is an analytic object identity, never a report of conscious access to
+    the underlying investment, its personal_meaning, or the object's true state.
+    The independently settled historical source need not be currently recruited.
+    """
+    from .material_investments import material_investment_standing
+    from .historical_new_direction import _view, _one, _occurrence
+    aid=_relation_actor(history)
+    rows=[r for r in _history_rows(history,'material_investments') if r.get('id')==investment_ref]
+    if len(rows)!=1:return None
+    r=rows[0];b=r.get('material_revision_basis',r.get('open_material_basis'))
+    if (r.get('actor')!=aid or not isinstance(b,dict)
+            or any(k in memory for k in ('received_event_memory','private_product_memory','private_motif_memory','ordinary_affect_memory'))
+            or memory.get('origin')!=[r.get('origin_event')]
+            or memory.get('experience')!=r.get('experience_ref')):return None
+    later=b.get('later_inspection');obj=r.get('material_object_ref')
+    if (not isinstance(later,dict) or later.get('operation')!='INSPECT'
+            or later.get('event_ref')!=r.get('origin_event')
+            or later.get('experience_ref')!=r.get('experience_ref')
+            or not isinstance(obj,str) or not obj):return None
+    a=_view(history)
+    path=_one([p for p in a['evidence_paths'] if p.get('event')==later['event_ref']
+               and p.get('experience_ref')==later['experience_ref']])
+    if not path:return None
+    sign=_one([s for s in path.get('lived_affect_signs_analytic_only',[]) if s.get('ref')==later.get('sign_ref')
+               and s.get('kind')=='performed_inspect' and s.get('source_actor')==aid])
+    # A generic contemporaneous memory with no personally received material
+    # cue is not automatically a memory of this material occurrence.
+    terms=memory.get('cue_terms',[])
+    if not sign or type(terms) is not list or not set(t for t in terms if isinstance(t,str))&set(sign.get('tags',[])):return None
+    # This receiving cut has the native unprojected inspection owner only.
+    # Project-origin inspection requires its own independently received reader.
+    if later.get('project_ref') is not None:return None
+    own=_occurrence(a,later['event_ref'],later['experience_ref'],'INSPECT',obj,later.get('sign_ref'))
+    if not own or own!=later or not material_investment_standing(history,r):return None
+    return {'investment_ref':r['id'],'material_object_ref':obj,'investment_digest':digest(r),
+            'origin_inspection':copy(own),'not_current_activation_or_verified_self_explanation':True}
+
+
 def _get_relation_forms(history):
     return history.get('forms',{}) if isinstance(history,dict) else history.forms
 
@@ -490,6 +532,11 @@ def _comparison_source_witness(history, aid, option, *, product_validator=None):
         from .relational_metabolism import affective_motif_object
         obj=option['affective_motif_object']
         if affective_motif_object(history,m,obj.get('motif_ref'))!=obj:return None
+    if 'material_investment_object' in option:
+        obj=option['material_investment_object']
+        if (not isinstance(obj,dict) or option.get('affect_ref') is not None
+                or any(k in option for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory','private_product_memory','ordinary_affect_memory'))
+                or _historical_material_investment_object(history,m,obj.get('investment_ref'))!=obj):return None
     ar=option.get('affect_ref');aff=None
     if ar is not None:
         matches=[a for a in _affects_at_origins(history,aid,{ref}).get(ref,[]) if a.get('id')==ar]
@@ -560,6 +607,21 @@ def offer_private_comparisons(actor,clock,location,available_operations,*,body=N
             if len(motifs)>=8:break
         if len(motifs)>=8:break
     rows+=motifs
+    material=[]
+    for q in rows:
+        if (q.get('affect_ref') is not None or any(k in q for k in ('relation_object','lived_affect_object','affective_motif_object','private_motif_memory','private_product_memory','received_event_memory','ordinary_affect_memory'))):continue
+        m=next(m for m in actor['memories'] if m['id']==q['memory_ref'])
+        for investment in actor.get('material_investments',[]):
+            if q['memory_event_ref']!=investment.get('origin_event'):continue
+            obj=_historical_material_investment_object(actor,m,investment.get('id'))
+            if not obj:continue
+            opt={**copy(q),'material_investment_object':obj}
+            basis={k:copy(v) for k,v in opt.items() if k not in ('rehearsal_id','remembered_content_hypothesis','affective_object','not_current_perception_or_accurate_memory_proof','carrier_operation','grade')}
+            opt['rehearsal_id']=stable_id('private_rehearsal_option',basis)
+            if _comparison_source_witness(actor,actor['id'],opt):material.append(opt)
+            if len(material)>=8:break
+        if len(material)>=8:break
+    rows+=material
     rows=[q for q in rows if not q.get('private_motif_memory') or q.get('affective_motif_object',{}).get('motif_ref')==q['private_motif_memory']['motif_ref']]
     return rows if len({q['memory_event_ref'] for q in rows})>=2 else []
 

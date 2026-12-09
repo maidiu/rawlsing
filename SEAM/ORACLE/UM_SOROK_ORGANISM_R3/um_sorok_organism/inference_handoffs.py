@@ -554,8 +554,8 @@ def lived_relational_instructions(task,packet,*,indexed=False):
     briefs=[]
     if future or packet.get(a):
         briefs.append(a+': LIVED_FORM_AFFECT augment {affect_name,personal_sense,course_orientation:APPROACH|WITHHOLD|NO_DIRECT_TENDENCY}. '
-            "A new valuation may arise through an actually received sign, qualified private comparison of earlier affect, relation, or motif, or an issued NONDECLARATIVE_REPRESENTATION of an earlier typed affect. "
-            "Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
+            "A new valuation may arise through an actually received sign, qualified private comparison of earlier affect, relation, motif, or a single material investment, or an issued NONDECLARATIVE_REPRESENTATION of an earlier typed affect. "
+            "Material investment valuation requires actual actor-limited private language and a distinct remembered source, and remains particular to the material object. Not a recollection of original conscious motive, new skill or an obligation to revise its object.")
     if future or packet.get(b):
         rows=packet.get(b,[])
         if future or any(q.get("kind")=="ACQUIRE_RELATIONAL_MOTIF" for q in rows if type(q) is dict):
@@ -604,14 +604,14 @@ def private_comparison_instructions(task,packet):
             "private_rehearsal_id, private_rehearsal_companion_id and either private_rehearsal_content (legacy construction) "
             "or private_rehearsal_realization ACTOR_LIMITED_SELF_LANGUAGE with no content (actual later private expression). ")
     policy=('Optional actor policy.private_comparison={primary:<selector>,companion:<selector>,meaning:<new private meaning>}; '
-            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF,'
+            'each selector {object_kind:ORDINARY_MEMORY|ACTIVITY_AFFECT|RELATION|LIVED_AFFECT|AFFECTIVE_MOTIF|MATERIAL_INVESTMENT,'
             'memory_ref?,memory_event_ref?,object_match?}. Object_match for ACTIVITY_AFFECT is exact affect ref; '
-            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref. '
+            'RELATION uses source_form_ref/relation_ref/target_form_ref; LIVED_AFFECT uses form_ref; AFFECTIVE_MOTIF uses motif_ref; MATERIAL_INVESTMENT uses investment_ref/material_object_ref. '
             'Use only actual source identities or bounded kind selectors; each must match exactly one fresh offered row. '
             'Do not combine with private_rehearsal. No pair or ambiguous match falls through to ordinary conditional selection. ')
     return ("\nACTUAL PRIVATE COMPARISON — "+(policy if future else native)+
             "Two distinct personally accessible historical occurrences, never two variants of one memory or another actor's recollection. "
-            "New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
+            "A material_investment_object is a qualified historical concern, not direct conscious knowledge; its remembered content is distinct from the analytic investment. New comparison meaning is fallible, not an assertion of past awareness or objective truth. "
             "No public utterance, motive transparency, compulsory revision, borrowed practical means or extra call.")
 
 def private_reconstitution_instructions(task,packet,*,indexed=False):

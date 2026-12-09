@@ -388,6 +388,11 @@ def compose(constitution,access,limit=50):
         from .historical_formation import historical_form_standing
         if not historical_form_standing(constitution,f):return False
         formation=f.get('historical_formation') or {}
+        affect_basis=(f.get('lived_affect') or {}).get('basis',{})
+        material_affect=affect_basis.get('material_investment_object') or affect_basis.get('material_affect_scope')
+        if material_affect is not None and not any(
+                c.get('kind')=='material_object_present' and c.get('material_object_ref')==material_affect['material_object_ref']
+                for c in access.cues):return False
         changed=formation.get('changed_encounter_basis')
         if changed is not None and not any(c.get('kind')=='material_object_present' and c.get('material_object_ref')==changed['object_ref'] for c in access.cues):return False
         from .historical_relational_formation import relational_basis_available
@@ -526,6 +531,10 @@ def compose(constitution,access,limit=50):
                    if 'affective_motif_object' in aff['basis'] else {}),
                 **({'affective_motif_objects':copy(aff['basis']['affective_motif_objects'])}
                    if 'affective_motif_objects' in aff['basis'] else {}),
+                **({'material_investment_object':copy(aff['basis']['material_investment_object'])}
+                   if 'material_investment_object' in aff['basis'] else {}),
+                **({'material_affect_scope':copy(aff['basis']['material_affect_scope'])}
+                   if 'material_affect_scope' in aff['basis'] else {}),
                 'not_public_self_knowledge':True,'grade':GRADE})
     from .historical_formation import inhabited_aggregate_context
     for fid,f in active.items():
