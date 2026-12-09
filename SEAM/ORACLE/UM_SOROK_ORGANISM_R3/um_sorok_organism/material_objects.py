@@ -686,6 +686,9 @@ def ordinary_product_alternatives(world,actor,access,option):
     return out[:24]
 
 
+OPEN_EXPLORATION_POLICY='ACTUAL_ACTOR_LOCAL_NONDESTRUCTIVE_EXPLORATION'
+
+
 def _ordinary_contract(world,obj):
     """An optional physical object constitution, independent of the visitor.
 
@@ -695,7 +698,7 @@ def _ordinary_contract(world,obj):
     """
     c=obj.get('ordinary_handling')
     if c is None:return None
-    if (type(c) is not dict or set(c) not in ({'source_ref','initial','faces','participants','destinations'}, {'source_ref','initial','faces','participants','destinations','marking'})
+    if (type(c) is not dict or set(c)-{'marking','handling_policy'}!={'source_ref','initial','faces','participants','destinations'}
             or (obj.get('kind')!='ORDINARY_MATERIAL_OBJECT' and not (obj.get('kind')=='WORKED_MATERIAL_ARTIFACT' and 'ordinary_product_origin' in obj)) or obj.get('grade')!=GRADE
             or type(obj.get('owner')) is not str or 'custody_history' in obj
             or 'surface_features' in obj or type(c['source_ref']) is not str or not c['source_ref']
@@ -706,6 +709,10 @@ def _ordinary_contract(world,obj):
         vals=c[key]
         if any(type(x) is not str or not x for x in vals) or len(vals)!=len(set(vals)):
             raise ValueError('INVALID_ORDINARY_OBJECT_CONTRACT')
+    if 'handling_policy' in c and (c['handling_policy']!=OPEN_EXPLORATION_POLICY or c['participants']
+            or 'marking' in c or obj.get('kind')!='ORDINARY_MATERIAL_OBJECT'
+            or len(c['destinations'])!=1):
+        raise ValueError('INVALID_OPEN_EXPLORATION_CONTRACT')
     _marking_contract(c)
     for face in c['faces']:_surface_features(face)
     if len({digest(face) for face in c['faces']})!=len(c['faces']):
@@ -719,6 +726,14 @@ def _ordinary_contract(world,obj):
             or type(start['face']) is not int or not 0<=start['face']<len(c['faces'])):
         raise ValueError('INVALID_ORDINARY_OBJECT_INITIAL_STATE')
     return c
+
+
+def _ordinary_member(world,c,participant,operation,kind='ACTOR'):
+    if c.get('handling_policy')!=OPEN_EXPLORATION_POLICY:return participant in c['participants']
+    # Open does not authorize a visitor, removal, marking, ownership or
+    # any future person before actual world entrance.
+    return (kind=='ACTOR' and participant in world.get('positions',{})
+            and operation in ('TURN_OBJECT','PLACE_OBJECT'))
 
 
 def _ordinary_next(world,c,prior,operation,target):
@@ -764,7 +779,7 @@ def ordinary_object_state(world,obj):
         ident=row['id'];body={k:v for k,v in row.items() if k!='id'}
         if (type(row['clock']) is not int or not clock<row['clock']<=world['clock'] or ident in seen
                 or ident!=stable_id('ordinary_object_act',body) or row['object_ref']!=obj['id']
-                or row['contract_digest']!=digest(c) or row['participant'] not in c['participants']
+                or row['contract_digest']!=digest(c) or not _ordinary_member(world,c,row['participant'],row['operation'],row['participant_kind'])
                 or not use_authorized(world,obj,row['participant'],through=row['clock']-1)
                 or row['before']!=prior or row['operation'] not in ORDINARY_OBJECT_ACTIONS
                 or not _mark_authorized(c,row['participant'],row['operation'])
@@ -906,7 +921,7 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
     state=ordinary_object_state(world,obj)
     from .material_succession import use_authorized
     if (state['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return []
+            or not _ordinary_member(world,c,participant,'TURN_OBJECT') or not use_authorized(world,obj,participant)):return []
     options=[('TURN_OBJECT',None)]+[('PLACE_OBJECT',x) for x in _ordinary_surfaces(world,location)
             if x!=state['surface'] and ordinary_surface_room(world,location,x,obj['id'])]+[('CARRY_OBJECT',x) for x in c['destinations']
             if x!=location and x in known_sites and ordinary_surface_room(world,x,_ordinary_surfaces(world,x)[0],obj['id'])]
@@ -1039,7 +1054,7 @@ def settle_ordinary_object(world,participant,kind,location,operation,object_ref,
     prior=ordinary_object_state(world,obj)
     from .material_succession import use_authorized
     if (prior['location']!=location or obj.get('visible') is not True
-            or participant not in c['participants'] or not use_authorized(world,obj,participant)):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
+            or not _ordinary_member(world,c,participant,operation,kind) or not use_authorized(world,obj,participant)):return blocked('ORDINARY_OBJECT_USE_NOT_AVAILABLE')
     if kind=='ACTOR':
         if world.get('positions',{}).get(participant)!=location or human_event_ref is not None:
             raise ValueError('INVALID_ORDINARY_OBJECT_ACTOR')

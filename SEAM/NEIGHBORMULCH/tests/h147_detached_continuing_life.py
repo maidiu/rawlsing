@@ -16,6 +16,7 @@ from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.types import newborn
 from um_sorok_organism.historical_parent_bridge import BIRTH_BODY_MODEL_POLICY,BIRTH_CARE_MODEL_POLICY
 from um_sorok_organism.ordinary_mobility import _authority
+from um_sorok_organism.material_objects import OPEN_EXPLORATION_POLICY,ordinary_object_state
 from um_sorok_organism.ordinary_life import read_actor_lived_course,gestational_course
 from um_sorok_organism.ordinary_occasions import drop_in_ref,personally_lived_drop_in_participation
 from um_sorok_organism.semantics import HeuristicSemanticProvider,CallbackLLMProvider,ValidatingSemanticService
@@ -61,6 +62,8 @@ class ContinuingLife(unittest.TestCase):
             db=Path(d)/'life';r=ConstitutiveRuntime(str(db),semantic=svc)
             try:
                 s=public_setting()
+                handling=s['ordinary_objects']['tile']['ordinary_handling']
+                handling.update(participants=[],handling_policy=OPEN_EXPLORATION_POLICY)
                 s['ordinary_route_network']['edges'].append({'id':'nurse-to-garden',
                     'origin':'workshop','destination':'garden','first_clock':0,'last_clock':20,'modes':['ACTOR']})
                 r.initialize_antecedent_adult('mother','Mother',packet('mother'),
@@ -115,6 +118,13 @@ class ContinuingLife(unittest.TestCase):
                 w=r.ledger.world()[1];a=r.ledger.actor('nadia')[1]
                 current=next(q for q in a['possible_ends'] if q['id']==end['id'])
                 self.assertTrue(current['trial_history']);self.assertFalse(a['projects'])
+                stage['trial']=False
+                self.assertEqual(r.step('nadia',requested_action='PRACTICE')['status'],'PERFORMED')
+                self.assertEqual(r.step('nadia',requested_action='TURN_OBJECT',object_ref='tile')['status'],'PERFORMED')
+                w=r.ledger.world()[1];a=r.ledger.actor('nadia')[1]
+                tile=w['material_objects']['tile']
+                self.assertEqual(ordinary_object_state(w,tile)['face'],0)
+                self.assertEqual([q['participant'] for q in tile['ordinary_handling_history']],['father','nadia'])
                 self.assertEqual(len(personally_lived_drop_in_participation(w,a,'garden_practice')),1)
                 timeline=read_actor_lived_course(r.ledger,'nadia',0,w['clock'])['timeline']
                 self.assertEqual(timeline[0],{'kind':'NOT_YET_AN_ACTOR','start_clock':0,'end_clock':6})
