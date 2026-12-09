@@ -38,12 +38,16 @@ class JoinedCulturalFormation(unittest.TestCase):
         try:
             r.ledger.initialize(habitat(),[adult(a,a.upper()) for a in ('a','b','c')])
             r.background(4)
-            r.step('a',requested_action='SING',object_ref=drop_in_ref('evening')) if prior else r.step('a',requested_action='WAIT')
+            # Both histories contain actual SING and enable the same later
+            # actor-selected focal operation. Only one is a settled cultural
+            # participation, not a mere personal vocal practice.
+            x=r.step('a',requested_action='SING',object_ref=drop_in_ref('evening') if prior else None)
+            self.assertEqual(x['status'],'PERFORMED')
+            from um_sorok_organism.ordinary_occasions import personally_lived_drop_in_participation
+            self.assertEqual(bool(personally_lived_drop_in_participation(
+                r.ledger.world()[1],r.ledger.actor('a')[1],'evening')),prior)
             stage.update(action='SING',notice=True)
-            # Match the actual focal operation across all histories. A
-            # no-prior actor has not necessarily recruited SING spontaneously;
-            # the injected focal act is not proof of actor-selected motivation.
-            self.assertEqual(r.step('a',requested_action='SING')['status'],'PERFORMED')
+            self.assertEqual(r.step('a')['status'],'PERFORMED')
             stage['notice']=False
             self.assertEqual(bool(issued),prior)
             actor=r.ledger.actor('a')[1]

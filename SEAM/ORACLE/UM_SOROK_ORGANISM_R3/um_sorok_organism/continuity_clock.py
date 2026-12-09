@@ -771,7 +771,7 @@ def qualify_notice_context_requirements(rows):
         if kind=='BODY_AND_STRUCTURAL_GATE' and q['operation'] not in ACTIONS:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_OPERATION')
         if kind=='CURRENT_SITE_RESOURCE' and (q['resource'] not in ('food','stock')
-                or any(type(q[k]) not in (int,float) or not math.isfinite(q[k]) or not 0<=q[k]<=1000000
+                or any(type(q[k]) not in (int,float) or not 0<=q[k]<=1000000 or not math.isfinite(q[k])
                        for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_RESOURCE_RANGE')
         if kind=='CURRENT_INSTITUTIONAL_PHASE' and q['phase'] not in STATES:
@@ -853,7 +853,7 @@ def resolve_notice_context(world,actors,location,requirements):
                             'not_full_action_qualification':True}
         elif kind=='CURRENT_SITE_RESOURCE':
             value=world['sites'][location].get(q['resource'])
-            if value is not None and (type(value) not in (int,float) or not math.isfinite(value) or value<0):
+            if value is not None and (type(value) not in (int,float) or not 0<=value<=1000000 or not math.isfinite(value)):
                 raise ValueError('CONTINGENT_CONTEXT_CORRUPT_MATERIAL_RESOURCE')
             if value is not None and q['minimum']<=value<=q['maximum']:
                 basis={'site':location,'resource':q['resource'],'quantity':value,
@@ -874,6 +874,7 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='CURRENT_ROUTE_EDGE':
             net=_network(world)
             if net is not None and q['destination_ref'] in world['sites'] and q['destination_ref']!=location:
+                lifecycle_history(world)
                 allowed,edge=route_available(world,location,q['destination_ref'],q['mode'],now)
                 if allowed and edge is not None and edge['id']==q['route_ref']:
                     # Only the named objective edge, not a particular person's
