@@ -478,10 +478,10 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
         witness['selected_offer_option_ref']=trial['selected_offer_option_ref']
     if trial.get('selected_occasion_option_ref') is not None:
         selected=experience.get('own_practical_selection') or {}
-        course=selected.get('selected_ordinary_occasion_course') or {}
+        occasion_course=selected.get('selected_ordinary_occasion_course') or {}
         if (selected.get('option_id')!=trial['selected_occasion_option_ref']
                 or selected.get('world_request')!=trial.get('selected_occasion_world_request')
-                or course.get('occasion_terms')!=trial.get('selected_occasion_terms')):
+                or occasion_course.get('occasion_terms')!=trial.get('selected_occasion_terms')):
             raise ValueError('POSSIBLE_END_TRIAL_ORDINARY_OFFER_NOT_SELECTED')
         witness.update(selected_occasion_option_ref=trial['selected_occasion_option_ref'],
                        selected_occasion_world_request=copy(trial['selected_occasion_world_request']),
