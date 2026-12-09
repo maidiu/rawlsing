@@ -94,8 +94,19 @@ class HistoricalElectionCourt(unittest.TestCase):
                     owner=ModernDevelopmentOwner(rt,"mother",root/"owner.sqlite",sourcefree_attested=True,
                                                   period_catalog={"baseline":baseline})
                     before=owner.snapshot();self.assertTrue(supports_course_election(rt))
-                    self.assertEqual(owner.context()["native_course_election_max_span"],30)
-                    pol={"course_election":[] if mode=="abstain" else [SELECTOR],"actions":[{"action":"WAIT"}],
+                    ctx=owner.context();self.assertEqual(ctx["native_course_election_max_span"],30)
+                    named=dict(SELECTOR,source_ref=option["option"]["source_ref"])
+                    from modern_generation_port_r28 import bind_checkpoint_course_sources
+                    def source_response(selector,actor="mother"):
+                        return {"prospective":[{"circumstances":{"policies":{actor:{"course_election":[selector]}}}}]}
+                    req={"context":ctx}
+                    self.assertEqual(bind_checkpoint_course_sources(req,source_response(named),owner),1)
+                    for bad in (dict(named,source_ref="forged"),dict(named,project_ref="other"),dict(named,operation="REST"),dict(named,location="elsewhere")):
+                        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_SOURCE_NOT_ISSUED"):
+                            bind_checkpoint_course_sources(req,source_response(bad),owner)
+                    with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_SOURCE_NOT_ISSUED"):
+                        bind_checkpoint_course_sources(req,source_response(named,"father"),owner)
+                    pol={"course_election":[] if mode=="abstain" else [named],"actions":[{"action":"WAIT"}],
                          "formation":{"base":"NONE","rules":[]}}
                     proposal=EventProposal("ordinary",before.clock+3,"CONTINUE_ACTOR_LIFE",(owner.source_ref,),("mother",),
                                           {"policies":{"mother":pol},"period_ref":"baseline"},{"mode":"ACTUAL","span":2})
@@ -130,6 +141,7 @@ class HistoricalElectionCourt(unittest.TestCase):
                         batch=generation.bootstrap()
                         row=batch["records"][0];objective=row["objective"];consequences=row["consequences"]
                         self.assertEqual(len(batch["records"]),3)
+                        self.assertEqual(owner.checkpoint_receipts()[0]["prospective_course_source_count"],1)
                         generation.finish();generation.terminal_handoff()
                         self.assertTrue(generation.engine.verify());self.assertEqual(calls,["BOOTSTRAP","TERMINAL"])
                     else:

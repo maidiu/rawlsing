@@ -2794,6 +2794,49 @@ def bind_checkpoint_relational_sources(request,response,owner,actor_cache=None):
     return len(qualified)
 
 
+def bind_checkpoint_course_sources(request,response,owner,actor_cache=None):
+    """Exact named acquired source at issuance; future election remains conditional.
+    Reuse the full existing actor project domain and the native world registry,
+    rather than another indexed schedule or a speculative future option ID.
+    """
+    needs={}
+    for event in response.get("prospective") or []:
+        for aid,pol in event["circumstances"].get("policies",{}).items():
+            for m in pol.get("course_election",[]):
+                if "source_ref" in m:needs.setdefault(aid,[]).append(m)
+    if not needs:return 0
+    from um_sorok_organism.routine_sources import LIVED_CLASS
+    contexts=request["context"]["actor_contexts"]
+    actor_cache={} if actor_cache is None else actor_cache
+    _,world=owner.rt.ledger.world(owner.rt.world_id)
+    require(world["clock"]==request["context"]["clock"],"GEN_COURSE_SOURCE_CUT_MOVED")
+    qualified=set()
+    for aid,selectors in needs.items():
+        require(aid in contexts,"GEN_COURSE_SOURCE_ACTOR")
+        if aid not in actor_cache:actor_cache[aid]=owner.rt.ledger.actor(aid)[1]
+        projects=actor_cache[aid].get("projects",[])
+        index=contexts[aid]["exact_analytic_domain_index"]["projects"]
+        require(index["count"]==len(projects) and index["digest"]==digest(projects)
+                and contexts[aid]["projects"]==projects,"GEN_COURSE_SOURCE_PROJECT_DOMAIN_MOVED")
+        for m in selectors:
+            ref=m["source_ref"];src=world.get("routine_source_registry",{}).get(ref,{})
+            hits=[(p,row) for p in projects for row in p.get("recurrent_routines",[]) if row.get("id")==ref]
+            require(len(hits)==1 and src.get("id")==ref and src.get("actor")==aid
+                    and src.get("evidence_class")==LIVED_CLASS,"GEN_COURSE_SOURCE_NOT_ISSUED")
+            project,row=hits[0];process=src.get("process",{})
+            require(project["id"]==row.get("project_ref")==m["project_ref"]==process.get("routine_project_ref")
+                    and row.get("actor")==aid and row.get("operation")==m["operation"]==src.get("operation")
+                    and row.get("location")==src.get("location")==process.get("location")
+                    and row.get("through_clock")==src.get("through_clock")
+                    and row.get("basis",{}).get("admission_event_ref")==src.get("admission_event_ref")
+                    and row.get("revisions",[])==src.get("revisions",[])
+                    and ("location" not in m or m["location"]==src.get("location"))
+                    and ("kind" not in m or m["kind"]==src.get("kind")),
+                    "GEN_COURSE_SOURCE_NOT_ISSUED")
+            qualified.add((aid,ref))
+    return len(qualified)
+
+
 class CheckpointProvider:
     """One provider call per inherited checkpoint; bind impressions to actuality.
 
@@ -2829,6 +2872,8 @@ class CheckpointProvider:
             rec["prospective_expectation_source_count"]=bind_checkpoint_expectation_sources(request,response,self.owner,actor_cache)
             count=bind_checkpoint_relational_sources(request,response,self.owner,actor_cache)
             if count:rec["prospective_relational_source_count"]=count
+            count=bind_checkpoint_course_sources(request,response,self.owner,actor_cache)
+            if count:rec["prospective_course_source_count"]=count
             rec["outcome"]="RETURNED"
             return response
         except BaseException as exc:

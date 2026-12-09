@@ -1104,6 +1104,10 @@ course_election:[{scope:"RELEASE"|"ORDINARY_COMPANY"|"ORDINARY_OWN",project_ref,
 operation,source_ref?,location?,kind?},...] (0..8 distinct exact selectors).
 This nominates an already acquired own routine as a conditional prospective
 course, not its future option ID, dose, counterpart consent or performance.
+An explicit source_ref must identify an already issued own recurrent_routines
+row of the named project in context.actor_contexts; the native registry must
+agree. Omit source_ref for conditional future acquisition or generality;
+never invent a future source ID. Standing does not prove later availability.
 [] explicitly abstains. Missing or ambiguous fresh offers do not elect.
 The native owner settles the actual material time, support and consequences.
 Never supply election fields to a live beat, birth surface or unsupported owner. Family conditional surfaces ONLY from the explicit
