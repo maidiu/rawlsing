@@ -1,0 +1,38 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R43_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "5c675b1ca3d53522e7c0edeb03e5b0b20041910f",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R42/REPLAY.json",
+    "archive_sha256": "fd4afe0041a1f07d067d586a8b96cb283623686946e232e5f27fad920314b2f8"
+  },
+  "input": {
+    "bytes": 776646,
+    "sha256": "d6a55596f075515e470ad366a9adcdca6ad4e9459f445d89b740ea7cdae4aaa8",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R43/R43_REPLAY.part000",
+        "bytes": 600000,
+        "sha256": "fb5ffe699e110be5782c6edd9966890f4487cd3311272ab6ae5b04452b49c02d",
+        "git_blob": "6e7b83f612aa473d9c89576fdfc132e43e62af69"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R43/R43_REPLAY.part001",
+        "bytes": 176646,
+        "sha256": "8d497f66537790554157783beb7e5bbd82981d5e809dec428eb05e31520fdd54",
+        "git_blob": "c2b099a7ae82f937cd5fda1b7bd534bcf126eaec"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R42 predecessor and all replay inputs.",
+    "python -B E/apply_nahag_r2_r43_prepared.py B E/R43_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "9cfcc1faa478991c01ba824f52ca40d15a5fe3cfdfd6b04d1e76a6bd517898a4",
+    "manifest_sha256": "8ba48a848463f958732a9d06fbd41885485eda6718db914fab3ed816a28b40a3",
+    "db_sha256": "1d5dcef67ef3f325af434d1a5e4e92cd20d790efeb2f051f3d0d3ce5841b67b6",
+    "bytes": 204168476,
+    "payloads": 1335
+  },
+  "qualification": "26 controlled C90 trajectory executions across normal/-O; attributed B/HA/HB exact scoped evidence; 39 conserving native successor versions; two exact builds; no owner, independent common or protected grade promotion."
+}
