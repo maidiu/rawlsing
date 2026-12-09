@@ -56,6 +56,33 @@ class HistoricalElectionCourt(unittest.TestCase):
             policy_check({"course_election":[dict(SELECTOR,received_course_match={
                 "status":"ELECTED_BUT_WITHHELD","material_delivery":"NONE_DELIVERED"})]})
 
+    def test_latest_received_period_not_latest_matching_outcome(self):
+        q={"actor":"mother","option_id":"fresh","source_ref":"s","project_ref":"own-meals",
+           "operation":"EAT","start_clock":20,"days":2}
+        def receipt(ref,start,actual,inspected):
+            return {"statement_cue_ref":"cue"+ref,"statement_event_ref":"event"+ref,
+                    "statement_experience_ref":"exp"+ref,"statement_participation_ref":"part"+ref,
+                    "inspected_at_clock":inspected,"not_current_perception_or_motive":True,
+                    "course":{"source_ref":"s","operation":"EAT","status":"ELECTED_AND_ALLOCATED",
+                              "start_clock":start,"end_clock":start+2,"elected_course_ref":ref,
+                              "own_material_delivery":{"requested_food_units":2,"consumed_food_units":actual}}}
+        old=receipt("old",2,0,18);new=receipt("new",10,2,13)
+        row={"scope":"ORDINARY_OWN","option":q,"own_received_course_history":[new,old]}
+        p={"actor":{"id":"mother"},"clock":20,"days":2,"options":[row]}
+        def match(**fields):
+            return bind_course_election("mother",p,[dict(SELECTOR,received_course_match={
+                "status":"ELECTED_AND_ALLOCATED",**fields})])
+        self.assertEqual(match(material_delivery="NONE_DELIVERED"),["fresh"])
+        self.assertEqual(match(material_delivery="NONE_DELIVERED",recency="LATEST_SETTLED_RECEIVED"),[])
+        self.assertEqual(match(material_delivery="FULL_DELIVERY",recency="LATEST_SETTLED_RECEIVED"),["fresh"])
+        self.assertEqual(match(elected_course_ref="old"),["fresh"])
+        row["own_received_course_history"].append(deepcopy(new))
+        self.assertEqual(match(recency="LATEST_SETTLED_RECEIVED"),[])
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIVED_RECENCY"):
+            match(recency="latest_world")
+        row["own_received_course_history"]=[old]
+        self.assertEqual(match(material_delivery="NONE_DELIVERED",recency="LATEST_SETTLED_RECEIVED"),["fresh"])
+
     def test_actual_received_meal_delivery_conditions_later_election(self):
         if not supports_course_election(ConstitutiveRuntime):
             self.skipTest("exact native C56 owner required")
@@ -116,7 +143,22 @@ class HistoricalElectionCourt(unittest.TestCase):
                     phase="later";result=rt.background(2,[],electing_actor_ids=["mother"])
                     settle,=result["prospective_course_material_settlements"];later,=settle["outcomes"]
                     self.assertEqual(later["status"],"ELECTED_AND_ALLOCATED" if inspect else "NOT_ELECTED")
-                    self.assertEqual(len(seen),1);self.assertTrue(rt.verify()["valid"])
+                    self.assertEqual(len(seen),1)
+                    if inspect:
+                        # A later actual period changes the archive but not
+                        # the actor's received history before another inquiry.
+                        latest=deepcopy(selector);latest["received_course_match"]["recency"]="LATEST_SETTLED_RECEIVED"
+                        p=packet();q,=p["options"]
+                        self.assertEqual(bind_course_election("mother",p,[latest]),[q["option"]["option_id"]])
+                        old_ref=q["own_received_course_history"][-1]["course"]["elected_course_ref"]
+                        phase="inspect";self.assertEqual(rt.step("mother")["attempt"],"INSPECT")
+                        p=packet();q,=p["options"]
+                        self.assertEqual(len(q["own_received_course_history"]),2)
+                        self.assertEqual(bind_course_election("mother",p,[latest]),
+                            [q["option"]["option_id"]] if stock==0 else [])
+                        old=deepcopy(selector);old["received_course_match"]["elected_course_ref"]=old_ref
+                        self.assertEqual(bind_course_election("mother",p,[old]),[q["option"]["option_id"]])
+                    self.assertTrue(rt.verify()["valid"])
                 finally:rt.close()
 
     def test_whole_response_preflight_refuses_later_unsupported_election(self):

@@ -909,9 +909,11 @@ def course_election_check(rows):
                 and all(text(v,512) for k,v in row.items() if k!="received_course_match"),"GEN_COURSE_ELECTION_SELECTOR")
         if "received_course_match" in row:
             m=row["received_course_match"]
-            require(exact_keys(m,("status",),("statement_event_ref","elected_course_ref","material_delivery"))
+            require(exact_keys(m,("status",),("statement_event_ref","elected_course_ref","material_delivery","recency"))
                     and m["status"] in ("ELECTED_AND_ALLOCATED","ELECTED_BUT_WITHHELD")
                     and all(text(v,512) for v in m.values()),"GEN_COURSE_RECEIVED_MATCH")
+            if "recency" in m:
+                require(m["recency"]=="LATEST_SETTLED_RECEIVED","GEN_COURSE_RECEIVED_RECENCY")
             if "material_delivery" in m:
                 require(m["status"]=="ELECTED_AND_ALLOCATED" and row["operation"] in COURSE_DELIVERY_FIELDS
                         and m["material_delivery"] in COURSE_DELIVERY_STATES,"GEN_COURSE_RECEIVED_DELIVERY_SELECTOR")
@@ -946,7 +948,7 @@ def bind_course_election(actor,packet,selectors):
             if m is None:return True
             q=row["option"];history=row.get("own_received_course_history",[])
             require(type(history) is list,"GEN_COURSE_RECEIVED_HISTORY")
-            hits=[]
+            qualified=[]
             for receipt in history:
                 require(type(receipt) is dict and type(receipt.get("course")) is dict
                         and receipt.get("not_current_perception_or_motive") is True
@@ -957,6 +959,18 @@ def bind_course_election(actor,packet,selectors):
                         and type(c.get("start_clock")) is int and type(c.get("end_clock")) is int
                         and 0<=c["start_clock"]<c["end_clock"]<=receipt["inspected_at_clock"]<=clock
                         and text(c.get("elected_course_ref"),512),"GEN_COURSE_RECEIVED_HISTORY")
+                qualified.append(receipt)
+            if m.get("recency")=="LATEST_SETTLED_RECEIVED":
+                # Recency is relative to the personally received source-local
+                # history, not all actual settlements or the newest matching
+                # outcome. Do not break ties or silently erase prior history.
+                if not qualified:return False
+                last=max(r["course"]["end_clock"] for r in qualified)
+                qualified=[r for r in qualified if r["course"]["end_clock"]==last]
+                if len(qualified)!=1:return False
+            hits=[]
+            for receipt in qualified:
+                c=receipt["course"]
                 if (c.get("status")==m["status"]
                         and ("statement_event_ref" not in m or receipt["statement_event_ref"]==m["statement_event_ref"])
                         and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])
