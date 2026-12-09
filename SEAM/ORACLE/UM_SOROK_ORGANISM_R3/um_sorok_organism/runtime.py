@@ -56,7 +56,7 @@ from .practical_powers import retain_exercised_power, possible_repair_technique
 from .historical_symbolic_means import symbolic_formation_sources
 from .practical_inquiry import retain_personal_notice_exposure
 from .material_investments import (
-    retain_personal_object_encounter, possible_object_investments)
+    retain_personal_object_encounter, possible_object_investments, freeze_open_material_exercise, possible_open_material_revisions)
 from .historical_new_direction import possible_independent_directions
 from .unintended_goods import (possible_unintended_goods, qualify_incidental_object_takeup,
                                possible_cross_object_significance)
@@ -1071,6 +1071,10 @@ class ConstitutiveRuntime:
                            selected_alternative.get('origin_orientation_ref')
                            if selected_alternative else None),
                        'material_object_not_automatically_owned_by_actor':True}
+            if (selected_alternative and proposed.get('practical_option_id')==selected_alternative['option_id']
+                    and trial_choice is None and not selected_refs and requesting_actor is None):
+                b=freeze_open_material_exercise(actor,selected_alternative,e.location,world['clock'])
+                if b:practical['selected_open_material_exercise_analytic_only']=b
             if action in TITLE_OPERATIONS:
                 practical['selected_title_course']={k:copy(selected_alternative[k])
                     for k in ('option_id','binding_status','qualified_own_source_cue_ref','offered_price')
@@ -1730,6 +1734,8 @@ class ConstitutiveRuntime:
                         (actor_attempt.practical_selection['private_rehearsal']['option'],actor_attempt.practical_selection['private_rehearsal']['companion'])]}
                    if personally_done and actor_attempt is not None and actor_attempt.practical_selection.get('private_rehearsal',{}).get('companion') else {}),
                 **({'selected_cultural_inquiry_analytic_only':cultural_use} if cultural_use else {}),
+                **({'selected_open_material_exercise_analytic_only':copy(experience['own_practical_selection']['selected_open_material_exercise_analytic_only'])}
+                   if (experience.get('own_practical_selection') or {}).get('selected_open_material_exercise_analytic_only') else {}),
                 **({'selected_historical_object_invitation_analytic_only':copy(
                     experience['own_practical_selection']['selected_historical_object_invitation'])}
                    if (experience.get('own_practical_selection') or {}).get('selected_historical_object_invitation') else {}),
@@ -2068,6 +2074,8 @@ class ConstitutiveRuntime:
                 'historically_proposed_functional':copy(functional_genesis),
                 'historically_possible_functional_revisions':copy(
                     possible_functional_revisions(actors[aid],experience,objective_ref)),
+                **({'historically_possible_open_material_revisions':material_revisions}
+                   if (material_revisions:=possible_open_material_revisions(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_open_material_meanings':open_material_meanings}
                    if (open_material_meanings:=possible_open_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_reciprocal_material_meanings':reciprocal_meanings}
