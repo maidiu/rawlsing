@@ -124,7 +124,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
             if not ordinary_vocal_ground:continue
         open_bindings=[]
         course=end.get('ordinary_course_end_basis')
-        course_ground=bool(course and course['location']==access.location and course['origin_clock']<constitution.clock)
+        course_ground=bool(course and course['location']==access.location and course['origin_clock']<=constitution.clock)
         if course is not None and not course_ground:continue
         if course_ground:bridge=None
         if source_object is not None:

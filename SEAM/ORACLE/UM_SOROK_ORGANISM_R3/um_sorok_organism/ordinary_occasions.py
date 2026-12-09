@@ -11,6 +11,7 @@ FLEX_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R2_FLEXIBLE_WINDOW'
 DROP_IN_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R3_DROP_IN'
 DROP_IN_SERIES_POLICY='SOURCEFREE_ORDINARY_OCCASIONS_R4_DROP_IN_SERIES'
 DROP_IN_POLICIES=frozenset((DROP_IN_POLICY,DROP_IN_SERIES_POLICY))
+OPEN_ROSTER_POLICY='ACTUAL_WORLD_ENTRANTS_NOT_PRENAMED'
 DROP_IN_PREFIX='ordinary-drop-in:'
 WINDOW_PREFIX='ordinary-window:'
 COUNTER_PREFIX='ordinary-counter:'
@@ -26,7 +27,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -35,6 +36,9 @@ def charters(world):
             or not 1<=p['places']<=32 or type(p['start']) is not int or type(p['end']) is not int
             or not 1<=p['start']<p['end']<=1000000
             or ('public_notice_ref' in p and (p['policy'] not in ({FLEX_POLICY}|DROP_IN_POLICIES) or type(p['public_notice_ref']) is not str or not p['public_notice_ref']))):raise ValueError('OCCASION_INVALID_CHARTER')
+        if 'eligibility_policy' in p and (p['policy'] not in DROP_IN_POLICIES
+                or p['eligibility_policy']!=OPEN_ROSTER_POLICY or p['participants']):
+            raise ValueError('OCCASION_INVALID_OPEN_ROSTER')
         if p['policy'] in DROP_IN_POLICIES and not p.get('public_notice_ref'):
             raise ValueError('OCCASION_DROP_IN_REQUIRES_PUBLIC_TERMS')
         if p['policy']==DROP_IN_SERIES_POLICY:
@@ -64,6 +68,7 @@ def occasion_terms(row,start=None,end=None):
             **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
             **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
                if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
+            **({'eligibility_policy':OPEN_ROSTER_POLICY} if row.get('eligibility_policy')==OPEN_ROSTER_POLICY else {}),
             **({'series_interval':row['series_interval'],'series_occurrences':row['series_occurrences'],
                 'series_first_start':row.get('series_first_start',row['start']),
                 'series_first_end':row.get('series_first_end',row['end'])}
@@ -160,6 +165,13 @@ def drop_in_publication(world,p,clock):
             or type(start) is not int or not 0<=start<=clock
             or (end is not None and (type(end) is not int or end<start))):return None
     return n
+
+
+def _drop_in_eligible_member(world,p,a):
+    # Open institutions admit actual world entrants, never speculative unborn
+    # IDs. Location, bodily and structural authorization remain separate.
+    return (type(a) is str and a in world['positions'] and
+            (p.get('eligibility_policy')==OPEN_ROSTER_POLICY or a in p['participants']))
 
 
 def _drop_in_receipt(world,p,t,a,ref,publication):
@@ -298,7 +310,7 @@ def history(world,*,allow_due=False):
         elif p['policy'] in DROP_IN_POLICIES:
             bounds=drop_in_window(p,ref)
             if (op!=p['activity'] or bounds is None or other is not None
-                    or a not in p['participants'] or not bounds[0]<t<=bounds[1]
+                    or not _drop_in_eligible_member(world,p,a) or not bounds[0]<t<=bounds[1]
                     or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
                 raise ValueError('OCCASION_INVALID_DROP_IN_ACTIVITY')
             obj=ref;target=None
@@ -390,7 +402,7 @@ def settle_action(world,actors,attempt,loc):
     inspected=None
     p=drop_in_program(ps,ref)
     if p is not None:
-        if (op!=p['activity'] or other is not None or a not in p['participants'] or loc!=p['site']
+        if (op!=p['activity'] or other is not None or not _drop_in_eligible_member(world,p,a) or loc!=p['site']
                 or world['positions'].get(a)!=loc or active_drop_in_ref(p,now)!=ref
                 or a in acts.get(ref,{}) or len(acts.get(ref,{}))>=p['places']):
             return blocked('OCCASION_DROP_IN_UNAVAILABLE')
@@ -639,6 +651,70 @@ def personally_lived_drop_in_participation(world,actor,program_ref):
         basis['id']=stable_id('personally_lived_drop_in_participation',basis)
         out.append(basis)
     return sorted(out,key=lambda q:(q['clock'],q['id']))
+
+
+
+def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_clock,*,world_id='w1',maximum_segments=256):
+    """Particular Other's enacted cultural contribution, personally received.
+
+    The public performance locates the objective source; the actor's own
+    detailed receipt, not co-location or a charter roster, qualifies contact.
+    This is a source read for formation, not friendship, shared purpose,
+    awareness of institutional membership, or a new memory write.
+    """
+    from .ordinary_life import read_actor_lived_course
+    course=read_actor_lived_course(ledger,actor_id,start_clock,end_clock,
+        world_id=world_id,maximum_segments=maximum_segments)
+    with ledger.tx():
+        if ledger.verify_chain()['last_hash']!=course['ledger_cut']:
+            raise ValueError('CULTURAL_CONTACT_LEDGER_CUT_CHANGED')
+        _,world=ledger.world(world_id);_,actor=ledger.actor(actor_id)
+        ps,_,_,_,acts=history(world)
+        events_by_ref={}
+        for ev in world['public_history']:
+            if ev.get('ordinary_occasion_ref') is not None:
+                events_by_ref.setdefault(ev['ordinary_occasion_ref'],[]).append(ev)
+        received={}
+        for seg in course['timeline']:
+            if seg['kind']!='OWN_DETAILED_RECEIPT':continue
+            for sign in seg['received_sign_sources']:
+                if sign['source_actor'] not in (None,actor_id):
+                    received.setdefault((seg['end_clock'],sign['ref']),[]).append((seg,sign))
+        own={}
+        for pid,p in ps.items():
+            if p['policy'] in DROP_IN_POLICIES:
+                for basis in personally_lived_drop_in_participation(world,actor,pid):
+                    own.setdefault(basis['window_ref'],[]).append(basis)
+        contacts=[]
+        for ref,performances in acts.items():
+            for other,row in performances.items():
+                if other==actor_id or ps[row['program']]['policy'] not in DROP_IN_POLICIES:continue
+                events=events_by_ref.get(row['id'],[])
+                if len(events)!=1:raise ValueError('CULTURAL_CONTACT_OCCURRENCE_AMBIGUOUS')
+                cue=events[0].get('primary_occurrence_cue_ref')
+                if cue is None:continue
+                hits=received.get((row['clock'],cue),[])
+                if len(hits)>1:raise ValueError('CULTURAL_CONTACT_RECEIPT_AMBIGUOUS')
+                if not hits:continue
+                seg,sign=hits[0]
+                if (sign['source_actor']!=other or sign['kind']!='performed_'+row['operation'].lower()
+                        or seg['location']!=row['site']):
+                    continue
+                earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
+                contact={'actor':actor_id,'other_as_received':other,
+                    'clock':row['clock'],'received_sign_ref':cue,
+                    'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
+                    'own_detailed_receipt_ref':seg['id'],
+                    'objective_source_analyst_only':{'settled_occasion_ref':row['id'],
+                        'program_ref':row['program'],'window_ref':ref},
+                    'prior_own_lived_participation_refs':earlier,
+                    'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
+                contact['id']=stable_id('personally_received_cultural_contact',contact)
+                contacts.append(contact)
+                if len(contacts)>maximum_segments:raise ValueError('CULTURAL_CONTACT_QUERY_TOO_BROAD')
+        return {'actor':actor_id,'ledger_cut':course['ledger_cut'],'start_clock':start_clock,
+            'end_clock':end_clock,'contacts':sorted(contacts,key=lambda q:(q['clock'],q['id'])),
+            'not_exhaustive_social_history':True,'grade':GRADE}
 
 
 def _own_performed(world,actor,row):
