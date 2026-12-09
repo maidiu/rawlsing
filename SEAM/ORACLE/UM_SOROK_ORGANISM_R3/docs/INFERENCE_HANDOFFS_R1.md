@@ -500,3 +500,7 @@ Extend existing bounded analytic selector to native care orientations, actual re
 ### JOB91 — C83 finite material marking and erasure
 
 Receive exact native C83 15dd554806232b091ca14c89ab8fecfa70564f7d extension to posted occasion selection. No new physical operation or permission: an actor must actually receive posted terms and choose a fresh exact current owner option; explicit mark-form selector is an exact match only. Direct indexed and live principal preserve native selection, with no external target rebinding. Native H170 actual read/mark/erase and wrong-mark refusal through compiler. Added exact C83 original material and restorative-care native courts alongside existing C81, not substituted for independent receiving. Execution pending.
+
+### JOB92 — personally received material variation and opposed meaning
+
+Extend the existing ORDINARY_OBJECT_INVESTMENT semantic augment by explicit received_variation:true, selecting the whole bounded, presently issued variation course; no supplied historical source IDs. Check distinct events and different surfaces, unique encounters, actual current visual receipt; native admission remains responsible for all historical standing. Unavailable variation never silently falls back to ordinary investment. Exact C83 H168/AG104R actual opposed-investment and derived-source-cuts fixtures through conditional and indexed lowering; no new material right or compulsory formation. Execution pending.

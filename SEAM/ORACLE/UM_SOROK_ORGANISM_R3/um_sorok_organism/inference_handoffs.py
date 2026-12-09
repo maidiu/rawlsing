@@ -396,12 +396,14 @@ class InferenceProfile:
 _ORDINARY_OBJECT_AFFORDANCES={
     "historically_possible_material_meanings":(
         "ORDINARY_OBJECT_INVESTMENT",
-        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}. '
+        'augment {orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",received_variation?:true}. '
         "An optional ordinary orientation to the actual received object; "
-        "incompatible orientations may coexist. No personal_meaning or reciprocal basis; "
+        "incompatible orientations may coexist. When received_variation is true, bind the entire fresh offered "
+        "own_received_material_variation_course of at least two distinct events and surfaces, ending in the actual current visual receipt. "
+        "If unavailable, do not downgrade to an ordinary unqualified investment. No personal_meaning or reciprocal basis; "
         "no ownership, consent or conscious causal explanation.",
         'candidate {kind:"INVEST_MATERIAL_OBJECT",material_object_ref:<exact offered material_object_ref>,'
-        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED"}.'),
+        'orientation:"SUSTAIN"|"WITHHOLD"|"UNRESOLVED",material_variation_basis?:<ordered actual encounter refs from qualifying course>}.'),
     "historically_possible_incidental_goods":(
         "INCIDENTAL_OBJECT_END",
         'augment {possible_object:<particular new possible object of activity>,'
