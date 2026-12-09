@@ -574,6 +574,14 @@ def _own_detailed_course_receipt(actor,event,world):
         raise ValueError('LIVED_COURSE_DETAILED_PATH_DIVERGENCE')
     if any(c.get('private_to') not in (None,aid) for c in signs):
         raise ValueError('LIVED_COURSE_FOREIGN_PRIVATE_SIGN')
+    from .labor_dependency import historical_service_wage_sign_matches
+    wage_receipts={}
+    for c in signs:
+        if 'own_service_wage_statement' not in c and not any(isinstance(t,str) and t.startswith(
+                ('earned_service_wage:','received_service_wage_','performed_service_count:')) for t in c.get('tags',[])):continue
+        if not historical_service_wage_sign_matches(world,aid,c,q['location']):
+            raise ValueError('LIVED_COURSE_UNQUALIFIED_OWN_SERVICE_WAGE_SIGN')
+        wage_receipts[c['id']]=copy(c['own_service_wage_statement'])
     own=q.get('own_action');felt=q.get('felt_enactment')
     # Runtime distinguishes an actually undergone material effect from an
     # independently attempted action. Receiving care is never attempting care.
@@ -611,6 +619,8 @@ def _own_detailed_course_receipt(actor,event,world):
                and type(c.get('material_object_ref')) is str
                and type(c.get('ordinary_object_act_ref')) is str
                and type(c.get('material_surface_features')) is dict else {}),
+            **({'received_service_wage_statement':wage_receipts[c['id']]}
+               if c['id'] in wage_receipts else {}),
             **({'received_acoustic_quality':{'sound_occurrence_ref':c['material_sound_cue_ref'],
                 'quality_as_received':c['ambient_quality'],'source_identity_not_inferred':True}}
                if c.get('kind')=='performed_orient' and c.get('modality')=='auditory'

@@ -620,16 +620,14 @@ def service_wage_statement_at(world,regime,who,as_of):
             "outstanding_arrears":format(due-paid,".5f")}
 
 
-def qualified_service_wage_sign(world,actor,cue,location):
-    """Exact personal inspection and actual statement, not a posted invitation."""
-    from .material_objects import ordinary_actor_visual_access
-    who=actor["id"];t=cue.get("clock");regime=_regime(world,location)
+def historical_service_wage_sign_matches(world,who,cue,location):
+    """Verify the original personally addressed material sign, without present body assumptions."""
+    t=cue.get("clock");regime=_regime(world,location)
     if (regime is None or not regime.get("service_program_ref") or
             type(t) is not int or not 0<t<=world["clock"] or
             cue.get("kind")!="performed_inspect" or cue.get("source_actor")!=who
             or cue.get("private_to")!=who or cue.get("modality")!="visual"
-            or cue.get("location")!=location or not ordinary_actor_visual_access(world,actor,location)
-            or actor["body"]["language"]<.35):return False
+            or cue.get("location")!=location):return False
     ref=regime.get("wage_inquiry_notice_ref")
     if cue.get("public_notice_ref")!=ref:return False
     matches=[e for e in world["public_history"] if e.get("actor")==who and e.get("action")=="INSPECT"
@@ -648,6 +646,14 @@ def qualified_service_wage_sign(world,actor,cue,location):
         '; outstanding arrears '+statement['outstanding_arrears']+'. Own performed services earned '+
         statement['earned_service_wage']+'; total received '+statement['received_service_wage_total']+'.')
     return cue.get("tags")==tags and cue.get("description")==description
+
+
+def qualified_service_wage_sign(world,actor,cue,location):
+    """Exact historical source AND currently qualified visual access."""
+    from .material_objects import ordinary_actor_visual_access
+    return (ordinary_actor_visual_access(world,actor,location)
+            and actor["body"]["language"]>=.35
+            and historical_service_wage_sign_matches(world,actor["id"],cue,location))
 
 
 def inspect_own_wage_statement(world,who,site,notice):
