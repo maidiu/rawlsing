@@ -1,0 +1,62 @@
+{
+  "kind": "NEIGHBOR_MINE_NATIVE_NAHAG_R41_RECEIVING_REPLAY",
+  "predecessor": {
+    "commit": "2e473c267b9874a26c4a789fcac6debc3b30129c",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R40/REPLAY.json",
+    "archive_sha256": "e9de5ba50b0ce87778a38835df11a93acf65d041d9a0bcecd69b5475d5dbfcbd"
+  },
+  "input": {
+    "bytes": 5109784,
+    "sha256": "e318da15246940a343db4fe9cb19a1b833ebed95a1fda0db35a3a27275d54239",
+    "parts": [
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part000",
+        "bytes": 900000,
+        "sha256": "62285e09ab03d112b468fb149094f421e8f22aee1cfc3f30d074293bc2347883",
+        "git_blob": "6e5ba4e32405e017368566345a4d5b56c4b323ba"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part001",
+        "bytes": 900000,
+        "sha256": "09dfe9103009c39da9728b5121fc671dca72109be2e67933b1a810a9b9baa85e",
+        "git_blob": "e77c2c4a835f3f0afc2353229fb12d6424aa2c26"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part002",
+        "bytes": 900000,
+        "sha256": "4cc45cbd4cdf88f41bab516891c2ab24f6c325aa6c0a620162cd550750ac4cc2",
+        "git_blob": "83a1bc82f01c4e8979e8bf9d87dac32afd5e16c4"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part003",
+        "bytes": 900000,
+        "sha256": "b9efe65ec26c6ab4a946ce9e495abd170ae898f3b661ba30ef7343cc333cb5fe",
+        "git_blob": "d30365bed30dbaac1bb83da35b47cfba30262151"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part004",
+        "bytes": 900000,
+        "sha256": "a0788830295f937c68515ae3bb448b20fb0885fffdd00804b42b70dfd893d9b4",
+        "git_blob": "41179180c69cbc06670ed9d28a73c59ba530331b"
+      },
+      {
+        "path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R41/R41_REPLAY.part005",
+        "bytes": 609784,
+        "sha256": "3b3544a13ba366361ed85aafdaceccd20bece8592370affd788301f7cfa9a93d",
+        "git_blob": "6f81bd3561a3f6fafe5eb244c555c23195e53eb6"
+      }
+    ]
+  },
+  "steps": [
+    "Authenticate exact R40 predecessor and all six replay inputs.",
+    "python -B E/apply_nahag_r2_r41_prepared.py B E/R41_COMBINED_PREVIEW.zip OUTPUT.zip"
+  ],
+  "output": {
+    "archive_sha256": "4c4c108f107167eb747eae1223fe6ebc57310afaf69f812cdf255eb62c9a7cc1",
+    "manifest_sha256": "647d81daabb94ed15cb0df05f5d344faed93ed5fc7c8a11c5850f8f64395a260",
+    "db_sha256": "3a4bc10bf366bc7e278718cb240bb18ff2881daca2211d8aa6c882252b83137d",
+    "bytes": 200458389,
+    "payloads": 1329
+  },
+  "qualification": "Two exact fresh native builds. 5 C81, 4 detached AG material, 6 detached HB169 focused methods per mode; distinct cuts. Independent B reports and HQ V proposed contexts, not A reruns or protected qualification."
+}
