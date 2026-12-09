@@ -678,6 +678,70 @@ def personally_lived_drop_in_participation(world,actor,program_ref):
     return sorted(out,key=lambda q:(q['clock'],q['id']))
 
 
+
+def read_personally_received_cultural_contacts(ledger,actor_id,start_clock,end_clock,*,world_id='w1',maximum_segments=256):
+    """Particular Other's enacted cultural contribution, personally received.
+
+    The public performance locates the objective source; the actor's own
+    detailed receipt, not co-location or a charter roster, qualifies contact.
+    This is a source read for formation, not friendship, shared purpose,
+    awareness of institutional membership, or a new memory write.
+    """
+    from .ordinary_life import read_actor_lived_course
+    course=read_actor_lived_course(ledger,actor_id,start_clock,end_clock,
+        world_id=world_id,maximum_segments=maximum_segments)
+    with ledger.tx():
+        if ledger.verify_chain()['last_hash']!=course['ledger_cut']:
+            raise ValueError('CULTURAL_CONTACT_LEDGER_CUT_CHANGED')
+        _,world=ledger.world(world_id);_,actor=ledger.actor(actor_id)
+        ps,_,_,_,acts=history(world)
+        events_by_ref={}
+        for ev in world['public_history']:
+            if ev.get('ordinary_occasion_ref') is not None:
+                events_by_ref.setdefault(ev['ordinary_occasion_ref'],[]).append(ev)
+        received={}
+        for seg in course['timeline']:
+            if seg['kind']!='OWN_DETAILED_RECEIPT':continue
+            for sign in seg['received_sign_sources']:
+                if sign['source_actor'] not in (None,actor_id):
+                    received.setdefault((seg['end_clock'],sign['ref']),[]).append((seg,sign))
+        own={}
+        for pid,p in ps.items():
+            if p['policy'] in DROP_IN_POLICIES:
+                for basis in personally_lived_drop_in_participation(world,actor,pid):
+                    own.setdefault(basis['window_ref'],[]).append(basis)
+        contacts=[]
+        for ref,performances in acts.items():
+            for other,row in performances.items():
+                if other==actor_id or ps[row['program']]['policy'] not in DROP_IN_POLICIES:continue
+                events=events_by_ref.get(row['id'],[])
+                if len(events)!=1:raise ValueError('CULTURAL_CONTACT_OCCURRENCE_AMBIGUOUS')
+                cue=events[0].get('primary_occurrence_cue_ref')
+                if cue is None:continue
+                hits=received.get((row['clock'],cue),[])
+                if len(hits)>1:raise ValueError('CULTURAL_CONTACT_RECEIPT_AMBIGUOUS')
+                if not hits:continue
+                seg,sign=hits[0]
+                if (sign['source_actor']!=other or sign['kind']!='performed_'+row['operation'].lower()
+                        or seg['location']!=row['site']):
+                    continue
+                earlier=[b['id'] for b in own.get(ref,[]) if b['clock']<row['clock']]
+                contact={'actor':actor_id,'other_as_received':other,
+                    'clock':row['clock'],'received_sign_ref':cue,
+                    'received_modality':sign['modality'],'own_experience_ref':seg['experience_ref'],
+                    'own_detailed_receipt_ref':seg['id'],
+                    'objective_source_analyst_only':{'settled_occasion_ref':row['id'],
+                        'program_ref':row['program'],'window_ref':ref},
+                    'prior_own_lived_participation_refs':earlier,
+                    'not_shared_intention_affiliation_or_relation_formation':True,'grade':GRADE}
+                contact['id']=stable_id('personally_received_cultural_contact',contact)
+                contacts.append(contact)
+                if len(contacts)>maximum_segments:raise ValueError('CULTURAL_CONTACT_QUERY_TOO_BROAD')
+        return {'actor':actor_id,'ledger_cut':course['ledger_cut'],'start_clock':start_clock,
+            'end_clock':end_clock,'contacts':sorted(contacts,key=lambda q:(q['clock'],q['id'])),
+            'not_exhaustive_social_history':True,'grade':GRADE}
+
+
 def _own_performed(world,actor,row):
     from .artifact_activity import _received_path
     events=[e for e in world['public_history'] if e.get('ordinary_occasion_ref')==row['id']]
