@@ -7,7 +7,7 @@ from tests.test_h137_originary_world import setting
 from tests.test_h122_open_ordinary_life import model
 from um_sorok_organism.originary_world import prepare_originary_world
 from um_sorok_organism.runtime import ConstitutiveRuntime
-from um_sorok_organism.types import adult,newborn
+from um_sorok_organism.types import adult,newborn,blank_world
 from um_sorok_organism.material_objects import (OPEN_EXPLORATION_POLICY,ordinary_object_state,ordinary_object_options)
 from um_sorok_organism.organism import eligible
 from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
@@ -16,8 +16,12 @@ class OpenMaterialExploration(unittest.TestCase):
     def test_not_prenamed_not_prequalified_bodily_change_enables_use(self):
         s=setting();h=s['ordinary_objects']['tile']['ordinary_handling']
         h.update(participants=[],handling_policy=OPEN_EXPLORATION_POLICY)
-        w=prepare_originary_world('w1',s,list(s['adult_locations']))
-        self.assertNotIn('nadia',str(w['material_objects']))
+        initial=prepare_originary_world('w1',s,list(s['adult_locations']))
+        self.assertNotIn('nadia',str(initial['material_objects']))
+        # Native physical-owner fixture, not an originary admission: H147
+        # separately proves actual birth through the existing source seal.
+        w=blank_world();w['sites']['garden']=deepcopy(initial['sites']['garden'])
+        w['material_objects']=deepcopy(initial['material_objects'])
         people=[adult(a,a.title(),s['adult_locations'][a]) for a in s['adult_locations']]
         people.append(newborn('nadia','Nadia','garden'))
         with TemporaryDirectory() as d:
