@@ -1136,8 +1136,12 @@ an actor policy for a positive interval of at most 30 days may include
 course_election:[{scope:"RELEASE"|"ORDINARY_COMPANY"|"ORDINARY_OWN",project_ref,
 operation,source_ref?,location?,kind?,psychodynamic_status?,received_course_match?},...] (0..8 distinct exact selectors).
 Optional received_course_match:{status:ELECTED_AND_ALLOCATED|ELECTED_BUT_WITHHELD,
-statement_event_ref?,elected_course_ref?} requires one actual own received
+statement_event_ref?,elected_course_ref?,material_delivery?} requires one actual own received
 statement for the offered source, not analyst-only aggregate history.
+For ELECTED_AND_ALLOCATED EAT/FEED/BUY_FOOD/WORK only, optional material_delivery
+is NO_REQUEST|NONE_DELIVERED|PARTIAL_DELIVERY|FULL_DELIVERY, comparing actual own
+reported requested/due versus delivered/paid quantities. Missing delivery is
+unknown; allocation alone never establishes delivery. This is not a motive.
 This nominates an already acquired own routine as a conditional prospective
 course, not its future option ID, dose, counterpart consent or performance.
 An explicit source_ref must identify an already issued own recurrent_routines

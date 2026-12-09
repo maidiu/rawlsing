@@ -35,6 +35,90 @@ class HistoricalElectionCourt(unittest.TestCase):
         self.assertEqual(ConditionalPolicy({"mother":{"course_election":[SELECTOR]}}).propose("prospective_course_election",packet),
                          {"task":"prospective_course_election","selected_option_ids":["fresh"]})
 
+    def test_received_delivery_distinguishes_nonrequest_shortfall_and_fulfillment(self):
+        from modern_generation_port_r28 import received_material_delivery_state
+        for op,requested,actual in (("EAT","requested_food_units","consumed_food_units"),
+                                    ("FEED","requested_food_units","consumed_food_units"),
+                                    ("BUY_FOOD","requested_food_units","purchased_food_units"),
+                                    ("WORK","wage_due_sourcefree_model","actual_paid_model")):
+            for n,k,state in ((0,0,"NO_REQUEST"),(2,0,"NONE_DELIVERED"),
+                              (2,1,"PARTIAL_DELIVERY"),(2,2,"FULL_DELIVERY")):
+                c={"operation":op,"status":"ELECTED_AND_ALLOCATED",
+                   "own_material_delivery":{requested:n,actual:k}}
+                self.assertEqual(received_material_delivery_state(c),state)
+                for bad in (True,-1,float("inf"),n+1):
+                    forged=deepcopy(c);forged["own_material_delivery"][actual]=bad
+                    with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIVED_DELIVERY"):
+                        received_material_delivery_state(forged)
+                c.pop("own_material_delivery")
+                self.assertIsNone(received_material_delivery_state(c))
+        with self.assertRaisesRegex(RecursionRefusal,"GEN_COURSE_RECEIVED_DELIVERY_SELECTOR"):
+            policy_check({"course_election":[dict(SELECTOR,received_course_match={
+                "status":"ELECTED_BUT_WITHHELD","material_delivery":"NONE_DELIVERED"})]})
+
+    def test_actual_received_meal_delivery_conditions_later_election(self):
+        if not supports_course_election(ConstitutiveRuntime):
+            self.skipTest("exact native C56 owner required")
+        from test_h42_m2_dependent_care import fixture
+        from um_sorok_organism.prospective_course_selection import prospective_course_packet
+        from um_sorok_organism.prospective_course_statement import notice_ref
+        for stock,expected,inspect in ((2,"FULL_DELIVERY",True),(1,"PARTIAL_DELIVERY",True),
+                                      (0,"NONE_DELIVERED",True),(0,"NONE_DELIVERED",False)):
+            with self.subTest(stock=stock,inspect=inspect),TemporaryDirectory() as d:
+                phase="acquire";seen=[]
+                selector=dict(SELECTOR,received_course_match={"status":"ELECTED_AND_ALLOCATED","material_delivery":expected})
+                def model(task,p):
+                    if task=="actor_attempt":
+                        if phase=="inspect":
+                            if inspect:
+                                q,=[x for x in p["practical_options"] if x.get("grounds_status")=="ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK"]
+                                return {"task":task,"practical_option_id":q["option_id"]}
+                            return {"task":task,"action":"WAIT"}
+                        q=[x for x in p["practical_options"] if x["operation"]=="EAT" and x.get("project_id")=="own-meals"
+                           and x.get("selected_self_meal_source") in (None,"GIVER_HELD_FOOD")]
+                        return {"task":task,"practical_option_id":q[0]["option_id"]} if q else {"task":task,"action":"WAIT"}
+                    if task=="development":
+                        for q in p.get("historically_possible_recurrent_routines",[]):
+                            if phase=="acquire" and q["basis"]["operation"]=="EAT":
+                                return {"task":task,"candidates":[{"kind":"ACQUIRE_RECURRENT_ROUTINE","basis":q["basis"],
+                                    "window_days":90,"hours_per_active_day":1.,"provisional_exposure_fraction":1.,"food_units_per_active_day":1.}]}
+                        return {"task":task,"candidates":[]}
+                    if task=="prospective_course_election":
+                        if phase=="later":
+                            result=ConditionalPolicy({"mother":{"course_election":[selector]}}).propose(task,p)
+                            seen.append(result)
+                            return result
+                        return {"task":task,"selected_option_ids":[q["option"]["option_id"] for q in p["options"]]}
+                    if task=="expression":return {"task":task,"surface":"Ordinary life."}
+                    raise AssertionError(task)
+                rt=ConstitutiveRuntime(str(Path(d)/"native.db"),semantic=ValidatingSemanticService(CallbackLLMProvider(model)))
+                try:
+                    w,actors=fixture();w["holdings"]["mother"]["food"]=stock+3
+                    desk=notice_ref("home");w["sites"]["home"]["prospective_course_statement_notice_ref"]=desk
+                    w["public_notices"]=[{"id":desk,"location":"home","public":True,"origin_rule_ref":"home",
+                                         "public_text":"Own course statements.","public_terms":["own_course_inquiry"]}]
+                    next(a for a in actors if a["id"]=="mother")["projects"].append(
+                        {"id":"own-meals","object":"own nourishment","means":["EAT"],"status":"active"})
+                    rt.ledger.initialize(w,actors)
+                    for _ in range(3):self.assertEqual(rt.step("mother")["attempt"],"EAT")
+                    phase="initial";first=rt.background(2,[],electing_actor_ids=["mother"])
+                    settled,=first["prospective_course_material_settlements"];outcome,=settled["outcomes"]
+                    self.assertEqual(outcome["status"],"ELECTED_AND_ALLOCATED")
+                    self.assertEqual(rt.ledger.world()[1]["material_self_meal_periods"][-1]["consumed_food_units"],stock)
+                    def packet():
+                        return prospective_course_packet(rt.ledger.world()[1],rt.ledger.actor("mother")[1],2)
+                    self.assertEqual(bind_course_election("mother",packet(),[selector]),[])
+                    phase="inspect";self.assertEqual(rt.step("mother")["attempt"],"INSPECT" if inspect else "WAIT")
+                    p=packet();q,=p["options"]
+                    self.assertEqual(bind_course_election("mother",p,[selector]),[q["option"]["option_id"]] if inspect else [])
+                    wrong=deepcopy(selector);wrong["received_course_match"]["material_delivery"]="NONE_DELIVERED" if expected!="NONE_DELIVERED" else "FULL_DELIVERY"
+                    self.assertEqual(bind_course_election("mother",p,[wrong]),[])
+                    phase="later";result=rt.background(2,[],electing_actor_ids=["mother"])
+                    settle,=result["prospective_course_material_settlements"];later,=settle["outcomes"]
+                    self.assertEqual(later["status"],"ELECTED_AND_ALLOCATED" if inspect else "NOT_ELECTED")
+                    self.assertEqual(len(seen),1);self.assertTrue(rt.verify()["valid"])
+                finally:rt.close()
+
     def test_whole_response_preflight_refuses_later_unsupported_election(self):
         def surface(i,when,pol,interval=None):
             return {"event_id":str(i),"event_time":when,"operation":"CONTINUE_ACTOR_LIFE",

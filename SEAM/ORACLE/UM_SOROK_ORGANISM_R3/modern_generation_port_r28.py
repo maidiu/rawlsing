@@ -876,6 +876,31 @@ def current_relational_courses(packet,actor,rows,matches):
 
 COURSE_ELECTION_SCOPES=("RELEASE","ORDINARY_COMPANY","ORDINARY_OWN")
 
+COURSE_DELIVERY_FIELDS={
+    "EAT":("requested_food_units","consumed_food_units"),
+    "FEED":("requested_food_units","consumed_food_units"),
+    "BUY_FOOD":("requested_food_units","purchased_food_units"),
+    "WORK":("wage_due_sourcefree_model","actual_paid_model"),
+}
+COURSE_DELIVERY_STATES={"NO_REQUEST","NONE_DELIVERED","PARTIAL_DELIVERY","FULL_DELIVERY"}
+
+def received_material_delivery_state(course):
+    """A comparison of actually received native quantities, not a need or motive.
+    Missing material evidence remains unknown; zero request is not deprivation.
+    """
+    fields=COURSE_DELIVERY_FIELDS.get(course["operation"])
+    if fields is None or "own_material_delivery" not in course:return None
+    d=course["own_material_delivery"]
+    require(course["status"]=="ELECTED_AND_ALLOCATED" and type(d) is dict
+            and all(type(d.get(k)) in (int,float) and isfinite(d[k]) and d[k]>=0 for k in fields),
+            "GEN_COURSE_RECEIVED_DELIVERY")
+    requested,actual=(d[k] for k in fields)
+    require(actual<=requested,"GEN_COURSE_RECEIVED_DELIVERY")
+    if requested==0:return "NO_REQUEST"
+    if actual==0:return "NONE_DELIVERED"
+    if actual<requested:return "PARTIAL_DELIVERY"
+    return "FULL_DELIVERY"
+
 def course_election_check(rows):
     require(type(rows) is list and len(rows)<=8,"GEN_COURSE_ELECTION_COUNT")
     for row in rows:
@@ -884,9 +909,12 @@ def course_election_check(rows):
                 and all(text(v,512) for k,v in row.items() if k!="received_course_match"),"GEN_COURSE_ELECTION_SELECTOR")
         if "received_course_match" in row:
             m=row["received_course_match"]
-            require(exact_keys(m,("status",),("statement_event_ref","elected_course_ref"))
+            require(exact_keys(m,("status",),("statement_event_ref","elected_course_ref","material_delivery"))
                     and m["status"] in ("ELECTED_AND_ALLOCATED","ELECTED_BUT_WITHHELD")
                     and all(text(v,512) for v in m.values()),"GEN_COURSE_RECEIVED_MATCH")
+            if "material_delivery" in m:
+                require(m["status"]=="ELECTED_AND_ALLOCATED" and row["operation"] in COURSE_DELIVERY_FIELDS
+                        and m["material_delivery"] in COURSE_DELIVERY_STATES,"GEN_COURSE_RECEIVED_DELIVERY_SELECTOR")
     require(len({canonical(row) for row in rows})==len(rows),"GEN_COURSE_ELECTION_DUPLICATE_SELECTOR")
 
 def bind_course_election(actor,packet,selectors):
@@ -931,7 +959,8 @@ def bind_course_election(actor,packet,selectors):
                         and text(c.get("elected_course_ref"),512),"GEN_COURSE_RECEIVED_HISTORY")
                 if (c.get("status")==m["status"]
                         and ("statement_event_ref" not in m or receipt["statement_event_ref"]==m["statement_event_ref"])
-                        and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])):
+                        and ("elected_course_ref" not in m or c["elected_course_ref"]==m["elected_course_ref"])
+                        and ("material_delivery" not in m or received_material_delivery_state(c)==m["material_delivery"])):
                     hits.append(receipt)
             return len(hits)==1
         matches=[row["option"] for row in rows if row["scope"]==selector["scope"]
