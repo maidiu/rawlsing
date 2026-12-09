@@ -774,6 +774,7 @@ class ExplicitJSONLLMProvider:
             "story selection, not proof of maternal reproductive consent, "
             "empirical couple probability or a retroactive shared history. "
             "For adult_constructor all history is explicitly fictional. "
+            "When originary_material_context is supplied, use the actor-local objective material entrance as fictional conditioning, not a personal memory, hidden roster, empirical causal law or material entitlement. "
             "THIN_BIOGRAPHY or AUTHORED_WORLD_HISTORY may have no instrument. "
             "Construct operative historically plausible forms and projects "
             "from supplied context without inventing survey answers. "

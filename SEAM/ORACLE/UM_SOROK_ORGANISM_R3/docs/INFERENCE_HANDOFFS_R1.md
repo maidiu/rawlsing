@@ -480,3 +480,7 @@ Exact native posted_occasion_option identity through one conditional selector fo
 ### JOB86 — actor-specific mixed-resolution history and personally received cultural material
 
 Extend existing selected analytic reads with ACTOR_LIVED_COURSE and ACTOR_CULTURAL_CONTACTS, invoking native C81 ledger readers at verified cut, retaining not-yet-actor, uncovered, partial aggregate, source and distinct material signs; no second store, inferred awareness or fabricated microepisodes. Bounded 1..256 native segments, 12 reads/256KiB total unchanged. H165 material contact fixture compares exact native reads, earlier cutoff, isolated actor, bounds, nonmutation, and context delivery. Pending execution.
+
+### JOB87 — adult originary material context across the actual profiled handoff
+
+Receive C81 exact owner prompt conditioning and distinguish objective local opening from autobiographical memory, empirical causal rule, private Other or issued practice constraint. Both full and indexed adult envelopes conserve it; no new source or trait transfer. Exact H138 independent adult initialization routed through both existing mock profiled transports, verifying source-preserving decoded wire, one dispatch per adult and divergent native organizations. Execution pending; no empirical or paid claim.

@@ -97,3 +97,49 @@ class C81HistoricalLife(unittest.TestCase):
                     with self.assertRaises(RecursionRefusal):owner.resolve_analytic_reads([bad])
                 self.assertEqual(owner.snapshot(),prior);self.assertTrue(rt.verify()["valid"])
             finally:rt.close()
+
+    def test_originary_material_conditioning_survives_both_profiled_wires(self):
+        try:
+            from tests import test_h138_detached_contextual_adult_entrance as owner
+            from um_sorok_organism.semantics import CallbackLLMProvider
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C81")=="1":raise
+            self.skipTest("exact C81 owner required")
+        from dataclasses import replace
+        from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
+        from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider,expand_actor_wire_request
+        from um_sorok_organism.types import stable_id
+        outer=self
+        for original in (SONNET,DEEP):
+            profile=replace(original,adult_scaffold=True,blind_scaffold=True)
+            seen={}
+            class Compiled(CallbackLLMProvider):
+                def propose(self,task,p):
+                    native=super().propose(task,p)
+                    if task!="adult_constructor":return native
+                    aid=p["actor_id"];ctx=p["originary_material_context"]
+                    outer.assertEqual(ctx["actor"],aid)
+                    outer.assertEqual(ctx["id"],stable_id("originary_adult_material_context",{k:v for k,v in ctx.items() if k!="id"}))
+                    outer.assertTrue(ctx["not_personal_memory_or_past_experience"])
+                    outer.assertTrue(ctx["not_other_private_constitution_or_empirical_causal_law"])
+                    outer.assertNotIn(aid,seen)
+                    def mock(w):
+                        outer.assertEqual(expand_actor_wire_request(body(w)),{"task":task,"actor_source_packet":p})
+                        outer.assertIn("originary_material_context",system(w))
+                        outer.assertIn("fictional conditioning",system(w))
+                        return reply(profile,native)
+                    provider=ExplicitJSONLLMProvider(**opts(profile),transport=mock,
+                        compact_exact_packet=True,compact_structured_packet=True)
+                    result=provider.propose(task,p)
+                    outer.assertEqual(result,native)
+                    outer.assertEqual(provider.usage_snapshot()["total"],1)
+                    seen[aid]=deepcopy(ctx)
+                    return result
+            with patch.object(owner,"CallbackLLMProvider",Compiled):
+                result=unittest.TestResult()
+                owner.ContextualAdultEntrance("test_same_constructor_materially_differentiated_not_a_trait_transmission").run(result)
+            self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
+            self.assertGreaterEqual(len(seen),2)
+            self.assertNotEqual(seen["mother"]["id"],seen["father"]["id"])
+            self.assertNotIn("father",str(seen["mother"]))
+            print("IE_C81_ORIGINARY_PROFILE",profile.family,len(seen),flush=True)

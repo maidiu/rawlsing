@@ -395,6 +395,7 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_ag104r_ordinary_*.py' -v
           test "$(git hash-object tests/test_h163_actor_selected_material_play.py)" = "c9d4e67bc595cb4bedb3e410869f9982ee91a0ec"
           test "$(git hash-object tests/test_h164_continuing_life_material_play.py)" = "8bc0080360c8d383418788d3448009dcf0d9bdb3"
+          test "$(git hash-object tests/test_h138_detached_contextual_adult_entrance.py)" = "03ff083162231c90be15d7c91b470823de0670f8"
           test "$(git hash-object tests/test_h165_received_material_play.py)" = "534fb34fabc53c2360dbb77e6f84a574902a7a52"
           cp "$root/tests/test_inference_c81_historical_life.py" tests/test_inference_c81_historical_life.py
           IE_REQUIRE_C81=1 python -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v

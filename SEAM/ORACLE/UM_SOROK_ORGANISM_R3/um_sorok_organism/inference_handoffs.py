@@ -31,7 +31,7 @@ def H(*args): return Handoff(*args)
 HANDOFFS = (
  H("ADULT_ABDUCTION","parents.construct_parent",
    "Qualified fictional conditioning entrance","Construct an operative, contradictory adult organization, not inverse identification of a respondent.",
-   "Whole source packet, historical alternatives, explicitly fictional grade",
+   "Whole source packet, historical alternatives, explicitly fictional grade, own originary material context when issued",
    "Synthesize contingent material participation, acquired capacities, enduring concerns and conflicting currents; neither one form per answer nor a moral stereotype.",
    "forms, links, projects, optional fictional practice periods/backfill",
    "construct_parent validates operations, motifs and projects; initialization seals sources",
@@ -2147,6 +2147,7 @@ def parent_decision_instructions(abi,packet):
         return ("\nADULT BOUND PERIODS V1 — overrides the native response envelope only. "
             "Construct one coherent but underidentified particular fictional adult from the ENTIRE supplied survey configuration, routing, historical alternatives and material practice constraints, not one form per answer. "
             "Consider livelihood, time, embodied practice, dependency, other people, differentiated meanings and enduring contradiction insofar as the supplied history permits. "
+            "When originary_material_context is supplied, its actor-local opening is fictional material conditioning, not autobiographical memory, an empirical causal law, other private lives or additional issued practice constraints. "
             "Do not fill missing historical evidence with certainty, moral stereotypes, asserted answers, invented observation or institutional rights. "
             "Return {task:'adult_constructor',history:{periods:[...],formations:[...],relations:[...]}} (valid JSON). "
             "Each period has id, constraint_index, start_age_day, end_age_day, participation_fraction, support_configuration. "
