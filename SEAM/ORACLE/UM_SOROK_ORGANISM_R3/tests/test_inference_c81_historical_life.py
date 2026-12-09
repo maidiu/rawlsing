@@ -197,3 +197,30 @@ class C81HistoricalLife(unittest.TestCase):
         bad=deepcopy(response);bad["prospective"][0]["circumstances"]["policies"][aid]["actions"][0]["care_orientation_match"]["orientation_ref"]="not-issued"
         with self.assertRaises(RecursionRefusal):bind_checkpoint_care_sources(req,bad,SimpleNamespace(),cache)
         print("IE_C81_CARE_SOLICITATION",len(seen),flush=True)
+
+    def test_selective_care_and_material_history_reads(self):
+        try:
+            from tests import test_ag104r_care_wire as owner
+        except ImportError:
+            if os.getenv("IE_REQUIRE_C81")=="1":raise
+            self.skipTest("exact C81 owner required")
+        from modern_generation_port_r28 import exact_selected_domain_rows,digest
+        rows=owner.CareWire().arm()["actors"]["nadia"]["co_regulation_orientations"]
+        row=rows[0];snap=deepcopy(rows)
+        for member,ref in (("source_care_period_refs",row["source_care_period_refs"][0]),
+                           ("response_history.id",row["response_history"][0]["id"]),
+                           ("response_history.event_ref",row["response_history"][0]["event_ref"])):
+            result=exact_selected_domain_rows(rows,"co_regulation_orientations",{"caregiver_ref":row["caregiver_ref"]},{member:ref},0,8)
+            self.assertEqual(result["matched_count"],1)
+            self.assertEqual(result["rows"][0]["value"],row)
+            self.assertEqual(result["rows"][0]["row_digest"],digest(row))
+        self.assertEqual(rows,snap)
+        self.assertEqual(exact_selected_domain_rows(rows,"co_regulation_orientations",{},{"response_history.id":"missing"},0,8)["matched_count"],0)
+        # Structural read test, not a simulated material admission.
+        material=[{"id":"first","actor":"a","material_object_ref":"pot","orientation":"SUSTAIN"},
+                  {"id":"later","actor":"a","material_object_ref":"pot","orientation":"WITHHOLD",
+                   "material_revision_basis":{"prior_investment_ref":"first","later_inspection":{"event_ref":"inspect"}}}]
+        result=exact_selected_domain_rows(material,"material_investments",{"material_revision_basis.prior_investment_ref":"first","material_revision_basis.later_inspection.event_ref":"inspect"},{},0,8)
+        self.assertEqual(result["rows"][0]["value"],material[1])
+        with self.assertRaises(RecursionRefusal):exact_selected_domain_rows(rows+rows,"co_regulation_orientations",{"id":row["id"]},{},0,8)
+        with self.assertRaises(RecursionRefusal):exact_selected_domain_rows(rows,"co_regulation_orientations",{"response_history.0.id":row["id"]},{},0,8)

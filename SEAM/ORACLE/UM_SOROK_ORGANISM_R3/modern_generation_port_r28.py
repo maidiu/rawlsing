@@ -52,6 +52,8 @@ MAX_DOMAIN_SELECT=8
 # Explicit native attributes; no free-text match, inferred relevance, arbitrary
 # nested traversal, or cross-actor join. Each full returned row is exact.
 SELECT_FIELDS={
+    "co_regulation_orientations":({"id","actor","caregiver_ref","origin_event","experience_ref","status","scope_location","interpretation_phase"},{"source_care_period_refs","source_lived_care_event_refs","response_history.id","response_history.event_ref","response_history.received_sign_ref","interpretation_history.event_ref","interpretation_history.changed_at_event","interpretation_history.new_lived_response_ref","interpretation_history.personally_lived_care_ref"}),
+    "material_investments":({"id","actor","material_object_ref","orientation","origin_event","experience_ref","status","material_revision_basis.prior_investment_ref","material_revision_basis.later_inspection.event_ref","open_material_basis.later_inspection.event_ref"},{"source_personal_encounter_refs"}),
     "memories":({"id","status","experience"},{"origin","cue_terms"}),
     "traces":({"id","status","experience"},{"origin","cue_terms"}),
     "lived_genesis_episodes":({"id","actor","event_ref","experience_ref","location","actor_felt_attempt","selection_source"},{"received_sign_refs","received_sign_tags","selected_project_refs"}),
@@ -71,6 +73,15 @@ SELECT_FIELDS={
 # Only these native owner revision references are selectable; no general path
 # traversal or inference over historical meanings. Return the whole owner row.
 SELECT_HISTORY_MEMBERS={
+    "co_regulation_orientations":{
+        "response_history.id":("response_history","id"),
+        "response_history.event_ref":("response_history","event_ref"),
+        "response_history.received_sign_ref":("response_history","received_sign_ref"),
+        "interpretation_history.event_ref":("interpretation_history","event_ref"),
+        "interpretation_history.changed_at_event":("interpretation_history","changed_at_event"),
+        "interpretation_history.new_lived_response_ref":("interpretation_history","new_lived_response_ref"),
+        "interpretation_history.personally_lived_care_ref":("interpretation_history","personally_lived_care_ref"),
+    },
     "links":{"relational_history.event":("relational_history","event"),
              "contextual_revaluations.event_ref":("contextual_revaluations","event_ref")},
     "relational_motifs":{"motif_history.event":("motif_history","event"),
@@ -79,6 +90,11 @@ SELECT_HISTORY_MEMBERS={
                          "coactivation_effect_revisions.basis.receipt_ref":("coactivation_effect_revisions","basis","receipt_ref")},
 }
 SELECT_SCALAR_PATHS={
+    "material_investments":{
+        "material_revision_basis.prior_investment_ref":("material_revision_basis","prior_investment_ref"),
+        "material_revision_basis.later_inspection.event_ref":("material_revision_basis","later_inspection","event_ref"),
+        "open_material_basis.later_inspection.event_ref":("open_material_basis","later_inspection","event_ref"),
+    },
     "relational_motifs":{k:("coactivation_origin",k.split(".")[-1]) for k in
                          ("coactivation_origin.earlier_receipt_ref","coactivation_origin.current_receipt_ref")},
     "evidence_paths":{

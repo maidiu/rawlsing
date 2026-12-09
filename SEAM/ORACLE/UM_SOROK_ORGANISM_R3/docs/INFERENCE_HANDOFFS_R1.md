@@ -492,3 +492,7 @@ C81 native joined regression run 48382252401 completed successfully; old special
 ### JOB89 — particular historical solicitation across contradiction
 
 C81 own care orientation becomes a selectable exact present solicitation, not a global ranking or prediction of the caregiver's response. Named already-issued orientation checked against original actor digest at checkpoint, independent of later availability. Current native flat/nested/situated roster, co-presence, stable identity and optional actual reopening guard; conditional, direct index and live-principal lowering agree. Actual C81 nonresponse/revision/reopening fixture and exact issuance tests added; execution pending.
+
+### JOB90 — selective exact histories of care and opposed material concern
+
+Extend existing bounded analytic selector to native care orientations, actual response and revision/reopening ancestry, material investments and prior-investment/later-inspection identity. No arbitrary traversal, new memory, conscious access, global ranking or inferred response. Whole exact historical rows, digest and ambiguity refusal conserved. Native actual care history and separate structural material ancestry tests; execution pending. Profiled and incumbent prompts both conserve JOB89 typed solicitation and this query contract.
