@@ -389,6 +389,160 @@ def admit_functional_revision(actor, experience, event_ref, candidate):
             'revision_ref':revision['id'],'status':status,'grade':GRADE}
 
 
+def _open_material_origin(owner,end):
+    """A generic noticed possibility can retain an actual particular origin.
+
+    An object-specific end, addressed end, private rehearsal or other typed
+    end has its own source boundary. Never broaden one by analogy.
+    """
+    from .historical_new_direction import _view,_occurrence,_one
+    a=_view(owner)
+    if (end.get('origin_material_object_ref') is not None or end.get('addressed_party_ref') is not None
+            or end.get('incidental_object_end_basis') or end.get('genesis_family')):return None
+    op=end.get('eliciting_actor_action');event=end.get('origin_event');experience=end.get('experience_ref');sign=end.get('actor_perceived_cue_ref')
+    if op not in end.get('possible_means',[]):return None
+    encounter=_one([r for r in a['object_encounters'] if r.get('actor')==a['id']
+        and r.get('event_ref')==event and r.get('experience_ref')==experience
+        and r.get('perceived_cue_ref')==sign and r.get('source_kind')=='performed_'+str(op).lower()])
+    if not encounter:return None
+    obj=encounter.get('material_object_ref')
+    actual=_occurrence(a,event,experience,op,obj,sign)
+    return {**actual,'material_object_ref':obj} if actual else None
+
+
+def open_situated_material_correspondences(constitution,access,end,candidate_actions):
+    """Issue specific prospective material bindings, not automatic analogies.
+
+    Reuse the present ordinary exact option and the earlier selected lived
+    occurrence. A new visible object need not carry the origin's word/sign.
+    Its possible personal relevance is a semantic choice, not a fact of
+    similarity, a new acquired means, an object right or a settled motive.
+    """
+    if constitution.actor!=access.actor:return []
+    origin=_open_material_origin(constitution,end)
+    if not origin or origin['clock']>=access.world_clock:return []
+    out=[]
+    for option in candidate_actions:
+        if option['action']!=origin['operation']:continue
+        for alt in option.get('practical_alternatives',[]):
+            if (alt.get('project_id') is not None or alt.get('actor')!=access.actor
+                    or alt.get('as_of_clock')!=access.world_clock
+                    or alt.get('grounds_status')!='PRESENT_MATERIAL_OBJECT_NOT_ASSUMED_MOTIVE'
+                    or alt.get('binding_status')!='OBJECT_CURRENTLY_VISIBLE_NOT_EVIDENCE_OF_RIGHTS'):continue
+            obj=alt['world_request'].get('material_object_ref')
+            if obj==origin['material_object_ref']:continue
+            signs=[c for c in access.cues if c.get('kind')=='material_object_present' and c.get('material_object_ref')==obj]
+            if len(signs)!=1:continue
+            # One open exploration per particular object; later trial and
+            # further formation remain owned by the incumbent end history.
+            if any(t.get('open_situated_correspondence_basis',{}).get('current_material_object_ref')==obj
+                   for t in end.get('trial_history',[])):continue
+            b={'actor':access.actor,'possible_end_ref':end['id'],'origin_occurrence':origin,
+               'location':access.location,'as_of_clock':access.world_clock,'operation':option['action'],
+               'current_material_object_ref':obj,'current_cue_ref':signs[0]['id'],
+               'current_option_ref':alt['option_id'],'not_similarity_or_rights_or_motive':True}
+            out.append({'id':stable_id('open_situated_correspondence',b),**b})
+            if len(out)>=4:return out
+    return out
+
+
+def received_open_situated_material_correspondence(actor,end,trial,experience):
+    b=trial.get('open_situated_correspondence_basis')
+    sel=experience.get('own_practical_selection') or {}
+    if not isinstance(b,dict) or b.get('id')!=stable_id('open_situated_correspondence',{k:v for k,v in b.items() if k!='id'}):return False
+    return (b.get('actor')==actor['id'] and b.get('possible_end_ref')==end['id']
+            and b.get('origin_occurrence')==_open_material_origin(actor,end)
+            and b.get('as_of_clock')==experience.get('clock',-2)-1 and b.get('location')==experience.get('location')
+            and b.get('operation')==trial.get('operation') and sel.get('possible_end_trial')==trial
+            and sel.get('option_id')==b.get('current_option_ref')
+            and sel.get('world_request')=={'operation':b['operation'],'addressed_party_ref':None,
+                'material_object_ref':b['current_material_object_ref']})
+
+
+def open_material_meaning_sources(owner,event_ref,experience_ref,*,trial_ref=None):
+    """An actual open exploration can become a new particular investment.
+
+    Require subsequent own selected inspection of the same particular, not
+    the mere fact that an open trial was offered or externally requested.
+    Keep origin, explored object and later own exercise distinct.
+    """
+    from .historical_new_direction import _view,_occurrence,_one
+    from .types import digest
+    a=_view(owner);aid=a['id']
+    current=_one([e for e in a['lived_genesis_episodes'] if e.get('actor')==aid
+        and e.get('event_ref')==event_ref and e.get('experience_ref')==experience_ref
+        and e.get('actor_felt_attempt')=='INSPECT' and not e.get('selected_addressed_party_ref')])
+    if not current:return []
+    rows=[q for q in a['object_encounters'] if q.get('event_ref')==event_ref
+          and q.get('experience_ref')==experience_ref and q.get('source_kind')=='performed_inspect'
+          and any(s.get('cue_ref')==q.get('perceived_cue_ref') and s.get('source_actor')==aid
+              and s.get('kind')=='performed_inspect' for s in current.get('personally_perceived_sign_sources',[]))]
+    q=_one(rows)
+    if not q:return []
+    obj=q['material_object_ref'];later=_occurrence(a,event_ref,experience_ref,'INSPECT',obj,q['perceived_cue_ref'])
+    if not later:return []
+    out=[]
+    for end in a['possible_ends']:
+        origin=_open_material_origin(a,end)
+        if not origin or origin['operation']!='INSPECT':continue
+        for t in end.get('trial_history',[]):
+            if trial_ref is not None and t.get('id')!=trial_ref:continue
+            b=t.get('open_situated_correspondence_basis')
+            if (not isinstance(b,dict) or b.get('id')!=stable_id('open_situated_correspondence',{k:v for k,v in b.items() if k!='id'})
+                    or b.get('actor')!=aid or b.get('possible_end_ref')!=end['id'] or b.get('origin_occurrence')!=origin
+                    or b.get('current_material_object_ref')!=obj or obj==origin['material_object_ref']
+                    or t.get('operation')!='INSPECT' or t.get('actor_experienced_status')!='PERFORMED'
+                    or t.get('eliciting_possible_end_ref')!=end['id'] or t.get('original_end_origin_event')!=end['origin_event']
+                    or t.get('id')!=stable_id('lived_end_trial',{'actor':aid,'possible_end':end['id'],
+                        'event':t.get('event_ref'),'option':t.get('original_situated_trial_ref')})):continue
+            event=t['event_ref'];experience=t['experience_ref']
+            ep=_one([e for e in a['lived_genesis_episodes'] if e.get('actor')==aid and e.get('event_ref')==event
+                and e.get('experience_ref')==experience and e.get('selected_possible_end_trial_ref')==t['original_situated_trial_ref']])
+            prior=_one([q for q in a['object_encounters'] if q.get('actor')==aid and q.get('event_ref')==event
+                and q.get('experience_ref')==experience and q.get('material_object_ref')==obj and q.get('source_kind')=='performed_inspect'
+                and ep and any(s.get('cue_ref')==q.get('perceived_cue_ref') and s.get('source_actor')==aid
+                    and s.get('kind')=='performed_inspect' for s in ep.get('personally_perceived_sign_sources',[]))])
+            if not prior or prior['perceived_cue_ref'] not in t.get('received_sign_refs',[]):continue
+            explored=_occurrence(a,event,experience,'INSPECT',obj,prior['perceived_cue_ref'],trial=t['original_situated_trial_ref'])
+            if (not explored or explored['option_ref']!=b.get('current_option_ref') or b.get('as_of_clock')!=explored['clock']-1
+                    or not origin['clock']<explored['clock']<later['clock']
+                    or explored['location']!=b.get('location') or explored['location']!=later['location']):continue
+            row={'actor':aid,'material_object_ref':obj,'location':later['location'],'possible_end_ref':end['id'],
+                 'origin_occurrence':origin,'trial_history_ref':t['id'],'trial_digest':digest(t),
+                 'explored_occurrence':explored,'later_inspection':later,
+                 'not_proof_of_similarity_or_rights_or_satisfaction':True,'grade':GRADE}
+            out.append({'id':stable_id('open_material_meaning_basis',row),**row})
+    return out
+
+
+def possible_open_material_meanings(actor,experience,event_ref):
+    if experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED':return []
+    rows=open_material_meaning_sources(actor,event_ref,experience['ref'])
+    return [{'basis_ref':b['id'],'material_object_ref':b['material_object_ref'],
+             'current_inspection_sign_ref':b['later_inspection']['sign_ref'],
+             'earlier_explored_object_ref':b['explored_occurrence']['encounter_ref'],
+             'possible_orientations':['SUSTAIN','WITHHOLD','UNRESOLVED'],
+             'not_automatic_interest_or_material_right':True,'grade':GRADE} for b in rows[-4:]]
+
+
+def qualify_open_material_meaning(actor,experience,event_ref,candidate):
+    from .historical_new_direction import _one
+    if set(candidate)!={'kind','material_object_ref','orientation','personal_meaning','open_material_basis_ref'}:
+        raise ValueError('OPEN_MATERIAL_MEANING_FIELDS')
+    b=_one([b for b in open_material_meaning_sources(actor,event_ref,experience['ref'])[-4:]
+            if b['id']==candidate.get('open_material_basis_ref') and b['material_object_ref']==candidate.get('material_object_ref')])
+    meaning=candidate.get('personal_meaning')
+    if not b or not isinstance(meaning,str) or not meaning.strip() or len(meaning)>1000:
+        raise ValueError('OPEN_MATERIAL_MEANING_UNQUALIFIED')
+    return copy(b)
+
+
+def open_material_meaning_standing(owner,basis):
+    if not isinstance(basis,dict):return False
+    later=basis.get('later_inspection') or {}
+    return basis in open_material_meaning_sources(owner,later.get('event_ref'),later.get('experience_ref'),trial_ref=basis.get('trial_history_ref'))
+
+
 def project_functional_correspondences(constitution, access):
     if constitution.actor!=access.actor:
         raise ValueError('FUNCTIONAL_COMPOSITION_ACTOR_MISMATCH')

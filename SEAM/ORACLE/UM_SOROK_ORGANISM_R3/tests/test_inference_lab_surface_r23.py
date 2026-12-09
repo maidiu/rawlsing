@@ -140,7 +140,10 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C62_COACTIVATION_COENACTMENT_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
                     {**surface.C64_JOINT_AFTERLIFE_PINS,runtime:"0"*40},
                     {**surface.C64_JOINT_AFTERLIFE_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
-                    {**surface.C64_JOINT_AFTERLIFE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
+                    {**surface.C64_JOINT_AFTERLIFE_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C66_OPEN_MATERIAL_PINS,runtime:"0"*40},
+                    {**surface.C66_OPEN_MATERIAL_PINS,neighbor:surface.C32_JOINED_PINS[neighbor]},
+                    {**surface.C66_OPEN_MATERIAL_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
         # C28 and C32 share all pins except runtime. Substituting C28's
         # runtime therefore recreates an explicitly authorized historical
         # tuple, not a hybrid. Preserve that positive identity separately.

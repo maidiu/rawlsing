@@ -97,8 +97,11 @@ def admit_material_investment(actor,experience,event_ref,candidate):
            x.get('event_ref')==event_ref]
     if not prior:
         raise ValueError('OBJECT_INVESTMENT_NO_ACTUAL_PERSONAL_SOURCE')
-    reciprocal=None
-    if 'reciprocal_material_basis_ref' in candidate or 'personal_meaning' in candidate:
+    reciprocal=None;open_basis=None
+    if 'open_material_basis_ref' in candidate:
+        from .functional_correspondence import qualify_open_material_meaning
+        open_basis=qualify_open_material_meaning(actor,experience,event_ref,candidate)
+    elif 'reciprocal_material_basis_ref' in candidate or 'personal_meaning' in candidate:
         from .historical_productive_reciprocity import qualify_reciprocal_material_meaning
         reciprocal=qualify_reciprocal_material_meaning(actor,experience,event_ref,candidate)
     # Admit incompatible affects separately; no forced coherent 'true attitude'.
@@ -120,6 +123,9 @@ def admit_material_investment(actor,experience,event_ref,candidate):
     if reciprocal is not None:
         record.update(reciprocal_material_basis=reciprocal,personal_meaning=candidate['personal_meaning'],
                       personal_meaning_not_verified_explanation=True)
+    if open_basis is not None:
+        record.update(open_material_basis=open_basis,personal_meaning=candidate['personal_meaning'],
+                      personal_meaning_not_verified_explanation=True)
     if any(x.get('id')==record['id'] for x in actor.get('material_investments',[])):
         raise ValueError('OBJECT_DUPLICATE_INVESTMENT')
     actor.setdefault('material_investments',[]).append(record)
@@ -127,6 +133,37 @@ def admit_material_investment(actor,experience,event_ref,candidate):
             'investment_ref':record['id'],
             'material_object_ref':obj,
             'not_a_public_description':True,'grade':GRADE}
+
+
+def material_investment_standing(owner,record):
+    """Requalify explicit open-material ancestry, retaining incumbent scope.
+
+    Ordinary and reciprocal records have the existing independent branches;
+    the new branch cannot recruit from only the current visible object.
+    """
+    get=lambda k,default=None:owner.get(k,default) if isinstance(owner,dict) else getattr(owner,k,default)
+    aid=get('id',get('actor'));obj=record.get('material_object_ref')
+    if record.get('actor')!=aid:return False
+    if 'open_material_basis' in record:
+        from .functional_correspondence import open_material_meaning_standing
+        b=record['open_material_basis'];meaning=record.get('personal_meaning')
+        if ('reciprocal_material_basis' in record or not isinstance(b,dict) or not isinstance(meaning,str)
+                or not meaning.strip() or b.get('material_object_ref')!=obj
+                or b.get('later_inspection',{}).get('event_ref')!=record.get('origin_event')
+                or b.get('later_inspection',{}).get('experience_ref')!=record.get('experience_ref')):return False
+        refs=record.get('source_personal_encounter_refs',[])
+        rows=[r for r in get('object_encounters',[]) if r.get('id') in refs]
+        if (not refs or len(rows)!=len(refs) or len(set(refs))!=len(refs)
+                or any(r.get('actor')!=aid or r.get('material_object_ref')!=obj
+                       or r.get('event_ref')!=record.get('origin_event')
+                       or r.get('experience_ref')!=record.get('experience_ref') for r in rows)
+                or b['later_inspection']['encounter_ref'] not in refs):return False
+        return open_material_meaning_standing(owner,b)
+    if 'reciprocal_material_basis' in record or 'personal_meaning' in record:
+        from .historical_productive_reciprocity import reciprocal_basis_standing
+        b=record.get('reciprocal_material_basis');meaning=record.get('personal_meaning')
+        return isinstance(b,dict) and isinstance(meaning,str) and bool(meaning.strip()) and b.get('material_object_ref')==obj and reciprocal_basis_standing(owner,b)
+    return True
 
 
 def recruit_material_investments(constitution,access):
@@ -138,14 +175,9 @@ def recruit_material_investments(constitution,access):
     admitted=[x for x in getattr(constitution,'material_investments',[])
               if x.get('material_object_ref') in present
               and x.get('status')=='ACTIVE']
-    from .historical_productive_reciprocity import reciprocal_basis_standing
-    admitted=[x for x in admitted if ('reciprocal_material_basis' not in x and 'personal_meaning' not in x)
-              or (isinstance(x.get('reciprocal_material_basis'),dict)
-                  and isinstance(x.get('personal_meaning'),str) and bool(x['personal_meaning'].strip())
-                  and x['reciprocal_material_basis'].get('material_object_ref')==x.get('material_object_ref')
-                  and x.get('actor')==constitution.actor
-                  and x['reciprocal_material_basis'].get('location')==access.location
-                  and reciprocal_basis_standing(constitution,x['reciprocal_material_basis']))]
+    admitted=[x for x in admitted if material_investment_standing(constitution,x)
+              and ('reciprocal_material_basis' not in x or x['reciprocal_material_basis'].get('location')==access.location)
+              and ('open_material_basis' not in x or x['open_material_basis'].get('location')==access.location)]
     groups={}
     for x in admitted:
         groups.setdefault(x['material_object_ref'],[]).append(x)
@@ -203,6 +235,10 @@ def annotate_material_alternatives(option,invested):
                    'orientation':r['orientation'],'not_verified_causal_explanation':True}
                   for r in rows if 'reciprocal_material_basis' in r]
         if meanings:alt['acquired_reciprocal_material_meanings']=meanings
+        open_meanings=[{'investment_ref':r['id'],'personal_meaning':r['personal_meaning'],
+                        'orientation':r['orientation'],'not_verified_causal_explanation':True}
+                       for r in rows if 'open_material_basis' in r]
+        if open_meanings:alt['acquired_open_material_meanings']=open_meanings
     return option
 
 

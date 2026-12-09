@@ -29,6 +29,7 @@ from .historical_formation import freeze_formation_courses, possible_exercised_f
 from .expectation_afterlife import freeze_exercised_affect_candidates, possible_exercised_affect_sources
 from .historical_productive_source import possible_product_takeups
 from .historical_productive_reciprocity import possible_reciprocal_material_meanings
+from .functional_correspondence import possible_open_material_meanings
 from .attention_field import (offer_undertaking_attention, received_undertaking_attention,
     offer_correspondence_attention, settle_correspondence_attention, received_correspondence_attention,
     offer_focal_encounters, received_focal_encounter, personally_received_directed_act,
@@ -906,6 +907,12 @@ class ConstitutiveRuntime:
                 if len(qualified)!=1:
                     raise ValueError('POSSIBLE_END_TRIAL_OFFER_NO_LONGER_QUALIFIED')
                 selected_alternative=qualified[0]
+            if trial_choice is not None and trial_choice.get('open_situated_correspondence_basis') is not None:
+                b=trial_choice['open_situated_correspondence_basis']
+                selected_alternative=_bind_actor_trial_particular_object(alternatives,
+                    {**trial_choice,'source_material_object_ref':b['current_material_object_ref']})
+                if selected_alternative['option_id']!=b['current_option_ref']:
+                    raise ValueError('OPEN_SITUATED_CORRESPONDENCE_OPTION_LOST')
             if trial_choice is not None and trial_choice.get(
                     'source_material_object_ref') is not None:
                 selected_alternative=_bind_actor_trial_particular_object(
@@ -2054,6 +2061,8 @@ class ConstitutiveRuntime:
                 'historically_proposed_functional':copy(functional_genesis),
                 'historically_possible_functional_revisions':copy(
                     possible_functional_revisions(actors[aid],experience,objective_ref)),
+                **({'historically_possible_open_material_meanings':open_material_meanings}
+                   if (open_material_meanings:=possible_open_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 **({'historically_possible_reciprocal_material_meanings':reciprocal_meanings}
                    if (reciprocal_meanings:=possible_reciprocal_material_meanings(actors[aid],experience,objective_ref)) else {}),
                 'historically_possible_material_meanings':copy(

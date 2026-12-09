@@ -120,6 +120,7 @@ def project_trial_horizons(constitution, access, candidate_actions,
                 and ordinary_vocal_basis_still_qualified(ordinary_vocal_actor_view(constitution),
                       vocal_basis,access.location,constitution.clock))
             if not ordinary_vocal_ground:continue
+        open_bindings=[]
         if source_object is not None:
             # A shared analyst token 'material_object' is not evidence that
             # this child has generalized a good from object A to object B.
@@ -128,7 +129,9 @@ def project_trial_horizons(constitution, access, candidate_actions,
             if not object_continuity:
                 continue
         elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
-            continue
+            from .functional_correspondence import open_situated_material_correspondences
+            open_bindings=open_situated_material_correspondences(constitution,access,end,candidate_actions)
+            if not open_bindings:continue
         means = end.get('possible_means', [])
         if direction.get('relation_kind')==KIND:means=['INSPECT']
         if not isinstance(means, list):
@@ -160,6 +163,8 @@ def project_trial_horizons(constitution, access, candidate_actions,
         trial_history_refs = [t['id'] for t in tried if type(t.get('id')) is str]
         qualified = []
         for operation in dict.fromkeys(x for x in means if type(x) is str):
+            current_open=[b for b in open_bindings if b['operation']==operation]
+            if open_bindings and not current_open:continue
             option = op_index.get(operation)
             if not option:
                 continue
@@ -234,12 +239,18 @@ def project_trial_horizons(constitution, access, candidate_actions,
                 trial.update(trial_id=stable_id('end_trial_ambient_orientation',{
                     'trial':ident,'option':matches[0]['option_id'],'feature':ambient}),
                     selected_ambient_option_ref=matches[0]['option_id'],selected_ambient_feature_ref=ambient)
-            option.setdefault('possible_end_trials', []).append(trial)
+            if current_open:
+                for b in current_open:
+                    option.setdefault('possible_end_trials', []).append({**copy(trial),
+                        'trial_id':stable_id('open_end_trial',{'trial':ident,'basis':b['id']}),
+                        'open_situated_correspondence_basis':copy(b),
+                        'optional_model_selected_open_binding_not_automatic':True})
+            else:option.setdefault('possible_end_trials', []).append(trial)
             # An already licensed prospective SIGNAL trial can be enacted
             # through a PARTICULAR actual human food offer. Keep generic
             # trial separate; never pool two independently selectable IDs
             # or infer assent from an action-only proposal.
-            if operation=='SIGNAL' and historically_perceived_other is None:
+            if not current_open and operation=='SIGNAL' and historically_perceived_other is None:
                 for alternative in option.get('practical_alternatives',[]):
                     if (alternative.get('binding_status')!='CURRENT_HELD_FOOD_OFFER_ACCEPTANCE'
                             or type(alternative.get('human_food_offer_ref')) is not str):
@@ -303,7 +314,8 @@ def select_bounded_exploratory_trial(options):
         return None
     options_with_trial = [
         (o, t) for o in options for t in o.get('possible_end_trials', [])
-        if o.get('psychodynamic_status') != 'UNRESOLVED_CONTRADICTION'
+        if not t.get('open_situated_correspondence_basis')
+        and o.get('psychodynamic_status') != 'UNRESOLVED_CONTRADICTION'
         and o.get('preproject_recruitment', {}).get('status') not in (
             'ACQUIRED_NONPROJECT_WITHHOLD', 'UNRESOLVED_PREPROJECT_CONTRADICTION')
     ]
@@ -471,6 +483,11 @@ def record_possible_end_trial(actor, experience, event_ref, proposal):
             and q.get('source_actor')==actor['id'] and q.get('ambient_feature_ref')==ambient]
         if experience.get('status')=='PERFORMED' and len(signs)==1:
             witness['personally_received_ambient_cue_ref']=signs[0]['id']
+    if trial.get('open_situated_correspondence_basis') is not None:
+        from .functional_correspondence import received_open_situated_material_correspondence
+        if not received_open_situated_material_correspondence(actor,end,trial,experience):
+            raise ValueError('OPEN_SITUATED_CORRESPONDENCE_NOT_ACTUALLY_SELECTED')
+        witness['open_situated_correspondence_basis']=copy(trial['open_situated_correspondence_basis'])
     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
         witness['private_rehearsal_ref']=end['private_rehearsal_ref']
     end.setdefault('trial_history', []).append(witness)
