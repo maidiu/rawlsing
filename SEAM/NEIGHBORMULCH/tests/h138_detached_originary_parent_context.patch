@@ -1,0 +1,39 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/parents.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/parents.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/parents.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/parents.py
+@@ -16,5 +16,5 @@
+ 
+ 
+-def construct_parent(actor_id,name,source_packet,semantic):
++def construct_parent(actor_id,name,source_packet,semantic,*,originary_context=None):
+     # Preserve the legacy refusal diagnostic, while accepting explicit
+     # non-survey historical entrances through the identical constructor.
+@@ -25,5 +25,8 @@
+     person=adult(actor_id,name)
+     historical=historically_conditioned_entrances(source_packet)
+-    result=semantic.proposal('adult_constructor',{'actor_id':actor_id,'name':name,
++    if originary_context is not None and (originary_context.get('actor')!=actor_id or originary_context.get('id')!=stable_id('originary_adult_material_context',{k:v for k,v in originary_context.items() if k!='id'})):
++        raise ValueError('PARENT_ORIGINARY_CONTEXT_MISMATCH')
++    result=semantic.proposal('adult_constructor',{'actor_id':actor_id,'name':name,
++        **({'originary_material_context':copy(originary_context)} if originary_context is not None else {}),
+         'input_kind':kind,
+         'historically_conditioned_alternatives':copy(historical),
+@@ -79,5 +82,6 @@
+         row['id'] for row in historical_practice]
+     person['fictional_backfill']=copy(result.get('fictional_backfill',{}))
+-    person['historical_entrances']=copy(historical)
++    person['historical_entrances']=copy(historical)
++    if originary_context is not None:person['historical_entrances']['originary_material_context_ref']=originary_context['id']
+     person['initialization']={'source_ref':source_packet.get('source_ref','UNVERIFIED_INPUT'),
+         'input_kind':kind,
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py
+@@ -265,5 +265,6 @@
+         admit_authored_structural_history(world,set(ids),authored_structural_history)
+         seals.append(('authored_structural_history','FICTIONAL_WORLD_CONDITIONING',authored_structural_history))
+-    people=locate_originary_adults([construct_parent(a,n,p,runtime.semantic) for a,n,p in entries],spec,world)
++    people=locate_originary_adults([construct_parent(a,n,p,runtime.semantic,
++        originary_context=originary_adult_context(world,spec,a)) for a,n,p in entries],spec,world)
+     seals.extend(('fictional_source:'+a,'CONDITIONING_NOT_REAL_PERSON',p) for a,_,p in entries)
+     runtime.ledger.initialize(world,people,source_seals=seals)

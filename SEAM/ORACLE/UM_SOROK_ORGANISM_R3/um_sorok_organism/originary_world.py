@@ -177,6 +177,65 @@ def prepare_originary_world(world_id,spec,adult_ids):
     return world
 
 
+def originary_adult_context(world,spec,actor_id):
+    """Qualified own material entrance for historical psychological abduction.
+
+    The adult constructor may hypothesize organizations fitted to these
+    material conditions; it does not assert that the adult saw the complete
+    objective setting. No other survey, biography, resources, private roster
+    or psychic state is supplied. No new motives or autobiographical episodes
+    are issued here.
+    """
+    origin=world.get('originary_material_setting',{})
+    if (world['clock']!=0 or world.get('public_history') or world.get('historical_periods')
+            or origin.get('source_digest')!=digest({'category':SOURCE_CATEGORY,'content':spec})
+            or actor_id not in spec['adult_locations']):
+        raise ValueError('ORIGINARY_CONTEXT_SOURCE_MISMATCH')
+    # Reproduce the initial material cut, rather than trusting a caller's
+    # matching source digest after silent changes. Separately authored
+    # structural-history fields may have been added to the same opening.
+    expected=prepare_originary_world(world['id'],spec,list(spec['adult_locations']))
+    for k in ('sites','institutions','accounts','holdings','material_objects','public_notices',
+              'ordinary_route_network','ordinary_occasion_charters','dependent_care_programs','institutional_lifecycle_charters'):
+        actual=world.get(k);initial=expected.get(k)
+        if k=='sites':
+            if set(actual)!=set(initial):raise ValueError('ORIGINARY_CONTEXT_SETTING_DIVERGENCE')
+            for site,row in initial.items():
+                if any(actual[site].get(key)!=v for key,v in row.items()):
+                    raise ValueError('ORIGINARY_CONTEXT_SETTING_DIVERGENCE')
+        elif actual!=initial:raise ValueError('ORIGINARY_CONTEXT_SETTING_DIVERGENCE')
+    if origin!=expected['originary_material_setting']:raise ValueError('ORIGINARY_CONTEXT_ORIGIN_DIVERGENCE')
+    loc=spec['adult_locations'][actor_id];site=world['sites'][loc]
+    # Exclude all private admitted/participant/guardian rosters. The model
+    # may construct a possible adult psychology from an objective entrance,
+    # not from direct keys to other persons' hidden histories.
+    row=spec['sites'].get(loc)
+    own_material={k:copy(site[k]) for k in ('food','stock','access','food_price','shared_household_food',
+                    'mutual_aid_food','ordinary_environment') if k in site}
+    work=[{'institution_ref':k,'wage':v.get('wage'),'claims_output':v.get('claims_output')}
+        for k,v in world['institutions'].items() if v.get('controls')==loc]
+    routes=[{'route_ref':e['id'],'destination':e['destination'],'last_clock':e['last_clock']}
+        for e in world.get('ordinary_route_network',{}).get('edges',[])
+        if e['origin']==loc and e['first_clock']==0 and 'ACTOR' in e['modes']]
+    positions=[copy(q) for q in world.get('positioned_material_records',[])
+        if q.get('actor')==actor_id and q.get('effective_from',1)<=0
+        and (q.get('effective_until') is None or q['effective_until']>=0)]
+    out={'actor':actor_id,'opening_site':loc,'origin_ref':origin['id'],'source_digest':origin['source_digest'],
+        'own_material_opening':own_material,
+        'own_opening_cash':world.get('accounts',{}).get(actor_id,0.),
+        'own_opening_food':world.get('holdings',{}).get(actor_id,{}).get('food',0),
+        'local_institutional_conditions':work,'opening_route_conditions':routes,
+        'own_recorded_positions':positions,
+        'local_historical_premise':copy(row) if row is not None else None,
+        'not_personal_memory_or_past_experience':True,'not_complete_actual_world_knowledge':True,
+        'not_other_private_constitution_or_empirical_causal_law':True,'grade':GRADE}
+    if out['local_historical_premise'] is not None:
+        # Only authored premise and source, not the whole private opening.
+        out['local_historical_premise'].pop('opening')
+    out['id']=stable_id('originary_adult_material_context',out)
+    return out
+
+
 def locate_originary_adults(people,spec,world):
     """Same constructed adult psyche; explicit initial location only."""
     ids=[a['id'] for a in people]
