@@ -495,6 +495,43 @@ class HandoffCourt(unittest.TestCase):
         direct={"task":"actor_attempt","action":"WAIT"}
         self.assertEqual(expand_actor_attempt_selection(packet,direct),direct)
 
+    def test_private_after_settlement_profile_is_not_outward_surface(self):
+        from dataclasses import replace
+        from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection
+        packet={"private_comparison_options":[{"rehearsal_id":"own:first"},{"rehearsal_id":"own:second"}]}
+        proposed={"task":"actor_attempt","selection":{"roster":"private_comparison_options","index":0,"companion_index":1},
+                  "private_rehearsal_realization":"ACTOR_LIMITED_SELF_LANGUAGE"}
+        native={"task":"actor_attempt","action":"WAIT","private_rehearsal_id":"own:first",
+                "private_rehearsal_companion_id":"own:second","private_rehearsal_realization":"ACTOR_LIMITED_SELF_LANGUAGE"}
+        self.assertEqual(expand_actor_attempt_selection(packet,proposed),native)
+        for bad in ({**proposed,"private_rehearsal_content":"prewritten"},
+                    {**proposed,"private_rehearsal_realization":"OUTWARD_SURFACE"},
+                    {**proposed,"selection":{"roster":"private_rehearsal_options","index":0}}):
+            with self.assertRaises(ValueError):expand_actor_attempt_selection(packet,bad)
+        settled={"expression_phase":"PRIVATE_SELF_LANGUAGE_AFTER_SETTLEMENT","remembered_contents":["one","two"]}
+        for original in (SONNET,DEEP):
+            profile=replace(original,actor_attempt_scaffold=True)
+            seen=[]
+            def transport(w):seen.append(w);return reply(profile,proposed)
+            self.assertEqual(ExplicitJSONLLMProvider(**opts(profile),transport=transport).propose("actor_attempt",packet),native)
+            self.assertEqual(len(seen),1)
+            for value in ("Perhaps these are different.",None):
+                expected={"task":"expression","private_self_language":value}
+                seen=[]
+                def articulate(w):seen.append(w);return reply(profile,expected)
+                provider=ExplicitJSONLLMProvider(**opts(profile),transport=articulate)
+                self.assertEqual(provider.propose("expression",settled),expected)
+                self.assertEqual(len(seen),1)
+                self.assertEqual(body(seen[0]),{"task":"expression","actor_source_packet":settled})
+                self.assertEqual(active_handoffs("expression",settled),("PRIVATE_SELF_LANGUAGE",))
+                self.assertEqual(provider.usage_snapshot()["receipts"][-1]["handoff_ids"],["PRIVATE_SELF_LANGUAGE"])
+            for bad in ({"task":"expression","surface":"Public."},
+                        {"task":"expression","private_self_language":" "},
+                        {"task":"expression","private_self_language":"x"*513},
+                        {"task":"expression","private_self_language":None,"speech":"Public."}):
+                with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_BAD_PRIVATE_SELF_LANGUAGE"):
+                    ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:reply(profile,bad)).propose("expression",settled)
+
     def test_live_situated_rosters_compound(self):
         from um_sorok_organism.types import copy
         from um_sorok_organism.inference_handoffs import (

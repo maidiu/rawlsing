@@ -444,3 +444,7 @@ Receive current C77 exact relational_coenactments row through optional historica
 ### JOB77 — actual receiving formation after aggregate practice or joint exercise
 
 Receive the distinct C77 aggregate and coenactment formation offers through typed conditional construction. Exact current personally received sign and receiving episode, local operation/scope, prior episode and owner-issued basis remain required. No inferred microepisode, automatic acquisition, imported power or fused motive. Preserve native independent world-backing, standing and rollback. Detached C77 POD34/POD42 original courts plus compiler absence/duplication/forgery checks; execution pending. No native owner change or additional call.
+
+### JOB78 — receive native C77 deferred private articulation in the direct provider
+
+Exact C77 PRIVATE_SELF_LANGUAGE task contract, post-settlement expression wire and native output validation, indexed comparison preserving deferred realization rather than prewriting content. Legacy comparison and outward expression remain separate. Profiled mock courts exercise both families, null, ambiguous/competing content and public-surface refusal. This does not introduce a new call or authorize any paid request; historical conditional prewritten comparison remains distinct from actual deferred articulation. Execution pending.
