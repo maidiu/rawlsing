@@ -752,9 +752,7 @@ def qualify_notice_context_requirements(rows):
         if (type(q) is not dict or type(q.get('kind')) is not str
                 or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
-        kind=q['kind'];ident=digest(q)
-        if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
-        seen.add(ident)
+        kind=q['kind']
         for k,v in q.items():
             if k in ('kind','glance_features','max_age','minimum','maximum'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
@@ -794,6 +792,11 @@ def qualify_notice_context_requirements(rows):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
         if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
+        # Validate typed quantities before canonical JSON hashing, especially
+        # NaN and infinities which have no valid canonical representation.
+        ident=digest(q)
+        if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+        seen.add(ident)
 
 
 def resolve_notice_context(world,actors,location,requirements):

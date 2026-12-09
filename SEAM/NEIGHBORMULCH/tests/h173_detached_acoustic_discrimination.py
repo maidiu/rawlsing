@@ -51,7 +51,12 @@ class AcousticDiscrimination(unittest.TestCase):
                         before=r.ledger.actors()
                         self.assertEqual(n.contribute('turn'+str(i),'TURN_OBJECT',target_object_ref='tile')['status'],'PERFORMED')
                         self.assertEqual(r.ledger.actors(),before)
-                        self.assertEqual(r.step('child')['status'],'PERFORMED')
+                        x=r.step('child')
+                        self.assertEqual((x['attempt'],x['status']),('ORIENT','PERFORMED'))
+                        self.assertEqual(len(selected),i)
+                        own=r.ledger.actor('child')[1]['evidence_paths'][-1]
+                        self.assertIn('own_selected_sound_reception',own)
+                        self.assertEqual(own['own_selected_sound_reception']['quality'],'a wooden rattle')
                         if i==1:self.assertFalse(r.ledger.actor('child')[1]['forms'])
                     self.assertEqual(len(candidates),1)
                     self.assertEqual(len(candidates[0]['own_reception_refs']),2)

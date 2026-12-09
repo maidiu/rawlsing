@@ -1,0 +1,29 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -211,8 +211,11 @@
+         env.append('WORK')
+     if any(c.get('kind')=='visitor_vocal_partner' for c in cues):
+         env.append('SING')
+-    env+=['REST','WAIT','ORIENT','SIGNAL']
+-    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
++    # Distinct current sensory access, not an automatic performed experience.
++    from .ambient_sensory import actor_ambient_access
++    cues.extend(actor_ambient_access(world,actor,location))
++    env+=['REST','WAIT','ORIENT','SIGNAL']
++    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+ 
+ 
+ def _tokens(cues):
+@@ -768,7 +771,10 @@
+         if option['action'] in MEETING_ACTIONS:
+             option['practical_alternatives']=meeting_options(
+                 constitution,attention['focus_access'],option['action'])
+-        annotate_material_alternatives(option,invested)
++        if option['action']=='ORIENT':
++            from .ambient_sensory import orientation_alternatives
++            option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
++        annotate_material_alternatives(option,invested)
+         if option['action']=='INSPECT':
+             for alt in option['practical_alternatives']:
+                 for row in cross_object:

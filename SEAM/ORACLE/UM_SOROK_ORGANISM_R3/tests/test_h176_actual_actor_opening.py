@@ -35,7 +35,7 @@ class ActualActorOpening(unittest.TestCase):
                         'location':'home','operation':'SING','effective_from':0,'all_of':[{'kind':'CURRENT_SITE','equals':'workshop'}]}]
                     self.assertEqual(verdict(x,y,q)['status'],bad)
                 snap=r.ledger.actors();prior=history(w)[4]
-                self.assertEqual(r.offer_contingent_world_notice(proposal(w,'home',[q]))['status'],good)
+                self.assertEqual(r.offer_contingent_world_notice(proposal(w,'home',[q]))['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
                 w=r.ledger.world()[1];self.assertEqual(r.ledger.actors(),snap)
                 self.assertEqual(history(w)[4],prior)
                 self.assertNotIn('structural_gate_readset',w['cues'][-1])

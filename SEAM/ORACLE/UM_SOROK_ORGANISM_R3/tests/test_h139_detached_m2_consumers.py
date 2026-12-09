@@ -22,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h177_detached_ambient_orientation_consumer.patch':'b131da927ff6af0adab67dc5b47e7e0f22f6e34c',
     'h173_detached_acoustic_discrimination.patch':'eb646baa8342fd29308669b93839fee91ce4f485',
     'h172_detached_human_material_focal.patch':'03e4bf8f0493d662c3da06b8b74e26f7a99136b8',
     'h170_detached_actor_selected_marking.patch':'b51bf89d1cb4047bec2df95c39f4b1bbd0965212',
@@ -167,7 +168,7 @@ class DetachedM2Consumers(unittest.TestCase):
                        ['h172_detached_human_material_focal'],neighbor=True)
 
     def test_actual_acoustic_history_optional_discrimination_and_recruitment(self):
-        self.run_join(['h173_detached_acoustic_discrimination.patch'],
+        self.run_join(['h177_detached_ambient_orientation_consumer.patch','h173_detached_acoustic_discrimination.patch'],
                        ['h173_detached_acoustic_discrimination'],neighbor=True)
 
     def test_unstructured_ordinary_life_optional_end_trial_and_takeup(self):
