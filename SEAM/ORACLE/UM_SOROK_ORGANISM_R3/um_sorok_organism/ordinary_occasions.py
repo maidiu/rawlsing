@@ -27,7 +27,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -49,6 +49,13 @@ def charters(world):
                 raise ValueError('OCCASION_INVALID_DROP_IN_SERIES')
         elif 'series_interval' in p or 'series_occurrences' in p:
             raise ValueError('OCCASION_UNEXPECTED_SERIES_FIELDS')
+        if 'required_material_context' in p:
+            from .material_conjunction import _valid_material_condition_clause
+            q=p['required_material_context']
+            if (p['policy'] not in DROP_IN_POLICIES or type(q) is not dict
+                    or not _valid_material_condition_clause(q)
+                    or q['object_ref'] not in world.get('material_objects',{})):
+                raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT')
         if p['activity']=='INSPECT':
             if type(p.get('activity_object_ref')) is not str or p['activity_object_ref'] not in world.get('material_objects',{}):
                 raise ValueError('OCCASION_INVALID_MATERIAL_OBJECT')
@@ -68,6 +75,7 @@ def occasion_terms(row,start=None,end=None):
     return {'activity':row['activity'],'start':row['start'] if start is None else start,
             'end':row['end'] if end is None else end,
             **({'activity_object_ref':row['activity_object_ref']} if 'activity_object_ref' in row else {}),
+            **({'required_material_context':copy(row['required_material_context'])} if 'required_material_context' in row else {}),
             **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
                if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
             **({'eligibility_policy':OPEN_ROSTER_POLICY} if row.get('eligibility_policy')==OPEN_ROSTER_POLICY else {}),
@@ -182,11 +190,62 @@ def _drop_in_eligible_member(world,p,a):
             (p.get('eligibility_policy')==OPEN_ROSTER_POLICY or a in p['participants']))
 
 
-def _drop_in_receipt(world,p,t,a,ref,publication):
+def drop_in_material_context(world,p):
+    """Objective independent availability, not use, perception, or motive.
+
+    The incumbent material rule, custody, terminal and handling owners
+    qualify this opening state. A public charter is not a material supply.
+    This optional condition is only for the exact current settlement.
+    """
+    q=p.get('required_material_context')
+    if q is None:return None
+    from .material_conjunction import _material_condition
+    from .material_objects import material_objects_present
+    if _material_condition(world,p['site'],q)[0]!='MET':return None
+    rows=[o for o in material_objects_present(world,p['site']) if o['id']==q['object_ref']]
+    if len(rows)!=1:return None
+    obj=rows[0]
+    context={'opening_clock':world['clock'],'site':p['site'],'object_ref':q['object_ref'],
+        'requirement_digest':digest(q),'object_snapshot_digest':digest(obj),
+        'opening_condition':obj['condition'],'not_actual_use_or_personal_perception':True}
+    context['id']=stable_id('ordinary_occasion_material_context',context)
+    return context
+
+
+def _qualified_historical_material_context(p,t,row):
+    """Conserve the committed opening receipt, not today's object state.
+
+    The actual public occurrence independently names the complete hashed
+    occasion row; the existing ledger owns transaction integrity. No
+    historical condition is interpolated from the later object.
+    """
+    q=p.get('required_material_context')
+    if q is None:
+        if row is not None:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_CONTEXT_RECEIPT')
+        return None
+    import math
+    fields={'id','opening_clock','site','object_ref','requirement_digest','object_snapshot_digest',
+            'opening_condition','not_actual_use_or_personal_perception'}
+    if (type(row) is not dict or set(row)!=fields
+            or row['id']!=stable_id('ordinary_occasion_material_context',{k:v for k,v in row.items() if k!='id'})
+            or type(row['opening_clock']) is not int or row['opening_clock']!=t-1
+            or row['site']!=p['site'] or row['object_ref']!=q['object_ref'] or row['requirement_digest']!=digest(q)
+            or type(row['object_snapshot_digest']) is not str or len(row['object_snapshot_digest'])!=64
+            or any(x not in '0123456789abcdef' for x in row['object_snapshot_digest'])
+            or type(row['opening_condition']) not in (int,float)
+            or not q['minimum_condition']<=row['opening_condition']<=1
+            or not math.isfinite(row['opening_condition']) or row['not_actual_use_or_personal_perception'] is not True):
+        raise ValueError('OCCASION_INVALID_MATERIAL_CONTEXT_RECEIPT')
+    return copy(row)
+
+
+def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None):
     bounds=drop_in_window(p,ref)
     if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
+        **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
+           if 'required_material_context' in p else {}),
         no_independent_consent_or_attendance_inferred=True)
 
 
@@ -327,7 +386,8 @@ def history(world,*,allow_due=False):
             obj=ref;target=None
             publication=drop_in_publication(world,p,t-1)
             if publication is None:raise ValueError('OCCASION_DROP_IN_PUBLICATION_MISSING')
-            expected=_drop_in_receipt(world,p,t,a,ref,publication)
+            context=_qualified_historical_material_context(p,t,r.get('material_context_receipt'))
+            expected=_drop_in_receipt(world,p,t,a,ref,publication,context)
             acts.setdefault(ref,{})[a]=r
         else:
             o=offers.get(ref)
@@ -425,7 +485,10 @@ def settle_action(world,actors,attempt,loc):
         if op=='INSPECT':
             inspected=inspection_object(world,actors[a],loc,p['activity_object_ref'])
             if inspected is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
-        r=_drop_in_receipt(world,p,t,a,ref,publication)
+        context=drop_in_material_context(world,p)
+        if 'required_material_context' in p and context is None:
+            return blocked('OCCASION_MATERIAL_CONTEXT_UNAVAILABLE')
+        r=_drop_in_receipt(world,p,t,a,ref,publication,context)
     elif op==OFFER:
         terms=_proposal_terms(ps,ref,offers,closed,a,other,t)
         if terms is None:return blocked('OCCASION_OFFER_UNAVAILABLE')
