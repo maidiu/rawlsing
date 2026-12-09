@@ -1513,7 +1513,12 @@ genealogy/birth. Every actual next event will recheck current eligibility.
 actor_policy may contain actions (ordered conditional alternatives),
 formation, expression. actions:[{action:operation name, option_match?:{project_id?,
 world_request?:{material_object_ref?,addressed_party_ref?,operation?},binding_status?,
-grounds_status?,operation?},project_id?:id,speech_intent?:nonblank <=500,rank_by?}].
+grounds_status?,operation?,selected_self_meal_source?,selected_feeding_source?},project_id?:id,speech_intent?:nonblank <=500,rank_by?}].
+For EAT/FEED, only an actually offered explicit source refinement may match
+selected_self_meal_source/selected_feeding_source respectively (GIVER_HELD_FOOD,
+MUTUAL_AID_FOOD or SHARED_SITE_FOOD). Do not infer stock, future availability,
+recipient consent or transfer between distinct sources. Preserve a separately
+qualified ordinary fallback only if intended.
 For SIGNAL with option_match.grounds_status HISTORICALLY_ACQUIRED_CO_REGULATION
 only, rank_by LATEST_PERSONALLY_SENSED_REGULATION selects a uniquely latest
 actual personally sensed relief (ties/absence unresolved). This is an optional
@@ -1702,8 +1707,11 @@ actor_policy: {actions:[conditional alternatives in order],formation?:{base:
 nonblank <=500}}. Select actual operation names from options. Alternatives may
 be {action,project_id?}, {action,option_match:{operation?,project_id?,
 world_request?:{addressed_party_ref?,material_object_ref?,operation?},
-binding_status?,grounds_status?},pool?}, or
+binding_status?,grounds_status?,selected_self_meal_source?,selected_feeding_source?},pool?}, or
 {action:"SELECT_HIGHEST_CURRENT_PROJECT_COURSE",project_course_actions:[...]}.
+EAT/FEED source selectors match only the actual offered material refinement:
+GIVER_HELD_FOOD, MUTUAL_AID_FOOD or SHARED_SITE_FOOD. Do not substitute
+another source, infer stock, or confuse a recipient's need with their assent.
 The optional pool is practical_options, addressed_lexical_options or
 possible_end_trials; unique fresh match required. For possible-end trial match
 source_material_object_ref or genesis_family. For voluntary SPEAK include
