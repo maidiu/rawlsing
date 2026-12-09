@@ -724,6 +724,7 @@ CONTEXT_FIELDS={
     'PRESENT_MATERIAL_OBJECT':{'kind','object_ref','glance_features'},
     'KNOWN_OTHER_NOT_PRESENT':{'kind','actor_ref'},
     'RECENT_PUBLIC_ACT':{'kind','actor_ref','operation','cue_ref','max_age'},
+    'RECENT_AUTHORED_MATERIAL_ACT':{'kind','human_ref','human_event_ref','object_ref','operation','max_age'},
     'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
     'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
     'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
@@ -738,6 +739,7 @@ CONTEXT_FIELDS={
 def qualify_notice_context_requirements(rows):
     from .organism import ACTIONS
     from .ordinary_occasions import DROP_IN_ACTIVITIES
+    from .material_objects import ORDINARY_OBJECT_ACTIONS
     from .institutional_lifecycle import STATES
     import math
     if type(rows) is not list or not 1<=len(rows)<=12:
@@ -764,6 +766,9 @@ def qualify_notice_context_requirements(rows):
         if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
                 type(q['max_age']) is not int or not 0<=q['max_age']<=16):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
+        if kind=='RECENT_AUTHORED_MATERIAL_ACT' and (q['operation'] not in ORDINARY_OBJECT_ACTIONS
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_AUTHORED_MATERIAL_ACT')
         if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
@@ -792,7 +797,7 @@ def resolve_notice_context(world,actors,location,requirements):
     All rows are objective analysis and stay out of the public sensory cue.
     """
     from .types import digest
-    from .material_objects import material_objects_present,ordinary_surface
+    from .material_objects import material_objects_present,ordinary_surface,ordinary_object_state
     from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,
         DROP_IN_SERIES_POLICY,drop_in_material_context,history as occasion_history)
     from .world import site_environment_at
@@ -826,6 +831,23 @@ def resolve_notice_context(world,actors,location,requirements):
             if q['actor_ref'] in actors and len(events)==len(cues)==1 and events[0]['clock']==cues[0]['clock']:
                 basis={'event_cue_ref':q['cue_ref'],'event_clock':events[0]['clock'],
                     'operation':q['operation'],'actor_ref':q['actor_ref']}
+        elif kind=='RECENT_AUTHORED_MATERIAL_ACT':
+            obj=world.get('material_objects',{}).get(q['object_ref'])
+            if obj is not None and q['human_ref'] in world.get('neighbor_users',{}):
+                # The actual material owner verifies the immutable human
+                # occurrence, title/use, physical transition and replay.
+                # Historical arrival is not a claim of current presence.
+                if ordinary_object_state(world,obj) is not None:
+                    rows=[row for row in obj.get('ordinary_handling_history',[])
+                        if row['participant_kind']=='HUMAN' and row['participant']==q['human_ref']
+                        and row['human_event_ref']==q['human_event_ref'] and row['operation']==q['operation']
+                        and row['after']['location']==location and 0<=now-row['clock']<=q['max_age']]
+                    if len(rows)==1:
+                        row=rows[0]
+                        basis={'human_event_ref':row['human_event_ref'],'material_act_ref':row['id'],
+                            'material_act_digest':digest(row),'object_ref':obj['id'],
+                            'occurrence_clock':row['clock'],'operation':row['operation'],
+                            'not_current_presence_intention_or_actor_reception':True}
         elif kind=='ACTIVE_PUBLIC_DROP_IN':
             p=charters(world).get(q['program_ref'])
             ref=active_drop_in_ref(p,now) if p is not None else None
