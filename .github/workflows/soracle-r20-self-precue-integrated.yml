@@ -400,6 +400,46 @@ jobs:
           cp "$root/tests/test_inference_c81_historical_life.py" tests/test_inference_c81_historical_life.py
           IE_REQUIRE_C81=1 python -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
           IE_REQUIRE_C81=1 python -O -m unittest discover -s tests -p 'test_inference_c81_historical_life.py' -v
+  c83-material-culture-and-restorative-care:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@v4
+        with:
+          ref: 15dd554806232b091ca14c89ab8fecfa70564f7d
+          path: ie-c83-owner
+          persist-credentials: false
+      - name: C83 exact native material culture and restorative care
+        working-directory: ie-c83-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        run: |
+          test "$(git rev-parse HEAD)" = "15dd554806232b091ca14c89ab8fecfa70564f7d"
+          test "$(git hash-object tests/test_h170_actor_selected_marking.py)" = "626423a5554bd57d137567b66ff9b56462263d0c"
+          test "$(git hash-object tests/test_h168_material_variation_investment.py)" = "324bd8db9ec0ee7dd15496fe232403a0b7dec4b9"
+          test "$(git hash-object tests/test_ag104r_material_variation_standing.py)" = "1b861a24ba18bd73934d5ac41eab0857d707eedb"
+          test "$(git hash-object tests/test_pod73_aggregate_restorative_affect.py)" = "72d0984b0fd6c4f60c76e5a6861d7fbbd759dcef"
+          test "$(git hash-object tests/test_pod74_recurrent_restorative_affect.py)" = "5e201969c4658c7d6b756dbfa1b130641d2c5fab"
+          test "$(git hash-object tests/test_pod75_care_descendant_gate.py)" = "45d7558ef7798f728d6ce03469a0237f38248c9f"
+          root="$GITHUB_WORKSPACE/SEAM/ORACLE/UM_SOROK_ORGANISM_R3"
+          cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
+          cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
+          cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
+          cp "$root/tests/test_inference_c83_material_culture.py" tests/test_inference_c83_material_culture.py
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c83-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c83-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c83-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          fail=0
+          for mode in normal optimized; do
+            if [ "$mode" = optimized ]; then flags=-O; else flags=; fi
+            for file in test_h170_actor_selected_marking.py test_h168_material_variation_investment.py test_ag104r_material_variation_standing.py test_pod73_aggregate_restorative_affect.py test_pod74_recurrent_restorative_affect.py test_pod75_care_descendant_gate.py test_inference_c83_material_culture.py; do
+              IE_REQUIRE_C83=1 python $flags -m unittest discover -s tests -p "$file" -v || fail=1
+            done
+          done
+          exit "$fail"
   c81-inherited-source-reconciliation:
     if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
     runs-on: ubuntu-latest

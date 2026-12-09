@@ -496,3 +496,7 @@ C81 own care orientation becomes a selectable exact present solicitation, not a 
 ### JOB90 — selective exact histories of care and opposed material concern
 
 Extend existing bounded analytic selector to native care orientations, actual response and revision/reopening ancestry, material investments and prior-investment/later-inspection identity. No arbitrary traversal, new memory, conscious access, global ranking or inferred response. Whole exact historical rows, digest and ambiguity refusal conserved. Native actual care history and separate structural material ancestry tests; execution pending. Profiled and incumbent prompts both conserve JOB89 typed solicitation and this query contract.
+
+### JOB91 — C83 finite material marking and erasure
+
+Receive exact native C83 15dd554806232b091ca14c89ab8fecfa70564f7d extension to posted occasion selection. No new physical operation or permission: an actor must actually receive posted terms and choose a fresh exact current owner option; explicit mark-form selector is an exact match only. Direct indexed and live principal preserve native selection, with no external target rebinding. Native H170 actual read/mark/erase and wrong-mark refusal through compiler. Added exact C83 original material and restorative-care native courts alongside existing C81, not substituted for independent receiving. Execution pending.

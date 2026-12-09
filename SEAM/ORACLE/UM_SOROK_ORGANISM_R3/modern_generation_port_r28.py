@@ -1065,9 +1065,10 @@ def policy_check(policy):
             continue
         if "posted_occasion_match" in rule:
             m=rule["posted_occasion_match"];op=rule["action"]
-            require(set(rule)=={"action","posted_occasion_match"} and op in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST")
-                    and exact_keys(m,("occasion_notice_ref","occasion_basis"),("request_ref","activity_object_ref"))
+            require(set(rule)=={"action","posted_occasion_match"} and op in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST")
+                    and exact_keys(m,("occasion_notice_ref","occasion_basis"),("request_ref","activity_object_ref","activity_mark_form"))
                     and all(text(v,512) for v in m.values())
+                    and ("activity_mark_form" not in m or op=="MARK_OBJECT")
                     and m["occasion_basis"] in ("OWN_INSPECTED_PUBLIC_TERMS","VISIBLE_PUBLIC_NOTICE_NOT_YET_READ")
                     and (m["occasion_basis"]!="VISIBLE_PUBLIC_NOTICE_NOT_YET_READ" or
                          op=="INSPECT" and "activity_object_ref" not in m
@@ -2216,7 +2217,7 @@ def current_posted_occasion_options(packet,aid,op,match):
     """
     from um_sorok_organism.types import stable_id
     out=[];notice=match["occasion_notice_ref"];basis=match["occasion_basis"]
-    if op not in ("INSPECT","TURN_OBJECT","PRACTICE","SING","REST"):return out
+    if op not in ("INSPECT","TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK","PRACTICE","SING","REST"):return out
     candidates=[q for q in packet.get("practical_options",[]) if type(q) is dict
                 and q.get("operation")==op and q.get("project_id") is None
                 and q.get("grounds_status")=="ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION"
@@ -2243,7 +2244,10 @@ def current_posted_occasion_options(packet,aid,op,match):
                     or q.get("prior_own_participation_not_future_willingness") is not True
                     or type(q.get("prior_own_lived_occasion_refs")) is not list
                     or "activity_object_ref" in match and terms.get("activity_object_ref")!=match["activity_object_ref"]
-                    or op=="TURN_OBJECT" and not text(terms.get("activity_object_ref"),512)):continue
+                    or op in ("TURN_OBJECT","MARK_OBJECT","ERASE_OBJECT_MARK") and not text(terms.get("activity_object_ref"),512)
+                    or op=="MARK_OBJECT" and not text(terms.get("activity_mark_form"),512)
+                    or op!="MARK_OBJECT" and "activity_mark_form" in terms
+                    or "activity_mark_form" in match and terms.get("activity_mark_form")!=match["activity_mark_form"]):continue
         else:continue
         out.append(q)
     return out
