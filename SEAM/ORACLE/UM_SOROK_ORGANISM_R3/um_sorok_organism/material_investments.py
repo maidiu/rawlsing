@@ -7,7 +7,7 @@ or a conscious reason. Invested meaning belongs to the existing actor
 development owner. Once admitted, it changes later qualified *attempts*,
 never the object owner's rights, production history or physical condition.
 """
-from .types import stable_id, copy, GRADE
+from .types import stable_id, copy, digest, GRADE
 from .organism import eligible
 
 ORIENTATIONS=frozenset({'SUSTAIN','WITHHOLD','UNRESOLVED'})
@@ -36,6 +36,15 @@ def retain_personal_object_encounter(actor,experience,event_ref):
             'personally_attempted_operation':attempted,
             'received_public_description':cue.get('description'),
             'source_kind':cue.get('kind'),
+            **({'received_material_variation':{
+                'act_ref':cue['ordinary_object_act_ref'],
+                'surface':copy(cue['material_surface_features']),
+                'source_actor_as_received':cue.get('source_actor'),
+                'modality':'visual',
+                'not_own_act_or_other_motive_inferred':True}}
+                if cue.get('modality')=='visual'
+                and type(cue.get('ordinary_object_act_ref')) is str
+                and type(cue.get('material_surface_features')) is dict else {}),
             'objective_owner':'NOT_INFERRED_FROM_RECEPTION',
             'other_people_meaning':'UNKNOWN_NOT_OBSERVED',
             'actor_love_shame_valuation':'NOT_ESTABLISHED',
@@ -49,6 +58,45 @@ def retain_personal_object_encounter(actor,experience,event_ref):
         receipts.append({'kind':'RETAIN_OBJECT_ENCOUNTER','ref':rid,
                          'material_object_ref':obj,'grade':GRADE})
     return receipts
+
+
+def _material_variation_course(owner,obj,*,limit=12):
+    """Retained personally received variations, never today's object face."""
+    aid=owner['id'] if isinstance(owner,dict) else owner.actor
+    def rows(key):return owner.get(key,[]) if isinstance(owner,dict) else getattr(owner,key,[])
+    from .modality_history import FIELD,qualified_modalities
+    out=[]
+    for q in rows('object_encounters'):
+        v=q.get('received_material_variation');ev=q.get('event_ref');ex=q.get('experience_ref');cue=q.get('perceived_cue_ref')
+        if (q.get('actor')!=aid or q.get('material_object_ref')!=obj
+                or type(v) is not dict or v.get('modality')!='visual'
+                or type(v.get('act_ref')) is not str or type(v.get('surface')) is not dict
+                or v.get('not_own_act_or_other_motive_inferred') is not True
+                or q.get('id')!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':cue,'object':obj})):
+            continue
+        paths=[p for p in rows('evidence_paths') if p.get('event')==ev and p.get('experience_ref')==ex]
+        if len(paths)!=1:continue
+        path=paths[0]
+        if (cue not in path.get('received_cue_refs',[]) or 'visual' not in qualified_modalities(aid,path)
+                or [cue,'visual'] not in path.get(FIELD,{}).get('received_sign_modalities',[])
+                or not any(c.get('ref')==cue and c.get('kind')==q.get('source_kind')
+                    and c.get('source_actor')==v.get('source_actor_as_received')
+                    for c in path.get('lived_affect_signs_analytic_only',[]))):continue
+        out.append({'encounter_ref':q['id'],'encounter_digest':digest(q),
+            'experience_ref':ex,'event_ref':ev,'own_attempt_as_felt':q.get('personally_attempted_operation'),
+            'received_material_variation':copy(v)})
+    return out[-limit:] if limit is not None else out
+
+
+def _qualified_variation(owner,obj,basis,event_ref,experience_ref,*,limit=12):
+    if (type(basis) is not list or not 2<=len(basis)<=12
+            or any(type(x) is not str for x in basis) or len(basis)!=len(set(basis))):return None
+    selected=[q for q in _material_variation_course(owner,obj,limit=limit) if q['encounter_ref'] in basis]
+    if ([q['encounter_ref'] for q in selected]!=basis
+            or len({q['event_ref'] for q in selected})<2
+            or selected[-1]['event_ref']!=event_ref or selected[-1]['experience_ref']!=experience_ref
+            or len({digest(q['received_material_variation']['surface']) for q in selected})<2):return None
+    return selected
 
 
 def possible_object_investments(actor,experience):
@@ -69,6 +117,7 @@ def possible_object_investments(actor,experience):
             'first_person_source_refs':[x['id'] for x in episodes[-12:]],
             'actual_first_person_operations':[
                 x.get('personally_attempted_operation') for x in episodes[-12:]],
+            'own_received_material_variation_course':_material_variation_course(actor,obj),
             'candidate_meanings':['SUSTAIN','WITHHOLD','UNRESOLVED',
                                   'NO_DURABLE_ACQUISITION'],
             'recipient_not_required_to_love_own_work':True,
@@ -233,6 +282,12 @@ def admit_material_investment(actor,experience,event_ref,candidate):
            x.get('event_ref')==event_ref]
     if not prior:
         raise ValueError('OBJECT_INVESTMENT_NO_ACTUAL_PERSONAL_SOURCE')
+    variation_basis=None
+    if 'material_variation_basis' in candidate:
+        if any(k in candidate for k in ('material_revision_basis_ref','open_material_basis_ref','reciprocal_material_basis_ref','personal_meaning')):
+            raise ValueError('OBJECT_VARIATION_MIXED_BASIS')
+        variation_basis=_qualified_variation(actor,obj,candidate['material_variation_basis'],event_ref,experience.get('ref'))
+        if variation_basis is None:raise ValueError('OBJECT_VARIATION_NOT_ACTUALLY_RECEIVED')
     reciprocal=None;open_basis=None;revision=None
     if 'material_revision_basis_ref' in candidate:
         revision=qualify_open_material_revision(actor,experience,event_ref,candidate)
@@ -251,6 +306,7 @@ def admit_material_investment(actor,experience,event_ref,candidate):
         'orientation':orientation,'origin_event':event_ref,
         'experience_ref':experience.get('ref'),
         'source_personal_encounter_refs':[x['id'] for x in prior],
+        **({'material_variation_basis':variation_basis} if variation_basis is not None else {}),
         'self_understanding':'NOT_IMPUTED_BY_ANALYST',
         'actual_object_ownership':'WORLD_FACT_NOT_MODIFIED',
         'other_actor_investment':'UNKNOWN_AND_INDEPENDENT',
@@ -300,6 +356,11 @@ def _local_material_investment_standing(owner, record):
                 or q['id']!=stable_id('object_experience',{'actor':aid,'event':ev,'cue':sign,'object':obj})
                 or not any(c.get('ref')==sign and c.get('kind')==q.get('source_kind')
                            for c in paths[0].get('lived_affect_signs_analytic_only',[]))):return False
+    if 'material_variation_basis' in record:
+        b=record['material_variation_basis']
+        if (any(k in record for k in ('material_revision_basis','open_material_basis','reciprocal_material_basis','personal_meaning'))
+                or not isinstance(b,list) or any(not isinstance(x,dict) for x in b)
+                or _qualified_variation(owner,obj,[x.get('encounter_ref') for x in b],ev,ex,limit=None)!=b):return False
     if 'material_revision_basis' in record:
         b=record['material_revision_basis'];meaning=record.get('personal_meaning')
         if (not isinstance(b,dict) or 'open_material_basis' in record or 'reciprocal_material_basis' in record
@@ -364,22 +425,23 @@ def material_investment_standing(owner,record,*,_seen=frozenset()):
     return _material_standing_reader(owner)(record,_seen)
 
 
+def standing_material_investments(owner,present,location):
+    records=owner.get('material_investments',[]) if isinstance(owner,dict) else getattr(owner,'material_investments',[])
+    read=_material_standing_reader(owner)
+    admitted=[x for x in records if x.get('material_object_ref') in present and x.get('status')=='ACTIVE' and read(x)
+              and all(k not in x or x[k].get('location')==location for k in
+                      ('reciprocal_material_basis','open_material_basis','material_revision_basis'))]
+    replaced={r['material_revision_basis']['prior_investment_ref'] for r in admitted if 'material_revision_basis' in r}
+    return [r for r in admitted if r['id'] not in replaced]
+
+
 def recruit_material_investments(constitution,access):
     if constitution.actor!=access.actor:
         raise ValueError('OBJECT_INVESTMENT_COMPOSITION_FOREIGN_ACTOR')
     present={c.get('material_object_ref') for c in access.cues
              if isinstance(c,dict) and
              c.get('kind')=='material_object_present'}
-    admitted=[x for x in getattr(constitution,'material_investments',[])
-              if x.get('material_object_ref') in present
-              and x.get('status')=='ACTIVE']
-    read=_material_standing_reader(constitution)
-    admitted=[x for x in admitted if read(x)
-              and ('reciprocal_material_basis' not in x or x['reciprocal_material_basis'].get('location')==access.location)
-              and ('open_material_basis' not in x or x['open_material_basis'].get('location')==access.location)
-              and ('material_revision_basis' not in x or x['material_revision_basis'].get('location')==access.location)]
-    replaced={r['material_revision_basis']['prior_investment_ref'] for r in admitted if 'material_revision_basis' in r}
-    admitted=[r for r in admitted if r['id'] not in replaced]
+    admitted=standing_material_investments(constitution,present,access.location)
     groups={}
     for x in admitted:
         groups.setdefault(x['material_object_ref'],[]).append(x)

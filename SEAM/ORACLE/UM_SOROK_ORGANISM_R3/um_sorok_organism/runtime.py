@@ -956,11 +956,12 @@ class ConstitutiveRuntime:
             if action in ORDINARY_OBJECT_ACTIONS:
                 # Same incumbent material settlement, two exact actor-local
                 # entrances: direct object use or a personally read play window.
-                # Only TURN_OBJECT can use the latter and still must pass the
+                # Material play can use the latter and still must pass the
                 # existing occasion-specific and independent material gates.
-                physical_occasion=(action=='TURN_OBJECT' and selected_alternative is not None
+                from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
+                physical_occasion=(action in MATERIAL_PLAY_ACTIVITIES and selected_alternative is not None
                     and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'
-                    and selected_alternative.get('occasion_terms',{}).get('activity')=='TURN_OBJECT'
+                    and selected_alternative.get('occasion_terms',{}).get('activity')==action
                     and requesting_actor is None and trial_choice is None)
                 if (option_id is None or selected_alternative is None or selected_refs
                         or not (selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE'
