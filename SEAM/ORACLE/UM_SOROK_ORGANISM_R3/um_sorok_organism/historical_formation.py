@@ -1138,6 +1138,8 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if not exercised_coregulation_uses_standing(owner,formation):return False
     from .cultural_mediation import exercised_cultural_inquiry_uses_standing
     if not exercised_cultural_inquiry_uses_standing(owner,formation):return False
+    from .historical_vocal_livelihood import vocal_livelihood_standing,vocal_reproduction_standing
+    if not vocal_livelihood_standing(owner,formation) or not vocal_reproduction_standing(owner,formation):return False
     if not method_formation_sources_standing(owner,formation) or not exercised_formation_uses_standing(owner,formation) or not changed_encounter_standing(owner,formation):return False
     # Retain differentiated owners: no current access or activity status is
     # manufactured from a standing result. Only consult owners with a basis.
@@ -1180,11 +1182,11 @@ def historical_form_standing(owner, form, seen=frozenset()):
     return all(historical_form_standing(owner,forms[r],seen|{fid}) for r in refs)
 
 
-def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=()):
+def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_aggregate_practice_sources=(),issued_exercised_coregulation_sources=(),issued_vocal_livelihood_sources=(),issued_vocal_reproduction_sources=()):
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','retain_named_prior_episode_witnesses','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','retain_named_prior_episode_witnesses','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -1417,6 +1419,32 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         cultural_use=_unique([u for u in possible_exercised_cultural_inquiry_sources(actor,experience,event_ref)
                              if u['id']==basis['exercised_cultural_inquiry_source_ref'] and u['episode_ref'] in prior_refs])
         require(cultural_use is not None,'UNQUALIFIED_EXERCISED_CULTURAL_INQUIRY_SOURCE')
+    vocal_livelihood=None
+    livelihood_mode=basis.get('vocal_livelihood_recruitment_mode')
+    require('vocal_livelihood_recruitment_mode' not in basis or ('vocal_livelihood_source_ref' in basis and livelihood_mode in ('SITUATED_SIGN','INHABITED_LOCAL_CONTEXT')), 'UNQUALIFIED_VOCAL_LIVELIHOOD_RECRUITMENT_MODE')
+    if 'vocal_livelihood_source_ref' in basis:
+        from .historical_vocal_livelihood import possible_vocal_livelihood_sources
+        vocal_livelihood=_unique([v for v in possible_vocal_livelihood_sources(actor,experience,event_ref)
+            if v['id']==basis['vocal_livelihood_source_ref'] and v['vocal']['episode_ref'] in prior_refs
+            and v['work']['sign_ref'] in cue_refs])
+        require(vocal_livelihood is not None,'UNQUALIFIED_VOCAL_LIVELIHOOD_SOURCE')
+        require(vocal_livelihood in issued_vocal_livelihood_sources,'UNISSUED_WORLD_BACKED_VOCAL_LIVELIHOOD_SOURCE')
+        require(effects=={'WORK'} and form.get('enables')==['WORK'] and not form.get('tendencies')
+                and scope=={'locations':[experience['location']]} and not activity_refs and not source_refs and not links
+                and not symbolic and triggers<=set().union(*(terms(c) for c in selected)), 'VOCAL_LIVELIHOOD_RECEIVING_MEANS')
+    vocal_reproduction=None
+    if 'vocal_reproduction_source_ref' in basis:
+        from .historical_vocal_livelihood import possible_vocal_reproduction_sources
+        vocal_reproduction=_unique([v for v in possible_vocal_reproduction_sources(actor,experience,event_ref)
+            if v['id']==basis['vocal_reproduction_source_ref'] and v['vocal']['own_sign_ref'] in cue_refs
+            and {v[k]['episode_ref'] for k in ('work','purchase','meal')}<=set(prior_refs)
+            and source_refs==[v['livelihood_form_ref']]])
+        require(vocal_reproduction is not None,'UNQUALIFIED_VOCAL_REPRODUCTION_SOURCE')
+        require(vocal_reproduction in issued_vocal_reproduction_sources,'UNISSUED_WORLD_BACKED_VOCAL_REPRODUCTION_SOURCE')
+        require(effects=={'SING'} and form.get('enables')==['SING'] and not form.get('tendencies')
+                and scope=={'locations':[experience['location']]} and not activity_refs and not links
+                and not symbolic and not private and not vocal_livelihood
+                and triggers<=set().union(*(terms(c) for c in selected)), 'VOCAL_REPRODUCTION_RECEIVING_MEANS')
     aggregate=None
     recruitment_mode=basis.get('aggregate_recruitment_mode')
     require('aggregate_recruitment_mode' not in basis or (
@@ -1457,6 +1485,8 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         **({'exercised_affect_source_ref':affect_use['id'],'exercised_affect_use':copy(affect_use)} if affect_use else {}),
         **({'exercised_coregulation_source_ref':coregulation_use['id'],'exercised_coregulation_use':copy(coregulation_use)} if coregulation_use else {}),
         **({'exercised_cultural_inquiry_source_ref':cultural_use['id'],'exercised_cultural_inquiry_use':copy(cultural_use)} if cultural_use else {}),
+        **({'vocal_livelihood_source_ref':vocal_livelihood['id'],'vocal_livelihood_basis':copy(vocal_livelihood),**({'vocal_livelihood_recruitment_mode':livelihood_mode} if livelihood_mode is not None else {})} if vocal_livelihood else {}),
+        **({'vocal_reproduction_source_ref':vocal_reproduction['id'],'vocal_reproduction_basis':copy(vocal_reproduction)} if vocal_reproduction else {}),
         'qualified_operations':sorted(effects),
         **({'symbolic_means_basis':copy(symbolic)} if symbolic is not None else {}),
         'grade':GRADE,'meaning_is_fallible_analytic_hypothesis':True}
@@ -1561,6 +1591,10 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
     else:
         require(set(means) <= exercised, 'UNDERTAKING_UNEXERCISED_MEANS')
     target = p.get('addressed_party_ref')
+    if receipt.get('vocal_livelihood_basis'):
+        require(means==['WORK'] and target is None and 'material_object_ref' not in p,'VOCAL_LIVELIHOOD_LOCAL_WORK_ONLY')
+    if receipt.get('vocal_reproduction_basis'):
+        require(means==['SING'] and target is None and 'material_object_ref' not in p,'VOCAL_REPRODUCTION_LOCAL_SING_ONLY')
     sources = {x['source_actor'] for x in receipt['received_signs'] if
                x['kind'] != 'coactor_present' and x['source_actor'] not in (None,actor['id'])}
     triadic = receipt.get('witnessed_relational_basis')
@@ -1631,4 +1665,6 @@ def qualify_new_undertaking(actor, experience, event_ref, candidate, form, recei
                     'exercised_coregulation_use':copy(receipt['exercised_coregulation_use'])} if receipt.get('exercised_coregulation_source_ref') else {}),
                 **({'exercised_cultural_inquiry_source_ref':receipt['exercised_cultural_inquiry_source_ref'],
                     'exercised_cultural_inquiry_use':copy(receipt['exercised_cultural_inquiry_use'])} if receipt.get('exercised_cultural_inquiry_source_ref') else {}),
+                **({'vocal_livelihood_source_ref':receipt['vocal_livelihood_source_ref'],'vocal_livelihood_basis':copy(receipt['vocal_livelihood_basis']),**({'vocal_livelihood_recruitment_mode':receipt['vocal_livelihood_recruitment_mode']} if 'vocal_livelihood_recruitment_mode' in receipt else {})} if receipt.get('vocal_livelihood_basis') else {}),
+                **({'vocal_reproduction_source_ref':receipt['vocal_reproduction_source_ref'],'vocal_reproduction_basis':copy(receipt['vocal_reproduction_basis'])} if receipt.get('vocal_reproduction_basis') else {}),
                 'not_an_actor_self_account':True,'not_future_other_consent':True}}

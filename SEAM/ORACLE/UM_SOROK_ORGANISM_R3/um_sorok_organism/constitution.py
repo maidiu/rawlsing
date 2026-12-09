@@ -57,9 +57,12 @@ def materialize(actor,world):
     from .ordinary_course_formation import projected_ordinary_course_ends
     from .historical_formation import aggregate_practice_world_refs
     from .ordinary_life import projected_regulation_orientations
+    from .historical_vocal_livelihood import qualified_vocal_livelihood_source_refs
     world_refs=aggregate_practice_world_refs(world,actor)
+    vocal_refs=qualified_vocal_livelihood_source_refs(world,actor)
     care_orientations=projected_regulation_orientations(world,actor)
     projected={**actor,'qualified_aggregate_practice_world_refs':world_refs,
+               'qualified_vocal_livelihood_source_refs':vocal_refs,
                'co_regulation_orientations':care_orientations}
     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
@@ -80,6 +83,7 @@ def materialize(actor,world):
         material_investments=copy(actor.get('material_investments',[])),
         practice_exposures=copy(actor.get('practice_exposures',[])),
         qualified_aggregate_practice_world_refs=world_refs,
+        qualified_vocal_livelihood_source_refs=vocal_refs,
         undergone_care_periods=copy(actor.get('undergone_care_periods',[])),
         co_regulation_orientations=care_orientations,
         experienced_care_events=copy(actor.get('experienced_care_events',[])),
@@ -382,6 +386,7 @@ def compose(constitution,access,limit=50):
     # A contextual project that is not presently recruited must NOT prime its
     # own cues. Otherwise an unseen future project bootstraps a form into the
     # present, and the form is then misrepresented as the project's cause.
+    from .historical_vocal_livelihood import inhabited_vocal_livelihood_context
     seed_projects=eligible_activities(constitution,(),access)
     project_tags=set(v.lower() for p in seed_projects for v in p.get('cue_terms',[]))
     def source_available(f):
@@ -427,7 +432,7 @@ def compose(constitution,access,limit=50):
         # check above already requires independently accessible co-presence.
         work_care=(f.get('historical_formation') or {}).get('work_care_basis')
         from .historical_formation import inhabited_aggregate_context
-        if work_care or match & (cues|project_tags) or f.get('always_recruitable') or inhabited_aggregate_context(f,access):
+        if work_care or match & (cues|project_tags) or f.get('always_recruitable') or inhabited_aggregate_context(f,access) or inhabited_vocal_livelihood_context(f,access):
             active[fid]=copy(f)
     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
     # itself been defeated in an acyclic inhibition graph cannot veto the
@@ -542,6 +547,10 @@ def compose(constitution,access,limit=50):
             currents.append({'kind':'HISTORICALLY_INHABITED_ORDINARY_CONTEXT','ref':fid,
                 'aggregate_practice_basis_ref':f['historical_formation']['aggregate_practice_basis']['id'],
                 'no_present_repetition_of_origin_sign_required':True,'not_actor_conscious_reason':True,'grade':GRADE})
+        if inhabited_vocal_livelihood_context(f,access):
+            currents.append({'kind':'HISTORICALLY_INHABITED_VOCAL_LIVELIHOOD_CONTEXT','ref':fid,
+                'basis_ref':f['historical_formation']['vocal_livelihood_source_ref'],
+                'not_automatic_choice_or_permission':True,'grade':GRADE})
         if (basis:=(f.get('historical_formation') or {}).get('work_care_basis')):
             currents.append({'kind':'HISTORICALLY_RECRUITED_WORK_CARE_CONCERN',
                 'ref':fid,'basis_ref':basis['id'],'not_actor_conscious_intent':True,

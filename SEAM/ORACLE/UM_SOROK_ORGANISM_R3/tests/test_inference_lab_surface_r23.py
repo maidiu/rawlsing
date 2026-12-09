@@ -189,7 +189,11 @@ class SurfaceIntakeR23(unittest.TestCase):
                     {**surface.C83_MATERIAL_VARIATION_PINS,runtime:"0"*40},
                     {**surface.C83_MATERIAL_VARIATION_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
                     {**surface.C83_MATERIAL_VARIATION_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
-                    {**surface.C83_MATERIAL_VARIATION_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
+                    {**surface.C83_MATERIAL_VARIATION_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,runtime:"0"*40},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,neighbor:surface.C77_ORDINARY_TAKEUP_PINS[neighbor]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,runtime:surface.C77_ORDINARY_TAKEUP_PINS[runtime]},
+                    {**surface.C86_VOCAL_LIVELIHOOD_PINS,surface.R3+"/um_sorok_organism/semantics.py":surface.C56_PROSPECTIVE_CARE_PINS[surface.R3+"/um_sorok_organism/semantics.py"]})
         # C28 and C32 share all pins except runtime. Substituting C28's
         # runtime therefore recreates an explicitly authorized historical
         # tuple, not a hybrid. Preserve that positive identity separately.

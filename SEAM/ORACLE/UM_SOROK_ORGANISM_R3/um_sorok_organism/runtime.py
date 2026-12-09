@@ -2192,6 +2192,11 @@ class ConstitutiveRuntime:
             from .ordinary_course_formation import possible_ordinary_course_end_bases,possible_ordinary_course_takeups
             course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
             course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
+            from .historical_vocal_livelihood import possible_vocal_livelihood_sources,world_vocal_livelihood_standing,require_vocal_livelihood_ancestry,possible_vocal_reproduction_sources,world_vocal_reproduction_standing
+            vocal_livelihood=[b for b in possible_vocal_livelihood_sources(actors[aid],experience,objective_ref)
+                              if world_vocal_livelihood_standing(world,actors[aid],b)]
+            vocal_reproduction=[b for b in possible_vocal_reproduction_sources(actors[aid],experience,objective_ref)
+                                if world_vocal_reproduction_standing(world,actors[aid],b)]
             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
                 'clock':world['clock'],'experience':experience,
@@ -2199,6 +2204,8 @@ class ConstitutiveRuntime:
                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
                 'actor_forms':copy(actors[aid]['forms']),
                 'historically_possible_lived_affects':copy(lived_affects),
+                **({'historically_possible_vocal_livelihood_sources':copy(vocal_livelihood)} if vocal_livelihood else {}),
+                **({'historically_possible_vocal_reproduction_sources':copy(vocal_reproduction)} if vocal_reproduction else {}),
                 **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
                 **({'historically_possible_ordinary_course_takeups':copy(course_takeups)} if course_takeups else {}),
                 'historically_possible_affective_motifs':copy(affective_motifs),
@@ -2411,6 +2418,7 @@ class ConstitutiveRuntime:
                 'grade':'SOURCEFREE_DEVELOPMENTAL_HYPOTHESIS'})
             developmental_candidates=copy(proposal['candidates'])
             require_regulation_admission_sources(world,actors[aid],developmental_candidates)
+            require_vocal_livelihood_ancestry(world,actors[aid],developmental_candidates)
             issued_trial=None
             if personally_done and actor_attempt is not None:
                 issued_trial=actor_attempt.practical_selection.get('possible_end_trial')
@@ -2424,7 +2432,7 @@ class ConstitutiveRuntime:
                     })
             developmental[aid]=admit(actors[aid],experience,objective_ref,
                                     developmental_candidates,
-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources)
+                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_aggregate_practice_sources=aggregate_sources,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,issued_co_regulation=care_genesis,issued_plural_care=plural_care_genesis,issued_reopened_care=renewed_relational_possibility,issued_co_regulation_revision=care_revision,issued_exercised_coregulation_sources=coregulation_sources,issued_vocal_livelihood_sources=vocal_livelihood,issued_vocal_reproduction_sources=vocal_reproduction)
             for report in developmental[aid]:
                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)

@@ -407,6 +407,16 @@ def eligible_activities(constitution, recruited_form_ids, encounter):
         formation=source_form.get('historical_formation') or {}
         from .historical_formation import particular_repair_project_available
         if not particular_repair_project_available(constitution,p,encounter):continue
+        if undertaking.get('vocal_livelihood_basis') or formation.get('vocal_livelihood_basis'):
+            from .historical_formation import historical_form_standing
+            b=formation.get('vocal_livelihood_basis')
+            if (not b or b!=undertaking.get('vocal_livelihood_basis') or undertaking.get('vocal_livelihood_recruitment_mode')!=formation.get('vocal_livelihood_recruitment_mode') or b['work']['location']!=encounter.location
+                    or p.get('means')!=['WORK'] or not historical_form_standing(constitution,source_form)):continue
+        if undertaking.get('vocal_reproduction_basis') or formation.get('vocal_reproduction_basis'):
+            from .historical_formation import historical_form_standing
+            b=formation.get('vocal_reproduction_basis')
+            if (not b or b!=undertaking.get('vocal_reproduction_basis') or b['vocal']['location']!=encounter.location
+                    or p.get('means')!=['SING'] or not historical_form_standing(constitution,source_form)):continue
         if undertaking.get('regulatory_method_uses') or formation.get('regulatory_method_uses'):
             if undertaking.get('regulatory_method_uses')!=formation.get('regulatory_method_uses'):continue
         if undertaking and any(undertaking.get(key)!=formation.get(key)
