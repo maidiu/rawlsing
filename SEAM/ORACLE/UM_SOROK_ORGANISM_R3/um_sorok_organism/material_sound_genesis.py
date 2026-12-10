@@ -72,13 +72,14 @@ def sound_formation_candidates(actor,experience,event_ref):
     return [{**basis,'id':stable_id('possible_sound_discrimination',basis)}]
 
 
-def qualify_sound_form(actor,experience,event_ref,candidate,form):
+def qualify_sound_form(actor,experience,event_ref,candidate,form,*,issued_bases=None):
     cues=form.get('cues',[])
     reserved=any(isinstance(x,str) and x.lower().startswith(PREFIX) for x in cues)
     basis=candidate.get('material_sound_basis')
     if not reserved and basis is None and 'material_sound_basis' not in form:return
     matches=[q for q in sound_formation_candidates(actor,experience,event_ref) if q==basis]
-    if (len(matches)!=1 or cues!=[basis['quality_ref']] or form.get('kind')!='DISCRIMINATION'
+    if (len(matches)!=1 or (issued_bases is not None and basis not in issued_bases)
+            or cues!=[basis['quality_ref']] or form.get('kind')!='DISCRIMINATION'
             or form.get('scope')!={'locations':[basis['location']]}
             or form.get('enables')!=['ORIENT'] or form.get('always_recruitable')
             or form.get('material_sound_basis') is not None):
@@ -152,13 +153,7 @@ def sound_form_standing(actor,form,world,cues,events):
     return (last['event_ref'],last['experience_ref'])==(b['event_ref'],b['experience_ref'])
 
 
-def projected_sound_forms(world,actor):
-    """Only the disposable read withholds an unsupported specialized form.
-    Build indexes once, only when this actor has such a form."""
-    forms=copy(actor['forms'])
-    selected=[f for f in forms.values() if 'material_sound_basis' in f or any(
-        isinstance(x,str) and x.lower().startswith(PREFIX) for x in f.get('cues',[]))]
-    if not selected:return forms
+def _sound_source_indexes(world):
     cues={};events={}
     for c in world.get('cues',[]):
         if c['id'] in cues:cues[c['id']]={}
@@ -166,6 +161,37 @@ def projected_sound_forms(world,actor):
     for e in world.get('public_history',[]):
         if e.get('primary_occurrence_cue_ref') is not None:
             events.setdefault(e['primary_occurrence_cue_ref'],[]).append(e)
+    return cues,events
+
+
+def world_qualified_sound_formation_candidates(world,actor,experience,event_ref):
+    """The same historical source check before semantic issuance and use.
+
+    A locally consistent retained receipt is not alone an objective material
+    source. The disposable shape below exercises the existing standing
+    predicate, not a new psyche or actual formed discrimination.
+    """
+    rows=sound_formation_candidates(actor,experience,event_ref)
+    if not rows:return []
+    cues,events=_sound_source_indexes(world)
+    out=[]
+    for b in rows:
+        probe={'actor':actor['id'],'kind':'DISCRIMINATION','cues':[b['quality_ref']],
+            'enables':['ORIENT'],'scope':{'locations':[b['location']]},
+            'origin':[event_ref],'evidence':{'experience_ref':experience['ref']},
+            'material_sound_basis':b}
+        if sound_form_standing(actor,probe,world,cues,events):out.append(b)
+    return out
+
+
+def projected_sound_forms(world,actor):
+    """Only the disposable read withholds an unsupported specialized form.
+    Build indexes once, only when this actor has such a form."""
+    forms=copy(actor['forms'])
+    selected=[f for f in forms.values() if 'material_sound_basis' in f or any(
+        isinstance(x,str) and x.lower().startswith(PREFIX) for x in f.get('cues',[]))]
+    if not selected:return forms
+    cues,events=_sound_source_indexes(world)
     for f in selected:
         if not sound_form_standing(actor,f,world,cues,events):
             f['material_sound_source_unavailable']=True

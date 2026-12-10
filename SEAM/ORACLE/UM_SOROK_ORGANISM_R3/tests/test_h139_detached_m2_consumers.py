@@ -22,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h190_detached_world_qualified_sound.patch':'4655672855860a7fddd32833dc34c20943ec2e0c',
     'h188_detached_compensated_project_revaluation.patch':'3a95e6303b94614ad8b8e505f4a08ff0085b3882',
     'h180_detached_compensated_project_choice.patch':'e71b63e614c124ec096b6733362981303aaf4d85',
     'h178_detached_sound_standing.patch':'d5e28372b39391830e528b1e0019ba42ee976546',
@@ -188,3 +189,7 @@ class DetachedM2Consumers(unittest.TestCase):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
                        'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch'],
                        ['h188_detached_compensated_project_revaluation'])
+
+    def test_actual_state_dependent_acoustic_reconstitution_and_later_activity(self):
+        self.run_join(['h177_detached_ambient_orientation_consumer.patch','h190_detached_world_qualified_sound.patch',
+                       'h178_detached_sound_standing.patch'],['h190_detached_state_dependent_acoustic_reconstitution'])
