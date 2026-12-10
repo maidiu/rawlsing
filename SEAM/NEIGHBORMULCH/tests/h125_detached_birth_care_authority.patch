@@ -1,0 +1,72 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -195,7 +195,7 @@
+         version,world=self.ledger.world(self.world_id)
+         mother=self.ledger.actor(mother_id)[1]
+         actors={a:self.ledger.actor(a)[1] for a in world['positions']}
+-        source=qualify_family_pathways(world,mother,candidates,actors,allow_birth_body_model=True)
++        source=qualify_family_pathways(world,mother,candidates,actors,allow_birth_body_model=True,allow_birth_care_authority=True)
+         sid='family_pathways:'+mother_id
+         self.ledger.seal_source(sid,FAMILY_SOURCE,source,expected_world=version)
+         return {'source_seal_id':sid,'proposal_clock':source['proposal_clock'],
+@@ -212,8 +212,11 @@
+         world['positions'][aid]=actor['location']
+         world.setdefault('accounts',{})[aid]=0.0
+         world.setdefault('holdings',{})[aid]={'food':0}
+-        world['family_genesis']=copy(family)
+-        result=self.ledger.commit(self.world_id,version,world,{}, {},kind,aid,
++        world['family_genesis']=copy(family)
++        if kind=='FAMILY_CHILD_BORN':
++            from .historical_parent_bridge import apply_birth_care_authority
++            apply_birth_care_authority(world,family)
++        result=self.ledger.commit(self.world_id,version,world,{}, {},kind,aid,
+                 {'admitted_actor':aid,'source_seal_id':sid,'source_digest':sha,
+                  'family_genesis':family,'no_automatic_actor_experience':True,'grade':FAMILY_GRADE},
+                 _family_actor=actor)
+@@ -277,7 +280,7 @@
+         if sha!=family['source_digest'] or world['clock']!=path['birth_clock']:
+             raise ValueError('FAMILY_BIRTH_WRONG_SOURCE_OR_CLOCK')
+         from .historical_parent_bridge import birth_from_gestational_course
+-        child,family=birth_from_gestational_course(world,source,sha,self.ledger.events())
++        child,family=birth_from_gestational_course(world,source,sha,self.ledger.events(),actors=self.ledger.actors())
+         return self._admit_family_actor(version,world,child,family,'FAMILY_CHILD_BORN',
+                                         family['source_seal_id'],sha)
+ 
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+@@ -377,19 +377,20 @@
+                 expected['positions'][aid]=loc
+                 expected.setdefault('accounts',{})[aid]=0.0
+                 expected.setdefault('holdings',{})[aid]={'food':0}
+-                expected['family_genesis']=copy(payload['family_genesis'])
+-                if world!=expected:raise Conflict('FAMILY_ADMISSION_REWRITES_WORLD')
+-                if kind=='FAMILY_CHILD_BORN':
+-                    from .historical_parent_bridge import birth_from_gestational_course
+-                    try:
+-                        expected_child,expected_family=birth_from_gestational_course(
+-                            prior_world,content,payload['source_digest'],self._iter_events())
+-                    except ValueError as e:raise Conflict(str(e)) from e
+-                    if _family_actor!=expected_child or family!=expected_family:
+-                        raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
+-                elif (_family_actor.get('role')!='adult' or prior_world.get('family_genesis')):
+-                    raise Conflict('FAMILY_COUNTERPART_NOT_INDEPENDENT_ADULT')
+-                full_actors[aid]=_family_actor
++                expected['family_genesis']=copy(payload['family_genesis'])
++                if kind=='FAMILY_CHILD_BORN':
++                    from .historical_parent_bridge import birth_from_gestational_course,apply_birth_care_authority
++                    try:
++                        expected_child,expected_family=birth_from_gestational_course(
++                            prior_world,content,payload['source_digest'],self._iter_events(),actors=full_actors)
++                        if _family_actor!=expected_child or family!=expected_family:
++                            raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
++                        apply_birth_care_authority(expected,expected_family)
++                    except ValueError as e:raise Conflict(str(e)) from e
++                elif (_family_actor.get('role')!='adult' or prior_world.get('family_genesis')):
++                    raise Conflict('FAMILY_COUNTERPART_NOT_INDEPENDENT_ADULT')
++                if world!=expected:raise Conflict('FAMILY_ADMISSION_REWRITES_WORLD')
++                full_actors[aid]=_family_actor
+             prior_family=prior_world.get('family_genesis',{})
+             if kind=='FAMILY_EXISTING_COUNTERPART_BOUND':
+                 from .historical_parent_bridge import existing_family_binding, FAMILY_GRADE

@@ -1,0 +1,15 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -392,7 +392,10 @@
+             allowed,_=eligible(actor['body'],'REFUSE')
+             if allowed:opts.append({'action':'REFUSE','score':.07,'basis':['independent_actor_refusal'],
+                                     'opportunity':'ACTOR_RIGHT'})
+-            options=sorted(opts,key=lambda x:(-x['score'],x['action']))
++            # Neutral nonparticipation is a prospective Other-owned choice, not an act.
++            opts.append({'action':'WAIT','score':.0,'basis':['independent_neutral_nonparticipation'],
++                         'opportunity':'NO_PERFORMED_RESPONSE'})
++            options=sorted(opts,key=lambda x:(-x['score'],x['action']))
+         if requested_action is not None:
+             # Injected actor conduct is disclosed, never called self-generated.
+             ok,why=eligible(actor['body'],requested_action)

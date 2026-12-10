@@ -1,0 +1,20 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -457,7 +457,7 @@
+                     o['practical_alternatives']=([] if o['action'] in OCCASION_OPERATIONS else
+                         [a for a in old if a.get('project_id') not in named])+occasion_alternatives(world,actor,e,o)
+             # An actual personally received invitation can precede a project.
+-            for op in sorted(OCCASION_OPERATIONS|OCCASION_ACTIVITIES):
++            for op in sorted(OCCASION_OPERATIONS|OCCASION_ACTIVITIES|{'INSPECT'}):
+                 rows=preproject_occasion_alternatives(world,actor,e,op)
+                 if not rows:continue
+                 existing=next((o for o in options if o['action']==op),None)
+@@ -778,7 +778,7 @@
+             from .ordinary_occasions import OPERATIONS as OCCASION_OPERATIONS,ACTIVITIES as OCCASION_ACTIVITIES
+             named_occasion=any(p.get('ordinary_occasion_program_ref') is not None and p['id'] in selected_refs for p in actor.get('projects',[]))
+             preproject_occasion=bool(selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')
+-            if (action in OCCASION_OPERATIONS or (action in OCCASION_ACTIVITIES and (named_occasion or preproject_occasion))) and (
++            if (action in OCCASION_OPERATIONS or preproject_occasion or (action in OCCASION_ACTIVITIES and named_occasion)) and (
+                 option_id is None or selected_alternative is None or selected_alternative.get('grounds_status') not in ('ACTOR_LOCAL_ORDINARY_OCCASION_COURSE','ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION')):
+                 raise ValueError('ORDINARY_OCCASION_EXACT_ACTOR_OPTION_REQUIRED')
+             from .dependent_care import OPERATIONS as CARE_OPERATIONS

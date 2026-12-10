@@ -1,0 +1,52 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/attention_field.py
+@@ -414,7 +414,9 @@
+     explicitly addressed human speech is independent of that history.
+     """
+     if access.actor!=actor['id']:return []
+-    out=_directed_visitor_speech_options(actor,access,focal_refs,world,ledger_event)
++    out=_directed_visitor_speech_options(actor,access,focal_refs,world,ledger_event)
++    from .material_focal_context import human_material_focal_options
++    out+=human_material_focal_options(actor,access,focal_refs,world,ledger_event)
+     if not (any(row.get('acquisition')=='LIVED_DIRECTED_MONITORING_PRACTICE'
+                 for row in actor.get('historical_orientations', []))
+             or any(p.get('directed_encounter', {}).get('operation') == 'IMPOSE'
+@@ -469,7 +471,12 @@
+         basis.update(encounter_kind=kind,
+                      source_user_event_ref=chosen['source_user_event_ref'],
+                      source_ledger_ref=chosen['source_ledger_ref'])
+-    elif (kind is not None or cue.get('kind')!='coactor_present'
++    elif kind=='HUMAN_MATERIAL_CHANGE':
++        from .material_focal_context import received_human_material_basis
++        extra=received_human_material_basis(actor,chosen,cue)
++        if extra is None:return None
++        basis.update(extra)
++    elif (kind is not None or cue.get('kind')!='coactor_present'
+             or cue.get('source_actor')!=chosen.get('counterpart_ref')):
+         return None
+     if chosen.get('attention_id')!=stable_id('focal_encounter',basis):return None
+@@ -523,7 +530,7 @@
+             actor,experience.get('own_practical_selection'),experience):return []
+     if directed and directed!=personally_received_directed_act(experience):return []
+     # Ordinary visitor speech is not historical monitoring of a CO coactor.
+-    if focal and focal.get('encounter_kind')=='DIRECTED_VISITOR_SPEECH':
++    if focal and focal.get('encounter_kind') in ('DIRECTED_VISITOR_SPEECH','HUMAN_MATERIAL_CHANGE'):
+         return []
+     latest=focal or directed
+     if not latest:return []
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -472,8 +472,9 @@
+             focal_options=(offer_focal_encounters(actor,e,
+                 situated.get('attention_frame',{}).get('focally_eligible_cue_refs',[]),
+                 world=world,ledger_event=(self.ledger.latest_event()
+-                    if any(c.get('visitor_speech_addressed_to_recipient') is True
+-                           for c in e.cues) else None))
++                    if any(c.get('visitor_speech_addressed_to_recipient') is True
++                           or c.get('kind')=='visitor_ordinary_object_activity'
++                           for c in e.cues) else None))
+                 if requesting_actor is None and any(o['action']=='ORIENT' for o in options) else [])
+             proposed=self.semantic.proposal('actor_attempt',{'actor':{'id':actor_id,'role':actor['role'],
+                 'body':copy(actor['body'])},

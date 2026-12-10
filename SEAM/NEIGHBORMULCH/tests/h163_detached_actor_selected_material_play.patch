@@ -1,0 +1,107 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -211,8 +211,15 @@
+         env.append('WORK')
+     if any(c.get('kind')=='visitor_vocal_partner' for c in cues):
+         env.append('SING')
+-    env+=['REST','WAIT','ORIENT','SIGNAL']
+-    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
++    env+=['REST','WAIT','ORIENT','SIGNAL']
++    # Posted cultural means qualify only through actor-local perceptual or
++    # personally received terms. Insert the physical action BEFORE dynamics.
++    from .ordinary_occasions import preproject_occasion_alternatives
++    access=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
++    if world.get('ordinary_occasion_charters'):
++        for op in ('INSPECT','TURN_OBJECT'):
++            if preproject_occasion_alternatives(world,actor,access,op):env.append(op)
++    return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+ 
+ 
+ def _tokens(cues):
+@@ -684,7 +691,11 @@
+                 'action':'PLEDGE_CARE','score':.045,
+                 'basis':['ACTUAL_CO_PRESENT_POSSIBLE_ADDRESSEE'],
+                 'opportunity':'PROMISE_CAN_BE_MADE_NOT_FUTURE_FULFILLED'})
+-    if 'SING' in access.affordances and eligible(constitution.body,'SING')[0]:
++    if 'TURN_OBJECT' in access.affordances and eligible(constitution.body,'TURN_OBJECT')[0]:
++        actions.setdefault('TURN_OBJECT',{'action':'TURN_OBJECT','score':.045,
++            'basis':['ACTOR_LOCAL_KNOWN_ORDINARY_MATERIAL_ACTIVITY'],
++            'opportunity':'POSSIBLE_PLAY_NOT_ASSURED_USE_OR_PURPOSE'})
++    if 'SING' in access.affordances and eligible(constitution.body,'SING')[0]:
+         actions.setdefault('SING',{'action':'SING','score':.055,
+             'basis':['SITUATED_VOCAL_PRACTICE_OPPORTUNITY'],
+             'opportunity':'INVITATION_NOT_ASSURED_RESPONSE'})
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -450,7 +450,16 @@
+                 elif o.get('action')=='EAT' and requesting_actor is None:
+                     o.setdefault('practical_alternatives',[]).extend(
+                         offer_self_meal_source_alternatives(world,e,o))
+-            # Keep the ordinary practical roster exact. An addressed lexical
++            if requesting_actor is None and world.get('ordinary_occasion_charters'):
++                from .ordinary_occasions import preproject_occasion_alternatives
++                # Do not resurrect any operation removed by dynamics.
++                for o in options:
++                    if o['action'] not in ('INSPECT','TURN_OBJECT'):continue
++                    rows=[q for q in preproject_occasion_alternatives(world,actor,e,o['action'])
++                          if q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION']
++                    alternatives=o.setdefault('practical_alternatives',[])
++                    alternatives.extend(q for q in rows if not any(a['option_id']==q['option_id'] for a in alternatives))
++            # Keep the ordinary practical roster exact. An addressed lexical
+             # refinement is offered separately, but uses the same option ID
+             # selection and qualification path when explicitly selected.
+             addressed_options=[alt for o in options
+@@ -619,9 +628,10 @@
+                         if a['project_id']==selected_refs[0]),None)
+                 elif not selected_refs:
+                     selected_alternative=next((a for a in alternatives
+-                        if a['project_id'] is None),None)
+-                else:
+-                    selected_alternative=None
++                        if a['project_id'] is None and
++                        a.get('grounds_status')!='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION'),None)
++                else:
++                    selected_alternative=None
+             # An unintended material consequence can become a later trial
+             # concerning that *particular continuing object*. Never let an
+             # action-only fallback silently substitute a site-wide generic
+@@ -775,7 +785,12 @@
+                            selected_alternative.get('origin_orientation_ref')
+                            if selected_alternative else None),
+                        'material_object_not_automatically_owned_by_actor':True}
+-            if 'speech_intent' in proposed:
++            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION':
++                if (requesting_actor is not None or trial_choice is not None
++                        or proposed.get('practical_option_id')!=selected_alternative['option_id']):
++                    raise ValueError('ORDINARY_OCCASION_EXACT_ACTOR_CHOICE_REQUIRED')
++                practical['selected_ordinary_occasion_course']=copy(selected_alternative)
++            if 'speech_intent' in proposed:
+                 intent=proposed['speech_intent']
+                 if (action!='SPEAK' or requesting_actor is not None
+                         or type(intent) is not str or not intent.strip() or len(intent)>500):
+@@ -889,8 +904,10 @@
+         _,world=self.ledger.world(self.world_id)
+         actors=self.ledger.actors()
+         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
+-        attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
+-        if target is not None and attempt.target not in (None,target):
++        attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
++        if attempt.practical_selection.get('selected_ordinary_occasion_course') and (target is not None or object_ref is not None):
++            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
++        if target is not None and attempt.target not in (None,target):
+             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
+         if target is not None:attempt.target=target
+         if object_ref is not None and attempt.object_ref not in (None,object_ref):
+@@ -963,7 +980,9 @@
+             speech_access=principal_projection[0]
+         # No cross-phase, cross-beat or persisted projection cache.
+         del principal_projection
+-        if principal.practical_selection.get('productive_witness_attention') is not None and (target is not None or object_ref is not None):
++        if principal.practical_selection.get('selected_ordinary_occasion_course') and (target is not None or object_ref is not None):
++            raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
++        if principal.practical_selection.get('productive_witness_attention') is not None and (target is not None or object_ref is not None):
+             raise ValueError('PRODUCTIVE_WITNESS_CANNOT_BE_EXTERNALLY_ADDRESSED')
+         if principal.practical_selection.get('correspondence_attention') is not None and (target is not None or object_ref is not None):
+             raise ValueError('CORRESPONDENCE_CANNOT_BE_EXTERNALLY_ADDRESSED')

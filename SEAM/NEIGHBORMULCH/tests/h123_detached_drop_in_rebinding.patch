@@ -1,0 +1,21 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1244,7 +1244,7 @@
+         if requested_action is None and ( attempt.action in OCCASION_OPERATIONS
+                 or attempt.practical_selection.get('selected_ordinary_occasion_course')
+                 or (attempt.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
+-                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
++                    and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
+             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+         if target is not None and attempt.target not in (None,target):
+             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')
+@@ -1399,7 +1399,7 @@
+         if requested_action is None and ( principal.action in OCCASION_OPERATIONS
+                 or principal.practical_selection.get('selected_ordinary_occasion_course')
+                 or (principal.action in OCCASION_ACTIVITIES and isinstance(object_ref,str)
+-                    and object_ref.startswith('ordinary_occasion_'))) and (target is not None or object_ref is not None):
++                    and object_ref.startswith(('ordinary_occasion_','ordinary-drop-in:')))) and (target is not None or object_ref is not None):
+             raise ValueError('OCCASION_COURSE_CANNOT_BE_EXTERNALLY_REBOUND')
+         if target is not None and principal.target not in (None,target):
+             raise ValueError('CALLER_TARGET_CONFLICTS_WITH_ACTOR_PRACTICAL_ALTERNATIVE')

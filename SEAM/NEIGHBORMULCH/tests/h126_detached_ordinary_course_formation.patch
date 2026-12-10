@@ -1,0 +1,171 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1929,13 +1929,16 @@
+             lived_affects=possible_lived_affects(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+             from .relational_metabolism import possible_affective_motifs
+             affective_motifs=possible_affective_motifs(actors[aid],experience,objective_ref,affective_selection,private_rehearsal)
+-            proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
++            from .ordinary_course_formation import possible_ordinary_course_end_bases
++            course_end_bases=possible_ordinary_course_end_bases(world,actors[aid],experience,objective_ref)
++            proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+                 'selected_constitution':selected,
+                 **({'historically_possible_reconstitutive_relation_revisions':copy(relation_revisions)} if relation_revisions else {}),
+                 'actor_forms':copy(actors[aid]['forms']),
+-                'historically_possible_lived_affects':copy(lived_affects),
++                'historically_possible_lived_affects':copy(lived_affects),
++                **({'historically_possible_ordinary_course_ends':copy(course_end_bases)} if course_end_bases else {}),
+                 'historically_possible_affective_motifs':copy(affective_motifs),
+                 'actual_private_rehearsal_analyst_only':copy(private_rehearsal),
+                 **({'historically_possible_private_product_memory':{'kind':'MEMORY','private_product_ref':private_rehearsal['id'],'content':private_rehearsal['imagined_content']}}
+@@ -2146,7 +2149,7 @@
+                     })
+             developmental[aid]=admit(actors[aid],experience,objective_ref,
+                                     developmental_candidates,
+-                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs)
++                                    issued_trial=issued_trial,issued_relation_revisions=relation_revisions,issued_lived_affects=lived_affects,issued_affective_motifs=affective_motifs,issued_ordinary_course_end_bases=course_end_bases)
+             for report in developmental[aid]:
+                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
+                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -105,7 +105,7 @@
+     return value
+ 
+ 
+-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
++def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_ordinary_course_end_bases=()):
+     """Atomic actor-owned admission; an issued trial cannot become its own motive.
+ 
+     Preserve R3's one actual trial recorder and R13/R18's separate issuer
+@@ -199,7 +199,7 @@
+             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
+                          'trial':copy(issued_trial)}]+candidates
+     candidate_actor=copy(actor)
+-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs)
++    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_relation_revisions=issued_relation_revisions,issued_lived_affects=issued_lived_affects,issued_affective_motifs=issued_affective_motifs,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases)
+     actor.clear()
+     actor.update(candidate_actor)
+     return result
+@@ -252,7 +252,7 @@
+     return candidates
+ 
+ 
+-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=()):
++def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revisions=(),issued_lived_affects=(),issued_affective_motifs=(),issued_ordinary_course_end_bases=()):
+     """Mutates only the stage copy; caller commits atomically with world.
+ 
+     A proposal is admissible only after an event actually occurred to which the
+@@ -266,7 +266,8 @@
+     report=[]
+     for idx,c in enumerate(candidates):
+         op=c.get('kind')
+-        if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
++        if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
++        if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
+         if 'private_product_ref' in c and op!='MEMORY':raise InvalidDevelopment('PRIVATE_PRODUCT_MEMORY_UNQUALIFIED')
+         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
+         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
+@@ -693,7 +694,17 @@
+                 if matches[0].get('relation_kind')==DIRECTION_KIND and possible!=['INSPECT','REPAIR']:
+                     raise InvalidDevelopment('NEW_DIRECTION_REQUIRES_QUALIFIED_EXPLORATORY_AND_PRACTICAL_MEANS')
+                 end['incidental_object_end_basis']=copy(matches[0])
+-            actor.setdefault('possible_ends',[]).append(end)
++            if c.get('ordinary_course_end_basis') is not None:
++                from .ordinary_course_formation import ordinary_course_end_standing
++                basis=c['ordinary_course_end_basis']
++                if (basis not in issued_ordinary_course_end_bases or not ordinary_course_end_standing(actor,basis)
++                        or basis.get('origin_event')!=event_ref or basis.get('origin_experience_ref')!=experience['ref']
++                        or basis.get('perceived_cue_ref')!=ref or possible!=[basis['operation']]
++                        or origin_object is not None or ambient is not None or c.get('incidental_object_end_basis') is not None):
++                    raise InvalidDevelopment('ORDINARY_COURSE_END_NOT_ISSUED')
++                end['ordinary_course_end_basis']=copy(basis)
++                end['origin_clock']=basis['origin_clock']
++            actor.setdefault('possible_ends',[]).append(end)
+             report.append({'kind':op,'possible_end':end_id,
+                            'status':'ADMITTED_PROVISIONAL_END_NOT_YET_MOTIVE'})
+         elif op in ('ACQUIRE_NOTICE_EXPECTATION','REVISE_NOTICE_EXPECTATION'):
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -53,7 +53,8 @@
+     RESIGN as LABOR_RESIGN,CONTRIBUTE as LABOR_FUND,DRAW as LABOR_DRAW)
+ 
+ 
+-def materialize(actor,world):
++def materialize(actor,world):
++    from .ordinary_course_formation import projected_ordinary_course_ends
+     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
+     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
+         role=actor['role'],age_days=actor['age_days'],
+@@ -61,7 +62,7 @@
+         activity_links=copy(actor.get('activity_links',[])),
+         composition_methods=copy(actor.get('composition_methods',[])),
+         relational_motifs=qualified_motifs(actor),
+-        possible_ends=copy(actor.get('possible_ends',[])),
++        possible_ends=projected_ordinary_course_ends(world,actor),
+         evidence_paths=copy(actor.get('evidence_paths',[])),
+         expectations=copy(actor.get('expectations',[])),
+         participation_history=copy(actor.get('participation_history',[])),
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/prospective_horizon.py
+@@ -36,7 +36,10 @@
+     qualifiers. A severed source does not erase the raw historical record.
+     Compaction requires its own qualified carrier.
+     """
+-    if end.get('meaning_hypothesis_not_empirical_learning_law') is not True or end.get('genesis_family') is not None:
++    if end.get('ordinary_course_end_basis') is not None:
++        from .ordinary_course_formation import ordinary_course_end_matches
++        if end.get('ordinary_course_source_unavailable') or not ordinary_course_end_matches(owner,end):return False
++    if end.get('meaning_hypothesis_not_empirical_learning_law') is not True or end.get('genesis_family') is not None:
+         return True
+     def get(key,default=None):
+         return owner.get(key,default) if isinstance(owner,dict) else getattr(owner,key,default)
+@@ -120,14 +123,18 @@
+                 and ordinary_vocal_basis_still_qualified(ordinary_vocal_actor_view(constitution),
+                       vocal_basis,access.location,constitution.clock))
+             if not ordinary_vocal_ground:continue
+-        if source_object is not None:
+-            # A shared analyst token 'material_object' is not evidence that
++        course=end.get('ordinary_course_end_basis')
++        course_ground=bool(course and course['location']==access.location and course['origin_clock']<=constitution.clock)
++        if course is not None and not course_ground:continue
++        if course_ground:bridge=None
++        if source_object is not None:
++            # A shared analyst token 'material_object' is not evidence that
+             # this child has generalized a good from object A to object B.
+             # Keep the particular source until a qualified future operation
+             # can bind a different actor-recognizable correspondence.
+             if not object_continuity:
+                 continue
+-        elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground:
++        elif ambient is None and not original_match and bridge is None and not other_continuity and not private_ground and not ordinary_vocal_ground and not course_ground:
+             continue
+         means = end.get('possible_means', [])
+         if direction.get('relation_kind')==KIND:means=['INSPECT']
+@@ -220,7 +227,9 @@
+                 'not_a_prediction_of_objective_success': True,
+                 'grade': GRADE,
+             }
+-            if ordinary_vocal_ground:
++            if course_ground:
++                trial['ordinary_course_basis_ref']=course['id']
++            if ordinary_vocal_ground:
+                 trial['historical_ordinary_vocal_basis_ref']=vocal_basis['vocal_coordination_practice_ref']
+                 trial['not_current_external_sign_or_present_other_required']=True
+             if private_ground:
+@@ -365,7 +374,9 @@
+     if len(matches) != 1 or matches[0].get('status') != 'POSSIBLE_NOT_ACQUIRED_MOTIVE':
+         raise ValueError('POSSIBLE_END_TRIAL_NO_LIVE_END')
+     end = matches[0]
+-    if not received_end_source_standing(actor,end):raise ValueError('POSSIBLE_END_TRIAL_ORIGIN_SOURCE_NOT_STANDING')
++    if not received_end_source_standing(actor,end):raise ValueError('POSSIBLE_END_TRIAL_ORIGIN_SOURCE_NOT_STANDING')
++    course=end.get('ordinary_course_end_basis')
++    if course is not None and (trial.get('ordinary_course_basis_ref')!=course['id'] or course['location']!=experience.get('location') or course['operation']!=trial['operation'] or course['origin_clock']>=experience.get('clock',-1) or (experience.get('own_practical_selection') or {}).get('possible_end_trial')!=trial):raise ValueError('ORDINARY_COURSE_TRIAL_UNQUALIFIED')
+     if end.get('genesis_family')=='ACTUAL_PRIVATE_REHEARSAL':
+         ground=private_end_ground(actor.get('memories',[]),end,actor['id'],
+                                    experience.get('location'),experience.get('clock',-1),history=actor)

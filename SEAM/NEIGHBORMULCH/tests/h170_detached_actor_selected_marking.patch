@@ -1,0 +1,50 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -214,10 +214,10 @@
+     env+=['REST','WAIT','ORIENT','SIGNAL']
+     # Posted cultural means qualify only through actor-local perceptual or
+     # personally received terms. Insert the physical action BEFORE dynamics.
+-    from .ordinary_occasions import preproject_occasion_alternatives
+-    access=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
++    from .ordinary_occasions import preproject_occasion_alternatives,MATERIAL_PLAY_ACTIVITIES
++    access=AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+     if world.get('ordinary_occasion_charters'):
+-        for op in ('INSPECT','TURN_OBJECT'):
++        for op in sorted({'INSPECT'}|MATERIAL_PLAY_ACTIVITIES):
+             if preproject_occasion_alternatives(world,actor,access,op):env.append(op)
+     return AccessibleEncounter(actor['id'],world['clock'],location,cues,sorted(set(env)),receipts,counted)
+ 
+@@ -691,10 +691,12 @@
+                 'action':'PLEDGE_CARE','score':.045,
+                 'basis':['ACTUAL_CO_PRESENT_POSSIBLE_ADDRESSEE'],
+                 'opportunity':'PROMISE_CAN_BE_MADE_NOT_FUTURE_FULFILLED'})
+-    if 'TURN_OBJECT' in access.affordances and eligible(constitution.body,'TURN_OBJECT')[0]:
+-        actions.setdefault('TURN_OBJECT',{'action':'TURN_OBJECT','score':.045,
+-            'basis':['ACTOR_LOCAL_KNOWN_ORDINARY_MATERIAL_ACTIVITY'],
+-            'opportunity':'POSSIBLE_PLAY_NOT_ASSURED_USE_OR_PURPOSE'})
++    from .ordinary_occasions import MATERIAL_PLAY_ACTIVITIES
++    for op in sorted(MATERIAL_PLAY_ACTIVITIES):
++        if op in access.affordances and eligible(constitution.body,op)[0]:
++            actions.setdefault(op,{'action':op,'score':.045,
++                'basis':['ACTOR_LOCAL_KNOWN_ORDINARY_MATERIAL_ACTIVITY'],
++                'opportunity':'POSSIBLE_PLAY_NOT_ASSURED_USE_OR_PURPOSE'})
+     if 'SING' in access.affordances and eligible(constitution.body,'SING')[0]:
+         actions.setdefault('SING',{'action':'SING','score':.055,
+             'basis':['SITUATED_VOCAL_PRACTICE_OPPORTUNITY'],
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -451,10 +451,10 @@
+                     o.setdefault('practical_alternatives',[]).extend(
+                         offer_self_meal_source_alternatives(world,e,o))
+             if requesting_actor is None and world.get('ordinary_occasion_charters'):
+-                from .ordinary_occasions import preproject_occasion_alternatives
++                from .ordinary_occasions import preproject_occasion_alternatives,MATERIAL_PLAY_ACTIVITIES
+                 # Do not resurrect any operation removed by dynamics.
+                 for o in options:
+-                    if o['action'] not in ('INSPECT','TURN_OBJECT'):continue
++                    if o['action'] not in ({'INSPECT'}|MATERIAL_PLAY_ACTIVITIES):continue
+                     rows=[q for q in preproject_occasion_alternatives(world,actor,e,o['action'])
+                           if q.get('grounds_status')=='ACTOR_LOCAL_PREPROJECT_ORDINARY_OCCASION']
+                     alternatives=o.setdefault('practical_alternatives',[])

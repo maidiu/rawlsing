@@ -1,0 +1,11 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1442,7 +1442,7 @@
+                 and c.get('actor_accessible_target_ref')==aid
+                 and c['id'] in contribution_refs for c in personal_cues)
+             received_response_contact=(own=='SIGNAL' and personally_done and personally_done['status']=='PERFORMED'
+-                and any(c.get('kind')=='care_bodily_contact' and c.get('private_to')==aid
++                and any(c.get('kind') in ('care_bodily_contact','feeding_bodily_contact') and c.get('private_to')==aid
+                     and c['id']==summary.get('care_contact_cue_ref') for c in personal_cues))
+             if received_response_contact and not own_received_care:
+                 # The selected addressee is not proof of the respondent's

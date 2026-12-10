@@ -1,0 +1,43 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1279,7 +1279,11 @@
+                 'not_a_counterfactual_comparison':True,
+                 'unencountered_alternatives':'UNKNOWN_NOT_OBSERVED',
+                 'grade':GRADE})
+-            # Actor-owned practical afterlife is separate from world objective
++            from .material_sound_genesis import selected_sound_reception,sound_formation_candidates
++            sound_reception=selected_sound_reception(world,actors[aid],experience,objective_ref)
++            if sound_reception is not None:
++                actors[aid]['evidence_paths'][-1]['own_selected_sound_reception']=sound_reception
++            # Actor-owned practical afterlife is separate from world objective
+             # outcome. It can later be recruited, but is not motive fulfillment.
+             register_lived_activity_attempt(actors[aid],experience,activity_effects.get(aid,[]))
+             conserve_lived_episode(
+@@ -1493,7 +1497,9 @@
+                 'historically_proposed_functional':copy(functional_genesis),
+                 'historically_possible_functional_revisions':copy(
+                     possible_functional_revisions(actors[aid],experience,objective_ref)),
+-                'historically_possible_material_meanings':copy(
++                'historically_possible_sound_discriminations':sound_formation_candidates(
++                    actors[aid],experience,objective_ref),
++                'historically_possible_material_meanings':copy(
+                     material_meaning_proposals),
+                 'historically_possible_incidental_goods':copy(
+                     possible_incidental_goods),
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -242,8 +242,10 @@
+                 raise InvalidDevelopment('FORM_UNQUALIFIED')
+             ident=form.get('id') or stable_id('form',{'actor':actor['id'],'event':event_ref,'index':idx,'content':form})
+             if ident in actor['forms']:raise InvalidDevelopment('DUPLICATE_FORM_ID')
+-            validate_tendencies(form)
+-            if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
++            validate_tendencies(form)
++            from .material_sound_genesis import qualify_sound_form
++            qualify_sound_form(actor,experience,event_ref,c,form)
++            if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
+                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
+                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),

@@ -1,0 +1,49 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -195,7 +195,7 @@
+         version,world=self.ledger.world(self.world_id)
+         mother=self.ledger.actor(mother_id)[1]
+         actors={a:self.ledger.actor(a)[1] for a in world['positions']}
+-        source=qualify_family_pathways(world,mother,candidates,actors)
++        source=qualify_family_pathways(world,mother,candidates,actors,allow_birth_body_model=True)
+         sid='family_pathways:'+mother_id
+         self.ledger.seal_source(sid,FAMILY_SOURCE,source,expected_world=version)
+         return {'source_seal_id':sid,'proposal_clock':source['proposal_clock'],
+@@ -276,13 +276,8 @@
+         path=family['selected_pathway'];source,sha=self._family_source(family['source_seal_id'])
+         if sha!=family['source_digest'] or world['clock']!=path['birth_clock']:
+             raise ValueError('FAMILY_BIRTH_WRONG_SOURCE_OR_CLOCK')
+-        location=world['positions'][path['mother']]
+-        child=newborn(path['child_id'],path['child_name'],location)
+-        family['stage']='CHILD_BORN'
+-        family['birth']={'id':stable_id('conditional_birth',path),'clock':world['clock'],
+-            'child':child['id'],'biological_lineage_refs':[path['mother'],path['counterpart']],
+-            'conception_ref':family['conception']['id'],'location':location,
+-            'household_care_relationship_and_psyche_not_inferred':True,'grade':FAMILY_GRADE}
++        from .historical_parent_bridge import birth_from_gestational_course
++        child,family=birth_from_gestational_course(world,source,sha)
+         return self._admit_family_actor(version,world,child,family,'FAMILY_CHILD_BORN',
+                                         family['source_seal_id'],sha)
+ 
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/storage.py
+@@ -380,10 +380,13 @@
+                 expected['family_genesis']=copy(payload['family_genesis'])
+                 if world!=expected:raise Conflict('FAMILY_ADMISSION_REWRITES_WORLD')
+                 if kind=='FAMILY_CHILD_BORN':
+-                    from .types import newborn
+-                    if (_family_actor!=newborn(aid,_family_actor.get('name'),loc)
+-                            or prior_world.get('family_genesis',{}).get('stage')!='CONCEPTION_ADMITTED'):
+-                        raise Conflict('FAMILY_CHILD_NOT_SPARSE_OR_NO_CONCEPTION')
++                    from .historical_parent_bridge import birth_from_gestational_course
++                    try:
++                        expected_child,expected_family=birth_from_gestational_course(
++                            prior_world,content,payload['source_digest'])
++                    except ValueError as e:raise Conflict(str(e)) from e
++                    if _family_actor!=expected_child or family!=expected_family:
++                        raise Conflict('FAMILY_CHILD_NOT_QUALIFIED_GESTATIONAL_ENTRANCE')
+                 elif (_family_actor.get('role')!='adult' or prior_world.get('family_genesis')):
+                     raise Conflict('FAMILY_COUNTERPART_NOT_INDEPENDENT_ADULT')
+                 full_actors[aid]=_family_actor

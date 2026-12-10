@@ -7,7 +7,7 @@ scheduling threshold was an experienced violation, or close other actors'
 rights. The actual runtime/world owners still author their own transactions.
 """
 from .types import GRADE, stable_id, copy
-from .material_conjunction import next_material_gate_discontinuity
+from .material_conjunction import next_material_gate_discontinuity, reproduction_settlement_limits
 
 MAX_HORIZON=3650
 
@@ -358,6 +358,52 @@ def perform_meeting_action(world,attempt,receipt):
     return 'PERFORMED','PARTICULAR_MEETING_PERFORMED',row['id']
 
 
+# Provisional opportunity cadence in modeled clock beats, not a human
+# deadline, reward function or second scheduler. Each pending source gets a
+# fresh independent opportunity; it cannot occupy every successive beat.
+OBLIGATION_REOFFER_BEATS=7
+
+def _opportunity_clock(obligation, clock):
+    due=obligation.get('due_clock')
+    last=obligation.get('last_opportunity_clock')
+    if type(due) is not int or due<0:
+        raise ValueError('CONTINUITY_INVALID_DUE_CLOCK')
+    if last is not None and (type(last) is not int or not due<=last<=clock):
+        raise ValueError('CONTINUITY_INVALID_OPPORTUNITY_CLOCK')
+    return max(clock,due,last+OBLIGATION_REOFFER_BEATS if last is not None else due)
+
+def pending_actor_opportunity(world, actor):
+    """Read the same source ordering used by next_discontinuity."""
+    clock=world['clock']
+    candidates=[r for r in world.get('scheduled_obligations',[])
+        if type(r) is dict and r.get('status')=='PENDING'
+        and r.get('kind') not in (HUMAN_OFFER_KIND,MEETING_KIND)
+        and r.get('responsible_actor')==actor
+        and _opportunity_clock(r,clock)==clock]
+    return min(candidates,key=lambda r:(r.get('last_opportunity_clock',-1),
+                    r['due_clock'],str(r.get('id'))),default=None)
+
+def record_actor_opportunity(world, obligation, actor, operation, status):
+    """Called inside the existing world transaction after actual settlement.
+
+    An opportunity receipt is not consciousness of a promise or its breach.
+    A refusal, unrelated act, blocked act or WAIT is an independent outcome.
+    """
+    if obligation is None:return None
+    now=world['clock']
+    if (obligation.get('responsible_actor')!=actor
+            or not any(r is obligation for r in world.get('scheduled_obligations',[]))
+            or obligation['due_clock']>now-1):
+        raise ValueError('CONTINUITY_OPPORTUNITY_NOT_ACTUAL_SOURCE')
+    record={'id':stable_id('obligation_opportunity',{'world':world['id'],
+        'source':obligation['id'],'actor':actor,'clock':now}),
+        'clock':now,'actor':actor,'attempted_operation':operation,'status':status,
+        'obligation_status_after':obligation['status'],
+        'no_knowledge_consent_or_fulfillment_inferred':True,'grade':GRADE}
+    obligation['last_opportunity_clock']=now
+    obligation.setdefault('opportunity_history',[]).append(record)
+    return record['id']
+
 def next_discontinuity(world, actors, horizon):
     if type(horizon) is not int or not 1<=horizon<=MAX_HORIZON:
         raise ValueError('CONTINUITY_UNSUPPORTED_HORIZON')
@@ -366,6 +412,33 @@ def next_discontinuity(world, actors, horizon):
         raise ValueError('CONTINUITY_INVALID_WORLD_CLOCK')
     end=clock+horizon
     candidates=[]
+    from .ordinary_occasions import next_boundary as next_occasion_boundary
+    occasion_cut=next_occasion_boundary(world,horizon)
+    if occasion_cut:candidates.append(occasion_cut)
+    from .material_afterlife import next_boundary as next_product_boundary
+    product_cut=next_product_boundary(world,horizon)
+    if product_cut:candidates.append(product_cut)
+    from .institutional_lifecycle import next_boundary as next_lifecycle_boundary
+    lifecycle=next_lifecycle_boundary(world,horizon)
+    if lifecycle:candidates.append(lifecycle)
+    from .material_provisioning import food_production_boundaries,next_institutional_supply_boundary
+    supply=next_institutional_supply_boundary(world,horizon)
+    if supply:candidates.append(supply)
+    from .bodily_vulnerability import next_exposure_boundary
+    exposure=next_exposure_boundary(world,horizon)
+    if exposure:candidates.append(exposure)
+    from .residential_tenure import next_residential_boundary
+    residence=next_residential_boundary(world,horizon)
+    if residence:candidates.append(residence)
+    from .household_reproduction import next_household_boundary
+    household=next_household_boundary(world,horizon)
+    if household:candidates.append(household)
+    from .dependent_care import next_care_boundary
+    care_cut=next_care_boundary(world,horizon)
+    if care_cut:candidates.append(care_cut)
+    for at,ref in food_production_boundaries(world,clock,end):
+        candidates.append({'at':at,'kind':'FOOD_PRODUCTION_CHARTER_ACTIVATES','actor':None,
+                           'source_ref':ref,'grade':GRADE})
     family=world.get('family_genesis',{})
     if family.get('stage')=='CONCEPTION_ADMITTED':
         birth=family['selected_pathway']['birth_clock']
@@ -397,10 +470,12 @@ def next_discontinuity(world, actors, horizon):
             # A record remains objectively pending even when its bearer is
             # unavailable; inventing a substitute would be false coactivity.
             continue
-        if due<=end:
-            candidates.append({'at':max(clock,due),'kind':'OBLIGATION_DUE',
+        at=_opportunity_clock(obligation,clock)
+        if at<=end:
+            candidates.append({'at':at,'kind':'OBLIGATION_DUE',
                 'actor':actor,'source_ref':obligation.get('id'),
-                'not_proof_of_broken_promise':True})
+                'previous_opportunity_clock':obligation.get('last_opportunity_clock',-1),
+                'due_clock':due,'not_proof_of_broken_promise':True})
     for cue in world.get('cues',[]):
         if not isinstance(cue,dict):continue
         expiry=cue.get('last_access_clock')
@@ -408,13 +483,25 @@ def next_discontinuity(world, actors, horizon):
             candidates.append({'at':expiry+1,'kind':'PUBLIC_SIGN_EXPIRES',
                 'actor':None,'source_ref':cue.get('id'),
                 'expiration_not_actor_forgetting':True})
+    from .institutional_reproduction import finite_hall_state
+    hall=finite_hall_state(world)
+    if hall is not None and hall['active']:
+        opening=hall['active'];at=opening['effective_until']+1
+        if clock<at<=end:candidates.append({'at':at,'kind':'INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+            'actor':None,'source_ref':opening['id'],'not_actor_knowledge_or_consent':True,'grade':GRADE})
     structural=next_material_gate_discontinuity(world,actors,horizon)
     if structural:candidates.append(structural)
+    from .world import present_environment_boundary,next_participant_path_boundary
+    participant_path=next_participant_path_boundary(world,horizon)
+    if participant_path:candidates.append(participant_path)
+    environment=present_environment_boundary(world,horizon)
+    if environment:candidates.append(environment)
     candidates.sort(key=lambda d:(d['at'],
                         -1 if d['kind']=='CONDITIONAL_FAMILY_BIRTH' else
                         0 if d['kind']=='OBLIGATION_DUE' else
                         1 if d['kind']=='STRUCTURAL_GATE_TRANSITION' else 2,
-                        str(d.get('source_ref'))))
+                        d.get('previous_opportunity_clock',-1),
+                        d.get('due_clock',-1),str(d.get('source_ref'))))
     return candidates[0] if candidates else None
 
 
@@ -434,6 +521,12 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
     world=runtime.ledger.world(runtime.world_id)[1]
     actors=runtime.ledger.actors()
     target=next_discontinuity(world,actors,horizon)
+    renewal=reproduction_settlement_limits(world,processes or [],world['clock'])
+    cut=min((r['next_boundary'] for r in renewal),default=world['clock']+horizon+1)
+    if cut<=world['clock']+horizon and (target is None or cut<target['at']):
+        target={'kind':'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','at':cut,
+                'source_refs':sorted({r['source_ref'] for r in renewal if r['next_boundary']==cut}),
+                'not_actual_delivery_or_personal_experience':True}
     if target is None:
         aggregate=runtime.background(horizon,processes=processes)
         return {'historical_discontinuity':None,
@@ -457,7 +550,9 @@ def continue_to_discontinuity(runtime, horizon=30, processes=None):
                 'high_resolution_actor_event':None,
                 'no_human_action_or_actor_appraisal_injected':True,
                 'grade':GRADE}
-    if target['kind']=='STRUCTURAL_GATE_TRANSITION':
+    if target['kind'] in ('STRUCTURAL_GATE_TRANSITION','INSTITUTIONAL_PUBLIC_WINDOW_ELAPSES',
+                           'MATERIAL_REPRODUCTION_SETTLEMENT_BOUNDARY','ORDINARY_ENVIRONMENT_TRANSITION',
+                           'FOOD_PRODUCTION_CHARTER_ACTIVATES','INSTITUTIONAL_SUPPLY_BOUNDARY','HOUSEHOLD_STANDING_CONTRIBUTION_DUE','DEPENDENT_CARE_WINDOW_ELAPSES','RESIDENCE_SETTLEMENT_DUE','PARTICIPANT_SENSORY_PATH_TRANSITION','OCCUPATIONAL_EXPOSURE_SETTLEMENT_BOUNDARY','INSTITUTIONAL_LIFECYCLE_BOUNDARY','ORDINARY_PRODUCT_LIFE_BOUNDARY','ORDINARY_OCCASION_BOUNDARY'):
         return {'historical_discontinuity':target,
                 'ordinary_interval_receipt':ordinary['receipt'] if ordinary else None,
                 'high_resolution_actor_event':None,
@@ -623,6 +718,265 @@ def _pre_encounter_receipt(runtime, subject_id, initial, target, segments,
 
 
 
+# A bounded existing-world condition for the incumbent contingent notice.
+# Context references are objective/analyst sources, NOT the recipient's access.
+CONTEXT_FIELDS={
+    'PRESENT_MATERIAL_OBJECT':{'kind','object_ref','glance_features'},
+    'KNOWN_OTHER_NOT_PRESENT':{'kind','actor_ref'},
+    'RECENT_PUBLIC_ACT':{'kind','actor_ref','operation','cue_ref','max_age'},
+    'RECENT_AUTHORED_MATERIAL_ACT':{'kind','human_ref','human_event_ref','object_ref','operation','max_age'},
+    'ACTIVE_PUBLIC_DROP_IN':{'kind','program_ref','activity'},
+    'AVAILABLE_MATERIAL_DROP_IN':{'kind','program_ref','activity','object_ref'},
+    'CURRENT_ENVIRONMENT':{'kind','light','sound_path'},
+    'BODY_AND_STRUCTURAL_GATE':{'kind','actor_ref','operation','object_ref','recipient_ref'},
+    'CURRENT_SITE_RESOURCE':{'kind','resource','minimum','maximum'},
+    'CURRENT_INSTITUTIONAL_PHASE':{'kind','charter_ref','phase'},
+    'CURRENT_ROUTE_EDGE':{'kind','route_ref','destination_ref','mode'},
+    'ACTIVE_DELEGATED_CARE':{'kind','program_ref','provider_ref','child_ref'},
+    'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
+    'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
+    'DISTINCT_FEASIBLE_DROP_IN_OPENINGS':{'kind','actor_refs','program_ref','activity'},
+}
+
+
+def qualify_notice_context_requirements(rows):
+    from .organism import ACTIONS
+    from .ordinary_occasions import DROP_IN_ACTIVITIES
+    from .material_objects import ORDINARY_OBJECT_ACTIONS
+    from .institutional_lifecycle import STATES
+    import math
+    if type(rows) is not list or not 1<=len(rows)<=12:
+        raise ValueError('CONTINGENT_CONTEXT_INVALID_COUNT')
+    from .types import digest
+    seen=set()
+    for q in rows:
+        if (type(q) is not dict or type(q.get('kind')) is not str
+                or set(q)!=CONTEXT_FIELDS.get(q['kind'])):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
+        kind=q['kind']
+        for k,v in q.items():
+            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs'):continue
+            if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+            if type(v) is not str or not v.strip() or len(v)>160:
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            f=q['glance_features']
+            if (type(f) is not dict or not set(f)<={'hue','contour'}
+                    or any(type(v) is not str or not v or len(v)>80 for v in f.values())):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_SURFACE')
+        if kind=='RECENT_PUBLIC_ACT' and (q['operation'] not in ACTIONS or
+                type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OCCURRENCE')
+        if kind=='RECENT_AUTHORED_MATERIAL_ACT' and (q['operation'] not in ORDINARY_OBJECT_ACTIONS
+                or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_AUTHORED_MATERIAL_ACT')
+        if kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
+            refs=q['actor_refs']
+            if (type(refs) is not list or not 2<=len(refs)<=8
+                    or any(type(a) is not str or not a.strip() or len(a)>160 for a in refs)
+                    or len(set(refs))!=len(refs) or refs!=sorted(refs)):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_DISTINCT_ACTORS')
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS') and q['activity'] not in DROP_IN_ACTIVITIES:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
+        if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
+                or q['sound_path'] not in ('audible','blocked')):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ENVIRONMENT')
+        if kind=='BODY_AND_STRUCTURAL_GATE' and q['operation'] not in ACTIONS:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_OPERATION')
+        if kind=='CURRENT_SITE_RESOURCE' and (q['resource'] not in ('food','stock')
+                or any(type(q[k]) not in (int,float) or not 0<=q[k]<=1000000 or not math.isfinite(q[k])
+                       for k in ('minimum','maximum')) or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_RESOURCE_RANGE')
+        if kind=='CURRENT_INSTITUTIONAL_PHASE' and q['phase'] not in STATES:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_LIFECYCLE_PHASE')
+        if kind=='CURRENT_ROUTE_EDGE' and q['mode'] not in ('ACTOR','DEPENDENT','OBJECT'):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ROUTE_MODE')
+        if kind=='RECENT_SETTLED_COURSE_EFFECT':
+            from .ordinary_life import SETTLED_COURSE_METRICS
+            if (q['role'] not in SETTLED_COURSE_METRICS or type(q['max_age']) is not int
+                    or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
+                    or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
+        # Validate typed quantities before canonical JSON hashing, especially
+        # NaN and infinities which have no valid canonical representation.
+        ident=digest(q)
+        if ident in seen:raise ValueError('CONTINGENT_CONTEXT_DUPLICATE_PREDICATE')
+        seen.add(ident)
+
+
+def resolve_notice_context(world,actors,location,requirements):
+    """Resolve concrete alternative contexts through the existing owners.
+
+    No insertion of a missing Other or object, no fabricated response, no
+    assertion that an accessible surface was attended to. BODY_AND_STRUCTURAL
+    is only its named partial feasibility check, not a successful action.
+    All rows are objective analysis and stay out of the public sensory cue.
+    """
+    from .types import digest
+    from .material_objects import material_objects_present,ordinary_surface,ordinary_object_state
+    from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,
+        DROP_IN_SERIES_POLICY,drop_in_material_context,drop_in_physical_context,material_context_requirements,
+        MATERIAL_PLAY_ACTIVITIES,history as occasion_history)
+    from .world import site_environment_at
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    from .institutional_lifecycle import phase_at,history as lifecycle_history
+    from .ordinary_mobility import route_available,_network
+    from .dependent_care import active_grant,managed_care_permission
+    import math
+    now=world['clock'];receipts=[]
+    for q in requirements:
+        kind=q['kind'];basis=None
+        if kind=='PRESENT_MATERIAL_OBJECT':
+            objects=[o for o in material_objects_present(world,location) if o['id']==q['object_ref']]
+            if len(objects)==1:
+                obj=objects[0];features=ordinary_surface(world,obj,close=False)
+                if not q['glance_features'] or q['glance_features']==features:
+                    basis={'object_ref':obj['id'],'glance_features':features}
+        elif kind=='KNOWN_OTHER_NOT_PRESENT':
+            aid=q['actor_ref']
+            if aid in actors and world['positions'].get(aid) in world['sites'] and world['positions'][aid]!=location:
+                basis={'actor_ref':aid,'not_at_site':location}
+        elif kind=='RECENT_PUBLIC_ACT':
+            events=[e for e in world.get('public_history',[]) if
+                e.get('primary_occurrence_cue_ref')==q['cue_ref'] and e.get('actor')==q['actor_ref']
+                and e.get('action')==q['operation'] and e.get('status')=='PERFORMED'
+                and type(e.get('clock')) is int and 0<=now-e['clock']<=q['max_age']]
+            cues=[c for c in world.get('cues',[]) if c.get('id')==q['cue_ref']
+                and c.get('source_actor')==q['actor_ref'] and c.get('location')==location
+                and c.get('private_to') is None]
+            if q['actor_ref'] in actors and len(events)==len(cues)==1 and events[0]['clock']==cues[0]['clock']:
+                basis={'event_cue_ref':q['cue_ref'],'event_clock':events[0]['clock'],
+                    'operation':q['operation'],'actor_ref':q['actor_ref']}
+        elif kind=='RECENT_AUTHORED_MATERIAL_ACT':
+            obj=world.get('material_objects',{}).get(q['object_ref'])
+            if obj is not None and q['human_ref'] in world.get('neighbor_users',{}):
+                # The actual material owner verifies the immutable human
+                # occurrence, title/use, physical transition and replay.
+                # Historical arrival is not a claim of current presence.
+                if ordinary_object_state(world,obj) is not None:
+                    rows=[row for row in obj.get('ordinary_handling_history',[])
+                        if row['participant_kind']=='HUMAN' and row['participant']==q['human_ref']
+                        and row['human_event_ref']==q['human_event_ref'] and row['operation']==q['operation']
+                        and row['after']['location']==location and 0<=now-row['clock']<=q['max_age']]
+                    if len(rows)==1:
+                        row=rows[0]
+                        basis={'human_event_ref':row['human_event_ref'],'material_act_ref':row['id'],
+                            'material_act_digest':digest(row),'object_ref':obj['id'],
+                            'occurrence_clock':row['clock'],'operation':row['operation'],
+                            'not_current_presence_intention_or_actor_reception':True}
+        elif kind=='ACTIVE_PUBLIC_DROP_IN':
+            p=charters(world).get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if ref is not None and p['site']==location and p['activity']==q['activity']:
+                notice=drop_in_publication(world,p,now)
+                if notice is not None:
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),'notice_ref':notice['id'],
+                        'notice_digest':digest(notice),'not_actual_attendance':True,
+                        **({'active_window_ref':ref,'active_window':list(drop_in_window(p,ref))}
+                           if p['policy']==DROP_IN_SERIES_POLICY else {})}
+        elif kind=='AVAILABLE_MATERIAL_DROP_IN':
+            # Stronger than a calendar/publication condition. The existing
+            # settlement owner resolves both the live material clause and the
+            # independently consumed places; never allocate a place here.
+            ps,_,_,_,acts=occasion_history(world)
+            p=ps.get(q['program_ref'])
+            ref=active_drop_in_ref(p,now) if p is not None else None
+            if (ref is not None and p['site']==location and p['activity']==q['activity']
+                    and any(x['object_ref']==q['object_ref'] for x in material_context_requirements(p))
+                    and len(acts.get(ref,{}))<p['places']):
+                notice=drop_in_publication(world,p,now)
+                context=drop_in_material_context(world,p)
+                physical=drop_in_physical_context(world,p) if p['activity'] in MATERIAL_PLAY_ACTIVITIES else None
+                if notice is not None and context is not None and (p['activity'] not in MATERIAL_PLAY_ACTIVITIES or physical is not None):
+                    basis={'program_ref':p['id'],'charter_digest':digest(p),
+                        'notice_ref':notice['id'],'notice_digest':digest(notice),
+                        'active_window_ref':ref,'active_window':list(drop_in_window(p,ref)),
+                        'remaining_places':p['places']-len(acts.get(ref,{})),
+                        'material_context_receipt':context,
+                        **({'physical_context_receipt':physical} if physical is not None else {}),
+                        'not_personal_entitlement_or_actual_attendance':True}
+        elif kind=='CURRENT_ENVIRONMENT':
+            env=site_environment_at(world,location,now)
+            if env is not None and (env['light'],env['sound_path'])==(q['light'],q['sound_path']):
+                basis={k:env[k] for k in ('source_ref','source_digest','phase_index','light','sound_path')}
+        elif kind=='BODY_AND_STRUCTURAL_GATE':
+            a=actors.get(q['actor_ref'])
+            if a is not None and world['positions'].get(a['id'])==location and a.get('location')==location:
+                allowed,_=eligible(a['body'],q['operation'])
+                if allowed:
+                    # Exact same existing conjunctive gate. This is not a
+                    # substitute for operation-specific stock/use/consent.
+                    gate=evaluate_material_conjunction(world,a['id'],location,q['operation'],
+                        object_ref=q['object_ref'],recipient_ref=q['recipient_ref'])
+                    if gate['decision'] not in ('BLOCKED','UNRESOLVED'):
+                        basis={'actor_ref':a['id'],'operation':q['operation'],
+                            'gate_decision':gate['decision'],'gate_readset':copy(gate['readset']),
+                            'not_full_action_qualification':True}
+        elif kind=='CURRENT_SITE_RESOURCE':
+            value=world['sites'][location].get(q['resource'])
+            if value is not None and (type(value) not in (int,float) or not 0<=value<=1000000 or not math.isfinite(value)):
+                raise ValueError('CONTINGENT_CONTEXT_CORRUPT_MATERIAL_RESOURCE')
+            if value is not None and q['minimum']<=value<=q['maximum']:
+                basis={'site':location,'resource':q['resource'],'quantity':value,
+                    'not_personal_possession_or_claim_or_future_supply':True}
+        elif kind=='CURRENT_INSTITUTIONAL_PHASE':
+            # A prospective schedule without its actual settled transition
+            # history is not enough to ground a particular worldly occasion.
+            current=phase_at(world,location)
+            if current is not None and current['charter_ref']==q['charter_ref']:
+                rows=lifecycle_history(world)
+                if current['phase']==q['phase']:
+                    actual=[r for r in rows if r['site']==location]
+                    tail=actual[-1] if actual else None
+                    basis={'charter_ref':current['charter_ref'],'charter_digest':current['charter_digest'],
+                        'phase':current['phase'],'transition_receipt_ref':tail['id'] if tail else None,
+                        'transition_receipt_digest':digest(tail) if tail else None,
+                        'not_actor_understanding_or_personal_loss':True}
+        elif kind=='CURRENT_ROUTE_EDGE':
+            net=_network(world)
+            if net is not None and q['destination_ref'] in world['sites'] and q['destination_ref']!=location:
+                lifecycle_history(world)
+                allowed,edge=route_available(world,location,q['destination_ref'],q['mode'],now)
+                if allowed and edge is not None and edge['id']==q['route_ref']:
+                    # Only the named objective edge, not a particular person's
+                    # power, knowledge, permission, departure or arrival.
+                    basis={'route_ref':edge['id'],'route_digest':digest(edge),'network_digest':digest(net),
+                        'destination_ref':edge['destination'],'mode':q['mode'],
+                        'not_actual_crossing_or_actor_authorization':True}
+        elif kind=='ACTIVE_DELEGATED_CARE':
+            provider=q['provider_ref'];child=q['child_ref']
+            if (provider in actors and child in actors and world['positions'].get(provider)==location
+                    and world['positions'].get(child)==location
+                    and actors[provider].get('location')==actors[child].get('location')==location):
+                g=active_grant(world,provider,child,now)
+                allowed,ref=managed_care_permission(world,provider,child,location,now)
+                if g is not None and g['clock']<=now and allowed and ref==g['id'] and g['program']==q['program_ref']:
+                    basis={'grant_ref':g['id'],'grant_digest':digest(g),'program_ref':g['program'],
+                        'provider_ref':provider,'child_ref':child,'end_clock':g['end_clock'],
+                        'not_actual_care_or_future_consent':True}
+        elif kind=='ACTOR_FEASIBLE_DROP_IN':
+            from .ordinary_occasions import feasible_drop_in_for_actor
+            basis=feasible_drop_in_for_actor(world,actors,location,q['actor_ref'],q['program_ref'],q['activity'])
+        elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
+            from .ordinary_occasions import feasible_distinct_drop_in_openings
+            basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='RECENT_SETTLED_COURSE_EFFECT':
+            from .ordinary_life import settled_course_effect
+            if q['actor_ref'] in actors:
+                actual=settled_course_effect(world,q['period_ref'],q['actor_ref'],q['role'],q['effect_ref'],location)
+                if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                        and actual['quantity']>=q['minimum']):
+                    basis=actual
+        if basis is None:return None
+        receipt={'kind':kind,'requirement_digest':digest(q),'site':location,'clock':now,
+            'basis':basis,'not_actor_knowledge_or_response':True,'grade':GRADE}
+        receipt['id']=stable_id('contingent_context',receipt);receipts.append(receipt)
+    return receipts
+
+
 def qualify_contingent_world_notice(world, actors, proposal):
     """Qualify a *shared candidate occasion* in one independently continuing world.
 
@@ -633,10 +987,11 @@ def qualify_contingent_world_notice(world, actors, proposal):
     injury, health outcome, treatment effect or actor response. Actual material
     consequences require the already competent world/event owners.
     """
-    if type(proposal) is not dict or set(proposal) != {
-            'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
-            'description', 'required_actor_locations'}:
+    fields={'offer_id', 'at_world_clock', 'location', 'kind', 'tags',
+            'description', 'required_actor_locations'}
+    if type(proposal) is not dict or set(proposal) not in (fields,fields|{'required_context'}):
         raise ValueError('CONTINGENT_NOTICE_INVALID_CONTRACT')
+    if 'required_context' in proposal:qualify_notice_context_requirements(proposal['required_context'])
     offer_id=proposal['offer_id']
     clock=proposal['at_world_clock']
     location=proposal['location']
@@ -672,10 +1027,57 @@ def qualify_contingent_world_notice(world, actors, proposal):
     if any(world['positions'].get(aid)!=site for aid,site in requires.items()):
         return {'status':'INAPPLICABLE_ACTOR_LIFE_DIVERGED',
                 'offer_id':offer_id,'world_id':world.get('id')}
+    extra={}
+    if 'required_context' in proposal:
+        context=resolve_notice_context(world,actors,location,proposal['required_context'])
+        if context is None:return {'status':'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED',
+            'offer_id':offer_id,'world_id':world.get('id')}
+        from .types import digest
+        extra={'qualified_context_analyst_only':context,'qualified_context_digest':digest(context)}
     return {'status':'ELIGIBLE_SOURCEFREE_NOTICE_ONLY',
-            'offer_id':offer_id,'world_id':world.get('id'),
+            'offer_id':offer_id,'world_id':world.get('id'),**extra,
             'no_world_outcome_or_actor_knowledge_inferred':True,
             'not_an_external_news_source_verification':True}
+
+
+def contingent_notice_context_receipt(proposal,verdict):
+    """Bind the actual qualified pre-admission context to the world event.
+
+    This is a ledger-only receipt: no objective actor state or qualification
+    is to be copied into the public cue or actor's accessible encounter.
+    The caller must issue verdict by qualify_contingent_world_notice in the
+    same transaction, before advancing the clock.
+    """
+    from .types import digest
+    if verdict.get('status')!='ELIGIBLE_SOURCEFREE_NOTICE_ONLY' or verdict.get('offer_id')!=proposal.get('offer_id'):
+        raise ValueError('CONTINGENT_NOTICE_UNQUALIFIED_CONTEXT_RECEIPT')
+    if 'required_context' not in proposal:
+        if 'qualified_context_analyst_only' in verdict or 'qualified_context_digest' in verdict:
+            raise ValueError('CONTINGENT_NOTICE_UNEXPECTED_CONTEXT')
+        return {}
+    context=verdict.get('qualified_context_analyst_only')
+    if (type(context) is not list or len(context)!=len(proposal['required_context'])
+            or verdict.get('qualified_context_digest')!=digest(context)):
+        raise ValueError('CONTINGENT_NOTICE_CONTEXT_RECEIPT_MISMATCH')
+    row={'offer_id':proposal['offer_id'],'world_id':verdict['world_id'],
+         'at_world_clock':proposal['at_world_clock'],'proposal_hash':digest(proposal),
+         'qualified_context_digest':digest(context),'qualified_context_analyst_only':copy(context),
+         'not_actor_knowledge_or_fated_outcome':True,'grade':GRADE}
+    row['id']=stable_id('contingent_context_receipt',row)
+    return {'contingent_context_receipt_analyst_only':row}
+
+
+def settle_external_notice_boundary(world):
+    """Same objective boundary hook as actual activity and aggregate passage.
+
+    External signs do not defer independently due institutional deliveries,
+    housing/household obligations, expiring products or human commitments.
+    They do not themselves create a worker, household transfer or attendance.
+    """
+    from .institutional_reproduction import settle_finite_hall_window
+    settle_finite_hall_window(world)
+    settle_human_offer_deadlines(world)
+    settle_meeting_deadlines(world)
 
 
 def qualify_mixed_history_schedule(world,processes):
@@ -732,6 +1134,8 @@ def qualified_recurrent_interval(world,schedule,clock,limit):
         if p['kind'] in ('QUALIFIED_MATERIAL_FEEDING','QUALIFIED_SELF_MEAL') and p.get('supply_origin')=='SHARED_SITE_FOOD':
             times=shared_food_permission_boundaries(world,p['actor'],p['location'],clock,end)
             if times:end=min(end,times[0])
+    renewal=reproduction_settlement_limits(world,active,clock)
+    if renewal:end=min(end,*(r['next_boundary'] for r in renewal))
     if end<=clock:raise ValueError('MIXED_HISTORY_EMPTY_ROUTINE_INTERVAL')
     return end,active
 

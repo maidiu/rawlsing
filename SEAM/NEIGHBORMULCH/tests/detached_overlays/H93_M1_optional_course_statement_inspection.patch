@@ -1,0 +1,67 @@
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -711,6 +711,11 @@
+                     'kind':'HISTORICAL_WAGE_OBSTRUCTION_AND_FUNDED_RELIEF',
+                     'experienced_work_ref':interrupted[-1]['id'],
+                     'employer_motive_unknown':True,'grade':GRADE})
++    from .prospective_course_statement import statement_desk_alternatives
++    if statement_desk_alternatives(constitution,access):
++        entry=actions.setdefault('INSPECT',{'action':'INSPECT','score':.045,'basis':[],
++            'opportunity':'PRESENT_COURSE_STATEMENT_DESK_NOT_PRIVATE_CONTENT'})
++        entry['basis'].append('PRESENT_COURSE_STATEMENT_DESK')
+     inquiry=offer_actor_inquiry(constitution,access)
+     for candidate in inquiry['offered']:
+         action=candidate['action']
+@@ -922,6 +927,8 @@
+                             and alt['world_request'].get('material_object_ref')==
+                             row['new_material_object_ref']):
+                         alt['cross_object_attention_analytic_only']=copy(row)
++        if option['action']=='INSPECT':
++            option['practical_alternatives']+=statement_desk_alternatives(constitution,attention['focus_access'])
+         if option['action']=='INSPECT' and option.get('candidate_notice_refs'):
+             option['practical_alternatives'] += [
+                 {'option_id':'inquiry:'+constitution.actor+':'+
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -745,6 +745,8 @@
+                         if a['project_id'] is None),None)
+                 else:
+                     selected_alternative=None
++            if (selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK'
++                    and option_id is None):selected_alternative=None
+             from .residential_tenure import OPERATIONS as RESIDENCE_OPERATIONS
+             if action in RESIDENCE_OPERATIONS and (option_id is None or selected_alternative is None
+                     or selected_alternative.get('grounds_status')!='ACTOR_LOCAL_NAMED_RESIDENTIAL_COURSE'):
+@@ -952,6 +954,10 @@
+                            selected_alternative.get('origin_orientation_ref')
+                            if selected_alternative else None),
+                        'material_object_not_automatically_owned_by_actor':True}
++            if selected_alternative and selected_alternative.get('grounds_status')=='ACTOR_ACCESSIBLE_COURSE_STATEMENT_DESK':
++                if (action!='INSPECT' or option_id!=selected_alternative['option_id'] or selected_refs or trial_choice is not None):
++                    raise ValueError('COURSE_STATEMENT_EXACT_OPTION_REQUIRED')
++                practical['selected_course_statement_presence_ref']=selected_alternative['notice_presence_ref']
+             # A particular learned cultural reference is a historical course,
+             # not the object itself. Preserve only an explicitly selected,
+             # issued inquiry alternative, before independent world settlement.
+@@ -1081,6 +1087,10 @@
+         actors=self.ledger.actors()
+         if actor_id not in actors:raise ValueError('UNREGISTERED_ACTOR')
+         attempt=self._actor_plan(actor_id,world,actors,requested_action)[0]
++        from .prospective_course_statement import is_statement_desk
++        if requested_action is None and attempt.action=='INSPECT' and (target is not None or object_ref is not None) and (
++                attempt.practical_selection.get('selected_course_statement_presence_ref') or is_statement_desk(world,object_ref)):
++            raise ValueError('COURSE_STATEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
+         if attempt.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
+             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         if requested_action is None and attempt.action=='MAKE_OBJECT' and world['sites'].get(world['positions'].get(actor_id),{}).get('ordinary_product_forms') is not None and object_ref is not None and object_ref!=attempt.object_ref:
+@@ -1185,6 +1195,10 @@
+             raise ValueError('FOCAL_ENCOUNTER_CANNOT_BE_EXTERNALLY_ADDRESSED')
+         if principal.practical_selection.get('private_rehearsal') is not None and (target is not None or object_ref is not None):
+             raise ValueError('PRIVATE_REHEARSAL_CANNOT_BE_EXTERNALLY_ADDRESSED')
++        from .prospective_course_statement import is_statement_desk
++        if requested_action is None and principal.action=='INSPECT' and (target is not None or object_ref is not None) and (
++                principal.practical_selection.get('selected_course_statement_presence_ref') or is_statement_desk(world,object_ref)):
++            raise ValueError('COURSE_STATEMENT_CANNOT_BE_EXTERNALLY_REBOUND')
+         if principal.practical_selection.get('selected_historical_object_invitation') and (target is not None or object_ref is not None):
+             raise ValueError('OBJECT_INVITATION_CANNOT_BE_EXTERNALLY_REBOUND')
+         from .household_reproduction import OPERATIONS as HOUSEHOLD_OPERATIONS

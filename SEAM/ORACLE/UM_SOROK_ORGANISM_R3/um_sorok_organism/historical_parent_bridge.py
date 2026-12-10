@@ -162,6 +162,145 @@ FAMILY_FIELDS={'id','source_ref','intersection_clock','intersection_site',
                'conception_clock','birth_clock','counterpart_id','counterpart_name',
                'counterpart_packet','child_id','child_name','prior_shared_effects'}
 
+BIRTH_BODY_MODEL_POLICY='SOURCEFREE_MATERNAL_NUTRITION_TO_BIRTH_RESERVE_R1'
+
+
+def qualify_birth_body_model(model):
+    """Explicit fictional computational premise, not a biomedical law."""
+    import math
+    keys={'policy','source_ref','reference_maternal_nutrition','sensitivity','maximum_reduction'}
+    if (type(model) is not dict or set(model)!=keys or model['policy']!=BIRTH_BODY_MODEL_POLICY
+            or type(model['source_ref']) is not str or not model['source_ref'].strip()
+            or any(type(model[k]) not in (int,float) or not math.isfinite(model[k]) or not 0<=model[k]<=1
+                   for k in ('reference_maternal_nutrition','sensitivity','maximum_reduction'))
+            or model['maximum_reduction']>.25):
+        raise ValueError('FAMILY_INVALID_BIRTH_BODY_MODEL')
+    return copy(model)
+
+
+BIRTH_CARE_MODEL_POLICY='SOURCEFREE_EXPLICIT_POSTNATAL_CARE_AUTHORITY_R1'
+
+
+def qualify_birth_care_model(world,actors,child_id,model):
+    """An explicitly authored fictional legal/material premise, not kinship.
+
+    Each named adult must independently exist. A legal responsibility or
+    authority does not establish willingness, co-residence, performance,
+    affection, or the child's experience.
+    """
+    if (type(model) is not dict or set(model)!={'policy','source_ref','caregivers','duration_clock_units','max_age_days'}
+            or model['policy']!=BIRTH_CARE_MODEL_POLICY
+            or type(model['source_ref']) is not str or not model['source_ref'].strip()
+            or type(model['caregivers']) is not list or not 1<=len(model['caregivers'])<=16
+            or any(type(a) is not str or not a or a==child_id for a in model['caregivers'])
+            or len(set(model['caregivers']))!=len(model['caregivers'])
+            or type(model['duration_clock_units']) is not int or not 1<=model['duration_clock_units']<=120*365
+            or type(model['max_age_days']) is not int or not 0<=model['max_age_days']<=120*365):
+        raise ValueError('FAMILY_INVALID_POSTNATAL_CARE_MODEL')
+    for aid in model['caregivers']:
+        a=(actors or {}).get(aid)
+        if (not isinstance(a,dict) or a.get('id')!=aid or a.get('role')!='adult'
+                or world.get('positions',{}).get(aid) not in world['sites']
+                or a.get('location')!=world['positions'][aid]):
+            raise ValueError('FAMILY_POSTNATAL_CARE_ADULT_NOT_INDEPENDENT')
+    if child_id in world.get('dependent_mobility_authorities',{}):
+        raise ValueError('FAMILY_POSTNATAL_CARE_AUTHORITY_ALREADY_EXISTS')
+    return copy(model)
+
+
+def _birth_care_authority(world,actors,path,chosen,source_digest):
+    from .ordinary_mobility import CARE_POLICY
+    from .types import digest
+    model=qualify_birth_care_model(world,actors,path['child_id'],chosen['postnatal_care_authority'])
+    start=path['birth_clock']
+    row={'policy':CARE_POLICY,'source_ref':model['source_ref'],
+        'caregivers':copy(model['caregivers']),'max_age_days':model['max_age_days'],
+        'first_clock':start,'last_clock':start+model['duration_clock_units']-1,
+        'family_path_ref':path['id'],'family_source_digest':source_digest,
+        'birth_care_model_digest':digest(model),'not_care_performance_or_actor_consent':True}
+    row['id']=stable_id('birth_care_authority',{'child':path['child_id'],**row})
+    return row
+
+
+def apply_birth_care_authority(world,family):
+    """Apply only the recomputed selected grant inside the existing birth transaction.
+
+    Runtime proposes; the storage owner separately recomputes from the sealed
+    source and canonical adults. This helper is not an independent grant API.
+    """
+    birth=family.get('birth',{});row=birth.get('postnatal_care_authority')
+    if row is None:return
+    from .ordinary_mobility import _authority
+    child=birth.get('child');path=family['selected_pathway']
+    if (family.get('stage')!='CHILD_BORN' or world.get('family_genesis')!=family
+            or child!=path['child_id'] or world.get('positions',{}).get(child)!=birth.get('location')
+            or row.get('first_clock')!=world['clock'] or row.get('family_source_digest')!=family['source_digest']
+            or child in world.get('dependent_mobility_authorities',{})):
+        raise ValueError('FAMILY_POSTNATAL_CARE_ADMISSION_MISMATCH')
+    world.setdefault('dependent_mobility_authorities',{})[child]=copy(row)
+    _authority(world,child)
+
+
+def birth_from_gestational_course(world,source,source_digest,ledger_events=(),*,actors=None):
+    """Construct the original sparse newborn with an optional bounded body effect.
+
+    Only the sealed, selected family premise may authorize this provisional
+    transformation. A complete modeled aggregate course is required. Actual
+    unknown intervals never become adequate nutrition by default. Endpoint
+    quadrature is a declared approximation, not observed nutrition over time.
+    No adult motive, identity, relationship, memory or meaning is inherited.
+    """
+    from .types import newborn,digest
+    from .ordinary_life import gestational_course
+    import math
+    family=world.get('family_genesis',{});path=family.get('selected_pathway',{})
+    if (family.get('stage')!='CONCEPTION_ADMITTED' or world['clock']!=path.get('birth_clock')
+            or family.get('source_digest')!=source_digest
+            or digest({'category':FAMILY_SOURCE,'content':source})!=source_digest
+            or source.get('mother')!=path.get('mother') or source.get('grade')!=FAMILY_GRADE):
+        raise ValueError('FAMILY_BIRTH_GESTATIONAL_SOURCE_MISMATCH')
+    matches=[x for x in source['candidates'] if x['id']==path['id']]
+    if len(matches)!=1:raise ValueError('FAMILY_BIRTH_GESTATIONAL_PATH_NOT_UNIQUE')
+    chosen=matches[0]
+    if (any(path[k]!=chosen[k] for k in ('id','source_ref','intersection_clock','intersection_site',
+            'conception_clock','birth_clock','child_id','child_name'))
+            or path['counterpart']!=chosen['counterpart_id']):
+        raise ValueError('FAMILY_BIRTH_GESTATIONAL_PATH_MISMATCH')
+    location=world['positions'].get(path['mother'])
+    if location not in world['sites'] or path['child_id'] in world['positions']:
+        raise ValueError('FAMILY_BIRTH_GESTATIONAL_LOCATION_OR_ROSTER')
+    course=gestational_course(world,ledger_events)
+    child=newborn(path['child_id'],path['child_name'],location)
+    covered=course.get('covered_clock_units',course['covered_period_clock_units'])
+    context={'course_ref':course['id'],'covered_clock_units':covered,
+        'unknown_clock_units':course['unmodeled_clock_units'],
+        'interval_refs':course['interval_refs'],'model_status':'NO_DECLARED_BODY_MODEL',
+        'no_fetal_experience_or_inherited_psyche':True}
+    if 'gestational_birth_model' in chosen:
+        model=qualify_birth_body_model(chosen['gestational_birth_model'])
+        context.update(model_source_ref=model['source_ref'],model_digest=digest(model),
+            model_status='WITHHELD_INCOMPLETE_MODELED_COVERAGE')
+        if course['unmodeled_clock_units']==0 and covered>0:
+            mean=math.fsum((q['end_clock']-q['start_clock'])*(q['body_before']['nutrition']+q['body_after']['nutrition'])/2
+                for q in course['maternal_conditions'])/covered
+            before=child['body']['nutrition']
+            reduction=min(model['maximum_reduction'],max(0.,model['reference_maternal_nutrition']-mean)*model['sensitivity'])
+            child['body']['nutrition']=round(max(0.,before-reduction),5)
+            context.update(model_status='APPLIED_DECLARED_SOURCEFREE_ENDPOINT_APPROXIMATION',
+                modeled_maternal_endpoint_mean=round(mean,8),
+                newborn_nutrition_before=before,newborn_nutrition_after=child['body']['nutrition'],
+                not_human_physiology_or_clinical_prediction=True)
+    result=copy(family);result['stage']='CHILD_BORN'
+    result['birth']={'id':stable_id('conditional_birth',path),'clock':world['clock'],
+        'child':child['id'],'biological_lineage_refs':[path['mother'],path['counterpart']],
+        'conception_ref':family['conception']['id'],'location':location,
+        'household_care_relationship_and_psyche_not_inferred':True,'grade':FAMILY_GRADE,
+        'gestational_context':context}
+    if 'postnatal_care_authority' in chosen:
+        result['birth']['postnatal_care_authority']=_birth_care_authority(world,actors,path,chosen,source_digest)
+    return child,result
+
+
 def _existing_counterpart(world,row,actors):
     """Only an already canonical adult, never an implicit new biography."""
     if row.get('prior_shared_effects')!='RETAIN_EXISTING_ACTUAL_HISTORY':
@@ -177,14 +316,17 @@ def _existing_counterpart(world,row,actors):
     return person
 
 
-def qualify_family_pathways(world,mother,rows,existing_actors=None):
+def qualify_family_pathways(world,mother,rows,existing_actors=None,*,allow_birth_body_model=False,allow_birth_care_authority=False):
     if (mother.get('role')!='adult' or world['positions'].get(mother['id'])!=mother['location']
             or type(rows) is not list or not 1<=len(rows)<=16):
         raise ValueError('FAMILY_PATHWAY_UNQUALIFIED_MATERNAL_SOURCE')
     known=set(world['positions'])|set(world.get('accounts',{}))|set(world.get('holdings',{}))|set(world.get('neighbor_users',{}));ids=set()
     for x in rows:
-        if type(x) is not dict or set(x)!=FAMILY_FIELDS:
+        if type(x) is not dict or not FAMILY_FIELDS<=set(x)<=FAMILY_FIELDS|{'gestational_birth_model','postnatal_care_authority'}:
             raise ValueError('FAMILY_PATHWAY_INVALID_FIELDS')
+        if 'gestational_birth_model' in x:
+            if not allow_birth_body_model:raise ValueError('FAMILY_BIRTH_BODY_CONSUMER_NOT_ADOPTED')
+            qualify_birth_body_model(x['gestational_birth_model'])
         if any(type(x[k]) is not str or not x[k].strip() for k in
                ('id','source_ref','intersection_site','counterpart_id','counterpart_name',
                 'child_id','child_name','prior_shared_effects')):
@@ -202,6 +344,9 @@ def qualify_family_pathways(world,mother,rows,existing_actors=None):
         if (any(type(v) is not int for v in (t,c,b))
                 or not world['clock']<t<c<b<=world['clock']+120*365):
             raise ValueError('FAMILY_PATHWAY_INVALID_CLOCKS')
+        if 'postnatal_care_authority' in x:
+            if not allow_birth_care_authority:raise ValueError('FAMILY_BIRTH_CARE_CONSUMER_NOT_ADOPTED')
+            qualify_birth_care_model(world,existing_actors,x['child_id'],x['postnatal_care_authority'])
         if existing is None:adult_conditioning_input(x['counterpart_packet'])
     return {'grade':FAMILY_GRADE,'mother':mother['id'],'proposal_clock':world['clock'],
             'maternal_proposal_state_digest':stable_id('maternal_proposal',mother),

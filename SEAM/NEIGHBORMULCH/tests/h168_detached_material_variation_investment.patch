@@ -1,0 +1,96 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_investments.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_investments.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_investments.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_investments.py
+@@ -7,7 +7,7 @@
+ development owner. Once admitted, it changes later qualified *attempts*,
+ never the object owner's rights, production history or physical condition.
+ """
+-from .types import stable_id, copy, GRADE
++from .types import stable_id, copy, digest, GRADE
+ from .organism import eligible
+ 
+ ORIENTATIONS=frozenset({'SUSTAIN','WITHHOLD','UNRESOLVED'})
+@@ -36,6 +36,17 @@
+             'personally_attempted_operation':attempted,
+             'received_public_description':cue.get('description'),
+             'source_kind':cue.get('kind'),
++            # Preserve the particular surface personally received at this
++            # time. Never look up the current face to fill an earlier gap.
++            **({'received_material_variation':{
++                'act_ref':cue['ordinary_object_act_ref'],
++                'surface':copy(cue['material_surface_features']),
++                'source_actor_as_received':cue.get('source_actor'),
++                'modality':'visual',
++                'not_own_act_or_other_motive_inferred':True}}
++                if cue.get('modality')=='visual'
++                and type(cue.get('ordinary_object_act_ref')) is str
++                and type(cue.get('material_surface_features')) is dict else {}),
+             'objective_owner':'NOT_INFERRED_FROM_RECEPTION',
+             'other_people_meaning':'UNKNOWN_NOT_OBSERVED',
+             'actor_love_shame_valuation':'NOT_ESTABLISHED',
+@@ -47,6 +58,27 @@
+     return receipts
+ 
+ 
++def _material_variation_course(actor,obj):
++    """Own particular sensory history only, ordered by retained reception.
++    No backward reconstruction from the independently continuing thing.
++    """
++    rows=[]
++    for q in actor.get('object_encounters',[]):
++        v=q.get('received_material_variation')
++        if (q.get('actor')!=actor.get('id') or q.get('material_object_ref')!=obj
++                or type(v) is not dict or v.get('modality')!='visual'
++                or type(v.get('act_ref')) is not str or type(v.get('surface')) is not dict
++                or v.get('not_own_act_or_other_motive_inferred') is not True
++                or q.get('id')!=stable_id('object_experience',{'actor':actor['id'],
++                    'event':q.get('event_ref'),'cue':q.get('perceived_cue_ref'),'object':obj})):
++            continue
++        rows.append({'encounter_ref':q['id'],'encounter_digest':digest(q),
++            'experience_ref':q['experience_ref'],'event_ref':q['event_ref'],
++            'own_attempt_as_felt':q.get('personally_attempted_operation'),
++            'received_material_variation':copy(v)})
++    return rows[-12:]
++
++
+ def possible_object_investments(actor,experience):
+     """An LLM may abduce, select none, or preserve opposed interpretations."""
+     if actor.get('id')!=experience.get('actor'):
+@@ -65,6 +97,7 @@
+             'first_person_source_refs':[x['id'] for x in episodes[-12:]],
+             'actual_first_person_operations':[
+                 x.get('personally_attempted_operation') for x in episodes[-12:]],
++            'own_received_material_variation_course':_material_variation_course(actor,obj),
+             'candidate_meanings':['SUSTAIN','WITHHOLD','UNRESOLVED',
+                                   'NO_DURABLE_ACQUISITION'],
+             'recipient_not_required_to_love_own_work':True,
+@@ -93,6 +126,21 @@
+            x.get('event_ref')==event_ref]
+     if not prior:
+         raise ValueError('OBJECT_INVESTMENT_NO_ACTUAL_PERSONAL_SOURCE')
++    variation_basis=None
++    if 'material_variation_basis' in candidate:
++        basis=candidate['material_variation_basis']
++        course=_material_variation_course(actor,obj)
++        if (type(basis) is not list or not 2<=len(basis)<=12
++                or any(type(x) is not str for x in basis) or len(basis)!=len(set(basis))):
++            raise ValueError('OBJECT_VARIATION_INVALID_BASIS')
++        selected=[q for q in course if q['encounter_ref'] in basis]
++        if ([q['encounter_ref'] for q in selected]!=basis
++                or len({q['event_ref'] for q in selected})<2
++                or selected[-1]['event_ref']!=event_ref
++                or selected[-1]['experience_ref']!=experience.get('ref')
++                or len({digest(q['received_material_variation']['surface']) for q in selected})<2):
++            raise ValueError('OBJECT_VARIATION_NOT_ACTUALLY_RECEIVED')
++        variation_basis=copy(selected)
+     # Admit incompatible affects separately; no forced coherent 'true attitude'.
+     record={
+         'id':stable_id('material_investment',{'actor':actor['id'],
+@@ -102,6 +150,7 @@
+         'orientation':orientation,'origin_event':event_ref,
+         'experience_ref':experience.get('ref'),
+         'source_personal_encounter_refs':[x['id'] for x in prior],
++        **({'material_variation_basis':variation_basis} if variation_basis is not None else {}),
+         'self_understanding':'NOT_IMPUTED_BY_ANALYST',
+         'actual_object_ownership':'WORLD_FACT_NOT_MODIFIED',
+         'other_actor_investment':'UNKNOWN_AND_INDEPENDENT',

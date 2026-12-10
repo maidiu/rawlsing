@@ -126,6 +126,8 @@ def _board(world,site):
 
 def can_draw_shared_food(world,giver,site):
     """Actual institution, not actor willingness or inferred affection."""
+    from .household_reproduction import household_member_draw_allowed
+    if not household_member_draw_allowed(world,giver,site):return False
     board=_board(world,site)
     if board is None:return True
     if type(giver) is not str or not giver:

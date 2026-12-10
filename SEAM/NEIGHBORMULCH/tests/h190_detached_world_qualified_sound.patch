@@ -1,0 +1,99 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1279,7 +1279,11 @@
+                 'not_a_counterfactual_comparison':True,
+                 'unencountered_alternatives':'UNKNOWN_NOT_OBSERVED',
+                 'grade':GRADE})
+-            # Actor-owned practical afterlife is separate from world objective
++            from .material_sound_genesis import selected_sound_reception
++            sound_reception=selected_sound_reception(world,actors[aid],experience,objective_ref)
++            if sound_reception is not None:
++                actors[aid]['evidence_paths'][-1]['own_selected_sound_reception']=sound_reception
++            # Actor-owned practical afterlife is separate from world objective
+             # outcome. It can later be recruited, but is not motive fulfillment.
+             register_lived_activity_attempt(actors[aid],experience,activity_effects.get(aid,[]))
+             conserve_lived_episode(
+@@ -1409,7 +1413,9 @@
+             private_rehearsal=(perform_private_rehearsal(actors[aid],experience,objective_ref,
+                 actor_attempt.practical_selection,bodily_before[aid])
+                 if personally_done and actor_attempt is not None else None)
+-            proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
++            from .material_sound_genesis import world_qualified_sound_formation_candidates
++            sound_bases=world_qualified_sound_formation_candidates(world,actors[aid],experience,objective_ref)
++            proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+                 'selected_constitution':selected,
+@@ -1493,7 +1499,8 @@
+                 'historically_proposed_functional':copy(functional_genesis),
+                 'historically_possible_functional_revisions':copy(
+                     possible_functional_revisions(actors[aid],experience,objective_ref)),
+-                'historically_possible_material_meanings':copy(
++                **({'historically_possible_sound_discriminations':copy(sound_bases)} if sound_bases else {}),
++                'historically_possible_material_meanings':copy(
+                     material_meaning_proposals),
+                 'historically_possible_incidental_goods':copy(
+                     possible_incidental_goods),
+@@ -1584,7 +1591,7 @@
+                     })
+             developmental[aid]=admit(actors[aid],experience,objective_ref,
+                                     developmental_candidates,
+-                                    issued_trial=issued_trial)
++                                    issued_trial=issued_trial,issued_sound_bases=sound_bases)
+             for report in developmental[aid]:
+                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
+                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -97,7 +97,7 @@
+     return value
+ 
+ 
+-def admit(actor,experience,event_ref,candidates,*,issued_trial=None):
++def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_sound_bases=()):
+     """Atomic actor-owned admission; an issued trial cannot become its own motive.
+ 
+     Preserve R3's one actual trial recorder and R13/R18's separate issuer
+@@ -168,7 +168,7 @@
+             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
+                          'trial':copy(issued_trial)}]+candidates
+     candidate_actor=copy(actor)
+-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates)
++    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_sound_bases=issued_sound_bases)
+     actor.clear()
+     actor.update(candidate_actor)
+     return result
+@@ -218,7 +218,7 @@
+     return candidates
+ 
+ 
+-def _admit_in_place(actor,experience,event_ref,candidates):
++def _admit_in_place(actor,experience,event_ref,candidates,*,issued_sound_bases=()):
+     """Mutates only the stage copy; caller commits atomically with world.
+ 
+     A proposal is admissible only after an event actually occurred to which the
+@@ -232,7 +232,8 @@
+     report=[]
+     for idx,c in enumerate(candidates):
+         op=c.get('kind')
+-        if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
++        if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
++        if 'material_sound_basis' in c and op!='ADD_FORM':raise InvalidDevelopment('SOUND_FORM_REQUIRES_TYPED_ADMISSION')
+         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
+         evidence={'event':event_ref,'actor':actor['id'],'experience_ref':experience['ref'],
+                   'grade':GRADE,'semantic_hypothesis':True}
+@@ -242,8 +243,10 @@
+                 raise InvalidDevelopment('FORM_UNQUALIFIED')
+             ident=form.get('id') or stable_id('form',{'actor':actor['id'],'event':event_ref,'index':idx,'content':form})
+             if ident in actor['forms']:raise InvalidDevelopment('DUPLICATE_FORM_ID')
+-            validate_tendencies(form)
+-            if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
++            validate_tendencies(form)
++            from .material_sound_genesis import qualify_sound_form
++            qualify_sound_form(actor,experience,event_ref,c,form,issued_bases=issued_sound_bases)
++            if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
+                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
+                          'grade':GRADE,'lifecycle':form.get('lifecycle','ACTIVE'),
