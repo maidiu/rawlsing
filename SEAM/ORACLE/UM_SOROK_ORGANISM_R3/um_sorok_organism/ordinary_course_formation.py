@@ -330,7 +330,7 @@ def possible_compensated_project_revaluations(world,actor,experience,event_ref):
     permission, alternative income or claim on another person's psychology.
     """
     from .ordinary_occasions import history,personally_lived_drop_in_participation
-    from .labor_dependency import historical_service_wage_sign_matches
+    from .labor_dependency import historical_service_wage_sign_matches,service_program_records
     aid=actor['id'];clock=experience.get('clock');site=experience.get('location')
     if (experience.get('actor')!=aid or experience.get('own_action')!='INSPECT'
             or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
@@ -348,13 +348,13 @@ def possible_compensated_project_revaluations(world,actor,experience,event_ref):
             ('own_service_wage_statement','description','tags','private_to','source_actor','location'))
             or not historical_service_wage_sign_matches(world,aid,actual[0],site)):return []
     regime=world.get('work_regimes',{}).get(site,{})
-    program=regime.get('service_program_ref')
-    if type(program) is not str:return []
+    programs=service_program_records(regime)
+    if not programs:return []
     _,_,_,_,acts=history(world)
     performed={q['id']:q for rows in acts.values() for q in rows.values()
-               if q.get('actor')==aid and q.get('program')==program
+               if q.get('actor')==aid and q.get('program') in programs
                and q.get('paid_service_basis') and q['clock']<clock}
-    prior=personally_lived_drop_in_participation(world,actor,program)
+    prior=sorted((q for program in programs for q in personally_lived_drop_in_participation(world,actor,program)),key=lambda q:(q['clock'],q['id']))
     out=[]
     for project in actor.get('projects',[]):
         if project.get('status','active')!='active':continue
@@ -362,6 +362,7 @@ def possible_compensated_project_revaluations(world,actor,experience,event_ref):
         if any(e.get('event')==event_ref and e.get('compensated_course_revaluation')
                for e in project.get('history',[])):continue
         for q in reversed(prior):
+            program=q['program_ref']
             if q['settled_occasion_ref'] not in performed or q['operation'] not in project.get('means',[]):continue
             pp=[v for v in actor.get('evidence_paths',[]) if v.get('event')==q['event_ref']
                 and v.get('experience_ref')==q['experience_ref']
@@ -378,7 +379,8 @@ def possible_compensated_project_revaluations(world,actor,experience,event_ref):
                 # A bounded statement may omit the particular older act.
                 lines=[line for line in statement['recent_own_service_lines']
                        if line.get('service_ref')==q['settled_occasion_ref']]
-                if len(lines)!=1 or lines[0].get('operation')!=q['operation']:continue
+                if (len(lines)!=1 or lines[0].get('operation')!=q['operation']
+                        or ('service_programs' in regime and lines[0].get('program_ref')!=program)):continue
                 contribution={'own_contribution_line':copy(lines[0])}
             basis={'actor':aid,'project_id':pid,'program_ref':program,'location':site,
                    'prior_own_settled_occasion_ref':q['settled_occasion_ref'],

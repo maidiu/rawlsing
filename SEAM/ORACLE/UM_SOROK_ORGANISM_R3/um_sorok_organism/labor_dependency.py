@@ -190,19 +190,31 @@ def register_work_regime(world,actors,spec):
     ref=stable_id("fictional_work_regime",{
         "site":site,"controller":controller,"source":spec["source_ref"]})
     service=spec.get("service_program_ref")
+    portfolio=spec.get("service_program_refs")
+    if "service_program_refs" in spec and (service is not None or type(portfolio) is not list
+            or not 2<=len(portfolio)<=8 or any(type(q) is not str or not q for q in portfolio)
+            or len(set(portfolio))!=len(portfolio)):
+        raise ValueError("R19_UNQUALIFIED_SERVICE_PORTFOLIO")
+    service_refs=sorted(portfolio) if portfolio is not None else ([service] if service is not None else [])
     statement_format=spec.get("service_wage_statement_format",SERVICE_WAGE_FORMAT_R2)
     if ("service_wage_statement_format" in spec and
-            (service is None or repayment!=ARREARS_POLICY or
+            (not service_refs or repayment!=ARREARS_POLICY or
              statement_format not in (SERVICE_WAGE_FORMAT_R2,SERVICE_WAGE_FORMAT_R3))):
         raise ValueError("R19_UNQUALIFIED_SERVICE_WAGE_STATEMENT_FORMAT")
-    if service is not None:
+    if portfolio is not None and (repayment!=ARREARS_POLICY or statement_format!=SERVICE_WAGE_FORMAT_R3):
+        raise ValueError("R19_SERVICE_PORTFOLIO_REQUIRES_CONTRIBUTION_LINES")
+    programs={}
+    if service_refs:
         from .ordinary_occasions import charters,DROP_IN_POLICIES
-        program=charters(world).get(service) if type(service) is str else None
-        if (program is None or program["policy"] not in DROP_IN_POLICIES
-                or program["site"]!=site or program["activity"] not in ("SING","PRACTICE")
-                or program.get("paid_service_terms")!={"work_regime_ref":ref,"wage_due":wage}
-                or "aggregate_work_capacity_windows" in spec):
-            raise ValueError("R19_UNQUALIFIED_ORDINARY_SERVICE_CONTRACT")
+        ps=charters(world)
+        for pid in service_refs:
+            program=ps.get(pid) if type(pid) is str else None
+            if (program is None or program["policy"] not in DROP_IN_POLICIES
+                    or program["site"]!=site or program["activity"] not in ("SING","PRACTICE")
+                    or program.get("paid_service_terms")!={"work_regime_ref":ref,"wage_due":wage}
+                    or "aggregate_work_capacity_windows" in spec):
+                raise ValueError("R19_UNQUALIFIED_ORDINARY_SERVICE_CONTRACT")
+            programs[pid]={"operation":program["activity"],"terms_digest":digest(program["paid_service_terms"])}
     capacity=_make_work_capacity(spec,ref,site,controller,workers,world["clock"])
     notice=stable_id("posted_wage_terms",{"regime":ref})
     enforcement=stable_id("labor_enforcement_service",{"regime":ref})
@@ -226,9 +238,11 @@ def register_work_regime(world,actors,spec):
         "source_ref":spec["source_ref"],
         "contracts":{},
         "suspensions":[],
-        **({"service_program_ref":service,"service_operation":program["activity"],
-            "service_terms_digest":digest(program["paid_service_terms"]),
+        **({"service_program_ref":service,"service_operation":programs[service]["operation"],
+            "service_terms_digest":programs[service]["terms_digest"],
             "service_wage_statement_format":statement_format} if service is not None else {}),
+        **({"service_programs":programs,"service_wage_statement_format":statement_format}
+           if portfolio is not None else {}),
         **({"aggregate_work_capacity_ref":capacity["id"],
             "aggregate_work_capacity":capacity} if capacity else {}),
         "enforcement_service_ref":enforcement,
@@ -247,9 +261,9 @@ def register_work_regime(world,actors,spec):
                       "worker acceptance. Workers may be suspended.",
         "origin_rule_ref":ref,
         **({"public_terms":["wage_work","contract_terms","contracted_ordinary_service"],
-            "public_text":"Contracted "+program["activity"]+" in "+service+
+            "public_text":"Contracted "+", ".join(programs[pid]["operation"]+" in "+pid for pid in service_refs)+
                 "; wage "+format(wage,".5f")+" for each actually performed contracted occasion. Separate worker acceptance required."}
-           if service is not None else {}),
+           if service_refs else {}),
         "posted_terms_not_signed_consent":True,"grade":GRADE})
     # A public sign offers an inquiry, not the worker's private balance.
     # No new action or administrative actor is manufactured.
@@ -321,6 +335,29 @@ def _service_suspensions_at(world,regime,who,opening):
     return rows
 
 
+def service_program_records(regime):
+    """Explicitly registered particular paid programs, never generic action rights."""
+    if "service_programs" in regime:
+        ps=regime["service_programs"]
+        if (regime.get("service_program_ref") is not None or type(ps) is not dict
+                or not 2<=len(ps)<=8 or any(type(k) is not str or not k or type(v) is not dict
+                    or set(v)!={"operation","terms_digest"} or v["operation"] not in ("SING","PRACTICE")
+                    or type(v["terms_digest"]) is not str for k,v in ps.items())):
+            raise ValueError("R19_INVALID_REGISTERED_SERVICE_PORTFOLIO")
+        return ps
+    pid=regime.get("service_program_ref")
+    return {pid:{"operation":regime["service_operation"],"terms_digest":regime["service_terms_digest"]}} if pid else {}
+
+
+def _service_portfolio_binding(regime):
+    return {"service_program_set_digest":digest(service_program_records(regime))} if "service_programs" in regime else {}
+
+
+def _accepted_contract_ref(regime,who,clock):
+    return stable_id("accepted_wage_contract",{"actor":who,"site":regime["site"],
+        "clock":clock,"source":regime["id"],**_service_portfolio_binding(regime)})
+
+
 def work_permission(world,who,site,*,service_program_ref=None):
     regime=_regime(world,site)
     if regime is None:return "NO_ADDITIONAL_CONTRACT_REGIME"
@@ -329,34 +366,38 @@ def work_permission(world,who,site,*,service_program_ref=None):
             not contract or contract.get("status")!="ACTIVE"):
         return "NO_ACCEPTED_WAGE_CONTRACT"
     now=world["clock"]
-    suspended=(_service_suspensions_at(world,regime,who,now) if regime.get("service_program_ref")
+    suspended=(_service_suspensions_at(world,regime,who,now) if service_program_records(regime)
                else [x for x in regime["suspensions"] if x.get("worker")==who
                    and type(x.get("start_clock")) is int and type(x.get("through_clock")) is int
                    and x["start_clock"]<=now<=x["through_clock"]])
     if suspended:
         return "EMPLOYER_SANCTION_PREVENTS_PAID_WORK"
-    if regime.get("service_program_ref")!=service_program_ref:
+    programs=service_program_records(regime)
+    if (service_program_ref not in programs if programs else service_program_ref is not None):
         return "CONTRACT_REQUIRES_EXACT_SERVICE_OCCASION"
     return "QUALIFIED_WORK_CONTRACT_ACTIVE"
 
 
 def _service_regime(world,program):
     regime=_regime(world,program["site"]);terms=program.get("paid_service_terms")
-    if (regime is None or terms is None or regime.get("service_program_ref")!=program["id"]
-            or regime.get("service_operation")!=program["activity"]
+    if (regime is None or terms is None
             or terms!={"work_regime_ref":regime["id"],"wage_due":regime["wage"]}
-            or regime.get("service_terms_digest")!=digest(terms)):
+            or service_program_records(regime).get(program["id"])!={"operation":program["activity"],"terms_digest":digest(terms)}):
         return None
     return regime
 
 
 def _received_service_terms(world,actor,regime):
-    if regime.get("service_program_ref") is None:return True
+    programs=service_program_records(regime)
+    if not programs:return True
     from .ordinary_occasions import charters,drop_in_publication,occasion_terms,_own_notice_terms
-    p=charters(world).get(regime["service_program_ref"])
-    if p is None or _service_regime(world,p)!=regime:return False
-    notice=drop_in_publication(world,p,world["clock"])
-    return notice is not None and _own_notice_terms(world,actor,notice,occasion_terms(p),require_public_at_receipt=True)
+    ps=charters(world)
+    for pid in programs:
+        p=ps.get(pid)
+        if p is None or _service_regime(world,p)!=regime:return False
+        notice=drop_in_publication(world,p,world["clock"])
+        if notice is None or not _own_notice_terms(world,actor,notice,occasion_terms(p),require_public_at_receipt=True):return False
+    return True
 
 
 def accept_work_terms(world,actors,who,site,intention):
@@ -370,9 +411,7 @@ def accept_work_terms(world,actors,who,site,intention):
     old=regime["contracts"].get(who)
     if old and old.get("status")=="ACTIVE":
         return {"status":"BLOCKED","outcome":"WAGE_CONTRACT_ALREADY_ACTIVE"}
-    ref=stable_id("accepted_wage_contract",{
-        "actor":who,"site":site,"clock":world["clock"]+1,
-        "source":regime["id"]})
+    ref=_accepted_contract_ref(regime,who,world["clock"]+1)
     regime["contracts"][who]={
         "id":ref,"worker":who,"site":site,
         "controller":regime["controller"],"wage_at_acceptance":regime["wage"],
@@ -380,6 +419,7 @@ def accept_work_terms(world,actors,who,site,intention):
         "source_notice_ref":regime["terms_notice_ref"],
         **({"service_program_ref":regime["service_program_ref"],
             "service_terms_digest":regime["service_terms_digest"]} if regime.get("service_program_ref") else {}),
+        **({"service_programs":copy(service_program_records(regime)),**_service_portfolio_binding(regime)} if "service_programs" in regime else {}),
         "actor_selection_source":intention,
         "status":"ACTIVE","not_consent_to_all_future_employer_conduct":True,
         "grade":GRADE}
@@ -441,7 +481,7 @@ def withdraw_labor(world,actors,who,site,intention):
     regime["contracts"][who]["end_clock"]=world["clock"]+1
     regime["contracts"][who]["withdrawal_selection_source"]=intention
     return {"status":"PERFORMED","outcome":"WORKER_WITHDREW_FUTURE_LABOR",
-            **({"contract_ref":regime["contracts"][who]["id"]} if regime.get("service_program_ref") else {})}
+            **({"contract_ref":regime["contracts"][who]["id"]} if service_program_records(regime) else {})}
 
 
 def plan_detailed_wage_transfer(world,worker,controller,wage):
@@ -458,8 +498,7 @@ def plan_detailed_wage_transfer(world,worker,controller,wage):
 
 def _service_contract_stood(world,regime,actor,contract_ref,accepted_at,opening):
     if (type(accepted_at) is not int or not 0<=accepted_at<=opening
-            or contract_ref!=stable_id("accepted_wage_contract",{"actor":actor,"site":regime["site"],
-                "clock":accepted_at,"source":regime["id"]})):return False
+            or contract_ref!=_accepted_contract_ref(regime,actor,accepted_at)):return False
     accepted=[e for e in world["public_history"] if e.get("actor")==actor
         and e.get("action")==ACCEPT and e.get("status")=="PERFORMED"
         and e.get("clock")==accepted_at and e.get("institutional_policy_ref")==contract_ref]
@@ -479,13 +518,18 @@ def qualify_compensated_service(world,program,actor):
     controller,error=_effective_material_controller(world,site,world["sites"][site])
     if error or controller!=regime["controller"] or controller==actor:return None
     contract=regime["contracts"][actor]
-    if (contract.get("service_program_ref")!=program["id"]
-            or contract.get("service_terms_digest")!=regime["service_terms_digest"]
+    programs=service_program_records(regime)
+    matching=(contract.get("service_programs")==programs
+              if "service_programs" in regime else
+              contract.get("service_program_ref")==program["id"] and
+              contract.get("service_terms_digest")==programs[program["id"]]["terms_digest"])
+    if (not matching or any(contract.get(k)!=v for k,v in _service_portfolio_binding(regime).items())
             or contract.get("wage_at_acceptance")!=regime["wage"]
             or not _service_contract_stood(world,regime,actor,contract["id"],contract["accepted_at_clock"],world["clock"])):return None
     transfer=plan_detailed_wage_transfer(world,actor,controller,regime["wage"])
     basis={"work_regime_ref":regime["id"],"contract_ref":contract["id"],
-           "accepted_at_clock":contract["accepted_at_clock"],"terms_digest":regime["service_terms_digest"],
+           "accepted_at_clock":contract["accepted_at_clock"],"terms_digest":programs[program["id"]]["terms_digest"],
+           **_service_portfolio_binding(regime),
            "claim_index":len(world["material_claims"])+1,
            "wage_due":transfer["due"],"wage_paid":transfer["paid"],"wage_unpaid":transfer["unpaid"],
            "not_skill_approval_or_motive_inferred":True}
@@ -523,9 +567,10 @@ def historical_service_basis(world,program,row):
         return None
     from decimal import Decimal
     regime=_service_regime(world,program)
-    if (regime is None or type(b) is not dict or set(b)!={"work_regime_ref","contract_ref","accepted_at_clock",
-            "terms_digest","claim_index","wage_due","wage_paid","wage_unpaid","not_skill_approval_or_motive_inferred"}
-            or b["work_regime_ref"]!=regime["id"] or b["terms_digest"]!=regime["service_terms_digest"]
+    if (regime is None or type(b) is not dict or set(b)!=({"work_regime_ref","contract_ref","accepted_at_clock",
+            "terms_digest","claim_index","wage_due","wage_paid","wage_unpaid","not_skill_approval_or_motive_inferred"}|set(_service_portfolio_binding(regime)))
+            or b["work_regime_ref"]!=regime["id"] or b["terms_digest"]!=service_program_records(regime)[program["id"]]["terms_digest"]
+            or any(b[k]!=v for k,v in _service_portfolio_binding(regime).items())
             or b["not_skill_approval_or_motive_inferred"] is not True
             or not _service_contract_stood(world,regime,row["actor"],b["contract_ref"],b["accepted_at_clock"],row["clock"]-1)):
         raise ValueError("R19_SERVICE_HISTORICAL_CONTRACT_DIVERGENCE")
@@ -540,11 +585,11 @@ def historical_service_basis(world,program,row):
 
 
 def qualified_service_claim(world,regime,claim,index):
-    if not regime.get("service_program_ref") or type(claim.get("compensated_service_ref")) is not str:return False
+    if not service_program_records(regime) or type(claim.get("compensated_service_ref")) is not str:return False
     from .ordinary_occasions import history
     _,_,_,_,acts=history(world)
     rows=[row for performers in acts.values() for row in performers.values()
-          if row["id"]==claim["compensated_service_ref"] and row["program"]==regime["service_program_ref"]
+          if row["id"]==claim["compensated_service_ref"] and row["program"] in service_program_records(regime)
           and row.get("paid_service_basis",{}).get("claim_index")==index]
     return len(rows)==1
 
@@ -581,7 +626,7 @@ def _qualified_debts(world,regime,clock):
                 raise ValueError("R19_ARREARS_MICRO_SOURCE_ABSENT")
             source=rows[n-1];due_clock=debt.get("clock",-1)+1
             valid=(source.get("clock")==debt.get("clock") and
-                   (qualified_service_claim(world,regime,source,n) if regime.get("service_program_ref")
+                   (qualified_service_claim(world,regime,source,n) if service_program_records(regime)
                     else source.get("goods_produced",0)>0) and source.get("wage_unpaid")==float(amount))
         else:
             rows=[r for r in world.get("wage_labor_periods",[])
@@ -633,8 +678,7 @@ def _service_contract_condition_at(world,regime,who,as_of):
     accepts=[e for e in world["public_history"] if e.get("actor")==who
              and e.get("action")==ACCEPT and e.get("status")=="PERFORMED"
              and type(e.get("clock")) is int and e["clock"]<=as_of
-             and e.get("institutional_policy_ref")==stable_id("accepted_wage_contract",{
-                 "actor":who,"site":regime["site"],"clock":e["clock"],"source":regime["id"]})]
+             and e.get("institutional_policy_ref")==_accepted_contract_ref(regime,who,e["clock"])]
     if not accepts:return None
     latest=max(accepts,key=lambda e:e["clock"])
     ref=latest["institutional_policy_ref"]
@@ -659,13 +703,13 @@ def service_wage_statement_at(world,regime,who,as_of):
     """
     from decimal import Decimal
     if type(as_of) is not int or not 0<=as_of<=world["clock"]:return None
-    if not regime.get("service_program_ref") or who not in regime["contracts"]:return None
+    if not service_program_records(regime) or who not in regime["contracts"]:return None
     condition=_service_contract_condition_at(world,regime,who,as_of)
     if condition is None:return None
     from .ordinary_occasions import history
     _,_,_,_,acts=history(world)
     rows=[q for performers in acts.values() for q in performers.values()
-          if q["actor"]==who and q["program"]==regime["service_program_ref"] and q["clock"]<=as_of]
+          if q["actor"]==who and q["program"] in service_program_records(regime) and q["clock"]<=as_of]
     total=lambda k:sum((Decimal(str(q["paid_service_basis"][k])) for q in rows),Decimal(0))
     earned=total("wage_due");received=total("wage_paid");unpaid=total("wage_unpaid")
     debts,_=_qualified_debts(world,regime,world["clock"])
@@ -700,7 +744,8 @@ def service_wage_statement_at(world,regime,who,as_of):
             if d!=p+u or liability!=u or not 0<=repaid<=u:
                 raise ValueError("R19_SERVICE_LINE_NONCONSERVATION")
             lines.append({"service_ref":q["id"],"performed_clock":q["clock"],
-                          "operation":regime["service_operation"],
+                          "operation":service_program_records(regime)[q["program"]]["operation"],
+                          **({"program_ref":q["program"]} if "service_programs" in regime else {}),
                           "earned":format(d,".5f"),"received_at_performance":format(p,".5f"),
                           "repaid_arrears":format(repaid,".5f"),
                           "outstanding_arrears":format(u-repaid,".5f")})
@@ -749,7 +794,7 @@ def service_wage_sign_surface(statement):
 def historical_service_wage_sign_matches(world,who,cue,location):
     """Verify the original personally addressed material sign, without present body assumptions."""
     t=cue.get("clock");regime=_regime(world,location)
-    if (regime is None or not regime.get("service_program_ref") or
+    if (regime is None or not service_program_records(regime) or
             type(t) is not int or not 0<t<=world["clock"] or
             cue.get("kind")!="performed_inspect" or cue.get("source_actor")!=who
             or cue.get("private_to")!=who or cue.get("modality")!="visual"
@@ -800,7 +845,7 @@ def inspect_own_wage_statement(world,who,site,notice):
     paid=sum((r["paid"] for r in own),Decimal(0))
     due=sum((r["amount"] for r in own),Decimal(0))
     service={}
-    if regime.get("service_program_ref") is not None:
+    if service_program_records(regime):
         service=service_wage_statement_at(world,regime,who,world["clock"])
         if service is None:raise ValueError("R19_SERVICE_STATEMENT_NO_ACTUAL_CONTRACT")
         if service["outstanding_arrears"]!=format(due-paid,".5f"):
@@ -899,7 +944,7 @@ def _uncommitted_paid_wage(world,regime,who,site):
     collective resource.
     """
     from decimal import Decimal
-    if regime.get("service_program_ref"):
+    if service_program_records(regime):
         for n,x in enumerate(world.get("material_claims",[]),1):
             if (x.get("worker")==who and x.get("site")==site and x.get("controller")==regime["controller"]
                     and "wage" in x and not qualified_service_claim(world,regime,x,n)):
