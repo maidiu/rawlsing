@@ -817,7 +817,7 @@ def resolve_notice_context(world,actors,location,requirements):
     from .types import digest
     from .material_objects import material_objects_present,ordinary_surface,ordinary_object_state
     from .ordinary_occasions import (charters,drop_in_publication,active_drop_in_ref,drop_in_window,
-        DROP_IN_SERIES_POLICY,drop_in_material_context,drop_in_physical_context,
+        DROP_IN_SERIES_POLICY,drop_in_material_context,drop_in_physical_context,material_context_requirements,
         MATERIAL_PLAY_ACTIVITIES,history as occasion_history)
     from .world import site_environment_at
     from .organism import eligible
@@ -885,7 +885,7 @@ def resolve_notice_context(world,actors,location,requirements):
             p=ps.get(q['program_ref'])
             ref=active_drop_in_ref(p,now) if p is not None else None
             if (ref is not None and p['site']==location and p['activity']==q['activity']
-                    and p.get('required_material_context',{}).get('object_ref')==q['object_ref']
+                    and any(x['object_ref']==q['object_ref'] for x in material_context_requirements(p))
                     and len(acts.get(ref,{}))<p['places']):
                 notice=drop_in_publication(world,p,now)
                 context=drop_in_material_context(world,p)

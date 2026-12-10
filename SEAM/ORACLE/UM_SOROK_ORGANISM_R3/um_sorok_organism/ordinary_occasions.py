@@ -28,7 +28,7 @@ def charters(world):
     rows=world.get('ordinary_occasion_charters',{})
     if type(rows) is not dict:raise ValueError('OCCASION_INVALID_CHARTERS')
     for k,p in rows.items():
-        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context','activity_mark_form','paid_service_terms'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
+        if (type(p) is not dict or set(p)-{'public_notice_ref','activity_object_ref','series_interval','series_occurrences','eligibility_policy','required_material_context','required_material_contexts','activity_mark_form','paid_service_terms'}!={'id','policy','source_ref','site','activity','participants','places','start','end'}
             or type(k) is not str or not k or p['id']!=k or p['policy'] not in ({POLICY,FLEX_POLICY}|DROP_IN_POLICIES)
             or type(p['source_ref']) is not str or not p['source_ref'] or p['site'] not in world['sites']
             or p['activity'] not in (DROP_IN_ACTIVITIES if p['policy'] in DROP_IN_POLICIES else LEGACY_ACTIVITIES) or type(p['participants']) is not list
@@ -50,6 +50,16 @@ def charters(world):
                 raise ValueError('OCCASION_INVALID_DROP_IN_SERIES')
         elif 'series_interval' in p or 'series_occurrences' in p:
             raise ValueError('OCCASION_UNEXPECTED_SERIES_FIELDS')
+        if 'required_material_contexts' in p:
+            from .material_conjunction import _valid_material_condition_clause
+            qs=p['required_material_contexts']
+            if ('required_material_context' in p or p['policy'] not in DROP_IN_POLICIES
+                    or type(qs) is not list or not 2<=len(qs)<=8
+                    or any(type(q) is not dict or not _valid_material_condition_clause(q)
+                           or q['kind']!='MATERIAL_OBJECT_CONDITION'
+                           or q['object_ref'] not in world.get('material_objects',{}) for q in qs)
+                    or len({q['object_ref'] for q in qs})!=len(qs)):
+                raise ValueError('OCCASION_INVALID_PLURAL_MATERIAL_CONTEXT')
         if 'required_material_context' in p:
             from .material_conjunction import _valid_material_condition_clause
             q=p['required_material_context']
@@ -97,6 +107,7 @@ def occasion_terms(row,start=None,end=None):
             **({'activity_mark_form':row['activity_mark_form']} if 'activity_mark_form' in row else {}),
             **({'paid_service_terms':copy(row['paid_service_terms'])} if 'paid_service_terms' in row else {}),
             **({'required_material_context':copy(row['required_material_context'])} if 'required_material_context' in row else {}),
+            **({'required_material_contexts':copy(row['required_material_contexts'])} if 'required_material_contexts' in row else {}),
             **({'attendance_policy':'INDEPENDENT_DROP_IN', 'places':row['places']}
                if row.get('policy') in DROP_IN_POLICIES or row.get('attendance_policy')=='INDEPENDENT_DROP_IN' else {}),
             **({'eligibility_policy':OPEN_ROSTER_POLICY} if row.get('eligibility_policy')==OPEN_ROSTER_POLICY else {}),
@@ -211,15 +222,18 @@ def _drop_in_eligible_member(world,p,a):
             (p.get('eligibility_policy')==OPEN_ROSTER_POLICY or a in p['participants']))
 
 
-def drop_in_material_context(world,p):
+def material_context_requirements(p):
+    if 'required_material_contexts' in p:return p['required_material_contexts']
+    return [p['required_material_context']] if 'required_material_context' in p else []
+
+
+def _single_material_context(world,p,q):
     """Objective independent availability, not use, perception, or motive.
 
     The incumbent material rule, custody, terminal and handling owners
     qualify this opening state. A public charter is not a material supply.
     This optional condition is only for the exact current settlement.
     """
-    q=p.get('required_material_context')
-    if q is None:return None
     from .material_conjunction import _material_condition
     from .material_objects import material_objects_present
     if _material_condition(world,p['site'],q)[0]!='MET':return None
@@ -231,6 +245,23 @@ def drop_in_material_context(world,p):
         'opening_condition':obj['condition'],'not_actual_use_or_personal_perception':True}
     context['id']=stable_id('ordinary_occasion_material_context',context)
     return context
+
+
+def drop_in_material_context(world,p):
+    """All independently existing material requisites at the same opening.
+
+    This neither reserves nor consumes them, nor gives an actor knowledge of
+    the institution's complete objective material constitution.
+    """
+    qs=material_context_requirements(p)
+    if not qs:return None
+    rows=[_single_material_context(world,p,q) for q in qs]
+    if any(q is None for q in rows):return None
+    if 'required_material_contexts' not in p:return rows[0]
+    b={'opening_clock':world['clock'],'site':p['site'],
+       'requirement_digest':digest(qs),'object_contexts':rows,
+       'not_actual_use_or_personal_perception':True}
+    return {**b,'id':stable_id('ordinary_occasion_conjunctive_material_context',b)}
 
 
 def drop_in_physical_context(world,p):
@@ -260,17 +291,13 @@ def drop_in_physical_context(world,p):
     return row
 
 
-def _qualified_historical_material_context(p,t,row):
+def _qualified_single_historical_material_context(p,t,q,row):
     """Conserve the committed opening receipt, not today's object state.
 
     The actual public occurrence independently names the complete hashed
     occasion row; the existing ledger owns transaction integrity. No
     historical condition is interpolated from the later object.
     """
-    q=p.get('required_material_context')
-    if q is None:
-        if row is not None:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_CONTEXT_RECEIPT')
-        return None
     import math
     fields={'id','opening_clock','site','object_ref','requirement_digest','object_snapshot_digest',
             'opening_condition','not_actual_use_or_personal_perception'}
@@ -287,13 +314,34 @@ def _qualified_historical_material_context(p,t,row):
     return copy(row)
 
 
+def _qualified_historical_material_context(p,t,row):
+    qs=material_context_requirements(p)
+    if not qs:
+        if row is not None:raise ValueError('OCCASION_UNEXPECTED_MATERIAL_CONTEXT_RECEIPT')
+        return None
+    if 'required_material_contexts' not in p:
+        return _qualified_single_historical_material_context(p,t,qs[0],row)
+    fields={'id','opening_clock','site','requirement_digest','object_contexts',
+            'not_actual_use_or_personal_perception'}
+    if (type(row) is not dict or set(row)!=fields
+            or row['id']!=stable_id('ordinary_occasion_conjunctive_material_context',{k:v for k,v in row.items() if k!='id'})
+            or type(row['opening_clock']) is not int or row['opening_clock']!=t-1
+            or row['site']!=p['site'] or row['requirement_digest']!=digest(qs)
+            or row['not_actual_use_or_personal_perception'] is not True
+            or type(row['object_contexts']) is not list or len(row['object_contexts'])!=len(qs)):
+        raise ValueError('OCCASION_INVALID_PLURAL_MATERIAL_CONTEXT_RECEIPT')
+    for q,c in zip(qs,row['object_contexts']):
+        _qualified_single_historical_material_context(p,t,q,c)
+    return copy(row)
+
+
 def _drop_in_receipt(world,p,t,a,ref,publication,material_context=None,object_act_ref=None,service_basis=None):
     bounds=drop_in_window(p,ref)
     if bounds is None:raise ValueError('OCCASION_INVALID_DROP_IN_WINDOW')
     return _receipt(world,p,t,a,p['activity'],ref,None,**occasion_terms(p,*bounds),
         public_notice_ref=publication['id'],public_notice_digest=digest(publication),
         **({'material_context_receipt':_qualified_historical_material_context(p,t,material_context)}
-           if 'required_material_context' in p else {}),
+           if material_context_requirements(p) else {}),
         **({'ordinary_object_act_ref':object_act_ref} if p['activity'] in MATERIAL_PLAY_ACTIVITIES else {}),
         **({'paid_service_basis':copy(service_basis)} if service_basis is not None else {}),
         no_independent_consent_or_attendance_inferred=True)
@@ -550,7 +598,7 @@ def _drop_in_opening(world,actors,p,a,op,ref,other,loc,acts):
         if obj is None:return blocked('OCCASION_MATERIAL_OBJECT_UNAVAILABLE')
         if op=='INSPECT':inspected=obj
     context=drop_in_material_context(world,p)
-    if 'required_material_context' in p and context is None:
+    if material_context_requirements(p) and context is None:
         return blocked('OCCASION_MATERIAL_CONTEXT_UNAVAILABLE')
     if op in MATERIAL_PLAY_ACTIVITIES:
         from .material_objects import qualify_ordinary_object_change
