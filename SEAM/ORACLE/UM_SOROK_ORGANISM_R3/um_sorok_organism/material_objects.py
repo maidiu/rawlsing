@@ -936,6 +936,7 @@ def ordinary_object_options(world,obj,participant,location,*,known_sites=()):
 
 ORDINARY_SOUND_POLICY='SOURCEFREE_ACTOR_ORDINARY_MATERIAL_SOUND_R1'
 AUTHORED_SOUND_POLICY='SOURCEFREE_ORDINARY_MATERIAL_SOUND_R2'
+STATE_DEPENDENT_SOUND_POLICY='SOURCEFREE_STATE_DEPENDENT_ORDINARY_MATERIAL_SOUND_R3'
 SOUND_ACTIONS=frozenset(('TURN_OBJECT','PLACE_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK'))
 
 
@@ -946,18 +947,37 @@ def ordinary_sound_contract(obj):
     if type(policy) is not dict:raise ValueError('INVALID_ORDINARY_SOUND_CONTRACT')
     kind=policy.get('policy')
     fields={'policy','source_ref','operations'}
-    if kind==AUTHORED_SOUND_POLICY:
+    if kind in (AUTHORED_SOUND_POLICY,STATE_DEPENDENT_SOUND_POLICY):
         fields.add('participant_kinds')
         kinds=policy.get('participant_kinds')
         if (type(kinds) is not list or not kinds or any(k not in ('ACTOR','HUMAN') for k in kinds)
                 or len(set(kinds))!=len(kinds)):
             raise ValueError('INVALID_ORDINARY_SOUND_PARTICIPANT_KINDS')
-    if (set(policy)!=fields or kind not in (ORDINARY_SOUND_POLICY,AUTHORED_SOUND_POLICY)
+    if (set(policy)!=fields or kind not in (ORDINARY_SOUND_POLICY,AUTHORED_SOUND_POLICY,STATE_DEPENDENT_SOUND_POLICY)
             or type(policy['source_ref']) is not str
             or not policy['source_ref'].strip() or type(policy['operations']) is not dict
             or not policy['operations'] or not set(policy['operations'])<=SOUND_ACTIONS):
         raise ValueError('INVALID_ORDINARY_SOUND_CONTRACT')
-    for q in policy['operations'].values():
+    responses=list(policy['operations'].values())
+    if kind==STATE_DEPENDENT_SOUND_POLICY:
+        # Explicit physical variants at the *resulting* face of an actual
+        # settled handling act. Silence is a qualified None, not a missing
+        # key or a forecast of a person's perception. No separate history.
+        handling=obj.get('ordinary_handling')
+        faces=handling.get('faces') if type(handling) is dict else None
+        if type(faces) is not list or not 1<=len(faces)<=32:
+            raise ValueError('INVALID_STATE_DEPENDENT_SOUND_FACES')
+        keys={str(i) for i in range(len(faces))}
+        variants=[]
+        for response in responses:
+            if (type(response) is not dict or set(response)!={'by_resulting_face'}
+                    or type(response['by_resulting_face']) is not dict
+                    or set(response['by_resulting_face'])!=keys
+                    or not any(v is not None for v in response['by_resulting_face'].values())):
+                raise ValueError('INVALID_STATE_DEPENDENT_SOUND_VARIANTS')
+            variants.extend(v for v in response['by_resulting_face'].values() if v is not None)
+        responses=variants
+    for q in responses:
         if (type(q) is not dict or set(q)!={'quality','threshold','lasting_ticks'}
                 or type(q['quality']) is not str or not q['quality'].strip() or len(q['quality'])>120
                 or type(q['threshold']) not in (int,float) or not math.isfinite(q['threshold']) or not .05<=q['threshold']<=1
@@ -977,6 +997,9 @@ def ordinary_sound_for_act(world,obj,act_ref):
     kinds=policy.get('participant_kinds',['ACTOR'])
     if row['participant_kind'] not in kinds or row['operation'] not in policy['operations']:return None
     q=policy['operations'][row['operation']]
+    if policy['policy']==STATE_DEPENDENT_SOUND_POLICY:
+        q=q['by_resulting_face'][str(row['after']['face'])]
+        if q is None:return None
     return {'object_ref':obj['id'],'act_ref':row['id'],'source_actor':row['participant'],
         'location':row['after']['location'],'clock':row['clock'],'policy_digest':digest(policy),
         'quality':q['quality'],'threshold':q['threshold'],'lasting_ticks':q['lasting_ticks'],
