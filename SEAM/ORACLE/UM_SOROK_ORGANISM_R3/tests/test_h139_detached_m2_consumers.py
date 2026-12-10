@@ -193,3 +193,8 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_state_dependent_acoustic_reconstitution_and_later_activity(self):
         self.run_join(['h177_detached_ambient_orientation_consumer.patch','h190_detached_world_qualified_sound.patch',
                        'h178_detached_sound_standing.patch'],['h190_detached_state_dependent_acoustic_reconstitution'])
+
+    def test_actual_project_specific_contribution_revaluation(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
+                       'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch'],
+                       ['h193_detached_contribution_specific_revaluation'])

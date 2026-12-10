@@ -370,7 +370,19 @@ def possible_compensated_project_revaluations(world,actor,experience,event_ref):
                 and q['perceived_cue_ref'] in v.get('received_cue_refs',[])
                 and type(v.get('practical_option_ref')) is str]
             if len(pp)!=1:continue
+            statement=sign['own_service_wage_statement']
+            contribution={}
+            if 'recent_own_service_lines' in statement:
+                # The worker's own inspected line, not an analyst's wage
+                # reconstruction, may be joined to this lived undertaking.
+                # A bounded statement may omit the particular older act.
+                lines=[line for line in statement['recent_own_service_lines']
+                       if line.get('service_ref')==q['settled_occasion_ref']]
+                if len(lines)!=1 or lines[0].get('operation')!=q['operation']:continue
+                contribution={'own_contribution_line':copy(lines[0])}
             basis={'actor':aid,'project_id':pid,'program_ref':program,'location':site,
+                   'prior_own_settled_occasion_ref':q['settled_occasion_ref'],
+                   'statement_total_not_attributed_to_project':True,**contribution,
                    'prior_own_operation':q['operation'],'prior_own_event_ref':q['event_ref'],
                    'prior_own_experience_ref':q['experience_ref'],'prior_lived_participation_ref':q['id'],
                    'prior_selection_path_digest':digest(pp[0]),
