@@ -198,3 +198,7 @@ class DetachedM2Consumers(unittest.TestCase):
         self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
                        'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch'],
                        ['h193_detached_contribution_specific_revaluation'])
+
+    def test_actual_acoustic_formation_across_lived_places(self):
+        self.run_join(['h177_detached_ambient_orientation_consumer.patch','h190_detached_world_qualified_sound.patch',
+                       'h178_detached_sound_standing.patch'],['h194_detached_acoustic_across_lived_places'])

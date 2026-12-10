@@ -46,7 +46,7 @@ def sound_formation_candidates(actor,experience,event_ref):
     if len(current)!=1:return []
     newest=current[0].get('own_selected_sound_reception')
     if not isinstance(newest,dict):return []
-    rows=[];seen=set()
+    rows=[];by_site={};seen=set()
     for path in reversed(paths):
         q=path.get('own_selected_sound_reception')
         if not isinstance(q,dict):continue
@@ -54,22 +54,50 @@ def sound_formation_candidates(actor,experience,event_ref):
                 or q.get('experience_ref')!=path.get('experience_ref')
                 or q.get('received_sign_ref') not in path.get('received_cue_refs',[])
                 or q.get('quality_ref')!=newest['quality_ref'] or q.get('quality')!=newest['quality']
-                or q.get('location')!=newest['location'] or q.get('clock',-1)>newest['clock']
+                or type(q.get('location')) is not str or q.get('clock',-1)>newest['clock']
                 or q.get('source_identity_not_inferred') is not True
                 or q.get('id')!=stable_id('own_selected_sound_reception',{k:v for k,v in q.items() if k!='id'})):
             continue
         if q['sound_occurrence_ref'] in seen:continue
-        seen.add(q['sound_occurrence_ref']);rows.append(q)
-        if len(rows)==8:break
+        seen.add(q['sound_occurrence_ref'])
+        site_rows=by_site.setdefault(q['location'],[])
+        if len(site_rows)<8:site_rows.append(q)
+    rows=by_site.get(newest['location'],[])
     if len(rows)<2 or rows[0]!=newest:return []
-    if any(f.get('material_sound_basis',{}).get('quality_ref')==newest['quality_ref']
-           and f.get('material_sound_basis',{}).get('location')==newest['location']
-           for f in actor.get('forms',{}).values()):return []
-    basis={'actor':actor['id'],'event_ref':event_ref,'experience_ref':experience['ref'],
-           'quality_ref':newest['quality_ref'],'quality':newest['quality'],'location':newest['location'],
-           'own_reception_refs':[q['id'] for q in reversed(rows)],
-           'source_identity_not_inferred':True,'grade':GRADE}
-    return [{**basis,'id':stable_id('possible_sound_discrimination',basis)}]
+    base={'actor':actor['id'],'event_ref':event_ref,'experience_ref':experience['ref'],
+          'quality_ref':newest['quality_ref'],'quality':newest['quality'],'location':newest['location'],
+          'source_identity_not_inferred':True,'grade':GRADE}
+    prior=[f.get('material_sound_basis',{}) for f in actor.get('forms',{}).values()]
+    out=[]
+    def offer(receipts,extra):
+        basis={**base,**extra,'own_reception_refs':[q['id'] for q in sorted(receipts,key=lambda q:q['clock'])]}
+        out.append({**basis,'id':stable_id('possible_sound_discrimination',basis)})
+    if not any(b.get('quality_ref')==newest['quality_ref'] and
+               newest['location'] in _basis_locations(b) for b in prior):
+        offer(rows,{})
+    # Offer a separate, optional, bounded inter-context formation. Two
+    # personally received occurrences in each site are a provisional
+    # engineering qualification, not a universal threshold or abstract
+    # identification of the worldly source.
+    other=next((site for site,qs in by_site.items()
+                if site!=newest['location'] and len(qs)>=2),None)
+    if other is not None:
+        locations=sorted([newest['location'],other])
+        if not any(b.get('quality_ref')==newest['quality_ref'] and
+                   set(locations)<=set(_basis_locations(b)) for b in prior):
+            offer(rows[:2]+by_site[other][:2],{'received_locations':locations})
+    return out
+
+def _basis_locations(basis):
+    if not isinstance(basis,dict):return []
+    if 'received_locations' not in basis:
+        loc=basis.get('location')
+        return [loc] if type(loc) is str and loc else []
+    locs=basis['received_locations']
+    if (type(locs) is not list or len(locs)!=2 or
+            any(type(loc) is not str or not loc for loc in locs)
+            or locs!=sorted(set(locs)) or basis.get('location') not in locs):return []
+    return locs
 
 
 def qualify_sound_form(actor,experience,event_ref,candidate,form,*,issued_bases=None):
@@ -80,7 +108,7 @@ def qualify_sound_form(actor,experience,event_ref,candidate,form,*,issued_bases=
     matches=[q for q in sound_formation_candidates(actor,experience,event_ref) if q==basis]
     if (len(matches)!=1 or (issued_bases is not None and basis not in issued_bases)
             or cues!=[basis['quality_ref']] or form.get('kind')!='DISCRIMINATION'
-            or form.get('scope')!={'locations':[basis['location']]}
+            or form.get('scope')!={'locations':_basis_locations(basis)}
             or form.get('enables')!=['ORIENT'] or form.get('always_recruitable')
             or form.get('material_sound_basis') is not None):
         raise ValueError('SOUND_FORM_UNQUALIFIED_PERSONAL_COURSE')
@@ -95,14 +123,16 @@ def sound_form_standing(actor,form,world,cues,events):
     if not isinstance(b,dict):return False
     fields={'actor','event_ref','experience_ref','quality_ref','quality','location',
             'own_reception_refs','source_identity_not_inferred','grade','id'}
-    if (set(b)!=fields or b['actor']!=actor['id'] or b['grade']!=GRADE
+    locations=_basis_locations(b)
+    if (set(b) not in (fields,fields|{'received_locations'}) or not locations
+            or b['actor']!=actor['id'] or b['grade']!=GRADE
             or type(b['quality']) is not str or not b['quality'].strip()
             or b['quality_ref']!=sound_quality_ref(b['quality'])
             or b['source_identity_not_inferred'] is not True
             or b['id']!=stable_id('possible_sound_discrimination',{k:v for k,v in b.items() if k!='id'})
             or form.get('actor')!=actor['id'] or form.get('kind')!='DISCRIMINATION'
             or form.get('cues')!=[b['quality_ref']] or form.get('enables')!=['ORIENT']
-            or form.get('scope')!={'locations':[b['location']]}
+            or form.get('scope')!={'locations':locations}
             or form.get('always_recruitable')
             or b['event_ref'] not in form.get('origin',[])
             or (form.get('evidence') or {}).get('experience_ref')!=b['experience_ref']):return False
@@ -116,7 +146,7 @@ def sound_form_standing(actor,form,world,cues,events):
         if q['id'] in paths:return False
         paths[q['id']]=(path,q)
     if set(paths)!=set(refs):return False
-    prior=-1;emissions=set();own_events=set()
+    prior=-1;emissions=set();own_events=set();counts={loc:0 for loc in locations}
     for ref in refs:
         path,q=paths[ref]
         if (q.get('id')!=stable_id('own_selected_sound_reception',{k:v for k,v in q.items() if k!='id'})
@@ -128,7 +158,7 @@ def sound_form_standing(actor,form,world,cues,events):
                 or q.get('received_sign_ref') not in path.get('received_cue_refs',[])
                 or q.get('source_identity_not_inferred') is not True
                 or q.get('quality')!=b['quality'] or q.get('quality_ref')!=b['quality_ref']
-                or q.get('location')!=b['location'] or type(q.get('clock')) is not int
+                or q.get('location') not in locations or type(q.get('clock')) is not int
                 or not prior<q['clock']<=world['clock'] or q.get('event_ref') in own_events
                 or q.get('sound_occurrence_ref') in emissions):return False
         sign=cues.get(q['received_sign_ref'],{});emission=cues.get(q['sound_occurrence_ref'],{})
@@ -148,9 +178,9 @@ def sound_form_standing(actor,form,world,cues,events):
                 or public[0].get('object_ref')!=ambient_ref
                 or public[0].get('oriented_material_sound_cue_ref')!=q['sound_occurrence_ref']
                 or sign.get('ambient_feature_ref')!=ambient_ref):return False
-        prior=q['clock'];own_events.add(q['event_ref']);emissions.add(q['sound_occurrence_ref'])
+        prior=q['clock'];own_events.add(q['event_ref']);emissions.add(q['sound_occurrence_ref']);counts[q['location']]+=1
     last=paths[refs[-1]][1]
-    return (last['event_ref'],last['experience_ref'])==(b['event_ref'],b['experience_ref'])
+    return (last['event_ref'],last['experience_ref'],last['location'])==(b['event_ref'],b['experience_ref'],b['location']) and all(n>=2 for n in counts.values())
 
 
 def _sound_source_indexes(world):
@@ -177,7 +207,7 @@ def world_qualified_sound_formation_candidates(world,actor,experience,event_ref)
     out=[]
     for b in rows:
         probe={'actor':actor['id'],'kind':'DISCRIMINATION','cues':[b['quality_ref']],
-            'enables':['ORIENT'],'scope':{'locations':[b['location']]},
+            'enables':['ORIENT'],'scope':{'locations':_basis_locations(b)},
             'origin':[event_ref],'evidence':{'experience_ref':experience['ref']},
             'material_sound_basis':b}
         if sound_form_standing(actor,probe,world,cues,events):out.append(b)
@@ -203,7 +233,7 @@ def current_sound_matches(form,access):
     """A sensory quality is not a project keyword or generic cue tag.
     Separate acquired associative routes remain available to composition."""
     b=form.get('material_sound_basis')
-    if not isinstance(b,dict):return False
+    if not isinstance(b,dict) or access.location not in _basis_locations(b):return False
     return any(c.get('kind')=='ambient_feature_present'
         and c.get('modality')=='auditory'
         and type(c.get('material_sound_cue_ref')) is str
