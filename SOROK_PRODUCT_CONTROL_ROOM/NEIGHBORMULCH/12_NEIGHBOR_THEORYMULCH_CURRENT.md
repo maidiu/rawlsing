@@ -290,6 +290,8 @@ The unresolved contradiction is not settled by adding more speakers to a rendere
 
 ---
 
+**A cultural occasion may exist without being presently available (HQ candidate, 2026-12-09).** H195's reached witness has an actual earlier performance supported by two particular implements, independent removal of one by a third person, a blocked later attendance with no participation receipt, and independent return permitting another performance. The material opening, personal receipt and performance differ; enabling labor does not give its producer another person's participation receipt. A visitor's wish to join, a poster, or the presence of one implement cannot make the other available. Prior actual history remains valid during the interruption. [H195](https://github.com/maidiu/rawlsing/actions/runs/48448566815), [CIC161](https://github.com/maidiu/rawlsing/commit/45896e6f711fcc0c8ddcf5bf2772f389ed9f3879).
+
 ## VIII. The between: pleasurable companionship, learned practices and unequal psychic investment
 
 **A practice acquired in company may become independently productive in a different part of life.** A personally exercised earlier undertaking may contribute to a new local form after actual relocation, without transferring material opportunity, skill, permission or the reason for movement. Project-free exercise may likewise produce a later new meaning or undertaking; HB163 reports own home repair later consuming stock, and relocation withholding its local course. New activity and the conditions of its actual performance remain independently constituted. The Other's acquaintance with such an acquired power does not give them access to its private ancestry or guarantee reciprocal interest. [Born-afterlife](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7558684108); [HB162–163](https://github.com/maidiu/rawlsing/pull/1452#issuecomment-7558909915).
@@ -333,6 +335,8 @@ The positive object of play is not exhaustive knowledge about the relationship's
 This is the deeper ground beneath the founding desire to know somebody: **a shared practice can be jointly real without being equally wanted, equally interpreted, equally beneficial or equally remembered**. The more vivid the companionship, the less legitimate it becomes to flatten its internal contradictions into a moralized score. Its autonomy is not opposed to its pleasure; its pleasure is most meaningful where neither side was programmed to supply it.
 
 ---
+
+**Paid participation and the personally apprehended history of one's work are different (HQ candidate, 2026-12-09).** H192 distinguishes partial payment and arrears at an actual service, independently financed later repayment and a fresh own receipt without rewriting the original line. H193 distinguishes optional revaluation of a particular project from an unbound paid contribution; H197 reaches separate contracted singing and practice, actual earned/received differences, withdrawal and later free singing. A participant may perform an economically organized activity for a purpose not exhausted by employment, while objective livelihood remains real. Neither the visitor's reading of a notice nor the analyst's account is the actor's personally inspected terms or wage history. No guarantee of affinity, career or general competence. [H192](https://github.com/maidiu/rawlsing/actions/runs/48447422671), [H193](https://github.com/maidiu/rawlsing/actions/runs/48447587991), [H197](https://github.com/maidiu/rawlsing/actions/runs/48450086874).
 
 ## IX. Knowing and becoming known: recursive models, self-giving and resistant evidence
 
@@ -415,6 +419,8 @@ The thin local visitor may require ordinary maintenance during an interval of ab
 The relation is thus never captured by a scheduling interface. Its historical significance may depend upon unequal practical availability, changing routines, commitments and missed possibilities. The right to depart is real; another person's right to respond to an actual broken promise is equally real. **Freedom from platform compulsion does not repeal the history of one's actions**.
 
 ---
+
+**The body's refusal of an occasion is not a failed relationship (HQ candidate, 2026-12-09).** H196 reaches a first paid cultural contribution but the later singing attempt is refused for actual fatigue; setting a rest stage and advancing background time did not establish eligibility. Subsequent intended revaluation and acoustic recruitment were not executed. Genuine recovery must be separately realized, or the occasion may be missed despite persistent acquired practice and interest. H194 also distinguishes supported acoustic recruitment from an actual unsupported third-site emission; do not infer universal attention or indifference from the latter. The visitor's calendar and desire cannot supply bodily recovery or personal receipt. [H196](https://github.com/maidiu/rawlsing/actions/runs/48449076578), [H194](https://github.com/maidiu/rawlsing/actions/runs/48447967557), [M2 receiving](https://github.com/maidiu/rawlsing/pull/1460#issuecomment-7572590637).
 
 ## XI. Care is material, affection is not vindication, and a difficult person need not be sanitized
 
