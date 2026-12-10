@@ -393,7 +393,7 @@ def project_recursive_actor_sign(world, actor, cue, location):
         from .bodily_care_contact import project_direct_contact
         return project_direct_contact(world,actor,cue,location)
     if ('own_service_wage_statement' in cue or any(isinstance(t,str) and t.startswith(
-            ('earned_service_wage:','received_service_wage_','performed_service_count:','service_contract_condition:')) for t in cue.get('tags',[]))):
+            ('earned_service_wage:','received_service_wage_','performed_service_count:','service_contract_condition:','own_service_line_count:','omitted_earlier_service_count:')) for t in cue.get('tags',[]))):
         from .labor_dependency import qualified_service_wage_sign
         if not qualified_service_wage_sign(world,actor,cue,location):return None
     if 'own_course_statement' in cue:
@@ -1895,7 +1895,8 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
             sign['own_service_wage_statement']={k:copy(own_wage_statement[k]) for k in
                 ('notice_ref','worker','as_of_clock','earned_service_wage',
                  'received_service_wage_at_performance','received_service_wage_total',
-                 'performed_service_count','repaid_arrears','outstanding_arrears','service_contract_condition')
+                 'performed_service_count','repaid_arrears','outstanding_arrears','service_contract_condition',
+                 'recent_own_service_lines','omitted_earlier_service_count')
                  if k in own_wage_statement}
         sign['world_rule_truth_not_inferred_from_public_text']=True
     elif inspected_public_notice is not None:

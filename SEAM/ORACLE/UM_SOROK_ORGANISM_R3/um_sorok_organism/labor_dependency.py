@@ -19,6 +19,9 @@ SERVICE_COST=1.0
 RELIEF_UNIT=.25
 SUSPENSION_TICKS=4
 ARREARS_POLICY="SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1"
+SERVICE_WAGE_FORMAT_R2="OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2"
+SERVICE_WAGE_FORMAT_R3="OWN_SERVICE_WAGE_AND_CONTRIBUTION_LINES_R3"
+SERVICE_WAGE_LINE_LIMIT=8
 
 
 def _money(value,what):
@@ -187,6 +190,11 @@ def register_work_regime(world,actors,spec):
     ref=stable_id("fictional_work_regime",{
         "site":site,"controller":controller,"source":spec["source_ref"]})
     service=spec.get("service_program_ref")
+    statement_format=spec.get("service_wage_statement_format",SERVICE_WAGE_FORMAT_R2)
+    if ("service_wage_statement_format" in spec and
+            (service is None or repayment!=ARREARS_POLICY or
+             statement_format not in (SERVICE_WAGE_FORMAT_R2,SERVICE_WAGE_FORMAT_R3))):
+        raise ValueError("R19_UNQUALIFIED_SERVICE_WAGE_STATEMENT_FORMAT")
     if service is not None:
         from .ordinary_occasions import charters,DROP_IN_POLICIES
         program=charters(world).get(service) if type(service) is str else None
@@ -220,7 +228,7 @@ def register_work_regime(world,actors,spec):
         "suspensions":[],
         **({"service_program_ref":service,"service_operation":program["activity"],
             "service_terms_digest":digest(program["paid_service_terms"]),
-            "service_wage_statement_format":"OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2"} if service is not None else {}),
+            "service_wage_statement_format":statement_format} if service is not None else {}),
         **({"aggregate_work_capacity_ref":capacity["id"],
             "aggregate_work_capacity":capacity} if capacity else {}),
         "enforcement_service_ref":enforcement,
@@ -663,18 +671,50 @@ def service_wage_statement_at(world,regime,who,as_of):
     debts,_=_qualified_debts(world,regime,world["clock"])
     own={ref:q for ref,q in debts.items() if q["debt"]["worker"]==who and q["due_clock"]<=as_of}
     due=sum((q["amount"] for q in own.values()),Decimal(0))
-    paid=sum((Decimal(str(p["paid"])) for s in world.get("wage_arrears_settlements",[])
-              if s.get("regime_ref")==regime["id"] and s["clock"]<=as_of
-              for p in s["payments"] if p["liability_ref"] in own),Decimal(0))
+    paid_by_ref={ref:Decimal(0) for ref in own}
+    for settlement in world.get("wage_arrears_settlements",[]):
+        if settlement.get("regime_ref")!=regime["id"] or settlement["clock"]>as_of:continue
+        for payment in settlement["payments"]:
+            if payment["liability_ref"] in own:
+                paid_by_ref[payment["liability_ref"]]+=Decimal(str(payment["paid"]))
+    paid=sum(paid_by_ref.values(),Decimal(0))
     if earned!=received+unpaid or unpaid!=due or not 0<=paid<=due:
         raise ValueError("R19_SERVICE_STATEMENT_NONCONSERVATION")
+    fmt=regime.get("service_wage_statement_format")
+    detailed={}
+    if fmt==SERVICE_WAGE_FORMAT_R3:
+        by_claim={}
+        for ref,d in own.items():
+            n=d["debt"].get("material_claim_index")
+            if type(n) is not int or n in by_claim:
+                raise ValueError("R19_SERVICE_LINE_LIABILITY_SOURCE")
+            by_claim[n]=(d["amount"],paid_by_ref[ref])
+        lines=[];used=set()
+        for q in sorted(rows,key=lambda x:(x["clock"],x["id"])):
+            basis=q["paid_service_basis"];n=basis["claim_index"]
+            if n in used:raise ValueError("R19_SERVICE_LINE_DUPLICATE_CLAIM")
+            used.add(n)
+            d=Decimal(str(basis["wage_due"]));p=Decimal(str(basis["wage_paid"]))
+            u=Decimal(str(basis["wage_unpaid"]))
+            liability,repaid=by_claim.get(n,(Decimal(0),Decimal(0)))
+            if d!=p+u or liability!=u or not 0<=repaid<=u:
+                raise ValueError("R19_SERVICE_LINE_NONCONSERVATION")
+            lines.append({"service_ref":q["id"],"performed_clock":q["clock"],
+                          "operation":regime["service_operation"],
+                          "earned":format(d,".5f"),"received_at_performance":format(p,".5f"),
+                          "repaid_arrears":format(repaid,".5f"),
+                          "outstanding_arrears":format(u-repaid,".5f")})
+        if not set(by_claim)<=used:raise ValueError("R19_SERVICE_LINE_UNMATCHED_LIABILITY")
+        detailed={"recent_own_service_lines":lines[-SERVICE_WAGE_LINE_LIMIT:],
+                  "omitted_earlier_service_count":max(0,len(lines)-SERVICE_WAGE_LINE_LIMIT)}
     return {"earned_service_wage":format(earned,".5f"),
             "received_service_wage_at_performance":format(received,".5f"),
             "received_service_wage_total":format(received+paid,".5f"),
             "performed_service_count":len(rows),"repaid_arrears":format(paid,".5f"),
             "outstanding_arrears":format(due-paid,".5f"),
             **({"service_contract_condition":condition}
-                if regime.get("service_wage_statement_format")=="OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2" else {})}
+                if fmt in (SERVICE_WAGE_FORMAT_R2,SERVICE_WAGE_FORMAT_R3) else {}),
+            **detailed}
 
 
 def service_wage_sign_surface(statement):
@@ -697,6 +737,12 @@ def service_wage_sign_surface(statement):
                'ACTIVE_NOT_ASSURANCE_OF_OCCASION':'contract active, not a guarantee of available work'}
         tags.append('service_contract_condition:'+condition)
         description += ' Own contract condition: '+words[condition]+'.'
+    if 'recent_own_service_lines' in statement:
+        tags.extend(['own_service_line_count:'+str(len(statement['recent_own_service_lines'])),
+                     'omitted_earlier_service_count:'+str(statement['omitted_earlier_service_count'])])
+        description += (' Own recent contribution lines: '+str(len(statement['recent_own_service_lines']))+
+                        '; earlier contributions not individually displayed: '+
+                        str(statement['omitted_earlier_service_count'])+'.')
     return tags,description
 
 
