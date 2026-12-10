@@ -597,6 +597,36 @@ def feasible_drop_in_for_actor(world,actors,location,actor_ref,program_ref,activ
             'not_allocated_place_or_personal_knowledge_or_willingness':True}
 
 
+def feasible_distinct_drop_in_openings(world,actors,location,actor_refs,program_ref,activity):
+    """A bounded, independently feasible plurality at one material cut.
+
+    Each person is checked separately through the same owner. Distinct
+    potential participation must fit both the unallocated place count and
+    the actual remaining opening ticks. This is not an allocation, schedule,
+    prediction of serial feasibility after changes, or collective intention.
+    """
+    if (type(actor_refs) is not list or not 2<=len(actor_refs)<=8
+            or any(type(a) is not str or not a.strip() or len(a)>160 for a in actor_refs)
+            or len(set(actor_refs))!=len(actor_refs)):
+        raise ValueError('DISTINCT_DROP_IN_INVALID_ACTORS')
+    rows=[]
+    for aid in sorted(actor_refs):
+        row=feasible_drop_in_for_actor(world,actors,location,aid,program_ref,activity)
+        if row is None:return None
+        rows.append(row)
+    common=('program_ref','charter_digest','activity','active_window_ref','active_window',
+            'notice_ref','notice_digest','remaining_places')
+    first=rows[0]
+    if any(any(q[k]!=first[k] for k in common) for q in rows[1:]):
+        raise ValueError('DISTINCT_DROP_IN_INCONSISTENT_OPENING')
+    remaining_ticks=first['active_window'][1]-world['clock']
+    if min(first['remaining_places'],remaining_ticks)<len(rows):return None
+    return {**{k:copy(first[k]) for k in common},'actor_refs':sorted(actor_refs),
+        'independent_feasibility_receipts':rows,'remaining_opening_ticks':remaining_ticks,
+        'not_allocated_or_jointly_chosen_or_future_serial_success':True,
+        'not_personal_knowledge_or_shared_purpose':True}
+
+
 def settle_action(world,actors,attempt,loc):
     ps,offers,accepted,closed,acts=history(world);a=attempt.actor;op=attempt.action;ref=attempt.object_ref;other=attempt.target;now=world['clock'];t=now+1
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}

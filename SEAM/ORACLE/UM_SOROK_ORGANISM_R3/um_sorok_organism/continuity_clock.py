@@ -735,6 +735,7 @@ CONTEXT_FIELDS={
     'ACTIVE_DELEGATED_CARE':{'kind','program_ref','provider_ref','child_ref'},
     'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
+    'DISTINCT_FEASIBLE_DROP_IN_OPENINGS':{'kind','actor_refs','program_ref','activity'},
 }
 
 
@@ -754,7 +755,7 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_PREDICATE')
         kind=q['kind']
         for k,v in q.items():
-            if k in ('kind','glance_features','max_age','minimum','maximum'):continue
+            if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
@@ -769,7 +770,13 @@ def qualify_notice_context_requirements(rows):
         if kind=='RECENT_AUTHORED_MATERIAL_ACT' and (q['operation'] not in ORDINARY_OBJECT_ACTIONS
                 or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_AUTHORED_MATERIAL_ACT')
-        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN') and q['activity'] not in DROP_IN_ACTIVITIES:
+        if kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
+            refs=q['actor_refs']
+            if (type(refs) is not list or not 2<=len(refs)<=8
+                    or any(type(a) is not str or not a.strip() or len(a)>160 for a in refs)
+                    or len(set(refs))!=len(refs) or refs!=sorted(refs)):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_DISTINCT_ACTORS')
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):
@@ -953,6 +960,9 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='ACTOR_FEASIBLE_DROP_IN':
             from .ordinary_occasions import feasible_drop_in_for_actor
             basis=feasible_drop_in_for_actor(world,actors,location,q['actor_ref'],q['program_ref'],q['activity'])
+        elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
+            from .ordinary_occasions import feasible_distinct_drop_in_openings
+            basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
         elif kind=='RECENT_SETTLED_COURSE_EFFECT':
             from .ordinary_life import settled_course_effect
             if q['actor_ref'] in actors:
