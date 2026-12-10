@@ -1,0 +1,136 @@
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py
+@@ -1298,6 +1298,10 @@
+                 'not_a_counterfactual_comparison':True,
+                 'unencountered_alternatives':'UNKNOWN_NOT_OBSERVED',
+                 'grade':GRADE})
++            from .material_sound_genesis import selected_sound_reception
++            sound_reception=selected_sound_reception(world,actors[aid],experience,objective_ref)
++            if sound_reception is not None:
++                actors[aid]['evidence_paths'][-1]['own_selected_sound_reception']=sound_reception
+             # Actor-owned practical afterlife is separate from world objective
+             # outcome. It can later be recruited, but is not motive fulfillment.
+             register_lived_activity_attempt(actors[aid],experience,activity_effects.get(aid,[]))
+@@ -1433,6 +1437,8 @@
+             course_takeups=possible_ordinary_course_takeups(world,actors[aid],experience,objective_ref)
+             from .ordinary_course_formation import possible_compensated_project_revaluations
+             compensated_revaluations=possible_compensated_project_revaluations(world,actors[aid],experience,objective_ref)
++            from .material_sound_genesis import world_qualified_sound_formation_candidates
++            sound_bases=world_qualified_sound_formation_candidates(world,actors[aid],experience,objective_ref)
+             proposal=self.semantic.proposal('development',{'actor':{'id':aid,'role':actors[aid]['role'],
+                 'body':copy(actors[aid]['body']),'location':actors[aid]['location']},
+                 'clock':world['clock'],'experience':experience,
+@@ -1520,6 +1526,7 @@
+                 'historically_proposed_functional':copy(functional_genesis),
+                 'historically_possible_functional_revisions':copy(
+                     possible_functional_revisions(actors[aid],experience,objective_ref)),
++                **({'historically_possible_sound_discriminations':copy(sound_bases)} if sound_bases else {}),
+                 'historically_possible_material_meanings':copy(
+                     material_meaning_proposals),
+                 'historically_possible_incidental_goods':copy(
+@@ -1612,7 +1619,7 @@
+             developmental[aid]=admit(actors[aid],experience,objective_ref,
+                                     developmental_candidates,
+                                     issued_trial=issued_trial,issued_ordinary_course_end_bases=course_end_bases,issued_ordinary_course_takeups=course_takeups,
+-                                    issued_compensated_revaluations=compensated_revaluations)
++                                    issued_compensated_revaluations=compensated_revaluations,issued_sound_bases=sound_bases)
+             for report in developmental[aid]:
+                 if report.get('kind')=='ACQUIRE_RECURRENT_ROUTINE':
+                     report['source_ref']=register_admitted_routine(world,actors[aid],report,objective_ref)
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/development.py
+@@ -97,7 +97,7 @@
+     return value
+ 
+ 
+-def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=()):
++def admit(actor,experience,event_ref,candidates,*,issued_trial=None,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=(),issued_sound_bases=()):
+     """Atomic actor-owned admission; an issued trial cannot become its own motive.
+ 
+     Preserve R3's one actual trial recorder and R13/R18's separate issuer
+@@ -168,7 +168,7 @@
+             candidates=[{'kind':'RECORD_POSSIBLE_END_TRIAL',
+                          'trial':copy(issued_trial)}]+candidates
+     candidate_actor=copy(actor)
+-    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_compensated_revaluations=issued_compensated_revaluations)
++    result=_admit_in_place(candidate_actor,experience,event_ref,candidates,issued_ordinary_course_end_bases=issued_ordinary_course_end_bases,issued_ordinary_course_takeups=issued_ordinary_course_takeups,issued_compensated_revaluations=issued_compensated_revaluations,issued_sound_bases=issued_sound_bases)
+     actor.clear()
+     actor.update(candidate_actor)
+     return result
+@@ -218,7 +218,7 @@
+     return candidates
+ 
+ 
+-def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=()):
++def _admit_in_place(actor,experience,event_ref,candidates,*,issued_ordinary_course_end_bases=(),issued_ordinary_course_takeups=(),issued_compensated_revaluations=(),issued_sound_bases=()):
+     """Mutates only the stage copy; caller commits atomically with world.
+ 
+     A proposal is admissible only after an event actually occurred to which the
+@@ -233,6 +233,7 @@
+     for idx,c in enumerate(candidates):
+         op=c.get('kind')
+         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
++        if 'material_sound_basis' in c and op!='ADD_FORM':raise InvalidDevelopment('SOUND_FORM_REQUIRES_TYPED_ADMISSION')
+         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
+         if 'compensated_course_revaluation_basis' in c and op!='REORGANIZE_PROJECT':raise InvalidDevelopment('COMPENSATED_REVALUATION_REQUIRES_PROJECT')
+         if op=='NO_CHANGE':report.append({'kind':op,'status':'VALID_NO_CHANGE'});continue
+@@ -245,6 +246,8 @@
+             ident=form.get('id') or stable_id('form',{'actor':actor['id'],'event':event_ref,'index':idx,'content':form})
+             if ident in actor['forms']:raise InvalidDevelopment('DUPLICATE_FORM_ID')
+             validate_tendencies(form)
++            from .material_sound_genesis import qualify_sound_form
++            qualify_sound_form(actor,experience,event_ref,c,form,issued_bases=issued_sound_bases)
+             if any(not isinstance(op,str) or op not in ACTIONS for op in form.get('enables',[])):
+                 raise InvalidDevelopment('UNSUPPORTED_ACQUIRED_OPERATION')
+             form.update({'id':ident,'actor':actor['id'],'origin':[event_ref],
+diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+--- a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
++++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py
+@@ -47,11 +47,12 @@
+ 
+ 
+ def materialize(actor,world):
++    from .material_sound_genesis import projected_sound_forms
+     from .ordinary_course_formation import projected_ordinary_course_ends
+     world_rels=[copy(v) for v in world['relations'].values() if actor['id'] in v.get('participants',[])]
+     return Constitution(actor=actor['id'],clock=world['clock'],body=copy(actor['body']),
+         role=actor['role'],age_days=actor['age_days'],
+-        forms=copy(actor['forms']),links=copy(actor['links']),projects=copy(actor['projects']),
++        forms=projected_sound_forms(world,actor),links=copy(actor['links']),projects=copy(actor['projects']),
+         activity_links=copy(actor.get('activity_links',[])),
+         composition_methods=copy(actor.get('composition_methods',[])),
+         relational_motifs=copy(actor.get('relational_motifs',[])),
+@@ -212,6 +213,9 @@
+         env.append('WORK')
+     if any(c.get('kind')=='visitor_vocal_partner' for c in cues):
+         env.append('SING')
++    # Current bodily access does not establish personally performed experience.
++    from .ambient_sensory import actor_ambient_access
++    cues.extend(actor_ambient_access(world,actor,location))
+     env+=['REST','WAIT','ORIENT','SIGNAL']
+     # Posted cultural means qualify only through actor-local perceptual or
+     # personally received terms. Insert the physical action BEFORE dynamics.
+@@ -301,7 +305,10 @@
+         if not _form_in_scope(f,access):
+             dormant.append(fid);continue
+         match=set(str(x).lower() for x in f.get('cues',[]))
+-        if match & (cues|project_tags) or f.get('always_recruitable'):
++        if 'material_sound_basis' in f:
++            from .material_sound_genesis import current_sound_matches
++            if current_sound_matches(f,access):active[fid]=copy(f)
++        elif match & (cues|project_tags) or f.get('always_recruitable'):
+             active[fid]=copy(f)
+     # SOURCE-JOIN P012 (R15/R18 -> richer R3): an inhibitor that has
+     # itself been defeated in an acyclic inhibition graph cannot veto the
+@@ -780,6 +787,9 @@
+         if option['action'] in MEETING_ACTIONS:
+             option['practical_alternatives']=meeting_options(
+                 constitution,attention['focus_access'],option['action'])
++        if option['action']=='ORIENT':
++            from .ambient_sensory import orientation_alternatives
++            option['practical_alternatives']+=orientation_alternatives(constitution,attention['focus_access'])
+         annotate_material_alternatives(option,invested)
+         if option['action']=='INSPECT':
+             for alt in option['practical_alternatives']:

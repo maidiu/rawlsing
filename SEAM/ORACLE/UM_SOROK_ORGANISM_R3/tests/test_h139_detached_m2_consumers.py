@@ -22,6 +22,7 @@ PINNED={
     'prospective_horizon.py':'2e216e3b19e051e64c89c26eef00cfc5c7479c84',
 }
 PATCHES={
+    'h196_detached_integrated_course_sound.patch':'046fbe1ab8be7419c5ccae7b4b28f2d96bb9c624',
     'h190_detached_world_qualified_sound.patch':'4655672855860a7fddd32833dc34c20943ec2e0c',
     'h188_detached_compensated_project_revaluation.patch':'3a95e6303b94614ad8b8e505f4a08ff0085b3882',
     'h180_detached_compensated_project_choice.patch':'e71b63e614c124ec096b6733362981303aaf4d85',
@@ -202,3 +203,8 @@ class DetachedM2Consumers(unittest.TestCase):
     def test_actual_acoustic_formation_across_lived_places(self):
         self.run_join(['h177_detached_ambient_orientation_consumer.patch','h190_detached_world_qualified_sound.patch',
                        'h178_detached_sound_standing.patch'],['h194_detached_acoustic_across_lived_places'])
+
+    def test_integrated_acoustic_and_cultural_livelihood_in_one_actor(self):
+        self.run_join(['h141_detached_m2_ordinary_course_formation.patch','h150_detached_ordinary_course_takeup.patch',
+                       'h180_detached_compensated_project_choice.patch','h188_detached_compensated_project_revaluation.patch',
+                       'h196_detached_integrated_course_sound.patch'],['h196_detached_integrated_ordinary_life'])
