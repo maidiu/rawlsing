@@ -6,7 +6,11 @@
 
 [Readable rolling roadmap](RUH_ROADMAP.md) · [Versionable machine source](RUH_ROADMAP.json) · [Founding bank](https://drive.google.com/file/d/1oqDe9CDdNHbBmqxNWXQ8weF2dD8aN-BM/view) · [RŪḤ conception](https://drive.google.com/file/d/1NMxhDqq7wPvz7en0VV9nj63s3EnAMtH0/view) · [NAHAG programme](https://github.com/maidiu/rawlsing/blob/9a3cc6fadd702c6bb32a80f98b279c224c3ec83c/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json). Bootstrap source only until MINE-A's actual native incorporation; the one live strategy locator then belongs in [MINE START_HERE](https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md) / STATUS. No duplicate editable strategy. GitHub records are authoritative within custody; SQLite materialization derived. A owns both native functional and strategy maintenance after receiving. B independently challenges; HARMONIZER A/B continuously enrich future construction. Existing owner branches remain untouched by this publication.
 
-## Full rewritten launch editions
+## Accession economy
+
+Start with your complete own evergreen and the current native strategy locator (bootstrap until accepted), then the compact NOW/conditional NEXT at the head of the roadmap and your actual role frontier. Expand only relevant movement records and exact evidence. The full roadmap is not a recurring context payload. Do not treat a previous pinned R1 launch link as the live edition.
+
+## Full integrated launch editions
 
 - [HARMONIZER-A](COMMISSION_HARMONIZER_A.md) — Forward constructive synthesis. Exact predecessor blob `13a61a9999936429c488358cd1955689d5acae6f`.
 - [HARMONIZER-B](COMMISSION_HARMONIZER_B.md) — Backward constitutive synthesis. Exact predecessor blob `7c08616babb046003be7fbf8e386afeb32ff3f68`.
@@ -32,4 +36,4 @@ Source disposition: predecessor common technical paragraphs retained exactly, ro
 
 ## R2 author-review disposition
 
-All 24 movements now have distinct source-pinned investigation directions; 31 conditional hypotheses, 47 historical decision-anchor occurrences, two unresolved hint occurrences. Immutable C90 path/blob pins do not prove execution; actual native bindings held to MINE-A/B. R45 selected carrier hosted PASS is distinct from fresh native materialization FAIL. Public repository, no private transport claim; prior candidate source conserved. Read the live strategy locator, not a previously pinned bootstrap after native adoption. Author review is not independent qualification.
+All 24 movements now have distinct source-pinned investigation directions; 31 conditional hypotheses, 49 historical decision-anchor occurrences, all listed hints matched to historical decisions (current versions remain unbound). Immutable C90 path/blob pins do not prove execution; actual native bindings held to MINE-A/B. R45 selected carrier hosted PASS is distinct from fresh native materialization FAIL. Public repository, no private transport claim; prior candidate source conserved. Read the live strategy locator, not a previously pinned bootstrap after native adoption. Author review is not independent qualification.
