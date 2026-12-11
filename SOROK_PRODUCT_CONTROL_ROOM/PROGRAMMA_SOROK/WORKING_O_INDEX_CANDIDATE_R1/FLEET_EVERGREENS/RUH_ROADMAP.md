@@ -40,8 +40,8 @@ Use concentrated cross-fleet construction, independent exploration and continuou
 | RUH-03 | NEXT | Ordinary life genuinely formative: recurrent lived relations produce differentiated historical organization. |
 | RUH-04 | NEXT | Open situated correspondence: novel particularities contact actual acquired organization without prewritten cue-response pairs. |
 | RUH-05 | NEXT | Historically productive relational organization: actual experience forms, differentiates and revises relations of powers. |
-| RUH-06 | SOON | Positive determination: historically particular configurations produce particular activity and lawful nonaction. |
-| RUH-07 | SOON | Recursive afterlife: actual products and independent consequences become causally effective in later life. |
+| RUH-06 | NEXT | Positive determination: historically particular configurations produce particular activity and lawful nonaction. |
+| RUH-07 | NEXT | Recursive afterlife: actual products and independent consequences become causally effective in later life. |
 | RUH-08 | SOON | Historically evolving habitus: ordinary relational/material life produces differentiated ways of inhabiting the world. |
 | RUH-09 | SOON | Deep organizing relations: actual relations constitute the function and personal sense of other relations, plasticity and context. |
 | RUH-10 | SOON | Generative acquisition: powers generate novel practical, perceptual, expressive and symbolic possibilities. |
