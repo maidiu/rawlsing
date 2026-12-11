@@ -1,5 +1,11 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+## 2026-12-11 — R3.1 edge interpretation and actual R3 checks
+
+R3.1 author relation audit: all 31 edges retain original endpoints/type/rationale/grade and receive distinct interpretation, support condition, rival/limit, source navigation and explicit unadjudicated state. No inferred hard prerequisite or transitive causal/grade propagation; no all-edge court required before construction. Ten full evergreens aligned at 21193f7d084a9be2fcc48606928a9b86c26712b4 and b532245397ef0b7c5270dc489ff81d515c241b9c; four bounded replacements per role, exact inverse conservation. R3 initial publication e1ea4ac9288d7255d1d6c1cb6cf24121407f1597 hosted checker step PASS in both push and PR runs 48899942115 / 48899950734; both alignment commits' documentary checks PASS. R3.1 hosted step remains to be checked. MINE native adoption, independent review, external worker leases and protected receiving held; R42/R45 navigation discrepancy persists at inspected MINE cut.
+
+Next: exact R3.1 readback and hosted checker result, route native adoption/navigation and independent challenge to #1452, continuous strategic enrichment to #1461, matching pair to #1333. No FACSEAMILE interruption or owner branch mutation.
+
 ## 2026-12-11 — R3 operational audit
 
 R3 author operational audit: canonical role joins, ten role-specific supported/adverse/held continuations, later research relevance, multi-entrance and original product obligations; same-cut MINE R42 START_HERE vs R45 STATUS navigation discrepancy. All 24 movement intents/construction, 31 relations, 49 historical native anchors and 102 C90 tree pins conserved. Deterministic bootstrap roadmap and launch generator plus documentary check. Ten R2 full evergreens remain operative pending bounded R3 alignment; no native adoption, package selection, independent review or protected receiving.

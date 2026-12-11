@@ -1,6 +1,6 @@
 {
   "schema": "RUH_STRATEGY_INTERCHANGE@1",
-  "revision": "2026-12-11-R3-AUTHOR_OPERATIONAL_AUDIT",
+  "revision": "2026-12-11-R3.1-AUTHOR_RELATION_AUDIT",
   "record_kind": "BOOTSTRAP_DOCUMENTARY_CANDIDATE__NOT_NATIVE_MINE_INCORPORATION",
   "governance": {
     "source_owner": "G4 candidate publication of principal-requested successor strategy; transfer to MINE-A sole common native writer after actual receiving",
@@ -2075,7 +2075,23 @@
       "type": "CAN_FURNISH",
       "rationale": "A richer compatible native apparatus can supply FH2; adequate frozen cut may precede 01.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-01:CAN_FURNISH:RUH-02",
+      "interpretation": "STRATEGIC_ENABLEMENT",
+      "support_if": "Show one actual qualified compatible runtime cut consumed by a native FH2 transition, with exact reader and retained adverse.",
+      "limit_or_rival": "If the existing frozen cut suffices, integration is not a prerequisite; if the new cut breaks admission or continuation, do not infer enablement from composition.",
+      "navigation_source_keys": [
+        "mine",
+        "convergence",
+        "m1",
+        "m2",
+        "pod83",
+        "cic162",
+        "ie",
+        "fh2",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-02",
@@ -2083,7 +2099,19 @@
       "type": "DISCLOSES_RESIDUAL",
       "rationale": "Actual developmental operation discovers ordinary-life/formation gaps, not a prerequisite to independent construction.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-02:DISCLOSES_RESIDUAL:RUH-03",
+      "interpretation": "EPISTEMIC_DISCOVERY",
+      "support_if": "An actual FH2 event/receipt or lawful null reveals a particular unconsumed ordinary-life condition, with the existing reader checked.",
+      "limit_or_rival": "No inference from absent test or generated description alone; independent ordinary-life evidence may discover the same residual.",
+      "navigation_source_keys": [
+        "fh2",
+        "convergence",
+        "nahag",
+        "cic162",
+        "m2"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-03",
@@ -2091,7 +2119,19 @@
       "type": "SUPPLIES_POTENTIAL_MEANS",
       "rationale": "Actually acquired organization can contact independent novelty.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-03:SUPPLIES_POTENTIAL_MEANS:RUH-04",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An acquired actor-local relation is actually recruited at an independently novel occasion, compared with absent/differently acquired history.",
+      "limit_or_rival": "Elapsed exposure or cue match alone is insufficient; legitimate non-recruitment or alternate history remains.",
+      "navigation_source_keys": [
+        "nahag",
+        "cic162",
+        "m2",
+        "fh2",
+        "mine"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-04",
@@ -2099,7 +2139,18 @@
       "type": "SUPPLIES_ACTUAL_CONJUNCTION",
       "rationale": "New qualified situated contact can become material of subsequent relation formation.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-04:SUPPLIES_ACTUAL_CONJUNCTION:RUH-05",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "The actual qualified conjunction becomes material for a subsequent admitted formation or changed organization, distinct from mere encounter.",
+      "limit_or_rival": "An inaccessible event, prompted label, or identical effect via unrelated standing does not establish this route; lawful nonformation remains.",
+      "navigation_source_keys": [
+        "nahag",
+        "mine",
+        "fh2",
+        "conception"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-05",
@@ -2107,7 +2158,19 @@
       "type": "ENRICHES_CONFIGURATION",
       "rationale": "Historically productive relations may supply differentiated positive determination.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-05:ENRICHES_CONFIGURATION:RUH-06",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Matched feasible occasions with different qualified relations expose their actual participation in positive determination, including warranted same action or null.",
+      "limit_or_rival": "No automatic priority from relation intensity, mere co-presence or action count; trace rival configurations and world eligibility.",
+      "navigation_source_keys": [
+        "nahag",
+        "mine",
+        "conception",
+        "pod83",
+        "convergence"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-06",
@@ -2115,7 +2178,20 @@
       "type": "SUPPLIES_ACTUAL_PRODUCT",
       "rationale": "Actual activity and independent effects furnish further historical material.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-06:SUPPLIES_ACTUAL_PRODUCT:RUH-07",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Trace actual actor action and independently settled effects into personal receipt and possible subsequent historical organization.",
+      "limit_or_rival": "A generated proposal, unreceived outcome or external event alone is not actor history; no compulsory formation.",
+      "navigation_source_keys": [
+        "nahag",
+        "mine",
+        "pod83",
+        "convergence",
+        "hb189",
+        "ie"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-07",
@@ -2123,7 +2199,21 @@
       "type": "RECURSIVELY_ENRICHES",
       "rationale": "Further constitution changes later ordinary life and future formation.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-07:RECURSIVELY_ENRICHES:RUH-03",
+      "interpretation": "RECURSIVE_EFFECT",
+      "support_if": "A qualified later organization alters actual conduct/receipt at a recurrent ordinary occasion, without rewriting predecessor events.",
+      "limit_or_rival": "No inference from a changed self-description or time passing; support can remain dormant, situational or absent.",
+      "navigation_source_keys": [
+        "nahag",
+        "hb189",
+        "mine",
+        "ie",
+        "cic162",
+        "m2",
+        "fh2"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-07",
@@ -2131,7 +2221,19 @@
       "type": "CAN_FURNISH",
       "rationale": "Continuing cycles may generate habitual organization.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-07:CAN_FURNISH:RUH-08",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Repeated qualified lived receipt becomes historically productive in later contextual orientation, including interruption and changed-setting contrasts.",
+      "limit_or_rival": "Repetition, elapsed time and fixed routine schedule are not themselves acquired habitus; no forced stable pattern.",
+      "navigation_source_keys": [
+        "nahag",
+        "hb189",
+        "mine",
+        "ie",
+        "conception"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-08",
@@ -2139,7 +2241,16 @@
       "type": "INFORMS",
       "rationale": "Habitus and relations mutually organize; not a fixed chronological ladder.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-08:INFORMS:RUH-09",
+      "interpretation": "STRATEGIC_COMPARISON",
+      "support_if": "Trace an acquired ordinary-life organization into the function of another relation and compare alternate constitutive paths.",
+      "limit_or_rival": "Do not infer depth from centrality, frequency or order of movement; reciprocal influence needs its own evidence.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-09",
@@ -2147,7 +2258,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Deep organization can make acquired powers generative of novel powers.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-09:CAN_FURNISH:RUH-10",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An acquired organization furnishes an actual novel means/perception/activity or further acquisition, not a prefilled menu.",
+      "limit_or_rival": "Matched knowledge-only retrieval or unrelated direct acquisition may explain result; null and failure legitimate.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-10",
@@ -2155,7 +2275,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Acquired means can furnish productive private and expressive activity.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-10:CAN_FURNISH:RUH-11",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Actual historically acquired means participates in private or expressive activity and its independently qualified own product.",
+      "limit_or_rival": "A richer prompt, verbal self-account or external attribution is not proof of actual private activity or later efficacy.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-11",
@@ -2163,7 +2292,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Own historical organization can become material of activity.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-11:CAN_FURNISH:RUH-12",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An actual own product becomes qualified material of comparison/valuation of one's relation, with later use or lawful nonformation.",
+      "limit_or_rival": "No sovereign self-observation or inferred access to all history; articulation alone cannot certify changed relation.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-13",
@@ -2171,7 +2309,19 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Independent Other's further development can alter ordinary conditions now.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-13:RECIPROCAL_CONDITION:RUH-03",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "An independently continuing Other's actual changed activity modifies the actor's available ordinary conditions; own access/receipt separate.",
+      "limit_or_rival": "Neither predicted Other conduct nor hidden private state alone changes world availability; alternate care/access routes may remain.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "cic162",
+        "m2",
+        "fh2"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-14",
@@ -2179,7 +2329,17 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Independent control/cost can transform meaning and relation even in early work.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-14:RECIPROCAL_CONDITION:RUH-05",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "Compare same practical power under different actual control/cost/rights and independently trace possible changed personal sense or organization.",
+      "limit_or_rival": "Felt autonomy, technical skill, payment or legal title cannot substitute for one another; no mandatory psychic response.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "mine"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-15",
@@ -2187,7 +2347,16 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Collective means may produce new individual powers.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-15:RECIPROCAL_CONDITION:RUH-10",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "Trace an actually jointly produced available means to the individual's own exercise and qualified further acquisition.",
+      "limit_or_rival": "Collective possession or membership alone is not own access, receipt, skill or consent; other routes possible.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-12",
@@ -2195,7 +2364,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Relation objectification can become historically available for contradiction; no universal wisdom.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-12:CAN_FURNISH:RUH-18",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An actually acquired power makes a self-implicating relation available in a contradictory situation, including comparison, refusal or unchanged action.",
+      "limit_or_rival": "Explicit naming or a generic wisdom capacity does not establish contradiction-holding; safety, support and material costs remain independent.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-18",
@@ -2203,7 +2381,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Critical exercise may transform or reproduce conditions of closure.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-18:CAN_FURNISH:RUH-19",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Actual critical exercise changes or reproduces practical conditions or own relation under independent material constraints.",
+      "limit_or_rival": "Insight, speech or refusal alone is not reappropriation; closure or no change may be lawful.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-19",
@@ -2211,7 +2398,16 @@
       "type": "INFORMS",
       "rationale": "Reappropriation can bear on collective change, under actual material conditions.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-19:INFORMS:RUH-21",
+      "interpretation": "STRATEGIC_COMPARISON",
+      "support_if": "Trace actual appropriated individual powers to possible joint contribution, changed rule/access and independent subsequent effects.",
+      "limit_or_rival": "No inference from private autonomy or shared aspiration to collective institutional transformation; alternative paths remain.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-23",
@@ -2219,7 +2415,23 @@
       "type": "CROSS_CUTTING",
       "rationale": "Actual human rights and independent interactivity remain active from beginning, never deferred.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-23:CROSS_CUTTING:RUH-01",
+      "interpretation": "NORMATIVE_CROSS_CUT",
+      "support_if": "Check the existing competent human/product rights boundary in the chosen construction cut, including opacity, consent and independent action.",
+      "limit_or_rival": "This is an always-applicable obligation, not an empirical causal edge, new human grant or deferred phase.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "mine",
+        "convergence",
+        "m1",
+        "m2",
+        "pod83",
+        "cic162",
+        "ie"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-24",
@@ -2227,7 +2439,23 @@
       "type": "GOVERNING_HORIZON",
       "rationale": "Sustainable whole organism governs present choices, not an acceptance grade.",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-24:GOVERNING_HORIZON:RUH-01",
+      "interpretation": "GOVERNING_ORIENTATION",
+      "support_if": "Assess actual chosen cut against whole-life fidelity, continuing viability, independent world and economical historical operation.",
+      "limit_or_rival": "No roadmap position, benchmark or local green licenses whole-organism acceptance; retain competing judgments.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "mine",
+        "convergence",
+        "m1",
+        "m2",
+        "pod83",
+        "cic162",
+        "ie"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-07",
@@ -2235,7 +2463,19 @@
       "type": "CAN_FURNISH",
       "rationale": "Afterlife can furnish reciprocal plural life",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-07:CAN_FURNISH:RUH-13",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An actor's actual qualified later activity changes another person's independently available conditions or encounter, then their own receipt may be formative.",
+      "limit_or_rival": "No transfer of private state, motive, authority or compulsory reciprocal response; distinguish outward activity from own reception.",
+      "navigation_source_keys": [
+        "nahag",
+        "hb189",
+        "mine",
+        "ie",
+        "conception"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-13",
@@ -2243,7 +2483,16 @@
       "type": "CAN_FURNISH",
       "rationale": "Independent coactivity may produce collective means",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-13:CAN_FURNISH:RUH-15",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "Independent contributions actually produce a shared means, with causal removal/restore where appropriate and later qualified use.",
+      "limit_or_rival": "Co-presence, identical goals or narrative consensus do not prove joint production; no collective mind.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-15",
@@ -2251,7 +2500,16 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Collective conditions may redistribute material power",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-15:RECIPROCAL_CONDITION:RUH-14",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "Trace collective provision to actual changes in possession, rights, cost, available time or ability to control products, distinguishing recipients.",
+      "limit_or_rival": "Symbolic affiliation and felt solidarity alone do not establish changed material control; unequal or unchanged effects remain.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-05",
@@ -2259,7 +2517,17 @@
       "type": "CAN_FURNISH",
       "rationale": "Qualified relation revision furnishes refunction capital",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-05:CAN_FURNISH:RUH-16",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "A qualified revision changes a relation's function across a later context while preserving prior source standing and historical effects.",
+      "limit_or_rival": "Relabeling, deletion of old history or isolated affect change does not establish refunction; coexistence/dormancy possible.",
+      "navigation_source_keys": [
+        "nahag",
+        "mine",
+        "conception"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-16",
@@ -2267,7 +2535,16 @@
       "type": "RECURSIVELY_ENRICHES",
       "rationale": "Refunction can alter deep organization",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-16:RECURSIVELY_ENRICHES:RUH-09",
+      "interpretation": "RECURSIVE_EFFECT",
+      "support_if": "Actual refunction alters the operative mediation of other relations in later situations, with an unaffected control and retained historical ancestry.",
+      "limit_or_rival": "A graph edge or higher apparent centrality is not deep organization; multiple causal routes and no change remain.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-10",
@@ -2275,7 +2552,16 @@
       "type": "CAN_FURNISH",
       "rationale": "New acquired means may produce ends",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-10:CAN_FURNISH:RUH-17",
+      "interpretation": "CONSTITUTIVE_OPPORTUNITY",
+      "support_if": "An acquired power furnishes a new historically conceivable or desired end through actual activity/reception, with permission and exercise separate.",
+      "limit_or_rival": "A generated candidate end, prewritten option or external requirement is not an appropriated end; no compulsory actualization.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-17",
@@ -2283,7 +2569,19 @@
       "type": "RECURSIVELY_ENRICHES",
       "rationale": "New ends may reorganize determination",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-17:RECURSIVELY_ENRICHES:RUH-06",
+      "interpretation": "RECURSIVE_EFFECT",
+      "support_if": "A historically acquired new end participates in actual situated determination relative to matched means, world conditions and rival currents.",
+      "limit_or_rival": "A label, priority increment or different action by itself cannot establish causation; lawful same action or refusal remains.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "mine",
+        "pod83",
+        "convergence"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-20",
@@ -2291,7 +2589,16 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Heterogeneous domains may constitute organizing relations",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-20:RECIPROCAL_CONDITION:RUH-09",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "Trace actual heterogeneous practices/relations through qualified own access and later effects on another relation's operative organization.",
+      "limit_or_rival": "Do not equate generic stimulation, single drive or domain co-occurrence with interconstitution; independence and conflict remain.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-21",
@@ -2299,7 +2606,19 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Changed institutions alter ordinary life",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-21:RECIPROCAL_CONDITION:RUH-03",
+      "interpretation": "RECIPROCAL_WORLD_CONDITION",
+      "support_if": "An independently settled institutional change alters real ordinary-life access, obligations or constraints; own receipt and response remain separate.",
+      "limit_or_rival": "A declared rule, imagined institution or actor's intention is not settled worldly change; alternate pathways may exist.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "cic162",
+        "m2",
+        "fh2"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-22",
@@ -2307,7 +2626,19 @@
       "type": "CAN_DISCLOSE",
       "rationale": "Long history may expose afterlife/access failures",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-22:CAN_DISCLOSE:RUH-07",
+      "interpretation": "EPISTEMIC_DISCOVERY",
+      "support_if": "An exact longitudinal/cold continuation reveals a missing, corrupted or wrongly accessible qualified earlier source or downstream consumer.",
+      "limit_or_rival": "Age, long transcript or a failed unrelated read does not prove loss of historical efficacy; scope failure and restore.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag",
+        "hb189",
+        "mine",
+        "ie"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     },
     {
       "from": "RUH-24",
@@ -2315,7 +2646,16 @@
       "type": "RECIPROCAL_CONDITION",
       "rationale": "Economical conservation supports longitudinal investigation",
       "grade": "STRATEGIC_HYPOTHESIS",
-      "hard_dependency": false
+      "hard_dependency": false,
+      "relation_key": "RUH-24:RECIPROCAL_CONDITION:RUH-22",
+      "interpretation": "STRATEGIC_ENABLEMENT",
+      "support_if": "Demonstrate equivalent qualified logical history and actual later access/consumer with economical representation across long continuation; measure relevant resources.",
+      "limit_or_rival": "Smaller bytes or cheaper inference alone is not preservation or semantic adequacy; retained adverse and expansion ability required.",
+      "navigation_source_keys": [
+        "conception",
+        "nahag"
+      ],
+      "evidence_state": "PROPOSED_DISCRIMINATOR__NO_EXECUTED_EDGE_ADJUDICATION"
     }
   ],
   "frontier": {
@@ -2736,7 +3076,8 @@
     "minimal_interchange": "Use existing native source/version/participant contracts before adding types. Stable movement identity; scoped claims cite actual native version if verified, otherwise historical identity or unresolved hint. Preserve conditions, competing paths, cycles, dissent, falsifier and provenance. No inferred hard prerequisite or new authority. Derived Markdown and SQLite are not separate masters.",
     "operating_rhythm": "Each active invocation or successor reads changed relevant material, chooses a substantial eligible operation, returns precise discovery or NO_CHANGE and next opportunity. No asynchronous autonomy, forced polling or HQ approval gate. A maintains single current locator; B independently challenges; HARMONIZER A/B generate alternatives.",
     "replenishment": "At each consequential return maintain an eligible substantial operation and conditional continuation or independent fallback per affected active role. No manufactured task quota or waiting for A/B consensus. Builders use qualified exact sources within grant even when later package is held; mark stale scope. HARMONIZER A/B enrich alternative routes; A records actual effects when invoked.",
-    "rendering": "Before native adoption, use node render_ruh_bootstrap.mjs --write to derive roadmap and launch prompts from JSON, then --check --self-test. After actual native receiving freeze bootstrap and retire this documentary renderer; no parallel native maintenance."
+    "rendering": "Before native adoption, use node render_ruh_bootstrap.mjs --write to derive roadmap and launch prompts from JSON, then --check --self-test. After actual native receiving freeze bootstrap and retire this documentary renderer; no parallel native maintenance.",
+    "edge_adjudication": "Strategic edges identify scoped hypotheses, comparisons, enabling conditions, discovery opportunities or normative obligations, not a causal DAG. Navigation source keys are endpoint evidence routes, not proof of the edge. No transitive causal inference, grade transfer, universal necessity or automatic dispatch. Actual world/authority/material prerequisites remain binding at their precise operation. Qualify only the edge implicated by an actual return; retain legitimate null, competing paths, source/consumer/version, evidence grade, dissent and alternatives. Do not require all 31 edge investigations before construction."
   },
   "holds": [
     "HQ_CURRENTNESS_HOLD: complete external-worker sessions, leases, current full task/authority reconciliation and protected receiving not established; competent PROGRAMMA owner reconcile matching pair.",
@@ -2757,7 +3098,7 @@
     ],
     "task_candidate": "75581fa9e2c8576d1ca9a7a9a18759ea840d82e8"
   },
-  "predecessor_strategy_commit": "f69d965fdf0631572080354b280ac82059123eb1",
+  "predecessor_strategy_commit": "b532245397ef0b7c5270dc489ff81d515c241b9c",
   "cross_cutting": {
     "families": "RUH §13.2 B: body; material objects/resources/products; activity/acquired means; place/time/duration; particular Others/networks; self/powers/history; signs/knowledge/truth/culture; authority/norms/power/position; collective/belonging/habitus; possible world/desire/sacred/Horizon; relations to relations. Overlapping, not stores.",
     "imperatives": "RUH §13.2 H: deep organization; appropriation/positive life; sensuous-aesthetic-spiritual-erotic confluence; acquired contradiction-holding; particularity/collective power; historical semantic economy/independent Other. Apply throughout, no late-stage deferral.",
@@ -2823,9 +3164,10 @@
         "R42 entry versus R45 STATUS; selected package not established.",
         "First actions lacked productive conditional fallback.",
         "Multiple historical entrances and human/product obligations needed explicit strategy links.",
-        "No dedicated source/view/launch court in observed workflow."
+        "No dedicated source/view/launch court in observed workflow.",
+        "All 31 strategic edges now distinguish the kind of relation, scoped support conditions, rivals or limits, and source-navigation routes; none is promoted to an executed causal relation or a hard dependency."
       ],
-      "conservation": "All prior movement intents/construction, strategic relations, historical native anchors and C90 tree pins conserved; new relevance and alternatives are proposed."
+      "conservation": "All prior movement intents/construction, strategic relation endpoints/types/rationales/grades, historical native anchors and C90 tree pins conserved. Ten R2 full evergreen bodies inverse-conserved through four bounded R3 replacements each; new relevance and alternatives remain proposed."
     }
   }
 }

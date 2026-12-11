@@ -1,4 +1,4 @@
-# RŪḤ fleet — fresh successor prompts · 2026-12-11-R3-AUTHOR_OPERATIONAL_AUDIT
+# RŪḤ fleet — fresh successor prompts · 2026-12-11-R3.1-AUTHOR_RELATION_AUDIT
 
 Generated from RUH_ROADMAP.json. Candidate preparation, not dispatch. One successor chat per role; establish noncolliding custody with its own predecessor. Host/model/effort and grants principal-selected. Prior account allocation is a launch plan, not verified session state. Full evergreen is substantive commission. No new scope, paid call, source/human authority, protected write or FACSEAMILE interruption. Full MCR-C/00D when actually required.
 
