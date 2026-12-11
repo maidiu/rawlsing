@@ -4661,5 +4661,55 @@
     ],
     "mandatory": "At accession, before consequential MINE-dependent use or receiving, on publication, and at handoff verify private mirror byte parity and public locator effective pin parity, exact target custody and authority; PM owns serialized complete publication; discover additional live copies; preserve immutable history; route discrepancies with scoped HQ_CURRENTNESS_HOLD.",
     "evidence_limit": "No independent review or runtime/native/actor/scientific/protected receipt, no selection change; other-account access and automated synchronization not established; candidate paired receiving required."
+  },
+  "mine_cross_surface_currentness_20261211_r9_successor": {
+    "schema": "MINE_CROSS_SURFACE_DOCUMENTARY_CUSTODY_RECEIVING@1",
+    "as_of": "2026-12-11",
+    "grade": "USER_DIRECTED_DOCUMENTARY_AMENDMENT_AND_EXACT_CUSTODY_READBACK__NOT_PROTECTED",
+    "owner": "MINE-FIELD PM / common publication custodian",
+    "canonical_library_revision": 19,
+    "canonical_pointer_bytes": 27094,
+    "canonical_pointer_sha256": "78c58b82cc139ea6f0fc4680fd974f4da67e0b6b6dadd4483d4d976d3afcff7d",
+    "drive_mirrors": [
+      "https://drive.google.com/file/d/1JMXIfrmZ9iFu9u-8Qy8Ag1Q8P5WVxtjq/view",
+      "https://drive.google.com/file/d/16rw75nG0sG4qKbQCOuOZkldzbynbxX4X/view"
+    ],
+    "github_locator": {
+      "pr": 1451,
+      "head": "92064f2714b83395dceb1b3c55f7188372668999",
+      "url": "https://github.com/maidiu/rawlsing/blob/92064f2714b83395dceb1b3c55f7188372668999/FIELD_AUTHORITY/CODEBOOK_REHABILITATION/HARMONIZATION/MINE_LATEST.json",
+      "blob": "613f229972bd2dbf22aed295346ca893c1731458",
+      "representation": "PUBLIC_LOCATOR_NOT_PRIVATE_JSON"
+    },
+    "package": {
+      "name": "MINE_COMMON_20261211_R9.zip",
+      "bytes": 254966006,
+      "sha256": "32934fe9da97889dd93cba8f8e7e9389af71fab2f5201ba988d931251b1ec380",
+      "manifest_payloads": 88,
+      "sqlite_sha256": "cc624f32405d29df8fb0a25bdfcbbce200dd1a0596709f29a983d6a522ec93ef",
+      "ledger_sha256": "f7680233bad299b9e19e1c0be18c7e11bd0cef3b7dae550b8735333b3ca0f001",
+      "fleet_progress_sha256": "07baca0678aa788d1355d9bb2c28e55c8340d7ab434dc363a5bbfdfc80b8f22a",
+      "drive_folder": "https://drive.google.com/drive/folders/1P2WJSvHmU0AmuSleP5rH5Owc2ssgYdMu",
+      "reassembly": "https://drive.google.com/file/d/12ShQyqAgn-Cyo9zSS75B8OzQ6ae06IYv/view",
+      "reassembly_sha256": "dc0e8881fc44cfc79858c8ad3a9717c7cee29a44884bf3d6e086c69adf7638cc"
+    },
+    "prior_drive_preimages": [
+      "https://drive.google.com/file/d/12JGZKHak5m9NbfyCBr1sYBJZH_RvfRis/view",
+      "https://drive.google.com/file/d/1xReNqy-FCu1VtRlf-8PhaqCPWiHCo1G2/view"
+    ],
+    "mandatory": "At accession, before consequential MINE-dependent use or receiving, on publication, and at handoff verify private mirror byte parity and public locator effective pin parity, exact target custody and authority; PM owns serialized complete publication; discover additional live copies; preserve immutable history; route discrepancies with scoped HQ_CURRENTNESS_HOLD.",
+    "evidence_limit": "No independent review or runtime/native/actor/scientific/protected receipt, no selection change; other-account access and automated synchronization not established; candidate paired receiving required.",
+    "supersedes": "mine_cross_surface_currentness_20261211 at revision 18 only as live observation; preserve prior receipt",
+    "scope": "COMMON_WORKING_INSTRUMENT_INTEGRATION; CANDIDATE SCIENCE NOT RESELECTED; NATIVE CENSUS NOT NEW PRODUCT",
+    "documentary_regimens": {
+      "library_exact_readbacks": 17,
+      "drive_exact_readbacks": 14,
+      "drive_existing_updates": 10,
+      "drive_missing_root_protocols_restored": 4,
+      "bank_url": "https://drive.google.com/file/d/1QUDP3CsHxHfxBTinQ-hSCiNXqt7W9jN1/view",
+      "bank_sha256": "e70b738d7dda01228efe3612b49755716ccb6f066d870f1390d19ad516312fc3",
+      "frozen_snapshots_unchanged": true
+    },
+    "concurrency": "Revision 19 published by existing PM during mirror repair. Both Drive mirrors updated to exact v19 only after R9 package custody verified; no canonical selector write. No atomic cross-service CAS or other-account access verification."
   }
 }
