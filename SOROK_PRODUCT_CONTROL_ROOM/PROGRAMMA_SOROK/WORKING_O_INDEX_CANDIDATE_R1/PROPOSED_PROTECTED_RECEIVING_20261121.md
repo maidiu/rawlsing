@@ -3857,3 +3857,10 @@ Proposed matching JSON additive field `sorok_g4_pm_r003_candidate`:
   "review": "NOT_PROMOTED"
 }
 ```
+
+
+## 2026-12-11 — RŪḤ rolling horizon and complete fleet successor preparation
+
+**HQ_CURRENTNESS_HOLD / PENDING_GUIDE_INTEGRATION.** RŪḤ rolling constructional campaign and full incumbent successor launch editions prepared at the G4 candidate; 24 mutable strategic foci, 7 concrete near movements and a Git-source/derived-view bootstrap supplied to MINE-A for single-writer native receiving and continuous dual-estate upkeep; no new runtime, dispatch, paid call, science/actor/human authority or protected promotion. Full native incorporation, independent review, actual worker/lease and paired receiving held; FACSEAMILE separate.
+
+Source: [FLEET_EVERGREENS/00_START_HERE.md](FLEET_EVERGREENS/00_START_HERE.md), [machine strategy](FLEET_EVERGREENS/RUH_ROADMAP.json), [derived roadmap](FLEET_EVERGREENS/RUH_ROADMAP.md), [all ten launch prompts](FLEET_EVERGREENS/NEW_CHAT_PROMPTS.md). Exact predecessor `0d9b0d296ec49daa8dc72648313699c7b8788d1a`, PRE-MAIN `a75b49ea80fbcd4c50654b982efce18009090687`, protected pair blobs unchanged at `a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af`. No protected lease. Matching proposed MD/JSON delta: [candidate receiving proposal](FLEET_EVERGREENS/RUH_PROGRAMMA_RECEIVING_PROPOSAL.json). MINE-A receives strategy and both native prompt editions, verifies one actual source, native query/portable package and competent receiving; B independently challenges. Do not treat candidate publication as native adoption or worker activation.

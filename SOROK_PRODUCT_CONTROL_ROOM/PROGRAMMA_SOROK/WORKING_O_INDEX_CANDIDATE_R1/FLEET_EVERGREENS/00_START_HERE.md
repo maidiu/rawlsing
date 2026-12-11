@@ -1,20 +1,31 @@
-# SOROK fleet — integrated evergreen successor editions · 2026-12-08
+# SOROK fleet — RŪḤ integrated successor editions · 2026-12-11
 
-User-authorized consolidated launch delivery within the existing G4 documentary candidate; not a new programme, authority or construction gate. These ten complete active editions internalize the NAHAG conception and concrete selected constructional spine into each incumbent role's own actual mandate. Prior Library bytes and prior mutable M1/M2 issue bodies are archived here for conservation only; exact native MINE predecessors and specialist historical evidence are pinned in their editions. The actual OATH, HOME/HOMESPEC, native MINE and owner evidence continue to govern. G4 does not mutate native MINE's writer branch; A incorporates both portable editions under sole custody. The three specialist roles remain incumbent finite qualified undertakings, not new permanent owner grants. Use actual live branches, not historical cut as current. Stop predecessor writer before successor publishes; unrelated agents continue. No automatic launch or new paid calls.
+**Principal-requested fresh-fleet preparation, published candidate, not launched.** Ten whole successor evergreens reconstructed around the rolling RŪḤ campaign. Prior exact editions remain immutable at [0d9b0d296ec49daa8dc72648313699c7b8788d1a](https://github.com/maidiu/rawlsing/blob/0d9b0d296ec49daa8dc72648313699c7b8788d1a/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/00_START_HERE.md), not additional routine reading. No new appointments, engineering grants, source/actor rights, paid calls or protected authority. Stop only the predecessor writer of the role being replaced; actual other HQ FACSEAMILE continues. Full canonical OATH applies.
 
-## Active integrated editions
+## Common strategic horizon
 
-- [HARMONIZER-A](COMMISSION_HARMONIZER_A.md) — `13a61a9999936429c488358cd1955689d5acae6f`
-- [HARMONIZER-B](COMMISSION_HARMONIZER_B.md) — `7c08616babb046003be7fbf8e386afeb32ff3f68`
-- [MULCHINEER I](COMMISSION_MULCHINEER_I.md) — `f485c7c95dc88ca411bf969e2361d78e0bce4bef`
-- [MULCHINEER II](COMMISSION_MULCHINEER_II.md) — `169d9708851120bb1827f574931492e5c2ce58d4`
-- [LIVE-GEN](COMMISSION_LIVE_GEN.md) — `b8ba3f084e9a2d9e0c38706d1998bc113b77ac35`
-- [MINE-A](PROMPT_A.md) — `37218f0e1f2509fdf047cf4c7bb866930bb6d4b0`
-- [MINE-B](PROMPT_B.md) — `4ab7b5d9e2c2057e0214b84bc13f93e896a765e9`
-- [INFERENCE ECONOMY](COMMISSION_INFERENCE_ECONOMY.md) — `2ba1684fc854aaacf23f35950bd071a69a2eb106`
-- [CONVERGENCE](COMMISSION_CONVERGENCE.md) — `2a21b4a7b136d652c525fd168e89454de4d15df5`
-- [G4-HQ](PROJECT_INSTRUCTIONS.md) — `1e36fa279117c2c1b03fbf402bf3d0bbcda2fd33`
+[Readable rolling roadmap](RUH_ROADMAP.md) · [Versionable machine source](RUH_ROADMAP.json) · [Founding bank](https://drive.google.com/file/d/1oqDe9CDdNHbBmqxNWXQ8weF2dD8aN-BM/view) · [RŪḤ conception](https://drive.google.com/file/d/1NMxhDqq7wPvz7en0VV9nj63s3EnAMtH0/view) · [NAHAG programme](https://github.com/maidiu/rawlsing/blob/9a3cc6fadd702c6bb32a80f98b279c224c3ec83c/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json). Bootstrap source only until MINE-A's actual native incorporation; the one live strategy locator then belongs in [MINE START_HERE](https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md) / STATUS. No duplicate editable strategy. GitHub records are authoritative within custody; SQLite materialization derived. A owns both native functional and strategy maintenance after receiving. B independently challenges; HARMONIZER A/B continuously enrich future construction. Existing owner branches remain untouched by this publication.
 
-## Account allocation
+## Full rewritten launch editions
 
-Current account: MINE-A, HARMONIZER-A/B, MULCHINEER I/II, LIVE-GEN and HQ. Other account: MINE-B, CONVERGENCE, INFERENCE ECONOMY. GitHub-first; no assumption of access across accounts. See NEW_CHAT_PROMPTS.md for individual copy/paste launch messages. These files are the consolidated successor instructions; historical predecessor files are not another active reading layer.
+- [HARMONIZER-A](COMMISSION_HARMONIZER_A.md) — Forward constructive synthesis. Exact predecessor blob `13a61a9999936429c488358cd1955689d5acae6f`.
+- [HARMONIZER-B](COMMISSION_HARMONIZER_B.md) — Backward constitutive synthesis. Exact predecessor blob `7c08616babb046003be7fbf8e386afeb32ff3f68`.
+- [MULCHINEER I](COMMISSION_MULCHINEER_I.md) — Historically generative psychology. Exact predecessor blob `f485c7c95dc88ca411bf969e2361d78e0bce4bef`.
+- [MULCHINEER II](COMMISSION_MULCHINEER_II.md) — Independent material, relational and cultural reproduction. Exact predecessor blob `169d9708851120bb1827f574931492e5c2ce58d4`.
+- [LIVE-GEN](COMMISSION_LIVE_GEN.md) — Actual historically generative operation. Exact predecessor blob `b8ba3f084e9a2d9e0c38706d1998bc113b77ac35`.
+- [MINE-A](PROMPT_A.md) — Common constructive realization and strategic synthesis. Exact predecessor blob `37218f0e1f2509fdf047cf4c7bb866930bb6d4b0`.
+- [MINE-B](PROMPT_B.md) — Independent causal and strategic investigation. Exact predecessor blob `4ab7b5d9e2c2057e0214b84bc13f93e896a765e9`.
+- [INFERENCE ECONOMY](COMMISSION_INFERENCE_ECONOMY.md) — Historically produced economical intelligence. Exact predecessor blob `2ba1684fc854aaacf23f35950bd071a69a2eb106`.
+- [CONVERGENCE](COMMISSION_CONVERGENCE.md) — Actual contemporary integrated organism. Exact predecessor blob `2a21b4a7b136d652c525fd168e89454de4d15df5`.
+- [G4-HQ](PROJECT_INSTRUCTIONS.md) — Whole-organism correspondence and strategic stewardship. Exact predecessor blob `1e36fa279117c2c1b03fbf402bf3d0bbcda2fd33`.
+
+[All ten copy-paste prompts](NEW_CHAT_PROMPTS.md). Current account: MINE-A, HARMONIZER-A/B, MULCHINEER I/II, LIVE-GEN and G4-HQ. Other account: MINE-B, CONVERGENCE, IE. No assumed cross-account Drive access. GitHub-first operational strategy; raw private source bytes and archives not copied.
+
+## Current holds and native receiving
+
+- HQ_CURRENTNESS_HOLD: complete external-worker sessions, leases, current full task/authority reconciliation and protected receiving not established; competent PROGRAMMA owner reconcile matching pair.
+- NATIVE_STRATEGY_RECEIVING_HELD: MINE-A must authenticate live package, resolve actual native version bindings, choose smallest compatible source representation and materialize/read back; no native SQLite write in G4 publication.
+- INDEPENDENT_REVIEW_HELD: no MINE-B review of new roadmap projection or candidate evergreens yet.
+- FACSEAMILE_RECEIVING_CONTINUES: other HQ's R03 proposals not enacted, no experiment interruption; receive later exact findings through existing route.
+
+Source disposition: predecessor common technical paragraphs retained exactly, role-specific standing work reordered with newly written strategic responsibility at principal position and consolidated receipt/continuation. No loss claimed beyond explicit textual comparison; independent cold-use, authority and native receiving remain open.
