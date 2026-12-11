@@ -1,8 +1,8 @@
-# SOROK fleet — RŪḤ integrated successor editions · 2026-12-11
+# SOROK fleet — RŪḤ integrated successor editions · 2026-12-11 · R2 author audit
 
 **Principal-requested fresh-fleet preparation, published candidate, not launched.** Ten whole successor evergreens reconstructed around the rolling RŪḤ campaign. Prior exact editions remain immutable at [0d9b0d296ec49daa8dc72648313699c7b8788d1a](https://github.com/maidiu/rawlsing/blob/0d9b0d296ec49daa8dc72648313699c7b8788d1a/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/00_START_HERE.md), not additional routine reading. No new appointments, engineering grants, source/actor rights, paid calls or protected authority. Stop only the predecessor writer of the role being replaced; actual other HQ FACSEAMILE continues. Full canonical OATH applies.
 
-## Common strategic horizon
+## Common strategic horizon — audited R2
 
 [Readable rolling roadmap](RUH_ROADMAP.md) · [Versionable machine source](RUH_ROADMAP.json) · [Founding bank](https://drive.google.com/file/d/1oqDe9CDdNHbBmqxNWXQ8weF2dD8aN-BM/view) · [RŪḤ conception](https://drive.google.com/file/d/1NMxhDqq7wPvz7en0VV9nj63s3EnAMtH0/view) · [NAHAG programme](https://github.com/maidiu/rawlsing/blob/9a3cc6fadd702c6bb32a80f98b279c224c3ec83c/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/CIC_PARTITIONS/refinement_rounds/CIC-NAHAG-INTERCONSTITUTIVE-PROGRAMME-20261208.json). Bootstrap source only until MINE-A's actual native incorporation; the one live strategy locator then belongs in [MINE START_HERE](https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md) / STATUS. No duplicate editable strategy. GitHub records are authoritative within custody; SQLite materialization derived. A owns both native functional and strategy maintenance after receiving. B independently challenges; HARMONIZER A/B continuously enrich future construction. Existing owner branches remain untouched by this publication.
 
@@ -29,3 +29,7 @@
 - FACSEAMILE_RECEIVING_CONTINUES: other HQ's R03 proposals not enacted, no experiment interruption; receive later exact findings through existing route.
 
 Source disposition: predecessor common technical paragraphs retained exactly, role-specific standing work reordered with newly written strategic responsibility at principal position and consolidated receipt/continuation. No loss claimed beyond explicit textual comparison; independent cold-use, authority and native receiving remain open.
+
+## R2 author-review disposition
+
+All 24 movements now have distinct source-pinned investigation directions; 31 conditional hypotheses, 47 historical decision-anchor occurrences, two unresolved hint occurrences. Immutable C90 path/blob pins do not prove execution; actual native bindings held to MINE-A/B. R45 selected carrier hosted PASS is distinct from fresh native materialization FAIL. Public repository, no private transport claim; prior candidate source conserved. Read the live strategy locator, not a previously pinned bootstrap after native adoption. Author review is not independent qualification.
