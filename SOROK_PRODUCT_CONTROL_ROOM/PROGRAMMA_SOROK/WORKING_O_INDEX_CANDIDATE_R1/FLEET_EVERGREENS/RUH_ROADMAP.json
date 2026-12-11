@@ -1,6 +1,6 @@
 {
   "schema": "RUH_STRATEGY_INTERCHANGE@1",
-  "revision": "2026-12-11-R2-AUTHOR_AUDIT",
+  "revision": "2026-12-11-R3-AUTHOR_OPERATIONAL_AUDIT",
   "record_kind": "BOOTSTRAP_DOCUMENTARY_CANDIDATE__NOT_NATIVE_MINE_INCORPORATION",
   "governance": {
     "source_owner": "G4 candidate publication of principal-requested successor strategy; transfer to MINE-A sole common native writer after actual receiving",
@@ -8,7 +8,19 @@
     "editing": "Only one canonical editable strategy source at a time. Before adoption this exact Git candidate is bootstrap; after A adopts, freeze it and point to actual native strategy via MINE START_HERE/STATUS. Do not maintain two mutable copies.",
     "source_of_actual_truth": "Existing native MINE SPEC/REALIZATION/CORRESPONDENCE/TRANSFORMATION, HOME/HOMESPEC, CIC and competent owner evidence. Strategy only references actual versions; no duplicated grades, task authority or completion.",
     "no_new_authority": true,
-    "activation": "User-selected succession within existing grants; no actual dispatch, spend, protected write, or interference with FACSEAMILE."
+    "activation": "User-selected succession within existing grants; no actual dispatch, spend, protected write, or interference with FACSEAMILE.",
+    "locator_protocol": {
+      "rule": "Resolve live #1452 source, STATUS, CURRENT_FRONTIER_A and START_HERE as navigation. Distinguish source candidate, actual strategy adoption, authenticated package and competent selection.",
+      "observed_disagreement": "At 94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6 START_HERE opens R42 while STATUS identifies R45. Navigation lag, not proof either package is selected.",
+      "adoption_receipt": "A publishes exact bootstrap commit/blob, actual native locator/revision, competent receiving, query scope and unbound routes; package selection separately qualified. Hold contradictory locators; continue eligible work. Freeze bootstrap only on actual adoption; no dual writer."
+    },
+    "bootstrap_location": {
+      "source": "https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving-reconciliation-20261123-r2/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/RUH_ROADMAP.json",
+      "view": "https://github.com/maidiu/rawlsing/blob/agent/sorok-o-index-functional-receiving-reconciliation-20261123-r2/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/RUH_ROADMAP.md",
+      "mine_entry": "https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md",
+      "mine_status": "https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json",
+      "mine_frontier": "https://github.com/maidiu/rawlsing/blob/agent/neighbor-mine-relational-infrastructure-20261201-r1/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/CURRENT_FRONTIER_A.md"
+    }
   },
   "method": {
     "backward": "What would have to be true of the organism for the most developed conception of RŪḤ to become realizable?",
@@ -136,6 +148,21 @@
       "url": "https://github.com/maidiu/rawlsing/blob/94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/neighbor_mine_org.py",
       "blob": "b1274fe90a488671a6ebda6d178fa1f88b957e0f",
       "scope": "Actual org_object/org_version/org_head/org_participant contract, fit of strategy not yet demonstrated."
+    },
+    "mine_status": {
+      "url": "https://github.com/maidiu/rawlsing/blob/94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/STATUS.json",
+      "blob": "000bfa85f049d3dec0a23486ac06f772d0570454",
+      "scope": "R45 candidate status; selection and native strategy adoption distinct."
+    },
+    "mine_start": {
+      "url": "https://github.com/maidiu/rawlsing/blob/94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md",
+      "blob": "77c6d05698f8f7a192718b0f7a0449ab1c17128f",
+      "scope": "Same-cut entry opens R42 despite R45 STATUS. Navigation discrepancy; no selection inference."
+    },
+    "program_map": {
+      "url": "https://github.com/maidiu/rawlsing/blob/865b5b01e1a27e99020cf2bb389af8cd4c874b57/SOROK_PRODUCT_CONTROL_ROOM/05_PROGRAM_MAP.md",
+      "blob": "2a0a3a42d66f566f92d5c333fbbea4a5adb383b2",
+      "scope": "Original product questions, not new commissions or current grades."
     }
   },
   "nahag_scopes": [
@@ -166,10 +193,10 @@
         "MINE-B",
         "HARMONIZER-A",
         "HARMONIZER-B",
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "LIVE-GEN",
-        "IE"
+        "INFERENCE ECONOMY"
       ],
       "source_keys": [
         "mine",
@@ -224,9 +251,9 @@
       "eligible_owner_roles": [
         "LIVE-GEN",
         "CONVERGENCE",
-        "M1",
-        "M2",
-        "IE"
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "INFERENCE ECONOMY"
       ],
       "source_keys": [
         "fh2",
@@ -287,8 +314,8 @@
       "title": "Ordinary formation",
       "construction": "Existing NAHAG ordinary_life_to_psychic_formation. `ordinary_life.py` period/allocation/body/participation, `historical_social_reproduction.py`, `routine_sources.py`, `psychic_genesis`, `historical_self_organization.py`, development admission, constitution reader, independent parent bridge. Native routes HISTORICAL_CONSTITUTION:genesis, MINE_B29:ordinary_intervals_distinct_processes, ORDINARY_SCOPE:care, MINE_B29:independent_life_absence_and_temporal_window. Reuse actual period receipt and developmental path, not habituation engine. Qualify actor/root/interval, participation vs opportunity, accessible modalities, coactor-specific context, repetition denominator/order, variation and unknown remainder. Actual recurrent coactivity and independently variable caregiver response may produce different familiarity, expectation, manner, orientation or no formation. No fabricated episode or automatic exposure→experience, fixed repetition threshold or adult concepts. Contrast responsive participation, directed participation and variable/solitary participation without installing outcomes. Later materially different occasion tests actual transfer vs original cue. Opens 04 by furnishing historically acquired organization. M1/M2/HARMONIZER concentrate; MINE identifies current source routes and B compares causal alternatives. Preserve H02/H10 and H196 adverse; independent time/body constraints not assumed.",
       "eligible_owner_roles": [
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "HARMONIZER-A",
         "HARMONIZER-B",
         "MINE-A",
@@ -394,10 +421,10 @@
       "eligible_owner_roles": [
         "HARMONIZER-A",
         "HARMONIZER-B",
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "LIVE-GEN",
-        "IE"
+        "INFERENCE ECONOMY"
       ],
       "source_keys": [
         "nahag",
@@ -481,8 +508,8 @@
       "title": "Relations produce relations",
       "construction": "Existing historically_productive_associative_field. `relational_metabolism.py`, `historical_formation.py`, `historical_self_organization.py`, `psychodynamics.py`, compose, experience/genesis and native development. Routes RELATIONAL_POWERS:organization, MINE_B24:relation_object_higher_order, MINE_B41:contextual_partition_and_higher_order_relations, MINE_B41:indirect_efficacy_and_source_qualification, MINE_B35:retrospective_valuation_and_historical_expression, B18:affect and HISTORICAL_CONSTITUTION:contradiction. Sparse actual configuration provenance (direct/reached/inhibited refs, motif/path, event/context, actual signs and activity, before/after). Coactivation trace ≠ admitted edge. Reuse typed relation/motif revision and valid prefix; attenuation, context split, scope, no formation, source-severance/restore, competing currents and later actual effect. A-G18 bounded revaluation precedent; compare later actual recognition and material control, activity's significance with/without Other, change relation's function while conserving other histories, then test later consumer and further revision. Deep relation constitutes other powers, not frequency/intensity/degree. No O(n²) clique, new graph, universal score or global Hebbian law. Opens 06 via richer configuration. M1 and harmonizers, M2 actual independent conditions, MINE-A exact version, B independent scrutiny.",
       "eligible_owner_roles": [
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "HARMONIZER-A",
         "HARMONIZER-B",
         "MINE-A",
@@ -612,8 +639,8 @@
       "title": "Positive determination",
       "construction": "Existing positive_determination_and_recursive_afterlife. Eligibility, recruitment, actual determination, attempted/selected/performed and settled consequences distinct. `constitution.py`, `psychodynamics.py`, existing actor_attempt semantic task and settlement. POD21/POD83/R45 bounded capital; avoid treating generic priority tie-break as historical causation. Same acquired capacity and objective circumstance, differently acquired relation; test actual choice, joint/third activity or null while opposed investments remain. Actual independent obstruction may yield different historically qualified afterlife without fabricating employer motive or wage. Distinguish authored alternatives vs new actor-generable ends/methods. No sovereign chooser, global scalar, compulsory contradiction resolution or moral conclusion. Native controls plus separate genuine live invocation; do not grant model world sovereignty. Opens 07 via actual products of activity.",
       "eligible_owner_roles": [
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "LIVE-GEN",
         "CONVERGENCE",
         "HARMONIZER-B"
@@ -692,10 +719,10 @@
       "title": "Historically productive afterlife",
       "construction": "Actual activity/independent consequence → personally received own or Other event → optional formation/revision → standing/access/indirect efficacy → later actual recruitment/activity. Tip can be productive through private symbolic comparison, self-languaging, imaginative activity and expression; no automatic external enactment. Independent Others continue, not mirrors. Use B18:private, B19:memory, HISTORICAL_CONSTITUTION:conscious/contradiction, GENERATIVE:private_operation_and_later_actual_behavior, existing memory/access, self-organization and development. HB189 exemplifies reverse reciprocal afterlife, not universal proof. Actual source lineage, cold reopen, no-formation, actual withdrawal/absence, materially changed later context and valid prefix. Distinguish opaque actor, analyst construction and outward expression. Iterative circuit without researcher hand-editing later states. Opens 08: sustained production of a historically particular way of living. Across 01–07 sustainable_generative_projection (IE/LIVE-GEN/CONVERGENCE) retains source refs, rare/dormant/opposed history, qualified selection/expansion, logical perspective separation, native requalification, acquired means instead of repeated reconstruction; measure real calls/tokens/cost/quality separately from transport bytes. No new spend or bypass.",
       "eligible_owner_roles": [
-        "M1",
-        "M2",
+        "MULCHINEER I",
+        "MULCHINEER II",
         "LIVE-GEN",
-        "IE",
+        "INFERENCE ECONOMY",
         "CONVERGENCE",
         "HARMONIZER-A",
         "HARMONIZER-B"
@@ -858,7 +885,14 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "HARMONIZER-A",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-09",
@@ -941,7 +975,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "HARMONIZER-B",
+        "MINE-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-10",
@@ -1006,7 +1046,14 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "LIVE-GEN",
+        "INFERENCE ECONOMY",
+        "HARMONIZER-A"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-11",
@@ -1083,7 +1130,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "LIVE-GEN",
+        "INFERENCE ECONOMY"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-12",
@@ -1151,7 +1204,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "HARMONIZER-B",
+        "MINE-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-13",
@@ -1225,7 +1284,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "CONVERGENCE"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-14",
@@ -1299,7 +1364,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER II",
+        "MULCHINEER I",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-15",
@@ -1367,7 +1438,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER II",
+        "HARMONIZER-A",
+        "CONVERGENCE"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-16",
@@ -1422,7 +1499,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "HARMONIZER-A",
+        "MINE-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-17",
@@ -1477,7 +1560,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "LIVE-GEN",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-18",
@@ -1538,7 +1627,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-19",
@@ -1599,7 +1694,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-20",
@@ -1669,7 +1770,15 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER I",
+        "MULCHINEER II",
+        "LIVE-GEN",
+        "HARMONIZER-A",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-21",
@@ -1730,7 +1839,13 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "MULCHINEER II",
+        "CONVERGENCE",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-22",
@@ -1806,7 +1921,15 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "CONVERGENCE",
+        "LIVE-GEN",
+        "INFERENCE ECONOMY",
+        "MULCHINEER I",
+        "MULCHINEER II"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-23",
@@ -1856,7 +1979,15 @@
       "native_route_hints": [],
       "native_decision_anchors": [],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "G4-HQ",
+        "HARMONIZER-B",
+        "MINE-A",
+        "MINE-B",
+        "CONVERGENCE"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     },
     {
       "id": "RUH-24",
@@ -1926,7 +2057,15 @@
         }
       ],
       "unresolved_navigation_hints": [],
-      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING"
+      "native_binding_state": "CURRENT_NATIVE_VERSION_UNBOUND__MINE_A_RECEIVING",
+      "research_role_hints": [
+        "CONVERGENCE",
+        "INFERENCE ECONOMY",
+        "G4-HQ",
+        "HARMONIZER-A",
+        "HARMONIZER-B"
+      ],
+      "research_role_scope": "PROSPECTIVE_RESEARCH_RELEVANCE_ONLY__EXISTING_GRANT_REQUIRED"
     }
   ],
   "strategic_relations": [
@@ -2256,61 +2395,166 @@
         "role": "CONVERGENCE",
         "movement": "RUH-01",
         "operation": "Compare exact current cut with R45 eight-file composition and POD83 overlapping changes; choose compatible join, actual consumer and regression scope.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "convergence",
+          "mine",
+          "pod83",
+          "cic162"
+        ],
+        "product": "Compatible delta with actual shared consumer, execution scope and retained adverse, or exact incompatible overlap.",
+        "if_supported": "Receive next compatible owner delta and expose continuing use.",
+        "if_adverse": "Isolate conflicting writer/reader or actual regression; route owner correction.",
+        "if_held": "Prepare exact compatible source proposal; no competing runtime."
       },
       {
         "role": "LIVE-GEN",
         "movement": "RUH-02",
         "operation": "Resolve existing FH2 runner/authority; native parent-world cycles and cold next-task evidence or exact blocked predicate.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "fh2",
+          "convergence",
+          "ie"
+        ],
+        "product": "Actual qualified native transition and next packet from committed state, or exact blocked predicate.",
+        "if_supported": "Continue authorized FH2 segment and examine ordinary formation/novelty.",
+        "if_adverse": "Separate proposal, admission and later efficacy; route exact failed seam.",
+        "if_held": "Inspect native packet/runner boundary, replay only as replay; no new spend."
       },
       {
         "role": "MINE-A",
         "movement": "RUH-01",
         "operation": "Authenticate current package and native schema; one useful bidirectional movement/native query on disposable candidate, while actual receiving continues.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "mine",
+          "mine_contract",
+          "mine_status",
+          "mine_start",
+          "r45_transport",
+          "r45_materialization",
+          "mine_org"
+        ],
+        "product": "Reconcile source/candidate/package and demonstrate one useful bidirectional query or precise binding hold; ordinary receiving continues.",
+        "if_supported": "Publish actual native strategy locator with separate package grade; extend near bindings.",
+        "if_adverse": "Distinguish selected transport PASS from materialization FAIL; isolate cause or route to B; correct R42 navigation.",
+        "if_held": "Continue authenticated native receiving; bootstrap remains candidate; no duplicate DB."
       },
       {
         "role": "MINE-B",
         "movement": "RUH-01",
         "operation": "Independently distinguish R45 successful selected transport from failed fresh materialization; investigate exact cause and causal alternatives.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "mine",
+          "mine_contract",
+          "r45_transport",
+          "r45_materialization",
+          "mine_org"
+        ],
+        "product": "Independent materialization or strategy-binding finding, falsifier or exact unknown.",
+        "if_supported": "Cold-test A's query and strategic effect at actual cut.",
+        "if_adverse": "Return exact causal/version/portability conflict and alternative.",
+        "if_held": "Continue independent source-level causal investigation; no common write or wait."
       },
       {
         "role": "HARMONIZER-A",
         "movement": "RUH-03",
         "operation": "Find one actual shared composition releasing next ordinary-formation/correspondence/afterlife operation; compare current consumers.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "nahag",
+          "mine",
+          "convergence",
+          "cic162"
+        ],
+        "product": "One reusable causal joint, actual producer/reader, residual and useful operation for incumbent builder.",
+        "if_supported": "Trace downstream opportunity and another domain's contingent continuation.",
+        "if_adverse": "Separate material obstruction, missing psychogenesis and alternate compatible joint.",
+        "if_held": "Investigate another compound route; later powers may unlock earlier work."
       },
       {
         "role": "HARMONIZER-B",
         "movement": "RUH-05",
         "operation": "Backcast cross-context relation-refunction from intended deep organization; identify real necessary joins and alternate routes.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "conception",
+          "nahag",
+          "mine",
+          "home_co",
+          "home_neighbor"
+        ],
+        "product": "One necessary-versus-contingent causal distinction, later discriminant and alternative path.",
+        "if_supported": "Anticipate changed relation organizing other powers across contexts/entrances.",
+        "if_adverse": "Expose invalid assumption or architectural foreclosure; offer competing route.",
+        "if_held": "Backcast a neglected HOME demand and locate actual capital."
       },
       {
-        "role": "M1",
+        "role": "MULCHINEER I",
         "movement": "RUH-05",
         "operation": "Resolve related-self durable basis and project-free actual-use residuals; compare POD83/C90 overlap; select eligible shared consumer-rich extension.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "m1",
+          "pod83",
+          "mine",
+          "nahag"
+        ],
+        "product": "Qualified actor-local transformation and later consumer or lawful nonformation; prior standing preserved.",
+        "if_supported": "Follow actual product through later determination/afterlife.",
+        "if_adverse": "Trace exact receipt, relation or determination gap; route independent conditions separately.",
+        "if_held": "Continue eligible POD/formation residual on #1459; no wholesale overlap replacement."
       },
       {
-        "role": "M2",
+        "role": "MULCHINEER II",
         "movement": "RUH-03",
         "operation": "Trace H196 fatigue-refused singing to actual REST/recovery receipt, interval and reserve; no forced performance.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "m2",
+          "cic162",
+          "hb189",
+          "nahag"
+        ],
+        "product": "Trace actual recovery/reserve and eligibility in H196 or exact remaining cause; lawful refusal survives.",
+        "if_supported": "Exercise further independent material/cultural conditions; supply M1 actual facts.",
+        "if_adverse": "Distinguish depletion, blocked opportunity and invalid reader; no copied H10 or forced SING.",
+        "if_held": "Continue eligible independent care/material/social/cultural reproduction on #1460."
       },
       {
-        "role": "IE",
+        "role": "INFERENCE ECONOMY",
         "movement": "RUH-02",
         "operation": "Check actual FH2 native projection, source/actor/packet conditions and authorized relay or precise hold.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "ie",
+          "fh2",
+          "nahag",
+          "mine"
+        ],
+        "product": "Matched packet/source/consumer evidence; semantic and economic measures distinct, or exact runner/grant hold.",
+        "if_supported": "Compare acquired-means reuse and selective expansion across continuing packets.",
+        "if_adverse": "Locate lost qualification or re-inference; conserve rich history and measured scope.",
+        "if_held": "Continue authorized native handoff/transport residual, no spend or false live replay."
       },
       {
         "role": "G4-HQ",
         "movement": "RUH-01",
         "operation": "Verify native strategy receiving and HOME-local reciprocal synthesis; paired proposed progress, no owner or FACSEAMILE usurpation.",
-        "grade": "PROPOSED__EXISTING_SCOPE_ONLY"
+        "grade": "PROPOSED__EXISTING_SCOPE_ONLY",
+        "sources": [
+          "mine_status",
+          "mine_start",
+          "home_co",
+          "home_neighbor",
+          "program_map"
+        ],
+        "product": "Exact owner discrepancy, relevant HOME-local synthesis and matching proposed pair, or scoped hold.",
+        "if_supported": "Verify actual adoption and builder use; follow neglected obligation.",
+        "if_adverse": "Route precise correction and preserve dissent; no engineering commission.",
+        "if_held": "Continue qualified documentary receiving; protected pair unchanged."
       }
     ]
   },
@@ -2321,7 +2565,13 @@
       "level": "I3+",
       "scope": "Incumbent constructive research / detached qualified investigation, no common writer",
       "inbox": "1461",
-      "mission": "From actual productive capital discover multiple next movements and reciprocal gains. Use current exact R45/C90, M1/M2 and LIVE-GEN returns; supply MINE-A exact affected routes, actual dependencies and contingent branches. Make next builders' movement actionable before they exhaust their present one."
+      "mission": "From actual productive capital discover multiple next movements and reciprocal gains. Use current exact R45/C90, M1/M2 and LIVE-GEN returns; supply MINE-A exact affected routes, actual dependencies and contingent branches. Make next builders' movement actionable before they exhaust their present one.",
+      "evergreen_file": "COMMISSION_HARMONIZER_A.md",
+      "return_channels": [
+        "1461",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "HARMONIZER-B",
@@ -2329,7 +2579,13 @@
       "level": "I3+",
       "scope": "Incumbent independent constructive research / detached qualified investigation",
       "inbox": "1461",
-      "mission": "Work backward from intended RŪḤ powers to actual necessary conditions, alternative sequences, and discriminating tests. Sharpen 03–07 and intermediate horizon; challenge apparent prerequisites and expose neglected life without demanding a new engine or universal gate. Preserve independent divergence and route to MINE-A."
+      "mission": "Work backward from intended RŪḤ powers to actual necessary conditions, alternative sequences, and discriminating tests. Sharpen 03–07 and intermediate horizon; challenge apparent prerequisites and expose neglected life without demanding a new engine or universal gate. Preserve independent divergence and route to MINE-A.",
+      "evergreen_file": "COMMISSION_HARMONIZER_B.md",
+      "return_channels": [
+        "1461",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "MULCHINEER I",
@@ -2337,7 +2593,15 @@
       "level": "I3+",
       "scope": "Incumbent H01 actor-local engineering #1459; no expanded rights",
       "inbox": "1459",
-      "mission": "Build the actor-local powers of the next productive living circuit. Continue existing pending POD/formation work; use FH2 discoveries and 03–07 to generalize actual ordinary receipt, open correspondence, relation revision, positive determination and recursive afterlife. Source-specific related-self and project-free residuals, actual later consumer; do not script Nadia."
+      "mission": "Build the actor-local powers of the next productive living circuit. Continue existing pending POD/formation work; use FH2 discoveries and 03–07 to generalize actual ordinary receipt, open correspondence, relation revision, positive determination and recursive afterlife. Source-specific related-self and project-free residuals, actual later consumer; do not script Nadia.",
+      "evergreen_file": "COMMISSION_MULCHINEER_I.md",
+      "return_channels": [
+        "1457",
+        "1459",
+        "1461",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "MULCHINEER II",
@@ -2345,7 +2609,15 @@
       "level": "I3+",
       "scope": "Incumbent H01 independent world/continuity engineering #1460; no expanded rights",
       "inbox": "1460",
-      "mission": "Build DUNYĀ as productive independent material of RŪḤ. Prioritize actual care, bodily feasibility, work/time/rest, independent Other, ordinary coactivity and conditions of new exercise. Trace H196 exact recovery/eligibility without copying H10 or forcing SING; continue plural culturally productive lives and M1 interface."
+      "mission": "Build DUNYĀ as productive independent material of RŪḤ. Prioritize actual care, bodily feasibility, work/time/rest, independent Other, ordinary coactivity and conditions of new exercise. Trace H196 exact recovery/eligibility without copying H10 or forcing SING; continue plural culturally productive lives and M1 interface.",
+      "evergreen_file": "COMMISSION_MULCHINEER_II.md",
+      "return_channels": [
+        "1458",
+        "1460",
+        "1461",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "LIVE-GEN",
@@ -2353,7 +2625,14 @@
       "level": "I3+",
       "scope": "Incumbent finite qualified generative investigation #1442; authorized provider boundary only",
       "inbox": "1442",
-      "mission": "Continue FH2 exactly within its existing authorized scope, actual native ledger rather than prose. Compare actual incumbent proposal/qualification with independently generated open candidate organization; expose representation/admission/consumer gaps and relay actual discovery to MINE/HARMONIZER and owners. No duplicated lab, no paid call or replay mislabeled live."
+      "mission": "Continue FH2 exactly within its existing authorized scope, actual native ledger rather than prose. Compare actual incumbent proposal/qualification with independently generated open candidate organization; expose representation/admission/consumer gaps and relay actual discovery to MINE/HARMONIZER and owners. No duplicated lab, no paid call or replay mislabeled live.",
+      "evergreen_file": "COMMISSION_LIVE_GEN.md",
+      "return_channels": [
+        "1442",
+        "1461",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "MINE-A",
@@ -2361,7 +2640,12 @@
       "level": "I3+",
       "scope": "Existing sole common documentary writer #1452; no organism engineering",
       "inbox": "1452",
-      "mission": "Receive and maintain both actual native functional estate and living strategic layer in one substantive receiving cycle. Adopt the bootstrap strategy source only after custody/compatibility checks; use existing object/version/relation machinery and package/STATUS/BUILD/FRONTIER/IMPACT/RECEIVE, no parallel database or duplicate writer. Keep NOW/NEXT builder-ready; publish exact changed native versions and corresponding strategic effect or justified NO_CHANGE. Install both full native prompt successors after guarded comparison."
+      "mission": "Receive and maintain both actual native functional estate and living strategic layer in one substantive receiving cycle. Adopt the bootstrap strategy source only after custody/compatibility checks; use existing object/version/relation machinery and package/STATUS/BUILD/FRONTIER/IMPACT/RECEIVE, no parallel database or duplicate writer. Keep NOW/NEXT builder-ready; publish exact changed native versions and corresponding strategic effect or justified NO_CHANGE. Install both full native prompt successors after guarded comparison.",
+      "evergreen_file": "PROMPT_A.md",
+      "return_channels": [
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     },
     {
       "role": "MINE-B",
@@ -2369,7 +2653,13 @@
       "level": "I3+",
       "scope": "Existing independent review-only branch and proposal lane #1452",
       "inbox": "1452",
-      "mission": "Independently interrogate causal realization, native version bindings, strategic dependencies and forecast alternatives. Challenge false unlocking, unnecessary serialization, stale plan links, concealed adverse and overlooked reuse. Preserve separate review branch; test native strategy projection once actually materialized; no common write or need to wait for A."
+      "mission": "Independently interrogate causal realization, native version bindings, strategic dependencies and forecast alternatives. Challenge false unlocking, unnecessary serialization, stale plan links, concealed adverse and overlooked reuse. Preserve separate review branch; test native strategy projection once actually materialized; no common write or need to wait for A.",
+      "evergreen_file": "PROMPT_B.md",
+      "return_channels": [
+        "1452",
+        "1461"
+      ],
+      "launch_group": "OTHER_ACCOUNT_PLAN"
     },
     {
       "role": "INFERENCE ECONOMY",
@@ -2377,7 +2667,15 @@
       "level": "I3+",
       "scope": "Incumbent finite specialist handoff engineering #1484/#1378/#1465",
       "inbox": "1484",
-      "mission": "Make every spiral operable without flattening psychological history. Actual period, roster, old/dormant/contrary sources, prospective conditional binding, native reuse and later expansion. Measure semantic quality, calls, tokens, cost, transport and actual effects separately; support FH2 and convergence without new spend or raw guard bypass."
+      "mission": "Make every spiral operable without flattening psychological history. Actual period, roster, old/dormant/contrary sources, prospective conditional binding, native reuse and later expansion. Measure semantic quality, calls, tokens, cost, transport and actual effects separately; support FH2 and convergence without new spend or raw guard bypass.",
+      "evergreen_file": "COMMISSION_INFERENCE_ECONOMY.md",
+      "return_channels": [
+        "1484",
+        "1378",
+        "1465",
+        "1452"
+      ],
+      "launch_group": "OTHER_ACCOUNT_PLAN"
     },
     {
       "role": "CONVERGENCE",
@@ -2385,7 +2683,14 @@
       "level": "I3+",
       "scope": "Incumbent finite integration/qualification #1524/#1442",
       "inbox": "1524",
-      "mission": "Realize the richest coherent joined baseline and continuously assimilate compatible capital. R45 eight-file composition, actual C90 successors, POD83 overlapping changes and H196/other adverse require exact comparison, not wholesale replacement. Furnish actual native apparatus for continuing life, without waiting for universal full green or conflating detached tests with whole person."
+      "mission": "Realize the richest coherent joined baseline and continuously assimilate compatible capital. R45 eight-file composition, actual C90 successors, POD83 overlapping changes and H196/other adverse require exact comparison, not wholesale replacement. Furnish actual native apparatus for continuing life, without waiting for universal full green or conflating detached tests with whole person.",
+      "evergreen_file": "COMMISSION_CONVERGENCE.md",
+      "return_channels": [
+        "1524",
+        "1442",
+        "1452"
+      ],
+      "launch_group": "OTHER_ACCOUNT_PLAN"
     },
     {
       "role": "G4-HQ",
@@ -2393,7 +2698,14 @@
       "level": "I3+",
       "scope": "Existing SOROK documentary HQ #1302/SOROKUDA; no engineering or protected receiving",
       "inbox": "1302",
-      "mission": "Conserve RŪḤ and NAHAG, actual whole-organism correspondence, competent HOME/HOMESPEC and PROGRAMMA receiving. Oversee strategic adequacy, major holds/neglected life and reciprocity; MINE-A owns common strategic/native synthesis, not HQ's parallel planning ledger. Keep FACSEAMILE other HQ independent; receive actual later discoveries without interrupting it or treating proposals as enacted."
+      "mission": "Conserve RŪḤ and NAHAG, actual whole-organism correspondence, competent HOME/HOMESPEC and PROGRAMMA receiving. Oversee strategic adequacy, major holds/neglected life and reciprocity; MINE-A owns common strategic/native synthesis, not HQ's parallel planning ledger. Keep FACSEAMILE other HQ independent; receive actual later discoveries without interrupting it or treating proposals as enacted.",
+      "evergreen_file": "PROJECT_INSTRUCTIONS.md",
+      "return_channels": [
+        "1302",
+        "1333",
+        "1452"
+      ],
+      "launch_group": "CURRENT_ACCOUNT_PLAN"
     }
   ],
   "update_contract": {
@@ -2422,14 +2734,17 @@
     "maintenance_semantics": "One receiving envelope can change native state, strategy, both, or neither. Separate versions and NO_CHANGE/HELD/PROPOSED. No cross-repository atomicity claim; guarded same-owner commit, readback and recoverable explicit divergence where separately published. Strategic hypothesis never changes native grade by itself.",
     "publication_boundary": "maidiu/rawlsing is PUBLIC; carrier branch is not private. Publish only payloads explicitly authorized for public release. Restricted bytes stay in authorized custody; link/hash/hold only within permitted scope. No forced public export for portability. Review existing payload scope through competent A/source owner; visibility alone does not prove a leak.",
     "minimal_interchange": "Use existing native source/version/participant contracts before adding types. Stable movement identity; scoped claims cite actual native version if verified, otherwise historical identity or unresolved hint. Preserve conditions, competing paths, cycles, dissent, falsifier and provenance. No inferred hard prerequisite or new authority. Derived Markdown and SQLite are not separate masters.",
-    "operating_rhythm": "Each active invocation or successor reads changed relevant material, chooses a substantial eligible operation, returns precise discovery or NO_CHANGE and next opportunity. No asynchronous autonomy, forced polling or HQ approval gate. A maintains single current locator; B independently challenges; HARMONIZER A/B generate alternatives."
+    "operating_rhythm": "Each active invocation or successor reads changed relevant material, chooses a substantial eligible operation, returns precise discovery or NO_CHANGE and next opportunity. No asynchronous autonomy, forced polling or HQ approval gate. A maintains single current locator; B independently challenges; HARMONIZER A/B generate alternatives.",
+    "replenishment": "At each consequential return maintain an eligible substantial operation and conditional continuation or independent fallback per affected active role. No manufactured task quota or waiting for A/B consensus. Builders use qualified exact sources within grant even when later package is held; mark stale scope. HARMONIZER A/B enrich alternative routes; A records actual effects when invoked.",
+    "rendering": "Before native adoption, use node render_ruh_bootstrap.mjs --write to derive roadmap and launch prompts from JSON, then --check --self-test. After actual native receiving freeze bootstrap and retire this documentary renderer; no parallel native maintenance."
   },
   "holds": [
     "HQ_CURRENTNESS_HOLD: complete external-worker sessions, leases, current full task/authority reconciliation and protected receiving not established; competent PROGRAMMA owner reconcile matching pair.",
     "NATIVE_STRATEGY_RECEIVING_HELD: MINE-A must authenticate live package, resolve actual native version bindings, choose smallest compatible source representation and materialize/read back; no native SQLite write in G4 publication.",
     "INDEPENDENT_REVIEW_HELD: no MINE-B review of new roadmap projection or candidate evergreens yet.",
     "FACSEAMILE_RECEIVING_CONTINUES: other HQ's R03 proposals not enacted, no experiment interruption; receive later exact findings through existing route.",
-    "R45 selected hosted transport succeeded; separate fresh materialization failed at recursive organization/B03; root cause held to MINE A/B. Public carrier source permissions require explicit verification."
+    "R45 selected hosted transport succeeded; separate fresh materialization failed at recursive organization/B03; root cause held to MINE A/B. Public carrier source permissions require explicit verification.",
+    "MINE_NAVIGATION_DIVERGENCE: same-cut R42 entry vs R45 STATUS at 94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6; A reconcile, B independently challenge; no selection or adoption inference."
   ],
   "predecessor": {
     "fleet_commit": "0d9b0d296ec49daa8dc72648313699c7b8788d1a",
@@ -2442,11 +2757,55 @@
     ],
     "task_candidate": "75581fa9e2c8576d1ca9a7a9a18759ea840d82e8"
   },
-  "predecessor_strategy_commit": "2a32d143a7b113e2df67895f2f30bd234b124cb2",
+  "predecessor_strategy_commit": "f69d965fdf0631572080354b280ac82059123eb1",
   "cross_cutting": {
     "families": "RUH §13.2 B: body; material objects/resources/products; activity/acquired means; place/time/duration; particular Others/networks; self/powers/history; signs/knowledge/truth/culture; authority/norms/power/position; collective/belonging/habitus; possible world/desire/sacred/Horizon; relations to relations. Overlapping, not stores.",
     "imperatives": "RUH §13.2 H: deep organization; appropriation/positive life; sensuous-aesthetic-spiritual-erotic confluence; acquired contradiction-holding; particularity/collective power; historical semantic economy/independent Other. Apply throughout, no late-stage deferral.",
-    "court": "Actual child participates in activity with caregiver; compare recognition, directive participation, opposed recognition, material necessity and mixed relations as rival possible histories, not installed traits. Actual own receipt → new feasible opportunity → activity/null → independent consequence → later revision or unchanged relation. Distinguish skill, love, felt capacity, pay/control and future options. Generalize across other lives; no bespoke handler or duplicate FH2."
+    "court": "Actual child participates in activity with caregiver; compare recognition, directive participation, opposed recognition, material necessity and mixed relations as rival possible histories, not installed traits. Actual own receipt → new feasible opportunity → activity/null → independent consequence → later revision or unchanged relation. Distinguish skill, love, felt capacity, pay/control and future options. Generalize across other lives; no bespoke handler or duplicate FH2.",
+    "entrances": {
+      "source_keys": [
+        "nahag",
+        "home_co",
+        "home_neighbor"
+      ],
+      "movements": [
+        "RUH-01",
+        "RUH-02",
+        "RUH-03",
+        "RUH-04",
+        "RUH-05",
+        "RUH-06",
+        "RUH-07",
+        "RUH-22"
+      ],
+      "direction": "One continuing psychology across infancy, fictional adult backhistory, compressed ordinary history and variable-resolution Others. FH2 is one entrance, not a universal gate. Thin input does not thin ontology; qualified upstream enrichment only through competent authority. No fabricated retrospective volition or human biography."
+    },
+    "product": {
+      "source_keys": [
+        "program_map",
+        "home_neighbor"
+      ],
+      "movements": [
+        "RUH-01",
+        "RUH-04",
+        "RUH-06",
+        "RUH-07",
+        "RUH-13",
+        "RUH-14",
+        "RUH-20",
+        "RUH-23",
+        "RUH-24"
+      ],
+      "existing_ids": [
+        "S5",
+        "S7",
+        "S11",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "direction": "Full NEIGHBOR product is not synonymous with rich fictional life. Preserve flourishing not dependency/compliance (S5), observed praxis not pseudo-diagnosis (S7), truthful opacity/accessibility (S11), nonextractive economic conditions (S13), privacy/consent/nonpredation (S14), independent falsifiable human-product evidence not persuasive narration (S15). Route existing owners and HOME obligations when affected; no new workstream, commission, trial or authority. No absence claim from roadmap coverage."
+    }
   },
   "audit": {
     "kind": "AUTHOR_DOCUMENTARY_REVIEW_ONLY",
@@ -2455,6 +2814,18 @@
     "unresolved_hint_occurrences": 0,
     "limitations": "All listed historical decision hints matched the consulted exact decision rows. These are historical predecessor pins, not current native versions, executed causal joins, independent review or protection.",
     "final_review_base": "ed7cf049c7330d4f01f6fe9e6472021667532768",
-    "fleet_predecessor_body_comparison": "Ten Dec8 versus R1 successors compared; unmatched substantive paragraph bodies in M1/M2/MINE-A preserved, framing deliberately rewritten; R2 then consolidated added common campaign instructions and retained incumbent role bodies. Independent cold-use review remains pending."
+    "fleet_predecessor_body_comparison": "Ten Dec8 versus R1 successors compared; unmatched substantive paragraph bodies in M1/M2/MINE-A preserved, framing deliberately rewritten; R2 then consolidated added common campaign instructions and retained incumbent role bodies. Independent cold-use review remains pending.",
+    "r3": {
+      "kind": "AUTHOR_DOCUMENTARY_REVIEW_ONLY",
+      "parent": "f69d965fdf0631572080354b280ac82059123eb1",
+      "findings": [
+        "Mixed role aliases broke literal joins.",
+        "R42 entry versus R45 STATUS; selected package not established.",
+        "First actions lacked productive conditional fallback.",
+        "Multiple historical entrances and human/product obligations needed explicit strategy links.",
+        "No dedicated source/view/launch court in observed workflow."
+      ],
+      "conservation": "All prior movement intents/construction, strategic relations, historical native anchors and C90 tree pins conserved; new relevance and alternatives are proposed."
+    }
   }
 }

@@ -84,3 +84,6 @@ jobs:
         run: |
           python check_cic.py --self-test
           python check_cic.py --function C3 > "$RUNNER_TEMP/cic-c3.json"
+
+      - name: RUH bootstrap source, derived views and adversarial documentary court
+        run: node FLEET_EVERGREENS/render_ruh_bootstrap.mjs --check --self-test

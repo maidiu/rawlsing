@@ -1,5 +1,11 @@
 # CURRENT FRONTIER — SOROK-G4-A / HQ construction receiving
 
+## 2026-12-11 — R3 operational audit
+
+R3 author operational audit: canonical role joins, ten role-specific supported/adverse/held continuations, later research relevance, multi-entrance and original product obligations; same-cut MINE R42 START_HERE vs R45 STATUS navigation discrepancy. All 24 movement intents/construction, 31 relations, 49 historical native anchors and 102 C90 tree pins conserved. Deterministic bootstrap roadmap and launch generator plus documentary check. Ten R2 full evergreens remain operative pending bounded R3 alignment; no native adoption, package selection, independent review or protected receiving.
+
+R2 parent f69d965fdf0631572080354b280ac82059123eb1. Connector JS checked exact conservation and 11 rejected mutations. Next: exact readback/hosted CI; bounded evergreen alignment; route navigation defect A/B; actual native adoption and builder use. No owner branch mutation, new scope or FACSEAMILE interference.
+
 ## 2026-12-11 — RŪḤ R2 author audit and corrected succession
 
 Principal requests ruthless author review of previous fleet/roadmap publication. Rechecked all ten Dec8 predecessor documents against R1 successors, exact founding bank, NAHAG, R45 receipt/current contract, FH2/HB189/POD83 returns and current protected/owner source cuts. Prior 2a32d143a7b113e2df67895f2f30bd234b124cb2 documentary checks both SUCCESS. R2 roadmap [b250776](https://github.com/maidiu/rawlsing/commit/b250776be3bdb1a448cad590ff176c387d399d8c) both documentary checks SUCCESS; evergreen corrections [8d785fe](https://github.com/maidiu/rawlsing/commit/8d785fe31cb66a765294b8af25de9dd1c07753b2) checks observed documentary:completed/success; documentary:completed/success; compact integrated common sections [ed7cf04](https://github.com/maidiu/rawlsing/commit/ed7cf049c7330d4f01f6fe9e6472021667532768) checks observed documentary:completed/success; documentary:completed/success. Final source/view and continuation checkpoint follows this base.
