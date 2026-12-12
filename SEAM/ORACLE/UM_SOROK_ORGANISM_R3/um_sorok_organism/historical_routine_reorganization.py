@@ -324,7 +324,6 @@ def _statement_origin_actor_standing(a, revision, episode, path):
 
 def qualified_statement_method_revision_refs(world,actor):
     """Transient exact world qualification; no world ledger copied into actor or model."""
-    from .prospective_course_statement import statement_revision_standing
     out=[]
     for _,r in _routines(actor):
         src=world.get('routine_source_registry',{}).get(r['id'],{})
@@ -332,6 +331,9 @@ def qualified_statement_method_revision_refs(world,actor):
         for rev in r.get('revisions',[]):
             if rev.get('basis',{}).get('own_course_statement_basis') is None:continue
             if sum(q==rev for q in src.get('revisions',[]))!=1:continue
+            # Unrelated ordinary/care histories must not import the optional
+            # statement owner. A reached exact statement still requires it.
+            from .prospective_course_statement import statement_revision_standing
             try:
                 if statement_revision_standing(world,actor,rev):out.append(rev['id'])
             except (KeyError,ValueError,TypeError):continue
