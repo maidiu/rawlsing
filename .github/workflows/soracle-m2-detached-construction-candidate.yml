@@ -293,3 +293,33 @@ jobs:
           PYTHONPATH: ".:tests"
         run: |
           python ${{ matrix.interpreter }} -m unittest -v tests.test_h264_actual_work_obstruction tests.test_labor_dependency_r19
+  actual-convergence-cultural-obstruction:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        interpreter: ['', '-O']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 946ed9bff032d6b49e1eb787e26713f6b767631f
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact latest C source-specific recut
+        run: |
+          test "$(git rev-parse HEAD)" = 946ed9bff032d6b49e1eb787e26713f6b767631f
+          test "$(git rev-parse HEAD^)" = 636b6007aa407afaeb7125d45c27062c1e9554ee
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = c58102352ea90ab69f57353d7514de98b082da78
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = ca08392eec728cd027a14c76ceb908a900bb7337
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 1e3d9ede35af4ed28b3ad4fb7caa9431d487f9d6
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e23ee024303a372ee2e421a820c72242ed36209
+      - name: actual obstruction, free cultural opening and independent child receipt
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h264_actual_work_obstruction tests.test_h267_dependent_cultural_contact tests.test_h253_dependent_transport_reception tests.test_h144_cultural_contacts tests.test_labor_dependency_r19
