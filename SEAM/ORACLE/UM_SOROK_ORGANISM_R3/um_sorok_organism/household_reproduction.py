@@ -655,9 +655,19 @@ def read_household_nourishment_experience(ledger,household_ref,delivery_ref,feed
                   and c.get('clock')==t and c.get('location')==actual['site']}
     received=[]
     if row is not None and row['participated'] and row['location']==actual['site']:
-        expected=(row.get('undergone_effect_kind')=='RECEIVED_FEEDING' and row['own_attempted_operation'] is None
-                  if ev['action']=='FEED' else row['own_attempted_operation']=='SIGNAL')
-        if expected and row['felt_effect_not_objective_cause']=='SOMATIC_CARE_CANDIDATE':
+        # Responsive feeding accompanies a personally enacted SIGNAL, not
+        # a second passive act. Shared owners may additionally qualify a
+        # somatic effect after visible independent contribution; absence of
+        # that particular classification does not erase an actual tactile
+        # sign or change own SIGNAL into RECEIVED_FEEDING.
+        expected=(row.get('undergone_effect_kind')=='RECEIVED_FEEDING'
+                  and row['own_attempted_operation'] is None and row['own_status']=='OBSERVED'
+                  and row['felt_effect_not_objective_cause']=='SOMATIC_CARE_CANDIDATE'
+                  if ev['action']=='FEED' else
+                  row.get('undergone_effect_kind') is None and row['own_attempted_operation']=='SIGNAL'
+                  and row['own_status']=='PERFORMED'
+                  and row['felt_effect_not_objective_cause'] in (None,'SOMATIC_CARE_CANDIDATE'))
+        if expected:
             for sign in row['received_sign_sources']:
                 if (sign['ref']==primary and ev['action']=='FEED' and sign['kind']=='performed_feed'
                         and sign['source_actor']==giver and sign['modality']=='visual'):
@@ -676,6 +686,8 @@ def read_household_nourishment_experience(ledger,household_ref,delivery_ref,feed
             'own_detailed_receipt_ref':row['id'] if received else None,
             'own_experience_ref':row['experience_ref'] if received else None,
             'qualified_received_feeding_signs':received,
+            'personal_participation_source':(('OWN_PASSIVE_RECEIVED_FEEDING' if ev['action']=='FEED'
+                else 'OWN_SIGNAL_WITH_ACTUAL_INDEPENDENT_FEEDING_NOT_SIGNAL_MOTIVE') if received else None),
             'personal_source_status':('QUALIFIED_PARTICULAR_RECEIVED_FEEDING' if received
                 else 'NO_QUALIFIED_PARTICULAR_RECEIVED_FEEDING_SIGN_NOT_NO_EXPERIENCE'),
             'not_known_material_ancestry_or_affection_or_formed_orientation':True,'grade':GRADE}

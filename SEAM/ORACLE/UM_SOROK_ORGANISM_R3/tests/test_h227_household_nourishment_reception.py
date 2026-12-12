@@ -12,17 +12,28 @@ from test_h37_m2_food_production_household import semantic
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.bodily_care_contact import FEED_POLICY,FEED_KIND
 from um_sorok_organism.constitution import actor_access
+from um_sorok_organism.semantics import CallbackLLMProvider,ValidatingSemanticService
 from um_sorok_organism.household_reproduction import read_household_nourishment_experience
 
 class HouseholdNourishmentReception(unittest.TestCase):
     def test_same_food_transfer_bare_runtime_receipt_and_secondary_sign_gap(self):
         self.matched_course(joined=False)
 
-    def matched_course(self,*,joined):
+    def test_responsive_feeding_bare_receipt_distinct_from_passive_reception(self):
+        self.matched_course(joined=False,responsive=True)
+
+    def matched_course(self,*,joined,responsive=False):
+        def model(task,p):
+            if task=='actor_attempt':
+                action='FEED' if p['actor']['id']=='mother' and p.get('requesting_actor')=='nadia' else 'WAIT'
+                return {'task':task,'action':action}
+            if task=='development':return {'task':task,'candidates':[]}
+            if task=='expression':return {'task':task,'surface':'Ordinary life.'}
+            raise AssertionError(task)
         material=[]
         for mode in ('lit','dark','contact'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
-                db=Path(d)/'life';svc=semantic({})
+                db=Path(d)/'life';svc=ValidatingSemanticService(CallbackLLMProvider(model)) if responsive else semantic({})
                 r=ConstitutiveRuntime(str(db),semantic=svc)
                 try:
                     w,people=household_world();w['sites']['home']['food']=0
@@ -45,7 +56,10 @@ class HouseholdNourishmentReception(unittest.TestCase):
                     w=r.ledger.world()[1];self.assertEqual(w['clock'],7)
                     delivery=w['household_support_history'][-1];self.assertEqual(w['sites']['home']['food'],1)
                     before=r.ledger.actor('nadia')[1]['body']['nutrition']
-                    self.assertEqual(step('mother','FEED',target='nadia')['status'],'PERFORMED')
+                    performed=(step('nadia','SIGNAL',target='mother') if responsive
+                               else step('mother','FEED',target='nadia'))
+                    self.assertEqual(performed['status'],'PERFORMED')
+                    if responsive:self.assertEqual(performed['coactor'],'FEED')
                     w=r.ledger.world()[1];feed=w['material_feeding_events'][-1]
                     self.assertEqual(w['clock'],8);self.assertEqual(w['sites']['home']['food'],0)
                     self.assertGreater(r.ledger.actor('nadia')[1]['body']['nutrition'],before)
@@ -54,8 +68,12 @@ class HouseholdNourishmentReception(unittest.TestCase):
                     self.assertTrue(result['not_known_material_ancestry_or_affection_or_formed_orientation'])
                     signs=result['qualified_received_feeding_signs']
                     if mode=='lit':
-                        self.assertEqual([x['kind'] for x in signs],['OWN_RECEIVED_VISIBLE_FEEDING_ACT'])
-                        self.assertEqual(signs[0]['source_actor_as_received'],'mother')
+                        if not responsive or joined:
+                            self.assertEqual([x['kind'] for x in signs],['OWN_RECEIVED_VISIBLE_FEEDING_ACT'])
+                            self.assertEqual(signs[0]['source_actor_as_received'],'mother')
+                        else:
+                            self.assertEqual(signs,[])
+                            self.assertIsNone(result['own_experience_ref'])
                     elif mode=='contact':
                         child=r.ledger.actor('nadia')[1]
                         raw=[q for q in w['cues'] if q.get('feeding_contact_material_ref')==feed['id']]
@@ -77,6 +95,11 @@ class HouseholdNourishmentReception(unittest.TestCase):
                         self.assertEqual(signs,[])
                         self.assertIsNone(result['own_experience_ref'])
                         self.assertEqual(result['personal_source_status'],'NO_QUALIFIED_PARTICULAR_RECEIVED_FEEDING_SIGN_NOT_NO_EXPERIENCE')
+                    if signs:
+                        self.assertEqual(result['personal_participation_source'],
+                            'OWN_SIGNAL_WITH_ACTUAL_INDEPENDENT_FEEDING_NOT_SIGNAL_MOTIVE' if responsive
+                            else 'OWN_PASSIVE_RECEIVED_FEEDING')
+                    else:self.assertIsNone(result['personal_participation_source'])
                     material.append((feed['nutrition_before'],feed['nutrition_after'],feed['food_consumed']))
                     self.assertEqual(r.ledger.actor('nadia')[1]['projects'],[])
                     self.assertTrue(r.verify()['valid'])
