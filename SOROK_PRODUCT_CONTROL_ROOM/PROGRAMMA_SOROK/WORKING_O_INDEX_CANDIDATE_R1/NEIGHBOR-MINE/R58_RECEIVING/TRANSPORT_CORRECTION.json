@@ -1,0 +1,14 @@
+{
+  "schema": "R58_TRANSPORT_CORRECTION_V1",
+  "prior_run": 49016920458,
+  "prior_job": 150769117962,
+  "prior_carrier": "98c21c9d23186b766587cdcb326bc8b609d49bd7",
+  "observed": "Native exact output tuple and all payload checks passed; final ARCHIVE equality failed.",
+  "cause": "The local original ZIP order is manifest first, then sorted payload names. The carrier sorted the manifest among all entries.",
+  "local_reproduction": "Recovered exact R57 hosted artifact, exact plan and generated apply; reconstructed database and manifest, all counts identical. Sorted-all ZIP same bytes count 206949591 but hash bdfc7f7ef698dc34212c7d0285e247e66bba0aa4301e347a966b4f970615b525. Raw compressed member reorder and central directory offset correction with unchanged dates/attributes reproduces exact original d27fc22e50c62b47d153cdd85f95a4be908b49a9d6a135e2dcb3c592ab46f3eb.",
+  "fix_carrier": "51e2e6a6c81cce7160e3fa5fcd32af970cc6091b",
+  "fix_blob": "5a0297a6e0ae09e749fb9dddab8bbf794048ab0e",
+  "repair_run": 49018903824,
+  "repair_state": "IN_PROGRESS_AT_INSPECTION",
+  "limits": "One-line ordering correction; all expected hashes, plans, guards and selected pointer unchanged. No claimed completed hosted repair."
+}
