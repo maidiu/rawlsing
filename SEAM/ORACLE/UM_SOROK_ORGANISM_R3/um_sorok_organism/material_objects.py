@@ -174,6 +174,8 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
         origin={'form_ref':form['id'],'form_digest':digest(form),'site':location,
                 'clock':world['clock']+1,'maker':actor_id,'owner':owner,'object_ref':ref}
         origin['id']=stable_id('ordinary_product_origin',origin)
+    from .material_provisioning import controllerless_material_use_basis
+    pool_basis=controllerless_material_use_basis(world,actor_id,location,'MAKE_OBJECT',ref,2)
     # All current rights and material changes are qualified before mutation.
     applications=_plan_productive_means(world,actor_id,location,ref,uses)
     # Same pre-use material condition operator as repair, but production
@@ -203,6 +205,7 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
             'recipient_of_output':owner,
             'effective_material_controller':controller,
             'stock_before':before,'stock_after':remaining,
+            **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
             **expenditure,
             **({'productive_means_application_refs':refs} if refs else {}),
             **({'production_effectiveness':copy(effect)} if effect else {}),
@@ -229,6 +232,7 @@ def produce_artifact(world,actor_id,location,product_form_ref=None):
         'clock':world['clock']+1,'kind':'OBJECT_PRODUCED',
         'object_ref':ref,'worker':actor_id,'actual_owner':owner,
         'material_used':2,
+        **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
         **({'ordinary_product_origin':copy(origin)} if origin is not None else {}),
         **copy(expenditure),
         **({'productive_means_application_refs':refs} if refs else {}),
@@ -440,6 +444,8 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
     refs=[r['id'] for r in applications]
     before=_stock(site)
     expenditure=_earned_expenditure(world,location,actor_id,1)
+    from .material_provisioning import controllerless_material_use_basis
+    pool_basis=controllerless_material_use_basis(world,actor_id,location,'REPAIR',object_ref,1)
     site['stock']=remaining
     obj['condition']=updated
     obj.setdefault('objective_labor_history',[]).append({
@@ -449,6 +455,7 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         'owner_before':obj.get('owner'),
         'recipient_of_repaired_output':obj.get('owner'),
         'stock_after':remaining,
+        **({'site':location,'stock_before':before,'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
         **({'site':location,'stock_before':before} if expenditure else {}),
         **expenditure,
         **({'site':location,'stock_before':before,'productive_means_application_refs':refs} if refs else {}),
@@ -460,11 +467,12 @@ def repair_artifact(world,actor_id,location,object_ref,*,actor_state=None):
         tool=world['material_objects'][row['object_ref']]
         tool['condition']=row['condition_after']
         tool.setdefault('objective_condition_history',[]).append(row)
-    if refs or expenditure:
+    if refs or expenditure or pool_basis is not None:
         world.setdefault('material_claims',[]).append({'clock':world['clock']+1,
-            'kind':'OBJECT_REPAIRED_WITH_BORROWED_MEANS' if refs else 'OBJECT_REPAIRED_WITH_EARNED_USE','object_ref':object_ref,
+            'kind':('OBJECT_REPAIRED_WITH_BORROWED_MEANS' if refs else 'OBJECT_REPAIRED_WITH_EARNED_USE' if expenditure else 'OBJECT_REPAIRED_WITH_CONTROLLERLESS_POOL'),'object_ref':object_ref,
             'worker':actor_id,'actual_owner':obj['owner'],'material_used':1,
             'condition_before':prior,'condition_after':updated,
+            **({'controllerless_pool_use_basis':copy(pool_basis)} if pool_basis is not None else {}),
             **({'productive_means_application_refs':refs} if refs else {}),
             **copy(expenditure),
             **({'repair_effectiveness':copy(effect)} if effect else {}),'grade':GRADE})
