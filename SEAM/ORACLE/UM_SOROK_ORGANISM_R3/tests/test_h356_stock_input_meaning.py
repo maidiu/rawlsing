@@ -26,10 +26,27 @@ class StockInputMeaning(unittest.TestCase):
                         stage['offers'].extend(deepcopy(rows))
                         if rows:stage['packets'].append(deepcopy(p))
                         if mode=='accept' and rows:
-                            return {'task':task,'candidates':[{'kind':'ADD_FORM',
+                            candidate={'kind':'ADD_FORM',
                                 'form':{'id':'changing-input','kind':'MEDIATOR','content':'The material available for work can change.',
                                     'cues':['local_stock_input_inquiry'],'enables':[],'scope':{'locations':['workshop']},'access':'tacit'},
-                                'formation_basis':rows[0]['formation_basis']}]}
+                                'formation_basis':rows[0]['formation_basis']}
+                            from test_inference_contextual_meaning import rule_for,lower,indexed
+                            rule=rule_for('STOCK_INPUT_CHANGE',candidate['form'])
+                            self.assertEqual(lower(p,rule),[candidate])
+                            self.assertEqual(indexed(p,rule),[candidate])
+                            for cut in ('missing','duplicate','wrong_receipt','foreign'):
+                                bad=deepcopy(p)
+                                field='historically_possible_stock_input_changes'
+                                if cut=='missing':bad.pop(field)
+                                elif cut=='duplicate':bad[field]+=deepcopy(bad[field])
+                                elif cut=='wrong_receipt':bad['evidence_path']['received_cue_refs']=[]
+                                else:bad['experience']['actor']='foreign'
+                                self.assertEqual(lower(bad,rule),[],cut)
+                                with self.assertRaisesRegex(ValueError,'DEVELOPMENT_RECEIPT_CONSTRUCT_UNMET'):
+                                    indexed(bad,rule)
+                            # Actual admission consumes the indexed lowering,
+                            # not a separately recreated native candidate.
+                            return {'task':task,'candidates':indexed(p,rule)}
                         return {'task':task,'candidates':[]}
                     if task=='expression':return {'task':task,'surface':'Ordinary life.'}
                     raise AssertionError(task)
@@ -74,6 +91,7 @@ class StockInputMeaning(unittest.TestCase):
                                 self.assertIn('STOCK INPUT CHANGE:',system(wire))
                                 self.assertIn('complete exact supplied formation_basis',system(wire))
                                 self.assertIn('no tendencies or new undertaking',system(wire))
+                                if indexed:self.assertIn('Available source families: STOCK_INPUT_CHANGE',system(wire))
                                 empty=deepcopy(packet);empty.pop('historically_possible_stock_input_changes')
                                 other,_=compile_wire(p,'development',empty,'Native contract.',
                                     {'task':'development','actor_source_packet':empty},8192,'max_tokens')

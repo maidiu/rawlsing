@@ -764,7 +764,7 @@ def prompt(profile, task, packet, incumbent):
     contextual=[k for k in contextual_ops if material_future or
                 (development_scaffold and packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[k]))]
     if contextual:
-        incumbent+=("\\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
+        incumbent+=("\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
             "match:{source_family,location?,prior_episode_ref?,source_form_ref?},"
             "augment:{form:{id,content,cues,access,strength?}}} in formation.rules or indexed decisions. "
             "Available source families: "+", ".join(contextual)+". "

@@ -352,6 +352,7 @@ CONTEXTUAL_MEANING_OFFER_FIELDS={
     "HOUSEHOLD_PURCHASE_REORGANIZATION":"historically_possible_household_purchase_reorganizations",
     "PROCUREMENT_FORMED_INQUIRY":"historically_possible_procurement_formed_inquiries",
     "PUBLIC_DESTINATION_ARRIVAL":"historically_possible_public_destination_arrivals",
+    "STOCK_INPUT_CHANGE":"historically_possible_stock_input_changes",
 }
 
 def contextual_meaning_operations():
