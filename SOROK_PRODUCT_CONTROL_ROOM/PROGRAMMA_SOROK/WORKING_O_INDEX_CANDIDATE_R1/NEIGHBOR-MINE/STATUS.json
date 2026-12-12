@@ -23662,4 +23662,143 @@
     "principal": "NONE",
     "next": "Receive new executed construction and inspect pending exact replay/owner execution, retain earlier nonselection and G4 strategy source transfer."
   }
+,
+  "nahag_r50_native_receiving": {
+    "state": "EXECUTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "predecessor": {
+      "manifest": "a80069922a89f3a26feb42920d2956290379258df80ec414127b04c6c8febcb4",
+      "archive": "2fcb6599931230cabdd1a37ef4089f3acd4096e44c6175863ea9cf772a285c9d",
+      "carrier_commit": "b0e717a8cce8cfa17a2900bd2029b6e9f41cf1d9",
+      "replay_verified_run": 48920683173
+    },
+    "replay_index_blob": "c820748ce2d8ea4fee04c26ba532e3de2b4d9cbe",
+    "inputs": [
+      {
+        "name": "apply_r50.py",
+        "blob": "9942954cf1f7eddec6b5e5ca21eef82a1879b880",
+        "bytes": 20839,
+        "sha256": "94a6ecbd4e79a6c1680a52a062217a440425b0ca4469ad76a1a537d5f9cdbc53"
+      },
+      {
+        "name": "NAHAG_R50_receipt.json",
+        "blob": "412e9ac32951125d3ff26f8cf1e68514db1c2a04",
+        "bytes": 91037,
+        "sha256": "b7347020e3d5f3ab0db4f46598609c949c7bf7999e8ac96763da2d2876f400c5"
+      }
+    ],
+    "output": {
+      "archive_sha256": "c79c2e83422cdd692fa8dd73c312a7296841e9215d586191389495d3ae50d177",
+      "archive_bytes": 205407391,
+      "manifest_sha256": "9bba2968f3eac314fc2dedba306605cf02a03f6b0eda78b98f0002c40b0af5fa",
+      "db_sha256": "8b76eff814f88328f4176dbdcaa2b44d3ab803710e45456aa4e4f68b25de307c",
+      "db_bytes": 160813056,
+      "payloads": 1361
+    },
+    "runtime": {
+      "python": "3.13.5",
+      "sqlite": "3.46.1",
+      "zlib": "1.3.1"
+    },
+    "counts": {
+      "objects": 19833,
+      "versions": 25270,
+      "participants": 80414,
+      "transformations": 272,
+      "new_versions": 34,
+      "new_participants": 239,
+      "transformation_successors": 7,
+      "navigation_successors": 27,
+      "other_binding_occurrences_preserved": 231,
+      "direct": 3255,
+      "uncompared": 343,
+      "distribution": {
+        "bounded_local_realization": 83,
+        "joined_interconstitution": 104,
+        "partial": 85
+      }
+    },
+    "checks": {
+      "all_14_source_tables_conserved": true,
+      "all_prior_version_participant_and_meta_rows_conserved": true,
+      "inherited_payloads_except_db_org_manifest_conserved": true,
+      "stale_refusals": 34,
+      "rollback_repeat": 34,
+      "cold_build_impact_navigation": "PASS",
+      "cross_seed_17_31_exact_db_manifest": "PASS",
+      "all_1361_archive_members_verified": true,
+      "grade_promotions": 0
+    },
+    "drive": {
+      "folder": "1UpCaOiHoNdLOJE-S5ycRXg8po8yG6Tsu",
+      "archive_sha256": "c79c2e83422cdd692fa8dd73c312a7296841e9215d586191389495d3ae50d177",
+      "bytes": 205407391,
+      "parts": [
+        {
+          "name": "NAHAG_R50_NATIVE.zip.part00",
+          "id": "1wQjHU7bA_XC3Dj0oUiXL9DSe1yp9stLK",
+          "url": "https://drive.google.com/file/d/1wQjHU7bA_XC3Dj0oUiXL9DSe1yp9stLK/view",
+          "bytes": 55000000,
+          "sha256": "3f4b8c12102faf70e932d2a5d1e7c2f2c4c3054eff359d24bc7f6596180f20a3"
+        },
+        {
+          "name": "NAHAG_R50_NATIVE.zip.part01",
+          "id": "1pU4GzHI_aW7etMPSQV38m8o84fS_2TXq",
+          "url": "https://drive.google.com/file/d/1pU4GzHI_aW7etMPSQV38m8o84fS_2TXq/view",
+          "bytes": 55000000,
+          "sha256": "b322588a36fa0fd769e6cc479e439017dcbcad572603105a2b396019b8f8f4a7"
+        },
+        {
+          "name": "NAHAG_R50_NATIVE.zip.part02",
+          "id": "1nfrpBY2T0vWC8piM9rtXdERtmYUgyPgC",
+          "url": "https://drive.google.com/file/d/1nfrpBY2T0vWC8piM9rtXdERtmYUgyPgC/view",
+          "bytes": 55000000,
+          "sha256": "308065e3c8357505a6c2d04b10d4b7794e72ffac307dc4c525cc2a2d36eb0574"
+        },
+        {
+          "name": "NAHAG_R50_NATIVE.zip.part03",
+          "id": "14gsfTOTlCfg0jAdz_jEA6E_WKXPiXJgu",
+          "url": "https://drive.google.com/file/d/14gsfTOTlCfg0jAdz_jEA6E_WKXPiXJgu/view",
+          "bytes": 40407391,
+          "sha256": "a950a17429f7a35e8b60b7896f2634c1c7db6617ab0cf60de617416ac61603dc"
+        }
+      ],
+      "readback_scope": "Each remote metadata SHA256, bytes and parent checked. Local full archive CRC/all member hashes; no external account access claim."
+    },
+    "r48_replay": {
+      "run": 48919640212,
+      "job": 150455310151,
+      "status": "PASS_RAW_LOG_CHECKED"
+    },
+    "r49_replay": {
+      "run": 48920683173,
+      "job": 150458838539,
+      "status": "PASS_RAW_LOG_CHECKED",
+      "artifact": 16593318136,
+      "local_reauthentication": "exact archive/manifest/1359 members/DB integrity+FK"
+    },
+    "m2": {
+      "head": "c37772a3bea1110f57fed13757ff7ae1eeb87a93",
+      "run": 48919712200,
+      "jobs": [
+        150455554939,
+        150455554971
+      ],
+      "positive": "H230 independent closure/supply alternative procurement and own blocked/performed receipts pass normal/-O; H213/H223 retained",
+      "adverse": "H216 opt-in CONTINGENT_NOTICE_CONFLICTING_REPLAY; H227 anonymous FEED contact absent, 2/3 material comparison, same both modes; 29 methods 2 failures/1 error. Prior positive historical not erased."
+    },
+    "convergence": {
+      "head": "ccc2088ac1b9d25fd6998e53532adcca5e5463af",
+      "run": 48920397128,
+      "job": 150457881226,
+      "scope": "R2h one-life/R2i/R2j discovery wrappers PASS normal PR synthetic merge 0908a1d, exact logged output hashes. 1349 methods RED 4 errors: two R23 drift, two POD76 missing qualified_work_obstruction import. Do not claim full optimized or whole life."
+    },
+    "ha": {
+      "head": "ae1ed8c7b61c74a6a1af760d63e14d760a8670cd",
+      "comment": 7643512280,
+      "scope": "HA XVIII attributed detached recut source-only; XV-XVI 21 extracted cases each mode, joined unrun, XIV M2-only import withdrawn."
+    },
+    "author_correction": "Initial local R50 execution succeeded but inherited R49 summary scope understated evidence and named obsolete bank. Replaced summary with precise actual qualifications; repeated twice with seed17/31, exact DB/manifest/receipt. No semantic/pin/guard bypass.",
+    "next": "Permanent R50 carrier and independent candidate receiving. R45 remains selected pending competent independent review. Route H216/H227 and C exact adverse to existing owners; G4 freeze strategic only.",
+    "principal": "NONE"
+  }
 }
