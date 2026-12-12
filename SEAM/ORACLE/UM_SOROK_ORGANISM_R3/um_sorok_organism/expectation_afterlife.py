@@ -83,6 +83,7 @@ def received_singing_context(actor,experience,project_ref):
     return copy(ctx)
 
 
+@_course_read(memo=True)
 def _singing_path(owner,path,project_ref,ctx,sign_ref=None):
     """Actual same-mode own performed occurrence, not a matching operation name."""
     if (not path or path.get('singing_course_context')!=ctx or path.get('own_action')!='SING'
@@ -242,6 +243,17 @@ def _revision_semantics(row):
 
 
 @_course_read(memo=True)
+def _course_revision_row_standing(owner,aff,rev,prior):
+    # The caller has qualified the actual cutoff independently. The same
+    # immutable row and predecessor need the exact basis and ID checks only
+    # once in the surrounding read. No row or authority persists in this cache.
+    b=rev['basis']
+    fresh=_course_reconstitution_basis_checked(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),prior,b.get('related_exercised_affect_use'))
+    if fresh is None or fresh!=b or rev['course_orientation']==fresh['previous_orientation']:return False
+    return rev['id']==stable_id('course_affect_reconstitution',{k:v for k,v in rev.items() if k!='id'})
+
+
+@_course_read(memo=True)
 def _course_revision_prefix(owner,exp,aff,before_clock=None):
     out=[]
     if aff.get('depth')!=1 or not aff.get('basis',{}).get('singing_course_context'):return out
@@ -255,9 +267,10 @@ def _course_revision_prefix(owner,exp,aff,before_clock=None):
         # The receiving occurrence and every nested exercise must be strictly
         # earlier than the caller's actual clock. Same-event candidates remain
         # independent; they cannot constitute each other's historical source.
-        fresh=_course_reconstitution_basis(owner,aff['id'],b.get('related_affect_ref'),b.get('event_ref'),b.get('notice_exposure_ref'),out[-1] if out else None,b.get('related_exercised_affect_use'),before_clock)
-        if fresh is None or fresh!=b or rev['course_orientation']==fresh['previous_orientation']:break
-        if rev['id']!=stable_id('course_affect_reconstitution',{k:v for k,v in rev.items() if k!='id'}):break
+        if before_clock is not None:
+            receipt=_course_pressure_receipt(owner,b.get('event_ref'),b.get('notice_exposure_ref'))
+            if not receipt or receipt[2]['clock']>=before_clock:break
+        if not _course_revision_row_standing(owner,aff,rev,out[-1] if out else None):break
         out.append(rev)
     return out
 
@@ -1010,6 +1023,7 @@ def _affect_history_step(owner, expectation, aff):
     return (other,parent) if parent_path and parent_path[0]<current[0] and (other['id']==expectation['id'] or shared) else False
 
 
+@_course_read(memo=True)
 def _affect_history_digest(owner, expectation, aff):
     # Verify an arbitrarily deep finite chronological chain iteratively, then
     # bind the exact immutable constitution of every ancestor from root to tip.
@@ -1106,6 +1120,7 @@ def freeze_exercised_affect_candidates(selection):
     return frozen
 
 
+@_course_read(memo=True)
 def _exercised_course_revision(owner,exp,aff,ep,path,frozen):
     ctx=frozen.get('singing_course_context');clock=ep.get('clock');pid=frozen.get('project_ref')
     if (not isinstance(ctx,dict) or aff.get('depth')!=1 or ctx!=aff.get('basis',{}).get('singing_course_context')
@@ -1301,6 +1316,7 @@ def _lived_owner(owner):
     return owner if isinstance(owner,dict) else {**vars(owner),'id':owner.actor}
 
 
+@_course_read(memo=True)
 def _lived_receipt(owner,event,experience):
     a=_lived_owner(owner)
     p=_one([q for q in a.get('evidence_paths',[]) if q.get('event')==event and q.get('experience_ref')==experience])
