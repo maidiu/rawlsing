@@ -290,6 +290,20 @@ class C83MaterialCulture(unittest.TestCase):
                     diagnostic=provider.inspect_actor_wire("actor_attempt",oversized,diagnostic_max_source_bytes=512*1024)
                     self.assertEqual(diagnostic["raw_operational_guard"],"REFUSED")
                     self.assertEqual(diagnostic["transport_attempts"],0)
+                    from um_sorok_organism.live_psychological_llm import compile_actor_source_envelope,expand_actor_source_envelope
+                    env=compile_actor_source_envelope(oversized,diagnostic_max_source_bytes=512*1024)
+                    self.assertEqual(expand_actor_source_envelope(env,diagnostic_max_source_bytes=512*1024),oversized)
+                    candidate=diagnostic["source_abi_candidate"]
+                    self.assertLess(candidate["canonical_envelope_bytes"],candidate["expanded_source_bytes"])
+                    self.assertEqual(candidate["canonical_envelope_bytes"],len(canonical(env).encode()))
+                    self.assertTrue(candidate["operational_guard_applies_to_expanded_source"])
+                    for key,value in (("actor","foreign"),("expanded_source_sha256","stale"),("abi","not-issued")):
+                        bad={**deepcopy(env),key:value}
+                        with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE"):
+                            expand_actor_source_envelope(bad,diagnostic_max_source_bytes=512*1024)
+                    with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT"):
+                        compile_actor_source_envelope(oversized,diagnostic_max_source_bytes=128000)
+                    print("IE_EXACT_SOURCE_ABI_CANDIDATE",profile.family,candidate,flush=True)
                     with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
                         provider.propose("actor_attempt",oversized)
                     self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
