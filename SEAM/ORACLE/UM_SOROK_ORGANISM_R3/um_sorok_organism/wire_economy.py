@@ -24,7 +24,7 @@ NESTED={"peer_tips":PEER,"peer_situated_rosters":PEER_BANK,"context":CONTEXT,"co
 FIELDS=("instruction_utf8_bytes","user_utf8_bytes","instruction_json_escape_bytes",
         "user_json_escape_bytes","protocol_envelope_bytes")
 TASKS=frozenset(("actor_attempt","development","adult_constructor","blind_adult_interview",
-    "expression","family_pathway_selection","developmental_checkpoint","live_conditional_turn"))
+    "expression","family_pathway_selection","prospective_course_election","developmental_checkpoint","live_conditional_turn"))
 def n(x):return len(canonical(x).encode("utf-8"))
 def add(target,source):
     for k,v in source.items():target[k]=target.get(k,0)+v
@@ -164,3 +164,67 @@ def summarize_owner_wire_receipts(historical, live):
             a["paired_lengths"]+=1;a["semantic_canonical_bytes"]+=s;a["native_canonical_bytes"]+=n
     for g in groups.values():g["wire"]=summarize_wire_receipts(g.pop("receipts"))
     return {"grade":"DURABLE_OWNER_WIRE_AND_LOWERING_NOT_TOKEN_COST_OR_ADEQUACY","groups":groups}
+
+
+def summarize_actor_wire_inspections(receipts):
+    """Aggregate local exact inspection receipts, without source or prompt text.
+
+    Keep original raw-bound refusal, envelope fit, complete local carrier,
+    and compiled request bytes separate. No context/token/spend conclusion.
+    Counts describe inspections, not necessarily distinct native events.
+    """
+    groups={}
+    for r in receipts:
+        if (type(r) is not dict or r.get("grade")!="LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION"
+                or type(r.get("transport_attempts")) is not int or r["transport_attempts"]!=0
+                or r.get("provider_token_or_budget_qualification")!="NOT_EVALUATED"
+                or type(r.get("task")) is not str or r["task"] not in TASKS):
+            raise ValueError("WIRE_LOCAL_INSPECTION_SHAPE")
+        source=r.get("source_packet_bytes");bound=r.get("diagnostic_source_limit_bytes")
+        limit=r.get("raw_operational_limit_bytes");body=r.get("exact_user_body_bytes")
+        a=r.get("wire_attribution")
+        if (any(type(x) is not int or x<0 for x in (source,bound,limit,body)) or limit!=128000
+                or not 1<=bound<=512*1024 or source>bound
+                or r.get("raw_operational_guard")!=("REFUSED" if source>limit else "WITHIN_RAW_BOUND_ONLY")
+                or type(a) is not dict or a.get("grade")!="EXACT_CANONICAL_HTTP_BODY"
+                or type(a.get("request_body_bytes")) is not int
+                or any(type(a.get(k)) is not int or a[k]<0 for k in FIELDS)
+                or sum(a[k] for k in FIELDS)!=a["request_body_bytes"]):
+            raise ValueError("WIRE_LOCAL_INSPECTION_ACCOUNTING")
+        g=groups.setdefault(r["task"],{"inspections":0,"raw_bound_refused":0,
+             "expanded_source_total_bytes":0,"expanded_source_max_bytes":0,
+             "compiled_user_body_total_bytes":0,"compiled_http_body_total_bytes":0,
+             "compiled_http_body_max_bytes":0,"envelopes_measured":0,"envelopes_within_bound":0,
+             "envelope_total_bytes":0,"envelope_max_bytes":0,"complete_carriers_measured":0,
+             "complete_carriers_refused":0,"complete_carriers_not_evaluated":0,
+             "complete_carrier_max_bytes":0})
+        g["inspections"]+=1;g["raw_bound_refused"]+=source>limit
+        for prefix,value in (("expanded_source",source),("compiled_http_body",a["request_body_bytes"])):
+            g[prefix+"_total_bytes"]+=value;g[prefix+"_max_bytes"]=max(g[prefix+"_max_bytes"],value)
+        g["compiled_user_body_total_bytes"]+=body
+        c=r.get("source_abi_candidate")
+        if c is None:
+            g["complete_carriers_not_evaluated"]+=1;continue
+        if (type(c) is not dict or r["task"] not in ("actor_attempt","development")
+                or c.get("grade")!="LOCAL_SOURCE_ABI_CANDIDATE_NOT_ADMISSIBLE"
+                or c.get("expanded_source_bytes")!=source or c.get("operational_guard_applies_to_expanded_source") is not True
+                or type(c.get("canonical_envelope_bytes")) is not int or c["canonical_envelope_bytes"]<=0
+                or c.get("candidate_within_128000_bytes") is not (c["canonical_envelope_bytes"]<=limit)):
+            raise ValueError("WIRE_LOCAL_ENVELOPE_ACCOUNTING")
+        n=c["canonical_envelope_bytes"]
+        g["envelopes_measured"]+=1;g["envelopes_within_bound"]+=n<=limit
+        g["envelope_total_bytes"]+=n;g["envelope_max_bytes"]=max(g["envelope_max_bytes"],n)
+        qualification=c.get("complete_relay_carrier_qualification","NOT_EVALUATED")
+        if qualification=="WITHIN_LOCAL_CARRIER_BOUND_ONLY":
+            m=c.get("complete_relay_carrier_bytes")
+            if type(m) is not int or not n<=m<=limit:
+                raise ValueError("WIRE_LOCAL_CARRIER_ACCOUNTING")
+            g["complete_carriers_measured"]+=1;g["complete_carrier_max_bytes"]=max(g["complete_carrier_max_bytes"],m)
+        elif qualification in ("ACTOR_RELAY_CARRIER_LIMIT","ACTOR_RELAY_COMPLETE_CARRIER_LIMIT"):
+            if "complete_relay_carrier_bytes" in c:raise ValueError("WIRE_LOCAL_CARRIER_ACCOUNTING")
+            g["complete_carriers_refused"]+=1
+        elif qualification=="NOT_EVALUATED":
+            if "complete_relay_carrier_bytes" in c:raise ValueError("WIRE_LOCAL_CARRIER_ACCOUNTING")
+            g["complete_carriers_not_evaluated"]+=1
+        else:raise ValueError("WIRE_LOCAL_CARRIER_ACCOUNTING")
+    return {"grade":"LOCAL_ACTOR_WIRE_INSPECTIONS_NOT_CONTEXT_OR_BILLING","transport_attempts":0,"groups":groups}

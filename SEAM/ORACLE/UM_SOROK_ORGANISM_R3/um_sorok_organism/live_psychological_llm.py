@@ -1187,7 +1187,7 @@ class ExplicitJSONLLMProvider:
         self._record_profile_wire(task,packet,req,receipt)
         return req
 
-    def inspect_actor_wire(self,task,packet,*,diagnostic_max_source_bytes):
+    def inspect_actor_wire(self,task,packet,*,diagnostic_max_source_bytes,relay_binding=None):
         """Local read-only exact representation accounting, not preflight approval.
 
         The existing 128000-byte raw operational guard remains authoritative.
@@ -1217,13 +1217,30 @@ class ExplicitJSONLLMProvider:
         from .wire_economy import wire_attribution
         from .types import digest
         candidate={}
-        if task=="actor_attempt" and type(packet.get("actor")) is dict and type(packet["actor"].get("id")) is str and packet["actor"]["id"]:
-            envelope=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=diagnostic_max_source_bytes)
+        if task in ("actor_attempt","development") and type(packet.get("actor")) is dict and type(packet["actor"].get("id")) is str and packet["actor"]["id"]:
+            envelope=compile_actor_source_envelope(packet,diagnostic_max_source_bytes=diagnostic_max_source_bytes,task=task)
             n=len(canonical(envelope).encode("utf-8"))
             candidate={"source_abi_candidate":{"grade":"LOCAL_SOURCE_ABI_CANDIDATE_NOT_ADMISSIBLE",
                 "canonical_envelope_bytes":n,"envelope_sha256":digest(envelope),
                 "expanded_source_bytes":size,"candidate_within_128000_bytes":n<=128000,
-                "operational_guard_applies_to_expanded_source":True}}
+                "operational_guard_applies_to_expanded_source":True,
+                "complete_relay_carrier_qualification":"NOT_EVALUATED"}}
+        if relay_binding is not None:
+            if (task not in ("actor_attempt","development") or type(relay_binding) is not dict
+                    or set(relay_binding)!={"actor","expanded_source_sha256","native_request_sha256",
+                                           "checkpoint_sha256","owner_head"}):
+                raise ValueError("ACTOR_WIRE_DIAGNOSTIC_RELAY_BINDING")
+            # The same existing local relay builder authenticates the binding
+            # shape and exact source. Do not emit its private carrier.
+            try:
+                local=prepare_actor_source_relay(packet,task=task,**relay_binding)
+            except ValueError as exc:
+                if str(exc) not in ("ACTOR_RELAY_CARRIER_LIMIT","ACTOR_RELAY_COMPLETE_CARRIER_LIMIT"):raise
+                candidate["source_abi_candidate"]["complete_relay_carrier_qualification"]=str(exc)
+            else:
+                candidate["source_abi_candidate"]["complete_relay_carrier_qualification"]="WITHIN_LOCAL_CARRIER_BOUND_ONLY"
+                candidate["source_abi_candidate"]["complete_relay_carrier_bytes"]=local["complete_relay_carrier_bytes"]
+                candidate["source_abi_candidate"]["relay_sha256"]=local["relay_sha256"]
         return {"grade":"LOCAL_EXACT_WIRE_INSPECTION_NOT_DISPATCH_AUTHORIZATION",**candidate,
                 "task":task,"source_packet_bytes":size,"source_packet_sha256":digest(packet),
                 "raw_operational_limit_bytes":128000,

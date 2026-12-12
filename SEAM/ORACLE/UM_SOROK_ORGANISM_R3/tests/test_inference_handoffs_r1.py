@@ -87,6 +87,29 @@ class HandoffCourt(unittest.TestCase):
         for profile in (SONNET,DEEP):
             provider=ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:self.fail("unexpected transport"),
                 compact_exact_packet=True,compact_structured_packet=True)
+            from um_sorok_organism.wire_economy import summarize_actor_wire_inspections
+            bound={k:v for k,v in lock.items() if k!="task"}
+            before=provider.usage_snapshot()
+            diagnostic=provider.inspect_actor_wire("development",p,diagnostic_max_source_bytes=512*1024,relay_binding=bound)
+            self.assertEqual(provider.usage_snapshot(),before)
+            self.assertEqual(diagnostic["raw_operational_guard"],"REFUSED")
+            candidate=diagnostic["source_abi_candidate"]
+            self.assertEqual(candidate["complete_relay_carrier_bytes"],receipt["complete_relay_carrier_bytes"])
+            self.assertEqual(candidate["relay_sha256"],receipt["relay_sha256"])
+            self.assertNotIn("relay",candidate)
+            unbound=provider.inspect_actor_wire("development",p,diagnostic_max_source_bytes=512*1024)
+            summary=summarize_actor_wire_inspections([diagnostic,unbound])["groups"]["development"]
+            self.assertEqual(summary["raw_bound_refused"],2)
+            self.assertEqual(summary["complete_carriers_measured"],1)
+            self.assertEqual(summary["complete_carriers_not_evaluated"],1)
+            self.assertEqual(summary["complete_carrier_max_bytes"],receipt["complete_relay_carrier_bytes"])
+            bad=deepcopy(diagnostic);bad["transport_attempts"]=1
+            with self.assertRaisesRegex(ValueError,"WIRE_LOCAL_INSPECTION_SHAPE"):summarize_actor_wire_inspections([bad])
+            bad=deepcopy(diagnostic);bad["source_abi_candidate"]["complete_relay_carrier_bytes"]=128001
+            with self.assertRaisesRegex(ValueError,"WIRE_LOCAL_CARRIER_ACCOUNTING"):summarize_actor_wire_inspections([bad])
+            with self.assertRaisesRegex(ValueError,"ACTOR_RELAY_SOURCE_LOCK_MISMATCH"):
+                provider.inspect_actor_wire("development",p,diagnostic_max_source_bytes=512*1024,
+                    relay_binding={**bound,"expanded_source_sha256":"0"*64})
             with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
                 provider.propose("development",p)
             self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
