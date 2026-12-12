@@ -83,35 +83,7 @@ jobs:
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_nourished_continuation_with_existing_neutral_other_h205 \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_recovery_and_cultural_life_matched_h198 \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_household_nourishment_existing_secondary_consumer_h235
-  # H283 receipts preserve every earlier frozen execution. New jobs only.
-  actual-convergence-joint-remuneration-repair:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        interpreter: ['', '-O']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: f50783266dca5a21a4eb3853deb423746c1db462
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact H284 repair, singular context contract
-        run: |
-          test "$(git rev-parse HEAD)" = f50783266dca5a21a4eb3853deb423746c1db462
-          test "$(git rev-parse HEAD^)" = b13db58cddcf972f8d18e8816c39421a22fa0135
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = 7866ab0a67469f550d896f7c6e99f4c646cd6f07
-      - name: exact H257 H260 H263 repaired combined tests
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h179_compensated_cultural_contribution tests.test_ag104r_remunerated_cultural_course tests.test_h186_service_repayment_history tests.test_h209_artifact_sale_cultural_livelihood tests.test_h213_independent_supply_cultural_livelihood tests.test_h240_supply_standing_reproduction tests.test_h243_standing_rent_continuity tests.test_labor_dependency_r19
+  # Earlier exact tests completed at H293. Do not relaunch fixed repairs.
   actual-convergence-controllerless-stock:
     if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -123,7 +95,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 188050b82fbb493129e7fbbd502e8bf81dd3fa9c
+          ref: 1fe42a9ad59ec1866ab75abeec5406bfb9acfe6d
           fetch-depth: 3
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -131,13 +103,13 @@ jobs:
           python-version: '3.12'
       - name: exact new controllerless stock source
         run: |
-          test "$(git rev-parse HEAD)" = 188050b82fbb493129e7fbbd502e8bf81dd3fa9c
-          test "$(git rev-parse HEAD^^)" = 76eeaa72862e2c93f6c6634b9fad5d7edd4c07d8
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 78215ffdc6f46739f0f0ac7b89c74c7925c46200
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = d810a8c242abdae4812d486ada98d6ab037626d2
+          test "$(git rev-parse HEAD)" = 1fe42a9ad59ec1866ab75abeec5406bfb9acfe6d
+          test "$(git rev-parse HEAD^)" = 188050b82fbb493129e7fbbd502e8bf81dd3fa9c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 0f598c464867cb02bd312930f063de2a95ee041d
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/routine_sources.py)" = a6184acb93c85f48c2657b78d37e8fb494b5709a
       - name: native actual elected stock period and incumbent adult entrance
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h285_controllerless_stock tests.test_convergence_adult_compression_entrance tests.test_h114_actor_lived_course tests.test_h137_originary_world tests.test_h83_m2_release_election tests.test_h84_m2_historical_release_election
