@@ -753,7 +753,26 @@ def _related_self_relief_basis(actor, self_ref, relief):
             'not_automatic_propagation_or_causal_self_knowledge':True}
 
 
-def _valid_related_relief_revision(actor,row,rev):
+def _recurring_related_self_relief_basis(actor,row,prior,relief):
+    """Fresh obstruction after a qualified reentry, not reuse of old hardship.
+
+    The caller must independently qualify the preceding typed prefix. Only a
+    flat digest of the previous revision is retained; never nest biographies.
+    """
+    previous=prior.get('related_self_reentry_basis')
+    if not isinstance(previous,dict) or prior.get('mode')!='REINSTATE':return None
+    clock=previous.get('current_work_clock')
+    if type(clock) is not int or previous.get('self_ref')!=row.get('id'):return None
+    failed=_one_row([q for q in actor.get('labor_dependency_encounters',[])
+        if q.get('id')==relief.get('unfinished_work_ref') and q.get('actor')==actor['id']])
+    if not failed or type(failed.get('clock')) is not int or failed['clock']<=clock:return None
+    base=_related_self_relief_basis(actor,row['id'],relief)
+    if not base:return None
+    return {**base,'prior_related_self_revision_event':prior['event'],
+            'prior_related_self_revision_digest':digest(prior)}
+
+
+def _valid_related_relief_revision(actor,row,rev,previous=None):
     b=rev.get('related_self_relief_basis')
     if not isinstance(b,dict):return False
     relief=b.get('current_typed_relief_basis')
@@ -761,10 +780,11 @@ def _valid_related_relief_revision(actor,row,rev):
             and rev.get('event')==relief.get('relief_event_ref')
             and rev.get('experience_ref')==relief.get('relief_experience_ref')
             and rev.get('source',{}).get('ref')==relief.get('received_relief_sign_ref')
-            and _related_self_relief_basis(actor,row['id'],relief)==b)
+            and (_related_self_relief_basis(actor,row['id'],relief) if previous is None
+                 else _recurring_related_self_relief_basis(actor,row,previous,relief))==b)
 
 
-def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref):
+def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref,*,previous=None):
     """One bounded second historical operation on a prior typed inhibition.
 
     A separately elected performed work episode may occasion optional renewed
@@ -773,7 +793,7 @@ def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref):
     """
     from .historical_formation import _receiving_exercise
     from .expectation_afterlife import _lived_receipt
-    if not _valid_related_relief_revision(actor,row,prior):return None
+    if not _valid_related_relief_revision(actor,row,prior,previous):return None
     relief=prior['related_self_relief_basis']['current_typed_relief_basis']
     earlier=_receiving_exercise(actor,prior['event'],prior['experience_ref'])
     current=_receiving_exercise(actor,event_ref,experience_ref)
@@ -796,6 +816,45 @@ def _related_self_reentry_basis(actor,row,prior,event_ref,experience_ref):
             'not_automatic_reactivation_or_granted_work_permission':True}
 
 
+def _qualified_self_revisions(actor,row):
+    """Read one ordered history. A broken typed edge cannot be jumped.
+
+    A generic independent revision keeps its incumbent standing but does
+    not license a later typed recurrence. No raw record is edited or erased.
+    """
+    valid=[];prefix=[];open_chain=True
+    for rev in row.get('revisions',[]):
+        if not isinstance(rev,dict):
+            open_chain=False;continue
+        relief='related_self_relief_basis' in rev
+        reentry='related_self_reentry_basis' in rev
+        if not relief and not reentry:
+            valid.append(rev);open_chain=False;continue
+        if not open_chain or relief==reentry:
+            open_chain=False;continue
+        if relief:
+            previous=prefix[-1] if prefix else None
+            ok=(previous is None or previous.get('mode')=='REINSTATE') and _valid_related_relief_revision(actor,row,rev,previous)
+        else:
+            b=rev.get('related_self_reentry_basis')
+            ok=(bool(prefix) and prefix[-1].get('mode')=='INHIBIT'
+                and isinstance(b,dict) and rev.get('mode')=='REINSTATE'
+                and rev.get('source',{}).get('ref')==b.get('current_work_sign_ref')
+                and _related_self_reentry_basis(actor,row,prefix[-1],rev.get('event'),rev.get('experience_ref'),
+                    previous=prefix[-2] if len(prefix)>1 else None)==b)
+        if not ok:
+            open_chain=False;continue
+        prefix.append(rev);valid.append(rev)
+    return valid
+
+
+def _complete_related_self_prefix(actor,row):
+    raw=row.get('revisions',[])
+    return (bool(raw) and all(isinstance(r,dict) and
+        (('related_self_relief_basis' in r) != ('related_self_reentry_basis' in r)) for r in raw)
+        and _qualified_self_revisions(actor,row)==raw)
+
+
 def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offers=None):
     # The existing typed relief owner determines the fresh occasion. No new
     # institutional eligibility or sign is inferred by the relation owner.
@@ -806,13 +865,29 @@ def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offe
             basis=_related_self_relief_basis(actor,sf['id'],q['relief_reconstitution_basis'])
             if basis:out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],'revision_mode':'INHIBIT','perceived_cue_ref':q['perceived_cue_ref'],'related_self_relief_basis':basis})
             if len(out)>=8:return out
+    # The originating orientation need not be revised again: this is a
+    # fresh occasion for its independently constituted operative descendant.
+    if experience.get('own_action')=='DRAW_WAGE_RELIEF':
+        for sf in actor.get('self_model',{}).get('operative',[])[-128:]:
+            revs=sf.get('revisions',[])
+            if (not revs or revs[-1].get('mode')!='REINSTATE'
+                    or not _complete_related_self_prefix(actor,sf)):continue
+            source=sf.get('source_orientation_ref')
+            if type(source) is not str:continue
+            for q in possible_relief_reconstitution(actor,experience,event_ref,related_self_orientation=source):
+                b=_recurring_related_self_relief_basis(actor,sf,revs[-1],q['relief_reconstitution_basis'])
+                if b:out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],
+                    'revision_mode':'INHIBIT','perceived_cue_ref':q['perceived_cue_ref'],'related_self_relief_basis':b})
+                if len(out)>=8:return out
     if (experience.get('actor')==actor['id'] and experience.get('own_action')=='WORK'
             and experience.get('status')=='PERFORMED' and experience.get('participated') is True
             and (experience.get('own_practical_selection') or {}).get('status')=='ACTOR_POLICY_PRACTICAL_ATTEMPT'):
         for sf in actor.get('self_model',{}).get('operative',[])[-128:]:
             revs=sf.get('revisions',[])
-            if len(revs)!=1:continue
-            b=_related_self_reentry_basis(actor,sf,revs[0],event_ref,experience['ref'])
+            if (not revs or revs[-1].get('mode')!='INHIBIT'
+                    or not _complete_related_self_prefix(actor,sf)):continue
+            b=_related_self_reentry_basis(actor,sf,revs[-1],event_ref,experience['ref'],
+                previous=revs[-2] if len(revs)>1 else None)
             if b and any(c.get('id')==b['current_work_sign_ref'] for c in experience.get('perceived_cues',[])):
                 out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],
                             'revision_mode':'REINSTATE','perceived_cue_ref':b['current_work_sign_ref'],
@@ -830,17 +905,7 @@ def project_qualified_self_model(actor):
     """
     out=copy(actor.get('self_model',{}))
     for row in out.get('operative',[]):
-        valid=[]
-        for rev in row.get('revisions',[]):
-            if 'related_self_reentry_basis' in rev:
-                b=rev['related_self_reentry_basis']
-                if (not isinstance(b,dict) or 'related_self_relief_basis' in rev or len(valid)!=1
-                        or rev.get('mode')!='REINSTATE'
-                        or rev.get('source',{}).get('ref')!=b.get('current_work_sign_ref')
-                        or _related_self_reentry_basis(actor,row,valid[0],rev.get('event'),rev.get('experience_ref'))!=b):continue
-            elif 'related_self_relief_basis' in rev and not _valid_related_relief_revision(actor,row,rev):continue
-            valid.append(rev)
-        row['revisions']=valid
+        row['revisions']=copy(_qualified_self_revisions(actor,row))
     return out
 
 
@@ -862,17 +927,22 @@ def revise_operative_self(actor, experience, event_ref, proposal, issued_related
               'mode': mode, 'source': source,'previous_claim_not_erased': True, 'grade': GRADE}
     if 'related_self_relief_basis' in proposal:
         b=proposal['related_self_relief_basis'];relief=b.get('current_typed_relief_basis',{}) if isinstance(b,dict) else {}
+        prior=row.get('revisions',[])
         if (proposal not in issued_related_self or set(proposal)!={'kind','self_organization_ref','revision_mode','perceived_cue_ref','related_self_relief_basis'}
-                or mode!='INHIBIT' or row.get('revisions') or relief.get('relief_event_ref')!=event_ref
+                or mode!='INHIBIT' or (prior and (prior[-1].get('mode')!='REINSTATE'
+                    or not _complete_related_self_prefix(actor,row))) or relief.get('relief_event_ref')!=event_ref
                 or relief.get('relief_experience_ref')!=experience['ref'] or proposal['perceived_cue_ref']!=relief.get('received_relief_sign_ref')
-                or not b or _related_self_relief_basis(actor,ident,relief)!=b):raise ValueError('RELATED_SELF_RELIEF_REVISION_UNQUALIFIED')
+                or not b or (_related_self_relief_basis(actor,ident,relief) if not prior else
+                    _recurring_related_self_relief_basis(actor,row,prior[-1],relief))!=b):raise ValueError('RELATED_SELF_RELIEF_REVISION_UNQUALIFIED')
         revision['related_self_relief_basis']=copy(b)
     if 'related_self_reentry_basis' in proposal:
         b=proposal['related_self_reentry_basis'];prior=row.get('revisions',[])
         if (proposal not in issued_related_self or set(proposal)!={'kind','self_organization_ref','revision_mode','perceived_cue_ref','related_self_reentry_basis'}
-                or mode!='REINSTATE' or len(prior)!=1 or not isinstance(b,dict)
+                or mode!='REINSTATE' or not prior or prior[-1].get('mode')!='INHIBIT'
+                or not _complete_related_self_prefix(actor,row) or not isinstance(b,dict)
                 or proposal['perceived_cue_ref']!=b.get('current_work_sign_ref')
-                or _related_self_reentry_basis(actor,row,prior[0],event_ref,experience['ref'])!=b):
+                or _related_self_reentry_basis(actor,row,prior[-1],event_ref,experience['ref'],
+                    previous=prior[-2] if len(prior)>1 else None)!=b):
             raise ValueError('RELATED_SELF_REENTRY_UNQUALIFIED')
         revision['related_self_reentry_basis']=copy(b)
     row['revisions'].append(revision)
