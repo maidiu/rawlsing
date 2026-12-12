@@ -740,6 +740,7 @@ CONTEXT_FIELDS={
     'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
         'origin_act_ref','erasure_act_ref','max_age'},
     'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
+    'ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':{'kind','actor_ref','object_ref','operation','target'},
     'ACTOR_DEPARTABLE_TO_FREE_DROP_IN':{'kind','actor_ref','destination_ref','program_ref','activity'},
     'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
     'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
@@ -775,6 +776,7 @@ def qualify_notice_context_requirements(rows):
         for k,v in q.items():
             if k in ('kind','glance_features','max_age','minimum','maximum','actor_refs','max_crossing_gap'):continue
             if k in ('object_ref','recipient_ref') and kind=='BODY_AND_STRUCTURAL_GATE' and v is None:continue
+            if k=='target' and kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE' and v is None:continue
             if type(v) is not str or not v.strip() or len(v)>160:
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_REFERENCE')
         if kind=='PRESENT_MATERIAL_OBJECT':
@@ -848,6 +850,14 @@ def qualify_notice_context_requirements(rows):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_CULTURAL_HISTORY')
         if kind=='ACTOR_DEPARTABLE_TO_FREE_DROP_IN' and q['activity'] not in ('REST','SING','PRACTICE'):
             raise ValueError('CONTINGENT_CONTEXT_INVALID_FREE_DROP_IN_ACTIVITY')
+        if kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':
+            from .material_objects import LOCAL_OBJECT_CHANGES,MARK_FORMS
+            op=q['operation'];target=q['target']
+            if (op not in LOCAL_OBJECT_CHANGES
+                    or (op in ('TURN_OBJECT','ERASE_OBJECT_MARK') and target is not None)
+                    or (op=='PLACE_OBJECT' and type(target) is not str)
+                    or (op=='MARK_OBJECT' and target not in MARK_FORMS)):
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_LOCAL_OBJECT_CHANGE')
         if kind=='ACTOR_FEASIBLE_MARKING':
             from .material_objects import MARK_FORMS
             if q['form'] not in MARK_FORMS:
@@ -1087,6 +1097,9 @@ def resolve_notice_context(world,actors,location,requirements):
             from .ordinary_occasions import departable_to_free_drop_in
             basis=departable_to_free_drop_in(world,actors,location,q['actor_ref'],q['destination_ref'],
                                             q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE':
+            from .material_objects import feasible_actor_local_object_change
+            basis=feasible_actor_local_object_change(world,actors,location,q['actor_ref'],q['object_ref'],q['operation'],q['target'])
         elif kind=='ACTOR_FEASIBLE_MARKING':
             from .material_objects import feasible_actor_marking
             basis=feasible_actor_marking(world,actors,location,q['actor_ref'],q['object_ref'],q['form'])

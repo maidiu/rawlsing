@@ -11,9 +11,10 @@ from um_sorok_organism.types import GRADE
 from um_sorok_organism.originary_world import prepare_originary_world
 from um_sorok_organism.material_objects import (
     OPEN_EXPLORATION_POLICY,ordinary_object_state,ordinary_object_options,
-    qualify_ordinary_object_change)
+    qualify_ordinary_object_change,feasible_actor_local_object_change)
 from um_sorok_organism.organism import eligible
 from um_sorok_organism.ordinary_life import read_actor_lived_course
+from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 
 def portable_world(mode):
     w,people=mobility_world()
@@ -44,6 +45,9 @@ class PortableOpenExploration(unittest.TestCase):
                     w=world();obj=w['material_objects']['tile']
                     self.assertNotIn('nadia',str(obj['ordinary_handling']))
                     self.assertFalse(eligible(child()['body'],'TURN_OBJECT')[0])
+                    def opening():
+                        return feasible_actor_local_object_change(world(),r.ledger.actors(),'home','nadia','tile','TURN_OBJECT')
+                    self.assertIsNone(opening())
                     self.assertEqual(ordinary_object_options(w,obj,'nadia','home'),[])
                     self.assertIn(('CARRY_OBJECT','home'),ordinary_object_options(w,obj,'father','workshop',known_sites=['home']))
                     self.assertNotIn(('CARRY_OBJECT','home'),ordinary_object_options(w,obj,'neighbor','workshop',known_sites=['home']))
@@ -62,6 +66,7 @@ class PortableOpenExploration(unittest.TestCase):
                         self.assertEqual(carrier['participant'],'father')
                         self.assertEqual(w['ordinary_mobility_history'][-1]['mode'],'OBJECT')
                     else:self.assertFalse(obj.get('ordinary_handling_history'))
+                    self.assertIsNone(opening())
                     # No grant of bodily power by the carrier. Native practice
                     # changes the child's own motor condition; no fixed end.
                     for _ in range(4):
@@ -69,6 +74,22 @@ class PortableOpenExploration(unittest.TestCase):
                     self.assertTrue(eligible(child()['body'],'TURN_OBJECT')[0])
                     w=world();obj=w['material_objects']['tile']
                     self.assertEqual(('TURN_OBJECT',None) in ordinary_object_options(w,obj,'nadia','home'),mode=='available')
+                    q={'kind':'ACTOR_FEASIBLE_LOCAL_OBJECT_CHANGE','actor_ref':'nadia','object_ref':'tile','operation':'TURN_OBJECT','target':None}
+                    notice={'offer_id':'material-exploration','at_world_clock':w['clock'],'location':'home',
+                        'kind':'ordinary_contact','tags':['ordinary'],'description':'A material surface is here.',
+                        'required_actor_locations':{},'required_context':[q]}
+                    prior=(r.ledger.world(),r.ledger.actors())
+                    possible=opening()
+                    verdict=qualify_contingent_world_notice(w,prior[1],notice)
+                    self.assertEqual(verdict['status'],'ELIGIBLE_SOURCEFREE_NOTICE_ONLY' if mode=='available' else 'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED')
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),prior)
+                    if mode=='available':
+                        self.assertEqual(possible['latest_actual_carriage_analyst_only']['act_ref'],carrier['id'])
+                        self.assertEqual(verdict['qualified_context_analyst_only'][0]['basis'],possible)
+                        self.assertEqual(r.offer_contingent_world_notice(notice)['status'],'ADMITTED_SOURCEFREE_NOTICE_ONLY')
+                        self.assertEqual(r.ledger.actors(),prior[1])
+                        self.assertNotIn('latest_actual_carriage_analyst_only',world()['cues'][-1])
+                    else:self.assertIsNone(possible)
                     self.assertEqual(qualify_ordinary_object_change(w,'nadia','ACTOR','home','CARRY_OBJECT','tile','workshop')['status'],'BLOCKED')
                     self.assertEqual(r.step('nadia',requested_action='TURN_OBJECT',object_ref='tile')['status'],'PERFORMED' if mode=='available' else 'BLOCKED')
                     w=world();obj=w['material_objects']['tile']
@@ -76,6 +97,7 @@ class PortableOpenExploration(unittest.TestCase):
                     if mode=='available':
                         row=obj['ordinary_handling_history'][-1];t=row['clock']
                         self.assertEqual(row['participant'],'nadia')
+                        self.assertNotEqual(opening()['opening_state_digest'],possible['opening_state_digest'])
                         own=[q for q in read_actor_lived_course(r.ledger,'nadia',t-1,t)['timeline'] if q['kind']=='OWN_DETAILED_RECEIPT']
                         self.assertEqual(len(own),1)
                         self.assertEqual(own[0]['own_attempted_operation'],'TURN_OBJECT')

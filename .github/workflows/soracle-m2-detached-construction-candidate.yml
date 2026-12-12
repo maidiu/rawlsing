@@ -83,91 +83,12 @@ jobs:
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_nourished_continuation_with_existing_neutral_other_h205 \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_recovery_and_cultural_life_matched_h198 \
             tests.test_h139_detached_m2_consumers.DetachedM2Consumers.test_household_nourishment_existing_secondary_consumer_h235
-  actual-convergence-proposal:
+  # All earlier immutable fixed-cut jobs remain in their original runs.
+  # Avoid relaunching H257/H260/H263/H272/H275 on every new candidate.
+  actual-convergence-portable-material:
     if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: candidate
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: 74af85ede8607cc50a76a738670fb7a069edafa8
-          path: receiving-cut
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: read-only exact receiving-cut patch application
-        working-directory: receiving-cut
-        run: |
-          git rev-parse HEAD
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 4b48565706f22866406f3105e713feaf8ad7a72f
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = dced58ef083bb9f7e237116994f9b1d1e53e703a
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = ac9c59f574d926a3d96e2a26bbeb1ca401a77da0
-          patch="../candidate/SEAM/NEIGHBORMULCH/tests/h207_detached_convergence_trace_and_elapsed.patch"
-          test "$(git hash-object "$patch")" = e05af02409133dfde77408a91225632d038b1324
-          git apply --check "$patch"
-          git apply "$patch"
-          git diff --stat
-      - name: named convergence proposal receipts
-        working-directory: receiving-cut/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          a=0
-          b=0
-          python -m unittest -v tests.test_h199_elapsed_cultural_result tests.test_h200_independent_trace_history || a=$?
-          python -O -m unittest -v tests.test_h199_elapsed_cultural_result tests.test_h200_independent_trace_history || b=$?
-          echo "normal=$a optimized=$b"
-          test "$a" = 0 && test "$b" = 0
-  actual-convergence-standing-rent:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: candidate
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          ref: a193dff7bcac77cb448c9b026c1264810bb66415
-          path: standing-rent-receiving
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact owner-preserving standing rent patch
-        working-directory: standing-rent-receiving
-        run: |
-          git rev-parse HEAD
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = 676f8ea50b922a1920c92c94e18cb1cf68bb1bc2
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py)" = 164e6850a3567b369d172595c2b95b95d7b9ef47
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = e46666e5ebd9d06bbed0a14d3730265ba51e589b
-          patch="../candidate/SEAM/NEIGHBORMULCH/tests/h251_detached_convergence_standing_rent.patch"
-          test "$(git hash-object "$patch")" = 9cf40577c01f0328d0e66f0040d6adb8267dc3e8
-          git apply --check "$patch"
-          git apply "$patch"
-      - name: actual native owner compatibility witnesses
-        working-directory: standing-rent-receiving/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          a=0
-          b=0
-          python -m unittest -v tests.test_h237_household_standing_allocation tests.test_h251_standing_rent_owner_compatibility tests.test_h46_m2_residential_continuity || a=$?
-          python -O -m unittest -v tests.test_h237_household_standing_allocation tests.test_h251_standing_rent_owner_compatibility tests.test_h46_m2_residential_continuity || b=$?
-          echo "normal=$a optimized=$b"
-          test "$a" = 0 && test "$b" = 0
-  actual-convergence-joint-remuneration:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
@@ -175,153 +96,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: b52fc2e8255fe807b917b90df6ee04bec8a7a259
+          ref: 0d6bf992148021a3e2baf18958d1df6902ea7ff5
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: exact detached source contract
+      - name: exact current C-compatible portable material source
         run: |
-          test "$(git rev-parse HEAD)" = b52fc2e8255fe807b917b90df6ee04bec8a7a259
-          test "$(git rev-parse HEAD^)" = a193dff7bcac77cb448c9b026c1264810bb66415
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 138c7b087d5d9b55fe12fa0452c06741daad8853
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = 2f754281b359459c262a86f3451df74cdc130a2c
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e7d0cead19c8f1275572abb387b952a93c71b5d
-      - name: separate trained contribution and particular contracted service
+          test "$(git rev-parse HEAD)" = 0d6bf992148021a3e2baf18958d1df6902ea7ff5
+          test "$(git rev-parse HEAD^)" = 00d5215dd789724a3a562bbc98c7cc3b070da72c
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_objects.py)" = 56804d29f8d982d428c0578bc52b4e084a710da9
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/originary_world.py)" = 37c038ca93a5d9425bb472ab041e8107ddfe0348
+      - name: portable support and incumbent originary/open local exploration
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
           PYTHONPATH: ".:tests"
         run: |
-          python ${{ matrix.interpreter }} -m unittest -v \
-            tests.test_h257_joint_remuneration_contract \
-            tests.test_h179_compensated_cultural_contribution \
-            tests.test_ag104r_remunerated_cultural_course \
-            tests.test_labor_dependency_r19
-  actual-convergence-repayment-history:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        interpreter: ['', '-O']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact independently settled repayment source
-        run: |
-          test "$(git rev-parse HEAD)" = 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
-          test "$(git rev-parse HEAD^)" = b52fc2e8255fe807b917b90df6ee04bec8a7a259
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 7918f5b82b637c6e11fb4903ea9062a82d343e76
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 87a1e07fffe9d9f2dd2024fdb7e437ec13ccf051
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_life.py)" = fbae4c553a7f5f35ba3db0069912f3349866f4af
-      - name: actual title supply and personal wage statement history
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          python ${{ matrix.interpreter }} -m unittest -v \
-            tests.test_h179_compensated_cultural_contribution \
-            tests.test_h186_service_repayment_history \
-            tests.test_h209_artifact_sale_cultural_livelihood \
-            tests.test_h213_independent_supply_cultural_livelihood \
-            tests.test_h38_m2_institutional_supply.InstitutionalSupply.test_concurrent_network_cash_stock_and_no_cascade
-  actual-convergence-standing-livelihood:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    strategy:
-      fail-fast: false
-      matrix:
-        interpreter: ['', '-O']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: b13db58cddcf972f8d18e8816c39421a22fa0135
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact combined material owner source
-        run: |
-          test "$(git rev-parse HEAD)" = b13db58cddcf972f8d18e8816c39421a22fa0135
-          test "$(git rev-parse HEAD^)" = 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = c26e15e656430c7965d24a38ac09b5a1f9ca0d92
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py)" = 6c3707964d9aa8cfef649c91bf1007030b12db2d
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = 1cbb7f74b5c942dfa05b7369576d9d1abfcf569d
-      - name: actual joined livelihood household and residence history
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          python ${{ matrix.interpreter }} -m unittest -v \
-            tests.test_h240_supply_standing_reproduction \
-            tests.test_h243_standing_rent_continuity \
-            tests.test_h237_household_standing_allocation \
-            tests.test_h251_standing_rent_owner_compatibility \
-            tests.test_h46_m2_residential_continuity
-  actual-convergence-work-obstruction:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        interpreter: ['', '-O']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 438643994fb1d5cadacc9043d542489769a7689f
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact fresh obstruction source not historical recovery
-        run: |
-          test "$(git rev-parse HEAD)" = 438643994fb1d5cadacc9043d542489769a7689f
-          test "$(git rev-parse HEAD^)" = 2b834b1e5a2532a62e43d835927949acd998996d
-          test "$(git rev-parse HEAD^^)" = 5d74fd272b06cf38faa2e7cd8890085056a073ff
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 1e3d9ede35af4ed28b3ad4fb7caa9431d487f9d6
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e23ee024303a372ee2e421a820c72242ed36209
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_vocal_livelihood.py)" = 9ae1c3ed235940b1ffbc4c2f0aa14e0c94e85d0d
-      - name: actual contract and sanction refusal, lived receipt, existing POD83 formation and decline
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h264_actual_work_obstruction tests.test_labor_dependency_r19
-  actual-convergence-cultural-obstruction:
-    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    strategy:
-      fail-fast: false
-      matrix:
-        interpreter: ['', '-O']
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 946ed9bff032d6b49e1eb787e26713f6b767631f
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: exact latest C source-specific recut
-        run: |
-          test "$(git rev-parse HEAD)" = 946ed9bff032d6b49e1eb787e26713f6b767631f
-          test "$(git rev-parse HEAD^)" = 636b6007aa407afaeb7125d45c27062c1e9554ee
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/ordinary_occasions.py)" = c58102352ea90ab69f57353d7514de98b082da78
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = ca08392eec728cd027a14c76ceb908a900bb7337
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/labor_dependency.py)" = 1e3d9ede35af4ed28b3ad4fb7caa9431d487f9d6
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/world.py)" = 5e23ee024303a372ee2e421a820c72242ed36209
-      - name: actual obstruction, free cultural opening and independent child receipt
-        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
-        env:
-          PYTHONPATH: ".:tests"
-        run: |
-          python ${{ matrix.interpreter }} -m unittest -v tests.test_h264_actual_work_obstruction tests.test_h267_dependent_cultural_contact tests.test_h253_dependent_transport_reception tests.test_h144_cultural_contacts tests.test_labor_dependency_r19
+          python ${{ matrix.interpreter }} -m unittest -v tests.test_h276_portable_open_exploration tests.test_h148_open_material_exploration tests.test_h137_originary_world

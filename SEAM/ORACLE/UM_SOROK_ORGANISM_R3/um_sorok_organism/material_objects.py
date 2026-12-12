@@ -1153,27 +1153,61 @@ def qualify_ordinary_object_change(world,participant,kind,location,operation,obj
             'visible_features':_visible_face(c,after,close=True),'visible_surface':after['surface']}
 
 
-def feasible_actor_marking(world,actors,location,actor_ref,object_ref,form):
-    """The existing actual marking owners' combined objective opening read.
+LOCAL_OBJECT_CHANGES=frozenset(('TURN_OBJECT','PLACE_OBJECT','MARK_OBJECT','ERASE_OBJECT_MARK'))
 
-    Body, visual access, structural authority, particular physical support
-    and permitted marking all must hold. No reservation, perceived meaning,
-    project, decision, or claim that this particular actor will exercise it.
-    """
+
+def _actor_local_object_opening(world,actors,location,actor_ref,object_ref,operation,target):
+    """One native opening for both local exploration and particular marking."""
     from .organism import eligible
     from .material_conjunction import evaluate_material_conjunction
+    if operation not in LOCAL_OBJECT_CHANGES:return None
     actor=actors.get(actor_ref)
     if (actor is None or actor.get('id')!=actor_ref or actor.get('location')!=location
             or world['positions'].get(actor_ref)!=location
-            or not eligible(actor['body'],'MARK_OBJECT')[0]
+            or not eligible(actor['body'],operation)[0]
             or not ordinary_actor_visual_access(world,actor,location)):
         return None
-    gate=evaluate_material_conjunction(world,actor_ref,location,'MARK_OBJECT',
-                                      object_ref=object_ref,recipient_ref=form)
+    gate=evaluate_material_conjunction(world,actor_ref,location,operation,
+                                      object_ref=object_ref,recipient_ref=target)
     if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
     qualified=qualify_ordinary_object_change(world,actor_ref,'ACTOR',location,
-                                               'MARK_OBJECT',object_ref,form)
+                                               operation,object_ref,target)
     if qualified['status']!='QUALIFIED':return None
+    return gate,qualified
+
+
+def feasible_actor_local_object_change(world,actors,location,actor_ref,object_ref,operation,target=None):
+    """Actual body, structural authority and finite physical state in conjunction.
+    
+    The most recent actual carriage, if present, remains a separate worldly
+    antecedent, not the actor's memory or explanation of an available object.
+    The returned proposal cannot allocate the object or perform the operation.
+    """
+    opening=_actor_local_object_opening(world,actors,location,actor_ref,object_ref,operation,target)
+    if opening is None:return None
+    gate,qualified=opening;transition=qualified['receipt'];obj=world['material_objects'][object_ref]
+    # qualify_ordinary_object_change has already replayed exact object history.
+    carries=[q for q in obj.get('ordinary_handling_history',[]) if q['operation']=='CARRY_OBJECT']
+    prior=carries[-1] if carries else None
+    basis={'actor_ref':actor_ref,'object_ref':object_ref,'operation':operation,'target':target,
+           'site':location,'opening_clock':world['clock'],'contract_digest':transition['contract_digest'],
+           'opening_state_digest':digest(transition['before']),
+           'possible_physical_change_digest':digest(transition),
+           'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+           **({'latest_actual_carriage_analyst_only':{
+                 'act_ref':prior['id'],'act_digest':digest(prior),'clock':prior['clock'],
+                 'participant':prior['participant'],'participant_kind':prior['participant_kind'],
+                 'origin':prior['before']['location'],'destination':prior['after']['location']}}
+              if prior is not None else {}),
+           'not_actor_knowledge_or_motive_or_allocation_or_performance':True,'grade':GRADE}
+    return {**basis,'id':stable_id('feasible_actor_local_object_change',basis)}
+
+
+def feasible_actor_marking(world,actors,location,actor_ref,object_ref,form):
+    """Original marking receipt identity, now sharing the local opening owner."""
+    opening=_actor_local_object_opening(world,actors,location,actor_ref,object_ref,'MARK_OBJECT',form)
+    if opening is None:return None
+    gate,qualified=opening
     obj=world['material_objects'][object_ref];transition=qualified['receipt']
     row={'actor_ref':actor_ref,'object_ref':object_ref,'form':form,'site':location,
          'opening_clock':world['clock'],'contract_digest':transition['contract_digest'],
