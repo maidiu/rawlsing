@@ -1,8 +1,6 @@
-# NEIGHBOR-MINE — live entry (R45 at inspected cut)
+# NEIGHBOR-MINE — live entry (R52 hosted exact; R53 proposal)
 
-Resolve [live #1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json) and [actual A frontier](CURRENT_FRONTIER_A.md) together. At common cut 94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6, these identify R45, not the historical R42 entry below. [R45 receipt](NAHAG_R45_receipt.json) identifies the candidate. [Selected carrier reconstruction PASS](https://github.com/maidiu/rawlsing/actions/runs/48422989537) and [fresh native materialization FAIL](https://github.com/maidiu/rawlsing/actions/runs/48422943310) are distinct. This navigation does not select a new package or adopt the RŪḤ bootstrap. The older R42 text remains historical evidence.
-
-Read [A](PROMPT_A.md) or [B](PROMPT_B.md) for incumbent duties; consult the [R3.2 successor prompt source](https://github.com/maidiu/rawlsing/blob/e1e4138151bd4585a778ef51979a6bb47e371b0d/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/NEW_CHAT_PROMPTS.md) under actual custody. No new scope.
+Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md). R45 remains selected; R52 exact GitHub hosted replay now PASS, not independent selection. R53 [native executable proposal](R53_RECEIVING/apply_r53.py) and [source-qualified decisions](R53_RECEIVING/PROPOSAL.json) remain unexecuted. This is navigation, not native or strategy adoption. Previous entry at [immutable cut](https://github.com/maidiu/rawlsing/blob/c78b0defe9e15ab3d874d60607fb1388edfb13b9/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
 
 ---
 

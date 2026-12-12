@@ -24147,5 +24147,26 @@
     "status": "QUEUED_AT_INSPECTION",
     "independent_receiving": "Frozen R52 candidate not selected; R51 exact hosted verification; independent receiving under existing authority, no duplicate campaign or principal gate.",
     "principal": "NONE"
+  },
+  "nahag_r52_hosted_exact_readback_20261212": {
+    "run": 48941326055,
+    "job": 150526756604,
+    "artifact": 16602789257,
+    "carrier": "5d409f4fa114bad517a2af44104a00ddd0946f0b",
+    "archive": "745276302fd8bbf5e164d4abd964b6c6079373ee569c46e8acbb6904c0453975",
+    "payloads": 1370
+  },
+  "nahag_r53_receiving_proposal": {
+    "state": "COMMITTED_UNTESTED_NATIVE_RECEIVING_PROPOSAL",
+    "locator": "R53_RECEIVING/PROPOSAL.json",
+    "executable": "R53_RECEIVING/apply_r53.py",
+    "base": "36a9e1de198aa0aa0abf8da8beb37b2b9abcb65edb018e5c6eba0f983a7ff4ed",
+    "scope": "Seven exact predecessor pins; no native mutation, no selection/grade change; B bank metadata only; H256 raw logs.",
+    "holds": [
+      "R53 executable not run; native DB/package/selection unchanged",
+      "B R2p/q bank bytes not in runtime, only remote metadata and public attributed receipts; no restricted byte export",
+      "G4 strategy source freeze/adoption not demonstrated; separate ordinary receiving",
+      "HQ_CURRENTNESS_HOLD paired protected a565e6239ee730bf8aae796d1c5afb35207b1e93 / f2081d41452a5fb5d7061fcf340af725e4ee07af; competent G4 receiving only"
+    ]
   }
 }
