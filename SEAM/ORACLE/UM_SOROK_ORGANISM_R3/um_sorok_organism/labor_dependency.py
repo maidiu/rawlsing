@@ -19,6 +19,7 @@ SERVICE_COST=1.0
 RELIEF_UNIT=.25
 SUSPENSION_TICKS=4
 ARREARS_POLICY="SOURCEFREE_PROPORTIONAL_ARREARS_FROM_ACTUAL_SALE_R1"
+TITLE_ARREARS_POLICY="SOURCEFREE_ARREARS_FROM_OWN_PRODUCED_TITLE_SALE_R1"
 SERVICE_WAGE_FORMAT_R2="OWN_SERVICE_WAGE_AND_CONTRACT_CONDITION_R2"
 SERVICE_WAGE_FORMAT_R3="OWN_SERVICE_WAGE_AND_CONTRIBUTION_LINES_R3"
 SERVICE_WAGE_LINE_LIMIT=8
@@ -159,6 +160,10 @@ def register_work_regime(world,actors,spec):
     repayment=spec.get("arrears_repayment_policy")
     if repayment is not None and repayment!=ARREARS_POLICY:
         raise ValueError("R19_UNQUALIFIED_ARREARS_REPAYMENT_POLICY")
+    title_repayment=spec.get("title_sale_arrears_policy")
+    if "title_sale_arrears_policy" in spec and (
+            title_repayment!=TITLE_ARREARS_POLICY or repayment!=ARREARS_POLICY):
+        raise ValueError("R19_UNQUALIFIED_TITLE_ARREARS_POLICY")
     site=spec.get("site")
     if type(site) is not str or site not in world.get("sites",{}):
         raise ValueError("R19_WORK_UNKNOWN_SITE")
@@ -249,6 +254,7 @@ def register_work_regime(world,actors,spec):
         "relief_pool_ref":relief,
         "relief_policy":"EXPLICIT_SOURCEFREE_TEMPORARY_SUSPENSION_SUPPORT",
         **({"arrears_repayment_policy":repayment} if repayment is not None else {}),
+        **({"title_sale_arrears_policy":title_repayment} if title_repayment is not None else {}),
         "employer_ownership_not_the_delegates_personality":True,
         "not_yet_any_worker_consented":True,
         "grade":GRADE}
@@ -652,6 +658,8 @@ def _qualified_debts(world,regime,clock):
                                  {k:v for k,v in settlement.items() if k!="id"})):
             raise ValueError("R19_ARREARS_SETTLEMENT_IDENTITY")
         sale,loc,sale_clock,revenue,actual_ref=_sale_basis(world,settlement.get("micro_claim_index"),settlement.get("purchase_period_ref"))
+        if sale.get("kind")=="ORDINARY_TITLE_ACT" and not _title_sale_revenue_eligible(regime,sale):
+            raise ValueError("R19_ARREARS_TITLE_REVENUE_NOT_QUALIFIED")
         if (source_ref!=actual_ref or loc!=regime["site"] or sale_clock!=settlement.get("clock")
                 or sale.get("seller")!=regime["controller"] or sale.get("buyer")==regime["controller"]
                 or revenue!=settlement.get("actual_sale_revenue") or settlement.get("policy")!=ARREARS_POLICY):
@@ -858,6 +866,16 @@ def inspect_own_wage_statement(world,who,site,notice):
             "not_current_cash_balance_or_actor_comprehension":True}
 
 
+def _title_sale_revenue_eligible(regime,sale):
+    # Only the originating enterprise's own produced material enters this
+    # explicitly opted-in disposition. A worker or buyer's subsequent resale
+    # is not employer revenue, even when occurring at the same site.
+    return (regime.get("title_sale_arrears_policy")==TITLE_ARREARS_POLICY
+            and sale.get("seller")==regime["controller"]==sale.get("origin_owner")
+            and sale.get("site")==regime["site"]==sale.get("origin_site")
+            and sale.get("buyer")!=regime["controller"])
+
+
 def _sale_basis(world, micro_claim_index, purchase_period_ref):
     """Read exact persisted sale identity, not a caller's declared revenue."""
     if (micro_claim_index is None)==(purchase_period_ref is None):
@@ -866,11 +884,29 @@ def _sale_basis(world, micro_claim_index, purchase_period_ref):
         rows=world.get("material_claims",[])
         if type(micro_claim_index) is not int or not 1<=micro_claim_index<=len(rows):
             raise ValueError("R19_ARREARS_UNKNOWN_SALE")
-        sale=rows[micro_claim_index-1]
-        if sale.get("kind")!="FOOD_PURCHASE":
-            raise ValueError("R19_ARREARS_NOT_CURRENT_ACTUAL_SALE")
-        loc=sale["site"];clock=sale["clock"]+1;value=sale["price_paid"]
-        source_ref=stable_id("micro_sale_receipt",{"index":micro_claim_index,"claim":sale})
+        claim=rows[micro_claim_index-1]
+        source_ref=stable_id("micro_sale_receipt",{"index":micro_claim_index,"claim":claim})
+        if claim.get("kind")=="FOOD_PURCHASE":
+            sale=claim;loc=sale["site"];clock=sale["clock"]+1;value=sale["price_paid"]
+        elif claim.get("kind")=="ORDINARY_TITLE_ACT":
+            from .material_succession import ACCEPT,title_state
+            from .material_objects import validate_ordinary_product
+            obj=world.get("material_objects",{}).get(claim.get("object_ref"))
+            row=claim.get("title_act")
+            if (type(obj) is not dict or type(row) is not dict or row.get("operation")!=ACCEPT
+                    or type(obj.get("ordinary_product_origin")) is not dict):
+                raise ValueError("R19_ARREARS_NOT_ACTUAL_TITLE_SALE")
+            validate_ordinary_product(world,obj)
+            title_state(world,obj)
+            matches=[q for q in obj.get("ordinary_title_history",[]) if q.get("id")==row.get("id")]
+            if len(matches)!=1 or matches[0]!=row:
+                raise ValueError("R19_ARREARS_TITLE_SALE_SOURCE_MISMATCH")
+            origin=obj["ordinary_product_origin"]
+            sale={"kind":"ORDINARY_TITLE_ACT","clock":row["clock"],"site":row["location"],
+                  "seller":row["seller"],"buyer":row["buyer"],"origin_owner":origin["owner"],
+                  "origin_site":origin["site"]}
+            loc=sale["site"];clock=sale["clock"];value=row["price"]
+        else:raise ValueError("R19_ARREARS_NOT_CURRENT_ACTUAL_SALE")
     else:
         rows=[r for r in world.get("material_purchase_periods",[]) if r.get("id")==purchase_period_ref]
         if len(rows)!=1:raise ValueError("R19_ARREARS_UNKNOWN_PERIOD_SALE")
@@ -900,6 +936,8 @@ def settle_arrears_from_sale(world, *, micro_claim_index=None, purchase_period_r
     regime=_regime(world,loc)
     if not regime or regime.get("arrears_repayment_policy")!=ARREARS_POLICY:return None
     employer=regime["controller"]
+    if sale.get("kind")=="ORDINARY_TITLE_ACT" and not _title_sale_revenue_eligible(regime,sale):
+        return None
     if sale.get("seller")!=employer or sale.get("buyer")==employer:
         raise ValueError("R19_ARREARS_SALE_CONTROLLER_MISMATCH")
     revenue=Decimal(str(_money(value,"ARREARS_SALE_REVENUE")))
