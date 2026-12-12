@@ -1,0 +1,35 @@
+{
+  "H198": {
+    "job": 150416468805,
+    "scope": "Exact lines extracted from retrieved hosted log; surrounding full job retained by URL. Not a new runtime execution.",
+    "lines": [
+      "2026-12-12T00:46:33.3563022Z HEAD is now at da14f3a Merge e5d8ae6ef8d1a49f2d51193018ef5905354dba94 into 0008f8e2ef2260d51d113fef04385911bbb8ecc4",
+      "2026-12-12T00:48:42.1022715Z H198_RECOVERY {'performed_rest': True, 'opening_clock': 14, 'opening_rest': 0.068, 'second_clock': 22, 'second_rest': 0.2895, 'eligibility': (True, 'ELIGIBLE')}",
+      "2026-12-12T00:48:42.1023497Z H198_RECOVERY {'performed_rest': False, 'opening_clock': 14, 'opening_rest': 0.068, 'second_clock': 22, 'second_rest': 0.068, 'eligibility': (False, 'FATIGUE')}",
+      "2026-12-12T00:48:42.1024977Z test_actual_recovery_then_second_service_and_later_recruitment (h198_detached_recovery_cultural_life.RecoveryAndCulturalLife.test_actual_recovery_then_second_service_and_later_recruitment) ... ok",
+      "2026-12-12T00:48:42.1026244Z test_elapsed_time_without_recovery_preserves_missed_opportunity (h198_detached_recovery_cultural_life.RecoveryAndCulturalLife.test_elapsed_time_without_recovery_preserves_missed_opportunity) ... ok",
+      "2026-12-12T00:48:43.3263927Z H198_RECOVERY {'performed_rest': True, 'opening_clock': 14, 'opening_rest': 0.068, 'second_clock': 22, 'second_rest': 0.2895, 'eligibility': (True, 'ELIGIBLE')}",
+      "2026-12-12T00:48:43.3265399Z H198_RECOVERY {'performed_rest': False, 'opening_clock': 14, 'opening_rest': 0.068, 'second_clock': 22, 'second_rest': 0.068, 'eligibility': (False, 'FATIGUE')}",
+      "2026-12-12T00:48:43.3266804Z test_actual_recovery_then_second_service_and_later_recruitment (h198_detached_recovery_cultural_life.RecoveryAndCulturalLife.test_actual_recovery_then_second_service_and_later_recruitment) ... ok",
+      "2026-12-12T00:48:43.3268537Z test_elapsed_time_without_recovery_preserves_missed_opportunity (h198_detached_recovery_cultural_life.RecoveryAndCulturalLife.test_elapsed_time_without_recovery_preserves_missed_opportunity) ... ok",
+      "2026-12-12T00:54:56.2853976Z Ran 1019 tests in 497.679s",
+      "2026-12-12T00:54:56.2854184Z FAILED (failures=2, errors=9)"
+    ]
+  },
+  "IE95": {
+    "job": 150423564066,
+    "scope": "Exact lines extracted from retrieved hosted log; surrounding full job retained by URL. Not a new runtime execution.",
+    "lines": [
+      "2026-12-12T01:04:29.0063599Z HEAD is now at 15dd554 C83 receive finite cultural marking and erasure, received variation and opposed material investments, preserve POD75 care",
+      "2026-12-12T01:04:29.0913504Z \u001b[36;1m    IE_REQUIRE_C83=1 python $flags -m unittest discover -s tests -p \"$file\" -v || fail=1\u001b[0m",
+      "2026-12-12T01:04:35.3740548Z test_actual_opposed_variation_investments_through_same_compiler (test_inference_c83_material_culture.C83MaterialCulture.test_actual_opposed_variation_investments_through_same_compiler) ... ok",
+      "2026-12-12T01:04:35.7712961Z test_actual_recurrent_restorative_affect_through_both_compilers (test_inference_c83_material_culture.C83MaterialCulture.test_actual_recurrent_restorative_affect_through_both_compilers) ... ok",
+      "2026-12-12T01:04:35.7713929Z IE_C83_RESTORATIVE_AFFECT [('objective_714a2d7283eb7030', 0), ('objective_714a2d7283eb7030', 0), ('objective_fdff34728992985e', 1)]",
+      "2026-12-12T01:04:35.9831690Z test_independent_posted_mark_and_erasure (test_inference_c83_material_culture.C83MaterialCulture.test_independent_posted_mark_and_erasure) ... ok",
+      "2026-12-12T01:04:40.5103042Z test_actual_opposed_variation_investments_through_same_compiler (test_inference_c83_material_culture.C83MaterialCulture.test_actual_opposed_variation_investments_through_same_compiler) ... ok",
+      "2026-12-12T01:04:40.8994859Z IE_C83_RESTORATIVE_AFFECT [('objective_714a2d7283eb7030', 0), ('objective_714a2d7283eb7030', 0), ('objective_fdff34728992985e', 1)]",
+      "2026-12-12T01:04:40.8995788Z test_actual_recurrent_restorative_affect_through_both_compilers (test_inference_c83_material_culture.C83MaterialCulture.test_actual_recurrent_restorative_affect_through_both_compilers) ... ok",
+      "2026-12-12T01:04:41.1066754Z test_independent_posted_mark_and_erasure (test_inference_c83_material_culture.C83MaterialCulture.test_independent_posted_mark_and_erasure) ... ok"
+    ]
+  }
+}

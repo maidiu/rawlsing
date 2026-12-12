@@ -1,0 +1,29 @@
+{
+  "kind": "NEIGHBOR_MINE_R46_NATIVE_CANDIDATE_REPLAY",
+  "predecessor": {
+    "commit": "63227a19429c8f101992a8bea00ffd8b42fb39e1",
+    "index_path": "SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R45/REPLAY.json",
+    "archive_sha256": "b92560cd0b7608915b8b4f8e99707e008376078eb98584661498310e4b8c9e24"
+  },
+  "source_commit": "7fcc2c2e74bbf580a4bc2667286855c11b7246ed",
+  "bootstrap_commit": "e1e4138151bd4585a778ef51979a6bb47e371b0d",
+  "inputs": {
+    "apply_nahag_r46.py": "47474e2745162c2a943bcb98ad345e9bc93720a3",
+    "NAHAG_R46_decisions.json": "8bdef7fa723d559d1ea4db21bd08d75c0dfc2c83",
+    "NAHAG_R46_named_log_extracts.json": "9aff35dd1eb1b151fd3ec67448b6f447dab67afe",
+    "RUH_ROADMAP.json": "b4470f7c1a2acd794457dd34e7949b2dc1b309a8"
+  },
+  "runtime": {
+    "python": "3.14.4",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "output": {
+    "archive_sha256": "acc66a5046db3ec3fec91e17138664431b56d71b54af68334188552b2d386108",
+    "manifest_sha256": "4cdb4aa9aa915f53454cbfb053067cb0c0671a4ea8b15083bf309ec9053a3b61",
+    "db_sha256": "a045576aa84d664f8d1415a51d54d842fa358c7ae30d4afafe5bbd7aa8fae74e",
+    "bytes": 204807120,
+    "payloads": 1345
+  },
+  "qualification": "Candidate-only exact GitHub reconstruction, no selected pointer change. Existing R45 chain must authenticate independently. Mixed interpreter versions are explicit."
+}

@@ -55,3 +55,19 @@ jobs:
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+      - name: Reconstruct exact R46 candidate from permanent replay inputs
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R46/REPLAY.json') != '' }}
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          P="SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R46/"
+          python3 -B "$P/replay_candidate.py" "$RUNNER_TEMP/neighbor-mine" "$RUNNER_TEMP/r46-candidate"
+      - uses: actions/upload-artifact@v4
+        if: ${{ hashFiles('SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/PORTABLE/NAHAG_R46/REPLAY.json') != '' }}
+        with:
+          name: neighbor-mine-r46-replayed-candidate
+          path: ${{ runner.temp }}/r46-candidate/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
