@@ -228,3 +228,37 @@ jobs:
             tests.test_h209_artifact_sale_cultural_livelihood \
             tests.test_h213_independent_supply_cultural_livelihood \
             tests.test_h38_m2_institutional_supply.InstitutionalSupply.test_concurrent_network_cash_stock_and_no_cascade
+  actual-convergence-standing-livelihood:
+    if: github.event.pull_request.number == 1525 && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        interpreter: ['', '-O']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b13db58cddcf972f8d18e8816c39421a22fa0135
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: exact combined material owner source
+        run: |
+          test "$(git rev-parse HEAD)" = b13db58cddcf972f8d18e8816c39421a22fa0135
+          test "$(git rev-parse HEAD^)" = 8a3f7c7ea7adb22402d5dd7e10599c0a562a1471
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/household_reproduction.py)" = c26e15e656430c7965d24a38ac09b5a1f9ca0d92
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py)" = 6c3707964d9aa8cfef649c91bf1007030b12db2d
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = 1cbb7f74b5c942dfa05b7369576d9d1abfcf569d
+      - name: actual joined livelihood household and residence history
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          PYTHONPATH: ".:tests"
+        run: |
+          python ${{ matrix.interpreter }} -m unittest -v \
+            tests.test_h240_supply_standing_reproduction \
+            tests.test_h243_standing_rent_continuity \
+            tests.test_h237_household_standing_allocation \
+            tests.test_h251_standing_rent_owner_compatibility \
+            tests.test_h46_m2_residential_continuity
