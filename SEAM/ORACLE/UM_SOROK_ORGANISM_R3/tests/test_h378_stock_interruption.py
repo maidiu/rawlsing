@@ -8,6 +8,7 @@ from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.material_provisioning import (
     STOCK_POLICY,STOCK_INTERRUPTION_POLICY,SUPPLY_POOL_RELEASE_POLICY,
     actual_controllerless_pool_transfer,actual_stock_circulation_interruption,institutional_supply_contracts)
+from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 from tests.test_h363_polycentric_stock import contract
 from tests.test_h285_controllerless_stock import elected_service
 
@@ -64,6 +65,14 @@ class StockInterruption(unittest.TestCase):
                         bad=deepcopy(w);bad['stock_circulation_interruptions']=[]
                         with self.assertRaises(ValueError):institutional_supply_contracts(bad)
                     else:self.assertEqual(row['stock_shortfall_units'],.5)
+                    prior=(r.ledger.world(),r.ledger.actors())
+                    offer={'offer_id':'changed-material-arrangement','at_world_clock':2,'location':'home','kind':'ordinary_contact',
+                        'tags':['ordinary'],'description':'An ordinary public occasion.','required_actor_locations':{},
+                        'required_context':[{'kind':'RECENT_STOCK_CIRCULATION_INTERRUPTION','contract_ref':'ab',
+                            'delivery_clock':2,'max_age':1,'minimum':1.}]}
+                    self.assertEqual(qualify_contingent_world_notice(w,prior[1],offer)['status'],
+                        'ELIGIBLE_SOURCEFREE_NOTICE_ONLY' if interrupt else 'INAPPLICABLE_ACTUAL_CONTEXT_DIVERGED')
+                    self.assertEqual((r.ledger.world(),r.ledger.actors()),prior)
                     self.assertEqual(r.step('a',requested_action='WAIT')['status'],'PERFORMED')
                     w=r.ledger.world()[1];resumed=actual_controllerless_pool_transfer(w,'ab',3)
                     self.assertEqual(resumed['delivered_input_units'],1. if interrupt else 0.)

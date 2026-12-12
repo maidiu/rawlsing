@@ -73,3 +73,60 @@ class HistoricalInterpoolCourse(unittest.TestCase):
                     self.assertEqual(actual_interpool_reproduction_course(r.ledger.world()[1],'ab',1,4),middle)
                     self.assertTrue(r.verify()['valid'])
                 finally:r.close()
+
+
+class AggregateInterpoolCourse(unittest.TestCase):
+    def test_actual_actor_elected_compressed_work_then_detailed_work(self):
+        from um_sorok_organism.parents import construct_parent
+        from um_sorok_organism.organism import eligible
+        from um_sorok_organism.ordinary_life import LIVED_COURSE_POLICY
+        from um_sorok_organism.material_provisioning import STOCK_KIND,actual_controllerless_stock_period
+        with TemporaryDirectory() as d:
+            svc=elected_service();w=blank_world()
+            w['institutions'].pop('workshop_steward');w['sites']['workshop'].pop('controller')
+            for site,stock,inputs in (('home',2.,2.),('workshop',0.,4.)):
+                w['sites'][site].update(stock=stock,stock_production_input=inputs,
+                    controllerless_stock_production={'policy':STOCK_POLICY,'source_ref':'bounded local means '+site,
+                        'stock_units_per_hour':.5,'stock_units_per_detailed_act':2.})
+            w['sites']['workshop']['ordinary_lived_course']=LIVED_COURSE_POLICY
+            w['sites']['hall']['stock']=1.
+            w['institutional_supply_contracts']=[contract('ab','home','workshop',2,2,3.),
+                {'id':'later','source_ref':'independent later feedstock','policy':SUPPLY_GRANT_POLICY,
+                 'supplier_site':'hall','supplier':'hall_board','buyer_site':'workshop','buyer':None,'commodity':'stock',
+                 'first_due':4,'last_due':4,'interval':1,'units_per_delivery':1.,'unit_price':0.}]
+            b=construct_parent('b','B',{'answers':{'q':'yes'}},svc);b['location']='workshop'
+            db=str(Path(d)/'life');r=ConstitutiveRuntime(db,semantic=svc)
+            try:
+                r.ledger.initialize(w,[adult('a','A','home'),b])
+                out=r.step('b');self.assertEqual((out['attempt'],out['status']),('WORK','PERFORMED'))
+                self.assertEqual(r.step('a',requested_action='WORK')['status'],'PERFORMED')
+                w=r.ledger.world()[1];before=deepcopy(w['public_history'])
+                p=r.background(2,[],electing_actor_ids=['b'])['period']
+                w=r.ledger.world()[1]
+                proc,=[q for q in p['processes'] if q['kind']==STOCK_KIND]
+                self.assertEqual(actual_controllerless_stock_period(w,p['id'],proc['source_ref'])['stock_units_produced'],2.)
+                self.assertEqual(w['public_history'],before)
+                early=actual_interpool_reproduction_course(w,'ab',2,4)
+                self.assertIsNotNone(early)
+                self.assertEqual(early['course'][0]['mode'],'AGGREGATE_PERIOD')
+                self.assertEqual((early['minimum_transferred_input_consumed'],early['maximum_transferred_input_consumed']),(0.,2.))
+                self.assertEqual(early['closing_input'],4.)
+                for _ in range(3):
+                    if eligible(r.ledger.actor('b')[1]['body'],'WORK')[0]:break
+                    self.assertEqual(r.step('b',requested_action='REST')['status'],'PERFORMED')
+                self.assertTrue(eligible(r.ledger.actor('b')[1]['body'],'WORK')[0])
+                self.assertEqual(r.step('b',requested_action='WORK')['status'],'PERFORMED')
+                w=r.ledger.world()[1];late=actual_interpool_reproduction_course(w,'ab',2,w['clock'])
+                self.assertIsNotNone(late)
+                self.assertEqual((late['minimum_transferred_input_consumed'],late['maximum_transferred_input_consumed']),(1.,3.))
+                self.assertEqual([q['mode'] for q in late['course'] if q['kind']=='ACTUAL_PRODUCTION'],['AGGREGATE_PERIOD','DETAILED_ACT'])
+                self.assertEqual(actual_interpool_reproduction_course(w,'ab',2,4),early)
+                self.assertFalse(w.get('wage_labor_periods'))
+                self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+            finally:r.close()
+            r=ConstitutiveRuntime(db,semantic=svc)
+            try:
+                self.assertEqual((r.ledger.world(),r.ledger.actors()),snap)
+                self.assertEqual(actual_interpool_reproduction_course(r.ledger.world()[1],'ab',2,4),early)
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()

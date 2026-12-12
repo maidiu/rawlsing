@@ -239,6 +239,10 @@ C_R23_HA39_PINS={**C_R23_6791_PINS,
 M2_H359_PINS={**C_R23_HA39_PINS,
     R3+"/um_sorok_organism/runtime.py":"88cb73d3b95114faf0021b9b14da34868f381d04"}
 
+# Exact H381 prospective circulation interruption runtime, pending actual R23 receipt.
+M2_H381_PINS={**M2_H359_PINS,
+    R3+"/um_sorok_organism/runtime.py":"55686e958dd0604ad3fbb2ff7a05c30c0b6b5a1b"}
+
 # Each immutable source tuple is declared in exactly one expression ABI.
 # A new typed profile no longer needs a second independently updated list.
 LEGACY_EXPRESSION_PROFILES=(
@@ -300,6 +304,7 @@ TYPED_RETROSPECTIVE_PROFILES=(
     C_R23_6791_PINS,
     C_R23_HA39_PINS,
     M2_H359_PINS,
+    M2_H381_PINS,
 )
 SOURCE_PROFILES=LEGACY_EXPRESSION_PROFILES+TYPED_RETROSPECTIVE_PROFILES
 ARMS={"acquired":{},"unheard":{"visitor_hears":False},
