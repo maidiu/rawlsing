@@ -476,6 +476,18 @@ class ConstitutiveRuntime:
             {'cue_ref':cue['id'],'issuer':'EXTERNAL_RESEARCH_FIXTURE','not_actor_memory':True})
         return {'receipt':receipt['id'],'cue':cue,'grade':GRADE}
 
+    def post_sourcefree_destination_notice(self,spec):
+        """A present world-only fixture, not an actor's act or experience."""
+        from .practical_inquiry import post_sourcefree_destination_notice
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_destination_notice(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_PUBLIC_DESTINATION',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_route_or_permission_or_perception_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def offer_contingent_world_notice(self,proposal):
         """Offer a common event *candidate* into this branch's existing world.
 

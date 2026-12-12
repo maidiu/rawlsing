@@ -12,6 +12,53 @@ from .types import GRADE, stable_id, copy
 from .organism import eligible
 
 
+POSTED_DESTINATION_POLICY='SOURCEFREE_PROSPECTIVE_PUBLIC_DESTINATION_R1'
+
+
+def post_sourcefree_destination_notice(world,spec):
+    """Independently authored inscription at this actual world cutoff.
+
+    No actor is advanced, no sensory reception fabricated, no route or
+    institutional permission established. Preserve the existing posted-notice
+    owner and ordinary INSPECT/MOVE qualification. Only destination terms
+    are authorized here, not specialized institutional or private statements.
+    """
+    from .types import digest
+    fields={'policy','source_ref','at_world_clock','id','location',
+            'public_text','public_terms','effective_until'}
+    if type(spec) is not dict or set(spec)!=fields or spec['policy']!=POSTED_DESTINATION_POLICY:
+        raise ValueError('POSTED_DESTINATION_INVALID_CONTRACT')
+    def text(v,n):
+        return type(v) is str and bool(v.strip()) and len(v)<=n
+    now=world['clock'];start=spec['at_world_clock'];end=spec['effective_until']
+    terms=spec['public_terms']
+    if (not text(spec['id'],160) or not text(spec['source_ref'],160)
+            or not text(spec['location'],160) or spec['location'] not in world['sites']
+            or not text(spec['public_text'],500) or type(start) is not int or start<0
+            or (end is not None and (type(end) is not int or not start<=end<=start+3650))
+            or type(terms) is not list or not 1<=len(terms)<=8
+            or any(not text(t,92) for t in terms)
+            or sorted(terms)!=['destination:'+t for t in public_destination_terms(['inspect','public_notice']+terms)]):
+        raise ValueError('POSTED_DESTINATION_INVALID_TERMS')
+    notice={'id':spec['id'],'location':spec['location'],'public':True,
+            'public_text':spec['public_text'],'public_terms':copy(terms),
+            'effective_from':start,'effective_until':end}
+    provenance={'notice_ref':notice['id'],'source_ref':spec['source_ref'],
+                'at_world_clock':start,'spec_digest':digest(spec),
+                'notice_digest':digest(notice),'policy':POSTED_DESTINATION_POLICY}
+    notices=[q for q in world.get('public_notices',[]) if q.get('id')==notice['id']]
+    sources=[q for q in world.get('posted_destination_sources',[]) if q.get('notice_ref')==notice['id']]
+    if notices or sources:
+        if notices!=[notice] or sources!=[provenance] or start>now:
+            raise ValueError('POSTED_DESTINATION_CONFLICTING_REPLAY')
+        return {'status':'ALREADY_POSTED','notice_ref':notice['id'],'source':copy(provenance)}
+    if start!=now:raise ValueError('POSTED_DESTINATION_NOT_CURRENT_CUT')
+    world.setdefault('public_notices',[]).append(notice)
+    world.setdefault('posted_destination_sources',[]).append(provenance)
+    return {'status':'POSTED_SOURCEFREE','notice_ref':notice['id'],'source':copy(provenance)}
+
+
+
 def notices_present(world, location, clock):
     out=[]
     for notice in world.get('public_notices',[]):
