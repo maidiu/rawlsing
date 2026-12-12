@@ -23168,4 +23168,56 @@
     },
     "next": "Continue eligible ordinary receiving and authenticate B R2e; persist durable R46 transport and reconcile historical composition pins before candidate selection; G4 freeze only blocks strategic source adoption. No whole-agent wait."
   }
+,
+  "nahag_r46_continuation_transport_fresh_receiving": {
+    "state": "CONTINUE",
+    "selected": "R45 unchanged",
+    "r46_candidate": {
+      "source": "7fcc2c2e74bbf580a4bc2667286855c11b7246ed",
+      "artifact": 16588897922,
+      "archive_sha256": "acc66a5046db3ec3fec91e17138664431b56d71b54af68334188552b2d386108",
+      "manifest_sha256": "4cdb4aa9aa915f53454cbfb053067cb0c0671a4ea8b15083bf309ec9053a3b61",
+      "carrier_commit": "2eb66d7e7750af1348573cffeb463a0bd4176f1a",
+      "replay_index_blob": "9375f1caba582417b548bae024e2bf56e1ab1bfb",
+      "run": 48915333626,
+      "observed": "in progress; durable replay inputs published, replay not yet proven; Python 3.13.5 R45 and 3.14.4 R46 separately qualified"
+    },
+    "fresh_r87": {
+      "source": "0df641744816c96df26387acac0d7510d790639d",
+      "archive_sha256": "129805da89b3f9ee2bd1acd9f0953d12c319ad976e5b1e3ae78e67135a891eed",
+      "archive_blob": "eff77698e21dc73161bf4c5b3ea8bb98eeb35951",
+      "staging_blob": "64812e90f061ebd49eebaa3631d30c4254891bd6",
+      "run": 48915638691,
+      "observed": "queued; exact twelve-input staging restored; no guard weakened"
+    },
+    "late_receiving": {
+      "B": {
+        "scope": "independently executed B owner packages, A authenticated bytes and inspected logs, not A full rerun",
+        "r2e": "0c3198cd0bcb8a95a6066c0446e57e01aeca6552e7210f828b9aa83684641cb0",
+        "r2f": "6301570b52f7e582f6bd25de62ef3f5001b75df56902d779eaaf96e6fb713335",
+        "r2g": "7c5abf2606df39718742b2e2907090b05cc2dcf961b72c346f65b84fd2a71515",
+        "r2h": "cade5faf5b77dafe57300abaf6972479b48a6c62263de504c3f512ec9b6449a1",
+        "findings": "R2e later same-site personally selected and performed INSPECT applies already acquired statement method with selected application and exact world cue; 2→1 modeled hours, no automatic or cross-site claim; R2f/g joined respective 18/14 paths; R2h own actual REST receipt and optional later restorative recruitment with exact source cuts."
+      },
+      "H215": {
+        "head": "5f267567696c9ae9068929f715f7dab2e91eebb1",
+        "run": 48913947058,
+        "jobs": [
+          150436082115,
+          150436082292,
+          150436082336
+        ],
+        "scope": "22 named native methods each mode PASS, detached H204 roster repair, H205 and H198 controls PASS; H209 exact enterprise title sale pays wage arrears and H213 independent simultaneous supply receipts; no full current regression/adoption claim"
+      }
+    },
+    "navigation": {
+      "scope": "R46 36 held bindings: 23 explicit HAS_QUALIFIED_RESIDUAL to-pins and 7 RECRUITS_EXISTING_TRANSFORMATION member-pins eligible for deliberate native successor re-adjudication; 6 historical claims/source anchors must remain exact old pins. No auto rebind or causal promotion.",
+      "state": "inspected, not yet mutated"
+    },
+    "dependencies": {
+      "mine_a": "execute and publish native successor, exact replay and fresh CI receiving",
+      "g4": "source freeze/relinquishment affects strategy adoption only",
+      "principal": "NONE"
+    }
+  }
 }
