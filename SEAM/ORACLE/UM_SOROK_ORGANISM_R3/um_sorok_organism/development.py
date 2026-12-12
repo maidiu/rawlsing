@@ -291,6 +291,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
     for idx,c in enumerate(candidates):
         op=c.get('kind')
         if op not in ALLOWED: raise InvalidDevelopment('UNKNOWN_PSYCHIC_OPERATION')
+        if 'cross_context_self_basis' in c and op!='ACTOR_SELF_MODEL':raise InvalidDevelopment('CROSS_CONTEXT_SELF_REQUIRES_OPERATIVE_ADMISSION')
         if 'received_event_memory_ref' in c and op!='MEMORY':raise InvalidDevelopment('RECEIVED_EVENT_MEMORY_UNQUALIFIED')
         if 'ordinary_course_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('ORDINARY_COURSE_END_REQUIRES_TYPED_ADMISSION')
         if 'material_play_end_basis' in c and op!='NOTICE_POSSIBLE_END':raise InvalidDevelopment('MATERIAL_PLAY_END_REQUIRES_TYPED_ADMISSION')
@@ -1383,6 +1384,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
             try:report.append(revise_operative_self(actor,experience,event_ref,c,issued_related_self))
             except ValueError as err:raise InvalidDevelopment(str(err)) from err
         elif op=='ACTOR_SELF_MODEL':
+            if 'cross_context_self_basis' in c and 'operative_action' not in c:raise InvalidDevelopment('CROSS_CONTEXT_SELF_REQUIRES_OPERATIVE_ADMISSION')
             if actor['body']['language']<.25:raise InvalidDevelopment('NO_REFLECTIVE_SELF_MODEL_CAPACITY')
             if 'operative_action' in c:
                 qualified=copy(c);qualified['operation']=c['operative_action']

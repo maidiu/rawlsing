@@ -57,7 +57,8 @@ class RecurrentRelatedSelf(unittest.TestCase):
                 rows=p.get('historically_possible_related_self_reconstitutions',[])
                 state['offers'][stage]=deepcopy(rows)
                 if stage=='relief1':cs=deepcopy(p.get('historically_possible_relief_reconstitution',[]))
-                if rows and not (stage=='relief2' and mode=='decline'):
+                if rows and not ((stage=='relief2' and mode=='decline') or
+                                 (stage=='relief1' and mode=='delayed')):
                     self.assertEqual(len(rows),1)
                     c=deepcopy(rows[0]);self.assertEqual(c['self_organization_ref'],refs['self'])
                     if stage=='relief2' and mode=='forge':
@@ -98,12 +99,12 @@ class RecurrentRelatedSelf(unittest.TestCase):
             state['stage']='restself';step('mother')
             independent=deepcopy(next(x for x in a()['self_model']['operative'] if x['operation']=='REST'))
             sanction();state['stage']='relief1';step('mother')
-            self.assertEqual([x['mode'] for x in own()['revisions']],['INHIBIT'])
+            self.assertEqual([x['mode'] for x in own()['revisions']],[] if mode=='delayed' else ['INHIBIT'])
             self.assertEqual(len(state['offers']['relief1']),1)
             rest(5);state['stage']='reentry1';step('mother','WORK' if mode=='requested' else None)
-            self.assertEqual(bool(state['offers']['reentry1']),mode!='requested')
+            self.assertEqual(bool(state['offers']['reentry1']),mode not in ('requested','delayed'))
             self.assertEqual([x['mode'] for x in own()['revisions']],
-                ['INHIBIT'] if mode=='requested' else ['INHIBIT','REINSTATE'])
+                [] if mode=='delayed' else ['INHIBIT'] if mode=='requested' else ['INHIBIT','REINSTATE'])
             sanction();state['stage']='relief2'
             before=(rt.ledger.world(),rt.ledger.actors(),rt.verify()['events'])
             if mode=='forge':
@@ -115,9 +116,12 @@ class RecurrentRelatedSelf(unittest.TestCase):
             self.assertAlmostEqual(w()['accounts']['mother']-cash,.25)
             self.assertEqual(bool(state['offers']['relief2']),mode!='requested')
             revisions=own()['revisions']
-            want=['INHIBIT'] if mode=='requested' else ['INHIBIT','REINSTATE']
+            want=['INHIBIT'] if mode in ('requested','delayed') else ['INHIBIT','REINSTATE']
             if mode=='accept':want.append('INHIBIT')
             self.assertEqual([x['mode'] for x in revisions],want)
+            if mode=='delayed':
+                self.assertNotIn('prior_related_self_revision_digest',revisions[0]['related_self_relief_basis'])
+                self.assertNotEqual(revisions[0]['event'],a()['historical_orientations'][0]['revisions'][0]['event'])
             if mode=='accept':
                 b=revisions[-1]['related_self_relief_basis']
                 self.assertEqual(b['prior_related_self_revision_digest'],digest(revisions[-2]))
@@ -131,7 +135,7 @@ class RecurrentRelatedSelf(unittest.TestCase):
         rt=reopen()
         try:
             state['stage']='reentry2';step('mother','WORK' if mode=='requested' else None)
-            self.assertEqual(bool(state['offers']['reentry2']),mode=='accept')
+            self.assertEqual(bool(state['offers']['reentry2']),mode in ('accept','delayed'))
             aa=a();row=own();revs=row['revisions']
             want=['INHIBIT','REINSTATE','INHIBIT','REINSTATE'] if mode=='accept' else (
                 ['INHIBIT'] if mode=='requested' else ['INHIBIT','REINSTATE'])
@@ -152,7 +156,7 @@ class RecurrentRelatedSelf(unittest.TestCase):
         finally:rt.close()
 
     def test_actual_repeated_livelihood_history(self):
-        for mode in ('accept','decline','requested','forge'):
+        for mode in ('accept','decline','requested','forge','delayed'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:self.arm(Path(d)/'life',mode)
 
 

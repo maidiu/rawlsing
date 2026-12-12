@@ -53,7 +53,8 @@ from .historical_self_organization import (possible_lived_directional_orientatio
                                            possible_dependency_ambivalence,
                                            possible_counterhistory_release,
                                            possible_retrospective_orientation_revisions,
-                                           possible_related_self_reconstitutions)
+                                           possible_related_self_reconstitutions,
+                                           freeze_historical_pressure_context,possible_cross_context_self_organizations)
 from .distributed_power import record_actor_participation
 from .practical_powers import retain_exercised_power, possible_repair_technique
 from .historical_symbolic_means import symbolic_formation_sources
@@ -2054,6 +2055,7 @@ class ConstitutiveRuntime:
             from .relational_metabolism import freeze_situated_coactivation
             coactivation=freeze_situated_coactivation(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             from .expectation_afterlife import received_singing_context
+            historical_pressure_context=freeze_historical_pressure_context(actors[aid],pre_event_psychodynamics[aid],experience,objective_ref)
             # The world deliberately hides an explicitly chosen food pool from
             # public history. Retain only the actor's own exact settled source,
             # not pool balances or another person's access.
@@ -2070,6 +2072,7 @@ class ConstitutiveRuntime:
                     'option_ref':actor_attempt.practical_selection['option_id']}
             actors[aid].setdefault('evidence_paths',[]).append({
                 **({'selected_self_meal_analytic_only':own_meal} if own_meal else {}),
+                **({'historical_pressure_context_analytic_only':historical_pressure_context} if historical_pressure_context else {}),
                 **({'received_event_source_analytic_only':reception} if reception else {}),
                 **({'situated_coactivation_analytic_only':coactivation} if coactivation else {}),
                 **({'nondeclarative_representation_analytic_only':[q['rehearsal_id'] for q in actor_attempt.practical_selection['private_rehearsal']['nondeclarative_options']]}
@@ -2459,6 +2462,8 @@ class ConstitutiveRuntime:
                     actors[aid].get('historical_orientations',[])),
                 'actor_self_model_analyst_only':copy(
                     actors[aid].get('self_model',{})),
+                **({'historically_possible_cross_context_self_organizations':copy(cross_context_self)}
+                   if (cross_context_self:=possible_cross_context_self_organizations(actors[aid],experience,objective_ref)) else {}),
                 # Untried possible ends are actor-history hypotheses, not
                 # automatically functioning motives or public self-knowledge.
                 'actor_possible_ends':copy(actors[aid].get('possible_ends',[])),

@@ -629,11 +629,213 @@ def revise_orientation(actor, experience, event_ref, proposal):
             'revision': mode, 'status': 'PROVISIONAL', 'grade': GRADE}
 
 
+def _received_history_source(path,episode,source):
+    if type(source) is not dict:return False
+    if source.get('kind')=='ACTOR_RECEIVED_SIGNAL':
+        cue=source.get('ref')
+        return (type(cue) is str and cue in path.get('received_cue_refs',[])
+                and cue in episode.get('received_sign_refs',[]))
+    return (source.get('kind')=='ACTOR_FELT_OPERATION'
+            and source.get('operation')==episode.get('actor_felt_attempt'))
+
+
+def _historical_pressure_source(actor,row,location,operation,clock):
+    """Reconstitute the particular earlier source at its historical cutoff.
+
+    No current operation, motive or receipt is inferred from a matching label.
+    Specialized directed/conditional/body-course orientations retain their
+    separate context owners; this route only uses ordinary practical ones.
+    """
+    from .historical_formation import _receiving_exercise
+    from .expectation_afterlife import _lived_receipt
+    aid=actor['id'];origin=row.get('origin_clock')
+    if (row.get('actor')!=aid or row.get('acquisition')!='LIVED_SOURCEFREE_PRACTICAL_ORIENTATION'
+            or row.get('location')!=location or row.get('operation')!=operation
+            or type(row.get('orientation_mode')) is not str or row['orientation_mode'] not in MODES or type(origin) is not int
+            or type(clock) is not int or origin>clock
+            or row.get('id')!=stable_id('historical_orientation',{
+                'actor':aid,'event':row.get('origin_event'),'operation':operation})):return None
+    first=_receiving_exercise(actor,row.get('origin_event'),row.get('origin_experience_ref'))
+    receipt=_lived_receipt(actor,row.get('origin_event'),row.get('origin_experience_ref'))
+    if (not first or not receipt or first['clock']!=origin or first.get('location')!=location
+            or first.get('actor_felt_attempt')!=operation or not _received_history_source(*receipt,row.get('source'))):return None
+    prefix=[];last=origin
+    for rev in row.get('revisions',[]):
+        if type(rev) is not dict or type(rev.get('clock')) is not int or rev['clock']<=last:return None
+        last=rev['clock']
+        if last>clock:continue
+        if (type(rev.get('mode')) is not str or rev['mode'] not in REVISIONS or any(k in rev for k in (
+                'counterhistory_release_basis','retrospective_repair_revaluation_basis',
+                'lived_genesis_basis','monitoring_revision_basis'))):return None
+        witness=_lived_receipt(actor,rev.get('event'),rev.get('experience_ref'))
+        if (not witness or witness[1]['clock']!=last
+                or not _received_history_source(*witness,rev.get('source'))):return None
+        prefix.append({'revision':copy(rev),'path_digest':digest(witness[0]),
+                       'episode_digest':digest(witness[1])})
+    modes=_polarities({**row,'revisions':[x['revision'] for x in prefix]})
+    if not modes:return None
+    return {'orientation_ref':row['id'],'orientation_constitution_digest':_constituted_record_digest(row),
+        'orientation_origin_event':row['origin_event'],'orientation_origin_episode_digest':digest(first),
+        'orientation_origin_path_digest':digest(receipt[0]),'revision_count':len(prefix),
+        'revision_source_digest':digest(prefix),'polarities':modes}
+
+
+def freeze_historical_pressure_context(actor,prior,experience,event_ref):
+    """Conserve actual pre-event co-recruitment, explicitly NOT causal use.
+
+    A later self-understanding can relate two situations of the same person
+    without claiming that any of the co-present pressures caused their acts.
+    Only actor-elected performed activity receives this analytic receipt.
+    """
+    selection=experience.get('own_practical_selection') or {}
+    aid=actor['id'];op=experience.get('own_action');loc=experience.get('location')
+    before=prior.get('clock');now=experience.get('clock')
+    if (experience.get('actor')!=aid or experience.get('participated') is not True
+            or experience.get('status')!='PERFORMED' or selection.get('actor')!=aid
+            or selection.get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'
+            or selection.get('possible_end_trial') is not None
+            or type(selection.get('option_id')) is not str or not selection['option_id']
+            or type(before) is not int or type(now) is not int or before>=now
+            or selection.get('as_of_clock')!=before or type(event_ref) is not str
+            or type(experience.get('ref')) is not str or type(loc) is not str or prior.get('location')!=loc
+            or type(op) is not str or op not in ACTIONS):return None
+    request=selection.get('world_request')
+    if type(request) is not dict or request.get('operation')!=op:return None
+    rows=[]
+    for row in actor.get('historical_orientations',[]):
+        if row.get('operation')!=op or row.get('location')!=loc:continue
+        found=[c for c in prior.get('currents',[]) if c.get('kind')=='HISTORICALLY_RECRUITED_PRE_CUE_PRESSURE'
+            and c.get('source_family')=='NONDECLARATIVE_PRACTICE' and c.get('ref')==row.get('id')
+            and c.get('action')==op and c.get('origin_event')==row.get('origin_event')]
+        if not found:continue
+        b=_historical_pressure_source(actor,row,loc,op,before)
+        if b and sorted(c.get('polarity') for c in found)==b['polarities']:rows.append(b)
+    if not rows or len({b['orientation_ref'] for b in rows})!=len(rows):return None
+    b={'actor':aid,'event_ref':event_ref,'experience_ref':experience['ref'],'as_of_clock':before,
+        'experienced_clock':now,'location':loc,'operation':op,'option_ref':selection['option_id'],
+        'co_recruited_orientations':sorted(rows,key=lambda x:x['orientation_ref']),
+        'not_causal_selection_or_conscious_self_knowledge':True}
+    return {'id':stable_id('historical_pressure_context',b),**b}
+
+
+def _qualified_pressure_contexts(actor,path):
+    from .historical_formation import _receiving_exercise
+    r=path.get('historical_pressure_context_analytic_only')
+    if type(r) is not dict or r.get('actor')!=actor['id']:return []
+    ev=r.get('event_ref');ex=r.get('experience_ref');op=r.get('operation');loc=r.get('location')
+    before=r.get('as_of_clock');clock=r.get('experienced_clock')
+    if (type(ev) is not str or type(ex) is not str or type(loc) is not str
+            or type(op) is not str or op not in ACTIONS or type(before) is not int
+            or type(clock) is not int or before>=clock or path.get('event')!=ev
+            or path.get('experience_ref')!=ex or path.get('own_action')!=op
+            or path.get('practical_option_ref')!=r.get('option_ref')
+            or r.get('not_causal_selection_or_conscious_self_knowledge') is not True
+            or r.get('id')!=stable_id('historical_pressure_context',{k:v for k,v in r.items() if k!='id'})):return []
+    ep=_receiving_exercise(actor,ev,ex)
+    if (not ep or ep['clock']!=clock or ep.get('location')!=loc
+            or ep.get('actor_felt_attempt')!=op or ep.get('selected_practical_option_ref')!=r.get('option_ref')):return []
+    rows=r.get('co_recruited_orientations')
+    if (type(rows) is not list or any(type(b) is not dict or type(b.get('orientation_ref')) is not str for b in rows)
+            or len({b['orientation_ref'] for b in rows})!=len(rows)):return []
+    out=[]
+    for b in rows:
+        origin=_one_row([q for q in actor.get('historical_orientations',[]) if q.get('id')==b['orientation_ref']])
+        if origin and _historical_pressure_source(actor,origin,loc,op,before)==b:
+            out.append({'receipt_ref':r['id'],'receipt_digest':digest(r),'event_ref':ev,'experience_ref':ex,
+                'episode_ref':ep['id'],'episode_digest':digest(ep),'clock':clock,'location':loc,
+                'operation':op,'particular_pressure':copy(b)})
+    return out
+
+
+def _cross_context_self_basis(actor,prior,current):
+    if (prior['clock']>=current['clock'] or prior['location']==current['location']
+            or prior['event_ref']==current['event_ref']
+            or prior['particular_pressure']['orientation_ref']==current['particular_pressure']['orientation_ref']):return None
+    b={'actor':actor['id'],'earlier_context':copy(prior),'receiving_context':copy(current),
+        'not_shared_motive_or_global_self_trait':True}
+    return {'id':stable_id('cross_context_operative_self_basis',b),**b}
+
+
+def possible_cross_context_self_organizations(actor,experience,event_ref):
+    if (actor.get('id')!=experience.get('actor') or actor.get('body',{}).get('language',0)<.25
+            or experience.get('status')!='PERFORMED' or experience.get('participated') is not True
+            or (experience.get('own_practical_selection') or {}).get('status')!='ACTOR_POLICY_PRACTICAL_ATTEMPT'):return []
+    paths=actor.get('evidence_paths',[])
+    path=_one_row([p for p in paths if p.get('event')==event_ref and p.get('experience_ref')==experience.get('ref')])
+    if not path:return []
+    now=_qualified_pressure_contexts(actor,path)
+    if not now:return []
+    # The proposal budget must not be consumed by repetition in today's
+    # setting. Keep distinct earlier pressure states; full history remains
+    # intact and already acquired self-standing has no proposal horizon.
+    earlier=[p for p in paths if type(p.get('historical_pressure_context_analytic_only')) is dict
+             and p['historical_pressure_context_analytic_only'].get('location')!=now[0]['location']][-32:]
+    out=[];seen=set()
+    for p in reversed(earlier):
+        for a in _qualified_pressure_contexts(actor,p):
+            for b in now:
+                basis=_cross_context_self_basis(actor,a,b)
+                if not basis:continue
+                x=a['particular_pressure'];y=b['particular_pressure']
+                key=(x['orientation_ref'],x['revision_source_digest'],y['orientation_ref'],y['revision_source_digest'])
+                if key in seen:continue
+                seen.add(key);out.append(basis)
+                if len(out)>=8:return out
+    return out
+
+
+def _cross_context_self_standing(actor,row):
+    b=row.get('cross_context_self_basis')
+    if type(b) is not dict or b.get('actor')!=actor['id'] or row.get('actor')!=actor['id']:return False
+    claim=row.get('claim')
+    if (type(claim) is not str or not claim.strip() or len(claim)>512
+            or type(row.get('orientation_mode')) is not str or row['orientation_mode'] not in MODES
+            or row.get('id')!=stable_id('cross_context_operative_self',{
+                'actor':actor['id'],'basis':b.get('id')})):return False
+    contexts=[]
+    for key in ('earlier_context','receiving_context'):
+        c=b.get(key)
+        if type(c) is not dict:return False
+        path=_one_row([p for p in actor.get('evidence_paths',[]) if p.get('event')==c.get('event_ref')
+                     and p.get('experience_ref')==c.get('experience_ref')])
+        if not path or c not in _qualified_pressure_contexts(actor,path):return False
+        contexts.append(c)
+    a,z=contexts
+    return (_cross_context_self_basis(actor,a,z)==b and row.get('operation')==z['operation']
+            and row.get('location')==z['location'] and row.get('origin_event')==z['event_ref']
+            and row.get('origin_experience_ref')==z['experience_ref']
+            and row.get('source_orientation_ref')==z['particular_pressure']['orientation_ref']
+            and row.get('source_event')==z['particular_pressure']['orientation_origin_event'])
+
+
+def _acquire_cross_context_self(actor,experience,event_ref,proposal):
+    b=proposal.get('cross_context_self_basis');claim=proposal.get('claim');mode=proposal.get('orientation_mode')
+    if (type(b) is not dict or b not in possible_cross_context_self_organizations(actor,experience,event_ref)
+            or type(claim) is not str or not claim.strip() or len(claim)>512 or type(mode) is not str or mode not in MODES
+            or set(proposal)-{'kind','operative_action','operation','claim','orientation_mode','cross_context_self_basis'}):
+        raise ValueError('CROSS_CONTEXT_SELF_NOT_QUALIFIED')
+    z=b['receiving_context'];op=z['operation']
+    if proposal.get('operation')!=op or proposal.get('operative_action')!=op or not eligible(actor['body'],op)[0]:
+        raise ValueError('CROSS_CONTEXT_SELF_WRONG_OPERATION')
+    ident=stable_id('cross_context_operative_self',{'actor':actor['id'],'basis':b['id']})
+    rows=actor.setdefault('self_model',{}).setdefault('operative',[])
+    if any(x.get('id')==ident for x in rows):raise ValueError('SELF_ORGANIZATION_DUPLICATE')
+    row={'id':ident,'actor':actor['id'],'claim':claim.strip(),'orientation_mode':mode,'operation':op,
+        'location':z['location'],'origin_event':event_ref,'origin_experience_ref':experience['ref'],
+        'source_orientation_ref':z['particular_pressure']['orientation_ref'],
+        'source_event':z['particular_pressure']['orientation_origin_event'],'cross_context_self_basis':copy(b),
+        'revisions':[],'not_an_objectively_true_personality':True,'not_an_omnipotent_executive':True,'grade':GRADE}
+    if not _cross_context_self_standing(actor,row):raise ValueError('CROSS_CONTEXT_SELF_NOT_STANDING')
+    rows.append(row)
+    return {'kind':'ACTOR_SELF_MODEL','ref':ident,'status':'OPERATIVE_HISTORICALLY_CONDITIONED_HYPOTHESIS','grade':GRADE}
+
+
 def acquire_operative_self(actor, experience, event_ref, proposal):
     """A learned self-account can become a practice only via an owned precedent."""
     _actor_event(actor, experience, event_ref)
     if actor['body']['language'] < .25:
         raise ValueError('NO_REFLECTIVE_SELF_MODEL_CAPACITY')
+    if 'cross_context_self_basis' in proposal:return _acquire_cross_context_self(actor,experience,event_ref,proposal)
     action = _action(actor, proposal)
     source_id = proposal.get('source_orientation_ref')
     source = next((x for x in actor.get('historical_orientations', [])
@@ -866,16 +1068,19 @@ def possible_related_self_reconstitutions(actor,experience,event_ref,relief_offe
             if basis:out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],'revision_mode':'INHIBIT','perceived_cue_ref':q['perceived_cue_ref'],'related_self_relief_basis':basis})
             if len(out)>=8:return out
     # The originating orientation need not be revised again: this is a
-    # fresh occasion for its independently constituted operative descendant.
+    # fresh occasion for its independently constituted operative descendant,
+    # including a first self-revision declined at the origin's earlier change.
     if experience.get('own_action')=='DRAW_WAGE_RELIEF':
         for sf in actor.get('self_model',{}).get('operative',[])[-128:]:
             revs=sf.get('revisions',[])
-            if (not revs or revs[-1].get('mode')!='REINSTATE'
+            if revs and (revs[-1].get('mode')!='REINSTATE'
                     or not _complete_related_self_prefix(actor,sf)):continue
+            if not revs and any(q['self_organization_ref']==sf['id'] for q in out):continue
             source=sf.get('source_orientation_ref')
             if type(source) is not str:continue
             for q in possible_relief_reconstitution(actor,experience,event_ref,related_self_orientation=source):
-                b=_recurring_related_self_relief_basis(actor,sf,revs[-1],q['relief_reconstitution_basis'])
+                b=(_recurring_related_self_relief_basis(actor,sf,revs[-1],q['relief_reconstitution_basis'])
+                   if revs else _related_self_relief_basis(actor,sf['id'],q['relief_reconstitution_basis']))
                 if b:out.append({'kind':'REVISE_OPERATIVE_SELF_ORGANIZATION','self_organization_ref':sf['id'],
                     'revision_mode':'INHIBIT','perceived_cue_ref':q['perceived_cue_ref'],'related_self_relief_basis':b})
                 if len(out)>=8:return out
@@ -904,6 +1109,9 @@ def project_qualified_self_model(actor):
     removed, and the historical self-account itself is never erased here.
     """
     out=copy(actor.get('self_model',{}))
+    if 'operative' in out:
+        out['operative']=[row for row in out['operative'] if 'cross_context_self_basis' not in row
+                          or _cross_context_self_standing(actor,row)]
     for row in out.get('operative',[]):
         row['revisions']=copy(_qualified_self_revisions(actor,row))
     return out
