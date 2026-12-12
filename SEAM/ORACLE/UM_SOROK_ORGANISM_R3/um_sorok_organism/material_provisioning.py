@@ -1167,9 +1167,32 @@ def settle_institutional_supply(world):
     final_cash={k:_exact_material_delta(float(cash[k]),float(v),'SUPPLY_CASH_DELTA') for k,v in deltas_cash.items()}
     final_stock={k:_exact_material_delta(float(stock[k]),float(v),'SUPPLY_INVENTORY_DELTA') for k,v in deltas_stock.items()}
     for v in final_stock.values():_quantity(v,'SUPPLY_FINAL_INVENTORY')
-    for k,v in final_cash.items():world['accounts'][k]=v
+    # Settle the entire simultaneous material boundary BEFORE any optional
+    # payroll disposition. Neither repayment nor one receipt's incoming cash
+    # can finance another delivery at this same opening.
+    from .labor_dependency import ARREARS_POLICY,SUPPLY_ARREARS_POLICY,settle_arrears_from_sale
+    sites=copy(world['sites']);accounts={**world['accounts'],**final_cash}
+    for (loc,commodity),v in final_stock.items():sites[loc][commodity]=v
+    staged={**world,'accounts':accounts,'sites':sites,
+            'institutional_supply_history':[*world.get('institutional_supply_history',[]),*receipts],
+            'wage_arrears_settlements':list(world.get('wage_arrears_settlements',[]))}
+    institutional_supply_contracts(staged)
+    regimes=world.get('work_regimes',{})
+    eligible_sites=sorted({r['supplier_site'] for r in receipts if r['paid']>0
+        and regimes.get(r['supplier_site'],{}).get('controller')==r['supplier']
+        and regimes[r['supplier_site']].get('arrears_repayment_policy')==ARREARS_POLICY
+        and regimes[r['supplier_site']].get('institutional_supply_arrears_policy')==SUPPLY_ARREARS_POLICY})
+    # The incumbent policy is one enterprise at one source-qualified site.
+    # Refuse ambiguous cross-site payroll rather than favoring sort order.
+    controllers=[regimes[site]['controller'] for site in eligible_sites]
+    if len(controllers)!=len(set(controllers)):raise ValueError('SUPPLY_AMBIGUOUS_SHARED_PAYROLL_CONTROLLER')
+    for site in eligible_sites:
+        settle_arrears_from_sale(staged,supply_boundary={'site':site,'clock':clock})
+    # All receipts and potential account dispositions have qualified; retain
+    # the incumbent world containers and commit through the existing owner.
+    world['accounts'].update(accounts)
     for (loc,commodity),v in final_stock.items():world['sites'][loc][commodity]=v
     world.setdefault('institutional_supply_history',[]).extend(receipts)
-    # The ledger transaction remains the only authoritative writer.
-    institutional_supply_contracts(world)
+    if eligible_sites:
+        world['wage_arrears_settlements']=staged['wage_arrears_settlements']
     return receipts

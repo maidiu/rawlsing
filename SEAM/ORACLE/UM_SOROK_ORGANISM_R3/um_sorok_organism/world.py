@@ -1733,6 +1733,21 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     public_event={k:v for k,v in event_summary.items() if k not in ('selected_self_meal_receipt','material_purchase_basis','ensemble_contributions','coactor_material_effect','obligation_opportunity_ref','practice_opening_record_ref','ordinary_mobility_ref','household_support_ref','dependent_care_receipt_ref')}
     public_event['outcome']=perceptible_outcome
     world['public_history'].append(public_event)
+    # A qualified actual title sale has a different settlement cut from
+    # food purchase: the title owner requires the new public occurrence.
+    # Repayment runs within this same uncommitted world transition.
+    if attempt.action=='ACCEPT_OBJECT_TITLE' and status=='PERFORMED':
+        from .labor_dependency import TITLE_ARREARS_POLICY
+        regime=world.get('work_regimes',{}).get(loc,{})
+        if (regime.get('arrears_repayment_policy')==ARREARS_POLICY
+                and regime.get('title_sale_arrears_policy')==TITLE_ARREARS_POLICY):
+            matches=[i for i,row in enumerate(world.get('material_claims',[]),1)
+                if row.get('kind')=='ORDINARY_TITLE_ACT'
+                and row.get('title_act',{}).get('id')==title_receipt['receipt_ref']]
+            if len(matches)!=1:raise ValueError('R19_TITLE_SALE_ACTUAL_CLAIM_NOT_UNIQUE')
+            repayment=settle_arrears_from_sale(world,micro_claim_index=matches[0])
+            if repayment is not None:
+                event_summary['title_sale_arrears_settlement_ref_analyst_only']=repayment['id']
     if care_labor_receipt is not None:
         from .dependent_care import history as validate_dependent_care
         validate_dependent_care(world)
