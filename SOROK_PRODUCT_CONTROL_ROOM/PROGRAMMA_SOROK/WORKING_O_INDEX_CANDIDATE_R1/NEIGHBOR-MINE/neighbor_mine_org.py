@@ -362,7 +362,7 @@ def materialize(bundle,b03):
     require(not (bundle/"ORG_MANIFEST.json").exists(),"ORG_ALREADY_MATERIALIZED")
     require(blob(b03.read_bytes())==B03["blob"],"B03_BLOB")
     shutil.copyfile(b03,bundle/"B03_RECURSIVE_ORGANIZATION_MULCH_COURT.md")
-    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py","neighbor_mine_effective.py","test_neighbor_mine_effective.py","neighbor_mine_co.py","test_neighbor_mine_co.py","test_neighbor_mine_b04.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
+    for n in ("neighbor_mine_org.py","test_neighbor_mine_org.py","neighbor_mine_effective.py","test_neighbor_mine_effective.py","neighbor_mine_co.py","test_neighbor_mine_co.py","test_neighbor_mine_b04.py","neighbor_mine_reverse_impact.py"):shutil.copyfile(Path(__file__).with_name(n),bundle/n)
     c=conn(bundle/"neighbor_mine.sqlite",False);g,counts,outside=derive(bundle,c)
     with c:
         c.executescript(DDL)

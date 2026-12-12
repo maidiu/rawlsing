@@ -1,3 +1,11 @@
+# NEIGHBOR-MINE — live entry (R45 at inspected cut)
+
+Resolve [live #1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json) and [actual A frontier](CURRENT_FRONTIER_A.md) together. At common cut 94a7f1b35d9f29ee0bc0a40a701e5654471a4fc6, these identify R45, not the historical R42 entry below. [R45 receipt](NAHAG_R45_receipt.json) identifies the candidate. [Selected carrier reconstruction PASS](https://github.com/maidiu/rawlsing/actions/runs/48422989537) and [fresh native materialization FAIL](https://github.com/maidiu/rawlsing/actions/runs/48422943310) are distinct. This navigation does not select a new package or adopt the RŪḤ bootstrap. The older R42 text remains historical evidence.
+
+Read [A](PROMPT_A.md) or [B](PROMPT_B.md) for incumbent duties; consult the [R3.2 successor prompt source](https://github.com/maidiu/rawlsing/blob/e1e4138151bd4585a778ef51979a6bb47e371b0d/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/FLEET_EVERGREENS/NEW_CHAT_PROMPTS.md) under actual custody. No new scope.
+
+---
+
 # NAHAG R42 — selected C83, paid cultural course, HB171, corrective V, M2/IE receiving candidate
 
 Successor of R41 f6409871e5ed15be89691f169283453eaf42464e. 20 transformation revisions, 61 conserving composition-edge reconciliations, 2 existing contexts revised, 4 historical HB author comparisons. 87 new native versions/600 participant bindings; all 24979 prior versions, 78176 participants, active shared work, CAS and 14 source tables conserved. 272 transformations (104 joined/83 local/85 partial), 3255 direct/343 uncompared unchanged. No grade promotion or whole closure.
