@@ -4,7 +4,7 @@ from copy import deepcopy
 from unittest.mock import patch
 from um_sorok_organism.types import stable_id
 from modern_generation_port_r28 import (ConditionalPolicy,policy_check,current_historical_destination_options,
-    HISTORICAL_DESTINATION_GROUNDS)
+    HISTORICAL_DESTINATION_GROUNDS,RecursionRefusal)
 from um_sorok_organism.inference_handoffs import expand_actor_attempt_selection,expand_live_principal_selection
 
 def packet(fictional):
@@ -57,8 +57,37 @@ class HistoricalDestination(unittest.TestCase):
                 self.assertEqual(current_historical_destination_options(bad,"a",[row]),[],cut)
                 with self.assertRaises(ValueError):expand_actor_attempt_selection(bad,{"task":"actor_attempt",**selection})
         for i,p in enumerate((packet(False),packet(True))):
-            self.assertNotEqual(ConditionalPolicy(policies[i]).propose("actor_attempt",p).get("practical_option_id"),
-                p["practical_options"][0]["option_id"])
+            # Same site, different historically constituted basis. No
+            # implicit cross-kind substitution and no fabricated WAIT.
+            original=deepcopy(p)
+            provider=ConditionalPolicy(policies[i])
+            with self.assertRaisesRegex(RecursionRefusal,"GEN_HISTORICAL_DESTINATION_UNBOUND"):
+                provider.propose("actor_attempt",p)
+            self.assertEqual(provider.routes["checkpoint_actor_selection"],0)
+            self.assertEqual(provider.routes["checkpoint_historical_destination_fallback_restricted"],1)
+            self.assertEqual(p,original)
+            # An actually issued unrelated action remains available.
+            p["options"].append({"action":"WAIT","practical_alternatives":[]})
+            prior=deepcopy(p)
+            actual=ConditionalPolicy(policies[i]).propose("actor_attempt",p)
+            self.assertEqual(actual["action"],"WAIT")
+            self.assertNotIn("practical_option_id",actual)
+            self.assertEqual(p,prior)
+            # A later explicit selector for the other kind is not suppressed.
+            both=deepcopy(policies[i])
+            both["a"]["actions"]+=deepcopy(policies[1-i]["a"]["actions"])
+            self.assertEqual(ConditionalPolicy(both).propose("actor_attempt",p),
+                             {"task":"actor_attempt","practical_option_id":p["practical_options"][0]["option_id"]})
+            # No restriction when no historical selector is present.
+            self.assertEqual(ConditionalPolicy({}).propose("actor_attempt",original),
+                             ConditionalPolicy({}).local.propose("actor_attempt",original))
+            # Preserve a separate actually issued nonhistorical MOVE option.
+            other={"operation":"MOVE","project_id":None,"option_id":"ordinary-move",
+                   "grounds_status":"ORDINARY_SITUATED"}
+            p["practical_options"].append(deepcopy(other))
+            p["options"][0]["practical_alternatives"].append(deepcopy(other))
+            self.assertEqual(ConditionalPolicy(policies[i]).propose("actor_attempt",p)["practical_option_id"],"ordinary-move")
+
     def test_actual_owner_constructor_and_independent_route_settlement(self):
         try:
             from test_convergence_adult_spatial_entrance import AdultSpatialEntrance

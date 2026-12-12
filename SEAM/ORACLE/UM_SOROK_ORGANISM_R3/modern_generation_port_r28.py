@@ -1106,6 +1106,36 @@ def current_historical_destination_options(packet,actor,rows):
     return out
 
 
+def historical_destination_fallback_view(packet):
+    """Exclude implicit historical MOVE substitution, not native possibilities.
+
+    The local actor heuristic reads the issued options. Scope the exclusion
+    by exact issued IDs as well as the typed basis on either issued roster;
+    no new WAIT, route, permission, or world effect is constructed.
+    """
+    issued=packet.get("options",[])
+    flat=packet.get("practical_options",[])
+    def historical(q):
+        return q.get("operation")=="MOVE" and q.get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS
+    blocked={q.get("option_id") for q in flat if historical(q)}
+    blocked.update(q.get("option_id") for row in issued if row.get("action")=="MOVE"
+                   for q in row.get("practical_alternatives",[]) if historical(q))
+    if not blocked:return packet
+    def eligible(q):
+        return not historical(q) and q.get("option_id") not in blocked
+    options=[]
+    for row in issued:
+        if row.get("action")!="MOVE" or not row.get("practical_alternatives"):
+            options.append(row);continue
+        alternatives=[q for q in row["practical_alternatives"] if eligible(q)]
+        if alternatives:options.append({**row,"practical_alternatives":alternatives})
+    result=detached(packet)
+    result["options"]=detached(options)
+    if "practical_options" in packet:
+        result["practical_options"]=detached([q for q in flat if eligible(q)])
+    return result
+
+
 def policy_check(policy):
     require(exact_keys(policy,(),("actions","formation","expression","private_rehearsal","private_comparison","nondeclarative_representation","course_election")),"GEN_POLICY_SHAPE")
     if "course_election" in policy:course_election_check(policy["course_election"])
@@ -2818,6 +2848,7 @@ class ConditionalPolicy:
             self.routes["checkpoint_family_selection"]+=1
             return {"task":task,"pathway_id":chosen if chosen in eligible else None}
         if task=="actor_attempt":
+            historical_destination_unmet=False
             if retro and packet.get("requesting_actor") is None:
                 rows=[o for o in packet.get("private_rehearsal_options",[])
                       if o.get("memory_event_ref")==retro["objective_ref"] and o.get("affect_ref") is None]
@@ -2852,6 +2883,11 @@ class ConditionalPolicy:
                 self.routes["private_rehearsal_absent_or_ambiguous"]+=1
             for rule in policy.get("actions",[]):
                 action=rule["action"]
+                if (action=="MOVE" and rule.get("pool","practical_options")=="practical_options"
+                        and rule.get("option_match",{}).get("grounds_status") in HISTORICAL_DESTINATION_GROUNDS):
+                    # An unbound explicit source is not permission to replace
+                    # it with an implicitly chosen different history.
+                    historical_destination_unmet=True
                 if "received_course_match" in rule:
                     rows=current_received_course_options(packet,actor,action,rule["received_course_match"])
                     self.routes["checkpoint_received_course_"+("matched" if len(rows)==1 else "unmet")]+=1
@@ -3139,6 +3175,16 @@ class ConditionalPolicy:
             elif "surface" in expr:
                 self.routes["checkpoint_surface"]+=1
                 return {"task":task,"surface":expr["surface"]}
+        if task=="actor_attempt" and historical_destination_unmet:
+            # Keep fallback for unrelated issued actions. This is a local
+            # policy view, not a change to the actor's native possibilities.
+            # A later explicit rule could already have chosen another source.
+            fallback=historical_destination_fallback_view(packet)
+            if fallback is not packet:
+                self.routes["checkpoint_historical_destination_fallback_restricted"]+=1
+                require(bool(fallback["options"]),"GEN_HISTORICAL_DESTINATION_UNBOUND")
+                self.routes["existing_local_"+task]+=1
+                return self.local.propose(task,fallback)
         self.routes["existing_local_"+task]+=1
         return self.local.propose(task,packet)
 
