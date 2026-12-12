@@ -95,12 +95,66 @@ class C83MaterialCulture(unittest.TestCase):
             if os.getenv("IE_REQUIRE_C83")=="1":raise
             self.skipTest("exact C83 owner required")
         from um_sorok_organism.inference_handoffs import expand_development_decisions
+        from um_sorok_organism.types import canonical
         original=ValidatingSemanticService.proposal
-        outer=self;seen=[]
+        outer=self;seen=[];care=[];solicitations=[];carrier_bytes=[]
         field="historically_possible_lived_affects"
+        care_specs={
+            "ACQUIRE_CO_REGULATION_ORIENTATION":("historically_possible_co_regulation","CARE_ORIENTATION",
+                {"caregiver_ref":"caregiver_ref","current_perceived_cue_ref":"perceived_cue_ref"}),
+            "REVISE_CO_REGULATION_ORIENTATION":("historically_possible_co_regulation_revision","CARE_REVISION",
+                {"orientation_ref":"orientation_ref","recent_nonresponse_ref":"latest_response_ref"}),
+            "REOPEN_CO_REGULATION_ORIENTATION":("historically_possible_reopened_care","CARE_REOPENING",
+                {"orientation_ref":"orientation_ref","source_personally_lived_care_ref":"care_event_ref"}),
+        }
+        def sizes(kind,native,compact):
+            carrier_bytes.append((kind,len(canonical(native).encode("utf-8")),len(canonical(compact).encode("utf-8"))))
         def compiled(service,task,p):
             native=original(service,task,p)
+            if task=="actor_attempt" and "practical_option_id" in native:
+                rows=[q for q in p["practical_options"] if q["option_id"]==native["practical_option_id"]]
+                if len(rows)!=1 or rows[0].get("grounds_status")!="HISTORICALLY_ACQUIRED_CO_REGULATION":return native
+                q=rows[0];aid=p["actor"]["id"]
+                m={"caregiver_ref":q["world_request"]["addressed_party_ref"],"orientation_ref":q["origin_orientation_ref"],
+                   "reopened_after_actual_contradiction":q["reopened_after_actual_contradiction"]}
+                pol={"actions":[{"action":"SIGNAL","care_orientation_match":m},{"action":"WAIT"}]};policy_check(pol)
+                cp=ConditionalPolicy({aid:pol});out=cp.propose(task,p)
+                outer.assertEqual(out,{k:v for k,v in native.items() if k!="action"})
+                ix={"roster":"practical_options","index":p["practical_options"].index(q)}
+                compact={"task":task,"selection":ix}
+                outer.assertEqual(expand_actor_attempt_selection(p,compact),out)
+                live=expand_live_principal_selection({"principal":aid,"principal_packet":p,"peer_tips":{}},
+                    {"principal_selection":{"selection":ix},"principal_policy":{}})
+                outer.assertEqual(ConditionalPolicy(live["policies"]).propose(task,p),out)
+                bad=deepcopy(p);bad["practical_options"].append(deepcopy(q))
+                outer.assertEqual(cp.propose(task,bad)["action"],"WAIT")
+                solicitations.append(m);sizes("CARE_SOLICITATION",out,compact)
+                return out
             if task!="development":return native
+            actual=[]
+            for c in native["candidates"]:
+                spec=care_specs.get(c.get("kind"))
+                if not spec:
+                    actual.append(c);continue
+                f,kind,keys=spec;m={k:c[v] for k,v in keys.items()}
+                rows=[q for q in p.get(f,[]) if all(q.get(k)==v for k,v in m.items())]
+                outer.assertEqual(len(rows),1);q=rows[0]
+                rule={"offer":f,"construct":kind,"match":m,"augment":{}}
+                pol={"formation":{"base":"NONE","rules":[rule]}};policy_check(pol)
+                cp=ConditionalPolicy({p["actor"]["id"]:pol});out=cp.propose(task,p)
+                outer.assertEqual(out,{"task":task,"candidates":[c]})
+                compact={"task":task,"decisions":[{"offer":f,"index":p[f].index(q),"construct":kind,"augment":{}}]}
+                outer.assertEqual(expand_development_decisions(p,compact),out)
+                for cut in ("foreign","no_current_sign","ambiguous"):
+                    bad=deepcopy(p)
+                    if cut=="foreign":bad["experience"]["actor"]="other"
+                    elif cut=="no_current_sign":bad["experience"]["perceived_cues"]=[]
+                    else:bad[f].append(deepcopy(q))
+                    outer.assertEqual(cp.propose(task,bad),{"task":task,"candidates":[]},cut)
+                    with outer.assertRaisesRegex(ValueError,"DEVELOPMENT_(INDEXED_OFFER_UNMET|AMBIGUOUS_OFFER)"):
+                        expand_development_decisions(bad,compact)
+                actual.extend(out["candidates"]);care.append(kind);sizes(kind,out,compact)
+            native={**native,"candidates":actual}
             choices=[c for c in native["candidates"] if c.get("kind")=="ACQUIRE_ACTIVITY_AFFECT"
                      and c.get("basis",{}).get("source_kind")=="EXERCISED_PREPROJECT_RECOVERY"]
             if not choices:return native
@@ -113,6 +167,7 @@ class C83MaterialCulture(unittest.TestCase):
             out=cp.propose(task,p);outer.assertEqual(out,{"task":task,"candidates":[c]})
             response={"task":task,"decisions":[{"offer":field,"index":p[field].index(q),"construct":"LIVED_FORM_AFFECT","augment":v}]}
             outer.assertEqual(expand_development_decisions(p,response),out)
+            sizes("RESTORATIVE_AFFECT",out,response)
             for cut in ("witness","current_episode","received_sign","foreign","history","stale_event"):
                 bad=deepcopy(p);row=bad[field][p[field].index(q)]
                 if cut=="witness":bad["evidence_path"].pop("pre_world_operative_policy_witness_analytic_only")
@@ -134,4 +189,14 @@ class C83MaterialCulture(unittest.TestCase):
                 self.assertTrue(result.wasSuccessful(),str(result.errors+result.failures))
         self.assertEqual([n for _,n in seen],[0,0,1])
         self.assertNotEqual(seen[-2][0],seen[-1][0])
+        self.assertEqual(care.count("CARE_ORIENTATION"),4)
+        self.assertEqual(care.count("CARE_REVISION"),3)
+        self.assertEqual(care.count("CARE_REOPENING"),3)
+        self.assertEqual(len(solicitations),2)
+        self.assertTrue(solicitations[0]["reopened_after_actual_contradiction"])
+        self.assertTrue(all(m["orientation_ref"]==solicitations[0]["orientation_ref"] for m in solicitations))
         print("IE_C83_RESTORATIVE_AFFECT",seen,flush=True)
+        print("IE_C83_RECURRENT_CARE_CHAIN",care,len(solicitations),flush=True)
+        # Exact per-selection response JSON bytes, not a whole-turn, token,
+        # provider usage, cost saving or quality measurement.
+        print("IE_C83_SELECTION_RESPONSE_BYTES",carrier_bytes,flush=True)
