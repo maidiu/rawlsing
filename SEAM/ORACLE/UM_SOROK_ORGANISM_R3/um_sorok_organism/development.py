@@ -1036,7 +1036,7 @@ def _admit_in_place(actor,experience,event_ref,candidates,*,issued_relation_revi
                            'status':'ADMITTED_FICTIONAL_LATER_END_TAKEUP'})
         elif op=='ACQUIRE_PREPROJECT_ANTICIPATION':
             try:
-                if "received_course_basis" in c:
+                if "received_course_basis" in c or "interrupted_response_basis" in c:
                     from .preproject_agency import admit_received_course
                     report.append(admit_received_course(actor,experience,event_ref,c,issued_received_courses))
                 else:report.append(admit_preproject_anticipation(actor,experience,event_ref,c))

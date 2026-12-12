@@ -546,20 +546,21 @@ def fallback_nonproject_deferral(options):
 # elected interval, and renewed activity. Same expectation owner, no clock
 # controller, rhythm skill, hidden emitter recognition or infant milestone.
 RECEIVED_COURSE = 'PREPROJECT_RECEIVED_ACTION_EFFECT_COURSE'
+INTERRUPTED_COURSE = 'PREPROJECT_RECEIVED_INTERRUPTION_RESPONSE'
 COURSE_CHOICE_FIELD = 'selected_received_course_analytic_only'
 
 def _unique_course_row(rows):
     return rows[0] if len(rows)==1 else None
 
 
-def _course_episode(world,actor,clock,op,location):
+def _course_episode(world,actor,clock,op,location,addressed=None):
     """Actual performed and independently selected local episode + world join."""
     from .types import stable_id,digest
     from .historical_symbolic_means import performed_episode
     aid=actor['id']
     e=_unique_course_row([e for e in actor.get('lived_genesis_episodes',[]) if e.get('clock')==clock and e.get('actor')==aid and e.get('location')==location and e.get('actor_felt_attempt')==op])
     if (not e or e.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'
-            or e.get('selected_project_refs')!=[] or e.get('selected_addressed_party_ref') is not None
+            or e.get('selected_project_refs')!=[] or e.get('selected_addressed_party_ref')!=addressed
             or e.get('selected_possible_end_trial_ref') or not performed_episode(actor,e)):return None
     event,experience=e['event_ref'],e['experience_ref']
     if e['id']!=stable_id('personally_lived_genesis_episode',{'actor':aid,'event':event,'experience':experience}):return None
@@ -569,7 +570,7 @@ def _course_episode(world,actor,clock,op,location):
     witness=p.get('pre_world_operative_policy_witness_analytic_only') or {}
     if (witness.get('actor'),witness.get('chosen_operation'),witness.get('as_of_clock'),witness.get('selected_project_refs'))!=(aid,op,clock-1,[]):return None
     q=_unique_course_row([q for q in world.get('public_history',[]) if q.get('actor')==aid and q.get('clock')==clock and q.get('action')==op and q.get('status')=='PERFORMED'])
-    if not q or q.get('target') is not None:return None
+    if not q or q.get('target')!=addressed:return None
     sign=q.get('primary_occurrence_cue_ref')
     if (not isinstance(sign,str) or sign not in p.get('received_cue_refs',[]) or sign not in e.get('received_sign_refs',[]) or sign not in part.get('received_cue_refs',[])
             or not any(x.get('cue_ref')==sign and x.get('source_actor')==aid and x.get('kind')=='performed_'+op.lower() for x in e.get('personally_perceived_sign_sources',[]))):return None
@@ -622,6 +623,10 @@ def _own_action_effect(world,actor,clock,location):
         choice=path.get(COURSE_CHOICE_FIELD)
         if not choice:
             return result if _own_action_effect_once(world,actor,current['orientation']['clock'],location,False)==current else None
+        if choice.get('interrupted_response_basis') is not None:
+            return result if _qualified_interrupted_turn(world,actor,choice,current) else None
+        if choice.get('reentry_basis') is not None:
+            return result if _qualified_reentry_turn(world,actor,choice,current) else None
         before=current['orientation']['clock']-3
         prior=_own_action_effect_once(world,actor,before,location)
         wait=_course_episode(world,actor,before+1,'WAIT',location)
@@ -673,6 +678,7 @@ def _course_origin(world,actor,clock,location):
 
 
 def possible_received_course_anticipations(world,actor,experience,event):
+    if experience.get('own_action')=='SIGNAL':return possible_interrupted_course(world,actor,experience,event)
     if (experience.get('actor')!=actor['id'] or experience.get('own_action')!='ORIENT'
             or experience.get('status')!='PERFORMED' or actor['body']['language']>=.25
             or any(r.get('acquisition')==RECEIVED_COURSE and r.get('received_course_basis',{}).get('location')==experience.get('location') for r in actor.get('expectations',[]))):return []
@@ -683,15 +689,13 @@ def possible_received_course_anticipations(world,actor,experience,event):
              'possible_operation':'WAIT','orientation_mode':'APPROACH'}]
 
 
-def _actor_received_course_standing(actor,basis):
+def _local_course_rows_standing(actor,rows):
     """Recheck local evidence on scratch admission, not just issuer equality."""
     from .types import digest,stable_id
     from .historical_symbolic_means import performed_episode
     from .modality_history import SOUND_FIELD,qualified_modalities
     try:
-        aid=actor['id'];early=basis['earlier_own_course'];late=basis['later_own_course'];social=basis['other_received_occasion']
-        rows=[(early['turn'],None),(early['orientation'],early),(basis['interval'],None),
-              (late['turn'],None),(late['orientation'],late),(social['orientation'],social)]
+        aid=actor['id']
         for row,sound in rows:
             ev,ex=row['event_ref'],row['experience_ref'];op=row['operation'];sign=row['sign_ref']
             ep=_unique_course_row([e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ev and e.get('experience_ref')==ex])
@@ -713,7 +717,15 @@ def _actor_received_course_standing(actor,basis):
     except (KeyError,TypeError,ValueError):return False
 
 
+def _actor_received_course_standing(actor,basis):
+    try:
+        early=basis['earlier_own_course'];late=basis['later_own_course'];social=basis['other_received_occasion']
+        return _local_course_rows_standing(actor,[(early['turn'],None),(early['orientation'],early),(basis['interval'],None),(late['turn'],None),(late['orientation'],late),(social['orientation'],social)])
+    except (KeyError,TypeError):return False
+
+
 def admit_received_course(actor,experience,event,candidate,issued):
+    if 'interrupted_response_basis' in candidate:return admit_interrupted_course(actor,experience,event,candidate,issued)
     from .types import stable_id,copy
     if (set(candidate)!={'kind','received_course_basis','perceived_cue_ref','possible_operation','orientation_mode'}
             or candidate not in issued or candidate.get('kind')!='ACQUIRE_PREPROJECT_ANTICIPATION'
@@ -758,7 +770,7 @@ def _received_course_current(world,actor,record):
     else:
         current=_own_action_effect(world,actor,clock-1,loc)
         wait=_course_episode(world,actor,clock,'WAIT',loc)
-        if not current or not wait:return None
+        if not current or not wait:return _reentry_current_at(world,actor,record,clock,loc)
         old,p,_=wait;prior=p.get(COURSE_CHOICE_FIELD)
         expected={'actor':aid,'location':loc,'as_of_clock':clock-1,'expectation_ref':record['id'],
                   'operation':'WAIT','object_ref':None,'received_course':current,
@@ -775,9 +787,9 @@ def project_received_course_expectations(world,actor):
     from .types import copy
     rows=copy(actor.get('expectations',[]))
     for r in rows:
-        if r.get('acquisition')!=RECEIVED_COURSE:continue
+        if r.get('acquisition') not in (RECEIVED_COURSE,INTERRUPTED_COURSE):continue
         r.pop('qualified_received_course_current',None) # never trust copied projection
-        try:q=_received_course_current(world,actor,r)
+        try:q=(_received_course_current(world,actor,r) if r['acquisition']==RECEIVED_COURSE else _interrupted_current(world,actor,r))
         except (KeyError,TypeError,ValueError):q=None
         if q:r['qualified_received_course_current']=q
     return rows
@@ -792,7 +804,9 @@ def annotate_received_course_alternatives(constitution,access,options):
     out=[]
     for r in constitution.expectations:
         q=r.get('qualified_received_course_current')
-        if r.get('acquisition')!=RECEIVED_COURSE or not q or q['actor']!=access.actor or q['location']!=access.location or q['as_of_clock']!=access.world_clock:continue
+        if r.get('acquisition') not in (RECEIVED_COURSE,INTERRUPTED_COURSE) or not q or q['actor']!=access.actor or q['location']!=access.location or q['as_of_clock']!=access.world_clock:continue
+        if r['acquisition']==INTERRUPTED_COURSE:
+            out.extend(_annotate_interrupted_course(r,q,options));continue
         for o in options:
             if o['action']!=q['operation']:continue
             original=[a for a in o.get('practical_alternatives',[]) if a.get('project_id') is None and a.get('world_request')=={'operation':q['operation'],'addressed_party_ref':None,'material_object_ref':q['object_ref']} and a.get('grounds_status') in ('EXPLORATORY_OR_UNRESOLVED_PROJECT_END','ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE')]
@@ -801,3 +815,190 @@ def annotate_received_course_alternatives(constitution,access,options):
             o['practical_alternatives'].append(alt)
             out.append({'kind':'HISTORICALLY_ACQUIRED_RECEIVED_COURSE_CURRENT','expectation_ref':r['id'],'operation':q['operation'],'option_ref':alt['option_id'],'possible_not_necessary_action':True,'grade':GRADE})
     return out
+
+
+# A particular interruption may become a new, independently admitted practical
+# relation, not a generalized demand for reassurance or a child's causal theory.
+def _local_interruption_receipts(actor,b):
+    from .types import digest,stable_id
+    from .historical_symbolic_means import performed_episode
+    from .mediated_efficacy import preproject_vocal_basis
+    try:
+        aid=actor['id'];wait=b['wait'];call=b['call'];other=b['responder_ref'];sign=call['sign_ref'];clock=call['clock'];loc=b['location'];own=b['own_course']
+        if not _local_course_rows_standing(actor,[(own['turn'],None),(own['orientation'],own)]):return False
+        for row,address in ((wait,None),(call,other)):
+            ev,ex=row['event_ref'],row['experience_ref'];op=row['operation']
+            ep=_unique_course_row([e for e in actor.get('lived_genesis_episodes',[]) if e.get('event_ref')==ev and e.get('experience_ref')==ex])
+            path=_unique_course_row([p for p in actor.get('evidence_paths',[]) if p.get('event')==ev and p.get('experience_ref')==ex])
+            part=_unique_course_row([p for p in actor.get('participation_history',[]) if p.get('event_ref')==ev and p.get('experience_ref')==ex and p.get('actor')==aid and p.get('own_attempted_operation')==op and p.get('own_status')=='PERFORMED'])
+            if not ep or not path or not part or not performed_episode(actor,ep):return False
+            if (digest(ep)!=row['episode_digest'] or digest(part)!=row['participation_digest'] or ep.get('selected_addressed_party_ref')!=address
+                    or ep.get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE' or ep.get('selected_project_refs')!=[]
+                    or (ep.get('actor'),ep.get('clock'),ep.get('location'),ep.get('actor_felt_attempt'),ep.get('selected_practical_option_ref'))!=(aid,row['clock'],loc,op,row['option_ref'])
+                    or path.get('practical_option_ref')!=row['option_ref'] or row['sign_ref'] not in path.get('received_cue_refs',[])
+                    or row['sign_ref'] not in part.get('received_cue_refs',[])):return False
+            if op=='WAIT' and path.get(COURSE_CHOICE_FIELD)!=b['elected_wait']:return False
+            if op=='SIGNAL' and (part.get('joint_participation_perceived') is not True or part.get('reciprocated_partner_actor_visible')!=other or b['speech_sign_ref'] not in path.get('received_cue_refs',[]) or b['speech_sign_ref'] not in part.get('received_cue_refs',[]) or b['speech_sign_ref'] not in ep.get('received_sign_refs',[])):return False
+        early=preproject_vocal_basis(actor,loc,clock-1)
+        v=_unique_course_row([v for v in actor.get('vocal_turn_experiences',[]) if v.get('id')==b['vocal_receipt_ref'] and v.get('actor')==aid and v.get('event_ref')==call['event_ref'] and v.get('experience_ref')==call['experience_ref'] and v.get('independently_responding_other_ref')==other and v.get('personally_received_response_sign_ref')==sign])
+        return bool(early and v and digest(v)==b['vocal_receipt_digest'] and early['id']==v.get('ordinary_preproject_vocal_basis_ref') and early['anchor_actual_event_ref']==v.get('originating_own_vocal_event_ref') and call['option_ref']==stable_id('preproject_addressed_vocal_trial',{'actor':aid,'clock':clock-1,'other':other,'ordinary_basis':early['id']}))
+    except (KeyError,TypeError,ValueError):return False
+
+
+def _interruption_basis(world,actor,clock,location):
+    """Exact elected own WAIT, independently settled removal, then actually
+    answered elected nonverbal call. No material recovery inferred from reply.
+    Limit this first source to the ordinary-start own action/effect course.
+    """
+    from .types import stable_id,digest
+    from .material_objects import ordinary_object_state
+    try:
+        aid=actor['id']
+        if type(clock) is not int or clock<10:return None
+        own=_own_action_effect_once(world,actor,clock-3,location,False)
+        wait=_course_episode(world,actor,clock-2,'WAIT',location)
+        if not own or not wait:return None
+        elected=wait[1].get(COURSE_CHOICE_FIELD) or {};parent=_unique_course_row([r for r in actor.get('expectations',[]) if r.get('id')==elected.get('expectation_ref') and r.get('acquisition')==RECEIVED_COURSE])
+        if not parent:return None
+        original=parent.get('received_course_basis') or {}
+        if (parent.get('actor')!=aid or type(original.get('clock')) is not int or original['clock']>=clock-3
+                or _course_origin(world,actor,original['clock'],location)!=original):return None
+        expected={'actor':aid,'location':location,'as_of_clock':clock-3,'expectation_ref':parent['id'],'operation':'WAIT','object_ref':None,'received_course':own,'not_a_conscious_reason_or_current_permission':True}
+        if elected!=expected or wait[0]['option_ref']!=_course_option_id(expected):return None
+        obj=world.get('material_objects',{}).get(own['own_selected_object_ref']);state=ordinary_object_state(world,obj) if obj else None
+        if state is None:return None
+        removal=_unique_course_row([q for q in obj.get('ordinary_handling_history',[]) if q.get('clock')==clock-1 and q.get('operation')=='CARRY_OBJECT' and q.get('participant_kind')=='ACTOR' and q.get('participant')!=aid and q.get('before',{}).get('location')==location and q.get('after',{}).get('location')!=location])
+        if not removal:return None
+        # Actual no restore before the response, not current world knowledge.
+        if any(clock-1<q['clock']<=clock for q in obj.get('ordinary_handling_history',[])):return None
+        ev=_unique_course_row([q for q in world.get('public_history',[]) if q.get('clock')==clock and q.get('actor')==aid and q.get('action')=='SIGNAL' and q.get('status')=='PERFORMED' and q.get('coactor_action')=='SPEAK' and q.get('outcome')=='JOINT_ACTIVITY_PERFORMED' and q.get('coactor')==q.get('target') and q.get('coactor') not in (None,aid) and not q.get('coactor_material_effect')])
+        if not ev:return None
+        other=ev['coactor'];call=_course_episode(world,actor,clock,'SIGNAL',location,other)
+        if not call:return None
+        r,p,_=call;sign=r['sign_ref'];raw=_unique_course_row([q for q in world.get('cues',[]) if q.get('id')==sign and q.get('actual_independent_speech_response') is True and q.get('actor_accessible_speech_responder_ref')==other and q.get('kind')=='performed_signal' and q.get('modality')=='auditory'])
+        speech=_unique_course_row([q for q in world.get('cues',[]) if q.get('id') in ev.get('coactor_contribution_cue_refs',[]) and q.get('source_actor')==other and q.get('kind')=='performed_speak' and q.get('clock')==clock and q.get('location')==location])
+        v=_unique_course_row([v for v in actor.get('vocal_turn_experiences',[]) if v.get('event_ref')==r['event_ref'] and v.get('experience_ref')==r['experience_ref'] and v.get('source_route')=='ORDINARY_ACTOR_ADDRESSED_RESPONSIVE_LIFE'])
+        if not raw or not speech or not v:return None
+        from .mediated_efficacy import settled_aggregate_practice_witness
+        settled=settled_aggregate_practice_witness(world,actor,v.get('ordinary_preproject_vocal_basis_ref'))
+        if not settled:return None
+        b={'actor':aid,'location':location,'clock':clock,'prior_expectation_ref':parent['id'],'prior_basis_ref':original['id'],
+           'own_course':own,'wait':wait[0],'elected_wait':elected,'removed_object_ref':obj['id'],'removal_act_ref_analytic_only':removal['id'],'removal_digest_analytic_only':digest(removal),
+           'call':r,'responder_ref':other,'speech_sign_ref':speech['id'],'vocal_receipt_ref':v['id'],'vocal_receipt_digest':digest(v),'settled_vocal_basis_digest_analytic_only':digest(settled),
+           'not_known_cause_relief_or_restored_access':True,'grade':GRADE}
+        return {'id':stable_id('received_interruption_response',b),**b} if _local_interruption_receipts(actor,b) else None
+    except (KeyError,TypeError,ValueError):return None
+
+
+def possible_interrupted_course(world,actor,experience,event):
+    if (experience.get('actor')!=actor['id'] or experience.get('status')!='PERFORMED' or actor['body']['language']>=.25):return []
+    b=_interruption_basis(world,actor,experience['clock'],experience['location'])
+    if not b or b['call']['event_ref']!=event or any(r.get('acquisition')==INTERRUPTED_COURSE and r.get('interrupted_response_basis',{}).get('prior_expectation_ref')==b['prior_expectation_ref'] for r in actor.get('expectations',[])):return []
+    return [{'kind':'ACQUIRE_PREPROJECT_ANTICIPATION','interrupted_response_basis':b,'perceived_cue_ref':b['call']['sign_ref'],'possible_operation':'TURN_OBJECT','orientation_mode':'APPROACH'}]
+
+
+def admit_interrupted_course(actor,experience,event,candidate,issued):
+    from .types import stable_id,copy
+    if (set(candidate)!={'kind','interrupted_response_basis','perceived_cue_ref','possible_operation','orientation_mode'} or candidate not in issued or candidate['kind']!='ACQUIRE_PREPROJECT_ANTICIPATION' or candidate['possible_operation']!='TURN_OBJECT' or candidate['orientation_mode']!='APPROACH'):
+        raise ValueError('UNISSUED_INTERRUPTED_RESPONSE_COURSE')
+    b=candidate['interrupted_response_basis'];call=b['call'];parent=_unique_course_row([r for r in actor.get('expectations',[]) if r.get('id')==b['prior_expectation_ref'] and r.get('acquisition')==RECEIVED_COURSE]);prior=parent.get('received_course_basis') if parent else None
+    if (not prior or prior.get('id')!=b['prior_basis_ref'] or not _actor_received_course_standing(actor,prior) or not _local_interruption_receipts(actor,b)
+            or (b['actor'],b['location'],b['clock'],call['event_ref'],call['experience_ref'],call['sign_ref'])!=(actor['id'],experience['location'],experience['clock'],event,experience['ref'],candidate['perceived_cue_ref'])
+            or candidate['perceived_cue_ref'] not in _received(experience) or b['speech_sign_ref'] not in _received(experience) or actor['body']['language']>=.25
+            or b['id']!=stable_id('received_interruption_response',{k:v for k,v in b.items() if k!='id'})):
+        raise ValueError('UNQUALIFIED_INTERRUPTED_RESPONSE_COURSE')
+    if any(r.get('acquisition')==INTERRUPTED_COURSE and r.get('interrupted_response_basis',{}).get('prior_expectation_ref')==b['prior_expectation_ref'] for r in actor.get('expectations',[])):raise ValueError('DUPLICATE_INTERRUPTED_RESPONSE_COURSE')
+    r={'id':stable_id('preproject_interrupted_response',{'actor':actor['id'],'source':b['id']}),'actor':actor['id'],'acquisition':INTERRUPTED_COURSE,'interrupted_response_basis':copy(b),'origin_event':event,'possible_operation':'TURN_OBJECT','orientation_mode':'APPROACH','project_id':None,'not_a_conscious_reason_or_current_permission':True,'grade':GRADE}
+    actor.setdefault('expectations',[]).append(r)
+    return {'kind':'ACQUIRE_PREPROJECT_ANTICIPATION','expectation':r['id'],'operation':'TURN_OBJECT','not_a_motive':True,'grade':GRADE}
+
+
+def _interrupted_current_at(world,actor,record,clock,loc):
+    from .types import stable_id
+    b=record.get('interrupted_response_basis') or {};aid=actor['id']
+    if (record.get('actor')!=aid or b.get('location')!=loc or type(b.get('clock')) is not int or b['clock']>clock or record.get('id')!=stable_id('preproject_interrupted_response',{'actor':aid,'source':b.get('id')}) or record.get('origin_event')!=b.get('call',{}).get('event_ref') or record.get('orientation_mode')!='APPROACH' or record.get('project_id') is not None or _interruption_basis(world,actor,b['clock'],loc)!=b):return None
+    current=b if b['clock']==clock else _interruption_basis(world,actor,clock,loc)
+    if not current or current['prior_expectation_ref']!=b['prior_expectation_ref']:return None
+    return {'actor':aid,'location':loc,'as_of_clock':clock,'expectation_ref':record['id'],'operation':'TURN_OBJECT','object_ref':None,'interrupted_response_basis':current,'not_a_conscious_reason_or_current_permission':True}
+
+
+def _interrupted_current(world,actor,record):
+    return _interrupted_current_at(world,actor,record,world['clock'],world['positions'].get(actor['id']))
+
+
+def _annotate_interrupted_course(record,q,options):
+    from .types import copy
+    removed=q['interrupted_response_basis']['removed_object_ref'];out=[]
+    for o in options:
+        if o['action']!='TURN_OBJECT':continue
+        native=[a for a in o.get('practical_alternatives',[]) if a.get('grounds_status')=='ACTOR_ACCESSIBLE_ORDINARY_OBJECT_COURSE' and a.get('project_id') is None and a.get('world_request',{}).get('addressed_party_ref') is None]
+        if any(a['world_request']['material_object_ref']==removed for a in native):continue
+        for a in native:
+            b={**q,'object_ref':a['world_request']['material_object_ref']};alt=copy(a);alt.update(option_id=_course_option_id(b),grounds_status='ACQUIRED_RECEIVED_COURSE_CONTINUATION',received_course_continuation=copy(b));o['practical_alternatives'].append(alt)
+            out.append({'kind':'HISTORICALLY_ACQUIRED_INTERRUPTED_COURSE_CURRENT','expectation_ref':record['id'],'operation':'TURN_OBJECT','option_ref':alt['option_id'],'possible_not_necessary_action':True,'grade':GRADE})
+    return out
+
+
+def _qualified_interrupted_turn(world,actor,choice,current):
+    record=_unique_course_row([r for r in actor.get('expectations',[]) if r.get('id')==choice.get('expectation_ref') and r.get('acquisition')==INTERRUPTED_COURSE])
+    if not record:return False
+    q=_interrupted_current_at(world,actor,record,current['turn']['clock']-1,current['turn']['location'])
+    obj=current['own_selected_object_ref']
+    return bool(q and obj!=q['interrupted_response_basis']['removed_object_ref'] and choice=={**q,'object_ref':obj})
+
+
+def _reentry_current_at(world,actor,record,clock,loc):
+    """Retained elected organization can be re-entered, not automatically revived.
+
+    Bounded same-site ordinary-start course, actually removed and restored
+    object, only elected rest/wait intervening, at least one elected interval
+    while absent, fresh independently elected visual orientation to that exact
+    object. No elapsed-time completion, object recognition or abandoned goal
+    deduced; no requirement to elect the optional continuation.
+    """
+    from .types import stable_id,digest
+    from .modality_history import qualified_oriented_material_surface
+    from .material_objects import ordinary_object_state
+    try:
+        aid=actor['id'];b=record.get('received_course_basis') or {}
+        if (record.get('acquisition')!=RECEIVED_COURSE or record.get('actor')!=aid or b.get('location')!=loc or type(b.get('clock')) is not int or b['clock']>=clock or _course_origin(world,actor,b['clock'],loc)!=b or record.get('id')!=stable_id('preproject_received_course',{'actor':aid,'source':b['id']}) or record.get('origin_event')!=b['later_own_course']['orientation']['event_ref'] or record.get('orientation_mode')!='APPROACH' or record.get('project_id') is not None):return None
+        latest=_course_episode(world,actor,clock,'ORIENT',loc)
+        if not latest:return None
+        surface=qualified_oriented_material_surface(world,actor,latest[1])
+        if not surface:return None
+        # Latest own attempted history, not every passive exposure. A later
+        # non-rest/wait own act ends this bounded pending route. No silent
+        # reconstruction across a skipped or externally requested own action.
+        past=sorted([e for e in actor.get('lived_genesis_episodes',[]) if type(e.get('clock')) is int and b['clock']<e['clock']<clock and e.get('actor_felt_attempt') is not None],key=lambda e:e['clock'],reverse=True)
+        intervals=[];pending=None;own=None
+        for e in past:
+            op=e['actor_felt_attempt']
+            if op not in ('REST','WAIT'):return None
+            r=_course_episode(world,actor,e['clock'],op,loc)
+            if not r:return None
+            choice=r[1].get(COURSE_CHOICE_FIELD)
+            if choice:
+                if op!='WAIT' or choice.get('expectation_ref')!=record['id']:return None
+                own=_own_action_effect_once(world,actor,e['clock']-1,loc,False)
+                if not own:return None
+                expected={'actor':aid,'location':loc,'as_of_clock':e['clock']-1,'expectation_ref':record['id'],'operation':'WAIT','object_ref':None,'received_course':own,'not_a_conscious_reason_or_current_permission':True}
+                if choice!=expected or r[0]['option_ref']!=_course_option_id(expected):return None
+                pending=r[0];break
+            intervals.append(r[0])
+        if not pending or not intervals or own['own_selected_object_ref']!=surface['object_ref']:return None
+        obj=world.get('material_objects',{}).get(surface['object_ref']);state=ordinary_object_state(world,obj) if obj else None
+        if state is None:return None
+        acts=[x for x in obj.get('ordinary_handling_history',[]) if pending['clock']<x['clock']<=clock]
+        if len(acts)!=2:return None
+        removed,returned=acts
+        if any(x['operation']!='CARRY_OBJECT' or x['participant_kind']!='ACTOR' or x['participant']==aid for x in acts):return None
+        if not (removed['before']['location']==loc and removed['after']['location']!=loc and returned['before']['location']==removed['after']['location'] and returned['after']['location']==loc and returned['clock']<clock and any(removed['clock']<x['clock']<returned['clock'] for x in intervals)):return None
+        source={'elected_interval':pending,'earlier_own_course':own,'intervening_intervals':list(reversed(intervals)),
+                'removed_act_ref_analytic_only':removed['id'],'removed_digest_analytic_only':digest(removed),'returned_act_ref_analytic_only':returned['id'],'returned_digest_analytic_only':digest(returned),'fresh_orientation':latest[0],'fresh_surface_receipt':surface,'not_known_cause_or_automatically_resumed_goal':True}
+        return {'actor':aid,'location':loc,'as_of_clock':clock,'expectation_ref':record['id'],'operation':'TURN_OBJECT','object_ref':surface['object_ref'],'reentry_basis':source,'not_a_conscious_reason_or_current_permission':True}
+    except (KeyError,TypeError,ValueError):return None
+
+
+def _qualified_reentry_turn(world,actor,choice,current):
+    record=_unique_course_row([r for r in actor.get('expectations',[]) if r.get('id')==choice.get('expectation_ref') and r.get('acquisition')==RECEIVED_COURSE])
+    return bool(record and choice==_reentry_current_at(world,actor,record,current['turn']['clock']-1,current['turn']['location']) and choice['object_ref']==current['own_selected_object_ref'])

@@ -351,6 +351,28 @@ def _explicit_prior_witnesses(owner, prior, *, retain_participation=False):
     return rows
 
 
+def _explicit_current_witness(owner, formation):
+    """Retain the witness's own experience, never the Other's private state."""
+    witness=_reconstitutive_current_witness(owner,formation)
+    if not witness or witness['kind'] not in ('LIVED_EPISODE','RECEIVED_OTHER_SIGN'):return None
+    if witness['kind']=='RECEIVED_OTHER_SIGN':
+        # Same actor-local outward-sign qualification as received memory.
+        from .reflective_regulation import _received_event_memory_witness
+        aid=_get(owner,'id',_get(owner,'actor'))
+        source={'origin':[formation['event']],'experience':formation['experience_ref']}
+        rows=[_received_event_memory_witness(owner,aid,source,q['ref']) for q in formation['received_signs']]
+        if not all(rows):return None
+        witness={**witness,'received_sign_witnesses':rows}
+    return witness
+
+
+def explicit_current_formation_standing(owner,formation):
+    if 'retained_current_receipt_dependency' not in formation and 'explicit_current_receipt_witness' not in formation:return True
+    if formation.get('retained_current_receipt_dependency') is not True:return False
+    fresh=_explicit_current_witness(owner,formation)
+    return fresh is not None and fresh==formation.get('explicit_current_receipt_witness')
+
+
 def exercised_formation_uses_standing(owner,formation):
     claims=formation.get('exercised_form_source_refs',[]);uses=formation.get('exercised_formation_uses',[])
     if (not isinstance(claims,list) or not isinstance(uses,list) or any(not isinstance(r,str) for r in claims)
@@ -1353,6 +1375,7 @@ def historical_form_standing(owner, form, seen=frozenset()):
     if form.get('routine_reorganization_basis') and not method_standing(owner,form):return False
     formation=form.get('historical_formation') or {}
     if not reconstitutive_formation_standing(owner,form):return False
+    if not explicit_current_formation_standing(owner,formation):return False
     if not particular_repair_standing(owner,formation):return False
     if not aggregate_practice_formation_standing(owner,formation):return False
     if not coenactment_formation_standing(owner,formation):return False
@@ -1411,7 +1434,7 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     """Return exact derived basis and explicitly proposed native source links."""
     basis = candidate.get('formation_basis')
     required={'experience_ref','cue_refs','prior_episode_refs','source_form_refs'}
-    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
+    require(type(basis) is dict and required<=set(basis)<=required|{'exercised_form_source_refs','changed_encounter_basis_ref','exercised_affect_source_ref','exercised_coregulation_source_ref','exercised_cultural_inquiry_source_ref','vocal_livelihood_source_ref','vocal_livelihood_recruitment_mode','vocal_reproduction_source_ref','material_cultural_reconstitution_ref','retain_named_prior_episode_witnesses','retain_current_receipt_witness','private_comparison_ref','nondeclarative_representation_ref','aggregate_practice_basis_ref','aggregate_recruitment_mode','coenactment_formation_basis_ref'},
             'BASIS_REQUIRED')
     require(basis['experience_ref'] == experience.get('ref') and
             experience.get('actor') == actor['id'], 'FOREIGN_EXPERIENCE')
@@ -1420,6 +1443,9 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
     retain_prior='retain_named_prior_episode_witnesses' in basis
     require(not retain_prior or (basis['retain_named_prior_episode_witnesses'] is True and bool(prior_refs)),
             'EXPLICIT_PRIOR_DEPENDENCY_REQUIRES_NAMED_EPISODES')
+    retain_current='retain_current_receipt_witness' in basis
+    require(not retain_current or (basis['retain_current_receipt_witness'] is True and bool(cue_refs)),
+            'EXPLICIT_CURRENT_DEPENDENCY_REQUIRES_RECEIVED_SIGNS')
     source_refs = refs(basis['source_form_refs'])
     exercised_refs=refs(basis.get('exercised_form_source_refs',[]))
     require(set(exercised_refs)<=set(source_refs),'UNNAMED_EXERCISED_FORM_SOURCE')
@@ -1753,6 +1779,11 @@ def qualify_formation(actor, experience, event_ref, candidate, form,*,issued_agg
         require(bool(witnesses),'EXPLICIT_PRIOR_DEPENDENCY_WITNESSES')
         receipt['retained_prior_episode_dependency']=True
         receipt['explicit_prior_episode_witnesses']=witnesses
+    if retain_current:
+        witness=_explicit_current_witness(actor,receipt)
+        require(witness is not None,'EXPLICIT_CURRENT_DEPENDENCY_WITNESS')
+        receipt['retained_current_receipt_dependency']=True
+        receipt['explicit_current_receipt_witness']=witness
     if directed:
         if private is not None:
             key='nondeclarative_representation_ref' if private['kind']=='NONDECLARATIVE_REPRESENTATION' else 'private_comparison_ref'
