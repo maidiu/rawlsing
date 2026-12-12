@@ -219,6 +219,7 @@ LIVED_COURSE_POLICY='SOURCEFREE_ACTOR_ADDRESSED_PERIOD_R1'
 COURSE_EFFECT_OWNERS=(
     ('care_period_refs','reproductive_labor_periods',(('giver','CARE_GIVEN'),('recipient','CARE_RECEIVED'))),
     ('wage_period_refs','wage_labor_periods',(('worker','WAGE_WORK'),)),
+    ('controllerless_stock_period_refs','controllerless_stock_periods',(('worker','STOCK_WORK'),)),
     ('material_feeding_period_refs','material_provisioning_periods',(('giver','PROVISION_GIVEN'),('recipient','PROVISION_RECEIVED'))),
     ('material_self_meal_period_refs','material_self_meal_periods',(('recipient','OWN_MEAL'),)),
     ('material_purchase_period_refs','material_purchase_periods',(('buyer','OWN_PURCHASE'),)),
@@ -934,6 +935,7 @@ def passage(world,actors,days,processes=None):
        **({'supplemental_guardian_care_release_refs':[q['id'] for q in allocation_receipt['supplemental_guardian_care_releases']]} if allocation_receipt.get('supplemental_guardian_care_releases') else {}),
        **({'care_compensation_period_refs':allocation_receipt['care_compensation_period_refs']} if allocation_receipt.get('care_compensation_period_refs') else {}),
        'wage_period_refs':allocation_receipt['wage_period_refs'],
+       **({'controllerless_stock_period_refs':allocation_receipt['controllerless_stock_period_refs']} if allocation_receipt.get('controllerless_stock_period_refs') else {}),
        **({'bodily_material_effect_refs':allocation_receipt['bodily_material_effect_refs']} if allocation_receipt.get('bodily_material_effect_refs') else {}),
        **({'institutional_supply_boundary_refs':supply_refs} if supply_refs else {}),
        **({'food_production_period_refs':allocation_receipt['food_production_period_refs']}

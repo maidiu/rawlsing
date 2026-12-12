@@ -29,7 +29,7 @@ def plan_reserve(world, actors, allocation, *, supplemental=None, guardian_relea
         # have finite time and a distinct bodily bearer. Unspecified other
         # obligations have a time claim but no modeled exertion coefficient.
         if kind not in ('QUALIFIED_REPRODUCTIVE_CARE','QUALIFIED_WAGE_LABOR',
-                        'QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_MATERIAL_FEEDING',
+                        'QUALIFIED_CONTROLLERLESS_STOCK_PRODUCTION','QUALIFIED_ROUTINE_PRACTICE','QUALIFIED_MATERIAL_FEEDING',
                         'QUALIFIED_SELF_MEAL','QUALIFIED_FOOD_PURCHASE'):
             continue
         eligible(actors[aid]['body'],'WAIT')

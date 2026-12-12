@@ -1844,7 +1844,7 @@ class ConstitutiveRuntime:
             # actual recipient's independently filtered access may retain it.
             # The passage of time must not turn received assent into either
             # omniscient knowledge or a lost historical opportunity.
-            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref'):
+            for field in ('occasion_offer_cue_ref','occasion_response_cue_ref','own_contribution_payment_cue_ref','own_arrival_cue_ref'):
                 if summary.get(field) is not None:contribution_refs.add(summary[field])
             personal_cues += [x for x in access.cues if x['id'] in contribution_refs
                               and x['id'] not in {c['id'] for c in personal_cues}]

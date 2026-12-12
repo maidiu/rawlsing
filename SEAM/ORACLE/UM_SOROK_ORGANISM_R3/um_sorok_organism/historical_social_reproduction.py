@@ -24,7 +24,8 @@ from .co_regulation_history import conserve_received_period_care
 from .material_provisioning import (
     PROVISION_KIND,SELF_MEAL_KIND,PURCHASE_KIND,qualify_feeding,settle_provisioning,
     qualify_period_purchase,settle_period_purchases,_allocate,plan_supplemental_feeding,
-    settle_period_food_production,food_production_boundaries,next_institutional_supply_boundary)
+    settle_period_food_production,food_production_boundaries,next_institutional_supply_boundary,
+    STOCK_KIND,controllerless_stock_opening,settle_controllerless_stock_period)
 
 from .period_reserve import claim_key, plan_reserve, commit_reserve, settle_rest_recovery
 
@@ -33,7 +34,7 @@ PROVISIONAL_REST_RESERVE=8.0
 ACTIVE_HOURS=DAY_HOURS-PROVISIONAL_REST_RESERVE
 KINDS=frozenset({'QUALIFIED_ROUTINE_PRACTICE',
                  'QUALIFIED_REPRODUCTIVE_CARE',
-                 'QUALIFIED_WAGE_LABOR',
+                 'QUALIFIED_WAGE_LABOR',STOCK_KIND,
                  'QUALIFIED_MATERIAL_FEEDING',SELF_MEAL_KIND,PURCHASE_KIND,
                  'QUALIFIED_OTHER_OBLIGATION',REST_RECOVERY_KIND})
 
@@ -199,7 +200,7 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
             reason=('ACTOR_ELSEWHERE' if not _actor_at_site(world,actors,a,site) else
                     'RECIPIENT_ELSEWHERE' if care_kind and not _actor_at_site(world,actors,recipient,site) else
                     'NO_ACTIVE_CARE_COURSE' if care_kind and 'CARE' not in active_means else
-                    'NO_ACTIVE_WORK_COURSE' if raw['kind']=='QUALIFIED_WAGE_LABOR' and 'WORK' not in active_means else None)
+                    'NO_ACTIVE_WORK_COURSE' if raw['kind'] in ('QUALIFIED_WAGE_LABOR',STOCK_KIND) and 'WORK' not in active_means else None)
             if not reason and lived_source:
                 reason=live_routine_situational_reason(world,actors,raw)
             if reason:
@@ -259,7 +260,14 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'actual_time_lost_or_actor_experience':'NOT_INFERRED',
                     'not_a_performed_or_experienced_event':True})
                 continue
-        operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',
+        if raw['kind']==STOCK_KIND:
+            contract=controllerless_stock_opening(world,a,site)
+            if (release_choice or raw.get('company_course_option_ref') or contract is None
+                    or not (lived_source or trial_source and ordinary_own_basis)
+                    or trial_source and contract!=raw.get('controllerless_stock_contract_basis')):
+                raise ValueError('STOCK_PERIOD_UNQUALIFIED_OPENING')
+            raw={**raw,'controllerless_stock_contract_basis':copy(contract)}
+        operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',STOCK_KIND:'WORK',
                     'QUALIFIED_WAGE_LABOR':'WORK',
                     PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD',
                     REST_RECOVERY_KIND:'REST'}.get(raw['kind']))
@@ -776,6 +784,7 @@ def apply_period_allocation(world,actors,allocation):
     purchased=settle_period_purchases(world,actors,allocation,opening_cash,reserve=reserve)
     production_refs=settle_period_food_production(world,wages,allocation)
     recovery_production_refs=[w['recovery_production']['id'] for w in wages if 'recovery_production' in w]
+    stock_periods=settle_controllerless_stock_period(world,actors,allocation,reserve)
     commit_reserve(actors,reserve)
     recovery=settle_rest_recovery(world,actors,allocation,reserve,ref)
     from .bodily_vulnerability import settle_work_period
@@ -798,6 +807,7 @@ def apply_period_allocation(world,actors,allocation):
         **({'supplemental_guardian_care_releases':sorted(guardian_release.values(),key=lambda q:q['id'])} if guardian_release else {}),
         **({'care_compensation_period_refs':[x['care_compensation']['id'] for x in care if 'care_compensation' in x]} if any('care_compensation' in x for x in care) else {}),
         'wage_period_refs':[x['id'] for x in wages],
+        **({'controllerless_stock_period_refs':[x['id'] for x in stock_periods]} if stock_periods else {}),
         **({'bodily_material_effect_refs':[x['id'] for x in bodily_rows]} if bodily_rows else {}),
         **({'food_production_period_refs':production_refs} if production_refs else {}),
         **({'recovery_production_period_refs':recovery_production_refs} if recovery_production_refs else {}),

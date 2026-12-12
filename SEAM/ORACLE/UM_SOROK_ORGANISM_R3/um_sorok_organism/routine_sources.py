@@ -21,6 +21,7 @@ SCENARIO_CLASS='EXPLICIT_SOURCEFREE_HISTORICAL_FIXTURE'
 LIVED_CLASS='SOURCEFREE_ACTOR_LIVED_ROUTINE_PROPOSAL'
 ADULT_TRIAL_CLASS='SOURCEFREE_ADULT_BOUNDED_PROSPECTIVE_TRIAL'
 ADULT_TRIAL_MAX_DAYS=7
+from .material_provisioning import STOCK_KIND
 ROUTINE_OPS={'CARE':'QUALIFIED_REPRODUCTIVE_CARE','FEED':'QUALIFIED_MATERIAL_FEEDING',
              'WORK':'QUALIFIED_WAGE_LABOR','EAT':'QUALIFIED_SELF_MEAL','BUY_FOOD':'QUALIFIED_FOOD_PURCHASE',
              'PRACTICE':'QUALIFIED_ROUTINE_PRACTICE','SING':'QUALIFIED_ROUTINE_PRACTICE'}
@@ -230,6 +231,16 @@ def _adult_trial_actual_sources(world,actor,site,now):
             project=None;origin=SELF_MEAL_OUTCOMES.get(outcome) if op=='EAT' else None;seller=None
         else:
             row=path.get('routine_exercise_analytic_only')
+            # Pre-H285 actual controllerless work had no specialized analytic
+            # receipt. Reuse the actual existing own episode, selection and
+            # operational/lived project history; never backfill an event.
+            if (row is None and op=='WORK' and outcome=='MATERIAL_STOCK_PRODUCED'
+                    and path.get('purpose_status')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE'
+                    and type(path.get('selected_project_ref')) is str
+                    and path.get('selected_project_refs')==[path['selected_project_ref']]):
+                row={'actor':aid,'operation':op,'location':site,'clock':t,
+                     'event_ref':event,'experience_ref':exp,'project_ref':path['selected_project_ref'],
+                     'recipient':None,'food_origin':None,'controllerless_work_anchor':True}
             if (type(row) is not dict or any(row.get(k)!=v for k,v in
                     {'actor':aid,'operation':op,'location':site,'clock':t,
                      'event_ref':event,'experience_ref':exp}.items())
@@ -250,12 +261,13 @@ def _adult_trial_actual_sources(world,actor,site,now):
             lived=[x for x in p.get('lived_attempt_history',[]) if x.get('event')==event and x.get('attempted_operation')==op]
             if len(rows)!=1 or len(lived)!=1:continue
             origin=row.get('food_origin');seller=row.get('market_seller')
-        if op=='WORK' and outcome!='PRODUCED_GOODS_CONTROLLED_BY_OTHER':continue
+        if op=='WORK' and outcome not in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','MATERIAL_STOCK_PRODUCED'):continue
         if op=='REST' and outcome!='BODY_RESTED':continue
         if op=='EAT' and (origin not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD') or {'ATE_OWNED_FOOD':'GIVER_HELD_FOOD','ATE_INDEPENDENT_FOOD_COMMONS':'MUTUAL_AID_FOOD',
                 'ATE_SHARED_HOUSEHOLD_FOOD':'SHARED_SITE_FOOD'}.get(outcome)!=origin):continue
         if op=='BUY_FOOD' and (outcome!='FOOD_PURCHASED' or type(seller) is not str or seller==aid):continue
         yield {'operation':op,'project_ref':project,'origin':origin,'seller':seller,
+               **({'work_outcome':outcome} if op=='WORK' else {}),
                'source':{'kind':'ONE_ACTUAL_OWN_EXERCISE_NOT_RECURRENT_ROUTINE','event_ref':event,
                     'experience_ref':exp,'episode_ref':e['id'],'path_digest':digest(path),
                     'public_event_digest':digest(events[0]),'clock':t}}
@@ -282,7 +294,7 @@ def adult_trial_course_options(world,actor,days):
                  and r['from_clock']<=now<r['through_clock']}
     candidates={}
     for row in _adult_trial_actual_sources(world,actor,site,now):
-        key=(row['operation'],row['project_ref'],row['origin'],row['seller'])
+        key=(row['operation'],row['project_ref'],row['origin'],row['seller'],row.get('work_outcome'))
         candidates.setdefault(key,row)
     # Constructed aggregate WORK is a fictional antecedent, not a forged
     # event. Only the present independently existing wage relation can fund it.
@@ -291,7 +303,7 @@ def adult_trial_course_options(world,actor,days):
         for p in actor.get('projects',[]):
             if (p.get('status','active')=='active' and 'WORK' in p.get('means',[])
                     and adult_basis_available(actor,p.get('adult_historical_basis'))):
-                candidates.setdefault(('WORK',p['id'],None,None),
+                candidates.setdefault(('WORK',p['id'],None,None,None),
                     {'operation':'WORK','project_ref':p['id'],'origin':None,'seller':None,
                      'source':{'kind':'CONSTRUCTED_AGGREGATE_ANTECEDENT_NOT_ACTUAL_EVENT',
                         'practice_sources':[{'ref':r['id'],'digest':digest(r)} for r in practice]}})
@@ -300,8 +312,17 @@ def adult_trial_course_options(world,actor,days):
         op=row['operation'];project=row['project_ref']
         if op in blocked_ops or not eligible(actor['body'],op)[0]:continue
         controller,error=_effective_material_controller(world,site,world['sites'][site])
+        kind=ROUTINE_OPS[op];stock_basis=None
         if op=='WORK':
-            if (error or not controller or controller==aid or world['institutions'].get(controller,{}).get('controls')!=site
+            if row.get('work_outcome')=='MATERIAL_STOCK_PRODUCED':
+                from .material_provisioning import controllerless_stock_opening
+                from .material_conjunction import qualify_aggregate_material_gate
+                stock_basis=controllerless_stock_opening(world,aid,site)
+                if stock_basis is None:continue
+                gate=qualify_aggregate_material_gate(world,aid,site,'WORK',now,days)
+                if gate is not None and gate['decision'] in ('BLOCKED','UNRESOLVED'):continue
+                kind=STOCK_KIND
+            elif (error or not controller or controller==aid or world['institutions'].get(controller,{}).get('controls')!=site
                     or world['sites'][site].get('controller')!=controller
                     or work_permission(world,aid,site) not in ('QUALIFIED_WORK_CONTRACT_ACTIVE','NO_ADDITIONAL_CONTRACT_REGIME')):continue
         if op=='EAT' and row['origin'] not in current_feeding_sources(world,aid,site,self_meal=True):continue
@@ -309,7 +330,8 @@ def adult_trial_course_options(world,actor,days):
         hours=(1.,2.,4.) if op in ('WORK','REST') else (.5,1.)
         for h in hours:
             q={'actor':aid,'location':site,'operation':op,'project_ref':project,
-               'kind':ROUTINE_OPS[op],'start_clock':now,'days':days,
+               'kind':kind,'start_clock':now,'days':days,
+               **({'controllerless_stock_contract_basis':copy(stock_basis)} if stock_basis is not None else {}),
                'hours_per_active_day':h,'provisional_exposure_fraction':1.,
                'adult_trial_basis':copy(row['source']),
                'ordinary_own_basis_status':'BOUNDED_ADULT_TRIAL_NOT_ACQUIRED_REPETITION',
@@ -328,7 +350,7 @@ def adult_trial_process(option):
     p={'kind':q['kind'],'actor':q['actor'],'location':q['location'],'source_ref':q['source_ref'],
        'routine_project_ref':q['project_ref'],'hours_per_active_day':q['hours_per_active_day'],
        'provisional_exposure_fraction':q['provisional_exposure_fraction']}
-    for key in ('supply_origin','food_units_per_active_day','market_seller'):
+    for key in ('supply_origin','food_units_per_active_day','market_seller','controllerless_stock_contract_basis'):
         if key in q:p[key]=q[key]
     return p
 
@@ -415,7 +437,7 @@ def routine_exercise_receipt(actor,experience,event_ref):
           and x.get('operation')==op and x.get('performed_status')=='PERFORMED'
           and x.get('intent_attribution')=='ACTOR_POLICY_SELECTED_PROJECT_COURSE']
     if len(rows)!=1:return None
-    if op=='WORK' and rows[0].get('objective_outcome')!='PRODUCED_GOODS_CONTROLLED_BY_OTHER':
+    if op=='WORK' and rows[0].get('objective_outcome') not in ('PRODUCED_GOODS_CONTROLLED_BY_OTHER','MATERIAL_STOCK_PRODUCED'):
         return None
     if op=='REST' and rows[0].get('objective_outcome')!='BODY_RESTED':
         return None
@@ -471,6 +493,7 @@ def routine_exercise_receipt(actor,experience,event_ref):
         origin=feeds[0].get('material_food_source')
         if origin not in ('GIVER_HELD_FOOD','MUTUAL_AID_FOOD','SHARED_SITE_FOOD'):return None
     return {'actor':aid,'project_ref':project['id'],'operation':op,'location':site,
+            **({'controllerless_work_anchor':True} if op=='WORK' and rows[0]['objective_outcome']=='MATERIAL_STOCK_PRODUCED' else {}),
             'recipient':recipient,'food_origin':origin,
             **({'market_seller':market_seller} if market_seller else {}),
             **({'coactivity_group':copy(group['members']),
@@ -521,6 +544,7 @@ def possible_recurrent_routines(actor,experience,event_ref):
                   effective_routine_dose(x)['state']=='RETIRED' else -1)
               for x in all_routines),default=-1)
     keys=('actor','project_ref','operation','location','recipient','food_origin')
+    if current.get('controllerless_work_anchor'):keys+=('controllerless_work_anchor',)
     if current.get('coactivity_partner'):keys+=('coactivity_partner',)
     if current.get('market_seller'):keys+=('market_seller',)
     if current.get('coactivity_group'):keys+=('coactivity_group',)
@@ -528,7 +552,7 @@ def possible_recurrent_routines(actor,experience,event_ref):
     prior=[]
     for path in reversed(paths):
         row=path.get('routine_exercise_analytic_only')
-        if (not isinstance(row,dict) or not all(row.get(k)==current[k] for k in keys)
+        if (not isinstance(row,dict) or bool(row.get('controllerless_work_anchor'))!=bool(current.get('controllerless_work_anchor')) or not all(row.get(k)==current[k] for k in keys)
                 or row.get('coactivity_partner')!=current.get('coactivity_partner')
                 or row.get('coactivity_group')!=current.get('coactivity_group')
                 or row.get('event_ref')!=path.get('event')
@@ -585,6 +609,7 @@ def admit_recurrent_routine(actor,experience,event_ref,candidate):
     row={'id':ref,'actor':actor['id'],'project_ref':project['id'],
          'operation':basis['operation'],'location':basis['location'],
          'recipient':basis['recipient'],'food_origin':basis['food_origin'],
+         **({'controllerless_work_anchor':True} if basis.get('controllerless_work_anchor') else {}),
          **({'market_seller':basis['market_seller']} if basis.get('market_seller') else {}),
          **({'coactivity_partner':basis['coactivity_partner']} if basis.get('coactivity_partner') else {}),
          **({'coactivity_group':copy(basis['coactivity_group'])} if basis.get('coactivity_group') else {}),
@@ -630,6 +655,29 @@ def _qualify_plural_course_anchors(world, row):
             raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
 
 
+def _controllerless_work_anchors(world,actor,row):
+    """Requalify three actually selected works, never three modeled periods."""
+    from .types import digest
+    basis=row['basis'];aid=actor['id'];site=row['location'];project=row['project_ref']
+    exercises=basis['exercises'];anchors=[]
+    if (row.get('controllerless_work_anchor') is not True or basis.get('controllerless_work_anchor') is not True
+            or len(exercises)!=3 or len({x.get('event_ref') for x in exercises})!=3):
+        raise ValueError('STOCK_ROUTINE_ANCHOR_ESTATE')
+    for x in exercises:
+        if (x.get('actor'),x.get('location'),x.get('operation'),x.get('project_ref'),x.get('controllerless_work_anchor'))!=(aid,site,'WORK',project,True):
+            raise ValueError('STOCK_ROUTINE_ANCHOR_SCOPE')
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==x['event_ref'] and p.get('experience_ref')==x['experience_ref']
+               and p.get('routine_exercise_analytic_only')==x]
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==aid and e.get('clock')==x['clock']
+                and e.get('action')=='WORK' and e.get('status')=='PERFORMED' and e.get('outcome')=='MATERIAL_STOCK_PRODUCED']
+        if len(paths)!=1 or len(events)!=1:raise ValueError('STOCK_ROUTINE_ACTUAL_OWN_ANCHOR_MISSING')
+        anchors.append({'event_ref':x['event_ref'],'clock':x['clock'],'experience_ref':x['experience_ref'],
+                        'path_digest':digest(paths[0]),'public_event_digest':digest(events[0])})
+    if [q['clock'] for q in anchors]!=sorted({q['clock'] for q in anchors}) or anchors[-1]['clock']!=row['admitted_clock']:
+        raise ValueError('STOCK_ROUTINE_ANCHOR_CHRONOLOGY')
+    return anchors
+
+
 def register_admitted_routine(world,actor,report,event_ref):
     """Register the exact admitted course in the EXISTING world source registry.
 
@@ -654,6 +702,10 @@ def register_admitted_routine(world,actor,report,event_ref):
     process={'kind':ROUTINE_OPS.get(op,'QUALIFIED_ROUTINE_PRACTICE'),'actor':aid,'location':site,'source_ref':ref,
              'routine_project_ref':project['id'],'hours_per_active_day':row['hours_per_active_day'],
              'provisional_exposure_fraction':row['provisional_exposure_fraction']}
+    stock_anchors=None
+    if row.get('controllerless_work_anchor'):
+        stock_anchors=_controllerless_work_anchors(world,actor,row)
+        process['kind']=STOCK_KIND
     if row.get('coactivity_partner'):process['coactivity_partner']=row['coactivity_partner']
     if row.get('coactivity_group'):
         group=row['coactivity_group']
@@ -677,6 +729,7 @@ def register_admitted_routine(world,actor,report,event_ref):
             'evidence_class':LIVED_CLASS,'process':process,'operation':op,
             'admission_event_ref':event_ref,
             'basis_event_refs':[x['event_ref'] for x in row['basis']['exercises']],
+            **({'controllerless_work_anchors':stock_anchors} if stock_anchors is not None else {}),
             'registered_at_world_clock':world['clock'],
             'not_observed_daily_events':True,'coactor_willingness_not_proved':True,
             'does_not_authorize_PYAT_source_or_native_psyche':True,
@@ -719,6 +772,13 @@ def live_routine_situational_reason(world,actors,process):
     if (len(receipts)!=1 or receipts[0]['through_clock']!=row['through_clock']
             or receipts[0]['basis']['admission_event_ref']!=row['admission_event_ref']):
         raise ValueError('LIVED_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+    if row['kind']==STOCK_KIND:
+        from .material_provisioning import controllerless_stock_opening
+        anchors=_controllerless_work_anchors(world,a,receipts[0])
+        if row.get('controllerless_work_anchors')!=anchors:
+            raise ValueError('STOCK_ROUTINE_ACTOR_WORLD_ANCHOR_DIVERGENCE')
+        if controllerless_stock_opening(world,a['id'],process['location']) is None:
+            return 'CURRENT_CONTROLLERLESS_STOCK_OPENING_UNAVAILABLE'
     if row['kind']=='QUALIFIED_ROUTINE_PRACTICE':
         admitted=receipts[0];basis=admitted['basis'];exercises=basis['exercises']
         expected={'actor':a['id'],'project_ref':project['id'],'operation':op,
@@ -1043,7 +1103,7 @@ def conserve_routine_period(world,actors,period,allocation):
                  'not_individual_experience_or_conscious_reason':True}
         if actual:
             own_refs=[]
-            for key in ('reproductive_labor_periods','wage_labor_periods','material_provisioning_periods','material_self_meal_periods','material_purchase_periods'):
+            for key in ('reproductive_labor_periods','wage_labor_periods','material_provisioning_periods','material_self_meal_periods','material_purchase_periods','controllerless_stock_periods'):
                 for effect in reversed(world.get(key,[])):
                     if effect.get('end_clock',-1)<end:break
                     if effect.get('source_ref')!=ref or effect.get('end_clock')!=end:continue
@@ -1060,6 +1120,8 @@ def conserve_routine_period(world,actors,period,allocation):
                     elif key=='material_self_meal_periods':
                         receipt['own_self_meal_consumption_model']=effect['consumed_food_units']
                         receipt['own_self_meal_nutrition_gain_model']=effect['actual_recipient_nutrition_gain']
+                    elif key=='controllerless_stock_periods':
+                        receipt['own_stock_production_model']=effect['stock_units_produced']
                     elif key=='material_purchase_periods':
                         receipt['own_purchased_food_units_model']=effect['purchased_food_units']
                         receipt['own_purchase_paid_model']=effect['actual_paid_model']

@@ -14,9 +14,11 @@ from um_sorok_organism.constitution import actor_access,materialize,compose
 from um_sorok_organism.practical_difference import familiar_destination_rows
 from um_sorok_organism.practical_inquiry import (
     PUBLIC_DESTINATION_GROUND,public_destination_terms,_public_destination_receipt_matches,
-    public_destination_option,public_destination_alternatives,qualifies_public_destination_selection)
+    public_destination_option,public_destination_alternatives,qualifies_public_destination_selection,
+    own_move_arrival_event)
 
 NOTICE='public-direction'
+NEXT_NOTICE='hall-direction'
 
 class PublicDestinationLocal(unittest.TestCase):
     def test_words_and_exact_receipt(self):
@@ -46,22 +48,44 @@ class PublicDestinationLocal(unittest.TestCase):
         self.assertIsNone(public_destination_option('a',5,'hall',source))
         self.assertNotEqual(q,public_destination_option('a',6,'home',source))
 
+    def test_separate_arrival_event(self):
+        ev={'actor':'a','action':'MOVE','status':'PERFORMED','object_ref':'hall',
+            'clock':4,'primary_occurrence_cue_ref':'d','own_arrival_cue_ref':'r'}
+        d={'id':'d','kind':'performed_move','source_actor':'a','clock':4,'location':'home'}
+        a={'id':'r','kind':'performed_move','source_actor':'a','private_to':'a','clock':4,
+           'location':'hall','modality':'visual','tags':['move','arrival'],
+           'departure_occurrence_cue_ref':'d'}
+        def read(ev=ev,d=d,a=a):
+            return own_move_arrival_event({'cues':[d,a]},{'id':'a'},ev,'home','hall')
+        self.assertEqual(read()['primary_occurrence_cue_ref'],'r')
+        self.assertEqual(ev['primary_occurrence_cue_ref'],'d')
+        for key,val in [('status','BLOCKED'),('actor','b'),('object_ref','home'),
+                        ('own_arrival_cue_ref','d'),('clock',5)]:
+            self.assertIsNone(read(ev={**ev,key:val}))
+        for key,val in [('source_actor','b'),('location','hall'),('clock',3)]:
+            self.assertIsNone(read(d={**d,key:val}))
+        for key,val in [('private_to','b'),('source_actor','b'),('location','home'),
+                        ('clock',3),('modality','auditory'),('tags',['move']),
+                        ('departure_occurrence_cue_ref','other')]:
+            self.assertIsNone(read(a={**a,key:val}))
+        self.assertIsNone(own_move_arrival_event({'cues':[d,a,a]},{'id':'a'},ev,'home','hall'))
+
 class PublicDestinationNative(unittest.TestCase):
     def test_unread_decline_block_arrive_and_form(self):
         offered=[]
-        for mode in ('unread','decline','blocked','arrive','form'):
+        for mode in ('unread','decline','blocked','arrive','form','unreceived'):
             with self.subTest(mode=mode),TemporaryDirectory() as d:
                 self.arm(Path(d)/'life',mode,offered)
         self.assertEqual(offered,[offered[0]]*len(offered))
 
     def arm(self,db,mode,offered):
-        state={'choose':None,'formations':[]}
+        state={'choose':None,'formations':[],'notice':NOTICE,'allow_form':True}
         def policy(task,p):
             if task=='expression':return {'task':task,'surface':'Ordinary life.'}
             if task=='development':
                 rows=p.get('historically_possible_public_destination_arrivals',[])
                 state['formations'].extend(deepcopy(rows))
-                if mode=='form' and rows:
+                if mode=='form' and rows and state['allow_form']:
                     return {'task':task,'candidates':[{'kind':'ADD_FORM',
                         'form':{'id':'arrival-meaning','kind':'MEDIATOR',
                             'content':'The place named on the notice has now been encountered.',
@@ -71,7 +95,7 @@ class PublicDestinationNative(unittest.TestCase):
             if task!='actor_attempt':raise AssertionError(task)
             rows=[q for q in p['practical_options'] if q.get('grounds_status')==state['choose']]
             if state['choose']=='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE':
-                rows=[q for q in rows if q['world_request']['material_object_ref']==NOTICE]
+                rows=[q for q in rows if q['world_request']['material_object_ref']==state['notice']]
             self.assertLessEqual(len(rows),1)
             return {'task':task,'practical_option_id':rows[0]['option_id']} if rows else {'task':task,'action':'WAIT'}
         svc=ValidatingSemanticService(CallbackLLMProvider(policy));r=ConstitutiveRuntime(str(db),semantic=svc)
@@ -82,8 +106,15 @@ class PublicDestinationNative(unittest.TestCase):
             return public_destination_alternatives(w,a,e)
         try:
             w=blank_world();w['sites']['hall']['access']='controlled' if mode=='blocked' else 'public'
+            if mode=='unreceived':
+                w['sites']['hall']['ordinary_environment']={'source_ref':'dark hall','origin_clock':0,
+                    'phases':[{'ticks':20,'light':'dark','sound_path':'audible'},
+                              {'ticks':20,'light':'dark','sound_path':'audible'}]}
             w['public_notices']=[{'id':NOTICE,'location':'home','public':True,'effective_from':0,
-                'public_terms':['destination:hall'],'public_text':'The hall is a named destination.'}]
+                'public_terms':['destination:hall'],'public_text':'The hall is a named destination.'},
+                {'id':NEXT_NOTICE,'location':'hall','public':True,'effective_from':0,
+                 'public_terms':['destination:workshop'],'public_text':'The workshop is a named destination.'}]
+            w['sites']['workshop']['access']='public'
             r.ledger.initialize(w,[adult('a','A')])
             self.assertFalse(choices())
             if mode=='unread':
@@ -109,7 +140,14 @@ class PublicDestinationNative(unittest.TestCase):
             x=r.step('a');success=mode!='blocked'
             self.assertEqual((x['attempt'],x['status']),('MOVE','PERFORMED' if success else 'BLOCKED'))
             self.assertEqual(world()['positions']['a'],'hall' if success else 'home')
-            self.assertEqual(len(state['formations']),int(success))
+            self.assertEqual(len(state['formations']),int(success and mode!='unreceived'))
+            w=world();event=w['public_history'][-1]
+            if success:
+                self.assertNotEqual(event['primary_occurrence_cue_ref'],event['own_arrival_cue_ref'])
+                self.assertIsNotNone(own_move_arrival_event(w,actor(),event,'home','hall'))
+                path=next(p for p in reversed(actor()['evidence_paths']) if p.get('own_action')=='MOVE')
+                self.assertEqual(event['own_arrival_cue_ref'] in path['received_cue_refs'],mode!='unreceived')
+            else:self.assertNotIn('own_arrival_cue_ref',event)
             a=actor();self.assertEqual('arrival-meaning' in a['forms'],mode=='form')
             if mode=='form':
                 from um_sorok_organism.historical_formation import historical_form_standing
@@ -122,6 +160,29 @@ class PublicDestinationNative(unittest.TestCase):
         r=ConstitutiveRuntime(str(db),semantic=svc)
         try:
             self.assertEqual(snap,(world(),r.ledger.actors()));self.assertTrue(r.verify()['valid'])
+            # No second site's public words before actual local inspection.
+            # Continuing life uses the existing public-information and MOVE
+            # owners, even if no optional arrival meaning formed earlier.
+            if mode in ('arrive','form','unreceived'):
+                from um_sorok_organism.world import visible_notice_alternatives
+                a=actor();w=world();e=actor_access(a,w)
+                self.assertFalse(any(q['world_request']['material_object_ref']=='workshop' for q in choices()))
+                present=[q for q in visible_notice_alternatives(w,a,e)
+                         if q['world_request']['material_object_ref']==NEXT_NOTICE]
+                self.assertEqual(len(present),int(mode!='unreceived'))
+                if mode!='unreceived':
+                    state['allow_form']=False;state['notice']=NEXT_NOTICE
+                    state['choose']='ACTOR_ACCESSIBLE_UNREAD_PUBLIC_NOTICE'
+                    x=r.step('a');self.assertEqual((x['attempt'],x['status']),('INSPECT','PERFORMED'))
+                    rows=choices();new=[q for q in rows if q['world_request']['material_object_ref']=='workshop']
+                    self.assertEqual(len(new),1)
+                    self.assertEqual(new[0]['received_destination_source']['notice_ref'],NEXT_NOTICE)
+                    state['choose']=PUBLIC_DESTINATION_GROUND
+                    x=r.step('a');self.assertEqual((x['attempt'],x['status']),('MOVE','PERFORMED'))
+                    self.assertEqual(world()['positions']['a'],'workshop')
+                    self.assertEqual(len(state['formations']),2)
+                    self.assertEqual('arrival-meaning' in actor()['forms'],mode=='form')
+                    self.assertFalse(actor()['projects']);self.assertTrue(r.verify()['valid'])
         finally:r.close()
 
 if __name__=='__main__':unittest.main()

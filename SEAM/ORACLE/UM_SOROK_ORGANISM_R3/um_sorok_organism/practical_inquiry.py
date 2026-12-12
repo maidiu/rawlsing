@@ -263,6 +263,34 @@ def qualifies_public_destination_selection(world,actor,access,action,selected,op
     return sum(row==selected for row in public_destination_alternatives(world,actor,access))==1
 
 
+def own_move_arrival_event(world,actor,ev,origin,site):
+    """Qualify separate departure and arrival signs of the same settled MOVE.
+
+    Return a local event projection for the existing personal occurrence
+    reader; never rewrite the objective primary cue. Actual sensory receipt
+    remains a separate downstream condition.
+    """
+    aid=actor['id'];clock=ev.get('clock')
+    dep=ev.get('primary_occurrence_cue_ref');arr=ev.get('own_arrival_cue_ref')
+    if (ev.get('actor')!=aid or ev.get('action')!='MOVE'
+            or ev.get('status')!='PERFORMED' or ev.get('object_ref')!=site
+            or not isinstance(origin,str) or not isinstance(site,str) or origin==site
+            or type(clock) is not int or not isinstance(dep,str)
+            or not isinstance(arr,str) or dep==arr):return None
+    ds=[q for q in world.get('cues',[]) if q.get('id')==dep]
+    ars=[q for q in world.get('cues',[]) if q.get('id')==arr]
+    if len(ds)!=1 or len(ars)!=1:return None
+    d,a=ds[0],ars[0]
+    if (d.get('kind')!='performed_move' or d.get('source_actor')!=aid
+            or d.get('clock')!=clock or d.get('location')!=origin
+            or a.get('kind')!='performed_move' or a.get('source_actor')!=aid
+            or a.get('private_to')!=aid or a.get('clock')!=clock
+            or a.get('location')!=site or a.get('modality')!='visual'
+            or a.get('tags')!=['move','arrival']
+            or a.get('departure_occurrence_cue_ref')!=dep):return None
+    return {**ev,'primary_occurrence_cue_ref':arr}
+
+
 def possible_public_destination_arrival_formations(world,actor,experience,event_ref):
     """A personally elected, actually reached destination may become history.
 
@@ -291,7 +319,9 @@ def possible_public_destination_arrival_formations(world,actor,experience,event_
     events=[e for e in world.get('public_history',[]) if e.get('actor')==aid
             and e.get('action')=='MOVE' and e.get('object_ref')==site and e.get('clock')==clock]
     if len(events)!=1:return []
-    own=_personally_lived_occurrence(world,actor,events[0],'MOVE',site)
+    arrival=own_move_arrival_event(world,actor,events[0],origin,site)
+    if arrival is None:return []
+    own=_personally_lived_occurrence(world,actor,arrival,'MOVE',site)
     if not own or own['event_ref']!=event_ref or own['experience_ref']!=experience['ref']:return []
     eps=[e for e in actor.get('lived_genesis_episodes',[]) if e.get('id')==own['episode_ref']]
     if (len(eps)!=1 or eps[0].get('selection_source')!='ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE'

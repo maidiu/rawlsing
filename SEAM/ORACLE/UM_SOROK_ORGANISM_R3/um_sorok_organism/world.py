@@ -1188,8 +1188,14 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
                     else 'PERFORMED_WORK_WITHOUT_AVAILABLE_PRODUCTION_INPUT')
         else:
             # No controller exists: this is not a wage relationship.
-            site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
-            output='MATERIAL_STOCK_PRODUCED'
+            from .material_provisioning import controllerless_stock_contract,settle_controllerless_detailed_stock
+            if controllerless_stock_contract(world,loc) is not None:
+                row=settle_controllerless_detailed_stock(world,aid,loc)
+                if row is None:status='BLOCKED';output='CONTROLLERLESS_STOCK_INPUT_OR_ACCESS_UNAVAILABLE'
+                else:output='MATERIAL_STOCK_PRODUCED'
+            else:
+                site['stock']=_exact_material_delta(stock,2,'INVALID_SITE_STOCK_DELTA')
+                output='MATERIAL_STOCK_PRODUCED'
     elif attempt.action in ARTIFACT_LOAN_ACTIONS:
         artifact_custody=settle_artifact_custody(world,actors,attempt,loc)
         status=artifact_custody['status'];output=artifact_custody['outcome']
@@ -1822,6 +1828,18 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
         acoustic=emit_ordinary_material_sound(world,obj,ordinary_object_act['receipt']['id'])
         if acoustic is not None:
             event_summary['material_sound_cue_ref']=acoustic['id'];public_event['material_sound_cue_ref']=acoustic['id']
+    # The public departure sign remains the primary MOVE occurrence.
+    # A successful crossing also presents a bounded, actor-private visual
+    # arrival sign at the actual destination. Sensory access is still
+    # independently filtered; no place recognition or route knowledge.
+    arrival_sign=None
+    if (attempt.action=='MOVE' and status=='PERFORMED' and output=='MOVED'
+            and world['positions'].get(aid)==attempt.object_ref and loc!=attempt.object_ref):
+        arrival_sign=add_cue(world,'performed_move',['move','arrival'],
+            location=attempt.object_ref,modality='visual',private_to=aid,
+            source_actor=aid,description='Arrival in the present setting.')
+        event_summary['own_arrival_cue_ref']=arrival_sign['id']
+        public_event['own_arrival_cue_ref']=arrival_sign['id']
     if own_course_statement is not None and status=='PERFORMED':
         from .prospective_course_statement import description
         event_summary['own_course_statement_analyst_only']=copy(own_course_statement)
@@ -2025,6 +2043,7 @@ def _resolve_untrusted_core(world,actors,attempt:Attempt,partner_attempt:Attempt
     # Explicit source identity survives unrelated same-clock transport tails.
     event_summary['primary_occurrence_cue_ref']=sign['id']
     public_event['primary_occurrence_cue_ref']=sign['id']
+    if arrival_sign is not None:arrival_sign['departure_occurrence_cue_ref']=sign['id']
     if work_obstruction is not None:
         from .labor_dependency import retain_work_obstruction
         retain_work_obstruction(world,work_obstruction,event_summary,sign)
