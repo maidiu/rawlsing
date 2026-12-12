@@ -1,0 +1,31 @@
+{
+  "kind": "RUH_NATIVE_R1_EXACT_REPLAY",
+  "source_commit": "ed500118d92fb0c80312424aba467d8ac714b101",
+  "source_plan_blob": "b07af8f9856059fd1ecf01b2eb9ee3c25ff5467d",
+  "base": {
+    "manifest": "b1f02c0374d11c30d2595322ef7eba701edbbb3e895f0e17b5cec76817e61664",
+    "db": "932beb74870cabc287334f792afa3457ab38332e45337ce4d8e0f6e642c1d970",
+    "artifact": 16636162579,
+    "run": 49018903824,
+    "job": 150775537922,
+    "readback": "Exact R58 archive, 1382 payloads hash/size and CRC, safe paths, DB integrity/FK, exact receipt authenticated locally."
+  },
+  "output": {
+    "archive_sha256": "5c8f4cf66defde04f8852713a773705988dc1d314af482ec64337d26a1422c74",
+    "archive_bytes": 207081241,
+    "manifest_sha256": "60dcc0490cdd8e76263319ef814d508e4d4283124c120c22a691cf875f96c501",
+    "db_sha256": "3c6e3f233d52f2e15b2028dd3ca5ed7b6a3d4493d14e97facbe027bf8071e22d",
+    "receipt_sha256": "de109addce4ca7f19fa3480aac25ac10da9e0fd706c784e07f71d3c820e65de5",
+    "payloads": 1385,
+    "apply_sha256": "39449e575eafea143d84748123fb207994ba1dc6b685d08da3dfa4b56df9c0e2",
+    "apply_blob": "51623e9ccd7dee2649a983be7dda144f2dcac6fa",
+    "apply_gzip_blob": "d8db9a57f737f8520a0f5180d72d98ba1ea46a2c",
+    "apply_gzip_sha256": "3b9dc91081dd38b63307e165ea0d0ba2f2e9343486c33f147749f38a39d45931"
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "Native strategic organization only; R45 selected; prior route proposals held, no functional grade or causal promotion."
+}
