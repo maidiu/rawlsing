@@ -1243,6 +1243,53 @@ def controllerless_stock_contract(world,location):
     return c
 
 
+
+def post_sourcefree_stock_means(world,spec):
+    """Present explicit world premise; never a retrospective production claim.
+
+    A conversion contract starts with ZERO feedstock. Independently controlled
+    future grants can then use the existing finite supply settlement owner.
+    This is neither an actor election nor a declaration of material abundance.
+    """
+    from .world import _effective_material_controller
+    from .types import digest
+    if (type(spec) is not dict or set(spec)!={'at_world_clock','location','contract','input_grants'}
+            or type(spec['at_world_clock']) is not int
+            or type(spec['location']) is not str or spec['location'] not in world['sites']
+            or type(spec['contract']) is not dict or type(spec['input_grants']) is not list
+            or len(spec['input_grants'])>16):
+        raise ValueError('STOCK_MEANS_INVALID_SPEC')
+    location=spec['location'];site=world['sites'][location];ref=digest(spec)
+    prior=world.get('posted_stock_means_sources',[])
+    if any(q.get('spec_digest')==ref for q in prior):
+        return {'status':'ALREADY_POSTED','spec_digest':ref,'location':location}
+    if spec['at_world_clock']!=world['clock']:
+        raise ValueError('STOCK_MEANS_NOT_PRESENT_CLOCK')
+    controller,error=_effective_material_controller(world,location,site)
+    if error or controller is not None or material_conversion_contract(world,location) is not None:
+        raise ValueError('STOCK_MEANS_NOT_CONTROLLERLESS')
+    if 'controllerless_stock_production' in site or 'stock_production_input' in site:
+        raise ValueError('STOCK_MEANS_ALREADY_ESTABLISHED')
+    # Validate all premises against a staged world before installing anything.
+    staged=copy(world);s=staged['sites'][location]
+    s['controllerless_stock_production']=copy(spec['contract'])
+    s['stock_production_input']=0.
+    controllerless_stock_contract(staged,location)
+    for grant in spec['input_grants']:
+        if (type(grant) is not dict or grant.get('policy')!=SUPPLY_GRANT_POLICY
+                or grant.get('buyer_site')!=location or type(grant.get('first_due')) is not int
+                or grant['first_due']<=world['clock']):
+            raise ValueError('STOCK_MEANS_GRANT_NOT_FUTURE')
+    if spec['input_grants']:
+        staged.setdefault('institutional_supply_contracts',[]).extend(copy(spec['input_grants']))
+    institutional_supply_contracts(staged)
+    staged.setdefault('posted_stock_means_sources',[]).append({'spec_digest':ref,
+        'at_world_clock':world['clock'],'location':location,'spec':copy(spec),
+        'no_opening_feedstock_or_actor_experience':True})
+    world.clear();world.update(staged)
+    return {'status':'POSTED_SOURCEFREE','spec_digest':ref,'location':location,
+            'opening_feedstock':0.,'future_grant_count':len(spec['input_grants'])}
+
 def controllerless_stock_opening(world,actor,location):
     from .world import _effective_material_controller
     from .institutional_lifecycle import entry_allowed

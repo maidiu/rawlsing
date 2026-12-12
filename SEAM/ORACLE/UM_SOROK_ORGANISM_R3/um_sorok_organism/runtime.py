@@ -476,6 +476,18 @@ class ConstitutiveRuntime:
             {'cue_ref':cue['id'],'issuer':'EXTERNAL_RESEARCH_FIXTURE','not_actor_memory':True})
         return {'receipt':receipt['id'],'cue':cue,'grade':GRADE}
 
+    def post_sourcefree_stock_means(self,spec):
+        """Install present sourcefree conversion terms, not a person's acts."""
+        from .material_provisioning import post_sourcefree_stock_means
+        v,world=self.ledger.world(self.world_id)
+        result=post_sourcefree_stock_means(world,spec)
+        if result['status']=='ALREADY_POSTED':return result
+        committed=self.ledger.commit(self.world_id,v,world,{}, {},
+            'SOURCEFREE_PROSPECTIVE_STOCK_MEANS',None,{
+                **result,'world_only_not_actor_experience':True,
+                'no_material_delivery_or_election_inferred':True,'grade':GRADE})
+        return {**result,'receipt':committed['id'],'grade':GRADE}
+
     def post_sourcefree_destination_notice(self,spec):
         """A present world-only fixture, not an actor's act or experience."""
         from .practical_inquiry import post_sourcefree_destination_notice
