@@ -103,3 +103,43 @@ class LiveFoodCircuit(unittest.TestCase):
             r=ConstitutiveRuntime(db,semantic=svc)
             try:self.assertEqual((r.ledger.world(),r.ledger.actors(),r.verify()['events']),snap);self.assertTrue(r.verify()['valid'])
             finally:r.close()
+
+
+    def test_future_activation_and_actual_aggregate_food_production(self):
+        from um_sorok_organism.parents import construct_parent
+        from tests.test_convergence_adult_compression_entrance import service
+        with TemporaryDirectory() as d:
+            w=blank_world();w['sites']['home']['food']=0.
+            w['sites']['workshop'].update(stock=4.,food=0.)
+            svc=service();a=construct_parent('worker','Worker',{'answers':{'q':'yes'}},svc);a['location']='workshop'
+            r=ConstitutiveRuntime(str(Path(d)/'life'),semantic=svc)
+            try:
+                r.ledger.initialize(w,[a,adult('resident','Resident','home')])
+                contract={'id':'future-foodworks','source_ref':'explicit fictional conversion premise',
+                    'controller':'workshop_steward','policy':FOOD_PRODUCTION_POLICY,'effective_from':2,
+                    'units_per_work_beat':2.,'units_per_work_hour':.5}
+                r.post_sourcefree_food_production({'policy':PROSPECTIVE_FOOD_PRODUCTION_POLICY,
+                    'source_ref':contract['source_ref'],'location':'workshop','at_world_clock':0,'contract':contract})
+                r.post_sourcefree_stock_circulation({'policy':PROSPECTIVE_STOCK_CIRCULATION_POLICY,
+                    'source_ref':'future independent allotment','at_world_clock':0,
+                    'contracts':[allotment('workshop','home','workshop_steward',4,2.)]})
+                before=r.ledger.world()[1];episodes=deepcopy(r.ledger.actor('worker')[1]['lived_genesis_episodes'])
+                first=r.background(2,[],electing_actor_ids=['worker'])['period']
+                w=r.ledger.world()[1]
+                self.assertEqual(w['clock'],2);self.assertEqual(w['sites']['home']['food'],0.)
+                self.assertEqual(w['sites']['workshop']['food'],0.)
+                self.assertFalse(any('food_production' in q for q in w['wage_labor_periods']))
+                self.assertIsNone(actual_shared_food_allotment(w,'food-allot',4))
+                second=r.background(2,[],electing_actor_ids=['worker'])['period']
+                w=r.ledger.world()[1];self.assertEqual(w['clock'],4)
+                rows=[q['food_production'] for q in w['wage_labor_periods'] if 'food_production' in q]
+                row,=rows;self.assertEqual(row['food_output_units'],2.)
+                self.assertEqual(row['stock_input_consumed'],2.)
+                self.assertEqual(w['sites']['home']['food'],2.)
+                self.assertEqual(w['sites']['workshop']['food'],0.)
+                self.assertEqual(actual_shared_food_allotment(w,'food-allot',4)['food_units_delivered'],2.)
+                self.assertEqual(w['public_history'],before['public_history'])
+                self.assertEqual(r.ledger.actor('worker')[1]['lived_genesis_episodes'],episodes)
+                self.assertEqual(sum(w['accounts'].values()),sum(before['accounts'].values()))
+                self.assertTrue(r.verify()['valid'])
+            finally:r.close()
