@@ -570,6 +570,35 @@ jobs:
           test "$normal" = 0 && test "$optimized" = 0
 
 
+  ie-r2g-current-receiving:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b635c265ad2251a7baec846f04e438096ff0c506
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Actual current owner continuation and exact checkpoint binding
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_R2G: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "b635c265ad2251a7baec846f04e438096ff0c506"
+          test "$(git hash-object modern_generation_port_r28.py)" = "2b6c1ed3bfee954ffb5f9667d66a061ded95dd7e"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "09b6462be93c8198cadca8dfaf6b2962c43b367b"
+          test "$(git hash-object tests/test_inference_received_course_r2g.py)" = "1c5121ecb07a49ee3b737bf7d663b35d4b865acf"
+          test "$(git hash-object tests/hb187_interruption.py)" = "e9c4b28acd9ebdcf0079f500441164f3b59c3927"
+          test "$(git hash-object tests/hb188_reentry.py)" = "47166079ccc2bdbc10d619f5b18e415b70c58c85"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          normal=0; optimized=0
+          python -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v || normal=$?
+          python -O -m unittest discover -s tests -p 'test_inference_received_course_r2g.py' -v || optimized=$?
+          test "$normal" = 0 && test "$optimized" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest
