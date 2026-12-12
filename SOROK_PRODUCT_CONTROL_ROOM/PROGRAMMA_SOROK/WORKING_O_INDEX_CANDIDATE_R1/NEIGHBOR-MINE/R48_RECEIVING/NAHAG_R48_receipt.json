@@ -1,0 +1,1282 @@
+{
+  "round": "NAHAG_R48",
+  "base_manifest": "f52cf340b72ebd4a01261c1ad778bfe41b8d3a5cb099abe4107ce6d9696f3cc1",
+  "base_db": "8ef9c94cb41116f90a8e92dd22f1cb713c223d43972db938cc098b3540313b7a",
+  "banks": {
+    "R2H_ONE_LIFE": {
+      "archive": "R48_EVIDENCE/MINE_B_R2H_ONE_LIFE_EXECUTED.zip",
+      "sha256": "8750ebf31621b0f3f7e8e9b0de1575b858610e4861b0ce715b002fb151aec2d3",
+      "manifest": "d091da8e4fdaec3826d144eb5e911362009f914649a99042a6e0dd87c5f3bb63",
+      "payloads": 10,
+      "comment": 7642156321,
+      "scope": "B detached executed; A bank/member/output authentication, not independent runtime rerun"
+    },
+    "R2I": {
+      "archive": "R48_EVIDENCE/MINE_B_R2I_DUAL_CARRIER_EXECUTED.zip",
+      "sha256": "4132bf115c30d55bc0828c9875d7609784c6391ec3308a9ceb5ce65d21604d56",
+      "manifest": "56ac16a1a178917f05c49ffe56872a5224c9ac159d51ee3a3eb342cc08e4d446",
+      "payloads": 8,
+      "comment": 7642212621,
+      "scope": "B detached executed; A bank/member/output authentication, not independent runtime rerun"
+    }
+  },
+  "decisions": [
+    {
+      "id": "TRANSFORMATION:R87:B18:affect",
+      "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+      "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5",
+      "evidence": [
+        "R2H_ONE_LIFE"
+      ],
+      "positive": "B actual one-life recursive circuit: personally selected plural CARE, exercised higher-order affect, optional REST formation and actual REST, later own selected duty CARE, then optional derivative unaddressed restorative undertaking and cold REST versus WAIT; matched pre-cold world/body/child, rest .744 to .968 versus .738. Earlier source conserved; requested or unexercised REST/requested CARE do not qualify. Five histories per mode; 16 cuts on accept arm, nine each other arm.",
+      "remaining": "Retire the narrow missing joined one-life exercised-form plus own-current-receipt route only. Do not recommission initial addressed-child proposal: refused UNDERTAKING_UNQUALIFIED_COUNTERPART because no new independent child act; retain requirement for independent counterpart, affect-of-affect across other purposes/operations, no spontaneous choice or child benefit inferred.",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL"
+    },
+    {
+      "id": "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+      "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec",
+      "evidence": [
+        "R2I"
+      ],
+      "positive": "B actual same-occasion optional target-local co-revision after one independent sanction and personally selected INSPECT; paid-only, unpaid-only, both/reverse, decline; original carrier pair unchanged, actual WAIT during dual revision and paid SING after independent restored eligibility (.25 wage). Removing either revision retains the other, common four source cuts suppress both; duplicate/missing issuer atomic refusal. Seven arms per mode.",
+      "remaining": "Retire need to demonstrate parallel optional dual revision in named same paid/unpaid SING context; distinct from truly reciprocally dependent reconstitution of counterpart meanings, heterogeneous settings, zero-means value, broader operation and policy; maintain independent eligibility, source cuts, lawful decline and no universal polarity.",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL"
+    },
+    {
+      "id": "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "before": "ccb846a8b02ea1dfe14a12996f226e2c985683cd58d36402e24fe57152771208",
+      "after": "370aee81073e79835aaafa25d8e20d4e2cb3f9c782ffe4fe01cafb767c617b2c",
+      "evidence": [
+        "R2H_ONE_LIFE",
+        "R2I"
+      ],
+      "positive": "Same-life exercised prior affect plus own current lived episode forms optional unaddressed restorative course with actual later cold body consequence; two target-local revision projections share exposure without depending on counterpart revised meaning. Both B owner banks contain identical normal/optimized outputs, 284 Python file locks, not live provider discovery.",
+      "remaining": "Retain distinction own current receipt vs independent Other reception, selected vs actually exercised course, separate target-local revisions vs reciprocal causal dependence; broaden material/noncare/developmental source routes. No addressed-child formation without independent counterpart; initial refusal preserved. No higher grade.",
+      "grade": "INDEPENDENT_PROPOSED_CONSTRUCTION_RESIDUAL"
+    }
+  ],
+  "navigation": [
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:0e306edbf736468caa940d41ca74f64a53fcee8ea0feb9f4d03927c749c9ab61",
+      "before": "79aba35c2ceeb98bfef8233fa8c64e2c41deac9533f7a7121b8ea62a14f7f158",
+      "after": "c8510768026f03380aa2975d82515d08e7790b4146a56eacffa101e481d4dfa6",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:2176216d569029ddf34e7dccd87fa6891c4c476c97890cc1dbb9495328af7bad",
+      "before": "52a69f74a0b4b707031b207079b82df2e7128f452ba3e77209f3db2d3c3db562",
+      "after": "9fd8ddb8e5b29aed3118f41e335a54a894c7ad6dd749dff4c2286c9e018dcf25",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:260c1c394d46ce92a07c7b597a007a9b8547896e67b54a807cac5addf977f191",
+      "before": "3552b430a99f6a646735d1d5d4bb16a287d4739b96575d652e415f040c2c890b",
+      "after": "d3aaf9ba38c66ba4b279c6543a59a84cc8203be2bf427f81507a9f799222d1d9",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:26d5286b00fa2f926011eba70937cc1449f4c2de0b0b766e5413b1796f180640",
+      "before": "fabaa31edb1e87d23b7a9631bbc37911f9d002639a144cfaf37998ebd6292372",
+      "after": "07eaf07b340a0a34192a34083599949cd4a05ab5a100a0e376c5dfd1b1f1252f",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:366f6f2363d07f79c062d9fb3e807d133252f6b48dc175bd5c2c8b62bd70ed41",
+      "before": "c40d354aef47b555cb31fb0126319aaf07a720822b7eb7bae55a23293fbd8968",
+      "after": "ecd4b25d7dbf7c0d750862fc47c17cff27cc8cfba07e117fa8dcb85ef934bd08",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:4840a88fe99026d10feb9eede511214070a0c186f458771307a8b75e5f2673b2",
+      "before": "16dc692125fa92ba2fe33c64f4bb6d653b374a6d459c5520716d945d327cb844",
+      "after": "4f6beb2b66961362a995f06a67b713b9d3c355cb1190184ac757346111a9dc74",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:49da0738c47b68bcb6c763f165db048424ae6c6a692440e387addf10cb4ed472",
+      "before": "599c0d04c9739487c90fe5d4f9d00e1ec96fa589a218eef84294ab80461aff34",
+      "after": "3accdd6a10cd71bf0b56638d9b7e6c0d85bc87d6eb541bd322df5311454a650d",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations": {
+          "before": "ccb846a8b02ea1dfe14a12996f226e2c985683cd58d36402e24fe57152771208",
+          "after": "370aee81073e79835aaafa25d8e20d4e2cb3f9c782ffe4fe01cafb767c617b2c"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:4ab11d8d69ce42bec6a6fe19eb949cf2bd6f38e37ea742aae32937df001ca876",
+      "before": "0f4b9995dadf2851e55ed55fc345ac6efab9c1cc0cc663369cfc741ca6295ccd",
+      "after": "d26321936602b38f5389daf3bf370bc6389e0760acc85b4c45cbb0d364b31bac",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:5511b82c668bffe8f16e09e306326331a6b9ed564ef653a7e6d7f091662c82c1",
+      "before": "e4e6a33b134772bdde61490a97ce2f2100898a19f75c1f4446d06491efecccbe",
+      "after": "3c9fd7df21d952fc29ffc085201b2c6d56e273c1cadd0e2c7d517ee2a4f088b2",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:5830f1a60ffc48241cca44ea9d5e6a660e47a8b1c2ef43bcdeb233bbb5b8b9bf",
+      "before": "851e99a50bb236a578d54033927b4595befb868a14fd759d39bf436f0ae816bc",
+      "after": "242467362c303ac21c284eda02342c058399125b7bb558a8b7feb81a83cd516b",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:5a2267b94da0f38c3dc5cddaeeb6c93fe04a8a00392f117d8c53011703ca4922",
+      "before": "2780bd21ada2450a30e35b81df7a5e9b0b07892bc0acb7386a52cd5fd50609cf",
+      "after": "6262691712015efcac4b6598e1bb9fbefab66b765bda130271e08271cec22d0a",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:707e0adbaaede687d098574f4a1fc0af98eafcff96a50a62bba92d3f2438b8e7",
+      "before": "2ec1f96492c01a7f26b9ad3a29a6c9d8700868429fbf4b6f916cc471b68d6f1a",
+      "after": "8039bac882b6a9294f1d6f9bc1957b1e6e677004478449aa9cbb3308ffb77415",
+      "members": {
+        "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses": {
+          "before": "d15500ebfdc1e093b2ac0d3e3e367924ba94a1561d62054764fb5453a5247740",
+          "after": "63e4af8ba1fe44f76906149ebcbda1fb4f2945d4291021f4c7d6935d318211ec"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:af9b6f8ee98319692442dc52d406c496791cf877ee14855b603bcfad59e9eb35",
+      "before": "2bb64ae4897921dccb3a0d199afbdd22f7fcdf3409f7af0e03521bbc0dc16bdd",
+      "after": "eff46a4e3c53bfc75721a043fdd37502d48af21934f18dfcfcb1f749dd35870b",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    },
+    {
+      "id": "PROPOSAL:NAHAG:R2:EDGE:f26ea00ccba8a709b04ba60d512287042d57015a0686ea5c9da5d03c847a3b58",
+      "before": "ef4aefff641c1c3ffd9ca7ef7bb5961680360314bdf5bd80e1c57c583ce6622d",
+      "after": "3a922845cc8ec5c05f69258de6f786cbc720ef32e109bf8d1c8d519cbc3f57f6",
+      "members": {
+        "TRANSFORMATION:R87:B18:affect": {
+          "before": "c01961867259d0a2f15520257fb7c6d3397ab1f12b10b2a9cbd45db0612a8d94",
+          "after": "b571ea1d9cb52ba9452ffaa55432454b02dc45bee67c50be08b019f8ca6f0ea5"
+        }
+      }
+    }
+  ],
+  "historical_bindings_preserved": [
+    [
+      "ACTUAL-REL:R87:ADULT_EMBODIED:contextual",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "ACTUAL-REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "ACTUAL-REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R29:C06_PRIVATE_RECURSIVE_DEVELOPMENT_AND_RELATIONAL_EFFECT",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d6ecaa1f3e7d8f8b7b5d16e05e93e293d87a5a90f6019535a3b16006a168f56",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R29:C06_PRIVATE_RECURSIVE_DEVELOPMENT_AND_RELATIONAL_EFFECT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "0f2597e146c315cd56b3a7b68e892c4ab9c025ec1e9ebbb79095ad5c5fd7720e",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R32:REVERSIBLE_PRELINGUISTIC_RELATION",
+      "TRANSFORMATION:R87:B18:affect",
+      "bdfd10d7aa735fea9845aa9d8e6133564d95e48552b3ea2b1cdc54ed42664985",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R32:REVERSIBLE_PRELINGUISTIC_RELATION",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "e8d669391d282c9c5a53699b7cb1376e39701074e1a52c8eff54186b69186c80",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R33:CARE_EXPRESSION_CONFLICT",
+      "TRANSFORMATION:R87:B18:affect",
+      "3901977144cb3f5d78321978cb4dddf665ec0eedef071b525de4d09cc3cce6cc",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R33:PRIVATE_HISTORICAL_AFTERLIFE",
+      "TRANSFORMATION:R87:B18:affect",
+      "3901977144cb3f5d78321978cb4dddf665ec0eedef071b525de4d09cc3cce6cc",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R34:POSITIVE_MATERIAL_ELECTION",
+      "TRANSFORMATION:R87:B18:affect",
+      "03435b0a36ae7f3793c5e61b4f042db8b8528b138b92df2e6a9500b7d3d450d1",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R34:SATURATED_CONTRADICTORY_PRIVATE_LIFE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "555d0e5372902bfd4e673b298c35cce124c3e62607afb8c004f4c00a22eae2a6",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R35:MATERIAL_POWER_AND_CONTRADICTION_AS_OBJECT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "61b68a632809949e79baf185cb02a70f4e22fe056759d3c962135225d336c9a6",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R35:PARTICULAR_CARE_AND_RECIPROCAL_AFTERLIFE",
+      "TRANSFORMATION:R87:B18:affect",
+      "e3dc50370c09d32190de7ff78e052cc109c425fde657eaba48fd1daa0eae8ab0",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R35:RECURSIVE_MOTIF_POLARITY_RECONSTITUTION",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "61b68a632809949e79baf185cb02a70f4e22fe056759d3c962135225d336c9a6",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R36_PREVIEW:HB129_CONSEQUENCE_REORGANIZATION",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d7a77069598f17ab94c7c0d9c9dedbc5c0fa911f1d667740d7e19ce2f4d4788",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R36_PREVIEW:HB130_MEANS_AND_MOTIVE",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d7a77069598f17ab94c7c0d9c9dedbc5c0fa911f1d667740d7e19ce2f4d4788",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:CONTEXT:R41_PREVIEW:HB169_OWN_EXPRESSION_AFFECT_FURTHER_UNDERTAKING",
+      "TRANSFORMATION:R87:B18:affect",
+      "2b2365e3e6874b2204dd9d9d29f8868c1b9bd4d0847c19f09bd8e1a8ab89561d",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:RESIDUAL_WORK:R35:HB131_133:B18:affect",
+      "TRANSFORMATION:R87:B18:affect",
+      "e3dc50370c09d32190de7ff78e052cc109c425fde657eaba48fd1daa0eae8ab0",
+      "existing_transformation",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:RESIDUAL_WORK:R35:HB_H121_H129:B18:affect",
+      "TRANSFORMATION:R87:B18:affect",
+      "e3dc50370c09d32190de7ff78e052cc109c425fde657eaba48fd1daa0eae8ab0",
+      "existing_transformation",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:RESIDUAL_WORK:R37:HB169:B18:affect",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d7a77069598f17ab94c7c0d9c9dedbc5c0fa911f1d667740d7e19ce2f4d4788",
+      "existing_transformation",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:RESIDUAL_WORK:R40:HB170:B18:affect",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d7a77069598f17ab94c7c0d9c9dedbc5c0fa911f1d667740d7e19ce2f4d4788",
+      "existing_transformation",
+      "PROVISIONAL_HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:RESIDUAL_WORK:R40:HB171:B18:affect",
+      "TRANSFORMATION:R87:B18:affect",
+      "8d7a77069598f17ab94c7c0d9c9dedbc5c0fa911f1d667740d7e19ce2f4d4788",
+      "existing_transformation",
+      "PROVISIONAL_HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "PROPOSAL:NAHAG:R2:SOURCE:R35:C13FULL:SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/relational_metabolism.py::project_affective_motif",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "61b68a632809949e79baf185cb02a70f4e22fe056759d3c962135225d336c9a6",
+      "existing_transformation_exact_member",
+      "PROVISIONAL_EXACT_VERSION_PROPOSAL"
+    ],
+    [
+      "REL:R87:ADULT_EMBODIED:contextual",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B66_EARLY_LIFE:ordinary_to_historical_self_reconstitution",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B72:affective_object_and_course",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B72:affective_object_and_course",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B72:affective_object_and_course",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R69.C02",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R95.C01",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R95.C01",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R95.C06",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R95.C06",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:CO-A:CO-A-R95.C08",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B73:G4_B65:NEIGHBOR-B:NB-R100.C3",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B74:front_consolidation:15",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B74:front_consolidation:15",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B75:G4_B67:CO-A:CO-A-R74.C02",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B75:G4_B67:CO-B:B-CO-R124.04",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B76:G4_A75:early_life",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B76:MINE_B71A",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B76:MINE_B71D",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:B76:MINE_B74A",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R10:JOIN",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "93a9ec976ef4329653ab06e09f5c71ce1aa8a4d6199aeeb886f94e79d3ad10cf",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R10:RELATION",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "bad2a16b9849bae52e08e584e03bc6c19e2bec1393e95e5210691e24a4c2b424",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R10:RELATION",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "93a9ec976ef4329653ab06e09f5c71ce1aa8a4d6199aeeb886f94e79d3ad10cf",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:CARE",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:CARE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8f9fd4163782b1625f8a503e6309977dd9ec533b219168fd1878fd8f2819d18e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:CARE",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "49f0ebce410e1c19288986e89539e5b32b816988509b3358314d872b2c29bfd4",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:MATURATION",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:PSYCHE",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:PSYCHE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8f9fd4163782b1625f8a503e6309977dd9ec533b219168fd1878fd8f2819d18e",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:PSYCHE",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "49f0ebce410e1c19288986e89539e5b32b816988509b3358314d872b2c29bfd4",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R11:TIME",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8f9fd4163782b1625f8a503e6309977dd9ec533b219168fd1878fd8f2819d18e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:CARE_RENEWAL",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "1d2c7788af6d7658eb3d3446f20402db7b140bb3a3468a21d16d11c82623676f",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:CARE_RENEWAL",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "b71bb3f064c4a0ec6e5c61ef4d9bc6555ecc97335724a9c3d309eade6bf99445",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:CONFIG",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:CONFIG",
+      "TRANSFORMATION:R87:B18:affect",
+      "a233387a2bd40fc3015cd02ab019db2f587a17deba51afb02edf749e4ea9e151",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:CONTINUITY",
+      "TRANSFORMATION:R87:B18:affect",
+      "a233387a2bd40fc3015cd02ab019db2f587a17deba51afb02edf749e4ea9e151",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8f9fd4163782b1625f8a503e6309977dd9ec533b219168fd1878fd8f2819d18e",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "49f0ebce410e1c19288986e89539e5b32b816988509b3358314d872b2c29bfd4",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:B18:affect",
+      "a233387a2bd40fc3015cd02ab019db2f587a17deba51afb02edf749e4ea9e151",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "1d2c7788af6d7658eb3d3446f20402db7b140bb3a3468a21d16d11c82623676f",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R12:PAIR",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "b71bb3f064c4a0ec6e5c61ef4d9bc6555ecc97335724a9c3d309eade6bf99445",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:CULTURE",
+      "TRANSFORMATION:R87:B18:affect",
+      "1ef33b39da5cebf9e73a49a1cf2d4d21a62a8b3a282abc9abc88392ebbbe972c",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:CULTURE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8f9fd4163782b1625f8a503e6309977dd9ec533b219168fd1878fd8f2819d18e",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:JOINT",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "9f26e333fe832a68398e5511869f78858d00ffad88317e14cfad37c391ed29eb",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:PRIVATE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "1d2c7788af6d7658eb3d3446f20402db7b140bb3a3468a21d16d11c82623676f",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:PRIVATE",
+      "TRANSFORMATION:R87:B18:affect",
+      "a233387a2bd40fc3015cd02ab019db2f587a17deba51afb02edf749e4ea9e151",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:PRIVATE",
+      "TRANSFORMATION:R87:B18:affect",
+      "3accab93a26d51377ca1cdd4611a68f9f6e43a9c6a22537a4ba38a5985811337",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:PRIVATE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8eaae954b30471f267d7a47ff4f3df211681e0938b07ad192a6c7ff598c8fe0c",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:ROOT",
+      "TRANSFORMATION:R87:B18:affect",
+      "3accab93a26d51377ca1cdd4611a68f9f6e43a9c6a22537a4ba38a5985811337",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:ROOT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "8eaae954b30471f267d7a47ff4f3df211681e0938b07ad192a6c7ff598c8fe0c",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R13:ROOT",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "9f26e333fe832a68398e5511869f78858d00ffad88317e14cfad37c391ed29eb",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R14:CHILD",
+      "TRANSFORMATION:R87:B18:affect",
+      "3accab93a26d51377ca1cdd4611a68f9f6e43a9c6a22537a4ba38a5985811337",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R14:CHILD",
+      "TRANSFORMATION:R87:B18:affect",
+      "af63b2884ccca588ddc9a8d96f0acccbdcb68e1b613881285bed89fa2e69cb46",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R14:RELATION",
+      "TRANSFORMATION:R87:B18:affect",
+      "3accab93a26d51377ca1cdd4611a68f9f6e43a9c6a22537a4ba38a5985811337",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R14:RELATION",
+      "TRANSFORMATION:R87:B18:affect",
+      "af63b2884ccca588ddc9a8d96f0acccbdcb68e1b613881285bed89fa2e69cb46",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R14:RELATION",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "c1d65ce4ced01fb56dde3ea7d3abf7710dd5a1a9d91ec18cf514ed54d8b75407",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R15:SELECTOR",
+      "TRANSFORMATION:R87:B18:affect",
+      "ed20d6fd27fd17739d259d95159e4ace6c011df90dab0545a54e378ef5fa2b67",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:CARE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "bcdbb1e68b04e6b35e533963bad99a9c3b08d335068d69265cdc04742a6bb7e9",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:CARE",
+      "TRANSFORMATION:R87:B18:affect",
+      "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:B18:affect",
+      "af63b2884ccca588ddc9a8d96f0acccbdcb68e1b613881285bed89fa2e69cb46",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "c1d65ce4ced01fb56dde3ea7d3abf7710dd5a1a9d91ec18cf514ed54d8b75407",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:B18:affect",
+      "ed20d6fd27fd17739d259d95159e4ace6c011df90dab0545a54e378ef5fa2b67",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "bcdbb1e68b04e6b35e533963bad99a9c3b08d335068d69265cdc04742a6bb7e9",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "d27d9bd71fa9c3da6bd98416a58452425a1882d4dd697eadc56209ae756edee4",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:PRIVATE",
+      "TRANSFORMATION:R87:B18:affect",
+      "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R16:TITLE",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "d27d9bd71fa9c3da6bd98416a58452425a1882d4dd697eadc56209ae756edee4",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R20:RECURSION",
+      "TRANSFORMATION:R87:B18:affect",
+      "b117162efde509ff1649c430bd10921cc0479a73a201a57a4c5e9a5fff612b70",
+      "original_worker_proposed_exact_predecessor",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R20:RECURSION",
+      "TRANSFORMATION:R87:B18:affect",
+      "22f91e8a61544baa37eef52b920c3c5c87436af1939452780055b38a23b998a8",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R3:BG10",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "e2c467f43ae3cca51fba59672a8e21888c3054744cec31cc0378a07fa7ba7683",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R3:BG11",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "e2c467f43ae3cca51fba59672a8e21888c3054744cec31cc0378a07fa7ba7683",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R4:BG12",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "e2c467f43ae3cca51fba59672a8e21888c3054744cec31cc0378a07fa7ba7683",
+      "existing_transformation_exact_member",
+      "HISTORICAL_EXACT_PIN"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R5:M1",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "7cd6364278042b456faba67a5b4451073e99baea7aa7d39fbd59a29df12e5be2",
+      "MINE_A_source_qualified_context_basis",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R7:ORD",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R7:ROOT",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "original_worker_proposed_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R8:LIFE",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "a676c7bca8e85559f8d88be935969558fda46d9f927f0d1acefee0d6356b7c2a",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R8:RUH",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "a676c7bca8e85559f8d88be935969558fda46d9f927f0d1acefee0d6356b7c2a",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:AFFECT",
+      "TRANSFORMATION:R87:B18:affect",
+      "a3ee3afaf2182760bd7866df85b1d9e0d0b84e842a1b9259e7e35a412a19b5df",
+      "original_owner_proposal_exact_predecessor",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:AFFECT",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "bad2a16b9849bae52e08e584e03bc6c19e2bec1393e95e5210691e24a4c2b424",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:AFFECT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "5724ba14a5de8d7f3628ee94f1f7b0ce973b5827170ad29088e9e919d1d95944",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:JOIN",
+      "TRANSFORMATION:R87:B18:affect",
+      "a3ee3afaf2182760bd7866df85b1d9e0d0b84e842a1b9259e7e35a412a19b5df",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:JOIN",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "bad2a16b9849bae52e08e584e03bc6c19e2bec1393e95e5210691e24a4c2b424",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H01_R9:JOIN",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "5724ba14a5de8d7f3628ee94f1f7b0ce973b5827170ad29088e9e919d1d95944",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:CONSTRUCTION:H21_M1:changed_encounter_and_opposed_currents",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A40_SYNTHESIS:15",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A44_MAP:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A49_JOIN:expression",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A49_JOIN:investment",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A49_JOIN:investment",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A51_JOIN:0",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A51_JOIN:1",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A51_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A52_JOIN:3",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A53_JOIN:0",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A56_JOIN:0",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A56_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A56_JOIN:3",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A57_JOIN:0",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A57_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A58_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A59_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A60_JOIN:2",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:15",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:15:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:16:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:3:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:8:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_A62_FRONT:9:FULL_CONTEXT",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_B33:directed_investment",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_B33:directed_investment",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:G4_B54_ULTIMACY",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:HARMONIZER_A:AG09:temporal_reciprocal_development",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H04:relation_as_object_of_further_formation",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H04:relation_as_object_of_further_formation",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H04:relation_as_object_of_further_formation",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:HARMONIZER_B:H15:ordinary_noninstrumental_significance_without_compulsory_formation",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:MINE_B67:early_life_semantic_transport_and_admission",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:MINE_B:BG05:inhibited_relational_mediation_and_developmental_afterlife",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:MINE_B:BG06:care_authority_differentiated_relational_reconstitution",
+      "TRANSFORMATION:R87:MINE_B41:contextual_partition_and_higher_order_relations",
+      "5817dd2c4810c377f9a45c7f98cc413b3141f3823664afe22aa34c877ea2ffff",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+      "TRANSFORMATION:R87:B18:affect",
+      "406644cf02c00cdec3dd001dc2224a13ea4d831d1c5a1fb37c19281033611c4e",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:MINE_B:BG07:plural_purpose_higher_order_affect_and_independent_consequence",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "existing_transformation_exact_member",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:PLURAL_SIGNIFICANCE:necessity_and_purpose",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ],
+    [
+      "REL:R87:REFLECTIVE_CONTINUATION:private_and_regulatory",
+      "TRANSFORMATION:R87:MINE_B35:distinct_valuation_and_opposed_affective_courses",
+      "dacad7d600a750d944c88722b7c0106752117e78992dad025a386b147f092924",
+      "source_qualified_context",
+      "EXACT_PROJECTED_VERSION"
+    ]
+  ],
+  "counts": {
+    "objects": 19833,
+    "versions": 25205,
+    "participants": 79945,
+    "new_versions": 17,
+    "new_participants": 128,
+    "direct": 3255,
+    "uncompared": 343,
+    "distribution": {
+      "bounded_local_realization": 83,
+      "joined_interconstitution": 104,
+      "partial": 85
+    }
+  },
+  "conservation": {
+    "source_tables": 14,
+    "all_prior_rows": true,
+    "stale_refusals": 17,
+    "rollback_repeat": 17,
+    "grade_promotions": 0
+  },
+  "scope": "Native candidate only; B executed, A authenticated both new archives and recorded output bytes; no independent organism rerun or selected pointer change"
+}

@@ -23315,4 +23315,107 @@
       "G4": "strategic source transfer only"
     }
   }
+,
+  "nahag_r48_native_receiving": {
+    "state": "EXECUTED_NATIVE_CANDIDATE_NOT_SELECTED",
+    "predecessor": {
+      "manifest": "f52cf340b72ebd4a01261c1ad778bfe41b8d3a5cb099abe4107ce6d9696f3cc1",
+      "archive": "8e21adbd43bde9f7251d36b522c8c07cea52adbff922f3e1903553e4d8d59d0e",
+      "carrier_commit": "b70d22e445d811cb7cda8f4370cc8bde26f482fe",
+      "replay_pending_run": 48917955700
+    },
+    "replay_index_blob": "6b59f3defa689733cb7bb54b903a613d708dad3c",
+    "output": {
+      "archive_sha256": "9e821e0a31cc66feac9b8283d77c55bb4b2ace1c5f4676fde46de91113695e2a",
+      "archive_bytes": 205114760,
+      "manifest_sha256": "9c65d15f1cdebfa7f3bfcdfdf70c6b9ee6ab12171f398fb703ec069704408385",
+      "db_sha256": "91381f184e07257e68252b9f35325498bb440d61c7e903a0a0d74339b5e0d7ba",
+      "db_bytes": 160092160,
+      "payloads": 1356
+    },
+    "inputs": [
+      {
+        "name": "apply_r48.py",
+        "blob": "f95721b239aa7087151c4381e5e237d40c76f853",
+        "bytes": 14095,
+        "sha256": "e3ccfb0a03c6ca438b6426f6ed95c515b9dc14797074367a6d6d3a5f4c78c25b"
+      },
+      {
+        "name": "NAHAG_R48_receipt.json",
+        "blob": "9e563d26a0b9fadbdb6bb04f12794b13f5da9e1f",
+        "bytes": 55761,
+        "sha256": "96857d743cc6a7228372f687c1cfab244592e52ba4240fce049bf6ed123cdd92"
+      },
+      {
+        "name": "MINE_B_R2H_ONE_LIFE_EXECUTED.zip",
+        "blob": "c72fe6435a39f1aa12bb5ddcfc3db5fe0400f245",
+        "bytes": 25319,
+        "sha256": "8750ebf31621b0f3f7e8e9b0de1575b858610e4861b0ce715b002fb151aec2d3"
+      },
+      {
+        "name": "MINE_B_R2I_DUAL_CARRIER_EXECUTED.zip",
+        "blob": "7b00060cddef18cef82cc79f4b1396efdee2a18e",
+        "bytes": 21271,
+        "sha256": "4132bf115c30d55bc0828c9875d7609784c6391ec3308a9ceb5ce65d21604d56"
+      }
+    ],
+    "counts": {
+      "objects": 19833,
+      "versions": 25205,
+      "participants": 79945,
+      "transformations": 272,
+      "new_versions": 17,
+      "new_participants": 128,
+      "transformation_successors": 3,
+      "navigation_successors": 14,
+      "other_historical_or_unadjudicated_bindings_preserved": 149,
+      "direct": 3255,
+      "uncompared": 343
+    },
+    "checks": {
+      "all_14_source_tables_conserved": true,
+      "all_prior_version_and_participant_rows_conserved": true,
+      "all_prior_meta_conserved": true,
+      "all_inherited_payloads_except_db_and_org_manifest_unchanged": true,
+      "stale_refusals": 17,
+      "rollback_repeat": 17,
+      "cold_build_impact_and_exact_navigation": "PASS",
+      "cross_seed_17_31_exact_db_manifest": "PASS",
+      "all_1356_archive_members_verified": true,
+      "grade_promotions": 0
+    },
+    "adverse_and_repairs": [
+      "Initial staging indentation error, then bank manifest member length field is size not bytes; corrected exact schema without weakening hashes.",
+      "Cross-seed repeat initially differed in distribution serialization order; sorted key ordering fixed.",
+      "Audit found inherited template used previous round metadata and script filenames; corrected to distinct R48 keys/files and added explicit predecessor metadata/payload conservation. Final two executions passed, byte-identical."
+    ],
+    "later_receiving": {
+      "H216_223": {
+        "head": "cf8b39458d77d08845dbf5b291ae2c49aa359da3",
+        "run": 48915634287,
+        "status": "QUEUED_AT_INSPECTION",
+        "scope": "Own household cargo producer, selection and later nutrition after actual wage/independent shopping; HA VII-X consumer/recruitment/history candidates unexecuted, not received as actual."
+      },
+      "HB_XIII_XVI": {
+        "comment": 7642021446,
+        "scope": "Extracted bounded duplicate pair and exact origin rehydration; new positive own-product native join unexecuted. Do not infer full runtime adequacy or independently duplicate owner composition."
+      },
+      "IE": {
+        "comment": 7642198454,
+        "actual": "JOB102 FH2 relay local inverse executed, both actors 8 adverse each, no action committed, live context unmeasured",
+        "pending": "JOB104 f21fad370cf7b43c88c4ad0f5340784d320784d2 untested, existing acquired course indexed lowering; no native grade or strategic change"
+      },
+      "convergence": {
+        "head": "638035420879eaba108250840effb9ae703d6228",
+        "run": 48917776368,
+        "status": "QUEUED_AT_INSPECTION"
+      }
+    },
+    "dependencies": {
+      "MINE_A": "R47/R48 exact hosted replay and fresh R87 court; further actual receiving",
+      "G4": "strategy source freeze only",
+      "CONVERGENCE": "owner integration and joined execution",
+      "principal": "NONE for MINE-A"
+    }
+  }
 }
