@@ -146,7 +146,7 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/residential_tenure.py)" = 164e6850a3567b369d172595c2b95b95d7b9ef47
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = e46666e5ebd9d06bbed0a14d3730265ba51e589b
           patch="../candidate/SEAM/NEIGHBORMULCH/tests/h251_detached_convergence_standing_rent.patch"
-          test "$(git hash-object "$patch")" = 8cb9fa96e089dbe6665079c23148a9d198dce0bc
+          test "$(git hash-object "$patch")" = 9cf40577c01f0328d0e66f0040d6adb8267dc3e8
           git apply --check "$patch"
           git apply "$patch"
       - name: actual native owner compatibility witnesses

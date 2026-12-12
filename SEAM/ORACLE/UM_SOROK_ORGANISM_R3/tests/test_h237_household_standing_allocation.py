@@ -8,12 +8,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from tests.test_h40_m2_household_reproduction import household_world
 from test_h37_m2_food_production_household import semantic
-from tests.test_h155_particular_material_contexts import proposal
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.household_reproduction import (_history,actual_household_standing_settlement,
     personally_lived_household_activity,settle_household_boundary,STANDING_ALLOCATION_FIELDS)
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 from um_sorok_organism.types import stable_id
+
+def proposal(w,site,requirements):
+    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
+        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
+        'required_actor_locations':{},'required_context':requirements}
 
 class StandingHouseholdAllocation(unittest.TestCase):
     def test_simultaneous_actual_partial_allocation_and_distinct_purse_use(self):

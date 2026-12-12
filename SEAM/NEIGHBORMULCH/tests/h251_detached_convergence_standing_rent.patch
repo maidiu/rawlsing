@@ -450,7 +450,7 @@ diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h237_household_standing
 new file mode 100644
 --- /dev/null
 +++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h237_household_standing_allocation.py
-@@ -0,0 +1,101 @@
+@@ -0,0 +1,105 @@
 +"""H237–239: actual standing authorization, independent shared cash allocation,
 +and subsequent use of one purse. Neither automatic payment nor failed funding
 +is a newly lived personal act or inferred household assent.
@@ -461,12 +461,16 @@ new file mode 100644
 +import unittest
 +from tests.test_h40_m2_household_reproduction import household_world
 +from test_h37_m2_food_production_household import semantic
-+from tests.test_h155_particular_material_contexts import proposal
 +from um_sorok_organism.runtime import ConstitutiveRuntime
 +from um_sorok_organism.household_reproduction import (_history,actual_household_standing_settlement,
 +    personally_lived_household_activity,settle_household_boundary,STANDING_ALLOCATION_FIELDS)
 +from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
 +from um_sorok_organism.types import stable_id
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
 +
 +class StandingHouseholdAllocation(unittest.TestCase):
 +    def test_simultaneous_actual_partial_allocation_and_distinct_purse_use(self):
@@ -556,7 +560,7 @@ diff --git a/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h251_standing_rent_owne
 new file mode 100644
 --- /dev/null
 +++ b/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h251_standing_rent_owner_compatibility.py
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,80 @@
 +"""H251: receiving-compatible actual standing cash, rent, and re-entry.
 +No H209–H242 service/payroll dependency in this narrow owner join.
 +"""
@@ -566,13 +570,17 @@ new file mode 100644
 +import unittest
 +from tests.test_h46_m2_residential_continuity import housing_world
 +from test_h37_m2_food_production_household import semantic
-+from tests.test_h155_particular_material_contexts import proposal
 +from um_sorok_organism.runtime import ConstitutiveRuntime
 +from um_sorok_organism.household_reproduction import actual_household_standing_settlement
 +from um_sorok_organism.residential_tenure import (residence_entry_allowed,feasible_residential_application,
 +    actual_residential_rent_boundary,same_boundary_standing_support_and_rent,
 +    actual_residential_reentry_after_lapse,read_lived_residential_reentry)
 +from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
++
++def proposal(w,site,requirements):
++    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
++        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
++        'required_actor_locations':{},'required_context':requirements}
 +
 +class StandingRentOwnerCompatibility(unittest.TestCase):
 +    def test_actual_standing_rent_and_new_residence_without_service_payroll(self):

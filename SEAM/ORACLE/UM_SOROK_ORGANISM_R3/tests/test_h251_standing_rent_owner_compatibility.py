@@ -7,13 +7,17 @@ from tempfile import TemporaryDirectory
 import unittest
 from tests.test_h46_m2_residential_continuity import housing_world
 from test_h37_m2_food_production_household import semantic
-from tests.test_h155_particular_material_contexts import proposal
 from um_sorok_organism.runtime import ConstitutiveRuntime
 from um_sorok_organism.household_reproduction import actual_household_standing_settlement
 from um_sorok_organism.residential_tenure import (residence_entry_allowed,feasible_residential_application,
     actual_residential_rent_boundary,same_boundary_standing_support_and_rent,
     actual_residential_reentry_after_lapse,read_lived_residential_reentry)
 from um_sorok_organism.continuity_clock import qualify_contingent_world_notice
+
+def proposal(w,site,requirements):
+    return {'offer_id':'particular-context','at_world_clock':w['clock'],'location':site,
+        'kind':'ordinary_contact','tags':['ordinary'],'description':'A sign from nearby.',
+        'required_actor_locations':{},'required_context':requirements}
 
 class StandingRentOwnerCompatibility(unittest.TestCase):
     def test_actual_standing_rent_and_new_residence_without_service_payroll(self):
