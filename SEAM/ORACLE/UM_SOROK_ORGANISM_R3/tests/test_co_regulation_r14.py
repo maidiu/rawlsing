@@ -15,7 +15,7 @@ from um_sorok_organism.co_regulation_history import (
     choose_historically_situated_signal,
     record_lived_co_regulation_response, possible_revision_after_nonresponse,
     sourcefree_revision_proposal, admit_co_regulation_revision)
-from um_sorok_organism.types import newborn
+from um_sorok_organism.types import newborn, stable_id
 from um_sorok_organism.runtime import ConstitutiveRuntime
 
 
@@ -158,7 +158,36 @@ class R14SourcefreeModule(unittest.TestCase):
                     'source_actor':'nadia',
                     'description':'ATTEMPT_NOT_COMPLETED'}],
                 'participated':True}
+        def retain_call_fixture(e,event):
+            # Sourcefree unit fixture of the three independent runtime records.
+            # This is not a ledger/world execution and cannot authorize one.
+            aid=e['actor'];clock=e['clock'];ex=e['ref'];sign=e['perceived_cues'][0]['id']
+            opt=stable_id('historically_addressed_signal',{
+                'actor':aid,'clock':clock-1,'partner':'mother','orientation':orientation})
+            actor.setdefault('evidence_paths',[]).append({
+                'event':event,'experience_ref':ex,'own_action':'SIGNAL',
+                'selected_project_refs':[],'practical_option_ref':opt,
+                'received_cue_refs':[sign],'lived_affect_signs_analytic_only':[
+                    {'ref':sign,'kind':'performed_signal','source_actor':aid,
+                     'tags':['attempt_not_completed']}]})
+            actor.setdefault('lived_genesis_episodes',[]).append({
+                'id':stable_id('personally_lived_genesis_episode',{
+                    'actor':aid,'event':event,'experience':ex}),
+                'actor':aid,'event_ref':event,'experience_ref':ex,'clock':clock,
+                'location':e['location'],'actor_felt_attempt':'SIGNAL',
+                'selected_project_refs':[],'selected_addressed_party_ref':'mother',
+                'selection_source':'ACTOR_SITUATED_CANDIDATE_SELECTED_SOURCEFREE',
+                'selected_practical_option_ref':opt,'unfinished_own_activity':True,
+                'received_sign_refs':[sign]})
+            actor.setdefault('participation_history',[]).append({
+                'id':stable_id('participation',{
+                    'actor':aid,'event':event,'experience':ex,'operation':'SIGNAL'}),
+                'actor':aid,'event_ref':event,'experience_ref':ex,'experienced_clock':clock,
+                'own_attempted_operation':'SIGNAL','own_selected_addressed_party_ref':'mother',
+                'own_status':'PARTIAL','received_cue_refs':[sign]})
+
         e1=missed_call(1)
+        retain_call_fixture(e1,'second')
         record_lived_co_regulation_response(
             actor,e1,selection,'second')
         self.assertEqual(possible_revision_after_nonresponse(
@@ -166,6 +195,16 @@ class R14SourcefreeModule(unittest.TestCase):
         e2=missed_call(2)
         record_lived_co_regulation_response(
             actor,e2,selection,'third')
+        self.assertEqual(possible_revision_after_nonresponse(actor,e2,'third'),[])
+        retain_call_fixture(e2,'third')
+        # Cutting any of the independently necessary second-call receipts
+        # prevents revision, even though the local response record survives.
+        for field in ('evidence_paths','lived_genesis_episodes','participation_history'):
+            removed=actor[field].pop()
+            try:
+                self.assertEqual(possible_revision_after_nonresponse(actor,e2,'third'),[])
+            finally:
+                actor[field].append(removed)
         proposals=possible_revision_after_nonresponse(
             actor,e2,'third')
         self.assertEqual(len(proposals),1)

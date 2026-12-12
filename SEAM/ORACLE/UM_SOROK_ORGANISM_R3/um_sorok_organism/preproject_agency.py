@@ -219,7 +219,7 @@ def preproject_anticipation_standing(owner, record):
     mode are read through their first retained revision, if any.
     """
     aid=owner['id'] if isinstance(owner,dict) else owner.actor
-    paths=owner.get('evidence_paths',[]) if isinstance(owner,dict) else owner.evidence_paths
+    paths=owner.get('evidence_paths',[]) if isinstance(owner,dict) else getattr(owner,'evidence_paths',[])
     def receipt(event,experience,sign):
         if not all(isinstance(x,str) and x for x in (event,experience,sign)):return None
         rows=[p for p in paths if p.get('event')==event and p.get('experience_ref')==experience]
