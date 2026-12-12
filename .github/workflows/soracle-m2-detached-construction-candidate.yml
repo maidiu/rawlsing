@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 87553c7035038ebaa290f6eb28c5a9d67de7f902
+          ref: e8f0fa1ca08204c5a4acbc36a586b7ce1f5a9fcd
           fetch-depth: 5
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -25,11 +25,11 @@ jobs:
           python-version: '3.12'
       - name: exact inter-pool production and circulation candidate
         run: |
-          test "$(git rev-parse HEAD)" = 87553c7035038ebaa290f6eb28c5a9d67de7f902
-          test "$(git rev-parse HEAD^)" = e4aba66b8b844276232f99f8387746a26048677c
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 929d22ab3ad969f316b4f66ce82b651c6af91140
+          test "$(git rev-parse HEAD)" = e8f0fa1ca08204c5a4acbc36a586b7ce1f5a9fcd
+          test "$(git rev-parse HEAD^)" = 9dcea4f4270e7d742f8890a4df97f7cf2803d346
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/material_provisioning.py)" = 2bbec4c738658fffccc34b4df5d365bf815656ca
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h363_polycentric_stock.py)" = d14ca8ce46867bd15169efa7d2f27b722c9850d4
-          test "$(git rev-parse HEAD^2)" = 038e543a45aac5c8e16cd07c77d6eaf7caafc338
+          test "$(git rev-parse HEAD^2)" = 87553c7035038ebaa290f6eb28c5a9d67de7f902
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/continuity_clock.py)" = fb4c6a72c11189d5a037fb219af2a18c64cb4f34
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h368_interpool_reproduction.py)" = 04911b9b930ec6544fa01d11f4c8f69fa047e22f
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/runtime.py)" = 29b7d025d87efb60b68cacba22404174f2fd8acd
@@ -38,7 +38,8 @@ jobs:
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/practical_inquiry.py)" = 45fbdd4161cb1803ad4404a2ad79be2a37045110
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/historical_formation.py)" = 970d90726e3f922206749707682d436a6fd40134
           test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h387_public_stock_result.py)" = b096beb39ffde7ce6e6493ea75d0de3f0673a3e3
-          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h398_live_food_circuit.py)" = 0f75bbea80ae3f975038b75bd4a0a9d9c15a5a90
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_h398_live_food_circuit.py)" = 0024ad7be3054a0918d80a65066707dc712da417
+          test "$(git hash-object SEAM/ORACLE/UM_SOROK_ORGANISM_R3/um_sorok_organism/constitution.py)" = 6d9107be96d24d5da3e60cb01b521241fe9eb3ac
       - name: material boundary and inherited supply regression in both modes
         working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
         env:
