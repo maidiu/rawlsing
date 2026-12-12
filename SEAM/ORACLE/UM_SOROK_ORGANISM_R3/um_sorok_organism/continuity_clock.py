@@ -744,6 +744,7 @@ CONTEXT_FIELDS={
     'RECENT_CARE_MEDIATED_DROP_IN':{'kind','actor_ref','program_ref','window_ref','crossing_ref','max_age','max_crossing_gap'},
     'ACTOR_FEASIBLE_HOUSEHOLD_CASH':{'kind','actor_ref','household_ref'},
     'ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':{'kind','actor_ref','household_ref','operation'},
+    'ACTOR_DEPARTABLE_HOUSEHOLD_MARKET':{'kind','actor_ref','household_ref','destination_ref'},
     'ACTOR_FEASIBLE_FEEDING':{'kind','actor_ref','recipient_ref','food_source'},
     'RECENT_HOUSEHOLD_DELIVERY_AND_FEEDING':{'kind','household_ref','delivery_ref','feeding_ref','max_age'},
     'RECENT_OWN_SERVICE_REPAYMENT':{'kind','actor_ref','employment_site','settlement_ref','max_age','minimum'},
@@ -1014,6 +1015,9 @@ def resolve_notice_context(world,actors,location,requirements):
             from .household_reproduction import actual_household_delivery_and_feeding
             row=actual_household_delivery_and_feeding(world,q['household_ref'],q['delivery_ref'],q['feeding_ref'])
             if row is not None and row['site']==location and 0<=now-row['feeding_clock']<=q['max_age']:basis=row
+        elif kind=='ACTOR_DEPARTABLE_HOUSEHOLD_MARKET':
+            from .household_reproduction import departable_to_household_market
+            basis=departable_to_household_market(world,actors,location,q['actor_ref'],q['household_ref'],q['destination_ref'])
         elif kind=='ACTOR_FEASIBLE_HOUSEHOLD_FOOD_STEP':
             from .household_reproduction import feasible_household_food_step
             basis=feasible_household_food_step(world,actors,location,q['actor_ref'],q['household_ref'],q['operation'])

@@ -196,21 +196,74 @@ def feasible_household_cash_contribution(world,actors,location,actor_ref,househo
     return {**row,'id':stable_id('feasible_household_cash_contribution',row)}
 
 
-def _household_purchase_opening(world,c,actor,location):
-    from .material_conjunction import evaluate_material_conjunction
+def _household_market_material_opening(world,c,location):
+    """Actual trade stock, price, payer and controller; no actor projection."""
     from .world import _effective_material_controller
     def blocked(reason):return {'status':'BLOCKED','outcome':reason}
-    if actor not in c['shoppers'] or location not in c['markets']:return blocked('HOUSEHOLD_MARKET_UNAVAILABLE')
-    gate=evaluate_material_conjunction(world,actor,location,'BUY_FOOD')
-    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return blocked('HOUSEHOLD_MARKET_RIGHT_WITHHELD')
     site=world['sites'][location];seller,error=_effective_material_controller(world,location,site)
     if error or seller is None or seller==c['purse']:return blocked('HOUSEHOLD_NO_OBJECTIVE_SELLER')
     stock=_quantity(site.get('food',0),'HOUSEHOLD_MARKET_STOCK')
     cost=_quantity(site.get('food_price',1.),'HOUSEHOLD_MARKET_PRICE')
     purse=_quantity(world['accounts'][c['purse']],'HOUSEHOLD_PURSE')
     if stock<1 or purse<cost:return blocked('HOUSEHOLD_MARKET_MATERIAL_SHORTFALL')
-    return {'status':'QUALIFIED','seller':seller,'stock':float(stock),'cost':float(cost),
-            'purse':float(purse),'market_gate_readset':copy(gate['readset'])}
+    return {'status':'QUALIFIED','seller':seller,'stock':float(stock),'cost':float(cost),'purse':float(purse)}
+
+
+def _household_purchase_opening(world,c,actor,location):
+    from .material_conjunction import evaluate_material_conjunction
+    def blocked(reason):return {'status':'BLOCKED','outcome':reason}
+    if actor not in c['shoppers'] or location not in c['markets']:return blocked('HOUSEHOLD_MARKET_UNAVAILABLE')
+    gate=evaluate_material_conjunction(world,actor,location,'BUY_FOOD')
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return blocked('HOUSEHOLD_MARKET_RIGHT_WITHHELD')
+    opening=_household_market_material_opening(world,c,location)
+    if opening['status']!='QUALIFIED':return opening
+    return {**opening,'market_gate_readset':copy(gate['readset'])}
+
+
+def departable_to_household_market(world,actors,origin,actor_ref,household_ref,destination):
+    """Independent current departure and current destination material opening.
+
+    Never place the actor at the market in a copied world to invent a passed
+    actor-local gate. Actual arrival, later bodily reserve, price, inventory,
+    authority and the person's apprehended destination remain unresolved.
+    """
+    from .organism import eligible
+    from .ordinary_mobility import route_available,departure_release
+    from .residential_tenure import residence_entry_allowed
+    from .world import _qualified_members
+    from .material_conjunction import evaluate_material_conjunction
+    from .institutional_lifecycle import history as lifecycle_history,phase_at,operation_evaluation
+    cs,_,_,_,_=_history(world);c=cs.get(household_ref);a=actors.get(actor_ref)
+    if (c is None or a is None or a.get('id')!=actor_ref or a.get('role')!='adult'
+            or a.get('location')!=origin or world['positions'].get(actor_ref)!=origin
+            or actor_ref not in c['shoppers'] or destination not in c['markets'] or origin==destination
+            or not eligible(a['body'],'MOVE')[0] or not eligible(a['body'],'BUY_HOUSEHOLD_FOOD')[0]):
+        return None
+    lifecycle_history(world)
+    for op in ('BUY_FOOD','BUY_HOUSEHOLD_FOOD'):
+        q=operation_evaluation(world,destination,op)
+        if q is not None and q['decision']=='BLOCKED':return None
+    opening=_household_market_material_opening(world,c,destination)
+    if opening['status']!='QUALIFIED':return None
+    site=world['sites'][destination]
+    if (not residence_entry_allowed(world,actor_ref,destination)
+            or (site.get('access')!='public' and actor_ref not in _qualified_members(
+                site,'admitted','INVALID_SITE_ADMISSION'))):return None
+    gate=evaluate_material_conjunction(world,actor_ref,origin,'MOVE',object_ref=destination,recipient_ref=None)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    allowed,edge=route_available(world,origin,destination,'ACTOR')
+    if not allowed:return None
+    release=departure_release(world,actors,actor_ref,destination)
+    if release is None:return None
+    basis={'actor_ref':actor_ref,'household_ref':household_ref,'origin':origin,'destination':destination,
+           'opening_clock':world['clock'],'charter_digest':digest(c),
+           'market_material_opening_analyst_only':opening,'destination_lifecycle_phase':phase_at(world,destination),
+           'route_ref':edge['id'] if edge else None,'route_digest':digest(edge) if edge else None,
+           'move_gate_decision':gate['decision'],'move_gate_readset':copy(gate['readset']),
+           'actual_departure_care_release':copy(release),
+           'not_arrival_or_future_price_or_stock_or_destination_actor_gate':True,
+           'not_personal_knowledge_or_desire_or_reserved_food':True,'grade':GRADE}
+    return {**basis,'id':stable_id('departable_to_household_market',basis)}
 
 
 def _household_delivery_opening(world,c,actor,location,cargo):
