@@ -749,6 +749,34 @@ jobs:
           python -O -m unittest discover -s tests -p 'test_inference_procurement_inquiry.py' -v || optimized=$?
           test "$normal" = 0 && test "$optimized" = 0
 
+  ie-contextual-multisite-current:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5ef57909da3841d0246caab6accf82b42ff59d2a
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Native contextual histories and multiple lived sites
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          IE_REQUIRE_CONTEXTUAL_MEANING: '1'
+        run: |
+          test "$(git rev-parse HEAD)" = "5ef57909da3841d0246caab6accf82b42ff59d2a"
+          test "$(git hash-object modern_generation_port_r28.py)" = "b807c3c809ac8bcab3bd0fd4b18f7734a395092d"
+          test "$(git hash-object um_sorok_organism/inference_handoffs.py)" = "85b20970646366126ff302bd3cc1d37e51da3671"
+          export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
+          normal=0; optimized=0
+          python -m unittest discover -s tests -p 'test_inference_contextual_meaning.py' -v || normal=$?
+          python -m unittest discover -s tests -p 'test_h356_stock_input_meaning.py' -v || normal=$?
+          python -O -m unittest discover -s tests -p 'test_inference_contextual_meaning.py' -v || optimized=$?
+          python -O -m unittest discover -s tests -p 'test_h356_stock_input_meaning.py' -v || optimized=$?
+          test "$normal" = 0 && test "$optimized" = 0
+
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
     runs-on: ubuntu-latest

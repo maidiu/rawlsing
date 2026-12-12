@@ -737,15 +737,17 @@ def prompt(profile, task, packet, incumbent):
     contextual=[k for k in contextual_ops if material_future or
                 (development_scaffold and packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[k]))]
     if contextual:
-        incumbent+=("\\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
-            "match:{source_family,location?,prior_episode_ref?,source_form_ref?},"
-            "augment:{form:{id,content,cues,access,strength?}}} in formation.rules or indexed decisions. "
+        incumbent+=("\nEXACT CONTEXTUAL MEANING. Optional {receipt_construct:CONTEXTUAL_MEANING_FORM,"
+            "match:{source_family,location?,prior_episode_ref?,source_form_ref?,prior_episode_count?},"
+            "augment:{form:{id,content,cues,access,strength?},locations?}} in formation.rules or indexed decisions. "
             "Available source families: "+", ".join(contextual)+". "
             "The computer binds exactly one current native offer and retains its complete prior and current "
             "formation_basis; no future source IDs, new means, tendency or undertaking. "
             "Construct particular fallible significance using actual received terms, not a proved motive, "
-            "independent material cause, route mastery or guaranteed future access. Local scope is the current "
-            "experienced site. Ambiguity or absent offer does not form; full native ADD_FORM remains available.")
+            "independent material cause, route mastery or guaranteed future access. Default scope is the current "
+            "experienced site; explicit locations may include only the current site and sites in the exact named prior witnesses. "
+            "Use prior_episode_count to distinguish different issued historical bases, never to invent one. "
+            "Ambiguity or absent offer does not form; full native ADD_FORM remains available.")
     material_experience=packet.get("experience",{})
     if material_future or (development_scaffold and material_experience.get("own_action") in ("INSPECT","TURN_OBJECT","MARK_OBJECT")
             and material_experience.get("status")=="PERFORMED"):

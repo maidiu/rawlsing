@@ -364,6 +364,7 @@ CONTEXTUAL_MEANING_OFFER_FIELDS={
     "HOUSEHOLD_PURCHASE_REORGANIZATION":"historically_possible_household_purchase_reorganizations",
     "PROCUREMENT_FORMED_INQUIRY":"historically_possible_procurement_formed_inquiries",
     "PUBLIC_DESTINATION_ARRIVAL":"historically_possible_public_destination_arrivals",
+    "STOCK_INPUT_CHANGE":"historically_possible_stock_input_changes",
 }
 
 def contextual_meaning_operations():
@@ -373,10 +374,15 @@ def contextual_meaning_operations():
     return {k:operations[k] for k in CONTEXTUAL_MEANING_OFFER_FIELDS if k in operations}
 
 def contextual_meaning_check(v,m):
-    require(exact_keys(m,("source_family",),("location","prior_episode_ref","source_form_ref"))
+    require(exact_keys(m,("source_family",),("location","prior_episode_ref","source_form_ref","prior_episode_count"))
             and m["source_family"] in CONTEXTUAL_MEANING_OFFER_FIELDS
             and all(text(m[k],512) for k in ("location","prior_episode_ref","source_form_ref") if k in m)
-            and exact_keys(v,("form",)),"GEN_CONTEXTUAL_MEANING_MATCH")
+            and ("prior_episode_count" not in m or type(m["prior_episode_count"]) is int and 1<=m["prior_episode_count"]<=16)
+            and exact_keys(v,("form",),("locations",)),"GEN_CONTEXTUAL_MEANING_MATCH")
+    if "locations" in v:
+        sites=v["locations"]
+        require(type(sites) is list and 1<=len(sites)<=16 and all(text(x,512) for x in sites)
+                and len(set(sites))==len(sites),"GEN_CONTEXTUAL_MEANING_LOCATIONS")
     f=v["form"]
     require(exact_keys(f,("id","content","cues","access"),("strength",))
             and text(f["id"],120) and text(f["content"],1024)
@@ -403,13 +409,19 @@ def contextual_meaning_candidate(packet,v,m):
             or ("location" in m and m["location"]!=site)
             or path.get("experience_ref")!=e.get("ref") or not text(path.get("event"),512)):
         return None
-    issued=[]
-    for name,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
-        rows=packet.get(field,[])
-        if type(rows) is not list:return None
-        for row in rows:
-            if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
-            issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
+    issuer=getattr(owner,"contextual_meaning_issuers",None)
+    if callable(issuer):
+        try:issued=issuer(packet)
+        except ValueError:return None
+    else:
+        # Older exact owner cuts retain the original three-family issuer ABI.
+        issued=[]
+        for name,field in CONTEXTUAL_MEANING_OFFER_FIELDS.items():
+            rows=packet.get(field,[])
+            if type(rows) is not list:return None
+            for row in rows:
+                if type(row) is not dict or type(row.get("formation_basis")) is not dict:return None
+                issued.append({"source_family":name,"formation_basis":row["formation_basis"]})
     matches=[]
     for row in issued:
         if row["source_family"]!=family:continue
@@ -418,7 +430,8 @@ def contextual_meaning_candidate(packet,v,m):
                or len(set(b[k]))!=len(b[k]) for k in ("cue_refs","prior_episode_refs","source_form_refs")):
             continue
         if ("prior_episode_ref" in m and m["prior_episode_ref"] not in b["prior_episode_refs"]
-                or "source_form_ref" in m and m["source_form_ref"] not in b["source_form_refs"]):
+                or "source_form_ref" in m and m["source_form_ref"] not in b["source_form_refs"]
+                or "prior_episode_count" in m and m["prior_episode_count"]!=len(b["prior_episode_refs"])):
             continue
         matches.append(b)
     if len(matches)!=1:return None
@@ -427,7 +440,27 @@ def contextual_meaning_candidate(packet,v,m):
     cues=[q.get("id") for q in e.get("perceived_cues",[]) if type(q) is dict]
     if (type(received) is not list or any(cues.count(x)!=1 or x not in received for x in b["cue_refs"])):
         return None
-    form={**detached(v["form"]),"kind":"MEDIATOR","enables":[],"scope":{"locations":[site]}}
+    scope=detached(v.get("locations",[site]))
+    # Explicit cross-setting meaning must preserve the selected native historical
+    # basis. No expansion from standing form inventory or unrelated episodes.
+    if site not in scope:return None
+    qualified_sites={site}
+    rows=packet.get(CONTEXTUAL_MEANING_OFFER_FIELDS[family],[])
+    chosen=[q for q in rows if q.get("formation_basis")==b]
+    if len(chosen)!=1:return None
+    selected=chosen[0]
+    for key in ("prior_lived_site","prior_own_procurement_site"):
+        if text(selected.get(key),512):qualified_sites.add(selected[key])
+    from um_sorok_organism.types import stable_id
+    for ep in packet.get("recent_personally_lived_genesis_witnesses_analyst_only",[]):
+        if (type(ep) is dict and ep.get("actor")==a.get("id") and ep.get("id") in b["prior_episode_refs"]
+                and text(ep.get("event_ref"),512) and text(ep.get("experience_ref"),512)
+                and ep["id"]==stable_id("personally_lived_genesis_episode",{"actor":a["id"],
+                      "event":ep["event_ref"],"experience":ep["experience_ref"]})
+                and text(ep.get("location"),512)):
+            qualified_sites.add(ep["location"])
+    if not set(scope)<=qualified_sites:return None
+    form={**detached(v["form"]),"kind":"MEDIATOR","enables":[],"scope":{"locations":scope}}
     candidate={"kind":"ADD_FORM","form":form,"formation_basis":detached(b)}
     checked=owner.issued_contextual_meaning(a,e,path["event"],candidate,form,issued)
     if not checked or checked.get("source_family")!=family:return None
