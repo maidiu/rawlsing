@@ -105,3 +105,10 @@ AUTHORITY: ACCEPT_IF exact live custody, authorized source/host/model/rights and
 
 ## Principal attention footer — 2026-12-11
 Every MINE-A user-facing return ends with a concise DIRECT MESSAGE TO YOU: PROBLEM / DECISION / MISSING / NEEDS LOCAL CHECKOUT when principal intervention is necessary, otherwise NO ACTION NEEDED. State the exact action required; keep routine technical detail in the durable receiving record. User confirmed sole MINE-A writer custody for this incarnation; successors must establish their own noncollision.
+
+### Principal-attention and continuation contract — clarification 2026-12-11
+At the very bottom of EVERY user-facing return, use **TO YOU** with three explicit fields:
+- **YOUR ACTION:** NONE, or PROBLEM / DECISION / MISSING / NEEDS LOCAL CHECKOUT / other precise request, naming exactly what the principal must supply/do and why.
+- **MY STATE:** CONTINUE — eligible substantive work remains; or WAIT — no further eligible substantive work can rightly proceed. A turn boundary is not a WAIT. Do not promise autonomous activity between turns.
+- **DEPENDENCIES / NEXT:** name each consequential pending item, who owns it (me, named other agent, principal, external execution), what it blocks, and whether it blocks ALL useful work or just one lane. If WAIT, identify the exact event/receipt that permits resumption and whether the principal must relay it. If CONTINUE, name next eligible work and do not ask for redundant permission. Never present an ordinary work agenda or a bounded hold as a request for principal intervention.
+Principal instruction: work through as many relevant eligible operations as the turn permits; stop only at an actual turn boundary or genuine no-eligible-work condition. Keep footer concise and prominent. No new authority or bypass of owner boundaries.
