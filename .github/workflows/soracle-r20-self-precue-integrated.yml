@@ -430,6 +430,7 @@ jobs:
           cp "$root/modern_generation_port_r28.py" modern_generation_port_r28.py
           cp "$root/um_sorok_organism/inference_handoffs.py" um_sorok_organism/inference_handoffs.py
           cp "$root/um_sorok_organism/live_psychological_llm.py" um_sorok_organism/live_psychological_llm.py
+          cp "$root/um_sorok_organism/wire_economy.py" um_sorok_organism/wire_economy.py
           cp "$root/tests/test_inference_c83_material_culture.py" tests/test_inference_c83_material_culture.py
           export PYTHONPATH="$PWD:$PWD/tests:$GITHUB_WORKSPACE/ie-c83-owner/SEAM/NEIGHBORMULCH:$GITHUB_WORKSPACE/ie-c83-owner/SEAM/NEIGHBORMULCH/tests:$GITHUB_WORKSPACE/ie-c83-owner/WORKER_RETURNS/SOROK-P6-ONE-LIVING-HOUSE-R1"
           fail=0
