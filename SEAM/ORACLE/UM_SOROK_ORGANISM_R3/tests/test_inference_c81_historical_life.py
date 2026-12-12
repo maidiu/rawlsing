@@ -111,7 +111,7 @@ class C81HistoricalLife(unittest.TestCase):
             self.skipTest("exact C81 owner required")
         from dataclasses import replace
         from test_inference_handoffs_r1 import SONNET,DEEP,opts,body,system,reply
-        from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider,expand_actor_wire_request
+        from um_sorok_organism.live_psychological_llm import ExplicitJSONLLMProvider
         from um_sorok_organism.types import stable_id
         outer=self
         for original in (SONNET,DEEP):
@@ -128,7 +128,8 @@ class C81HistoricalLife(unittest.TestCase):
                     outer.assertTrue(ctx["not_other_private_constitution_or_empirical_causal_law"])
                     outer.assertNotIn(aid,seen)
                     def mock(w):
-                        outer.assertEqual(expand_actor_wire_request(body(w)),{"task":task,"actor_source_packet":p})
+                        # Adult construction uses the literal task envelope, not the actor/development inverse.
+                        outer.assertEqual(body(w),{"task":task,"actor_source_packet":p})
                         outer.assertIn("originary_material_context",system(w))
                         outer.assertIn("fictional conditioning",system(w))
                         return reply(profile,native)
