@@ -13,7 +13,7 @@ from tests.test_h285_controllerless_stock import elected_service
 def service():
     base=elected_service().provider
     def cb(task,p):
-        if task=='actor_constructor' and p['actor_id']=='b':
+        if task=='adult_constructor' and p['actor_id']=='b':
             return {'task':task,'forms':[{'id':'f','kind':'PRACTICE','content':'Making ordinary things',
                 'object':'making','cues':['material_object','stock'],'enables':['MAKE_OBJECT']}],
                 'projects':[{'id':'make','object':'a useful object','means':['MAKE_OBJECT'],'priority':.6,'status':'active'}]}
