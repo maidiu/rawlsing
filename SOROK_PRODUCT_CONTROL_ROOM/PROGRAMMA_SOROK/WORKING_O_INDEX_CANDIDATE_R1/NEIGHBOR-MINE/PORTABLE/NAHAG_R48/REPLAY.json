@@ -1,0 +1,49 @@
+{
+  "kind": "NAHAG_R48_NATIVE_CANDIDATE_RECEIVING_REPLAY",
+  "predecessor": {
+    "manifest": "f52cf340b72ebd4a01261c1ad778bfe41b8d3a5cb099abe4107ce6d9696f3cc1",
+    "archive": "8e21adbd43bde9f7251d36b522c8c07cea52adbff922f3e1903553e4d8d59d0e",
+    "carrier_commit": "b70d22e445d811cb7cda8f4370cc8bde26f482fe",
+    "replay_pending_run": 48917955700
+  },
+  "inputs": [
+    {
+      "name": "apply_r48.py",
+      "blob": "f95721b239aa7087151c4381e5e237d40c76f853",
+      "bytes": 14095,
+      "sha256": "e3ccfb0a03c6ca438b6426f6ed95c515b9dc14797074367a6d6d3a5f4c78c25b"
+    },
+    {
+      "name": "NAHAG_R48_receipt.json",
+      "blob": "9e563d26a0b9fadbdb6bb04f12794b13f5da9e1f",
+      "bytes": 55761,
+      "sha256": "96857d743cc6a7228372f687c1cfab244592e52ba4240fce049bf6ed123cdd92"
+    },
+    {
+      "name": "MINE_B_R2H_ONE_LIFE_EXECUTED.zip",
+      "blob": "c72fe6435a39f1aa12bb5ddcfc3db5fe0400f245",
+      "bytes": 25319,
+      "sha256": "8750ebf31621b0f3f7e8e9b0de1575b858610e4861b0ce715b002fb151aec2d3"
+    },
+    {
+      "name": "MINE_B_R2I_DUAL_CARRIER_EXECUTED.zip",
+      "blob": "7b00060cddef18cef82cc79f4b1396efdee2a18e",
+      "bytes": 21271,
+      "sha256": "4132bf115c30d55bc0828c9875d7609784c6391ec3308a9ceb5ce65d21604d56"
+    }
+  ],
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "output": {
+    "archive_sha256": "9e821e0a31cc66feac9b8283d77c55bb4b2ace1c5f4676fde46de91113695e2a",
+    "archive_bytes": 205114760,
+    "manifest_sha256": "9c65d15f1cdebfa7f3bfcdfdf70c6b9ee6ab12171f398fb703ec069704408385",
+    "db_sha256": "91381f184e07257e68252b9f35325498bb440d61c7e903a0a0d74339b5e0d7ba",
+    "db_bytes": 160092160,
+    "payloads": 1356
+  },
+  "scope": "Executed local native successor only. Both latest B archives and normal/-O output bytes verified, not independent B organism rerun; no selected or protected change."
+}
