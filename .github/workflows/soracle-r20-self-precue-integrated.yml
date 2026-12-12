@@ -526,20 +526,49 @@ jobs:
           python -c 'from inference_lab_surface_r23 import source_pins,IE_R23_DEC12_PINS; assert source_pins()==IE_R23_DEC12_PINS'
           python -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v
           python -O -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v
+  ie-r23-owner-successor:
+    if: github.ref_name == 'agent/inference-economy-live-rosters-20261206-r1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cut: a193dff7bcac77cb448c9b026c1264810bb66415
+            profile: C_R23_A193_PINS
+          - cut: c6b74b8419c07931a49a69dbbe71a7547ec99daa
+            profile: C_R23_C6B7_PINS
+    steps:
       - uses: actions/checkout@v4
         with:
-          ref: 12c8e0c551ddd931092ccd9aaea3ddff92332346
-          path: ie-r23-convergence-owner
+          ref: ${{ matrix.cut }}
           persist-credentials: false
-      - name: Current CONVERGENCE exact tuple, no native owner mutation
-        working-directory: ie-r23-convergence-owner/SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+      - uses: actions/checkout@v4
+        with:
+          ref: b65167ab35c18f80fa0aa2da9fbcd4e93fa728e5
+          path: ie-r23-instrumentation
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Exact successor instrumentation and both execution modes
+        working-directory: SEAM/ORACLE/UM_SOROK_ORGANISM_R3
+        env:
+          OWNER_CUT: ${{ matrix.cut }}
+          OWNER_PROFILE: ${{ matrix.profile }}
         run: |
-          test "$(git rev-parse HEAD)" = "12c8e0c551ddd931092ccd9aaea3ddff92332346"
-          test "$(git hash-object inference_lab_surface_r23.py)" = "a01d7783e48a9adac79558335affdef6ba894fd3"
-          test "$(git hash-object tests/test_inference_lab_surface_r23.py)" = "d6cef439561129d63db92ff3e2dc11ccccc5d8fe"
-          python -c 'from inference_lab_surface_r23 import source_pins,C_R23_DEC12_PINS; assert source_pins()==C_R23_DEC12_PINS'
-          python -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v
-          python -O -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v
+          test "$(git rev-parse HEAD)" = "$OWNER_CUT"
+          test "$(git -C "$GITHUB_WORKSPACE/ie-r23-instrumentation" rev-parse HEAD)" = "b65167ab35c18f80fa0aa2da9fbcd4e93fa728e5"
+          cp "$GITHUB_WORKSPACE/ie-r23-instrumentation/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/inference_lab_surface_r23.py" .
+          cp "$GITHUB_WORKSPACE/ie-r23-instrumentation/SEAM/ORACLE/UM_SOROK_ORGANISM_R3/tests/test_inference_lab_surface_r23.py" tests/
+          test "$(git hash-object inference_lab_surface_r23.py)" = "d6610fb6baa8c30e1e2c9d5bee30bef27fceead6"
+          test "$(git hash-object tests/test_inference_lab_surface_r23.py)" = "8c4273b61ba6564449f547622ed3f42d4bebde56"
+          python -c 'import os, inference_lab_surface_r23 as s; import sys; sys.exit(0 if s.source_pins()==getattr(s,os.environ["OWNER_PROFILE"]) else 1)'
+          normal=0; optimized=0
+          python -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v || normal=$?
+          python -O -m unittest discover -s tests -p 'test_inference_lab_surface_r23.py' -v || optimized=$?
+          test "$normal" = 0 && test "$optimized" = 0
+
 
   h16-r23:
     if: github.ref_name == 'agent/inference-economy-h16-r23-convergence-20261205-r1'
