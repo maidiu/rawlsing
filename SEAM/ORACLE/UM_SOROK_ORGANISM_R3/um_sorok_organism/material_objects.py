@@ -1141,6 +1141,41 @@ def qualify_ordinary_object_change(world,participant,kind,location,operation,obj
             'visible_features':_visible_face(c,after,close=True),'visible_surface':after['surface']}
 
 
+def feasible_actor_marking(world,actors,location,actor_ref,object_ref,form):
+    """The existing actual marking owners' combined objective opening read.
+
+    Body, visual access, structural authority, particular physical support
+    and permitted marking all must hold. No reservation, perceived meaning,
+    project, decision, or claim that this particular actor will exercise it.
+    """
+    from .organism import eligible
+    from .material_conjunction import evaluate_material_conjunction
+    actor=actors.get(actor_ref)
+    if (actor is None or actor.get('id')!=actor_ref or actor.get('location')!=location
+            or world['positions'].get(actor_ref)!=location
+            or not eligible(actor['body'],'MARK_OBJECT')[0]
+            or not ordinary_actor_visual_access(world,actor,location)):
+        return None
+    gate=evaluate_material_conjunction(world,actor_ref,location,'MARK_OBJECT',
+                                      object_ref=object_ref,recipient_ref=form)
+    if gate['decision'] in ('BLOCKED','UNRESOLVED'):return None
+    qualified=qualify_ordinary_object_change(world,actor_ref,'ACTOR',location,
+                                               'MARK_OBJECT',object_ref,form)
+    if qualified['status']!='QUALIFIED':return None
+    obj=world['material_objects'][object_ref];transition=qualified['receipt']
+    row={'actor_ref':actor_ref,'object_ref':object_ref,'form':form,'site':location,
+         'opening_clock':world['clock'],'contract_digest':transition['contract_digest'],
+         'opening_state_digest':digest(transition['before']),
+         'possible_physical_change_digest':digest(transition),
+         'remaining_mark_budget':transition['before']['mark_budget'],
+         'structural_gate_decision':gate['decision'],'structural_gate_readset':copy(gate['readset']),
+         **({'actual_product_origin_ref':obj['ordinary_product_origin']['id']}
+            if 'ordinary_product_origin' in obj else {}),
+         'not_allocated_or_selected_or_performed':True,
+         'not_actor_knowledge_or_motive':True,'grade':GRADE}
+    return {**row,'id':stable_id('feasible_actor_marking',row)}
+
+
 def settle_ordinary_object(world,participant,kind,location,operation,object_ref,target,*,human_event_ref=None):
     """Actual finite physical change through the same pure qualification."""
     q=qualify_ordinary_object_change(world,participant,kind,location,operation,object_ref,target,

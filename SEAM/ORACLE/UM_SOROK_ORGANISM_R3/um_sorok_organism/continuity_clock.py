@@ -739,6 +739,7 @@ CONTEXT_FIELDS={
     'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
     'RECENT_INDEPENDENT_MARK_ERASURE':{'kind','object_ref','origin_actor_ref','other_actor_ref',
         'origin_act_ref','erasure_act_ref','max_age'},
+    'ACTOR_FEASIBLE_MARKING':{'kind','actor_ref','object_ref','form'},
 }
 
 
@@ -800,6 +801,10 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ACTOR_FEASIBLE_MARKING':
+            from .material_objects import MARK_FORMS
+            if q['form'] not in MARK_FORMS:
+                raise ValueError('CONTINGENT_CONTEXT_INVALID_MARKING_FORM')
         if kind=='RECENT_INDEPENDENT_MARK_ERASURE' and (
                 q['origin_actor_ref']==q['other_actor_ref'] or q['origin_act_ref']==q['erasure_act_ref']
                 or type(q['max_age']) is not int or not 0<=q['max_age']<=16):
@@ -975,6 +980,9 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ACTOR_FEASIBLE_MARKING':
+            from .material_objects import feasible_actor_marking
+            basis=feasible_actor_marking(world,actors,location,q['actor_ref'],q['object_ref'],q['form'])
         elif kind=='RECENT_INDEPENDENT_MARK_ERASURE':
             from .material_objects import ordinary_erased_mark_origin
             if q['origin_actor_ref'] in actors and q['other_actor_ref'] in actors:
