@@ -941,6 +941,38 @@ def _personally_lived_occurrence(world,actor,ev,op,site):
         'participation_digest':digest(q),'episode_digest':digest(e)}
 
 
+def elapsed_drop_in_result(world,program_ref,window_ref,location,activity):
+    """Exact bounded institutional result, not a personal missed experience.
+
+    A previously published finite window can have zero or more independently
+    enacted contributions. Empty capacity does NOT establish that the occasion
+    remained physically available, that anyone knew of it, or why no one came.
+    No roster, synthetic absence event, actual-use inference or new scheduler.
+    """
+    ps,_,_,_,acts=history(world)
+    p=ps.get(program_ref)
+    if (p is None or p['policy'] not in DROP_IN_POLICIES
+            or p['site']!=location or p['activity']!=activity
+            or drop_in_program(ps,window_ref)!=p):
+        return None
+    bounds=drop_in_window(p,window_ref)
+    if bounds is None or world['clock']<bounds[1]:return None
+    # The public terms must have been issued by the actual opening, rather
+    # than reconstructed from a later publication or a present charter alone.
+    notice=drop_in_publication(world,p,bounds[0])
+    if notice is None:return None
+    rows=sorted(acts.get(window_ref,{}).values(),key=lambda r:(r['clock'],r['id']))
+    result={'program_ref':program_ref,'charter_digest':digest(p),
+        'window_ref':window_ref,'from_clock':bounds[0],'through_clock':bounds[1],
+        'site':location,'activity':activity,'notice_ref':notice['id'],
+        'notice_digest':digest(notice),'chartered_places':p['places'],
+        'actual_performed_count':len(rows),'unfilled_chartered_places':p['places']-len(rows),
+        'performed_receipts':[{'ref':r['id'],'digest':digest(r)} for r in rows],
+        'not_continuous_feasibility_or_personal_absence_or_refusal':True,
+        'not_motive_or_personal_reception':True,'grade':GRADE}
+    return {**result,'id':stable_id('elapsed_drop_in_result',result)}
+
+
 def personally_lived_drop_in_participation(world,actor,program_ref):
     """Join independently settled attendance to this actor's actual receipt.
 

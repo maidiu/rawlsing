@@ -736,6 +736,7 @@ CONTEXT_FIELDS={
     'RECENT_SETTLED_COURSE_EFFECT':{'kind','actor_ref','period_ref','role','effect_ref','max_age','minimum'},
     'ACTOR_FEASIBLE_DROP_IN':{'kind','actor_ref','program_ref','activity'},
     'DISTINCT_FEASIBLE_DROP_IN_OPENINGS':{'kind','actor_refs','program_ref','activity'},
+    'ELAPSED_DROP_IN_RESULT':{'kind','program_ref','window_ref','activity','max_age','minimum','maximum'},
 }
 
 
@@ -776,7 +777,7 @@ def qualify_notice_context_requirements(rows):
                     or any(type(a) is not str or not a.strip() or len(a)>160 for a in refs)
                     or len(set(refs))!=len(refs) or refs!=sorted(refs)):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_DISTINCT_ACTORS')
-        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS') and q['activity'] not in DROP_IN_ACTIVITIES:
+        if kind in ('ACTIVE_PUBLIC_DROP_IN','AVAILABLE_MATERIAL_DROP_IN','ACTOR_FEASIBLE_DROP_IN','DISTINCT_FEASIBLE_DROP_IN_OPENINGS','ELAPSED_DROP_IN_RESULT') and q['activity'] not in DROP_IN_ACTIVITIES:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_ACTIVITY')
         if kind=='CURRENT_ENVIRONMENT' and (q['light'] not in ('lit','dark')
                 or q['sound_path'] not in ('audible','blocked')):
@@ -797,6 +798,11 @@ def qualify_notice_context_requirements(rows):
                     or not 0<=q['max_age']<=3650 or type(q['minimum']) not in (int,float)
                     or not math.isfinite(q['minimum']) or not 0<q['minimum']<=1000000):
                 raise ValueError('CONTINGENT_CONTEXT_INVALID_SETTLED_COURSE')
+        if kind=='ELAPSED_DROP_IN_RESULT' and (
+                type(q['max_age']) is not int or not 0<=q['max_age']<=3650
+                or any(type(q[k]) is not int or not 0<=q[k]<=32 for k in ('minimum','maximum'))
+                or q['minimum']>q['maximum']):
+            raise ValueError('CONTINGENT_CONTEXT_INVALID_ELAPSED_DROP_IN')
         if kind=='ACTIVE_DELEGATED_CARE' and q['provider_ref']==q['child_ref']:
             raise ValueError('CONTINGENT_CONTEXT_INVALID_CARE_PARTIES')
         # Validate typed quantities before canonical JSON hashing, especially
@@ -963,6 +969,12 @@ def resolve_notice_context(world,actors,location,requirements):
         elif kind=='DISTINCT_FEASIBLE_DROP_IN_OPENINGS':
             from .ordinary_occasions import feasible_distinct_drop_in_openings
             basis=feasible_distinct_drop_in_openings(world,actors,location,q['actor_refs'],q['program_ref'],q['activity'])
+        elif kind=='ELAPSED_DROP_IN_RESULT':
+            from .ordinary_occasions import elapsed_drop_in_result
+            actual=elapsed_drop_in_result(world,q['program_ref'],q['window_ref'],location,q['activity'])
+            if (actual is not None and 0<=now-actual['through_clock']<=q['max_age']
+                    and q['minimum']<=actual['actual_performed_count']<=q['maximum']):
+                basis=actual
         elif kind=='RECENT_SETTLED_COURSE_EFFECT':
             from .ordinary_life import settled_course_effect
             if q['actor_ref'] in actors:
