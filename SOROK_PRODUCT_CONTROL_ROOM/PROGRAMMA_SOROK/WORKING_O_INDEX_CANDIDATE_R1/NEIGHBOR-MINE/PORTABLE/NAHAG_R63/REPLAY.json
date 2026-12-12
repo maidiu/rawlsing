@@ -1,0 +1,30 @@
+{
+  "kind": "R63_EXACT_CANDIDATE_REPLAY_NOT_SELECTED",
+  "common_commit": "bb27618bb5cb1a07d4e268e77df514fdaf6f9dec",
+  "plan_blob": "8cf6b3e52fd693d6d7426340b464bc1d9768e620",
+  "plan_sha256": "4d6c7fb7226c041b68adb21babb19f33ba3a5b5a498ae29e3f5e954c4fdb6c90",
+  "generator_blob": "48ce49a4aa515d41862a16d59f96425c9c9bdd2a",
+  "generator_sha256": "aa4a34a0ca34f53adad1d79bf91ae9293997e15f4d6e3497d1c6b0fd11e75909",
+  "source_apply_r62_sha256": "53dc3477bff2e3126647271923babe37e69ba150da3c911ab2cfcc5c9639f55c",
+  "generated_apply_sha256": "8d262b54c073f17517c62185bee0b5778833fd7847e4f0c77b2d703250e087c6",
+  "base": {
+    "archive_sha256": "bc69d2ac8739c7a64914e116d995ce31d74cdff407f50fcaf2d3b9b7fd099f6c",
+    "manifest": "3fca8538bc17941be109dc1ba93fdbac736975bf6d0421751790156e8005ef90",
+    "db": "323fa18c95bc3b82de67c09094e2cf88bb926587dc35edd98115ce7404e76b3c",
+    "payloads": 1393
+  },
+  "output": {
+    "archive_sha256": "14a71c339fdc2dba7a3010d51521c0e88f5bb790689d639d93e808fc0028d795",
+    "archive_bytes": 207948710,
+    "manifest_sha256": "c4dd58433a7e93093791b661c67a5948b0667023a8d3434d55662fe3afb2c72e",
+    "db_sha256": "7cb2053f5ff1897ce6e1091fd277f2e42427e93a4e340322c2d76b2faa40a113",
+    "receipt_sha256": "4e5397da659251e45282f9884e507b34db895b29fb8eb206214547c5d8cd86b5",
+    "payloads": 1395
+  },
+  "runtime": {
+    "python": "3.13.5",
+    "sqlite": "3.46.1",
+    "zlib": "1.3.1"
+  },
+  "scope": "Exact local seed17 complete, hosted different-seed replay must match entire tuple. No selection or grade change."
+}
