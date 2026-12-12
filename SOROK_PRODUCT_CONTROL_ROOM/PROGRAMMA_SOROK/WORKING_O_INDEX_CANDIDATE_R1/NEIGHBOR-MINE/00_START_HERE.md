@@ -1,6 +1,6 @@
-# NEIGHBOR-MINE — live entry (R52 hosted exact; R53 proposal)
+# NEIGHBOR-MINE — live entry (R54 actual candidate, R45 selected)
 
-Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md). R45 remains selected; R52 exact GitHub hosted replay now PASS, not independent selection. R53 [native executable proposal](R53_RECEIVING/apply_r53.py) and [source-qualified decisions](R53_RECEIVING/PROPOSAL.json) remain unexecuted. This is navigation, not native or strategy adoption. Previous entry at [immutable cut](https://github.com/maidiu/rawlsing/blob/c78b0defe9e15ab3d874d60607fb1388edfb13b9/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
+Resolve [#1452](https://github.com/maidiu/rawlsing/pull/1452), [STATUS](STATUS.json), [A frontier](CURRENT_FRONTIER_A.md), [A](PROMPT_A.md) / [B](PROMPT_B.md). R53 exact hosted replay PASS; R54 actual two-seed native candidate, [permanent reconstruction](https://github.com/maidiu/rawlsing/commit/758a7e779bad0c5b5829666f9200e7e2b0ce798c), hosted verification pending. Selection and strategy adoption unchanged. Previous [entry](https://github.com/maidiu/rawlsing/blob/d8057254439c3a19997d673ac7341482d9dc9f9c/SOROK_PRODUCT_CONTROL_ROOM/PROGRAMMA_SOROK/WORKING_O_INDEX_CANDIDATE_R1/NEIGHBOR-MINE/00_START_HERE.md).
 
 ---
 
