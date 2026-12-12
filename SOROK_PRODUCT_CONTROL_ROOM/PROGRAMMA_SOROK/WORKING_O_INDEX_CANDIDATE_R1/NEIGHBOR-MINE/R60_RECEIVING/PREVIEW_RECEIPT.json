@@ -1,0 +1,24 @@
+{
+  "state": "DISPOSABLE_R58_PREVIEW_PASS__R59_EXACT_CANDIDATE_NOT_EXECUTED",
+  "base": "c36196d5c682a58ff514c9455ce1c72188a0fc460083887f93cc2f713105ddc8",
+  "plan_blob": "942b4d087eef840a37ab56ab3ff2935f7b952d82",
+  "plan_sha256": "a0129c1cfd744b6203d841ccdbdf34444353aa21524e5fc20c61369a3f0a88c5",
+  "generator_blob": "dc517c0b9c234b6c21f89dbf52803698d81489b3",
+  "generated_apply_sha256": "486ab50975ef2b89be9213a856e7ddd3dbb1d7cf816e745377ef9501e5eb5ce3",
+  "preview": {
+    "base": "b1f02c0374d11c30d2595322ef7eba701edbbb3e895f0e17b5cec76817e61664",
+    "manifest": "2d26b6eb5c25c3d276ed5544cc36241dbbe6d74db23b72a23bbd31c2b2eb5527",
+    "db": "829a93972715a129a042caf574af99694242932bfe8f4c8f6bfcc222dc7dc8f5",
+    "receipt": "5e0fc84f3ec7dd0d907c1f5a2d25f7dc5afc1ddb3254b6560a76b23816563839",
+    "transformations": 8,
+    "navigation": 45,
+    "source_tables": 14,
+    "old_bindings": 247,
+    "versions": 53,
+    "participants": 236,
+    "seed17": "full pass",
+    "seed31": "identical manifest/db/receipt generated; command timed out before completed cold check"
+  },
+  "r59_run": 49034789190,
+  "scope": "R2t 17 payloads independently authenticated; no B rerun, no current R60 mutation. C5 source/consumer exact crosswalk not native slow attractor. Selected and grades unchanged. No raw B bank publication."
+}
