@@ -37,7 +37,7 @@ class ControllerlessStock(unittest.TestCase):
             finally:r.close()
 
 
-def elected_service(elect=True):
+def elected_service(elect=True,recurrent=False):
     def callback(task,p):
         if task=='adult_constructor':
             return {'task':task,'forms':[{'id':'f','kind':'PRACTICE','content':'Ordinary work',
@@ -52,7 +52,13 @@ def elected_service(elect=True):
             rows=[q['option'] for q in p['options'] if q['scope']=='ORDINARY_OWN'
                   and q['option']['kind']==STOCK_KIND and q['option']['hours_per_active_day']==2.]
             return {'task':task,'selected_option_ids':[rows[0]['option_id']] if elect and rows else []}
-        if task=='development':return {'task':task,'candidates':[]}
+        if task=='development':
+            if recurrent:
+                for q in p.get('historically_possible_recurrent_routines',[]):
+                    if q['basis'].get('controllerless_work_anchor'):
+                        return {'task':task,'candidates':[{'kind':'ACQUIRE_RECURRENT_ROUTINE','basis':q['basis'],
+                            'window_days':10,'hours_per_active_day':2.,'provisional_exposure_fraction':1.}]}
+            return {'task':task,'candidates':[]}
         if task=='expression':return {'task':task,'surface':'An ordinary day.'}
         raise AssertionError(task)
     return ValidatingSemanticService(CallbackLLMProvider(callback))
@@ -116,3 +122,54 @@ class ControllerlessStockPeriod(unittest.TestCase):
                 try:
                     self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
                 finally:r.close()
+
+
+class RecurrentControllerlessStock(unittest.TestCase):
+    def test_three_actual_anchors_optional_own_course_and_private_statement(self):
+        from um_sorok_organism.routine_sources import LIVED_CLASS
+        from um_sorok_organism.prospective_course_statement import notice_ref,own_course_rows
+        with TemporaryDirectory() as d:
+            svc=elected_service(recurrent=True);db=str(Path(d)/'life')
+            a=construct_parent('a','A',{'answers':{'q':'yes'}},svc);a['location']='workshop'
+            w=blank_world();site=w['sites']['workshop'];site.pop('controller',None)
+            w['institutions']={k:v for k,v in w['institutions'].items() if v.get('controls')!='workshop'}
+            site.update(access='public',stock=0.,stock_production_input=8.,
+                ordinary_lived_course=LIVED_COURSE_POLICY,
+                prospective_course_statement_notice_ref=notice_ref('workshop'),
+                controllerless_stock_production={'policy':STOCK_POLICY,'source_ref':'bounded fictional material conversion',
+                    'stock_units_per_hour':.5,'stock_units_per_detailed_act':2.})
+            r=ConstitutiveRuntime(db,semantic=svc)
+            try:
+                r.ledger.initialize(w,[a])
+                for i in range(3):
+                    self.assertEqual((r.step('a')['status']),'PERFORMED')
+                    w=r.ledger.world()[1]
+                    self.assertEqual(len(w['routine_source_registry']),int(i==2))
+                source,=w['routine_source_registry'].values()
+                self.assertEqual((source['kind'],source['evidence_class']),(STOCK_KIND,LIVED_CLASS))
+                self.assertEqual(len(source['controllerless_work_anchors']),3)
+                before=deepcopy(w['public_history']);accounts=deepcopy(w['accounts'])
+                period=r.background(2,[],electing_actor_ids=['a'])['period']
+                w=r.ledger.world()[1];row=actual_controllerless_stock_period(w,period['id'],source['id'])
+                self.assertEqual(row['stock_units_produced'],2.)
+                self.assertEqual(w['sites']['workshop']['stock'],8.)
+                self.assertEqual(w['sites']['workshop']['stock_production_input'],0.)
+                self.assertEqual(w['public_history'],before);self.assertEqual(w['accounts'],accounts)
+                course,=own_course_rows(w,'a','workshop',w['clock'])
+                self.assertEqual(course['own_material_delivery'],{'stock_units_produced':2.,'requested_stock_units':2.})
+                self.assertFalse(own_course_rows(w,'foreign','workshop',w['clock']))
+                # Actual later finite shortfall: election remains its own
+                # aggregate time claim, not material success or wages.
+                period2=r.background(2,[],electing_actor_ids=['a'])['period'];w=r.ledger.world()[1]
+                row2=actual_controllerless_stock_period(w,period2['id'],source['id'])
+                self.assertEqual(row2['stock_units_produced'],0.)
+                self.assertEqual(row2['requested_stock_units'],2.)
+                self.assertEqual(own_course_rows(w,'a','workshop',w['clock'])[-1]['own_material_delivery'],
+                    {'stock_units_produced':0.,'requested_stock_units':2.})
+                self.assertEqual(actual_controllerless_stock_period(w,period['id'],source['id']),row)
+                self.assertFalse(w.get('wage_labor_periods'))
+                self.assertTrue(r.verify()['valid']);snap=(r.ledger.world(),r.ledger.actors())
+            finally:r.close()
+            r=ConstitutiveRuntime(db,semantic=svc)
+            try:self.assertEqual((r.ledger.world(),r.ledger.actors()),snap);self.assertTrue(r.verify()['valid'])
+            finally:r.close()

@@ -261,10 +261,12 @@ def qualify_period_allocation(world,actors,processes,start_clock,days):
                     'not_a_performed_or_experienced_event':True})
                 continue
         if raw['kind']==STOCK_KIND:
-            if (not trial_source or not ordinary_own_basis or release_choice
-                    or controllerless_stock_opening(world,a,site) is None
-                    or controllerless_stock_opening(world,a,site)!=raw.get('controllerless_stock_contract_basis')):
+            contract=controllerless_stock_opening(world,a,site)
+            if (release_choice or raw.get('company_course_option_ref') or contract is None
+                    or not (lived_source or trial_source and ordinary_own_basis)
+                    or trial_source and contract!=raw.get('controllerless_stock_contract_basis')):
                 raise ValueError('STOCK_PERIOD_UNQUALIFIED_OPENING')
+            raw={**raw,'controllerless_stock_contract_basis':copy(contract)}
         operation=({'QUALIFIED_REPRODUCTIVE_CARE':'CARE',STOCK_KIND:'WORK',
                     'QUALIFIED_WAGE_LABOR':'WORK',
                     PROVISION_KIND:'FEED',SELF_MEAL_KIND:'EAT',PURCHASE_KIND:'BUY_FOOD',

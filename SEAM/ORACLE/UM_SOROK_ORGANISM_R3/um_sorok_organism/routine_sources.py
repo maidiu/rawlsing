@@ -510,7 +510,7 @@ def possible_recurrent_routines(actor,experience,event_ref):
     Renewal needs fresh actual repetitions after the prior admission.
     """
     current=routine_exercise_receipt(actor,experience,event_ref)
-    if current is None or current.get('controllerless_work_anchor'):return []
+    if current is None:return []
     project=next(p for p in actor['projects'] if p['id']==current['project_ref'])
     # A practical course is situated: an actual local series can establish
     # a distinct practice at a second site while the original course stands.
@@ -544,6 +544,7 @@ def possible_recurrent_routines(actor,experience,event_ref):
                   effective_routine_dose(x)['state']=='RETIRED' else -1)
               for x in all_routines),default=-1)
     keys=('actor','project_ref','operation','location','recipient','food_origin')
+    if current.get('controllerless_work_anchor'):keys+=('controllerless_work_anchor',)
     if current.get('coactivity_partner'):keys+=('coactivity_partner',)
     if current.get('market_seller'):keys+=('market_seller',)
     if current.get('coactivity_group'):keys+=('coactivity_group',)
@@ -551,7 +552,7 @@ def possible_recurrent_routines(actor,experience,event_ref):
     prior=[]
     for path in reversed(paths):
         row=path.get('routine_exercise_analytic_only')
-        if (not isinstance(row,dict) or row.get('controllerless_work_anchor') or not all(row.get(k)==current[k] for k in keys)
+        if (not isinstance(row,dict) or bool(row.get('controllerless_work_anchor'))!=bool(current.get('controllerless_work_anchor')) or not all(row.get(k)==current[k] for k in keys)
                 or row.get('coactivity_partner')!=current.get('coactivity_partner')
                 or row.get('coactivity_group')!=current.get('coactivity_group')
                 or row.get('event_ref')!=path.get('event')
@@ -608,6 +609,7 @@ def admit_recurrent_routine(actor,experience,event_ref,candidate):
     row={'id':ref,'actor':actor['id'],'project_ref':project['id'],
          'operation':basis['operation'],'location':basis['location'],
          'recipient':basis['recipient'],'food_origin':basis['food_origin'],
+         **({'controllerless_work_anchor':True} if basis.get('controllerless_work_anchor') else {}),
          **({'market_seller':basis['market_seller']} if basis.get('market_seller') else {}),
          **({'coactivity_partner':basis['coactivity_partner']} if basis.get('coactivity_partner') else {}),
          **({'coactivity_group':copy(basis['coactivity_group'])} if basis.get('coactivity_group') else {}),
@@ -653,6 +655,29 @@ def _qualify_plural_course_anchors(world, row):
             raise ValueError('LIVED_PLURAL_ROUTINE_WORLD_ANCHOR_MISMATCH')
 
 
+def _controllerless_work_anchors(world,actor,row):
+    """Requalify three actually selected works, never three modeled periods."""
+    from .types import digest
+    basis=row['basis'];aid=actor['id'];site=row['location'];project=row['project_ref']
+    exercises=basis['exercises'];anchors=[]
+    if (row.get('controllerless_work_anchor') is not True or basis.get('controllerless_work_anchor') is not True
+            or len(exercises)!=3 or len({x.get('event_ref') for x in exercises})!=3):
+        raise ValueError('STOCK_ROUTINE_ANCHOR_ESTATE')
+    for x in exercises:
+        if (x.get('actor'),x.get('location'),x.get('operation'),x.get('project_ref'),x.get('controllerless_work_anchor'))!=(aid,site,'WORK',project,True):
+            raise ValueError('STOCK_ROUTINE_ANCHOR_SCOPE')
+        paths=[p for p in actor.get('evidence_paths',[]) if p.get('event')==x['event_ref'] and p.get('experience_ref')==x['experience_ref']
+               and p.get('routine_exercise_analytic_only')==x]
+        events=[e for e in world.get('public_history',[]) if e.get('actor')==aid and e.get('clock')==x['clock']
+                and e.get('action')=='WORK' and e.get('status')=='PERFORMED' and e.get('outcome')=='MATERIAL_STOCK_PRODUCED']
+        if len(paths)!=1 or len(events)!=1:raise ValueError('STOCK_ROUTINE_ACTUAL_OWN_ANCHOR_MISSING')
+        anchors.append({'event_ref':x['event_ref'],'clock':x['clock'],'experience_ref':x['experience_ref'],
+                        'path_digest':digest(paths[0]),'public_event_digest':digest(events[0])})
+    if [q['clock'] for q in anchors]!=sorted({q['clock'] for q in anchors}) or anchors[-1]['clock']!=row['admitted_clock']:
+        raise ValueError('STOCK_ROUTINE_ANCHOR_CHRONOLOGY')
+    return anchors
+
+
 def register_admitted_routine(world,actor,report,event_ref):
     """Register the exact admitted course in the EXISTING world source registry.
 
@@ -677,6 +702,10 @@ def register_admitted_routine(world,actor,report,event_ref):
     process={'kind':ROUTINE_OPS.get(op,'QUALIFIED_ROUTINE_PRACTICE'),'actor':aid,'location':site,'source_ref':ref,
              'routine_project_ref':project['id'],'hours_per_active_day':row['hours_per_active_day'],
              'provisional_exposure_fraction':row['provisional_exposure_fraction']}
+    stock_anchors=None
+    if row.get('controllerless_work_anchor'):
+        stock_anchors=_controllerless_work_anchors(world,actor,row)
+        process['kind']=STOCK_KIND
     if row.get('coactivity_partner'):process['coactivity_partner']=row['coactivity_partner']
     if row.get('coactivity_group'):
         group=row['coactivity_group']
@@ -700,6 +729,7 @@ def register_admitted_routine(world,actor,report,event_ref):
             'evidence_class':LIVED_CLASS,'process':process,'operation':op,
             'admission_event_ref':event_ref,
             'basis_event_refs':[x['event_ref'] for x in row['basis']['exercises']],
+            **({'controllerless_work_anchors':stock_anchors} if stock_anchors is not None else {}),
             'registered_at_world_clock':world['clock'],
             'not_observed_daily_events':True,'coactor_willingness_not_proved':True,
             'does_not_authorize_PYAT_source_or_native_psyche':True,
@@ -742,6 +772,13 @@ def live_routine_situational_reason(world,actors,process):
     if (len(receipts)!=1 or receipts[0]['through_clock']!=row['through_clock']
             or receipts[0]['basis']['admission_event_ref']!=row['admission_event_ref']):
         raise ValueError('LIVED_ROUTINE_ACTOR_WORLD_SOURCE_DIVERGENCE')
+    if row['kind']==STOCK_KIND:
+        from .material_provisioning import controllerless_stock_opening
+        anchors=_controllerless_work_anchors(world,a,receipts[0])
+        if row.get('controllerless_work_anchors')!=anchors:
+            raise ValueError('STOCK_ROUTINE_ACTOR_WORLD_ANCHOR_DIVERGENCE')
+        if controllerless_stock_opening(world,a['id'],process['location']) is None:
+            return 'CURRENT_CONTROLLERLESS_STOCK_OPENING_UNAVAILABLE'
     if row['kind']=='QUALIFIED_ROUTINE_PRACTICE':
         admitted=receipts[0];basis=admitted['basis'];exercises=basis['exercises']
         expected={'actor':a['id'],'project_ref':project['id'],'operation':op,
@@ -1066,7 +1103,7 @@ def conserve_routine_period(world,actors,period,allocation):
                  'not_individual_experience_or_conscious_reason':True}
         if actual:
             own_refs=[]
-            for key in ('reproductive_labor_periods','wage_labor_periods','material_provisioning_periods','material_self_meal_periods','material_purchase_periods'):
+            for key in ('reproductive_labor_periods','wage_labor_periods','material_provisioning_periods','material_self_meal_periods','material_purchase_periods','controllerless_stock_periods'):
                 for effect in reversed(world.get(key,[])):
                     if effect.get('end_clock',-1)<end:break
                     if effect.get('source_ref')!=ref or effect.get('end_clock')!=end:continue
@@ -1083,6 +1120,8 @@ def conserve_routine_period(world,actors,period,allocation):
                     elif key=='material_self_meal_periods':
                         receipt['own_self_meal_consumption_model']=effect['consumed_food_units']
                         receipt['own_self_meal_nutrition_gain_model']=effect['actual_recipient_nutrition_gain']
+                    elif key=='controllerless_stock_periods':
+                        receipt['own_stock_production_model']=effect['stock_units_produced']
                     elif key=='material_purchase_periods':
                         receipt['own_purchased_food_units_model']=effect['purchased_food_units']
                         receipt['own_purchase_paid_model']=effect['actual_paid_model']

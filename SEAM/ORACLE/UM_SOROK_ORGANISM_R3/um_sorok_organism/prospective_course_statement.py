@@ -102,6 +102,19 @@ def own_material_delivery(world,period,actor,outcome,option,*,ordinary=False):
       'FEED':('material_provisioning_periods','material_feeding_period_refs','giver',('requested_food_units','consumed_food_units')),
       'WORK':('wage_labor_periods','wage_period_refs','worker',('wage_due_sourcefree_model','actual_paid_model','wage_arrears'))}
     op=option['operation']
+    from .material_provisioning import STOCK_KIND,actual_controllerless_stock_period
+    if option.get('kind')==STOCK_KIND:
+        if not ordinary or outcome['scope']!='ORDINARY_OWN' or op!='WORK':return None
+        from .release_course_election import validate_ordinary_own_election
+        processes=[p for p in period['processes'] if p.get('ordinary_own_course_option_ref')==option['option_id']
+                   and p['actor']==actor and p['source_ref']==option['source_ref']]
+        if len(processes)!=1:raise ValueError('COURSE_STATEMENT_STOCK_ELECTION_DIVERGENCE')
+        validate_ordinary_own_election(world,processes[0],period['start'],period['end']-period['start'])
+        row=actual_controllerless_stock_period(world,period['id'],option['source_ref'])
+        if row is None or row['worker']!=actor or row['modeled_labor_hours']!=outcome['effective_modeled_hours']:
+            raise ValueError('COURSE_STATEMENT_STOCK_DELIVERY_DIVERGENCE')
+        return {'stock_units_produced':row['stock_units_produced'],
+                **({'requested_stock_units':row['requested_stock_units']} if 'requested_stock_units' in row else {})}
     if op not in scope or outcome['scope'] not in ('RELEASE','ORDINARY_OWN'):return None
     from .released_care_time import release_time_use_history
     if outcome['scope']=='RELEASE':
@@ -138,6 +151,7 @@ def description(q):
         if 'purchased_food_units' in d:s+=f", purchased {d['purchased_food_units']} of {d['requested_food_units']} food units; paid {d['actual_paid_model']} modeled money units"
         elif 'consumed_food_units' in d:s+=f", delivered {d['consumed_food_units']} of {d['requested_food_units']} food units"
         elif 'wage_due_sourcefree_model' in d:s+=f", paid {d['actual_paid_model']} of {d['wage_due_sourcefree_model']} modeled wage units; arrears {d['wage_arrears']}"
+        elif 'stock_units_produced' in d:s+=f", produced {d['stock_units_produced']} modeled stock units"
         return s+' ('+str(r['start_clock'])+'–'+str(r['end_clock'])+')'
     return 'Own aggregate course statement: '+ '; '.join(text(r) for r in q['courses'])+'.'
 

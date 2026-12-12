@@ -1261,6 +1261,42 @@ def settle_controllerless_detailed_stock(world,actor,location):
     return row
 
 
+def controllerless_stock_source_matches(world,proc,start,end):
+    """Distinct exact adult trial and acquired own routine source grades."""
+    from .routine_sources import ADULT_TRIAL_CLASS,LIVED_CLASS,adult_trial_envelope_matches
+    from .types import digest
+    try:
+        src=world['routine_source_registry'][proc['source_ref']]
+        grade=src['evidence_class']
+        if (proc['kind']!=STOCK_KIND or src['kind']!=STOCK_KIND or src['actor']!=proc['actor']
+                or src['location']!=proc['location'] or src['operation']!='WORK'
+                or not src['from_clock']<=start<end<=src['through_clock']
+                or (proc.get('source_registry_confirmation') or {}).get('source_grade')!=grade):return False
+        if grade==ADULT_TRIAL_CLASS:
+            if not adult_trial_envelope_matches(world,proc):return False
+            anchor=src['adult_trial_option']['adult_trial_basis']
+            if anchor['kind']!='ONE_ACTUAL_OWN_EXERCISE_NOT_RECURRENT_ROUTINE':return False
+            anchors=[anchor]
+        elif grade==LIVED_CLASS:
+            original=src['process'];anchors=src['controllerless_work_anchors']
+            if (len(anchors)!=3 or [x['event_ref'] for x in anchors]!=src['basis_event_refs']
+                    or len({x['event_ref'] for x in anchors})!=3 or anchors[-1]['clock']!=src['from_clock']
+                    or any(proc.get(k)!=v for k,v in original.items() if k not in ('hours_per_active_day','provisional_exposure_fraction'))):return False
+            revs=[q for q in src.get('revisions',[]) if q['clock']<=start]
+            dose=revs[-1]['effective_dose'] if revs else original
+            if ((revs and dose['state']!='ACTIVE') or proc.get('routine_revision_ref')!=(revs[-1]['id'] if revs else None)
+                    or (proc['hours_per_active_day'],proc['provisional_exposure_fraction'])!=(dose['hours_per_active_day'],dose['provisional_exposure_fraction'])):return False
+        else:return False
+        for anchor in anchors:
+            if anchor['clock']>start:return False
+            rows=[q for q in world.get('public_history',[]) if q.get('actor')==proc['actor'] and q.get('clock')==anchor['clock']
+                  and q.get('action')=='WORK' and q.get('status')=='PERFORMED' and q.get('outcome')=='MATERIAL_STOCK_PRODUCED'
+                  and digest(q)==anchor['public_event_digest']]
+            if len(rows)!=1:return False
+        return True
+    except (KeyError,TypeError,ValueError,AttributeError):return False
+
+
 def settle_controllerless_stock_period(world,actors,allocation,reserve):
     """Existing period allocator owns hours and simultaneous bodily reserve.
     All site claims share opening input; no one receives a first mover's
@@ -1272,9 +1308,8 @@ def settle_controllerless_stock_period(world,actors,allocation,reserve):
     start=allocation['start_clock'];end=start+allocation['days'];groups={}
     for p in allocation['qualified']:
         if p['kind']!=STOCK_KIND:continue
-        if ((p.get('source_registry_confirmation') or {}).get('source_grade')!=ADULT_TRIAL_CLASS
-                or not adult_trial_envelope_matches(world,p)):
-            raise ValueError('STOCK_PERIOD_REQUIRES_ELECTED_TRIAL')
+        if not controllerless_stock_source_matches(world,p,start,end):
+            raise ValueError('STOCK_PERIOD_UNQUALIFIED_TRIAL_OR_LIVED_SOURCE')
         aid=p['actor'];site=p['location'];c=controllerless_stock_opening(world,aid,site)
         if c is None or c!=p['controllerless_stock_contract_basis']:
             raise ValueError('STOCK_PERIOD_OPENING_DIVERGENCE')
@@ -1295,6 +1330,7 @@ def settle_controllerless_stock_period(world,actors,allocation,reserve):
             row={'worker':q['actor'],'site':group['site'],'source_ref':q['source_ref'],
                  'start_clock':start,'end_clock':end,'group_ref':group['id'],'claim_ref':q['id'],
                  'modeled_labor_hours':q['modeled_hours'],'stock_units_produced':q['stock_units_produced'],
+                 'requested_stock_units':float(Decimal(q['requested_units'])),
                  'no_wage_or_title_or_detailed_occurrence':True,'grade':GRADE}
             row['id']=stable_id('controllerless_stock_period',row)
             out.append(row)
@@ -1316,7 +1352,7 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
     alloc=one([q for q in world.get('historical_time_allocations',[]) if q['id']==p['qualified_material_time_allocation_ref']])
     if alloc is None or alloc.get('controllerless_stock_period_refs',[])!=p.get('controllerless_stock_period_refs',[]):return None
     proc=one([q for q in p['processes'] if q.get('source_ref')==source_ref and q.get('kind')==STOCK_KIND])
-    if proc is None or not adult_trial_envelope_matches(world,proc):return None
+    if proc is None or not controllerless_stock_source_matches(world,proc,p['start'],p['end']):return None
     row=one([q for q in world.get('controllerless_stock_periods',[]) if q['source_ref']==source_ref and q['id'] in p['controllerless_stock_period_refs']])
     if row is None:return None
     group=one([q for q in world.get('controllerless_stock_history',[]) if q['id']==row['group_ref']])
@@ -1333,7 +1369,7 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
         for q in claims:
             pr=one([x for x in p['processes'] if x.get('source_ref')==q['source_ref'] and x.get('kind')==STOCK_KIND])
             b=one([x for x in alloc['simultaneous_body_reserve_claims'] if x['id']==q['id']])
-            if (pr is None or b is None or not adult_trial_envelope_matches(world,pr)
+            if (pr is None or b is None or not controllerless_stock_source_matches(world,pr,p['start'],p['end'])
                     or pr['location']!=group['site'] or pr['actor']!=q['actor'] or digest(pr)!=q['process_digest']
                     or claim_key(pr)!=q['id'] or pr['controllerless_stock_contract_basis']!=group['contract']
                     or b['modeled_hours']!=q['modeled_hours'] or b['reserve_coverage']!=q['reserve_coverage']):return None
@@ -1350,5 +1386,6 @@ def actual_controllerless_stock_period(world,period_ref,source_ref):
                 or Decimal(str(group['closing_stock']))!=Decimal(str(group['opening_stock']))+total):return None
         q=one([x for x in claims if x['id']==row['claim_ref']])
         if q is None or q['actor']!=row['worker'] or q['source_ref']!=source_ref or q['stock_units_produced']!=row['stock_units_produced'] or q['modeled_hours']!=row['modeled_labor_hours']:return None
+        if 'requested_stock_units' in row and Decimal(str(row['requested_stock_units']))!=Decimal(q['requested_units']):return None
         return copy(row)
     except (KeyError,TypeError,ValueError,ArithmeticError):return None
