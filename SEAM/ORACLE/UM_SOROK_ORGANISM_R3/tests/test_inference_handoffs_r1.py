@@ -30,6 +30,76 @@ def opts(p):return dict(endpoint=p.endpoint,model=p.model,api_key="not-a-key",
     completion_limit_field="max_tokens",metrics_capacity=128)
 
 class HandoffCourt(unittest.TestCase):
+    def test_development_local_relay_exact_phase_and_bounded_inverse(self):
+        from copy import deepcopy
+        from um_sorok_organism.live_psychological_llm import (
+            prepare_actor_source_relay,verify_actor_source_relay,expand_actor_source_envelope)
+        from um_sorok_organism.inference_handoffs import _decode_current_roster
+        form={"id":"f","content":"meaning-"*5000}
+        rows=[{"kind":"MEDIATOR","object":"material-"*1600,"actor_access":"local","ref":str(i)}
+              for i in range(4)]
+        before=[{"kind":"MEDIATOR","object":"earlier-"*1400,"actor_access":"local","ref":str(i)}
+                for i in range(3)]
+        p={"actor":{"id":"a"},"actor_forms":{"f":form},
+           "selected_constitution":{"currents":rows,"recruited":[deepcopy(form)]},
+           "historical_psychodynamic_context":{"before_objective_transition":{"currents":before},
+               "after_world_before_formation":{"currents":deepcopy(rows)}},
+           "experience":{"actor":"a","ref":"experienced","status":"PERFORMED"}}
+        raw=deepcopy(p)
+        self.assertGreater(len(canonical(p).encode()),128000)
+        lock={"actor":"a","expanded_source_sha256":digest(p),"native_request_sha256":"a"*64,
+              "checkpoint_sha256":"b"*64,"owner_head":"c"*40,"task":"development"}
+        receipt=prepare_actor_source_relay(p,**lock);relay=receipt["relay"]
+        self.assertEqual(p,raw)
+        self.assertLessEqual(receipt["complete_relay_carrier_bytes"],128000)
+        self.assertEqual(receipt["transport_attempts"],0)
+        self.assertEqual(verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**lock),p)
+        source=relay["source_envelope"]["source"]
+        self.assertEqual(source["task"],"development")
+        self.assertIn("same_call_exact_aliases",source)
+        self.assertIn("reconstructed_fields",source)
+        self.assertIn("development_current_rosters",source)
+        self.assertIn("original development semantic contract",relay["representation_instructions"])
+        with self.assertRaises(ValueError):
+            verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**{**lock,"task":"actor_attempt"})
+        for field,value in (("actor","b"),("checkpoint_sha256","d"*64),
+                            ("native_request_sha256","d"*64),("owner_head","d"*40),
+                            ("expanded_source_sha256","d"*64)):
+            with self.assertRaises(ValueError):
+                verify_actor_source_relay(relay,relay_sha256=receipt["relay_sha256"],**{**lock,field:value})
+        for cut in ("actor_grammar","phase_alias","roster_digest","instructions","recruited_order"):
+            bad=deepcopy(relay);b=bad["source_envelope"]["source"]
+            if cut=="actor_grammar":b["same_call_issued_options"]={}
+            elif cut=="phase_alias":
+                b["same_call_exact_aliases"]["historical_psychodynamic_context.before_objective_transition.currents"]="selected_constitution.currents"
+            elif cut=="roster_digest":b["development_current_rosters"]["selected_constitution.currents"]="0"*64
+            elif cut=="instructions":bad["representation_instructions"]+=" changed"
+            else:b["reconstructed_fields"]["selected_constitution.recruited"]["recruited_form_ids"].append("f")
+            with self.assertRaises((ValueError,KeyError)):
+                verify_actor_source_relay(bad,relay_sha256=digest(bad),**lock)
+        with self.assertRaisesRegex(ValueError,"DEVELOPMENT_CURRENT_EXPANSION_LIMIT"):
+            _decode_current_roster({"groups":[{"kind":"MEDIATOR","object":"x"*10000}],
+                "rows":[[0,{"ref":str(i)}] for i in range(70)]},max_bytes=512*1024)
+        bad=deepcopy(relay["source_envelope"])
+        bad["source"]["reconstructed_fields"]["selected_constitution.recruited"]["recruited_form_ids"]=["f"]*20
+        with self.assertRaisesRegex(ValueError,"ACTOR_SOURCE_ENVELOPE_SOURCE_LIMIT"):
+            expand_actor_source_envelope(bad,task="development",diagnostic_max_source_bytes=512*1024)
+        for profile in (SONNET,DEEP):
+            provider=ExplicitJSONLLMProvider(**opts(profile),transport=lambda w:self.fail("unexpected transport"),
+                compact_exact_packet=True,compact_structured_packet=True)
+            with self.assertRaisesRegex(ValueError,"REMOTE_MODEL_SOURCE_PACKET_TOO_LARGE"):
+                provider.propose("development",p)
+            self.assertEqual(provider.usage_snapshot()["receipts"][-1]["attempts"],0)
+        # Existing actor caller needs no changed keyword or request format.
+        a={"actor":{"id":"a"},"options":[{"action":"WAIT"}]}
+        alock={**lock,"expanded_source_sha256":digest(a)};alock.pop("task")
+        old=prepare_actor_source_relay(a,**alock)
+        self.assertEqual(old,prepare_actor_source_relay(a,**alock,task="actor_attempt"))
+        self.assertEqual(verify_actor_source_relay(old["relay"],relay_sha256=old["relay_sha256"],**alock),a)
+        with self.assertRaisesRegex(ValueError,"ACTOR_RELAY_TASK"):
+            prepare_actor_source_relay(p,**{**lock,"task":"expression"})
+        print("IE_DEVELOPMENT_RELAY",receipt["expanded_source_bytes"],receipt["complete_relay_carrier_bytes"],flush=True)
+
     def test_inventory_and_every_dispatch_mode(self):
         self.assertEqual(len({r["id"] for r in inventory()}),len(inventory()))
         for row in inventory():
